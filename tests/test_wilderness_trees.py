@@ -241,3 +241,27 @@ def test_dense_trees_add_at_most_3s(tmp_path):
     assert dense - none <= VEGETATION_BUDGET_S, (
         f"dense build {dense:.2f}s vs none {none:.2f}s: vegetation adds "
         f"{dense - none:.2f}s (budget {VEGETATION_BUDGET_S:g}s)")
+
+
+def _huge_spec(seed, level):
+    """A plan's huge wilderness with its Sites (normal) and trees at ``level``."""
+    spec = plan_to_spec(ZonePlan(name="karana", zone_type="wilderness", size="huge"), seed=seed)
+    spec.wilderness["trees"] = level
+    return spec
+
+
+@pytest.mark.slow
+def test_dense_trees_add_at_most_3s_at_huge_with_sites(tmp_path):
+    """The same budget on the worst case step 35's Size draws (step 35 task 7): huge,
+    with the plan's Sites. Seed 31 draws 12450 x 12900 u, the largest huge of seeds
+    1-120, and its trees cost most where every Site's ground is judged with them."""
+    seed = 31
+    assert _huge_spec(seed, "none").wilderness["zone_size"] == [12450.0, 12900.0]
+    _timed_build_and_gate(tmp_path, _huge_spec(seed, "none"), "warm")
+    none = min(_timed_build_and_gate(tmp_path, _huge_spec(seed, "none"), f"n{i}")
+               for i in range(2))
+    dense = min(_timed_build_and_gate(tmp_path, _huge_spec(seed, "dense"), f"d{i}")
+                for i in range(2))
+    assert dense - none <= VEGETATION_BUDGET_S, (
+        f"huge dense build {dense:.2f}s vs none {none:.2f}s: vegetation adds "
+        f"{dense - none:.2f}s (budget {VEGETATION_BUDGET_S:g}s)")

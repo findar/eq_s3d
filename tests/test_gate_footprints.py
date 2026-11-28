@@ -27,8 +27,10 @@ from analyzer.footprints import (
     CLEAR_WIDTH,
     HEAD_HEIGHT,
     POI,
+    GroundRaster,
     check_footprints,
     collidable_triangles,
+    coverage,
     measure_opening,
     placed_from_zon,
 )
@@ -380,3 +382,63 @@ def test_p2_trees_rings_agree_with_trees_block(zone, n, radius):
     assert (disc is None) == (not footprints), (n, radius, disc, footprints)
     if footprints:
         assert footprints[0].startswith("tree trunks cut off playable cell")
+
+
+# ---------------------------------------------------------------------------
+# Step 35 task 7: Rule 1 settled per object gives the every-pair answer
+# ---------------------------------------------------------------------------
+
+def _sloped_ground(rng, n=120, step=2.0, cell=20.0):
+    """A raster over random hills: 20 u quads of two triangles each, as the TER's."""
+    m = int(n * step / cell) + 1
+    hz = rng.uniform(-6.0, 6.0, (m, m))
+    g = np.arange(m) * cell
+    faces = []
+    for i in range(m - 1):
+        for j in range(m - 1):
+            a, b = (g[i], g[j], hz[i, j]), (g[i + 1], g[j], hz[i + 1, j])
+            c, d = (g[i + 1], g[j + 1], hz[i + 1, j + 1]), (g[i], g[j + 1], hz[i, j + 1])
+            faces += [(a, b, c), (a, c, d)]
+    xs = step * (np.arange(n) + 0.5)
+    q, f = (xs // cell).astype(int), xs / cell - xs // cell
+    face_of = 2 * (q[:, None] * (m - 1) + q[None, :]) + (f[:, None] < f[None, :])
+    return GroundRaster(xs=xs, ys=xs.copy(), walk=np.ones((n, n), bool), spawn=(0, 0),
+                        face_of=face_of, face_verts=np.array(faces))
+
+
+def _prism(rng, x, y, sides, radius, z0, z1):
+    """A closed upright prism (a trunk), leaning a little, wound outward."""
+    a = 2 * math.pi * (np.arange(sides) + rng.uniform()) / sides
+    lean = rng.uniform(-0.15, 0.15, 2) * (z1 - z0)
+    bot = np.c_[x + radius * np.cos(a), y + radius * np.sin(a), np.full(sides, z0)]
+    top = bot + np.r_[lean, z1 - z0]
+    tris = []
+    for k in range(sides):
+        b0, b1, t0, t1 = bot[k], bot[(k + 1) % sides], top[k], top[(k + 1) % sides]
+        tris += [(b0, b1, t1), (b0, t1, t0)]
+    for k in range(1, sides - 1):
+        tris += [(top[0], top[k], top[k + 1]), (bot[0], bot[k + 1], bot[k])]
+    return np.array(tris)
+
+
+@pytest.mark.parametrize("seed", [1, 2, 3])
+def test_coverage_by_object_is_every_pair(seed):
+    rng = np.random.default_rng(seed)
+    ground = _sloped_ground(rng)
+    parts = []
+    for _ in range(60):  # trunks, crowded so objects overlap and share pixels
+        x, y = rng.uniform(0, 240, 2)
+        z = float(ground.z_at(*[np.array([min(int(v / 2.0), 119)]) for v in (x, y)])[0])
+        parts.append(_prism(rng, x, y, int(rng.integers(5, 10)), rng.uniform(0.4, 4.0),
+                            z - 3.0, z + rng.uniform(4.0, 40.0)))
+    for _ in range(40):  # loose triangles at any height and tilt
+        c = np.r_[rng.uniform(0, 240, 2), rng.uniform(-8, 14)]
+        parts.append((c + rng.uniform(-6, 6, (3, 3)))[None])
+    tris = np.concatenate(parts)
+    owners = np.concatenate([np.full(len(p), k, np.int32) for k, p in enumerate(parts)])
+    low, high = AgentModel().max_step_up, HEAD_HEIGHT
+    fast = coverage(ground, tris, owners, 1.5, low, high)
+    every = coverage(ground, tris, owners, 1.5, low, high, by_object=False)
+    assert fast.covered.any()
+    assert np.array_equal(fast.covered, every.covered)
+    assert np.array_equal(fast.owner, every.owner)

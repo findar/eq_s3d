@@ -324,11 +324,148 @@ class Coverage:
     owner: np.ndarray
 
 
+def _band_pairs(ground: GroundRaster, lo: np.ndarray, hi: np.ndarray, low: float,
+                high: float, spans, a: int, b: int, skip: Optional[np.ndarray] = None):
+    """Rule 1's (triangle, pixel) pairs for triangles ``a:b``: each pixel in the
+    triangle's grown box whose band meets the triangle's z span (the quick reject:
+    a triangle wholly under or over the band can't touch it), leaving out pixels
+    ``skip`` marks. Returns the rows, the pixels and their ground heights."""
+    i0, i1, j0, j1, _ = spans
+    row, ii, jj = _pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
+    row = row + a
+    if skip is not None:
+        keep = ~skip[ii, jj]
+        row, ii, jj = row[keep], ii[keep], jj[keep]
+    if skip is None or len(row) == 0:
+        g = ground.z_at(ii, jj)
+    else:  # each pixel's height once (a pixel's height is its own: the same value)
+        pix, inv = np.unique(ii * len(ground.ys) + jj, return_inverse=True)
+        g = ground.z_at(pix // len(ground.ys), pix % len(ground.ys))[inv]
+    keep = (hi[row, 2] >= g + low) & (lo[row, 2] <= g + high)
+    return row[keep], ii[keep], jj[keep], g[keep]
+
+
+def _plan_near(tri: np.ndarray, px: np.ndarray, py: np.ndarray, reach: float) -> np.ndarray:
+    """Whether (px, py) lies within ``reach`` of each triangle's plan (inside it, or
+    that near an edge): a cheap test that keeps every pair the band's clip could
+    find near (its part in the band lies inside the triangle)."""
+    r2 = reach * reach
+    near = np.zeros(len(tri), dtype=bool)
+    pos = np.ones(len(tri), dtype=bool)
+    neg = np.ones(len(tri), dtype=bool)
+    for k in range(3):
+        ax, ay = tri[:, k, 0], tri[:, k, 1]
+        ex, ey = tri[:, (k + 1) % 3, 0] - ax, tri[:, (k + 1) % 3, 1] - ay
+        wx, wy = px - ax, py - ay
+        l2 = ex * ex + ey * ey
+        t = np.clip((wx * ex + wy * ey) / np.where(l2 > 0, l2, 1.0), 0.0, 1.0)
+        dx, dy = wx - t * ex, wy - t * ey
+        near |= dx * dx + dy * dy <= r2
+        cr = ex * wy - ey * wx
+        pos &= cr >= 0
+        neg &= cr <= 0
+    return near | pos | neg
+
+
+def _band_hits(ground: GroundRaster, tris: np.ndarray, radius: float, low: float,
+               high: float, row, ii, jj, g) -> np.ndarray:
+    """For each pair, whether the triangle clipped to the pixel's band comes within
+    ``radius`` of the pixel's centre in plan."""
+    poly, ok1 = _clip(tris[row], 1.0, g + low)
+    poly, ok2 = _clip(poly, -1.0, g + high)
+    ok = ok1 & ok2
+    hit = np.zeros(len(row), dtype=bool)
+    hit[ok] = _dist_to_polygon(poly[ok], ground.xs[ii[ok]], ground.ys[jj[ok]]) <= radius
+    return hit
+
+
+def _near_each(ground, tris, owners, radius, low, high, lo, hi, spans, covered, owner):
+    """Rule 1, every pair clipped and measured, in triangle order (a later
+    triangle's object takes the pixel)."""
+    for a, b in _batches(spans[4]):
+        row, ii, jj, g = _band_pairs(ground, lo, hi, low, high, spans, a, b)
+        if len(row) == 0:
+            continue
+        hit = _band_hits(ground, tris, radius, low, high, row, ii, jj, g)
+        ci, cj = ii[hit], jj[hit]
+        covered[ci, cj] = True
+        owner[ci, cj] = owners[row[hit]]
+
+
+#: How far past the radius the plan pre-test keeps a pair (u). The triangle's part in
+#: a band lies inside the whole triangle, so it is never nearer in plan; the slack only
+#: absorbs rounding, so no pair the clip would find near is dropped.
+_PLAN_SLACK = 1e-6
+#: Pairs per numpy batch of the clip-and-measure step: small enough that its
+#: (pairs, 12, 3) temporaries stay in cache.
+_CLIP_BATCH = 4_000
+
+
+def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, covered,
+                    owner, skip):
+    """Rule 1 as :func:`_near_each` decides it, for owners in triangle order (each
+    object's triangles one run, as ``check_footprints`` passes them): a pixel is the
+    last covering object's, so only whether ANY of an object's triangles covers a pixel
+    matters, not which. So each (object, pixel) is settled by its triangles nearest in
+    plan first, and the rest are clipped only where that one misses; a pair whose whole
+    triangle is beyond the radius in plan is never clipped (its band part can't be
+    nearer), nor one on a pixel ``skip`` marks (Rule 2 takes it, whatever Rule 1 says).
+    The pairs clipped are clipped by the same arithmetic, so the pixels covered and
+    their owners are :func:`_near_each`'s."""
+    nx, ny = covered.shape
+    parts = []
+    for a, b in _batches(spans[4]):
+        row, ii, jj, g = _band_pairs(ground, lo, hi, low, high, spans, a, b, skip)
+        if len(row) == 0:
+            continue
+        px, py = ground.xs[ii], ground.ys[jj]
+        keep = _plan_near(tris[row], px, py, radius + _PLAN_SLACK)
+        row, ii, jj, g, px, py = row[keep], ii[keep], jj[keep], g[keep], px[keep], py[keep]
+        # Plan distance to the triangle's box centre: which of an object's triangles
+        # to clip first (any order gives the same answer; the nearest usually hits).
+        c = (lo[row, :2] + hi[row, :2]) * 0.5
+        pre = (c[:, 0] - px) ** 2 + (c[:, 1] - py) ** 2
+        parts.append((row, ii, jj, g, pre))
+    if not parts:
+        return
+    row, ii, jj, g, pre = (np.concatenate(p) for p in zip(*parts))
+    if len(row) == 0:
+        return
+    key = owners[row].astype(np.int64) * (nx * ny) + ii * ny + jj
+    order = np.lexsort((pre, key))          # by (object, pixel), nearest triangle first
+    key = key[order]
+    first = np.r_[True, key[1:] != key[:-1]]
+    group = np.cumsum(first) - 1
+
+    def hits(sel):
+        out = np.zeros(len(sel), dtype=bool)
+        for s in range(0, len(sel), _CLIP_BATCH):
+            k = sel[s:s + _CLIP_BATCH]
+            out[s:s + len(k)] = _band_hits(ground, tris, radius, low, high,
+                                           row[k], ii[k], jj[k], g[k])
+        return out
+
+    hit = hits(order[first])                # one flag per (object, pixel)
+    rest = ~first & ~hit[group]
+    hit[group[rest][hits(order[rest])]] = True
+    key = key[first][hit]                   # ascending: object, then pixel
+    obj, pix = key // (nx * ny), key % (nx * ny)
+    by_pix = np.lexsort((obj, pix))
+    pix, obj = pix[by_pix], obj[by_pix]
+    last = np.r_[pix[1:] != pix[:-1], True]  # the last object covering each pixel
+    covered.flat[pix[last]] = True
+    owner.flat[pix[last]] = obj[last]
+
+
 def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
-             radius: float, low: float, high: float) -> Coverage:
+             radius: float, low: float, high: float, *, by_object: bool = True) -> Coverage:
     """Pixels a body of ``radius`` can't stand on: near a triangle clipped to
     the band ``[g + low, g + high]`` above the pixel's ground ``g``, or inside a
-    solid (see the module docstring)."""
+    solid (see the module docstring).
+
+    ``by_object`` False clips every (triangle, pixel) pair (:func:`_near_each`), the
+    reference :func:`_near_by_object` must equal; owners out of triangle order
+    always take that path."""
     nx, ny = len(ground.xs), len(ground.ys)
     covered = np.zeros((nx, ny), dtype=bool)
     owner = np.full((nx, ny), -1, dtype=np.int32)
@@ -343,32 +480,36 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
         i1 = np.clip(np.floor((b - x00) / s).astype(np.int64) + 1, 0, n)
         return i0, i1
 
+    # Rule 2 (inside a solid) is found first and written last: the pixels it takes
+    # are its whatever Rule 1 says of them, so Rule 1 can leave them out.
+    inside = _inside_solids(ground, tris, owners, low, lo, hi, span)
+
     # Rule 1: near a triangle's part in the band.
     i0, i1 = span(lo[:, 0] - radius, hi[:, 0] + radius, x0, nx)
     j0, j1 = span(lo[:, 1] - radius, hi[:, 1] + radius, y0, ny)
     counts = np.maximum(i1 - i0, 0) * np.maximum(j1 - j0, 0)
-    for a, b in _batches(counts):
-        row, ii, jj = _pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
-        if len(row) == 0:
-            continue
-        row = row + a
-        g = ground.z_at(ii, jj)
-        # Quick reject: the triangle lies wholly under or over the band.
-        keep = (hi[row, 2] >= g + low) & (lo[row, 2] <= g + high)
-        row, ii, jj, g = row[keep], ii[keep], jj[keep], g[keep]
-        if len(row) == 0:
-            continue
-        poly, ok1 = _clip(tris[row], 1.0, g + low)
-        poly, ok2 = _clip(poly, -1.0, g + high)
-        ok = ok1 & ok2
-        d = _dist_to_polygon(poly[ok], ground.xs[ii[ok]], ground.ys[jj[ok]])
-        hit = d <= radius
-        ci, cj = ii[ok][hit], jj[ok][hit]
-        covered[ci, cj] = True
-        owner[ci, cj] = owners[row[ok][hit]]
+    if by_object and (len(owners) < 2 or bool((np.diff(owners) >= 0).all())):
+        skip = np.zeros((nx, ny), dtype=bool)
+        if inside is not None:
+            skip[inside[0], inside[1]] = True
+        _near_by_object(ground, tris, owners, radius, low, high, lo, hi,
+                        (i0, i1, j0, j1, counts), covered, owner, skip)
+    else:
+        _near_each(ground, tris, owners, radius, low, high, lo, hi,
+                   (i0, i1, j0, j1, counts), covered, owner)
+    if inside is not None:
+        fi, fj, o = inside
+        covered[fi, fj] = True
+        owner[fi, fj] = o
+    return Coverage(covered, owner)
 
-    # Rule 2: inside a solid. The first triangle above the band's floor, in
-    # plan over the pixel, faces up.
+
+def _inside_solids(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
+                   low: float, lo: np.ndarray, hi: np.ndarray, span):
+    """Rule 2: inside a solid. The first triangle above the band's floor, in plan
+    over the pixel, faces up. Returns those pixels and their objects, or None."""
+    nx, ny = len(ground.xs), len(ground.ys)
+    x0, y0 = float(ground.xs[0]), float(ground.ys[0])
     n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
     flat = np.abs(n[:, 2]) > 1e-9
     idx = np.nonzero(flat)[0]
@@ -410,10 +551,8 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
                 keys, ups, objs = keys[order], ups[order], objs[order]
                 first = np.r_[True, keys[1:] != keys[:-1]]
                 k, u, o = keys[first], ups[first], objs[first]
-                fi, fj = k[u] // ny, k[u] % ny
-                covered[fi, fj] = True
-                owner[fi, fj] = o[u]
-    return Coverage(covered, owner)
+                return k[u] // ny, k[u] % ny, o[u]
+    return None
 
 
 # ---------------------------------------------------------------------------
