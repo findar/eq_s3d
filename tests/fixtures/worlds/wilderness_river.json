@@ -99,16 +99,16 @@
     "clearing": 1.0,
     "free": {
      "10": 159.75,
-     "5": 15.5,
-     "6": 50.0,
+     "5": 159.75,
+     "6": 159.75,
      "8": 159.75
     },
     "group": 1,
-    "height_rank": 0.0995,
+    "height_rank": 0.6934,
     "hill": false,
     "rank": 1,
-    "water_d": 440.0,
-    "zoneline_d": 1680.0
+    "water_d": 1640.0,
+    "zoneline_d": 1520.0
    },
    "height": 0.0,
    "id": "site1",
@@ -117,27 +117,27 @@
    "side": "",
    "version": 2,
    "width": 0.0,
-   "x": -467.7,
-   "y": -604.39,
+   "x": -307.7,
+   "y": 595.61,
    "yaw": 0.0,
-   "z": -10.760671161413192
+   "z": 4.646100380539895
   },
   {
    "accepts": ["site"],
    "ground": {
     "clearing": 1.0,
     "free": {
-     "10": 159.75,
-     "5": 159.75,
-     "6": 159.75,
-     "8": 159.75
+     "10": 100.0,
+     "5": 69.0,
+     "6": 100.0,
+     "8": 100.0
     },
     "group": 2,
-    "height_rank": 0.7485,
+    "height_rank": 0.873,
     "hill": false,
     "rank": 2,
-    "water_d": 1320.0,
-    "zoneline_d": 1680.0
+    "water_d": 1000.0,
+    "zoneline_d": 2120.0
    },
    "height": 0.0,
    "id": "site2",
@@ -146,10 +146,10 @@
    "side": "",
    "version": 2,
    "width": 0.0,
-   "x": -495.12,
-   "y": 288.04,
+   "x": -919.8,
+   "y": -33.89,
    "yaw": 0.0,
-   "z": 6.152747508525848
+   "z": 12.243766919851302
   },
   {
    "accepts": ["site"],
@@ -157,16 +157,16 @@
     "clearing": 1.0,
     "free": {
      "10": 159.75,
-     "5": 159.75,
-     "6": 159.75,
+     "5": 130.0,
+     "6": 153.5,
      "8": 159.75
     },
     "group": 2,
-    "height_rank": 0.7559,
+    "height_rank": 0.7448,
     "hill": false,
     "rank": 3,
-    "water_d": 1320.0,
-    "zoneline_d": 1880.0
+    "water_d": 1000.0,
+    "zoneline_d": 1920.0
    },
    "height": 0.0,
    "id": "site3",
@@ -175,27 +175,27 @@
    "side": "",
    "version": 2,
    "width": 0.0,
-   "x": -684.98,
-   "y": 296.76,
+   "x": -716.37,
+   "y": -26.44,
    "yaw": 0.0,
-   "z": 6.837270432949064
+   "z": 6.5271595547199235
   },
   {
    "accepts": ["site"],
    "ground": {
     "clearing": 1.0,
     "free": {
-     "10": 159.75,
-     "5": 159.75,
-     "6": 159.75,
-     "8": 159.75
+     "10": 123.75,
+     "5": 68.0,
+     "6": 68.0,
+     "8": 104.25
     },
     "group": 2,
-    "height_rank": 0.767,
+    "height_rank": 0.559,
     "hill": false,
     "rank": 4,
-    "water_d": 1200.0,
-    "zoneline_d": 1840.0
+    "water_d": 880.0,
+    "zoneline_d": 1880.0
    },
    "height": 0.0,
    "id": "site4",
@@ -204,97 +204,10 @@
    "side": "",
    "version": 2,
    "width": 0.0,
-   "x": -650.73,
-   "y": 179.14,
+   "x": -682.12,
+   "y": -144.06,
    "yaw": 0.0,
-   "z": 6.724008454322817
-  },
-  {
-   "accepts": ["site"],
-   "ground": {
-    "clearing": 1.0,
-    "free": {
-     "10": 159.75,
-     "5": 135.75,
-     "6": 159.75,
-     "8": 159.75
-    },
-    "group": 3,
-    "height_rank": 0.1535,
-    "hill": false,
-    "rank": 5,
-    "water_d": 600.0,
-    "zoneline_d": 1040.0
-   },
-   "height": 0.0,
-   "id": "site5",
-   "kind": "site",
-   "level": 0,
-   "side": "",
-   "version": 2,
-   "width": 0.0,
-   "x": 142.59,
-   "y": -435.79,
-   "yaw": 0.0,
-   "z": -8.825923440217972
-  },
-  {
-   "accepts": ["site"],
-   "ground": {
-    "clearing": 1.0,
-    "free": {
-     "10": 159.75,
-     "5": 121.25,
-     "6": 159.75,
-     "8": 159.75
-    },
-    "group": 4,
-    "height_rank": 0.8912,
-    "hill": false,
-    "rank": 6,
-    "water_d": 1080.0,
-    "zoneline_d": 680.0
-   },
-   "height": 0.0,
-   "id": "site6",
-   "kind": "site",
-   "level": 0,
-   "side": "",
-   "version": 2,
-   "width": 0.0,
-   "x": 538.53,
-   "y": 32.24,
-   "yaw": 0.0,
-   "z": 12.598776901721953
-  },
-  {
-   "accepts": ["site"],
-   "ground": {
-    "clearing": 1.0,
-    "free": {
-     "10": 103.75,
-     "5": 103.75,
-     "6": 103.75,
-     "8": 103.75
-    },
-    "group": 5,
-    "height_rank": 0.4009,
-    "hill": false,
-    "rank": 7,
-    "water_d": 1800.0,
-    "zoneline_d": 200.0
-   },
-   "height": 0.0,
-   "id": "site7",
-   "kind": "site",
-   "level": 0,
-   "side": "",
-   "version": 2,
-   "width": 0.0,
-   "x": 996.09,
-   "y": 775.59,
-   "yaw": 0.0,
-   "z": -0.7761115391105331
+   "z": 2.2934707046747254
   },
   {
    "accepts": ["site"],
@@ -306,12 +219,99 @@
      "6": 159.75,
      "8": 159.75
     },
+    "group": 3,
+    "height_rank": 0.1032,
+    "hill": false,
+    "rank": 5,
+    "water_d": 560.0,
+    "zoneline_d": 1120.0
+   },
+   "height": 0.0,
+   "id": "site5",
+   "kind": "site",
+   "level": 0,
+   "side": "",
+   "version": 2,
+   "width": 0.0,
+   "x": 97.11,
+   "y": -488.43,
+   "yaw": 0.0,
+   "z": -11.119449177980423
+  },
+  {
+   "accepts": ["site"],
+   "ground": {
+    "clearing": 1.0,
+    "free": {
+     "10": 152.25,
+     "5": 0.0,
+     "6": 30.25,
+     "8": 152.25
+    },
+    "group": 4,
+    "height_rank": 0.2354,
+    "hill": false,
+    "rank": 6,
+    "water_d": 200.0,
+    "zoneline_d": 520.0
+   },
+   "height": 0.0,
+   "id": "site6",
+   "kind": "site",
+   "level": 0,
+   "side": "",
+   "version": 2,
+   "width": 0.0,
+   "x": 669.73,
+   "y": -827.61,
+   "yaw": 0.0,
+   "z": -4.104602112352852
+  },
+  {
+   "accepts": ["site"],
+   "ground": {
+    "clearing": 1.0,
+    "free": {
+     "10": 159.75,
+     "5": 159.75,
+     "6": 159.75,
+     "8": 159.75
+    },
+    "group": 5,
+    "height_rank": 0.1889,
+    "hill": false,
+    "rank": 7,
+    "water_d": 1880.0,
+    "zoneline_d": 440.0
+   },
+   "height": 0.0,
+   "id": "site7",
+   "kind": "site",
+   "level": 0,
+   "side": "",
+   "version": 2,
+   "width": 0.0,
+   "x": 772.54,
+   "y": 821.37,
+   "yaw": 0.0,
+   "z": -7.302984702587129
+  },
+  {
+   "accepts": ["site"],
+   "ground": {
+    "clearing": 0.8,
+    "free": {
+     "10": 79.5,
+     "5": 79.5,
+     "6": 79.5,
+     "8": 79.5
+    },
     "group": 6,
-    "height_rank": 0.2632,
+    "height_rank": 0.9063,
     "hill": false,
     "rank": 8,
-    "water_d": 1720.0,
-    "zoneline_d": 1160.0
+    "water_d": 120.0,
+    "zoneline_d": 1760.0
    },
    "height": 0.0,
    "id": "site8",
@@ -320,27 +320,27 @@
    "side": "",
    "version": 2,
    "width": 0.0,
-   "x": 49.65,
-   "y": 682.89,
+   "x": -547.86,
+   "y": -900.48,
    "yaw": 0.0,
-   "z": -4.57580126398801
+   "z": 14.732612244606017
   },
   {
    "accepts": ["site"],
    "ground": {
     "clearing": 1.0,
     "free": {
-     "10": 110.5,
-     "5": 104.25,
-     "6": 110.5,
-     "8": 110.5
+     "10": 159.75,
+     "5": 80.25,
+     "6": 159.75,
+     "8": 159.75
     },
     "group": 7,
-    "height_rank": 0.771,
+    "height_rank": 0.1966,
     "hill": false,
     "rank": 9,
-    "water_d": 400.0,
-    "zoneline_d": 200.0
+    "water_d": 1040.0,
+    "zoneline_d": 360.0
    },
    "height": 0.0,
    "id": "site9",
@@ -349,10 +349,68 @@
    "side": "",
    "version": 2,
    "width": 0.0,
-   "x": 989.45,
-   "y": -635.95,
+   "x": 820.42,
+   "y": -6.04,
    "yaw": 0.0,
-   "z": 7.603629773259162
+   "z": -6.160917227029801
+  },
+  {
+   "accepts": ["site"],
+   "ground": {
+    "clearing": 1.0,
+    "free": {
+     "10": 80.5,
+     "5": 80.5,
+     "6": 80.5,
+     "8": 80.5
+    },
+    "group": 8,
+    "height_rank": 0.0518,
+    "hill": false,
+    "rank": 10,
+    "water_d": 2120.0,
+    "zoneline_d": 1040.0
+   },
+   "height": 0.0,
+   "id": "site10",
+   "kind": "site",
+   "level": 0,
+   "side": "",
+   "version": 2,
+   "width": 0.0,
+   "x": 141.37,
+   "y": 1099.42,
+   "yaw": 0.0,
+   "z": -12.740068185806274
+  },
+  {
+   "accepts": ["site"],
+   "ground": {
+    "clearing": 1.0,
+    "free": {
+     "10": 124.0,
+     "5": 35.75,
+     "6": 124.0,
+     "8": 124.0
+    },
+    "group": 9,
+    "height_rank": 0.9294,
+    "hill": false,
+    "rank": 11,
+    "water_d": 1480.0,
+    "zoneline_d": 920.0
+   },
+   "height": 0.0,
+   "id": "site11",
+   "kind": "site",
+   "level": 0,
+   "side": "",
+   "version": 2,
+   "width": 0.0,
+   "x": 275.42,
+   "y": 424.17,
+   "yaw": 0.0,
+   "z": 18.486178210020064
   }
  ],
  "spawn": [180.0,180.0,21.21124267578125],

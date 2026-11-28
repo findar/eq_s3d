@@ -69,11 +69,12 @@ _GOLDENS = {
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
     # and task 16 (the kind first, then the point), and by step 35 task 2 (the lava patch
     # is drawn only for a lava theme), and by step 35 task 6 (the area's extent from the plan's
-    # Size: unset, seed 4 draws 9750 u square where it was 2400).
+    # Size: unset, seed 4 draws 9750 u square where it was 2400), and by step 35 task 11 (a
+    # Group's first point from the ground still clear of every Group; lean-to plank posts).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "c86a4127c307d76cebf0516cf78a862270d503972b3f6bc28fcf7dc2bf922da1"),
+        "95bfe0077903716b1df16500b425f514f40d514ccffcdf9880cb499014b83d9e"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
