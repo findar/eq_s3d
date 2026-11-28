@@ -65,6 +65,11 @@
      still in matrix units, so a World given an explicit size keeps its bytes.
    - The gate shares one walk surface between `check_bowl` and the Footprint checks.
 
+9. **The Sites' Group order is uniform** (task 11, the lead). Placement drew the next Group in proportion to
+   its size (site-sockets Req 3.4) while the points already draw Group sizes in stock's shares (Req 2.3), which
+   counted the size mix twice: at task 6's zone sizes the share of Sites within 300 u reached 0.67-0.68 from
+   large up (band 0.33-0.65) and single Groups fell to 0.54 (stock 0.69). Now uniform; Req 3.4 is revised.
+
 ## Follow-ups
 - Giant and dragon cliff openings are squat (200-300 u wide, 65-86 u tall, height/width ~0.3 vs stock p10 0.48):
   the scarp's ~110 u face caps them. A scarp scaled to the race's Mouth would fix it (task 12).

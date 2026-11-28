@@ -70,11 +70,12 @@ _GOLDENS = {
     # and task 16 (the kind first, then the point), and by step 35 task 2 (the lava patch
     # is drawn only for a lava theme), and by step 35 task 6 (the area's extent from the plan's
     # Size: unset, seed 4 draws 9750 u square where it was 2400), and by step 35 task 11 (a
-    # Group's first point from the ground still clear of every Group; lean-to plank posts).
+    # Group's first point from the ground still clear of every Group; lean-to plank posts;
+    # the Group order uniform).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "95bfe0077903716b1df16500b425f514f40d514ccffcdf9880cb499014b83d9e"),
+        "15b8b7297a03dea174ee4a36b4ea64451980d5ba213a1a32374e994b22a36507"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -85,12 +86,13 @@ _GOLDENS = {
     # wide, flaring Mouth, in width and height: the Entrance records it, its floor 4.3 u lower;
     # rooms unchanged), and by step 35 task 12 (seed 3's host draws a scarp: the way in is
     # a cliff opening), and by step 35 task 6 (the zone from the plan's Size: unset, seed 3
-    # draws 1800 x 1200 u where it was 1200 square).
+    # draws 1800 x 1200 u where it was 1200 square), and by step 35 task 11 (the Sites' Group
+    # order uniform; lean-to plank posts: the .eqg only).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "98f205d9aceb1f98ad97e0134e0c7cea2aba9cddb183f8c5032f074cdef98a1b",
-        "b71581baae7fb0c2d22a832b01112856227caec7a764a27cdc01fcb5b99fdced"),
+        "4e30dc254c826b2f61b81f1e21d9a98c1bcbbef9a4510547b2d1064aa7bff638"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -99,7 +101,7 @@ _GOLDENS = {
 # don't move.
 WITH_INSTALL = {
     "temple_locks": "6642a351b56a4d0e433b9c2d4a44fcb9f969823625f51a7a9e71721c8ed8b21f",
-    "outdoor_dungeon": "53bf65440a696c6372c547a23c7271049c337a2d70d2bf29435e82148d9dd7b9",
+    "outdoor_dungeon": "d2f7cab11bc9818b52cc20bdda6b75d678e0754e9b6aa78e5cc8187efb2fa40c",
 }
 
 

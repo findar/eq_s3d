@@ -115,9 +115,12 @@ sit in hamlets on good ground and a reroll moves them among those spots.
 3. A point whose Free radius disc meets a Kept_Clear shape on the `ground` Socket (added by an
    earlier Attachment) SHALL be passed over.
 4. The Sites control SHALL still set how many Sites are tried (step 10's target); the Sites
-   stage SHALL take points Group by Group, each next Group drawn from `rooms_seed` with a
-   chance in proportion to its size, so a reroll of the rooms moves Sites among the World's
-   Groups (design question 2).
+   stage SHALL take points Group by Group, each next Group drawn from `rooms_seed` uniformly
+   from those left, so a reroll of the rooms moves Sites among the World's Groups (design
+   question 2). *(Revised 2026-11-28, [step 35 task 11](../zone-generator-outdoor-area/tasks.md):
+   the first wording, a chance in proportion to its size, counted stock's size mix twice, since
+   the points' Group sizes (Req 2.3) already carry it; at step 35's zone sizes the share of
+   Sites within 300 u rose to 0.67-0.68 from large up; [step 35 decision 9](../zone-generator-outdoor-area/archive.md).)*
 5. The recipes' own `spacing` SHALL be retired: Groups set the spacing (design question 5).
 6. Everything a Site does inside its ground (arrangement, Site_Clear, POIs, drops) SHALL be
    step 10's.

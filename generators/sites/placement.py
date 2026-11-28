@@ -849,15 +849,16 @@ def usable_points(points: Sequence[Any], rules: SiteRules,
 
 
 def _group_order(usable: Sequence[Any], rng: random.Random) -> List[Any]:
-    """The usable points Group by Group: each next Group drawn with a chance in proportion to
-    its usable size (Req 3.4), its points in rank order."""
+    """The usable points Group by Group: each next Group drawn uniformly from those left (Req
+    3.4, revised by step 35 task 11: the points' Group sizes already carry stock's mix, Req 2.3,
+    so weighting by size counted it twice), its points in rank order."""
     groups: Dict[int, List[Any]] = {}
     for p in sorted(usable, key=lambda p: int(p.ground["rank"])):
         groups.setdefault(int(p.ground["group"]), []).append(p)
     order: List[Any] = []
     while groups:
         names = sorted(groups)
-        g = rng.choices(names, weights=[len(groups[n]) for n in names])[0]
+        g = names[rng.randrange(len(names))]
         order.extend(groups.pop(g))
     return order
 

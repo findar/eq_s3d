@@ -40,13 +40,13 @@ STEP9 = {
 # on the World's points) and task 16 (the kind first, then the point). All three recaptured by
 # step 35 task 2 (the lava patch is drawn only for a lava theme).
 STEP10 = {
-    ("wild", 1955208177, "normal"): "79617fb68375f0bb03169bc9a130fc196cd6000ab36ee76d78a164bcea11c7e3",
-    ("wild", 31337, "dense"): "dc8591b0b98b705572dcb0dd459e64746a122828e1cbb43a1bf1c857466d86b9",
+    ("wild", 1955208177, "normal"): "7dad4c0a8a132f4323b63f02faff72597951b086419329255291f4e6198d6898",
+    ("wild", 31337, "dense"): "f61074d0a46d2f42e0f35c6fb13678fab5acb7382311ac4826beaa6d4be31f74",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
-    # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts).
-    ("od", 1001, "dense"): "120deda93c5dcdfcb89425652bc976534e33b13b2e054b0bacec19b943d11494",
+    # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts, the Group order uniform).
+    ("od", 1001, "dense"): "6a35694cf7f98cb2b2ec749c17e3b9f6a8898cece11e9dbb1824f2aa2e67d014",
 }
 
 
