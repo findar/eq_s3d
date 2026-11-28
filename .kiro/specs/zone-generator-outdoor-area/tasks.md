@@ -62,7 +62,7 @@ land (both touch the layout or the defaults this builds on).
 
 - [ ] 8. Acceptance section
   - Card: [cards/08-acceptance.md](cards/08-acceptance.md)
-  - Type: agent · Size: S · Depends: 7
+  - Type: agent · Size: S · Depends: 7, 13
   - Owns: docs/ACCEPTANCE.md (or its split, if the docs refactor landed)
 
 - [ ] 9. HUMAN: look
@@ -73,3 +73,9 @@ land (both touch the layout or the defaults this builds on).
   - Card: [cards/10-close.md](cards/10-close.md)
   - Type: agent · Size: S · Depends: 9 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-2, P-7, P-8, P-9 plans and open items), .kiro/specs/zone-generator-outdoor-area/
+
+- [ ] 13. The dungeon sits by its Mouth
+  - Card: [cards/13-short-tunnel.md](cards/13-short-tunnel.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: generators/outdoor_dungeon.py (where the layout sits in the Envelope), tests/test_outdoor_dungeon*.py, tests/goldens/ (outdoor-dungeon goldens only, reviewed)
+  - Reqs: 5, 7
