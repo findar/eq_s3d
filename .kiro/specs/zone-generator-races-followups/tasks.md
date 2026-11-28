@@ -35,11 +35,11 @@ task here. **Never tick a `Type: human` task.**
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/ACCEPTANCE.md
 
-- [ ] 5. HUMAN: look
+- [x] 5. HUMAN: look
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Depends: 4
 
-- [ ] 6. Close step 32
+- [x] 6. Close step 32
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 5 · Where: MAIN checkout
   - Owns: ROADMAP.md, .kiro/specs/zone-generator-races-followups/, .kiro/specs/zone-generator/

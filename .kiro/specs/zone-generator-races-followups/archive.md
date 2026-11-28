@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Intruder Districts seated against their host (rigid move); stair breaches between Levels in raced zones; pairs at 2+ links 68.2% -> 91.7% | `1edd2f4`, `861ffd3`, `928db52`, `bb01575` |
+| 2 | The stock-model cache keyed by actor, not mesh: a zone builds the same alone or after others | `6781622`, `0eeec16`, `eb4ef08` |
+| 3 | `CorridorSpec.drop_return`, set only once every other link of the pair is an accepted drop; the map marks returns from it; District labels clear the legend | `a8efa1e`, `f571fb9`, `0f0097e` |
+| 4 | Acceptance section, five cases built through the server | `3586c88`, `fbbb50b` |
+| 5 | The user's look: "All passed"; long stairs filed as P-7-38 | — |
 
 ## Decisions
 
@@ -24,6 +29,8 @@
    Graph to 0.35): Graph 12/12, classic 11/12 of its pairs at 2+ links.
 
 ## Follow-ups
+- No zone with a District race drew a return at the default drop chance (630 zones searched); returns are rare once intruders are seated.
+- Long stairs: one landing per stair, so big climbs are one long flight (the user at the look; [P-7-38](../../../docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - Stair breaches are held to zones with a District race (task 1) only to keep race-less zones
   byte-identical; race-less dramatic Graph intrusions would gain breaches the same way (a named change).
 - Prompt seed 2024 still joins the goblins by its Threshold alone (nearest pair 221 u, bound 158 u, no

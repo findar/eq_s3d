@@ -1,6 +1,6 @@
 # Requirements — zone-generator-races-followups (roadmap step 32)
 
-> **STATUS: roadmap step 32, ready.** Drafted 2026-11-27 at master `fbfe1a9`, the lead's pick on
+> **STATUS: roadmap step 32, DONE 2026-11-28 (master `690badf` + close; look passed).** Drafted 2026-11-27 at master `fbfe1a9`, the lead's pick on
 > the user's "You pick" after the step 31 close. Task index: `tasks.md` (card format).
 > Decisions: `archive.md`.
 
