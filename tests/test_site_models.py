@@ -167,3 +167,12 @@ def test_a_lone_lean_to_cuts_no_ground_off(variant):
             rep = check_footprints(ground, [Placed("m", "m", m.ter, ox, oy, 0.0, yaw)])
             cuts += [(seed, round(yaw, 2), str(f)) for f in rep.failures if f.kind == "footprint_cut"]
     assert not cuts, cuts
+
+
+@pytest.mark.parametrize("seed", [9, 117, 122, 146, 189, 268, 1296288302])
+def test_a_canvas_tent_encloses_no_ground(seed):
+    """Step 35 task 11: with its poles 0.4 u out from the gables, the hull of a canvas tent's
+    band held a sliver of free ground by each gable, which the gate read as an interior with a
+    1.8 u way in (these model seeds; 1296288302 is wilderness 1024's at Dense, unset Size)."""
+    got = measure_opening(collidable_triangles(structure_model("tent", "canvas", "timber_thatch", seed).ter))
+    assert not got.enterable

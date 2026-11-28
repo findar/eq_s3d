@@ -444,7 +444,10 @@ def _tent_canvas(m: _Mesh, rng: np.random.Generator) -> Built:
                                [x, -w, side]]))
     m.loft(rings, "tent")
     m.beam((-hl - 1.8, 0, ridge + 0.3), (hl + 1.8, 0, ridge + 0.3), 0.45, "wood", flags=FLAG_PASSABLE)
-    for x in (-hl - 0.4, hl + 0.4):
+    # The poles stand in the gables, not 0.4 u out: out there the hull of the band from gable
+    # to pole held a sliver of free ground the gate read as an interior with a 1.8 u way in
+    # (6 in 300 model seeds; step 35 task 11).
+    for x in (-hl, hl):
         m.beam((x, 0, -sink), (x, 0, ridge + 1.8), 0.45, "wood")
     # The door flap, tied back on the front gable.
     m.sheet([(hl + 0.25, -0.6, 0.0), (hl + 0.25, 4.2, 0.0), (hl + 0.25, 0.6, ridge - 3.0)], "tent")

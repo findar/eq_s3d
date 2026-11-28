@@ -46,7 +46,7 @@ STEP10 = {
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
     # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts, the Group order uniform, whole Groups).
-    ("od", 1001, "dense"): "6a35694cf7f98cb2b2ec749c17e3b9f6a8898cece11e9dbb1824f2aa2e67d014",
+    ("od", 1001, "dense"): "d7d6d3cca2158868e97c004432630d5ca60f9361a3437bbd83a15da7c4ae6596",
 }
 
 

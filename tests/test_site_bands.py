@@ -37,6 +37,13 @@ The gate's first-try rate (build, then the pipeline's ``bowl_report`` on the TER
 holds at Normal and Dense, and a build stays within step 9's time (Sites none) plus 5 s.
 
 The sweep is marked slow; ``test_a_build_reads_back_as_its_sites`` is the fast check.
+
+Step 35 task 11: zones are built at the extent a plan with no Size draws (4000-13760 u, about
+15 Sites a zone at Normal; step 10's 1-3 Sites a zone above was the old 2400 u default), and
+``test_sites_cluster_at_every_size`` checks each Size on placement alone, single Groups
+included (``SINGLES``). R pooled is asserted at unset and from medium up, not at small (archive
+decision 10, ``R_SIZES``): with about 4 Groups a zone, uncorrected Clark-Evans R isn't a valid
+measure (stock's own small zones read 1.09).
 """
 
 import os
@@ -45,6 +52,7 @@ import tempfile
 import time
 from pathlib import Path
 from statistics import median
+from typing import Optional
 
 import numpy as np
 import pytest
@@ -62,6 +70,7 @@ from generators import stages  # noqa: E402
 from generators.sites.rules import STRUCTURE_KINDS, load_sites  # noqa: E402
 from generators.world import world_of  # noqa: E402
 import generators.wilderness.build as wb  # noqa: E402
+from generators.wilderness.matrix import SIZES, draw_zone_extent  # noqa: E402
 from site_survey import (NOT_STRUCTURE, PLAN_CELL, Ground, _samples, cluster,  # noqa: E402
                          site_measures)
 
@@ -84,7 +93,23 @@ GROUPS = load_sites().biomes[BIOME].groups
 
 EQ =Path(os.environ.get("EQ_PATH", r"F:\everquest_rof2"))
 
-SEEDS = range(1000, 1040)
+#: Built zones, at the Size a plan with none draws (step 35 task 6: 4000-13760 u, about 15
+#: Sites a zone at Normal). 80 seeds: placement-only 40-seed pools of R swing 0.82-0.90 at
+#: unset, as wide as the 0.09 margin to the band's top; 80 halves it (step 35 task 11).
+SEEDS = range(1000, 1080)
+#: Placement-only seeds per Size (``test_sites_cluster_at_every_size``): 40-seed pools of R
+#: swing 0.79-0.86 (medium), 0.73-0.85 (large), 0.78-0.82 (huge); 160 keeps that well under
+#: each Size's margin. Within 300 u swings 0.39-0.55 at small, so it needs the 160 too.
+SIZE_SEEDS = range(1000, 1160)
+#: Sizes whose Normal R pooled is asserted (step 35 archive decision 10): at small (about 4
+#: Groups a zone) uncorrected Clark-Evans R isn't a valid measure. Built small reads 1.006
+#: (40-seed pools 0.94-1.11, wider than the gap to the band's top) and stock's own small open
+#: zones 1.09 (all biomes); small's R is printed, not asserted. "" is unset (a plan's default).
+R_SIZES = ("", "medium", "large", "huge")
+#: Single Groups (Sites within the Group gap of no other), as a share of the Groups the Sites
+#: form: stock plains 0.69 over 58 Groups (design finding 1), so 0.69 +- twice its binomial
+#: standard error (0.06).
+SINGLES = (0.57, 0.81)
 
 #: Our Structure kinds as the survey names stock models (``site_survey.STRUCTURES``).
 SURVEY_KIND = {"fire_ring": "fire", "tent": "tent", "lean_to": "lean-to", "hut": "hut",
@@ -135,24 +160,27 @@ def _ground(ter, zon: ZonFile) -> Ground:
                   cells, np.zeros(len(cells), np.int64), wet)
 
 
-def _spec(seed: int, sites: str):
-    spec = wb.wilderness_spec(f"b{seed}", seed)
+def _spec(seed: int, sites: str, size: Optional[str] = ""):
+    """The wilderness of ``seed`` at ``sites``, its extent drawn for ``size`` as a plan's is
+    ("" unset); ``None`` keeps the old 2400 u default (the time check's)."""
+    zone_size = None if size is None else draw_zone_extent(size, seed)
+    spec = wb.wilderness_spec(f"b{seed}", seed, zone_size=zone_size)
     spec.sites = sites
     return spec
 
 
-def _zones(shared, sites: str, seeds) -> list:
+def _zones(shared, sites: str, seeds, size: Optional[str] = "") -> list:
     """The zones of ``seeds`` at ``sites``, each built once per session whichever worker
     asks first (``conftest.SharedResults``): the band and first-try tests share the Normal
     builds. Claimed from the far end, so two tests that start together meet in the middle."""
-    keys = [("site_bands", s, sites) for s in seeds][::-1]
+    keys = [("site_bands", s, sites, size) for s in seeds][::-1]
     return shared.get_many(keys, _make_zone)[::-1]
 
 
 def _make_zone(key: tuple) -> dict:
     """Build, read the archive back, gate it as the pipeline does, and measure its Sites."""
-    _tag, seed, sites = key
-    spec = _spec(seed, sites)
+    _tag, seed, sites, size = key
+    spec = _spec(seed, sites, size)
     with tempfile.TemporaryDirectory() as tmp:
         r = ZoneBuilder(spec).build(output_dir=Path(tmp), write_glb=False)
         ter, _ = load_ter_from_eqg(r.eqg_path)
@@ -166,14 +194,28 @@ def _make_zone(key: tuple) -> dict:
     m = site_measures(sites_, _ground(ter, zon), np.zeros((0, 2)), np.zeros((0, 2)))
     placed = wb.sites_for(spec, ter).placement.sites
     return {"gate": gate, "m": m, "placed": len(placed),
+            "xy": np.array([s.centre for s in sites_ if s.structures]).reshape(-1, 2),
             "placed_structs": sorted(len(s.structures) for s in placed),
             "kinds": {o[4] for o in objs if o[3].lower().startswith("site_")}}
 
 
+@pytest.mark.gate
+@pytest.mark.slow
+@pytest.mark.parametrize("sites", ("none", "normal", "dense"))
+@pytest.mark.parametrize("first", range(SEEDS.start, SEEDS.stop, 5))
+def test_built_zones(shared_results, first, sites):
+    """Five seeds of the built sweep at ``sites`` (a test each, so the drawn-Size builds spread
+    over the workers; the band and first-try tests below read them): each builds and gates."""
+    zones = _zones(shared_results, sites, range(first, first + 5))
+    assert all("gate" in z for z in zones)
+
+
 def test_a_build_reads_back_as_its_sites(shared_results):
     """The fast check: one Normal build's shipped Structures read back through the survey's
-    code as the Sites placement made (every one a Structure, none merged or split)."""
-    z = _zones(shared_results, "normal", [1000])[0]
+    code as the Sites placement made (every one a Structure, none merged or split). At the old
+    2400 u default: at its drawn Size seed 1000 holds 25 Sites and reads back as 27 (the
+    survey's 100 u linkage splits two; P9 prints the seeds that split)."""
+    z = _zones(shared_results, "normal", [1000], None)[0]
     assert z["kinds"] and not z["kinds"] & NOT_STRUCTURE, z["kinds"]
     m = z["m"]
     assert m["sites"] == z["placed"] >= 1
@@ -198,9 +240,25 @@ def clustering(zones) -> dict:
             "nn_p10": float(np.percentile(nn, 10)), "n": len(nn)}
 
 
-def _targets(c: dict, label: str) -> list:
+def singles(xys) -> float:
+    """The share of single Groups among the Groups the Sites of ``xys`` (each a zone's Site
+    centres) form, single linkage at the Group gap."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    sizes = []
+    for xy in xys:
+        xy = np.asarray(xy).reshape(-1, 2)
+        if not len(xy):
+            continue
+        pairs = cKDTree(xy).query_pairs(GROUPS.gap, output_type="ndarray").reshape(-1, 2)
+        m = coo_matrix((np.ones(len(pairs)), (pairs[:, 0], pairs[:, 1])), shape=(len(xy), len(xy)))
+        sizes += np.bincount(connected_components(m, directed=False)[1]).tolist()
+    return float(np.mean(np.asarray(sizes) == 1))
+
+
+def _targets(c: dict, label: str, r: bool = True) -> list:
     """The biome's three clustering targets on ``clustering``'s measures, failures named."""
-    return [b for b in (_band(f"{label} R pooled", c["r"], GROUPS.target_r),
+    return [b for b in (_band(f"{label} R pooled", c["r"], GROUPS.target_r) if r else None,
                         _band(f"{label} share within {GROUPS.gap:.0f} u", c["in_gap"], GROUPS.target_in_gap),
                         _band(f"{label} NN p10", c["nn_p10"], GROUPS.target_nn_p10)) if b]
 
@@ -215,28 +273,74 @@ def _grouped(c: dict, label: str) -> list:
     return bad
 
 
-def _placed(seed: int, control: str):
-    """``seed``'s wilderness Sites from its World and the Sites stage alone (no TER, build or
-    gate): ``(sites, the reached ground's area, nearest-Site distances)``."""
-    spec = wb.wilderness_spec(f"b{seed}", seed)
-    world = world_of(spec)
-    p = stages.attach_sites(world, world.socket("ground"), stages.rooms_seed(seed, None),
-                            biome=BIOME, control=control).sites
-    xy = np.array([(s.x, s.y) for s in p.sites]).reshape(-1, 2)
-    nn = cKDTree(xy).query(xy, k=2)[0][:, 1] if len(xy) >= 2 else np.zeros(0)
-    return len(xy), p.walkable_area, nn
+def _placed(seed: int, controls=("normal",), size: str = "") -> dict:
+    """``seed``'s wilderness Sites at ``size`` from its World and the Sites stage alone (no
+    TER, build or gate), per control: ``(sites, the reached ground's area, nearest-Site
+    distances, Site centres)``."""
+    world = world_of(_spec(seed, "normal", size))
+    out = {}
+    for control in controls:
+        p = stages.attach_sites(world, world.socket("ground"), stages.rooms_seed(seed, None),
+                                biome=BIOME, control=control).sites
+        xy = np.array([(s.x, s.y) for s in p.sites]).reshape(-1, 2)
+        nn = cKDTree(xy).query(xy, k=2)[0][:, 1] if len(xy) >= 2 else np.zeros(0)
+        out[control] = (len(xy), p.walkable_area, nn, xy)
+    return out
 
 
-@pytest.mark.xfail(strict=False, reason="step 35 task 11: Normal R pooled is seed noise "
-                                        "(master 0.84-1.14 per 40 seeds)")
+def _placed_key(key: tuple):
+    _tag, size, seed = key
+    return _placed(seed, ("normal",), size)["normal"]
+
+
+#: The fast check's seeds: 40 at the unset Size (R pooled 0.86, 40-seed pools 0.82-0.90).
+FAST_SEEDS = range(1000, 1040)
+
+
 def test_points_cluster_on_worlds_alone():
-    """Req 4.4: placement only, seeds 1000-1039: Normal inside the biome's clustering targets,
-    Dense still grouped (archive decision 11)."""
-    got = {c: clustering([_placed(s, c) for s in SEEDS]) for c in ("normal", "dense")}
+    """Req 4.4: placement only, seeds 1000-1039 at the unset Size: Normal inside the biome's
+    clustering targets, Dense still grouped (archive decision 11)."""
+    zones = [_placed(s, ("normal", "dense")) for s in FAST_SEEDS]
+    got = {c: clustering([z[c][:3] for z in zones]) for c in ("normal", "dense")}
     print("\nplacement only: " + "; ".join(
         f"{c} R pooled {m['r']:.2f}, within {GROUPS.gap:.0f} u {m['in_gap']:.0%}, NN p10 "
         f"{m['nn_p10']:.0f} ({m['n']} Sites)" for c, m in got.items()))
     bad = _targets(got["normal"], "Normal") + _grouped(got["dense"], "Dense")
+    assert not bad, bad
+
+
+_SIZE_CHUNKS = [(size, k) for size in SIZES for k in range(SIZE_SEEDS.start, SIZE_SEEDS.stop, 20)]
+
+
+def _size_zones(shared, size: str, seeds=SIZE_SEEDS) -> list:
+    keys = [("site_size", size, s) for s in seeds][::-1]
+    return shared.get_many(keys, _placed_key)[::-1]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("size, first", _SIZE_CHUNKS)
+def test_size_zones_place(shared_results, size, first):
+    """One 20-seed piece of ``test_sites_cluster_at_every_size``'s sweep (a test each, so the
+    huge Worlds spread over the workers): every zone holds Sites."""
+    zones = _size_zones(shared_results, size, range(first, first + 20))
+    assert all(z[0] >= 1 for z in zones)
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("size", SIZES)
+def test_sites_cluster_at_every_size(shared_results, size):
+    """Step 35 task 11, placement only, Normal, seeds 1000-1159 at each Size: the share within
+    the Group gap, NN p10, Sites per 1e6 u^2 (pooled) and single Groups inside their bands;
+    R pooled too from medium up (archive decision 10: small's is printed, not asserted)."""
+    zones = _size_zones(shared_results, size)
+    c = clustering([z[:3] for z in zones])
+    per = sum(z[0] for z in zones) / (sum(z[1] for z in zones) / 1e6)
+    one = singles([z[3] for z in zones])
+    print(f"\n{size}: {c['n']} Sites, R pooled {c['r']:.3f}, within {GROUPS.gap:.0f} u "
+          f"{c['in_gap']:.3f}, NN p10 {c['nn_p10']:.0f}, Sites/1e6 {per:.3f}, singles {one:.3f}")
+    bad = _targets(c, size, r=size in R_SIZES) + [b for b in (
+        _band(f"{size} Sites per 1e6 u^2, pooled", per, PER_AREA),
+        _band(f"{size} single Groups", one, SINGLES)) if b]
     assert not bad, bad
 
 
@@ -343,9 +447,9 @@ def test_p9_normal_zones_measure_inside_the_stock_bands(shared_results):
                        _band("Structures per Site, zone p50", median(p50), STRUCTS_P50),
                        _band("Structures per Site, zone p90", median(p90), STRUCTS_P90))
            if b] + _targets(c, "Normal")
-    # Only the clustering check is step 35 task 11's; every other band stays strict.
-    if bad and all(b.startswith("Normal R pooled") for b in bad):
-        pytest.xfail(f"step 35 task 11: Normal R pooled is seed noise ({bad[0]})")
+    one = singles([z["xy"] for z in built])
+    print(f"single Groups {one:.3f}")
+    bad += [b for b in (_band("single Groups", one, SINGLES),) if b]
     assert not bad, bad
 
 
@@ -382,7 +486,7 @@ def _timed(seed: int, sites: str, out: Path) -> float:
     """A cold wilderness build (EQG and GLB) and its gate, in CPU time."""
     for f in (wb._landscape, wb._sites, wb._vegetation):
         f.cache_clear()
-    spec = _spec(seed, sites)
+    spec = _spec(seed, sites, None)
     t0 = time.process_time()
     r = ZoneBuilder(spec).build(output_dir=out, write_glb=True)
     ter, _ = load_ter_from_eqg(r.eqg_path)
