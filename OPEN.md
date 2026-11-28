@@ -228,6 +228,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-26](docs/pillars/P-7-engaging/OPEN.md#p-7-26) | Fortress's bigger median room; an outdoor dungeon's lost stair | open | [step 27 archive](.kiro/specs/zone-generator-random-placement/archive.md) |
 | [P-7-27](docs/pillars/P-7-engaging/OPEN.md#p-7-27) | Cave stairs, flat quality fails 5.0%, entrance clump in a row | open | [step 29 archive](.kiro/specs/zone-generator-cave-clumps/archive.md) |
 | [P-7-28](docs/pillars/P-7-engaging/OPEN.md#p-7-28) | Outdoor halls stop at ~1.6× | parked | [step 30 archive](.kiro/specs/zone-generator-hall-length/archive.md) |
+| [P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38) | Vertical travel: rests on long stairs, other stair and ramp types, water columns | open | the user, 2026-11-28 (step 32 look) |
 | [P-7-29](docs/pillars/P-7-engaging/OPEN.md#p-7-29) | Site weights vs a stock kind survey | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
 | [P-7-30](docs/pillars/P-7-engaging/OPEN.md#p-7-30) | Outdoor-dungeon points favour small recipes | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31) | Dense gathers less than Normal | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
