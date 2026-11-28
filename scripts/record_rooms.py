@@ -78,10 +78,12 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "gnoll"}},
     {"name": "wilderness_centaur", "seed": 120,
      "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "centaur"}},
-    # Farmsteads are human only; seed 176 gives three at Sites normal, with ruins and a hut (139
-    # did at dense until the Size drew bigger zones, step 35 task 6; 127 until the lava patch
-    # went themed, task 2). The wilderness recordings are at normal so the corpus stays small.
-    {"name": "wilderness_farmstead", "seed": 176,
+    # Farmsteads are human only; seed 185 gives one at Sites normal, with the corpus's only
+    # watchtower, huts, a ruin and a shrine (176
+    # did until the Sites took whole Groups in a uniform order, step 35 task 11; 139 at dense
+    # until the Size drew bigger zones, task 6; 127 until the lava patch went themed, task 2).
+    # The wilderness recordings are at normal so the corpus stays small.
+    {"name": "wilderness_farmstead", "seed": 185,
      "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "human"}},
     # The cave Purpose (step 21): graph layout, the only one that draws its rough walls; seed 125
     # holds a cave mouth, the cavern hub, a crystal grotto and grottos.

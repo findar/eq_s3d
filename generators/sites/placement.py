@@ -849,17 +849,48 @@ def usable_points(points: Sequence[Any], rules: SiteRules,
 
 
 def _group_order(usable: Sequence[Any], rng: random.Random) -> List[Any]:
-    """The usable points Group by Group: each next Group drawn with a chance in proportion to
-    its usable size (Req 3.4), its points in rank order."""
+    """The usable points Group by Group: each next Group drawn uniformly from those left (Req
+    3.4, revised by step 35 task 11: the points' Group sizes already carry stock's mix, Req 2.3,
+    so weighting by size counted it twice), its points in rank order."""
     groups: Dict[int, List[Any]] = {}
     for p in sorted(usable, key=lambda p: int(p.ground["rank"])):
         groups.setdefault(int(p.ground["group"]), []).append(p)
     order: List[Any] = []
     while groups:
         names = sorted(groups)
-        g = rng.choices(names, weights=[len(groups[n]) for n in names])[0]
+        g = names[rng.randrange(len(names))]
         order.extend(groups.pop(g))
     return order
+
+
+def _whole_groups(order: Sequence[Any], target: int) -> Tuple[List[Any], int]:
+    """The Groups of ``order`` (usable points, Group by Group) the Sites take whole (step 35
+    task 11), and how many Sites to try. Each Group in turn is taken while the count stays at
+    or under ``target``; one that would pass it is taken when that leaves the count nearer
+    ``target`` than leaving it out does (taken on a tie), else passed over for the next. So
+    no Group is cut short where the target is met: a cut Group read as singles, and at small
+    zones (about 5 Sites) put them at 0.80 of the Groups against stock's 0.69. When every
+    Group is taken and the count is still short, ``target`` Sites are tried (the rest drop,
+    as before)."""
+    groups: List[List[Any]] = []
+    for p in order:
+        if groups and int(groups[-1][0].ground["group"]) == int(p.ground["group"]):
+            groups[-1].append(p)
+        else:
+            groups.append([p])
+    taken: List[Any] = []
+    passed = False
+    for g in groups:
+        if len(taken) >= target:
+            break
+        n = len(taken) + len(g)
+        if n <= target or n - target <= target - len(taken):
+            taken.extend(g)
+        else:
+            passed = True
+    if not passed and len(taken) < target:
+        return taken, target
+    return taken, len(taken)
 
 
 def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: str,
@@ -870,7 +901,8 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
     The ``SITES_SALT`` stream draws, after the target, in this order (every Site build's bytes
     depend on it):
 
-    1. the Group order: one draw per Group with a usable point (:func:`_group_order`);
+    1. the Group order: one draw per Group with a usable point (:func:`_group_order`); the
+       Groups the Sites take whole, and so ``out.target``, follow from it (:func:`_whole_groups`);
     2. then per Site tried: its Inhabitant; the kind, by the biome's and Inhabitant's weights
        alone, among the kinds with a weight that fit some point left (a redraw, the kind that
        found no point left out, each time the drawn kind's points all lack a way in); then,
@@ -890,7 +922,8 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
     for p in points:
         if p.kind != "site":
             raise ValueError(f"Socket {p.id!r} ({p.kind}) is not a point Site Socket")
-    left = list(_group_order(usable_points(points, rules, keep_clear), rng))
+    left, out.target = _whole_groups(_group_order(usable_points(points, rules, keep_clear), rng),
+                                     out.target)
     grounds: List[ClearShape] = []      # earlier Sites' ground and margin
     ways: List[ClearShape] = []         # earlier Sites' ways in, beyond their margin
 

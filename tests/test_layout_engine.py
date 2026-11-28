@@ -69,11 +69,13 @@ _GOLDENS = {
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
     # and task 16 (the kind first, then the point), and by step 35 task 2 (the lava patch
     # is drawn only for a lava theme), and by step 35 task 6 (the area's extent from the plan's
-    # Size: unset, seed 4 draws 9750 u square where it was 2400).
+    # Size: unset, seed 4 draws 9750 u square where it was 2400), and by step 35 task 11 (a
+    # Group's first point from the ground still clear of every Group; lean-to plank posts;
+    # the Group order uniform; whole Groups).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "c86a4127c307d76cebf0516cf78a862270d503972b3f6bc28fcf7dc2bf922da1"),
+        "64ee693703c18d0f8a2fc87271c97162e7b9ab2bdc31c467f7137bc60236f1eb"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -84,12 +86,13 @@ _GOLDENS = {
     # wide, flaring Mouth, in width and height: the Entrance records it, its floor 4.3 u lower;
     # rooms unchanged), and by step 35 task 12 (seed 3's host draws a scarp: the way in is
     # a cliff opening), and by step 35 task 6 (the zone from the plan's Size: unset, seed 3
-    # draws 1800 x 1200 u where it was 1200 square).
+    # draws 1800 x 1200 u where it was 1200 square), and by step 35 task 11 (the Sites' Group
+    # order uniform, whole Groups; lean-to plank posts: the .eqg only).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "98f205d9aceb1f98ad97e0134e0c7cea2aba9cddb183f8c5032f074cdef98a1b",
-        "b71581baae7fb0c2d22a832b01112856227caec7a764a27cdc01fcb5b99fdced"),
+        "13e45dfa66f37ffe83aca50379d7b8a4f42d1a7e133470d1e5e7e5176d932074"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -98,7 +101,7 @@ _GOLDENS = {
 # don't move.
 WITH_INSTALL = {
     "temple_locks": "6642a351b56a4d0e433b9c2d4a44fcb9f969823625f51a7a9e71721c8ed8b21f",
-    "outdoor_dungeon": "53bf65440a696c6372c547a23c7271049c337a2d70d2bf29435e82148d9dd7b9",
+    "outdoor_dungeon": "bef3bd62481ae58926430bd01880d003f1d1f2ca794ccf32a897fe9838538b90",
 }
 
 

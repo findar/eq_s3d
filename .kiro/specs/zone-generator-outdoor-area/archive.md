@@ -65,6 +65,17 @@
      still in matrix units, so a World given an explicit size keeps its bytes.
    - The gate shares one walk surface between `check_bowl` and the Footprint checks.
 
+9. **The Sites' Group order is uniform** (task 11, the lead). Placement drew the next Group in proportion to
+   its size (site-sockets Req 3.4) while the points already draw Group sizes in stock's shares (Req 2.3), which
+   counted the size mix twice: at task 6's zone sizes the share of Sites within 300 u reached 0.67-0.68 from
+   large up (band 0.33-0.65) and single Groups fell to 0.54 (stock 0.69). Now uniform; Req 3.4 is revised.
+
+10. **Small zones' Site R is not asserted** (task 11, the lead). Uncorrected Clark-Evans R isn't a valid measure
+    at about 4 Groups a zone: built small (Normal, seeds 1000-1159) reads 1.006 with 40-seed pools 0.94-1.11,
+    wider than the gap to the band's 0.95 top, and stock's own small open zones (4000-4800 u, all biomes) read
+    1.09. `test_site_bands` asserts R at unset, medium, large and huge, and the share within 300 u, NN p10,
+    density and single Groups at every Size; small's R is printed. No per-Size band: one band, one exemption.
+
 ## Follow-ups
 - Giant and dragon cliff openings are squat (200-300 u wide, 65-86 u tall, height/width ~0.3 vs stock p10 0.48):
   the scarp's ~110 u face caps them. A scarp scaled to the race's Mouth would fix it (task 12).

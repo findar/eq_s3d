@@ -289,9 +289,9 @@ The targets ride with the biome so the band test reads them; a later biome (fore
    Normal or Dense, at least 1 (question 4).
 2. **Usable points**: drop each point whose smallest-outer disc meets a `keep_clear` shape on
    the `ground` Socket (Req 3.3). The rest keep their Groups.
-3. **Group order**: draw the next Group with a chance in proportion to its usable size (Req
-   3.4, finding 2), take its points in rank order, then draw the next, until the target is met
-   or no point is left.
+3. **Group order**: draw the next Group uniformly from those left (Req 3.4 as revised by step
+   35 task 11; the points' Group sizes already carry stock's mix), take its points in rank
+   order, then draw the next, until the target is met or no point is left.
 4. **At each point**: draw the Inhabitant as now. Fitting kinds: `free[recipe.slope] >=
    radius + margin`, and the disc keeps `CLEAR_WIDTH` from every earlier Site's ground and
    margin. Draw the kind by `weight * (1 + likes)`, where `likes` is today's `_likes_score`

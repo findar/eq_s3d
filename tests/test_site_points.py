@@ -122,16 +122,23 @@ def test_p3_points_come_in_groups_within_gap_and_spacing(case):
     _check_p3(*case)
 
 
-#: Recorded Worlds whose points fall short since the lava patch went themed (step 35 task 2):
-#: a new Group's random start search misses the last gaps (9 of 10, 10 of 12).
-SHORT = {"wilderness_plains", "wilderness_river"}
-
-
-def test_enough_points_for_dense_twice_over(case, request):
-    if request.node.callspec.params["case"] in SHORT:
-        request.applymarker(pytest.mark.xfail(
-            strict=False, reason="step 35 task 11: the Group start search misses the last gaps"))
+def test_enough_points_for_dense_twice_over(case):
     _check_count(*case)
+
+
+def test_groups_start_on_any_gap_left():
+    """Step 35 task 11: a Group's first point is drawn from the ground still clear of every
+    Group, so a nearly packed zone still gets its count (192 random starts left seeds 1 and 3
+    one or two short)."""
+    short = []
+    for seed in range(1000, 1100):
+        world = world_for("wilderness", seed)
+        t = _terrain(world.terrain, world.spawn[:2], ())
+        want = pts.offer_count(RULES, world.recipe["biome"], float(t.reached.sum()) * t.ground.res ** 2)
+        got = sum(1 for s in world.sockets if s.kind == "site")
+        if got != want:
+            short.append((seed, got, want))
+    assert not short, short
 
 
 def test_fresh_landscapes_hold_p2_p3_and_the_count(fresh):

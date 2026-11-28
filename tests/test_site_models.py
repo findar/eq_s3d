@@ -143,3 +143,36 @@ def test_every_rules_structure_and_variant_has_a_model_and_its_size_holds_them()
         assert max(b.radius for b in built) <= st_.radius, kind
         top = max(b.height for b in built)
         assert top <= st_.height <= top + 2.0, kind
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("variant", VARIANTS["lean_to"])
+def test_a_lone_lean_to_cuts_no_ground_off(variant):
+    """Step 35 task 11: a lean-to's posts stood at the roof's front edge, leaving a free sliver
+    1-1.5 u wide between their Footprint and the roof's, which the gate's 2 u raster read as
+    ground cut off from Spawn (4 of 192 placements on flat ground; large seed 1002 at Dense).
+    Over a sweep of model seeds, yaws and sub-pixel offsets, the gate finds no cut."""
+    import math
+
+    from analyzer.footprints import Placed, check_footprints, flat_raster
+    rng = np.random.default_rng(11)
+    cuts = []
+    for seed in range(6):
+        m = structure_model("lean_to", variant, "hide_canvas", seed)
+        r = m.radius + 26
+        for k in range(16):
+            yaw = 2 * math.pi * k / 16 + rng.uniform(0, 0.1)
+            ox, oy = rng.uniform(0, 2, 2)
+            ground = flat_raster(-r, -r, r, r, 2.0)
+            rep = check_footprints(ground, [Placed("m", "m", m.ter, ox, oy, 0.0, yaw)])
+            cuts += [(seed, round(yaw, 2), str(f)) for f in rep.failures if f.kind == "footprint_cut"]
+    assert not cuts, cuts
+
+
+@pytest.mark.parametrize("seed", [9, 117, 122, 146, 189, 268, 1296288302])
+def test_a_canvas_tent_encloses_no_ground(seed):
+    """Step 35 task 11: with its poles 0.4 u out from the gables, the hull of a canvas tent's
+    band held a sliver of free ground by each gable, which the gate read as an interior with a
+    1.8 u way in (these model seeds; 1296288302 is wilderness 1024's at Dense, unset Size)."""
+    got = measure_opening(collidable_triangles(structure_model("tent", "canvas", "timber_thatch", seed).ter))
+    assert not got.enterable

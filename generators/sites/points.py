@@ -13,11 +13,15 @@ trees' never move. In five steps:
    distances. Per slope a recipe uses, the eligible mask at that slope.
 2. **How many**: ``n_offer = max(2 * dense_top, MIN_OFFER)``, ``dense_top`` the Dense
    control's largest target on this ground (the biome's band, never the Sites control).
-3. **Groups**: a size drawn from the biome's shares; its first point a uniform spot on
-   eligible ground where some recipe fits, ``spacing`` from every other Group's points;
-   each further point a ``within`` distance from a point of its Group, no nearer than
-   ``within``'s low to any of them. Every point's smallest-outer disc keeps ``CLEAR_WIDTH``
-   from every other's. A point not placed in ``TRIES`` tries ends its Group.
+3. **Groups**: a size drawn from the biome's shares; its first point drawn from the ground
+   still clear of every Group: a uniform quad among those where some recipe could fit whose
+   centre is not within ``spacing`` (less half the quad's diagonal) of another Group's point,
+   then a uniform spot in it; a quad whose spot fails is not tried again (points only add
+   constraints), so the search ends only when no such quad is left (step 35 task 11: 192
+   random tries over the whole zone missed the last gaps). Each further point a ``within``
+   distance from a point of its Group, no nearer than ``within``'s low to any of them. Every
+   point's smallest-outer disc keeps ``CLEAR_WIDTH`` from every other's. A further point not
+   placed in ``TRIES`` tries ends its Group.
 4. **Until** ``n_offer`` points or no Group can start. Given ``hill`` (a hillside Socket's
    footprint), points over it come last, as spares: they keep ``spacing`` from the Groups off
    the hill, not from each other (the hillside Attachment's Kept_Clear drops the ones over the
@@ -49,10 +53,8 @@ from generators.sites.rules import DENSITIES, SiteRules, load_sites
 POINTS_SALT: Tuple[str, ...] = ("sites", "points")
 #: The fewest points a World offers (design step 2).
 MIN_OFFER = 6
-#: Tries a point gets (a Group's first, or a further one) before its Group ends.
+#: Tries a Group's further point gets before its Group ends.
 TRIES = 48
-#: Tries a new Group's first point gets before no Group can start.
-START_TRIES = 4 * TRIES
 #: Free radii are measured out to this far (u; past every recipe's outer) and rounded down to
 #: ``FREE_STEP``.
 FREE_CAP = 160.0
@@ -280,13 +282,30 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     else:
         phases = ((False, could),)
     group = 0
+    # A quad whose centre is nearer than this to a point of another Group holds no spot
+    # ``spacing`` from it.
+    reach = groups.spacing - res / math.sqrt(2.0)
     for on_hill, where in phases:
         cells = np.argwhere(where)
+        centres = g.origin + (cells + 1.0) * res
+        # The quads a new Group may start in: those still clear of every Group (spares over
+        # the hill keep clear of the Groups off it only), less those a start was tried in.
+        open_ = np.ones(len(cells), dtype=bool)
+        seen = 0
         while len(px) < n_offer and len(cells):
+            for k in range(seen, len(px)):
+                if not p_hill[k]:
+                    near = np.hypot(centres[:, 0] - px[k], centres[:, 1] - py[k]) < reach
+                    open_ &= ~near
+            seen = len(px)
+            left = np.flatnonzero(open_)
+            n_left = len(left)
             size = rng.choices(sizes, weights=shares)[0]
             start = None
-            for _ in range(START_TRIES):
-                i, j = cells[rng.randrange(len(cells))]
+            while n_left:
+                pick = rng.randrange(n_left)
+                c = int(left[pick])
+                i, j = cells[c]
                 x0, y0, _, _ = g.quad_rect(int(i), int(j))
                 x = round(x0 + rng.random() * res, XY_DIGITS)
                 y = round(y0 + rng.random() * res, XY_DIGITS)
@@ -294,6 +313,10 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
                 if got is not None:
                     start = (x, y, got)
                     break
+                # Points only ever add constraints: a quad that missed is not tried again.
+                open_[c] = False
+                n_left -= 1
+                left[pick] = left[n_left]
             if start is None:
                 break
             add(start[0], start[1], group, on_hill, start[2])

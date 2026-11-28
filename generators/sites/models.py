@@ -17,7 +17,7 @@ hut         timber: a gabled plank house under thatch, a door in the front gable
 barn        timber: a gambrel-roofed barn with doors, a loft door and a cupola (closed)
 tent        canvas: a ridge tent with a sagging ridge, poles and a door flap;
             hide: a conical hide tent, its poles crossing out of the smoke hole
-lean_to     timber: a sloped thatch roof on two posts and a front beam;
+lean_to     timber: a sloped thatch roof on two plank posts and a front beam;
             hide: a hide roof with hide side panels
 tower       stone: a round corbelled tower with merlons; timber: a tapered square shaft,
             braced, under a lookout and a pyramid roof; lashed: a rough log shaft, a hide
@@ -100,6 +100,10 @@ VARIANTS: Dict[str, Tuple[str, ...]] = {
 RUN_HALF_LENGTH = 10.0
 #: Kinds a player walks into, floored by the ground (archive decision 2).
 ENTERABLE = frozenset({"hut", "lean_to", "ruin_wall"})
+
+#: How far behind the roof's head-height line a lean-to's plank posts reach (u): well inside
+#: the roof's own Footprint (1.5 u past that line), whatever the warp.
+LEAN_TO_POST_BACK = 1.0
 
 #: The warp's largest offset (u) and its wavelength band (u).
 WARP = 0.35
@@ -440,7 +444,10 @@ def _tent_canvas(m: _Mesh, rng: np.random.Generator) -> Built:
                                [x, -w, side]]))
     m.loft(rings, "tent")
     m.beam((-hl - 1.8, 0, ridge + 0.3), (hl + 1.8, 0, ridge + 0.3), 0.45, "wood", flags=FLAG_PASSABLE)
-    for x in (-hl - 0.4, hl + 0.4):
+    # The poles stand in the gables, not 0.4 u out: out there the hull of the band from gable
+    # to pole held a sliver of free ground the gate read as an interior with a 1.8 u way in
+    # (6 in 300 model seeds; step 35 task 11).
+    for x in (-hl, hl):
         m.beam((x, 0, -sink), (x, 0, ridge + 1.8), 0.45, "wood")
     # The door flap, tied back on the front gable.
     m.sheet([(hl + 0.25, -0.6, 0.0), (hl + 0.25, 4.2, 0.0), (hl + 0.25, 0.6, ridge - 3.0)], "tent")
@@ -477,8 +484,16 @@ def _lean_to(m: _Mesh, rng: np.random.Generator, hide: bool) -> Built:
     n /= np.linalg.norm(n)
     m.loft([lo, lo + n * 1.0], "wall" if hide else "roof")
     post = hw - 0.8
+    # Each post is a plank, front to back, from the front edge to LEAN_TO_POST_BACK behind
+    # where the roof's underside comes down to the gate's head height, its top under the
+    # roof: a post's Footprint then meets the roof's. A round post at the front edge left a
+    # free sliver 1-1.5 u wide between the two, which the gate's 2 u raster read as ground
+    # cut off from Spawn (step 35 task 11).
+    px = front - 0.3
+    xb = front + 0.5 - (top - HEAD_HEIGHT) / run - LEAN_TO_POST_BACK
     for sgn in (1.0, -1.0):
-        m.beam((front - 0.3, sgn * post, -sink), (front - 0.3, sgn * post, top + 0.2), 0.6, "wood", roll=math.pi / 4)
+        m.prism([(xb, -sink), (px + 0.3, -sink), (px + 0.3, under(px + 0.3) + 0.2),
+                 (xb, under(xb) + 0.2)], (0.0, sgn * post), 0.0, 0.6, "wood")
     if hide:
         for sgn in (1.0, -1.0):
             x1 = front - 1.2

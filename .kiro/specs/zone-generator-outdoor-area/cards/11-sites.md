@@ -12,12 +12,13 @@ Site points and Site clustering hold on any seed, not on the seeds the tests hap
 - Task 2 marked both tests `xfail(strict=False)` pointing here.
 
 ## Done when
-- [ ] A Group's first point is drawn from the ground still clear of every Group (not random tries); Groups pack so `test_enough_points_for_dense_twice_over` holds on the recorded Worlds and seeds 1000-1099 (`python -m pytest tests/test_site_points.py -q -n 0`).
-- [ ] Clustering measured on a pool large enough that its 40-seed swing is under the band's margin (report the swing); in band on master's bigger sizes from task 6; the xfails removed (`python -m pytest tests/test_site_bands.py -q`).
-- [ ] No Site footprint cuts playable ground off from the Spawn (large seed 1005 passes first try); the within-300 u share in band at every Size.
-- [ ] Goldens and recordings it moves re-recorded, named in the commit body; quick tier; wilderness gate sweep.
+- [x] A Group's first point is drawn from the ground still clear of every Group (not random tries); Groups pack so `test_enough_points_for_dense_twice_over` holds on the recorded Worlds and seeds 1000-1099 (`python -m pytest tests/test_site_points.py -q -n 0`).
+- [x] Clustering measured on a pool large enough that its 40-seed swing is under the band's margin (report the swing); in band on master's bigger sizes from task 6; the xfails removed (`python -m pytest tests/test_site_bands.py -q`).
+- [x] No Site footprint cuts playable ground off from the Spawn (large seed 1005 passes first try); the within-300 u share in band at every Size.
+- [x] Goldens and recordings it moves re-recorded, named in the commit body; quick tier; wilderness gate sweep.
 
 ## Pitfalls
 - Don't widen the band or pick seeds to pass (the lead, step 35 task 2 review).
 
 ## Result
+✔ 8c54a8c · 4644 passed, 11 skipped, 0 xfailed (1 time-budget test re-run alone; quick 3348 passed, gate 750 passed)
