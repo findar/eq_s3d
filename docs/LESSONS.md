@@ -88,8 +88,8 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
 
 - **Z-up camera.** The tilt bug was Three.js defaulting to Y-up; the camera is set to Z-up to
   match EQ. Movement/forward vectors assume this.
-- **GLB preview uses per-material base colours**, not real DDS textures (would need UV
-  packing). The palette comes through; actual texture rendering doesn't.
+- **The GLB preview is textured since step 3** (named materials, placeholder or recipe textures
+  in the GLB, EQ's UV convention). Before step 3 it used per-material base colours only.
 - **Movement keys must be suppressed while typing** in a form field, or WASD flies the camera
   instead of editing the prompt.
 

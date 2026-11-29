@@ -19,6 +19,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| The rest of M4 on the versions: edits, undo and redo ([step 16 archive](slices/S-16-partial-rebuild/archive.md#follow-ups)) | [step 18](slices/S-18-edits/tasks.md) (Sessions became versions with parent links) |
 | `edit_outside_bands` waits on quality bands | `7466fef` ([step 19](../P-7-engaging/slices/S-19-quality/tasks.md): the quality gate in the pipeline) |
 | The rest of [M4](../../umbrella/design.md#delivery-plan) (Sessions, chat edits, undo and redo) | [step 18](slices/S-18-edits/tasks.md) ([umbrella decision 37](../../umbrella/design.md#decisions-made-in-this-revision)) |
 | [M4](../../umbrella/design.md#delivery-plan)'s partial rebuild ([step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) "out of this step") | [step 16](slices/S-16-partial-rebuild/tasks.md) ([umbrella decision 35](../../umbrella/design.md#decisions-made-in-this-revision)) |

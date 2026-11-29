@@ -37,8 +37,7 @@ real zones, with conformance measured rather than claimed.
 
 ## Traceability
 
-Which slices served each requirement. ([`scripts/task_status.py`](../../../scripts/task_status.py)
-will generate this table after [project-docs task 5](../../../.kiro/specs/project-docs/cards/05-tooling.md).)
+Which slices served each requirement. (Kept by hand; generating it from the slices is [P-9-20](../P-9-engineering/OPEN.md#p-9-20).)
 
 | Requirement | Served by |
 |---|---|
@@ -66,6 +65,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 | 25 | [`zone-generator-winding-routes`](slices/S-25-winding-routes/tasks.md) | done 2026-11-21 | 24 | One winding centreline door to door |
 | 26 | [`zone-generator-winding-control`](slices/S-26-winding-control/tasks.md) | done 2026-11-22 | 29 | The Winding scalar and slider; cave rooms off the lattice |
 | 29 | [`zone-generator-cave-clumps`](slices/S-29-cave-clumps/tasks.md) | done 2026-11-25, look skipped | 19 | Cave rooms open into each other through throats and clump |
+| 34 | [`zone-generator-decor-off`](slices/S-34-decor-off/tasks.md) | done 2026-11-28 | 6 | A generate builds no decor unless a Decor level is chosen (decor was 44% of generate time); median generate 27.3 s to 6.3 s |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

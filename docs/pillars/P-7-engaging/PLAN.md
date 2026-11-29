@@ -38,8 +38,7 @@ the best it found still falls short.
 
 ## Traceability
 
-Which slices served each requirement. ([`scripts/task_status.py`](../../../scripts/task_status.py)
-will generate this table after [project-docs task 5](../../../.kiro/specs/project-docs/cards/05-tooling.md).)
+Which slices served each requirement. (Kept by hand; generating it from the slices is [P-9-20](../P-9-engineering/OPEN.md#p-9-20).)
 
 | Requirement | Served by |
 |---|---|
@@ -67,8 +66,9 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 | 27 | [`zone-generator-random-placement`](slices/S-27-random-placement/tasks.md) | done 2026-11-25 | 49 | Cave and outdoor rooms off the lattice; stock room-size spread everywhere |
 | 30 | [`zone-generator-hall-length`](slices/S-30-hall-length/tasks.md) | done 2026-11-26 | 22 | The Hall length scalar and slider |
 | 31 | [`zone-generator-district-races`](slices/S-31-district-races/tasks.md) | done 2026-11-27 | 58 | A race per District, intruder Districts, one-way drops, map layers |
-| 32 | [`zone-generator-races-followups`](slices/S-32-races-followups/tasks.md) | paused for [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (task 2 done) | 4 | Breach rate, map returns, same seed same build |
+| 32 | [`zone-generator-races-followups`](slices/S-32-races-followups/tasks.md) | done 2026-11-28 | 16 | Breach rate, map returns, same seed same build |
 | 35 | [`zone-generator-outdoor-area`](slices/S-35-outdoor-area/tasks.md) | done 2026-11-28 | 71 | The area first: extent from the Size, lava by theme, a host sized to its dungeon, a wide Mouth and a cliff opening, the dungeon laid toward its way in |
+| 36 | [`S-36-area-followups`](slices/S-36-area-followups/tasks.md) | in progress | — | The scarp at the dungeon's reach, tall cliff openings, a stranded area redrawn ([P-7-39](OPEN.md#p-7-39), [P-7-40](OPEN.md#p-7-40), [P-9-18](../P-9-engineering/OPEN.md#p-9-18)) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

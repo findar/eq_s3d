@@ -39,8 +39,7 @@ holds it as [P-1-Req-3](../P-1-web-app/PLAN.md#p-1-req-3).
 
 ## Traceability
 
-Which slices served each requirement. ([`scripts/task_status.py`](../../../scripts/task_status.py)
-will generate this table after [project-docs task 5](../../../.kiro/specs/project-docs/cards/05-tooling.md).)
+Which slices served each requirement. (Kept by hand; generating it from the slices is [P-9-20](../P-9-engineering/OPEN.md#p-9-20).)
 
 | Requirement | Served by |
 |---|---|
@@ -56,7 +55,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 | Phase 2 and 2.5 (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#phase-2--25--procedural-geometry--elevation)) | — | done | (before specs) | Box rooms and corridors; elevation, ramps and stairs |
 | Organic caves (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#organic-caves--features-removed-in-m0)) | — | removed in [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) | (before specs) | A cave pipeline built from signed distance fields (SDF); rendered as disconnected blobs |
 | [M1](slices/S-M1-controls-traversability/tasks.md) | [`zone-generator-m1-controls-traversability`](slices/S-M1-controls-traversability/tasks.md) | done except the human walk (M1 task 22.5) | 133 | 30-room connectivity, one router, corridor continuity and conflict checks, backend registry, the gate on every enabled type, modes and controls (P-1), Build_Name and the format gate (P-3) |
-| 33 | [`zone-generator-layout-repair`](slices/S-33-layout-repair/tasks.md) | in progress | 1 | Measure where a generate's time goes; check the plan before the mesh; repair locally |
+| 33 | [`zone-generator-layout-repair`](slices/S-33-layout-repair/tasks.md) | parked: stopped after its measure, 2026-11-27 | 4 | Measured where a generate's time goes (210 generates: no gate rejection, 0–0.05% to save; decor 44%, finish 28%, gate 16%, plan 6%), so the plan check and local repair were not built |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

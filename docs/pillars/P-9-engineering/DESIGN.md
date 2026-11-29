@@ -17,7 +17,7 @@ builds through the gate). Hypothesis profiles in [`tests/conftest.py`](../../../
 | Gate | `python -m pytest tests/ -q -m gate` | after geometry, layout or gate changes | ~770 s, 702 tests |
 
 `EQ_PATH` must point at the RoF2 install for decor and stock-survey tests. One heavy suite at a
-time per machine. Byte checks compare `.eqg` bytes without the 4-byte footer.
+time per machine, enforced by `scripts/heavy.py run --` (see "Agents and trackers"). Byte checks compare `.eqg` bytes without the 4-byte footer.
 
 ## Reproducibility
 
@@ -48,6 +48,14 @@ or after others in one process.
   `DESIGN.md` and `OPEN.md` files) is written only in the integration step from the main
   checkout (single-writer, unconditional). A slice closes only when its pillar's `DESIGN.md`
   describes what it added and its follow-ups are in `OPEN.md` ([`AGENTS.md`](../../../AGENTS.md), "Closing a slice").
+- [`scripts/task_status.py`](../../../scripts/task_status.py) finds slices under `docs/pillars/*/slices/` by folder, short or old spec
+  name; it lists ready agent tasks and, apart, ready human tasks as "waiting on the user".
+  `--check` flags a slice its pillar's `PLAN.md` or [`ROADMAP.md`](../../../ROADMAP.md) doesn't link, an archive whose
+  follow-ups no `OPEN.md` links, and an open-item ID no `OPEN.md` has. `--note` finds trailers
+  under any of the slice's names.
+- [`scripts/heavy.py`](../../../scripts/heavy.py) `run -- <command>` serialises heavy runs: an OS file lock on `heavy.lock` in the
+  main checkout's `.git` (shared by every worktree, released if the process dies), the holder
+  in `heavy.holder.json`, every start, wait and end in `heavy.log`.
 - [`scripts/check_links.py`](../../../scripts/check_links.py) checks every relative Markdown link and anchor (`--mentions`
   also checks plain doc paths in docs and code comments).
 

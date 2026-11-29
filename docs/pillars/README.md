@@ -88,7 +88,7 @@ scope in its subject line (161).
 | P-6 | 2 | steps [16](P-6-iterative-feedback/slices/S-16-partial-rebuild/tasks.md), [18](P-6-iterative-feedback/slices/S-18-edits/tasks.md) | 41 | 3% |
 | P-7 | 14 | steps [5](P-7-engaging/slices/S-5-outdoor-dungeon/tasks.md), [6](P-7-engaging/slices/S-6-graph-layout/tasks.md), [7](P-7-engaging/slices/S-7-dungeon-verticality/tasks.md), [9](P-7-engaging/slices/S-9-room-layouts/tasks.md), [10](P-7-engaging/slices/S-10-wilderness-pois/tasks.md), [13](P-7-engaging/slices/S-13-site-sockets/tasks.md), [19](P-7-engaging/slices/S-19-quality/tasks.md), [20](P-7-engaging/slices/S-20-districts/tasks.md), [22](P-7-engaging/slices/S-22-district-looks/tasks.md), [27](P-7-engaging/slices/S-27-random-placement/tasks.md), [30](P-7-engaging/slices/S-30-hall-length/tasks.md), [31](P-7-engaging/slices/S-31-district-races/tasks.md), [32](P-7-engaging/slices/S-32-races-followups/tasks.md), and the [follow-up runway](P-7-engaging/slices/S-followup/tasks.md) | 480 | 37% |
 | P-8 | 1 | [step 12](P-8-world/slices/S-12-world-sockets/tasks.md) | 59 | 4% |
-| P-9 | 3 | [M0](P-9-engineering/slices/S-M0-hygiene/tasks.md), [step 28](P-9-engineering/slices/S-28-test-speed/tasks.md), and the [project-docs](../../.kiro/specs/project-docs/tasks.md) spec | 115 | 9% |
+| P-9 | 3 | [M0](P-9-engineering/slices/S-M0-hygiene/tasks.md), [step 28](P-9-engineering/slices/S-28-test-speed/tasks.md), and the [project-docs](P-9-engineering/slices/S-project-docs/tasks.md) spec | 115 | 9% |
 | **Attributed** | **38** | | **1315** | |
 | Unattributed | | pre-spec phases, integration commits | 112 | |
 | **All non-merge commits** | | | **1430** | |
@@ -115,13 +115,13 @@ Three more commits are left out of both rows: one in the umbrella spec and two t
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| P-1 | 12 | 0 | 4 | 1 | 17 | 3 |
-| P-2 | 9 | 2 | 1 | 1 | 13 | 6 |
-| P-3 | 4 | 0 | 1 | 7 | 12 | 3 |
-| P-4 | 3 | 1 | 0 | 1 | 5 | 3 |
-| P-5 | 29 | 0 | 4 | 5 | 38 | 15 |
-| P-6 | 7 | 0 | 0 | 1 | 8 | 4 |
-| P-7 | 27 | 1 | 2 | 7 | 37 | 10 |
-| P-8 | 3 | 0 | 0 | 1 | 4 | 1 |
-| P-9 | 9 | 5 | 2 | 0 | 16 | 3 |
-| **All** | **103** | **9** | **14** | **24** | **150** | **48** |
+| P-1 | 14 | 0 | 4 | 2 | 20 | 3 |
+| P-2 | 11 | 0 | 3 | 1 | 15 | 6 |
+| P-3 | 4 | 0 | 1 | 7 | 12 | 5 |
+| P-4 | 3 | 0 | 0 | 1 | 4 | 4 |
+| P-5 | 29 | 0 | 4 | 5 | 38 | 16 |
+| P-6 | 7 | 0 | 0 | 1 | 8 | 5 |
+| P-7 | 30 | 2 | 2 | 6 | 40 | 15 |
+| P-8 | 2 | 0 | 0 | 1 | 3 | 2 |
+| P-9 | 14 | 1 | 2 | 0 | 17 | 6 |
+| **All** | **114** | **3** | **16** | **24** | **157** | **62** |

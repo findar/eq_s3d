@@ -18,7 +18,7 @@ Umbrella decision numbers link to the umbrella design's
 |---|---|
 | [M0](slices/S-M0-hygiene/tasks.md) | [`zone-generator-m0-hygiene/tasks.md`](slices/S-M0-hygiene/tasks.md), [`design.md`](slices/S-M0-hygiene/design.md) |
 | [Step 28](slices/S-28-test-speed/tasks.md) | [`test-speed/archive.md`](slices/S-28-test-speed/archive.md) |
-| Docs | [`project-docs/archive.md`](../../../.kiro/specs/project-docs/archive.md) ([project-docs decision 1](../../../.kiro/specs/project-docs/archive.md#decisions): the pillars; decision 2: the ID scheme) |
+| Docs | [`project-docs/archive.md`](slices/S-project-docs/archive.md) ([project-docs decision 1](slices/S-project-docs/archive.md#decisions): the pillars; decision 2: the ID scheme) |
 
 ## Settled (don't relitigate)
 

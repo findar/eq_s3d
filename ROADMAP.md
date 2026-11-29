@@ -12,8 +12,9 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-Nothing. The last slice, [project-docs](.kiro/specs/project-docs/tasks.md)
-(the docs refactor), closes with the merge of its tasks 3 to 6.
+- **Step 36, [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the scarp
+  at the dungeon's reach, cliff openings tall for their width, an unpinned generate redrawing a
+  stranded area ([P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39), [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40), [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18)).
 
 ## Next
 
@@ -69,7 +70,8 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 33 | [layout repair](docs/pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) | P-2 | parked: stopped after its measure, 2026-11-27 |
 | 34 | [decor off](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/tasks.md) | P-5 | done 2026-11-28 |
 | 35 | [outdoor area](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | P-7 | done 2026-11-28 |
-| — | [project-docs](.kiro/specs/project-docs/tasks.md) | P-9 | closing (tasks 3 to 6) |
+| — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
+| 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -83,3 +85,4 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | The docs by pillar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), nine pillars, [`OPEN.md`](OPEN.md); every step spec a slice under its pillar; this one-page roadmap; [`docs/acceptance/`](docs/acceptance/README.md) per slice; [`AGENTS.md`](AGENTS.md) and [`docs/LESSONS.md`](docs/LESSONS.md); `task_status.py --check`, [`scripts/heavy.py`](scripts/heavy.py), [`scripts/check_links.py`](scripts/check_links.py); no `.kiro/` | branch `agent/docs-3` (the lead merges) |

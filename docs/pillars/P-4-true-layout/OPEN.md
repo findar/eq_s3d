@@ -6,7 +6,6 @@ IDs are `P-4-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-4-1"></a>P-4-1 | The map's "return" marks are inferred (`drop_returns` isn't saved in the spec) | [step 31 archive](../P-7-engaging/slices/S-31-district-races/archive.md) | in flight ([step 32](../P-7-engaging/slices/S-32-races-followups/tasks.md) task 3) | — |
 | <a id="p-4-2"></a>P-4-2 | A wrapping District's hull overlaps its neighbour; a District label can sit under the legend | steps [20](../P-7-engaging/slices/S-20-districts/archive.md), [31](../P-7-engaging/slices/S-31-district-races/archive.md) archives | open | record |
 | <a id="p-4-3"></a>P-4-3 | A map whose outline trace fails gets no layers | [step 31 archive](../P-7-engaging/slices/S-31-district-races/archive.md) | open | record |
 | <a id="p-4-4"></a>P-4-4 | A box build with an extra depth band: a 30-room moderate dungeon at seed 403 has 4 bands on 3 Levels (test `test_elevated_box_builds_have_one_band`; a layout problem older than [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md)) | [step 13 archive](../P-7-engaging/slices/S-13-site-sockets/archive.md) | open | record |
@@ -16,6 +15,7 @@ IDs are `P-4-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-4-1"></a>P-4-1: the map's "return" marks are inferred | `a8efa1e` ([step 32](../P-7-engaging/slices/S-32-races-followups/tasks.md) task 3: returns come from the layout's record, `CorridorSpec.drop_return`) |
 | The map is a spec schematic, not the real walls ([umbrella Known Limitation 8](../../umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them)) | [step 1b](slices/S-1b-true-layout-artifacts/tasks.md) (closed by merge `a97231a`, step 1b task 11: the release task) |
 | Map outline depends on face order (`test_canonical_outline`, steps [9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) and [10](../P-7-engaging/slices/S-10-wilderness-pois/tasks.md)) | `0af5124` (the outline no longer depends on face order) |
 | The page's Socket markers infer the map's world-to-pixel mapping from room labels ([step 12](../P-8-world/slices/S-12-world-sockets/tasks.md)) | `bd394c6` ([step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) task 9: the map SVG carries its frame) |

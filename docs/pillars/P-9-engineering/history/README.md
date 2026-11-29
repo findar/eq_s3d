@@ -1,8 +1,8 @@
 # P-9 Engineering — history
 
 Tracker and tooling files the project no longer uses, kept for reference. They moved here in
-[project-docs task 3](../../../../.kiro/specs/project-docs/cards/03-move.md), on the user's call to leave tool folders
-([project-docs decision 3](../../../../.kiro/specs/project-docs/archive.md#decisions)). Nothing here is current; the live rules are in the root `AGENTS.md`.
+[project-docs task 3](../slices/S-project-docs/cards/03-move.md), on the user's call to leave tool folders
+([project-docs decision 3](../slices/S-project-docs/archive.md#decisions)). Nothing here is current; the live rules are in the root `AGENTS.md`.
 
 | Folder | What it was |
 |---|---|

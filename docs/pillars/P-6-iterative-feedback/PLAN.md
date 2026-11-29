@@ -35,8 +35,7 @@ The parents were amended by [umbrella decisions 35](../../umbrella/design.md#dec
 
 ## Traceability
 
-Which slices served each requirement. ([`scripts/task_status.py`](../../../scripts/task_status.py)
-will generate this table after [project-docs task 5](../../../.kiro/specs/project-docs/cards/05-tooling.md).)
+Which slices served each requirement. (Kept by hand; generating it from the slices is [P-9-20](../P-9-engineering/OPEN.md#p-9-20).)
 
 | Requirement | Served by |
 |---|---|

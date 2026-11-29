@@ -36,15 +36,14 @@ parents, listed in the [pillar README](../README.md#proposed-product-requirement
 | <a id="p-9-req-6"></a>P-9-Req-6 | Writes stay inside the output folder | [ZG-Req-31](../../umbrella/requirements.md#requirement-31-file-system-confinement) | Built: every write goes through `OutputRoot`; the EQ install is refused as an output |
 | <a id="p-9-req-7"></a>P-9-Req-7 | The settled design constraints bind the system | [ZG-Req-32](../../umbrella/requirements.md#requirement-32-settled-design-constraints) | Standing: each pillar's `DECISIONS.md` "Settled" list |
 | <a id="p-9-req-8"></a>P-9-Req-8 | Test tiers: quick on every edit, full once at a task's close, gate after geometry, layout or gate changes | proposed: [ZG-Req-38](../README.md#zg-req-38) | Built ([step 28](slices/S-28-test-speed/tasks.md)) |
-| <a id="p-9-req-9"></a>P-9-Req-9 | Heavy runs (full, gate, sweeps) are serialised across agents by a lock for the whole machine | proposed: [ZG-Req-39](../README.md#zg-req-39) | Planned ([project-docs task 5](../../../.kiro/specs/project-docs/cards/05-tooling.md), `scripts/heavy.py`) ([P-9-3](OPEN.md#p-9-3)) |
+| <a id="p-9-req-9"></a>P-9-Req-9 | Heavy runs (full, gate, sweeps) are serialised across agents by a lock for the whole machine | proposed: [ZG-Req-39](../README.md#zg-req-39) | Planned ([project-docs task 5](slices/S-project-docs/cards/05-tooling.md), `scripts/heavy.py`) ([P-9-3](OPEN.md#p-9-3)) |
 | <a id="p-9-req-10"></a>P-9-Req-10 | Continuous integration, releases, and migration of saved builds across format changes | proposed: [ZG-Req-40](../README.md#zg-req-40) | Not built ([P-9-1](OPEN.md#p-9-1)) |
-| <a id="p-9-req-11"></a>P-9-Req-11 | A slice closes only when its pillar's `DESIGN.md` describes the new behaviour and its follow-ups are in its `OPEN.md` | proposed: [ZG-Req-41](../README.md#zg-req-41) | Planned ([project-docs task 4](../../../.kiro/specs/project-docs/cards/04-roadmap.md)) |
+| <a id="p-9-req-11"></a>P-9-Req-11 | A slice closes only when its pillar's `DESIGN.md` describes the new behaviour and its follow-ups are in its `OPEN.md` | proposed: [ZG-Req-41](../README.md#zg-req-41) | Planned ([project-docs task 4](slices/S-project-docs/cards/04-roadmap.md)) |
 | <a id="p-9-req-12"></a>P-9-Req-12 | A failure dashboard over `output/validation_failures.jsonl` and sweep results | proposed: [ZG-Req-42](../README.md#zg-req-42) | Not built ([P-9-2](OPEN.md#p-9-2)) |
 
 ## Traceability
 
-Which slices served each requirement. ([`scripts/task_status.py`](../../../scripts/task_status.py)
-will generate this table after [project-docs task 5](../../../.kiro/specs/project-docs/cards/05-tooling.md).)
+Which slices served each requirement. (Kept by hand; generating it from the slices is [P-9-20](OPEN.md#p-9-20).)
 
 | Requirement | Served by |
 |---|---|
@@ -67,7 +66,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 |---|---|---|---|---|
 | [M0](slices/S-M0-hygiene/tasks.md) | [`zone-generator-m0-hygiene`](slices/S-M0-hygiene/tasks.md) | done 2026-10-21 | 99 | The Hypothesis property suite; the cave pipeline and the old Flask viewer deleted; loopback bind and CORS; the gate made sound; agents pointed at spec `tasks.md` files |
 | 28 | [`test-speed`](slices/S-28-test-speed/tasks.md) | done 2026-11-25 | 15 | The suite in tiers; the `gate` marker and the `quick` profile; the full run cut from 3308 s to 1323 s |
-| project-docs | [`project-docs`](../../../.kiro/specs/project-docs/tasks.md) | in progress | 1 or more | Pillars, [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md), [`OPEN.md`](../../../OPEN.md), a one-page roadmap, tooling |
+| project-docs | [`project-docs`](slices/S-project-docs/tasks.md) | done 2026-11-28 | 12 | Pillars, [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md), [`OPEN.md`](../../../OPEN.md); slices under their pillars, a one-page roadmap, acceptance per slice, [`AGENTS.md`](../../../AGENTS.md) and [`docs/LESSONS.md`](../../LESSONS.md), `task_status.py --check`, [`scripts/heavy.py`](../../../scripts/heavy.py), [`scripts/check_links.py`](../../../scripts/check_links.py); no `.kiro/` |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

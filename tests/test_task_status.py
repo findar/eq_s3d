@@ -83,7 +83,7 @@ def test_check_flags_unlinked_slice_and_unrolled_follow_ups(repo: Path) -> None:
 
 
 def test_check_flags_an_unknown_open_item_id(repo: Path) -> None:
-    archive = repo / "docs/pillars/P-7-engaging/slices/S-40-linked/archive.md"
+    archive = repo / "docs" / "pillars" / "P-7-engaging" / "slices" / "S-40-linked" / "archive.md"
     archive.write_text(archive.read_text(encoding="utf-8") + "- Gone (P-7-99).\n",
                        encoding="utf-8")
     assert any("P-7-99" in p for p in task_status.check(repo))

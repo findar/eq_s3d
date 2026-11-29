@@ -1,7 +1,7 @@
 # Tasks — S-36 Area follow-ups (roadmap step 36)
 
-Index only; cards in `cards/`. Rules: "Card-format specs" in the project rules (`AGENTS.md` once the docs
-refactor lands; `.kiro/steering/project.md` until then). Trailer `Task: S-36-area-followups/<n>`.
+Index only; cards in `cards/`. Rules: "Slices and cards" in the project rules
+([`AGENTS.md`](../../../../../AGENTS.md)). Trailer `Task: S-36-area-followups/<n>`.
 A `Type: human` task is a validation: it waits on the user and blocks only what lists it in `Depends`.
 
 ## Tasks
@@ -33,7 +33,7 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
 - [ ] 5. Acceptance section
   - Card: [cards/05-acceptance.md](cards/05-acceptance.md)
   - Type: agent · Size: S · Depends: 4
-  - Owns: the acceptance doc for this slice (`docs/acceptance/` once the docs refactor lands, else `docs/ACCEPTANCE.md`)
+  - Owns: the acceptance doc for this slice (`docs/acceptance/S-36-area-followups.md`, plus its row in `docs/acceptance/README.md`)
 
 - [ ] 6. HUMAN: look
   - Card: [cards/06-look.md](cards/06-look.md)

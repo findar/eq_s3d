@@ -41,8 +41,8 @@ requirements document the ID comes from. There are three levels:
   `ZG-Req-22.5` to `ZG-Req-22.7`, unless one criterion alone is meant.
 - **Every pillar requirement names its parent**, linked: "Parent: [ZG-Req-4](umbrella/requirements.md#requirement-4-traversability-gate)".
 - **The way down is a table, not prose.** Which slices served a pillar requirement goes in the
-  "Traceability" table in that pillar's `PLAN.md`. Project-docs task 5 has
-  [`scripts/task_status.py`](../scripts/task_status.py) generate it.
+  "Traceability" table in that pillar's `PLAN.md`, kept by hand for now (generating it is
+  [P-9-20](pillars/P-9-engineering/OPEN.md#p-9-20)).
 - **Drafts with no parent** (P-8 World, part of P-9 Engineering) are pillar requirements whose
   parent is "proposed: [ZG-Req-34](pillars/README.md#zg-req-34)" and onward. The proposed parents are listed in one place, the
   pillar README's [Proposed product requirements](pillars/README.md#proposed-product-requirements),
@@ -94,7 +94,7 @@ its number in the history.
   [old roadmap](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md)'s
   ["Known issues"](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes).
 - **Sources** say who or what recorded an item: "[step 18 archive](pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md)", "the user, 2026-11-22",
-  "gap 2026-11-27", "found by [project-docs task 1](../.kiro/specs/project-docs/cards/01-proposal.md)". Never "found here" or "this proposal".
+  "gap 2026-11-27", "found by [project-docs task 1](pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md)". Never "found here" or "this proposal".
 - **Anchors** are GitHub's heading slugs: lower case, punctuation dropped, spaces turned into
   hyphens, `-1`, `-2` added for repeats. An explicit `<a id="...">` is used where a heading
   can't serve (table rows).
