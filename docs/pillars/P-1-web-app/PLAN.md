@@ -57,6 +57,7 @@ under another pillar that also served this one.
 | Phase "web" (pre-spec, [Web app](../P-9-engineering/history/ROADMAP-2026-11-28.md#web-app)) | — | done | (before specs) | FastAPI and Three.js app: generate, first-person walk, overlays, seed input |
 | Phase 3 (pre-spec, [Prompt-driven generation](../P-9-engineering/history/ROADMAP-2026-11-28.md#prompt-driven-generation)) | — | done | (before specs) | The rule planner (no API) and the LLM drop-in |
 | [step 14](slices/S-14-web-cleanup/tasks.md) | [`zone-generator-web-cleanup`](slices/S-14-web-cleanup/tasks.md) | done 2026-11-14 | 11 | Only the controls that apply; six aligned groups; the Describe / Controls switch |
+| [step 41](slices/S-41-web-followups/tasks.md) | [`S-41-web-followups`](slices/S-41-web-followups/tasks.md) | in progress | — | The stale banner, the Controls' place and lists from the server, an Element select, plain District and Purpose names ([P-1-1](OPEN.md#p-1-1), [P-1-2](OPEN.md#p-1-2), [P-1-4](OPEN.md#p-1-4), [P-1-11](OPEN.md#p-1-11), [P-1-18](OPEN.md#p-1-18), [P-1-19](OPEN.md#p-1-19)) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

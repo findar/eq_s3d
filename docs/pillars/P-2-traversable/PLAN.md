@@ -57,6 +57,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | [M1](slices/S-M1-controls-traversability/tasks.md) | [`zone-generator-m1-controls-traversability`](slices/S-M1-controls-traversability/tasks.md) | done except the human walk (M1 task 22.5) | 133 | 30-room connectivity, one router, corridor continuity and conflict checks, backend registry, the gate on every enabled type, modes and controls (P-1), Build_Name and the format gate (P-3) |
 | 33 | [`zone-generator-layout-repair`](slices/S-33-layout-repair/tasks.md) | parked: stopped after its measure, 2026-11-27 | 4 | Measured where a generate's time goes (210 generates: no gate rejection, 0–0.05% to save; decor 44%, finish 28%, gate 16%, plan 6%), so the plan check and local repair were not built |
 | 38 | [`S-38-vertical-travel`](slices/S-38-vertical-travel/tasks.md) | in progress | — | Rests on long climbs, a spiral stair, a water column swum between Levels ([P-7-38](../P-7-engaging/OPEN.md#p-7-38)) |
+| 39 | [`S-39-walk-surface`](slices/S-39-walk-surface/tasks.md) | in progress | — | Seed 1020's wall across the throat, thin dead-end floor fingers ([P-2-16](OPEN.md#p-2-16), [P-2-15](OPEN.md#p-2-15)) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
