@@ -73,11 +73,12 @@ _GOLDENS = {
     # is drawn only for a lava theme), and by step 35 task 6 (the area's extent from the plan's
     # Size: unset, seed 4 draws 9750 u square where it was 2400), and by step 35 task 11 (a
     # Group's first point from the ground still clear of every Group; lean-to plank posts;
-    # the Group order uniform; whole Groups).
+    # the Group order uniform; whole Groups), and by step 36 task 4 (the ruin wall's fallen block
+    # against its low end: the .eqg only).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "87e4a77d0e2e1f5befbfc8b9239fb50147c4b4ebc5c5f2a10d9f18cfc433098b"),
+        "9de744ee8623f2580226df4560427be1d7be0818240e8357020468c02a8905b0"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -90,12 +91,13 @@ _GOLDENS = {
     # a cliff opening), and by step 35 task 6 (the zone from the plan's Size: unset, seed 3
     # draws 1800 x 1200 u where it was 1200 square), and by step 35 task 11 (the Sites' Group
     # order uniform, whole Groups; lean-to plank posts: the .eqg only), and by step 35 task 13 (the
-    # layout laid out toward the approach, the shortest Tunnel first: the hill unchanged).
+    # layout laid out toward the approach, the shortest Tunnel first: the hill unchanged), and by
+    # step 36 task 4 (the ruin wall's fallen block against its low end: the .eqg only).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "86a6d1bfa5909517ffdbf03d85abb8ca894c12ecc96d120b5485f11488ae0e32",
-        "b9f927100cf3646c5ae454a65c9d462e9acf22bd460b866ebf3074f9b3deea33"),
+        "745b3220298bd1eead0779991e46c0512b25f054a0745a68c62665f1308fc62f"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -104,7 +106,7 @@ _GOLDENS = {
 # don't move.
 WITH_INSTALL = {
     "temple_locks": "f3254d6254e49dd57af55bba80b21652719ea8b8ccd53611e3080d5fd2602fad",
-    "outdoor_dungeon": "f9505f23edfa33641f4b64578e1d1706eaf6bd3cb2068f20340edaccf0a3042a",
+    "outdoor_dungeon": "a0ce0830435b07e6fd48ece3db48db15d8bcf738b9e009b94e081de5b51aac51",
 }
 
 
