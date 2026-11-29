@@ -96,6 +96,54 @@ def test_tunnel_runs_no_further_than_the_flank(race, rooms, seed):
     assert (portal - e.wall) * e.outward <= hill["flank"] + 2 * terrain.res
 
 
+@pytest.mark.slow
+def test_retry_plans_the_nearer_tries_first(monkeypatch):
+    """Step 37 task 1: giant 30 at seed 139951793 (an unpinned generate's job rng 10)
+    lays out wide, and its first plan's Tunnel runs 618 u. Planning the later tries in
+    turn laid out 38 layouts (80 s); the tries that reach nearer the way in go first now,
+    and a short Tunnel is found after a handful."""
+    calls = []
+    real = od.layout_in_envelope
+    monkeypatch.setattr(od, "layout_in_envelope", lambda *a, **k: calls.append(1) or real(*a, **k))
+    plan = ZonePlan.from_controls({"zone_type": "outdoor_dungeon", "dungeon_race": "giant",
+                                   "room_count": 30}, [])
+    spec = plan_to_spec(plan, seed=139951793)
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    terrain = od.area_world(spec).terrain
+    portal = terrain.origin[e.axis] + (e.portal + 0.5) * terrain.res
+    hill = spec.wilderness["landform"]
+    assert len(spec.rooms) == 30
+    assert (portal - e.wall) * e.outward <= hill["flank"] + 2 * terrain.res
+    assert len(calls) <= 8
+
+
+def test_draws_missed_early_lay_out_as_before(monkeypatch):
+    """Step 37 task 1: an Envelope draw whose rooms miss the Envelope is rejected before
+    its corridors (``LayoutGenerator._rooms_fit_envelope``), and the engine keeps the
+    graphs it grew by the rng state. Giant 12 seed 2 rejects two draws that way; laid out
+    with every draw run through and every graph grown again, the plan is the same."""
+    from generators.layout import LayoutGenerator
+    from generators.layout_engine import GraphEngine
+    plan = ZonePlan(name="odearly", zone_type="outdoor_dungeon", room_count=12,
+                    dungeon_race="giant", dungeon_theme="fortress", layout="graph",
+                    verticality="moderate", decor="none").validate()
+    missed = []
+    early = LayoutGenerator._rooms_fit_envelope
+    monkeypatch.setattr(LayoutGenerator, "_rooms_fit_envelope",
+                        lambda self, *a: early(self, *a) or missed.append(1) or False)
+    quick = plan_to_spec(plan, seed=2).to_dict()
+    assert missed
+    grow = GraphEngine.generate
+
+    def regrow(self, *a, **k):
+        self._grown.clear()
+        return grow(self, *a, **k)
+
+    monkeypatch.setattr(LayoutGenerator, "_rooms_fit_envelope", lambda self, *a: True)
+    monkeypatch.setattr(GraphEngine, "generate", regrow)
+    assert plan_to_spec(plan, seed=2).to_dict() == quick
+
+
 @pytest.mark.parametrize("race,seed", [("giant", 1), ("giant", 5), ("dragon", 6)])
 def test_big_race_keeps_every_room(race, seed):
     """Seeds that dropped rooms on the default hill (giants 3 of 5, dragons 3) keep all
