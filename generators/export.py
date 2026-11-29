@@ -60,6 +60,11 @@ INSTALL_FILE = "INSTALL.txt"
 #: ``{s}`` is the short name. ``<short>_chr.*`` (the zone's NPC models) stays.
 MOVE_ASIDE = ("{s}.eqg", "{s}.zon", "{s}.s3d", "{s}_obj.s3d", "{s}_EnvironmentEmitters.txt")
 
+#: The EQEmu server's own maps of the target zone, relative to its server folder.
+#: A Takeover has none of its own yet, so INSTALL.txt moves these aside: left in
+#: place, the server keeps the stock zone's ground for line of sight and NPC heights.
+SERVER_MAPS_ASIDE = ("maps\\base\\{s}.map", "maps\\nav\\{s}.nav", "maps\\water\\{s}.wtr")
+
 #: One time stamp for every bundle entry, so a bundle's bytes depend on its files alone.
 _ZIP_TIME = (1999, 3, 16, 0, 0, 0)
 
@@ -232,19 +237,33 @@ def install_text(short: str) -> str:
         f"   Keep {short}_chr.s3d and {short}_chr.txt: they hold the zone's NPC",
         "   models, not its geometry.",
         f"   Then copy {short}.eqg into the folder, and maps\\{short}*.txt into its",
-        "   maps folder.",
+        "   maps folder (move the stock maps\\" + short + "*.txt aside first).",
         "",
-        "2. Server. Back up the rows the script changes first; its header names",
+        "2. Server maps. eq_s3d writes no server-side maps yet. Move these out of",
+        "   the server's maps folder so it doesn't use the stock zone's ground for",
+        "   line of sight and NPC heights (keep them to put the zone back):",
+        *[f"     {a}" for a in (m.format(s=short) for m in SERVER_MAPS_ASIDE)],
+        "",
+        "3. Server rows. Back up the rows the script changes first; its header names",
         f"   them (the zone row and doors rows of '{short}', and its spawn rows when",
         "   the export clears spawns). Read the script, replace the placeholder",
-        "   key item ids it names, then apply it by hand, for example:",
+        "   key item ids it names, then apply it by hand. The database name, user",
+        "   and password are in the server's eqemu_config.json (server.database):",
         f"     mysql -u <user> -p <database> < {short}.sql",
+        f"   Then restart the server, or in game: #reload zone {short} (a zone that",
+        "   is already running keeps its old map until it restarts).",
         "",
-        f"3. Check. Zone into '{short}' and look for \"Loaded {short}.EQG.\" in the",
-        "   client's Logs\\dbg.txt.",
+        f"4. Check. With a GM account (status 255 in the account table), type",
+        f"   #zone {short}. You arrive at the safe point; look for",
+        f"   \"Loaded {short}.EQG.\" in the client's Logs\\dbg.txt. If the client",
+        f"   crashes on the way in, a character saved in '{short}' will crash every",
+        "   login: while it is logged out, set its character_data zone_id, x, y, z",
+        "   to another zone's safe point.",
         "",
-        "To undo: move the stock files back into the client folder and restore",
-        "the server rows from your backup.",
+        "To undo: move the stock files back into the client folder and the server's",
+        "maps folder, and restore the server rows from your backup.",
+        "",
+        "eq_s3d's docs\\GUIDE.md covers setting up a local EQEmu server to test on.",
         "",
     ]
     return "\r\n".join(lines)

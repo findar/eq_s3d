@@ -22,6 +22,16 @@ read before touching the relevant area so it isn't rediscovered.
   is one float in radians (stock values mostly −π/2). Stock object tilts
   reach ~0.46 rad. 53 of the 88 stock zones ship ZON as the `EQTZ` text
   format instead, which `core/zon.py` doesn't read.
+- **Write ZON as version 1; the RoF2 client hides a version 2 file's objects.** Version 2 adds a
+  count and an array after every object record. A file with that count at 0 still loads (the
+  terrain draws, the log says "Loaded arena.EQG."), but not one tree, Site or Prop shows, and
+  it crashed the client once. Every stock RoF2 zone checked (bazaar, anguish) is version 1.
+  Found on a local EQEmu server on 2026-11-28 ([`docs/GUIDE.md`](../../docs/GUIDE.md)); the
+  format gate and our own reader passed the bad files. 30 of 35 stock zones also place their
+  terrain as object 0, which we don't, and the client doesn't need it.
+- **The server's x/y are the build's x/y**, and a Spawn ON the ground drops the player through
+  it. `#loc` read (-1390, 210, 59.03) where the mesh's ground is 55.3. A player stands about
+  3.75 above the ground; outdoor safe points get the indoor `+5` lift in the SQL.
 - **Two `.eqg` writes are never byte-identical.** `core/pfs.py` puts the
   write time in the archive footer, so reproducibility tests compare
   `bytes[:-4]`; every archive entry is identical run to run.
@@ -147,6 +157,12 @@ read before touching the relevant area so it isn't rediscovered.
   cleanup: delete a junction with `rmdir`/`(Get-Item).Delete()`, never
   `Remove-Item -Recurse` which can follow it into the target.
 - EQ install for analysis lives at `F:\everquest_rof2` (1057 eqg, 1010 s3d).
+- **A local EQEmu server for in-client tests** lives in `F:\emu\server`, with a separate test
+  client in `F:\emu\rof2_client` ([`docs/GUIDE.md`](../../docs/GUIDE.md)). Never copy exports
+  into `F:\everquest_rof2`. A server started by an agent's shell dies when the command returns,
+  so the user starts it (Spire or `server_start.bat`). After installing it, sign out and back in:
+  a Spire started before Perl reached the PATH starts zone servers that die at once
+  (`0xC0000135`, `perl524.dll`), and it looks like the server restarting.
 - **Use `fullmatch`, not `match` with `^…$`, to validate input.** `$` also
   matches just before a trailing `\n`, so `re.match(r"^[A-Za-z0-9_.-]+$",
   "gen_t\n")` succeeds. The build-file route let such a segment reach the
