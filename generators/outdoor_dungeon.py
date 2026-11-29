@@ -543,20 +543,37 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                 r.update(before)
         return planned
 
+    # Each try's layout where the fit puts it, by (try, drop_rooms, Hall length): laid out
+    # once, whether the retry's order reads it first (``centred_gap``) or the plan does.
+    centred = {}
+
+    def centre(k: int, drop_rooms: bool, length: float):
+        """Try ``k``'s layout where the fit puts it and its entrance room, or the
+        ``PLAN_ERRORS`` error laying it out raised."""
+        key = (k, drop_rooms, length)
+        if key not in centred:
+            shrink, facing = tries[k]
+            try:
+                layout, warnings = layout_in_envelope(
+                    name, seed, envelope, room_count, scale=FIT_SHRINK ** shrink,
+                    engine=engine, facing=facing, entrance_side=side,
+                    drop_rooms=drop_rooms, hall_length=length, **kwargs)
+                # The Tunnel opens into the layout's entrance room, so the
+                # pacing (depth, climax, keys) runs from the way in.
+                first = next(r.id for r in layout.rooms if r.role == "entrance")
+                _entrance_on_top_level(layout, first)
+                centred[key] = (layout, warnings, first)
+            except PLAN_ERRORS as e:
+                centred[key] = e
+        return centred[key]
+
     def plan_at(k: int, drop_rooms: bool, length: float):
         shrink, facing = tries[k]
-        try:
-            layout, warnings = layout_in_envelope(
-                name, seed, envelope, room_count, scale=FIT_SHRINK ** shrink,
-                engine=engine, facing=facing, entrance_side=side, drop_rooms=drop_rooms,
-                hall_length=length, **kwargs)
-            # The Tunnel opens into the layout's entrance room, so the
-            # pacing (depth, climax, keys) runs from the way in.
-            first = next(r.id for r in layout.rooms if r.role == "entrance")
-            _entrance_on_top_level(layout, first)
-        except PLAN_ERRORS as e:
-            errors[k] = e
+        got = centre(k, drop_rooms, length)
+        if isinstance(got, Exception):
+            errors[k] = got
             return None
+        layout, warnings, first = got
 
         def entrance_for(body, entrance):
             return plan_entrance(socket, grid, body, room_id=entrance,
@@ -627,29 +644,130 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     # task 1) isn't taken at once: a layout much wider across than deep meets the round
     # footprint with its side rooms and stops short of the way in (giant 12 seed 17 at
     # 716 u inside the footprint's edge, 3700 u across against its 2410 u side), where
-    # another facing or a smaller size reaches it. The later tries are laid out until one
-    # is under the bar; if none is, the shortest Tunnel stands (the first, at a tie).
+    # another facing or a smaller size reaches it. The later tries are planned until one
+    # is under the bar, those that reach nearer the way in first (``retry``, step 37 task
+    # 1: in turn, a wide giant 30 planned for 80 s); if none is, the shortest Tunnel stands
+    # (the first try, at a tie).
     bar = float(socket.ground["landform"]["flank"]) + 2.0 * grid.res
     long = None
     crowded, reduced = [], {}
-    for k in range(len(tries)):
+
+    def visit(k: int):
+        """Plan try ``k`` at the full count: the plan when its Tunnel is under the bar,
+        else None (a longer one is kept in ``long``, the shortest, the first try at a
+        tie)."""
+        nonlocal long
         planned = plan(k, drop_rooms=False)
         if planned is not None:
             if len(planned[0].rooms) == room_count:
                 run = tunnel_run(grid, planned[2])
                 if run <= bar + 1e-6:
                     return planned
-                if long is None or run < long[0] - 1e-6:
-                    long = (run, planned)
-                continue
+                if long is None or run < long[0] - 1e-6 or (
+                        abs(run - long[0]) <= 1e-6 and k < long[1]):
+                    long = (run, k, planned)
+                return None
             reduced[k] = planned
         elif k in crossing:
             crowded.append(k)
         elif isinstance(errors.get(k), EnvelopeFitError):
             crowded.append(k)
             del errors[k]
+        return None
+
+    def retry(start: int):
+        """The tries from ``start`` on, once a full plan's Tunnel ran past the bar (step 37
+        task 1): the plan of the first one found under the bar, or None when none is.
+
+        Every try is still planned before none is taken to be under the bar, so the bar
+        is found wherever it was; only the order changes. A try is planned first when its
+        layout reaches nearer the way in than the best planned so far (its
+        :func:`_reach_gap`, the footprint it leaves before the edge, is less); a try not
+        laid out yet is read off a laid-out facing at its size (:func:`_facing_gaps`), and
+        laid out to check when that says it reaches nearer; a size none has been laid out
+        at is laid out at its first facing left. When nothing left reaches nearer, the
+        rest are planned in turn."""
+        left = list(range(start, len(tries)))
+        gaps: Dict[int, Optional[float]] = {}
+
+        def laid(k: int) -> bool:
+            return (k, False, 1.0) in centred
+
+        def gap(k: int) -> Optional[float]:
+            """Try ``k``'s laid-out gap; -inf when it raised (planning it costs nothing)."""
+            if k not in gaps:
+                got = centred[(k, False, 1.0)]
+                gaps[k] = (-math.inf if isinstance(got, Exception)
+                           else _reach_gap(socket, envelope, got[0]))
+            return gaps[k]
+
+        # By size: every laid-out facing's reading of the others. A facing lands on one of
+        # the draws laid out at its size, or another, so it is taken to reach nearer only
+        # when every reading says so (the most of them).
+        guess: Dict[int, List[List[float]]] = {}
+
+        def read(k: int) -> None:
+            got = centred[(k, False, 1.0)]
+            if not isinstance(got, Exception):
+                ranked = _facing_gaps(socket, envelope, got[0], tries[k][1])
+                if ranked is not None:
+                    guess.setdefault(tries[k][0], []).append(ranked)
+
+        for k in range(start):
+            if laid(k):
+                read(k)
+        best = gap(long[1]) if laid(long[1]) else None
+
+        def value(k: int) -> Optional[float]:
+            if laid(k):
+                return gap(k)
+            shrink, facing = tries[k]
+            readings = guess.get(shrink)
+            if not readings:
+                return None
+            return max(r[facing % len(r)] for r in readings)
+
+        while left:
+            values = {k: value(k) for k in left}
+            nearer = [k for k in left if values[k] is not None
+                      and (best is None or values[k] < best - 1e-6)]
+            if nearer:
+                # Nearest first; within a terrain cell (where the Tunnel's portal row falls
+                # alike) the earlier try.
+                k = min(nearer, key=lambda j: (math.floor(values[j] / grid.res), j))
+            else:
+                unknown = [k for k in left if values[k] is None and not laid(k)]
+                if not unknown:
+                    break
+                k = unknown[0]
+            if not laid(k):
+                centre(k, False, 1.0)
+                read(k)
+                continue
+            left.remove(k)
+            planned = visit(k)
+            if planned is not None:
+                return planned
+            g = gap(k)
+            if g is not None and g > -math.inf:
+                best = g if best is None else min(best, g)
+        for k in left:
+            planned = visit(k)
+            if planned is not None:
+                return planned
+        return None
+
+    k = 0
+    while k < len(tries) and long is None:
+        planned = visit(k)
+        if planned is not None:
+            return planned
+        k += 1
     if long is not None:
-        return long[1]
+        planned = retry(k)
+        if planned is not None:
+            return planned
+        return long[2]
     for k in crowded:
         if reduced and k > min(reduced):
             break
@@ -677,6 +795,102 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     if fallback is None:
         raise error
     return fallback
+
+
+def _reach_gap(socket: Socket, envelope: Envelope, layout: ZoneSpec) -> Optional[float]:
+    """How much footprint a layout's pacing entrance room leaves between its wall and the
+    footprint's edge on the Tunnel's line, moved toward the way in as far as its rooms
+    allow (:func:`_toward_reach` on the rooms alone): the retry's order (step 37 task 1).
+    None without a way in."""
+    if envelope.entry is None or not layout.rooms:
+        return None
+    levels = (layout.layout or {}).get("levels") if isinstance(layout.layout, dict) else None
+    top = max(levels.values()) if levels else None
+    ex, ey = envelope.entry
+    among = [r for r in layout.rooms if top is None or levels.get(r.id, top) == top]
+    room = min(among, key=lambda r: (r.center_x - ex) ** 2 + (r.center_y - ey) ** 2)
+    hp = getattr(envelope, "_halfplanes", None)
+    if hp is None:
+        return _toward_reach(socket, envelope, replace(layout, corridors=[]), room.id)[0]
+    # A convex footprint: every bound on a move is linear, so the farthest moves are
+    # read off the edges at once (what ``_toward_reach``'s halvings find, to a hair).
+    ox, oy, nx, ny = hp
+    ax, out = _RUN[socket.side]
+    cross = 1 - ax
+    xs = np.array([[r.center_x - r.width / 2, r.center_x + r.width / 2] for r in layout.rooms])
+    ys = np.array([[r.center_y - r.depth / 2, r.center_y + r.depth / 2] for r in layout.rooms])
+    px = np.concatenate([xs[:, 0], xs[:, 1], xs[:, 0], xs[:, 1]])
+    py = np.concatenate([ys[:, 0], ys[:, 0], ys[:, 1], ys[:, 1]])
+    slack = (px[:, None] - ox[None, :]) * nx[None, :] + (py[:, None] - oy[None, :]) * ny[None, :]
+
+    def farthest(s: np.ndarray, vx: float, vy: float) -> float:
+        """The largest t in [0, 1] keeping ``s + t * (v . n) >= 0`` on every edge."""
+        dn = vx * nx + vy * ny
+        lim = np.where(dn < -1e-12, (s + 1e-6) / np.where(dn < -1e-12, -dn, 1.0), np.inf)
+        return float(min(1.0, max(0.0, float(lim.min()))))
+
+    def vec(c: float, a: float) -> Tuple[float, float]:
+        return (a, c) if ax == 0 else (c, a)
+
+    mid = room.center_y if cross == 1 else room.center_x
+    wall = (room.center_x + out * room.width / 2 if ax == 0
+            else room.center_y + out * room.depth / 2)
+    reach = 2.0 * max(abs(p[ax] - envelope.centre[ax]) for p in envelope.footprint)
+    want = envelope.entry[cross] - mid
+    most = farthest(slack, *vec(want, 0.0))
+    best = None
+    for share in ACROSS_SHARES:
+        across = want * most * share
+        sx, sy = vec(across, 0.0)
+        s = slack + sx * nx[None, :] + sy * ny[None, :]
+        d = reach * farthest(s, *vec(0.0, out * reach))
+        qx, qy = vec(mid + across, wall + out * d)
+        q = (qx - ox) * nx + (qy - oy) * ny
+        gap = reach * farthest(q[None, :], *vec(0.0, out * reach))
+        if best is None or gap < best - 1e-6:
+            best = gap
+    return best
+
+
+def _facing_gaps(socket: Socket, envelope: Envelope, layout: ZoneSpec,
+                 facing: int) -> Optional[List[float]]:
+    """:func:`_reach_gap` of every facing of ``layout`` (laid out at ``facing``), from its
+    turns and mirrors about the Envelope's centre (``embed.FACINGS``): the graph engine
+    lays a facing out as one of them when it lands on the same draw. Ranked as
+    ``embed.face_entry`` ranks them; a tie (a mirror across the way in) takes the least
+    gap of its group. None when the ranking can't be read off the layout."""
+    from generators.topology import embed
+    rooms = (layout.layout or {}).get("rooms") if isinstance(layout.layout, dict) else None
+    rules = next((rid for rid, r in (rooms or {}).items() if r.get("kind") == "entrance"), None)
+    if envelope.entry is None or rules is None:
+        return None
+    cx, cy = envelope.centre
+    ex, ey = envelope.entry
+    images = []
+    for n, (k, mirror) in enumerate(embed.FACINGS):
+        turned = []
+        for r in layout.rooms:
+            x, y = embed._facing((r.center_x - cx, r.center_y - cy), k, mirror)
+            w, d = (r.depth, r.width) if k % 2 else (r.width, r.depth)
+            turned.append(replace(r, center_x=cx + x, center_y=cy + y, width=w, depth=d))
+        image = replace(layout, rooms=turned, corridors=[])
+        dist = {r.id: math.hypot(r.center_x - ex, r.center_y - ey) for r in turned}
+        if rules not in dist:
+            return None
+        key = (dist[rules] > min(dist.values()) + 1e-6, dist[rules])
+        images.append((key, n, _reach_gap(socket, envelope, image)))
+    images.sort(key=lambda t: t[0])
+    # Ties: the same key, to a hair (a mirror across the way in).
+    groups, last = [], None
+    for key, n, gap in images:
+        if last is None or key[0] != last[0] or abs(key[1] - last[1]) > 1e-3:
+            groups.append([])
+        groups[-1].append((n, gap))
+        last = key
+    ranks = [g for g in groups for _ in g]
+    if not any(n == 0 for n, _gap in ranks[facing % len(ranks)]):
+        return None        # the layout itself isn't where its facing ranks it
+    return [min(gap for _n, gap in g) for g in ranks]
 
 
 def tunnel_run(grid, e: "Entrance") -> float:
@@ -805,6 +1019,15 @@ def toward_approach(host, terrain, envelope: Envelope, layout: ZoneSpec,
     socket, grid = _hill(host, terrain)
     if socket is None or not layout.rooms:
         return 0.0, 0.0
+    _gap, across, d = _toward_reach(socket, envelope, layout, room_id)
+    return across, (d if d >= grid.res else 0.0)
+
+
+def _toward_reach(socket: Socket, envelope: Envelope, layout: ZoneSpec,
+                  room_id: str) -> Tuple[float, float, float]:
+    """:func:`toward_approach`'s move as ``(gap, across, out)``: ``gap`` is the footprint
+    left between room ``room_id``'s wall and the footprint's edge on the Tunnel's line once
+    moved (u), and ``out`` isn't yet cut to a terrain cell."""
     ax, out = _RUN[socket.side]
     cross = 1 - ax
     boxes = _envelope_boxes(layout)
@@ -850,8 +1073,7 @@ def toward_approach(host, terrain, envelope: Envelope, layout: ZoneSpec,
         gap = reach * farthest(lambda t: envelope.covers(*point(c, w + out * reach * t)))
         if best is None or gap < best[0] - 1e-6:
             best = (gap, across, d)
-    _gap, across, d = best
-    return across, (d if d >= grid.res else 0.0)
+    return best
 
 
 @dataclass(frozen=True)
