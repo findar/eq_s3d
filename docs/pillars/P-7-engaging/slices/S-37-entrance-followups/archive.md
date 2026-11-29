@@ -18,5 +18,12 @@
    footprint a layout's entrance wall leaves before the edge (`_reach_gap`), a facing not laid out read off the
    turns of those laid out at its size (`_facing_gaps`, the most of the readings), ties within a cell to the earlier
    try. Nothing is pruned: every try is still planned before none is taken to be under the bar.
+4. **A scarp host's Mouth is laid out short of its move for a cliff opening** (task 2, `plan_dungeon`'s `plan_at`,
+   `_cliff_shortfall`). The floors are set by a top-Level room far back under the hill, not the Level depth; laid
+   out back from the move they barely change, so the run the climb to the face's foot misses (plus 10 u) is taken
+   off the move, up to 3 times; a cliff opening within the bar stands, else the Mouth. Non-scarp plans unchanged.
 
 ## Follow-ups
+
+- Giant 30 seed 3 (measure plan) keeps a Mouth: its Tunnel's line misses the scarp face (the flank there falls
+  ~105 to 70 u over 400 u, gently); a cliff would need the layout moved across, not back (task 2).

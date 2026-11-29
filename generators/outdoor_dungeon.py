@@ -488,7 +488,10 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     a layout in the hill, so each is laid out again moved toward the approach side,
     as near the flank as the Rock_Cover over its rooms and the Tunnel allows
     (:func:`toward_approach`, step 35 task 13): the farthest move that plans with
-    as many rooms stands, else the layout where the fit put it. An engine
+    as many rooms stands, else the layout where the fit put it. On a scarp host whose
+    move gives a Mouth, the layout is laid out again short of the move by the run the
+    Tunnel's climb to the face's foot misses (:func:`_cliff_shortfall`, step 37 task 2),
+    and that plan stands when it takes a cliff opening within the bar. An engine
     with ``facings``
     (the graph engine) tries each of its turns of the layout at a size before
     shrinking it, best-facing first, and keeps its entrance room at least
@@ -525,6 +528,7 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     cliff_ratio = kwargs.pop("cliff_ratio", None)
     if cliff_ratio is None:
         cliff_ratio = draw_cliff_ratio(seed)
+    scarp = mouth_width is not None and has_scarp(socket)
     records = (errors, no_tunnel, crossing)
 
     def plan(k: int, drop_rooms: bool):
@@ -608,6 +612,7 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
         across, far = toward_approach(socket, grid, envelope, layout, first)
         planned = toward(far) if far > 0 else None
         lo, hi = 0.0, far
+        moved = far
         for _ in range(TOWARD_BISECTIONS if far > 0 and planned is None else 0):
             if hi - lo < grid.res:
                 break
@@ -617,6 +622,26 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                 hi = mid
             else:
                 planned, lo = got, mid
+                moved = mid
+        if planned is not None and scarp and planned[2].kind == KIND_MOUTH:
+            # A scarp host's Mouth (step 37 task 2): the move toward the way in brings the
+            # wall too near the face for the Tunnel to climb to its foot. The layout is laid
+            # out again short of the move by the run the climb misses (its floors barely
+            # change: the room that sets them is far back), until a cliff opening plans
+            # within the bar; else the Mouth stands.
+            at, last = moved, planned
+            for _ in range(CLIFF_BACK_TRIES):
+                short = _cliff_shortfall(socket, grid, last[0], last[2], mouth_width, bar)
+                if short is None or at - short - CLIFF_BACK_MARGIN < 0:
+                    break
+                at -= short + CLIFF_BACK_MARGIN
+                last = toward(at)
+                if last is None:
+                    break
+                if last[2].kind == KIND_CLIFF:
+                    if tunnel_run(grid, last[2]) <= bar + 1e-6:
+                        planned = last
+                    break
         if planned is None:
             layout = align_to_grid(socket, grid, envelope, layout, first)
             try:
@@ -896,6 +921,59 @@ def _facing_gaps(socket: Socket, envelope: Envelope, layout: ZoneSpec,
 def tunnel_run(grid, e: "Entrance") -> float:
     """How far Entrance ``e``'s Tunnel runs (u), from its room's wall to the portal."""
     return (grid.coord(e.axis, e.portal) - e.wall) * e.outward
+
+
+#: How many times ``plan_dungeon`` lays a scarp host's layout out again short of its move
+#: toward the way in for a cliff opening (:func:`_cliff_shortfall`, step 37 task 2), each
+#: short by the climb the last one missed.
+CLIFF_BACK_TRIES: int = 3
+#: What each of those moves back adds over the run the climb missed: the floors fall a little
+#: with the move (the hill behind slopes; giant 12 seed 1 fell 3.4 u over 80 u, so the
+#: climb asked 7 u more run than the first move gave).
+CLIFF_BACK_MARGIN: float = 10.0
+
+
+def _cliff_shortfall(socket: Socket, grid: _Grid, layout: ZoneSpec, e: "Entrance",
+                     mouth_width: Optional[float], bar: float) -> Optional[float]:
+    """How much longer Entrance ``e``'s Tunnel (a Mouth on a scarp host) must run for a
+    cliff opening (step 37 task 2), or None when no longer Tunnel under ``bar`` gives one.
+
+    A cliff opening's floor is the ground at the face's foot (``CLIFF_DIG`` under it at
+    most), and the Tunnel climbs to it from the room's floor at ``MAX_GRADE``. The layout
+    fit sets its floors as high as the cover over its lowest-covered room allows, and on a
+    giant's scarp host that is a room far back under the hill: its top Level stood
+    120-154 u under the foot, and the Tunnel from the layout moved as far toward the way in
+    as it goes, 116-195 u to the face, climbs 58-97 u (giant 12 seeds 1, 3, 7 and 15). The
+    face is the first row out from the wall on the Tunnel's line whose cover over the ground
+    in front holds the least cliff opening (the Tunnel's height, or ``CLIFF_RATIO_RANGE``'s
+    floor times the narrowest width); the shortfall is the run the climb to its foot needs
+    less the run to it."""
+    ax, out = e.axis, e.outward
+    race = layout.dungeon_race or ""
+    widths = _mouth_widths(mouth_width, race)[:-1]
+    if not widths:
+        return None
+    h = semantics.corridor_size(race)[1]
+    narrowest = min(widths)
+    least = max(float(h), CLIFF_RATIO_RANGE[0] * narrowest)
+    mid = (grid.coord(1 - ax, e.cross) + grid.coord(1 - ax, e.cross + 1)) / 2.0
+    lo, hi = grid.columns(1 - ax, *_opening(grid, ax, mid, narrowest))
+    cover = float(socket.ground["rock_cover"])
+    for m in range(grid.size(ax)):
+        if not 0 <= m + 2 * out < grid.size(ax):
+            continue
+        run = (grid.coord(ax, m) - e.wall) * out
+        if run < MIN_TUNNEL:
+            continue
+        top = min(float(grid.z[grid.ij(ax, m, c)]) for c in range(lo, hi + 1))
+        foot = [float(grid.z[grid.ij(ax, m + out, c)]) for c in range(lo, hi + 1)]
+        if top - cover - min(foot) < least - 1e-9:
+            continue
+        need = (max(foot) - CLIFF_DIG - e.room_floor) / MAX_GRADE
+        if need <= run + 1e-6 or need > bar + 1e-6:
+            return None
+        return need - run
+    return None
 
 
 def _lowered_for_tunnel(host, grid, envelope: Envelope, layout: ZoneSpec,
