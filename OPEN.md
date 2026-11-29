@@ -237,6 +237,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-43](docs/pillars/P-7-engaging/OPEN.md#p-7-43) | No drop return drawn at the default drop chance in raced zones | open | [step 32 archive](docs/pillars/P-7-engaging/slices/S-32-races-followups/archive.md#follow-ups) |
 | [P-7-44](docs/pillars/P-7-engaging/OPEN.md#p-7-44) | Stair breaches held to raced zones only for byte-identity | open | [step 32 archive](docs/pillars/P-7-engaging/slices/S-32-races-followups/archive.md#follow-ups) |
 | [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45) | Giant scarp hosts at 12 rooms get Mouths, not cliff openings | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
+| [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46) | Giant 30 seed 3's Tunnel misses the scarp face, so it keeps a Mouth | open | [step 37 archive](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md#follow-ups) |
 | [P-7-29](docs/pillars/P-7-engaging/OPEN.md#p-7-29) | Site weights vs a stock kind survey | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-30](docs/pillars/P-7-engaging/OPEN.md#p-7-30) | Outdoor-dungeon points favour small recipes | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31) | Dense gathers less than Normal | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |

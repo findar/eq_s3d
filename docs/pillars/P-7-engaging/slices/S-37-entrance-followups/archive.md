@@ -25,5 +25,5 @@
 
 ## Follow-ups
 
-- Giant 30 seed 3 (measure plan) keeps a Mouth: its Tunnel's line misses the scarp face (the flank there falls
+- [P-7-46](../../OPEN.md#p-7-46): giant 30 seed 3 (measure plan) keeps a Mouth: its Tunnel's line misses the scarp face (the flank there falls
   ~105 to 70 u over 400 u, gently); a cliff would need the layout moved across, not back (task 2).

@@ -55,6 +55,7 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-43"></a>P-7-43 | No zone with a District race drew a drop return at the default drop chance (630 zones searched): returns are rare once intruders are seated | [step 32 archive](slices/S-32-races-followups/archive.md#follow-ups) | open | record |
 | <a id="p-7-44"></a>P-7-44 | Stair breaches are held to zones with a District race only to keep race-less zones byte-identical; race-less dramatic Graph intrusions would gain them the same way (a named change) | [step 32 archive](slices/S-32-races-followups/archive.md#follow-ups) | open | record |
 | <a id="p-7-45"></a>P-7-45 | A giant's scarp host at 12 rooms gets Mouths, not cliff openings (seeds 1, 3, 7, 15): its top Level sits ~120 u under the foot and the shortest Tunnel to the face can't climb that at `MAX_GRADE`; the move toward the way in could prefer the farther move that gives a cliff opening | [step 36 archive](slices/S-36-area-followups/archive.md#follow-ups) | open | code |
+| <a id="p-7-46"></a>P-7-46 | Giant 30 seed 3 keeps a Mouth on its scarp host: its Tunnel's line misses the face (the flank there falls ~105 to 70 u over 400 u); a cliff opening would need the layout moved across the approach, not back | [step 37 archive](slices/S-37-entrance-followups/archive.md#follow-ups) | open | code |
 
 ## Sites
 
