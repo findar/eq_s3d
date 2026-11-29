@@ -72,6 +72,23 @@ def test_spawn_on_open_ground_walks_to_the_apron(tmp_path, race, rooms, vertical
     assert next(r for r in report.rooms if r.room_id == first).reachable
 
 
+@pytest.mark.parametrize("race,rooms,seed", [("", 12, 4), ("giant", 12, 9)])
+def test_tunnel_runs_no_further_than_the_flank(race, rooms, seed):
+    """Step 35 task 13: the layout is moved toward the approach side, so the Tunnel from
+    the entrance room's wall to the portal runs no more than the hill's flank plus two
+    terrain cells (it crossed the giant hilltop, 430-1813 u). The hill is not reshaped."""
+    plan = ZonePlan(name="odrun", zone_type="outdoor_dungeon", room_count=rooms,
+                    dungeon_race=race, dungeon_theme="fortress", layout="graph",
+                    verticality="moderate", decor="none").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    terrain = od.area_world(spec).terrain
+    portal = terrain.origin[e.axis] + (e.portal + 0.5) * terrain.res
+    hill = spec.wilderness["landform"]
+    assert hill["radius"] == od.host_for(rooms, race)[0].radius
+    assert (portal - e.wall) * e.outward <= hill["flank"] + 2 * terrain.res
+
+
 @pytest.mark.parametrize("race,seed", [("giant", 1), ("giant", 5), ("dragon", 6)])
 def test_big_race_keeps_every_room(race, seed):
     """Seeds that dropped rooms on the default hill (giants 3 of 5, dragons 3) keep all

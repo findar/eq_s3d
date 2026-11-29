@@ -87,12 +87,13 @@ _GOLDENS = {
     # rooms unchanged), and by step 35 task 12 (seed 3's host draws a scarp: the way in is
     # a cliff opening), and by step 35 task 6 (the zone from the plan's Size: unset, seed 3
     # draws 1800 x 1200 u where it was 1200 square), and by step 35 task 11 (the Sites' Group
-    # order uniform, whole Groups; lean-to plank posts: the .eqg only).
+    # order uniform, whole Groups; lean-to plank posts: the .eqg only), and by step 35 task 13 (the
+    # layout laid out toward the approach, the shortest Tunnel first: the hill unchanged).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "98f205d9aceb1f98ad97e0134e0c7cea2aba9cddb183f8c5032f074cdef98a1b",
-        "13e45dfa66f37ffe83aca50379d7b8a4f42d1a7e133470d1e5e7e5176d932074"),
+        "86a6d1bfa5909517ffdbf03d85abb8ca894c12ecc96d120b5485f11488ae0e32",
+        "27057d0e6b6bdd86c65db5a14fa02fd9b109f29ac7546890dc0b4dbed34bed65"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -101,7 +102,7 @@ _GOLDENS = {
 # don't move.
 WITH_INSTALL = {
     "temple_locks": "6642a351b56a4d0e433b9c2d4a44fcb9f969823625f51a7a9e71721c8ed8b21f",
-    "outdoor_dungeon": "bef3bd62481ae58926430bd01880d003f1d1f2ca794ccf32a897fe9838538b90",
+    "outdoor_dungeon": "acc81d85834f68c5d260f772c5e69358e69c1bf410773956e63b588fb4d933f7",
 }
 
 

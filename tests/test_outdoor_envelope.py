@@ -91,9 +91,10 @@ def test_default_room_count_fits_every_sampled_seed():
             assert LayoutGenerator.fits(layout, env)
 
 
-# Seed 17 since random placement task 11 (seed 8 now plans unshrunk; of seeds 0-59, 17, 39
-# and 57 need the shrink, and 37 plans at no size, against master's 8 and none).
-@pytest.mark.parametrize("seed", [17])
+# Seed 57 since step 35 task 13 (laid out toward the approach, 17 plans unshrunk; of seeds
+# 0-59 only 57 needs the shrink, and 37 plans at no size). Seed 17 since random placement
+# task 11 (seed 8 then planned unshrunk).
+@pytest.mark.parametrize("seed", [57])
 def test_themed_dungeon_shrinks_rooms_to_plan(seed, monkeypatch):
     """A fortress's room types and climax outgrow the Envelope's sizing; this
     seed fails to plan (rooms miss the hill, or the sunk entrance room gets

@@ -71,7 +71,7 @@ import numpy as np
 from analyzer.footprints import CLEAR_WIDTH as FOOTPRINT_CLEAR_WIDTH
 from core.ter import MAGIC_TERRAIN, Material, Polygon, TerFile, Vertex
 from generators.envelope import Envelope, EnvelopeFitError
-from generators.geometry import MeshBuilder, _ensure_materials
+from generators.geometry import MeshBuilder, _ensure_materials, stair_layout
 from generators import semantics
 from generators.layout import LayoutGenerator
 from generators.routing import corridor_route, route_footprint
@@ -323,6 +323,27 @@ def floor_depth(verticality: Optional[str] = None, race: str = "") -> float:
     return FLOOR_DEPTH + extra * level_height(race)
 
 
+def stack_depth(socket: Socket, grid, verticality: Optional[str] = None,
+                race: str = "") -> float:
+    """How far under the Entrance's floor a stacked dungeon of ``race`` may reach under
+    ``socket``'s hill (on ``grid``): :func:`floor_depth`, or deeper when the race's whole
+    stack (a :func:`level_height` per Level the Verticality asks for, under the
+    Rock_Cover) can't stand under the ground at the footprint's edge on the approach side
+    (step 35 task 13). The layout is moved toward the flank (:func:`toward_approach`),
+    where the ground has fallen to about half the hill's relief; the hill's relief held
+    a tall race's stack only at the hilltop, so a giant's or dragon's two Levels could
+    not move a cell. Shorter races' stacks fit, and keep :func:`floor_depth`."""
+    base = floor_depth(verticality, race)
+    levels = 1 + EXTRA_LEVELS.get(verticality or "flat", 0)
+    ax, out = _RUN[socket.side]
+    edge = max(socket.ground["footprint"], key=lambda p: out * p[ax])
+    ground = _grid_surface(grid.z, grid.origin, grid.res)(np.array([edge[0]]),
+                                                         np.array([edge[1]]))
+    rise = float(np.asarray(ground).ravel()[0]) - socket.z
+    need = levels * level_height(race) + socket.ground["rock_cover"] - rise
+    return max(base, need)
+
+
 #: A dungeon's footprint side over ``sqrt(rooms)`` medium room sides (step 35 task 4):
 #: graph layouts on a hill too big to squeeze them measured 31.5 H per sqrt(rooms) at the
 #: median (human, ogre, giant, dragon; 5, 12 and 30 rooms), 2.5 medium sides (12.65 H).
@@ -444,7 +465,11 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     Rooms start at the size the Envelope suggests and shrink by
     ``FIT_SHRINK`` (up to ``FIT_SHRINKS`` times) until every room asked for
     fits and the entrance room takes a Tunnel (each layout first shifted so
-    its entrance wall holds a terrain cell, :func:`align_to_grid`). An engine
+    its entrance wall holds a terrain cell, :func:`align_to_grid`). The fit centres
+    a layout in the hill, so each is laid out again moved toward the approach side,
+    as near the flank as the Rock_Cover over its rooms and the Tunnel allows
+    (:func:`toward_approach`, step 35 task 13): the farthest move that plans with
+    as many rooms stands, else the layout where the fit put it. An engine
     with ``facings``
     (the graph engine) tries each of its turns of the layout at a size before
     shrinking it, best-facing first, and keeps its entrance room at least
@@ -510,19 +535,61 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
             # pacing (depth, climax, keys) runs from the way in.
             first = next(r.id for r in layout.rooms if r.role == "entrance")
             _entrance_on_top_level(layout, first)
-            layout = align_to_grid(socket, grid, envelope, layout, first)
         except PLAN_ERRORS as e:
             errors[k] = e
             return None
-        try:
-            planned = layout, warnings, plan_entrance(socket, grid, layout, room_id=first,
-                                                              mouth_width=mouth_width,
-                                                              mouth_ratio=mouth_ratio,
-                                                              cliff_ratio=cliff_ratio)
-        except EntranceError as e:
-            errors[k] = e
-            no_tunnel[k] = (layout, warnings, first)
-            return None
+
+        def entrance_for(body, entrance):
+            return plan_entrance(socket, grid, body, room_id=entrance,
+                                 mouth_width=mouth_width, mouth_ratio=mouth_ratio,
+                                 cliff_ratio=cliff_ratio)
+
+        def toward(d: float):
+            """The plan laid out ``d`` toward the approach side, or None."""
+            try:
+                moved, said = layout_in_envelope(
+                    name, seed, toward_envelope(envelope, socket, d, across), room_count,
+                    scale=FIT_SHRINK ** shrink, engine=engine, facing=facing,
+                    entrance_side=side, drop_rooms=drop_rooms, hall_length=length, **kwargs)
+                entrance = next(r.id for r in moved.rooms if r.role == "entrance")
+                _entrance_on_top_level(moved, entrance)
+                if (len(moved.rooms) < len(layout.rooms)
+                        or any(w.startswith("crosses_room:") for w in said)):
+                    return None
+                body = align_to_grid(socket, grid, envelope, moved, entrance)
+                e = entrance_for(body, entrance)
+            except PLAN_ERRORS:
+                return None
+            # Nearer the flank is no better for the one-cell Mouth a wide one falls back to.
+            return None if mouth_width is not None and e.mouth is None else (body, said, e)
+
+        # The fit centres the layout in the hill: it is laid out again toward the approach
+        # side, as near the flank as the Rock_Cover over its rooms and the Tunnel allows
+        # (step 35 task 13): its entrance room onto the centre line, then outward, the
+        # farthest the footprint holds first, else the farthest that plans between it and
+        # the centre line (``TOWARD_BISECTIONS`` halvings), else the layout where the fit
+        # put it.
+        across, far = toward_approach(socket, grid, envelope, layout, first)
+        planned = toward(far) if far > 0 else None
+        lo, hi = 0.0, far
+        for _ in range(TOWARD_BISECTIONS if far > 0 and planned is None else 0):
+            if hi - lo < grid.res:
+                break
+            mid = (lo + hi) / 2
+            got = toward(mid)
+            if got is None:
+                hi = mid
+            else:
+                planned, lo = got, mid
+        if planned is None:
+            layout = align_to_grid(socket, grid, envelope, layout, first)
+            try:
+                planned = layout, warnings, entrance_for(layout, first)
+            except EntranceError as e:
+                errors[k] = e
+                no_tunnel[k] = (layout, warnings, first)
+                return None
+        warnings = planned[1]
         if any(w.startswith("crosses_room:") for w in warnings):
             # A corridor the layout couldn't route clear of a third room (a stair under a hill
             # crowded by big rooms: random placement task 12, seed 1654615998's dragon temple)
@@ -653,6 +720,136 @@ def _translate(spec: ZoneSpec, axis: int, d: float, dz: float = 0.0) -> None:
         g.key_z += dz
     sx, sy, sz = spec.safe_point
     spec.safe_point = (*mv(sx, sy), sz + dz)
+
+
+#: When a layout laid out as far toward the flank as the footprint holds doesn't plan,
+#: how many halvings ``plan_dungeon`` searches between there and the centre for the
+#: farthest that does (step 35 task 13), each a fresh layout; stopped under a terrain cell.
+TOWARD_BISECTIONS: int = 4
+#: The shares of the way onto the hill's centre line a layout's entrance room is moved
+#: across the approach before it is moved outward (:func:`toward_approach`): the one that
+#: leaves the least footprint between its wall and the edge is kept. Onto the line, the
+#: round footprint lets the wall go furthest; other rooms can hold the layout back.
+ACROSS_SHARES: Tuple[float, ...] = (0.0, 0.25, 0.5, 0.75, 1.0)
+
+
+def _envelope_boxes(layout: ZoneSpec) -> List[Tuple[float, float, float, float]]:
+    """The plan rectangles ``LayoutGenerator.fits`` tests, as ``(x0, y0, x1, y1)``: every
+    room, and every corridor leg and stairwell."""
+    boxes = [(r.center_x - r.width / 2, r.center_y - r.depth / 2,
+              r.center_x + r.width / 2, r.center_y + r.depth / 2) for r in layout.rooms]
+    rooms = {r.id: r for r in layout.rooms}
+    for c in layout.corridors:
+        boxes += list(route_footprint(corridor_route(c, rooms), c.width / 2))
+        lay = stair_layout(c, rooms)
+        if lay is not None and lay.stairwell is not None:
+            boxes.append(tuple(lay.stairwell))
+    return boxes
+
+
+def toward_approach(host, terrain, envelope: Envelope, layout: ZoneSpec,
+                    room_id: str) -> Tuple[float, float]:
+    """How far ``layout`` can be moved toward the approach side with every room, corridor
+    and stairwell still on the Envelope's footprint (step 35 task 13), as ``(across, out)``
+    (u): across the approach some share (``ACROSS_SHARES``) of the way that puts entrance
+    room ``room_id`` on the way in's line (the hill's centre line), then outward as far as
+    the footprint holds; of those, the one that leaves the least footprint between the
+    entrance wall and the edge on the Tunnel's line. ``out`` is 0 when it can't move a
+    terrain cell.
+
+    The fit centres a layout in the hill, so on a hill grown for its rooms (task 4) the
+    Tunnel crossed the hilltop from the layout's edge to the flank (giant 430-1813 u); an
+    entrance room off the centre line meets the round footprint's edge short of the flank.
+    ``plan_dungeon`` lays the layout out again moved (:func:`toward_envelope`), so its
+    floors are fitted under the ground there, as before. ``host`` and ``terrain`` are as
+    :func:`plan_dungeon` takes them."""
+    socket, grid = _hill(host, terrain)
+    if socket is None or not layout.rooms:
+        return 0.0, 0.0
+    ax, out = _RUN[socket.side]
+    cross = 1 - ax
+    boxes = _envelope_boxes(layout)
+
+    def covered(across: float, d: float) -> bool:
+        for box in boxes:
+            b = list(box)
+            b[ax], b[ax + 2] = b[ax] + out * d, b[ax + 2] + out * d
+            b[cross], b[cross + 2] = b[cross] + across, b[cross + 2] + across
+            if not envelope.covers(*b):
+                return False
+        return True
+
+    def farthest(ok) -> float:
+        """The largest ``t`` in [0, 1] with ``ok(t)`` (``ok(0)`` holds; a convex footprint
+        holds an interval of moves about 0), to a hair."""
+        if ok(1.0):
+            return 1.0
+        lo, hi = 0.0, 1.0
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if ok(mid) else (lo, mid)
+        return lo
+
+    room = next(r for r in layout.rooms if r.id == room_id)
+    mid = room.center_y if cross == 1 else room.center_x
+    wall = (room.center_x + out * room.width / 2 if ax == 0
+            else room.center_y + out * room.depth / 2)
+    reach = 2.0 * max(abs(p[ax] - envelope.centre[ax]) for p in envelope.footprint)
+    want = 0.0 if envelope.entry is None else envelope.entry[cross] - mid
+    most = farthest(lambda t: covered(want * t, 0.0))
+
+    def point(c: float, a: float) -> Tuple[float, float, float, float]:
+        return (a, c, a, c) if ax == 0 else (c, a, c, a)
+
+    best = None
+    for share in ACROSS_SHARES:
+        across = want * most * share
+        d = reach * farthest(lambda t: covered(across, reach * t))
+        # What is left between the entrance wall and the footprint's edge, on the
+        # Tunnel's line: the less, the shorter the Tunnel.
+        c, w = mid + across, wall + out * d
+        gap = reach * farthest(lambda t: envelope.covers(*point(c, w + out * reach * t)))
+        if best is None or gap < best[0] - 1e-6:
+            best = (gap, across, d)
+    _gap, across, d = best
+    return across, (d if d >= grid.res else 0.0)
+
+
+@dataclass(frozen=True)
+class _TowardEnvelope(Envelope):
+    """An Envelope whose layout is centred ``shift`` from the footprint's centre and fitted
+    to the footprint's own inradius (:func:`toward_envelope`), its way in moved with it.
+    Everything a layout is tested against (footprint, surface, Rock_Cover, floor limit) is
+    the Envelope's."""
+    shift: Tuple[float, float] = (0.0, 0.0)
+    held: float = 0.0
+
+    @property
+    def centre(self):
+        cx, cy = Envelope.centre.fget(self)
+        return cx + self.shift[0], cy + self.shift[1]
+
+    @property
+    def inradius(self) -> float:
+        return self.held
+
+
+def toward_envelope(envelope: Envelope, socket: Socket, d: float,
+                    across: float = 0.0) -> Envelope:
+    """``envelope`` with the layout's centre moved ``d`` toward ``socket``'s approach side
+    and ``across`` across it (:func:`toward_approach`), its spread the same: the engines fit
+    a layout to ``centre`` and ``inradius``, so it is laid out as at the centre, moved, then
+    its floors fitted there."""
+    ax, out = _RUN[socket.side]
+    shift = (out * d, across) if ax == 0 else (across, out * d)
+    # The way in moves with it, so the facing and the entrance room are the ones the layout
+    # takes at the centre (both are read off distances to it).
+    entry = envelope.entry
+    if entry is not None:
+        entry = (entry[0] + shift[0], entry[1] + shift[1])
+    return _TowardEnvelope(envelope.footprint, envelope.floor_limit, envelope.surface,
+                           envelope.rock_cover, envelope.sample, entry,
+                           shift=shift, held=envelope.inradius)
 
 
 def align_to_grid(host, terrain, envelope: Envelope, layout: ZoneSpec,
@@ -922,6 +1119,16 @@ def mouth_geometry(grid: _Grid, e: Entrance) -> MouthGeometry:
     flare = min(abs(portal - e.wall), spread / MOUTH_FLARE)
     return MouthGeometry(e.outward, mid, door, opening, (lo, hi), cheeks, portal,
                          portal - e.outward * flare, (e.height, portal_height))
+
+
+def _flare_fits(grid: _Grid, e: Entrance) -> bool:
+    """Is ``e``'s Tunnel long enough for its flare to spread no more than ``MOUTH_FLARE``
+    (:func:`mouth_geometry` cuts the flare short at the wall)? A Tunnel crossing the
+    hilltop always was; one from a room by the flank (step 35 task 13) can be a cell."""
+    g = mouth_geometry(grid, e)
+    spread = max(0.0, g.door[0] - g.opening[0], g.opening[1] - g.door[1],
+                 g.heights[1] - g.heights[0])
+    return abs(g.portal - e.wall) + 1e-6 >= spread / MOUTH_FLARE
 
 
 def mouth_scale(race: str = "") -> float:
@@ -1211,7 +1418,9 @@ def plan_entrance(host, terrain, dungeon: ZoneSpec, *,
                   mouth_width: Optional[float] = None,
                   mouth_ratio: Optional[float] = None,
                   cliff_ratio: Optional[float] = None) -> Entrance:
-    """The Entrance with the least Apron digging, over every room wall facing
+    """The Entrance with the shortest Tunnel, then the least Apron digging (step 35
+    task 13: by digging alone, a portal far out on the flank won over a short Tunnel
+    with a deeper Apron), over every room wall facing
     the approach (only room ``room_id``'s when given), every strip that fits
     in its wall and every portal row.
 
@@ -1347,7 +1556,7 @@ def _plan_entrance_at(socket: Socket, grid: _Grid, dungeon: ZoneSpec, rock_cover
                                  mouth_height=tall if mouth is not None and tall
                                  and tall > h + 1e-9 else None,
                                  kind=KIND_CLIFF if cliff else KIND_MOUTH)
-                    if _tunnel_covered(grid, e, rock_cover):
+                    if _flare_fits(grid, e) and _tunnel_covered(grid, e, rock_cover):
                         break
                     e = None
                 if e is None:
@@ -1370,8 +1579,8 @@ def _plan_entrance_at(socket: Socket, grid: _Grid, dungeon: ZoneSpec, rock_cover
                 if cliff and float(dug.max()) > CLIFF_DIG:
                     continue
                 cost = float(np.sum(dug))
-                candidates.append((cost, len(candidates), e))
-    for _cost, _n, e in sorted(candidates):
+                candidates.append((run, cost, len(candidates), e))
+    for _run, _cost, _n, e in sorted(candidates):
         dug = _grid_surface(_apron(grid, e)[0], grid.origin, grid.res)
         if _boxes_covered(dungeon, dug, rock_cover):
             return e

@@ -239,7 +239,8 @@ def attach_rooms(world: World, socket: Socket, fields: Mapping[str, Any],
     layout's), and the layout's own keywords (``locks``, ``dungeon_theme``,
     ``dungeon_race``, ``elemental_tint``). ``seed`` lays the rooms out; ``engine`` is the
     Layout_Engine (``None`` is classic). The Envelope's floor limit comes from the dungeon's
-    own verticality and race when the engine stacks (``outdoor_dungeon.floor_depth``),
+    own verticality and race when the engine stacks (``outdoor_dungeon.stack_depth``: the
+    Verticality's ``floor_depth``, deeper when the race's stack needs it by the flank),
     step 5's ``FLOOR_DEPTH`` otherwise.
 
     Reads only the World's height grid and Spawn and the Socket. Raises one of
@@ -255,10 +256,11 @@ def attach_rooms(world: World, socket: Socket, fields: Mapping[str, Any],
     name = kwargs.pop("name", "dungeon")
     room_count = kwargs.pop("room_count", od.DEFAULT_ROOMS)
     verticality = kwargs.pop("verticality", None)
+    grid = od.socket_grid(socket, world.terrain)
     depth = od.FLOOR_DEPTH
     if getattr(engine, "stacking", False):
-        depth = od.floor_depth(verticality, kwargs.get("dungeon_race") or "")
-    grid = od.socket_grid(socket, world.terrain)
+        # Deep enough for the stack to stand by the flank (step 35 task 13).
+        depth = od.stack_depth(socket, grid, verticality, kwargs.get("dungeon_race") or "")
     # The Mouth's width and height to width (step 35 task 5): the plan's, else drawn from
     # the seed, the width at the race's scale (``outdoor_dungeon.draw_mouth_width``,
     # ``draw_mouth_ratio``).
