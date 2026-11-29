@@ -22,6 +22,9 @@
    `_cliff_shortfall`). The floors are set by a top-Level room far back under the hill, not the Level depth; laid
    out back from the move they barely change, so the run the climb to the face's foot misses (plus 10 u) is taken
    off the move, up to 3 times; a cliff opening within the bar stands, else the Mouth. Non-scarp plans unchanged.
+5. **The retry's order also keeps a different try in sweep plans past the bar** (task 3): human 12 s1009 and
+   giant/dragon 12 s1007 (15 of the 710 sweep zones, every Size) keep the first try found under the bar, nearer the
+   way in (runs 159 to 149 u, 210 to 129/107 u); every one under the bar on both sides. Accepted as task 1's order.
 
 ## Follow-ups
 
