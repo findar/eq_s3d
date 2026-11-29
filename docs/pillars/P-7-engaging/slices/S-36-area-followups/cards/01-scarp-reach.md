@@ -21,3 +21,4 @@ A cliff opening's Tunnel is as short as a Mouth's: the scarp is placed where the
 - Don't loosen the bar or swap seeds.
 
 ## Result
+✘ open: 5b65e39, d957ba1 · 4664 passed (gate 750) · over the bar 5 -> 3, the three not from the scarp's placement (dragon 30 s15, giant 30 s15, giant 12 s17)
