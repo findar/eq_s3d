@@ -775,6 +775,11 @@ def _playable_reachable_from_spawn(cells: Any, nx: int, ny: int, spawn: Tuple[in
     return seen
 
 
+class StrandedAreaError(ValueError):
+    """The area can't be built: some playable cells aren't reachable from Spawn
+    (Property 5). The message lists the first of them."""
+
+
 def _stranded_playable(
     cells: Any, nx: int, ny: int, spawn: Tuple[int, int]
 ) -> List[Tuple[int, int]]:
@@ -1138,11 +1143,22 @@ def build_matrix(
             col = 1
             start = 1 + int(rng.integers(0, max(1, (ny - 2) - cliff_len)))
             cliff_cells = [(col, start + k) for k in range(cliff_len)]
-        for (i, j) in _interior_only(cliff_cells):
-            if (i, j) in spawn_clear or (i, j) in reserved:
-                continue
-            cells[i, j].node_type = "cliff"
-            cells[i, j].intent = "scenic"
+        band = [c for c in _interior_only(cliff_cells)
+                if c not in spawn_clear and c not in reserved]
+        for c in band:
+            cells[c].node_type, cells[c].intent = "cliff", "scenic"
+        # The band can seal Spawn in: on the ring in front of a scarp (step 35 task 15,
+        # seed 1 at giant 12), its cells either side of the reserved scarp foot close the
+        # strip between the scarp and the Rim. Then each band cell is laid in turn and one
+        # that would strand playable ground is left plains. A barrier only ever shrinks
+        # what Spawn reaches, so a band that strands nothing is laid whole, as before.
+        if band and _stranded_playable(cells, nx, ny, spawn):
+            for c in band:
+                cells[c].node_type, cells[c].intent = "plains", "playable"
+            for c in band:
+                cells[c].node_type, cells[c].intent = "cliff", "scenic"
+                if _stranded_playable(cells, nx, ny, spawn):
+                    cells[c].node_type, cells[c].intent = "plains", "playable"
 
     # (b) A small interior lava hazard patch, offset from Spawn so it never
     #     strands the spawn ground. A compact 1-2 cell patch, not a barrier.
@@ -1189,7 +1205,7 @@ def build_matrix(
     # barrier cell playable on purpose (Property 6).
     stranded = _stranded_playable(cells, nx, ny, spawn)
     if stranded:
-        raise ValueError(
+        raise StrandedAreaError(
             f"playable cells unreachable from Spawn {spawn}: {stranded[:10]}"
         )
 
