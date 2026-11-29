@@ -1,0 +1,16 @@
+docs(project-docs): AGENTS.md rule, validation never blocks other work
+
+The user's new rule, in their words, under "Working a task": note a
+validation as waiting on the user (the human task in the index, the
+OPEN.md "Waiting on the user" table through the integration step) and
+go on with the next unblocked task; never idle waiting; the user
+validates any time on the lead's server, kept on current master; their
+answer ticks the human task in their words and unblocks its
+dependants, a failed validation becomes a fix task; the waiting list
+is OPEN.md's table plus task_status.py's "waiting on the user" list
+(task 5).
+
+  check_links: 0 broken
+
+Task: project-docs/4
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

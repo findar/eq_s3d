@@ -77,6 +77,27 @@ Docs:
   kickoff prompt is needed.
 - Read the slice's `requirements.md` and `design.md` before working.
 - Mark a task done only when its "Done when" passes.
+
+### Validation never blocks other work
+
+The user, 2026-11-28: "add a rule to the project, at any time validation is required make note
+of it and proceed to the next item not blocked by the validation. allow me to validate while
+other work is in progress when i interact to allow asyncronous progress".
+
+- **Note it and move on.** When a task needs the user's validation (a `Type: human` task, a look
+  in 3D or the browser, a sign-off), record it as waiting on the user: in the task's index entry
+  (its `Type: human` task in the slice's `tasks.md`) and in the [`OPEN.md`](OPEN.md) "Waiting on
+  the user" table (the row goes in through the integration step, like all integration state;
+  name it in your integration note). Then go on with the next task that doesn't depend on it.
+- **No waiting.** Never stop or idle waiting for a validation while unblocked work remains.
+- **Validate any time.** The user can validate at any point while other work runs, on the
+  lead's server, which is kept on current master.
+- **Act on the answer.** When the user answers, tick the human task with their own words (in
+  its card's Result) and unblock whatever depended on it. A failed validation becomes a fix task.
+- **Keep a list.** Validations awaiting the user are kept as a short list, so the user can see
+  what's waiting: the `OPEN.md` "Waiting on the user" table, and `python scripts/task_status.py`,
+  which lists ready human tasks as "waiting on the user", apart from the agent tasks that can
+  run now.
 - **Structural tests passing is not done: eyeball it in 3D.** Note when something was NOT
   verified in the live 3D viewer, so the user knows to look.
 - After a **major change** (geometry backend, layout, pacing or gating, textures, viewer), walk
