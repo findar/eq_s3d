@@ -1,6 +1,6 @@
 # Requirements — project-docs (docs refactor, runs beside step 33)
 
-> **STATUS: ready.** Drafted 2026-11-27 at master `eab72c0`. The user asked how a well-maintained
+> **STATUS: done 2026-11-28** (tasks 1 to 7). Drafted 2026-11-27 at master `eab72c0`. The user asked how a well-maintained
 > project would look at enterprise level ("my own projects at work often times chunk up these types
 > of work streams as pillars. each pillar has a plan document outlining the goal, the requirements,
 > and then breaking it down into smaller slices and tasks inside"), then: "i also still want to revist the documentation refactor at some point soon so if possible do that in parallel"

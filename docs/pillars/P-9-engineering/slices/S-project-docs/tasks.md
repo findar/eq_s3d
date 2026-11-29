@@ -18,22 +18,22 @@ and edit only `Owns`; trailer `Task: project-docs/<n>`; fill the card's Result a
   - Card: [cards/02-review.md](cards/02-review.md)
   - Type: human · Depends: 1, 7
 
-- [ ] 3. Move the closed steps under their pillars
+- [x] 3. Move the closed steps under their pillars
   - Card: [cards/03-move.md](cards/03-move.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: docs/pillars/, .kiro/specs/ (closed specs only), docs/pillars/P-9-engineering/history/kiro-agents/, .kiro/settings/, docs/pillars/P-9-engineering/history/tasks/, code comments and test docstrings naming moved paths
 
-- [ ] 4. One-page roadmap, split acceptance, trimmed steering
+- [x] 4. One-page roadmap, split acceptance, trimmed steering
   - Card: [cards/04-roadmap.md](cards/04-roadmap.md)
   - Type: agent · Size: M · Depends: 3
   - Owns: ROADMAP.md, README.md, docs/ACCEPTANCE.md, docs/acceptance/, .kiro/steering/, AGENTS.md (new), docs/LESSONS.md (new), CLAUDE.md
 
-- [ ] 5. Tooling: task_status and the heavy-run lock
+- [x] 5. Tooling: task_status and the heavy-run lock
   - Card: [cards/05-tooling.md](cards/05-tooling.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: scripts/task_status.py, scripts/heavy.py (new), tests/test_task_status.py
 
-- [ ] 6. Reconcile with master and move the active specs
+- [x] 6. Reconcile with master and move the active specs
   - Card: [cards/06-reconcile.md](cards/06-reconcile.md)
   - Type: agent · Size: S · Depends: 4, 5 · Where: MAIN checkout
   - Owns: everything this spec touched

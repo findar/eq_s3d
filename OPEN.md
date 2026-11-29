@@ -273,7 +273,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-17](docs/pillars/P-9-engineering/OPEN.md#p-9-17) | TER parsing per-vertex Python in [`core/ter.py`](core/ter.py) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18) | Unpinned generates don't retry a `StrandedAreaError` | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
-| [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | found by project-docs task 5 |
+| [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
