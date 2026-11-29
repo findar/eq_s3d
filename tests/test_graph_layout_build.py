@@ -16,7 +16,7 @@ classic's. Both rates are printed (``-s`` shows them).
 
 Also here: a graph build's time against a classic build's (Req 8.4); the
 same inputs give the same ``.eqg`` (footer aside,
-lessons-learned "Two .eqg writes are never byte-identical"), and the two
+docs/LESSONS.md "Two .eqg writes are never byte-identical"), and the two
 outdoor-dungeon bugs the sweep found (a room under the map's edge; the
 Spawn left floating over the Apron).
 

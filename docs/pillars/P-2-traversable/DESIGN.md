@@ -9,7 +9,7 @@ How walkability is made and proven now. Checked against the code at master `c3d9
 [`analyzer/traverse.py`](../../../analyzer/traverse.py) `AgentModel`: 1 u ≈ 1 foot, a player about 6 u tall, Z up. A triangle is
 standable when its slope is under 40°. Two standable triangles connect when they truly touch
 (shared geometry or touching footprints) at matching floor height, within the 3 u step-up. EQ
-collision is per triangle ([lessons-learned](../../../.kiro/steering/lessons-learned.md#file-formats)), so a walk over the mesh is faithful to the client.
+collision is per triangle ([lessons-learned](../../LESSONS.md#file-formats)), so a walk over the mesh is faithful to the client.
 
 ## What the gate checks
 
@@ -67,7 +67,7 @@ outdoor Spawn.
 
 ## Landscapes
 
-Checked at `a5a85b0` ([step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md)'s close).
+Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md)'s close).
 
 - **No ground cut off from the Spawn** ([`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) `build_matrix`): the
   cliff band is laid whole; if that strands playable cells from the Spawn, it is laid again a cell

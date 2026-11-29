@@ -7,7 +7,7 @@
 
 ## Introduction
 
-Step 35 ([S-35](../../../../../.kiro/specs/zone-generator-outdoor-area/requirements.md)) built the area first and laid
+Step 35 ([S-35](../S-35-outdoor-area/requirements.md)) built the area first and laid
 the dungeon toward its way in. Three of its follow-ups are in the area layer:
 [P-7-40](../../OPEN.md#p-7-40) (Tunnels to cliff openings on big hills stay long, up to 1124 u against a 380 u bar),
 [P-7-39](../../OPEN.md#p-7-39) (giant and dragon cliff openings are squat, height over width ~0.3 against stock's p10

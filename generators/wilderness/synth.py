@@ -26,7 +26,7 @@ The pipeline, in order (design: "noise -> hydraulic erosion -> thermal erosion
       -> _enforce_walkable over the PLAYABLE INTERIOR ONLY (task 7.4)
 
 Everything is WHOLE-GRID numpy. There is NO per-cell Python loop over the fine
-TER grid (the hard lessons-learned performance rule). The only Python loops are
+TER grid (the hard performance rule in docs/LESSONS.md). The only Python loops are
 over the COARSE matrix cells (a few hundred, not the ~tens-of-thousands TER
 cells) when painting the type / frozen fields — cheap and bounded.
 

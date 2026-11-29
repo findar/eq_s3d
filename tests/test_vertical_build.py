@@ -22,7 +22,7 @@ build) on the same attempt seeds (the pipeline draws them from
 must be no worse than flat's. The rates are printed (``-s`` shows them).
 
 Also here: a stacked build is reproducible (the PFS footer's write time aside,
-lessons-learned "Two .eqg writes are never byte-identical"), and task 13's
+docs/LESSONS.md "Two .eqg writes are never byte-identical"), and task 13's
 timing test (Requirement 9.4).
 
 A passing sweep is necessary, not sufficient: nothing here is looked at in the

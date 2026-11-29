@@ -10,7 +10,7 @@ change in rng order (the moved code must draw from the generator's rng exactly
 as before); the ``.eqg`` golden catches the rest.
 
 The ``.eqg`` is hashed without its last 4 bytes: the PFS footer holds the
-write time (lessons-learned "Two `.eqg` writes are never byte-identical").
+write time (docs/LESSONS.md "Two `.eqg` writes are never byte-identical").
 
 A mismatch is a regression in the seam, never a reason to recapture. (As in
 ``tests/test_hygiene.py``, a numpy/scipy bump can move float output on its

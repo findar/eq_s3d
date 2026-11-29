@@ -28,7 +28,7 @@ Shared Hypothesis strategies (``matrix_inputs``, ``edge_declarations``,
 
 These are ANALYTICAL / NUMERIC checks on the synthesized height array. The 3D
 VISUAL confirmation (eroded valleys read water-made, cliffs sharp, interior
-open) is the human-gated task 8.2 per ``docs/ACCEPTANCE.md`` — NOT asserted
+open) is the human-gated task 8.2 per ``docs/acceptance/S-1-wilderness.md`` — NOT asserted
 here.
 
 Every test carries a docstring beginning

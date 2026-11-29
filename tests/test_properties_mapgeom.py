@@ -5,7 +5,7 @@ Property tests for the outline extractor and depth bands
 (``generators/mapgeom.py``) on synthetic slab worlds, where the true outline is
 known by construction.
 
-Design reference: ``.kiro/specs/zone-generator-m2-true-layout-artifacts/design.md``,
+Design reference: ``docs/pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/design.md``,
 "Correctness Properties" 1-7 and "Testing Strategy". Properties 2 and 3 also
 draw real box builds (dungeon and city) in the same ``@given``, weighted so the
 build count stays inside the build budget; Property 3 also draws wilderness

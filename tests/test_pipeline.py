@@ -5,7 +5,7 @@ Tests for the validated generation pipeline (``generators.pipeline``) — the
 layer that bakes the traversability validator into the hot path so a broken
 dungeon never reaches a client.
 
-Covers the acceptance checklist for tasks/validate-in-pipeline.md:
+Covers the acceptance checklist for docs/pillars/P-9-engineering/history/tasks/validate-in-pipeline.md:
   * returns a passing build when one exists (first try + after fresh-seed retry)
   * raises GenerationFailed on attempt-cap exhaustion
   * respects the wall-clock timeout (returns, doesn't hang)

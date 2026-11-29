@@ -1,7 +1,7 @@
 """Dungeon verticality task 7 (Requirement 7; design "Outdoor dungeons"):
 outdoor dungeons honour the Verticality control and go down into the hill.
 
-V8 on the step 5 acceptance seeds (docs/ACCEPTANCE.md "Step 5 — Outdoor
+V8 on the step 5 acceptance seeds (docs/acceptance/S-5-outdoor-dungeon.md, "Step 5 — Outdoor
 dungeon" cases a-g) at ``moderate`` and ``dramatic``: every room under the
 hill with the Rock_Cover, one Entrance at the top Level, every room reached
 from the Outdoor_Spawn on the built mesh, and at least two Levels where the
@@ -23,8 +23,8 @@ from generators.layout_engine import GraphEngine
 from generators.topology.embed import SLAB
 from generators.wilderness.build import build_wilderness_ter
 
-# docs/ACCEPTANCE.md "Step 5 — Outdoor dungeon" cases a-g: (prompt or room
-# count + locks, edges, seed). Case d is ACCEPTANCE.md's seed 2: stacked, it
+# docs/acceptance/S-5-outdoor-dungeon.md cases a-g: (prompt or room
+# count + locks, edges, seed). Case d is the acceptance file's seed 2: stacked, it
 # plans (test_graph_layout_controls pins seed 3 for the one-Level dungeon).
 CASES = {
     "a": ("a cave in a hill where kobolds live", None, None, 7),

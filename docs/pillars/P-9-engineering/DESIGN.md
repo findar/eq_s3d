@@ -1,7 +1,7 @@
 # P-9 Engineering — design (living)
 
 Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec). Shell and Windows gotchas are in
-[lessons-learned "Environment / tooling"](../../../.kiro/steering/lessons-learned.md#environment--tooling-windows--powershell).
+[lessons-learned "Environment / tooling"](../../LESSONS.md#environment--tooling-windows--powershell).
 
 ## Tests
 
@@ -10,14 +10,14 @@ pipeline run, or anything 10 s or more at the timed worker count) and `gate` (a 
 builds through the gate). Hypothesis profiles in [`tests/conftest.py`](../../../tests/conftest.py): default (derandomised),
 `quick` (25 examples), `thorough` (5 times the default).
 
-| Tier | Command | When | Size (measured in [step 28](../../../.kiro/specs/test-speed/tasks.md)) |
+| Tier | Command | When | Size (measured in [step 28](slices/S-28-test-speed/tasks.md)) |
 |---|---|---|---|
 | Quick | `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick` | every edit | ~210 s, ~3030 tests |
 | Full | `python -m pytest tests/ -q` | once, alone, at a task's close | ~1320 s, ~13 GB |
 | Gate | `python -m pytest tests/ -q -m gate` | after geometry, layout or gate changes | ~770 s, 702 tests |
 
 `EQ_PATH` must point at the RoF2 install for decor and stock-survey tests. One heavy suite at a
-time per machine. Byte checks compare `.eqg` bytes without the 4-byte footer.
+time per machine, enforced by `scripts/heavy.py run --` (see "Agents and trackers"). Byte checks compare `.eqg` bytes without the 4-byte footer.
 
 ## Reproducibility
 
@@ -44,17 +44,29 @@ or after others in one process.
   says what to do and holds a one-line Result. Evidence goes in commits with a
   `Task: <spec>/<n>` trailer; `python scripts/task_status.py` lists ready tasks and which can run
   side by side.
-- [`ROADMAP.md`](../../../ROADMAP.md), [`README.md`](../../../README.md) and [`tasks/README.md`](../../../tasks/README.md) are written only in the integration step from
-  the main checkout (single-writer, unconditional).
+- The integration state ([`ROADMAP.md`](../../../ROADMAP.md), [`README.md`](../../../README.md), [`OPEN.md`](../../../OPEN.md), and the pillar `PLAN.md`,
+  `DESIGN.md` and `OPEN.md` files) is written only in the integration step from the main
+  checkout (single-writer, unconditional). A slice closes only when its pillar's `DESIGN.md`
+  describes what it added and its follow-ups are in `OPEN.md` ([`AGENTS.md`](../../../AGENTS.md), "Closing a slice").
+- [`scripts/task_status.py`](../../../scripts/task_status.py) finds slices under `docs/pillars/*/slices/` by folder, short or old spec
+  name; it lists ready agent tasks and, apart, ready human tasks as "waiting on the user".
+  `--check` flags a slice its pillar's `PLAN.md` or [`ROADMAP.md`](../../../ROADMAP.md) doesn't link, an archive whose
+  follow-ups no `OPEN.md` links, and an open-item ID no `OPEN.md` has. `--note` finds trailers
+  under any of the slice's names.
+- [`scripts/heavy.py`](../../../scripts/heavy.py) `run -- <command>` serialises heavy runs: an OS file lock on `heavy.lock` in the
+  main checkout's `.git` (shared by every worktree, released if the process dies), the holder
+  in `heavy.holder.json`, every start, wait and end in `heavy.log`.
+- [`scripts/check_links.py`](../../../scripts/check_links.py) checks every relative Markdown link and anchor (`--mentions`
+  also checks plain doc paths in docs and code comments).
 
 ## Performance (what costs what)
 
-- A 30-room cave Graph Draw takes about 3.2 s ([step 29](../../../.kiro/specs/zone-generator-cave-clumps/tasks.md)). A rough 30-room build took about 32 s
-  ([step 8](../../../.kiro/specs/zone-generator-room-walls/tasks.md)), before `6e10e38` ([step 28](../../../.kiro/specs/test-speed/tasks.md)) moved the gate's hot loops onto arrays.
+- A 30-room cave Graph Draw takes about 3.2 s ([step 29](../P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md)). A rough 30-room build took about 32 s
+  ([step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md)), before `6e10e38` ([step 28](slices/S-28-test-speed/tasks.md)) moved the gate's hot loops onto arrays.
 - Outside the gate a sweep build is dominated by decor placement, map outline and outline
-  containment ([step 28](../../../.kiro/specs/test-speed/tasks.md)).
-- The slowest generates are outdoor-dungeon Draws (a 30-room `ice_keep` took 223 s, [step 19](../../../.kiro/specs/zone-generator-quality/tasks.md));
-  [step 33](../../../.kiro/specs/zone-generator-layout-repair/tasks.md) is measuring where generate time goes.
+  containment ([step 28](slices/S-28-test-speed/tasks.md)).
+- The slowest generates are outdoor-dungeon Draws (a 30-room `ice_keep` took 223 s, [step 19](../P-7-engaging/slices/S-19-quality/tasks.md));
+  [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) is measuring where generate time goes.
 
 ## Docs
 
@@ -64,7 +76,9 @@ or after others in one process.
 | [`docs/STYLE.md`](../../STYLE.md) | house rules for docs: IDs, references and links, plain language |
 | `docs/pillars/<pillar>/` | `PLAN.md`, `DESIGN.md` (living), `DECISIONS.md`, `OPEN.md` |
 | [`OPEN.md`](../../../OPEN.md) | every open item, one roll-up |
-| [`ROADMAP.md`](../../../ROADMAP.md) | in flight, next, the Done table (one page after [project-docs task 4](../../../.kiro/specs/project-docs/cards/04-roadmap.md)) |
-| [`docs/ACCEPTANCE.md`](../../ACCEPTANCE.md) | the manual 3D checklist per slice (split per slice in task 4) |
-| [`.kiro/steering/`](../../../.kiro/steering) | always-on rules and lessons for agents |
-| [`.kiro/specs/`](../../../.kiro/specs) | one spec per slice; closed ones move under their pillar in task 3 |
+| [`ROADMAP.md`](../../../ROADMAP.md) | one page: in flight, next, every slice with its status, the Done table |
+| [`docs/acceptance/`](../../acceptance/README.md) | the manual 3D checklists: the shared one and one file per slice |
+| [`AGENTS.md`](../../../AGENTS.md), [`docs/LESSONS.md`](../../LESSONS.md) | always-on rules and lessons for agents, whatever the tool; [`CLAUDE.md`](../../../CLAUDE.md) imports both |
+| `docs/pillars/<pillar>/slices/` | one folder per slice (a step's spec) |
+| [`docs/umbrella/`](../../umbrella/requirements.md) | the umbrella spec: product requirements and the original design |
+| [`history/`](history/README.md) | the legacy task board, the dormant Kiro agent prompts, the old roadmap |

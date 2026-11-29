@@ -44,7 +44,7 @@ KNOWN_GOOD_DUNGEON = [1, 6, 26, 49]
 
 # Elevation-/same-axis-heavy seeds that USED to be broken (cliff ramps,
 # oversized stair steps, or misaligned openings on same-axis room pairs). Since
-# tasks/corridor-connection.md landed they connect cleanly and walk end to end,
+# docs/pillars/P-9-engineering/history/tasks/corridor-connection.md landed they connect cleanly and walk end to end,
 # so they are now a regression guard: if one starts failing again, the
 # same-axis Z-corridor routing or the elevation-grade cap regressed.
 FORMERLY_BROKEN_DUNGEON = [1955208177, 1516796975, 481893615, 678358326]
@@ -123,7 +123,7 @@ class TestKnownGoodDungeons:
 
     def test_entrance_is_always_reachable(self, tmp_path):
         # The safe point sits in the entrance room, so it must always reach it
-        # (a floor the camera stands on — ACCEPTANCE A "lands on the floor").
+        # (a floor the camera stands on — docs/acceptance/README.md, A "lands on the floor").
         rep = _build_and_validate("dungeon", 1, rooms=5, tmp_path=tmp_path)
         entrance = [r for r in rep.rooms if r.role == "entrance"]
         assert entrance, "no entrance room in spec"
@@ -136,7 +136,7 @@ class TestKnownGoodDungeons:
 
 class TestFormerlyBrokenDungeons:
     """
-    The seeds that drove tasks/corridor-connection.md. They must now walk end to
+    The seeds that drove docs/pillars/P-9-engineering/history/tasks/corridor-connection.md. They must now walk end to
     end on the real mesh — the regression bar that the same-axis Z-corridor
     routing and the elevation-grade cap stay fixed.
     """

@@ -95,7 +95,7 @@ def test_the_mouth_is_stitched_and_covered(built):
 
 def test_the_flare_ramp_is_subdivided(built):
     """Every floor triangle of the Tunnel and its flare rises at most MAX_SEG_RISE, so the
-    traverse agent can climb it (lessons-learned "A ramp must be SUBDIVIDED")."""
+    traverse agent can climb it (docs/LESSONS.md "A ramp must be SUBDIVIDED")."""
     _spec, host, ter, grid, e = built
     g = od.mouth_geometry(grid, e)
     lo_t, hi_t = sorted((e.wall, g.portal))

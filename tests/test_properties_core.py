@@ -4,7 +4,7 @@ tests/test_properties_core.py
 Core property module for the M0 Property_Suite — the pure, no-build properties
 over the binary I/O layer (``core/pfs.py``, ``core/ter.py``, ``core/zon.py``).
 
-Design reference: ``.kiro/specs/zone-generator-m0-hygiene/design.md``,
+Design reference: ``docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md``,
 "Property modules" and "Correctness Properties". Each test carries a
 Property_Docstring beginning ``Feature: zone-generator-m0-hygiene, Property N:
 <title>`` and naming its umbrella Pn plus the requirement ids it validates.
@@ -14,7 +14,7 @@ Properties in this module:
   * P14 — PFS filename CRC matches the reference (``test_pfs_crc_matches_reference``)
   * P15 — built TER/ZON round-trip (``test_ter_zon_roundtrip``)
 
-M1 property added here (``.kiro/specs/zone-generator-m1-controls-traversability``):
+M1 property added here (``docs/pillars/P-2-traversable/slices/S-M1-controls-traversability``):
   * M1-P4 — the faster walk surface has the same reachability as the fork-point
     reference (``test_walk_surface_equivalence``).
   * M1-P5 — the Format_Checker is total and specific
@@ -190,7 +190,7 @@ def test_pfs_roundtrip(entries):
 
 @settings(max_examples=scaled(100))
 @given(name=pfs_names)
-# Two pinned existence claims (the lessons-learned facts this property guards):
+# Two pinned existence claims (the docs/LESSONS.md facts this property guards):
 #   * EQ's CRC is NOT a reflected zlib CRC32 — "gukbottom.ter" must differ.
 #   * EQ's CRC is case-sensitive — "Ab" and "aB" must differ.
 @example(name="gukbottom.ter")
@@ -205,7 +205,7 @@ def test_pfs_crc_matches_reference(name):
     (``_filename_crc32``) equals an independent bitwise reference derivation
     (``ref_crc`` — poly 0x04C11DB7, init 0, no final XOR, over name+NUL,
     written without ``core.pfs``'s precomputed table). The two pinned
-    @examples assert the two existence claims from lessons-learned: EQ's CRC
+    @examples assert the two existence claims from docs/LESSONS.md: EQ's CRC
     is NOT the reflected zlib CRC32 (``gukbottom.ter`` differs from
     ``zlib.crc32``), and it is case-sensitive (``Ab`` differs from ``aB``).
     """
@@ -602,7 +602,7 @@ def test_walk_surface_equivalence(zone_type, n, vert, s):
     covers both the reachability and continuity slices).
 
     NOTE: this is an ANALYTICAL equivalence over two validator implementations on
-    the built mesh, not a live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    the built mesh, not a live 3D viewer confirmation — see docs/acceptance/README.md.
     """
     # Build a box zone with the drawn verticality. plan_to_spec is the only path
     # that applies plan `verticality`; elevation=True lets moderate/dramatic
@@ -831,7 +831,7 @@ def test_format_checker_total(corruption):
     per example, mutations cheap).
 
     NOTE: analytical property over the format checker on built binaries, not a
-    live 3D confirmation — see docs/ACCEPTANCE.md.
+    live 3D confirmation — see docs/acceptance/README.md.
     """
     label, apply, affected = corruption
 

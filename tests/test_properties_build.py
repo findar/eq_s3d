@@ -7,7 +7,7 @@ drives a real zone BUILD (layout -> geometry -> .eqg) and is therefore
 builds are slow and their generated input can be large, so these never run
 under the fast default sweep budget.
 
-Design reference: ``.kiro/specs/zone-generator-m0-hygiene/design.md``,
+Design reference: ``docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md``,
 Correctness Properties 10-14.
 """
 
@@ -178,7 +178,7 @@ def test_raw_navigable(case):
     input away (Req 4.1).
 
     NOTE: this is an ANALYTICAL check (the per-triangle walk surface on the real
-    TER mesh), not a live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    TER mesh), not a live 3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: Requirements 4.1, 5.1, 5.2, 5.4; umbrella P1.
     """
@@ -244,7 +244,7 @@ def test_corridor_continuity(case):
     class (gap / crosses room / conflict) and seed are visible.
 
     NOTE: this is an ANALYTICAL check (corridor floor continuity on the real TER
-    walk surface), not a live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    walk surface), not a live 3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: Requirements 4.1, 5.1, 5.2, 5.4; M1-P1.
     """
@@ -320,7 +320,7 @@ def test_ramp_subdivision(s, zone_type, n, verticality):
     no single upward triangle rises past the segment cap.
 
     NOTE: this is an ANALYTICAL check (per-triangle rise on the TER mesh), not a
-    live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    live 3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: M0 Req 4.2, 4.6, 1.5; umbrella Req 1.6.
     """
@@ -392,7 +392,7 @@ def test_locks_do_not_touch_geometry(s, zone_type, n, locks):
     out for exactly this reason.)
 
     NOTE: this is an ANALYTICAL byte-equality check on the built TER/ZON, not a
-    live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    live 3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: M0 Req 4.3, 1.5; umbrella Req 1.6.
     """
@@ -460,13 +460,13 @@ def test_seed_determinism(s, zone_type, n, locks, elevation):
     Scope note: TER/ZON only — NOT the ``.eqg`` bytes (the PFS footer stamps
     ``int(time.time())`` and would differ between two archives) and NOT any
     texture / ``.glb`` output (procedural texture seeds use a salted ``hash()``
-    that can vary across processes; see lessons-learned). ``build_raw`` reads
+    that can vary across processes; see docs/LESSONS.md). ``build_raw`` reads
     the TER/ZON members back out of the archive for exactly this reason, so the
     comparison is unaffected by texture salting. Geometry + placement are what
     seed determinism governs, and that is what is compared here.
 
     NOTE: this is an ANALYTICAL byte-equality check on the built TER/ZON, not a
-    live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    live 3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: M0 Req 4.4, 1.5; umbrella Req 1.6.
     """
@@ -554,7 +554,7 @@ def test_advisory_clearing(s, zone_type, n, locks, semantic):
     ``fresh_dir()``s.
 
     NOTE: this is an ANALYTICAL byte-equality check on the built TER, not a live
-    3D viewer confirmation — see docs/ACCEPTANCE.md.
+    3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: M0 Req 4.5, 1.5; umbrella Req 1.6.
     """
@@ -675,7 +675,7 @@ def test_enabled_builds_pass_format(zone_type, n, name, seed, size):
     pinned here as a Regression_Example.
 
     NOTE: this is an ANALYTICAL check (the structural RoF2 format gate on the
-    built ``.eqg``), not a live 3D viewer confirmation — see docs/ACCEPTANCE.md.
+    built ``.eqg``), not a live 3D viewer confirmation — see docs/acceptance/README.md.
 
     Validates: Requirements 9.1, 9.4; umbrella P20.
     """

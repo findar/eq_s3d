@@ -4,7 +4,7 @@ tests/test_properties_layout.py
 Layout-tier properties of the M0 Property_Suite: properties of the Zone_Spec the
 Layout_Generator produces, proven without a full binary build (no `ZoneBuilder`).
 
-Design reference: `.kiro/specs/zone-generator-m0-hygiene/design.md`,
+Design reference: `docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md`,
 "Correctness Properties" (P4 here) and "Property modules". Each test carries a
 Property_Docstring: the design property tag, the umbrella Pn, and the M0 +
 umbrella requirement ids it validates.

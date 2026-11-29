@@ -1,0 +1,223 @@
+# Acceptance
+
+The manual acceptance passes: what only a person looking at a build in the 3D viewer, the page or
+the client can confirm. The automated suite proves the invariants; these lists are the rest. Walk the
+[shared checklist](#shared-checklist) after any major change (geometry backend, layout, pacing or
+gating, textures, the viewer), then the file for the slice that changed.
+
+Until project-docs task 4 this was one file, `docs/ACCEPTANCE.md`; that path is now a pointer here.
+The slice files keep their text as written.
+
+## Index
+
+| Acceptance file | Slice | Pillar |
+|---|---|---|
+| [S-M1 Controls, zone types, connectivity](S-M1-controls-traversability.md) | [M1](../pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
+| [S-1 Wilderness (open Karana)](S-1-wilderness.md) | [step 1](../pillars/P-5-look-and-feel/slices/S-1-wilderness/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-1b True-layout map](S-1b-true-layout-artifacts.md) | [step 1b](../pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
+| [S-2 Trees](S-2-wilderness-trees.md) | [step 2](../pillars/P-5-look-and-feel/slices/S-2-wilderness-trees/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-3 Placeholder textures](S-3-placeholder-textures.md) | [step 3](../pillars/P-5-look-and-feel/slices/S-3-placeholder-textures/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-4 Interesting textures](S-4-interesting-textures.md) | [step 4](../pillars/P-5-look-and-feel/slices/S-4-interesting-textures/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-5 Outdoor dungeon](S-5-outdoor-dungeon.md) | [step 5](../pillars/P-7-engaging/slices/S-5-outdoor-dungeon/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-6 Graph layouts](S-6-graph-layout.md) | [step 6](../pillars/P-7-engaging/slices/S-6-graph-layout/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-7 Dungeon verticality](S-7-dungeon-verticality.md) | [step 7](../pillars/P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-8 Room walls](S-8-room-walls.md) | [step 8](../pillars/P-5-look-and-feel/slices/S-8-room-walls/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-9 Room layouts](S-9-room-layouts.md) | [step 9](../pillars/P-7-engaging/slices/S-9-room-layouts/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-10 Wilderness POIs](S-10-wilderness-pois.md) | [step 10](../pillars/P-7-engaging/slices/S-10-wilderness-pois/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-11 Decorating rooms](S-11-room-decor.md) | [step 11](../pillars/P-5-look-and-feel/slices/S-11-room-decor/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-12 World Sockets](S-12-world-sockets.md) | [step 12](../pillars/P-8-world/slices/S-12-world-sockets/tasks.md) | [P-8](../pillars/P-8-world/PLAN.md) |
+| [S-13 Point Site Sockets](S-13-site-sockets.md) | [step 13](../pillars/P-7-engaging/slices/S-13-site-sockets/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-14 Web UI cleanup](S-14-web-cleanup.md) | [step 14](../pillars/P-1-web-app/slices/S-14-web-cleanup/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
+| [S-15 Decor rule sets and the room view](S-15-decor-rules.md) | [step 15](../pillars/P-5-look-and-feel/slices/S-15-decor-rules/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-16 Partial rebuild](S-16-partial-rebuild.md) | [step 16](../pillars/P-6-iterative-feedback/slices/S-16-partial-rebuild/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
+| [S-17 Export](S-17-export.md) | [step 17](../pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
+| [S-18 Edits](S-18-edits.md) | [step 18](../pillars/P-6-iterative-feedback/slices/S-18-edits/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
+| [S-19 Quality](S-19-quality.md) | [step 19](../pillars/P-7-engaging/slices/S-19-quality/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-20 Districts](S-20-districts.md) | [step 20](../pillars/P-7-engaging/slices/S-20-districts/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-21 Caves](S-21-cave.md) | [step 21](../pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-22 District looks](S-22-district-looks.md) | [step 22](../pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-23 Winding tunnels](S-23-winding-tunnels.md) | [step 23](../pillars/P-5-look-and-feel/slices/S-23-winding-tunnels/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-25 Winding routes](S-25-winding-routes.md) | [step 25](../pillars/P-5-look-and-feel/slices/S-25-winding-routes/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-26 Winding control](S-26-winding-control.md) | [step 26](../pillars/P-5-look-and-feel/slices/S-26-winding-control/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-27 Random room placement](S-27-random-placement.md) | [step 27](../pillars/P-7-engaging/slices/S-27-random-placement/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-29 Cave clumps](S-29-cave-clumps.md) | [step 29](../pillars/P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [S-30 Hall length](S-30-hall-length.md) | [step 30](../pillars/P-7-engaging/slices/S-30-hall-length/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-31 District races](S-31-district-races.md) | [step 31](../pillars/P-7-engaging/slices/S-31-district-races/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-32 Races follow-ups](S-32-races-followups.md) | [step 32](../pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-35 Outdoor area](S-35-outdoor-area.md) | [step 35](../pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+
+Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
+[step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
+[step 34](../pillars/P-5-look-and-feel/slices/S-34-decor-off/tasks.md) (decor off by default; no look asked). A new slice that needs a
+look adds `docs/acceptance/S-<step>-<name>.md` and a row here.
+
+## Shared checklist
+
+A manual checklist to validate the generator after any **major change**
+(geometry backend, layout, pacing/gating, textures, web viewer). The automated
+suite (`python -m pytest tests/ -q`) covers correctness invariants; this list
+covers the things only a human looking at the result can confirm.
+
+Run the automated suite first — if it's red, stop and fix that before eyeballing
+anything. Then walk this checklist in the web viewer.
+
+```bash
+python -m pytest tests/ -q          # must be all green first
+cd web && npm run dev               # then open http://localhost:5173
+```
+
+Record pass/fail with the seed shown in the panel so issues are reproducible.
+A change is acceptable when every **[MUST]** item passes for several random
+seeds per theme.
+
+> **Stock scale (step 7, task 17).** Every room-graph build (dungeon, city,
+> outdoor dungeon; both layouts) changed size: rooms are sized for the race
+> that lives in them, at the stock zones' scale. With body height H (a human
+> is 6 u, an ogre 9, a giant 22, a dragon 21) every room is 2.5–10 H tall and
+> 8–20 H on a side, so a human dungeon's rooms are 15–60 u tall and 48–120 u
+> across (they were ~121 u tall and ~340 u across), and corridors are 3 H
+> wide and 2.5 H tall (18 × 15 u for a human; they were 40–85 u wide and
+> ~97 u tall). Size (small … huge) moves the rooms up or down their race's
+> band. Every pinned case below was rebuilt at this scale through the
+> server's generate route (60 cases, M1 through Step 6) and builds on the
+> first attempt; only Step 6's e and f moved seed (3 -> 4, see there).
+> Layouts differ from older screenshots. Outdoor dungeons shift their layout
+> up to half a terrain cell sideways so the entrance wall holds the Tunnel
+> (Step 5 case a needed it).
+
+---
+
+## A. Core generation (all themes)
+
+- [ ] **[MUST] Generates without error** — Generate succeeds for `dungeon`,
+      `outdoor`, `city`; the panel shows seed, polys, bounds.
+- [ ] **[MUST] Randomness** — Generating twice with the same controls yields a
+      different seed and visibly different geometry.
+- [ ] **[MUST] Performance** — Generation completes in under ~5 minutes (should
+      be seconds for normal room counts).
+- [ ] **[MUST] Lands on the floor** — On load the camera stands on a walkable
+      surface, not inside rock or floating in void.
+- [ ] **[SHOULD] Scale reads right** — A dungeon feels tight; an outdoor zone
+      feels vast (theme-accurate footprint).
+
+## B. Navigability (the "navigable" north-star)
+
+> **Now partly automated (dungeon / box backend).** The traversability validator
+> walks the real TER mesh from the safe point with an EQ-scale agent and reports
+> which rooms are reachable and *why not* (cliff ramp / oversized step /
+> misaligned corridor):
+>
+> ```bash
+> python -m analyzer.traverse output/<zone>.eqg        # exits non-zero on FAIL
+> python -m pytest tests/test_traversability.py -q     # seed-sweep regression
+> ```
+>
+> It covers the mechanical MUSTs below for **dungeon** zones (the ✅-marked
+> items). It does **not** cover outdoor yet (mesh is in a different
+> coordinate frame than the room graph — see ROADMAP Known issues), nor the
+> aesthetic "does it read as a place" judgement. Walk those in the viewer.
+>
+> **The generator now self-rejects invalid dungeons.** This validator runs in
+> the generation hot path (`generators.pipeline.generate_validated`), so both
+> `/api/generate` and `main.py generate` build → validate → retry on a fresh
+> seed and never return a dungeon with an unreachable room: on exhaustion the
+> server answers HTTP 503 instead of serving a broken GLB, and every rejected
+> attempt is logged to `output/validation_failures.jsonl`. So for **dungeon**
+> zones the ✅ navigability items below are enforced before you ever see the
+> zone — this manual pass is the backstop and the sole gate for outdoor.
+> (`main.py generate --no-validate` bypasses the gate to inspect a broken seed.)
+
+- [ ] **[MUST] Walkable floors** — You can walk across each room's floor without
+      hitting steep, slippery, or pit-like surfaces. Gentle undulation is fine.
+      *(✅ auto for dungeon: the agent's walkable-slope cap rejects floors/ramps
+      steeper than 40°; outdoor still manual.)*
+- [ ] **[MUST] Rooms are reachable** — Every room can be reached on foot from the
+      entrance; no room is sealed off. *(✅ auto for dungeon via
+      `analyzer.traverse` — the core check. Outdoor still manual.)*
+- [ ] **[MUST] Corridors connect cleanly** — Each corridor meets both rooms it
+      joins; no corridor (or staircase) floats detached from a wall opening.
+      *(✅ auto for dungeon: a corridor that's nominally walkable but whose mesh
+      opening doesn't meet the room is reported as a "misaligned/detached
+      corridor".)*
+- [ ] **[MUST] Stairs are continuous** — Staircases start flush with the lower
+      floor and end flush with the upper floor — no gap to step over at either
+      landing. *(✅ auto for dungeon: oversized stair steps / landing gaps beyond
+      the agent's max step-up are flagged by name.)*
+
+## C. Enclosure / no see-through (the "enclosed rooms" requirement)
+
+- [ ] **[MUST] No seeing outside** — From inside any room you cannot see through
+      a wall, floor, or ceiling into empty space or other geometry.
+- [ ] **[MUST] No floating geometry** — No stray blobs/shards hang in the air
+      near the zone.
+- [ ] **[MUST] Floors render solid from above** — Looking down, the floor is
+      opaque (not back-face-culled / see-through).
+- *Retired: pending the natural geometry style (umbrella M5).* **[SHOULD] Single
+      connected cave** — For the `cave` theme, the whole zone is one continuous
+      space (chambers joined by tunnels), not separate bubbles.
+
+## D. Caves specifically
+
+*Retired: pending the natural geometry style (umbrella M5).* The cave pipeline
+was removed in M0; these items return when the natural geometry style ships.
+
+- [ ] **[MUST] Natural shapes** — Chambers read as irregular organic blobs, not
+      perfect spheres; tunnels wind rather than running dead straight.
+- [ ] **[SHOULD] Era-accurate detail** — Wall relief looks hand-sculpted at EQ
+      resolution (not glassy-smooth, not blocky).
+- [ ] **[SHOULD] Features present** — Stalactites / stalagmites / pillars appear
+      and fuse with the rock (not obviously placed props).
+
+## E. Pacing & gating (suggestions, not authored content)
+
+- [ ] **[SHOULD] Pacing visible** — The climax room is grandest, hubs are
+      spacious, dead-ends intimate; lighting dims/cools with depth.
+- [ ] **[SHOULD] Map reads correctly** — Press **M**: rooms coloured by role with
+      depth numbers, corridors drawn, and (for keyed dungeons) lock/key markers
+      with a key→door connector.
+- [ ] **[SHOULD] Keyed dungeon is solvable** — Ask for a keyed dungeon; on the
+      map every key sits earlier on the path than the lock it opens.
+
+## F. Web viewer UX
+
+- [ ] **[MUST] Typing is safe** — While typing in the prompt box *or the seed
+      box*, WASD/Space/R edit the text and do NOT move the camera.
+- [ ] **[SHOULD] Seed input reproduces** — Enter a seed in Controls, Generate,
+      then "⟳ reproduce" (refills + copies the seed) and Generate again: the
+      same seed + theme/rooms/elevation yields an identical zone (same polys /
+      bounds). Blank seed = a fresh random zone each time.
+- [ ] **[SHOULD] Overlays toggle** — Wireframe, lights, regions, and gates each
+      show/hide from the panel.
+- [ ] **[SHOULD] Reset view** — "Reset View" (or R, when not typing) returns the
+      camera to the start.
+- [ ] **[SHOULD] Z-up / level horizon** — The horizon stays level; the world is
+      not tilted.
+
+## G. Output integrity
+
+- [ ] **[MUST] Round-trips** — The generated `.eqg` reads back through our own
+      reader (`python -m analyzer.inspect output/<name>.eqg --theme <theme>`
+      runs clean).
+- [ ] **[SHOULD] Metrics in range** — The inspector's ✓/⚠ against the style
+      profile are mostly ✓ (occasional ⚠ on materials is expected).
+
+---
+
+## Quick seed sweep (optional, scripted)
+
+A fast programmatic sanity check for the structural MUSTs (connectivity,
+watertightness) without opening the browser:
+
+```bash
+python -c "from generators.layout import LayoutGenerator; from generators.builder import ZoneBuilder; from core.ter import TerFile; from core.pfs import PfsArchive; import numpy as np, trimesh
+for seed in [1,5,42,99,678358326]:
+    s=LayoutGenerator(theme='dungeon',seed=seed).generate('q',room_count=5)
+    r=ZoneBuilder(s).build(output_dir='output',write_glb=False)
+    t=TerFile.from_bytes(PfsArchive.from_file(r.eqg_path).get('ter_q.ter'))
+    V=np.array([[v.x,v.y,v.z] for v in t.vertices]); F=np.array([[p.v1,p.v2,p.v3] for p in t.polygons])
+    m=trimesh.Trimesh(vertices=V,faces=F,process=False)
+    print(f'seed {seed}: comps={len(m.split(only_watertight=False))} watertight={m.is_watertight}')"
+```
+
+Expect `comps=1` and `watertight=True` for every seed. Then clean up:
+`Remove-Item output/q.*`

@@ -6,8 +6,8 @@ format field by field, how a room finds its recipe and how the Weights blend,
 how decor layers merge onto the shared file, the tomb layer as a worked
 example, how to try a layer on a build, the check and draw loop, and the traps.
 
-The designs are `.kiro/specs/zone-generator-room-decor/design.md` (the recipes,
-step 11) and `.kiro/specs/zone-generator-decor-rules/design.md` (layers, step 15).
+The designs are `docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/design.md` (the recipes,
+step 11) and `docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/design.md` (layers, step 15).
 The code is in `generators/decor/`: `rules.py` loads and checks the files,
 `placement.py` places Props from them, and `catalogue.py` holds the model Tags.
 Topology rules have their own guide, `docs/TOPOLOGY_RULES.md`.

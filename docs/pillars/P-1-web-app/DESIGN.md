@@ -45,7 +45,7 @@ How the request side works now. Checked against the code at master `c3d9b99` (20
 | Layout | `layout`, `rule_set` | `classic`, `graph`; `classic_eq`, `warren` |
 | Scalars | `winding` (0–2), `hall_length` (0.5–3), `verticality` (flat, moderate, dramatic), `size`, `rooms`, `locks` | |
 
-[Umbrella decision 19](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)'s target names (`purpose`, `builder`, `inhabitants`, `element`, `room_type`, and the
+[Umbrella decision 19](../../umbrella/design.md#decisions-made-in-this-revision)'s target names (`purpose`, `builder`, `inhabitants`, `element`, `room_type`, and the
 new `condition` axis) are not in the code; read the legacy names through the table above.
 
 ## The page beyond the request

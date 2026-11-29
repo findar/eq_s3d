@@ -7,11 +7,14 @@ them. Project-docs task 7 applied them to those files. Later docs follow them to
 ## Where docs live
 
 - **Docs are tool-agnostic.** They live in plain folders ([`docs/`](.), the repo root), never in a
-  folder that belongs to one tool or agent product. Today's specs and steering still sit under
-  [`.kiro/`](../.kiro). Project-docs tasks 3, 4 and 6 move them: specs to
-  `docs/pillars/<P-n>/slices/S-<step>-<name>/`, the always-on rules to a root `AGENTS.md`, the
-  lessons to `docs/LESSONS.md`. Until then, link to today's [`.kiro/`](../.kiro) paths so the links work;
-  the task that moves a file rewrites the links to it.
+  folder that belongs to one tool or agent product. Since project-docs tasks 3, 4 and 6: a
+  slice (a step's spec) is `docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/`, the umbrella
+  spec is [`docs/umbrella/`](umbrella/requirements.md), the always-on rules are the root
+  [`AGENTS.md`](../AGENTS.md), the lessons are [`docs/LESSONS.md`](LESSONS.md), and the
+  acceptance checklists are [`docs/acceptance/`](acceptance/README.md). A spec with no step
+  number drops that part (`S-followup`).
+- **A move rewrites the links to it** in the same commit, and
+  [`scripts/check_links.py`](../scripts/check_links.py) proves none broke.
 
 ## IDs
 
@@ -27,7 +30,7 @@ requirements document the ID comes from. There are three levels:
 
 | Level | Document | Short name | Example |
 |---|---|---|---|
-| Product | the umbrella spec's [`requirements.md`](../.kiro/specs/zone-generator/requirements.md) | `ZG` | `ZG-Req-4`; acceptance criterion 4.3 is `ZG-Req-4.3` |
+| Product | the umbrella spec's [`requirements.md`](umbrella/requirements.md) | `ZG` | `ZG-Req-4`; acceptance criterion 4.3 is `ZG-Req-4.3` |
 | Pillar | each pillar's `PLAN.md` | `P-<n>` | `P-2-Req-1` |
 | Slice | a step spec's `requirements.md` | `S-<step>` | `S-31-Req-2` |
 
@@ -36,15 +39,15 @@ requirements document the ID comes from. There are three levels:
   requirement (`ZG-Req-4`), not its criteria.
 - **Don't list children where the parent covers them.** Write `ZG-Req-22`, not
   `ZG-Req-22.5` to `ZG-Req-22.7`, unless one criterion alone is meant.
-- **Every pillar requirement names its parent**, linked: "Parent: [ZG-Req-4](../.kiro/specs/zone-generator/requirements.md#requirement-4-traversability-gate)".
+- **Every pillar requirement names its parent**, linked: "Parent: [ZG-Req-4](umbrella/requirements.md#requirement-4-traversability-gate)".
 - **The way down is a table, not prose.** Which slices served a pillar requirement goes in the
-  "Traceability" table in that pillar's `PLAN.md`. Project-docs task 5 has
-  [`scripts/task_status.py`](../scripts/task_status.py) generate it.
+  "Traceability" table in that pillar's `PLAN.md`, kept by hand for now (generating it is
+  [P-9-20](pillars/P-9-engineering/OPEN.md#p-9-20)).
 - **Drafts with no parent** (P-8 World, part of P-9 Engineering) are pillar requirements whose
   parent is "proposed: [ZG-Req-34](pillars/README.md#zg-req-34)" and onward. The proposed parents are listed in one place, the
   pillar README's [Proposed product requirements](pillars/README.md#proposed-product-requirements),
   until the umbrella adopts them.
-- **[ZG-Req-33](../.kiro/specs/zone-generator/requirements.md#introduction)** (the `cave` Purpose) is cited by the umbrella but was never written
+- **[ZG-Req-33](umbrella/requirements.md#introduction)** (the `cave` Purpose) is cited by the umbrella but was never written
   ([P-9-14](pillars/P-9-engineering/OPEN.md#p-9-14)). Its links go to the umbrella's
   introduction, which cites it.
 - **History stays as written.** Old step specs that cite "zone-generator Req 4.3" are not
@@ -61,20 +64,20 @@ its number in the history.
 
 - A slice is a step's spec. Its future ID is `S-<step>` (`S-31`); step numbers are already
   unique.
-- Write "[step 31](../.kiro/specs/zone-generator-district-races/tasks.md)" and link it to the spec's `tasks.md`. Write "[step 31 archive](../.kiro/specs/zone-generator-district-races/archive.md)" when you mean
+- Write "[step 31](pillars/P-7-engaging/slices/S-31-district-races/tasks.md)" and link it to the spec's `tasks.md`. Write "[step 31 archive](pillars/P-7-engaging/slices/S-31-district-races/archive.md)" when you mean
   its `archive.md` (most often its "Follow-ups"), and link there.
-- [M0](../.kiro/specs/zone-generator-m0-hygiene/tasks.md) and [M1](../.kiro/specs/zone-generator-m1-controls-traversability/tasks.md) link to their specs. [M2](../.kiro/specs/zone-generator/design.md#delivery-plan) to [M6](../.kiro/specs/zone-generator/design.md#delivery-plan) link to the umbrella design's
-  [Delivery Plan](../.kiro/specs/zone-generator/design.md#delivery-plan).
+- [M0](pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md) and [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) link to their specs. [M2](umbrella/design.md#delivery-plan) to [M6](umbrella/design.md#delivery-plan) link to the umbrella design's
+  [Delivery Plan](umbrella/design.md#delivery-plan).
 - In a table row or a line of prose, link the first mention of each target; later mentions of
   the same step in that line stay plain.
 
 ### Decisions
 
 - **Umbrella decisions** are a numbered list under one heading of the umbrella design. Write
-  "[umbrella decision 19](../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)" and link it to
-  [Decisions Made in This Revision](../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision).
-  A lettered part is "[umbrella decision 21](../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision), part c".
-- **Slice decisions** are numbered in each step's `archive.md`. Write "[step 17 decision 5](../.kiro/specs/zone-generator-export/archive.md#decisions)" and
+  "[umbrella decision 19](umbrella/design.md#decisions-made-in-this-revision)" and link it to
+  [Decisions Made in This Revision](umbrella/design.md#decisions-made-in-this-revision).
+  A lettered part is "[umbrella decision 21](umbrella/design.md#decisions-made-in-this-revision), part c".
+- **Slice decisions** are numbered in each step's `archive.md`. Write "[step 17 decision 5](pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md#decisions)" and
   link it to that archive's "Decisions" heading.
 - Never write a bare "decision 5": say whose.
 
@@ -85,17 +88,19 @@ its number in the history.
   bare file name. Patterns with placeholders (`output/web/<zone>/v<n>/`) and files that don't
   exist yet are not linked; call the latter "planned".
 - **Commit hashes** are 7 characters in backticks, always with what the commit did:
-  "`6781622` ([step 32](../.kiro/specs/zone-generator-races-followups/tasks.md) task 2: the stock model cache is keyed by actor, not mesh)". A snapshot
+  "`6781622` ([step 32](pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 2: the stock model cache is keyed by actor, not mesh)". A snapshot
   is "master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec)".
-- **Other docs' sections** are named in quotes and linked to the heading: [ROADMAP](../ROADMAP.md)
-  ["Known issues"](../ROADMAP.md#known-issues--smaller-fixes).
-- **Sources** say who or what recorded an item: "[step 18 archive](../.kiro/specs/zone-generator-edits/archive.md)", "the user, 2026-11-22",
-  "gap 2026-11-27", "found by [project-docs task 1](../.kiro/specs/project-docs/cards/01-proposal.md)". Never "found here" or "this proposal".
+- **Other docs' sections** are named in quotes and linked to the heading: the
+  [old roadmap](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md)'s
+  ["Known issues"](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes).
+- **Sources** say who or what recorded an item: "[step 18 archive](pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md)", "the user, 2026-11-22",
+  "gap 2026-11-27", "found by [project-docs task 1](pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md)". Never "found here" or "this proposal".
 - **Anchors** are GitHub's heading slugs: lower case, punctuation dropped, spaces turned into
   hyphens, `-1`, `-2` added for repeats. An explicit `<a id="...">` is used where a heading
   can't serve (table rows).
-- **Check links before committing**: every relative link must reach a file, and every `#anchor`
-  a heading slug or an explicit `id` in it. Put the checker's summary line in the commit body.
+- **Check links before committing** with `python scripts/check_links.py`: every relative link
+  must reach a file, and every `#anchor` a heading slug or an explicit `id` in it. Put the
+  checker's summary line in the commit body.
 
 ## Terms
 

@@ -157,7 +157,7 @@ def _thermal_erosion(h: np.ndarray, talus: float, iterations: int) -> np.ndarray
 #
 # Every iteration is WHOLE-GRID numpy array ops (np.roll / masked adds), matching
 # _thermal_erosion's four-neighbour relaxation and _enforce_walkable's np.where.
-# There is NO per-cell Python loop (the hard lessons-learned performance rule).
+# There is NO per-cell Python loop (the hard performance rule in docs/LESSONS.md).
 
 #: The four orthogonal neighbour shifts (di, dj) used by the vectorised passes.
 _NEIGHBOR_SHIFTS: Tuple[Tuple[int, int], ...] = ((1, 0), (-1, 0), (0, 1), (0, -1))

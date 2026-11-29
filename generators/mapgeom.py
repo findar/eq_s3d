@@ -17,7 +17,7 @@ Interior welded edges (an edge used by exactly one other region face lying on
 its other side) are cancelled vectorised before any geometric test, so on a
 terrain only the perimeter reaches the per-edge loop (design finding 6).
 
-Design reference: ``.kiro/specs/zone-generator-m2-true-layout-artifacts/design.md``
+Design reference: ``docs/pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/design.md``
 ("Outline extractor", "Depth bands", Algorithms, Decisions 1-3 and 7).
 """
 

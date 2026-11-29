@@ -41,12 +41,12 @@ ground before Sites see it and Sites keep off the Tunnel and Apron.
 ## Seeds and blame
 
 `seed` makes the World (and trees), `rooms_seed` the rooms and Sites, `decor_seed` the Props;
-each defaults to `seed`, so a build naming none is byte-identical to before [step 12](../../../.kiro/specs/zone-generator-world-sockets/tasks.md). On a gate
+each defaults to `seed`, so a build naming none is byte-identical to before [step 12](slices/S-12-world-sockets/tasks.md). On a gate
 failure with a random seed the pipeline rerolls only the stage it blames, at most twice per
 World (see P-2's design, "In the pipeline").
 
 ## Not yet
 
-One zone per World; one dungeon per World; no zone lines. Since [step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md) every outdoor-dungeon
+One zone per World; one dungeon per World; no zone lines. Since [step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md) every outdoor-dungeon
 step reads the one World its area was built as (`area_world` in
 [`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py)); none calls `landscape_for`.

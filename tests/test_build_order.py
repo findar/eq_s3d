@@ -11,7 +11,7 @@ apples, CRATEI's beans) took the textures of whichever was imported first in the
 
 - ``Importer.get`` gives each entry its own textures, in either order.
 - Zone B built after zone A in this process equals B built alone in a fresh one: the ``.eqg``
-  without its time footer (lessons-learned "Two `.eqg` writes are never byte-identical") and
+  without its time footer (docs/LESSONS.md "Two `.eqg` writes are never byte-identical") and
   the ``.zone.json``.
 
 Needs the install (``EQ_PATH``); skips without it. Builds live in ``tmp_path`` only.
