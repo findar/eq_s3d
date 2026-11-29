@@ -487,8 +487,11 @@ class GraphEngine:
                    tuple(half[r] for r in order), ctx.corridor_width, gap,
                    tuple(sorted(storeys.items())) if storeys is not None else None,
                    ctx.run_factor, jittered, ctx.seed, entrance,
-                   tuple(envelope.centre), envelope.inradius,
-                   None if envelope.entry is None else tuple(envelope.entry))
+                   envelope.inradius,
+                   # The way in from the centre (step 35 task 13): the placement and its
+                   # facing test (``embed.entry_faced``) read nothing else of the Envelope.
+                   None if envelope.entry is None else
+                   tuple(round(e - c, 6) for e, c in zip(envelope.entry, envelope.centre)))
         centres = self._placed.get(key) if key is not None else None
         if centres is None:
             k = 0

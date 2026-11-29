@@ -76,7 +76,17 @@
     1.09. `test_site_bands` asserts R at unset, medium, large and huge, and the share within 300 u, NN p10,
     density and single Groups at every Size; small's R is printed. No per-Size band: one band, one exemption.
 
+11. **The dungeon is laid out toward its Mouth** (task 13, the lead). `plan_dungeon` lays each layout out again
+    with its centre and way in moved toward the approach (`toward_envelope`), as far as the footprint holds, the
+    Entrance takes the shortest Tunnel before the least digging, and a stacked tall race's floor limit is deep
+    enough for its stack under the footprint's edge (`stack_depth`). The hill never moves. Tunnel run bar:
+    flank + 2 cells; cliff openings on a 30-room or off-centre layout can't meet it (the face is fixed).
+
 ## Follow-ups
+- Cliff openings on big hills still give long Tunnels (task 13: dragon 12 seed 1 492 u, dragon 30 seed 15
+  1081 u, giant 30 seed 15 1124 u; giant 12 seed 17 397 u is a Mouth). The scarp sits 150-320 u past the host
+  footprint and round footprints stop side rooms short of the edge; the area layer's scarp placement (or a
+  footprint the layout can fill) is the fix, not the dungeon.
 - Giant and dragon cliff openings are squat (200-300 u wide, 65-86 u tall, height/width ~0.3 vs stock p10 0.48):
   the scarp's ~110 u face caps them. A scarp scaled to the race's Mouth would fix it (task 12).
 - Steps 5 and 10's surveys (`outdoor_dungeon_survey.py`, `site_survey.py`) take a zone's main ground as the largest

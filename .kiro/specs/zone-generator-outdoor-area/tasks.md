@@ -74,7 +74,7 @@ land (both touch the layout or the defaults this builds on).
   - Type: agent · Size: S · Depends: 9 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-2, P-7, P-8, P-9 plans and open items), .kiro/specs/zone-generator-outdoor-area/
 
-- [ ] 13. The dungeon sits by its Mouth
+- [x] 13. The dungeon sits by its Mouth
   - Card: [cards/13-short-tunnel.md](cards/13-short-tunnel.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (where the layout sits in the Envelope), tests/test_outdoor_dungeon*.py, tests/goldens/ (outdoor-dungeon goldens only, reviewed)
