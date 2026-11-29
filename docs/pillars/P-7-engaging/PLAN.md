@@ -69,6 +69,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 32 | [`zone-generator-races-followups`](slices/S-32-races-followups/tasks.md) | done 2026-11-28 | 16 | Breach rate, map returns, same seed same build |
 | 35 | [`zone-generator-outdoor-area`](slices/S-35-outdoor-area/tasks.md) | done 2026-11-28 | 71 | The area first: extent from the Size, lava by theme, a host sized to its dungeon, a wide Mouth and a cliff opening, the dungeon laid toward its way in |
 | 36 | [`S-36-area-followups`](slices/S-36-area-followups/tasks.md) | in progress | — | The scarp at the dungeon's reach, tall cliff openings, a stranded area redrawn ([P-7-39](OPEN.md#p-7-39), [P-7-40](OPEN.md#p-7-40), [P-9-18](../P-9-engineering/OPEN.md#p-9-18)) |
+| 37 | [`S-37-entrance-followups`](slices/S-37-entrance-followups/tasks.md) | in progress | — | The Tunnel retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](../P-9-engineering/OPEN.md#p-9-21), [P-7-45](OPEN.md#p-7-45)) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
