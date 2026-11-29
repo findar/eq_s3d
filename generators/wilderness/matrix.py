@@ -277,10 +277,9 @@ SCARP_DROP: float = 10.0
 SCARP_FOOT: float = 2.0
 #: The least relief, as a share of the hill's, of the crown behind a lane of the face.
 SCARP_CROWN: float = 0.75
-#: Where the scarp's face stands, from the centre: ``radius`` plus this many flanks.
+#: The farthest the scarp's face builds from the centre: the first cell edge at or past
+#: ``radius`` plus this many flanks (step 36 task 1).
 SCARP_REACH: float = 1.0
-#: How many rows in from the footprint's edge the scarp looks for the crown.
-SCARP_CROWN_ROWS: int = 2
 #: The outdoor dungeon's zone size (Open question 2 answer).
 OUTDOOR_DUNGEON_ZONE_SIZE: float = 1200.0
 
@@ -1259,38 +1258,44 @@ def _place_scarp(placed: Landform, cells, interior, nx: int, ny: int, cell_size:
 
     The scarp's cells are a row across the approach, as far as ``radius`` either side of
     the centre and only where the hill behind is near its full relief (``SCARP_CROWN``).
-    Their face stands on the matrix cell edge that builds nearest ``radius + flank / 2``
-    from the centre (the Envelope's footprint, as far as the dungeon laid toward its way in
-    reaches; step 36 task 1), and the flank in front of them is cut away to the level
-    ground (relief 0) out to where it runs out (relief at most ``SCARP_FOOT``). They become
-    ``cliff`` cells (scenic, so the walkability relax and smoothing leave them steep),
-    frozen at the crown's relief behind them less ``SCARP_DROP``, so no erosion slumps the
-    face and its top meets the crown. The foot (the row in front) is frozen flat, so the
-    ground in front is level. Not placed (nothing changed) unless every one of those cells
-    is interior plains and every playable cell stays reachable from Spawn."""
+    They stand on the first matrix cell edge past ``radius + flank / 2`` from the centre
+    (the Envelope's footprint) whose cells in front (the foot) the flank has run out over
+    (relief at most ``SCARP_FOOT``), but never where it builds past the hill's reach
+    (``SCARP_REACH``, step 36 task 1): there the flank still standing in front of them is
+    cut away to the level ground (relief 0). The row between the crown and them, if any,
+    is raised to the crown's relief (a spur of the crown). They become ``cliff`` cells
+    (scenic, so the walkability relax and smoothing leave them steep), frozen at the crown's
+    relief behind them less ``SCARP_DROP``, so no erosion slumps the face and its top meets
+    the crown. The foot is frozen flat at its own level, so the ground in front is level.
+    Not placed (nothing changed) unless every one of those cells is interior plains and
+    every playable cell stays reachable from Spawn."""
     if placed.kind != "hill":
         return False
     di, dj = _SIDE_STEP[placed.approach]
     axis, sign = (0, di) if di else (1, dj)
     across = 1 - axis
-    # Rows are picked where they BUILD (step 36 task 1): synth lays cell k's edge at
-    # ``origin + k * built_cell_size``, not ``k * cell_size``, so rows picked in matrix units
-    # stood a cell or two further out on an east or north approach than on a west or south.
+
+    def edge_at(reach: float, size: float) -> int:
+        """The row whose outer edge is the first at or past ``reach`` from the centre, with
+        rows ``size`` apart from the origin."""
+        x = (placed.centre[axis] + sign * reach - origin[axis]) / size
+        return int(math.ceil(x - 1e-9)) - 1 if sign > 0 else int(math.floor(x + 1e-9))
+
+    # The row out to the footprint's edge (the Envelope's, ``radius + flank / 2``), as the
+    # matrix reads the hill's relief, and the farthest the face may stand where it BUILDS
+    # (step 36 task 1): the first edge at or past the hill's reach (``radius + flank``, where
+    # a Mouth's flank meets the open ground). Synth lays cell k's edge at ``origin + k *
+    # built_cell_size`` (160 u), not ``k * cell_size``, so a row builds 10 u a cell further
+    # from the origin than the matrix puts it: on an east or north approach of a big host the
+    # face stood a cell or more past the reach (giant 12 seed 1, 381 u past the footprint's
+    # edge against the west's 61-156 u). A footprint row already past the cap starts at the
+    # row that builds there.
     built = built_cell_size(cell_size)
-
-    def edge_at(reach: float, nearest: bool) -> int:
-        """The row whose outer edge builds at ``reach`` from the centre: the nearest, else
-        the first at or past it."""
-        x = (placed.centre[axis] + sign * reach - origin[axis]) / built
-        k = math.floor(x + 0.5) if nearest else (math.ceil(x - 1e-9) if sign > 0
-                                                 else math.floor(x + 1e-9))
-        return int(k) - 1 if sign > 0 else int(k)
-
-    # The row out to the footprint's edge (the Envelope's, ``radius + flank / 2``), and the
-    # farthest the face may stand: the first edge at or past the hill's reach (``radius +
-    # flank``, where a Mouth's flank meets the open ground).
-    edge = edge_at(placed.radius + placed.flank / 2.0, nearest=False)
-    cap = edge_at(placed.radius + SCARP_REACH * placed.flank, nearest=False)
+    fp = placed.radius + placed.flank / 2.0
+    cap = edge_at(placed.radius + SCARP_REACH * placed.flank, built)
+    edge = edge_at(fp, cell_size)
+    if (edge - cap) * sign > 0:
+        edge = edge_at(fp, built)
     lo = placed.centre[across] - placed.radius
     hi = placed.centre[across] + placed.radius
     inner = set(interior)
@@ -1302,17 +1307,9 @@ def _place_scarp(placed: Landform, cells, interior, nx: int, ny: int, cell_size:
         return c in inner and cells[c].node_type == "plains" and c != spawn
 
     # Behind the face, the hill at its full relief: there the scarp's top meets the crown.
-    # The crown is the first row in, from the footprint's edge, at the hill's full relief on
-    # the centre line (at most ``SCARP_CROWN_ROWS`` in): the rows picked where they build sit
-    # a little further out than where the matrix reads their relief, so the row inside the
-    # edge can still be on the flank, and a face topped there stood ~25 u lower.
     behind = edge - sign
     mid = int((placed.centre[across] - origin[across]) // cell_size)
-    for _ in range(SCARP_CROWN_ROWS):
-        if at(behind, mid) not in inner or cells[at(behind, mid)].relief >= placed.relief:
-            break
-        behind -= sign
-    first = behind + sign                           # the spur's first row
+    first = edge                                    # the spur's first row
     lanes = [k for k in range((nx, ny)[across])
              if lo <= origin[across] + (k + 0.5) * cell_size <= hi
              and at(behind, k) in inner
