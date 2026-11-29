@@ -11,15 +11,16 @@ A giant's scarp host at 12 rooms can take a cliff opening, as human, ogre and dr
   can't climb that at `MAX_GRADE` without the Apron digging.
 
 ## Done when
-- [ ] The cause measured per seed (Level depth, foot height, Tunnel climb needed) in the first commit's body.
-- [ ] Fixed in the dungeon layer (the area never reshapes for the dungeon): the move toward the way in, or the Entrance
+- [x] The cause measured per seed (Level depth, foot height, Tunnel climb needed) in the first commit's body.
+- [x] Fixed in the dungeon layer (the area never reshapes for the dungeon): the move toward the way in, or the Entrance
       choice, prefers a layout and Level that reach the face with a cliff opening where one fits. Cliff openings vs
       Mouths on scarp hosts, seeds 1-20 at 5, 12 and 30 rooms per race, before/after in the body; height over width
       stays at or over 0.48 (step 36 task 2).
-- [ ] Task 1's time bound and the 380 u bar still hold; byte changes only on scarp hosts; quick tier; `-m gate` and
+- [x] Task 1's time bound and the 380 u bar still hold; byte changes only on scarp hosts; quick tier; `-m gate` and
       the full suite alone at close.
 
 ## Pitfalls
 - A Mouth isn't wrong; stock zones have both. Prefer the cliff opening only where it fits without digging.
 
 ## Result
+✔ b5e510b · 3383 quick, 750 gate, 4683 full passed (11 skipped); scarp Mouths 18 -> 1, h/w >= 0.59, 0 Tunnels over 380 u

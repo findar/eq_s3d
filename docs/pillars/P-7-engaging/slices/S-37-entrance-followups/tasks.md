@@ -12,7 +12,7 @@ lists it in `Depends`.
   - Owns: generators/outdoor_dungeon.py (`plan_dungeon`'s retry), generators/layout_engine.py (only if the tries need it), generators/layout.py (rejecting an Envelope draw before its corridors; widened by the lead, archive decision 2), tests/test_outdoor_dungeon*.py, tests/test_layout*.py (the tests that change needs)
   - Reqs: 1, 3
 
-- [ ] 2. A giant's scarp host gets a cliff opening
+- [x] 2. A giant's scarp host gets a cliff opening
   - Card: [cards/02-giant-cliff.md](cards/02-giant-cliff.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/outdoor_dungeon.py (the move toward the way in, the Entrance choice), generators/stages.py (Level depth only), tests/test_outdoor_dungeon*.py, tests/test_layout_engine.py (outdoor golden only)
