@@ -6,7 +6,7 @@ lists it in `Depends`.
 
 ## Tasks
 
-- [ ] 1. The Tunnel retry plans in bounded time
+- [x] 1. The Tunnel retry plans in bounded time
   - Card: [cards/01-retry-time.md](cards/01-retry-time.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (`plan_dungeon`'s retry), generators/layout_engine.py (only if the tries need it), generators/layout.py (rejecting an Envelope draw before its corridors; widened by the lead, archive decision 2), tests/test_outdoor_dungeon*.py, tests/test_layout*.py (the tests that change needs)
