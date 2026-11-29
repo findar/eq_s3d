@@ -72,11 +72,14 @@ def test_spawn_on_open_ground_walks_to_the_apron(tmp_path, race, rooms, vertical
     assert next(r for r in report.rooms if r.room_id == first).reachable
 
 
-@pytest.mark.parametrize("race,rooms,seed", [("", 12, 4), ("giant", 12, 9)])
+@pytest.mark.parametrize("race,rooms,seed", [("", 12, 4), ("giant", 12, 9), ("giant", 12, 1),
+                                             ("dragon", 12, 1)])
 def test_tunnel_runs_no_further_than_the_flank(race, rooms, seed):
     """Step 35 task 13: the layout is moved toward the approach side, so the Tunnel from
     the entrance room's wall to the portal runs no more than the hill's flank plus two
-    terrain cells (it crossed the giant hilltop, 430-1813 u). The hill is not reshaped."""
+    terrain cells (it crossed the giant hilltop, 430-1813 u). The hill is not reshaped.
+    Seed 1's giant and dragon hosts have a scarp on an east approach (step 36 task 1: its
+    face built a cell past the hill's reach, and the Tunnels ran 395 and 492 u)."""
     plan = ZonePlan(name="odrun", zone_type="outdoor_dungeon", room_count=rooms,
                     dungeon_race=race, dungeon_theme="fortress", layout="graph",
                     verticality="moderate", decor="none").validate()

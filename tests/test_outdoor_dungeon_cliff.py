@@ -138,6 +138,29 @@ def test_no_cliff_opening_falls_back_to_a_mouth(monkeypatch):
     assert "kind" not in plain.wilderness[od.DUNGEON_KEY]["entrance"]
 
 
+@pytest.mark.parametrize("seed,rooms,race", [(1, 12, "giant"), (1, 30, "dragon"), (3, 30, "dragon"),
+                                             (1, 12, "")])
+def test_the_scarp_face_builds_at_the_hills_reach(seed, rooms, race):
+    """Step 36 task 1: the face builds between the footprint's edge (``radius + flank / 2``)
+    and the first built cell edge past the hill's reach (``radius + flank``) on every
+    approach. Its rows were picked in matrix units, which synth lays 160 u apart, not 150:
+    on an east approach the face built 381 u (giant 12) and 636 u (dragon 30) past the
+    footprint, and the Tunnels to it ran 395 and 492 u against the 380 u bar."""
+    hill, size = od.host_for(rooms, race)
+    edges = [M.EdgeConnection(side=s, edge_type="mountain") for s in "NESW"]
+    m = M.build_matrix("plains", edges, seed, zone_size=size, landform=hill)
+    lf = m.landform
+    assert lf.scarp is True
+    di, dj = M._SIDE_STEP[lf.approach]
+    axis, sign = (0, di) if di else (1, dj)
+    rows = {c[axis] for c in np.ndindex(*m.cells.shape) if m.cells[c].node_type == "cliff"
+            and m.cells[c].frozen}
+    edge = max(rows) + 1 if sign > 0 else min(rows)
+    face = (m.origin[axis] + edge * M.built_cell_size(m.cell_size) - lf.centre[axis]) * sign
+    past = face - (lf.radius + lf.flank / 2.0)
+    assert 0.0 <= past <= lf.flank / 2.0 + M.built_cell_size(m.cell_size), (lf.approach, past)
+
+
 @pytest.mark.parametrize("seed,rooms,race", [(1, 12, "giant"), (1, 30, "dragon"), (99, 12, "giant")])
 def test_the_cliff_band_never_seals_spawn_in_front_of_a_scarp(seed, rooms, race):
     """Task 15: built on its placed hill (as ``world.world_for`` asks again), the scarp's
