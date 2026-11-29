@@ -14,7 +14,7 @@ and edit only `Owns`; trailer `Task: project-docs/<n>`; fill the card's Result a
   - Type: agent · Size: M · Depends: —
   - Owns: docs/ARCHITECTURE.md (new), docs/pillars/ (new), OPEN.md (new)
 
-- [ ] 2. HUMAN: review the structure
+- [x] 2. HUMAN: review the structure
   - Card: [cards/02-review.md](cards/02-review.md)
   - Type: human · Depends: 1, 7
 
