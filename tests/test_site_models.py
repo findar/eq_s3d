@@ -169,6 +169,37 @@ def test_a_lone_lean_to_cuts_no_ground_off(variant):
     assert not cuts, cuts
 
 
+@pytest.mark.slow
+def test_a_lone_ruin_wall_cuts_no_ground_off_on_a_slope():
+    """Step 36 task 4: the ruin wall's fallen block lay 0.5 u past its low piece; on ground
+    sloping 0.15 (~8.5 degrees) the block's top and the two Footprints closed a 2 u pixel the
+    gate read as ground cut off from Spawn (6 of 960 lone walls; giant 30-room outdoor dungeon
+    seed 7, site_0055). Over model seeds, yaws, sub-pixel offsets and slope directions, none."""
+    import math
+
+    from analyzer.footprints import GroundRaster, Placed, check_footprints
+    rng = np.random.default_rng(11)
+    cuts = []
+    for seed in range(30):
+        m = structure_model("ruin_wall", "stone", "hide_canvas", seed)
+        r = m.radius + 26
+        xs = np.arange(-r + 1.0, r, 2.0)
+        for k in range(16):
+            yaw = 2 * math.pi * k / 16 + rng.uniform(0, 0.1)
+            ox, oy = rng.uniform(0, 2, 2)
+            d = rng.uniform(0, 2 * math.pi)
+            gx, gy = 0.15 * math.cos(d), 0.15 * math.sin(d)
+            b = 1e4   # one plane under the whole raster: z = gx x + gy y
+            plane = np.array([[[-b, -b, -b * (gx + gy)], [2 * b, -b, b * (2 * gx - gy)],
+                               [-b, 2 * b, b * (2 * gy - gx)]]])
+            ground = GroundRaster(xs=xs, ys=xs.copy(), walk=np.ones((len(xs), len(xs)), bool),
+                                  spawn=(0, 0), face_of=np.zeros((len(xs), len(xs)), np.int64),
+                                  face_verts=plane)
+            rep = check_footprints(ground, [Placed("m", "m", m.ter, ox, oy, gx * ox + gy * oy, yaw)])
+            cuts += [(seed, round(yaw, 2), str(f)) for f in rep.failures if f.kind == "footprint_cut"]
+    assert not cuts, cuts
+
+
 @pytest.mark.parametrize("seed", [9, 117, 122, 146, 189, 268, 1296288302])
 def test_a_canvas_tent_encloses_no_ground(seed):
     """Step 35 task 11: with its poles 0.4 u out from the gables, the hull of a canvas tent's

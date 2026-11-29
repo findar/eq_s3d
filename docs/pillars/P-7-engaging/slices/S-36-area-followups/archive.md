@@ -27,9 +27,21 @@
    the race's widest cliff opening at 0.48 of its width, plus 16 u (giant 209 u, dragon 201 u; human and ogre keep
    the crown's ~110 u). The hill behind rises to it as a cuesta's back (`SCARP_BACK_GRADE` 0.4); a cliff opening is
    never planned under 0.48 of its width (narrower, then a Mouth).
+6. **Every race's capped cliff opening stands at least 0.48 of its width** (the lead, 2026-11-29, on task 4's
+   byte list). Decision 5's floor moves the heights a cliff opening tries for every race, not only giant and
+   dragon: human scarp hosts whose face caps the opening change too (seed 7 at 5 rooms 0.40 -> 0.48). This is
+   S-36-Req-2 working; task 2's "human hosts keep their bytes" held only for its 12-room sample.
+7. **A ruin wall's fallen block lies against its low end** (the lead, 2026-11-29; task 4,
+   `generators/sites/models.py` `_ruin_wall`). 0.5 u out from the low piece, on ground sloping ~0.15, the
+   block's top and the two Footprints closed a 2 u pixel the gate read as cut off (giant 30 seed 7's
+   `site_0055`, pinned; 6 of 960 lone walls). Step 36's taller face only redrew that zone's Sites onto it.
+   The block now starts at the piece's end (8.2 u, was 8.7): every ruin wall's model bytes change.
 
 ## Follow-ups
 
 - [P-7-45](../../OPEN.md#p-7-45): a giant's scarp host at 12 rooms gets Mouths (seeds 1, 3, 7, 15; task 2): its layout's top Level sits ~120 u
   under the foot and the shortest Tunnel to the face (116-195 u) can't climb that at `MAX_GRADE` without digging.
   The dungeon's move toward the way in could prefer the farther move that gives a cliff opening.
+- A Tunnel past the bar can take long to plan (task 4): giant 30, unpinned job rng 10 (seed 139951793), 80.6 s
+  of planning before its 22 s build (base 6.2 s; worst attempt 102.8 s against the 120 s budget). Decision 4's
+  retry lays out the later tries of a wide layout one by one; cap them, or order them by expected run.

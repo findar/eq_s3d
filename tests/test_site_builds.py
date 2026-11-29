@@ -48,8 +48,9 @@ STEP10 = {
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
     # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts, the Group order uniform, whole Groups), and by step 35 task 13
-    # (the layout toward the approach, the shortest Tunnel).
-    ("od", 1001, "dense"): "b2606e9611fe90c5b9a7604d41cfd22baf049616694aa944de66d1686306786a",
+    # (the layout toward the approach, the shortest Tunnel), and by step 36 task 4 (the ruin
+    # wall's fallen block against its low end).
+    ("od", 1001, "dense"): "c372980496fd6d11441831b4b8a8feff3588c431b940dd1b5e49820a52415958",
 }
 
 

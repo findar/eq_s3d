@@ -657,7 +657,11 @@ def _ruin_wall(m: _Mesh, rng: np.random.Generator) -> Built:
     m.loft([_rect(0.1, cy, tall[2] - 1.5, 0.6, 2.0, rng.uniform(-0.08, 0.08)),
             _rect(0.15, cy, tall[2] + 1.5, 0.55, 1.8, rng.uniform(-0.08, 0.08))], "stone",
            flags=FLAG_PASSABLE)      # set in the wall's top, above head height
-    fy = -8.7 if flip else 8.7
+    # The fallen block lies against the low piece's end (7.2 u): 0.5 u out from it, on
+    # ground sloping ~8 degrees, the block's top and the two Footprints closed a 2 u pixel
+    # the gate read as ground cut off from Spawn (step 36 task 4: giant 30 seed 7, 6 of
+    # 960 lone walls at slope 0.15).
+    fy = -8.2 if flip else 8.2
     m.loft([_rect(0.0, fy, -0.8, 0.6, 1.0, rng.uniform(-0.1, 0.1)),
             _rect(0.05, fy, 1.6, 0.55, 0.9, rng.uniform(-0.1, 0.1))], "stone")
     return (), sink
