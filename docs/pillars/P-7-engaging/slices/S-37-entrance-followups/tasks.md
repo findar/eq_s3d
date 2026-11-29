@@ -18,13 +18,13 @@ lists it in `Depends`.
   - Owns: generators/outdoor_dungeon.py (the move toward the way in, the Entrance choice), generators/stages.py (Level depth only), tests/test_outdoor_dungeon*.py, tests/test_layout_engine.py (outdoor golden only)
   - Reqs: 2, 3
 
-- [ ] 3. Gate, bands and time
+- [x] 3. Gate, bands and time
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: fixes only where a failure is new (stop and report first)
   - Reqs: 3
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/S-37-entrance-followups.md, its row in docs/acceptance/README.md
