@@ -6,7 +6,7 @@ lists it in `Depends`.
 
 ## Tasks
 
-- [ ] 1. Stock's vertical travel, measured
+- [x] 1. Stock's vertical travel, measured
   - Card: [cards/01-stock-survey.md](cards/01-stock-survey.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stair_survey.py (new), styles/ (a `vertical` block, if the survey adds one), tests/test_stair_survey.py

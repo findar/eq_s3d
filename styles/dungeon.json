@@ -154,5 +154,121 @@
       "gukbottom"
     ],
     "textures_measured": 903
+  },
+  "vertical": {
+    "source": "scripts/stair_survey.py (step 38 task 1): 42 Classic-PoP .s3d dungeons, 606 stairs; percentiles p10/p50/p90",
+    "riser": {
+      "p10": 1.0,
+      "p50": 1.0,
+      "p90": 2.0,
+      "max": 8.0,
+      "n": 7055
+    },
+    "tread": {
+      "p10": 2.0,
+      "p50": 4.0,
+      "p90": 18.3,
+      "max": 40.0,
+      "n": 606
+    },
+    "flight_rise": {
+      "p10": 1.0,
+      "p50": 6.0,
+      "p90": 18.0,
+      "max": 123.0,
+      "n": 1128
+    },
+    "landing_depth": {
+      "p10": 8.0,
+      "p50": 13.0,
+      "p90": 34.95,
+      "max": 40.0,
+      "n": 522
+    },
+    "big_climb": {
+      "min_rise": 24.0,
+      "stairs": 121,
+      "rise": {
+        "p10": 25.0,
+        "p50": 34.97,
+        "p90": 77.97,
+        "max": 123.0,
+        "n": 121
+      },
+      "longest_flight": {
+        "p10": 12.0,
+        "p50": 25.0,
+        "p90": 56.0,
+        "max": 123.0,
+        "n": 121
+      },
+      "share_with_landing": 0.53,
+      "shapes": {
+        "spiral": 0.07,
+        "straight": 0.3,
+        "switchback": 0.32,
+        "turning": 0.31
+      }
+    },
+    "spiral": {
+      "zones": [
+        "frozenshadow",
+        "karnor",
+        "velketor",
+        "vexthal"
+      ],
+      "stairs": 9,
+      "rise": {
+        "p10": 34.99,
+        "p50": 49.96,
+        "p90": 69.39,
+        "max": 94.97,
+        "n": 9
+      },
+      "footprint": {
+        "p10": 33.22,
+        "p50": 45.67,
+        "p90": 55.36,
+        "max": 65.76,
+        "n": 9
+      },
+      "winding_deg": {
+        "p10": 284.12,
+        "p50": 434.04,
+        "p90": 933.39,
+        "max": 933.4,
+        "n": 9
+      },
+      "landings": 6
+    },
+    "water_shafts": {
+      "zones": [
+        "cazicthule",
+        "chardok",
+        "crystal",
+        "gukbottom",
+        "karnor",
+        "kedge",
+        "paw",
+        "sebilis",
+        "ssratemple"
+      ],
+      "shafts": 37,
+      "depth": {
+        "p10": 60.0,
+        "p50": 96.0,
+        "p90": 231.2,
+        "max": 416.0,
+        "n": 37
+      },
+      "width": {
+        "p10": 16.0,
+        "p50": 32.0,
+        "p90": 59.2,
+        "max": 136.0,
+        "n": 37
+      },
+      "dry_top_share": 0.46
+    }
   }
 }
