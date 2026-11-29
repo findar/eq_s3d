@@ -63,7 +63,7 @@ from __future__ import annotations
 import copy
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Dict, List, Optional, Tuple
 
 import numpy as np
@@ -80,7 +80,7 @@ from generators.routing import corridor_route, route_footprint
 from generators.wilderness.build import (DEFAULT_BIOME, build_wilderness_ter,  # noqa: F401
                                          landscape_for, normalise_edges, wilderness_spec)
 from generators.wilderness.matrix import (DEFAULT_HOST_HILL, DEFAULT_ZONE_SIZE,  # noqa: F401
-                                          OUTDOOR_DUNGEON_ZONE_SIZE, Landform,
+                                          OUTDOOR_DUNGEON_ZONE_SIZE, SCARP_DROP, Landform,
                                           StrandedAreaError, host_hill,
                                           draw_outdoor_zone_extent, host_zone_size,
                                           wants_lava, zone_extent)
@@ -161,6 +161,9 @@ CLIFF_DIG: float = 1.0
 #: A cliff opening the face can't cover all the way is tried at these shares of the way
 #: from the Tunnel's height to the tallest the portal's cover allows.
 CLIFF_HEIGHT_STEPS: Tuple[float, ...] = (1.0, 0.75, 0.5, 0.25, 0.0)
+#: What a scarp's face (:func:`scarp_face`) stands over the least it must, for the top the
+#: ground wears down and the portal's row reading it a vertex short (step 36 task 2).
+SCARP_FACE_MARGIN: float = 16.0
 
 _SIDE_STEP = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}
 
@@ -362,13 +365,28 @@ def interior_side(room_count: int = DEFAULT_ROOMS, race: str = "") -> float:
     return HOST_PACKING * math.sqrt(max(1, int(room_count))) * semantics.room_side(race, 0.5)
 
 
+def scarp_face(race: str = "") -> float:
+    """The least height a scarp's face stands over its foot for ``race`` (step 36 task 2):
+    the Rock_Cover over the race's widest cliff opening (``MOUTH_WIDTH_RANGE``'s top at
+    :func:`mouth_scale`) at stock's least height for its width (``CLIFF_RATIO_RANGE``'s
+    floor), plus ``SCARP_FACE_MARGIN`` for the face's top the ground wears down. The
+    default hill's face (``crown - SCARP_DROP``, ~110 u) holds more than a human's or an
+    ogre's; a giant's or a dragon's asks more."""
+    tallest = CLIFF_RATIO_RANGE[0] * MOUTH_WIDTH_RANGE[1] * mouth_scale(race)
+    return ROCK_COVER + tallest + SCARP_FACE_MARGIN
+
+
 def host_for(room_count: int = DEFAULT_ROOMS, race: str = "") -> Tuple[Landform, float]:
     """The Host_Hill request and the zone size an outdoor dungeon of ``room_count`` rooms
     of ``race`` is built on (step 35 task 4): the hill sized to :func:`interior_side`
     (``matrix.host_hill``, never under ``DEFAULT_HOST_HILL``), the zone the least that
     holds it as the default zone holds the default hill (``matrix.host_zone_size``). Its
-    depth is the Verticality's (:func:`floor_depth`)."""
+    depth is the Verticality's (:func:`floor_depth`). A scarp's face is the race's
+    (:func:`scarp_face`, step 36 task 2) where that is taller than the default hill's."""
     hill = host_hill(interior_side(room_count, race))
+    face = scarp_face(race)
+    if face > DEFAULT_HOST_HILL.relief - SCARP_DROP:
+        hill = replace(hill, face=face)
     return hill, host_zone_size(hill)
 
 
@@ -1464,7 +1482,7 @@ def plan_entrance(host, terrain, dungeon: ZoneSpec, *,
     A host hill with a scarp (:func:`has_scarp`, step 35 task 12) is tried for a cliff
     opening first, at the same widths: ``cliff_ratio`` times its width tall
     (``CLIFF_RATIO`` when None), or as tall as the face over it keeps the Rock_Cover (never
-    under the Tunnel's height), its portal in the scarp's face and its floor no higher than
+    under the Tunnel's height, nor under ``CLIFF_RATIO_RANGE``'s floor times its width), its portal in the scarp's face and its floor no higher than
     the ground at the foot, which its Apron lowers by at most ``CLIFF_DIG``. Only when no
     wall gives one is a Mouth planned.
 
@@ -1554,12 +1572,15 @@ def _plan_entrance_at(socket: Socket, grid: _Grid, dungeon: ZoneSpec, rock_cover
                     # Straight out onto the ground at the foot, never above it, and as tall
                     # as asked or as the face over it keeps the Rock_Cover (the portal's,
                     # then the Tunnel's all the way: tried lower in CLIFF_HEIGHT_STEPS),
-                    # never under the Tunnel's height.
+                    # never under the Tunnel's height nor stock's least for its width
+                    # (``CLIFF_RATIO_RANGE``'s floor, step 36 task 2): a squatter one is
+                    # tried narrower, then as a Mouth.
                     foot = min(float(grid.z[grid.ij(ax, m + out, c)]) for c in range(lo, hi + 1))
                     most = min(float(height or h), float(top) - rock_cover - foot)
-                    if most < h - 1e-9:
+                    least = max(float(h), CLIFF_RATIO_RANGE[0] * (mouth[1] - mouth[0]))
+                    if most < least - 1e-9:
                         continue
-                    talls = [h + (most - h) * s for s in CLIFF_HEIGHT_STEPS]
+                    talls = [least + (most - least) * s for s in CLIFF_HEIGHT_STEPS]
                 else:
                     talls = [height]
                 e = None

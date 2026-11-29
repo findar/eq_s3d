@@ -6,6 +6,7 @@ openings measure, and falls back to a Mouth when no wall gives one. The Mouth's 
 ``test_outdoor_dungeon_mouth.py``, whose seeds 1 and 3 draw a scarp."""
 
 import collections
+from dataclasses import replace
 import random
 import statistics
 
@@ -41,6 +42,63 @@ def test_the_landform_records_its_scarp():
     assert "scarp" not in plain.to_dict()
     assert M.Landform.from_dict(plain.to_dict()).scarp is False
     assert M.Landform.from_dict(M.DEFAULT_HOST_HILL.to_dict()) == M.DEFAULT_HOST_HILL
+    tall = M.Landform(kind="hill", radius=250.0, relief=120.0, flank=300.0, approach="E",
+                      scarp=True, face=200.0)
+    assert M.Landform.from_dict(tall.to_dict()) == tall
+    assert "face" not in M.Landform(kind="hill", radius=250.0, relief=120.0, flank=300.0,
+                                    face=200.0).to_dict()
+
+
+def test_the_scarp_face_is_the_races():
+    """Step 36 task 2: a giant's or dragon's widest cliff opening at stock's least height
+    for its width (0.48) needs more face than the default hill's ~110 u, so its host asks
+    for it; a human's or an ogre's doesn't (their hosts are as before)."""
+    for race in ("", "ogre"):
+        assert od.host_for(12, race)[0].face == 0.0
+    for race in ("giant", "dragon"):
+        face = od.host_for(12, race)[0].face
+        need = od.CLIFF_RATIO_RANGE[0] * od.MOUTH_WIDTH_RANGE[1] * od.mouth_scale(race)
+        assert face >= need + od.ROCK_COVER
+
+
+@pytest.mark.parametrize("seed,rooms,race", [(3, 12, "dragon"), (1, 5, "giant")])
+def test_a_tall_races_face_stands_and_its_back_walks(seed, rooms, race):
+    """The face's cells stand at the race's face over the level foot, and the hill behind
+    rises to it a cuesta's back: no plains cell more than ``SCARP_BACK_GRADE`` of a cell over
+    a plains neighbour it was raised beside."""
+    hill, size = od.host_for(rooms, race)
+    edges = [M.EdgeConnection(side=s, edge_type="mountain") for s in "NESW"]
+    m = M.build_matrix("plains", edges, seed, zone_size=size, landform=hill)
+    assert m.landform.scarp is True and m.landform.face == hill.face
+    cells = m.cells
+    face = [c for c in np.ndindex(*cells.shape) if cells[c].node_type == "cliff"
+            and cells[c].frozen and cells[c].frozen_z >= hill.face - 1e-6]
+    assert face
+    base = M.build_matrix("plains", edges, seed, zone_size=size,
+                          landform=replace(hill, face=0.0)).cells
+    risen = [c for c in np.ndindex(*cells.shape) if cells[c].relief > base[c].relief + 1e-6
+             and cells[c].node_type == "plains"]
+    assert risen
+    step = M.SCARP_BACK_GRADE * m.cell_size + 1e-6
+    for (i, j) in risen:
+        for nb in ((i + 1, j), (i - 1, j), (i, j + 1), (i, j - 1)):
+            if cells[nb].node_type == "plains":
+                assert cells[i, j].relief - cells[nb].relief <= max(
+                    step, base[i, j].relief - base[nb].relief + 1e-6), ((i, j), nb)
+
+
+def test_a_dragons_cliff_opening_stands_tall_for_its_width():
+    """Dragon 12 seed 3 (task 12's finding: 237 u wide, 68 u tall, 0.29) now stands at
+    least stock's p10 for its width over its level foot."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan(name="tall", zone_type="outdoor_dungeon", room_count=12,
+                    dungeon_race="dragon", dungeon_theme="fortress", layout="graph",
+                    verticality="moderate", decor="none").validate()
+    spec = plan_to_spec(plan, seed=3)
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    assert e.kind == od.KIND_CLIFF
+    assert e.mouth_height / (e.mouth[1] - e.mouth[0]) >= od.CLIFF_RATIO_RANGE[0]
 
 
 @pytest.fixture(scope="module", params=CASES, ids=lambda c: f"{c[0]}-{c[1] or 'human'}")
