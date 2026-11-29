@@ -17,3 +17,4 @@ A giant's or dragon's cliff opening is as tall for its width as stock's: the sca
 - A taller face is a bigger cliff in the area: check it in the map's Way in layer and say what wasn't eyeballed.
 
 ## Result
+✔ 0a1c0c9 · 4676 passed (gate 750)

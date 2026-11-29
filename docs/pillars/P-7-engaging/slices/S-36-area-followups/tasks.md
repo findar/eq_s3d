@@ -12,7 +12,7 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
   - Owns: generators/wilderness/matrix.py (the scarp's placement), generators/outdoor_dungeon.py (`toward_approach` and the Entrance's Tunnel choice; widened 2026-11-29), generators/layout_engine.py (only if the move needs it), tests/test_outdoor_dungeon*.py, tests/test_wilderness*.py, tests/test_layout_engine.py (outdoor golden only)
   - Reqs: 1, 4
 
-- [ ] 2. Cliff openings stand tall for their width
+- [x] 2. Cliff openings stand tall for their width
   - Card: [cards/02-tall-cliff.md](cards/02-tall-cliff.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/wilderness/matrix.py (the scarp's height), generators/outdoor_dungeon.py (cliff opening height), tests/test_outdoor_dungeon*.py, tests/test_layout_engine.py (outdoor golden only)

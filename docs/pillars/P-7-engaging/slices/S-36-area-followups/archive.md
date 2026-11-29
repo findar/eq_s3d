@@ -23,5 +23,13 @@
    across than deep stops where its side rooms meet the round footprint (the footprint, not the scarp face, is the
    limit). A full-room try over the bar is held while later tries (facings, then sizes) are laid out; the first under
    it wins, else the shortest. Plans already under the bar are unchanged; the host footprint is not resized.
+5. **The scarp's face is the race's** (task 2, `Landform.face`, `outdoor_dungeon.scarp_face`): the Rock_Cover over
+   the race's widest cliff opening at 0.48 of its width, plus 16 u (giant 209 u, dragon 201 u; human and ogre keep
+   the crown's ~110 u). The hill behind rises to it as a cuesta's back (`SCARP_BACK_GRADE` 0.4); a cliff opening is
+   never planned under 0.48 of its width (narrower, then a Mouth).
 
 ## Follow-ups
+
+- A giant's scarp host at 12 rooms gets Mouths (seeds 1, 3, 7, 15; task 2): its layout's top Level sits ~120 u
+  under the foot and the shortest Tunnel to the face (116-195 u) can't climb that at `MAX_GRADE` without digging.
+  The dungeon's move toward the way in could prefer the farther move that gives a cliff opening.

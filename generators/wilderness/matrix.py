@@ -199,6 +199,11 @@ class Landform:
     sheer face over level ground, the way a stock cliff opening's host does
     (:func:`_place_scarp`). As a request, ``None`` lets the seed draw it
     (``SCARP_SHARE``); the placed Landform says whether it was drawn and fitted.
+
+    ``face`` (step 36 task 2): the least height the scarp's face stands over its foot, for
+    a race whose cliff opening is taller than the crown's face (``crown - SCARP_DROP``)
+    holds; 0 is the crown's face alone. Read from the plan's race, as the host's size is
+    (``outdoor_dungeon.host_for``).
     """
 
     kind: str
@@ -208,6 +213,7 @@ class Landform:
     approach: Optional[str] = None
     centre: Tuple[float, float] = (0.0, 0.0)
     scarp: Optional[bool] = False
+    face: float = 0.0
 
     def __post_init__(self):
         sign = LANDFORM_KINDS.get(self.kind)
@@ -239,6 +245,9 @@ class Landform:
         # their bytes.
         if self.scarp is not False:
             d["scarp"] = self.scarp
+            # Likewise the face: only a scarp's, and only when the race asks one taller.
+            if self.face:
+                d["face"] = self.face
         return d
 
     @classmethod
@@ -248,7 +257,8 @@ class Landform:
                    relief=float(data["relief"]), flank=float(data["flank"]),
                    approach=data.get("approach"),
                    centre=tuple(float(v) for v in data.get("centre", (0.0, 0.0))),
-                   scarp=None if scarp is None else bool(scarp))
+                   scarp=None if scarp is None else bool(scarp),
+                   face=float(data.get("face", 0.0)))
 
 
 #: The outdoor dungeon's default Host_Hill (design finding 4): a footprint of
@@ -280,6 +290,10 @@ SCARP_CROWN: float = 0.75
 #: The farthest the scarp's face builds from the centre: the first cell edge at or past
 #: ``radius`` plus this many flanks (step 36 task 1).
 SCARP_REACH: float = 1.0
+#: The steepest the hill behind a race's taller face rises to it (step 36 task 2), in u
+#: per u of a matrix cell: the default hill's flank is at most 0.6 (smoothstep 1.5 x
+#: 120 / 300), the walk agent's cap 0.84.
+SCARP_BACK_GRADE: float = 0.4
 #: The outdoor dungeon's zone size (Open question 2 answer).
 OUTDOOR_DUNGEON_ZONE_SIZE: float = 1200.0
 
@@ -1344,24 +1358,84 @@ def _place_scarp(placed: Landform, cells, interior, nx: int, ny: int, cell_size:
     cut = [c for row in front for c in row if c != spawn and cells[c].relief > SCARP_FOOT]
     if not all(plains(c) for c in spur + cliff):
         return False
-    saved = {c: copy.copy(cells[c]) for c in spur + cliff + feet + cut}
     crown = {k: cells[at(behind, k)].relief for k in lanes}
+    # The face's top: the crown's less SCARP_DROP, or the race's face where that is taller
+    # (``placed.face``, step 36 task 2); then the hill behind rises to it (:func:`_scarp_back`).
+    tops = {k: max(crown[k] - SCARP_DROP, ZONELINE_GAP_Z + placed.face) for k in lanes}
+    risen = _scarp_back(cells, inner, spawn, cell_size, back, sign, lanes, at,
+                        {k: (crown[k], tops[k] + SCARP_DROP) for k in lanes},
+                        {c: crown[c[across]] for c in spur})
+    saved = {c: copy.copy(cells[c]) for c in spur + cliff + feet + cut + list(risen)}
     for c in spur:
         cells[c].relief = crown[c[across]]
+    for c, relief in risen.items():
+        cells[c].relief = relief
     for c in cut:
         cells[c].relief = 0.0
     for c in cliff:
         cells[c].node_type, cells[c].intent = "cliff", "scenic"
         cells[c].relief = placed.relief + SCARP_RISE - SCARP_STEP
-        cells[c].frozen, cells[c].frozen_z = True, crown[c[across]] - SCARP_DROP
+        cells[c].frozen, cells[c].frozen_z = True, tops[c[across]]
     for c in feet:
         cells[c].frozen, cells[c].frozen_z = True, ZONELINE_GAP_Z + cells[c].relief
     if _stranded_playable(cells, nx, ny, spawn):
         for c, cell in saved.items():
             cells[c] = cell
         return False
-    reserved.update(spur + cliff + feet + cut)
+    reserved.update(spur + cliff + feet + cut + list(risen))
     return True
+
+
+def _scarp_back(cells, inner: set, spawn, cell_size: float, back: int, sign: int,
+                lanes: List[int], at, rise: Dict[int, Tuple[float, float]],
+                spur: Dict[Tuple[int, int], float]) -> Dict[Tuple[int, int], float]:
+    """The hill behind a face taller than its crown (step 36 task 2), as a cuesta's back:
+    each lane's rows behind the face rise from the crown to the face's top over as many rows
+    as keep each row's rise within ``SCARP_BACK_GRADE`` of a cell, the row next to the face
+    at its top plus ``SCARP_DROP`` (as the crown stands to the default face). No cell is
+    left more than that grade over a plains neighbour, so the lanes' ends ease down to the
+    flank beside them. Returns the raised cells' relief (none when the face is the crown's).
+
+    ``rise`` is each lane's (crown, the row next to the face); ``spur`` the spur's cells'
+    relief (the crown's: they are raised to it)."""
+    step = SCARP_BACK_GRADE * cell_size
+    face = {at(back, k) for k in lanes}
+    most = max(top - low for low, top in rise.values())
+    if most <= 1e-9:
+        return {}
+    n = int(math.ceil(most / step - 1e-9))
+
+    def ground(c) -> bool:
+        return c in inner and cells[c].node_type == "plains" and c != spawn
+
+    def base(c) -> float:
+        return spur.get(c, cells[c].relief)
+
+    want = {}
+    for j in range(1, n + 1):
+        for k in lanes:
+            c = at(back - j * sign, k)
+            low, top = rise[k]
+            if not ground(c):
+                continue
+            target = low + (top - low) * (n + 1 - j) / n
+            if target > base(c) + 1e-9:
+                want[c] = target
+    # Each raised cell at most a grade over every plains neighbour (the face's cells are
+    # cliff, not plains, and stand apart).
+    changed = True
+    while changed:
+        changed = False
+        for c in want:
+            for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                nb = (c[0] + di, c[1] + dj)
+                if not ground(nb) or nb in face:
+                    continue
+                cap = max(base(c), want.get(nb, base(nb)) + step)
+                if want[c] > cap + 1e-9:
+                    want[c] = cap
+                    changed = True
+    return {c: v for c, v in want.items() if v > base(c) + 1e-9}
 
 
 def _place_landform(landform: Landform, rng, cells, interior, nx: int, ny: int,
@@ -1419,7 +1493,8 @@ def _place_landform(landform: Landform, rng, cells, interior, nx: int, ny: int,
     if scarp:
         scarp = _place_scarp(placed, cells, interior, nx, ny, cell_size, origin, spawn,
                              reserved)
-    placed = replace(placed, scarp=bool(scarp))
+    # A hill with no scarp has no face to keep (its record is as before).
+    placed = replace(placed, scarp=bool(scarp), face=placed.face if scarp else 0.0)
     # The approach: Spawn's column (or row) from Spawn to the Landform, and
     # one cell either side of it.
     ci, cj = spawn
