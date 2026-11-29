@@ -16,5 +16,8 @@
    to the level ground (relief 0). West and south hosts keep their bytes. Over the bar after it, not the scarp's
    placement: seed 15 at giant and dragon 30 (the round footprint stops the layout 944-993 u inside its edge) and
    giant 12 seed 17 (a Mouth, no scarp).
+3. **Task 1 widened to the dungeon's move** (the lead, 2026-11-29: the three residues are in the dungeon's move
+   toward the way in). Task 1 also owns `outdoor_dungeon.py` (`toward_approach`, the Entrance's Tunnel choice) and,
+   only if the move needs it, `layout_engine.py`. The area still never reshapes for the dungeon.
 
 ## Follow-ups
