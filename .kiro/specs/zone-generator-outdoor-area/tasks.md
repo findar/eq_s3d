@@ -65,7 +65,7 @@ land (both touch the layout or the defaults this builds on).
   - Type: agent · Size: S · Depends: 7, 13, 14
   - Owns: docs/ACCEPTANCE.md (or its split, if the docs refactor landed)
 
-- [ ] 9. HUMAN: look
+- [x] 9. HUMAN: look
   - Card: [cards/09-look.md](cards/09-look.md)
   - Type: human · Depends: 8
 
