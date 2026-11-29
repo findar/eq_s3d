@@ -10,7 +10,9 @@ connection and never writes a file (the export writes ``<short>.sql``). The
 script, inside one transaction:
 
 * ``UPDATE zone`` sets the safe point and ``underworld`` of the short name's
-  version-0 row, nothing else (archive decision 5). No zone id is used or
+  version-0 row, nothing else (archive decision 5). An outdoor Spawn is lifted
+  :data:`SPAWN_LIFT` off the ground. The server's x and y are the build's own
+  (no swap; checked with ``/loc`` in the client, 2026-11-28). No zone id is used or
   changed (A1); rows are found by short name.
 * ``DELETE FROM doors`` for the short name's version 0, then one ``INSERT``
   per Gate: the Door model at the corridor's doorway nearest the lock, sized
@@ -118,6 +120,15 @@ DEFAULT_DOOR_WIDTH = 10.0
 
 #: ``underworld`` sits this far below the build's lowest point.
 UNDERWORLD_MARGIN = 100.0
+
+#: An outdoor build's Spawn is a point ON the ground; a player put there in the
+#: RoF2 client falls through (seen 2026-11-28). ``safe_z`` gets this lift, the
+#: one the layout already gives an indoor Spawn (``floor_z + 5``). A player
+#: stands about 3.75 above the ground, so they drop a hair on arrival.
+SPAWN_LIFT = 5.0
+
+#: Zone types whose Spawn sits on the ground rather than 5 above a room floor.
+GROUND_SPAWN_TYPES = frozenset({"wilderness", "outdoor_dungeon"})
 
 #: ``lockpick``: the largest ``int16_t``, more Pick Lock skill than any player has.
 LOCKPICK_UNPICKABLE = 32767
@@ -315,6 +326,8 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     if len(sp) != 3:
         raise SqlExportError("safe_point", f"safe_point needs 3 values: {sp!r}")
     sx, sy, sz = (_num(f"safe_point[{i}]", v) for i, v in enumerate(sp))
+    if spec.zone_type in GROUND_SPAWN_TYPES:
+        sz += SPAWN_LIFT
     underworld = _num("bounds_min_z", bounds_min_z) - UNDERWORLD_MARGIN
     doors = _door_rows(spec, short, door_model, door_width)
 

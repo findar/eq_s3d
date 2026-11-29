@@ -255,6 +255,20 @@ def test_header_is_comments_naming_the_short_name_and_one_transaction_wraps_it()
     assert not re.search(r"SET[^;]*zoneidnumber", sql)
 
 
+@pytest.mark.parametrize("zone_type, lift", [
+    ("dungeon", 0.0), ("city", 0.0), ("wilderness", 5.0), ("outdoor_dungeon", 5.0),
+])
+def test_an_outdoor_spawn_is_lifted_off_the_ground(zone_type, lift):
+    # An outdoor Spawn is ON the ground and the RoF2 client drops a player put
+    # there through it (2026-11-28); an indoor one is already 5 above its floor.
+    spec = _spec(gates=False)
+    spec.zone_type = zone_type
+    sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
+    sets = dict(p.split("=") for p in re.search(r"UPDATE zone SET (.*) WHERE", sql).group(1).split(", "))
+    assert (float(sets["safe_x"]), float(sets["safe_y"])) == (12.5, -40.25)
+    assert float(sets["safe_z"]) == pytest.approx(3.0 + lift)
+
+
 def test_only_pinned_columns_are_written():
     sql = export_sql(_spec(), SHORT, bounds_min_z=MIN_Z)
     assert len(DOORS_COLUMNS) == 37 and len(ZONE_COLUMNS) == 99
