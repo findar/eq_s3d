@@ -60,7 +60,7 @@ land (both touch the layout or the defaults this builds on).
   - Owns: fixes only where a failure is new (stop and report first)
   - Reqs: 7
 
-- [ ] 8. Acceptance section
+- [x] 8. Acceptance section
   - Card: [cards/08-acceptance.md](cards/08-acceptance.md)
   - Type: agent · Size: S · Depends: 7, 13, 14
   - Owns: docs/ACCEPTANCE.md (or its split, if the docs refactor landed)
