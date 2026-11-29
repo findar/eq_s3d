@@ -30,6 +30,6 @@
 
 ## Follow-ups
 
-- A giant's scarp host at 12 rooms gets Mouths (seeds 1, 3, 7, 15; task 2): its layout's top Level sits ~120 u
+- [P-7-45](../../OPEN.md#p-7-45): a giant's scarp host at 12 rooms gets Mouths (seeds 1, 3, 7, 15; task 2): its layout's top Level sits ~120 u
   under the foot and the shortest Tunnel to the face (116-195 u) can't climb that at `MAX_GRADE` without digging.
   The dungeon's move toward the way in could prefer the farther move that gives a cliff opening.

@@ -54,6 +54,7 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-42"></a>P-7-42 | Steps 5 and 10's surveys (`outdoor_dungeon_survey.py`, `site_survey.py`) take a zone's main ground as its largest walk network by area, which in some zones is a flat sheet under the map (steamfont z −232, fieldofbone z −279); step 35's survey picks by face count. Step 10's Site densities may be off (not checked) | [step 35 archive](slices/S-35-outdoor-area/archive.md#follow-ups) (task 1) | open | record |
 | <a id="p-7-43"></a>P-7-43 | No zone with a District race drew a drop return at the default drop chance (630 zones searched): returns are rare once intruders are seated | [step 32 archive](slices/S-32-races-followups/archive.md#follow-ups) | open | record |
 | <a id="p-7-44"></a>P-7-44 | Stair breaches are held to zones with a District race only to keep race-less zones byte-identical; race-less dramatic Graph intrusions would gain them the same way (a named change) | [step 32 archive](slices/S-32-races-followups/archive.md#follow-ups) | open | record |
+| <a id="p-7-45"></a>P-7-45 | A giant's scarp host at 12 rooms gets Mouths, not cliff openings (seeds 1, 3, 7, 15): its top Level sits ~120 u under the foot and the shortest Tunnel to the face can't climb that at `MAX_GRADE`; the move toward the way in could prefer the farther move that gives a cliff opening | [step 36 archive](slices/S-36-area-followups/archive.md#follow-ups) | open | code |
 
 ## Sites
 
