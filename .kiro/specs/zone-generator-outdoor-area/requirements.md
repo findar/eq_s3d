@@ -1,6 +1,7 @@
 # Requirements — zone-generator-outdoor-area (roadmap step 35)
 
-> **STATUS: roadmap step 35, ready.** Drafted 2026-11-28 at master `152e956`. The user set the working order,
+> **STATUS: DONE.** Roadmap step 35 closed 2026-11-28 by `f810e71` (tasks 1–15; the user's look:
+> "all of those things look correct.", "Tunnels look good"). Drafted 2026-11-28 at master `152e956`. The user set the working order,
 > "to be clear, we should be working top down. area map > dungeon > rooms > decor", then "i mean one zones area, so like a wilderness or outdoor dungeon. we should be generating the external area before anything we attach to it", and said "Yes, plan it" to taking on the area layer's open items after steps 32
 > and 34. Task index: `tasks.md` (card format). Decisions: `archive.md`. Pillars: P-7 Engaging (wilderness,
 > outdoor dungeon), P-2 Traversable, P-8 World ([working order](../../../docs/pillars/README.md#working-order)).

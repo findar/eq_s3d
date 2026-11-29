@@ -18,7 +18,7 @@
 | 15 | The cliff band never seals Spawn in front of a scarp: laid a cell at a time when whole would strand ground; `StrandedAreaError` is a 422 | `a2fda2b`, `dbe8794`, `2421c9e` |
 | 8 | The ACCEPTANCE "Step 35" section: 10 cases, each first build through the gate | `60225f7`, `8332459`, `11504c0` |
 | 9 | The user's look: "all of those things look correct.", "Tunnels look good" | `a5a85b0` |
-| 10 | Close: ROADMAP, the pillars' OPEN and DESIGN, this archive | the close commit |
+| 10 | Close: ROADMAP, the pillars' OPEN and DESIGN, this archive | `f810e71` and its tick |
 
 ## Decisions
 

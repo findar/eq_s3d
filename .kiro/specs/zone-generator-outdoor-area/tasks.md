@@ -69,7 +69,7 @@ land (both touch the layout or the defaults this builds on).
   - Card: [cards/09-look.md](cards/09-look.md)
   - Type: human · Depends: 8
 
-- [ ] 10. Close step 35
+- [x] 10. Close step 35
   - Card: [cards/10-close.md](cards/10-close.md)
   - Type: agent · Size: S · Depends: 9 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-2, P-7, P-8, P-9 plans and open items), .kiro/specs/zone-generator-outdoor-area/
