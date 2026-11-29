@@ -83,3 +83,9 @@
   network by area, which in some zones is a flat sheet under the map (steamfont z -232, fieldofbone z -279);
   task 1's script picks by face count. Step 10's site densities may be off (task 1, not checked).
 - Wells: no signal (a vertical shaft can't be walked, so the survey can't see one).
+- The giant 30-room outdoor dungeon (7500 u zone) takes 77-152 s for one attempt (alone, seeds 3000-3004, median
+  127 s; task 4 measured 119.6 s). An attempt over 120 s leaves no retry inside the 240 s budget (task 7).
+- Outdoor dungeon seed 1020 (dramatic, large or unset: an 1800 u zone) fails the room gate, "room_1: wall across
+  throat (100.6, 1.4, 138.9, 19.4)", from task 6 (6647d62) on. The base a5cdc84 and cb42f51 pass it on the same
+  five rooms in a 1200 u zone (floors 8 u lower, the Entrance elsewhere). The gate blames the rooms stage, so a
+  generate rerolls them; only the pinned seed fails. Not fixed (task 7).
