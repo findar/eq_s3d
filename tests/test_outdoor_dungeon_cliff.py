@@ -101,6 +101,30 @@ def test_a_dragons_cliff_opening_stands_tall_for_its_width():
     assert e.mouth_height / (e.mouth[1] - e.mouth[0]) >= od.CLIFF_RATIO_RANGE[0]
 
 
+@pytest.mark.parametrize("seed", [1, 3, 7, 15])
+def test_a_giants_scarp_host_gets_a_cliff_opening(seed):
+    """Giant 12 seeds 1, 3, 7 and 15 (step 36 task 2's finding, P-7-45): the layout moved as
+    far toward the way in as it goes left the wall 116-195 u from the face, too short a
+    Tunnel to climb 120-154 u to its foot, so each took a Mouth cut into it. Laid out short of
+    that move (step 37 task 2), each takes a cliff opening within the bar, at least stock's
+    p10 tall for its width, its Tunnel within the grade."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan(name="giant", zone_type="outdoor_dungeon", room_count=12,
+                    dungeon_race="giant", dungeon_theme="fortress", layout="graph",
+                    verticality="moderate", decor="none").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    assert M.Landform.from_dict(spec.wilderness["landform"]).scarp is True
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    assert e.kind == od.KIND_CLIFF
+    assert e.mouth_height / (e.mouth[1] - e.mouth[0]) >= od.CLIFF_RATIO_RANGE[0] - 1e-9
+    t = od.area_world(spec).terrain
+    lf = M.Landform.from_dict(spec.wilderness["landform"])
+    run = (t.origin[e.axis] + (e.portal + 0.5) * t.res - e.wall) * e.outward
+    assert run <= lf.flank + 2 * t.res + 1e-6
+    assert abs(e.floor - e.room_floor) <= od.MAX_GRADE * run + 1e-6
+
+
 @pytest.fixture(scope="module", params=CASES, ids=lambda c: f"{c[0]}-{c[1] or 'human'}")
 def built(request):
     seed, race = request.param
