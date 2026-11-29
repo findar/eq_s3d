@@ -83,5 +83,5 @@ land (both touch the layout or the defaults this builds on).
 - [ ] 14. Giant dungeons build in time
   - Card: [cards/14-giant-time.md](cards/14-giant-time.md)
   - Type: agent · Size: M · Depends: 13
-  - Owns: generators/mapgeom.py, generators/pipeline.py (the gate's TER read), generators/outdoor_dungeon.py (outdoor_dungeon_report), generators/wilderness/bowl.py and generators/wilderness/build.py (the walk surface handed on), generators/room_layouts.py, analyzer/traverse.py (the walk surface build)
+  - Owns: generators/mapgeom.py, generators/pipeline.py (the gate's TER read), generators/outdoor_dungeon.py (outdoor_dungeon_report), generators/wilderness/bowl.py and generators/wilderness/build.py (the walk surface handed on), generators/room_layouts.py, analyzer/traverse.py (the walk surface build), analyzer/rof2check.py (the round-trip parse)
   - Reqs: 7
