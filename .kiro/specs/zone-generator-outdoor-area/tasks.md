@@ -54,7 +54,7 @@ land (both touch the layout or the defaults this builds on).
   - Type: agent · Size: M · Depends: 2, 6
   - Owns: generators/sites/, tests/test_site_bands.py, tests/test_site_points.py, the Site and wilderness goldens and recordings it moves
 
-- [ ] 7. Gate, bands and time
+- [x] 7. Gate, bands and time
   - Card: [cards/07-gate.md](cards/07-gate.md)
   - Type: agent · Size: S · Depends: 6, 11, 12
   - Owns: fixes only where a failure is new (stop and report first)
