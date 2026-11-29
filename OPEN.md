@@ -188,6 +188,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-36](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-36) | Look: [step 29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md) cave clumps | waiting | [step 29 archive](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) |
 | [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37) | Look: [step 21](docs/pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) caves (acceptance skipped) | waiting | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
 | [P-5-39](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-39) | Lava on also changes the Sites and trees near the patch | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
+| [P-5-40](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-40) | Stock water shafts not checked in 3D | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -279,6 +280,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21) | The Tunnel retry can plan for 80 s on a wide giant layout | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
+| [P-9-22](docs/pillars/P-9-engineering/OPEN.md#p-9-22) | `site_survey` misses region types kept in user data | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 

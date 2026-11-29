@@ -24,6 +24,7 @@ IDs are `P-9-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-9-19"></a>P-9-19 | With decor off, writing the map files (`_write_map_artifacts`) is 57% of generate time: the next speed target | [step 34 archive](../P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) | open | record |
 | <a id="p-9-20"></a>P-9-20 | The pillar `PLAN.md` "Traceability" tables are kept by hand; [`scripts/task_status.py`](../../../scripts/task_status.py) could generate them from the slices' `Reqs` | [project-docs archive](slices/S-project-docs/archive.md#follow-ups) ([`docs/STYLE.md`](../../STYLE.md) planned it) | open | record |
 | <a id="p-9-21"></a>P-9-21 | A Tunnel past the bar can take long to plan: giant 30, unpinned seed 139951793, 80.6 s of planning (base 6.2 s), worst attempt 102.8 s against 120 s; the retry lays out a wide layout's later tries one by one (cap them, or order them by expected run) | [step 36 archive](../P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) | open | code |
+| <a id="p-9-22"></a>P-9-22 | `scripts/site_survey.py` `regions` reads a WLD region's type only from its fragment name; most dungeons name it `Z0001_ZONE` and keep the type (`WTN__`, `DRNTP`) in the user-data string, so earlier water and zone-line counts may be short (`stair_survey.water_regions` reads both) | [step 38 archive](../P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) | open | code |
 
 ## Fixed (dropped from the list)
 

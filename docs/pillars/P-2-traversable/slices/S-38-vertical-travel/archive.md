@@ -18,9 +18,9 @@
 
 ## Follow-ups
 
-- `site_survey.regions` reads a 0x29 region type only from the fragment's name, but most dungeons name it
+- [P-9-22](../../../P-9-engineering/OPEN.md#p-9-22): `site_survey.regions` reads a 0x29 region type only from the fragment's name, but most dungeons name it
   `Z0001_ZONE` and put the type (`WTN__…`, `DRNTP…`) in the user-data string, so it sees no water or zone lines
   there; `stair_survey.water_regions` reads both. Its water and zoneline numbers may have missed regions in
   such zones (task 1).
-- The water shafts found are not checked in 3D or in the client: the qcat and kedge ones that "join" nothing
+- [P-5-40](../../../P-5-look-and-feel/OPEN.md#p-5-40): the water shafts found are not checked in 3D or in the client: the qcat and kedge ones that "join" nothing
   may be BSP-region quirks rather than shafts (task 1).
