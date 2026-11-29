@@ -17,6 +17,8 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
   stranded area ([P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39), [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40), [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18)). Tasks 1-5 done; waiting on the user's look (task 6).
 - **Step 37, [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the Tunnel
   retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21), [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45)). Tasks 1-4 done; waiting on the user's look (task 5).
+- **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
+  climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 
 ## Next
 
@@ -75,6 +77,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
 | 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | in flight |
 | 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | in flight |
+| 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
