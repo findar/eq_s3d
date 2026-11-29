@@ -13,6 +13,6 @@ Both steering files are always-on context:
   (`zone-generator-wilderness` so far) list their tasks in `tasks.md` and keep
   the detail in `cards/`. The rules are under "Card-format specs" in
   `project.md`.
-- The prompts in `.kiro/agents/` (orchestrator, task-author, task-worker,
+- The prompts in `docs/pillars/P-9-engineering/history/kiro-agents/` (orchestrator, task-author, task-worker,
   reviewer, readiness) are dormant Kiro agents. Where they disagree with
   `project.md` about how to record results, `project.md` wins.

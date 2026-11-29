@@ -6,13 +6,13 @@ IDs are `P-8-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-8-1"></a>P-8-1 | Multi-zone worlds and zone lines between zones | [ROADMAP "Pick up here", "Later candidates"](../../../ROADMAP.md#-pick-up-here-next-session); [step 12 archive](../../../.kiro/specs/zone-generator-world-sockets/archive.md) | waiting (the user's design review) | — |
-| <a id="p-8-2"></a>P-8-2 | The `door` Socket kind is reserved and nothing makes one | [step 12 archive](../../../.kiro/specs/zone-generator-world-sockets/archive.md) ([umbrella decision 32](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)) | open (needs [P-8-1](#p-8-1)) | code: [`generators/world.py`](../../../generators/world.py) `KINDS` |
-| <a id="p-8-3"></a>P-8-3 | An exact Mouth Socket chosen by the World, and more than one dungeon in a World | [step 12 archive](../../../.kiro/specs/zone-generator-world-sockets/archive.md) (its design question 1) | open | record |
+| <a id="p-8-1"></a>P-8-1 | Multi-zone worlds and zone lines between zones | [ROADMAP "Pick up here", "Later candidates"](../../../ROADMAP.md#-pick-up-here-next-session); [step 12 archive](slices/S-12-world-sockets/archive.md) | waiting (the user's design review) | — |
+| <a id="p-8-2"></a>P-8-2 | The `door` Socket kind is reserved and nothing makes one | [step 12 archive](slices/S-12-world-sockets/archive.md) ([umbrella decision 32](../../umbrella/design.md#decisions-made-in-this-revision)) | open (needs [P-8-1](#p-8-1)) | code: [`generators/world.py`](../../../generators/world.py) `KINDS` |
+| <a id="p-8-3"></a>P-8-3 | An exact Mouth Socket chosen by the World, and more than one dungeon in a World | [step 12 archive](slices/S-12-world-sockets/archive.md) (its design question 1) | open | record |
 
 ## Fixed (dropped from the list)
 
 | Item | Fixed by |
 |---|---|
-| <a id="p-8-4"></a>P-8-4: `tunnel_doors`, `sidecar_block`, `_host_grid` and `_hill` call `landscape_for` instead of reading the World | `1f859da` ([step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md) task 3: they read the area's World, `area_world` in [`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py); byte-identical) |
-| A build whose spec `world_of` can't remake fails | [step 12](../../../.kiro/specs/zone-generator-world-sockets/tasks.md) task 20 (`world_of` reads the spec's own Landform; struck through in its archive) |
+| <a id="p-8-4"></a>P-8-4: `tunnel_doors`, `sidecar_block`, `_host_grid` and `_hill` call `landscape_for` instead of reading the World | `1f859da` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 3: they read the area's World, `area_world` in [`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py); byte-identical) |
+| A build whose spec `world_of` can't remake fails | [step 12](slices/S-12-world-sockets/tasks.md) task 20 (`world_of` reads the spec's own Landform; struck through in its archive) |

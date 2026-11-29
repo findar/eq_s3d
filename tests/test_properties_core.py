@@ -4,7 +4,7 @@ tests/test_properties_core.py
 Core property module for the M0 Property_Suite — the pure, no-build properties
 over the binary I/O layer (``core/pfs.py``, ``core/ter.py``, ``core/zon.py``).
 
-Design reference: ``.kiro/specs/zone-generator-m0-hygiene/design.md``,
+Design reference: ``docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md``,
 "Property modules" and "Correctness Properties". Each test carries a
 Property_Docstring beginning ``Feature: zone-generator-m0-hygiene, Property N:
 <title>`` and naming its umbrella Pn plus the requirement ids it validates.
@@ -14,7 +14,7 @@ Properties in this module:
   * P14 — PFS filename CRC matches the reference (``test_pfs_crc_matches_reference``)
   * P15 — built TER/ZON round-trip (``test_ter_zon_roundtrip``)
 
-M1 property added here (``.kiro/specs/zone-generator-m1-controls-traversability``):
+M1 property added here (``docs/pillars/P-2-traversable/slices/S-M1-controls-traversability``):
   * M1-P4 — the faster walk surface has the same reachability as the fork-point
     reference (``test_walk_surface_equivalence``).
   * M1-P5 — the Format_Checker is total and specific

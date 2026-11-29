@@ -6,7 +6,7 @@ from a prompt. It covers what the rules do, the file format field by field,
 the shipped files as worked examples, the check, dry-run and draw loop, and
 the traps that are easy to fall into.
 
-The design is in `.kiro/specs/zone-generator-graph-layout/design.md`. The
+The design is in `docs/pillars/P-7-engaging/slices/S-6-graph-layout/design.md`. The
 code is in `generators/topology/`: `ruleset.py` loads and checks files,
 `rewrite.py` grows graphs, and `draw.py` draws them.
 

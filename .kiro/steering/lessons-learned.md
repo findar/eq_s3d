@@ -222,7 +222,7 @@ read before touching the relevant area so it isn't rediscovered.
 
 - **Tracker writes are single-writer, and that rule is UNCONDITIONAL — do not
   "optimise" it back into a solo-vs-parallel conditional.** Agents update only
-  their own `tasks/<id>.md`; `ROADMAP.md`, `README.md`, and `tasks/README.md`
+  their own `docs/pillars/P-9-engineering/history/tasks/<id>.md`; `ROADMAP.md`, `README.md`, and `docs/pillars/P-9-engineering/history/tasks/README.md`
   are written once per landed branch at an explicit integration step. The
   temptation is to say "let the agent update ROADMAP directly when it's the only
   one running." That's the trap: a working agent generally can't know whether

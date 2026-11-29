@@ -19,19 +19,19 @@ and every version stays reachable.
 
 ## Non-goals
 
-- Server-side sessions, their expiry times and eviction: dropped by [umbrella decision 37](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision) (the
+- Server-side sessions, their expiry times and eviction: dropped by [umbrella decision 37](../../umbrella/design.md#decisions-made-in-this-revision) (the
   versions on disk are the history).
 - Editing rule recipes from the page ([P-6-7](OPEN.md#p-6-7) is a candidate, not in scope yet).
 
 ## Requirements
 
-The parents were amended by [umbrella decisions 35](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision) and [37](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision).
+The parents were amended by [umbrella decisions 35](../../umbrella/design.md#decisions-made-in-this-revision) and [37](../../umbrella/design.md#decisions-made-in-this-revision).
 
 | ID | Requirement | Parent | Status now |
 |---|---|---|---|
-| <a id="p-6-req-1"></a>P-6-Req-1 | Feedback text is turned into edits on the current zone | [ZG-Req-18](../../../.kiro/specs/zone-generator/requirements.md#requirement-18-sessions-and-feedback-interpretation) | Built on versions, with no Session store ([umbrella decision 37](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision), part A1): a rule interpreter turns text into edit ops; a language model is optional, with the rules as fallback |
-| <a id="p-6-req-2"></a>P-6-Req-2 | An edit changes only what was asked, and an edit that fails is not applied | [ZG-Req-19](../../../.kiro/specs/zone-generator/requirements.md#requirement-19-edit-application-and-acceptance) | Built for purpose, locks, room and decor rerolls, decor level, regenerate and four resizes. Six ops answer "not yet supported" ([P-6-1](OPEN.md#p-6-1)) |
-| <a id="p-6-req-3"></a>P-6-Req-3 | History, undo and redo | [ZG-Req-20](../../../.kiro/specs/zone-generator/requirements.md#requirement-20-history-undo-and-redo) | Built: undo opens the parent version and redo the newest child, on the page with no server call; an edit made from an older version branches from it |
+| <a id="p-6-req-1"></a>P-6-Req-1 | Feedback text is turned into edits on the current zone | [ZG-Req-18](../../umbrella/requirements.md#requirement-18-sessions-and-feedback-interpretation) | Built on versions, with no Session store ([umbrella decision 37](../../umbrella/design.md#decisions-made-in-this-revision), part A1): a rule interpreter turns text into edit ops; a language model is optional, with the rules as fallback |
+| <a id="p-6-req-2"></a>P-6-Req-2 | An edit changes only what was asked, and an edit that fails is not applied | [ZG-Req-19](../../umbrella/requirements.md#requirement-19-edit-application-and-acceptance) | Built for purpose, locks, room and decor rerolls, decor level, regenerate and four resizes. Six ops answer "not yet supported" ([P-6-1](OPEN.md#p-6-1)) |
+| <a id="p-6-req-3"></a>P-6-Req-3 | History, undo and redo | [ZG-Req-20](../../umbrella/requirements.md#requirement-20-history-undo-and-redo) | Built: undo opens the parent version and redo the newest child, on the page with no server call; an edit made from an older version branches from it |
 
 ## Traceability
 
@@ -40,19 +40,19 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 
 | Requirement | Served by |
 |---|---|
-| [P-6-Req-1](#p-6-req-1) | [step 18](../../../.kiro/specs/zone-generator-edits/tasks.md) |
-| [P-6-Req-2](#p-6-req-2) | [step 16](../../../.kiro/specs/zone-generator-partial-rebuild/tasks.md) (partial rebuild), [step 18](../../../.kiro/specs/zone-generator-edits/tasks.md) |
-| [P-6-Req-3](#p-6-req-3) | [step 16](../../../.kiro/specs/zone-generator-partial-rebuild/tasks.md) (versions), [step 18](../../../.kiro/specs/zone-generator-edits/tasks.md) (undo and redo) |
+| [P-6-Req-1](#p-6-req-1) | [step 18](slices/S-18-edits/tasks.md) |
+| [P-6-Req-2](#p-6-req-2) | [step 16](slices/S-16-partial-rebuild/tasks.md) (partial rebuild), [step 18](slices/S-18-edits/tasks.md) |
+| [P-6-Req-3](#p-6-req-3) | [step 16](slices/S-16-partial-rebuild/tasks.md) (versions), [step 18](slices/S-18-edits/tasks.md) (undo and redo) |
 
 ## Slices
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| 16 | [`zone-generator-partial-rebuild`](../../../.kiro/specs/zone-generator-partial-rebuild/tasks.md) | done 2026-11-17 | 19 | A reroll is the next version; decor rebuilds from the parent's saved stages, byte-identical to a full build |
-| 18 | [`zone-generator-edits`](../../../.kiro/specs/zone-generator-edits/tasks.md) | done 2026-11-18, acceptance skipped | 22 | Chat edits on versions; undo and redo along parent links |
+| 16 | [`zone-generator-partial-rebuild`](slices/S-16-partial-rebuild/tasks.md) | done 2026-11-17 | 19 | A reroll is the next version; decor rebuilds from the parent's saved stages, byte-identical to a full build |
+| 18 | [`zone-generator-edits`](slices/S-18-edits/tasks.md) | done 2026-11-18, acceptance skipped | 22 | Chat edits on versions; undo and redo along parent links |
 
-Also served by: [step 12](../../../.kiro/specs/zone-generator-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../../../.kiro/specs/zone-generator-decor-rules/tasks.md)
-(the room view and its "Use in zone"; P-5), [step 19](../../../.kiro/specs/zone-generator-quality/tasks.md) (an edit outside the quality bands is built
+Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
+(the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built
 and marked `edit_outside_bands`; P-7).
 
 Nothing here has been looked at in person: both slices skipped their acceptance pass.

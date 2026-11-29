@@ -3,7 +3,7 @@ tests/test_properties_mapview.py
 --------------------------------
 Property tests for the map viewer's outline layer (``generators/mapview.py``).
 
-Design reference: ``.kiro/specs/zone-generator-m2-true-layout-artifacts/design.md``,
+Design reference: ``docs/pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/design.md``,
 "Map viewer outline layer", Decisions 10-11, Properties 14-15. Both run on
 Zone_Specs alone (no builds); Property 15's outline is synthetic.
 """

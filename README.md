@@ -52,7 +52,7 @@ Prompt → Planner → ZoneSpec → ┬─ Geometry (TER)
 
 The **ZoneSpec** is a serialisable JSON intermediate; a geometry backend (box
 for dungeons and cities, heightfield terrain for outdoor) is chosen by theme. The
-full target design is the umbrella spec in `.kiro/specs/zone-generator/`; see
+full target design is the umbrella spec in `docs/umbrella/`; see
 `ROADMAP.md` for status.
 
 ---

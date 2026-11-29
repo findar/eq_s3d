@@ -9,7 +9,7 @@ a :class:`FormatReport`. The pipeline gate (task 20.3) merges
 ``report.to_dict()`` into the ``.zone.json`` Sidecar and rejects a build whose
 report does not pass.
 
-Design contract (`.kiro/specs/zone-generator-m1-controls-traversability`,
+Design contract (`docs/pillars/P-2-traversable/slices/S-M1-controls-traversability`,
 "#### Format_Checker", Req 9.1 / 9.3 / 9.4):
 
 * **The checker is TOTAL.** It NEVER raises. Every structural fault — a corrupt

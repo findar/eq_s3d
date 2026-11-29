@@ -44,7 +44,7 @@ KNOWN_GOOD_DUNGEON = [1, 6, 26, 49]
 
 # Elevation-/same-axis-heavy seeds that USED to be broken (cliff ramps,
 # oversized stair steps, or misaligned openings on same-axis room pairs). Since
-# tasks/corridor-connection.md landed they connect cleanly and walk end to end,
+# docs/pillars/P-9-engineering/history/tasks/corridor-connection.md landed they connect cleanly and walk end to end,
 # so they are now a regression guard: if one starts failing again, the
 # same-axis Z-corridor routing or the elevation-grade cap regressed.
 FORMERLY_BROKEN_DUNGEON = [1955208177, 1516796975, 481893615, 678358326]
@@ -136,7 +136,7 @@ class TestKnownGoodDungeons:
 
 class TestFormerlyBrokenDungeons:
     """
-    The seeds that drove tasks/corridor-connection.md. They must now walk end to
+    The seeds that drove docs/pillars/P-9-engineering/history/tasks/corridor-connection.md. They must now walk end to
     end on the real mesh — the regression bar that the same-axis Z-corridor
     routing and the elevation-grade cap stay fixed.
     """

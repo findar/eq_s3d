@@ -10,7 +10,7 @@ domains of the code under test — vocab fields draw from the actual ``ai.schema
 vocabularies, not ad-hoc literals — so a passing property exercises inputs the
 production path can genuinely see.
 
-Design reference: ``.kiro/specs/zone-generator-m0-hygiene/design.md`` section
+Design reference: ``docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md`` section
 "Strategies (tests/strategies.py)".
 """
 
@@ -385,7 +385,7 @@ origins_outside = st.one_of(
 # totality + presence + self-naming.
 #
 # The set mirrors the design's Property-14 list
-# (``.kiro/specs/zone-generator-m1-controls-traversability/design.md``):
+# (``docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/design.md``):
 #   truncate at an offset, flip bytes in a range, drop an entry, rename an
 #   entry, set a wrong CRC, replace the TER or ZON entry with random bytes,
 #   shrink a DDS dimension to a non-power-of-two, set a polygon's material to −1
@@ -786,7 +786,7 @@ def archive_corruptions(build: str) -> st.SearchStrategy:
 # sides and an optional far-away island. Floor winding is always up-facing:
 # the signed Floor_Face rule (M2 Decision 1) makes a down-facing slab a
 # ceiling. Design reference:
-# ``.kiro/specs/zone-generator-m2-true-layout-artifacts/design.md``, Testing
+# ``docs/pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/design.md``, Testing
 # Strategy "Strategies".
 
 import math as _math

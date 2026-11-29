@@ -65,9 +65,9 @@ output is a starting point for a human authoring pass, not a finished zone.
   one machine.
 - **Tracker ownership is single-writer — one unconditional rule, solo or
   parallel.** While working a task you update ONLY that task's own entry — its
-  `.kiro/specs/<feature>/tasks.md` for new work (or a legacy `tasks/<id>.md` for
+  `.kiro/specs/<feature>/tasks.md` for new work (or a legacy `docs/pillars/P-9-engineering/history/tasks/<id>.md` for
   historical work): Status/checkbox state, subtask checkboxes, Deliverables /
-  commit hashes. You do NOT edit `ROADMAP.md`, `README.md`, or `tasks/README.md`
+  commit hashes. You do NOT edit `ROADMAP.md`, `README.md`, or `docs/pillars/P-9-engineering/history/tasks/README.md`
   as part of task work. Those three are *integration state*, written once per landed branch
   by a single explicit integration step run from the MAIN checkout. This is
   unconditional ON PURPOSE: a working agent usually cannot tell whether other
@@ -75,7 +75,7 @@ output is a starting point for a human authoring pass, not a finished zone.
   eventually guess wrong and clobber `ROADMAP.md` at merge time. One rule erases
   that whole class of conflict. When you finish, surface a short **integration
   note** — the Done-table row, "Pick up here" line, commit hash/count, and the
-  `tasks/README.md` status change — so whoever integrates applies it in that one
+  `docs/pillars/P-9-engineering/history/tasks/README.md` status change — so whoever integrates applies it in that one
   serialized step.
 - **Run the suite before claiming done**, in tiers (wall times measured alone,
   `EQ_PATH` set, `-n auto`; run one heavy suite at a time on the machine):
@@ -103,19 +103,19 @@ output is a starting point for a human authoring pass, not a finished zone.
   create its entry in that spec's `tasks.md` (card-format specs: see the section
   below — it replaces this bookkeeping); keep its `Status:`/checkbox state,
   subtask checkboxes, and Deliverables (commit hashes) current as you go. (The
-  `tasks/README.md` index row is integration state — updated in the single-writer
+  `docs/pillars/P-9-engineering/history/tasks/README.md` index row is integration state — updated in the single-writer
   integration step, not here; see tracker ownership.) Mark a task done only when
   its acceptance criteria pass. Read the relevant spec `tasks.md` entry (and the
   spec's `requirements.md`/`design.md`) before working — and VERIFY it against the
   actual code, because the repo can advance past the docs (it has before).
-  The legacy `tasks/<id>.md` tactical tier is kept as **history**: prior work
+  The legacy `docs/pillars/P-9-engineering/history/tasks/<id>.md` tactical tier is kept as **history**: prior work
   lives there for reference, but new work goes in the spec `tasks.md`.
 - **Running a task:** when the user points you at a spec `tasks.md` task (or a
-  legacy `tasks/<id>.md` file, or names a task), treat that as an instruction to
+  legacy `docs/pillars/P-9-engineering/history/tasks/<id>.md` file, or names a task), treat that as an instruction to
   **run that task** — not merely to read or summarise it. That means: read the
   task, verify it against the current code (it can be stale), then work the
   unchecked subtasks toward the acceptance criteria, committing as you go and
-  keeping the task entry in sync. (`tasks/README.md` and `ROADMAP.md` are updated
+  keeping the task entry in sync. (`docs/pillars/P-9-engineering/history/tasks/README.md` and `ROADMAP.md` are updated
   only in the single-writer integration step — see tracker ownership.) The task's
   Goal / Acceptance criteria / Subtasks are the single source of truth for *what*
   to do; this always-on steering supplies the *how* (workflow, verification, the
@@ -178,7 +178,7 @@ merging often, NOT from worktrees alone.
   `generators/field/`, `generators/textures/`, `ai/`, `server/`, `web/` are the
   natural seams. Agents in different directories rarely collide.
 - **Tracker files are already handled** by the single-writer rule above —
-  `ROADMAP.md`, `README.md`, and `tasks/README.md` are never written during task
+  `ROADMAP.md`, `README.md`, and `docs/pillars/P-9-engineering/history/tasks/README.md` are never written during task
   work, so they can't conflict across branches. The remaining cross-branch
   hotspots are CODE: `generators/pipeline.py`, `main.py`, `requirements.txt`.
   Single-writer isn't an option for code, so partition the work such that only

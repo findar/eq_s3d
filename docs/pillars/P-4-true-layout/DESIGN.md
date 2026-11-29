@@ -42,7 +42,7 @@ passes and the sidecar says `outline_unavailable` or `eqmap_unavailable`.
 `render_map_svg(spec, outline=..., sites=..., props=...)`: the traced outline under the schematic annotations (room boxes
 and ids, corridors along their real path, pacing roles, Gates and keys, Districts' hulls and
 Thresholds, Sites, POIs, Props). The root carries `data-frame-a/-b/-s` (the world-to-pixel
-frame) so the page can place Socket markers. Annotations sit in named groups (`outline`, `sites`, `props`, `districts`, ...) that, since [step 31](../../../.kiro/specs/zone-generator-district-races/tasks.md),
+frame) so the page can place Socket markers. Annotations sit in named groups (`outline`, `sites`, `props`, `districts`, ...) that, since [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md),
 the page shows and hides as layers; the page can also draw the EQ-map view.
 
 ## On the page

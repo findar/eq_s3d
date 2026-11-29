@@ -1,7 +1,7 @@
 """
 tests/test_hygiene.py
 ---------------------
-M0 hygiene guards (see `.kiro/specs/zone-generator-m0-hygiene/`).
+M0 hygiene guards (see `docs/pillars/P-9-engineering/slices/S-M0-hygiene/`).
 
 This module currently holds the outdoor-TER fork-point baseline (task 4.1). The
 cave/viewer residue guards (task 14.1) are appended here later.

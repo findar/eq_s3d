@@ -9,7 +9,7 @@ never returned unless it passed the traversability gate.
 Every test here drives at least one real zone BUILD per attempt, so it is
 ``@pytest.mark.slow`` with a ``build_settings(...)`` budget (design Req 1.5).
 
-Design reference: ``.kiro/specs/zone-generator-m0-hygiene/design.md``,
+Design reference: ``docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md``,
 Correctness Property 15 (umbrella P2).
 """
 

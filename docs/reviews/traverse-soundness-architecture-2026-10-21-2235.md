@@ -9,7 +9,7 @@
 ## What I did to reproduce (don't-trust log)
 
 - `git show --stat a47385e` + `git show --name-only` — diff is **only** `analyzer/traverse.py` (+149/-10).
-- `git show --stat a47385e -- ROADMAP.md README.md tasks/README.md` — **empty**; no tracker files in the commit.
+- `git show --stat a47385e -- ROADMAP.md README.md docs/pillars/P-9-engineering/history/tasks/README.md` — **empty**; no tracker files in the commit.
 - Read the full diff and the surrounding `build_walk_surface` body (traverse.py ~309–470).
 - `.\.venv\Scripts\python.exe -m pytest tests/ -q` → **240 passed, 2 warnings** (84s). Matches the commit's claim.
 - Generated `--rooms 30 --seed 1949459644` (dungeon) and `python -m analyzer.traverse` → all 30 rooms OK (no false FAIL under the stricter gate).
@@ -18,7 +18,7 @@
 - `git branch -vv` / `git branch -r` → branch is **local-only**, no upstream, not pushed.
 - Grepped `tests\*.py` for `_tri_tri_xy_contact|_plane_z_at|_point_in_tri|_seg_seg|_bbox_near` → **no test references** the new helpers.
 - Read `tests/test_traversability.py` and `tests/test_properties_build.py` to see what the suite actually asserts.
-- Read `tasks/traversability-validator.md` (the related task file) and scanned `.kiro/specs/zone-generator-m0-hygiene/tasks.md`.
+- Read `docs/pillars/P-9-engineering/history/tasks/traversability-validator.md` (the related task file) and scanned `docs/pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md`.
 
 ## Per-architectural-point assessment
 
@@ -27,7 +27,7 @@
 | 1 | Root-cause vs seed-overfit patch | **Met** | Fix replaces a per-axis bbox clip + centroid-Z proxy with a true min XY triangle-distance test (`_tri_tri_xy_contact`) and interpolated floor height at the contact point (`_plane_z_at`). This is a general geometric soundness fix, not a seed-specific special-case. No seed literals, thresholds, or face indices appear in the code path. Defaults unchanged. |
 | 2 | Scope / module seams (gate only; no generator geometry) | **Met** | Commit touches only `analyzer/traverse.py`. No `generators/*`, no sidecar, no `*.zone.json`. `analyzer/` owns the gate; the seam is respected. |
 | 3 | Didn't cripple the gate to force criterion A (room_17 UNREACHABLE) | **Met** | Worker determined the premise was false (room_17 reachable via sound corr_26), kept the gate SOUND, flagged corr_30 as a separate generator bug, and got explicit user approval to land as-is. Correct call: forcing a FAIL on a broken-but-non-disconnecting corridor would make the gate *unsound* (report a reachable room as unreachable). Not lowering/rewriting the bar — raising a real premise error. |
-| 4 | Single-writer tracker ownership | **Met** | `git show --stat` confirms ROADMAP.md / README.md / tasks/README.md not in the commit. `tasks/traversability-validator.md` is the already-landed *build* task (Status: done, commit 48b08c8) — correctly left untouched; editing a landed done-file would rewrite integration state. No dedicated task file exists for this hygiene fix. |
+| 4 | Single-writer tracker ownership | **Met** | `git show --stat` confirms ROADMAP.md / README.md / docs/pillars/P-9-engineering/history/tasks/README.md not in the commit. `docs/pillars/P-9-engineering/history/tasks/traversability-validator.md` is the already-landed *build* task (Status: done, commit 48b08c8) — correctly left untouched; editing a landed done-file would rewrite integration state. No dedicated task file exists for this hygiene fix. |
 | 5 | Commit hygiene | **Met** | One logical change (adjacency soundness). Message avoids the blocked frontend-build-tool words (grep for `Vite`/`dev server` → empty). Working tree clean except the two untracked peer-review files. Branch local-only, not pushed. Hash recorded here: `a47385e`. |
 | 6 | North-star: sound navigability gate, pacing/gating stays advisory | **Met** | Strengthening the gate directly serves "navigable floors verified by a sound walkability gate." No geometry/collision/sidecar touched, so pacing/gating stay advisory. Z-up unaffected. |
 

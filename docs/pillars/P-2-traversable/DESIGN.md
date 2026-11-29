@@ -67,7 +67,7 @@ outdoor Spawn.
 
 ## Landscapes
 
-Checked at `a5a85b0` ([step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md)'s close).
+Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md)'s close).
 
 - **No ground cut off from the Spawn** ([`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) `build_matrix`): the
   cliff band is laid whole; if that strands playable cells from the Spawn, it is laid again a cell

@@ -7,7 +7,7 @@ drives a real zone BUILD (layout -> geometry -> .eqg) and is therefore
 builds are slow and their generated input can be large, so these never run
 under the fast default sweep budget.
 
-Design reference: ``.kiro/specs/zone-generator-m0-hygiene/design.md``,
+Design reference: ``docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md``,
 Correctness Properties 10-14.
 """
 

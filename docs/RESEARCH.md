@@ -380,7 +380,7 @@ Fanra's EQ wiki (maps folder / layer files). Content rephrased for compliance.
 
 ## Step 17: takeover and doors
 
-Export spec task 2 (`.kiro/specs/zone-generator-export/`). Read from the RoF2 install at
+Export spec task 2 (`docs/pillars/P-3-rof2-eqemu/slices/S-17-export/`). Read from the RoF2 install at
 `F:\everquest_rof2` (read only) on 2026-11-16, plus EQEmu's server source and docs.
 `tests/test_export_grounding.py` pins the install facts below (it skips without `EQ_PATH`).
 The decisions are 7 to 9 in the spec's `archive.md`.

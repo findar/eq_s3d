@@ -104,10 +104,10 @@ No BLOCKERs found under the geometry-realism lens.
   Recommend also eyeballing clean seeds 1 / 7 / 42 (room_count 6) and the
   repo's standing corridor seeds 1955208177 / 1516796975 / 481893615 per
   section B, since the gate that polices those is what changed.
-- **No dedicated `tasks/<id>.md`** exists for this specific traverse-soundness
+- **No dedicated `docs/pillars/P-9-engineering/history/tasks/<id>.md`** exists for this specific traverse-soundness
   change in the worktree; I reviewed against the spawning directive's criteria
   a/b/c plus `docs/ACCEPTANCE.md` section B. (The change is not a numbered item
-  in `.kiro/specs/zone-generator-m0-hygiene/tasks.md`.)
+  in `docs/pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md`.)
 
 ## Housekeeping note
 

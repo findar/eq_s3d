@@ -10,7 +10,7 @@ Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened
 `LayoutGenerator` ([`generators/layout.py`](../../../generators/layout.py)) runs one engine behind the `LayoutEngine` seam
 ([`generators/layout_engine.py`](../../../generators/layout_engine.py)), then the shared steps (routing, elevation, pacing, gating,
 Districts, semantics). Graph is the default for `dungeon` and `outdoor_dungeon`; `city` and plans
-saved before [step 6](../../../.kiro/specs/zone-generator-graph-layout/tasks.md) use Classic.
+saved before [step 6](slices/S-6-graph-layout/tasks.md) use Classic.
 
 | | Classic (`ClassicEngine`) | Graph (`GraphEngine`) |
 |---|---|---|
@@ -41,8 +41,8 @@ Off by default; on from the Controls box, `--districts`, or a prompt phrase ("fa
 dead", "upper and lower"). A dungeon of 8+ rooms is cut into 2 Districts (3 from 14 rooms) by a
 tree cut of the room graph, before pacing, so each District gets its own climax. Each District
 has a Purpose (by relationship: `sequential`, `factional`, `abandoned_vs_active`, `intrusion`, or
-pinned), palette, light mood, race and Threshold corridor. Since [step 22](../../../.kiro/specs/zone-generator-district-looks/tasks.md) a room's wall style and
-decor follow its District; since [step 31](../../../.kiro/specs/zone-generator-district-races/tasks.md):
+pinned), palette, light mood, race and Threshold corridor. Since [step 22](slices/S-22-district-looks/tasks.md) a room's wall style and
+decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 
 - **Race per District**: sizes its rooms, corridors and decor; a giant District's halls run 3×;
   a link between Districts is sized in the smaller race (capped at 164 H).
@@ -64,7 +64,7 @@ decor follow its District; since [step 31](../../../.kiro/specs/zone-generator-d
 
 ## Landscapes
 
-The area is made first and what attaches to it is fitted after ([step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md)): the area's plan may read
+The area is made first and what attaches to it is fitted after ([step 35](slices/S-35-outdoor-area/tasks.md)): the area's plan may read
 the dungeon's room count and race to size itself, but the dungeon never reshapes the area.
 Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/stock_outdoor_area.py), 62 open Classic–PoP outdoor zones).
 

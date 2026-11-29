@@ -2,7 +2,7 @@
 tests/pbt_helpers.py
 --------------------
 Shared helpers for the M0 Property_Suite (see
-`.kiro/specs/zone-generator-m0-hygiene/design.md`, "Helpers").
+`docs/pillars/P-9-engineering/slices/S-M0-hygiene/design.md`, "Helpers").
 
 These are deliberately self-contained: they lean on Hypothesis' `settings` /
 `HealthCheck` and the production modules, and do NOT import from the sibling
@@ -730,7 +730,7 @@ def snapshot_install(root: Path):
 # Independent of ``generators/mapgeom.py``: these test the Floor_Boundary by
 # its definition (a Floor_Region edge point whose 0.05 u outward probe lies in
 # no Floor_Region face within the 3 u step-up), sample by sample, against every
-# region triangle. Design: ``.kiro/specs/zone-generator-m2-true-layout-artifacts/
+# region triangle. Design: ``docs/pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/
 # design.md``, Testing Strategy "Helpers".
 
 ORACLE_PROBE = 0.05

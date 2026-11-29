@@ -3,7 +3,7 @@
 How to stand up an EQEmu server on this Windows machine, point a RoF2 client at it, and load a
 generated zone into it. It serves [P-3 Usable in RoF2 and EQEmu](pillars/P-3-rof2-eqemu/PLAN.md).
 Everything here was done by hand on 2026-11-28; nothing in eq_s3d does it for you
-([ZG-Req-31](../.kiro/specs/zone-generator/requirements.md#requirement-31-file-system-confinement)).
+([ZG-Req-31](umbrella/requirements.md#requirement-31-file-system-confinement)).
 
 Paths are the ones used then. Change them to suit, but keep the server and the test client out
 of the EQ install that `EQ_PATH` points at.

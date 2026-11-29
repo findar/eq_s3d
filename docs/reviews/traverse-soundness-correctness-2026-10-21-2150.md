@@ -101,10 +101,10 @@ All passed — none surfaced a BLOCKER.
   still confirm the corr_26 ramp and the room_17 join per `docs/ACCEPTANCE.md`
   section B on seed 1949459644, and the corr_30 break is handed off as a
   generator follow-up (not fixed here, per the user's approval).
-- **The `corridor-connection` task file** (`tasks/corridor-connection.md`) is the
+- **The `corridor-connection` task file** (`docs/pillars/P-9-engineering/history/tasks/corridor-connection.md`) is the
   nearest existing tracker entry but predates this soundness fix; the acceptance
   criteria I reviewed against came from the spawning directive. No dedicated
-  `tasks/<id>.md` for this specific traverse-soundness change exists in the
+  `docs/pillars/P-9-engineering/history/tasks/<id>.md` for this specific traverse-soundness change exists in the
   worktree, so I treated the directive's A/B/C as the bar.
 
 ## Conclusion

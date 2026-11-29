@@ -127,7 +127,7 @@ and bind every pillar.
 1. **Indistinguishable from a hand-crafted zone**: natural geometry over clean architecture.
 2. **Classic–PoP look by default.** That era ships as `.s3d`/WLD. We read both formats and write `.eqg`.
 3. **Navigable**: every room is reachable by an EQ-scale player (slope at most 40°, step-up at most 3 u), proven on the mesh.
-4. **No manual modelling**: everything comes from prompts and parameters. The one exception is stock Props copied from the user's own install ([umbrella decision 31](../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)).
+4. **No manual modelling**: everything comes from prompts and parameters. The one exception is stock Props copied from the user's own install ([umbrella decision 31](umbrella/design.md#decisions-made-in-this-revision)).
 5. **No API by default**: the rule planner and procedural textures need no keys and no network.
 6. **Randomness is a feature**: a fresh seed per generate unless one is pinned; a pinned seed reproduces.
 7. **Under about 5 minutes per generate.**
@@ -138,24 +138,24 @@ and bind every pillar.
 ## Product requirements
 
 The product requirements are the umbrella spec's
-[`.kiro/specs/zone-generator/requirements.md`](../.kiro/specs/zone-generator/requirements.md),
+[`docs/umbrella/requirements.md`](umbrella/requirements.md),
 written `ZG-Req-<n>`. Each pillar's `PLAN.md` turns the ones it serves into pillar requirements
 (`P-<n>-Req-<k>`) and names the parent. Draft requirements that the umbrella hasn't adopted
 yet are listed in [the pillar README](pillars/README.md#proposed-product-requirements).
 
 | Pillar | Product requirements |
 |---|---|
-| [P-1 Web app and controls](pillars/P-1-web-app/PLAN.md) | [ZG-Req-1](../.kiro/specs/zone-generator/requirements.md#requirement-1-explicit-generation-modes), [ZG-Req-2](../.kiro/specs/zone-generator/requirements.md#requirement-2-control-coverage-and-plan-normalisation), [ZG-Req-3](../.kiro/specs/zone-generator/requirements.md#requirement-3-zone-type-availability) |
-| [P-2 Traversable](pillars/P-2-traversable/PLAN.md) | [ZG-Req-4](../.kiro/specs/zone-generator/requirements.md#requirement-4-traversability-gate), [ZG-Req-5](../.kiro/specs/zone-generator/requirements.md#requirement-5-walkable-connections), [ZG-Req-6](../.kiro/specs/zone-generator/requirements.md#requirement-6-wilderness-terrain-alignment), [ZG-Req-7](../.kiro/specs/zone-generator/requirements.md#requirement-7-natural-geometry-style-for-dungeons) |
-| [P-3 Usable in RoF2 and EQEmu](pillars/P-3-rof2-eqemu/PLAN.md) | [ZG-Req-8](../.kiro/specs/zone-generator/requirements.md#requirement-8-export-time-short-name-takeover), [ZG-Req-9](../.kiro/specs/zone-generator/requirements.md#requirement-9-tier-1-rof2-format-check), [ZG-Req-10](../.kiro/specs/zone-generator/requirements.md#requirement-10-tier-2-eqemu-sql-export), [ZG-Req-11](../.kiro/specs/zone-generator/requirements.md#requirement-11-format-and-ir-round-trips) |
-| [P-4 True-layout artifacts](pillars/P-4-true-layout/PLAN.md) | [ZG-Req-12](../.kiro/specs/zone-generator/requirements.md#requirement-12-mesh-derived-outline), [ZG-Req-13](../.kiro/specs/zone-generator/requirements.md#requirement-13-everquest-in-client-map-file), [ZG-Req-14](../.kiro/specs/zone-generator/requirements.md#requirement-14-true-layout-map-and-artifacts-in-the-web_app) |
-| [P-5 EverQuest look and feel](pillars/P-5-look-and-feel/PLAN.md) | [ZG-Req-15](../.kiro/specs/zone-generator/requirements.md#requirement-15-era-fidelity-and-measured-conformance), [ZG-Req-16](../.kiro/specs/zone-generator/requirements.md#requirement-16-procedural-normal-maps), [ZG-Req-17](../.kiro/specs/zone-generator/requirements.md#requirement-17-textured-preview), [ZG-Req-33](../.kiro/specs/zone-generator/requirements.md#introduction) |
-| [P-6 Iterative feedback](pillars/P-6-iterative-feedback/PLAN.md) | [ZG-Req-18](../.kiro/specs/zone-generator/requirements.md#requirement-18-sessions-and-feedback-interpretation), [ZG-Req-19](../.kiro/specs/zone-generator/requirements.md#requirement-19-edit-application-and-acceptance), [ZG-Req-20](../.kiro/specs/zone-generator/requirements.md#requirement-20-history-undo-and-redo) |
-| [P-7 Engaging every time](pillars/P-7-engaging/PLAN.md) | [ZG-Req-21](../.kiro/specs/zone-generator/requirements.md#requirement-21-composed-solvable-layout), [ZG-Req-22](../.kiro/specs/zone-generator/requirements.md#requirement-22-topology-control), [ZG-Req-23](../.kiro/specs/zone-generator/requirements.md#requirement-23-districts), [ZG-Req-24](../.kiro/specs/zone-generator/requirements.md#requirement-24-quality-gate), [ZG-Req-25](../.kiro/specs/zone-generator/requirements.md#requirement-25-quality_degraded-is-always-visible) |
+| [P-1 Web app and controls](pillars/P-1-web-app/PLAN.md) | [ZG-Req-1](umbrella/requirements.md#requirement-1-explicit-generation-modes), [ZG-Req-2](umbrella/requirements.md#requirement-2-control-coverage-and-plan-normalisation), [ZG-Req-3](umbrella/requirements.md#requirement-3-zone-type-availability) |
+| [P-2 Traversable](pillars/P-2-traversable/PLAN.md) | [ZG-Req-4](umbrella/requirements.md#requirement-4-traversability-gate), [ZG-Req-5](umbrella/requirements.md#requirement-5-walkable-connections), [ZG-Req-6](umbrella/requirements.md#requirement-6-wilderness-terrain-alignment), [ZG-Req-7](umbrella/requirements.md#requirement-7-natural-geometry-style-for-dungeons) |
+| [P-3 Usable in RoF2 and EQEmu](pillars/P-3-rof2-eqemu/PLAN.md) | [ZG-Req-8](umbrella/requirements.md#requirement-8-export-time-short-name-takeover), [ZG-Req-9](umbrella/requirements.md#requirement-9-tier-1-rof2-format-check), [ZG-Req-10](umbrella/requirements.md#requirement-10-tier-2-eqemu-sql-export), [ZG-Req-11](umbrella/requirements.md#requirement-11-format-and-ir-round-trips) |
+| [P-4 True-layout artifacts](pillars/P-4-true-layout/PLAN.md) | [ZG-Req-12](umbrella/requirements.md#requirement-12-mesh-derived-outline), [ZG-Req-13](umbrella/requirements.md#requirement-13-everquest-in-client-map-file), [ZG-Req-14](umbrella/requirements.md#requirement-14-true-layout-map-and-artifacts-in-the-web_app) |
+| [P-5 EverQuest look and feel](pillars/P-5-look-and-feel/PLAN.md) | [ZG-Req-15](umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance), [ZG-Req-16](umbrella/requirements.md#requirement-16-procedural-normal-maps), [ZG-Req-17](umbrella/requirements.md#requirement-17-textured-preview), [ZG-Req-33](umbrella/requirements.md#introduction) |
+| [P-6 Iterative feedback](pillars/P-6-iterative-feedback/PLAN.md) | [ZG-Req-18](umbrella/requirements.md#requirement-18-sessions-and-feedback-interpretation), [ZG-Req-19](umbrella/requirements.md#requirement-19-edit-application-and-acceptance), [ZG-Req-20](umbrella/requirements.md#requirement-20-history-undo-and-redo) |
+| [P-7 Engaging every time](pillars/P-7-engaging/PLAN.md) | [ZG-Req-21](umbrella/requirements.md#requirement-21-composed-solvable-layout), [ZG-Req-22](umbrella/requirements.md#requirement-22-topology-control), [ZG-Req-23](umbrella/requirements.md#requirement-23-districts), [ZG-Req-24](umbrella/requirements.md#requirement-24-quality-gate), [ZG-Req-25](umbrella/requirements.md#requirement-25-quality_degraded-is-always-visible) |
 | [P-8 World](pillars/P-8-world/PLAN.md) | proposed [ZG-Req-34](pillars/README.md#zg-req-34) to [ZG-Req-37](pillars/README.md#zg-req-37) |
-| [P-9 Engineering](pillars/P-9-engineering/PLAN.md) | [ZG-Req-26](../.kiro/specs/zone-generator/requirements.md#requirement-26-determinism-and-fresh-seed-randomness) to [ZG-Req-32](../.kiro/specs/zone-generator/requirements.md#requirement-32-settled-design-constraints); proposed [ZG-Req-38](pillars/README.md#zg-req-38) to [ZG-Req-42](pillars/README.md#zg-req-42) |
+| [P-9 Engineering](pillars/P-9-engineering/PLAN.md) | [ZG-Req-26](umbrella/requirements.md#requirement-26-determinism-and-fresh-seed-randomness) to [ZG-Req-32](umbrella/requirements.md#requirement-32-settled-design-constraints); proposed [ZG-Req-38](pillars/README.md#zg-req-38) to [ZG-Req-42](pillars/README.md#zg-req-42) |
 
-[ZG-Req-33](../.kiro/specs/zone-generator/requirements.md#introduction) (the `cave` Purpose) is cited in the umbrella's introduction but its text was never
+[ZG-Req-33](umbrella/requirements.md#introduction) (the `cave` Purpose) is cited in the umbrella's introduction but its text was never
 written ([P-9-14](pillars/P-9-engineering/OPEN.md#p-9-14)).
 
 ## Where to read more
@@ -165,12 +165,12 @@ written ([P-9-14](pillars/P-9-engineering/OPEN.md#p-9-14)).
 - Format gotchas and hard-won lessons: [`.kiro/steering/lessons-learned.md`](../.kiro/steering/lessons-learned.md)
 - Authoring guides: [`docs/TOPOLOGY_RULES.md`](TOPOLOGY_RULES.md), [`docs/DECOR_RULES.md`](DECOR_RULES.md)
 - Research verdicts: [`docs/RESEARCH.md`](RESEARCH.md)
-- The original target design, partly out of date (each pillar's `DESIGN.md` says what is true now): [`.kiro/specs/zone-generator/design.md`](../.kiro/specs/zone-generator/design.md)
+- The original target design, partly out of date (each pillar's `DESIGN.md` says what is true now): [`docs/umbrella/design.md`](umbrella/design.md)
 - House rules for these docs: [`docs/STYLE.md`](STYLE.md)
 
 ## Glossary
 
-The umbrella spec has its own [glossary](../.kiro/specs/zone-generator/requirements.md#glossary)
+The umbrella spec has its own [glossary](umbrella/requirements.md#glossary)
 that writes names with underscores (Zone_Plan, Traversal_Validator). These docs use the code's
 names where one exists. Where the umbrella's word differs, it is given in brackets.
 
@@ -178,23 +178,23 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 
 | Term | Meaning |
 |---|---|
-| Umbrella spec | [`.kiro/specs/zone-generator/`](../.kiro/specs/zone-generator): the whole-system requirements and target design. Its requirements are the product requirements (`ZG-Req-<n>`) |
+| Umbrella spec | [`docs/umbrella/`](umbrella): the whole-system requirements and target design. Its requirements are the product requirements (`ZG-Req-<n>`) |
 | Pillar | One outcome the project serves (P-1 to P-9). Each has a folder under [`docs/pillars/`](pillars) |
 | Step | One unit of roadmap work with its own spec under [`.kiro/specs/`](../.kiro/specs). Steps are numbered 1 to 33, plus 1b. Its slice ID is `S-<step>` (for example S-31), and its requirements are written `S-31-Req-2` |
 | Slice | A step seen from the pillar it served. "Slice" and "step" name the same spec |
-| Milestone ([M0](../.kiro/specs/zone-generator-m0-hygiene/tasks.md) to [M6](../.kiro/specs/zone-generator/design.md#delivery-plan)) | The umbrella's original delivery plan ([Delivery Plan](../.kiro/specs/zone-generator/design.md#delivery-plan)). M0 and [M1](../.kiro/specs/zone-generator-m1-controls-traversability/tasks.md) were built as specs; [step 1b](../.kiro/specs/zone-generator-m2-true-layout-artifacts/tasks.md) was [M2](../.kiro/specs/zone-generator/design.md#delivery-plan); the rest was replaced by numbered steps |
-| Wave | A group of tasks inside the [M1](../.kiro/specs/zone-generator-m1-controls-traversability/tasks.md) spec (waves 1 to 6) |
+| Milestone ([M0](pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md) to [M6](umbrella/design.md#delivery-plan)) | The umbrella's original delivery plan ([Delivery Plan](umbrella/design.md#delivery-plan)). M0 and [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) were built as specs; [step 1b](pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/tasks.md) was [M2](umbrella/design.md#delivery-plan); the rest was replaced by numbered steps |
+| Wave | A group of tasks inside the [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) spec (waves 1 to 6) |
 | Pre-spec phase | Work done before specs existed (Phase 0 to 3, the web app, layout). Described in [`ROADMAP.md`](../ROADMAP.md) [Completed-work detail](../ROADMAP.md#completed-work-detail) |
 | Card, card format | A spec whose `tasks.md` is an index with one card file per task. Rules in [`.kiro/steering/project.md`](../.kiro/steering/project.md) "Card-format specs" |
 | Archive | A spec's `archive.md`: what landed, its numbered decisions and its follow-ups |
 | Acceptance pass, look | The manual check in the 3D view listed in [`docs/ACCEPTANCE.md`](ACCEPTANCE.md). "Look skipped" means the user chose not to do it |
-| Integration step | The single step, run from the main checkout, that writes [`ROADMAP.md`](../ROADMAP.md), [`README.md`](../README.md) and [`tasks/README.md`](../tasks/README.md) after a branch lands |
+| Integration step | The single step, run from the main checkout, that writes [`ROADMAP.md`](../ROADMAP.md), [`README.md`](../README.md) and [`docs/pillars/P-9-engineering/history/tasks/README.md`](pillars/P-9-engineering/history/tasks/README.md) after a branch lands |
 | Worktree | A separate git checkout for one agent's branch ([`scripts/new-worktree.ps1`](../scripts/new-worktree.ps1)) |
 | Quick, full, gate tiers | The three ways the test suite is run; see [P-9 Engineering design](pillars/P-9-engineering/DESIGN.md#tests) |
 | Sweep | A script or test that builds many seeds or settings and counts failures |
 | Hypothesis | The property-based testing library the tests use; its `quick` and `thorough` profiles set how many examples it tries |
-| Property N | A numbered correctness property in the umbrella design, for example [Property 38](../.kiro/specs/zone-generator/design.md#property-38-conformance-is-measured-and-in-range) |
-| [Known Limitation](../.kiro/specs/zone-generator/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them) N | A numbered entry in the umbrella design's [Known Limitations](../.kiro/specs/zone-generator/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them) list |
+| Property N | A numbered correctness property in the umbrella design, for example [Property 38](umbrella/design.md#property-38-conformance-is-measured-and-in-range) |
+| [Known Limitation](umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them) N | A numbered entry in the umbrella design's [Known Limitations](umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them) list |
 
 ### The pipeline and its files
 
@@ -210,7 +210,7 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 | Walk gate [Traversal_Validator] | [`analyzer/traverse.py`](../analyzer/traverse.py) `validate`: floods the built mesh from the safe point with a player-sized agent and fails if any room is unreachable |
 | Bowl gate | The walk gate's check for landscapes: no fall out of the world, and the Spawn reaches the playable ground |
 | Format gate [Format_Checker] | [`analyzer/rof2check.py`](../analyzer/rof2check.py) `check_eqg`: the named checks that the `.eqg` reads back and is well formed (Tier 1) |
-| Tier 1, Tier 2 | The two levels of "usable in RoF2" ([umbrella decision 4](../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)): Tier 1 is the automated format gate; Tier 2 is the EQEmu SQL plus a manual load in the game |
+| Tier 1, Tier 2 | The two levels of "usable in RoF2" ([umbrella decision 4](umbrella/design.md#decisions-made-in-this-revision)): Tier 1 is the automated format gate; Tier 2 is the EQEmu SQL plus a manual load in the game |
 | Blame, reroll | On a gate failure the pipeline guesses which stage caused it and draws a new seed for that stage only |
 | Pinned seed | A seed the user gave. It is never swapped; if it fails, the generate fails |
 | Quality bands, degraded | Ranges the quality metrics must fall in. A build outside them is "degraded": still shown, with a banner listing the metrics |

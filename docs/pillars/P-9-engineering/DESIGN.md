@@ -10,7 +10,7 @@ pipeline run, or anything 10 s or more at the timed worker count) and `gate` (a 
 builds through the gate). Hypothesis profiles in [`tests/conftest.py`](../../../tests/conftest.py): default (derandomised),
 `quick` (25 examples), `thorough` (5 times the default).
 
-| Tier | Command | When | Size (measured in [step 28](../../../.kiro/specs/test-speed/tasks.md)) |
+| Tier | Command | When | Size (measured in [step 28](slices/S-28-test-speed/tasks.md)) |
 |---|---|---|---|
 | Quick | `python -m pytest tests/ -q -m "not slow and not gate" --hypothesis-profile quick` | every edit | ~210 s, ~3030 tests |
 | Full | `python -m pytest tests/ -q` | once, alone, at a task's close | ~1320 s, ~13 GB |
@@ -44,17 +44,17 @@ or after others in one process.
   says what to do and holds a one-line Result. Evidence goes in commits with a
   `Task: <spec>/<n>` trailer; `python scripts/task_status.py` lists ready tasks and which can run
   side by side.
-- [`ROADMAP.md`](../../../ROADMAP.md), [`README.md`](../../../README.md) and [`tasks/README.md`](../../../tasks/README.md) are written only in the integration step from
+- [`ROADMAP.md`](../../../ROADMAP.md), [`README.md`](../../../README.md) and [`docs/pillars/P-9-engineering/history/tasks/README.md`](history/tasks/README.md) are written only in the integration step from
   the main checkout (single-writer, unconditional).
 
 ## Performance (what costs what)
 
-- A 30-room cave Graph Draw takes about 3.2 s ([step 29](../../../.kiro/specs/zone-generator-cave-clumps/tasks.md)). A rough 30-room build took about 32 s
-  ([step 8](../../../.kiro/specs/zone-generator-room-walls/tasks.md)), before `6e10e38` ([step 28](../../../.kiro/specs/test-speed/tasks.md)) moved the gate's hot loops onto arrays.
+- A 30-room cave Graph Draw takes about 3.2 s ([step 29](../P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md)). A rough 30-room build took about 32 s
+  ([step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md)), before `6e10e38` ([step 28](slices/S-28-test-speed/tasks.md)) moved the gate's hot loops onto arrays.
 - Outside the gate a sweep build is dominated by decor placement, map outline and outline
-  containment ([step 28](../../../.kiro/specs/test-speed/tasks.md)).
-- The slowest generates are outdoor-dungeon Draws (a 30-room `ice_keep` took 223 s, [step 19](../../../.kiro/specs/zone-generator-quality/tasks.md));
-  [step 33](../../../.kiro/specs/zone-generator-layout-repair/tasks.md) is measuring where generate time goes.
+  containment ([step 28](slices/S-28-test-speed/tasks.md)).
+- The slowest generates are outdoor-dungeon Draws (a 30-room `ice_keep` took 223 s, [step 19](../P-7-engaging/slices/S-19-quality/tasks.md));
+  [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) is measuring where generate time goes.
 
 ## Docs
 
