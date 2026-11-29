@@ -62,7 +62,7 @@ land (both touch the layout or the defaults this builds on).
 
 - [ ] 8. Acceptance section
   - Card: [cards/08-acceptance.md](cards/08-acceptance.md)
-  - Type: agent · Size: S · Depends: 7, 13
+  - Type: agent · Size: S · Depends: 7, 13, 14
   - Owns: docs/ACCEPTANCE.md (or its split, if the docs refactor landed)
 
 - [ ] 9. HUMAN: look
@@ -79,3 +79,9 @@ land (both touch the layout or the defaults this builds on).
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (where the layout sits in the Envelope), tests/test_outdoor_dungeon*.py, tests/goldens/ (outdoor-dungeon goldens only, reviewed)
   - Reqs: 5, 7
+
+- [ ] 14. Giant dungeons build in time
+  - Card: [cards/14-giant-time.md](cards/14-giant-time.md)
+  - Type: agent · Size: M · Depends: 13
+  - Owns: named in the card's first commit after the profile (stop and report before widening past generators/ and analyzer/)
+  - Reqs: 7
