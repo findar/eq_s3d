@@ -50,8 +50,17 @@
 
     <span id="status"></span>
 
+    <!-- Build-mismatch warning (stale server / frontend out of sync): a full
+         row of the bar, so it pushes the 3D view down instead of covering it
+         or the Controls; the x hides it until the warning changes (main.ts). -->
+    <div id="build-warning" role="alert" hidden>
+      <span id="build-warning-text"></span>
+      <button type="button" id="build-warning-close" title="Dismiss this warning" aria-label="Dismiss this warning">×</button>
+    </div>
+
     <!-- The Controls: six labelled groups, each a label/control grid, shown
-         under the bar in Controls mode. Every control keeps its element id
+         in Controls mode as a column at the left of the 3D view (which starts
+         beside it). Every control keeps its element id
          (main.ts reads them by id); a control that doesn't apply hides, and
          a group left empty hides with it. -->
     <div class="adv-body" id="controls-panel">
@@ -301,8 +310,7 @@
 
   <!-- The open version is walkable but outside its quality targets
        (zone-generator-quality Req 5; quality.ts). No close control: it stays
-       while that version is open. It sits at the foot of the 3D view, so the
-       open Controls (which cover the top) never hide it. -->
+       while that version is open. It sits at the foot of the 3D view. -->
   <div id="quality-banner" role="status" hidden>
     <span id="quality-banner-text"></span>
     <a href="#s-quality" id="quality-link">Show the quality metrics</a>
@@ -448,9 +456,6 @@
   </aside>
 
   <div id="hint-overlay">Click to look around · WASD to move</div>
-
-  <!-- Build-mismatch warning (stale server / frontend out of sync) -->
-  <div id="build-warning" class="hidden" role="alert"></div>
 
   <!-- Room view: one room re-decorated and drawn alone, over the viewport and
        side panel while open. roomview.ts builds its toolbar, scene and list. -->

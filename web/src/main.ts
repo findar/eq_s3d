@@ -113,8 +113,25 @@ treesToggle.addEventListener("change", () =>
 // NOT what generates zones. Show which commit each side runs, and warn loudly
 // when the server's source moved on (restart) or the frontend build doesn't
 // match the server (rebuild/reload).
+//
+// The warning is keyed on the server's source fingerprint (its Python files),
+// not on the commit, so a merge that only touched docs doesn't flag it (P-1-1).
+// It sits in the bar, under the controls, so it pushes the 3D view down rather
+// than covering it or the Controls, and its × dismisses it until the warning's
+// text changes (kept per tab).
 const buildLine = $("build-line");
 const buildWarning = $("build-warning");
+const buildWarningText = $("build-warning-text");
+const DISMISSED_KEY = "eq_s3d.buildWarningDismissed";
+
+function dismissedWarning(): string | null {
+  try { return sessionStorage.getItem(DISMISSED_KEY); } catch { return null; }
+}
+
+$("build-warning-close").addEventListener("click", () => {
+  try { sessionStorage.setItem(DISMISSED_KEY, buildWarningText.innerHTML); } catch { /* private mode */ }
+  buildWarning.hidden = true;
+});
 
 async function refreshVersion(): Promise<void> {
   const web = __WEB_COMMIT__;
@@ -123,14 +140,20 @@ async function refreshVersion(): Promise<void> {
   try {
     const v = await fetchVersion();
     serverLabel = v.short + (v.dirty ? "*" : "");
-    if (v.stale) {
+    // The source the server imports changed since it started: restart. The
+    // commit alone moving (a docs-only merge) leaves the server's code as is.
+    if (v.current_fingerprint !== v.source_fingerprint) {
       warnings.push(
         "<b>Server code changed since it started</b> — restart the server " +
         `(loaded ${v.short}${v.dirty ? "*" : ""}, ` +
         `started ${new Date(v.started_at).toLocaleTimeString()}).`,
       );
     }
-    if (web !== "unknown" && v.short !== "unknown" && web !== v.short) {
+    // The frontend was built from neither the commit the server loaded nor the
+    // one checked out now. A page rebuilt after a docs-only merge matches the
+    // checkout, and the server's code is unchanged then (the fingerprint).
+    const now = v.current_commit.slice(0, 7);
+    if (web !== "unknown" && v.short !== "unknown" && web !== v.short && web !== now) {
       warnings.push(
         `<b>Frontend build doesn't match server</b> (web ${web}, server ${v.short}) ` +
         "— rebuild/reload the frontend or restart the server.",
@@ -149,8 +172,10 @@ async function refreshVersion(): Promise<void> {
   }
   buildLine.textContent = `server ${serverLabel} · web ${web}`;
   buildLine.classList.toggle("mismatch", warnings.length > 0);
-  buildWarning.innerHTML = warnings.join("<br>");
-  buildWarning.classList.toggle("hidden", warnings.length === 0);
+  const text = warnings.join("<br>");
+  buildWarningText.innerHTML = text;
+  // Compare as the browser serialises it, which is what the × stored.
+  buildWarning.hidden = text === "" || buildWarningText.innerHTML === dismissedWarning();
 }
 
 // ---- Warnings ----
@@ -1185,6 +1210,7 @@ const modeButtons: Record<Mode, HTMLButtonElement> = {
 };
 const controlsToggle = $("controls-toggle") as HTMLButtonElement;
 const controlsPanel = $("controls-panel");
+let controlsShown = false;   // whether body has .controls-open (applyMode)
 
 // Generate is disabled while a request runs, and in Describe mode while the
 // description is empty (archive decision 3).
@@ -1204,6 +1230,12 @@ function applyMode(): void {
   promptInput.hidden = mode !== "prompt";
   controlsToggle.hidden = mode !== "controls";
   controlsPanel.hidden = mode !== "controls" || !controlsOpen;
+  // The open Controls are a column at the left of the 3D view, which starts
+  // beside it (style.css --controls-w), so they never cover the view (P-1-2).
+  if (document.body.classList.toggle("controls-open", !controlsPanel.hidden) !== controlsShown) {
+    controlsShown = !controlsPanel.hidden;
+    window.dispatchEvent(new Event("resize"));   // the scene re-fits its canvas
+  }
   controlsToggle.setAttribute("aria-expanded", String(controlsOpen));
   controlsToggle.textContent = controlsOpen ? "▾" : "▸";
   syncGenerateButton();
