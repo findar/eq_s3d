@@ -24,7 +24,7 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
   - Owns: generators/outdoor_dungeon.py (`PLAN_ERRORS` only), generators/pipeline.py (the retry, if the wilderness path needs it), tests/test_pipeline*.py, tests/test_server.py
   - Reqs: 3
 
-- [ ] 4. Gate, bands and time
+- [x] 4. Gate, bands and time
   - Card: [cards/04-gate.md](cards/04-gate.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: fixes only where a failure is new (stop and report first)
