@@ -9,6 +9,7 @@ import collections
 import random
 import statistics
 
+import numpy as np
 import pytest
 
 from analyzer.traverse import (AgentModel, _faces_in_room, build_walk_surface, directed_reach,
@@ -135,3 +136,20 @@ def test_no_cliff_opening_falls_back_to_a_mouth(monkeypatch):
     plain = od.outdoor_dungeon_spec("plain", 2)
     assert M.Landform.from_dict(plain.wilderness["landform"]).scarp is False
     assert "kind" not in plain.wilderness[od.DUNGEON_KEY]["entrance"]
+
+
+@pytest.mark.parametrize("seed,rooms,race", [(1, 12, "giant"), (1, 30, "dragon"), (99, 12, "giant")])
+def test_the_cliff_band_never_seals_spawn_in_front_of_a_scarp(seed, rooms, race):
+    """Task 15: built on its placed hill (as ``world.world_for`` asks again), the scarp's
+    row and the cliff band either side of its foot shut Spawn in a strip by the Rim (seed 1
+    at giant 12 raised "playable cells unreachable from Spawn"). The band leaves plains
+    any cell that would strand ground, so the area builds and every playable cell is
+    reached; the scarp stays."""
+    hill, size = od.host_for(rooms, race)
+    edges = [M.EdgeConnection(side=s, edge_type="mountain") for s in "NESW"]
+    placed = M.build_matrix("plains", edges, seed, zone_size=size, landform=hill).landform
+    m = M.build_matrix("plains", edges, seed, zone_size=size, landform=placed)
+    assert m.landform.scarp is True
+    nx, ny = m.cells.shape
+    assert not M._stranded_playable(m.cells, nx, ny, m.spawn)
+    assert any(m.cells[c].node_type == "cliff" for c in np.ndindex(nx, ny))

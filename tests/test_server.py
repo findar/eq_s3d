@@ -266,6 +266,22 @@ def test_controls_cave_zone_type_rejected(client):
     assert list(app_mod.OUTPUT_DIR.iterdir()) == []
 
 
+def test_an_area_that_cannot_be_laid_is_a_422(client, monkeypatch):
+    """Step 35 task 15: an area whose playable ground is cut off from Spawn (the matrix's
+    Property 5 check) is a plan that can't build: a 422 naming the reason, not a 500."""
+    from generators.wilderness.matrix import StrandedAreaError
+
+    def stranded(*_a, **_k):
+        raise StrandedAreaError("playable cells unreachable from Spawn (30, 16): [(1, 1)]")
+
+    monkeypatch.setattr(app_mod, "plan_to_spec", stranded)
+    resp = assert_no_wildcard(client.post("/api/generate", json={
+        "mode": "controls", "seed": 1,
+        "controls": {"zone_type": "outdoor_dungeon", "room_count": 12}}))
+    assert resp.status_code == 422, resp.text
+    assert "unreachable from Spawn" in resp.json()["detail"]
+
+
 # ---------------------------------------------------------------------------
 # Req 11.4 — the legacy /api/themes endpoint is a pure alias of /api/zone_types
 # ---------------------------------------------------------------------------

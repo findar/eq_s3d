@@ -43,6 +43,7 @@ from generators.pipeline import (
     REASON_DEGRADED, REASON_EDIT, REASON_PINNED, generate_validated, GenerationFailed,
 )
 from generators.quality import quality_summary
+from generators.wilderness.matrix import StrandedAreaError
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES, canonical_zone_type,
     ENABLED_ZONE_TYPES, is_enabled, zone_type_listing,
@@ -1033,6 +1034,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
                             **pipeline)
         else:
             vb = generate_validated(factory, **pipeline)
+    except StrandedAreaError as e:
+        # The area itself can't be laid (Property 5: playable ground cut off from
+        # Spawn): the plan can't build, a 422 naming why, not a server fault.
+        raise HTTPException(422, detail=f"Couldn't lay out this area: {e}")
     except GenerationFailed as e:
         if raise_failed:
             raise
