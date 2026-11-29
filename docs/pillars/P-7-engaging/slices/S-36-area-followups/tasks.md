@@ -30,7 +30,7 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
   - Owns: fixes only where a failure is new (stop and report first)
   - Reqs: 4
 
-- [ ] 5. Acceptance section
+- [x] 5. Acceptance section
   - Card: [cards/05-acceptance.md](cards/05-acceptance.md)
   - Type: agent · Size: S · Depends: 4
   - Owns: the acceptance doc for this slice (`docs/acceptance/S-36-area-followups.md`, plus its row in `docs/acceptance/README.md`)
