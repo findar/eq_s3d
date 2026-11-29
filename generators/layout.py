@@ -217,6 +217,12 @@ def _turn_rect(rect, k: int, mirror: bool) -> Tuple[float, float, float, float]:
     return min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)
 
 
+class _DrawMissed(Exception):
+    """An Envelope draw whose rooms miss the Envelope once their floors are fitted, found
+    before the crossing, conflict and corridor passes (``_rooms_fit_envelope``): the
+    draw is rejected there, as ``fits`` would reject it after them (step 37 task 1)."""
+
+
 class DistrictSplitError(ValueError):
     """A corridor split or swap left two Districts joined by more than their
     one Threshold (districts spec Req 3.3), or two corridors clashing that no
@@ -995,10 +1001,13 @@ class LayoutGenerator:
         top = hall_gap_scale(self.hall_length)
         for count in range(room_count, floor - 1, -1):
             for _ in range(ENVELOPE_ATTEMPTS):
-                if top > 1.0:
-                    spec = self._widest_fit(top, count, args, envelope)
-                else:
-                    spec = self._generate_once(count, *args, envelope=envelope)
+                try:
+                    if top > 1.0:
+                        spec = self._widest_fit(top, count, args, envelope)
+                    else:
+                        spec = self._generate_once(count, *args, envelope=envelope)
+                except _DrawMissed:
+                    continue
                 if self.fits(spec, envelope):
                     if count < room_count:
                         self.warnings.append(
@@ -1030,16 +1039,25 @@ class LayoutGenerator:
             finally:
                 self._hall_gap = 1.0
 
-        spec = once(1.0)
+        def fitted(g: float) -> Optional[ZoneSpec]:
+            """``once(g)`` when it fits, else None (a draw missed before its corridors
+            counts as one that doesn't fit)."""
+            try:
+                spec = once(g)
+            except _DrawMissed:
+                return None
+            return spec if self.fits(spec, envelope) else None
+
+        spec = once(1.0)        # a miss here is the attempt's, as at 1 (``generate``)
         if not self.fits(spec, envelope):
             return spec
-        spec = once(top)
-        if self.fits(spec, envelope):
+        spec = fitted(top)
+        if spec is not None:
             return spec
         lo, hi = 1.0, top
         for _ in range(HALL_GAP_BISECTIONS):
             mid = (lo + hi) / 2
-            if self.fits(once(mid), envelope):
+            if fitted(mid) is not None:
                 lo = mid
             else:
                 hi = mid
@@ -1255,6 +1273,14 @@ class LayoutGenerator:
         # adjacency: the new A–C / C–B edges join rooms whose heights were set
         # against the OLD graph, so a split could otherwise leave a cliff. On a
         # flat zone every floor_z is 0 and the relax is a no-op.
+        # An Envelope draw whose rooms already miss the Envelope with their floors fitted
+        # on the graph as it stands is rejected here (step 37 task 1): those passes and the
+        # corridors were seven tenths of a 30-room outdoor dungeon's layout time, spent on
+        # draws ``fits`` then threw away. Nothing past this point reads the rng, and the
+        # rooms' plan doesn't change, so the next draw is the one it was.
+        if envelope is not None and not self._rooms_fit_envelope(rooms, edges, entrance,
+                                                                 envelope):
+            raise _DrawMissed()
         self._shapes = {}
         # An intrusion pair the graph joins by fewer than its links gets new
         # breaches on the final rooms (district races Req 6), as loop edges the
@@ -3625,6 +3651,25 @@ class LayoutGenerator:
             for r, (lo, hi) in zip(rooms, bands):
                 r.floor_z = min(max(r.floor_z, lo), hi)
             self._relax_elevation(rooms, adj, entrance)
+
+    def _rooms_fit_envelope(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                            entrance: int, envelope: Envelope) -> bool:
+        """Does every room box lie inside *envelope* with the floors fitted
+        (``_fit_floors``) on *edges* as they stand? The floors (and the stack's
+        offset) are put back as they were: the draw goes on to the crossing pass
+        unchanged, and its floors are fitted again on the final graph."""
+        floors = [r.floor_z for r in rooms]
+        stack = self._stack
+        try:
+            self._fit_floors(rooms, edges, entrance, envelope)
+            return all(envelope.contains_box(
+                r.center_x - r.width / 2, r.center_y - r.depth / 2, r.floor_z,
+                r.center_x + r.width / 2, r.center_y + r.depth / 2, r.floor_z + r.height)
+                for r in rooms)
+        finally:
+            for r, z in zip(rooms, floors):
+                r.floor_z = z
+            self._stack = stack
 
     @staticmethod
     def fits(spec: ZoneSpec, envelope: Envelope) -> bool:

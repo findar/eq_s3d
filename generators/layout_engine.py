@@ -372,6 +372,8 @@ class GraphEngine:
     ENTRY_DRAWS = 8
     # Placements an engine keeps for an Envelope build to reuse (``generate``).
     PLACED_KEPT = 256
+    # Grown graphs an engine keeps, by the rng state they were grown from (``generate``).
+    GROWN_KEPT = 256
 
     def __init__(self, rule_set: Union[str, "RuleSet", None] = None,
                  theme: Optional[str] = None,
@@ -385,6 +387,7 @@ class GraphEngine:
         self.rules_dir = Path(rules_dir) if rules_dir is not None else RULES_DIR
         self._loaded: Dict[Tuple[Optional[str], Optional[str]], "RuleSet"] = {}
         self._placed: Dict[tuple, Dict[str, Tuple[float, float]]] = {}
+        self._grown: Dict[tuple, tuple] = {}
 
     def rules_for(self, theme: Optional[str]) -> "RuleSet":
         from .topology.ruleset import RuleSet, load_for_theme
@@ -409,10 +412,26 @@ class GraphEngine:
             rs = without_bridges(rs)
         if room_count < 1:
             return EngineResult(rooms=[], edges=[], record=self._record(rs, None, [], {}, []))
-        grown = grow(rs, room_count, rng=ctx.rng, context=ctx.build)
+        # The graph is grown from the rng alone (with the rules and the build), so the same
+        # rng state grows the same graph and leaves the rng where it left it. An Envelope
+        # build grows the same draws again and again (``plan_dungeon`` lays each try out
+        # with the same seed, and every move toward the way in again), so the engine keeps
+        # what it grew and puts the rng where growing it left it (step 37 task 1).
+        gkey = (id(self.rules_for(ctx.build.theme)), weight, self.stacking, self.descend,
+                room_count, ctx.build, ctx.rng.getstate())
+        kept = self._grown.get(gkey)
+        if kept is not None:
+            grown, after = kept
+            ctx.rng.setstate(after)
+        else:
+            grown = grow(rs, room_count, rng=ctx.rng, context=ctx.build)
+            if self.stacking and self.descend:
+                grown = self._descending(rs, room_count, ctx, grown)
+            if len(self._grown) >= self.GROWN_KEPT:
+                self._grown.pop(next(iter(self._grown)))
+            self._grown[gkey] = (grown, ctx.rng.getstate())
         flip = False
         if self.stacking and self.descend:
-            grown = self._descending(rs, room_count, ctx, grown)
             lv = embed.assign_levels(grown.graph).values()
             flip = max(lv) > -min(lv)
         graph = grown.graph
