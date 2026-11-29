@@ -131,7 +131,7 @@ for the reported symptom to actually clear.
   - `tests/test_pipeline.py` — broken-zone factories now construct an isolated
     room instead of relying on a "known-bad" seed.
 - Tooling: `scripts/measure_corridors.py` (per-corridor repro/measure harness).
-- Docs: `.kiro/steering/lessons-learned.md` (Z-route + ramp-subdivision gotchas);
+- Docs: `docs/LESSONS.md` (Z-route + ramp-subdivision gotchas);
   ROADMAP known-issues; this task file.
 - Commits: <hashes, newest last>
 

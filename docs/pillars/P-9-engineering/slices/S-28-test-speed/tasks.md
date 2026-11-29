@@ -2,7 +2,7 @@
 
 This file is an **index**. Each task has a card in `cards/` holding the goal, the "Done when"
 checks and pitfalls. Decisions are in `archive.md`. The project rules are under "Card-format
-specs" in `.kiro/steering/project.md`.
+specs" in `AGENTS.md`.
 
 **How to run a task:**
 - Pick one whose `Depends` are ticked (`python scripts/task_status.py`).
@@ -38,7 +38,7 @@ or sweep first. Wall times in commit bodies are measured alone.
 - [x] 4. The rules name the tiers
   - Card: [cards/04-rules.md](cards/04-rules.md)
   - Type: agent · Size: S · Depends: 1, 2
-  - Owns: .kiro/steering/project.md, .kiro/steering/lessons-learned.md
+  - Owns: AGENTS.md, docs/LESSONS.md
   - Reqs: 4
 
 - [x] 5. Close step 28

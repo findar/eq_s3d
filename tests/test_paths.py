@@ -10,7 +10,7 @@ Pins the filesystem-confinement contract:
   writes and moves inside the root succeed.
 * ``OutputRoot.remove_tree`` NEVER recurses through a junction / symlink — it
   unlinks the link itself and leaves the target intact. This is the
-  safety-critical invariant (the lessons-learned gotcha that gutted
+  safety-critical invariant (the docs/LESSONS.md gotcha that gutted
   ``web/node_modules`` via ``git worktree remove`` / ``Remove-Item -Recurse``
   following a junction). The junction/symlink case is guarded so it skips on a
   platform that cannot create one.

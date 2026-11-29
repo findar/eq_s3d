@@ -1,7 +1,7 @@
 # Tasks — project-docs
 
 This file is an **index**. Each task has a card in `cards/`. The project rules are under
-"Card-format specs" in `.kiro/steering/project.md`.
+"Card-format specs" in `AGENTS.md`.
 
 **How to run a task:** pick one whose `Depends` are ticked; work in a worktree (`agent/docs-<n>`)
 and edit only `Owns`; trailer `Task: project-docs/<n>`; fill the card's Result and tick it here.

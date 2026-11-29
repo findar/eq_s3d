@@ -231,7 +231,7 @@ def test_a_zone_without_a_return_writes_no_flag(case_p):
     assert "link-return" not in render_map_svg(case_p, outline=_outline(case_p))
 
 
-# Step 31's acceptance cases (docs/ACCEPTANCE.md "Step 31 — District races"): Controls
+# Step 31's acceptance cases (docs/acceptance/S-31-district-races.md): Controls
 # cases (layout, rooms, relationship, seed), and the prompt case p.
 _STEP31 = {"i": ("graph", 16, "intrusion", 2008), "d": ("graph", 24, "intrusion", 2044),
            "r": ("classic", 16, "intrusion", 2048), "v": ("graph", 24, "intrusion", 2013),

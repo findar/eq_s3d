@@ -4,7 +4,7 @@ Terms in capitals are defined in the [glossary](../../ARCHITECTURE.md#glossary).
 
 Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec). Format gotchas (the filename CRC, multi-chunk names, ZON
 radians, the footer timestamp) are in
-[lessons-learned "File formats"](../../../.kiro/steering/lessons-learned.md#file-formats).
+[lessons-learned "File formats"](../../LESSONS.md#file-formats).
 
 ## The archive a build writes
 

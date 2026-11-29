@@ -2316,7 +2316,7 @@ the `.ter` (one-way *walls* therefore wait for door export); **caves are a dunge
 archetype, not a pipeline or a theme** (user decision, this revision); "no cave
 decimation" is moot with the cave backend gone, but **don't decimate walkable
 floors** stands and binds the M5 natural style; no prop MOD placement; no bespoke trained mesh model; tracker writes are
-single-writer and unconditional. Sources: `.kiro/steering/lessons-learned.md`
+single-writer and unconditional. Sources: `docs/LESSONS.md`
 "Design calls already settled" and `ROADMAP.md` "Deliberately NOT doing".
 
 ## Scope of open task files

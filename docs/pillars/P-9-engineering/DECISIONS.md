@@ -26,4 +26,4 @@ Umbrella decision numbers link to the umbrella design's
 - Don't push agent branches; push `master` after integration.
 - Never start long-running processes from a blocking shell call.
 - Don't add tests for their own sake; prefer fixing a root cause over loosening a test.
-- Commit messages avoid the words the commit hook blocks ([lessons-learned](../../../.kiro/steering/lessons-learned.md#environment--tooling-windows--powershell)).
+- Commit messages avoid the words the commit hook blocks ([lessons-learned](../../LESSONS.md#environment--tooling-windows--powershell)).

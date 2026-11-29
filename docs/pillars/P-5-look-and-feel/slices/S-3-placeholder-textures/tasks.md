@@ -4,7 +4,7 @@ This file is an **index**. Each task has a card in `cards/` holding the goal,
 the "Done when" checks (each with the exact command that proves it) and
 pitfalls. Decisions later tasks rely on are in `archive.md`.
 
-**How to run a task** (the project-wide rules are in `.kiro/steering/project.md`):
+**How to run a task** (the project-wide rules are in `AGENTS.md`):
 1. Pick a task whose `Depends` are all ticked. `python scripts/task_status.py`
    lists the ready ones and which can run side by side.
 2. Read its card, then the design section it names. Verify both against the
@@ -90,7 +90,7 @@ The design's four open questions were answered on 2026-11-01
 - [x] 12. Flaky server property and the parallel test-runner hang
   - Card: [cards/12-flaky-server-property.md](cards/12-flaky-server-property.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: tests/test_server.py, tests/conftest.py, server/app.py, pytest.ini, .kiro/steering/lessons-learned.md
+  - Owns: tests/test_server.py, tests/conftest.py, server/app.py, pytest.ini, docs/LESSONS.md
   - Reqs: exit criterion 2
   - Added 2026-11-01 from task 8's thorough run (the user's choice); not a
     texture bug, so it runs beside task 9.

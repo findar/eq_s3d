@@ -53,8 +53,8 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| Phase 2 and 2.5 (pre-spec, [ROADMAP](../../../ROADMAP.md#phase-2--25--procedural-geometry--elevation)) | — | done | (before specs) | Box rooms and corridors; elevation, ramps and stairs |
-| Organic caves (pre-spec, [ROADMAP](../../../ROADMAP.md#organic-caves--features-removed-in-m0)) | — | removed in [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) | (before specs) | A cave pipeline built from signed distance fields (SDF); rendered as disconnected blobs |
+| Phase 2 and 2.5 (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#phase-2--25--procedural-geometry--elevation)) | — | done | (before specs) | Box rooms and corridors; elevation, ramps and stairs |
+| Organic caves (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#organic-caves--features-removed-in-m0)) | — | removed in [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) | (before specs) | A cave pipeline built from signed distance fields (SDF); rendered as disconnected blobs |
 | [M1](slices/S-M1-controls-traversability/tasks.md) | [`zone-generator-m1-controls-traversability`](slices/S-M1-controls-traversability/tasks.md) | done except the human walk (M1 task 22.5) | 133 | 30-room connectivity, one router, corridor continuity and conflict checks, backend registry, the gate on every enabled type, modes and controls (P-1), Build_Name and the format gate (P-3) |
 | 33 | [`zone-generator-layout-repair`](slices/S-33-layout-repair/tasks.md) | in progress | 1 | Measure where a generate's time goes; check the plan before the mesh; repair locally |
 

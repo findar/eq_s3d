@@ -33,7 +33,7 @@ approach side of the Envelope instead of in its middle.
 ## Pitfalls
 - The Spawn stays on open ground ([outdoor-dungeon requirement](../../S-5-outdoor-dungeon/requirements.md), world-sockets P5).
 - Rock_Cover is measured on the hill's surface: near the flank the ground falls, so rooms placed there sit lower
-  (the Tunnel then ramps; a ramp is subdivided, [lessons-learned](../../../../../../.kiro/steering/lessons-learned.md)).
+  (the Tunnel then ramps; a ramp is subdivided, [lessons-learned](../../../../../LESSONS.md)).
 - Don't loosen a band or swap a seed; fix the placement.
 
 ## Result

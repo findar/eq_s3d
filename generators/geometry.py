@@ -1378,7 +1378,7 @@ class MeshBuilder:
         """A rough leg built along a winding centreline (``routing.winding_legs``), winding-tunnels
         task 3. The floor is a strip ``hw`` either side of ``line``, mitred at each turn, its
         height running from ``fz`` to ``tz`` along the path and level across it. Each run between
-        turns is cut so no piece rises more than MAX_SEG_RISE (lessons-learned "A ramp must be
+        turns is cut so no piece rises more than MAX_SEG_RISE (docs/LESSONS.md "A ramp must be
         SUBDIVIDED") or runs past ROUGH_SPACING. The walls stand on the strip's edges with the
         rough leg's wobble (in by up to ``rough`` × the width), the ceiling follows the strip and
         falls by up to ``rough`` × the height. ``line`` starts and ends on axis-aligned runs, so

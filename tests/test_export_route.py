@@ -30,7 +30,7 @@ def _files(d):
 
 
 def _same(name, data):
-    """``data`` with its write time dropped: an ``.eqg``'s footer (lessons-learned), and
+    """``data`` with its write time dropped: an ``.eqg``'s footer (docs/LESSONS.md), and
     each entry of a bundle the same way."""
     if name.endswith(".eqg"):
         return data[:-4]

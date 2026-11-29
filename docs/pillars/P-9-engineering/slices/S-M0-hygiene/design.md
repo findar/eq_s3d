@@ -503,11 +503,11 @@ Done in the M0 branch except where marked *integration*:
   `docs/pillars/P-9-engineering/history/tasks/README.md`. The single-writer rule and the "eyeball it in 3D" bar stay
   verbatim. First commit or discard the uncommitted `orchestrator.json` change,
   and delete the gitignored `docs/pillars/P-9-engineering/history/kiro-agents/*.json.bak`.
-- `.kiro/steering/project.md`: "Task tracking" and "Running a task" describe
+- `AGENTS.md`: "Task tracking" and "Running a task" describe
   `.kiro/specs/<feature>/tasks.md` as the unit of work for new work, with
   `docs/pillars/P-9-engineering/history/tasks/` kept as history (umbrella Planning Model); the backend list drops the
   organic cave backend.
-- `.kiro/steering/lessons-learned.md`: the cave entries ("Automated structural
+- `docs/LESSONS.md`: the cave entries ("Automated structural
   tests can pass…", "Don't decimate cave meshes", "Walkable floors need deliberate
   shaping", "Multi-lobe chambers…", localized feature SDFs, voxel budget) gain a
   lead line: the cave pipeline was removed in M0; cave returns as a dungeon

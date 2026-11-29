@@ -8,7 +8,7 @@ The list was built at master `c3d9b99` (2026-11-27, the commit that opened the p
 spec) from these sources:
 
 - every step spec's `archive.md` "Follow-ups";
-- in [ROADMAP](ROADMAP.md): the "Carried from step N" lists in "Pick up here", "Known issues" and "Design work
+- in [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md): the "Carried from step N" lists in "Pick up here", "Known issues" and "Design work
   captured";
 - the umbrella design's [Known Limitations](docs/umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them);
 - the gaps found on 2026-11-27, listed in [project-docs requirement 3](.kiro/specs/project-docs/requirements.md#requirements).
@@ -75,7 +75,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1) | Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | open | [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes) |
+| [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1) | Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | open | [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
 | [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2) | Open Controls cover the top of the 3D view | open | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
 | [P-1-3](docs/pillars/P-1-web-app/OPEN.md#p-1-3) | Hidden controls still sent (sidecar records them) | parked | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
 | [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4) | Rule set, Theme and Race lists hard-coded in [`web/index.html`](web/index.html) | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
@@ -86,11 +86,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-9](docs/pillars/P-1-web-app/OPEN.md#p-1-9) | Prompt words don't choose a layout or rule set | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-10](docs/pillars/P-1-web-app/OPEN.md#p-1-10) | A race with no theme builds fortress rooms | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11) | Districts numbered 1 on the page, 0 in warnings; raw Purpose names | open | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
-| [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [ROADMAP](ROADMAP.md) |
-| [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13) | `.js` served as `text/plain` via port 8000 on this machine | open | [ROADMAP](ROADMAP.md) |
-| [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [ROADMAP](ROADMAP.md) |
+| [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
+| [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13) | `.js` served as `text/plain` via port 8000 on this machine | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
+| [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](.kiro/specs/project-docs/cards/01-proposal.md) |
-| [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [ROADMAP](ROADMAP.md) |
+| [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-17](docs/pillars/P-1-web-app/OPEN.md#p-1-17) | `test_cave_words_mean_dungeon` thorough failure ("cave outdoor dungeon") | open | [step 19 archive](docs/pillars/P-7-engaging/slices/S-19-quality/archive.md) |
 | [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18) | No Element select in the Controls (lava only by prompt words on the page) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 
@@ -109,7 +109,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-9](docs/pillars/P-2-traversable/OPEN.md#p-2-9) | Check the plan before the mesh | in flight ([step 33](docs/pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md)) | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-2-10](docs/pillars/P-2-traversable/OPEN.md#p-2-10) | Intersecting corridors on the elevated path (seed 105770060) | parked | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) |
 | [P-2-11](docs/pillars/P-2-traversable/OPEN.md#p-2-11) | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) human acceptance walk (22.5) | waiting | M1 |
-| [P-2-12](docs/pillars/P-2-traversable/OPEN.md#p-2-12) | Elevation on drops the semantic sink/raise | open | [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes) |
+| [P-2-12](docs/pillars/P-2-traversable/OPEN.md#p-2-12) | Elevation on drops the semantic sink/raise | open | [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
 | [P-2-13](docs/pillars/P-2-traversable/OPEN.md#p-2-13) | `corridor_conflicts` measures the straight route, not the path | open | [step 25 archive](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/archive.md) |
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review |
@@ -129,7 +129,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-8](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-8) | Client art packed into exports | waiting | gap 2026-11-27 |
 | [P-3-9](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-9) | No `.s3d` output | waiting | gap 2026-11-27 |
 | [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | Hand-renamed export: does it load? | waiting | [umbrella decision 15](docs/umbrella/design.md#decisions-made-in-this-revision) |
-| [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11) | Door model catalogue (every door is `BBDOOR1`) | open | [ROADMAP "Design work captured"](ROADMAP.md#design-work-captured-not-yet-built) |
+| [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11) | Door model catalogue (every door is `BBDOOR1`) | open | [ROADMAP "Design work captured"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) |
 | [P-3-12](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-12) | Client performance not measured | open | gap 2026-11-27 |
 
 ### P-4 True-layout artifacts
@@ -149,17 +149,17 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-1](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-1) | Normal maps ([ZG-Req-16](docs/umbrella/requirements.md#requirement-16-procedural-normal-maps)) and the preview's normal half | parked | [step 4 archive](docs/pillars/P-5-look-and-feel/slices/S-4-interesting-textures/archive.md) |
 | [P-5-2](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-2) | The conformance report ([ZG-Req-15](docs/umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance)) never built | open | umbrella spec |
 | [P-5-3](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-3) | Wilderness ground, water and tree textures | open | [step 4 archive](docs/pillars/P-5-look-and-feel/slices/S-4-interesting-textures/archive.md) |
-| [P-5-4](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-4) | Stairs: two shapes, all alike, square in caves | open | the user, 2026-11-22, in [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes); steps [8](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) and [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) archives |
-| [P-5-5](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-5) | Lava rooms: raised box, no pit, no source | open | the user, 2026-11-22, in [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes) |
+| [P-5-4](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-4) | Stairs: two shapes, all alike, square in caves | open | the user, 2026-11-22, in [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes); steps [8](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) and [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) archives |
+| [P-5-5](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-5) | Lava rooms: raised box, no pit, no source | open | the user, 2026-11-22, in [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
 | [P-5-7](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-7) | Classic-layout caves keep box walls | open | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
 | [P-5-8](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-8) | Built corridors, stairs and Bridges axis-aligned | open | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md); [umbrella decision 42](docs/umbrella/design.md#decisions-made-in-this-revision) |
 | [P-5-9](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-9) | Warrens and short, Z and U corridors barely wind | open | steps [25](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/archive.md) and [26](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) archives |
 | [P-5-10](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-10) | Seam lines at the hewn doorway | open | [step 26 archive](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) |
 | [P-5-11](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-11) | No water in an outdoor cave's flooded galleries | open | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
 | [P-5-12](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-12) | Water a flat colour in the preview | open | [step 24 archive](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/archive.md) |
-| [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u position drift (size half fixed, `a21413f`) | open | [ROADMAP](ROADMAP.md) |
+| [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u position drift (size half fixed, `a21413f`) | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-5-14](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-14) | One biome only (plains) | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
-| [P-5-15](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-15) | City style profile thin (6 zones) | open | [ROADMAP](ROADMAP.md) |
+| [P-5-15](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-15) | City style profile thin (6 zones) | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-5-16](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-16) | Cave corridors dark; no decor in winding tunnels | open | steps [22](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) and [23](docs/pillars/P-5-look-and-feel/slices/S-23-winding-tunnels/archive.md) archives |
 | [P-5-17](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-17) | Sparse cave Districts | open | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-5-18](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-18) | A cave District drawing mostly `hewn` | open | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
@@ -245,7 +245,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines | waiting | [ROADMAP](ROADMAP.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
+| [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines | waiting | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-2](docs/pillars/P-8-world/OPEN.md#p-8-2) | The `door` Socket kind is reserved, never made | open | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-3](docs/pillars/P-8-world/OPEN.md#p-8-3) | An exact Mouth Socket; several dungeons per World | open | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 
@@ -261,10 +261,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-6](docs/pillars/P-9-engineering/OPEN.md#p-9-6) | Stale "no `slow` marker" comments | open | [step 28 archive](docs/pillars/P-9-engineering/slices/S-28-test-speed/archive.md) |
 | [P-9-7](docs/pillars/P-9-engineering/OPEN.md#p-9-7) | Cave draw time outside [`embed.py`](generators/topology/embed.py) | open | steps [27](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) and [29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) archives |
 | [P-9-9](docs/pillars/P-9-engineering/OPEN.md#p-9-9) | Rough 30-room builds ~32 s: re-measure | open | [step 8 archive](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) |
-| [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [ROADMAP](ROADMAP.md) |
-| [P-9-11](docs/pillars/P-9-engineering/OPEN.md#p-9-11) | Shared Python env drifts from the pins | open | [ROADMAP](ROADMAP.md) |
-| [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [ROADMAP](ROADMAP.md) |
-| [P-9-13](docs/pillars/P-9-engineering/OPEN.md#p-9-13) | Inspector has no side-elevation view | open | [ROADMAP](ROADMAP.md) |
+| [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
+| [P-9-11](docs/pillars/P-9-engineering/OPEN.md#p-9-11) | Shared Python env drifts from the pins | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
+| [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
+| [P-9-13](docs/pillars/P-9-engineering/OPEN.md#p-9-13) | Inspector has no side-elevation view | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-14](docs/pillars/P-9-engineering/OPEN.md#p-9-14) | [ZG-Req-33](docs/umbrella/requirements.md#introduction) cited but never written | open | found by [project-docs task 1](.kiro/specs/project-docs/cards/01-proposal.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | in flight (project-docs) | found by [project-docs task 1](.kiro/specs/project-docs/cards/01-proposal.md) |
 | [P-9-16](docs/pillars/P-9-engineering/OPEN.md#p-9-16) | Docs organised by history | in flight (project-docs) | the project-docs spec |

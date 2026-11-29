@@ -15,7 +15,7 @@ clobbering each other, and docs a newcomer can follow.
 - Reproducibility, output confinement and server safety ([`core/paths.py`](../../../core/paths.py), [`server/app.py`](../../../server/app.py)).
 - Agent workflow: worktrees, card-format specs, [`scripts/task_status.py`](../../../scripts/task_status.py), the single-writer
   tracker rule, commit trailers.
-- Docs: this pillar tree, [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md), [`OPEN.md`](../../../OPEN.md), [`ROADMAP.md`](../../../ROADMAP.md), and the always-on steering in [`.kiro/steering/`](../../../.kiro/steering).
+- Docs: this pillar tree, [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md), [`OPEN.md`](../../../OPEN.md), [`ROADMAP.md`](../../../ROADMAP.md), and the always-on rules in [`AGENTS.md`](../../../AGENTS.md) and [`docs/LESSONS.md`](../../LESSONS.md).
 
 ## Non-goals
 

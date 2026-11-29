@@ -1822,7 +1822,7 @@ def _add_flare(mb: MeshBuilder, e: Entrance, g: MouthGeometry, z_throat: float,
                floor_mat: int, wall_mat: int, ceil_mat: int) -> None:
     """The Tunnel's flare, from its width at the throat (``z_throat`` high) to the
     Mouth's opening at the portal (``e.floor`` high): floor, side walls and ceiling,
-    in segments that each rise at most ``MAX_SEG_RISE`` (lessons-learned "A ramp
+    in segments that each rise at most ``MAX_SEG_RISE`` (docs/LESSONS.md "A ramp
     must be SUBDIVIDED") and run at most a terrain cell's worth of the flare. Its
     end at the portal is the opening exactly, the edges the Mouth's face and floor
     meet."""

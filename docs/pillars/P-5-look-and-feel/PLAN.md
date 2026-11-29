@@ -20,7 +20,7 @@ real zones, with conformance measured rather than claimed.
 ## Non-goals
 
 - Layout composition, pacing, Districts, Sites placement (P-7).
-- Bespoke trained mesh models ([ROADMAP "NOT doing"](../../../ROADMAP.md#deliberately-not-doing-and-why)).
+- Bespoke trained mesh models ([ROADMAP "NOT doing"](../P-9-engineering/history/ROADMAP-2026-11-28.md#deliberately-not-doing-and-why)).
 - Later-era (`.eqg`-only) art as the default look: Classic–PoP is the default.
 
 ## Requirements
@@ -51,8 +51,8 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| Phase 0, Classic–PoP profiles (pre-spec, [ROADMAP](../../../ROADMAP.md#phase-0--zone-analyzer)) | — | done | (before specs) | Style metrics from the install; profiles from Guk, Sebilis, Faydark and more |
-| Textures, terrain (pre-spec, [ROADMAP](../../../ROADMAP.md#textures)) | — | done | (before specs) | Procedural seamless textures, AI drop-in; eroded heightfield |
+| Phase 0, Classic–PoP profiles (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#phase-0--zone-analyzer)) | — | done | (before specs) | Style metrics from the install; profiles from Guk, Sebilis, Faydark and more |
+| Textures, terrain (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#textures)) | — | done | (before specs) | Procedural seamless textures, AI drop-in; eroded heightfield |
 | 1 | [`zone-generator-wilderness`](slices/S-1-wilderness/tasks.md) | done 2026-10-29 | 54 | An open wilderness like the Karana plains: Design_Matrix, erosion, cliffs, water, lava, bowl |
 | 2 | [`zone-generator-wilderness-trees`](slices/S-2-wilderness-trees/tasks.md) | done 2026-11-01 | 26 | Generated low-poly trees in groves |
 | 3 | [`zone-generator-placeholder-textures`](slices/S-3-placeholder-textures/tasks.md) | done 2026-11-01 | 26 | Named materials, placeholder painter, textured GLB, EQ UV convention |

@@ -7,11 +7,14 @@ them. Project-docs task 7 applied them to those files. Later docs follow them to
 ## Where docs live
 
 - **Docs are tool-agnostic.** They live in plain folders ([`docs/`](.), the repo root), never in a
-  folder that belongs to one tool or agent product. Today's specs and steering still sit under
-  [`.kiro/`](../.kiro). Project-docs tasks 3, 4 and 6 move them: specs to
-  `docs/pillars/<P-n>/slices/S-<step>-<name>/`, the always-on rules to a root `AGENTS.md`, the
-  lessons to `docs/LESSONS.md`. Until then, link to today's [`.kiro/`](../.kiro) paths so the links work;
-  the task that moves a file rewrites the links to it.
+  folder that belongs to one tool or agent product. Since project-docs tasks 3, 4 and 6: a
+  slice (a step's spec) is `docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/`, the umbrella
+  spec is [`docs/umbrella/`](umbrella/requirements.md), the always-on rules are the root
+  [`AGENTS.md`](../AGENTS.md), the lessons are [`docs/LESSONS.md`](LESSONS.md), and the
+  acceptance checklists are [`docs/acceptance/`](acceptance/README.md). A spec with no step
+  number drops that part (`S-followup`).
+- **A move rewrites the links to it** in the same commit, and
+  [`scripts/check_links.py`](../scripts/check_links.py) proves none broke.
 
 ## IDs
 
@@ -87,15 +90,17 @@ its number in the history.
 - **Commit hashes** are 7 characters in backticks, always with what the commit did:
   "`6781622` ([step 32](pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 2: the stock model cache is keyed by actor, not mesh)". A snapshot
   is "master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec)".
-- **Other docs' sections** are named in quotes and linked to the heading: [ROADMAP](../ROADMAP.md)
-  ["Known issues"](../ROADMAP.md#known-issues--smaller-fixes).
+- **Other docs' sections** are named in quotes and linked to the heading: the
+  [old roadmap](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md)'s
+  ["Known issues"](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes).
 - **Sources** say who or what recorded an item: "[step 18 archive](pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md)", "the user, 2026-11-22",
   "gap 2026-11-27", "found by [project-docs task 1](../.kiro/specs/project-docs/cards/01-proposal.md)". Never "found here" or "this proposal".
 - **Anchors** are GitHub's heading slugs: lower case, punctuation dropped, spaces turned into
   hyphens, `-1`, `-2` added for repeats. An explicit `<a id="...">` is used where a heading
   can't serve (table rows).
-- **Check links before committing**: every relative link must reach a file, and every `#anchor`
-  a heading slug or an explicit `id` in it. Put the checker's summary line in the commit body.
+- **Check links before committing** with `python scripts/check_links.py`: every relative link
+  must reach a file, and every `#anchor` a heading slug or an explicit `id` in it. Put the
+  checker's summary line in the commit body.
 
 ## Terms
 

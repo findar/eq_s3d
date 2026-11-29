@@ -26,8 +26,8 @@ Umbrella decision numbers link to the umbrella design's
 
 - The gate walks the mesh; the room graph is only the oracle of what should be reached.
 - Structural tests passing is necessary, not sufficient: major geometry changes are looked at in
-  3D ([`docs/ACCEPTANCE.md`](../../ACCEPTANCE.md)).
+  3D ([`docs/acceptance/`](../../acceptance/README.md)).
 - Don't decimate walkable floors.
 - Elevation uses subdivided ramps, not tall stairs, to stay under the 3 u step-up.
 - The gate learns a new kind of geometry before a generator makes it.
-- Same-axis room pairs get a Z-route, not an L ([lessons-learned](../../../.kiro/steering/lessons-learned.md#geometry--fields)).
+- Same-axis room pairs get a Z-route, not an L ([lessons-learned](../../LESSONS.md#geometry--fields)).

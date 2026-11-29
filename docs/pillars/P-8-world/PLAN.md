@@ -3,7 +3,7 @@
 Terms in capitals are defined in the [glossary](../../ARCHITECTURE.md#glossary).
 
 > **Draft.** This pillar is new: the umbrella spec has no World requirements. Multi-zone worlds
-> and zone lines wait on the user's design review ([ROADMAP "Pick up here"](../../../ROADMAP.md#-pick-up-here-next-session), "Later candidates":
+> and zone lines wait on the user's design review ([ROADMAP "Pick up here"](../P-9-engineering/history/ROADMAP-2026-11-28.md#-pick-up-here-next-session), "Later candidates":
 > the user wants to review that design before it is chosen). The requirements below are
 > proposals for that review, not approved. Their parents are proposed product requirements,
 > listed in the [pillar README](../README.md#proposed-product-requirements).

@@ -53,7 +53,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| Layout, pacing, gating, and the first content layer (pre-spec, [ROADMAP](../../../ROADMAP.md#layout--pacing--gating)) | — | done | (before specs) | TinyKeep; roles read off the room graph; solvable locks; Purpose × race × Element |
+| Layout, pacing, gating, and the first content layer (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#layout--pacing--gating)) | — | done | (before specs) | TinyKeep; roles read off the room graph; solvable locks; Purpose × race × Element |
 | (the follow-up runway) | [`zone-generator-followup`](slices/S-followup/tasks.md) | retired, its tasks moved into steps [5](slices/S-5-outdoor-dungeon/tasks.md), [6](slices/S-6-graph-layout/tasks.md) and [7](slices/S-7-dungeon-verticality/tasks.md) | 1 | The Envelope, the gate learning connectors, the `LayoutEngine` seam |
 | 5 | [`zone-generator-outdoor-dungeon`](slices/S-5-outdoor-dungeon/tasks.md) | done 2026-11-03 | 29 | A hillside dungeon in a compact wilderness, inside a 3D Envelope |
 | 6 | [`zone-generator-graph-layout`](slices/S-6-graph-layout/tasks.md) | done 2026-11-04 | 59 | Graph rewriting from TOML rule sets; the default layout |

@@ -6,7 +6,7 @@ IDs are `P-8-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-8-1"></a>P-8-1 | Multi-zone worlds and zone lines between zones | [ROADMAP "Pick up here", "Later candidates"](../../../ROADMAP.md#-pick-up-here-next-session); [step 12 archive](slices/S-12-world-sockets/archive.md) | waiting (the user's design review) | — |
+| <a id="p-8-1"></a>P-8-1 | Multi-zone worlds and zone lines between zones | [ROADMAP "Pick up here", "Later candidates"](../P-9-engineering/history/ROADMAP-2026-11-28.md#-pick-up-here-next-session); [step 12 archive](slices/S-12-world-sockets/archive.md) | waiting (the user's design review) | — |
 | <a id="p-8-2"></a>P-8-2 | The `door` Socket kind is reserved and nothing makes one | [step 12 archive](slices/S-12-world-sockets/archive.md) ([umbrella decision 32](../../umbrella/design.md#decisions-made-in-this-revision)) | open (needs [P-8-1](#p-8-1)) | code: [`generators/world.py`](../../../generators/world.py) `KINDS` |
 | <a id="p-8-3"></a>P-8-3 | An exact Mouth Socket chosen by the World, and more than one dungeon in a World | [step 12 archive](slices/S-12-world-sockets/archive.md) (its design question 1) | open | record |
 

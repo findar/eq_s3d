@@ -9,7 +9,7 @@ How walkability is made and proven now. Checked against the code at master `c3d9
 [`analyzer/traverse.py`](../../../analyzer/traverse.py) `AgentModel`: 1 u ≈ 1 foot, a player about 6 u tall, Z up. A triangle is
 standable when its slope is under 40°. Two standable triangles connect when they truly touch
 (shared geometry or touching footprints) at matching floor height, within the 3 u step-up. EQ
-collision is per triangle ([lessons-learned](../../../.kiro/steering/lessons-learned.md#file-formats)), so a walk over the mesh is faithful to the client.
+collision is per triangle ([lessons-learned](../../LESSONS.md#file-formats)), so a walk over the mesh is faithful to the client.
 
 ## What the gate checks
 

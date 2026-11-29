@@ -329,7 +329,7 @@ scoped here, not implemented in this cut:
   dispersed into steps 5/6/7; M1 ships wilderness present-but-disabled; the
   `GeometryBackend` registry seam kept on master; the earlier
   heightfield-under-TinyKeep drape that was rejected and cut.
-- `.kiro/steering/lessons-learned.md` — "structural tests pass is necessary but
+- `docs/LESSONS.md` — "structural tests pass is necessary but
   NOT sufficient; eyeball it in 3D"; Z is up; EQG written and EQG collision is
   per-triangle; value-noise over opensimplex and **no per-voxel Python loops**;
   the "re-clamp / re-assert the invariant after every blend/pass" discipline.

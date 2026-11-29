@@ -1,7 +1,7 @@
 # Tasks — zone-generator-flooded-rooms (roadmap step 24)
 
 This file is an **index**. Each task has a card in `cards/`. Decisions are in `archive.md`.
-The rules are under "Card-format specs" in `.kiro/steering/project.md`.
+The rules are under "Card-format specs" in `AGENTS.md`.
 
 Bytes: a zone with no flooded room stays byte-identical, proven by
 `python -m pytest tests/test_layout_engine.py tests/test_site_builds.py tests/test_decor_builds.py tests/test_partial_rebuild.py -q`.

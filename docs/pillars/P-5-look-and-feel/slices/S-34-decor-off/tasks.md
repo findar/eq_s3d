@@ -1,6 +1,6 @@
 # Tasks — zone-generator-decor-off (roadmap step 34)
 
-Index only; cards in `cards/`. Rules: "Card-format specs" in `.kiro/steering/project.md`. Trailer
+Index only; cards in `cards/`. Rules: "Card-format specs" in `AGENTS.md`. Trailer
 `Task: zone-generator-decor-off/<n>`.
 
 ## Tasks

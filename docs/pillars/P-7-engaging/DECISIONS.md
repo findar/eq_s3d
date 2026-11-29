@@ -45,7 +45,7 @@ Each slice's `archive.md` "Decisions" (steps [5](slices/S-5-outdoor-dungeon/task
 ## Settled (don't relitigate)
 
 - TinyKeep over binary space partitioning, wave function collapse, prefabs, a pure random walk
-  and grid rule-tiles ([ROADMAP "NOT doing"](../../../ROADMAP.md#deliberately-not-doing-and-why)).
+  and grid rule-tiles ([ROADMAP "NOT doing"](../P-9-engineering/history/ROADMAP-2026-11-28.md#deliberately-not-doing-and-why)).
 - Pacing is analytical (read off the room graph), not a mission-graph grammar.
 - Gating adopted only the solvability invariant; multi-key fragments are not needed.
 - Gates and pacing are suggestions; they never alter geometry or collision.

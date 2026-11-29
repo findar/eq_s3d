@@ -9,8 +9,11 @@ The output is meant as a **starting point for a manual authoring pass**, not a
 finished zone: layouts, pacing, and lock/key placement are generated as
 suggestions you can accept, move, or ignore.
 
-> **Project status and roadmap:** see **[`ROADMAP.md`](ROADMAP.md)**. The
-> target design and per-milestone specs live in `.kiro/specs/`.
+> **Project status and roadmap:** see **[`ROADMAP.md`](ROADMAP.md)**; open items are in
+> [`OPEN.md`](OPEN.md). The work is organised by pillar under
+> [`docs/pillars/`](docs/pillars/README.md), each step's spec a slice inside its pillar; the system
+> is described in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Agents start at
+> [`AGENTS.md`](AGENTS.md).
 
 ---
 
@@ -52,8 +55,8 @@ Prompt → Planner → ZoneSpec → ┬─ Geometry (TER)
 
 The **ZoneSpec** is a serialisable JSON intermediate; a geometry backend (box
 for dungeons and cities, heightfield terrain for outdoor) is chosen by theme. The
-full target design is the umbrella spec in `docs/umbrella/`; see
-`ROADMAP.md` for status.
+full target design is the umbrella spec in [`docs/umbrella/`](docs/umbrella/requirements.md); see
+[`ROADMAP.md`](ROADMAP.md) for status.
 
 ---
 
@@ -125,7 +128,7 @@ timeout). A pinned `--seed` that fails errors out rather than shipping a broken
 zone; rejected attempts are logged to `output/validation_failures.jsonl`. Pass
 `--no-validate` to build an invalid zone anyway (for debugging a broken seed).
 City and outdoor are ungated for now (outdoor's mesh is in a different
-coordinate frame — see ROADMAP Known issues).
+coordinate frame — see the old roadmap's [Known issues](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes)).
 
 ### Inspect a zone against the style profile
 

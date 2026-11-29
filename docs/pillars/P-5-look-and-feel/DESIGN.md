@@ -3,8 +3,8 @@
 Terms in capitals are defined in the [glossary](../../ARCHITECTURE.md#glossary).
 
 Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec). The lessons of the removed signed-distance-field
-cave pipeline (voxel size 12, no decimation, floor clamping) are kept in
-[lessons-learned "Geometry / fields"](../../../.kiro/steering/lessons-learned.md#geometry--fields)
+cave pipeline (voxel size 12, no decimation, floor clamping) are kept below, in
+["Notes from the removed cave pipeline"](#notes-from-the-removed-cave-pipeline),
 for anyone who rebuilds natural geometry that way.
 
 ## Measured from stock
@@ -92,3 +92,41 @@ the river, zoneline gaps, interior lava. The interior lava patch is drawn only w
 element is lava or its Purpose is `lava_forge` (`matrix.wants_lava`). A zone's extent comes from
 the plan's Size at stock's aspect (see P-7's design, "Landscapes"). Trees ([`generators/vegetation/`](../../../generators/vegetation)): procedural `.mod` per species (solid trunk, passable
 canopy), placed in groves on ground no steeper than 30°, clear of water, rim, Spawn and exits.
+
+## Notes from the removed cave pipeline
+
+The cave pipeline was removed in [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md); caves came back as a dungeon Purpose
+([step 21](slices/S-21-cave/tasks.md)). The notes below describe that removed field pipeline, not current
+code. They are kept VERBATIM, moved from the always-on lessons in project-docs task 4, as hard-won
+guidance for whoever rebuilds the natural geometry style (umbrella M5,
+[ZG-Req-7](../../umbrella/requirements.md#requirement-7-natural-geometry-style-for-dungeons)) with signed distance fields. The general lesson of the first one,
+"structural tests can pass while the 3D view is broken", stays in [`docs/LESSONS.md`](../../LESSONS.md#geometry--fields).
+
+From "Geometry / fields":
+
+- **Automated structural tests can pass while the 3D viewer shows it's broken.**
+  The cave backend's `TestCaveConnectivity` reports a single watertight component,
+  yet caves still render as disconnected blobs in the viewer. The analysis and
+  the render disagree — so for major geometry changes, a passing test suite is
+  NECESSARY but NOT SUFFICIENT; confirm in 3D per `docs/ACCEPTANCE.md`. Caves are
+  shelved pending a rebuild ("cavify the dungeon layout"); use `dungeon` meanwhile.
+- **voxel=12 matches Classic/Kunark/PoP** (~12–14 u median triangle edge, measured
+  across real zones). Smaller = too modern/smooth, larger = too coarse.
+- **Don't decimate cave meshes.** Quadric decimation collapses the flat walkable
+  floor. Control poly count with `voxel` size instead.
+- **Walkable floors need deliberate shaping:** chambers are flat-bottomed domes
+  (sphere ∩ half-space), wall noise is tapered to near-zero near the floor AND
+  clamped one-sided so it can raise bumps but never dig pits below `floor_z`.
+  After any lobe/noise blend, re-intersect the chamber with the floor plane.
+- **Multi-lobe chambers + smooth-min can bow below the floor** at lobe junctions —
+  always re-clamp to the floor half-space afterward (this exact regression was
+  caught by the walkability tests).
+
+From "Performance":
+
+- **Localized feature SDFs** (`add_cone_local` / `add_capsule_local`) compute only
+  within a feature's bounding box: 97 s → 8 s for large caves. Use these, not
+  whole-grid SDFs, when placing many small features.
+- **Voxel budget** is capped (~2.5M); `_make_grid` auto-coarsens voxel size for
+  sprawling footprints. Account for tunnel wander & chamber lobes when sizing the
+  grid or features clip the bounds.

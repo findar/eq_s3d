@@ -13,7 +13,7 @@ The default way into an outdoor dungeon is a rock Mouth as wide as stock's, flar
 
 ## Pitfalls
 - The Spawn stays on open ground ([outdoor-dungeon requirement](../../S-5-outdoor-dungeon/requirements.md), world-sockets P5); task 4's review.
-- A ramp is subdivided or the agent can't climb it ([lessons-learned](../../../../../../.kiro/steering/lessons-learned.md), "A ramp must be SUBDIVIDED").
+- A ramp is subdivided or the agent can't climb it ([lessons-learned](../../../../../LESSONS.md), "A ramp must be SUBDIVIDED").
 
 ## Result
 ✔ bdf8aa2 · 4495 passed, 11 skipped, 5 xfailed (gate 701 passed, 1 xfailed)

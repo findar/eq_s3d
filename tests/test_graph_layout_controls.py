@@ -247,13 +247,13 @@ def test_server_builds_a_themed_graph_dungeon(client, controls, layers):
 
 # --- the outdoor dungeon on the step 5 acceptance seeds ------------------------
 
-# docs/ACCEPTANCE.md "Step 5 — Outdoor dungeon" cases a-g: (prompt or room
+# docs/acceptance/S-5-outdoor-dungeon.md cases a-g: (prompt or room
 # count + locks, edges, seed).
 STEP5_CASES = {
     "a": ("a cave in a hill where kobolds live", None, None, 7),
     "b": ("an old barrow on the moors", None, None, 11),
     "c": ("a hillside cave temple with 6 rooms", None, None, 3),
-    # d: seed 3 here, not ACCEPTANCE.md's 2. On seed 2 the plan is a search
+    # d: seed 3 here, not the acceptance file's 2. On seed 2 the plan is a search
     # over 8 facings x shrinks for a Tunnel; with step 6's warren 11 of 12
     # tries already failed (entrance room 80 x 80 u, floor ~120 u down), and
     # task 6's warren recipe moves the rng so none succeeds. A retry case,

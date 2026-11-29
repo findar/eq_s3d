@@ -14,7 +14,7 @@ The safety-critical piece is ``OutputRoot.remove_tree``. On Windows the parallel
 agent worktrees share ``web/node_modules`` through a *directory junction*, and a
 naive recursive delete (``shutil.rmtree`` / ``Remove-Item -Recurse``) follows
 that junction INTO its target and deletes the real files on the other side — the
-lessons-learned gotcha that gutted the main checkout's ``node_modules``. So
+docs/LESSONS.md gotcha that gutted the main checkout's ``node_modules``. So
 ``remove_tree`` never recurses through a reparse point / symlink: when it meets
 one it unlinks the LINK itself (leaving the target untouched) and only descends
 into genuine directories.

@@ -43,7 +43,7 @@ Filesystem note: every write, move and remove is routed through an
 Output_Directory (Req 10.1, task 19.5). The scratch-to-final move uses
 ``OutputRoot.replace`` and scratch cleanup uses ``OutputRoot.remove_tree`` — the
 junction-safe remove that never recurses through a directory junction / symlink
-(the lessons-learned ``node_modules`` gotcha, made load-bearing here).
+(the docs/LESSONS.md ``node_modules`` gotcha, made load-bearing here).
 """
 
 from __future__ import annotations

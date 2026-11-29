@@ -15,7 +15,7 @@ in by hand.
 - The Tier-1 format gate ([`analyzer/rof2check.py`](../../../analyzer/rof2check.py)) in every build.
 - Export ([`generators/export.py`](../../../generators/export.py)), the known short-name list ([`analyzer/zonelist.py`](../../../analyzer/zonelist.py)), the
   EQEmu SQL ([`generators/sqlexport.py`](../../../generators/sqlexport.py)), the bundle and `INSTALL.txt`.
-- Proof in the client and on a server (manual, [`docs/ACCEPTANCE.md` "Step 17 — Export"](../../ACCEPTANCE.md#step-17--export)).
+- Proof in the client and on a server (manual, [`docs/acceptance/S-17-export.md`](../../acceptance/S-17-export.md#step-17--export)).
 
 ## Non-goals
 
@@ -48,7 +48,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| Phase 1 (pre-spec, [ROADMAP](../../../ROADMAP.md#phase-1--core-io)) | — | done | (before specs) | PFS read/write with EQ's CRC, TER/ZON serialisers, EQG assembler; WLD reader |
+| Phase 1 (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#phase-1--core-io)) | — | done | (before specs) | PFS read/write with EQ's CRC, TER/ZON serialisers, EQG assembler; WLD reader |
 | 17 | [`zone-generator-export`](slices/S-17-export/tasks.md) | done 2026-11-17, acceptance skipped at the user's word | 27 | Export under a known short name, SQL, bundle, `INSTALL.txt` |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (round-trip properties; P-9), [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (Build_Name naming, the

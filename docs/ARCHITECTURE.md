@@ -121,7 +121,7 @@ stage it blames, at most twice per World.
 
 ## North-star rules
 
-These come from [`.kiro/steering/project.md`](../.kiro/steering/project.md) "North-star intent"
+These come from [`AGENTS.md`](../AGENTS.md) "North-star intent"
 and bind every pillar.
 
 1. **Indistinguishable from a hand-crafted zone**: natural geometry over clean architecture.
@@ -162,7 +162,7 @@ written ([P-9-14](pillars/P-9-engineering/OPEN.md#p-9-14)).
 
 - The pillars and how the work is spread across them: [`docs/pillars/README.md`](pillars/README.md)
 - Everything still open: [`OPEN.md`](../OPEN.md)
-- Format gotchas and hard-won lessons: [`.kiro/steering/lessons-learned.md`](../.kiro/steering/lessons-learned.md)
+- Format gotchas and hard-won lessons: [`docs/LESSONS.md`](LESSONS.md)
 - Authoring guides: [`docs/TOPOLOGY_RULES.md`](TOPOLOGY_RULES.md), [`docs/DECOR_RULES.md`](DECOR_RULES.md)
 - Research verdicts: [`docs/RESEARCH.md`](RESEARCH.md)
 - The original target design, partly out of date (each pillar's `DESIGN.md` says what is true now): [`docs/umbrella/design.md`](umbrella/design.md)
@@ -180,15 +180,15 @@ names where one exists. Where the umbrella's word differs, it is given in bracke
 |---|---|
 | Umbrella spec | [`docs/umbrella/`](umbrella): the whole-system requirements and target design. Its requirements are the product requirements (`ZG-Req-<n>`) |
 | Pillar | One outcome the project serves (P-1 to P-9). Each has a folder under [`docs/pillars/`](pillars) |
-| Step | One unit of roadmap work with its own spec under [`.kiro/specs/`](../.kiro/specs). Steps are numbered 1 to 33, plus 1b. Its slice ID is `S-<step>` (for example S-31), and its requirements are written `S-31-Req-2` |
+| Step | One unit of roadmap work with its own spec, a slice under its pillar (`docs/pillars/<P-n>-<name>/slices/S-<step>-<name>/`). Steps are numbered 1 to 35, plus 1b. Its slice ID is `S-<step>` (for example S-31), and its requirements are written `S-31-Req-2` |
 | Slice | A step seen from the pillar it served. "Slice" and "step" name the same spec |
 | Milestone ([M0](pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md) to [M6](umbrella/design.md#delivery-plan)) | The umbrella's original delivery plan ([Delivery Plan](umbrella/design.md#delivery-plan)). M0 and [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) were built as specs; [step 1b](pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/tasks.md) was [M2](umbrella/design.md#delivery-plan); the rest was replaced by numbered steps |
 | Wave | A group of tasks inside the [M1](pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) spec (waves 1 to 6) |
-| Pre-spec phase | Work done before specs existed (Phase 0 to 3, the web app, layout). Described in [`ROADMAP.md`](../ROADMAP.md) [Completed-work detail](../ROADMAP.md#completed-work-detail) |
-| Card, card format | A spec whose `tasks.md` is an index with one card file per task. Rules in [`.kiro/steering/project.md`](../.kiro/steering/project.md) "Card-format specs" |
+| Pre-spec phase | Work done before specs existed (Phase 0 to 3, the web app, layout). Described in [`ROADMAP.md`](../ROADMAP.md) [Completed-work detail](pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#completed-work-detail) |
+| Card, card format | A spec whose `tasks.md` is an index with one card file per task. Rules in [`AGENTS.md`](../AGENTS.md) "Card-format specs" |
 | Archive | A spec's `archive.md`: what landed, its numbered decisions and its follow-ups |
-| Acceptance pass, look | The manual check in the 3D view listed in [`docs/ACCEPTANCE.md`](ACCEPTANCE.md). "Look skipped" means the user chose not to do it |
-| Integration step | The single step, run from the main checkout, that writes [`ROADMAP.md`](../ROADMAP.md), [`README.md`](../README.md) and [`docs/pillars/P-9-engineering/history/tasks/README.md`](pillars/P-9-engineering/history/tasks/README.md) after a branch lands |
+| Acceptance pass, look | The manual check in the 3D view listed in [`docs/acceptance/`](acceptance/README.md), one file per slice. "Look skipped" means the user chose not to do it |
+| Integration step | The single step, run from the main checkout, that writes the integration state ([`ROADMAP.md`](../ROADMAP.md), [`README.md`](../README.md), [`OPEN.md`](../OPEN.md) and the pillar files; [`AGENTS.md`](../AGENTS.md), "Trackers") after a branch lands, and opens and closes slices |
 | Worktree | A separate git checkout for one agent's branch ([`scripts/new-worktree.ps1`](../scripts/new-worktree.ps1)) |
 | Quick, full, gate tiers | The three ways the test suite is run; see [P-9 Engineering design](pillars/P-9-engineering/DESIGN.md#tests) |
 | Sweep | A script or test that builds many seeds or settings and counts failures |

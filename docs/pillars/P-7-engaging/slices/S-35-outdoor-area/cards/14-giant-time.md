@@ -19,7 +19,7 @@ Index entry: `tasks.md` task 14. Requirement 7. Added 2026-11-28. The user: "if 
 - [ ] Gate sweeps and bands at master's count or better; quick tier; `-m gate` and the full suite alone at close.
 
 ## Pitfalls
-- Never reintroduce a per-voxel or per-cell Python loop ([lessons-learned](../../../../../../.kiro/steering/lessons-learned.md), "opensimplex was the bottleneck").
+- Never reintroduce a per-voxel or per-cell Python loop ([lessons-learned](../../../../../LESSONS.md), "opensimplex was the bottleneck").
 - Timing on a shared machine moves up to 2x (task 7): measure alone, repeat, report ranges.
 
 ## Result

@@ -123,7 +123,7 @@ class TestKnownGoodDungeons:
 
     def test_entrance_is_always_reachable(self, tmp_path):
         # The safe point sits in the entrance room, so it must always reach it
-        # (a floor the camera stands on — ACCEPTANCE A "lands on the floor").
+        # (a floor the camera stands on — docs/acceptance/README.md, A "lands on the floor").
         rep = _build_and_validate("dungeon", 1, rooms=5, tmp_path=tmp_path)
         entrance = [r for r in rep.rooms if r.role == "entrance"]
         assert entrance, "no entrance room in spec"

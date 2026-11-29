@@ -55,8 +55,8 @@ under another pillar that also served this one.
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| Phase "web" (pre-spec, [Web app](../../../ROADMAP.md#web-app)) | — | done | (before specs) | FastAPI and Three.js app: generate, first-person walk, overlays, seed input |
-| Phase 3 (pre-spec, [Prompt-driven generation](../../../ROADMAP.md#prompt-driven-generation)) | — | done | (before specs) | The rule planner (no API) and the LLM drop-in |
+| Phase "web" (pre-spec, [Web app](../P-9-engineering/history/ROADMAP-2026-11-28.md#web-app)) | — | done | (before specs) | FastAPI and Three.js app: generate, first-person walk, overlays, seed input |
+| Phase 3 (pre-spec, [Prompt-driven generation](../P-9-engineering/history/ROADMAP-2026-11-28.md#prompt-driven-generation)) | — | done | (before specs) | The rule planner (no API) and the LLM drop-in |
 | [step 14](slices/S-14-web-cleanup/tasks.md) | [`zone-generator-web-cleanup`](slices/S-14-web-cleanup/tasks.md) | done 2026-11-14 | 11 | Only the controls that apply; six aligned groups; the Describe / Controls switch |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the

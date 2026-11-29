@@ -2,7 +2,7 @@
 
 This file is an **index**. Each task has a card in `cards/` holding the goal, the "Done when"
 checks and pitfalls. Decisions are in `archive.md`. The project rules are under "Card-format
-specs" in `.kiro/steering/project.md`.
+specs" in `AGENTS.md`.
 
 **How to run a task:** pick one whose `Depends` are ticked (`python scripts/task_status.py`);
 read its card and verify it against the code (written at `fbfe1a9`); work in a worktree

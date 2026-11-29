@@ -1,0 +1,85 @@
+# Roadmap
+
+One page: what is in flight, what is next, and every slice with its pillar and status. The work
+is organised by pillar under [`docs/pillars/`](docs/pillars/README.md); each slice (one roadmap
+step's spec) lives in its pillar's `slices/` folder. Every open item is in [`OPEN.md`](OPEN.md).
+The roadmap as it stood up to step 35, with its long "Pick up here", known issues, design notes
+and full Done rows, is kept in
+[`docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md`](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md).
+
+This file is integration state: it is written only in the integration step from the main
+checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
+
+## In flight
+
+Nothing. The last slice, [project-docs](.kiro/specs/project-docs/tasks.md)
+(the docs refactor), closes with the merge of its tasks 3 to 6.
+
+## Next
+
+Not picked yet; the lead picks with the user, working top down
+([`docs/pillars/README.md`](docs/pillars/README.md#working-order): area map, then dungeon, then
+rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md):
+
+- **Finish the in-client proof** ([P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1)): a dungeon or city export, a build with doors, the map window.
+- **The area map** ([P-7 Engaging](docs/pillars/P-7-engaging/PLAN.md)): the open items step 35 left in [P-7](docs/pillars/P-7-engaging/OPEN.md).
+- **Topology control** ([P-7-Req-2](docs/pillars/P-7-engaging/PLAN.md#p-7-req-2)), the one P-7 requirement no slice has served.
+- **Measures of the look** ([P-5](docs/pillars/P-5-look-and-feel/PLAN.md)): the conformance report and normal maps, never picked up.
+
+## Slices
+
+| Step | Slice | Pillar | Status |
+|---|---|---|---|
+| M0 | [hygiene](docs/pillars/P-9-engineering/slices/S-M0-hygiene/tasks.md) | P-9 | done 2026-10-21 |
+| M1 | [controls and traversability](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) | P-2 | done except the human walk (M1 task 22.5) |
+| 1 | [wilderness](docs/pillars/P-5-look-and-feel/slices/S-1-wilderness/tasks.md) | P-5 | done 2026-10-29 |
+| 1b | [true-layout artifacts](docs/pillars/P-4-true-layout/slices/S-1b-true-layout-artifacts/tasks.md) | P-4 | done 2026-10-31 |
+| 2 | [wilderness trees](docs/pillars/P-5-look-and-feel/slices/S-2-wilderness-trees/tasks.md) | P-5 | done 2026-11-01 |
+| 3 | [placeholder textures](docs/pillars/P-5-look-and-feel/slices/S-3-placeholder-textures/tasks.md) | P-5 | done 2026-11-01 |
+| 4 | [interesting textures](docs/pillars/P-5-look-and-feel/slices/S-4-interesting-textures/tasks.md) | P-5 | done 2026-11-01 |
+| — | [follow-up runway](docs/pillars/P-7-engaging/slices/S-followup/tasks.md) | P-7 | retired into steps 5 to 7 |
+| 5 | [outdoor dungeon](docs/pillars/P-7-engaging/slices/S-5-outdoor-dungeon/tasks.md) | P-7 | done 2026-11-03 |
+| 6 | [graph layout](docs/pillars/P-7-engaging/slices/S-6-graph-layout/tasks.md) | P-7 | done 2026-11-04 |
+| 7 | [dungeon verticality](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) | P-7 | done 2026-11-06 |
+| 8 | [room walls](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/tasks.md) | P-5 | done 2026-11-07 |
+| 9 | [room layouts](docs/pillars/P-7-engaging/slices/S-9-room-layouts/tasks.md) | P-7 | done 2026-11-07 |
+| 10 | [wilderness POIs](docs/pillars/P-7-engaging/slices/S-10-wilderness-pois/tasks.md) | P-7 | done 2026-11-08 |
+| 11 | [room decor](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/tasks.md) | P-5 | done 2026-11-12 |
+| 12 | [World Sockets](docs/pillars/P-8-world/slices/S-12-world-sockets/tasks.md) | P-8 | done 2026-11-13 |
+| 13 | [Site Sockets](docs/pillars/P-7-engaging/slices/S-13-site-sockets/tasks.md) | P-7 | done 2026-11-14 |
+| 14 | [web cleanup](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/tasks.md) | P-1 | done 2026-11-14 |
+| 15 | [decor rules](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/tasks.md) | P-5 | done 2026-11-15 |
+| 16 | [partial rebuild](docs/pillars/P-6-iterative-feedback/slices/S-16-partial-rebuild/tasks.md) | P-6 | done 2026-11-17 |
+| 17 | [export](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/tasks.md) | P-3 | done 2026-11-17, acceptance skipped |
+| 18 | [edits](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/tasks.md) | P-6 | done 2026-11-18, acceptance skipped |
+| 19 | [quality](docs/pillars/P-7-engaging/slices/S-19-quality/tasks.md) | P-7 | done 2026-11-18, acceptance skipped |
+| 20 | [Districts](docs/pillars/P-7-engaging/slices/S-20-districts/tasks.md) | P-7 | done 2026-11-19, acceptance skipped |
+| 21 | [cave](docs/pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) | P-5 | done 2026-11-20, acceptance skipped |
+| 22 | [District looks](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) | P-7 | done 2026-11-20, acceptance skipped |
+| 23 | [winding tunnels](docs/pillars/P-5-look-and-feel/slices/S-23-winding-tunnels/tasks.md) | P-5 | done 2026-11-20 |
+| 24 | [flooded rooms](docs/pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) | P-5 | done 2026-11-21, look skipped |
+| 25 | [winding routes](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/tasks.md) | P-5 | done 2026-11-21 |
+| 26 | [winding control](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/tasks.md) | P-5 | done 2026-11-22 |
+| 27 | [random placement](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md) | P-7 | done 2026-11-25 |
+| 28 | [test speed](docs/pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) | P-9 | done 2026-11-25 |
+| 29 | [cave clumps](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md) | P-5 | done 2026-11-25, look skipped |
+| 30 | [hall length](docs/pillars/P-7-engaging/slices/S-30-hall-length/tasks.md) | P-7 | done 2026-11-26 |
+| 31 | [District races](docs/pillars/P-7-engaging/slices/S-31-district-races/tasks.md) | P-7 | done 2026-11-27 |
+| 32 | [races follow-ups](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) | P-7 | done 2026-11-28 |
+| 33 | [layout repair](docs/pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) | P-2 | parked: stopped after its measure, 2026-11-27 |
+| 34 | [decor off](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/tasks.md) | P-5 | done 2026-11-28 |
+| 35 | [outdoor area](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | P-7 | done 2026-11-28 |
+| — | [project-docs](.kiro/specs/project-docs/tasks.md) | P-9 | closing (tasks 3 to 6) |
+
+Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
+they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
+["Completed-work detail"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#completed-work-detail).
+
+## Done
+
+What each slice landed, with its merge, is the slice's `archive.md` "What landed" and the
+history roadmap's [Done table](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#done). A
+slice that closes from now on adds one row here.
+
+| Slice | What landed | Merge |
+|---|---|---|

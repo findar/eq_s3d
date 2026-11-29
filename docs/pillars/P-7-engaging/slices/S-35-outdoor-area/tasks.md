@@ -1,7 +1,7 @@
 # Tasks — zone-generator-outdoor-area (roadmap step 35)
 
 This file is an **index**. Each task has a card in `cards/`. Rules: "Card-format specs" in
-`.kiro/steering/project.md`. Work in a worktree (`agent/area-<n>`), edit only `Owns`, trailer
+`AGENTS.md`. Work in a worktree (`agent/area-<n>`), edit only `Owns`, trailer
 `Task: zone-generator-outdoor-area/<n>`. **Never tick a `Type: human` task.** Starts after steps 32 and 34
 land (both touch the layout or the defaults this builds on).
 

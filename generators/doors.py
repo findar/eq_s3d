@@ -4,7 +4,7 @@ generators/doors.py
 The Door model a build with Gates packs (export spec task 5, Requirements 3.3, 5).
 
 A Gate is a door at run time: an EQEmu ``doors`` row the SQL export writes (task 4), never
-geometry or a ZON object (lessons-learned "Design calls"). The row names a model the client
+geometry or a ZON object (docs/LESSONS.md "Design calls"). The row names a model the client
 must already hold for the zone, and no door model is global (archive decision 8), so a build
 with Gates carries its own: ``BBDOOR1``, the classic plain door from ``ecommons_obj.s3d``,
 imported from the install at build time through the decor importer

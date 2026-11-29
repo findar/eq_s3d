@@ -876,7 +876,7 @@ them in the sidecar.
   is step 6 and the 3D `Envelope` + gate-learns-connectors are steps 5/7
   (dispersed runway), so step 1 does not stand them up; M1 ships wilderness
   present-but-disabled; the `GeometryBackend` registry seam kept on master.
-- `.kiro/steering/lessons-learned.md` — "structural tests pass is necessary but
+- `docs/LESSONS.md` — "structural tests pass is necessary but
   NOT sufficient — eyeball it in 3D"; Z is up; EQG written, EQG collision is
   per-triangle; value-noise over opensimplex and **no per-voxel Python loops**;
   the "re-clamp / re-assert the invariant after every blend/pass" discipline

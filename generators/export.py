@@ -13,7 +13,7 @@ An Export renames, it never rebuilds:
   placed and unplaced ``.mod`` files, whatever the build packed) is carried
   through byte for byte under its own name. ``PfsArchive`` computes each CRC
   from the entry's name when it writes, so the renamed entries get EQ's CRC for
-  their new names (lessons-learned "PFS CRC").
+  their new names (docs/LESSONS.md "PFS CRC").
 * ``maps/<short>.txt`` ... ``maps/<short>_3.txt``: the build's map files, same
   bytes, new names.
 * ``<short>.zone.json``: the build's sidecar plus ``shortname`` and the

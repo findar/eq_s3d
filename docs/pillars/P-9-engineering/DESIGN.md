@@ -1,7 +1,7 @@
 # P-9 Engineering — design (living)
 
 Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec). Shell and Windows gotchas are in
-[lessons-learned "Environment / tooling"](../../../.kiro/steering/lessons-learned.md#environment--tooling-windows--powershell).
+[lessons-learned "Environment / tooling"](../../LESSONS.md#environment--tooling-windows--powershell).
 
 ## Tests
 
@@ -44,8 +44,12 @@ or after others in one process.
   says what to do and holds a one-line Result. Evidence goes in commits with a
   `Task: <spec>/<n>` trailer; `python scripts/task_status.py` lists ready tasks and which can run
   side by side.
-- [`ROADMAP.md`](../../../ROADMAP.md), [`README.md`](../../../README.md) and [`docs/pillars/P-9-engineering/history/tasks/README.md`](history/tasks/README.md) are written only in the integration step from
-  the main checkout (single-writer, unconditional).
+- The integration state ([`ROADMAP.md`](../../../ROADMAP.md), [`README.md`](../../../README.md), [`OPEN.md`](../../../OPEN.md), and the pillar `PLAN.md`,
+  `DESIGN.md` and `OPEN.md` files) is written only in the integration step from the main
+  checkout (single-writer, unconditional). A slice closes only when its pillar's `DESIGN.md`
+  describes what it added and its follow-ups are in `OPEN.md` ([`AGENTS.md`](../../../AGENTS.md), "Closing a slice").
+- [`scripts/check_links.py`](../../../scripts/check_links.py) checks every relative Markdown link and anchor (`--mentions`
+  also checks plain doc paths in docs and code comments).
 
 ## Performance (what costs what)
 
@@ -64,7 +68,9 @@ or after others in one process.
 | [`docs/STYLE.md`](../../STYLE.md) | house rules for docs: IDs, references and links, plain language |
 | `docs/pillars/<pillar>/` | `PLAN.md`, `DESIGN.md` (living), `DECISIONS.md`, `OPEN.md` |
 | [`OPEN.md`](../../../OPEN.md) | every open item, one roll-up |
-| [`ROADMAP.md`](../../../ROADMAP.md) | in flight, next, the Done table (one page after [project-docs task 4](../../../.kiro/specs/project-docs/cards/04-roadmap.md)) |
-| [`docs/ACCEPTANCE.md`](../../ACCEPTANCE.md) | the manual 3D checklist per slice (split per slice in task 4) |
-| [`.kiro/steering/`](../../../.kiro/steering) | always-on rules and lessons for agents |
-| [`.kiro/specs/`](../../../.kiro/specs) | one spec per slice; closed ones move under their pillar in task 3 |
+| [`ROADMAP.md`](../../../ROADMAP.md) | one page: in flight, next, every slice with its status, the Done table |
+| [`docs/acceptance/`](../../acceptance/README.md) | the manual 3D checklists: the shared one and one file per slice |
+| [`AGENTS.md`](../../../AGENTS.md), [`docs/LESSONS.md`](../../LESSONS.md) | always-on rules and lessons for agents, whatever the tool; [`CLAUDE.md`](../../../CLAUDE.md) imports both |
+| `docs/pillars/<pillar>/slices/` | one folder per slice (a step's spec) |
+| [`docs/umbrella/`](../../umbrella/requirements.md) | the umbrella spec: product requirements and the original design |
+| [`history/`](history/README.md) | the legacy task board, the dormant Kiro agent prompts, the old roadmap |

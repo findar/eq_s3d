@@ -301,7 +301,7 @@ Working rules for every task:
     - No code change in this task — verification + tracker note only.
   - [x] 5.5 Update the docs and steering for the cave removal
     - `docs/ACCEPTANCE.md`: remove `cave` from the theme list, retire C "Single connected cave" and section D (pending umbrella M5), drop the cave sweep snippet, and change "outdoor/cave" to "outdoor".
-    - `.kiro/steering/lessons-learned.md`: rewrite the cave entries to "cave pipeline removed in M0; cave = dungeon archetype (M3), natural style (M5)". Keep the walkable-floor, no-decimation and voxel-fidelity facts as M5 guidance.
+    - `docs/LESSONS.md`: rewrite the cave entries to "cave pipeline removed in M0; cave = dungeon archetype (M3), natural style (M5)". Keep the walkable-floor, no-decimation and voxel-fidelity facts as M5 guidance.
     - _Requirements: 6.1, 6.10_
     - **Done.** Docs + steering only; no code touched. Verified both files against
       their real contents before editing.
@@ -314,7 +314,7 @@ Working rules for every task:
         the cave pipeline was removed in M0; its checklist items are kept as history
         (not deleted). The quick seed-sweep snippet now builds `theme='dungeon'`
         (same pattern, one-line change).
-      - `.kiro/steering/lessons-learned.md`: added a lead blockquote under
+      - `docs/LESSONS.md`: added a lead blockquote under
         "Geometry / fields" and under "Performance" stating the cave pipeline was
         removed in M0 and cave returns as a dungeon archetype (umbrella M3) and the
         natural geometry style (umbrella M5); the cave entries are kept VERBATIM as
@@ -322,7 +322,7 @@ Working rules for every task:
         edge length; clamp floors one-sided and re-intersect with the floor plane
         after blends; the walkable-floor shaping facts). No hard-won fact deleted.
     - **Commit:** `d6d9d5aa4a49d4a1fff1c5fcaebe6181cc07aaeb` — staged only
-      `docs/ACCEPTANCE.md`, `.kiro/steering/lessons-learned.md` and this spec's
+      `docs/ACCEPTANCE.md`, `docs/LESSONS.md` and this spec's
       `tasks.md`. (Note: that commit object carries a stale subject line from a
       concurrent sibling commit because git fell back to `.git/COMMIT_EDITMSG`;
       the committed *content* is exactly the 5.5 fileset above — verified by
@@ -1770,9 +1770,9 @@ Working rules for every task:
       `docs/pillars/P-9-engineering/history/kiro-agents/*.json`; `5 files changed, 21 insertions(+), 21 deletions(-)`.
       This spec `tasks.md` tracker update lands in a separate commit.
   - [x] 17.3 Update the steering
-    - In `.kiro/steering/project.md`, rewrite "Task tracking" and "Running a task" so that `.kiro/specs/<feature>/tasks.md` is the unit of work for new work, and `docs/pillars/P-9-engineering/history/tasks/` is kept as history.
+    - In `AGENTS.md`, rewrite "Task tracking" and "Running a task" so that `.kiro/specs/<feature>/tasks.md` is the unit of work for new work, and `docs/pillars/P-9-engineering/history/tasks/` is kept as history.
     - **Done.** Rewrote the two "Workflow expectations" bullets in
-      `.kiro/steering/project.md`:
+      `AGENTS.md`:
       - **Task tracking** now names `.kiro/specs/<feature>/tasks.md` as the unit
         of work for NEW work (open/create the entry; keep Status/checkbox state,
         subtask checkboxes and Deliverables current; read + VERIFY against the
@@ -2078,7 +2078,7 @@ Working rules for every task:
         `orchestrator.json` change is intended/committed or discarded — it was
         **out of scope** for the branch work and is not part of this branch.
         *(MAIN-checkout-only observation — not verifiable from the worktree.)*
-      - **(b) `.kiro/steering/project.md` still has the "organic cave backend"
+      - **(b) `AGENTS.md` still has the "organic cave backend"
         line** — verified in the worktree: the architecture-conventions "Geometry
         backends" bullet still reads *"box (dungeon/city), **organic cave
         (cave)**, heightfield terrain (outdoor)"* (lines 48–49). Task 17.3 only

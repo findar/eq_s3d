@@ -45,7 +45,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
-| Top-down map (pre-spec, [ROADMAP](../../../ROADMAP.md#done)) | — | done | (before specs) | Spec-derived schematic SVG and web modal |
+| Top-down map (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#done)) | — | done | (before specs) | Spec-derived schematic SVG and web modal |
 | 1b | [`zone-generator-m2-true-layout-artifacts`](slices/S-1b-true-layout-artifacts/tasks.md) | done 2026-10-31 | 35 | Outline from the mesh, EQ map files, outline layer, artifact routes, Files panel |
 
 Also served by: [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (a map band per stacked Level; P-7), [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) (the SVG carries its frame
