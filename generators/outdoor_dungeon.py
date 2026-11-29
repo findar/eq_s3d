@@ -605,18 +605,33 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     # each in turn with rooms dropped (the dropping run starts with the same
     # layouts), without laying out the reduced plans a later try's full one
     # beats (random placement task 8).
+    # A full plan whose Tunnel runs past the bar (the hill's flank plus two cells, step 36
+    # task 1) isn't taken at once: a layout much wider across than deep meets the round
+    # footprint with its side rooms and stops short of the way in (giant 12 seed 17 at
+    # 716 u inside the footprint's edge, 3700 u across against its 2410 u side), where
+    # another facing or a smaller size reaches it. The later tries are laid out until one
+    # is under the bar; if none is, the shortest Tunnel stands (the first, at a tie).
+    bar = float(socket.ground["landform"]["flank"]) + 2.0 * grid.res
+    long = None
     crowded, reduced = [], {}
     for k in range(len(tries)):
         planned = plan(k, drop_rooms=False)
         if planned is not None:
             if len(planned[0].rooms) == room_count:
-                return planned
+                run = tunnel_run(grid, planned[2])
+                if run <= bar + 1e-6:
+                    return planned
+                if long is None or run < long[0] - 1e-6:
+                    long = (run, planned)
+                continue
             reduced[k] = planned
         elif k in crossing:
             crowded.append(k)
         elif isinstance(errors.get(k), EnvelopeFitError):
             crowded.append(k)
             del errors[k]
+    if long is not None:
+        return long[1]
     for k in crowded:
         if reduced and k > min(reduced):
             break
@@ -644,6 +659,11 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     if fallback is None:
         raise error
     return fallback
+
+
+def tunnel_run(grid, e: "Entrance") -> float:
+    """How far Entrance ``e``'s Tunnel runs (u), from its room's wall to the portal."""
+    return (grid.coord(e.axis, e.portal) - e.wall) * e.outward
 
 
 def _lowered_for_tunnel(host, grid, envelope: Envelope, layout: ZoneSpec,
