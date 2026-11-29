@@ -19,5 +19,9 @@
 3. **Task 1 widened to the dungeon's move** (the lead, 2026-11-29: the three residues are in the dungeon's move
    toward the way in). Task 1 also owns `outdoor_dungeon.py` (`toward_approach`, the Entrance's Tunnel choice) and,
    only if the move needs it, `layout_engine.py`. The area still never reshapes for the dungeon.
+4. **A Tunnel past the bar tries the next layout** (task 1, `plan_dungeon`, `tunnel_run`). A layout much wider
+   across than deep stops where its side rooms meet the round footprint (the footprint, not the scarp face, is the
+   limit). A full-room try over the bar is held while later tries (facings, then sizes) are laid out; the first under
+   it wins, else the shortest. Plans already under the bar are unchanged; the host footprint is not resized.
 
 ## Follow-ups

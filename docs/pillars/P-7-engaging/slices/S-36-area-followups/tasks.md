@@ -6,7 +6,7 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
 
 ## Tasks
 
-- [ ] 1. The scarp stands at the dungeon's reach
+- [x] 1. The scarp stands at the dungeon's reach
   - Card: [cards/01-scarp-reach.md](cards/01-scarp-reach.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/matrix.py (the scarp's placement), generators/outdoor_dungeon.py (`toward_approach` and the Entrance's Tunnel choice; widened 2026-11-29), generators/layout_engine.py (only if the move needs it), tests/test_outdoor_dungeon*.py, tests/test_wilderness*.py, tests/test_layout_engine.py (outdoor golden only)
