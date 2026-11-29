@@ -83,6 +83,10 @@
     flank + 2 cells; cliff openings on a 30-room or off-centre layout can't meet it (the face is fixed).
 
 ## Follow-ups
+- Cliff openings on big hills still give long Tunnels (task 13: dragon 12 seed 1 492 u, dragon 30 seed 15
+  1081 u, giant 30 seed 15 1124 u; giant 12 seed 17 397 u is a Mouth). The scarp sits 150-320 u past the host
+  footprint and round footprints stop side rooms short of the edge; the area layer's scarp placement (or a
+  footprint the layout can fill) is the fix, not the dungeon.
 - Giant and dragon cliff openings are squat (200-300 u wide, 65-86 u tall, height/width ~0.3 vs stock p10 0.48):
   the scarp's ~110 u face caps them. A scarp scaled to the race's Mouth would fix it (task 12).
 - Steps 5 and 10's surveys (`outdoor_dungeon_survey.py`, `site_survey.py`) take a zone's main ground as the largest

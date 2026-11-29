@@ -461,9 +461,16 @@ def test_floor_props_stand_on_the_floor_under_them(decorated, label):
         if p["mount"] not in ("floor", "raised"):
             continue
         lo, hi = w.min(axis=0), w.max(axis=0)
-        near = up[(up[:, :, 2].max(axis=1) <= hi[2]) & (up[:, :, 2].min(axis=1) >= lo[2] - 20.0)]
+        # Floors that reach into the prop's height band: a triangle may rise past the top
+        # elsewhere (a 40 u terrain cell on a slope) and still be the ground under the prop,
+        # so it's the sampled heights over the top that are dropped, not the triangle.
+        near = up[(up[:, :, 2].min(axis=1) <= hi[2]) & (up[:, :, 2].max(axis=1) >= lo[2] - 20.0)]
         xs, ys = np.arange(lo[0], hi[0] + 0.01, 0.5), np.arange(lo[1], hi[1] + 0.01, 0.5)
-        floor = _sample(near, xs, ys, "max")
+        floor = np.full((len(xs), len(ys)), np.nan)
+        for t in near:
+            z = _sample(t[None], xs, ys, "max")
+            z[z > hi[2]] = np.nan
+            floor = np.fmax(floor, z)
         # the points under its plan (the model's own extent, turned with it)
         gx, gy = np.meshgrid(xs, ys, indexing="ij")
         c, s = math.cos(p["yaw"]), math.sin(p["yaw"])
