@@ -188,6 +188,11 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
 - **Gate, after geometry, layout or gate changes:** `python -m pytest tests/ -q -m gate`
   (~770 s, 702 tests; the same sweeps also run in full).
 - `--hypothesis-profile thorough` only where a card asks for it.
+- **Wrap every gate, full and sweep run in the heavy-run lock:**
+  `python scripts/heavy.py run -- python -m pytest tests/ -q` (or `... -m gate`, or a
+  `scripts/*_sweep.py` run). It takes a machine-wide lock in the main checkout's `.git`, waits
+  its turn while another worktree's heavy run finishes, and logs who holds it
+  (`python scripts/heavy.py status`, `python scripts/heavy.py log`). The quick tier doesn't need it.
 - Build the frontend when web files change: `cd web; npx vite build`.
 
 ## Commits and branches
@@ -235,8 +240,8 @@ from branch-per-agent, module partitioning and merging often, NOT from worktrees
 - **`output/` is per-worktree by design**: generate freely; your `.eqg`, `.glb` and `.png`
   artifacts won't clobber another agent's.
 - **Heavy runs one at a time.** Worktrees share the machine: never run two full or gate suites
-  at once (three at once ran out of memory). Check for a running `pytest tests/` before
-  starting one, and re-run such failures alone.
+  at once (three at once ran out of memory). `scripts/heavy.py run` (see "Tests") enforces it;
+  re-run failures from a run that overlapped one anyway alone.
 - **Before merging a branch**, run `git status` in the main checkout; a stray edit there that
   the branch also makes is a leak (see [`docs/LESSONS.md`](docs/LESSONS.md)).
 - **Tear down from the MAIN checkout** once a branch is merged, using
