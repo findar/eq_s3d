@@ -18,7 +18,7 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
   - Owns: generators/wilderness/matrix.py (the scarp's height), generators/outdoor_dungeon.py (cliff opening height), tests/test_outdoor_dungeon*.py, tests/test_layout_engine.py (outdoor golden only)
   - Reqs: 2, 4
 
-- [ ] 3. An unpinned generate redraws a stranded area
+- [x] 3. An unpinned generate redraws a stranded area
   - Card: [cards/03-retry-stranded.md](cards/03-retry-stranded.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (`PLAN_ERRORS` only), generators/pipeline.py (the retry, if the wilderness path needs it), tests/test_pipeline*.py, tests/test_server.py

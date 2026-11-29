@@ -80,7 +80,8 @@ from generators.routing import corridor_route, route_footprint
 from generators.wilderness.build import (DEFAULT_BIOME, build_wilderness_ter,  # noqa: F401
                                          landscape_for, normalise_edges, wilderness_spec)
 from generators.wilderness.matrix import (DEFAULT_HOST_HILL, DEFAULT_ZONE_SIZE,  # noqa: F401
-                                          OUTDOOR_DUNGEON_ZONE_SIZE, Landform, host_hill,
+                                          OUTDOOR_DUNGEON_ZONE_SIZE, Landform,
+                                          StrandedAreaError, host_hill,
                                           draw_outdoor_zone_extent, host_zone_size,
                                           wants_lava, zone_extent)
 from generators.wilderness.biome import load_biome_kit
@@ -1871,8 +1872,10 @@ def _add_flare(mb: MeshBuilder, e: Entrance, g: MouthGeometry, z_throat: float,
 
 #: The wilderness-payload key that makes a spec an outdoor dungeon.
 DUNGEON_KEY = "dungeon"
-#: Planning failures a fresh seed can cure: the pipeline retries on them.
-PLAN_ERRORS = (EnvelopeFitError, EntranceError)
+#: Planning failures a fresh seed can cure: the pipeline retries on them. A
+#: ``StrandedAreaError`` is the area's matrix cutting playable ground off from Spawn
+#: (Property 5; step 36 task 3), outdoor dungeon or wilderness alike.
+PLAN_ERRORS = (EnvelopeFitError, EntranceError, StrandedAreaError)
 
 
 def is_outdoor_dungeon(spec: ZoneSpec) -> bool:
