@@ -85,3 +85,9 @@ land (both touch the layout or the defaults this builds on).
   - Type: agent · Size: M · Depends: 13
   - Owns: named in the card's first commit after the profile (stop and report before widening past generators/ and analyzer/)
   - Reqs: 7
+
+- [ ] 15. No playable ground cut off from the Spawn
+  - Card: [cards/15-stranded-strip.md](cards/15-stranded-strip.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: generators/wilderness/matrix.py, server/app.py (the error a failed plan returns, only), tests/test_wilderness*.py, tests/test_outdoor_dungeon*.py, tests/test_server*.py
+  - Reqs: 5, 7
