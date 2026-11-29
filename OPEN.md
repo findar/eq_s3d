@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-36 task 6](docs/pillars/P-7-engaging/slices/S-36-area-followups/cards/06-look.md) | Look at step 36's cliff openings and Mouths in 3D ([acceptance](docs/acceptance/S-36-area-followups.md), cases a-e) | P-7 |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Look at decor off by default in the browser (the Decor list on None, a page generate building bare rooms) | P-1 |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
@@ -275,6 +276,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18) | Unpinned generates don't retry a `StrandedAreaError` | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
+| [P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21) | The Tunnel retry can plan for 80 s on a wide giant layout | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 

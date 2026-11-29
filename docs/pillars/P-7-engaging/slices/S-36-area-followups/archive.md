@@ -42,6 +42,6 @@
 - [P-7-45](../../OPEN.md#p-7-45): a giant's scarp host at 12 rooms gets Mouths (seeds 1, 3, 7, 15; task 2): its layout's top Level sits ~120 u
   under the foot and the shortest Tunnel to the face (116-195 u) can't climb that at `MAX_GRADE` without digging.
   The dungeon's move toward the way in could prefer the farther move that gives a cliff opening.
-- A Tunnel past the bar can take long to plan (task 4): giant 30, unpinned job rng 10 (seed 139951793), 80.6 s
+- [P-9-21](../../../P-9-engineering/OPEN.md#p-9-21): a Tunnel past the bar can take long to plan (task 4): giant 30, unpinned job rng 10 (seed 139951793), 80.6 s
   of planning before its 22 s build (base 6.2 s; worst attempt 102.8 s against the 120 s budget). Decision 4's
   retry lays out the later tries of a wide layout one by one; cap them, or order them by expected run.
