@@ -1,0 +1,87 @@
+"""The stair survey sees the shapes it reports (step 38 task 1).
+
+Stock shows few or none of some shapes, so a zero has to mean "none in stock", not
+"the survey can't see one": built stairs of each shape must come out as that shape,
+with their risers, flights and landings.
+"""
+
+import math
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+stair_survey = pytest.importorskip("stair_survey")
+
+
+def _quad(v, f, corners, z):
+    c = np.asarray(corners, float)
+    a, b = c[1] - c[0], c[2] - c[0]
+    if a[0] * b[1] - a[1] * b[0] > 0:                    # wind down, as WLD floors
+        corners = corners[::-1]
+    i = len(v)
+    v.extend((x, y, z) for x, y in corners)
+    f.extend([(i, i + 1, i + 2), (i, i + 2, i + 3)])
+
+
+def _zone(quads):
+    v, f = [], []
+    for corners, z in quads:
+        _quad(v, f, corners, z)
+    verts, faces = stair_survey._weld(np.array(v, float), np.array(f))
+    return stair_survey.Zone("t", verts, faces, np.zeros(len(faces), bool),
+                             np.full(len(faces), "", object), False)
+
+
+def _rect(x0, y0, x1, y1):
+    return [(x0, y0), (x0, y1), (x1, y1), (x1, y0)]
+
+
+def _run(z):
+    floor, slope, area = stair_survey.floor_info(z)
+    tr, steps = stair_survey.treads(z, floor, slope, area)
+    return stair_survey.stairs(tr, steps)
+
+
+def _flight(x0, y, n, z0, dx=1, w=8.0, riser=2.0, tread=3.0):
+    """``n`` treads ``w`` wide from x0 along +x (dx=1) or -x, rising from z0."""
+    out = []
+    for k in range(n):
+        a, b = x0 + dx * k * tread, x0 + dx * (k + 1) * tread
+        out.append((_rect(min(a, b), y, max(a, b), y + w), z0 + (k + 1) * riser))
+    return out
+
+
+def test_switchback_with_landing():
+    # Room floor, 8 risers east, a 12 x 20 landing, 8 risers back west, room floor.
+    q = [(_rect(-60, 0, 0, 60), 0.0)]
+    q += _flight(0, 0, 8, 0.0)
+    q += [(_rect(24, 0, 36, 20), 18.0)]
+    q += _flight(24, 12, 8, 18.0, dx=-1)
+    q += [(_rect(-60, 10, 0, 80), 36.0)]
+    st = _run(_zone(q))
+    assert len(st) == 1
+    s = st[0]
+    assert s["shape"] == "switchback"
+    assert s["rise"] == pytest.approx(36.0, abs=0.5)
+    assert np.median(s["risers"]) == pytest.approx(2.0, abs=0.1)
+    assert s["flights"] == pytest.approx([18.0, 18.0], abs=0.5)
+    assert len(s["landings"]) == 1
+
+
+def test_spiral_is_seen():
+    # 24 wedge treads round a 4 u core, 15 deg each: a full turn, rising 2 u a step.
+    q = [(_rect(-80, -80, -14, 80), 0.0)]
+    r0, r1 = 4.0, 14.0
+    for k in range(24):
+        a0, a1 = math.radians(180 - 15 * k), math.radians(180 - 15 * (k + 1))
+        pts = [(r0 * math.cos(a0), r0 * math.sin(a0)), (r1 * math.cos(a0), r1 * math.sin(a0)),
+               (r1 * math.cos(a1), r1 * math.sin(a1)), (r0 * math.cos(a1), r0 * math.sin(a1))]
+        q.append((pts[::-1], 2.0 * (k + 1)))
+    st = _run(_zone(q))
+    assert st, "no stair found"
+    s = max(st, key=lambda s: s["rise"])
+    assert s["shape"] == "spiral"
+    assert abs(s["winding"]) >= 270
