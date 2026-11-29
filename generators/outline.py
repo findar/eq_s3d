@@ -663,6 +663,46 @@ def _wander(verts: list, cells: list, keep_still: List[Rect], wobble: float,
     return moved
 
 
+#: A Cell left out is a slit when chosen floor holds more than this share of its edge.
+SLIT_HELD = 2.0 / 3.0
+
+
+def _width(poly) -> float:
+    """A convex polygon's least width: across it from its nearest-to-flat side."""
+    best = math.inf
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        run = math.dist(a, b)
+        if run < 1e-9:
+            continue
+        far = max(abs((p[0] - a[0]) * (b[1] - a[1]) - (p[1] - a[1]) * (b[0] - a[0])) / run
+                  for p in poly)
+        best = min(best, far)
+    return best
+
+
+def _fill_slits(verts: list, cells: List[List[int]], chosen: np.ndarray,
+                edge_cells: Dict[Tuple[int, int], List[int]]) -> None:
+    """Choose each Cell no body fits in (under ``LINK_MIN`` wide) whose edge is mostly
+    chosen floor's, in place, again until none is left."""
+    thin = [k for k, c in enumerate(cells) if _width([verts[i] for i in c]) < LINK_MIN]
+    changed = True
+    while changed:
+        changed = False
+        for k in thin:
+            if chosen[k]:
+                continue
+            c = cells[k]
+            total = held = 0.0
+            for a, b in zip(c, c[1:] + c[:1]):
+                run = math.dist(verts[a], verts[b])
+                total += run
+                if any(chosen[o] for o in edge_cells[(min(a, b), max(a, b))] if o != k):
+                    held += run
+            if total > 0 and held > SLIT_HELD * total:
+                chosen[k] = True
+                changed = True
+
+
 def _score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> float:
     """How late a Cell at (u, v) joins: 0 at the Box's centre, about 1 at a side."""
     au, av = abs(u), abs(v)
@@ -793,6 +833,12 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     if stranded:
         chosen[stranded] = False
         grow(passable)
+
+    # A slit of wall between floors: a Cell left out though floor holds most of its edge and
+    # no body fits in it. Its two sides are a wall fin that can poke into a Throat
+    # (step 39 task 1: outdoor dungeon seed 1020's room_1 kept a 0.17 u Cell from the Box's
+    # side down to its W Throat, read as a wall across it). Fill it, until none is left.
+    _fill_slits(verts, cells, chosen, edge_cells)
 
     # A pocket of Cells ringed by chosen ones is a hole; columns are step 9's.
     outer = {k for owners in edge_cells.values() if len(owners) == 1 for k in owners if not chosen[k]}
