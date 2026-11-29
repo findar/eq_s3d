@@ -91,6 +91,10 @@ Rooms: a 30 of 30, 176–484 u across, floors −402 to −112 u; b 12 of 12, 16
 
 ### AF.2 — The Mouth cuts the tall face (case d)
 
+> **Changed by step 37 (2026-11-29).** Step 37 task 2 lays a scarp host's Mouth out short of its move for a
+> cliff opening, so cases d and e now build **cliff openings**, not Mouths: walk them as
+> [step 37's cases a and c](S-37-entrance-followups.md). Their face, forecourt and Way in checks below still apply.
+
 - [ ] **[MUST] A giant 12 Mouth in the scarp** — Case d: giant, 12 rooms, a scarp on the E side
       with the giant's 209 u face. The rooms sit about 150 u under the foot (room_0 −154 u), so
       a cliff opening's Tunnel can't climb to it at the ramp's grade, and the plan takes a

@@ -16,7 +16,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
   at the dungeon's reach, cliff openings tall for their width, an unpinned generate redrawing a
   stranded area ([P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39), [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40), [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18)). Tasks 1-5 done; waiting on the user's look (task 6).
 - **Step 37, [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the Tunnel
-  retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21), [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45)).
+  retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21), [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45)). Tasks 1-4 done; waiting on the user's look (task 5).
 
 ## Next
 

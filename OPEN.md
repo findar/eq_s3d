@@ -44,6 +44,7 @@ These need a decision or a look; nothing else unblocks them.
 | ID | Item | Pillar |
 |---|---|---|
 | [S-36 task 6](docs/pillars/P-7-engaging/slices/S-36-area-followups/cards/06-look.md) | Look at step 36's cliff openings and Mouths in 3D ([acceptance](docs/acceptance/S-36-area-followups.md), cases a-e) | P-7 |
+| [S-37 task 5](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/cards/05-look.md) | Look at step 37's cliff openings on giant and dragon scarp hosts in 3D ([acceptance](docs/acceptance/S-37-entrance-followups.md), cases a-e) | P-7 |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Look at decor off by default in the browser (the Decor list on None, a page generate building bare rooms) | P-1 |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
