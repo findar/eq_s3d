@@ -46,6 +46,7 @@ The slice files keep their text as written.
 | [S-32 Races follow-ups](S-32-races-followups.md) | [step 32](../pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [S-35 Outdoor area](S-35-outdoor-area.md) | [step 35](../pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [S-36 Area follow-ups](S-36-area-followups.md) | [step 36](../pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [S-37 Entrance follow-ups](S-37-entrance-followups.md) | [step 37](../pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
