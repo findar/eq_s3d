@@ -23,3 +23,4 @@ Index entry: `tasks.md` task 14. Requirement 7. Added 2026-11-28. The user: "if 
 - Timing on a shared machine moves up to 2x (task 7): measure alone, repeat, report ranges.
 
 ## Result
+✔ 9e10828 · 4650 passed (full), 750 gate, 3353 quick · giant/dragon 30 worst 33.3 s over seeds 1-10, byte-identical
