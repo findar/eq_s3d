@@ -117,22 +117,29 @@ class RoomGrid:
 
     def _path(self, a: Tuple[int, int], b: Tuple[int, int]) -> List[Tuple[int, int]]:
         """A shortest way over the floor from cell a to cell b."""
-        came: Dict[Tuple[int, int], Optional[Tuple[int, int]]] = {a: None}
-        queue = deque([a])
+        # The breadth-first search over flat cell numbers and plain lists, not tuples, a dict
+        # and numpy indexing per step (seconds on a giant zone's rooms, step 35 task 14): the
+        # same neighbour order, so the same path.
         nx, ny = self.floor.shape
+        floor = self.floor.ravel().tolist()
+        came = [-2] * (nx * ny)                  # -2 unseen, -1 the start
+        start, goal = a[0] * ny + a[1], b[0] * ny + b[1]
+        came[start] = -1
+        queue = deque([start])
         while queue:
             cur = queue.popleft()
-            if cur == b:
+            if cur == goal:
                 break
-            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
-                nb = (cur[0] + dx, cur[1] + dy)
-                if 0 <= nb[0] < nx and 0 <= nb[1] < ny and self.floor[nb] and nb not in came:
+            i, j = divmod(cur, ny)
+            for nb, ok in ((cur + ny, i + 1 < nx), (cur - ny, i > 0),
+                           (cur + 1, j + 1 < ny), (cur - 1, j > 0)):
+                if ok and floor[nb] and came[nb] == -2:
                     came[nb] = cur
                     queue.append(nb)
         out = []
-        cur = b if b in came else None
-        while cur is not None:
-            out.append(cur)
+        cur = goal if came[goal] != -2 else -1
+        while cur != -1:
+            out.append(divmod(cur, ny))
             cur = came[cur]
         return out
 
@@ -692,13 +699,15 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         doors = room_doors(room, spec, (extra_doors or {}).get(room.id))
         placed = place(room, doors, _bridge_slots(room, spec), _scaled(asks, density, record.get("scales")), height, form, rng)
         room.features, room.pois = placed.features, placed.pois
-        grid = RoomGrid(room, doors, _bridge_slots(room, spec), height)
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
             want.append("boss")
         if room.role == "deadend" and room.graph_depth == deepest and deepest >= 0 \
                 and not any(p.purpose == "treasure" for p in room.pois):
             want.append("treasure")
+        # A fresh grid only for a room that still wants a POI (the climax, the deepest dead
+        # end): building one per room cost seconds on a giant zone (step 35 task 14).
+        grid = RoomGrid(room, doors, _bridge_slots(room, spec), height) if want else None
         for purpose in want:
             poi = _floor_poi(grid, purpose, room.features)
             if poi is not None:
