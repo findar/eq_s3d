@@ -779,12 +779,25 @@ def list_controls():
     ``values`` in order, the ``default`` and the ``zone_types`` it applies to.
     ``decor_layers``: each decor layer in ``rules/decor/layers/`` with its
     description, read from the folder on every call, so a dropped-in file shows
-    up without a restart (decor-rules Req 2.3)."""
+    up without a restart (decor-rules Req 2.3).
+
+    ``rule_set``, ``dungeon_theme``, ``dungeon_race`` and ``elemental_tint`` (step 41,
+    P-1-4 and P-1-18): the same shape, each ``default`` ``""`` (the theme's rule set, no
+    theme, no race, the theme's element). The rule sets are read from ``rules/topology/``
+    on every call, so a new rule-set file shows in the page's list with no page edit."""
     from ai import schema
     from generators.decor.rules import layer_names
     return {
         "decor": {"values": list(VALID_DECOR), "default": DEFAULT_DECOR,
                   "zone_types": list(DECOR_ZONE_TYPES)},
+        "rule_set": {"values": available_rule_sets(), "default": "",
+                     "zone_types": ["dungeon", "outdoor_dungeon"]},
+        "dungeon_theme": {"values": list(schema.VALID_DUNGEON_THEMES), "default": "",
+                          "zone_types": list(CONTENT_ZONE_TYPES)},
+        "dungeon_race": {"values": list(schema.VALID_DUNGEON_RACES), "default": "",
+                         "zone_types": list(CONTENT_ZONE_TYPES)},
+        "elemental_tint": {"values": list(schema.VALID_ELEMENTAL_TINTS), "default": "",
+                           "zone_types": list(schema.VALID_ZONE_TYPES)},
         "decor_layers": [{"name": name, "description": desc}
                          for name, desc in layer_names(schema.RULES_DECOR_DIR).items()],
     }

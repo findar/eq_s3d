@@ -31,6 +31,9 @@ export interface GenerateControls {
   // VALID_DUNGEON_RACES, or "" for none.
   dungeon_theme?: string;
   dungeon_race?: string;
+  // Every zone type: the element, ai/schema.py VALID_ELEMENTAL_TINTS (lava | ice |
+  // water); left out, the theme's (step 41, P-1-18).
+  elemental_tint?: string;
   // The zone types /api/controls lists (rooms and Sites): the Decor control
   // (a value from /api/controls) and the decor seed that rerolls the Props alone.
   decor?: string;
@@ -234,6 +237,18 @@ export interface DecorLayerListing {
 export interface ControlsListing {
   decor?: ControlListing;
   decor_layers?: DecorLayerListing[];
+  // Step 41 (P-1-4, P-1-18): each "" by default.
+  rule_set?: ControlListing;
+  dungeon_theme?: ControlListing;
+  dungeon_race?: ControlListing;
+  elemental_tint?: ControlListing;
+}
+
+// A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): how the
+// page shows a theme (a District's Purpose), race, rule set or element, in the lists,
+// the panel and the warnings alike (step 41, P-1-11).
+export function plainWords(name: string): string {
+  return name.replace(/_/g, " ");
 }
 
 export async function fetchControls(): Promise<ControlsListing> {
@@ -265,9 +280,10 @@ export interface ZoneDistrict {
   light_mood: string;
 }
 
-// How the page and the map name a District: "District 1 — tomb" (mapview.district_label).
+// How the page names a District: "District 1 — corrupted sanctum", numbered from 1 as
+// the warnings are (warningToWords) and the map (mapview.district_label).
 export function districtLabel(d: { id: number; purpose: string }): string {
-  return `District ${d.id + 1}` + (d.purpose ? ` — ${d.purpose}` : "");
+  return `District ${d.id + 1}` + (d.purpose ? ` — ${plainWords(d.purpose)}` : "");
 }
 
 export interface ZoneGate {

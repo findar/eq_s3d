@@ -137,11 +137,10 @@
             <option value="classic">Classic</option>
           </select>
         </label>
+        <!-- The base sets come from /api/controls (rules/topology/) on load. -->
         <label class="field"><span>Rule set</span>
           <select id="rule-set">
             <option value="" selected>From theme</option>
-            <option value="classic_eq">classic_eq</option>
-            <option value="warren">warren</option>
           </select>
         </label>
         <label class="field"><span>Finish</span>
@@ -183,42 +182,26 @@
       </fieldset>
 
       <!-- Dungeon, city and outdoor dungeon only: the dungeon theme
-           (archetype) and the inhabiting race (its body height sizes the rooms). The values
-           are ai/schema.py VALID_DUNGEON_THEMES / VALID_DUNGEON_RACES,
-           hard-coded here (no route lists them; the server 400s on any
-           other value). "None" sends "", no theme or race. -->
+           (archetype) and the inhabiting race (its body height sizes the rooms);
+           every zone type: the element (lava also lays a lava patch on a
+           landscape). The values come from /api/controls on load (ai/schema.py
+           VALID_DUNGEON_THEMES, VALID_DUNGEON_RACES, VALID_ELEMENTAL_TINTS).
+           "None" sends "", no theme or race; "From theme" sends no element. -->
       <fieldset class="group" id="group-content">
         <legend>Content</legend>
         <label class="field"><span>Theme</span>
           <select id="dungeon-theme">
             <option value="" selected>None</option>
-            <option value="fortress">Fortress</option>
-            <option value="war_city">War city</option>
-            <option value="warren">Warren</option>
-            <option value="temple">Temple</option>
-            <option value="tomb">Tomb</option>
-            <option value="wizard_lair">Wizard lair</option>
-            <option value="corrupted_sanctum">Corrupted sanctum</option>
-            <option value="mine_delve">Mine delve</option>
-            <option value="sunken_ruin">Sunken ruin</option>
-            <option value="lava_forge">Lava forge</option>
-            <option value="ice_keep">Ice keep</option>
-            <option value="cave">Cave</option>
           </select>
         </label>
         <label class="field"><span>Race</span>
           <select id="dungeon-race">
             <option value="" selected>None</option>
-            <option value="goblin">Goblin</option>
-            <option value="froglok">Froglok</option>
-            <option value="kobold">Kobold</option>
-            <option value="lizardman">Lizardman</option>
-            <option value="gnoll">Gnoll</option>
-            <option value="sarnak">Sarnak</option>
-            <option value="troll">Troll</option>
-            <option value="ogre">Ogre</option>
-            <option value="giant">Giant</option>
-            <option value="dragon">Dragon</option>
+          </select>
+        </label>
+        <label class="field" title="The zone's element: lava, ice or water rooms and regions; on a wilderness or outdoor dungeon lava also lays a lava patch"><span>Element</span>
+          <select id="elemental-tint">
+            <option value="" selected>From theme</option>
           </select>
         </label>
       </fieldset>
@@ -226,7 +209,7 @@
       <!-- Dungeon only, with Districts ticked: how the Districts relate, and each
            District's theme and race in id order (District 1 holds the entrance;
            district races step 31). The theme and race options are copied from
-           the Content group's selects on load (main.ts); "Any" leaves a theme
+           the Content group's selects once /api/controls fills them (main.ts); "Any" leaves a theme
            to the relationship, "Zone's race" a race to the Content race. They
            are sent as district_relationship and district_plan. -->
       <fieldset class="group" id="group-districts">
