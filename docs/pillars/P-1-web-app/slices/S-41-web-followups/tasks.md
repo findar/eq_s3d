@@ -6,15 +6,15 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The stale banner and the Controls' place
+- [x] 1. The stale banner and the Controls' place
   - Card: [cards/01-banner.md](cards/01-banner.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/ (banner and layout), web/index.html (layout only), web/src/*.css
 
-- [ ] 2. The Controls read their lists from the server
+- [x] 2. The Controls read their lists from the server
   - Card: [cards/02-controls.md](cards/02-controls.md)
   - Type: agent · Size: M · Depends: 1
-  - Owns: web/index.html (the selects), web/src/ (the Controls), server/app.py (`/api/controls` only), ai/rule_planner.py ("bare" only), tests/test_server.py, tests/test_rule_planner*.py
+  - Owns: web/index.html (the selects), web/src/ (the Controls), server/app.py (`/api/controls` only), ai/rule_planner.py ("bare" only), tests/test_server.py, tests/test_rule_planner*.py, tests/test_hygiene.py (the Element id only), tests/test_decor_controls.py (the "bare" case only)
 
 - [ ] 3. Gate, bands and time
   - Card: [cards/03-gate.md](cards/03-gate.md)
