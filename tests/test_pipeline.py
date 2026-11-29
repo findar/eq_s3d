@@ -190,6 +190,51 @@ class TestPinnedSeed:
         assert vb.seed == GOOD_SEED
 
 
+class TestStrandedArea:
+    """Step 36 task 3: an area whose matrix strands playable ground (``StrandedAreaError``,
+    step 35 task 15) is a plan error: an unpinned generate draws a fresh seed, a pinned
+    one raises it for the server's 422."""
+
+    @pytest.fixture
+    def stranded_once(self, monkeypatch):
+        """``build_matrix`` strands the first area it lays (``calls["left"]`` of them),
+        then lays the rest as usual. The landscape cache is cleared either side."""
+        import generators.wilderness.build as wb
+        from generators.wilderness.matrix import StrandedAreaError
+        real, calls = wb.build_matrix, {"left": 1, "seeds": []}
+
+        def build_matrix(biome, ecs, seed, **kw):
+            calls["seeds"].append(seed)
+            if calls["left"]:
+                calls["left"] -= 1
+                raise StrandedAreaError(f"playable cells unreachable from Spawn: seed {seed}")
+            return real(biome, ecs, seed, **kw)
+        wb._landscape.cache_clear()
+        monkeypatch.setattr(wb, "build_matrix", build_matrix)
+        yield calls
+        wb._landscape.cache_clear()
+
+    def test_an_unpinned_generate_redraws_a_stranded_area(self, tmp_path, stranded_once):
+        from generators.wilderness.build import wilderness_spec
+        vb = _run(lambda s: wilderness_spec("strand", s), tmp_path, zone_type="wilderness",
+                  zone_id="strand", rng=random.Random(4))
+        assert vb.validated and vb.attempts == 2
+        first, built = stranded_once["seeds"][0], stranded_once["seeds"][-1]
+        assert first != built and vb.seed & 0x7FFFFFFF == built
+        lines = _log_lines(tmp_path / "fail.jsonl")
+        assert len(lines) == 1 and "unreachable from Spawn" in " ".join(lines[0]["reasons"])
+
+    def test_a_pinned_seed_raises_the_stranded_area(self, tmp_path, stranded_once):
+        from generators.wilderness.build import wilderness_spec
+        from generators.wilderness.matrix import StrandedAreaError
+        stranded_once["left"] = 99
+        with pytest.raises(StrandedAreaError, match="unreachable from Spawn"):
+            _run(lambda s: wilderness_spec("strand", s), tmp_path, zone_type="wilderness",
+                 zone_id="strand", seed=5)
+        assert len(stranded_once["seeds"]) == 1          # pinned: never swapped
+        assert not (tmp_path / ".attempts").exists()
+
+
 # ---------------------------------------------------------------------------
 # Gating scope
 # ---------------------------------------------------------------------------

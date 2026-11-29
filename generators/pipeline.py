@@ -77,6 +77,7 @@ from generators.outdoor_dungeon import (PLAN_ERRORS, is_outdoor_dungeon,
 from generators.quality import QualityReport, measure, quality_summary
 from generators.zone_spec import ZoneSpec
 from generators.zone_types import enabled_zone_types
+from generators.wilderness.matrix import StrandedAreaError
 
 logger = logging.getLogger("eq_s3d.pipeline")
 
@@ -956,6 +957,10 @@ def generate_validated(
                 stage=STAGE_ZONE, seeds=seeds,
             ))
             _remove_scratch(root, output_dir, zone_id, scratch)
+            if pinned and isinstance(e, StrandedAreaError):
+                # A pinned seed whose area can't be laid: the error itself, so the
+                # caller can say why (the server's 422, step 35 task 15).
+                raise
         except _DrawsStopped as e:
             # A plan error in the Draws spent the attempt cap or the timeout, as it would
             # have without Draws (each one was logged as a rejected attempt).
