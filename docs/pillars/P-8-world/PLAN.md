@@ -35,7 +35,7 @@ sides, and a dungeon, a town or a camp can be placed into a landscape deliberate
 | <a id="p-8-req-1"></a>P-8-Req-1 | A World describes one or more zones and how they connect, saved as versioned JSON | proposed: [ZG-Req-34](../README.md#zg-req-34) | One zone per World ([step 12](../../../.kiro/specs/zone-generator-world-sockets/tasks.md)) |
 | <a id="p-8-req-2"></a>P-8-Req-2 | Zone lines: a `door` Socket on each side of a connection lands the player at a matching point; exported as EQEmu zone-point rows | proposed: [ZG-Req-35](../README.md#zg-req-35) | The `door` kind is reserved; none is made |
 | <a id="p-8-req-3"></a>P-8-Req-3 | A World chooses its attach points (an exact Mouth Socket) and can hold more than one dungeon | proposed: [ZG-Req-36](../README.md#zg-req-36) | The Attach stage picks the Mouth inside the hillside Socket; one dungeon per World |
-| <a id="p-8-req-4"></a>P-8-Req-4 | Each stage reads only the World and the earlier hand-offs; no stage works the landscape out again | proposed: [ZG-Req-37](../README.md#zg-req-37) | Mostly: some outdoor-dungeon functions still work it out again ([P-8-4](OPEN.md#p-8-4)) |
+| <a id="p-8-req-4"></a>P-8-Req-4 | Each stage reads only the World and the earlier hand-offs; no stage works the landscape out again | proposed: [ZG-Req-37](../README.md#zg-req-37) | Built: since [step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md) the outdoor-dungeon steps read the area's World (`area_world`; [P-8-4](OPEN.md#p-8-4) fixed) |
 
 ## Traceability
 

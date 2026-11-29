@@ -4,6 +4,21 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `scripts/stock_outdoor_area.py`: 62 open Classic-PoP outdoor zones' extent (width p50 7120 u, aspect p50 1.21), 331 interiors' host size, Mouth width and way-in kinds; the defaults in decision 2 | `a5cdc84` (spec), `f857d88`, `047b102`, `1b64727` |
+| 2 | The lava patch follows the plan's theme (`matrix.wants_lava`), off otherwise; themed zones keep their bytes (decision 3) | `a20b2b3`, `cb15198`, `cedb9e2`, `6089788`, `d577db3`, `7fdeab5` |
+| 3 | The area is read once: `tunnel_doors`, `sidecar_block`, `_host_grid`, `_hill` read `area_world`, not `landscape_for`; byte-identical | `1f859da`, `c3e2d8f` |
+| 4 | The host hill sized from rooms and race before the dungeon is laid in (`interior_side`, `matrix.host_hill`, `host_zone_size`): giant and dragon 5 rooms keep 20/20 (was 5/20, 10/20); the 223 s plan 1.5 s (decisions 4, 5) | `e214593`, `2e687e9`, `89f6800`, `6e56dd3`, `cf87fe1` |
+| 5 | A wide Mouth flaring at most 45 degrees in width and in height, from stock (decision 6) | `0f8bd79`, `77fe9b7`, `ce64e1b`, `bdf8aa2`, `c5ccd6e` |
+| 12 | A scarp on the host hill on 46 in 131 seeds and a cliff opening cut into it; the map's "Way in" layer (decision 7) | `5613418`, `0740a11`, `9332a46`, `d57a5db`, `f4cdf36`, `f4fb411`, `31e2524` |
+| 6 | The extent from the plan's Size: wilderness bands at stock's aspect, the outdoor dungeon's zone from its Size, both counted in built cells (`built_cell_size`); the gate builds the walk surface once (decision 8) | `57633f7`, `faede6c`, `9fd3115`, `daa479a`, `6f77b65`, `7e8a733`, `aa2a1eb`, `df461ef`, `fce0c7b`, `a21413f`, `78dbc02`, `f29ce25`, `2964d40` |
+| 11 | Sites take whole Groups, drawn uniformly, from ground still clear; tent poles inside the canvas (decisions 9, 10) | `4c4b7a0`, `d899617`, `ce14ab8`, `906c011`, `8c54a8c`, `e586698` |
+| 7 | Gate, bands and time: Footprint Rule 1 settled per object, so dense trees cost under 3 s at huge; gate 750 passed | `77dc579`, `0fb4559` |
+| 13 | The dungeon laid out toward its Mouth (`toward_approach`, `toward_envelope`), the deeper floor for tall stacks (`stack_depth`): giant 30 Tunnel median 1857 -> 122 u (decision 11) | `0007500`, `51157b1`, `3b59937`, `531d9d4`, `9278dce` |
+| 14 | Giant dungeons build in time: map-file pairs by XY bin, one TER read and walk surface for the gate, numpy passes, one RoomGrid per room; giant 30 75-96 -> 29-33 s, byte-identical | `7fe3637`, `2456f11`, `eae6769`, `4ab2bf0`, `6926ea2`, `9e10828`, `2dfea29` |
+| 15 | The cliff band never seals Spawn in front of a scarp: laid a cell at a time when whole would strand ground; `StrandedAreaError` is a 422 | `a2fda2b`, `dbe8794`, `2421c9e` |
+| 8 | The ACCEPTANCE "Step 35" section: 10 cases, each first build through the gate | `60225f7`, `8332459`, `11504c0` |
+| 9 | The user's look: "all of those things look correct.", "Tunnels look good" | `a5a85b0` |
+| 10 | Close: ROADMAP, the pillars' OPEN and DESIGN, this archive | the close commit |
 
 ## Decisions
 
@@ -83,19 +98,38 @@
     flank + 2 cells; cliff openings on a 30-room or off-centre layout can't meet it (the face is fixed).
 
 ## Follow-ups
+
+Each open one is filed in its pillar's `OPEN.md` (the ID in brackets).
+
 - Cliff openings on big hills still give long Tunnels (task 13: dragon 12 seed 1 492 u, dragon 30 seed 15
   1081 u, giant 30 seed 15 1124 u; giant 12 seed 17 397 u is a Mouth). The scarp sits 150-320 u past the host
   footprint and round footprints stop side rooms short of the edge; the area layer's scarp placement (or a
   footprint the layout can fill) is the fix, not the dungeon.
+  ([P-7-40](../../../docs/pillars/P-7-engaging/OPEN.md#p-7-40))
 - Giant and dragon cliff openings are squat (200-300 u wide, 65-86 u tall, height/width ~0.3 vs stock p10 0.48):
   the scarp's ~110 u face caps them. A scarp scaled to the race's Mouth would fix it (task 12).
+  ([P-7-39](../../../docs/pillars/P-7-engaging/OPEN.md#p-7-39))
 - Steps 5 and 10's surveys (`outdoor_dungeon_survey.py`, `site_survey.py`) take a zone's main ground as the largest
   network by area, which in some zones is a flat sheet under the map (steamfont z -232, fieldofbone z -279);
   task 1's script picks by face count. Step 10's site densities may be off (task 1, not checked).
-- Wells: no signal (a vertical shaft can't be walked, so the survey can't see one).
-- The giant 30-room outdoor dungeon (7500 u zone) takes 77-152 s for one attempt (alone, seeds 3000-3004, median
-  127 s; task 4 measured 119.6 s). An attempt over 120 s leaves no retry inside the 240 s budget (task 7).
+  ([P-7-42](../../../docs/pillars/P-7-engaging/OPEN.md#p-7-42))
+- Wells: no signal (a vertical shaft can't be walked, so the survey can't see one). Sinkholes, ravines and ruin
+  stairs aren't built either. ([P-7-41](../../../docs/pillars/P-7-engaging/OPEN.md#p-7-41))
+- ~~The giant 30-room outdoor dungeon (7500 u zone) takes 77-152 s for one attempt (alone, seeds 3000-3004, median
+  127 s; task 4 measured 119.6 s). An attempt over 120 s leaves no retry inside the 240 s budget (task 7).~~
+  Resolved by task 14 (merge `cb1392c`): giant 30 26-33 s over seeds 1-10.
 - Outdoor dungeon seed 1020 (dramatic, large or unset: an 1800 u zone) fails the room gate, "room_1: wall across
   throat (100.6, 1.4, 138.9, 19.4)", from task 6 (6647d62) on. The base a5cdc84 and cb42f51 pass it on the same
   five rooms in a 1200 u zone (floors 8 u lower, the Entrance elsewhere). The gate blames the rooms stage, so a
   generate rerolls them; only the pinned seed fails. Not fixed (task 7).
+  ([P-2-16](../../../docs/pillars/P-2-traversable/OPEN.md#p-2-16))
+- Terrain parsing is per-vertex Python: `core/ter.py` makes a Python object per vertex (~0.7 s of a giant 30
+  generate, task 14's largest remaining cost outside its Owns). ([P-9-17](../../../docs/pillars/P-9-engineering/OPEN.md#p-9-17))
+- An unpinned generate doesn't retry a `StrandedAreaError`: it isn't in `PLAN_ERRORS`
+  (`generators/outdoor_dungeon.py`), so a seed whose area strands ground fails the generate (a 422) instead of
+  drawing a fresh seed (task 15). ([P-9-18](../../../docs/pillars/P-9-engineering/OPEN.md#p-9-18))
+- Turning lava on also changes nearby Sites and trees: task 8's cases l and p (seed 1, medium, lava and plain)
+  build 623 vs 625 trees and 12 vs 10 Sites. ([P-5-39](../../../docs/pillars/P-5-look-and-feel/OPEN.md#p-5-39))
+- No Element control in the web Controls: on the page a lava area comes only from prompt words; the API's
+  Controls take `elemental_tint` (task 8).
+  ([P-1-18](../../../docs/pillars/P-1-web-app/OPEN.md#p-1-18))

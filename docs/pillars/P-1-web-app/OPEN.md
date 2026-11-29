@@ -34,6 +34,7 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-15"></a>P-1-15 | [Umbrella decision 19](../../../.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)'s content renames never landed: `dungeon_theme`, `dungeon_race`, `elemental_tint`, `semantic_type` are still the field names; there is no `condition` axis | found by [project-docs task 1](../../../.kiro/specs/project-docs/cards/01-proposal.md) | waiting (still wanted?) | code: [`generators/zone_spec.py`](../../../generators/zone_spec.py) 383–385 |
 | <a id="p-1-16"></a>P-1-16 | The server doesn't auto-reload; restart after pulling (the banner covers it) | [ROADMAP "Known issues"](../../../ROADMAP.md#known-issues--smaller-fixes) | parked (by design) | code |
 | <a id="p-1-17"></a>P-1-17 | A thorough failure in `test_cave_words_mean_dungeon`: "cave outdoor dungeon" plans an outdoor dungeon where the test expects word counts to pick `dungeon` | [step 19 archive](../../../.kiro/specs/zone-generator-quality/archive.md) | open | record |
+| <a id="p-1-18"></a>P-1-18 | The Controls panel has no Element select, so on the page a lava wilderness or outdoor dungeon comes only from prompt words ("volcanic", "lava"); the API's Controls take `elemental_tint` | [step 35 archive](../../../.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) (task 8) | open | code: no `elemental_tint` control in [`web/index.html`](../../../web/index.html) or [`web/src/main.ts`](../../../web/src/main.ts) |
 
 ## Fixed (dropped from the list)
 

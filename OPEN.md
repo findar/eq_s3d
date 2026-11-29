@@ -25,16 +25,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 12 | 0 | 4 | 1 | 17 | 3 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 9 | 2 | 1 | 1 | 13 | 6 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 1 | 18 | 3 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 10 | 2 | 1 | 1 | 14 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 3 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 1 | 0 | 1 | 5 | 3 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 15 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 4 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 27 | 1 | 2 | 7 | 37 | 10 |
-| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 1 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 9 | 5 | 2 | 0 | 16 | 3 |
-| **All** | **103** | **9** | **14** | **24** | **150** | **48** |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 29 | 1 | 2 | 6 | 38 | 13 |
+| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 11 | 4 | 2 | 0 | 17 | 4 |
+| **All** | **108** | **8** | **14** | **23** | **153** | **54** |
 
 ## Waiting on the user
 
@@ -51,7 +51,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)'s content renames (`purpose`, `builder`, `inhabitants`, `element`, `condition`): still wanted? | P-1 |
 | [P-7-1](docs/pillars/P-7-engaging/OPEN.md#p-7-1) | Topology control ([P-7-Req-2](docs/pillars/P-7-engaging/PLAN.md#p-7-req-2)): still wanted, given Graph rule sets? | P-7 |
 | [P-7-2](docs/pillars/P-7-engaging/OPEN.md#p-7-2) | Districts on by default for 8+ rooms? | P-7 |
-| [P-7-3](docs/pillars/P-7-engaging/OPEN.md#p-7-3) | Wilderness size from a stock range? | P-7 |
 | [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | The multi-zone world design review | P-8 |
 | [P-2-11](docs/pillars/P-2-traversable/OPEN.md#p-2-11) | The [M1](.kiro/specs/zone-generator-m1-controls-traversability/tasks.md) human acceptance walk (M1 task 22.5) | P-2 |
 | [P-5-33](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-33) to [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37), [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4), [P-7-34](docs/pillars/P-7-engaging/OPEN.md#p-7-34) to [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Looks not taken: steps whose result nobody has looked at in 3D (listed below) | P-5, P-6, P-7 |
@@ -93,6 +92,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](.kiro/specs/project-docs/cards/01-proposal.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [ROADMAP](ROADMAP.md) |
 | [P-1-17](docs/pillars/P-1-web-app/OPEN.md#p-1-17) | `test_cave_words_mean_dungeon` thorough failure ("cave outdoor dungeon") | open | [step 19 archive](.kiro/specs/zone-generator-quality/archive.md) |
+| [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18) | No Element select in the Controls (lava only by prompt words on the page) | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -113,6 +113,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-13](docs/pillars/P-2-traversable/OPEN.md#p-2-13) | `corridor_conflicts` measures the straight route, not the path | open | [step 25 archive](.kiro/specs/zone-generator-winding-routes/archive.md) |
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](.kiro/specs/zone-generator-layout-repair/archive.md) |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](.kiro/specs/zone-generator-outdoor-area/tasks.md) task 4 review |
+| [P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16) | Outdoor dungeon seed 1020 (1800 u zone): "room_1: wall across throat" | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -150,14 +151,13 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-3](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-3) | Wilderness ground, water and tree textures | open | [step 4 archive](.kiro/specs/zone-generator-interesting-textures/archive.md) |
 | [P-5-4](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-4) | Stairs: two shapes, all alike, square in caves | open | the user, 2026-11-22, in [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes); steps [8](.kiro/specs/zone-generator-room-walls/archive.md) and [9](.kiro/specs/zone-generator-room-layouts/archive.md) archives |
 | [P-5-5](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-5) | Lava rooms: raised box, no pit, no source | open | the user, 2026-11-22, in [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes) |
-| [P-5-6](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-6) | Every wilderness gets a lava patch | open | the user, 2026-11-22, in [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes) |
 | [P-5-7](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-7) | Classic-layout caves keep box walls | open | [step 21 archive](.kiro/specs/zone-generator-cave/archive.md) |
 | [P-5-8](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-8) | Built corridors, stairs and Bridges axis-aligned | open | [M1](.kiro/specs/zone-generator-m1-controls-traversability/tasks.md); [umbrella decision 42](.kiro/specs/zone-generator/design.md#decisions-made-in-this-revision) |
 | [P-5-9](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-9) | Warrens and short, Z and U corridors barely wind | open | steps [25](.kiro/specs/zone-generator-winding-routes/archive.md) and [26](.kiro/specs/zone-generator-winding-control/archive.md) archives |
 | [P-5-10](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-10) | Seam lines at the hewn doorway | open | [step 26 archive](.kiro/specs/zone-generator-winding-control/archive.md) |
 | [P-5-11](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-11) | No water in an outdoor cave's flooded galleries | open | [step 21 archive](.kiro/specs/zone-generator-cave/archive.md) |
 | [P-5-12](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-12) | Water a flat colour in the preview | open | [step 24 archive](.kiro/specs/zone-generator-flooded-rooms/archive.md) |
-| [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u frame drift | open | [ROADMAP](ROADMAP.md) |
+| [P-5-13](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-13) | Shoreline below water; 150 u vs 160 u position drift (size half fixed, `a21413f`) | open | [ROADMAP](ROADMAP.md) |
 | [P-5-14](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-14) | One biome only (plains) | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
 | [P-5-15](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-15) | City style profile thin (6 zones) | open | [ROADMAP](ROADMAP.md) |
 | [P-5-16](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-16) | Cave corridors dark; no decor in winding tunnels | open | steps [22](.kiro/specs/zone-generator-district-looks/archive.md) and [23](.kiro/specs/zone-generator-winding-tunnels/archive.md) archives |
@@ -182,6 +182,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-35](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-35) | Look: [step 26](.kiro/specs/zone-generator-winding-control/tasks.md) task 10's Bridges, dais decor, stalactite | waiting | [step 26 archive](.kiro/specs/zone-generator-winding-control/archive.md) |
 | [P-5-36](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-36) | Look: [step 29](.kiro/specs/zone-generator-cave-clumps/tasks.md) cave clumps | waiting | [step 29 archive](.kiro/specs/zone-generator-cave-clumps/archive.md) |
 | [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37) | Look: [step 21](.kiro/specs/zone-generator-cave/tasks.md) caves (acceptance skipped) | waiting | [step 21 archive](.kiro/specs/zone-generator-cave/archive.md) |
+| [P-5-39](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-39) | Lava on also changes the Sites and trees near the patch | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -202,8 +203,6 @@ These need a decision or a look; nothing else unblocks them.
 |---|---|---|---|
 | [P-7-1](docs/pillars/P-7-engaging/OPEN.md#p-7-1) | Topology control ([P-7-Req-2](docs/pillars/P-7-engaging/PLAN.md#p-7-req-2)), never built | waiting | umbrella spec |
 | [P-7-2](docs/pillars/P-7-engaging/OPEN.md#p-7-2) | Districts default-on for 8+ rooms? | waiting | [step 20 archive](.kiro/specs/zone-generator-districts/archive.md) |
-| [P-7-3](docs/pillars/P-7-engaging/OPEN.md#p-7-3) | Wilderness size | waiting | [step 10 archive](.kiro/specs/zone-generator-wilderness-pois/archive.md) |
-| [P-7-4](docs/pillars/P-7-engaging/OPEN.md#p-7-4) | Other ways into an outdoor dungeon; a wider Mouth | open | the user, 2026-11-22, in [ROADMAP "Known issues"](ROADMAP.md#known-issues--smaller-fixes) |
 | [P-7-5](docs/pillars/P-7-engaging/OPEN.md#p-7-5) | One-way walls via doors | open | umbrella design "Scope of open task files" |
 | [P-7-6](docs/pillars/P-7-engaging/OPEN.md#p-7-6) | Breach pairs at 2+ links down to 68% | in flight ([step 32](.kiro/specs/zone-generator-races-followups/tasks.md) task 1) | [step 31 archive](.kiro/specs/zone-generator-district-races/archive.md) |
 | [P-7-7](docs/pillars/P-7-engaging/OPEN.md#p-7-7) | An intrusion with no breach on Dramatic | open | [step 31 archive](.kiro/specs/zone-generator-district-races/archive.md) |
@@ -219,7 +218,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-17](docs/pillars/P-7-engaging/OPEN.md#p-7-17) | Dragon stairs very long | open | [step 7 archive](.kiro/specs/zone-generator-dungeon-verticality/archive.md) |
 | [P-7-18](docs/pillars/P-7-engaging/OPEN.md#p-7-18) | Dramatic barely more than Moderate | open | [step 7 archive](.kiro/specs/zone-generator-dungeon-verticality/archive.md) |
 | [P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19) | Outdoor dungeons rarely reach three Levels | open | [step 7 archive](.kiro/specs/zone-generator-dungeon-verticality/archive.md) |
-| [P-7-20](docs/pillars/P-7-engaging/OPEN.md#p-7-20) | Giant and dragon outdoor dungeons drop rooms | open | steps [5](.kiro/specs/zone-generator-outdoor-dungeon/archive.md) and [7](.kiro/specs/zone-generator-dungeon-verticality/archive.md) archives |
 | [P-7-21](docs/pillars/P-7-engaging/OPEN.md#p-7-21) | Height bands overlap at the top | parked | [step 7 archive](.kiro/specs/zone-generator-dungeon-verticality/archive.md) |
 | [P-7-22](docs/pillars/P-7-engaging/OPEN.md#p-7-22) | Rule-format gaps (wildcard kind, reattach side, budgets) | open | [step 6 archive](.kiro/specs/zone-generator-graph-layout/archive.md) |
 | [P-7-23](docs/pillars/P-7-engaging/OPEN.md#p-7-23) | Warren bands rest on one stock zone | open | [step 6 archive](.kiro/specs/zone-generator-graph-layout/archive.md) |
@@ -229,6 +227,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-27](docs/pillars/P-7-engaging/OPEN.md#p-7-27) | Cave stairs, flat quality fails 5.0%, entrance clump in a row | open | [step 29 archive](.kiro/specs/zone-generator-cave-clumps/archive.md) |
 | [P-7-28](docs/pillars/P-7-engaging/OPEN.md#p-7-28) | Outdoor halls stop at ~1.6× | parked | [step 30 archive](.kiro/specs/zone-generator-hall-length/archive.md) |
 | [P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38) | Vertical travel: rests on long stairs, other stair and ramp types, water columns | open | the user, 2026-11-28 (step 32 look) |
+| [P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39) | Giant and dragon cliff openings squat (the scarp's ~110 u face caps them) | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
+| [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40) | Long cliff-opening Tunnels on big hills (scarp 150–320 u past the footprint) | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
+| [P-7-41](docs/pillars/P-7-engaging/OPEN.md#p-7-41) | Sinkholes, ravines, ruin stairs and wells not built (no survey signal for wells) | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
+| [P-7-42](docs/pillars/P-7-engaging/OPEN.md#p-7-42) | Steps 5 and 10's surveys pick a flat sheet under the map as main ground | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
 | [P-7-29](docs/pillars/P-7-engaging/OPEN.md#p-7-29) | Site weights vs a stock kind survey | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
 | [P-7-30](docs/pillars/P-7-engaging/OPEN.md#p-7-30) | Outdoor-dungeon points favour small recipes | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31) | Dense gathers less than Normal | open | [step 13 archive](.kiro/specs/zone-generator-site-sockets/archive.md) |
@@ -246,7 +248,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines | waiting | [ROADMAP](ROADMAP.md); [step 12 archive](.kiro/specs/zone-generator-world-sockets/archive.md) |
 | [P-8-2](docs/pillars/P-8-world/OPEN.md#p-8-2) | The `door` Socket kind is reserved, never made | open | [step 12 archive](.kiro/specs/zone-generator-world-sockets/archive.md) |
 | [P-8-3](docs/pillars/P-8-world/OPEN.md#p-8-3) | An exact Mouth Socket; several dungeons per World | open | [step 12 archive](.kiro/specs/zone-generator-world-sockets/archive.md) |
-| [P-8-4](docs/pillars/P-8-world/OPEN.md#p-8-4) | Outdoor-dungeon helpers still re-derive the landscape | open | [step 12 archive](.kiro/specs/zone-generator-world-sockets/archive.md) |
 
 ### P-9 Engineering
 
@@ -259,7 +260,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-5](docs/pillars/P-9-engineering/OPEN.md#p-9-5) | Split the 271 s corridor-clearance sweep test | open | steps [12](.kiro/specs/zone-generator-world-sockets/archive.md) and [28](.kiro/specs/test-speed/archive.md) archives |
 | [P-9-6](docs/pillars/P-9-engineering/OPEN.md#p-9-6) | Stale "no `slow` marker" comments | open | [step 28 archive](.kiro/specs/test-speed/archive.md) |
 | [P-9-7](docs/pillars/P-9-engineering/OPEN.md#p-9-7) | Cave draw time outside [`embed.py`](generators/topology/embed.py) | open | steps [27](.kiro/specs/zone-generator-random-placement/archive.md) and [29](.kiro/specs/zone-generator-cave-clumps/archive.md) archives |
-| [P-9-8](docs/pillars/P-9-engineering/OPEN.md#p-9-8) | Slow outdoor-dungeon Draws (223 s worst) | in flight ([step 33](.kiro/specs/zone-generator-layout-repair/tasks.md)) | [step 19 archive](.kiro/specs/zone-generator-quality/archive.md) |
 | [P-9-9](docs/pillars/P-9-engineering/OPEN.md#p-9-9) | Rough 30-room builds ~32 s: re-measure | open | [step 8 archive](.kiro/specs/zone-generator-room-walls/archive.md) |
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [ROADMAP](ROADMAP.md) |
 | [P-9-11](docs/pillars/P-9-engineering/OPEN.md#p-9-11) | Shared Python env drifts from the pins | open | [ROADMAP](ROADMAP.md) |
@@ -268,10 +268,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-14](docs/pillars/P-9-engineering/OPEN.md#p-9-14) | [ZG-Req-33](.kiro/specs/zone-generator/requirements.md#introduction) cited but never written | open | found by [project-docs task 1](.kiro/specs/project-docs/cards/01-proposal.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | in flight (project-docs) | found by [project-docs task 1](.kiro/specs/project-docs/cards/01-proposal.md) |
 | [P-9-16](docs/pillars/P-9-engineering/OPEN.md#p-9-16) | Docs organised by history | in flight (project-docs) | the project-docs spec |
+| [P-9-17](docs/pillars/P-9-engineering/OPEN.md#p-9-17) | TER parsing per-vertex Python in [`core/ter.py`](core/ter.py) | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
+| [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18) | Unpinned generates don't retry a `StrandedAreaError` | open | [step 35 archive](.kiro/specs/zone-generator-outdoor-area/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-48 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+54 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
@@ -286,7 +288,11 @@ These need a decision or a look; nothing else unblocks them.
 | `edit_outside_bands` waits on quality bands | `7466fef` ([step 19](.kiro/specs/zone-generator-quality/tasks.md): the quality gate in the pipeline) | P-6 |
 | `keep_clear_shapes` duplicates `entrance_keep_clear` | `570ff4f` ([step 13](.kiro/specs/zone-generator-site-sockets/tasks.md) task 7: the outdoor dungeon keeps its rooms clear, not its hill) | P-7 |
 | Same seed, different build in one process | `6781622` ([step 32](.kiro/specs/zone-generator-races-followups/tasks.md) task 2: the stock model cache is keyed by actor, not mesh) | P-7, P-9 |
+| [P-5-6](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-6): every wilderness gets a lava patch | `cb15198` ([step 35](.kiro/specs/zone-generator-outdoor-area/tasks.md) task 2: the lava patch follows the plan's theme) | P-5 |
+| [P-7-20](docs/pillars/P-7-engaging/OPEN.md#p-7-20): giant and dragon outdoor dungeons drop rooms | `e214593` ([step 35](.kiro/specs/zone-generator-outdoor-area/tasks.md) task 4: the host hill sized to the dungeon it holds) | P-7 |
+| [P-8-4](docs/pillars/P-8-world/OPEN.md#p-8-4): outdoor-dungeon helpers re-derive the landscape | `1f859da` ([step 35](.kiro/specs/zone-generator-outdoor-area/tasks.md) task 3: they read the area's World) | P-8 |
+| [P-9-8](docs/pillars/P-9-engineering/OPEN.md#p-9-8): slow outdoor-dungeon Draws (223 s worst) | `e214593` ([step 35](.kiro/specs/zone-generator-outdoor-area/tasks.md) task 4: that plan 1.5 s; giant 30-room generates 26–33 s after task 14, merge `cb1392c`) | P-9 |
 
 The rest were closed by whole steps (for example multi-level dungeons by [step 7](.kiro/specs/zone-generator-dungeon-verticality/tasks.md), the district
 look by [step 22](.kiro/specs/zone-generator-district-looks/tasks.md), the flooded-room square by [step 24](.kiro/specs/zone-generator-flooded-rooms/tasks.md), the rest of [M4](.kiro/specs/zone-generator/design.md#delivery-plan) by [step 18](.kiro/specs/zone-generator-edits/tasks.md), the SQL export by
-[step 17](.kiro/specs/zone-generator-export/tasks.md)) and are listed with their step in the pillar files.
+[step 17](.kiro/specs/zone-generator-export/tasks.md), wilderness size ([P-7-3](docs/pillars/P-7-engaging/OPEN.md#p-7-3)) and the wide Mouth and cliff opening ([P-7-4](docs/pillars/P-7-engaging/OPEN.md#p-7-4)) by [step 35](.kiro/specs/zone-generator-outdoor-area/tasks.md)) and are listed with their step in the pillar files.

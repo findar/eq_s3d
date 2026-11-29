@@ -88,6 +88,7 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
 [`generators/wilderness/`](../../../generators/wilderness): a Design_Matrix of cells (plains, river, cliff, mountain rim, lava,
 zoneline gap, water) grown by graph replacement, then noise subordinate to it, hydraulic and
 thermal erosion, a sharp-edge upsample, and the **bowl**: mountain slope seal, invisible wall on
-the river, zoneline gaps, interior lava. Every wilderness is 2400 u square, outdoor dungeons
-1200 u. Trees ([`generators/vegetation/`](../../../generators/vegetation)): procedural `.mod` per species (solid trunk, passable
+the river, zoneline gaps, interior lava. The interior lava patch is drawn only when the plan's
+element is lava or its Purpose is `lava_forge` (`matrix.wants_lava`). A zone's extent comes from
+the plan's Size at stock's aspect (see P-7's design, "Landscapes"). Trees ([`generators/vegetation/`](../../../generators/vegetation)): procedural `.mod` per species (solid trunk, passable
 canopy), placed in groves on ground no steeper than 30°, clear of water, rim, Spawn and exits.

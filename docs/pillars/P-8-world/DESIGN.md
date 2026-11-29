@@ -47,5 +47,6 @@ World (see P-2's design, "In the pipeline").
 
 ## Not yet
 
-One zone per World; one dungeon per World; no zone lines. `tunnel_doors` and `sidecar_block` in
-[`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py) still call `landscape_for` instead of reading the World.
+One zone per World; one dungeon per World; no zone lines. Since [step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md) every outdoor-dungeon
+step reads the one World its area was built as (`area_world` in
+[`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py)); none calls `landscape_for`.

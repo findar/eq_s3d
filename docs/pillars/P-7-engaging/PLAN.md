@@ -68,6 +68,7 @@ will generate this table after [project-docs task 5](../../../.kiro/specs/projec
 | 30 | [`zone-generator-hall-length`](../../../.kiro/specs/zone-generator-hall-length/tasks.md) | done 2026-11-26 | 22 | The Hall length scalar and slider |
 | 31 | [`zone-generator-district-races`](../../../.kiro/specs/zone-generator-district-races/tasks.md) | done 2026-11-27 | 58 | A race per District, intruder Districts, one-way drops, map layers |
 | 32 | [`zone-generator-races-followups`](../../../.kiro/specs/zone-generator-races-followups/tasks.md) | paused for [step 33](../../../.kiro/specs/zone-generator-layout-repair/tasks.md) (task 2 done) | 4 | Breach rate, map returns, same seed same build |
+| 35 | [`zone-generator-outdoor-area`](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md) | done 2026-11-28 | 71 | The area first: extent from the Size, lava by theme, a host sized to its dungeon, a wide Mouth and a cliff opening, the dungeon laid toward its way in |
 
 Also served by: [step 8](../../../.kiro/specs/zone-generator-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../../../.kiro/specs/zone-generator-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../../../.kiro/specs/zone-generator-layout-repair/tasks.md) (contact scoring for breaches; P-2).

@@ -65,6 +65,23 @@ outdoor Spawn.
 - **Drops**: 1 in 10 links between Districts may be a one-way drop of 6–80 u; never the only way
   back.
 
+## Landscapes
+
+Checked at `a5a85b0` ([step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md)'s close).
+
+- **No ground cut off from the Spawn** ([`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) `build_matrix`): the
+  cliff band is laid whole; if that strands playable cells from the Spawn, it is laid again a cell
+  at a time and a cell that would strand anything stays plains. A barrier only shrinks what the
+  Spawn reaches, so a band that strands nothing is unchanged. The final check raises
+  `StrandedAreaError` (a `ValueError`), which the server returns as a 422 naming the reason
+  ([`server/app.py`](../../../server/app.py)); the pipeline doesn't retry it ([P-9-18](../P-9-engineering/OPEN.md#p-9-18)).
+- **The way in is walkable both ways** ([`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py)): the Tunnel and Apron ramps keep to
+  `MAX_GRADE` 0.5; a Mouth's flare must fit the Tunnel's run (`_flare_fits`); a cliff opening's
+  floor is the scarp's foot, its Apron digs at most 1 u, and no Apron may rise to the floor or fall
+  more than `MAX_GRADE` a cell. The bowl gate then floods every room from the outdoor Spawn.
+- **One walk surface per gate run**: an outdoor dungeon reads its TER once and builds one walk
+  surface, shared by `check_bowl` and the Footprint checks.
+
 ## Known gaps in the model
 
 - No general headroom check over a standable face (only Transitions and Enterable openings).

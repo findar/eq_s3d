@@ -2,7 +2,7 @@
 
 Terms in capitals are defined in the [glossary](../../ARCHITECTURE.md#glossary).
 
-Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec). Authoring guide for rule sets:
+Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened the project-docs spec); "Landscapes" at `a5a85b0` (2026-11-28, step 35's close). Authoring guide for rule sets:
 [`docs/TOPOLOGY_RULES.md`](../../TOPOLOGY_RULES.md).
 
 ## Two layout engines
@@ -64,14 +64,47 @@ decor follow its District; since [step 31](../../../.kiro/specs/zone-generator-d
 
 ## Landscapes
 
-- **Outdoor dungeon** ([`outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py), [`envelope.py`](../../../generators/envelope.py)): a compact wilderness with a Host_Hill
-  Landform; the dungeon is laid out inside an Envelope (the hill's footprint, a floor limit, the
-  surface less a Rock_Cover); one Entrance (Apron trench, one-cell Tunnel, Mouth); rooms go only
-  down from the Tunnel's Level.
+The area is made first and what attaches to it is fitted after ([step 35](../../../.kiro/specs/zone-generator-outdoor-area/tasks.md)): the area's plan may read
+the dungeon's room count and race to size itself, but the dungeon never reshapes the area.
+Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/stock_outdoor_area.py), 62 open Classic–PoP outdoor zones).
+
+- **Extent** ([`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py)): a wilderness's longer side is drawn in its Size's band
+  (`WILDERNESS_SIZE_BANDS`: small 4000–4800, medium 4800–7100, large 7100–10500, huge 10500–13900 u;
+  unset picks the band 15/25/25/15), the shorter side that over an aspect drawn from stock's
+  (`WILDERNESS_ASPECT_QUANTILES`, p50 1.21, at most 2.6), either way round (`draw_zone_extent`, from
+  [`ai/expand.py`](../../../ai/expand.py)). An outdoor dungeon's zone is its Size's side (800/1200/1700/2500 u; unset picks one) at
+  the 5 stock outdoor dungeons' aspect, never under what holds its host (`draw_outdoor_zone_extent`,
+  `host_zone_size`). Both count cells at the side a cell builds at (`built_cell_size`, 160 u), so
+  the band holds the built terrain.
+- **Lava by theme**: the interior lava patch is drawn only when the plan's element is lava or its
+  Purpose is `lava_forge` (`wants_lava`).
+- **The area read once** ([`outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py) `area_world`): the World `outdoor_dungeon_spec` builds rides
+  beside the spec, and every later step (the plan, `tunnel_doors`, `sidecar_block`) reads it; a spec
+  read from JSON makes its World once from its payload.
+- **The host hill** is sized before the dungeon is laid in (`host_for`): the footprint the
+  dungeon needs is `interior_side` = 2.5 × √rooms medium room sides of the race; the hill region
+  is that plus 48 u each side and at least 1.8 times it (`matrix.host_hill`), never under the
+  default hill; the zone grows by what the hill's reach grew (`host_zone_size`).
+- **The dungeon** is laid out inside an Envelope ([`envelope.py`](../../../generators/envelope.py): the hill's footprint, a floor limit, the
+  surface less a Rock_Cover); rooms go only down from the Tunnel's Level. `plan_dungeon` lays each
+  layout out again moved toward the way in (`toward_approach`, `toward_envelope`), as far as the
+  Rock_Cover over every room holds, and keeps the farthest move with as many rooms; Entrance
+  candidates take the shortest Tunnel, then the least digging. A stacked tall race's floor limit is
+  deep enough for its stack under the footprint's approach edge (`stack_depth`). The hill never moves.
+- **The way in**: on about 1 seed in 3 (`SCARP_SHARE` = 46/131) the host hill carries a scarp, a
+  frozen ~110 u face over a level foot on the approach side, and the dungeon cuts a **cliff
+  opening** into it (`KIND_CLIFF`: height over width 0.48–4.43, p50 1.65; the Apron digs at most
+  1 u). Otherwise a **Mouth** (`KIND_MOUTH`): the Tunnel at the race's corridor width flaring at
+  most 45° to a drawn width (48 u default, 32–96 u) and rising to a drawn height over width
+  (0.25–1.97, p50 0.61); one that doesn't fit is tried 0.8 narrower, then one cell wide. The map's
+  "Way in" layer marks it.
 - **Sites** ([`generators/sites/`](../../../generators/sites), [`rules/sites/`](../../../rules/sites)): the World posts point `site` Sockets on good
   ground in Groups (a per-biome `groups` block; for plains, a Clark–Evans clustering ratio of 0.50–0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind
-  by biome and Inhabitant weights (human, orc, gnoll, centaur), then stands it on the next fitting
-  point in Group order. 11 Structure kinds; camp, hut, farmstead, watchtower, shrine, ruin recipes.
+  by biome and Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next
+  drawn uniformly from those left (`placement.py`), a Group starting only on ground still clear.
+  11 Structure kinds; camp, hut, farmstead, watchtower, shrine, ruin recipes.
+- **No ground cut off**: the area's cliff band is laid whole, or a cell at a time when whole it would
+  strand playable ground from the Spawn (see P-2's design, "Landscapes").
 
 ## Quality ([`generators/quality.py`](../../../generators/quality.py))
 
