@@ -33,6 +33,11 @@ Binary layout (little-endian, packed):
     float   scale
     [version > 1: uint32 unk_count; unk_count × uint32 unknown data]
 
+  We WRITE version 1, as every stock RoF2 .eqg checked does. A version 2 file
+  with unk_count 0 loads (the terrain draws) but the RoF2 client shows none of
+  its objects, and it crashed the client once (2026-11-28, local EQEmu server).
+  The reader still takes version 2.
+
   regions[region_count]:
     uint32  loc              name offset (prefix encodes type — see below)
     float   center_x/y/z    center of the region AABB
@@ -70,7 +75,7 @@ from typing import List, Optional, Tuple
 # ---------------------------------------------------------------------------
 
 ZON_MAGIC   = b"EQGZ"
-ZON_VERSION = 2
+ZON_VERSION = 1   # what we write; see the module docstring
 
 # Region type name prefixes
 REGION_WATER    = "AWT"
@@ -301,8 +306,8 @@ class ZonFile:
                 obj.yaw, obj.pitch, obj.roll,
                 obj.scale,
             )
-            # version 2: unk_count = 0
-            out += struct.pack("<I", 0)
+            if ZON_VERSION > 1:
+                out += struct.pack("<I", 0)     # unk_count
 
         # Regions
         for reg in self.regions:

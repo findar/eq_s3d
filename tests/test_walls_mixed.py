@@ -13,7 +13,9 @@ from generators.wall_styles import WALLS_DIR, load_style, load_styles, style_for
 from tests.conftest import gated_attempts, gated_key
 
 #: A plan naming a style, in master's bytes before finish chose a room's style, footer aside.
-NAMED = {"rough": "0b7875b29b5e075954c0d094da882995f1841b1e02299bf56806a3fa1bc9747f", "hewn": "d0f29b92139b4ca9a15dfc13e54a9f735a05cd14d033da38471d916c3ed60d9e", "built": "b47699190e817cf8e1f727aa409a3ce7eded97a3ea8081778f10b64513c29af5"}
+# Recaptured once, deliberately, on 2026-11-28: the .zon is written as version 1
+# (core/zon.py), which the RoF2 client needs to show objects.
+NAMED = {"rough": "edac267364e6264ec2d8bb32ae692f4d1e6abd5def1f9fc327e7647be39d6571", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "1a8ece79123a689f99268cb1b1e16414b93f968aa3e95cf4e0561982aa7e4a02"}
 
 
 def _plan(**fields):

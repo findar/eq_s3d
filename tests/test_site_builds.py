@@ -23,14 +23,16 @@ import generators.wilderness.build as wb
 # .eqg[:-4] sha256 of master before task 7 (step 9), with the default trees.
 # A Sites ``none`` build must still give exactly these (Req 4.4, 9.2). All three recaptured by
 # step 35 task 2 (the lava patch is drawn only for a lava theme).
+# Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
+# written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 STEP9 = {
-    ("wild", 1955208177): "931c6f030cbfe6b7d84e82a1023a3dffb0e6426636812a9997f0524c4194668c",
-    ("wild", 31337): "682474b5adb2aa0b827ef16eef193ca5939ee180d978012822f820790e682c26",
+    ("wild", 1955208177): "c4518e00f32761be354e5b13ba854c312fee4578521ac6addeac39b90a6745f9",
+    ("wild", 31337): "74367fa1ba966da6e68be447c708e77eddf7a368554312191ec99449e6046698",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
     # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel).
-    ("od", 3): "ccf0a0709ec19f7ff388dee3aa2e3e5d141f910cd81c778176258802fcc1cd1f",
+    ("od", 3): "fbc949893522376257c5c55b2076a5f896d6d5ef8e6168d796583e08e7d8d6f2",
 }
 
 
@@ -40,14 +42,14 @@ STEP9 = {
 # on the World's points) and task 16 (the kind first, then the point). All three recaptured by
 # step 35 task 2 (the lava patch is drawn only for a lava theme).
 STEP10 = {
-    ("wild", 1955208177, "normal"): "7dad4c0a8a132f4323b63f02faff72597951b086419329255291f4e6198d6898",
-    ("wild", 31337, "dense"): "e9ed3ebe8fcce69ed1203c4c1ba4f1fb48d7729a434e7886555675fc6bcd714d",
+    ("wild", 1955208177, "normal"): "9587ce1bb49e15453167cee0a5352edea4923dacce95217ca940c2b11befa8c1",
+    ("wild", 31337, "dense"): "6c90c47596daa84ef4213947ecaaa63b074e3f853cd0c6111aabcb8e86c91269",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
     # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts, the Group order uniform, whole Groups), and by step 35 task 13
     # (the layout toward the approach, the shortest Tunnel).
-    ("od", 1001, "dense"): "77daf9bcb3b7f92a2d8b99d02d37eb0243fa98cad4260f4481fc1f1314f13aaf",
+    ("od", 1001, "dense"): "b2606e9611fe90c5b9a7604d41cfd22baf049616694aa944de66d1686306786a",
 }
 
 

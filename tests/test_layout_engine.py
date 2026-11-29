@@ -41,29 +41,31 @@ def _spec_hash(spec) -> str:
 # default: these goldens pin the classic engine. Every room-graph golden
 # (not wilderness) was recaptured once, deliberately, by verticality step 7
 # task 17: rooms and corridors moved to stock scale for their race.
+# Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
+# written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "547ceb208d39eb3e7a947775307c4e21ca6fb0aa8b78bfd57badd8d9d2855ae9",
-        "7200816d4f9ae2bc673a6da3e80dcba97686808f6c062f796618d6acdacf72a4"),
+        "eeecff13d1fdd0bcabd663e5fd7e99b8db5c6025f5bb2e5f77dae1c0e830405b"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "4397f34e2dd6eb89682b9755dfee02a84355162b9c54c24c0f814e6f3c680b12"),
+        "44201405c653514f623db639ada9e5074dc55161905806b0f8d02bca5ed8b1c1"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "1476e3cd5cd67f00878c235f1a7586b5d03656a6c80edfdf79fb1489cebaf2ad",
-        "1793b59d3b3522182e51d99c1ebc99e31e7c1c87f45e7391af4c7caa6c3e25c1"),
+        "b9f0bac795a4de6c5f054a54e11b084f0f8e4f7ae1f828af3ae6cc275e8d4acb"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "ef1fb7f01756116367490ffad5c8e4f6c7194f2affbeab3b3ec5348d6a72f3fd",
-        "c80ad210ae2ed20442e7ebbcee412521496e124d7954003ac8b1e421171f0c8c"),
+        "86d3146dc7b2089e2fcedff32394688ec0dbc0e10e2d200d34619719001d58ff"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -75,7 +77,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "64ee693703c18d0f8a2fc87271c97162e7b9ab2bdc31c467f7137bc60236f1eb"),
+        "87e4a77d0e2e1f5befbfc8b9239fb50147c4b4ebc5c5f2a10d9f18cfc433098b"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -93,7 +95,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "86a6d1bfa5909517ffdbf03d85abb8ca894c12ecc96d120b5485f11488ae0e32",
-        "27057d0e6b6bdd86c65db5a14fa02fd9b109f29ac7546890dc0b4dbed34bed65"),
+        "b9f927100cf3646c5ae454a65c9d462e9acf22bd460b866ebf3074f9b3deea33"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -101,8 +103,8 @@ _GOLDENS = {
 # once, deliberately, for exactly the labels with locks. Builds with no Gates
 # don't move.
 WITH_INSTALL = {
-    "temple_locks": "6642a351b56a4d0e433b9c2d4a44fcb9f969823625f51a7a9e71721c8ed8b21f",
-    "outdoor_dungeon": "acc81d85834f68c5d260f772c5e69358e69c1bf410773956e63b588fb4d933f7",
+    "temple_locks": "f3254d6254e49dd57af55bba80b21652719ea8b8ccd53611e3080d5fd2602fad",
+    "outdoor_dungeon": "f9505f23edfa33641f4b64578e1d1706eaf6bd3cb2068f20340edaccf0a3042a",
 }
 
 

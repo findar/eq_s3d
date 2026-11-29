@@ -36,9 +36,11 @@ EQ = eq_path_from_env()
 needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
 #: A build with Locks 2, and its bytes with no Door model (``temple_locks`` before task 5).
+# Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
+# written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "1793b59d3b3522182e51d99c1ebc99e31e7c1c87f45e7391af4c7caa6c3e25c1")
+         "b9f0bac795a4de6c5f054a54e11b084f0f8e4f7ae1f828af3ae6cc275e8d4acb")
 
 
 def _gated_spec(name="door"):

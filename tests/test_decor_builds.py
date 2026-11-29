@@ -51,8 +51,10 @@ DECORATED = {
 #: Recaptured by winding-routes task 5: two floor POIs keep a body's radius off the outline
 #: walls, and their Dressing follows them. Recaptured by random placement task 12: a shaped
 #: room's Spine runs from each door to its Core's edge, so Features leave that way clear.
+# Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
+# written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "10b8625c8900eac6706da82b5a2dfda16e5ea344504e99efbecefdc760a1cb13")
+        "e29b7ae550450766af4d21330133893c847ee619e0819d33589063b1f77a2ef6")
 
 
 def _spec(fields, seed, decor, name="dec"):
