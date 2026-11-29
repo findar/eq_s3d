@@ -237,8 +237,12 @@ def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel
     the bowl judges the Sites' Props, which the decor seed places too.
     """
     if is_outdoor_dungeon(spec):
-        return outdoor_dungeon_report(eqg_path, spec, agent,
-                                      rooms=_room_gate(eqg_path, spec, agent, reuse))
+        # The TER is read and parsed once, for the room gate and the bowl (step 35 task 14).
+        arc = PfsArchive.from_file(eqg_path)
+        data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
+        ter = TerFile.from_bytes(data, name=zone_name)
+        rooms = _room_gate(eqg_path, spec, agent, reuse, arc=arc, ter=ter)
+        return outdoor_dungeon_report(eqg_path, spec, agent, rooms=rooms, ter=ter)
     if spec.wilderness is not None:
         from generators.wilderness.build import bowl_report
         data, name = ter_bytes_from_eqg(eqg_path)
@@ -247,19 +251,23 @@ def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel
 
 
 def _room_gate(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
-               reuse: bool) -> TraversalReport:
+               reuse: bool, *, arc: Optional[PfsArchive] = None,
+               ter: Optional[TerFile] = None) -> TraversalReport:
     """``validate(eqg_path, spec=spec, agent=agent, check_corridors=True)``, as its two parts
     (``shell_report`` then ``report_with_props``): the same verdict either way. With
     ``reuse`` the shell kept for this TER (``generators.rebuild.SHELLS``) stands in for the
     first part; with none kept it is made and kept for next time. The report's ``shell``
-    carries its cache key, so an accepted build can keep it (:func:`_keep_shell`)."""
-    arc = PfsArchive.from_file(eqg_path)          # read once, for the TER and the ZON
+    carries its cache key, so an accepted build can keep it (:func:`_keep_shell`). ``arc``
+    and ``ter``: the archive and its TER parsed, when the caller has read them."""
+    if arc is None:
+        arc = PfsArchive.from_file(eqg_path)      # read once, for the TER and the ZON
     data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
     key = SHELLS.key(data, spec, agent)
     shell = SHELLS.shell(key) if reuse else None
     if shell is None:
-        shell = shell_report(TerFile.from_bytes(data, name=zone_name), spec, agent, True,
-                             zone_name=zone_name)
+        if ter is None:
+            ter = TerFile.from_bytes(data, name=zone_name)
+        shell = shell_report(ter, spec, agent, True, zone_name=zone_name)
         shell.key = key
         if reuse:
             SHELLS.keep_shell(key, shell)

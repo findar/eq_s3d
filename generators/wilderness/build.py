@@ -304,7 +304,7 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> Ter
 def bowl_report(spec: ZoneSpec, ter: TerFile,
                 agent: Optional[AgentModel] = None, *,
                 zon=None, models: Optional[Mapping[str, TerFile]] = None,
-                pois=None) -> TraversalReport:
+                pois=None, surface=None) -> TraversalReport:
     """Run the bowl gate on a built wilderness TER, phrased as a
     ``TraversalReport`` so the pipeline's retry, logging and CLI output work
     unchanged: the whole bowl is one "room" that passes or fails.
@@ -315,10 +315,12 @@ def bowl_report(spec: ZoneSpec, ter: TerFile,
     instead (a hand-built zone, or one read back from an archive); ``pois``
     (``footprints.POI`` items) are the points that must stand on reached
     ground. With no ``zon`` the gate judges what the builder ships, trees and
-    Sites, and (``pois`` None) every Site's POIs."""
+    Sites, and (``pois`` None) every Site's POIs. ``surface`` is a walk surface already
+    built on ``ter`` for ``agent`` (an outdoor dungeon's room gate), else one is built."""
     agent = agent or AgentModel()
     land = landscape_for(spec)
-    res = check_bowl(land.bowl, land.synth, land.matrix, agent=agent, ter=ter)
+    res = check_bowl(land.bowl, land.synth, land.matrix, agent=agent, ter=ter,
+                     surface=surface)
     # The Footprint checks below read the same flood on the same TER: hand it on, so the
     # walk surface (pure Python per triangle, growing with the area) is built once.
     flood = (res.surface, res.reached)

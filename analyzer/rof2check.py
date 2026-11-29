@@ -731,7 +731,10 @@ def check_eqg(eqg_path: Path, spec: ZoneSpec, *,
             _wrap("ter_roundtrip",
                   lambda: _check_roundtrip(
                       "ter_roundtrip", ter_entry.data,
-                      lambda b: TerFile.from_bytes(b, name=build), ter_name))
+                      # The parse above is of these same bytes (step 35 task 14:
+                      # a giant zone's TER takes most of a second to parse).
+                      lambda b: ter_obj if ter_obj is not None
+                      else TerFile.from_bytes(b, name=build), ter_name))
         )
 
     # --- zon_roundtrip (depends on the ZON entry) -------------------------

@@ -769,6 +769,37 @@ def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float) -> np.n
     return (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
 
 
+def _sorted_unique(a: np.ndarray) -> np.ndarray:
+    """``np.unique(a)`` for a 1-D int array, by a sort (numpy 2's hashed unique was the
+    slower one here)."""
+    s = np.sort(a)
+    return s[np.r_[True, s[1:] != s[:-1]]] if len(s) else s
+
+
+def _first_index(a: np.ndarray) -> np.ndarray:
+    """The index of each distinct value's first occurrence in ``a`` (in value order)."""
+    order = np.argsort(a, kind="stable")
+    s = a[order]
+    return order[np.r_[True, s[1:] != s[:-1]]] if len(s) else order
+
+
+def _first_seen_rank(a: np.ndarray) -> np.ndarray:
+    """Per element of ``a``, the rank of its value by first occurrence: the first value
+    met is 0, the next new one 1, and so on (a dict's insertion order, as numbers)."""
+    if not len(a):
+        return np.zeros(0, np.int64)
+    order = np.argsort(a, kind="stable")
+    s = a[order]
+    new = np.r_[True, s[1:] != s[:-1]]
+    label = np.cumsum(new) - 1                    # value's label in sorted order
+    first = order[new]                            # each value's first index
+    rank = np.empty(len(first), np.int64)
+    rank[np.argsort(first, kind="stable")] = np.arange(len(first), dtype=np.int64)
+    out = np.empty(len(a), np.int64)
+    out[order] = rank[label]
+    return out
+
+
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True) -> WalkSurface:
@@ -867,13 +898,6 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
             rank[rx] += 1
 
     # 1) Shared-vertex adjacency (cheap, exact mesh connectivity).
-    vert_to_faces: Dict[int, List[int]] = {}
-    for fi in std_idx:
-        for vi in faces[fi]:
-            vert_to_faces.setdefault(int(vi), []).append(int(fi))
-
-    adjacency: Dict[int, set] = {int(fi): set() for fi in std_idx}
-
     # Two faces that share a mesh vertex (same index) meet EXACTLY at that
     # vertex in 3D -- they already agree in Z there (it is one point), so the
     # step across that seam is zero and they are walkably connected. This is the
@@ -882,22 +906,34 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # cut a legitimately-welded pair of standable faces. We keep this pass as the
     # exact mesh-connectivity backbone and drop the centroid test. Union as we go
     # so the seam pass can see the weld components already formed here.
-    for vi, flist in vert_to_faces.items():
-        f0 = flist[0]
-        for k in range(1, len(flist)):
-            fk = flist[k]
-            adjacency[f0].add(fk)
-            adjacency[fk].add(f0)
-            # The star edges f0--fk above plus the all-pairs edges below are the
-            # same undirected edge set the reference records (a vertex's faces
-            # are a clique); recording the clique keeps the stored adjacency
-            # byte-identical to the reference. The union only needs the star.
-            _union(pos_of[f0], pos_of[fk])
-        for i in range(len(flist)):
-            for j in range(i + 1, len(flist)):
-                fi, fj = flist[i], flist[j]
-                adjacency[fi].add(fj)
-                adjacency[fj].add(fi)
+    #
+    # A vertex's standable faces are a clique (every pair recorded), drawn with
+    # numpy (step 35 task 14: the per-face dict and set building was most of a
+    # giant zone's walk surface). The vertices run in the order a walk over
+    # ``std_idx`` and each face's three corners first meets them, each one's
+    # faces in that same order, and the union takes each vertex's star (its first
+    # face to each other) in that order, as the per-vertex loop did: the same
+    # union-find, so the same weld roots and component labels.
+    ent_v = faces[std_idx].ravel()                       # (3S,) vertex per corner
+    ent_f = np.repeat(std_idx, 3)                         # its face
+    ent_p = np.repeat(np.arange(S, dtype=np.int64), 3)    # the face's position
+    group = _first_seen_rank(ent_v)                       # vertex's meeting order
+    order = np.argsort(group, kind="stable")
+    g_sorted = group[order]
+    g_start = np.searchsorted(g_sorted, g_sorted, side="left")
+    g_size = np.searchsorted(g_sorted, g_sorted, side="right") - g_start
+    f_sorted = ent_f[order]
+    p_sorted = ent_p[order]
+    star = np.nonzero(np.arange(len(order)) != g_start)[0]
+    for a_pos, b_pos in zip(p_sorted[g_start[star]].tolist(), p_sorted[star].tolist()):
+        _union(a_pos, b_pos)
+    # Every ordered pair of corners in one vertex's group, but a corner with itself.
+    k = np.arange(int(g_size.sum()), dtype=np.int64) - np.repeat(np.cumsum(g_size) - g_size, g_size)
+    src = np.repeat(np.arange(len(order), dtype=np.int64), g_size)
+    dst = np.repeat(g_start, g_size) + k
+    mate = src != dst
+    n_faces = np.int64(len(faces))
+    vkeys = _sorted_unique(f_sorted[src[mate]] * n_faces + f_sorted[dst[mate]])
 
     # 2) Footprint-contact adjacency across mesh seams (corridor->room joins
     #    where vertices don't coincide). Spatial hash on XY to keep it O(F).
@@ -947,61 +983,66 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
         seam_pos = np.nonzero(touches[inv])[0].astype(np.int64)
     seam_faces = std_idx[seam_pos] if len(seam_pos) else np.zeros(0, np.int64)
 
+    # The seam faces on a grid of ``cell``: each face in every cell its box (+/- eps)
+    # covers. The cells run in the order a walk over ``seam_faces`` first meets
+    # them (each face's cells x-major), each cell's faces in that walk's order.
+    # The pairs the seam pass may test are each such cell's pairs (i < j), cell by
+    # cell: a pair counts at its first meeting only, and a pair inside one weld
+    # component never (it is same-component now and always, so redundant); so a
+    # cell whose faces all share one weld component gives none (design: "skip the
+    # per-cell pair loop for cells holding one component"). A pair whose faces
+    # share a vertex is joined already, and one whose XY boxes aren't within eps
+    # can't touch. All drawn with numpy (step 35 task 14: on an outdoor dungeon the
+    # terrain's weld component touches the rooms', so every terrain face fed a
+    # per-cell Python loop); the same candidates in the same order.
     cell = max(eps * 4.0, 16.0)
-    grid: Dict[Tuple[int, int], List[int]] = {}
-
-    if len(seam_faces):
-        # Vectorised cell ranges per face: floor((bbox +/- eps) / cell).
-        lo_all = (fxy_min[seam_faces] - eps) / cell
-        hi_all = (fxy_max[seam_faces] + eps) / cell
-        c_lo = np.floor(lo_all).astype(np.int64)   # (n, 2)
-        c_hi = np.floor(hi_all).astype(np.int64)   # (n, 2)
-        for n, fi in enumerate(seam_faces):
-            fi_i = int(fi)
-            for cx in range(c_lo[n, 0], c_hi[n, 0] + 1):
-                for cy in range(c_lo[n, 1], c_hi[n, 1] + 1):
-                    grid.setdefault((cx, cy), []).append(fi_i)
-
-    def _bbox_near(fi: int, fj: int) -> bool:
-        # Cheap reject before the exact test: XY bounding boxes within eps.
-        return (fxy_min[fi, 0] - eps <= fxy_max[fj, 0] and
-                fxy_max[fi, 0] + eps >= fxy_min[fj, 0] and
-                fxy_min[fi, 1] - eps <= fxy_max[fj, 1] and
-                fxy_max[fi, 1] + eps >= fxy_min[fj, 1])
-
-    # The pairs the seam pass may test, in the order the cells are walked. A pair
-    # counts at its first meeting only (``seen``), and a pair inside one weld
-    # component never (it is same-component now and always, so redundant).
-    seen_pairs: set = set()
     cand_i: List[int] = []
     cand_j: List[int] = []
-    for key, flist in grid.items():
-        if len(flist) < 2:
-            # A cell holding a single face can produce no pair; skip it.
-            continue
-        # Skip a cell whose faces all share one weld component: every in-cell
-        # pair is same-component (redundant) and would be skipped below anyway,
-        # so the per-cell pair loop produces no edge. (Design: "skip the
-        # per-cell pair loop for cells holding one component.")
-        roots_here = [int(weld_root[pos_of[f]]) for f in flist]
-        if len(set(roots_here)) == 1:
-            continue
-        for i in range(len(flist)):
-            fi, ri = flist[i], roots_here[i]
-            for j in range(i + 1, len(flist)):
-                if roots_here[j] == ri:
-                    continue
-                fj = flist[j]
-                if fj in adjacency[fi]:
-                    continue
-                pk = (fi, fj) if fi < fj else (fj, fi)
-                if pk in seen_pairs:
-                    continue
-                seen_pairs.add(pk)
-                if not _bbox_near(fi, fj):
-                    continue
-                cand_i.append(fi)
-                cand_j.append(fj)
+    if len(seam_faces):
+        c_lo = np.floor((fxy_min[seam_faces] - eps) / cell).astype(np.int64)   # (n, 2)
+        c_hi = np.floor((fxy_max[seam_faces] + eps) / cell).astype(np.int64)   # (n, 2)
+        nx_c = c_hi[:, 0] - c_lo[:, 0] + 1
+        ny_c = c_hi[:, 1] - c_lo[:, 1] + 1
+        cnt = nx_c * ny_c
+        ent = np.repeat(np.arange(len(seam_faces), dtype=np.int64), cnt)
+        kk = np.arange(int(cnt.sum()), dtype=np.int64) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        cx = c_lo[ent, 0] + kk // ny_c[ent]
+        cy = c_lo[ent, 1] + kk % ny_c[ent]
+        base_y = int(cy.min())
+        cid = (cx - int(cx.min())) * np.int64(int(cy.max()) - base_y + 1) + (cy - base_y)
+        order = np.argsort(_first_seen_rank(cid), kind="stable")
+        ent = ent[order]
+        cid = cid[order]
+        pos_arr = np.full(len(faces), -1, np.int64)
+        pos_arr[std_idx] = np.arange(S, dtype=np.int64)
+        face_s = seam_faces[ent]
+        root_s = weld_root[pos_arr[face_s]]
+        starts = np.nonzero(np.r_[True, cid[1:] != cid[:-1]])[0]
+        mixed = (np.minimum.reduceat(root_s, starts) != np.maximum.reduceat(root_s, starts))
+        size = np.diff(np.r_[starts, len(cid)])
+        keep = np.repeat(mixed, size)
+        g_end = np.repeat(starts + size, size)[keep]
+        p = np.nonzero(keep)[0]
+        later = g_end - p - 1                          # the cell's faces after p
+        src = np.repeat(p, later)
+        dst = src + 1 + (np.arange(int(later.sum()), dtype=np.int64)
+                         - np.repeat(np.cumsum(later) - later, later))
+        fi_a, fj_a = face_s[src], face_s[dst]
+        ok = root_s[src] != root_s[dst]
+        vk = fi_a * n_faces + fj_a
+        at = np.minimum(np.searchsorted(vkeys, vk), max(len(vkeys) - 1, 0))
+        if len(vkeys):
+            ok &= vkeys[at] != vk
+        sel = np.nonzero(ok)[0]
+        pk = np.minimum(fi_a[sel], fj_a[sel]) * n_faces + np.maximum(fi_a[sel], fj_a[sel])
+        sel = sel[np.sort(_first_index(pk))]
+        fi_a, fj_a = fi_a[sel], fj_a[sel]
+        near = ((fxy_min[fi_a, 0] - eps <= fxy_max[fj_a, 0])
+                & (fxy_max[fi_a, 0] + eps >= fxy_min[fj_a, 0])
+                & (fxy_min[fi_a, 1] - eps <= fxy_max[fj_a, 1])
+                & (fxy_max[fi_a, 1] + eps >= fxy_min[fj_a, 1]))
+        cand_i = fi_a[near].tolist()
+        cand_j = fj_a[near].tolist()
 
     # True XY contact, and floors agreeing in height WHERE they touch (not at
     # centroids), for every candidate at once; then the pairs are replayed in
@@ -1010,17 +1051,27 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # dropped it before its contact test. Components, and the edges recorded,
     # are the per-pair loop's.
     joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up)
+    seam_keys: List[int] = []
     for fi, fj, ok in zip(cand_i, cand_j, joins.tolist()):
         if not ok:
             continue
         pi, pj = pos_of[fi], pos_of[fj]
         if _find(pi) == _find(pj):
             continue
-        adjacency[fi].add(fj)
-        adjacency[fj].add(fi)
+        seam_keys.append(fi * int(n_faces) + fj)
+        seam_keys.append(fj * int(n_faces) + fi)
         _union(pi, pj)
 
-    adjacency_lists = {k: sorted(v) for k, v in adjacency.items()}
+    # Each standable face's neighbours, shared-vertex and seam, sorted, in
+    # ``std_idx`` order (every one keyed, with or without a neighbour).
+    keys = vkeys
+    if seam_keys:
+        keys = _sorted_unique(np.concatenate([vkeys, np.asarray(seam_keys, np.int64)]))
+    nb_src, nb_dst = keys // n_faces, keys % n_faces
+    lo = np.searchsorted(nb_src, std_idx, side="left").tolist()
+    hi = np.searchsorted(nb_src, std_idx, side="right").tolist()
+    nb_dst = nb_dst.tolist()
+    adjacency_lists = {f: nb_dst[a:b] for f, a, b in zip(std_idx.tolist(), lo, hi)}
 
     # Component root per standable face (a face index), -1 elsewhere. Resolve to
     # the representative face id so callers can group faces by component without
@@ -1071,7 +1122,16 @@ def _nearest_standable_face(surf: WalkSurface, point: np.ndarray,
     # interpolated surface Z at the point is closest to the safe point's Z.
     containing: List[int] = []
     containing_z: List[float] = []
-    for fi in std_idx:
+    # Only a face whose XY box holds the point (with a margin far past the test's
+    # tolerance) can hold it: the exact test runs on those, in face order (step 35
+    # task 14: it ran on every standable face, a Python call each).
+    T = surf.verts[surf.faces[std_idx]]
+    margin = 1e-3
+    boxed = ((T[:, :, 0].min(axis=1) - margin <= point[0])
+             & (T[:, :, 0].max(axis=1) + margin >= point[0])
+             & (T[:, :, 1].min(axis=1) - margin <= point[1])
+             & (T[:, :, 1].max(axis=1) + margin >= point[1]))
+    for fi in std_idx[boxed]:
         tri = surf.verts[surf.faces[fi]]
         if _point_in_tri_xy(point[0], point[1], tri):
             containing.append(int(fi))
