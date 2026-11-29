@@ -257,6 +257,52 @@ def _candidate_edges(V: np.ndarray, F: np.ndarray, region: np.ndarray):
 # Step 3: exact interval coverage
 # ---------------------------------------------------------------------------
 
+#: Cell of the XY bin that finds the boxes that may overlap (u). Any size gives the same
+#: pairs; this one keeps both the cells per box and the boxes per cell few.
+PAIR_CELL = 32.0
+
+
+def _cell_pairs(amin: np.ndarray, amax: np.ndarray, bmin: np.ndarray, bmax: np.ndarray,
+                cell: float = PAIR_CELL) -> Tuple[np.ndarray, np.ndarray]:
+    """Every ``(i, j)`` whose XY boxes ``a[i]`` and ``b[j]`` share a ``cell`` bin, sorted by
+    ``i`` then ``j``, each once: a superset of the pairs whose closed boxes overlap (two
+    boxes that overlap on an axis cover a common bin on it). The callers apply their own
+    exact test to these, so they keep the pairs, in the order, that the test over every
+    pair kept (step 35 task 14: it was every edge against every triangle)."""
+    none = np.zeros(0, np.int64)
+    if len(amin) == 0 or len(bmin) == 0:
+        return none, none
+    amin, amax = amin[:, :2], amax[:, :2]
+    bmin, bmax = bmin[:, :2], bmax[:, :2]
+    base = np.floor(np.minimum(amin.min(axis=0), bmin.min(axis=0)) / cell).astype(np.int64)
+    top = np.floor(np.maximum(amax.max(axis=0), bmax.max(axis=0)) / cell).astype(np.int64)
+    width = int(top[1] - base[1] + 1)
+
+    def binned(mn, mx):
+        c0 = np.floor(mn / cell).astype(np.int64) - base
+        c1 = np.floor(mx / cell).astype(np.int64) - base
+        nx = c1[:, 0] - c0[:, 0] + 1
+        ny = c1[:, 1] - c0[:, 1] + 1
+        cnt = nx * ny
+        idx = np.repeat(np.arange(len(mn), dtype=np.int64), cnt)
+        k = np.arange(int(cnt.sum()), dtype=np.int64) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        return idx, (c0[idx, 0] + k // ny[idx]) * width + (c0[idx, 1] + k % ny[idx])
+
+    ai, ac = binned(amin, amax)
+    bi, bc = binned(bmin, bmax)
+    order = np.argsort(bc, kind="stable")
+    sbc = bc[order]
+    s = np.searchsorted(sbc, ac, side="left")
+    m = np.searchsorted(sbc, ac, side="right") - s
+    if int(m.sum()) == 0:
+        return none, none
+    pa = np.repeat(ai, m)
+    off = np.arange(int(m.sum()), dtype=np.int64) - np.repeat(np.cumsum(m) - m, m)
+    pb = bi[order[np.repeat(s, m) + off]]
+    key = np.unique(pa * np.int64(len(bmin)) + pb)
+    return key // len(bmin), key % len(bmin)
+
+
 def _lex_less_rows(P: np.ndarray, Q: np.ndarray) -> np.ndarray:
     return ((P[:, 0] < Q[:, 0])
             | ((P[:, 0] == Q[:, 0]) & (P[:, 1] < Q[:, 1]))
@@ -337,18 +383,12 @@ def _boundary_pieces(V, F, region, step) -> List[Tuple[np.ndarray, np.ndarray]]:
     pmin = np.minimum(P0, P1) - 1e-9
     pmax = np.maximum(P0, P1) + 1e-9
 
-    pairs_e: List[np.ndarray] = []
-    pairs_g: List[np.ndarray] = []
-    chunk = max(1, 4_000_000 // max(1, len(R)))
-    for s in range(0, len(A), chunk):
-        e = slice(s, s + chunk)
-        hit = ((gmin[None, :, 0] <= pmax[e, None, 0]) & (gmax[None, :, 0] >= pmin[e, None, 0])
-               & (gmin[None, :, 1] <= pmax[e, None, 1]) & (gmax[None, :, 1] >= pmin[e, None, 1]))
-        ii, gg = np.nonzero(hit)
-        pairs_e.append(ii + s)
-        pairs_g.append(gg)
-    pe = np.concatenate(pairs_e)
-    pg = np.concatenate(pairs_g)
+    # The (edge, triangle) pairs whose boxes overlap, edge then triangle in order: from
+    # the pairs that share a bin, not every edge against every triangle.
+    pe, pg = _cell_pairs(pmin, pmax, gmin, gmax)
+    hit = ((gmin[pg, 0] <= pmax[pe, 0]) & (gmax[pg, 0] >= pmin[pe, 0])
+           & (gmin[pg, 1] <= pmax[pe, 1]) & (gmax[pg, 1] >= pmin[pe, 1]))
+    pe, pg = pe[hit], pg[hit]
     own = R[pg] == ef[pe]
     pe, pg = pe[~own], pg[~own]
     lo, hi = _coverage_intervals(A[pe], B[pe], out[pe], Tg_all[pg], step)
@@ -479,22 +519,30 @@ def _classify(pieces, V, F, nonfloor):
     has an edge collinear with it (within WELD), overlapping it, and a vertex
     more than WELD above it; ``ledge`` elsewhere."""
     NF = np.nonzero(nonfloor)[0]
-    if len(NF):
+    if len(NF) and pieces:
         T = V[F[NF]]
         EA = T[:, [0, 1, 2]].reshape(-1, 3)
         EB = T[:, [1, 2, 0]].reshape(-1, 3)
         top = np.repeat(T[:, :, 2].max(axis=1), 3)
         emin = np.minimum(EA, EB) - WELD
         emax = np.maximum(EA, EB) + WELD
+        # Each piece's near edges, the test below over every edge (step 35 task 14): only
+        # the edges that share an XY bin with the piece can pass it, in edge order.
+        PP = np.array([P for P, _Q in pieces])
+        QQ = np.array([Q for _P, Q in pieces])
+        PMIN, PMAX = np.minimum(PP, QQ), np.maximum(PP, QQ)
+        pk, ek = _cell_pairs(PMIN, PMAX, emin, emax)
+        hit = (np.all(emin[ek] <= PMAX[pk], axis=1) & np.all(emax[ek] >= PMIN[pk], axis=1)
+               & (top[ek] > np.maximum(PP[pk, 2], QQ[pk, 2]) + WELD))
+        pk, ek = pk[hit], ek[hit]
+        starts = np.searchsorted(pk, np.arange(len(pieces)), side="left")
+        ends = np.searchsorted(pk, np.arange(len(pieces)), side="right")
     out = []
-    for P, Q in pieces:
+    for i, (P, Q) in enumerate(pieces):
         L = float(np.linalg.norm(Q - P))
         walls: List[Tuple[float, float]] = []
         if len(NF):
-            pmin = np.minimum(P, Q)
-            pmax = np.maximum(P, Q)
-            near = np.nonzero(np.all(emin <= pmax, axis=1) & np.all(emax >= pmin, axis=1)
-                              & (top > max(P[2], Q[2]) + WELD))[0]
+            near = ek[starts[i]:ends[i]]
             if len(near):
                 d = (Q - P) / L
                 ra = EA[near] - P
@@ -592,7 +640,7 @@ def _stack_intervals(tris: np.ndarray) -> np.ndarray:
     fi = np.repeat(np.arange(len(tris)), cnt)
     k = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt)
     cells = np.stack([cmin[fi, 0] + k // ny[fi], cmin[fi, 1] + k % ny[fi]], axis=1)
-    cells = np.unique(cells, axis=0)
+    cells = _unique_rows_int(cells)
     centres = (cells + 0.5) * BAND_CELL
     centres = np.concatenate([centres, np.zeros((len(centres), 1))], axis=1)
     pi, ti, z = _points_in_tris(centres, tris)
@@ -616,7 +664,29 @@ def _stack_intervals(tris: np.ndarray) -> np.ndarray:
     jj = np.where(ok, j, 0)
     ok &= pi[jj] == pi
     iv = np.stack([z[ok], z[jj[ok]]], axis=1)
-    return np.unique(iv, axis=0) if len(iv) else np.zeros((0, 2))
+    return _unique_rows_float(iv) if len(iv) else np.zeros((0, 2))
+
+
+def _unique_rows_int(rows: np.ndarray) -> np.ndarray:
+    """``np.unique(rows, axis=0)`` for (n, 2) integer rows, through one 1-D key: the same
+    rows in the same (lexicographic) order, without the structured sort that cost seconds
+    on a giant zone's map (step 35 task 14)."""
+    if len(rows) == 0:
+        return rows.reshape(0, 2)
+    lo = rows.min(axis=0)
+    span = int(rows[:, 1].max() - lo[1] + 1)
+    key = np.unique((rows[:, 0] - lo[0]) * span + (rows[:, 1] - lo[1]))
+    return np.stack([key // span + lo[0], key % span + lo[1]], axis=1)
+
+
+def _unique_rows_float(rows: np.ndarray) -> np.ndarray:
+    """``np.unique(rows, axis=0)`` for (n, 2) float rows: sorted by the first column then
+    the second, each distinct row once."""
+    order = np.lexsort((rows[:, 1], rows[:, 0]))
+    s = rows[order]
+    keep = np.ones(len(s), bool)
+    keep[1:] = (s[1:, 0] != s[:-1, 0]) | (s[1:, 1] != s[:-1, 1])
+    return s[keep]
 
 
 def _stab(intervals: np.ndarray) -> List[float]:
