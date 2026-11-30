@@ -1,98 +1,98 @@
-# S-37 Entrance follow-ups — acceptance
+# Step 37: Entrance follow-ups
 
-The manual 3D pass for [step 37](../pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md). Walk the [shared checklist](README.md#shared-checklist) first.
+[Step 37](../pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) is part of [P-7, Engaging every time](../pillars/P-7-engaging/PLAN.md). Passed
+by the user on 2026-11-29 ("37 passes too").
 
-## Step 37 — Entrance follow-ups
+## What changed
 
-> Roadmap step 37, the dungeon layer's follow-ups to step 36. A scarp host whose plan took a
-> **Mouth** is now laid out a little short of its move toward the way in, so its Tunnel climbs to
-> the face's foot and the way in becomes a **cliff opening** (task 2): a giant's scarp at 12 rooms
-> took a Mouth every time in step 36, and now takes a cliff opening. A Tunnel past the bar (380 u)
-> tries the nearer layouts first, so an unpinned giant 30 generate that planned for 78 s now plans
-> in about 9 s (task 1).
+When a hill has a cliff, the dungeon's way in should be a cave mouth in that cliff (a **cliff
+opening**). In [step 36](S-36-area-followups.md), giant dungeons of 12 rooms always got a hole in
+the slope instead (a **Mouth**), because their tunnel couldn't climb up to the foot of the cliff.
+Now the dungeon is laid out a little further back, so the tunnel can climb, and the way in is a
+cave mouth in the cliff. Big giant dungeons also plan much faster: one that took 78 seconds to
+plan now takes about 9.
 
-### How to run a case
+## How to test
 
-Run each case the same way as step 36's: see
-[How to run a case](S-36-area-followups.md#how-to-run-a-case). In short: click the link, which fills the
-Controls and generates (from another device, change `localhost` to `192.168.0.16`). Hide the Controls with the **›** button beside **Controls**. The
-view starts at the south edge facing north, so **east is on your right and west on your left**.
-**Map** (top bar) shows the way in as a green arrow. Click to look,
-**W A S D** to move, **E**/**Q** up and down, **Shift** to go slowly, **R** back to the start.
+Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its own link.
 
-Every case below was rebuilt on master `c20e6aa` and passed the gate on its first build, with no
-warnings.
+## 37.1 A giant's dungeon gets a cave mouth in the cliff
 
-### EF.1 — A giant's scarp host takes a cliff opening (cases a and b)
+A giant dungeon of 12 rooms. In step 36 the way in was a Mouth. Now it is a cave mouth in the
+cliff on your **right** (east), 272 wide and 185 tall. A long tunnel leads down into the hill to
+the first room.
 
-[**Open case a**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=1&generate=1):
-Zone type **Outdoor dungeon**, Race **Giant**, Rooms **12**, Seed **1**. About 15 s.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=1&generate=1)
 
-Step 36 built a Mouth here. Now the way in, on your **right** (east), is a cliff opening
-**272 u wide and 185 u tall** at the foot of a 209 u face. Its Tunnel runs about 315 u down into
-the hill to room_0.
+- [ ] **[MUST]** Does it look like a tall cave mouth in the cliff, with solid rock over it and no
+      gap of sky?
+- [ ] **[MUST]** Walk the whole tunnel to the first room (room_0) and back. Does it feel like a
+      passage down into the hill, with nothing you have to jump?
+- [ ] **[MUST]** Does it look better than step 36's Mouth here did? That was open item
+      [P-7-45](../pillars/P-7-engaging/OPEN.md#p-7-45).
 
-- [ ] **[MUST]** Does it read as a tall cave mouth in the cliff, with solid rock over it and no
-      seam of sky?
-- [ ] **[MUST]** Fly the whole Tunnel to room_0 and back: does it read as a passage down into the
-      hill, with nothing needing a jump?
-- [ ] **[MUST]** Does it read better than step 36's Mouth here did
-      ([P-7-45](../pillars/P-7-engaging/OPEN.md#p-7-45))?
+## 37.2 A second giant's dungeon, on the west side
 
-[**Open case b**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=7&generate=1):
-the same, Seed **7**. About 13 s.
+Another giant dungeon of 12 rooms. The way in is on your **left** (west): a cave mouth 300 wide
+and 185 tall. Before, it was a low slot.
 
-The way in is on your **left** (west): a cliff opening **300 u wide, 185 u tall**, its Tunnel
-about 250 u to room_0. Before, it was a low Mouth (240 × 64 u).
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=7&generate=1)
 
-- [ ] **[MUST]** Do cases a and b read as the same kind of giant-sized cliff opening?
+- [ ] **[MUST]** Do tests 37.1 and 37.2 look like the same kind of giant-sized cave mouth?
 
-### EF.2 — A dragon's scarp host the same way (case c)
+## 37.3 A dragon's dungeon the same way
 
-[**Open case c**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=12&seed=1&generate=1):
-Zone type **Outdoor dungeon**, Race **Dragon**, Rooms **12**, Seed **1**. About 16 s.
+A dragon dungeon of 12 rooms. The way in, on your **right** (east), is now a cave mouth in the
+cliff (it was a Mouth in step 36). In front of the cliff is flat, open ground.
 
-The way in is on your **right** (east): a cliff opening **260 u wide, 177 u tall** (a Mouth in
-step 36), its Tunnel about 295 u to room_0. In front of the face is a level forecourt about 300 u
-deep, where step 36 cut away the flank.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=12&seed=1&generate=1)
 
-- [ ] **[MUST]** Walk from the start toward the face: is the forecourt level, with no leftover
-      lip or step at its edge?
-- [ ] **[MUST]** Does the face rise straight from the forecourt around the opening? Fly along it
-      north and south: does the cut end cleanly where the face does?
+- [ ] **[MUST]** Walk from the start toward the cliff. Is the ground in front of it flat, with no
+      leftover lip or step at its edge?
+- [ ] **[MUST]** Does the cliff rise straight up from that ground around the opening? Fly along it
+      north and south: does the flat ground end cleanly where the cliff does?
 
-### EF.3 — The two giant 30 cases (d and e)
+## 37.4 A big giant dungeon moved to meet the cliff
 
-[**Open case d**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1):
-Zone type **Outdoor dungeon**, Race **Giant**, Rooms **30**, Seed **3**. About 45 s.
+A giant dungeon of 30 rooms. In step 37 this one still got a low Mouth on the slope beside the
+cliff. [Step 40](S-40-levels.md) fixed it: the dungeon moves sideways to sit behind the cliff, and
+the way in, on your **left** (west), is a tall cave mouth. This build takes about 45 seconds.
 
-Step 37 still built a Mouth here; [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md)
-task 2 moved the layout across to meet the face, so it is now a cliff opening on your **left**
-(west), **249 u wide, 185 u tall**.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1)
 
-- [ ] **[MUST]** Does it read like case a's opening, in the face and not on the gentle flank
-      beside it?
+- [ ] **[MUST]** Does it look like test 37.1's cave mouth, set into the cliff and not on the
+      gentle slope beside it?
 
-[**Open case e**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=139951793&generate=1):
-the same, Seed **139951793**. This was the plan that took 78 s before step 37.
+## 37.5 The slow giant dungeon now builds fast
 
-- [ ] **[MUST]** Does the whole build come back in under a minute (about 45 s here)?
-- [ ] **[MUST]** The way in is on your **left** (west): a cliff opening **243 u wide, 183 u
-      tall**, its Tunnel about 135 u to **room_4** (not room_0). Fly in: is room_4 a real room of
-      the fortress, with the rest reachable from it?
+A giant dungeon of 30 rooms that used to take 78 seconds just to plan. Now the whole build takes
+under a minute. Its way in, on your **left** (west), is a cave mouth that leads to a room in the
+middle of the dungeon (room_4), not the first room.
 
-### EF.4 — The map's arrow
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=139951793&generate=1)
 
-- [ ] **[MUST]** For each case, click **Map** (the **Way in** layer is on): the arrow points
-      through the entrance on the same side as the 3D view (E, W, E, W, W), and hovering it reads
-      "Cliff opening, *N* u wide, *N* u tall" with the sizes above.
+- [ ] **[MUST]** Does the whole build finish in under a minute?
+- [ ] **[MUST]** Walk in. Is room_4 a real room of the dungeon, with the other rooms reachable
+      from it?
 
-### Known, not this step
+## 37.6 The map shows the way in
 
-- **Nothing here has been looked at in the 3D viewer or the map yet.**
+- No separate link: use the links from tests 37.1 to 37.5, then click **Map**.
+
+- [ ] **[MUST]** Does the green arrow point through the way in, on the same side as in the 3D
+      view (east, west, east, west, west)?
+- [ ] **[MUST]** When you point at the arrow, does it say "Cliff opening" with its size?
+
+## Known, not this step
+
+- **Nothing here had been looked at in the 3D viewer before the user's pass.**
+
+## Reference
 
 <details>
-<summary>Measures (for reference)</summary>
+<summary>Request bodies and measurements</summary>
+
+Tests 37.1 to 37.5 are cases a to e below.
 
 From each build's `.spec.json`, area and map. Each case is one Controls request with only the
 fields shown, every other control at its default (fortress, graph, moderate, Decor none). "Before"

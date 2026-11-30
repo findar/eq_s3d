@@ -45,15 +45,65 @@ The slice files keep their text as written.
 | [S-31 District races](S-31-district-races.md) | [step 31](../pillars/P-7-engaging/slices/S-31-district-races/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [S-32 Races follow-ups](S-32-races-followups.md) | [step 32](../pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [S-35 Outdoor area](S-35-outdoor-area.md) | [step 35](../pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
-| [S-36 Area follow-ups](S-36-area-followups.md) | [step 36](../pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
-| [S-37 Entrance follow-ups](S-37-entrance-followups.md) | [step 37](../pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
-| [S-40 Three Levels and the cross move](S-40-levels.md) | [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
-| [S-41 Web follow-ups](S-41-web-followups.md) | [step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
+| [Step 36: Area follow-ups](S-36-area-followups.md) | [step 36](../pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 37: Entrance follow-ups](S-37-entrance-followups.md) | [step 37](../pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 40: Three Levels and the cross move](S-40-levels.md) | [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 41: Web follow-ups](S-41-web-followups.md) | [step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
 [step 34](../pillars/P-5-look-and-feel/slices/S-34-decor-off/tasks.md) (decor off by default; no look asked). A new slice that needs a
 look adds `docs/acceptance/S-<step>-<name>.md` and a row here.
+
+## How to write an acceptance file
+
+The user, 2026-11-29: "we should normalize the way we write acceptance". Every acceptance file
+from [step 36](S-36-area-followups.md) on follows this shape. Older files are closed history and
+keep their text.
+
+**Write for a 5th-grade reader** who knows EverQuest and this generator. Use short sentences and
+plain words: "the way in", "a cave mouth in a cliff", "the floor below". Say what to look at
+and what good looks like. Leave numbers, code names and measurements for the reference table
+at the end.
+
+**Link every reference**: a step, an open item (P-7-19), another acceptance file, a
+requirement. Never name one without linking it.
+
+The file:
+
+1. **Title** names the step, as the roadmap does: `# Step 40: Three Levels and the cross move`.
+2. **What changed**: two to four plain sentences about what this step changed and why a player
+   would care.
+3. **How to test**: a link to [How to run a test](#how-to-run-a-test) below.
+4. **One section per test**, numbered with the step: `## 40.1 A small dungeon goes three floors
+   down`. Each section has, in this order:
+   - **Title**: what is being tested, in a few words.
+   - **What it's for**: one to three plain sentences on what the test shows and what you should
+     see.
+   - **The link**, as its own bullet, always labelled the same way:
+     `- [Link to test](http://localhost:5180/?mode=controls&...&generate=1)`. When a test can't
+     be a link (a page feature, the client), the bullet says what to open instead.
+   - **Checks**: checkboxes, each one a yes/no question. Mark each **[MUST]** or **[SHOULD]**.
+5. **Known, not this step**: things you may notice that belong to another item, each linked.
+6. **Reference** (in a collapsed `<details>` block): the request bodies, measurements and the
+   build details the checks don't need.
+
+### How to run a test
+
+1. Open the page: <http://localhost:5180/> on the build machine, or <http://192.168.0.16:5180/>
+   from another device on the network. If an orange banner says the page doesn't match the
+   server, stop and tell the lead.
+2. Click the test's **Link to test**. It fills in the Controls and builds the zone. From another
+   device, change `localhost` to `192.168.0.16` in the link.
+3. Wait for the zone to load (a few seconds to about a minute). You start at the **south edge
+   of the zone, facing north**: east is on your right and west is on your left.
+4. Click **Map** (top bar) to see the zone from above. The green arrow is the way in. Rooms are
+   labelled by name (room_0 is the first room inside).
+5. Click the 3D view to look around (Esc lets go of the mouse). **W A S D** move, **E** or
+   **Space** go up, **Q** goes down, hold **Shift** to move slowly, **R** takes you back to the
+   start.
+6. Answer each check with yes or no. Tell the lead anything that looks wrong, with the seed
+   shown in the panel.
 
 ## Shared checklist
 
