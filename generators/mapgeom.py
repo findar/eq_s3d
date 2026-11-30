@@ -991,3 +991,183 @@ def outline_summary(outline: OutlineSet) -> dict:
         "bounds": [float(v) for v in outline.bounds],
         "bands": bands,
     }
+
+
+# ---------------------------------------------------------------------------
+# District regions (the map's District shapes, step 45, P-4-2)
+# ---------------------------------------------------------------------------
+# A District's shape on the map is the plan area of its own rooms and the corridors
+# between them, grown by ``REGION_MARGIN``, minus every other District's room. It
+# replaced a convex hull, which over a District that wraps round another (an L or a
+# ring of rooms) covered the other District's rooms. Traced on a grid of ``cell``
+# (about ``REGION_CELLS`` across the zone), so its edges step by one cell.
+REGION_MARGIN = 4.0                           # growth round a District's own rooms (u)
+REGION_CELLS = 400                            # grid cells across the zone's longer side
+
+Loop2 = List[Tuple[float, float]]
+
+
+@dataclass(frozen=True)
+class DistrictPiece:
+    """What one District owns on the map: its rooms' footprints (each a list of closed
+    loops, filled even-odd) and its own corridors (a centreline and a width)."""
+    rooms: Tuple[Tuple[Loop2, ...], ...]
+    corridors: Tuple[Tuple[Loop2, float], ...]
+
+
+@dataclass(frozen=True)
+class DistrictRegion:
+    """A District's traced shape: closed loops (fill even-odd, the region on the left of
+    each), and ``top``, a point on its topmost edge (the middle of its highest run of
+    cells), where its label goes."""
+    loops: Tuple[Loop2, ...]
+    top: Tuple[float, float]
+
+
+def _window(x0: float, y0: float, cell: float, shape, lo, hi):
+    """The (rows, columns) slices of a grid (origin ``x0, y0``, ``cell``) whose cells' centres
+    can fall in the box ``lo`` .. ``hi``."""
+    j0 = max(int(math.floor((lo[0] - x0) / cell)), 0)
+    j1 = min(int(math.ceil((hi[0] - x0) / cell)) + 1, shape[1])
+    i0 = max(int(math.floor((lo[1] - y0) / cell)), 0)
+    i1 = min(int(math.ceil((hi[1] - y0) / cell)) + 1, shape[0])
+    return slice(i0, max(i0, i1)), slice(j0, max(j0, j1))
+
+
+def _fill_loops(mask: np.ndarray, grid, loops: Sequence[Loop2]) -> None:
+    """Set ``mask`` where the cell centres fall inside ``loops`` (even-odd). ``grid`` is
+    ``(x0, y0, cell)``: cell (i, j)'s centre is ``x0 + (j + 0.5) cell, y0 + (i + 0.5) cell``."""
+    x0, y0, cell = grid
+    pts = [p for loop in loops for p in loop]
+    if not pts:
+        return
+    rs, cs = _window(x0, y0, cell, mask.shape, (min(p[0] for p in pts), min(p[1] for p in pts)),
+                     (max(p[0] for p in pts), max(p[1] for p in pts)))
+    X = (x0 + (np.arange(cs.start, cs.stop) + 0.5) * cell)[None, :]
+    Y = (y0 + (np.arange(rs.start, rs.stop) + 0.5) * cell)[:, None]
+    inside = np.zeros((rs.stop - rs.start, cs.stop - cs.start), dtype=bool)
+    for loop in loops:
+        n = len(loop)
+        for k in range(n):
+            x1, y1 = loop[k]
+            x2, y2 = loop[(k + 1) % n]
+            if y1 == y2:
+                continue
+            cross = (Y < y1) != (Y < y2)
+            xi = x1 + (Y - y1) * (x2 - x1) / (y2 - y1)
+            inside ^= cross & (X < xi)
+    mask[rs, cs] |= inside
+
+
+def _fill_capsules(mask: np.ndarray, grid, line: Loop2, r: float) -> None:
+    """Set ``mask`` within ``r`` of the polyline ``line`` (``grid`` as ``_fill_loops``)."""
+    x0, y0, cell = grid
+    segs = list(zip(line, line[1:])) or [(line[0], line[0])]
+    for (x1, y1), (x2, y2) in segs:
+        rs, cs = _window(x0, y0, cell, mask.shape, (min(x1, x2) - r, min(y1, y2) - r),
+                         (max(x1, x2) + r, max(y1, y2) + r))
+        X = (x0 + (np.arange(cs.start, cs.stop) + 0.5) * cell)[None, :]
+        Y = (y0 + (np.arange(rs.start, rs.stop) + 0.5) * cell)[:, None]
+        dx, dy = x2 - x1, y2 - y1
+        ll = dx * dx + dy * dy
+        t = 0.0 if ll == 0 else np.clip(((X - x1) * dx + (Y - y1) * dy) / ll, 0.0, 1.0)
+        mask[rs, cs] |= (X - x1 - t * dx) ** 2 + (Y - y1 - t * dy) ** 2 <= r * r
+
+
+def _grow(mask: np.ndarray, k: int) -> np.ndarray:
+    """``mask`` grown by ``k`` cells (a square structuring element)."""
+    out = mask.copy()
+    for _ in range(k):
+        g = out.copy()
+        g[1:, :] |= out[:-1, :]
+        g[:-1, :] |= out[1:, :]
+        g[:, 1:] |= out[:, :-1]
+        g[:, :-1] |= out[:, 1:]
+        out = g
+    return out
+
+
+def _trace_mask(mask: np.ndarray, x0: float, y0: float, cell: float) -> List[Loop2]:
+    """The boundary of ``mask`` (rows along +Y, columns along +X, cell (i, j) spanning
+    ``x0 + j*cell`` .. and ``y0 + i*cell`` ..) as closed loops, the region on the left of
+    each, with straight runs merged to their end points."""
+    m = np.pad(mask, 1)
+    nexts: Dict[Tuple[int, int], List[Tuple[int, int]]] = {}
+
+    def edge(a, b):
+        nexts.setdefault(a, []).append(b)
+
+    # Vertex (i, j) is the corner at row i, column j of the unpadded grid.
+    rows, cols = np.nonzero(m[1:-1, 1:-1])
+    for i, j in zip(rows.tolist(), cols.tolist()):
+        if not m[i, j + 1]:          # the cell below (-Y) is out: edge along +X
+            edge((i, j), (i, j + 1))
+        if not m[i + 1, j + 2]:      # the cell to the right (+X) is out: edge along +Y
+            edge((i, j + 1), (i + 1, j + 1))
+        if not m[i + 2, j + 1]:      # the cell above (+Y) is out: edge along -X
+            edge((i + 1, j + 1), (i + 1, j))
+        if not m[i + 1, j]:          # the cell to the left (-X) is out: edge along -Y
+            edge((i + 1, j), (i, j))
+    loops: List[Loop2] = []
+    for start in sorted(nexts):
+        while nexts[start]:
+            vs = [start]
+            while True:
+                b = nexts[vs[-1]].pop()
+                if b == start:
+                    break
+                vs.append(b)
+            keep = []
+            n = len(vs)
+            for k in range(n):
+                a, b, c = vs[k - 1], vs[k], vs[(k + 1) % n]
+                if (b[0] - a[0], b[1] - a[1]) != (c[0] - b[0], c[1] - b[1]):
+                    keep.append(b)
+            loops.append([(x0 + j * cell, y0 + i * cell) for i, j in keep])
+    return loops
+
+
+def district_regions(pieces: Dict[int, DistrictPiece],
+                     margin: float = REGION_MARGIN) -> Dict[int, DistrictRegion]:
+    """Each District's shape on the map (``DistrictRegion``), from what it owns
+    (``DistrictPiece``): its rooms and its own corridors, grown by ``margin``, with every
+    other District's rooms cut out (but not where one stacks over its own, on another Level),
+    so no District's shape covers another's room. A
+    District with nothing to draw is left out. Draws only: reads the pieces, nothing else."""
+    pts = [p for piece in pieces.values() for room in piece.rooms for loop in room for p in loop]
+    pts += [p for piece in pieces.values() for line, _w in piece.corridors for p in line]
+    if not pts:
+        return {}
+    xs = [p[0] for p in pts]
+    ys = [p[1] for p in pts]
+    pad = margin + max([w / 2 for piece in pieces.values() for _l, w in piece.corridors] or [0.0]) + 1.0
+    span = max(max(xs) - min(xs), max(ys) - min(ys), 1.0) + 2 * pad
+    cell = max(span / REGION_CELLS, 0.5)
+    x0, y0 = min(xs) - pad, min(ys) - pad
+    nx = int(math.ceil((max(xs) + pad - x0) / cell))
+    ny = int(math.ceil((max(ys) + pad - y0) / cell))
+    grid = (x0, y0, cell)
+    rooms: Dict[int, np.ndarray] = {}
+    for did, piece in pieces.items():
+        m = np.zeros((ny, nx), dtype=bool)
+        for room in piece.rooms:
+            _fill_loops(m, grid, room)
+        rooms[did] = m
+    grow = int(math.ceil(margin / cell))
+    out: Dict[int, DistrictRegion] = {}
+    for did, piece in pieces.items():
+        m = _grow(rooms[did], grow)
+        for line, w in piece.corridors:
+            _fill_capsules(m, grid, line, w / 2)
+        for other, om in rooms.items():
+            if other != did:
+                m &= ~om | rooms[did]          # a room stacked over its own stays its own
+        if not m.any():
+            continue
+        top = int(np.nonzero(m.any(axis=1))[0].max())
+        row = np.nonzero(m[top])[0]
+        runs = np.split(row, np.nonzero(np.diff(row) > 1)[0] + 1)
+        run = max(runs, key=len)
+        tx = x0 + (run[0] + run[-1] + 1) / 2 * cell
+        out[did] = DistrictRegion(tuple(_trace_mask(m, x0, y0, cell)), (tx, y0 + (top + 1) * cell))
+    return out

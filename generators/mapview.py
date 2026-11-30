@@ -15,7 +15,8 @@ map reads with north up.
 Given an `OutlineSet` (the real walls and ledges traced from the mesh by
 `generators.mapgeom.extract_outline`), the map draws it first, under every
 schematic annotation, and lightens the schematic so the true walls read
-through. Without one, the output is byte-for-byte the plain schematic
+through. Without one (and not told the trace failed: `outline_missing`), the
+output is byte-for-byte the plain schematic
 (frozen in `tests/reference_mapview.py`).
 """
 
@@ -158,40 +159,26 @@ def _district_fill(did: int) -> str:
     return _DISTRICT_FILL[did % len(_DISTRICT_FILL)]
 
 
+def plain_words(name: str) -> str:
+    """A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): the page's
+    rule (``plainWords`` in ``web/src/api.ts``, step 41), so the map and the page agree."""
+    return name.replace("_", " ")
+
+
 def district_label(did: int, purpose: str) -> str:
-    """How the map and the page name a District: 1-based, with its Purpose ("District 1 — tomb")."""
-    return f"District {did + 1}" + (f" — {purpose}" if purpose else "")
+    """How the map and the page name a District: 1-based, with its Purpose in plain words
+    ("District 1 — corrupted sanctum"; the page's ``districtLabel``)."""
+    return f"District {did + 1}" + (f" — {plain_words(purpose)}" if purpose else "")
 
 
-def _convex_hull(points: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
-    """Andrew's monotone chain; counter-clockwise, no repeated end point."""
-    pts = sorted(set(points))
-    if len(pts) <= 2:
-        return pts
-
-    def cross(o, a, b):
-        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
-
-    lower: List[Tuple[float, float]] = []
-    for p in pts:
-        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 0:
-            lower.pop()
-        lower.append(p)
-    upper: List[Tuple[float, float]] = []
-    for p in reversed(pts):
-        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 0:
-            upper.pop()
-        upper.append(p)
-    return lower[:-1] + upper[:-1]
-
-
-def _room_corners(r) -> List[Tuple[float, float]]:
-    """A room's footprint points: its Outline's vertices when shaped, else its Box corners."""
+def _room_loops(r) -> List[List[Tuple[float, float]]]:
+    """A room's footprint as closed loops: its Outline's walls when shaped, else its Box."""
     if r.outline is not None and r.outline.verts:
-        return [(float(v[0]), float(v[1])) for v in r.outline.verts]
+        return [[(float(r.outline.verts[i][0]), float(r.outline.verts[i][1])) for i in loop]
+                for loop in r.outline.wall_loops()]
     hw, hd = r.width / 2, r.depth / 2
-    return [(r.center_x - hw, r.center_y - hd), (r.center_x + hw, r.center_y - hd),
-            (r.center_x + hw, r.center_y + hd), (r.center_x - hw, r.center_y + hd)]
+    return [[(r.center_x - hw, r.center_y - hd), (r.center_x + hw, r.center_y - hd),
+             (r.center_x + hw, r.center_y + hd), (r.center_x - hw, r.center_y + hd)]]
 
 
 # A District label's box (13 px bold sans with a 3 px halo): about 8 px a character, 12 px
@@ -211,54 +198,76 @@ def _overlaps(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
-def _place_label(x: float, y: float, text: str, hull_bottom: float, w: float,
+def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
                  avoid: Optional[Tuple[float, float, float, float]]) -> Tuple[float, float]:
-    """Where a District label goes (step 32 task 3): over its hull's top edge, kept inside the
-    map's width; where that would cover the legend (``avoid``, its box), just under the legend
-    while that is still above the hull's bottom, else just left of the legend."""
+    """Where a District label goes (step 32 task 3, step 45): over its region's top edge,
+    kept inside the map's width. Where that would cover the legend (``avoid``, its box): just
+    under the legend while that is still above the region's bottom, else just left of the
+    legend, else (a legend too wide for the label to fit beside it) just under the legend
+    anyway, which never covers it."""
     half = district_label_box(0.0, 0.0, text)[2]
-    x = min(max(x, half + 2), w - half - 2)
+
+    def inside(x: float) -> float:
+        return min(max(x, half + 2), w - half - 2)
+
+    x = inside(x)
     if avoid is None or not _overlaps(district_label_box(x, y, text), avoid):
         return x, y
     below = avoid[3] + _LABEL_UP + _LABEL_GAP
-    if below <= hull_bottom:
+    if below <= region_bottom:
         return x, below
-    return max(half + 2, avoid[0] - _LABEL_GAP - half), y
+    left = inside(avoid[0] - _LABEL_GAP - half)
+    if not _overlaps(district_label_box(left, y, text), avoid):
+        return left, y
+    return x, below
+
+
+def _region_path(region, px, py) -> str:
+    return " ".join("M " + " L ".join(f"{px(x):.1f} {py(y):.1f}" for x, y in loop) + " Z"
+                    for loop in region.loops)
 
 
 def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 0.0,
                      avoid: Optional[Tuple[float, float, float, float]] = None) -> str:
-    """One convex hull per District over its rooms' footprints, a light fill per District id
-    (districts spec Req 6.2). Only drawn for a zone of two or more Districts. ``labelled`` (the
-    layered map) also names each District ("District 2 — tomb") over its hull's top edge, kept
-    clear of the legend's box ``avoid`` in a map ``w`` wide (``_place_label``)."""
+    """One region per District (``mapgeom.district_regions``: its rooms and its own
+    corridors, grown a little, with the other Districts' rooms cut out, so it never covers
+    them), a light fill per District id (districts spec Req 6.2). Only drawn for a zone of two
+    or more Districts. ``labelled`` (the layered map) also names each District ("District 2 —
+    tomb") over its region's top edge, kept clear of the legend's box ``avoid`` in a map ``w``
+    wide (``_place_label``)."""
+    from .mapgeom import DistrictPiece, district_regions
     rooms_by_id = {r.id: r for r in spec.rooms}
+    pieces = {}
+    for d in spec.districts:
+        mine = [rooms_by_id[rid] for rid in d.room_ids if rid in rooms_by_id]
+        ids = {r.id for r in mine}
+        cors = tuple((tuple(corridor_path(c, rooms_by_id, tunnel_for(c, spec))), float(c.width))
+                     for c in spec.corridors if c.from_room in ids and c.to_room in ids)
+        if mine:
+            pieces[d.id] = DistrictPiece(tuple(tuple(_room_loops(r)) for r in mine), cors)
+    regions = district_regions(pieces)
     parts = ['<g id="districts">']
     labels: List[str] = []
     for d in spec.districts:
-        pts: List[Tuple[float, float]] = []
-        for rid in d.room_ids:
-            r = rooms_by_id.get(rid)
-            if r is not None:
-                pts += _room_corners(r)
-        hull = _convex_hull(pts)
-        if len(hull) < 3:
+        region = regions.get(d.id)
+        if region is None:
             continue
         colour = _district_fill(d.id)
-        poly = " ".join(f"{px(x):.1f},{py(y):.1f}" for x, y in hull)
-        parts.append(f'<polygon class="district" data-district="{d.id}" points="{poly}" '
-                     f'fill="{colour}" fill-opacity="0.12" stroke="{colour}" stroke-opacity="0.6" '
-                     f'stroke-width="1.5" stroke-dasharray="8 4" stroke-linejoin="round">'
-                     f'<title>{_esc(district_label(d.id, d.purpose))}</title></polygon>')
+        name = _esc(district_label(d.id, d.purpose))
+        parts.append(f'<path class="district" data-district="{d.id}" d="{_region_path(region, px, py)}" '
+                     f'fill="{colour}" fill-opacity="0.12" fill-rule="evenodd" stroke="{colour}" '
+                     f'stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 4" '
+                     f'stroke-linejoin="round"><title>{name}</title></path>')
         if labelled:
             text = district_label(d.id, d.purpose)
-            lx = sum(px(x) for x, _ in hull) / len(hull)
-            ly = max(12.0, min(py(y) for _, y in hull) - 6)
-            lx, ly = _place_label(lx, ly, text, max(py(y) for _, y in hull), w, avoid)
+            lx = px(region.top[0])
+            ly = max(12.0, py(region.top[1]) - 6)
+            bottom = max(py(y) for loop in region.loops for _x, y in loop)
+            lx, ly = _place_label(lx, ly, text, bottom, w, avoid)
             labels.append(f'<text class="district-label" data-district="{d.id}" x="{lx:.1f}" y="{ly:.1f}" '
                           f'fill="{colour}" font-size="13" font-weight="bold" font-family="sans-serif" '
                           f'text-anchor="middle" stroke="#0f0f16" stroke-width="3" paint-order="stroke">'
-                          f'{_esc(district_label(d.id, d.purpose))}</text>')
+                          f'{name}</text>')
     parts += labels
     parts.append("</g>")
     return "".join(parts)
@@ -289,6 +298,8 @@ MAP_LAYERS: Tuple[Tuple[str, str, bool], ...] = (
 # The EQ export view: what the in-client ``maps/*.txt`` carries, drawn from the same
 # ``eqmap.build_map_file`` the pipeline writes, hidden until the dialog's preset shows it alone.
 EQ_LAYER = ("eq", "EQ export view")
+# The note a layered map without walls carries (``render_map_svg``'s ``outline_missing``).
+OUTLINE_MISSING = "Outline missing: the walls could not be traced"
 _EQ_PAPER = "#e8e1cc"
 
 # A race's colour on the Races layer (its rooms' rings and tags, its corridors' lines).
@@ -387,7 +398,7 @@ def _eq_group(outline: "OutlineSet", spec: ZoneSpec, sites, props, px, py, w: fl
 def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                    outline: Optional["OutlineSet"] = None,
                    sites: Optional["SiteMarks"] = None,
-                   props: Optional["PropMarks"] = None) -> str:
+                   props: Optional["PropMarks"] = None, outline_missing: bool = False) -> str:
     """
     Build an SVG top-down map of the zone. `size` is the max pixel dimension;
     the map preserves the zone's aspect ratio and is centred in a square-ish
@@ -410,6 +421,12 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
     `sites` (optional, `generators.eqmap.SiteMarks`) draws each Structure's
     Footprint and a marker and label at each Site, over the outline; the
     legend gains `site`. Without it the output is unchanged.
+
+    `outline_missing` (step 45, P-4-3): the build's outline trace failed. With
+    no outline the map is then still LAYERED, over the plain schematic's
+    corridors and rooms (no walls, no EQ export view), and says so in a note
+    (``<text class="outline-missing">``). Off, a map without an outline is the
+    plain schematic.
 
     `props` (optional, `generators.eqmap.PropMarks`, room-decor Req 10.4)
     draws each floor Prop's Footprint and a dot at every other Prop, over the
@@ -461,7 +478,7 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
     # Layered (an outline given): each mark goes to its layer's list, drawn after the base.
     # Plain: straight into ``parts``, in the order the frozen schematic draws it.
-    layered = outline is not None
+    layered = outline is not None or outline_missing
     lay = {key: [] for key, _label, _on in MAP_LAYERS}
     parts: List[str] = []
 
@@ -710,7 +727,8 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                  if has_districts else [])
     if layered:
         legend, legend_box = _layered_legend(
-            w, has_gates=bool(spec.gates), has_doors=has_doors, has_sites=bool(sites),
+            w, has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
+            has_sites=bool(sites),
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
             races=sorted(set(races)), links=sorted(set(kinds.values())), has_mixed=bool(mixed))
         if has_districts:
@@ -727,8 +745,12 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
     # ---- Scale bar (world units) ----
     parts.append(_scale_bar(scale, padding, h))
-    if layered:
+    if outline is not None:
         parts.append(_eq_group(outline, spec, sites, props, px, py, w, h))
+    elif layered:
+        parts.append(f'<text class="outline-missing" x="{w - 8:.0f}" y="{h - padding * 0.5:.0f}" '
+                     f'fill="#ffb74d" font-size="11" font-family="sans-serif" text-anchor="end">'
+                     f'{OUTLINE_MISSING}</text>')
 
     parts.append("</svg>")
     return "".join(parts)
@@ -832,12 +854,13 @@ def _legend(w: float, h: float, has_gates: bool, has_outline: bool = False, has_
     return "".join(parts)
 
 
-def _layered_legend(w: float, *, has_gates: bool, has_doors: bool, has_sites: bool, has_props: bool,
+def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_doors: bool, has_sites: bool, has_props: bool,
                     districts: List[Tuple[str, str]], has_drops: bool, races: List[str],
                     links: List[str], has_mixed: bool) -> Tuple[str, Tuple[float, float, float, float]]:
     """The layered map's key, top right: one ``<g class="legend-row" data-layer=KEY>`` per row,
     placed by ``transform`` (row ``i`` at ``16 i``), so the map dialog can drop the rows of a
-    hidden layer and restack the rest; ``base`` rows (room roles, walls) always show. The box
+    hidden layer and restack the rest; ``base`` rows (room roles, walls) always show (walls
+    and ledges only ``has_outline``). The box
     (``legend-box``) fits every row; the dialog resizes it to the rows it keeps (never larger).
     Returns the markup and that box (x0, y0, x1, y1), which the District labels keep clear of."""
     rows: List[Tuple[str, str, str]] = []           # (layer, swatch markup, label)
@@ -851,8 +874,9 @@ def _layered_legend(w: float, *, has_gates: bool, has_doors: bool, has_sites: bo
     for colour, label in (("#2e7d32", "entrance"), ("#1565c0", "hub"), ("#8e24aa", "climax"),
                           ("#8d6e63", "dead end")):
         rows.append(("base", box(colour), label))
-    rows.append(("base", line(_BAND_STROKE[0], 2), "wall"))
-    rows.append(("base", line(_BAND_STROKE[0], 2, ' stroke-dasharray="4 3"'), "ledge"))
+    if has_outline:
+        rows.append(("base", line(_BAND_STROKE[0], 2), "wall"))
+        rows.append(("base", line(_BAND_STROKE[0], 2, ' stroke-dasharray="4 3"'), "ledge"))
     for colour, label in districts:
         rows.append(("districts", box(colour), label))
     for race in races:
