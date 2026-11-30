@@ -597,6 +597,8 @@ class DecorBuild:
         self.textures: Dict[str, bytes] = {}
         self.placed: list = []
         self.cut = 0                    # Props left out for cutting floor (task 7)
+        self.shell = None               # the cut check's gate shell (step 49 task 1)
+        self.judged = None              # its last Prop verdict: (placed_key, findings)
         self.room_seeds: Dict[str, int] = {}   # rooms placed with their own decor seed
         # Each District's decor layers (district-looks Req 2.2): ``{"id", "theme", "layers"}``
         # in id order; empty for a one-District zone, whose record is as it always was.
@@ -816,7 +818,8 @@ def _spill_hosts(spec: ZoneSpec) -> Dict[int, Tuple[str, List[str]]]:
 
 
 def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
-              eq_path=None, rooms: bool = True) -> Optional[DecorBuild]:
+              eq_path=None, rooms: bool = True,
+              ter_bytes: Optional[bytes] = None) -> Optional[DecorBuild]:
     """Props for a built zone's rooms (dungeon, city, outdoor dungeon) and
     Sites (wilderness, outdoor dungeon; room-decor task 20), or ``None`` with
     Decor ``none``, a zone with neither, or no install (then with a warning,
@@ -824,7 +827,8 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
     ``site_contexts``; each is placed on its own stream, so the geometry is
     the same whatever the Props (Req 6.4). ``rooms=False`` places the Sites
     alone (the wilderness gate's view). A Prop whose model can't be imported
-    drops, recorded as ``not importable``."""
+    drops, recorded as ``not importable``. ``ter_bytes``: ``ter`` as the build writes it,
+    when the caller has it (the cut check judges that, :func:`drop_cutting_props`)."""
     from generators.decor.stock import eq_path_from_env
     from generators.room_context import _Mesh, contexts, site_contexts
 
@@ -879,7 +883,7 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
         out.placed.extend(zip(used, d.props))
         out.rooms.append((ctx, d, problems))
     if rooms and out.placed:
-        out.cut = drop_cutting_props(spec, ter, out, imported)
+        out.cut = drop_cutting_props(spec, ter, out, imported, ter_bytes)
         if out.cut:
             warnings.append(f"{CUT_WARNING}: {out.cut}")
     # The models (and their textures) of the Props kept, each once.
@@ -905,14 +909,25 @@ CUT_FLOOR = "cuts floor"
 CUT_WARNING = "decor_dropped:cuts_floor (Props that cut floor off from the entrance, left out)"
 
 
-def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported: dict) -> int:
+def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported: dict,
+                       ter_bytes: Optional[bytes] = None) -> int:
     """Leave out each placed Prop the gate would fail for cutting floor (step 39 task 7, the
     user: "Drop the prop for now"). The gate's own test judges them, on the built TER
     (``analyzer.traverse.shell_report`` then ``footprints.check_room_props``), every Prop as
     the ZON will place it. While a ``footprint_cut`` stands, the last placed of the Props it
     names drops, recorded in its room's ``drops`` (``CUT_FLOOR``), and the rest are judged
     again. A build none of whose Props cuts floor keeps every one, each where it was drawn.
-    Returns how many dropped."""
+    Returns how many dropped.
+
+    The TER judged is the one the gate reads: ``ter`` as written (``ter_bytes``, else
+    ``ter.to_bytes()``) read back, with the gate's own arguments, so the walk surface is
+    worked out once per build (step 49 task 1): ``out.shell`` keeps it, and the gate takes it
+    (``pipeline._room_gate``) instead of building its own. Each Prop is judged as the gate
+    reads it back: its origin, yaw and scale as float32 (the ZON's) and its model as packed. The
+    last verdict, on the Props kept, is ``out.judged`` (:func:`placed_key`, then every finding):
+    the gate takes it when its ZON places exactly those."""
+    import numpy as np
+
     from analyzer.footprints import Placed, check_room_props
     from analyzer.traverse import shell_report
     from generators.decor.placement import Drop
@@ -920,21 +935,36 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
     owner = [(k, p) for k, (_ctx, d, _) in enumerate(out.rooms) for p in d.props]
     assert len(owner) == len(out.placed)
 
+    packed: Dict[str, TerFile] = {}         # model file -> its model as the archive packs it
+
+    def model(f):
+        if f not in packed:
+            packed[f] = TerFile.from_bytes(imported[f].ter.to_bytes(), name=f)
+        return packed[f]
+
+    def f32(v):
+        return float(np.float32(v))
+
     def placed_now():
-        return [Placed(f"decor_{i:04d}", f, imported[f].ter, p.x, p.y, p.z, p.yaw, 0.0, 0.0, p.scale)
+        return [Placed(f"decor_{i:04d}", f, model(f), f32(p.x), f32(p.y), f32(p.z), f32(p.yaw),
+                       0.0, 0.0, f32(p.scale))
                 for i, (f, p) in enumerate(out.placed)]
 
     shell = None
     dropped = 0
     while out.placed:
         if shell is None:
-            shell = shell_report(ter, spec)
+            data = ter_bytes if ter_bytes is not None else ter.to_bytes()
+            shell = out.shell = shell_report(TerFile.from_bytes(data, name=ter.name), spec,
+                                             None, True)
             if shell.seed_face is None:
                 return 0
-        cuts = [f for f in check_room_props(shell.surface, shell.reachable, spec, placed_now(),
-                                            shell.mesh, shell.seed_face, shell.agent)
-                if f.kind == "footprint_cut" and f.subjects]
+        now = placed_now()
+        found = check_room_props(shell.surface, shell.reachable, spec, now,
+                                 shell.mesh, shell.seed_face, shell.agent)
+        cuts = [f for f in found if f.kind == "footprint_cut" and f.subjects]
         if not cuts:
+            out.judged = (placed_key(now), found)
             break
         names = {f"decor_{i:04d}": i for i in range(len(out.placed))}
         i = max(names[n] for n in cuts[0].subjects if n in names)
@@ -945,6 +975,13 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
         d.drops.append(Drop(p.step, p.line, p.key, f"{CUT_FLOOR}: {cuts[0].detail}"[:200], p.poi))
         dropped += 1
     return dropped
+
+
+def placed_key(placed) -> tuple:
+    """What the gate's Prop check reads of each placed object besides its model: its name,
+    model file, origin, turn and scale (step 49 task 1)."""
+    return tuple((q.name, q.model_name.lower(), q.x, q.y, q.z, q.yaw, q.pitch, q.roll, q.scale)
+                 for q in placed)
 
 
 class StaleStages(ValueError):
@@ -1058,7 +1095,7 @@ class ZoneBuilder:
         attachments = stages.build_attachments(
             self.spec, world, None if sites is None else sites.placement)
         # Props in rooms (room-decor task 9): on top of the built TER too.
-        decor = decor_for(self.spec, ter, warnings)
+        decor = decor_for(self.spec, ter, warnings, ter_bytes=ter_bytes)
         # The Door model a build with Gates packs, unplaced (export task 5); None without
         # Gates (the build is unchanged) or without an install (then with a warning).
         from generators.doors import doors_for
@@ -1256,6 +1293,8 @@ class ZoneBuilder:
             attachments=attachments,
             rooms=[ctx for ctx, _d, _p in decor.rooms] if decor is not None else [],
             decor_seed=decor.seed if decor is not None else None,
+            shell=decor.shell if decor is not None else None, ter_bytes=ter_bytes,
+            judged=decor.judged if decor is not None else None,
         )
 
     def _wilderness_sidecar(self) -> dict:
@@ -1484,8 +1523,14 @@ class BuildResult:
                  vertex_count, polygon_count, material_count,
                  backend="box", warnings=None,
                  sidecar_path=None, map_path=None,
-                 world=None, attachments=None, rooms=None, decor_seed=None):
+                 world=None, attachments=None, rooms=None, decor_seed=None,
+                 shell=None, ter_bytes=None, judged=None):
         self.spec = spec
+        # The decor cut check's gate shell of the TER written (``ter_bytes``), or None: the
+        # gate takes it rather than work the walk surface out again (step 49 task 1).
+        self.shell = shell
+        self.ter_bytes = ter_bytes
+        self.judged = judged            # the cut check's last Prop verdict (placed_key, findings)
         # The stages' results (world-sockets Req 5.1): the World, its Attachments in
         # attach order and the RoomContexts decor was handed (none with Decor none).
         # The Pipeline post-pass writes them as the build's hand-off files.
