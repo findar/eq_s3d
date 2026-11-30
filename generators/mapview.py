@@ -227,15 +227,10 @@ def _region_path(region, px, py) -> str:
                     for loop in region.loops)
 
 
-def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 0.0,
-                     avoid: Optional[Tuple[float, float, float, float]] = None) -> str:
-    """One region per District (``mapgeom.district_regions``: its rooms and its own
-    corridors, grown a little, with the other Districts' rooms cut out, so it never covers
-    them), a light fill per District id (districts spec Req 6.2). Only drawn for a zone of two
-    or more Districts. ``labelled`` (the layered map) also names each District ("District 2 —
-    tomb") over its region's top edge, kept clear of the legend's box ``avoid`` in a map ``w``
-    wide (``_place_label``)."""
-    from .mapgeom import DistrictPiece, district_regions
+def district_pieces(spec: ZoneSpec) -> dict:
+    """What each District owns on the map (``mapgeom.DistrictPiece`` by District id): its
+    rooms' footprints and the corridors between two of its rooms, along their built routes."""
+    from .mapgeom import DistrictPiece
     rooms_by_id = {r.id: r for r in spec.rooms}
     pieces = {}
     for d in spec.districts:
@@ -245,7 +240,19 @@ def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 
                      for c in spec.corridors if c.from_room in ids and c.to_room in ids)
         if mine:
             pieces[d.id] = DistrictPiece(tuple(tuple(_room_loops(r)) for r in mine), cors)
-    regions = district_regions(pieces)
+    return pieces
+
+
+def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 0.0,
+                     avoid: Optional[Tuple[float, float, float, float]] = None) -> str:
+    """One region per District (``mapgeom.district_regions``: its rooms and its own
+    corridors, grown a little, with the other Districts' rooms cut out, so it never covers
+    them), a light fill per District id (districts spec Req 6.2). Only drawn for a zone of two
+    or more Districts. ``labelled`` (the layered map) also names each District ("District 2 —
+    tomb") over its region's top edge, kept clear of the legend's box ``avoid`` in a map ``w``
+    wide (``_place_label``)."""
+    from .mapgeom import district_regions
+    regions = district_regions(district_pieces(spec))
     parts = ['<g id="districts">']
     labels: List[str] = []
     for d in spec.districts:

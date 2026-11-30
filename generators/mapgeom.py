@@ -997,7 +997,8 @@ def outline_summary(outline: OutlineSet) -> dict:
 # District regions (the map's District shapes, step 45, P-4-2)
 # ---------------------------------------------------------------------------
 # A District's shape on the map is the plan area of its own rooms and the corridors
-# between them, grown by ``REGION_MARGIN``, minus every other District's room. It
+# between them, grown by ``REGION_MARGIN`` (at least a cell), minus every cell another
+# District's room touches. It
 # replaced a convex hull, which over a District that wraps round another (an L or a
 # ring of rooms) covered the other District's rooms. Traced on a grid of ``cell``
 # (about ``REGION_CELLS`` across the zone), so its edges step by one cell.
@@ -1018,10 +1019,12 @@ class DistrictPiece:
 @dataclass(frozen=True)
 class DistrictRegion:
     """A District's traced shape: closed loops (fill even-odd, the region on the left of
-    each), and ``top``, a point on its topmost edge (the middle of its highest run of
-    cells), where its label goes."""
+    each); ``top``, a point on its topmost edge (the middle of its highest run of cells),
+    where its label goes; and ``cell``, the grid cell it was traced on (u), so its edges
+    step by that much."""
     loops: Tuple[Loop2, ...]
     top: Tuple[float, float]
+    cell: float
 
 
 def _window(x0: float, y0: float, cell: float, shape, lo, hi):
@@ -1078,12 +1081,13 @@ def _grow(mask: np.ndarray, k: int) -> np.ndarray:
     """``mask`` grown by ``k`` cells (a square structuring element)."""
     out = mask.copy()
     for _ in range(k):
-        g = out.copy()
+        g = out.copy()                  # rows, then columns: the 8 neighbours
         g[1:, :] |= out[:-1, :]
         g[:-1, :] |= out[1:, :]
-        g[:, 1:] |= out[:, :-1]
-        g[:, :-1] |= out[:, 1:]
-        out = g
+        h = g.copy()
+        h[:, 1:] |= g[:, :-1]
+        h[:, :-1] |= g[:, 1:]
+        out = h
     return out
 
 
@@ -1147,21 +1151,24 @@ def district_regions(pieces: Dict[int, DistrictPiece],
     nx = int(math.ceil((max(xs) + pad - x0) / cell))
     ny = int(math.ceil((max(ys) + pad - y0) / cell))
     grid = (x0, y0, cell)
+    # A room's cells: those whose centre is on it, and (``touch``) those it touches at all,
+    # so the region's one-cell steps never leave out its own floor nor take another's.
     rooms: Dict[int, np.ndarray] = {}
     for did, piece in pieces.items():
         m = np.zeros((ny, nx), dtype=bool)
         for room in piece.rooms:
             _fill_loops(m, grid, room)
         rooms[did] = m
-    grow = int(math.ceil(margin / cell))
+    touch = {did: _grow(m, 1) for did, m in rooms.items()}
+    grow = max(int(math.ceil(margin / cell)), 1)
     out: Dict[int, DistrictRegion] = {}
     for did, piece in pieces.items():
         m = _grow(rooms[did], grow)
         for line, w in piece.corridors:
             _fill_capsules(m, grid, line, w / 2)
-        for other, om in rooms.items():
+        for other in rooms:
             if other != did:
-                m &= ~om | rooms[did]          # a room stacked over its own stays its own
+                m &= ~touch[other] | rooms[did]   # a room stacked over its own stays its own
         if not m.any():
             continue
         top = int(np.nonzero(m.any(axis=1))[0].max())
@@ -1169,5 +1176,5 @@ def district_regions(pieces: Dict[int, DistrictPiece],
         runs = np.split(row, np.nonzero(np.diff(row) > 1)[0] + 1)
         run = max(runs, key=len)
         tx = x0 + (run[0] + run[-1] + 1) / 2 * cell
-        out[did] = DistrictRegion(tuple(_trace_mask(m, x0, y0, cell)), (tx, y0 + (top + 1) * cell))
+        out[did] = DistrictRegion(tuple(_trace_mask(m, x0, y0, cell)), (tx, y0 + (top + 1) * cell), cell)
     return out

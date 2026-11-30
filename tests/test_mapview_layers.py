@@ -345,38 +345,45 @@ def _regions(root):
 
 
 # District builds whose convex hulls covered another District's rooms (the step 45 scan:
-# graph and classic, 12 to 30 rooms, 2 and 3 Districts, seeds 2000-2009). The last two
-# have rooms of different Districts stacked on different Levels.
+# graph and classic, 12 to 30 rooms, 2 and 3 Districts, seeds 2000-2009). The 3-District
+# ones have rooms of different Districts stacked on different Levels; the last three are
+# wide (4,600 to 6,300 u, a 12 to 16 u cell), where a centre-only grid lost and took floor.
 _WRAPPING = [("classic", 12, "intrusion", 2001, _PLAN), ("classic", 24, "intrusion", 2000, _PLAN),
              ("graph", 24, "factional", 2001, _PLAN), ("classic", 16, "intrusion", 2002, _PLAN),
              ("graph", 24, "intrusion", 2001, _SANCTUM + [{"purpose": "tomb"}]),
              ("graph", 24, "intrusion", 2002, _SANCTUM + [{"purpose": "tomb"}]),
-             ("graph", 24, "intrusion", 2006, _SANCTUM + [{"purpose": "tomb"}])]
+             ("graph", 24, "intrusion", 2006, _SANCTUM + [{"purpose": "tomb"}]),
+             ("graph", 30, "rivals", 2004, _PLAN), ("classic", 30, "intrusion", 2003, _PLAN),
+             ("classic", 24, "intrusion", 2007, _PLAN)]
 
 
 @pytest.mark.parametrize("case", _WRAPPING, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
 def test_a_district_region_covers_only_its_own_rooms(case):
     """S-45-Req-2: each District's region covers the floor of every room of its own and none of
-    another District's room, but where that room stacks under or over one of its own on another
-    Level (both own that plan area); and no District label sits in the legend's box. The
-    region's edge steps by its grid cell (about 2 u), so floor points are sampled 3 u in from
-    the walls and a stacked room's edge counts 3 u out."""
-    from generators.mapview import _room_loops, district_label_box
+    another District's room. The region is traced on a grid, so its edge steps by one cell
+    (``region.cell``): where two Districts' rooms come within a cell of each other, or stack
+    on different Levels (both own that plan area), that cell may go either way. And the map
+    draws one region per District, with no District label in the legend's box."""
+    from generators.mapgeom import district_regions
+    from generators.mapview import _room_loops, district_label_box, district_pieces
     spec = _districts_spec(*case)
-    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
-    regions = _regions(root)
+    regions = district_regions(district_pieces(spec))
     assert sorted(regions) == sorted(d.id for d in spec.districts)
-    for did, loops in regions.items():
+    for did, region in regions.items():
         own = [_room_loops(r) for r in spec.rooms if r.district == did]
+        others = [_room_loops(r) for r in spec.rooms if r.district != did]
+        near = lambda p, rooms: any(_inside(p, o) or _near(p, o, region.cell) for o in rooms)
         for r in spec.rooms:
             pts = _floor_points(_room_loops(r))
             assert pts, r.id
             if r.district == did:
-                assert all(_inside(p, loops) for p in pts), (did, r.id)
+                lost = [p for p in pts if not _inside(p, region.loops) and not near(p, others)]
+                assert not lost, (did, r.id, lost[:3])
             else:
-                over = [p for p in pts if _inside(p, loops)
-                        and not any(_inside(p, o) or _near(p, o, 3.0) for o in own)]
+                over = [p for p in pts if _inside(p, region.loops) and not near(p, own)]
                 assert not over, (did, r.id, r.district, over[:3])
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    assert sorted(_regions(root)) == sorted(regions)
     (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
     x0, y0 = float(box.get("x")), float(box.get("y"))
     legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
