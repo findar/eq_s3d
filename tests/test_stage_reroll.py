@@ -57,9 +57,9 @@ def gate(monkeypatch):
     queue, bare = [], {}
     real = pipeline._traversal_report
 
-    def traversal(eqg, spec, agent):
+    def traversal(eqg, spec, agent, **kw):
         if not queue:
-            return real(eqg, spec, agent)
+            return real(eqg, spec, agent, **kw)
         fail, without = FAULTS[queue.pop(0)]
         report = fail(spec)
         bare[id(report)] = without(spec) if without else report
