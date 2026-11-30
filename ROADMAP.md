@@ -21,7 +21,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
 - **Step 40, [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): tasks 1-4 merged (`260be65`), waiting on your look (task 5) ([P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19), [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46)).
-- **Step 41, [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)** ([P-1](docs/pillars/P-1-web-app/PLAN.md)): tasks 1-4 and 7 merged (`077a1be`), waiting on your look (task 5) ([P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1), [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2), [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4), [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11), [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18), [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19)).
 
 ## Next
 
@@ -83,7 +82,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
 | 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | in flight |
 | 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | in flight |
-| 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | in flight |
+| 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -97,4 +96,5 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-41 web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md) | The banner keyed on the source and dismissable, the Controls beside the view with lists from the server and an Element select, plain District names, "bare" plans no decor, and links that fill the Controls and generate | `077a1be` (8 commits) |
 | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | The docs by pillar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), nine pillars, [`OPEN.md`](OPEN.md); every step spec a slice under its pillar; this one-page roadmap; [`docs/acceptance/`](docs/acceptance/README.md) per slice; [`AGENTS.md`](AGENTS.md) and [`docs/LESSONS.md`](docs/LESSONS.md); `task_status.py --check`, [`scripts/heavy.py`](scripts/heavy.py), [`scripts/check_links.py`](scripts/check_links.py); no `.kiro/` | branch `agent/docs-3` (the lead merges) |

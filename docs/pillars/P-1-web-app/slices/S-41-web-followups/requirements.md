@@ -1,6 +1,6 @@
 # Requirements — S-41 Web follow-ups (roadmap step 41)
 
-> **STATUS: roadmap step 41, ready.** Drafted 2026-11-29 at master `700654e` by the lead, one of three slices run in
+> **STATUS: roadmap step 41, done 2026-11-29.** Drafted 2026-11-29 at master `700654e` by the lead, one of three slices run in
 > parallel sessions beside step 38. The user: "can we run multiple sessions at once to tackle these issues in parallel?  i want to maximize as much as possible". Task index: [`tasks.md`](tasks.md) (card format). Decisions:
 > [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 

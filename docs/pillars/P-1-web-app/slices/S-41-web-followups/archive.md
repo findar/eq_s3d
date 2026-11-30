@@ -4,6 +4,12 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The stale-code banner keys on the server's source fingerprint, so a docs-only merge doesn't flag it, and sits in the top bar with a × to dismiss; the open Controls are a 344 px column beside the 3D view | `624c36a`, `394ed1e` |
+| 2 | `/api/controls` lists the rule sets (read from `rules/topology/` each call), themes, races and elements, and the page fills its selects from it; a new Element select sends `elemental_tint`; Districts numbered from 1 and Purposes in plain words on the panel and in warnings; "bare" plans Decor none | `3e08838`, `bf7954d` |
+| 3 | Gate 750/750 inside the full suite (4684 passed); only build change: a "bare" prompt builds no Props | `05cdacf` |
+| 4 | [Acceptance section](../../../../acceptance/S-41-web-followups.md), every case a link | `818ef44` |
+| 7 | The page fills the Controls and Describe fields from the address (the `/api/generate` body's names; `generate=1` builds; bad keys and values warn), and rewrites the address to the rebuild link after each generate; ⟳ reproduce copies it | `3a11261`, `22db216` |
+| 5 | The user's look: "Step 41 passes" (2026-11-29) | — |
 
 ## Decisions
 
