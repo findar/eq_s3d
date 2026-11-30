@@ -15,6 +15,7 @@
 3. **The banner keys on `source_fingerprint` in the page** (task 1): `/api/version`'s `stale` still
    counts a commit move, but the page no longer reads it; the frontend line fires only when the page
    matches neither the server's loaded commit nor its current one.
+4. **Task 7 added by the lead** (2026-11-29, on the user's "it would be nice if we could have query strings which coordinated to the attributes filled in the controls and describe block.  that way a test case can be a simple click"): the address contract in [card 7](cards/07-address.md); the two nested fields read flat, `edges=N:river,W:zoneline` and `district_plan=theme[:race],...`, and the rewritten link carries `generate=1`.
 
 ## Follow-ups
 

@@ -34,3 +34,8 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 5 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
+
+- [x] 7. The Controls from the address
+  - Card: [cards/07-address.md](cards/07-address.md)
+  - Type: agent · Size: M · Depends: 2
+  - Owns: web/src/ and web/index.html (only what this needs), docs/acceptance/S-41-web-followups.md (one case)
