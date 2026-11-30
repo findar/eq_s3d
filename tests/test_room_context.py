@@ -14,7 +14,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from generators.room_context import RoomContext, contexts, dumps, load
+from generators.room_context import OPENING_CLEAR, RoomContext, contexts, dumps, load
 
 ROOT = Path(__file__).resolve().parent.parent
 _spec = importlib.util.spec_from_file_location("record_rooms", ROOT / "scripts" / "record_rooms.py")
@@ -93,6 +93,42 @@ def test_a_corridor_under_a_room_on_another_level_keeps_its_floor():
     assert next(c for c in saved if c.id == "corr_2").to_json() == cor.to_json()
 
 
+def _frames(c):
+    """A corridor's frame (or breach) lines as (along axis, line, depth), read off its jamb
+    Features: each jamb's plan spans ``line +- depth`` along the corridor (``room_context``'s
+    frames). The axis is the one its doors face along (N/S doors: y)."""
+    axis = 1 if c.doors and c.doors[0].side in "NS" else 0
+    out = []
+    for f in c.features:
+        if f.get("kind") != "opening":
+            continue
+        vals = [pt[axis] for pt in f["plan"]]
+        out.append((axis, (min(vals) + max(vals)) / 2, (max(vals) - min(vals)) / 2))
+    return out
+
+
+def _all_in_frame_clear(c) -> bool:
+    """Does every wall face the corridor could have lie within ``depth + OPENING_CLEAR`` of
+    one of its frame lines (the frame filter's own band, ``room_context.corridor_contexts``)?
+    Then it has no wall a Prop may stand on: a short framed corridor (step 39 task 3, cave_graph
+    corr_3: 12 u long, every face inside its frame's 6.8 u band)."""
+    x0, y0, _z0, x1, y1, _z1 = c.box
+    for axis, line, depth in _frames(c):
+        lo, hi = (y0, y1) if axis else (x0, x1)
+        if line - (depth + OPENING_CLEAR) <= lo and hi <= line + (depth + OPENING_CLEAR):
+            return True
+    return False
+
+
+def test_a_framed_corridor_past_its_frame_keeps_walls():
+    """The exception above is exact: a framed corridor longer than its frame's band has walls.
+    The corpus has such corridors, so this check is never empty."""
+    framed = [c for c in ROOMS if c.source == "corridor" and _frames(c)]
+    longer = [c for c in framed if not _all_in_frame_clear(c)]
+    assert longer, "no framed corridor past its frame's band in the corpus"
+    assert all(c.walls for c in longer), [c.id for c in longer if not c.walls]
+
+
 @pytest.mark.parametrize("path", FILES, ids=lambda p: p.stem)
 def test_contexts_are_consistent(path):
     """What every decor test leans on: the grid's parts agree, walls face into the room,
@@ -113,7 +149,9 @@ def test_contexts_are_consistent(path):
             assert (c.spine == floor).all() and len(c.doors) == 2, where
         lid = ~np.isnan(c.ceiling)
         assert (c.ceiling[lid] > c.floor[lid]).all(), where
-        assert c.walls and c.doors, where
+        assert c.doors, where
+        # Walls are where a wall Prop may stand: a corridor all inside its frame's band has none.
+        assert c.walls or (c.source == "corridor" and _all_in_frame_clear(c)), where
         for w in c.walls:
             assert abs(np.hypot(w.nx, w.ny) - 1) < 0.02 and w.top > w.bottom, where
             assert x0 - 0.02 <= w.x <= x1 + 0.02 and y0 - 0.02 <= w.y <= y1 + 0.02, where

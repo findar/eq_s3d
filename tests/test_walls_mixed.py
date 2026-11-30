@@ -15,7 +15,11 @@ from tests.conftest import gated_attempts, gated_key
 #: A plan naming a style, in master's bytes before finish chose a room's style, footer aside.
 # Recaptured once, deliberately, on 2026-11-28: the .zon is written as version 1
 # (core/zon.py), which the RoF2 client needs to show objects.
-NAMED = {"rough": "edac267364e6264ec2d8bb32ae692f4d1e6abd5def1f9fc327e7647be39d6571", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "1a8ece79123a689f99268cb1b1e16414b93f968aa3e95cf4e0561982aa7e4a02"}
+# Recaptured by step 39 task 1 (rough, built): an outline fills a wall slit, a
+# Cell left out between floors that no body fits in. Step 39 task 2 (rough): no
+# dead-end finger or sharp corner of floor no body fits in. Task 3 (rough): the wall
+# wander's draws follow the wall before those passes.
+NAMED = {"rough": "9efa53c77f818a7d04ea2014d2e580cf234627f305f8b1fc4ed21f0b4a3cd015", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "c7ff4728fd1452396964ccae0a5bb99a04916eb387ea692be9df210350ba87c2"}
 
 
 def _plan(**fields):
