@@ -808,6 +808,27 @@ def _first_seen_rank(a: np.ndarray) -> np.ndarray:
     return out
 
 
+def _ter_arrays(ter: TerFile) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Vertex positions (N, 3) float64, faces (M, 3) int64 and polygon flags (M,) of
+    ``ter``, read as whole arrays (``TerFile.column``, step 52): a parsed TER makes no
+    Python object per vertex. Shapes as the per-object read gave them: an empty mesh's
+    arrays are 1-D and empty. Any other mesh-like object is read per object."""
+    if isinstance(ter, TerFile):
+        verts = (np.column_stack([ter.column(k) for k in ("x", "y", "z")])
+                 if len(ter.vertices) else np.array([], dtype=np.float64))
+        if len(ter.polygons):
+            faces = np.column_stack([ter.column(k) for k in ("v1", "v2", "v3")])
+            flags = ter.column("flags")
+        else:
+            faces = np.array([], dtype=np.int64)
+            flags = np.array([], dtype=np.int64)
+        return verts, faces, flags
+    verts = np.array([[v.x, v.y, v.z] for v in ter.vertices], dtype=np.float64)
+    faces = np.array([[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int64)
+    flags = np.array([p.flags for p in ter.polygons], dtype=np.int64)
+    return verts, faces, flags
+
+
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True) -> WalkSurface:
@@ -839,8 +860,7 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     through them. Generated dungeon/city meshes are all solid, so this leaves
     their results unchanged.
     """
-    verts = np.array([[v.x, v.y, v.z] for v in ter.vertices], dtype=np.float64)
-    faces = np.array([[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int64)
+    verts, faces, flags = _ter_arrays(ter)
 
     if len(faces) == 0:
         return WalkSurface(verts, faces, np.zeros((0, 3)), np.zeros((0, 3)),
@@ -861,7 +881,7 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # ceiling underneath (wound down): only its top is stood on.
     nz = normals[:, 2] if floors_up else -normals[:, 2]
     standable = safe & (nz >= agent.min_up_normal)
-    passable = np.array([bool(p.flags & FLAG_PASSABLE) for p in ter.polygons])
+    passable = (flags & FLAG_PASSABLE) != 0
     if skip_passable:
         standable &= ~passable
 

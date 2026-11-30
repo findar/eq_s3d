@@ -9,7 +9,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 1. Terrain read with numpy
   - Card: [cards/01-ter.md](cards/01-ter.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: core/ter.py, generators/outdoor_dungeon.py (`ter_surface` only), tests/test_ter*.py, a timing test if warranted
+  - Owns: core/ter.py, generators/outdoor_dungeon.py (`ter_surface` only), tests/test_ter*.py, a timing test if warranted, analyzer/traverse.py (the TER read in `build_walk_surface` only; widened by the lead 2026-11-30)
 
 - [ ] 2. Stale comments and ZG-Req-33
   - Card: [cards/02-docs.md](cards/02-docs.md)
