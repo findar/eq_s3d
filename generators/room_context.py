@@ -702,8 +702,12 @@ def _path_runs(cor, line):
 
 
 def _floor_at(floor: np.ndarray, xs: np.ndarray, ys: np.ndarray, x: float, y: float) -> bool:
-    i = int(round((x - xs[0]) / (xs[1] - xs[0]))) if len(xs) > 1 else 0
-    j = int(round((y - ys[0]) / (ys[1] - ys[0]))) if len(ys) > 1 else 0
+    """Floor under (x, y), read off the grid as the context stores it (``origin`` rounded):
+    a wall face half a cell from a row lands on the row every reader of the context finds
+    (step 39 task 3: the unrounded origin put corr_0's sample on the floor row, the stored
+    one on the empty row past it, and the corpus kept a wall facing no floor)."""
+    i = int(round((x - _r(xs[0])) / (xs[1] - xs[0]))) if len(xs) > 1 else 0
+    j = int(round((y - _r(ys[0])) / (ys[1] - ys[0]))) if len(ys) > 1 else 0
     return 0 <= i < floor.shape[0] and 0 <= j < floor.shape[1] and not np.isnan(floor[i, j])
 
 
