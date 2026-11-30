@@ -56,8 +56,8 @@ VERTICAL_RULES = {
 
 #: A race's own Purpose (step 46, P-1-10): what a zone with that race and no theme is
 #: built as, where the race has a home of its own in classic EverQuest. Without it the
-#: layout labels every unthemed room by ``semantics.DEFAULT_ARCHETYPE`` (fortress), so a
-#: kobold dungeon had a gatehouse, barracks and fortress flagstone. Warren is the
+#: layout labels a raced zone's unthemed rooms by ``semantics.DEFAULT_ARCHETYPE``
+#: (fortress), so a kobold dungeon had a gatehouse, barracks and fortress flagstone. Warren is the
 #: burrowers' (``rules/topology/warren.toml``: kobold and gnoll burrows; Runnyeye's
 #: goblins; the trolls' and ogres' crude dens, as their Scales' low finish and high
 #: clutter say), the sunken ruin the frogloks' (Guk), the temple the lizardmen's
@@ -83,7 +83,8 @@ _CONTENT_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 
 def built_theme(plan: ZonePlan) -> str:
     """The theme *plan* is built with: its own, else its race's (``RACE_HOME_THEME``) on a
-    zone type that takes one, else "" (the layout's default, a fortress)."""
+    zone type that takes one, else "" (no theme: plain rooms, or with an element the
+    layout's default archetype, a fortress)."""
     if plan.dungeon_theme or plan.zone_type not in _CONTENT_ZONE_TYPES:
         return plan.dungeon_theme
     return RACE_HOME_THEME.get(plan.dungeon_race, "")
