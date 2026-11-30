@@ -14,9 +14,8 @@ The manual 3D pass for [step 37](../pillars/P-7-engaging/slices/S-37-entrance-fo
 ### How to run a case
 
 Run each case the same way as step 36's: see
-[How to run a case](S-36-area-followups.md#how-to-run-a-case). In short: click the link (or, until
-[step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 7 lands, set the Controls
-shown and click **Generate**). Hide the Controls with the **›** button beside **Controls**. The
+[How to run a case](S-36-area-followups.md#how-to-run-a-case). In short: click the link, which fills the
+Controls and generates (from another device, change `localhost` to `192.168.0.16`). Hide the Controls with the **›** button beside **Controls**. The
 view starts at the south edge facing north, so **east is on your right and west on your left**.
 **Map** (top bar) shows the way in as a green arrow. Click to look,
 **W A S D** to move, **E**/**Q** up and down, **Shift** to go slowly, **R** back to the start.

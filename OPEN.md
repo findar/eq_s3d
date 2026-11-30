@@ -26,7 +26,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 14 | 0 | 4 | 2 | 20 | 3 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 9 | 6 | 4 | 2 | 21 | 3 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 13 | 0 | 3 | 1 | 17 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 5 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 3 | 2 | 6 | 41 | 15 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 1 | 2 | 0 | 17 | 6 |
-| **All** | **116** | **4** | **16** | **24** | **160** | **62** |
+| **All** | **111** | **10** | **16** | **24** | **161** | **62** |
 
 ## Waiting on the user
 
@@ -46,7 +46,9 @@ These need a decision or a look; nothing else unblocks them.
 | [S-36 task 6](docs/pillars/P-7-engaging/slices/S-36-area-followups/cards/06-look.md) | Look at step 36's cliff openings and Mouths in 3D ([acceptance](docs/acceptance/S-36-area-followups.md), cases a-e) | P-7 |
 | [S-37 task 5](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/cards/05-look.md) | Look at step 37's cliff openings on giant and dragon scarp hosts in 3D ([acceptance](docs/acceptance/S-37-entrance-followups.md), cases a-e) | P-7 |
 | [S-40 task 5](docs/pillars/P-7-engaging/slices/S-40-levels/cards/05-look.md) | Look at step 40's three-Level outdoor dungeons and moved cliff openings in 3D ([acceptance](docs/acceptance/S-40-levels.md), six cases) | P-7 |
+| [S-41 task 5](docs/pillars/P-1-web-app/slices/S-41-web-followups/cards/05-look.md) | Look at step 41's page: the Controls column, the banner, the new lists and Element select, and the links that fill the Controls ([acceptance](docs/acceptance/S-41-web-followups.md)) | P-1 |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Look at decor off by default in the browser (the Decor list on None, a page generate building bare rooms) | P-1 |
+| [P-1-21](docs/pillars/P-1-web-app/OPEN.md#p-1-21) | The map labels a District with its raw Purpose | open | [step 41 archive](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md#follow-ups) |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
 | [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) | Spawns: should the tool populate a zone at all? | P-3 |
@@ -80,25 +82,25 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1) | Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | open | [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
-| [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2) | Open Controls cover the top of the 3D view | open | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
+| [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1) | Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | in flight ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)) | [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
+| [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2) | Open Controls cover the top of the 3D view | in flight ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)) | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
 | [P-1-3](docs/pillars/P-1-web-app/OPEN.md#p-1-3) | Hidden controls still sent (sidecar records them) | parked | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
-| [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4) | Rule set, Theme and Race lists hard-coded in [`web/index.html`](web/index.html) | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
+| [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4) | Rule set, Theme and Race lists hard-coded in [`web/index.html`](web/index.html) | in flight ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)) | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-5](docs/pillars/P-1-web-app/OPEN.md#p-1-5) | Decor tooltip says "in the rooms" | open | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
 | [P-1-6](docs/pillars/P-1-web-app/OPEN.md#p-1-6) | Control values set by script don't reach the page's state | open | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-1-7](docs/pillars/P-1-web-app/OPEN.md#p-1-7) | WASD while the Hall length slider has focus: unchecked | open | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-1-8](docs/pillars/P-1-web-app/OPEN.md#p-1-8) | CLI has no theme, race, tint, winding or hall-length flags | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md); found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-9](docs/pillars/P-1-web-app/OPEN.md#p-1-9) | Prompt words don't choose a layout or rule set | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-10](docs/pillars/P-1-web-app/OPEN.md#p-1-10) | A race with no theme builds fortress rooms | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
-| [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11) | Districts numbered 1 on the page, 0 in warnings; raw Purpose names | open | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
+| [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11) | Districts numbered 1 on the page, 0 in warnings; raw Purpose names | in flight ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)) | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13) | `.js` served as `text/plain` via port 8000 on this machine | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-17](docs/pillars/P-1-web-app/OPEN.md#p-1-17) | `test_cave_words_mean_dungeon` thorough failure ("cave outdoor dungeon") | open | [step 19 archive](docs/pillars/P-7-engaging/slices/S-19-quality/archive.md) |
-| [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18) | No Element select in the Controls (lava only by prompt words on the page) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19) | The rule planner's "bare" picks `sparse`, more decor than the default now | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
+| [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18) | No Element select in the Controls (lava only by prompt words on the page) | in flight ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
+| [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19) | The rule planner's "bare" picks `sparse`, more decor than the default now | in flight ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)) | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 
 ### P-2 Traversable

@@ -16,10 +16,9 @@ The manual 3D pass for [step 36](../pillars/P-7-engaging/slices/S-36-area-follow
 1. Open the lead's page: <http://localhost:5180/> on this machine, or
    <http://192.168.0.16:5180/> from another device on the network. No orange "doesn't match"
    banner should show at the top.
-2. Click the case's link. Until [step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)
-   task 7 lands, the link opens the page without filling anything: set the Controls by hand
-   instead (**Controls** mode; the values are under each case; leave everything else as it is)
-   and click **Generate**.
+2. Click the case's link: it fills the Controls and generates. The links point at
+   `localhost`; from another device, change that part to `192.168.0.16`. (Or set the Controls
+   shown under each case by hand, leave everything else as it is, and click **Generate**.)
 3. Wait for the zone (2 to 45 s), then hide the Controls with the **›** button just right of
    **Controls**, so they don't cover the view. The view starts at the **south edge, facing
    north**, so an **east** way in is on your right and a **west** one on your left.

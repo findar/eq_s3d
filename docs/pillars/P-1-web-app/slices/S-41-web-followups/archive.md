@@ -19,5 +19,5 @@
 
 ## Follow-ups
 
-- The top-down map labels a District with its raw Purpose ("District 1 — corrupted_sanctum"):
+- [P-1-21](../../OPEN.md#p-1-21): the top-down map labels a District with its raw Purpose ("District 1 — corrupted_sanctum"):
   `generators/mapview.district_label` numbers from 1 but doesn't plain-word it, so the map and the page differ (task 2).
