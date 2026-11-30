@@ -91,28 +91,36 @@ def test_default_room_count_fits_every_sampled_seed():
             assert LayoutGenerator.fits(layout, env)
 
 
-# Seed 57 since step 35 task 13 (laid out toward the approach, 17 plans unshrunk; of seeds
-# 0-59 only 57 needs the shrink, and 37 plans at no size). Seed 17 since random placement
-# task 11 (seed 8 then planned unshrunk).
-@pytest.mark.parametrize("seed", [57])
-def test_themed_dungeon_shrinks_rooms_to_plan(seed, monkeypatch):
-    """A fortress's room types and climax outgrow the Envelope's sizing; this
-    seed fails to plan (rooms miss the hill, or the sunk entrance room gets
-    no Tunnel) unless rooms are shrunk to a size that plans. Every room asked
-    for is kept, the Tunnel opens into the entrance room. (At stock room
-    scale, step 7 task 17, it is the only one of seeds 0-59 that needs the
-    shrink; step 5's seeds 1, 2, 9, 10 and 12 now plan without it.)"""
+# Which seeds need the shrink moves with every change to the host: 17 (random placement task
+# 11), then 57 (step 35 task 13), then 37 alone of 0-59 once the zone grew to keep the
+# entrance gap (step 42 task 2). So the seeds are found, not pinned: every seed of 0-59 that
+# plans no fortress of 4 rooms unshrunk, and at least one must (else the shrink is dead code
+# in the default zone).
+SHRINK_SEEDS = range(60)
+
+
+def _unshrunk_rooms(seed, monkeypatch):
     with monkeypatch.context() as m:
         m.setattr(od, "FIT_SHRINKS", 0)
         try:
-            unshrunk = od.outdoor_dungeon_spec("fort", seed, room_count=4,
-                                               dungeon_theme="fortress")
+            return len(od.outdoor_dungeon_spec("fort", seed, room_count=4,
+                                               dungeon_theme="fortress").rooms)
         except od.PLAN_ERRORS:
-            unshrunk = None
-        assert unshrunk is None or len(unshrunk.rooms) < 4, "seed plans without shrinking"
-    spec = od.outdoor_dungeon_spec("fort", seed, room_count=4, dungeon_theme="fortress")
-    assert len(spec.rooms) == 4
-    data = spec.wilderness[od.DUNGEON_KEY]
-    assert data["warnings"] == []
-    room = od.Entrance.from_dict(data["entrance"]).room_id
-    assert next(r for r in spec.rooms if r.id == room).role == "entrance"
+            return None
+
+
+@pytest.mark.slow
+def test_themed_dungeon_shrinks_rooms_to_plan(monkeypatch):
+    """A fortress's room types and climax outgrow the Envelope's sizing; on some seeds it
+    fails to plan (rooms miss the hill, or the sunk entrance room gets no Tunnel) unless
+    rooms are shrunk to a size that plans. On each such seed every room asked for is kept and
+    the Tunnel opens into the entrance room."""
+    needs = [s for s in SHRINK_SEEDS if (_unshrunk_rooms(s, monkeypatch) or 0) < 4]
+    assert needs, "no seed of 0-59 needs the shrink"
+    for seed in needs:
+        spec = od.outdoor_dungeon_spec("fort", seed, room_count=4, dungeon_theme="fortress")
+        assert len(spec.rooms) == 4, seed
+        data = spec.wilderness[od.DUNGEON_KEY]
+        assert data["warnings"] == [], seed
+        room = od.Entrance.from_dict(data["entrance"]).room_id
+        assert next(r for r in spec.rooms if r.id == room).role == "entrance", seed
