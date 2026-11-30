@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Share the floor between the cut check and the gate
+- [x] 1. Share the floor between the cut check and the gate
   - Card: [cards/01-share.md](cards/01-share.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: generators/pipeline.py (where the gate and the decor check get their floor), generators/builder.py (the cut check's input only), tests/test_decor_cut_drop.py, a timing test if warranted
+  - Owns: generators/pipeline.py (where the gate and the decor check get their floor), generators/builder.py (the cut check's input only), tests/test_decor_cut_drop.py, a timing test if warranted, tests/test_stage_reroll.py (its gate stub's signature only; widened by the lead, 2026-11-30)
 
-- [ ] 2. decor_stage settles rooms
+- [x] 2. decor_stage settles rooms
   - Card: [cards/02-stage.md](cards/02-stage.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stage.py, its tests

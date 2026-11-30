@@ -64,6 +64,24 @@ def test_each_stage_reruns_from_the_last_and_matches_the_build(build):
     for kind in ("world", "attach", "rooms", "decor"):
         assert (out / f"{name}.{kind}.glb").read_bytes()[:4] == b"glTF"
 
+    # Step 49 task 2: the decor stage settles each room as the build does, so its Props stand
+    # where the build's do (wall Props on the staged TER), room by room and corridor by corridor.
+    side = json.loads(_text(built / f"{name}.zone.json"))
+    assert not side["decor"].get("cut"), "a Prop the build left out for cutting floor"
+    built_props = {r["id"]: r.get("props", []) for r in side["rooms"] + side.get("corridors", [])}
+    compared = walls = 0
+    for r in decor["rooms"]:
+        if r["id"] not in built_props:          # a Site: its Props aren't a room's
+            continue
+        want = built_props[r["id"]]
+        assert [p["key"] for p in r["props"]] == [p["key"] for p in want], r["id"]
+        for got, exp in zip(r["props"], want):
+            for k in ("x", "y", "z", "yaw", "scale"):
+                assert got[k] == pytest.approx(exp[k], abs=0.01), (r["id"], got["key"], k)
+            walls += got["mount"] == "wall"
+        compared += len(want)
+    assert compared and walls, (compared, walls)
+
 
 WILD_SEED, ROOMS_SEED = 1000, 9
 
