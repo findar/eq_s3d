@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Dramatic outdoor dungeons reach three Levels: the engine knows the Levels the Verticality asks for (`descend_levels`), `_descending` prefers a graph that reaches them, and `_deepen` moves a part hanging off one corridor down a Level so that corridor becomes a stair (5/8/12 rooms: 0-2 of 30 seeds to 30 of 30) | `45403af` |
+| 2 | A scarp host whose plan still ends with a Mouth tries up to 3 moves across the approach (`_cliff_across`, `_toward_far`) and keeps the first cliff opening within the bar; every scarp plan at Moderate opens in the face | `0716d58` |
+| 3 | Gate 750/750, bands 0% fail on the six outdoor keys; Moderate and Flat byte-identical | `99309e7` |
+| 4 | [Acceptance section](../../../../acceptance/S-40-levels.md), rewritten 2026-11-29 in the shared format | `8d5a973`, `c96e3ec` |
+| 5 | The user's look: "step 40 looks good" (2026-11-29) | — |
 
 ## Decisions
 

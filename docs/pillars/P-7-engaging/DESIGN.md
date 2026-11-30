@@ -107,7 +107,13 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   `_facing_gaps`) and keeps the first under the bar, and a layout draw whose rooms miss the Envelope is rejected before
   its corridors ([step 37](slices/S-37-entrance-followups/tasks.md)). A scarp host whose plan would take a Mouth is laid
   out short of its move toward the way in, up to 3 times (`_cliff_shortfall`), so its Tunnel climbs to the face's foot
-  and the way in is a cliff opening. An unpinned generate whose area strands playable ground draws a fresh seed.
+  and the way in is a cliff opening; one whose Tunnel's line still misses the face tries up to 3 moves across the
+  approach (`_cliff_across`) and keeps the first cliff opening within the bar ([step 40](slices/S-40-levels/tasks.md)).
+  An unpinned generate whose area strands playable ground draws a fresh seed.
+- **Levels at Dramatic** ([step 40](slices/S-40-levels/tasks.md)): the engine knows how many Levels the Verticality asks
+  for below the entrance (`descend_levels`, Dramatic 3, set in `stages.attach_rooms`). `_descending` prefers a one-way
+  graph that reaches them; where none does, `_deepen` moves a part of the graph hanging off one corridor down a Level, so
+  that corridor becomes a stair and no corridor spans two Levels.
 - **Sites** ([`generators/sites/`](../../../generators/sites), [`rules/sites/`](../../../rules/sites)): the World posts point `site` Sockets on good
   ground in Groups (a per-biome `groups` block; for plains, a Clark–Evans clustering ratio of 0.50–0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind
   by biome and Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next
