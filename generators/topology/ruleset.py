@@ -66,6 +66,8 @@ REST = "rest"
 MAX_MATCH_NODES = 3
 #: The theme map's fallback entry, used for themes it doesn't list.
 DEFAULT_THEME = "default"
+#: The theme map's table of each race's home theme (step 48).
+RACES_TABLE = "races"
 
 _WHEN_TEXT: Dict[str, Tuple[str, ...]] = {
     "theme": tuple(VALID_DUNGEON_THEMES),
@@ -240,9 +242,16 @@ class ThemeEntry:
 class ThemeMap:
     entries: Mapping[str, ThemeEntry]
     source: str
+    #: race -> its home theme (the ``[races]`` table, step 48): what a zone with that race
+    #: and no theme is built as (``ai.expand.built_theme``).
+    races: Mapping[str, str] = field(default_factory=dict)
 
     def entry_for(self, theme: Optional[str]) -> ThemeEntry:
         return self.entries.get(theme or DEFAULT_THEME, self.entries[DEFAULT_THEME])
+
+    def home_theme(self, race: Optional[str]) -> str:
+        """*race*'s home theme, or "" (no race, or a race with no home of its own)."""
+        return self.races.get(race or "", "")
 
 
 # ---------------------------------------------------------------------------
@@ -890,15 +899,30 @@ def load_layer(path: Union[str, Path]) -> ThemeLayer:
 
 
 def load_theme_map(path: Union[str, Path]) -> ThemeMap:
-    """Load and check ``themes.toml``: theme -> {base, layers}; ``default`` required."""
+    """Load and check ``themes.toml``: theme -> {base, layers}; ``default`` required. An
+    optional ``[races]`` table names each race's home theme (race -> theme)."""
     path = Path(path)
     chk = _Checker(path.name)
     data = _read_toml(path, chk)
     chk.raise_if_failed()
     themes = (DEFAULT_THEME,) + tuple(VALID_DUNGEON_THEMES)
     entries: Dict[str, ThemeEntry] = {}
+    races: Dict[str, str] = {}
     # By file, not by loading: a style's own checks run when the style is loaded.
     for theme, raw in data.items():
+        if theme == RACES_TABLE:
+            t = chk.table(raw, "top level", RACES_TABLE, '[races] with kobold = "warren"')
+            for race, home in (t or {}).items():
+                if race not in VALID_DUNGEON_RACES:
+                    chk.fail(RACES_TABLE, race, "an unknown race",
+                             _one_of(VALID_DUNGEON_RACES), raw=True)
+                elif not isinstance(home, str) or home not in VALID_DUNGEON_THEMES:
+                    chk.fail(RACES_TABLE, race, home if isinstance(home, str) else _type_name(home),
+                             f"a theme: {_one_of(VALID_DUNGEON_THEMES)}",
+                             raw=not isinstance(home, str))
+                else:
+                    races[race] = home
+            continue
         if theme not in themes:
             chk.fail("top level", theme, "an unknown theme", _one_of(themes), raw=True)
             continue
@@ -913,7 +937,7 @@ def load_theme_map(path: Union[str, Path]) -> ThemeMap:
         chk.fail("top level", DEFAULT_THEME, _MISSING,
                  'a default entry, e.g. default = { base = "classic_eq" }')
     chk.raise_if_failed()
-    return ThemeMap(entries, path.name)
+    return ThemeMap(entries, path.name, races)
 
 
 # ---------------------------------------------------------------------------

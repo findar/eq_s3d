@@ -14,3 +14,26 @@ mine_delve = { base = "classic_eq" }
 lava_forge = { base = "classic_eq" }
 ice_keep   = { base = "classic_eq" }
 cave       = { base = "warren" }    # wide, loopy, shallow; its kinds all map to cave Room_Types
+
+# Each race's home theme (step 46, P-1-10; rule data since step 48): what a zone with that
+# race and no theme is built as (ai/expand.py built_theme), where the race has a home of
+# its own in classic EverQuest. Without it the layout labels a raced zone's unthemed rooms
+# by its default archetype (fortress), so a kobold dungeon had a gatehouse, barracks and
+# fortress flagstone. Warren is the burrowers' (warren.toml: kobold and gnoll burrows;
+# Runnyeye's goblins; the trolls' and ogres' crude dens, as their Scales' low finish and
+# high clutter say), the sunken ruin the frogloks' (Guk), the temple the lizardmen's
+# (Cazic-Thule), the cave a dragon's lair. Giants (Kael Drakkel) and the sarnak (Chardok)
+# are fortress builders: their own IS the fortress. Every race in ai/schema.py
+# VALID_DUNGEON_RACES has a row (tests/test_planner.py checks it). This table must stay
+# last: every key after a [table] header belongs to it.
+[races]
+goblin    = "warren"
+kobold    = "warren"
+gnoll     = "warren"
+troll     = "warren"
+ogre      = "warren"
+froglok   = "sunken_ruin"
+lizardman = "temple"
+dragon    = "cave"
+giant     = "fortress"
+sarnak    = "fortress"

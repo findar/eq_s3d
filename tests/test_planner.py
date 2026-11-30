@@ -297,21 +297,41 @@ class TestRaceWithNoTheme:
     """Step 46 task 2 (P-1-10): a race with no theme builds its own rooms, not the
     layout's default fortress."""
 
+    # Step 46's table, moved to rules/topology/themes.toml [races] by step 48: pinned so
+    # the move (and any later edit of the rule data) is a deliberate change.
+    STEP_46_HOMES = {
+        "goblin": "warren", "kobold": "warren", "gnoll": "warren", "troll": "warren",
+        "ogre": "warren", "froglok": "sunken_ruin", "lizardman": "temple", "dragon": "cave",
+        "giant": "fortress", "sarnak": "fortress",
+    }
+
     def test_every_race_has_a_home(self):
-        from ai.expand import RACE_HOME_THEME
+        from ai.expand import race_homes
         from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
-        assert set(RACE_HOME_THEME) == set(VALID_DUNGEON_RACES)
-        assert set(RACE_HOME_THEME.values()) <= set(VALID_DUNGEON_THEMES)
+        homes = race_homes()
+        assert set(homes) == set(VALID_DUNGEON_RACES)
+        assert set(homes.values()) <= set(VALID_DUNGEON_THEMES)
+        assert homes == self.STEP_46_HOMES
+
+    def test_the_races_table_is_checked(self, tmp_path):
+        from generators.topology.ruleset import RuleSetError, load_theme_map
+        p = tmp_path / "themes.toml"
+        p.write_text('default = { base = "classic_eq" }\n[races]\n'
+                     'kobold = "warren"\nelf = "warren"\ngnoll = "castle"\n', encoding="utf-8")
+        with pytest.raises(RuleSetError) as exc:
+            load_theme_map(p)
+        text = str(exc.value)
+        assert "elf" in text and "an unknown race" in text
+        assert "castle" in text and "a theme" in text
 
     @pytest.mark.parametrize("zone_type", ["dungeon", "city", "outdoor_dungeon"])
     def test_no_fortress_rooms_where_the_race_has_its_own(self, zone_type):
-        from ai.expand import RACE_HOME_THEME
         from ai.schema import VALID_DUNGEON_RACES
         from generators import semantics
         fortress = semantics.ARCHETYPES["fortress"]
         fortress_types = {fortress.entrance_type, fortress.hub_type, *fortress.arc}
         for race in VALID_DUNGEON_RACES:
-            home = RACE_HOME_THEME[race]
+            home = self.STEP_46_HOMES[race]
             plan = ZonePlan.from_controls({"zone_type": zone_type, "dungeon_race": race,
                                            "room_count": 8})
             spec = plan_to_spec(plan, seed=7)
