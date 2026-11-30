@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/outdoor_dungeon.py (the move toward the way in, `_cliff_shortfall`), tests/test_outdoor_dungeon*.py
 
-- [ ] 3. Gate, bands and time
+- [x] 3. Gate, bands and time
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: fixes only where a failure is new (stop and report first)
