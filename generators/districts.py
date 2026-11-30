@@ -417,6 +417,37 @@ def _solutions(k: int, fixed: List[Optional[str]], ok) -> List[List[str]]:
     return out
 
 
+#: A District's condition (step 54, P-7-12): the weight of each variant level (as built,
+#: ``abandoned``, ``ruined``; :data:`semantics.VARIANTS`) for every District past the
+#: entrance's, which is always as built. A District sharing its parent's Purpose drops its
+#: parent's level (so the Threshold still reads), and ``abandoned_vs_active`` drops as built.
+CONDITION_WEIGHTS: Tuple[int, ...] = (3, 2, 1)
+
+
+def condition_rng(rng: random.Random) -> random.Random:
+    """A generator for the conditions, seeded off *rng*'s state without drawing from it:
+    the conditions came after every other draw was settled, so they move nothing else."""
+    return random.Random("district-condition:" + repr(rng.getstate()[1]))
+
+
+def draw_conditions(purposes: Sequence[str], parents: Sequence[Optional[int]],
+                    relationship: str, rng: random.Random) -> List[int]:
+    """Each District's variant level (0 as built, 1 ``abandoned``, 2 ``ruined``), drawn
+    by :data:`CONDITION_WEIGHTS`. District 0 is as built; a District whose parent has the
+    same Purpose never takes the parent's level; under ``abandoned_vs_active`` every other
+    District is at least ``abandoned``. Parents come first (lower ids)."""
+    k = len(purposes)
+    levels = [0] * k
+    for d in range(1, k):
+        allowed = [lv for lv in range(len(semantics.VARIANTS))
+                   if not (relationship == "abandoned_vs_active" and lv == 0)]
+        p = parents[d]
+        if p is not None and purposes[p] == purposes[d]:
+            allowed = [lv for lv in allowed if lv != levels[p]]
+        levels[d] = rng.choices(allowed, [CONDITION_WEIGHTS[lv] for lv in allowed])[0]
+    return levels
+
+
 def assign_district_purposes(part: Partition, purpose: str = "",
                              proposals: Optional[Sequence] = None,
                              relationship: str = "",
@@ -436,12 +467,13 @@ def assign_district_purposes(part: Partition, purpose: str = "",
     District across its Threshold. ``factional``: pairwise-distinct Purposes,
     every pair contrasting where the table allows it, else each contrasting
     with the District across its Threshold. ``abandoned_vs_active``: District
-    0's Purpose everywhere, every other District at the ``abandoned`` variant.
+    0's Purpose everywhere, every other District ``abandoned`` or ``ruined``.
     ``intrusion``: pairwise-distinct Purposes, each intruder contrasting with
     the host across its Threshold (a rival that dug in; the partition keeps its
     breaches, :func:`partition_districts`).
-    A Threshold whose two Districts would share a palette gives the child the
-    next variant (23.5, 23.10).
+    Each District past District 0 draws its condition (:func:`draw_conditions`, from a
+    generator salted off *rng* that leaves *rng* where it was); a Threshold whose two
+    Districts would still share a palette gives the child the next variant (23.5, 23.10).
 
     Returns ``(districts, notes)``; ``districts`` is empty (and nothing is
     drawn from *rng*) when ``part.k`` is 1. Room ids, entrance and climax are
@@ -478,14 +510,12 @@ def assign_district_purposes(part: Partition, purpose: str = "",
         fixed[0] = first
 
     parents = _parents(part)
-    levels = [0] * k
     if pinned and first:
         purposes = [first] * k
         notes.append(f"district_purpose_pinned: every District is {first}")
     elif rel == "abandoned_vs_active":
         base = fixed[0] or rng.choice(PURPOSES)
         purposes = [fixed[d] or base for d in range(k)]
-        levels = [0] + [1] * (k - 1)
     else:
         table = COMPATIBLE if rel == "sequential" else CONTRASTS
         # Pairs to check: those with a free end (two proposals are taken as given).
@@ -513,6 +543,7 @@ def assign_district_purposes(part: Partition, purpose: str = "",
                          f"{[p for p in fixed if p]}; Purposes only distinct")
         purposes = found[rng.randrange(len(found))]
 
+    levels = draw_conditions(purposes, parents, rel, condition_rng(rng))
     races, race_notes = district_races(proposals, k)
     notes.extend(race_notes)
     districts = [DistrictSpec(id=d, purpose=purposes[d], relationship=rel, race=races[d])

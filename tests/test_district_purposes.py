@@ -8,7 +8,7 @@ import pytest
 from generators import semantics
 from generators.districts import (
     COMPATIBLE, CONTRASTS, PURPOSES, RELATIONSHIPS, Partition,
-    assign_district_purposes, fill_district_rooms,
+    assign_district_purposes, draw_conditions, fill_district_rooms,
 )
 from generators.zone_spec import DistrictSpec, LightSpec, RoomSpec, ZoneSpec
 
@@ -128,6 +128,58 @@ def test_abandoned_vs_active_one_purpose_variant_off_the_entrance(part):
             assert ds[d].palette != ds[_parent(part, d)].palette
 
 
+def _levels(ds):
+    return [semantics.palette_level(d.palette)[1] for d in ds]
+
+
+@pytest.mark.parametrize("rel", ["sequential", "abandoned_vs_active"])
+def test_every_condition_appears_and_a_repeat_does_not_just_alternate(rel):
+    """Step 54 (P-7-12): ``ruined`` is drawn, and three Districts of one Purpose in a chain
+    don't always go as built / abandoned / as built."""
+    seen, firsts_match = set(), 0
+    for seed in range(40):
+        ds, _ = assign_district_purposes(CHAIN3, "temple", None, rel, random.Random(seed),
+                                         pinned=True)
+        lv = _levels(ds)
+        seen.update(lv)
+        firsts_match += lv[0] == lv[2]
+        assert lv[0] == 0 and lv[1] != lv[0] and lv[2] != lv[1]
+    assert seen == {0, 1, 2}            # ``ruined`` included
+    assert firsts_match < 40
+
+
+def test_distinct_purposes_draw_every_condition_too():
+    seen = set()
+    for seed in range(40):
+        ds, _ = assign_district_purposes(CHAIN3, "", None, "sequential", random.Random(seed))
+        seen.update(_levels(ds)[1:])
+        assert _levels(ds)[0] == 0
+    assert seen == {0, 1, 2}
+
+
+def test_draw_conditions_rules():
+    rng = random.Random(5)
+    for _ in range(200):
+        lv = draw_conditions(["tomb"] * 3, [None, 0, 1], "abandoned_vs_active", rng)
+        assert lv[0] == 0 and 0 not in lv[1:] and lv[1] != lv[2]
+        lv = draw_conditions(["tomb", "temple", "temple"], [None, 0, 0], "sequential", rng)
+        assert lv[0] == 0 and set(lv) <= {0, 1, 2}
+
+
+@pytest.mark.parametrize("rel", RELATIONSHIPS)
+def test_conditions_leave_the_layout_rng_where_it_was(rel, monkeypatch):
+    """The conditions come from a salted generator, so a build's other draws don't move."""
+    after = []
+    for patch in (False, True):
+        if patch:
+            monkeypatch.setattr("generators.districts.draw_conditions",
+                                lambda p, par, r, g: [0] * len(p))
+        rng = random.Random(11)
+        assign_district_purposes(CHAIN3, "", None, rel, rng)
+        after.append(rng.getstate())
+    assert after[0] == after[1]
+
+
 def test_proposals_fill_the_first_k():
     ds, notes = assign_district_purposes(TWO, "fortress",
                                          ["tomb", {"purpose": "temple"}, "warren"], "",
@@ -233,7 +285,8 @@ def test_threshold_ends_differ_with_a_pinned_purpose(purpose):
     ds, _ = assign_district_purposes(two, purpose, None, "", random.Random(0), pinned=True)
     spec = _build(ds)
     assert _ends_differ(spec, 3, 4) == (True, True)
-    assert spec.rooms[4].floor_material.endswith(f"{purpose}_abandoned_floor")
+    _, level = semantics.palette_level(ds[1].palette)
+    assert level >= 1 and spec.rooms[4].floor_material.endswith(f"{ds[1].palette}_floor")
 
 
 def test_hand_built_districts_with_one_palette_are_separated():
