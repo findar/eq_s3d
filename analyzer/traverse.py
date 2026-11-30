@@ -36,6 +36,14 @@ reversed links (strong connectivity). A room reached only by falling, with no wa
 back, fails as "stranded". With no drop the two floods are today's one undirected
 flood, so the report is unchanged.
 
+Swims (vertical travel step 38)
+-------------------------------
+Two floors one body of water joins, where the player can climb out at each end within
+the step-up of the water line, are linked both ways (:func:`find_swims`): a flooded
+shaft is a way up and down, as in the client. The water is the ZoneSpec's
+``RegionSpec(kind="water")`` volumes (:func:`water_volumes`); with none the report is
+unchanged.
+
 Usage::
 
     python -m analyzer.traverse output/badseed.eqg
@@ -1461,6 +1469,247 @@ def directed_reach(surf: WalkSurface, seed_face: int, drops: Mapping[int, Sequen
         return set(std[sel].tolist())
 
     return set(reached) | faces_of(both), set(reached) | faces_of(fwd)
+
+
+# ---------------------------------------------------------------------------
+# Swims: links through water (vertical travel step 38, task 4)
+# ---------------------------------------------------------------------------
+#
+# In the client a player swims anywhere inside a water region, up, down or across,
+# and climbs out onto a floor the water touches. The walk alone can't see that: the
+# water's surface faces are ``FLAG_PASSABLE`` (neither floor nor wall), so two floors
+# joined only through water (a flooded shaft between Levels) read as apart.
+# ``find_swims`` reads each water VOLUME, the ZoneSpec's ``RegionSpec(kind="water")``
+# boxes (centre +/- half-extents, the top its water line: the region the flooded-room
+# surface is drawn at, ``geometry.room_water_line``), as a grid of voxels:
+#
+#   * a voxel is shut when a solid face passes through it (walls, floors, slabs; the
+#     water's own surface is not solid), and the open voxels fall into POOLS, the
+#     parts of the volume a swimmer can move between (6-connected);
+#   * a floor is IN a pool when its centroid lies in the volume and the first open
+#     voxel over it, within a player height, belongs to the pool (the player sinks to
+#     it, stands, and swims up off it);
+#   * a floor is ON a pool (a lip) when an open edge of it sits within ``max_step_up``
+#     of the water line (above or below), a probe out past that edge reaches an open
+#     voxel of the pool's top layer (the surface), and nothing solid stands between
+#     the water and the ledge (the climb out, at two heights over the higher of ledge
+#     and water line);
+#   * the floors in or on one pool are linked, both ways: one link per pair of walk
+#     components the pool joins (a chain; reachability is all it feeds).
+#
+# A floor more than the step-up above the water line, or a lip with a wall between it
+# and the water, is in no pool and isn't linked. Swims never touch the walk's
+# adjacency or components; with no water region (or no pool joining two components)
+# there are none, and the report is what it was.
+
+#: The open-water grid's voxel (u): XY and Z.
+SWIM_CELL_XY = 4.0
+SWIM_CELL_Z = 2.0
+#: Most voxels one water volume is read at; a bigger volume reads at a coarser grid.
+_SWIM_VOXELS = 4_000_000
+
+
+@dataclass(frozen=True)
+class WaterVolume:
+    """A box of water a player swims in: ``lo`` and ``hi`` (x, y, z) corners; ``hi[2]``
+    is its water line."""
+    lo: Tuple[float, float, float]
+    hi: Tuple[float, float, float]
+
+    @property
+    def top(self) -> float:
+        return self.hi[2]
+
+
+def water_volumes(spec: ZoneSpec) -> List[WaterVolume]:
+    """The spec's water regions as :class:`WaterVolume` boxes, in region order."""
+    out: List[WaterVolume] = []
+    for rg in getattr(spec, "regions", None) or ():
+        if rg.kind != "water" or min(rg.extent_x, rg.extent_y, rg.extent_z) <= 0:
+            continue
+        out.append(WaterVolume(
+            (rg.center_x - rg.extent_x, rg.center_y - rg.extent_y, rg.center_z - rg.extent_z),
+            (rg.center_x + rg.extent_x, rg.center_y + rg.extent_y, rg.center_z + rg.extent_z)))
+    return out
+
+
+def _tri_samples(T: np.ndarray, spacing: float) -> np.ndarray:
+    """Points over triangles ``T`` (N, 3, 3), neighbours at most ``spacing`` apart along
+    the longest edge (a barycentric grid per triangle, corners included)."""
+    if not len(T):
+        return np.zeros((0, 3))
+    edge = np.max(np.linalg.norm(T - np.roll(T, 1, axis=1), axis=2), axis=1)
+    n = np.maximum(1, np.ceil(edge / spacing).astype(np.int64))
+    out = []
+    for m in np.unique(n).tolist():
+        i, j = np.meshgrid(np.arange(m + 1), np.arange(m + 1), indexing="ij")
+        keep = (i + j) <= m
+        u = (i[keep] / m)[None, :, None]
+        v = (j[keep] / m)[None, :, None]
+        sel = T[n == m]
+        a, b, c = sel[:, None, 0], sel[:, None, 1], sel[:, None, 2]
+        out.append((a + u * (b - a) + v * (c - a)).reshape(-1, 3))
+    return np.concatenate(out)
+
+
+def _swim_grid(vol: WaterVolume) -> Tuple[np.ndarray, np.ndarray]:
+    """The voxel grid one water volume is read at: (dims (3,), cell size (3,)), the
+    cells an exact fit to the box, coarser for a volume past ``_SWIM_VOXELS``."""
+    size = np.asarray(vol.hi, np.float64) - np.asarray(vol.lo, np.float64)
+    cxy, cz = SWIM_CELL_XY, SWIM_CELL_Z
+    while True:
+        dims = np.maximum(1, np.ceil(size / np.array([cxy, cxy, cz]) - 1e-9)).astype(np.int64)
+        if int(np.prod(dims)) <= _SWIM_VOXELS:
+            return dims, size / dims
+        cxy, cz = cxy * 1.5, cz * 1.5
+
+
+def _lip_reach(cell: np.ndarray) -> float:
+    """How far past a floor's open edge a lip probe looks for the water (u)."""
+    return float(cell[:2].max()) * 1.5 + DROP_PROBE
+
+
+def _swim_pools(surf: WalkSurface, agent: AgentModel, vol: WaterVolume,
+                probes) -> Dict[int, set]:
+    """``{pool label: floors in or on it}`` for one water volume (the module note)."""
+    lo = np.asarray(vol.lo, np.float64)
+    hi = np.asarray(vol.hi, np.float64)
+    dims, cell = _swim_grid(vol)
+    pad = 1e-6
+
+    def vox(P: np.ndarray) -> np.ndarray:
+        return np.clip(np.floor((P - lo) / cell).astype(np.int64), 0, dims - 1)
+
+    # Shut voxels: every solid face through the box, sampled finer than a voxel.
+    tris = surf.verts[surf.faces]
+    st = tris[_solid(surf)]
+    meets = np.all((st.max(axis=1) >= lo - pad) & (st.min(axis=1) <= hi + pad), axis=1)
+    shut = np.zeros(tuple(dims.tolist()), bool)
+    if meets.any():
+        P = _tri_samples(st[meets], float(min(cell.min(), 2.0)) / 3.0)
+        P = P[np.all((P >= lo - pad) & (P <= hi + pad), axis=1)]
+        if len(P):
+            ix = vox(P)
+            shut[ix[:, 0], ix[:, 1], ix[:, 2]] = True
+    labels, n_pools = label(~shut)
+    if not n_pools:
+        return {}
+    pools: Dict[int, set] = {}
+
+    # In a pool: a floor whose centroid is in the volume, by the first open voxel over it.
+    std = np.nonzero(surf.standable)[0]
+    cen = surf.centroids[std]
+    inside = np.all((cen >= lo - pad) & (cen <= hi + pad), axis=1)
+    if inside.any():
+        faces = std[inside]
+        c = cen[inside]
+        ix = vox(c)
+        head = vox(np.column_stack([c[:, :2], np.minimum(c[:, 2] + agent.player_height,
+                                                         hi[2])]))[:, 2]
+        found = np.zeros(len(faces), np.int64)
+        for k in range(int(dims[2])):
+            iz = ix[:, 2] + k
+            look = (found == 0) & (iz <= head)
+            if not look.any():
+                break
+            found[look] = labels[ix[look, 0], ix[look, 1], iz[look]]
+        for f, p in zip(faces.tolist(), found.tolist()):
+            if p:
+                pools.setdefault(int(p), set()).add(int(f))
+
+    # On a pool: a floor's open edge near the water line, out to an open surface voxel,
+    # with nothing solid between.
+    owner, M, n = probes
+    if not len(owner):
+        return pools
+    reach = _lip_reach(cell)
+    near = ((np.abs(M[:, 2] - hi[2]) <= agent.max_step_up + CONTACT_TOL)
+            & (M[:, 0] >= lo[0] - reach) & (M[:, 0] <= hi[0] + reach)
+            & (M[:, 1] >= lo[1] - reach) & (M[:, 1] <= hi[1] + reach))
+    idx = np.nonzero(near)[0]
+    if not len(idx):
+        return pools
+    pool_at = np.zeros(len(idx), np.int64)
+    out_at = np.zeros((len(idx), 2))
+    d, stride = DROP_PROBE, float(cell[:2].min()) / 2.0
+    while d <= reach + 1e-9:
+        Q = M[idx, :2] + n[idx] * d
+        fresh = (pool_at == 0) & np.all((Q >= lo[:2] - pad) & (Q <= hi[:2] + pad), axis=1)
+        if fresh.any():
+            ix = vox(np.column_stack([Q[fresh], np.full(int(fresh.sum()), hi[2])]))
+            pool_at[fresh] = labels[ix[:, 0], ix[:, 1], ix[:, 2]]
+            out_at[fresh] = Q[fresh]
+        d += stride
+    ok = pool_at > 0
+    idx, pool_at, out_at = idx[ok], pool_at[ok], out_at[ok]
+    if not len(idx):
+        return pools
+    zc = np.maximum(M[idx, 2], hi[2])
+    clear = np.ones(len(idx), bool)
+    slo = st[:, :, :2].min(axis=1) - 0.01
+    shi = st[:, :, :2].max(axis=1) + 0.01
+    for h in (0.5, agent.player_height / 2.0):
+        S = np.column_stack([M[idx, :2] - n[idx] * DROP_BACK, zc + h])
+        E = np.column_stack([out_at, zc + h])
+        blo = np.minimum(S[:, :2], E[:, :2])
+        bhi = np.maximum(S[:, :2], E[:, :2])
+        for j in np.nonzero(clear)[0].tolist():
+            cand = np.nonzero(np.all((shi >= blo[j]) & (slo <= bhi[j]), axis=1))[0]
+            if len(cand) and _seg_tri(np.repeat(S[j:j + 1], len(cand), 0),
+                                      np.repeat(E[j:j + 1], len(cand), 0), st[cand]).any():
+                clear[j] = False
+    for f, p in zip(owner[idx[clear]].tolist(), pool_at[clear].tolist()):
+        pools.setdefault(int(p), set()).add(int(f))
+    return pools
+
+
+def find_swims(surf: WalkSurface, agent: AgentModel,
+               volumes: Sequence[WaterVolume]) -> Dict[int, List[int]]:
+    """The walk surface's swims: ``{face: [faces]}``, two-way links between floors of
+    different walk components that one pool of water joins (the module note above).
+    Empty with no water volume, or when no pool joins two components."""
+    if not volumes or not len(surf.faces) or not surf.standable.any():
+        return {}
+    comp = surf.component
+    std = np.nonzero(surf.standable)[0]
+    T = surf.verts[surf.faces[std]]
+    flo, fhi = T.min(axis=1), T.max(axis=1)
+    probes = None
+    links: Dict[int, set] = {}
+    for vol in volumes:
+        # A pool joins floors in or near its box only (a lip's probe reaches
+        # ``_lip_reach``); with one walk component there, there is nothing to join.
+        lo, hi = np.asarray(vol.lo), np.asarray(vol.hi)
+        reach = _lip_reach(_swim_grid(vol)[1]) + 1.0
+        by = ((fhi[:, 0] >= lo[0] - reach) & (flo[:, 0] <= hi[0] + reach)
+              & (fhi[:, 1] >= lo[1] - reach) & (flo[:, 1] <= hi[1] + reach)
+              & (fhi[:, 2] >= lo[2] - 1.0) & (flo[:, 2] <= hi[2] + agent.max_step_up + 1.0))
+        if len(np.unique(comp[std[by]])) < 2:
+            continue
+        if probes is None:
+            probes = _open_edge_probes(surf)
+        for _p, floors in sorted(_swim_pools(surf, agent, vol, probes).items()):
+            reps: Dict[int, int] = {}
+            for f in sorted(floors):
+                reps.setdefault(int(comp[f]), f)
+            chain = [reps[c] for c in sorted(reps)]
+            for a, b in zip(chain, chain[1:]):
+                links.setdefault(a, set()).add(b)
+                links.setdefault(b, set()).add(a)
+    return {u: sorted(v) for u, v in sorted(links.items())}
+
+
+def merge_links(*links: Mapping[int, Sequence[int]]) -> Dict[int, List[int]]:
+    """One link map from several (the drops, the swims): each face's targets, merged and
+    sorted. A single non-empty map comes back as it was."""
+    used = [m for m in links if m]
+    if len(used) <= 1:
+        return dict(used[0]) if used else {}
+    out: Dict[int, set] = {}
+    for m in used:
+        for u, vs in m.items():
+            out.setdefault(int(u), set()).update(int(v) for v in vs)
+    return {u: sorted(v) for u, v in sorted(out.items())}
 
 
 def _faces_in_room(surf: WalkSurface, room: RoomSpec,
@@ -3612,6 +3861,8 @@ class Shell:
     conflicts: List[Tuple[str, str]] = field(default_factory=list)
     # The walk surface's one-way drops (``find_drops``): upper face -> lower faces.
     drops: Dict[int, List[int]] = field(default_factory=dict, repr=False)
+    # The walk surface's two-way swims through water (``find_swims``): face -> faces.
+    swims: Dict[int, List[int]] = field(default_factory=dict, repr=False)
     # The TER this shell was made from, kept until ``mesh`` is first read (the
     # collidable triangles are only needed when there are placed models).
     ter: Optional[TerFile] = field(default=None, repr=False)
@@ -3688,10 +3939,15 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
     # from the entrance and can come back from, over the walk and the one-way drops.
     # ``forward`` adds the faces reached only by falling. With no drop both are the
     # undirected flood, as before step 31.
+    # Swims (step 38) are two-way links through the spec's water volumes, read with the
+    # drops: with none, the links are the drops alone.
     flooded = flood_reachable(surf, seed_face)
     drops = find_drops(surf, agent)
     shell.drops = drops
-    reachable, forward = directed_reach(surf, seed_face, drops, flooded)
+    swims = find_swims(surf, agent, water_volumes(spec))
+    shell.swims = swims
+    links = merge_links(drops, swims)
+    reachable, forward = directed_reach(surf, seed_face, links, flooded)
     shell.reachable = frozenset(reachable)
 
     # First pass: determine reachability per room (needed before graph diagnosis,
@@ -3715,7 +3971,7 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
             # corridor + the exact failure: cliff ramp / oversized step);
             # fall back to the mesh-geometry guess.
             reason = _diagnose_via_graph(room.id, spec, agent, reachable_room_ids)
-            if drops and any(int(f) in forward for f in room_faces):
+            if links and any(int(f) in forward for f in room_faces):
                 # Reached by falling, with no way back: its own reason, the
                 # corridor graph's explanation (if any) after it.
                 reason = STRANDED + (f" ({reason})" if reason else "")
