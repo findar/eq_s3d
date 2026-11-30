@@ -475,7 +475,7 @@ const districtsBox = $("districts") as HTMLInputElement;
 function syncDistrictsBox(result: GenerateResult, sidecar: ZoneSidecar): void {
   if (result.zone_type !== "dungeon") return;
   districtsBox.checked = !!result.plan?.districts || (sidecar.districts?.length ?? 0) >= 2;
-  syncControlVisibility();          // the Districts group follows the box
+  syncControls();                   // the Districts group follows the box
 }
 
 // ---- Generate ----
@@ -633,6 +633,21 @@ function syncControlVisibility(): void {
   }
 }
 
+// The sliders show their value beside them.
+const SLIDER_READOUTS: [string, string][] = [["winding", "winding-value"], ["hall-length", "hall-length-value"]];
+
+// Everything the panel shows that hangs on a control's value (which fields
+// show, the slider readouts) is read from the controls themselves, never kept
+// apart: a value set by script, with or without an input or change event (the
+// address, a test harness), shows as it is sent (P-1-6). Runs on any input or
+// change in the panel and again as Generate reads the panel.
+function syncControls(): void {
+  syncControlVisibility();
+  for (const [input, out] of SLIDER_READOUTS) {
+    $(out).textContent = ($(input) as HTMLInputElement).value;
+  }
+}
+
 // The bar wraps by whole groups when narrow; keep --header-h at its real
 // height so the viewport, side panel and banner start below it, and let the
 // scene re-fit its canvas.
@@ -663,6 +678,7 @@ async function doGenerate(mode: Mode) {
     params = { mode, prompt, ...(seed !== undefined ? { seed } : {}) };
     console.log(`[input] description: "${prompt}"${seedNote}`);
   } else {
+    syncControls();   // the panel on screen is what goes out
     const state = readControlState();
     const zoneType = state.zoneType;
     const on = (id: string) => applies(id, state);
@@ -1190,7 +1206,7 @@ async function refreshControls(): Promise<void> {
   } catch (err) {
     console.warn("[controls]", err);    // empty list: the server's default
   }
-  syncControlVisibility();
+  syncControls();
 }
 
 function fillDecorLayers(layers: DecorLayerListing[]): void {
@@ -1256,12 +1272,13 @@ async function refreshZoneTypes(): Promise<void> {
   } catch (err) {
     console.warn("[zone_types]", err);   // keep the static options
   }
-  syncControlVisibility();
+  syncControls();
 }
 
-// The controls that gate others: re-run the visibility rules on each change.
-for (const id of ["zone-type", "layout", "decor", "sites", "districts"]) {
-  $(id).addEventListener("change", syncControlVisibility);
+// Any input or change in the panel re-reads it (syncControls): the controls
+// that gate others, the slider readouts, and any control added later.
+for (const type of ["input", "change"]) {
+  $("controls-panel").addEventListener(type, syncControls);
 }
 
 // ---- Generate mode ----
@@ -1378,16 +1395,6 @@ seedInput.addEventListener("keydown", (e) => {
   sizeSel.insertBefore(any, sizeSel.firstChild);
   sizeSel.value = "";
 }
-
-// The Winding slider shows its value beside it.
-const windingInput = $("winding") as HTMLInputElement;
-windingInput.addEventListener("input", () => {
-  $("winding-value").textContent = windingInput.value;
-});
-const hallInput = $("hall-length") as HTMLInputElement;
-hallInput.addEventListener("input", () => {
-  $("hall-length-value").textContent = hallInput.value;
-});
 
 for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-length", "locks",
                   "edge-n", "edge-e", "edge-s", "edge-w", "trees", "sites", "inhabitant",
