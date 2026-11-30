@@ -71,6 +71,6 @@ hut in the far north-east becomes a camp.
 | Recipe | [`rules/sites/sites.toml`](../../rules/sites/sites.toml): the shrine's monument line has `instead = { altar_stone = 0.15 }` (9 of 55 stock lone stone Sites are dolmens) |
 | Barns, seeds 1-100 at Normal, human | 15 of 28 farmsteads before, 28 of 28 after |
 | The survey's read-back, seeds 1000-1079 at Normal | farmsteads split in two by [`scripts/site_survey.py`](../../scripts/site_survey.py)'s 100 u linkage: 74 before, 0 after |
-| Checked | through the plan path the page uses (`plan_to_spec`, `sites_for`), not looked at in 3D |
+| Checked | through the plan path the page uses (`plan_to_spec`, `sites_for`); both zones built and passed the walk gate on the first build; not looked at in 3D |
 
 </details>
