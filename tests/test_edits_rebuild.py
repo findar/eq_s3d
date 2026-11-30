@@ -97,3 +97,16 @@ def test_a_rooms_seed_rebuild_keeps_the_purpose_and_lock_edits(tmp_path, monkeyp
     assert next(x for x in plain["rooms"] if x["id"] == purpose)["semantic_type"] != kind
     assert not _locked_way_in(plain, lock)
     assert "edits" not in _json(root, zone, r.json()["version_info"]["n"], "request")
+
+    # An edited room the replan no longer has: a warning, and the other edits still apply.
+    path = root / zone / f"v{v2}" / f"{zone}.request.json"
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    saved["edits"] = [{"op": "set_purpose", "target": "room_99", "type": "vault"}] + ops
+    path.write_text(json.dumps(saved), encoding="utf-8")
+    r = client.post("/api/rebuild", json={"zone": zone, "version": v2, "rooms_seed": ROOMS_SEED})
+    assert r.status_code == 200, r.text
+    gone = [w for w in r.json()["warnings"] if w.startswith("edit_not_replayed:")]
+    assert len(gone) == 1 and "room_99" in gone[0], r.json()["warnings"]
+    spec5 = _json(root, zone, r.json()["version_info"]["n"], "spec")
+    assert next(x for x in spec5["rooms"] if x["id"] == purpose)["semantic_type"] == kind
+    assert _locked_way_in(spec5, lock)
