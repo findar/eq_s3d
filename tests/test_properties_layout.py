@@ -19,7 +19,7 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner, _ZONE_TYPE_WORDS
+from ai.rule_planner import RulePlanner, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS
 from ai.schema import ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, is_auto_stair,
                                  stair_layout)
@@ -879,6 +879,7 @@ def _bucket_score(text_lower: str, bucket: list) -> int:
 
 @settings(deadline=None, max_examples=scaled(100))
 @given(prompt=cave_prompts())
+@example(prompt="cave outdoor dungeon")       # step 19's thorough failure (P-1-17)
 def test_cave_words_mean_dungeon(prompt):
     """Feature: zone-generator-m0-hygiene, Property 19: Cave words never yield a cave zone type.
 
@@ -917,9 +918,21 @@ def test_cave_words_mean_dungeon(prompt):
         f"for prompt {prompt!r}"
     )
 
-    # (2) Strictly-greater dungeon score -> theme must be dungeon. Scores are
-    # computed here from _THEME_WORDS with the planner's own str.count scoring.
     text_lower = prompt.lower()
+
+    # (2) A prompt naming an outdoor dungeon ("cave outdoor dungeon", "a cave in a
+    # hill") plans one, whatever its word scores: the planner checks those phrases
+    # first, on purpose (they hold words the other buckets would claim). The
+    # outdoor dungeon became a zone type after this property was written (step 46
+    # task 3, P-1-17). The phrases are the planner's own list, so they can't drift.
+    if any(p in text_lower for p in _OUTDOOR_DUNGEON_PHRASES):
+        assert zone_type == "outdoor_dungeon", (
+            f"prompt {prompt!r} names an outdoor dungeon, but planner chose {zone_type!r}"
+        )
+        return
+
+    # (3) Strictly-greater dungeon score -> theme must be dungeon. Scores are
+    # computed here from _THEME_WORDS with the planner's own str.count scoring.
     dungeon_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["dungeon"])
     # The open-air bucket key is "wilderness" post-rename (word list unchanged).
     outdoor_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["wilderness"])

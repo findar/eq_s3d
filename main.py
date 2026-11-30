@@ -29,6 +29,7 @@ from ai.schema import (
     available_rule_sets, available_wall_styles, VALID_SITES, available_inhabitants,
     DECOR_ZONE_TYPES, DEFAULT_DECOR, VALID_DECOR, decor_layers,
     MAX_DISTRICT_PROPOSALS, VALID_DISTRICT_RELATIONSHIPS, VALID_DUNGEON_THEMES,
+    VALID_DUNGEON_RACES, VALID_ELEMENTAL_TINTS, HALL_MAX, HALL_MIN, WINDING_MAX,
 )
 from core.env import env_value
 from core.paths import (
@@ -126,6 +127,41 @@ _decor_seed_arg = _int_in_range("--decor-seed", 0, 2_147_483_647)
 _rooms_seed_arg = _int_in_range("--rooms-seed", 0, 2_147_483_647)
 
 
+def _float_in_range(name: str, lo: float, hi: float):
+    """Build a ``type=`` converter for a number constrained to ``[lo, hi]``."""
+
+    def _conv(value: str) -> float:
+        try:
+            n = float(value)
+        except (TypeError, ValueError):
+            raise argparse.ArgumentTypeError(f"{name} must be a number, got {value!r}")
+        if not (lo <= n <= hi):             # NaN fails this too
+            raise argparse.ArgumentTypeError(f"{name} must be between {lo:g} and {hi:g}, got {value}")
+        return n
+
+    return _conv
+
+
+# The page's Winding and Hall length sliders' ranges (ai/schema.py).
+_winding_arg = _float_in_range("--winding", 0.0, WINDING_MAX)
+_hall_length_arg = _float_in_range("--hall-length", HALL_MIN, HALL_MAX)
+
+
+def _district_arg(value: str):
+    """``--district-theme`` converter: ``PURPOSE`` or ``PURPOSE:RACE`` (the page's District
+    Theme and Race; an empty PURPOSE, ``:goblin``, lets the relationship choose it, and an
+    empty value an open District, the page's "Any"). Returns the proposal as
+    ``ZonePlan.district_plan`` takes it; anything else exits 2."""
+    purpose, _, race = (p.strip().lower() for p in value.partition(":"))
+    if purpose and purpose not in VALID_DUNGEON_THEMES:
+        raise argparse.ArgumentTypeError(
+            f"{purpose!r} is not one of: {', '.join(VALID_DUNGEON_THEMES)}")
+    if race and race not in VALID_DUNGEON_RACES:
+        raise argparse.ArgumentTypeError(
+            f"race {race!r} is not one of: {', '.join(VALID_DUNGEON_RACES)}")
+    return {"purpose": purpose, "race": race} if race else purpose
+
+
 def _edges_arg(value: str) -> dict:
     """``--edges`` converter: ``N=zoneline,E=river`` -> four-side Rim
     declaration (unnamed sides are mountain). Exit 2 on a bad side/type."""
@@ -214,8 +250,11 @@ def cmd_generate(args) -> None:
     # The layout engine (graph-layout Req 7.1): only named when given; a run
     # without ``--layout`` takes the plan default (graph on a dungeon /
     # outdoor dungeon since task 21; ``--layout classic`` for TinyKeep).
+    # The rest of the page's Controls (step 46): only named when given, so a run without
+    # them takes the same defaults the page's do.
     for key in ("layout", "rule_set", "walls", "features", "finish", "structure", "clutter", "overlay",
-                "decor", "decor_seed", "decor_layers", "rooms_seed"):
+                "decor", "decor_seed", "decor_layers", "rooms_seed",
+                "winding", "hall_length", "dungeon_theme", "dungeon_race", "elemental_tint"):
         if getattr(args, key, None) is not None:
             controls[key] = getattr(args, key)
     # Districts (districts spec Req 4.3): only named when given, so a run without them
@@ -396,7 +435,13 @@ def cmd_edit(zone: str, version: str, text: str) -> None:
         sys.exit(1)
 
 
-def main(argv: list[str] | None = None) -> None:
+#: The zone types the page's Theme, Race, Winding and Hall length apply to (the server's
+#: ``CONTENT_ZONE_TYPES``: a theme or race elsewhere is its 400).
+_ROOM_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    """The CLI: one ``generate`` flag per Controls value the page has (step 46)."""
     parser = argparse.ArgumentParser(prog="eq_s3d", description="Agentic EverQuest zone generator")
     parser.add_argument("--edit", nargs=3, metavar=("ZONE", "VERSION", "TEXT"), default=None,
                         help="Make the next version of a Server zone (output/web/<zone>) from "
@@ -432,6 +477,12 @@ def main(argv: list[str] | None = None) -> None:
     g.add_argument("--verticality", default="moderate",
                    choices=["flat", "moderate", "dramatic"],
                    help="How much floor height varies between rooms")
+    g.add_argument("--winding", dest="winding", type=_winding_arg, default=None,
+                   help=f"Dungeon, city or outdoor dungeon: how far rough corridors stray, 0 "
+                        f"straight to {WINDING_MAX:g} (default 1, the stock tunnel)")
+    g.add_argument("--hall-length", dest="hall_length", type=_hall_length_arg, default=None,
+                   help=f"Dungeon, city or outdoor dungeon: how long the halls between rooms "
+                        f"run, {HALL_MIN:g} to {HALL_MAX:g} (default 1)")
     g.add_argument("--locks", type=_locks_arg, default=0,
                    help="Number of locked gates (0-5)")
     g.add_argument("--seed", type=_seed_arg, default=None,
@@ -467,13 +518,28 @@ def main(argv: list[str] | None = None) -> None:
                        help=f"Graph layout: lean each room's {name} this way; default: the rules alone")
     g.add_argument("--overlay", dest="overlay", choices=available_overlays(), default=None,
                    help="Graph layout: what's happened to the place since, on top of its race and theme")
+    # The page's Content (the lists /api/controls serves): "" (the default) is none.
+    # --theme stays the old alias for --zone-type; the page's Theme is --dungeon-theme.
+    g.add_argument("--dungeon-theme", dest="dungeon_theme", choices=["", *VALID_DUNGEON_THEMES],
+                   default=None, metavar="THEME",
+                   help="Dungeon, city or outdoor dungeon: what kind of place it is ("
+                        + ", ".join(VALID_DUNGEON_THEMES) + "); default none: the race's own, "
+                        "if any")
+    g.add_argument("--dungeon-race", dest="dungeon_race", choices=["", *VALID_DUNGEON_RACES],
+                   default=None, metavar="RACE",
+                   help="Dungeon, city or outdoor dungeon: who built it and lives there, "
+                        "sizing its rooms (" + ", ".join(VALID_DUNGEON_RACES) + "); default none")
+    g.add_argument("--elemental-tint", dest="elemental_tint",
+                   choices=["", *VALID_ELEMENTAL_TINTS], default=None,
+                   help="The zone's element; default: the theme's")
     g.add_argument("--decor", dest="decor", choices=VALID_DECOR, default=None,
                    help="Dungeon, city or outdoor dungeon: how many Props (furniture, lights, "
                         f"clutter) stand in the rooms (default {DEFAULT_DECOR}: no Props unless "
                         "the prompt or this asks; needs EQ_PATH)")
     g.add_argument("--decor-seed", dest="decor_seed", type=_decor_seed_arg, default=None,
                    help="Reroll the Props alone (0-2147483647); default: the zone's seed")
-    g.add_argument("--decor-layer", dest="decor_layers", type=_decor_layer_arg, action="append",
+    g.add_argument("--decor-layers", "--decor-layer", dest="decor_layers", type=_decor_layer_arg,
+                   action="append",
                    default=None, metavar="LAYER",
                    help="A decor layer (rules/decor/layers/) on top of the dungeon theme's; "
                         "repeat for more, merged in order")
@@ -484,9 +550,11 @@ def main(argv: list[str] | None = None) -> None:
                    help="Dungeon: split the zone into contrasting areas (Districts) joined by "
                         "one corridor each (ignored with a note on other zone types)")
     g.add_argument("--district-theme", dest="district_plan", action="append",
-                   choices=VALID_DUNGEON_THEMES, default=None, metavar="PURPOSE",
-                   help="With --districts: one District's Purpose, in District order; repeat "
-                        f"for up to {MAX_DISTRICT_PROPOSALS} (the rest follow the relationship)")
+                   type=_district_arg, default=None, metavar="PURPOSE[:RACE]",
+                   help="With --districts: one District's Purpose and, after a colon, its own "
+                        "race (the zone's when left out; ':goblin' leaves the Purpose to the "
+                        "relationship), in District order; repeat for up to "
+                        f"{MAX_DISTRICT_PROPOSALS} (the rest follow the relationship)")
     g.add_argument("--district-relationship", dest="district_relationship",
                    choices=VALID_DISTRICT_RELATIONSHIPS, default=None,
                    help="With --districts: how the Districts relate (default sequential)")
@@ -506,7 +574,11 @@ def main(argv: list[str] | None = None) -> None:
     e.add_argument("--clear-spawns", dest="clear_spawns", action="store_true",
                    help="The SQL also deletes the zone's spawns")
     e.set_defaults(func=cmd_export)
+    return parser
 
+
+def main(argv: list[str] | None = None) -> None:
+    parser = build_parser()
     args = parser.parse_args(argv)
     if args.edit is not None:
         if args.command is not None:
@@ -534,6 +606,11 @@ def main(argv: list[str] | None = None) -> None:
     for opt in ("decor", "decor_seed"):
         if (getattr(args, opt, None) is not None
                 and canonical_zone_type(args.zone_type) not in DECOR_ZONE_TYPES):
+            parser.error(f"--{opt.replace('_', '-')} only applies to --zone-type "
+                         "dungeon, city or outdoor_dungeon")
+    for opt in ("winding", "hall_length", "dungeon_theme", "dungeon_race"):
+        if (getattr(args, opt, None) not in (None, "")
+                and canonical_zone_type(args.zone_type) not in _ROOM_ZONE_TYPES):
             parser.error(f"--{opt.replace('_', '-')} only applies to --zone-type "
                          "dungeon, city or outdoor_dungeon")
     if len(getattr(args, "district_plan", None) or ()) > MAX_DISTRICT_PROPOSALS:

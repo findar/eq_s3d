@@ -53,6 +53,7 @@ The slice files keep their text as written.
 | [Step 42: Entrance gap](S-42-entrance-gap.md) | [step 42](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 44: Web polish](S-44-web-polish.md) | [step 44](../pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 45: Map labels and layers](S-45-map-labels.md) | [step 45](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
+| [Step 46: CLI and planner follow-ups](S-46-cli-planner.md) | [step 46](../pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 47: The zone row](S-47-zone-row.md) | [step 47](../pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
