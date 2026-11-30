@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2, 7
   - Owns: fixes only where a failure is new (stop and report first); widened by the lead 2026-11-29 to generators/room_context.py (edge-row sampling) and tests/test_room_context.py (the framed-corridor exception; archive Decisions 5 and 6)
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/S-39-walk-surface.md, its row in docs/acceptance/README.md
