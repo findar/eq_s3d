@@ -27,7 +27,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 14 | 0 | 4 | 2 | 20 | 3 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 11 | 0 | 3 | 1 | 15 | 6 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 13 | 0 | 3 | 1 | 17 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 5 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 16 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 2 | 2 | 6 | 40 | 15 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 1 | 2 | 0 | 17 | 6 |
-| **All** | **114** | **3** | **16** | **24** | **157** | **62** |
+| **All** | **116** | **3** | **16** | **24** | **159** | **62** |
 
 ## Waiting on the user
 
@@ -120,6 +120,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review |
 | [P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16) | Outdoor dungeon seed 1020 (1800 u zone): "room_1: wall across throat" | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
+| [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17) | The rebuild's shell key leaves out the spec's water regions | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 

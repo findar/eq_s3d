@@ -30,7 +30,7 @@
   such zones (task 1).
 - [P-5-40](../../../P-5-look-and-feel/OPEN.md#p-5-40): the water shafts found are not checked in 3D or in the client: the qcat and kedge ones that "join" nothing
   may be BSP-region quirks rather than shafts (task 1).
-- `generators/rebuild.py` `SHELLS.key` leaves the spec's regions out, so a kept shell could carry swims for water
+- [P-2-17](../../OPEN.md#p-2-17): `generators/rebuild.py` `SHELLS.key` leaves the spec's regions out, so a kept shell could carry swims for water
   regions a later spec with the same TER no longer has (task 4; a partial rebuild keeps them, so it is latent).
-- `corridor_continuity` knows nothing of swims: if task 5 builds the water column as a corridor, its local flood
+- [P-2-18](../../OPEN.md#p-2-18): `corridor_continuity` knows nothing of swims: if task 5 builds the water column as a corridor, its local flood
   will fail it (task 4).
