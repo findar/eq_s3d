@@ -632,3 +632,25 @@ def test_crossing_check_reads_the_stair_floor(spec):
         assert abs(z - c[2]) <= lay.plan.riser + EPS, (c, z)
         checked += 1
     assert checked > 10
+
+
+def test_two_stairs_out_of_one_wall_keep_a_pier_apart():
+    """Cave graph dramatic 28 rooms, seed 1752055716 (task 2): the bigger stairwells moved
+    two stairs onto room_24's east wall with abutting doors (378-396 and 396-414), and the
+    floor's edge across both was an open seam in the gate. ``layout._clash_3d`` let two
+    corridors sharing a room touch there; it now keeps their doors on one of its walls a
+    width and a pier apart (``_doors_clash``), as the Bridge straightening does."""
+    import itertools
+
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.layout import LayoutGenerator
+
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 28, "verticality": "dramatic",
+                                   "layout": "graph", "dungeon_theme": "cave"}, [])
+    plan.name = "dais"
+    spec = plan_to_spec(plan, seed=1752055716, warnings=[])
+    for r in spec.rooms:
+        cs = [c for c in spec.corridors if r.id in (c.from_room, c.to_room)]
+        for a, b in itertools.combinations(cs, 2):
+            assert not LayoutGenerator._doors_clash(a, b, r), (r.id, a.id, b.id)
