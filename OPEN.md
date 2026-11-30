@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 13 | 0 | 3 | 1 | 17 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 5 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 16 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 30 | 0 | 4 | 5 | 39 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 28 | 1 | 2 | 6 | 37 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 8 |
-| **All** | **108** | **1** | **16** | **24** | **149** | **75** |
+| **All** | **109** | **1** | **16** | **24** | **150** | **75** |
 
 ## Waiting on the user
 
@@ -184,6 +184,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37) | Look: [step 21](docs/pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) caves (acceptance skipped) | waiting | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
 | [P-5-39](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-39) | Lava on also changes the Sites and trees near the patch | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-5-40](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-40) | Stock water shafts not checked in 3D | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41) | Short pillars and plinths have no top texture from above (the lid faces down) | open | the user, 2026-11-29 |
 
 ### P-6 Iterative feedback
 
