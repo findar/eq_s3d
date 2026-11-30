@@ -17,6 +17,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
 - **Step 42, [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), in its own session: stock's gap between a way in and the zone's edge measured, the area grown to it, the Spawn across the approach ([P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48)).
 - **Step 43, [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md)** ([P-5](docs/pillars/P-5-look-and-feel/PLAN.md)), queued until step 38 task 2 and step 39 merge: short pillars and plinths get a top that draws from above ([P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41)).
+- **Steps 44 to 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) ([P-1](docs/pillars/P-1-web-app/PLAN.md)), [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) ([P-4](docs/pillars/P-4-true-layout/PLAN.md)), [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) ([P-1](docs/pillars/P-1-web-app/PLAN.md)), [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
 
 ## Next
 
@@ -81,6 +82,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
 | 42 | [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | P-7 | in flight |
 | 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | queued |
+| 44 | [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | P-1 | in flight |
+| 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | in flight |
+| 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | in flight |
+| 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
