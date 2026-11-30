@@ -291,12 +291,14 @@ BIG_RACE_FIDELITY = 0.95
 
 
 def _race_spec(key):
-    """``("race", race, seed, rooms)`` -> its graph dungeon's spec."""
+    """``("race", race, seed, rooms)`` -> its graph dungeon's spec. A race builds its
+    fortress, named (step 46 task 2: with no theme an ogre now builds its own warren);
+    the no-race baseline stays unthemed. Every spec is the one built before."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     _tag, race, s, n = key
-    plan = ZonePlan(name="r", zone_type="dungeon", room_count=n,
-                    dungeon_race=race, layout="graph").validate()
+    plan = ZonePlan(name="r", zone_type="dungeon", room_count=n, dungeon_race=race,
+                    dungeon_theme="fortress" if race else "", layout="graph").validate()
     return plan_to_spec(plan, seed=s)
 
 
