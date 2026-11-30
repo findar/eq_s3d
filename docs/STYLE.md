@@ -47,9 +47,6 @@ requirements document the ID comes from. There are three levels:
   parent is "proposed: [ZG-Req-34](pillars/README.md#zg-req-34)" and onward. The proposed parents are listed in one place, the
   pillar README's [Proposed product requirements](pillars/README.md#proposed-product-requirements),
   until the umbrella adopts them.
-- **[ZG-Req-33](umbrella/requirements.md#introduction)** (the `cave` Purpose) is cited by the umbrella but was never written
-  ([P-9-14](pillars/P-9-engineering/OPEN.md#p-9-14)). Its links go to the umbrella's
-  introduction, which cites it.
 - **History stays as written.** Old step specs that cite "zone-generator Req 4.3" are not
   rewritten; the traceability tables map them.
 
