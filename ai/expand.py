@@ -12,6 +12,7 @@ same ZoneSpec the dropdowns produce — so everything downstream is unchanged.
 from __future__ import annotations
 
 import dataclasses
+import functools
 import random
 from typing import Dict, List, Mapping, Optional
 
@@ -54,40 +55,31 @@ VERTICAL_RULES = {
     "dramatic": (True, 2.0),
 }
 
-#: A race's own Purpose (step 46, P-1-10): what a zone with that race and no theme is
-#: built as, where the race has a home of its own in classic EverQuest. Without it the
-#: layout labels a raced zone's unthemed rooms by ``semantics.DEFAULT_ARCHETYPE``
-#: (fortress), so a kobold dungeon had a gatehouse, barracks and fortress flagstone. Warren is the
-#: burrowers' (``rules/topology/warren.toml``: kobold and gnoll burrows; Runnyeye's
-#: goblins; the trolls' and ogres' crude dens, as their Scales' low finish and high
-#: clutter say), the sunken ruin the frogloks' (Guk), the temple the lizardmen's
-#: (Cazic-Thule), the cave a dragon's lair. Giants (Kael Drakkel) and the sarnak
-#: (Chardok) are fortress builders: their own IS the fortress. A race listed in
-#: ``VALID_DUNGEON_RACES`` must be here (tests/test_planner.py checks it).
-RACE_HOME_THEME: Dict[str, str] = {
-    "goblin": "warren",
-    "kobold": "warren",
-    "gnoll": "warren",
-    "troll": "warren",
-    "ogre": "warren",
-    "froglok": "sunken_ruin",
-    "lizardman": "temple",
-    "dragon": "cave",
-    "giant": "fortress",
-    "sarnak": "fortress",
-}
+def race_homes() -> Dict[str, str]:
+    """Each race's home theme (step 46, P-1-10): what a zone with that race and no theme is
+    built as. Rule data, the ``[races]`` table of ``rules/topology/themes.toml`` (step 48),
+    read through the theme map's loader; the file says why each race has its home."""
+    return dict(_theme_map().races)
+
+
+@functools.lru_cache(maxsize=1)
+def _theme_map():
+    from generators.layout_engine import RULES_DIR
+    from generators.topology.ruleset import load_theme_map
+    return load_theme_map(RULES_DIR / "themes.toml")
+
 
 #: The zone types a theme and race apply to (the server's ``CONTENT_ZONE_TYPES``).
 _CONTENT_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 
 
 def built_theme(plan: ZonePlan) -> str:
-    """The theme *plan* is built with: its own, else its race's (``RACE_HOME_THEME``) on a
+    """The theme *plan* is built with: its own, else its race's (``race_homes``) on a
     zone type that takes one, else "" (no theme: plain rooms, or with an element the
     layout's default archetype, a fortress)."""
     if plan.dungeon_theme or plan.zone_type not in _CONTENT_ZONE_TYPES:
         return plan.dungeon_theme
-    return RACE_HOME_THEME.get(plan.dungeon_race, "")
+    return _theme_map().home_theme(plan.dungeon_race)
 
 
 def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,

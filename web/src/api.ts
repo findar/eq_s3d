@@ -242,13 +242,25 @@ export interface ControlsListing {
   dungeon_theme?: ControlListing;
   dungeon_race?: ControlListing;
   elemental_tint?: ControlListing;
+  // Step 48 (P-1-23): every name above, and each District relationship, in plain words.
+  words?: Record<string, string>;
 }
 
 // A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): how the
-// page shows a theme (a District's Purpose), race, rule set or element, in the lists,
-// the panel and the warnings alike (step 41, P-1-11).
-export function plainWords(name: string): string {
-  return name.replace(/_/g, " ");
+// page shows a theme (a District's Purpose), race, rule set, element or District
+// relationship, in the lists, the panel and the warnings alike (step 41, P-1-11). The
+// rule is the server's, the one the map's District names use (generators/mapview.py
+// plain_words): /api/controls sends every listed name in plain words (`words`, step 48,
+// P-1-23), kept here by setWords. A name it didn't send (one the server doesn't know,
+// say an unknown Purpose in a warning) shows as it is.
+const WORDS = new Map<string, string>();
+
+export function setWords(words: Record<string, string> | undefined): void {
+  for (const [name, plain] of Object.entries(words ?? {})) WORDS.set(name, plain);
+}
+
+export function wordsFor(name: string): string {
+  return WORDS.get(name) ?? name;
 }
 
 export async function fetchControls(): Promise<ControlsListing> {
@@ -283,7 +295,7 @@ export interface ZoneDistrict {
 // How the page names a District: "District 1 — corrupted sanctum", numbered from 1 as
 // the warnings are (warningToWords) and the map (mapview.district_label).
 export function districtLabel(d: { id: number; purpose: string }): string {
-  return `District ${d.id + 1}` + (d.purpose ? ` — ${plainWords(d.purpose)}` : "");
+  return `District ${d.id + 1}` + (d.purpose ? ` — ${wordsFor(d.purpose)}` : "");
 }
 
 export interface ZoneGate {

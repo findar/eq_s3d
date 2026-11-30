@@ -406,6 +406,51 @@ def test_a_label_the_legend_crowds_goes_under_it():
     assert 0 <= b[0] and b[2] <= 410.0
 
 
+# District builds whose labels overlapped before step 48 (P-4-6; the step 48 scan: graph and
+# classic, 12 to 30 rooms, intrusion/factional/rivals, 2 and 3 Districts, seeds 2000-2003: 30
+# of 288 had two labels overlapping, the regions' tops lining up).
+_CROWDED = [("graph", 16, "factional", 2002, _PLAN), ("graph", 24, "intrusion", 2001, _SANCTUM),
+            ("graph", 30, "intrusion", 2002, _PLAN), ("classic", 12, "intrusion", 2000, _SANCTUM),
+            ("classic", 24, "intrusion", 2001, _SANCTUM + [{"purpose": "tomb"}]),
+            ("classic", 30, "intrusion", 2003, _SANCTUM + [{"purpose": "tomb"}])]
+
+
+@pytest.mark.parametrize("case", _CROWDED, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
+def test_district_labels_stay_apart(case):
+    """S-48-Req-2: no two District labels on the map overlap, none covers the legend, and each
+    stays on the map."""
+    from generators.mapview import district_label_box
+    spec = _districts_spec(*case)
+    root = ET.fromstring(render_map_svg(spec, outline_missing=True))
+    w, h = float(root.get("width")), float(root.get("height"))
+    (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
+    x0, y0 = float(box.get("x")), float(box.get("y"))
+    legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
+    boxes = [district_label_box(float(t.get("x")), float(t.get("y")), t.text)
+             for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+    assert len(boxes) == len(spec.districts)
+    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+    for i, a in enumerate(boxes):
+        assert 0 <= a[0] and a[2] <= w and 0 <= a[1] and a[3] <= h, a
+        assert not hit(a, legend), a
+        for b in boxes[i + 1:]:
+            assert not hit(a, b), (a, b)
+
+
+def test_a_label_moves_off_a_placed_one():
+    """S-48-Req-2: a label whose spot another label already holds moves just beside it (the
+    nearest clear spot), not over it, and still clear of the legend."""
+    from generators.mapview import _place_label, district_label_box
+    legend = (500.0, 6.0, 700.0, 120.0)
+    first = district_label_box(250.0, 40.0, "District 1 — fortress")
+    text = "District 2 — warren"
+    x, y = _place_label(260.0, 42.0, text, 300.0, 720.0, legend, [first])
+    b = district_label_box(x, y, text)
+    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+    assert not hit(b, first) and not hit(b, legend)
+    assert (x, y) == (260.0, first[3] + 12.0 + 4.0)      # just under the first: the nearest
+
+
 def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
     """S-45-Req-3: no outline, told the trace failed: every layer that doesn't need the
     walls, a note that the outline is missing, no EQ export view and no wall rows."""

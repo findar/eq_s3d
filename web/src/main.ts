@@ -6,7 +6,7 @@ import {
   fetchZoneVersions, editZone,
   type DecorLayerListing, type DistrictProposal, type EditResult, type GenerateParams, type GenerateResult,
   type RebuildParams, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
-  districtLabel, plainWords,
+  districtLabel, setWords, wordsFor,
 } from "./api";
 import { ZoneScene } from "./scene";
 import { FirstPersonControls } from "./controls";
@@ -225,7 +225,7 @@ function districtWords(w: string): string | null {
   const detail = m[2]
     .replace(/\bDistrict (\d+)\b/g, (_, n) => `District ${Number(n) + 1}`)
     .replace(/\[([^\]]*)\]/g, (_, list: string) => list.replace(/'/g, ""))   // a Python list
-    .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, plainWords);                         // corrupted_sanctum
+    .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, (n) => wordsFor(n));                  // corrupted_sanctum
   const lead = DISTRICT_NOTE_LEADS[m[1]];
   const text = lead ? `${lead}: ${detail}` : detail.charAt(0).toUpperCase() + detail.slice(1);
   return /[.!?]$/.test(text) ? text : `${text}.`;
@@ -371,7 +371,7 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const themed = !!(cnt && cnt.dungeon_theme);
   $("s-content").hidden = !(themed && sidecar.rooms && sidecar.rooms.length);
   if (themed && sidecar.rooms && sidecar.rooms.length) {
-    const tbits: string[] = [plainWords(cnt!.dungeon_theme!)];
+    const tbits: string[] = [wordsFor(cnt!.dungeon_theme!)];
     if (cnt!.dungeon_race && cnt!.dungeon_race !== "default")
       tbits.push(cnt!.dungeon_race!);
     if (cnt!.elemental_tint) tbits.push(cnt!.elemental_tint!);
@@ -1168,7 +1168,7 @@ function fillList(id: string, list: ControlListing | undefined): void {
   const prev = sel.value;
   for (const opt of Array.from(sel.options)) if (opt.value) opt.remove();
   for (const v of list.values) {
-    const words = plainWords(v);
+    const words = wordsFor(v);
     sel.add(new Option(words.charAt(0).toUpperCase() + words.slice(1), v));
   }
   sel.value = list.values.includes(prev) ? prev : list.default;
@@ -1184,6 +1184,7 @@ function fillList(id: string, list: ControlListing | undefined): void {
 async function refreshControls(): Promise<void> {
   try {
     const listing = await fetchControls();
+    setWords(listing.words);
     fillList("rule-set", listing.rule_set);
     fillList("dungeon-theme", listing.dungeon_theme);
     fillList("dungeon-race", listing.dungeon_race);

@@ -784,13 +784,21 @@ def list_controls():
     ``rule_set``, ``dungeon_theme``, ``dungeon_race`` and ``elemental_tint`` (step 41,
     P-1-4 and P-1-18): the same shape, each ``default`` ``""`` (the theme's rule set, no
     theme, no race, the theme's element). The rule sets are read from ``rules/topology/``
-    on every call, so a new rule-set file shows in the page's list with no page edit."""
+    on every call, so a new rule-set file shows in the page's list with no page edit.
+
+    ``words`` (step 48, P-1-23): every name those four lists and the District relationships
+    hold, in plain words (``generators.mapview.plain_words``, the one rule the map's
+    District names use too), so the page shows each name the way the map prints it."""
     from ai import schema
     from generators.decor.rules import layer_names
+    from generators.mapview import plain_words
+    rule_sets = available_rule_sets()
+    named = (rule_sets + list(schema.VALID_DUNGEON_THEMES) + list(schema.VALID_DUNGEON_RACES)
+             + list(schema.VALID_ELEMENTAL_TINTS) + list(schema.VALID_DISTRICT_RELATIONSHIPS))
     return {
         "decor": {"values": list(VALID_DECOR), "default": DEFAULT_DECOR,
                   "zone_types": list(DECOR_ZONE_TYPES)},
-        "rule_set": {"values": available_rule_sets(), "default": "",
+        "rule_set": {"values": rule_sets, "default": "",
                      "zone_types": ["dungeon", "outdoor_dungeon"]},
         "dungeon_theme": {"values": list(schema.VALID_DUNGEON_THEMES), "default": "",
                           "zone_types": list(CONTENT_ZONE_TYPES)},
@@ -800,6 +808,7 @@ def list_controls():
                            "zone_types": list(schema.VALID_ZONE_TYPES)},
         "decor_layers": [{"name": name, "description": desc}
                          for name, desc in layer_names(schema.RULES_DECOR_DIR).items()],
+        "words": {name: plain_words(name) for name in named},
     }
 
 
