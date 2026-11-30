@@ -21,7 +21,7 @@
 
 ## Follow-ups
 
-- Dramatic human 12 seed 1 (and the controls' default plan at that seed) takes a Mouth where master took a 308 u
+- [P-7-47](../../OPEN.md#p-7-47): Dramatic human 12 seed 1 (and the controls' default plan at that seed) takes a Mouth where master took a 308 u
   cliff opening (task 2): its line meets the face, but its three-Level layout moves only 152 u toward the flank (the
   other facings plan no Tunnel), leaving the wall 547 u from the face, past the bar. The layout's reach on a small
   hill, not the cross move.
