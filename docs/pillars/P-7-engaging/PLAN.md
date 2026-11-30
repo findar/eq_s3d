@@ -71,6 +71,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 36 | [`S-36-area-followups`](slices/S-36-area-followups/tasks.md) | in progress | — | The scarp at the dungeon's reach, tall cliff openings, a stranded area redrawn ([P-7-39](OPEN.md#p-7-39), [P-7-40](OPEN.md#p-7-40), [P-9-18](../P-9-engineering/OPEN.md#p-9-18)) |
 | 37 | [`S-37-entrance-followups`](slices/S-37-entrance-followups/tasks.md) | in progress | — | The Tunnel retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](../P-9-engineering/OPEN.md#p-9-21), [P-7-45](OPEN.md#p-7-45)) |
 | 40 | [`S-40-levels`](slices/S-40-levels/tasks.md) | in progress | — | Dramatic reaching three Levels, the layout moving across to meet the scarp face ([P-7-19](OPEN.md#p-7-19), [P-7-46](OPEN.md#p-7-46)) |
+| 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | in progress | — | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

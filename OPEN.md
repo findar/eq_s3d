@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 31 | 3 | 2 | 6 | 42 | 15 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 4 | 2 | 6 | 42 | 15 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 1 | 2 | 0 | 17 | 6 |
-| **All** | **112** | **4** | **16** | **24** | **156** | **68** |
+| **All** | **111** | **5** | **16** | **24** | **156** | **68** |
 
 ## Waiting on the user
 
@@ -239,7 +239,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45) | Giant scarp hosts at 12 rooms get Mouths, not cliff openings | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
 | [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46) | Giant 30 seed 3's Tunnel misses the scarp face, so it keeps a Mouth | in flight ([step 40](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md)) | [step 37 archive](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md#follow-ups) |
 | [P-7-47](docs/pillars/P-7-engaging/OPEN.md#p-7-47) | Dramatic human 12 seed 1 now takes a Mouth: its three-Level layout can't reach the face | open | [step 40 archive](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md#follow-ups) |
-| [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48) | Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | open | the user, 2026-11-29 |
+| [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48) | Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | in flight ([step 42](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)) | the user, 2026-11-29 |
 | [P-7-29](docs/pillars/P-7-engaging/OPEN.md#p-7-29) | Site weights vs a stock kind survey | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-30](docs/pillars/P-7-engaging/OPEN.md#p-7-30) | Outdoor-dungeon points favour small recipes | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31) | Dense gathers less than Normal | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
