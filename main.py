@@ -524,7 +524,7 @@ def build_parser() -> argparse.ArgumentParser:
                    default=None, metavar="THEME",
                    help="Dungeon, city or outdoor dungeon: what kind of place it is ("
                         + ", ".join(VALID_DUNGEON_THEMES) + "); default none: the race's own, "
-                        "else a fortress")
+                        "if any")
     g.add_argument("--dungeon-race", dest="dungeon_race", choices=["", *VALID_DUNGEON_RACES],
                    default=None, metavar="RACE",
                    help="Dungeon, city or outdoor dungeon: who built it and lives there, "
