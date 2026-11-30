@@ -22,7 +22,7 @@ output is byte-for-byte the plain schematic
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, List, Optional, Tuple
+from typing import TYPE_CHECKING, List, Optional, Sequence, Tuple
 
 from .routing import built_line, corridor_route, tunnel_for, winding_legs
 from .zone_spec import ZoneSpec
@@ -160,8 +160,10 @@ def _district_fill(did: int) -> str:
 
 
 def plain_words(name: str) -> str:
-    """A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): the page's
-    rule (``plainWords`` in ``web/src/api.ts``, step 41), so the map and the page agree."""
+    """A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): the one
+    rule (step 48, P-1-23). The map's District names use it, and the server's lists route
+    (``/api/controls`` ``words``) sends the page every listed name through it, so the page
+    shows each name the way the map prints it."""
     return name.replace("_", " ")
 
 
@@ -199,18 +201,34 @@ def _overlaps(a, b) -> bool:
 
 
 def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
-                 avoid: Optional[Tuple[float, float, float, float]]) -> Tuple[float, float]:
+                 avoid: Optional[Tuple[float, float, float, float]],
+                 taken: Sequence[Tuple[float, float, float, float]] = ()) -> Tuple[float, float]:
     """Where a District label goes (step 32 task 3, step 45): over its region's top edge,
     kept inside the map's width. Where that would cover the legend (``avoid``, its box): just
     under the legend while that is still above the region's bottom, else just left of the
     legend, else (a legend too wide for the label to fit beside it) just under the legend
-    anyway, which never covers it."""
+    anyway, which never covers it.
+
+    ``taken`` (step 48, P-4-6): the boxes of the labels already placed. A label that would
+    cover one of them, or the legend, moves to the nearest spot just beside one of those
+    boxes (under, over, left or right of it, inside the map's width) that covers none
+    (``_clear_of``)."""
     half = district_label_box(0.0, 0.0, text)[2]
 
     def inside(x: float) -> float:
         return min(max(x, half + 2), w - half - 2)
 
-    x = inside(x)
+    x, y = _legend_clear(inside(x), y, text, region_bottom, avoid, inside, half)
+    obstacles = ([avoid] if avoid is not None else []) + list(taken)
+    if not any(_overlaps(district_label_box(x, y, text), o) for o in obstacles):
+        return x, y
+    return _clear_of(x, y, text, obstacles, inside, half)
+
+
+def _legend_clear(x: float, y: float, text: str, region_bottom: float,
+                  avoid: Optional[Tuple[float, float, float, float]], inside, half: float
+                  ) -> Tuple[float, float]:
+    """A label's spot kept off the legend's box ``avoid`` (``_place_label``, step 45)."""
     if avoid is None or not _overlaps(district_label_box(x, y, text), avoid):
         return x, y
     below = avoid[3] + _LABEL_UP + _LABEL_GAP
@@ -220,6 +238,31 @@ def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
     if not _overlaps(district_label_box(left, y, text), avoid):
         return left, y
     return x, below
+
+
+def _clear_of(x: float, y: float, text: str, obstacles: Sequence[Tuple[float, float, float, float]],
+              inside, half: float) -> Tuple[float, float]:
+    """The spot nearest ``(x, y)`` whose label box covers none of ``obstacles``: under, over,
+    left or right of one of them (kept inside the map's width, its top on the map), else
+    (none clear) moved down past every box it meets until it meets none, which always ends:
+    each move goes below a box, and there are finitely many."""
+    def clear(cx: float, cy: float) -> bool:
+        b = district_label_box(cx, cy, text)
+        return b[1] >= 0 and not any(_overlaps(b, o) for o in obstacles)
+
+    spots = []
+    for o in obstacles:
+        spots += [(x, o[3] + _LABEL_UP + _LABEL_GAP), (x, o[1] - _LABEL_DOWN - _LABEL_GAP),
+                  (inside(o[0] - _LABEL_GAP - half), y), (inside(o[2] + _LABEL_GAP + half), y)]
+    spots = [s for s in spots if clear(*s)]
+    if spots:
+        return min(spots, key=lambda s: ((s[0] - x) ** 2 + (s[1] - y) ** 2, s[1], s[0]))
+    while True:
+        b = district_label_box(x, y, text)
+        hit = [o for o in obstacles if _overlaps(b, o)]
+        if not hit:
+            return x, y
+        y = max(o[3] for o in hit) + _LABEL_UP + _LABEL_GAP
 
 
 def _region_path(region, px, py) -> str:
@@ -249,12 +292,13 @@ def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 
     corridors, grown a little, with the other Districts' rooms cut out, so it never covers
     them), a light fill per District id (districts spec Req 6.2). Only drawn for a zone of two
     or more Districts. ``labelled`` (the layered map) also names each District ("District 2 —
-    tomb") over its region's top edge, kept clear of the legend's box ``avoid`` in a map ``w``
-    wide (``_place_label``)."""
+    tomb") over its region's top edge, kept clear of the legend's box ``avoid`` and of the
+    labels placed before it, in a map ``w`` wide (``_place_label``)."""
     from .mapgeom import district_regions
     regions = district_regions(district_pieces(spec))
     parts = ['<g id="districts">']
     labels: List[str] = []
+    taken: List[Tuple[float, float, float, float]] = []     # the labels placed so far
     for d in spec.districts:
         region = regions.get(d.id)
         if region is None:
@@ -270,7 +314,8 @@ def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 
             lx = px(region.top[0])
             ly = max(12.0, py(region.top[1]) - 6)
             bottom = max(py(y) for loop in region.loops for _x, y in loop)
-            lx, ly = _place_label(lx, ly, text, bottom, w, avoid)
+            lx, ly = _place_label(lx, ly, text, bottom, w, avoid, taken)
+            taken.append(district_label_box(lx, ly, text))
             labels.append(f'<text class="district-label" data-district="{d.id}" x="{lx:.1f}" y="{ly:.1f}" '
                           f'fill="{colour}" font-size="13" font-weight="bold" font-family="sans-serif" '
                           f'text-anchor="middle" stroke="#0f0f16" stroke-width="3" paint-order="stroke">'
