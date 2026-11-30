@@ -10,7 +10,14 @@ connection and never writes a file (the export writes ``<short>.sql``). The
 script, inside one transaction:
 
 * ``UPDATE zone`` sets the safe point and ``underworld`` of the short name's
-  version-0 row, nothing else (archive decision 5). An outdoor Spawn is lifted
+  version-0 row (step 17 archive decision 5), then stock's row values for the
+  build's zone type (step 47): ``ztype``, ``time_type``, ``sky``, ``castoutdoor``,
+  ``canlevitate``, the clip planes, ``fog_density`` and the fog sets, as
+  ``scripts/zone_row_survey.py`` measured them into ``styles/zone_row.json``
+  (:func:`zone_row_values`). So a dungeon exported over an outdoor short name is
+  indoor (``time_type`` 0, no outdoor casting) with a dungeon's fog, and an outdoor
+  dungeon is outdoor (its interior isn't a zone of its own). The rest of the row
+  (names, ids, rules, weather) stays stock. An outdoor Spawn is lifted
   :data:`SPAWN_LIFT` off the ground. The server's x and y are the build's own
   (no swap; checked with ``/loc`` in the client, 2026-11-28). No zone id is used or
   changed (A1); rows are found by short name.
@@ -62,8 +69,11 @@ is the column's largest value (``int16_t``), above any skill.
 
 from __future__ import annotations
 
+import json
 import math
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
 from .zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
@@ -105,6 +115,16 @@ fast_regen_endurance npc_max_aggro_dist client_update_range
 underworld_teleport_index lava_damage min_lava_damage idle_when_empty
 seconds_before_idle shard_at_player_count
 """.split())
+
+#: Stock's zone-row values per zone type (step 47 task 1).
+ZONE_ROW_PATH = Path(__file__).resolve().parent.parent / "styles" / "zone_row.json"
+
+#: The zone-row columns set from the zone type, in the order they are written.
+ZONE_ROW_COLUMNS: Tuple[str, ...] = (
+    "ztype", "time_type", "sky", "castoutdoor", "canlevitate", "minclip", "maxclip",
+    "fog_density",
+) + tuple(f"fog_{f}{s}" for s in ("", "1", "2", "3", "4")
+          for f in ("red", "green", "blue", "minclip", "maxclip"))
 
 #: The spawn tables spawn cleanup empties, with the columns it reads (same pin):
 #: (table, column naming the zone, whether it has ``version``).
@@ -253,6 +273,26 @@ def _sealing_opening(cor: CorridorSpec, rooms: Dict[str, RoomSpec],
     return min(corridor_openings(cor, rooms), key=key)
 
 
+@lru_cache(maxsize=None)
+def _zone_row_block() -> Dict[str, Dict[str, object]]:
+    return json.loads(ZONE_ROW_PATH.read_text(encoding="utf-8"))["zone_row"]
+
+
+def zone_row_values(zone_type: str) -> Dict[str, object]:
+    """Stock's zone-row values for ``zone_type``: column -> value, in
+    :data:`ZONE_ROW_COLUMNS` order. Flags are ints, ``fog_density`` a float, the rest ints.
+    Raises :class:`SqlExportError` (field ``zone_type``) for a zone type with no group."""
+    group = _zone_row_block().get(zone_type)
+    if group is None:
+        raise SqlExportError("zone_type", f"zone_type {zone_type!r} has no zone_row group "
+                             f"in {ZONE_ROW_PATH.name}")
+    out: Dict[str, object] = {}
+    for c in ZONE_ROW_COLUMNS:
+        v = _num(f"zone_row.{zone_type}.{c}", group.get(c))
+        out[c] = v if c == "fog_density" else int(round(v))
+    return out
+
+
 def _door_rows(spec: ZoneSpec, short: str, door_model: str,
                door_width: float) -> List[Dict[str, object]]:
     corridors = {c.id: c for c in spec.corridors}
@@ -329,6 +369,7 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     if spec.zone_type in GROUND_SPAWN_TYPES:
         sz += SPAWN_LIFT
     underworld = _num("bounds_min_z", bounds_min_z) - UNDERWORLD_MARGIN
+    row = zone_row_values(spec.zone_type)
     doors = _door_rows(spec, short, door_model, door_width)
 
     q = _lit(short)
@@ -347,10 +388,11 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
             "--   grid_entries (by the zone row's zoneidnumber).",
         ]
     head += [
-        "-- It sets the zone's safe point and underworld, replaces its doors with one",
+        f"-- It sets the zone's safe point and underworld and stock's {spec.zone_type} sky,",
+        "-- fog, clip planes and zone type (styles/zone_row.json), replaces its doors with one",
         f"-- locked door per Gate ({len(doors)} here)"
         + (", and deletes its spawns." if clear_spawns else "; spawns are left alone."),
-        "-- Fog, clip planes, sky and the rest of the zone row stay as they are.",
+        "-- The rest of the zone row (names, rules, weather) stays as it is.",
     ]
     if doors:
         head += ["-- KEY ITEMS: each door's keyitem is a PLACEHOLDER; set real key item ids:"]
@@ -362,7 +404,9 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     body = [
         "START TRANSACTION;",
         f"UPDATE zone SET safe_x={_f(sx)}, safe_y={_f(sy)}, safe_z={_f(sz)}, "
-        f"underworld={_f(underworld)} WHERE short_name={q} AND version=0;",
+        f"underworld={_f(underworld)}, "
+        + ", ".join(f"{c}={_lit(v)}" for c, v in row.items())
+        + f" WHERE short_name={q} AND version=0;",
         f"DELETE FROM doors WHERE zone={q} AND version=0;",
     ]
     for row in doors:

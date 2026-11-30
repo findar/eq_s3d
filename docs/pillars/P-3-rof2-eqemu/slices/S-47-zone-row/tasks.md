@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure stock's zone rows
+- [x] 1. Measure stock's zone rows
   - Card: [cards/01-measure.md](cards/01-measure.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/zone_row_survey.py (new), styles/ (a zone_row block), tests/test_zone_row_survey.py (new)
 
-- [ ] 2. The export sets the zone row
+- [x] 2. The export sets the zone row
   - Card: [cards/02-export.md](cards/02-export.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/sqlexport.py, tests/test_sqlexport.py
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: docs/acceptance/S-47-zone-row.md, its row in docs/acceptance/README.md

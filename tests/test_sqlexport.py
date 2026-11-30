@@ -9,6 +9,7 @@ thing the test adapts.
 
 from __future__ import annotations
 
+import json
 import math
 import re
 import sqlite3
@@ -17,8 +18,10 @@ import pytest
 
 from generators.sqlexport import (
     DOORS_COLUMNS, KEYITEM_PLACEHOLDER_BASE, LOCKPICK_UNPICKABLE, QUARTER_TURN,
-    UNDERWORLD_MARGIN, ZONE_COLUMNS, SqlExportError, export_sql,
+    UNDERWORLD_MARGIN, ZONE_COLUMNS, ZONE_ROW_COLUMNS, ZONE_ROW_PATH, SqlExportError,
+    export_sql, zone_row_values,
 )
+from generators.zone_types import DEFINED_ZONE_TYPES
 from generators.zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
 
 SHORT = "arena"
@@ -145,9 +148,10 @@ def test_apply_once_and_twice_without_spawn_cleanup(times):
     z = zone[0]
     assert (z["safe_x"], z["safe_y"], z["safe_z"]) == (12.5, -40.25, 3.0)
     assert z["underworld"] == MIN_Z - UNDERWORLD_MARGIN
-    # Nothing else in the row changed: zone id, heading, fog, sky stay stock.
+    # Nothing else in the row changed: zone id, names, heading stay stock; the zone
+    # type's sky, fog and flags are stock's dungeon values (step 47).
     expected = dict(before_zone[0], safe_x=12.5, safe_y=-40.25, safe_z=3.0,
-                    underworld=MIN_Z - UNDERWORLD_MARGIN)
+                    underworld=MIN_Z - UNDERWORLD_MARGIN, **zone_row_values("dungeon"))
     assert z == expected
     assert _dump(con, "zone", "short_name=? AND version=1", (SHORT,)) == [before_zone[1]]
     assert con.execute("SELECT COUNT(*) FROM zone").fetchone()[0] == 6
@@ -278,7 +282,26 @@ def test_only_pinned_columns_are_written():
         assert set(cols) <= pinned and "id" not in cols
     sets = re.search(r"UPDATE zone SET (.*) WHERE", sql).group(1)
     assert [p.split("=")[0] for p in sets.split(", ")] == ["safe_x", "safe_y", "safe_z",
-                                                           "underworld"]
+                                                           "underworld", *ZONE_ROW_COLUMNS]
+    assert set(ZONE_ROW_COLUMNS) <= set(ZONE_COLUMNS)
+
+
+@pytest.mark.parametrize("zone_type", DEFINED_ZONE_TYPES)
+def test_the_zone_row_takes_stocks_values_for_the_zone_type(zone_type):
+    # Step 47: the exported row sets the zone type's measured group (styles/zone_row.json),
+    # so a dungeon over an outdoor short name is indoor with a dungeon's fog.
+    group = json.loads(ZONE_ROW_PATH.read_text())["zone_row"][zone_type]
+    spec = _spec(gates=False)
+    spec.zone_type = zone_type
+    con = _db()
+    _apply(con, export_sql(spec, SHORT, bounds_min_z=MIN_Z))
+    z = _dump(con, "zone", "short_name=? AND version=0", (SHORT,))[0]
+    for c in ZONE_ROW_COLUMNS:
+        assert z[c] == pytest.approx(group[c], abs=5e-4), c
+    assert z["fog_red"] != 7 and z["long_name"] == "Arena"     # seeded stock fog replaced
+    assert _dump(con, "zone", "short_name=? AND version=1", (SHORT,))[0]["fog_red"] == 7
+    indoor = zone_type == "dungeon"
+    assert (z["time_type"] == 0) == indoor and (z["castoutdoor"] == 0) == indoor
 
 
 @pytest.mark.parametrize("mutate, field", [
