@@ -38,8 +38,9 @@
   3.8 u apart. The corner cut stops at a wall's bend and short of a Throat (task 2).
 - Partial-rebuild outdoor_dungeon seed 2 (`tests/test_partial_rebuild.py`, one attempt) is fixed by task 7: room_4's
   slit fill reshuffled its decor (1020 -> 1029 floor cells) and one Prop cut 136 u^2 off at (161, -19); the build now
-  leaves it out. What's left of P-5-38: a Prop that cuts floor is dropped, never moved or replaced, so a room can come
-  out with fewer Props than it drew; nudging or redrawing it, and placing Props so they never cut, wait for the decor
-  refinement step. P-2-4's three cases already pass on this branch and drop nothing.
+  leaves it out. P-5-38's own case, cave classic dramatic 21 s1866540615 (decor_0074 cut 68 u^2 in room_11), now
+  passes with one Prop left out. What's left of P-5-38: a Prop that cuts floor is dropped, never moved or replaced, so
+  a room can come out with fewer Props than it drew; nudging or redrawing it, and placing Props so they never cut,
+  wait for the decor refinement step. P-2-4's three cases already pass on this branch and drop nothing.
 - The cut check works out the room's walkable floor once more per decor build (about 1.3 s; 37 decor builds 209 ->
   258 s): the gate's own `shell_report` is built twice. Sharing it means changing `generators/pipeline.py` (task 7).
