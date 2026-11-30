@@ -17,7 +17,8 @@ from tests.pbt_helpers import scaled
 
 from analyzer.traverse import AgentModel, build_walk_surface, check_outline
 from generators.geometry import _ensure_materials, build_mesh, room_doors
-from generators.outline import COMPLEXES, EDGE_MAX, SHAPES, _fans_sound, draw_outline
+from generators.outline import (COMPLEXES, EDGE_MAX, SHAPES, _blunt_spikes, _drop_final_fingers,
+                                _fans_sound, draw_outline)
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -301,12 +302,13 @@ def test_no_floor_hangs_off_the_core_by_a_sliver():
     cut_off = sum(_area([o.verts[i] for i in c]) for k, c in enumerate(o.cells) if k not in seen)
     assert cut_off < STRANDED_POCKET, cut_off
 
-@pytest.mark.parametrize("seed", [163, 283])
+@pytest.mark.parametrize("seed", [54, 283])
 def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     """District races task 10 (seed 1309416488, room_16, "floor walled off"): growth joined a
     Cell by a 7.4 u neck, then the wall wander moved both sides in to 5.7 u, under PASS_MIN,
     and the gate's body couldn't pass. The wander now backs off rather than close a way that
-    was open. Seeds 163 and 283 pinch the same room's box at full wander."""
+    was open. Seeds 54 and 283 pinch the same room's box at full wander (54 was 163 until
+    step 39 task 2: its fingers left out, 163's full wander pinches nothing)."""
     import generators.outline as O
     calls = []
     real = O._wander
@@ -322,3 +324,20 @@ def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     before, after, cells = calls[-1]
     assert len(calls) > 1, "full wander pinches nothing here: re-pin"
     assert not O._pinches(before, after, cells)
+
+
+@settings(max_examples=scaled(40), deadline=None)
+@given(w=BOX_SIDE, d=BOX_SIDE, shape=st.sampled_from(SHAPES), seed=st.integers(0, 10 ** 6),
+       picks=st.lists(st.tuples(st.sampled_from("NSEW"), st.floats(0.0, 1.0)), max_size=4))
+def test_no_finger_of_floor_no_body_fits_in(w, d, shape, seed, picks):
+    """Step 39 task 2: a rough (Voronoi) Outline keeps no dead-end finger of floor under
+    ``LINK_MIN`` wide, nor a wall corner sharper than ``SPIKE_ANGLE`` it could cut: one
+    more pass of either changes nothing. Cells at a rough room's scale (8 u)."""
+    box = (-w / 2, -d / 2, w / 2, d / 2)
+    doors = _doors(w, d, picks)
+    o = draw_outline(box, doors, [], complex="voronoi", cell_size=8.0, fill=0.75,
+                     shape=shape, rng=random.Random(seed), wobble=3.0)
+    keep = [o.core] + list(o.throats)
+    assert _drop_final_fingers(o.verts, o.cells, keep) == o.cells
+    verts, cells = _blunt_spikes(o.verts, o.cells, keep)
+    assert (verts, cells) == (o.verts, o.cells)

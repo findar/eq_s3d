@@ -16,8 +16,9 @@ from tests.conftest import gated_attempts, gated_key
 # Recaptured once, deliberately, on 2026-11-28: the .zon is written as version 1
 # (core/zon.py), which the RoF2 client needs to show objects.
 # Recaptured by step 39 task 1 (rough, built): an outline fills a wall slit, a
-# Cell left out between floors that no body fits in.
-NAMED = {"rough": "40dd890d85ef6c38cfeaf471800bf8ba640c82a2579a966708430c77323a2334", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "c7ff4728fd1452396964ccae0a5bb99a04916eb387ea692be9df210350ba87c2"}
+# Cell left out between floors that no body fits in. Step 39 task 2 (rough): no
+# dead-end finger or sharp corner of floor no body fits in.
+NAMED = {"rough": "62183e891d6da9d54b0dfa776223a6e6682b8f46ade9481bcce0d78149ecface", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "c7ff4728fd1452396964ccae0a5bb99a04916eb387ea692be9df210350ba87c2"}
 
 
 def _plan(**fields):

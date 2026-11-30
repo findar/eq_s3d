@@ -703,6 +703,260 @@ def _fill_slits(verts: list, cells: List[List[int]], chosen: np.ndarray,
                 changed = True
 
 
+#: A chosen Cell is a finger when chosen floor holds less than this share of its edge.
+FINGER_HELD = 1.0 / 3.0
+#: Rounds of leaving fingers out and growing again.
+FINGER_ROUNDS = 3
+
+
+def _drop_fingers(verts: list, cells: List[List[int]], chosen: np.ndarray, keep: np.ndarray,
+                  neighbours: List[set], edge_cells: Dict[Tuple[int, int], List[int]]) -> List[int]:
+    """Leave out each finger of floor no body fits in: a chosen Cell under ``LINK_MIN``
+    wide, or a run of such Cells side by side still under it across, whose edge is mostly
+    wall (chosen floor holds under ``FINGER_HELD`` of it, and under ``LINK_MIN``). A dead
+    end no player walks into: a body beside its mouth covers no more than that mouth.
+    Never one of ``keep`` (the Core and Throats), nor one whose loss parts the floor round
+    it. In place; the Cells left out."""
+    thin = {k for k, c in enumerate(cells) if _width([verts[i] for i in c]) < LINK_MIN}
+    dropped: List[int] = []
+
+    def held(group: set) -> Tuple[float, float]:
+        """How much of the run's edge chosen floor holds: as a share, and in u."""
+        total = held = 0.0
+        for k in group:
+            c = cells[k]
+            for a, b in zip(c, c[1:] + c[:1]):
+                others = [o for o in edge_cells[(min(a, b), max(a, b))] if o != k]
+                if any(o in group for o in others):
+                    continue
+                run = math.dist(verts[a], verts[b])
+                total += run
+                if any(chosen[o] for o in others):
+                    held += run
+        return (held / total if total > 0 else 1.0), held
+
+    def finger(group: set) -> bool:
+        share, length = held(group)
+        return share < FINGER_HELD and length < LINK_MIN and not parts(group)
+
+    def across(group: set) -> float:
+        """The run's width: its area over its length."""
+        pts = np.array([verts[i] for k in group for i in cells[k]], float)
+        length = float(np.max(np.linalg.norm(pts[:, None] - pts[None], axis=2)))
+        area = sum(_area([verts[i] for i in cells[k]]) for k in group)
+        return area / length if length > 0 else 0.0
+
+    def parts(group: set) -> bool:
+        near = {n for k in group for n in neighbours[k] if chosen[n] and n not in group}
+        if not near:
+            return False
+        start = next(iter(near))
+        seen, stack = {start}, [start]
+        while stack:
+            for n in neighbours[stack.pop()]:
+                if chosen[n] and n not in group and n not in seen:
+                    seen.add(n)
+                    stack.append(n)
+        return not near <= seen
+
+    changed = True
+    while changed:
+        changed = False
+        for k in sorted(thin):
+            if not chosen[k] or keep[k]:
+                continue
+            group, stack = {k}, [k]     # the run of thin Cells this one is in
+            while stack:
+                for n in neighbours[stack.pop()]:
+                    if n in thin and chosen[n] and not keep[n] and n not in group:
+                        group.add(n)
+                        stack.append(n)
+            tries = ([group] if len(group) > 1 and across(group) < LINK_MIN else []) + [{k}]
+            group = next((g for g in tries if finger(g)), None)
+            if group is None:
+                continue
+            for g in group:
+                chosen[g] = False
+            dropped.extend(sorted(group))
+            changed = True
+    return dropped
+
+
+def _drop_final_fingers(verts: list, cells: List[List[int]], keep_still: List[Rect]) -> List[List[int]]:
+    """``_drop_fingers`` on a finished Outline's Cells: the ones it leaves out, gone."""
+    edge_cells: Dict[Tuple[int, int], List[int]] = {}
+    for k, c in enumerate(cells):
+        for a, b in zip(c, c[1:] + c[:1]):
+            edge_cells.setdefault((min(a, b), max(a, b)), []).append(k)
+    neighbours: List[set] = [set() for _ in cells]
+    for owners in edge_cells.values():
+        for k in owners:
+            neighbours[k].update(o for o in owners if o != k)
+    cen = [np.mean([verts[i] for i in c], axis=0) for c in cells]
+    keep = np.array([any(r[0] <= x <= r[2] and r[1] <= y <= r[3] for r in keep_still)
+                     for x, y in cen], bool)
+    chosen = np.ones(len(cells), bool)
+    if not _drop_fingers(verts, cells, chosen, keep, neighbours, edge_cells):
+        return cells
+    return [c for k, c in enumerate(cells) if chosen[k]]
+
+
+#: A wall corner sharper than this (radians) is a spike of floor no body fits in: from its
+#: tip to where a body (``LINK_MIN`` across) first fits is more than half a body.
+SPIKE_ANGLE = math.radians(75.0)
+#: The most corners one Outline cuts (each cut reads the walls again).
+SPIKE_ROUNDS = 64
+
+
+def _blunt_spikes(verts: list, cells: List[List[int]], keep_still: List[Rect]) -> Tuple[list, list]:
+    """Each wall corner sharper than ``SPIKE_ANGLE`` cut off square to its bisector, at
+    the line a body's edge reaches (``LINK_MIN`` across) or less: every Cell in the
+    triangle the cut leaves is clipped to the far side. What's cut is floor no body covers,
+    so the cut stops short where a wall bends off its straight run, and short of every
+    Throat and the Core. A corner the wall meets twice, or whose cut would fold a Cell's
+    fan, stays."""
+    verts = list(verts)
+    cells = [list(c) for c in cells]
+    ids = {v: i for i, v in enumerate(verts)}
+    tol = 1e-3
+    r = LINK_MIN / 2
+
+    def unit(d):
+        n = float(np.hypot(*d))
+        return d / n if n > 1e-9 else None
+
+    changed = True
+    rounds = 0
+    while changed and rounds < SPIKE_ROUNDS:
+        changed, rounds = False, rounds + 1
+        loops = Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops()
+        count: Dict[int, int] = {}
+        for loop in loops:
+            for i in loop:
+                count[i] = count.get(i, 0) + 1
+        for loop in loops:
+            n = len(loop)
+            for k, span in ((k, span) for k in range(n) for span in (1, 2)):
+                tip = [loop[(k + q) % n] for q in range(span)]
+                if span > n - 2 or any(count[v] > 1 for v in tip):
+                    continue
+                tp = [np.array(verts[v], float) for v in tip]
+                if any(t[0] - tol <= q[0] <= t[2] + tol and t[1] - tol <= q[1] <= t[3] + tol
+                       for t in keep_still for q in tp):
+                    continue
+                u1 = unit(np.array(verts[loop[k - 1]], float) - tp[0])
+                u2 = unit(np.array(verts[loop[(k + span) % n]], float) - tp[-1])
+                if u1 is None or u2 is None:
+                    continue
+                if span == 1:
+                    p = tp[0]
+                else:
+                    # A flat-ended finger: its two side walls meet past its end, at p.
+                    if float(np.hypot(*(tp[1] - tp[0]))) >= LINK_MIN:
+                        continue
+                    den = u1[0] * u2[1] - u1[1] * u2[0]
+                    if abs(den) < 1e-6:
+                        continue
+                    d = tp[1] - tp[0]
+                    t1 = (d[0] * u2[1] - d[1] * u2[0]) / den
+                    t2 = (d[0] * u1[1] - d[1] * u1[0]) / den
+                    if t1 > 0 or t2 > 0:
+                        continue
+                    p = tp[0] + u1 * t1
+                if u2[0] * u1[1] - u2[1] * u1[0] <= 0:   # floor on the left: a reflex corner
+                    continue
+                angle = math.acos(max(-1.0, min(1.0, float(u1 @ u2))))
+                if angle >= SPIKE_ANGLE:
+                    continue
+                bis = unit(u1 + u2)
+                n1, n2 = unit(u2 - (u2 @ u1) * u1), unit(u1 - (u1 @ u2) * u2)   # into the corner
+                if n1 is None or n2 is None:
+                    continue
+                cut = r / math.sin(angle / 2) - r
+                # Each wall runs straight from the corner up to the cut, or the cut stops at
+                # its bend.
+                for step, u in ((-1, u1), (1, u2)):
+                    j = k if step < 0 else k + span - 1
+                    while True:
+                        j = (j + step) % n
+                        w = np.array(verts[loop[j]], float) - p
+                        along = float(w @ bis)
+                        if along >= cut or loop[j] in tip:
+                            break
+                        if abs(w[0] * u[1] - w[1] * u[0]) > 0.05:
+                            cut = min(cut, along)
+                            break
+                # ... and short of every Throat and the Core inside the corner.
+                for t in keep_still:
+                    rect = [(t[0], t[1]), (t[2], t[1]), (t[2], t[3]), (t[0], t[3])]
+                    for side in (n1, n2):
+                        rect = _halfplane(rect, p, side)
+                        if len(rect) < 3:
+                            break
+                    if len(rect) >= 3:
+                        cut = min(cut, min(float((np.array(q) - p) @ bis) for q in rect) - 0.1)
+                if cut <= max(float((q - p) @ bis) for q in tp) + 0.05:
+                    continue
+                at = p + bis * cut
+
+                def in_corner(i):
+                    q = np.array(verts[i], float)
+                    return (float((q - at) @ bis) < -tol and float((q - p) @ n1) > -tol
+                            and float((q - p) @ n2) > -tol)
+
+                touched = {}
+                for ci, c in enumerate(cells):
+                    if not any(in_corner(i) for i in c):
+                        continue
+                    pts = []
+                    m = len(c)
+                    for q in range(m):
+                        a, b = c[q], c[(q + 1) % m]
+                        pa, pb = np.array(verts[a], float), np.array(verts[b], float)
+                        da, db = float((pa - at) @ bis), float((pb - at) @ bis)
+                        if da >= -tol:
+                            pts.append(a)
+                        if (da < -tol <= db) or (db < -tol <= da):
+                            lo, hi = (a, b) if a < b else (b, a)
+                            plo, phi = np.array(verts[lo], float), np.array(verts[hi], float)
+                            dlo, dhi = float((plo - at) @ bis), float((phi - at) @ bis)
+                            x = plo + (phi - plo) * (dlo / (dlo - dhi))
+                            key = (round(float(x[0]), PLACES), round(float(x[1]), PLACES))
+                            if key not in ids:
+                                ids[key] = len(verts)
+                                verts.append(key)
+                            if not pts or pts[-1] != ids[key]:
+                                pts.append(ids[key])
+                    if len(pts) > 1 and pts[0] == pts[-1]:
+                        pts.pop()
+                    touched[ci] = pts
+                if not touched or not all(len(c) < 3 or _fans_sound(verts, c) for c in touched.values()):
+                    continue
+                cells = [touched.get(ci, c) for ci, c in enumerate(cells)]
+                cells = [c for c in cells if len(c) >= 3 and _area([verts[i] for i in c]) >= 1e-2]
+                changed = True
+                break
+            if changed:
+                break
+    used = sorted({i for c in cells for i in c})
+    remap = {old: new for new, old in enumerate(used)}
+    return [verts[i] for i in used], [[remap[i] for i in c] for c in cells]
+
+
+def _halfplane(poly, p, normal):
+    """The convex ``poly`` on the side of the line through ``p`` that ``normal`` points to."""
+    out = []
+    m = len(poly)
+    for q in range(m):
+        a, b = np.array(poly[q], float), np.array(poly[(q + 1) % m], float)
+        da, db = float((a - p) @ normal), float((b - p) @ normal)
+        if da >= 0:
+            out.append(tuple(a))
+        if da * db < 0:
+            out.append(tuple(a + (b - a) * (da / (da - db))))
+    return out
+
+
 def _score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> float:
     """How late a Cell at (u, v) joins: 0 at the Box's centre, about 1 at a side."""
     au, av = abs(u), abs(v)
@@ -727,7 +981,8 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     Box, then any hole filled. Doors may need more floor than ``fill``. A ``facet``
     room is its middle polygon instead, however much floor that is. Then each wall
     vertex off a Throat moves inward by up to ``wobble``, so no wall keeps to the
-    Box's straight side."""
+    Box's straight side. No body-wide slit of wall is left between floors, nor a
+    dead-end finger or sharp corner of floor no body fits in (step 39)."""
     x0, y0, x1, y1 = box
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
     core = _core_rect(box, door_width)
@@ -796,15 +1051,17 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     target = 0.0 if complex == "facet" else max(fill, FILL_FLOOR) * box_area
     seeds = chosen.copy()
 
+    banned = np.zeros(len(cells), bool)    # fingers left out (below): growth leaves them
+
     def grow(links: List[set]) -> None:
         area = float(areas[chosen].sum())
-        frontier = {n for k in np.nonzero(chosen)[0] for n in links[k] if not chosen[n]}
+        frontier = {n for k in np.nonzero(chosen)[0] for n in links[k] if not chosen[n] and not banned[n]}
         while area < target and frontier:
             k = min(frontier, key=lambda f: (scores[f], f))
             frontier.discard(k)
             chosen[k] = True
             area += float(areas[k])
-            frontier |= {n for n in links[k] if not chosen[n]}
+            frontier |= {n for n in links[k] if not chosen[n] and not banned[n]}
 
     grow(neighbours)
     # Growth can reach a Cell through a sliver no player fits through, stranding floor the
@@ -839,6 +1096,15 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # (step 39 task 1: outdoor dungeon seed 1020's room_1 kept a 0.17 u Cell from the Box's
     # side down to its W Throat, read as a wall across it). Fill it, until none is left.
     _fill_slits(verts, cells, chosen, edge_cells)
+    # A finger of floor no body fits in, its edge mostly wall, is a dead end no one walks:
+    # leave it out and grow elsewhere (step 39 task 2), a few rounds at most.
+    for _round in range(FINGER_ROUNDS):
+        dropped = _drop_fingers(verts, cells, chosen, seeds, neighbours, edge_cells)
+        if not dropped:
+            break
+        banned[dropped] = True
+        grow(passable)
+        _fill_slits(verts, cells, chosen, edge_cells)
 
     # A pocket of Cells ringed by chosen ones is a hole; columns are step 9's.
     outer = {k for owners in edge_cells.values() if len(owners) == 1 for k in owners if not chosen[k]}
@@ -868,6 +1134,9 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         if scale > 0.0 and _pinches(verts, moved, keep):
             continue
         break
+    # The wander narrows Cells too: leave out the fingers it made, then cut the spikes.
+    final_cells = _drop_final_fingers(final, final_cells, forced_rects)
+    final, final_cells = _blunt_spikes(final, final_cells, forced_rects)
     return Outline(verts=final, cells=final_cells, core=core, throats=throats)
 
 

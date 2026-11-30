@@ -69,14 +69,15 @@ def _spec_hash(spec) -> str:
 # narrows a way between Cells under the gate's ``PASS_MIN`` (classic_eq, warren);
 # and a shaped room's Spine runs from each door to its Core's edge (ogre).
 # Recaptured by step 39 task 1: an outline fills a Cell left out between floors
-# that no body fits in (a wall slit), all four.
+# that no body fits in (a wall slit), all four. And by step 39 task 2: no
+# dead-end finger or sharp corner of floor no body fits in (classic_eq, warren).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "6f6ff6b31014d371a5bc8892294f6439f1425f8b03997f354f59f41966eb5a7c"),
+                   "f3d73d2d2eb885958a91c35f0801286b7103c70ee62c433bc5cdc43aef208a0e"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "473df45a008dbefebcdde09b4d8cb72a409ec8444fbc61bcc69b35c8ad6185a6"),
+               "f83349b0b8ca663df397e6f378dd91d51726eb354033317c99e8ecccd518c9ca"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "94f84bd15140373679a69ebd05f377c7ab1729466e8bd70188700f26ef442628"),
