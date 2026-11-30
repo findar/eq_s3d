@@ -75,11 +75,13 @@ Open case a's **Bundle (.zip)** (or the folder `output/web/<zone>/v1/export/aren
 - [ ] **[MUST] The SQL header** — `arena.sql` starts with `--` comments: it takes over the
       EXISTING zone 'arena' (version 0), finds rows by short name and changes no zone id, names
       the rows to back up (the zone row, its doors rows), says "2 here" doors and that spawns are
-      left alone, that fog, clip planes and sky stay as they are, and lists the placeholder key
+      left alone, that it sets stock's sky, fog, clip planes and zone type for the build's zone type
+      (since [step 47](S-47-zone-row.md)), and lists the placeholder key
       items (`tier 0: keyitem 990000`, `tier 1: keyitem 990001`) and "lockpick 32767; only the
       key opens them".
 - [ ] **[MUST] One transaction** — The statements sit between `START TRANSACTION;` and
-      `COMMIT;`: one `UPDATE zone` setting only `safe_x`, `safe_y`, `safe_z` and `underworld`
+      `COMMIT;`: one `UPDATE zone` setting `safe_x`, `safe_y`, `safe_z`, `underworld` and, since
+      [step 47](S-47-zone-row.md), the zone type's sky, fog, clip plane and indoor/outdoor values
       (`WHERE short_name='arena' AND version=0`), one `DELETE FROM doors WHERE zone='arena' AND
       version=0`, then one `INSERT INTO doors` per Gate.
 - [ ] **[MUST] Safe point and underworld** — Case a: safe point 17.977, -9.335, 5.000, in the
@@ -146,5 +148,5 @@ Known issues (not regressions):
 
 - Which way a door swings is unverified until this pass: the rows keep one convention (hinge at
   the doorway's +y or +x jamb). Report the direction you see.
-- Fog, clip planes, sky and zone type stay stock arena's, so the sky and draw distance are
-  arena's, not tuned for the zone.
+- Since [step 47](S-47-zone-row.md), fog, clip planes, sky and zone type come from stock zones of the build's zone
+  type, not from arena's own row.
