@@ -16,12 +16,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: 1
   - Owns: web/index.html (the selects), web/src/ (the Controls), server/app.py (`/api/controls` only), ai/rule_planner.py ("bare" only), tests/test_server.py, tests/test_rule_planner*.py, tests/test_hygiene.py (the Element id only), tests/test_decor_controls.py (the "bare" case only)
 
-- [ ] 3. Gate, bands and time
+- [x] 3. Gate, bands and time
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: fixes only where a failure is new (stop and report first)
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/S-41-web-followups.md, its row in docs/acceptance/README.md
