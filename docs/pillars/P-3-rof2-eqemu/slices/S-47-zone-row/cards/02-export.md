@@ -7,7 +7,7 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 type and enclosure (an outdoor dungeon is outdoor; its interior isn't a zone of its own).
 
 ## Done when
-- [ ] A test exports each zone type and finds the group's values in the SQL; the existing SQL tests pass unchanged
+- [x] A test exports each zone type and finds the group's values in the SQL; the existing SQL tests pass unchanged
       otherwise.
 - [ ] Quick tier; the full suite alone at close (`scripts/heavy.py`).
 
@@ -15,3 +15,5 @@ type and enclosure (an outdoor dungeon is outdoor; its interior isn't a zone of 
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+
+✔ 0e0aee2 · quick 3404 passed, 4 failed (MemoryError under another worktree's run; pass alone)
