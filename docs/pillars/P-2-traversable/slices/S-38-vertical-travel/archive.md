@@ -15,7 +15,13 @@
    are 1 u p50, 2 u p90 (only 24 % in the card's 2-8 u window). Climbs of 24 u or more: longest flight 12/25/56 u
    (p10/50/90), 53 % have a landing, landings 8/13/35 u deep. Spirals: 9 stairs in 4 tower zones, rise 35-95 u in a
    33-55 u footprint. Flooded shafts that join floors: 37 in 9 zones (kedge, cazicthule, ssratemple, chardok and more).
-3. **A long climb rests at landings** (task 2, `generators/geometry.py`). A flight climbs at most `FLIGHT_RISE_H`
+3. **The gate swims through the spec's water regions** (task 4, `analyzer/traverse.py` `find_swims`). The water
+   volume is the ZoneSpec's `RegionSpec(kind="water")` box (top = water line), the one step 24 draws its flooded
+   surface at; no new marker. Voxelised (4 u XY, 2 u Z), shut where a solid face passes; a floor is in a pool by the
+   open voxel over it, or a lip when an open edge is within `max_step_up` of the water line with a clear climb out.
+   Pools link walk components two-way. Task 5: a shaft's region must start under its bottom floor and its top lie
+   within 3 u of the upper floor's lip.
+4. **A long climb rests at landings** (task 2, `generators/geometry.py`). A flight climbs at most `FLIGHT_RISE_H`
    = 25/6 H (stock's big-climb longest flight, p50; the card said p90, but its 56 u is the long flight the user
    complains of, and the brief asked for about 24 u), a landing is at least `LANDING_H` = 13/6 H (stock's landing
    p50), both read from the `vertical` block and scaled by the corridor's H (its height / 2.5): 25 u for a human,
@@ -24,7 +30,7 @@
    flights out (the odd one), lane 2 the rest back, a landing between each, so no floor is over another (stacking
    the flights two by two split each stair over extra map bands, and the gate's crossing check reads one floor per
    plan point). Two-flight and uncapped plans build as before; a cramped leg keeps the old stretched stair.
-4. **Two doors on one wall keep a pier apart** (task 2, Owns widened by the lead: `generators/layout.py`
+5. **Two doors on one wall keep a pier apart** (task 2, Owns widened by the lead: `generators/layout.py`
    `_clash_3d`). Corridors sharing a room ask `_doors_clash` for it, as the Bridge straightening did: two stairs'
    doors abutting on room_24's east wall (seed 1752055716) left an open seam.
 
@@ -37,5 +43,7 @@
 - [P-5-40](../../../P-5-look-and-feel/OPEN.md#p-5-40): the water shafts found are not checked in 3D or in the client: the qcat and kedge ones that "join" nothing
   may be BSP-region quirks rather than shafts (task 1).
 - The Sidecar's connector record (`builder.py`) says `switchback` but not how many flights or landings (task 2).
-- The room corpus's `cave_graph` recording no longer matches on master either (`record_rooms.py --check` at
-  `2546607`), a drift from before task 2; it has no stair (task 2).
+- [P-2-17](../../OPEN.md#p-2-17): `generators/rebuild.py` `SHELLS.key` leaves the spec's regions out, so a kept shell could carry swims for water
+  regions a later spec with the same TER no longer has (task 4; a partial rebuild keeps them, so it is latent).
+- [P-2-18](../../OPEN.md#p-2-18): `corridor_continuity` knows nothing of swims: if task 5 builds the water column as a corridor, its local flood
+  will fail it (task 4).

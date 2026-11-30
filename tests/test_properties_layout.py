@@ -19,7 +19,7 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner, _ZONE_TYPE_WORDS
+from ai.rule_planner import RulePlanner, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS
 from ai.schema import ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, is_auto_stair,
                                  stair_layout)
@@ -54,7 +54,8 @@ from .strategies import (
 # warmup) -- that's timing variance, not a property failure, so this
 # layout-tier test disables the deadline while keeping the 100-example budget
 # (scaled by the active profile, per design Req 1.3). It is NOT a build-tier
-# test, so no `slow` marker and no `build_settings`.
+# test, so no `build_settings`. It is marked `slow` (step 28): its examples
+# together take 10 s or more, so it runs in the full tier, not the quick one.
 @pytest.mark.slow
 @settings(deadline=None, max_examples=scaled(100))
 @given(
@@ -120,8 +121,9 @@ def _connected(adj, nodes):
 # to 30 rooms with the semantic layer can brush the Default_Profile's 200 ms
 # deadline on a cold call (warmup), which is timing variance rather than a
 # property failure. Disable the deadline, keep the 100-example budget (scaled by
-# the active profile). Layout-tier (no binary build), so no `slow` marker and no
-# `build_settings`.
+# the active profile). Layout-tier (no binary build), so no `build_settings`.
+# Marked `slow` (step 28): its examples together take 10 s or more, so it runs
+# in the full tier, not the quick one.
 @pytest.mark.slow
 @settings(deadline=None, max_examples=scaled(100))
 @given(
@@ -277,7 +279,8 @@ def test_gating_solvable(seed, zone_type, n, locks, semantic, expect_fallback):
 # failure -- so disable the deadline and keep the 100-example budget (scaled by
 # the active profile, per design Req 1.3). Layout-tier only (`plan_to_spec`
 # drives the Layout_Generator, never a binary build and never geometry), so no
-# `slow` marker and no `build_settings`.
+# `build_settings`. Marked `slow` (step 28): its examples together take 10 s or
+# more, so it runs in the full tier, not the quick one.
 #
 # The known suspect (per task 10.5 / 13.1) is a semantic `sink` with elevation
 # OFF. The semantic layer is drawn in full on purpose: dropping it, weakening
@@ -484,7 +487,8 @@ def test_relax_conflict_fallback():
 # Box_Backend mesh in memory for every example (no binary archive), which is
 # heavier than the pure-spec layout properties above, so the per-test budget is
 # halved relative to them. Still layout/geometry only (no ZoneBuilder, no .eqg),
-# so no `slow` marker and no `build_settings`; `deadline=None` because the
+# so no `build_settings` (it is marked `slow`, step 28: its examples together take
+# 10 s or more); `deadline=None` because the
 # in-memory mesh build for up to 30 rooms can brush the Default_Profile's 200 ms
 # per-example deadline on a cold call (import/JIT warmup) -- timing variance, not
 # a property failure.
@@ -879,6 +883,7 @@ def _bucket_score(text_lower: str, bucket: list) -> int:
 
 @settings(deadline=None, max_examples=scaled(100))
 @given(prompt=cave_prompts())
+@example(prompt="cave outdoor dungeon")       # step 19's thorough failure (P-1-17)
 def test_cave_words_mean_dungeon(prompt):
     """Feature: zone-generator-m0-hygiene, Property 19: Cave words never yield a cave zone type.
 
@@ -917,9 +922,21 @@ def test_cave_words_mean_dungeon(prompt):
         f"for prompt {prompt!r}"
     )
 
-    # (2) Strictly-greater dungeon score -> theme must be dungeon. Scores are
-    # computed here from _THEME_WORDS with the planner's own str.count scoring.
     text_lower = prompt.lower()
+
+    # (2) A prompt naming an outdoor dungeon ("cave outdoor dungeon", "a cave in a
+    # hill") plans one, whatever its word scores: the planner checks those phrases
+    # first, on purpose (they hold words the other buckets would claim). The
+    # outdoor dungeon became a zone type after this property was written (step 46
+    # task 3, P-1-17). The phrases are the planner's own list, so they can't drift.
+    if any(p in text_lower for p in _OUTDOOR_DUNGEON_PHRASES):
+        assert zone_type == "outdoor_dungeon", (
+            f"prompt {prompt!r} names an outdoor dungeon, but planner chose {zone_type!r}"
+        )
+        return
+
+    # (3) Strictly-greater dungeon score -> theme must be dungeon. Scores are
+    # computed here from _THEME_WORDS with the planner's own str.count scoring.
     dungeon_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["dungeon"])
     # The open-air bucket key is "wilderness" post-rename (word list unchanged).
     outdoor_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["wilderness"])
@@ -938,8 +955,9 @@ def test_cave_words_mean_dungeon(prompt):
 # Layout-tier: `ZonePlan.from_dict` / `ZoneSpec.from_dict` are pure dataclass +
 # `canonical_zone_type` / `read_zone_type` logic (`ai.schema`,
 # `generators.zone_spec`, `generators.zone_types`), and `plan_to_spec` drives
-# the LayoutGenerator -- no binary build and no geometry -- so no `slow` marker
-# and no `build_settings`. Budget 100 per the task (default profile, scaled by
+# the LayoutGenerator -- no binary build and no geometry -- so no `build_settings`
+# (it is marked `slow`, step 28: its examples together take 10 s or more).
+# Budget 100 per the task (default profile, scaled by
 # the active profile via `scaled`). `deadline=None` for parity with the other
 # layout-tier tests: the full layout for up to 30 rooms can brush the
 # Default_Profile's 200 ms deadline on a cold call (import/JIT warmup), which is

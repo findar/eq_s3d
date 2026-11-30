@@ -16,7 +16,7 @@ from PIL import Image
 from ai.expand import plan_to_spec
 from ai.planner import make_plan
 from ai.schema import ZonePlan
-from core.eqg import EqgZone, dds_to_rgb
+from core.eqg import PREVIEW_WATER, EqgZone, dds_to_rgb
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder
@@ -131,6 +131,23 @@ def test_x7_triangles_and_uvs_equal_the_ter(built):
             for w, g in zip(sorted(uvs, key=lambda a: a.ravel().tolist()),
                             sorted(got[key], key=lambda a: a.ravel().tolist())):
                 assert np.allclose(w, g, atol=1e-5), (mat.name, w, g)
+
+
+def test_water_is_see_through_and_glossy(built):
+    """Step 51: the water surface's material is blended, glossy and two-sided in the
+    GLB (its image stays the packed DDS, checked above); every other material is opaque."""
+    _, _, ter, doc, _ = built
+    by_name = {m["name"]: m for m in doc["materials"]}
+    water = [n for n in by_name if n in PREVIEW_WATER]
+    if not any(m.name in PREVIEW_WATER for m in ter.materials):
+        assert not water
+    for name, mat in by_name.items():
+        if name in PREVIEW_WATER:
+            assert mat["alphaMode"] == "BLEND" and mat["doubleSided"]
+            assert mat["pbrMetallicRoughness"]["baseColorFactor"][3] < 1.0
+            assert mat["pbrMetallicRoughness"]["roughnessFactor"] <= 0.5
+        else:
+            assert mat.get("alphaMode", "OPAQUE") == "OPAQUE", name
 
 
 def test_vegetation_node_keeps_base_colours(built):

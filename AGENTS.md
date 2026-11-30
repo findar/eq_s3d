@@ -132,6 +132,11 @@ Every slice is in **card format**:
   lists the trailed commits and a Done-row skeleton. Don't write a "write the integration note" task.
 - **Human gates are their own tasks** (`Type: human`), never subtasks of agent work. Agents
   never tick them; an agent task that needs a sign-off lists it in `Depends`.
+- **Acceptance files follow one format**
+  ([`docs/acceptance/README.md`](docs/acceptance/README.md#how-to-write-an-acceptance-file)):
+  a step-named title, plain words at a 5th-grade level, one numbered section per test with what
+  it's for, a `- [Link to test](...)` bullet and yes/no checks, every reference linked, and the
+  measurements in a collapsed Reference block at the end.
 - **Stay inside your task's `Owns`.** If you need another file, stop and say so; don't widen the
   task silently.
 - **Finished work goes to the slice's `archive.md`:** a "What landed" table, the key

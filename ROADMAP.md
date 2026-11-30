@@ -12,16 +12,14 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Step 36, [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the scarp
-  at the dungeon's reach, cliff openings tall for their width, an unpinned generate redrawing a
-  stranded area ([P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39), [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40), [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18)). Tasks 1-5 done; waiting on the user's look (task 6).
-- **Step 37, [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the Tunnel
-  retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21), [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45)). Tasks 1-4 done; waiting on the user's look (task 5).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
-- **Step 40, [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), in its own session ([P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19), [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46)).
-- **Step 41, [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md)** ([P-1](docs/pillars/P-1-web-app/PLAN.md)), in its own session ([P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1), [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2), [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4), [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11), [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18), [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19)).
+- **Step 42, [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), in its own session: stock's gap between a way in and the zone's edge measured, the area grown to it, the Spawn across the approach ([P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48)).
+- **Step 43, [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md)** ([P-5](docs/pillars/P-5-look-and-feel/PLAN.md)), queued until step 38 task 2 and step 39 merge: short pillars and plinths get a top that draws from above ([P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41)).
+- **Steps 44 to 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) ([P-1](docs/pillars/P-1-web-app/PLAN.md)), [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) ([P-4](docs/pillars/P-4-true-layout/PLAN.md)), [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) ([P-1](docs/pillars/P-1-web-app/PLAN.md)), [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
+- **Steps 48 to 51**, each in its own session, opened 2026-11-30 from unblocked open items: [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md), [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md), [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md), [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md).
+- **Steps 52 to 55**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md), [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md).
 
 ## Next
 
@@ -78,12 +76,26 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 34 | [decor off](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/tasks.md) | P-5 | done 2026-11-28 |
 | 35 | [outdoor area](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | P-7 | done 2026-11-28 |
 | — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
-| 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | in flight |
-| 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | in flight |
+| 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | done 2026-11-29 |
+| 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | done 2026-11-29 |
 | 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
-| 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | in flight |
-| 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | in flight |
-| 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | in flight |
+| 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | waiting on the user's look |
+| 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | done 2026-11-29 |
+| 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
+| 42 | [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | P-7 | waiting on the user's look |
+| 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | queued |
+| 44 | [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | P-1 | waiting on the user's look |
+| 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | waiting on the user's look |
+| 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | waiting on the user's look |
+| 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
+| 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | in flight |
+| 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | in flight |
+| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | waiting on the user's look |
+| 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | waiting on the user's look |
+| 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
+| 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | waiting on the user's look |
+| 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | in flight |
+| 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -97,4 +109,9 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-52 terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md) | A parsed TER is read as whole arrays (the walk gate's terrain read 0.76 s to 0.006 s on a giant outdoor dungeon), ZG-Req-33 written, stale test comments fixed | `3d7152e` (5 commits) |
+| [S-40 three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md) | Dramatic outdoor dungeons reach three Levels (a hanging part moved down a Level), and a scarp host's layout moves across the approach to meet the face | `260be65` (6 commits) |
+| [S-37 entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md) | The Tunnel retry in bounded time (nearer tries first, missed Envelope draws rejected early: 78 to 9 s), a scarp host's Mouth laid out short of its move so giant scarp hosts take cliff openings | `89d9c44` (10 commits) |
+| [S-36 area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md) | The scarp at the hill's reach, giant and dragon faces tall enough for a cliff opening (none under 0.48 of its width), a Tunnel past the bar retrying the next layout, an unpinned generate redrawing a stranded area | `50f223c` (16 commits) |
+| [S-41 web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md) | The banner keyed on the source and dismissable, the Controls beside the view with lists from the server and an Element select, plain District names, "bare" plans no decor, and links that fill the Controls and generate | `077a1be` (8 commits) |
 | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | The docs by pillar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), nine pillars, [`OPEN.md`](OPEN.md); every step spec a slice under its pillar; this one-page roadmap; [`docs/acceptance/`](docs/acceptance/README.md) per slice; [`AGENTS.md`](AGENTS.md) and [`docs/LESSONS.md`](docs/LESSONS.md); `task_status.py --check`, [`scripts/heavy.py`](scripts/heavy.py), [`scripts/check_links.py`](scripts/check_links.py); no `.kiro/` | branch `agent/docs-3` (the lead merges) |

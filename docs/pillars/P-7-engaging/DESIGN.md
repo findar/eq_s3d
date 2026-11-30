@@ -98,6 +98,22 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   most 45° to a drawn width (48 u default, 32–96 u) and rising to a drawn height over width
   (0.25–1.97, p50 0.61); one that doesn't fit is tried 0.8 narrower, then one cell wide. The map's
   "Way in" layer marks it.
+- **The scarp at the hill's reach** ([step 36](slices/S-36-area-followups/tasks.md)): the face builds no farther out than
+  the hill's reach on any approach (`SCARP_REACH`), the flank in front of it cut to the level ground. A face stands as
+  tall as its race's cliff opening needs (`scarp_face`: giant 209 u, dragon 201 u, the default ~110 u), the hill behind
+  rising to its top as a cuesta's back within `SCARP_BACK_GRADE` (`_scarp_back`), and no cliff opening is planned under
+  0.48 of its width. A Tunnel that runs past the bar (the flank plus two cells, 380 u) tries the plan's next layout
+  before it stands; the retry plans first the tries whose entrance wall reaches nearer the way in (`_reach_gap`,
+  `_facing_gaps`) and keeps the first under the bar, and a layout draw whose rooms miss the Envelope is rejected before
+  its corridors ([step 37](slices/S-37-entrance-followups/tasks.md)). A scarp host whose plan would take a Mouth is laid
+  out short of its move toward the way in, up to 3 times (`_cliff_shortfall`), so its Tunnel climbs to the face's foot
+  and the way in is a cliff opening; one whose Tunnel's line still misses the face tries up to 3 moves across the
+  approach (`_cliff_across`) and keeps the first cliff opening within the bar ([step 40](slices/S-40-levels/tasks.md)).
+  An unpinned generate whose area strands playable ground draws a fresh seed.
+- **Levels at Dramatic** ([step 40](slices/S-40-levels/tasks.md)): the engine knows how many Levels the Verticality asks
+  for below the entrance (`descend_levels`, Dramatic 3, set in `stages.attach_rooms`). `_descending` prefers a one-way
+  graph that reaches them; where none does, `_deepen` moves a part of the graph hanging off one corridor down a Level, so
+  that corridor becomes a stair and no corridor spans two Levels.
 - **Sites** ([`generators/sites/`](../../../generators/sites), [`rules/sites/`](../../../rules/sites)): the World posts point `site` Sockets on good
   ground in Groups (a per-biome `groups` block; for plains, a Clark–Evans clustering ratio of 0.50–0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind
   by biome and Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next

@@ -50,8 +50,17 @@
 
     <span id="status"></span>
 
+    <!-- Build-mismatch warning (stale server / frontend out of sync): a full
+         row of the bar, so it pushes the 3D view down instead of covering it
+         or the Controls; the x hides it until the warning changes (main.ts). -->
+    <div id="build-warning" role="alert" hidden>
+      <span id="build-warning-text"></span>
+      <button type="button" id="build-warning-close" title="Dismiss this warning" aria-label="Dismiss this warning">×</button>
+    </div>
+
     <!-- The Controls: six labelled groups, each a label/control grid, shown
-         under the bar in Controls mode. Every control keeps its element id
+         in Controls mode as a column at the left of the 3D view (which starts
+         beside it). Every control keeps its element id
          (main.ts reads them by id); a control that doesn't apply hides, and
          a group left empty hides with it. -->
     <div class="adv-body" id="controls-panel">
@@ -128,11 +137,10 @@
             <option value="classic">Classic</option>
           </select>
         </label>
+        <!-- The base sets come from /api/controls (rules/topology/) on load. -->
         <label class="field"><span>Rule set</span>
           <select id="rule-set">
             <option value="" selected>From theme</option>
-            <option value="classic_eq">classic_eq</option>
-            <option value="warren">warren</option>
           </select>
         </label>
         <label class="field"><span>Finish</span>
@@ -174,42 +182,26 @@
       </fieldset>
 
       <!-- Dungeon, city and outdoor dungeon only: the dungeon theme
-           (archetype) and the inhabiting race (its body height sizes the rooms). The values
-           are ai/schema.py VALID_DUNGEON_THEMES / VALID_DUNGEON_RACES,
-           hard-coded here (no route lists them; the server 400s on any
-           other value). "None" sends "", no theme or race. -->
+           (archetype) and the inhabiting race (its body height sizes the rooms);
+           every zone type: the element (lava also lays a lava patch on a
+           landscape). The values come from /api/controls on load (ai/schema.py
+           VALID_DUNGEON_THEMES, VALID_DUNGEON_RACES, VALID_ELEMENTAL_TINTS).
+           "None" sends "", no theme or race; "From theme" sends no element. -->
       <fieldset class="group" id="group-content">
         <legend>Content</legend>
         <label class="field"><span>Theme</span>
           <select id="dungeon-theme">
-            <option value="" selected>None</option>
-            <option value="fortress">Fortress</option>
-            <option value="war_city">War city</option>
-            <option value="warren">Warren</option>
-            <option value="temple">Temple</option>
-            <option value="tomb">Tomb</option>
-            <option value="wizard_lair">Wizard lair</option>
-            <option value="corrupted_sanctum">Corrupted sanctum</option>
-            <option value="mine_delve">Mine delve</option>
-            <option value="sunken_ruin">Sunken ruin</option>
-            <option value="lava_forge">Lava forge</option>
-            <option value="ice_keep">Ice keep</option>
-            <option value="cave">Cave</option>
+            <option value="" selected title="No theme asked for: the race's own (kobolds a warren, frogloks a sunken ruin, ...); with no race, plain rooms (a fortress's when an Element is picked)">None: race's own, if any</option>
           </select>
         </label>
         <label class="field"><span>Race</span>
           <select id="dungeon-race">
             <option value="" selected>None</option>
-            <option value="goblin">Goblin</option>
-            <option value="froglok">Froglok</option>
-            <option value="kobold">Kobold</option>
-            <option value="lizardman">Lizardman</option>
-            <option value="gnoll">Gnoll</option>
-            <option value="sarnak">Sarnak</option>
-            <option value="troll">Troll</option>
-            <option value="ogre">Ogre</option>
-            <option value="giant">Giant</option>
-            <option value="dragon">Dragon</option>
+          </select>
+        </label>
+        <label class="field" title="The zone's element: lava, ice or water rooms and regions; on a wilderness or outdoor dungeon lava also lays a lava patch"><span>Element</span>
+          <select id="elemental-tint">
+            <option value="" selected>From theme</option>
           </select>
         </label>
       </fieldset>
@@ -217,7 +209,7 @@
       <!-- Dungeon only, with Districts ticked: how the Districts relate, and each
            District's theme and race in id order (District 1 holds the entrance;
            district races step 31). The theme and race options are copied from
-           the Content group's selects on load (main.ts); "Any" leaves a theme
+           the Content group's selects once /api/controls fills them (main.ts); "Any" leaves a theme
            to the relationship, "Zone's race" a race to the Content race. They
            are sent as district_relationship and district_plan. -->
       <fieldset class="group" id="group-districts">
@@ -266,13 +258,13 @@
       </fieldset>
 
       <!-- How many Props (stock furniture, lights, clutter) stand in the
-           rooms, and the decor seed that rerolls them alone. The Decor values
+           rooms and Sites, and the decor seed that rerolls them alone. The Decor values
            come from /api/controls on load; until then (or without it) the
            list is empty and the server builds its default. A blank decor
            seed uses the zone's. Decor rules adds a decor layer to the theme's. -->
       <fieldset class="group" id="group-decor">
         <legend>Decor</legend>
-        <label class="field" title="Furniture, lights and clutter in the rooms (needs the EQ install on the server)"><span>Decor</span>
+        <label class="field" title="Furniture, lights and clutter in the rooms and Sites (needs the EQ install on the server)"><span>Decor</span>
           <select id="decor"></select>
         </label>
         <!-- Decor layers (rules/decor/layers/) on top of the theme's, from
@@ -301,8 +293,7 @@
 
   <!-- The open version is walkable but outside its quality targets
        (zone-generator-quality Req 5; quality.ts). No close control: it stays
-       while that version is open. It sits at the foot of the 3D view, so the
-       open Controls (which cover the top) never hide it. -->
+       while that version is open. It sits at the foot of the 3D view. -->
   <div id="quality-banner" role="status" hidden>
     <span id="quality-banner-text"></span>
     <a href="#s-quality" id="quality-link">Show the quality metrics</a>
@@ -349,7 +340,7 @@
     <div class="row" id="r-version" hidden><span>Version</span><span id="m-version">—</span></div>
     <!-- The open version's quality: passed, degraded or unknown (quality.ts). -->
     <div class="row" id="r-quality"><span>Quality</span><span id="m-quality">—</span></div>
-    <div class="row seed"><span>Seed</span><span id="m-seed">—</span><button id="reproduce" class="seed-btn" title="Reuse this seed: refill the seed box and copy it to the clipboard" disabled>⟳ reproduce</button></div>
+    <div class="row seed"><span>Seed</span><span id="m-seed">—</span><button id="reproduce" class="seed-btn" title="Reuse this seed: refill the seed box and copy the link that rebuilds this zone" disabled>⟳ reproduce</button></div>
     <div class="row"><span>Generated by</span><span id="m-build" title="Server commit that produced this zone">—</span></div>
     <div class="row"><span>Vertices</span><span id="m-verts">—</span></div>
     <div class="row"><span>Polygons</span><span id="m-polys">—</span></div>
@@ -448,9 +439,6 @@
   </aside>
 
   <div id="hint-overlay">Click to look around · WASD to move</div>
-
-  <!-- Build-mismatch warning (stale server / frontend out of sync) -->
-  <div id="build-warning" class="hidden" role="alert"></div>
 
   <!-- Room view: one room re-decorated and drawn alone, over the viewport and
        side panel while open. roomview.ts builds its toolbar, scene and list. -->

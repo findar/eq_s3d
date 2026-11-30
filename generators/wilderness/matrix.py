@@ -294,7 +294,9 @@ SCARP_REACH: float = 1.0
 #: per u of a matrix cell: the default hill's flank is at most 0.6 (smoothstep 1.5 x
 #: 120 / 300), the walk agent's cap 0.84.
 SCARP_BACK_GRADE: float = 0.4
-#: The outdoor dungeon's zone size (Open question 2 answer).
+#: The outdoor dungeon's zone size (Open question 2 answer): step 5's, the zone the default
+#: hill backs onto the Rim in. A host's zone keeps that Rim behind its hill and grows to keep
+#: the entrance gap in front (``host_zone_size``; the default hill's is 1800 u, step 42).
 OUTDOOR_DUNGEON_ZONE_SIZE: float = 1200.0
 
 #: A host sized to what it holds (step 35 task 4, archive decision 2: stock rock
@@ -317,18 +319,93 @@ def host_hill(interior_side: float, base: Landform = DEFAULT_HOST_HILL) -> Landf
     return base if radius == base.radius else replace(base, radius=radius)
 
 
+#: The least open ground between an outdoor dungeon's way in and the Rim's foot on its
+#: approach side, in built u (step 42 task 2): stock's outdoor dungeons' p50 gap straight
+#: out from a way in to the walkable edge (``scripts/entrance_gap_survey.py``,
+#: ``styles/outdoor.json`` ``entrance_gap``; p10/p50/p90 64/352/934).
+ENTRANCE_GAP: float = 352.0
+#: Where the Spawn stands: about this far out from the way in, along the approach (step 42
+#: task 2): stock's outdoor dungeons' p50 straight-line walk from the safe point to a way in
+#: (p10/p50/p90 177/708/948), as far as the approach holds it.
+SPAWN_WALK: float = 708.0
+def flat_reach(landform: Landform) -> float:
+    """How far from the Landform's centre its relief stays over ``SCARP_FOOT``: out past
+    this the ground is level (the smoothstep's root over the flank)."""
+    target = SCARP_FOOT / abs(landform.relief)
+    if target >= 1.0 or landform.flank <= 0:
+        return landform.radius
+    lo, hi = 0.0, 1.0                      # t in [0, 1]: relief share t^2 (3 - 2t)
+    for _ in range(50):
+        mid = (lo + hi) / 2.0
+        if mid * mid * (3.0 - 2.0 * mid) < target:
+            lo = mid
+        else:
+            hi = mid
+    return landform.radius + landform.flank * (1.0 - hi)
+
+
+def gap_cells(cell_size: Optional[float] = None) -> int:
+    """The level matrix cells kept between the Rim and the hill on the approach side: the
+    entrance gap (``ENTRANCE_GAP``, built u) in cells as they build (``built_cell_size``)."""
+    cell_size = DEFAULT_CELL_SIZE if cell_size is None else cell_size
+    return int(math.ceil(ENTRANCE_GAP / built_cell_size(cell_size) - 1e-9))
+
+
+#: The default zone's hill, a cell toward its back (``_place_landform``), runs this far
+#: past the matrix's far edge (its reach less the half zone less the shift): the most any
+#: host's back may, so the Rim behind it is the default's.
+def _back_overrun(cell_size: Optional[float] = None) -> float:
+    h = DEFAULT_HOST_HILL
+    cell_size = DEFAULT_CELL_SIZE if cell_size is None else cell_size
+    return h.radius + h.flank + cell_size - OUTDOOR_DUNGEON_ZONE_SIZE / 2.0
+
+
+def approach_shift(landform: Landform, cells: int, base: float,
+                   cell_size: Optional[float] = None) -> float:
+    """How far a Landform's centre sits back from the zone's middle, away from its approach,
+    on a zone ``cells`` matrix cells along the approach: ``base`` (a cell when backed by a
+    mountain, else none) when the ``gap_cells`` cells in from the Rim on the approach are
+    level there; else back to the cap, where its back runs past the matrix's far edge as far
+    as the default's does (``_back_overrun``), so the Rim behind it is the default's and the
+    zone's spare ground is all in front (step 42 task 2). In whole cells, as ``base`` is, so
+    the hill sits on the grid as it did a cell back (the scarp's face falls on the same row
+    of it); ``host_zone_size`` makes the zone long enough that the cap keeps the gap."""
+    cell_size = DEFAULT_CELL_SIZE if cell_size is None else cell_size
+    half = 0.5 * cells * cell_size
+    need = (gap_cells(cell_size) + 0.5) * cell_size + flat_reach(landform) - half
+    cap = half + _back_overrun(cell_size) - (landform.radius + landform.flank)
+    if need <= base + 1e-6:
+        return base
+    # Moved for the gap, it goes as far back as the cap: its back on the Rim as the
+    # default's is, the whole of the zone's spare ground in front of it.
+    return max(base, math.floor(cap / cell_size + 1e-9) * cell_size)
+
+
+def _gap_held(landform: Landform, cells: int, cell_size: float) -> bool:
+    """Does a zone ``cells`` matrix cells along the approach keep ``landform``'s entrance
+    gap (``approach_shift`` reaching what it needs within its cap)?"""
+    half = 0.5 * cells * cell_size
+    need = (gap_cells(cell_size) + 0.5) * cell_size + flat_reach(landform) - half
+    return approach_shift(landform, cells, 0.0, cell_size) >= need - 1e-6
+
+
 def host_zone_size(landform: Landform, cell_size: Optional[float] = None) -> float:
     """The least outdoor-dungeon zone that holds ``landform`` as the default zone holds
     the default hill: ``OUTDOOR_DUNGEON_ZONE_SIZE`` grown by what the hill's reach
-    (``radius + flank``) grew either side, so the open approach in front of it and the Rim
-    behind it are the default's; rounded up to an even number of matrix cells (the default
-    is 8), so the zone stays centred on a cell corner as the default's is."""
+    (``radius + flank``) grew either side, so the Rim behind it is the default's, and
+    grown again until the open approach in front of it keeps the entrance gap
+    (``approach_shift``: ``gap_cells`` level cells inside the Rim, with its back no further
+    past the far edge than the default's; step 42 task 2); an even number of matrix cells,
+    so the zone stays centred on a cell corner as the default's is."""
     cell_size = DEFAULT_CELL_SIZE if cell_size is None else cell_size
     base = DEFAULT_HOST_HILL.radius + DEFAULT_HOST_HILL.flank
     grow = max(0.0, landform.radius + landform.flank - base)
     size = OUTDOOR_DUNGEON_ZONE_SIZE + 2.0 * grow
     cells = math.ceil(size / cell_size - 1e-9)
-    return float(cells + cells % 2) * cell_size
+    cells += cells % 2
+    while not _gap_held(landform, cells, cell_size):
+        cells += 2
+    return float(cells) * cell_size
 
 
 # ---------------------------------------------------------------------------
@@ -1461,16 +1538,27 @@ def _place_landform(landform: Landform, rng, cells, interior, nx: int, ny: int,
         side = pool[int(rng.integers(0, len(pool)))]
     di, dj = _SIDE_STEP[side]
     # Backed by a mountain: shift a cell toward it, widening the approach.
-    # Otherwise stay centred, as far from every exit as the zone allows.
-    shift = cell_size if side in backed else 0.0
+    # Otherwise stay centred, as far from every exit as the zone allows. Backed, it goes
+    # back as far as keeps the entrance gap level in front of it (step 42 task 2); unbacked,
+    # the ground behind is an exit it must not run into, so it stays centred.
+    run_cells = nx if di else ny
+    shift = (approach_shift(landform, run_cells, cell_size, cell_size) if side in backed
+             else 0.0)
     centre = (-di * shift, -dj * shift)
     placed = replace(landform, approach=side, centre=centre)
 
+    # Spawn: on the approach, about ``SPAWN_WALK`` out from where the level ground meets
+    # the hill (the way in's foot), never on the Rim's ring (step 42 task 2).
+    half = 0.5 * run_cells * cell_size
+    foot = half + shift - flat_reach(placed)          # from the approach's matrix edge
+    built = built_cell_size(cell_size)
+    ring = int(math.floor(foot / cell_size - SPAWN_WALK / built))
+    ring = min(max(1, ring), max(1, run_cells // 2 - 1))
     mid_i, mid_j = nx // 2, ny // 2
     if di:
-        spawn = (1 if di < 0 else nx - 2, mid_j)
+        spawn = (ring if di < 0 else nx - 1 - ring, mid_j)
     else:
-        spawn = (mid_i, 1 if dj < 0 else ny - 2)
+        spawn = (mid_i, ring if dj < 0 else ny - 1 - ring)
 
     clear = [(i, j) for i in range(nx) for j in range(ny)
              if cells[i, j].node_type in _LANDFORM_CLEAR_TYPES]
@@ -1504,6 +1592,15 @@ def _place_landform(landform: Landform, rng, cells, interior, nx: int, ny: int,
             break
         for w in (-1, 0, 1):
             reserved.add((i + w * abs(dj), j + w * abs(di)))
+    # The entrance gap (step 42 task 2): the ``gap_cells`` rows in from the Rim on the
+    # approach side, all the way across, so no cliff band or lava stands in front of the
+    # way in wherever on the hill's face or flank it opens.
+    for k in range(1, gap_cells(cell_size) + 1):
+        for w in range(1, (ny if di else nx) - 1):
+            if di:
+                reserved.add((k if di < 0 else nx - 1 - k, w))
+            else:
+                reserved.add((w, k if dj < 0 else ny - 1 - k))
     return placed, spawn, reserved
 
 

@@ -779,12 +779,25 @@ def list_controls():
     ``values`` in order, the ``default`` and the ``zone_types`` it applies to.
     ``decor_layers``: each decor layer in ``rules/decor/layers/`` with its
     description, read from the folder on every call, so a dropped-in file shows
-    up without a restart (decor-rules Req 2.3)."""
+    up without a restart (decor-rules Req 2.3).
+
+    ``rule_set``, ``dungeon_theme``, ``dungeon_race`` and ``elemental_tint`` (step 41,
+    P-1-4 and P-1-18): the same shape, each ``default`` ``""`` (the theme's rule set, no
+    theme, no race, the theme's element). The rule sets are read from ``rules/topology/``
+    on every call, so a new rule-set file shows in the page's list with no page edit."""
     from ai import schema
     from generators.decor.rules import layer_names
     return {
         "decor": {"values": list(VALID_DECOR), "default": DEFAULT_DECOR,
                   "zone_types": list(DECOR_ZONE_TYPES)},
+        "rule_set": {"values": available_rule_sets(), "default": "",
+                     "zone_types": ["dungeon", "outdoor_dungeon"]},
+        "dungeon_theme": {"values": list(schema.VALID_DUNGEON_THEMES), "default": "",
+                          "zone_types": list(CONTENT_ZONE_TYPES)},
+        "dungeon_race": {"values": list(schema.VALID_DUNGEON_RACES), "default": "",
+                         "zone_types": list(CONTENT_ZONE_TYPES)},
+        "elemental_tint": {"values": list(schema.VALID_ELEMENTAL_TINTS), "default": "",
+                           "zone_types": list(schema.VALID_ZONE_TYPES)},
         "decor_layers": [{"name": name, "description": desc}
                          for name, desc in layer_names(schema.RULES_DECOR_DIR).items()],
     }
@@ -1001,11 +1014,23 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
                                 warnings=notes)
             return with_decor_layers(with_district_notes(spec, notes), plan.decor_layers)
 
+    # A version an edit made keeps the edit's purposes, locks and resizes in its request
+    # (``edits``, ``_edited_request``): a build that plans it again (a ``rooms_seed``
+    # rebuild) replays them on the new rooms (S-50-Req-1); a build from a saved spec has them.
+    kept_edits = list((saved or {}).get("edits") or ())
+    if kept_edits and partial is None and edited is None:
+        from generators.rebuild import replay
+        planned = factory
+
+        def factory(s: int, rooms_seed: Optional[int] = None):
+            return replay(planned(s, rooms_seed=rooms_seed), kept_edits)
+
     # Build + traversability gate. On gated themes a failing dungeon seed is
     # never returned: the pipeline retries on fresh seeds (bounded by attempts +
     # timeout) and returns the first passing zone, or raises GenerationFailed.
     request = {**_saved_request(req, mode), "plan": saved_plan, "planner": planner_name,
-               **({"planned_zone_type": planned_zone_type} if planned_zone_type else {})}
+               **({"planned_zone_type": planned_zone_type} if planned_zone_type else {}),
+               **({"edits": kept_edits} if kept_edits else {})}
     pipeline = dict(
         zone_type=zone_type,
         zone_id=zone_id,
@@ -1382,8 +1407,11 @@ def _set_in_request(body: dict, key: str, value: Any) -> None:
 
 def _edited_request(saved: dict, result) -> dict:
     """The request an edit's version saves: the parent's, with what the edit changed that a
-    request can say (the decor seed, the room decor seeds, the decor level); a ``regenerate``
-    is the parent's request at the new seed, its stage seeds left to follow it."""
+    request can say (the decor seed, the room decor seeds, the decor level), and its purposes,
+    locks and resizes added to the parent's ``edits`` (``generators.edits.lasting_ops``) for a
+    build that plans it again to replay (S-50-Req-1). A ``regenerate`` is the parent's request
+    at the new seed, its stage seeds left to follow it and no ``edits``: a new zone."""
+    from generators.edits import lasting_ops
     body = dict(saved)
     doc = result.doc
     if result.seed is not None:
@@ -1391,7 +1419,11 @@ def _edited_request(saved: dict, result) -> dict:
         for key in REBUILD_SEEDS:
             body.pop(key, None)
         _set_in_request(body, "room_decor_seeds", None)
+        body.pop("edits", None)
         return body
+    kept = list(body.get("edits") or ()) + lasting_ops(result.applied)
+    if kept:
+        body["edits"] = kept
     if "decor_seed" in result.changed:
         body["decor_seed"] = doc.get("decor_seed")
     if "decor_seed" in result.changed or "room_decor_seeds" in result.changed:
@@ -1432,10 +1464,17 @@ def _build_edit(zone: str, n: int, parent_n: int, parent_dir: Path, saved: dict,
 
 
 def _write_edit_block(zone: str, n: int, block: dict) -> None:
-    """The ``edit`` block into version ``n``'s sidecar (Req 3.3)."""
+    """The ``edit`` block into version ``n``'s sidecar (Req 3.3), with the ``tint``: the floor
+    of each room and corridor in its ``affected``, from version ``n``'s own spec
+    (``generators.edit_tint``; S-50-Req-2), which the page fills."""
+    from generators.edit_tint import edit_tint
     root = OutputRoot(OUTPUT_DIR)
     path = root.path(zone, f"v{n}", f"{zone}.zone.json")
     data = _read_json(path) or {}
+    spec_doc = _read_json(root.path(zone, f"v{n}", f"{zone}.spec.json")) or {}
+    affected = block.get("affected") or {}
+    block = {**block, "tint": edit_tint(spec_doc, affected.get("rooms") or (),
+                                        affected.get("corridors") or ())}
     data["edit"] = block
     root.write_text(str(path), json.dumps(data, indent=2))
 

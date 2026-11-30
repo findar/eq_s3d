@@ -110,3 +110,83 @@ class TestTerRoundTrip:
         ter = _make_simple_ter()
         ter2 = TerFile.from_bytes(ter.to_bytes(), name="test")
         assert ter2.magic == MAGIC_TERRAIN
+
+
+# ---------------------------------------------------------------------------
+# Step 52: the numpy read gives what the per-vertex struct read gave
+# ---------------------------------------------------------------------------
+
+def _struct_read(data: bytes):
+    """The pre-step-52 reader's vertex and polygon loops, kept as the reference."""
+    version, list_length, mat_count, vert_count, tri_count = struct.unpack_from("<5I", data, 4)
+    pos = 24 + (4 if data[:4] == MAGIC_MODEL else 0) + list_length
+    for _ in range(mat_count):
+        prop_count = struct.unpack_from("<I", data, pos + 12)[0]
+        pos += 16 + 12 * prop_count
+    vertices = []
+    for _ in range(vert_count):
+        if version < 3:
+            x, y, z, nx, ny, nz, u, v = struct.unpack_from("<ffffffff", data, pos)
+            color = 0xFFFFFFFF
+            pos += 32
+        else:
+            x, y, z, nx, ny, nz, color, _a, _b, u, v = struct.unpack_from("<ffffffIffff", data, pos)
+            pos += 44
+        vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz, u=u, v=v, color=color))
+    polygons = []
+    for _ in range(tri_count):
+        v1, v2, v3, mat, flags = struct.unpack_from("<IIIiI", data, pos)
+        pos += 20
+        polygons.append(Polygon(v1=v1, v2=v2, v3=v3, material=mat, flags=flags))
+    return vertices, polygons
+
+
+# Terrain v2 (anguish) and v3 (arena), models v1 to v3 (bazaar, oldcommons).
+_STOCK = ("anguish", "arena", "bazaar", "oldcommons")
+
+
+def _stock_entries():
+    from core.pfs import PfsArchive
+    from generators.decor.stock import eq_path_from_env
+
+    eq = eq_path_from_env()
+    if eq is None:
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    for zone in _STOCK:
+        arc = PfsArchive.from_file(eq / f"{zone}.eqg")
+        yield from arc.get_by_extension("ter")
+        yield from arc.get_by_extension("mod")[:25]
+
+
+def test_numpy_read_matches_struct_read_on_stock():
+    seen = set()
+    for entry in _stock_entries():
+        data = entry.data
+        old_v, old_p = _struct_read(data)
+        ter = TerFile.from_bytes(data)
+        seen.add((data[:4], ter.version))
+        # Arrays straight from the records, before any object is built
+        import numpy as np
+        for name in ("x", "y", "z", "nx", "ny", "nz", "u", "v", "color"):
+            assert np.array_equal(ter.column(name), [getattr(o, name) for o in old_v]), name
+        for name in ("v1", "v2", "v3", "material", "flags"):
+            assert np.array_equal(ter.column(name), [getattr(o, name) for o in old_p]), name
+        # The list view: the same objects, and the same bytes written back
+        assert len(ter.vertices) == len(old_v) and len(ter.polygons) == len(old_p)
+        assert ter.vertices == old_v and ter.polygons == old_p
+        ref = TerFile.from_bytes(data)
+        ref.vertices, ref.polygons = old_v, old_p
+        assert ter.to_bytes() == ref.to_bytes()
+    assert {(b"EQGT", 2), (b"EQGT", 3), (b"EQGM", 1), (b"EQGM", 2), (b"EQGM", 3)} <= seen
+
+
+def test_record_list_becomes_a_list_on_first_read():
+    ter = TerFile.from_bytes(_make_simple_ter().to_bytes())
+    assert ter.vertices.records is not None
+    assert ter.column("z", 2).tolist() == [0.0, 0.0]
+    assert ter.vertices.records is not None          # arrays never build objects
+    ter.vertices[0].z = 5.0                          # first read builds the list ...
+    ter.vertices.append(Vertex(1, 2, 3))
+    assert ter.vertices.records is None
+    assert ter.column("z").tolist() == [5.0, 0.0, 0.0, 0.0, 3.0]   # ... and edits stick
+    assert TerFile.from_bytes(ter.to_bytes()).column("z").tolist() == [5.0, 0.0, 0.0, 0.0, 3.0]

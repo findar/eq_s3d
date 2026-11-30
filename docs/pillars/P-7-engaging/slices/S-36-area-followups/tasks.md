@@ -35,11 +35,11 @@ A `Type: human` task is a validation: it waits on the user and blocks only what 
   - Type: agent · Size: S · Depends: 4
   - Owns: the acceptance doc for this slice (`docs/acceptance/S-36-area-followups.md`, plus its row in `docs/acceptance/README.md`)
 
-- [ ] 6. HUMAN: look
+- [x] 6. HUMAN: look
   - Card: [cards/06-look.md](cards/06-look.md)
   - Type: human · Depends: 5
 
-- [ ] 7. Close step 36
+- [x] 7. Close step 36
   - Card: [cards/07-close.md](cards/07-close.md)
   - Type: agent · Size: S · Depends: 6 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-7, P-8, P-9 PLAN, DESIGN and OPEN), this slice

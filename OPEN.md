@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 14 | 0 | 4 | 2 | 20 | 3 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 11 | 0 | 3 | 1 | 15 | 6 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 5 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 16 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 12 | 0 | 4 | 2 | 18 | 9 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 14 | 0 | 3 | 1 | 18 | 6 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 31 | 0 | 4 | 5 | 40 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 2 | 2 | 6 | 40 | 15 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 31 | 1 | 2 | 6 | 40 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 1 | 2 | 0 | 17 | 6 |
-| **All** | **114** | **3** | **16** | **24** | **157** | **62** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 11 |
+| **All** | **117** | **1** | **16** | **24** | **158** | **79** |
 
 ## Waiting on the user
 
@@ -43,9 +43,18 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-36 task 6](docs/pillars/P-7-engaging/slices/S-36-area-followups/cards/06-look.md) | Look at step 36's cliff openings and Mouths in 3D ([acceptance](docs/acceptance/S-36-area-followups.md), cases a-e) | P-7 |
-| [S-37 task 5](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/cards/05-look.md) | Look at step 37's cliff openings on giant and dragon scarp hosts in 3D ([acceptance](docs/acceptance/S-37-entrance-followups.md), cases a-e) | P-7 |
+| [S-50 task 4](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | Look at step 50's edit follow-ups ([acceptance](docs/acceptance/S-50-edit-followups.md)) | P-6 |
+| [S-53 task 5](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | Look at step 53's wilderness sites ([acceptance](docs/acceptance/S-53-sites.md)) | P-7 |
+| [S-55 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | Check step 55's door models in the client ([acceptance](docs/acceptance/S-55-door-models.md)) | P-3 |
+| [S-51 task 3](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | Look at step 51's water in the preview ([acceptance](docs/acceptance/S-51-preview-water.md)); not looked at in the browser | P-5 |
+| [S-46 task 5](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | Look at step 46's CLI flags, race homes and cave words ([acceptance](docs/acceptance/S-46-cli-planner.md)) | P-1 |
+| [S-45 task 3](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Look at step 45's map labels and layers ([acceptance](docs/acceptance/S-45-map-labels.md)) | P-4 |
+| [S-39 task 5](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | Look at step 39's walk surface fixes ([acceptance](docs/acceptance/S-39-walk-surface.md)) | P-2 |
+| [S-42 task 5](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | Look at step 42's entrance gap ([acceptance](docs/acceptance/S-42-entrance-gap.md)) | P-7 |
+| [S-44 task 3](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | Look at step 44's web polish ([acceptance](docs/acceptance/S-44-web-polish.md)) | P-1 |
+| [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Check step 47's zone row in the client ([acceptance](docs/acceptance/S-47-zone-row.md)) | P-3 |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Look at decor off by default in the browser (the Decor list on None, a page generate building bare rooms) | P-1 |
+| [P-1-21](docs/pillars/P-1-web-app/OPEN.md#p-1-21) | The map labels a District with its raw Purpose | open | [step 41 archive](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md#follow-ups) |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
 | [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) | Spawns: should the tool populate a zone at all? | P-3 |
@@ -79,26 +88,23 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1) | Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | open | [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
-| [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2) | Open Controls cover the top of the 3D view | open | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
 | [P-1-3](docs/pillars/P-1-web-app/OPEN.md#p-1-3) | Hidden controls still sent (sidecar records them) | parked | [step 14 archive](docs/pillars/P-1-web-app/slices/S-14-web-cleanup/archive.md) |
-| [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4) | Rule set, Theme and Race lists hard-coded in [`web/index.html`](web/index.html) | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-5](docs/pillars/P-1-web-app/OPEN.md#p-1-5) | Decor tooltip says "in the rooms" | open | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
 | [P-1-6](docs/pillars/P-1-web-app/OPEN.md#p-1-6) | Control values set by script don't reach the page's state | open | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-1-7](docs/pillars/P-1-web-app/OPEN.md#p-1-7) | WASD while the Hall length slider has focus: unchecked | open | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-1-8](docs/pillars/P-1-web-app/OPEN.md#p-1-8) | CLI has no theme, race, tint, winding or hall-length flags | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md); found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-9](docs/pillars/P-1-web-app/OPEN.md#p-1-9) | Prompt words don't choose a layout or rule set | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-10](docs/pillars/P-1-web-app/OPEN.md#p-1-10) | A race with no theme builds fortress rooms | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
-| [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11) | Districts numbered 1 on the page, 0 in warnings; raw Purpose names | open | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13) | `.js` served as `text/plain` via port 8000 on this machine | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-17](docs/pillars/P-1-web-app/OPEN.md#p-1-17) | `test_cave_words_mean_dungeon` thorough failure ("cave outdoor dungeon") | open | [step 19 archive](docs/pillars/P-7-engaging/slices/S-19-quality/archive.md) |
-| [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18) | No Element select in the Controls (lava only by prompt words on the page) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19) | The rule planner's "bare" picks `sparse`, more decor than the default now | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
+| [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | open | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
+| [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
+| [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24) | A race's home theme is set in code, not rule data | open | [step 46 archive](docs/pillars/P-1-web-app/slices/S-46-cli-planner/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -120,6 +126,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review |
 | [P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16) | Outdoor dungeon seed 1020 (1800 u zone): "room_1: wall across throat" | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
+| [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17) | The rebuild's shell key leaves out the spec's water regions | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19) | Four short floor fingers (about 4 u) remain in rough rooms | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -146,6 +155,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-3](docs/pillars/P-4-true-layout/OPEN.md#p-4-3) | A failed outline trace gets no layers | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4) | Extra depth band at seed 403 | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
+| [P-4-6](docs/pillars/P-4-true-layout/OPEN.md#p-4-6) | Two District labels can overlap | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -189,6 +199,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-37](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-37) | Look: [step 21](docs/pillars/P-5-look-and-feel/slices/S-21-cave/tasks.md) caves (acceptance skipped) | waiting | [step 21 archive](docs/pillars/P-5-look-and-feel/slices/S-21-cave/archive.md) |
 | [P-5-39](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-39) | Lava on also changes the Sites and trees near the patch | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-5-40](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-40) | Stock water shafts not checked in 3D | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41) | Short pillars and plinths have no top texture from above (the lid faces down) | open | the user, 2026-11-29 |
+| [P-5-42](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-42) | A Prop that cuts floor is dropped, not moved or redrawn | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -222,7 +234,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-16](docs/pillars/P-7-engaging/OPEN.md#p-7-16) | Cities share dungeon geometry; no city room types | open | steps [7](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md) and [11](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) archives |
 | [P-7-17](docs/pillars/P-7-engaging/OPEN.md#p-7-17) | Dragon stairs very long | open | [step 7 archive](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md) |
 | [P-7-18](docs/pillars/P-7-engaging/OPEN.md#p-7-18) | Dramatic barely more than Moderate | open | [step 7 archive](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md) |
-| [P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19) | Outdoor dungeons rarely reach three Levels | open | [step 7 archive](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md) |
 | [P-7-21](docs/pillars/P-7-engaging/OPEN.md#p-7-21) | Height bands overlap at the top | parked | [step 7 archive](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md) |
 | [P-7-22](docs/pillars/P-7-engaging/OPEN.md#p-7-22) | Rule-format gaps (wildcard kind, reattach side, budgets) | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-7-23](docs/pillars/P-7-engaging/OPEN.md#p-7-23) | Warren bands rest on one stock zone | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
@@ -232,14 +243,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-27](docs/pillars/P-7-engaging/OPEN.md#p-7-27) | Cave stairs, flat quality fails 5.0%, entrance clump in a row | open | [step 29 archive](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) |
 | [P-7-28](docs/pillars/P-7-engaging/OPEN.md#p-7-28) | Outdoor halls stop at ~1.6× | parked | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38) | Vertical travel: rests on long stairs, other stair and ramp types, water columns | open | the user, 2026-11-28 (step 32 look) |
-| [P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39) | Giant and dragon cliff openings squat (the scarp's ~110 u face caps them) | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40) | Long cliff-opening Tunnels on big hills (scarp 150–320 u past the footprint) | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-41](docs/pillars/P-7-engaging/OPEN.md#p-7-41) | Sinkholes, ravines, ruin stairs and wells not built (no survey signal for wells) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-42](docs/pillars/P-7-engaging/OPEN.md#p-7-42) | Steps 5 and 10's surveys pick a flat sheet under the map as main ground | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-43](docs/pillars/P-7-engaging/OPEN.md#p-7-43) | No drop return drawn at the default drop chance in raced zones | open | [step 32 archive](docs/pillars/P-7-engaging/slices/S-32-races-followups/archive.md#follow-ups) |
 | [P-7-44](docs/pillars/P-7-engaging/OPEN.md#p-7-44) | Stair breaches held to raced zones only for byte-identity | open | [step 32 archive](docs/pillars/P-7-engaging/slices/S-32-races-followups/archive.md#follow-ups) |
-| [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45) | Giant scarp hosts at 12 rooms get Mouths, not cliff openings | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
-| [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46) | Giant 30 seed 3's Tunnel misses the scarp face, so it keeps a Mouth | open | [step 37 archive](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md#follow-ups) |
+| [P-7-47](docs/pillars/P-7-engaging/OPEN.md#p-7-47) | Dramatic human 12 seed 1 now takes a Mouth: its three-Level layout can't reach the face | open | [step 40 archive](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md#follow-ups) |
+| [P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48) | Outdoor dungeon entrances sit close to the zone's edge (about 340 u); no approach | in flight ([step 42](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)) | the user, 2026-11-29 |
 | [P-7-29](docs/pillars/P-7-engaging/OPEN.md#p-7-29) | Site weights vs a stock kind survey | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-30](docs/pillars/P-7-engaging/OPEN.md#p-7-30) | Outdoor-dungeon points favour small recipes | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-7-31](docs/pillars/P-7-engaging/OPEN.md#p-7-31) | Dense gathers less than Normal | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
@@ -249,6 +258,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-35](docs/pillars/P-7-engaging/OPEN.md#p-7-35) | Look: palette and light across a Threshold | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-36](docs/pillars/P-7-engaging/OPEN.md#p-7-36) | Look: [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) District looks | waiting | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Look: [step 27](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md)'s angled openings and tunnels | waiting | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
+| [P-7-49](docs/pillars/P-7-engaging/OPEN.md#p-7-49) | An approach with no mountain behind keeps the old entrance gap | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
+| [P-7-50](docs/pillars/P-7-engaging/OPEN.md#p-7-50) | Human Small and Medium hosts get the same 1800 u zone | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
+| [P-7-51](docs/pillars/P-7-engaging/OPEN.md#p-7-51) | The `draw-sites` schematic ignores `instead` | open | [step 53 archive](docs/pillars/P-7-engaging/slices/S-53-sites/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -266,29 +278,43 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-2](docs/pillars/P-9-engineering/OPEN.md#p-9-2) | No failure dashboard | open | gap 2026-11-27 |
 | [P-9-4](docs/pillars/P-9-engineering/OPEN.md#p-9-4) | Build time outside the gate | open | [step 28 archive](docs/pillars/P-9-engineering/slices/S-28-test-speed/archive.md) |
 | [P-9-5](docs/pillars/P-9-engineering/OPEN.md#p-9-5) | Split the 271 s corridor-clearance sweep test | open | steps [12](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) and [28](docs/pillars/P-9-engineering/slices/S-28-test-speed/archive.md) archives |
-| [P-9-6](docs/pillars/P-9-engineering/OPEN.md#p-9-6) | Stale "no `slow` marker" comments | open | [step 28 archive](docs/pillars/P-9-engineering/slices/S-28-test-speed/archive.md) |
 | [P-9-7](docs/pillars/P-9-engineering/OPEN.md#p-9-7) | Cave draw time outside [`embed.py`](generators/topology/embed.py) | open | steps [27](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) and [29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) archives |
 | [P-9-9](docs/pillars/P-9-engineering/OPEN.md#p-9-9) | Rough 30-room builds ~32 s: re-measure | open | [step 8 archive](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) |
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-11](docs/pillars/P-9-engineering/OPEN.md#p-9-11) | Shared Python env drifts from the pins | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-13](docs/pillars/P-9-engineering/OPEN.md#p-9-13) | Inspector has no side-elevation view | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-9-14](docs/pillars/P-9-engineering/OPEN.md#p-9-14) | [ZG-Req-33](docs/umbrella/requirements.md#introduction) cited but never written | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
-| [P-9-17](docs/pillars/P-9-engineering/OPEN.md#p-9-17) | TER parsing per-vertex Python in [`core/ter.py`](core/ter.py) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18) | Unpinned generates don't retry a `StrandedAreaError` | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
-| [P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21) | The Tunnel retry can plan for 80 s on a wide giant layout | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
 | [P-9-22](docs/pillars/P-9-engineering/OPEN.md#p-9-22) | `site_survey` misses region types kept in user data | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-9-23](docs/pillars/P-9-engineering/OPEN.md#p-9-23) | The decor cut check builds the gate's floor twice (about 1.3 s per decor build) | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
+| [P-9-24](docs/pillars/P-9-engineering/OPEN.md#p-9-24) | TER readers outside the gate still build per-vertex objects | open | [step 52 archive](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-54 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+71 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-6](docs/pillars/P-9-engineering/OPEN.md#p-9-6): Stale "no `slow` marker" comments | `9a6b768` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 2: the comments say the tiers as they are) | P-9 |
+| [P-9-14](docs/pillars/P-9-engineering/OPEN.md#p-9-14): [ZG-Req-33](docs/umbrella/requirements.md#requirement-33-the-cave-purpose) cited but never written | `9a6b768` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 2: ZG-Req-33 written, links retargeted) | P-9 |
+| [P-9-17](docs/pillars/P-9-engineering/OPEN.md#p-9-17): TER parsing per-vertex Python in [`core/ter.py`](core/ter.py) | `f830de8` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 1: TER read as whole arrays; the gate's read 0.76 s to 0.006 s) | P-9 |
+| [P-3-13](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-13): Step 17's acceptance X.2 describes the old zone row | `e911e88` (the lead; filed from [step 47 archive](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/archive.md#follow-ups)) | P-3 |
+| [P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19): Outdoor dungeons rarely reach three Levels | `45403af` ([step 40](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) task 1: Dramatic outdoor dungeons reach three Levels, 30 of 30 seeds at every size and race) | P-7 |
+| [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46): Giant 30 seed 3's Tunnel misses the scarp face, so it keeps a Mouth | `0716d58` ([step 40](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) task 2: a scarp host's layout moves across to meet the face; giant 30 seed 3 takes a cliff opening) | P-7 |
+| [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45): Giant scarp hosts at 12 rooms get Mouths, not cliff openings | `b5e510b` ([step 37](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) task 2: a scarp host's Mouth is laid out short of its move, so giant 12 seeds 1, 3, 7 and 15 take cliff openings) | P-7 |
+| [P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21): The Tunnel retry can plan for 80 s on a wide giant layout | `43eb9a3` ([step 37](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) task 1: the retry plans the tries nearer the way in first, and a missed Envelope draw is rejected before its corridors (`89694a3`); giant 30 rng 10 77.8 to 9.3 s) | P-9 |
+| [P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39): Giant and dragon cliff openings squat (the scarp's ~110 u face caps them) | `0a1c0c9` ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) task 2: a giant's or dragon's scarp stands as tall as its cliff opening needs; none under 0.48 of its width) | P-7 |
+| [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40): Long cliff-opening Tunnels on big hills (scarp 150–320 u past the footprint) | `5b65e39` ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) task 1: the face at the hill's reach; a Tunnel past the 380 u bar tries the next layout (`1d819a0`)) | P-7 |
+| [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18): Unpinned generates don't retry a `StrandedAreaError` | `d1e5cae` ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) task 3: an unpinned generate redraws a stranded area) | P-9 |
+| [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1): Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | `624c36a` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 1: the banner keys on the source and can be dismissed) | P-1 |
+| [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2): Open Controls cover the top of the 3D view | `624c36a` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 1: the open Controls are a column beside the view) | P-1 |
+| [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4): Rule set, Theme and Race lists hard-coded in [`web/index.html`](web/index.html) | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: the selects fill from `/api/controls`) | P-1 |
+| [P-1-11](docs/pillars/P-1-web-app/OPEN.md#p-1-11): Districts numbered 1 on the page, 0 in warnings; raw Purpose names | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: Districts numbered from 1, Purposes in plain words) | P-1 |
+| [P-1-18](docs/pillars/P-1-web-app/OPEN.md#p-1-18): No Element select in the Controls (lava only by prompt words on the page) | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: an Element select) | P-1 |
+| [P-1-19](docs/pillars/P-1-web-app/OPEN.md#p-1-19): The rule planner's "bare" picks `sparse`, more decor than the default now | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: "bare" plans Decor none) | P-1 |
 | [P-4-1](docs/pillars/P-4-true-layout/OPEN.md#p-4-1): map return marks inferred | `a8efa1e` ([step 32](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 3: returns come from the layout's record) | P-4 |
 | [P-7-6](docs/pillars/P-7-engaging/OPEN.md#p-7-6): breach pairs at 2+ links down to 68% | `1edd2f4` ([step 32](docs/pillars/P-7-engaging/slices/S-32-races-followups/tasks.md) task 1: intruders seated against their host; 91.7%) | P-7 |
 | [P-9-3](docs/pillars/P-9-engineering/OPEN.md#p-9-3): heavy-run lock across agents | project-docs task 5 ([`scripts/heavy.py`](scripts/heavy.py)) | P-9 |

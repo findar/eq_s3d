@@ -10,15 +10,19 @@ from generators.builder import ZoneBuilder
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import outdoor_dungeon as od
-from generators.wilderness.matrix import (DEFAULT_CELL_SIZE, DEFAULT_HOST_HILL, HOST_MARGIN,
-                                          HOST_SIDE_RATIO, OUTDOOR_DUNGEON_ZONE_SIZE,
-                                          draw_outdoor_zone_extent, zone_extent)
+from generators.wilderness.matrix import (DEFAULT_CELL_SIZE, DEFAULT_HOST_HILL, ENTRANCE_GAP,
+                                          HOST_MARGIN, HOST_SIDE_RATIO,
+                                          OUTDOOR_DUNGEON_ZONE_SIZE, SPAWN_WALK,
+                                          draw_outdoor_zone_extent, host_zone_size,
+                                          zone_extent)
 
 
 def test_default_plan_keeps_the_default_host():
-    """Five human rooms fit the default hill: its zone and hill are as before."""
+    """Five human rooms fit the default hill; its zone is the least that keeps the entrance
+    gap in front of it (step 42 task 2: 1800 u, grown from step 5's 1200)."""
     hill, zone = od.host_for(5, "")
-    assert hill == DEFAULT_HOST_HILL and zone == OUTDOOR_DUNGEON_ZONE_SIZE
+    assert hill == DEFAULT_HOST_HILL
+    assert zone == host_zone_size(DEFAULT_HOST_HILL) == 1800.0
 
 
 @pytest.mark.parametrize("race,rooms", [("giant", 5), ("dragon", 5), ("", 30), ("ogre", 12)])
@@ -46,8 +50,8 @@ def test_host_grows_with_race_and_room_count():
 
 @pytest.mark.slow
 @pytest.mark.parametrize("race,rooms,verticality,seed,zone", [
-    ("", 5, "moderate", 8, 1200.0), ("troll", 8, "flat", 8, 1800.0),
-    ("", 30, "flat", 4, 2400.0), ("giant", 5, "moderate", 2, 3300.0)])
+    ("", 5, "moderate", 8, 1800.0), ("troll", 8, "flat", 8, 2100.0),
+    ("", 30, "flat", 4, 2700.0), ("giant", 5, "moderate", 2, 3600.0)])
 def test_spawn_on_open_ground_walks_to_the_apron(tmp_path, race, rooms, verticality, seed, zone):
     """The outdoor-dungeon requirement at every host size: the Outdoor_Spawn is on open
     ground (off the hill, out past its half-relief disc) with a walkable path to the Apron:
@@ -156,3 +160,33 @@ def test_big_race_keeps_every_room(race, seed):
     assert spec.wilderness["zone_size"] == zone
     assert spec.wilderness["landform"]["radius"] == hill.radius
     assert od.area_world(spec) is getattr(spec, od.AREA_ATTR)
+
+
+@pytest.mark.parametrize("race,rooms,size", [("", 5, ""), ("", 5, "small"), ("", 12, "huge"),
+                                             ("giant", 5, "")])
+def test_way_in_keeps_the_entrance_gap_and_the_spawn_stands_out_on_it(race, rooms, size):
+    """Step 42 task 2: straight out from the way in, the level ground runs at least
+    ``ENTRANCE_GAP`` (stock's outdoor dungeons' p50) to the Rim's foot, whichever side the
+    approach is on, and the Spawn stands out on the approach about ``SPAWN_WALK`` from it
+    (stock's p50 walk from the safe point), or at its far end when it is shorter."""
+    plan = ZonePlan.from_controls({"zone_type": "outdoor_dungeon", "room_count": rooms,
+                                   "dungeon_race": race, "size": size}, [])
+    slope = math.tan(math.radians(40.0))
+    sides = set()
+    for seed in range(1, 7):
+        spec = plan_to_spec(plan, seed=seed)
+        e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+        sides.add(e.side)
+        t = od.area_world(spec).terrain
+        h, res = t.heights, t.res
+        line = h[:, e.cross] if e.axis == 0 else h[e.cross, :]
+        k = e.portal + 2 * e.outward             # off the Apron's lip
+        while 0 <= k + e.outward < len(line) and abs(line[k + e.outward] - line[k]) <= slope * res:
+            k += e.outward
+        gap = abs(k - e.portal) * res
+        assert gap >= ENTRANCE_GAP, (seed, e.side, gap)
+        portal = t.origin[e.axis] + e.portal * res
+        out = (spec.safe_point[e.axis] - portal) * e.outward
+        # within a cell and a half of it: the Spawn stands on a matrix cell's middle
+        assert 0 < out <= gap and out >= min(SPAWN_WALK, gap) - 1.5 * 4 * res, (seed, out, gap)
+    assert len(sides) > 1

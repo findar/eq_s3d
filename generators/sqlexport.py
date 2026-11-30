@@ -10,13 +10,21 @@ connection and never writes a file (the export writes ``<short>.sql``). The
 script, inside one transaction:
 
 * ``UPDATE zone`` sets the safe point and ``underworld`` of the short name's
-  version-0 row, nothing else (archive decision 5). An outdoor Spawn is lifted
+  version-0 row (step 17 archive decision 5), then stock's row values for the
+  build's zone type (step 47): ``ztype``, ``time_type``, ``sky``, ``castoutdoor``,
+  ``canlevitate``, the clip planes, ``fog_density`` and the fog sets, as
+  ``scripts/zone_row_survey.py`` measured them into ``styles/zone_row.json``
+  (:func:`zone_row_values`). So a dungeon exported over an outdoor short name is
+  indoor (``time_type`` 0, no outdoor casting) with a dungeon's fog, and an outdoor
+  dungeon is outdoor (its interior isn't a zone of its own). The rest of the row
+  (names, ids, rules, weather) stays stock. An outdoor Spawn is lifted
   :data:`SPAWN_LIFT` off the ground. The server's x and y are the build's own
   (no swap; checked with ``/loc`` in the client, 2026-11-28). No zone id is used or
   changed (A1); rows are found by short name.
-* ``DELETE FROM doors`` for the short name's version 0, then one ``INSERT``
-  per Gate: the Door model at the corridor's doorway nearest the lock, sized
-  to span it and turned across it (archive decisions 8, 9 and 11).
+* ``DELETE FROM doors`` for the short name's version 0, then the ``INSERT`` rows
+  of each Gate's door: the stock door model that fits the corridor's doorway
+  nearest the lock (:func:`generators.doors.pick`, step 55), one leaf or two,
+  sized to span it and turned across it (archive decisions 8, 9 and 11).
 * With spawn cleanup, deletes of the short name's ``spawn2``, ``grid``,
   ``grid_entries`` and ``ground_spawns`` rows (version 0 where the table has
   one). ``grid`` and ``grid_entries`` key on the zone id, which the script reads
@@ -31,10 +39,11 @@ The columns written are a subset of the pinned EQEmu schema (archive decision
 4), recorded below as :data:`DOORS_COLUMNS` and :data:`ZONE_COLUMNS` so the
 test can build those tables.
 
-Door placement. ``BBDOOR1`` is a 1 x 10 x 10.05 slab with its hinge edge at the
-model origin, running along local -y (RESEARCH "Step 17", section 2). EQEmu
-turns a door by ``-heading`` about Z, heading in 0-512 units (clockwise seen
-from above), so:
+Door placement. Every catalogued door model is a slab with its hinge edge at the
+model origin, running along local -y once turned by its ``turn`` (``BBDOOR1``: 1 x 10
+x 10.05, turn 0; RESEARCH "Step 17", section 2). EQEmu turns a door by
+``-heading`` about Z, heading in 0-512 units (clockwise seen from above), so (the
+model's ``turn`` added):
 
 * a doorway in an E/W wall (the corridor runs along X there) gets heading 0
   and the row sits on the wall plane at the doorway's +y jamb
@@ -44,7 +53,13 @@ from above), so:
 
 Which way the slab turns in the client is unverified (task 10); this keeps
 task 4's convention. ``size`` is 100 per unit scale, so
-``size = 100 * width / door_width``.
+``size = 100 * width / door_width`` (per leaf: half the width for two). A second
+leaf hangs on the other jamb a half-turn round, set back by its thickness so both
+leaves stand in one slab. The door's top meets the doorway's top
+(``pos_z = floor + height - top * scale``); what it has taller than the doorway is
+below the floor (step 55: placed, not cut, at most ``doors.MAX_SINK``). An
+explicit ``door_model`` (tests) is one leaf of ``door_width`` standing on the
+floor, as before step 55.
 
 Which doorway (amendment A3, archive decision 11): a lock on a short Z-route
 jog can't be sealed by one door, so the row goes at the corridor's opening
@@ -62,10 +77,14 @@ is the column's largest value (``int16_t``), above any skill.
 
 from __future__ import annotations
 
+import json
 import math
 import re
+from functools import lru_cache
+from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
+from .doors import HALF_TURN, Pick, pick
 from .zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
 
 #: The pinned EQEmu ``doors`` columns (``common/repositories/base/
@@ -106,6 +125,16 @@ underworld_teleport_index lava_damage min_lava_damage idle_when_empty
 seconds_before_idle shard_at_player_count
 """.split())
 
+#: Stock's zone-row values per zone type (step 47 task 1).
+ZONE_ROW_PATH = Path(__file__).resolve().parent.parent / "styles" / "zone_row.json"
+
+#: The zone-row columns set from the zone type, in the order they are written.
+ZONE_ROW_COLUMNS: Tuple[str, ...] = (
+    "ztype", "time_type", "sky", "castoutdoor", "canlevitate", "minclip", "maxclip",
+    "fog_density",
+) + tuple(f"fog_{f}{s}" for s in ("", "1", "2", "3", "4")
+          for f in ("red", "green", "blue", "minclip", "maxclip"))
+
 #: The spawn tables spawn cleanup empties, with the columns it reads (same pin):
 #: (table, column naming the zone, whether it has ``version``).
 SPAWN_TABLES: Tuple[Tuple[str, str, bool], ...] = (
@@ -115,7 +144,7 @@ SPAWN_TABLES: Tuple[Tuple[str, str, bool], ...] = (
     ("ground_spawns", "zoneid", True),
 )
 
-DEFAULT_DOOR_MODEL = "OBJ_BBDOOR1"
+#: An explicit ``door_model``'s width when ``export_sql`` is given none.
 DEFAULT_DOOR_WIDTH = 10.0
 
 #: ``underworld`` sits this far below the build's lowest point.
@@ -138,6 +167,7 @@ KEYITEM_PLACEHOLDER_BASE = 990000
 
 #: EQ heading units for a quarter turn (512 = a full turn).
 QUARTER_TURN = 128.0
+FULL_TURN = 512.0
 
 _NAME_RE = re.compile(r"[a-z0-9_]{1,32}")
 _MODEL_RE = re.compile(r"[A-Za-z0-9_]{1,32}")
@@ -253,13 +283,55 @@ def _sealing_opening(cor: CorridorSpec, rooms: Dict[str, RoomSpec],
     return min(corridor_openings(cor, rooms), key=key)
 
 
-def _door_rows(spec: ZoneSpec, short: str, door_model: str,
+@lru_cache(maxsize=None)
+def _zone_row_block() -> Dict[str, Dict[str, object]]:
+    return json.loads(ZONE_ROW_PATH.read_text(encoding="utf-8"))["zone_row"]
+
+
+def zone_row_values(zone_type: str) -> Dict[str, object]:
+    """Stock's zone-row values for ``zone_type``: column -> value, in
+    :data:`ZONE_ROW_COLUMNS` order. Flags are ints, ``fog_density`` a float, the rest ints.
+    Raises :class:`SqlExportError` (field ``zone_type``) for a zone type with no group."""
+    group = _zone_row_block().get(zone_type)
+    if group is None:
+        raise SqlExportError("zone_type", f"zone_type {zone_type!r} has no zone_row group "
+                             f"in {ZONE_ROW_PATH.name}")
+    out: Dict[str, object] = {}
+    for c in ZONE_ROW_COLUMNS:
+        v = _num(f"zone_row.{zone_type}.{c}", group.get(c))
+        out[c] = v if c == "fog_density" else int(round(v))
+    return out
+
+
+def door_leaves(op: Opening, width: float, height: float,
+                p: Pick) -> List[Tuple[float, float, float, float]]:
+    """(x, y, z, heading) of each leaf of door ``p`` in doorway ``op`` (``width`` x
+    ``height``): the first hinged on the +cross jamb, a second on the -cross jamb."""
+    hw = width / 2
+    if op.along_x:
+        gate_heading, plus, minus = 0.0, (op.plane, op.cross + hw), (op.plane, op.cross - hw)
+    else:
+        gate_heading = QUARTER_TURN
+        plus, minus = (op.cross + hw, op.plane), (op.cross - hw, op.plane)
+    s = p.scale
+    z = op.z + height - p.top * s
+    heading = (gate_heading + p.turn) % FULL_TURN
+    out = [(plus[0], plus[1], z, heading)]
+    if p.leaves == 2:
+        a = -gate_heading * 2 * math.pi / FULL_TURN       # the model's +x, turned into the world
+        back = (p.thickness[0] + p.thickness[1]) * s
+        out.append((minus[0] + back * math.cos(a), minus[1] + back * math.sin(a), z,
+                    (heading + HALF_TURN) % FULL_TURN))
+    return out
+
+
+def _door_rows(spec: ZoneSpec, short: str, door_model: Optional[str],
                door_width: float) -> List[Dict[str, object]]:
     corridors = {c.id: c for c in spec.corridors}
     rooms = {r.id: r for r in spec.rooms}
     gates: List[GateSpec] = sorted(spec.gates, key=lambda g: (g.tier, g.id))
-    rows = []
-    for n, g in enumerate(gates, start=1):
+    rows: List[Dict[str, object]] = []
+    for g in gates:
         lx = _num(f"gates[{g.id}].lock_x", g.lock_x)
         ly = _num(f"gates[{g.id}].lock_y", g.lock_y)
         _num(f"gates[{g.id}].lock_z", g.lock_z)   # the lock stays in the spec; checked anyway
@@ -272,31 +344,33 @@ def _door_rows(spec: ZoneSpec, short: str, door_model: str,
         if width <= 0:
             raise SqlExportError(f"corridors[{cor.id}].width",
                                  f"corridors[{cor.id}].width is not positive: {width!r}")
-        hw = width / 2
+        height = _num(f"corridors[{cor.id}].height", cor.height)
+        if height <= 0:
+            raise SqlExportError(f"corridors[{cor.id}].height",
+                                 f"corridors[{cor.id}].height is not positive: {height!r}")
         op = _sealing_opening(cor, rooms, lx, ly)
-        if op.along_x:
-            heading, px, py = 0.0, op.plane, op.cross + hw
-        else:
-            heading, px, py = QUARTER_TURN, op.cross + hw, op.plane
-        px = _num(f"gates[{g.id}] door x", px)
-        py = _num(f"gates[{g.id}] door y", py)
-        pz = _num(f"gates[{g.id}] door z", op.z)
-        size = int(round(100.0 * width / door_width))
-        size = min(max(size, 1), 65535)               # uint16_t
-        row = {name: default for name, default in DOORS_COLUMNS if name != "id"}
-        row.update(
-            doorid=n, zone=short, version=0, name=door_model,
-            pos_y=py, pos_x=px, pos_z=pz, heading=heading,
-            opentype=0, incline=0, size=size,
-            lockpick=LOCKPICK_UNPICKABLE,
-            keyitem=KEYITEM_PLACEHOLDER_BASE + int(g.tier),
-        )
-        rows.append(row)
+        if door_model is None:
+            p = pick(width, height, spec.dungeon_theme)
+        else:                                          # one leaf of door_width, on the floor
+            size = min(max(int(round(100.0 * width / door_width)), 1), 65535)   # uint16_t
+            p = Pick("", door_model, 1, size, top=height * 100.0 / size)
+        for px, py, pz, heading in door_leaves(op, width, height, p):
+            row = {name: default for name, default in DOORS_COLUMNS if name != "id"}
+            row.update(
+                doorid=len(rows) + 1, zone=short, version=0, name=p.model,
+                pos_y=_num(f"gates[{g.id}] door y", py),
+                pos_x=_num(f"gates[{g.id}] door x", px),
+                pos_z=_num(f"gates[{g.id}] door z", pz), heading=float(heading),
+                opentype=0, incline=0, size=p.size,
+                lockpick=LOCKPICK_UNPICKABLE,
+                keyitem=KEYITEM_PLACEHOLDER_BASE + int(g.tier),
+            )
+            rows.append(row)
     return rows
 
 
 def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
-               door_model: str = DEFAULT_DOOR_MODEL,
+               door_model: Optional[str] = None,
                door_width: float = DEFAULT_DOOR_WIDTH,
                clear_spawns: bool = False,
                known: Optional[Iterable[str]] = None) -> str:
@@ -305,6 +379,8 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     ``bounds_min_z`` is the build's lowest Z; ``underworld`` goes
     :data:`UNDERWORLD_MARGIN` below it. ``known`` overrides the
     Known_Zone_List (tests); by default it is :func:`analyzer.zonelist.known_shortnames`.
+    Each Gate's door is the stock model that fits its doorway (:func:`generators.doors.pick`);
+    ``door_model`` (a model name) and ``door_width`` force one leaf of that model instead.
     Raises :class:`SqlExportError` (naming the short name or the field) and
     returns no script when anything can't go into a statement.
     """
@@ -316,7 +392,7 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     if short not in names or not _NAME_RE.fullmatch(short):
         raise SqlExportError("shortname", f"unknown short name {shortname!r}: "
                              "not on the Known_Zone_List")
-    if not _MODEL_RE.fullmatch(door_model or ""):
+    if door_model is not None and not _MODEL_RE.fullmatch(door_model):
         raise SqlExportError("door_model", f"door_model is not a model name: {door_model!r}")
     door_width = _num("door_width", door_width)
     if door_width <= 0:
@@ -329,6 +405,7 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     if spec.zone_type in GROUND_SPAWN_TYPES:
         sz += SPAWN_LIFT
     underworld = _num("bounds_min_z", bounds_min_z) - UNDERWORLD_MARGIN
+    row = zone_row_values(spec.zone_type)
     doors = _door_rows(spec, short, door_model, door_width)
 
     q = _lit(short)
@@ -347,10 +424,12 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
             "--   grid_entries (by the zone row's zoneidnumber).",
         ]
     head += [
-        "-- It sets the zone's safe point and underworld, replaces its doors with one",
-        f"-- locked door per Gate ({len(doors)} here)"
+        f"-- It sets the zone's safe point and underworld and stock's {spec.zone_type} sky,",
+        "-- fog, clip planes and zone type (styles/zone_row.json), replaces its doors with",
+        f"-- each Gate's locked door ({len(doors)} rows for {len(spec.gates)} Gates; a door of "
+        "two leaves is two rows)"
         + (", and deletes its spawns." if clear_spawns else "; spawns are left alone."),
-        "-- Fog, clip planes, sky and the rest of the zone row stay as they are.",
+        "-- The rest of the zone row (names, rules, weather) stays as it is.",
     ]
     if doors:
         head += ["-- KEY ITEMS: each door's keyitem is a PLACEHOLDER; set real key item ids:"]
@@ -362,7 +441,9 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
     body = [
         "START TRANSACTION;",
         f"UPDATE zone SET safe_x={_f(sx)}, safe_y={_f(sy)}, safe_z={_f(sz)}, "
-        f"underworld={_f(underworld)} WHERE short_name={q} AND version=0;",
+        f"underworld={_f(underworld)}, "
+        + ", ".join(f"{c}={_lit(v)}" for c, v in row.items())
+        + f" WHERE short_name={q} AND version=0;",
         f"DELETE FROM doors WHERE zone={q} AND version=0;",
     ]
     for row in doors:

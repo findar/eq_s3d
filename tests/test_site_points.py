@@ -25,7 +25,7 @@ from generators.world import load, world_for
 ROOT = Path(__file__).resolve().parent.parent
 WORLDS = ROOT / "tests" / "fixtures" / "worlds"
 LANDSCAPES = ("wilderness_plains", "wilderness_river", "outdoor_n", "outdoor_s", "outdoor_e",
-              "outdoor_w", "outdoor_river")
+              "outdoor_w", "outdoor_river", "outdoor_hill")
 RULES = load_sites()
 
 
@@ -148,18 +148,22 @@ def test_fresh_landscapes_hold_p2_p3_and_the_count(fresh):
 
 
 def test_the_corpus_has_groups_and_spares_over_the_hill():
-    sized = {}
+    # A spare over the hill is the corpus's to hold, not each outdoor World's: at the 1800 u
+    # host zone (step 42) 18 of 200 seeds reach the hill, and outdoor_hill is the recording
+    # that does. test_world's 1200 u case keeps one per build at the old zone.
+    sized, over = {}, []
     for name in LANDSCAPES:
         world = load(WORLDS / f"{name}.json")
         points = _points(world)
         if name.startswith("outdoor"):
-            assert any(p.hill for p in points), name
+            over += [name for p in points if p.hill]
             poly = _hill(world)
             assert all(p.hill == pts._inside(poly, p.x, p.y) for p in points)
         else:
             assert not any(p.hill for p in points)
         for p in points:
             sized[p.group, name] = sized.get((p.group, name), 0) + 1
+    assert "outdoor_hill" in over
     assert max(sized.values()) >= 2
 
 

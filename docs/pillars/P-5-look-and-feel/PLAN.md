@@ -30,7 +30,7 @@ real zones, with conformance measured rather than claimed.
 | <a id="p-5-req-1"></a>P-5-Req-1 | Zones match their era, and conformance against real zones of the same type is measured | [ZG-Req-15](../../umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance) | Half built: style profiles drive scale, and textures are graded toward each theme's measured texture statistics ([step 4](slices/S-4-interesting-textures/tasks.md)). The per-zone conformance report (`ConformanceReport` in a planned `analyzer/conformance.py`, [Property 38](../../umbrella/design.md#property-38-conformance-is-measured-and-in-range)) was never built ([P-5-2](OPEN.md#p-5-2)) |
 | <a id="p-5-req-2"></a>P-5-Req-2 | Procedural normal maps for every material | [ZG-Req-16](../../umbrella/requirements.md#requirement-16-procedural-normal-maps) | Not built: deferred at [step 4](slices/S-4-interesting-textures/tasks.md), because Classic–PoP zones have none and the user chose the classic look ([P-5-1](OPEN.md#p-5-1)) |
 | <a id="p-5-req-3"></a>P-5-Req-3 | A textured preview in the browser | [ZG-Req-17](../../umbrella/requirements.md#requirement-17-textured-preview) | The diffuse half is built ([step 3](slices/S-3-placeholder-textures/tasks.md)); the normal-map half waits on [P-5-Req-2](#p-5-req-2) |
-| <a id="p-5-req-4"></a>P-5-Req-4 | The `cave` Purpose of a dungeon | [ZG-Req-33](../../umbrella/requirements.md#introduction) | Built ([step 21](slices/S-21-cave/tasks.md)). But the parent's text was never written into the umbrella requirements; it is cited by number only ([P-9-14](../P-9-engineering/OPEN.md#p-9-14)) |
+| <a id="p-5-req-4"></a>P-5-Req-4 | The `cave` Purpose of a dungeon | [ZG-Req-33](../../umbrella/requirements.md#requirement-33-the-cave-purpose) | Built ([step 21](slices/S-21-cave/tasks.md)). But the parent's text was never written into the umbrella requirements; it is cited by number only ([P-9-14](../P-9-engineering/OPEN.md#p-9-14)) |
 
 [P-2-Req-4](../P-2-traversable/PLAN.md#p-2-req-4) (a natural geometry style, filed under P-2) is served here, by the `rough` wall style
 ([step 8](slices/S-8-room-walls/tasks.md)).
@@ -66,6 +66,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 26 | [`zone-generator-winding-control`](slices/S-26-winding-control/tasks.md) | done 2026-11-22 | 29 | The Winding scalar and slider; cave rooms off the lattice |
 | 29 | [`zone-generator-cave-clumps`](slices/S-29-cave-clumps/tasks.md) | done 2026-11-25, look skipped | 19 | Cave rooms open into each other through throats and clump |
 | 34 | [`zone-generator-decor-off`](slices/S-34-decor-off/tasks.md) | done 2026-11-28 | 6 | A generate builds no decor unless a Decor level is chosen (decor was 44% of generate time); median generate 27.3 s to 6.3 s |
+| 43 | [`S-43-feature-tops`](slices/S-43-feature-tops/tasks.md) | queued | — | Short pillars, plinths and boulders get a top that draws from above, still not floor ([P-5-41](OPEN.md#p-5-41)) |
+| 51 | [`S-51-preview-water`](slices/S-51-preview-water/tasks.md) | in flight | — | Water looks like water in the preview ([P-5-12](OPEN.md#p-5-12)) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

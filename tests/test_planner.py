@@ -291,3 +291,46 @@ class TestLLMPlanner:
     def test_available_with_key(self, monkeypatch):
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
         assert LLMPlanner().available() is True
+
+
+class TestRaceWithNoTheme:
+    """Step 46 task 2 (P-1-10): a race with no theme builds its own rooms, not the
+    layout's default fortress."""
+
+    def test_every_race_has_a_home(self):
+        from ai.expand import RACE_HOME_THEME
+        from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
+        assert set(RACE_HOME_THEME) == set(VALID_DUNGEON_RACES)
+        assert set(RACE_HOME_THEME.values()) <= set(VALID_DUNGEON_THEMES)
+
+    @pytest.mark.parametrize("zone_type", ["dungeon", "city", "outdoor_dungeon"])
+    def test_no_fortress_rooms_where_the_race_has_its_own(self, zone_type):
+        from ai.expand import RACE_HOME_THEME
+        from ai.schema import VALID_DUNGEON_RACES
+        from generators import semantics
+        fortress = semantics.ARCHETYPES["fortress"]
+        fortress_types = {fortress.entrance_type, fortress.hub_type, *fortress.arc}
+        for race in VALID_DUNGEON_RACES:
+            home = RACE_HOME_THEME[race]
+            plan = ZonePlan.from_controls({"zone_type": zone_type, "dungeon_race": race,
+                                           "room_count": 8})
+            spec = plan_to_spec(plan, seed=7)
+            assert plan.dungeon_theme == "", "the plan still says no theme was asked for"
+            assert spec.dungeon_theme == home, race
+            if home == "fortress":
+                continue
+            own = semantics.ARCHETYPES[home]
+            own_types = {own.entrance_type, own.climax_type, own.hub_type, *own.arc}
+            types = {r.semantic_type for r in spec.rooms}
+            assert not (types & fortress_types) - own_types, (race, types)
+            assert not any("fortress" in r.floor_material for r in spec.rooms), race
+
+    def test_a_named_theme_wins(self):
+        plan = ZonePlan.from_controls({"zone_type": "dungeon", "dungeon_race": "kobold",
+                                       "dungeon_theme": "tomb", "room_count": 6})
+        assert plan_to_spec(plan, seed=3).dungeon_theme == "tomb"
+
+    def test_no_race_no_theme_is_still_a_fortress(self):
+        plan = ZonePlan.from_controls({"zone_type": "dungeon", "dungeon_race": "",
+                                       "room_count": 6, "elemental_tint": "ice"})
+        assert plan_to_spec(plan, seed=3).dungeon_theme == "fortress"

@@ -202,7 +202,7 @@ def ter_surface(ter: TerFile, origin: Tuple[float, float], resolution: float,
     diagonal, as ``build_wilderness_ter`` emits them. Points beyond the grid
     take the nearest edge's height."""
     nx, ny = shape
-    z = np.array([v.z for v in ter.vertices[:nx * ny]], dtype=np.float64).reshape(nx, ny)
+    z = ter.column("z", nx * ny).reshape(nx, ny)
     return _grid_surface(z, origin, resolution)
 
 
@@ -584,11 +584,14 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                                  mouth_width=mouth_width, mouth_ratio=mouth_ratio,
                                  cliff_ratio=cliff_ratio)
 
-        def toward(d: float):
-            """The plan laid out ``d`` toward the approach side, or None."""
+        def toward(d: float, side_by: Optional[float] = None):
+            """The plan laid out ``d`` toward the approach side (and ``side_by`` across it,
+            else the move's ``across``), or None."""
             try:
                 moved, said = layout_in_envelope(
-                    name, seed, toward_envelope(envelope, socket, d, across), room_count,
+                    name, seed, toward_envelope(envelope, socket, d,
+                                                across if side_by is None else side_by),
+                    room_count,
                     scale=FIT_SHRINK ** shrink, engine=engine, facing=facing,
                     entrance_side=side, drop_rooms=drop_rooms, hall_length=length, **kwargs)
                 entrance = next(r.id for r in moved.rooms if r.role == "entrance")
@@ -623,24 +626,44 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
             else:
                 planned, lo = got, mid
                 moved = mid
-        if planned is not None and scarp and planned[2].kind == KIND_MOUTH:
-            # A scarp host's Mouth (step 37 task 2): the move toward the way in brings the
-            # wall too near the face for the Tunnel to climb to its foot. The layout is laid
-            # out again short of the move by the run the climb misses (its floors barely
-            # change: the room that sets them is far back), until a cliff opening plans
-            # within the bar; else the Mouth stands.
-            at, last = moved, planned
+        def back_off(at: float, last, side_by: Optional[float] = None):
+            """A scarp host's Mouth (step 37 task 2): the move toward the way in brings the
+            wall too near the face for the Tunnel to climb to its foot. The layout is laid
+            out again short of the move by the run the climb misses (its floors barely
+            change: the room that sets them is far back), until a cliff opening plans
+            within the bar: that plan, else None."""
             for _ in range(CLIFF_BACK_TRIES):
                 short = _cliff_shortfall(socket, grid, last[0], last[2], mouth_width, bar)
                 if short is None or at - short - CLIFF_BACK_MARGIN < 0:
-                    break
+                    return None
                 at -= short + CLIFF_BACK_MARGIN
-                last = toward(at)
+                last = toward(at, side_by)
                 if last is None:
-                    break
+                    return None
                 if last[2].kind == KIND_CLIFF:
-                    if tunnel_run(grid, last[2]) <= bar + 1e-6:
-                        planned = last
+                    return last if tunnel_run(grid, last[2]) <= bar + 1e-6 else None
+            return None
+
+        if planned is not None and scarp and planned[2].kind == KIND_MOUTH:
+            planned = back_off(moved, planned) or planned
+        if planned is not None and scarp and planned[2].kind == KIND_MOUTH:
+            # Still a Mouth: the Tunnel's line misses the scarp's face (step 40 task 2:
+            # giant 30 seed 3's face stands across only part of the approach, and its line
+            # ran past it over the flank). The layout is laid out again moved across the
+            # approach so the line meets the face (:func:`_cliff_across`), as far toward
+            # the way in as the footprint holds there, then short of that as above; the
+            # first that plans a cliff opening within the bar stands, else the Mouth.
+            for shift in _cliff_across(socket, grid, planned[0], planned[2], mouth_width):
+                side_by = across + shift
+                far_by = _toward_far(socket, envelope, layout, first, side_by)
+                if far_by is None or far_by < grid.res:
+                    continue
+                got = toward(far_by, side_by)
+                if got is not None and got[2].kind == KIND_MOUTH:
+                    got = back_off(far_by, got, side_by)
+                if (got is not None and got[2].kind == KIND_CLIFF
+                        and tunnel_run(grid, got[2]) <= bar + 1e-6):
+                    planned = got
                     break
         if planned is None:
             layout = align_to_grid(socket, grid, envelope, layout, first)
@@ -974,6 +997,105 @@ def _cliff_shortfall(socket: Socket, grid: _Grid, layout: ZoneSpec, e: "Entrance
             return None
         return need - run
     return None
+
+
+#: How many moves across the approach ``plan_dungeon`` tries for a scarp host's Mouth whose
+#: Tunnel's line misses the face (:func:`_cliff_across`, step 40 task 2).
+CLIFF_ACROSS_TRIES: int = 3
+
+
+def _cliff_across(socket: Socket, grid: _Grid, layout: ZoneSpec, e: "Entrance",
+                  mouth_width: Optional[float]) -> List[float]:
+    """Moves across the approach (u, least first, at most ``CLIFF_ACROSS_TRIES``) that put
+    Entrance ``e``'s Tunnel (a Mouth on a scarp host) onto the scarp's face, where its line
+    misses it (step 40 task 2); empty when its line meets a face or no column has one.
+
+    A column has a face where, out from the entrance wall (``MIN_TUNNEL`` at least), a row's
+    cover over the ground in front holds the least cliff opening across the narrowest
+    opening's columns, as :func:`_cliff_shortfall` reads it on the Tunnel's line. The moves
+    are to the face column nearest the Tunnel's, to where the stretch of face it is on holds
+    the entrance room's whole wall, and to the middle of that stretch."""
+    ax, out = e.axis, e.outward
+    cross = 1 - ax
+    race = layout.dungeon_race or ""
+    widths = _mouth_widths(mouth_width, race)[:-1]
+    room = next((r for r in layout.rooms if r.id == e.room_id), None)
+    if not widths or room is None:
+        return []
+    h = semantics.corridor_size(race)[1]
+    narrowest = min(widths)
+    least = max(float(h), CLIFF_RATIO_RANGE[0] * narrowest)
+    cover = float(socket.ground["rock_cover"])
+    rows = [m for m in range(grid.size(ax)) if 0 <= m + 2 * out < grid.size(ax)
+            and (grid.coord(ax, m) - e.wall) * out >= MIN_TUNNEL]
+
+    def at(q: int) -> float:
+        return (grid.coord(cross, q) + grid.coord(cross, q + 1)) / 2.0
+
+    def faced(q: int) -> bool:
+        lo, hi = grid.columns(cross, *_opening(grid, ax, at(q), narrowest))
+        if lo < 0 or hi > grid.size(cross) - 1:
+            return False
+        for m in rows:
+            top = min(float(grid.z[grid.ij(ax, m, c)]) for c in range(lo, hi + 1))
+            foot = min(float(grid.z[grid.ij(ax, m + out, c)]) for c in range(lo, hi + 1))
+            if top - cover - foot >= least - 1e-9:
+                return True
+        return False
+
+    cells = {q for q in range(grid.size(cross) - 1) if faced(q)}
+    if not cells or e.cross in cells:
+        return []
+    here = at(e.cross)
+    near = min(cells, key=lambda q: (abs(at(q) - here), q))
+    lo = hi = near
+    while lo - 1 in cells:
+        lo -= 1
+    while hi + 1 in cells:
+        hi += 1
+    half = (room.depth if ax == 0 else room.width) / 2.0
+    mid = room.center_y if ax == 0 else room.center_x
+    span_lo, span_hi = grid.coord(cross, lo), grid.coord(cross, hi + 1)
+    shifts = [at(near) - here]
+    if span_hi - span_lo >= 2.0 * half:
+        # The whole wall over the face, at the end of the stretch nearest the room.
+        shifts.append(span_lo + half - mid if at(near) > here else span_hi - half - mid)
+    shifts.append((span_lo + span_hi) / 2.0 - mid)
+    kept: List[float] = []
+    for s in sorted(shifts, key=abs):
+        if all(abs(s - t) >= grid.res / 2.0 for t in kept):
+            kept.append(s)
+    return kept[:CLIFF_ACROSS_TRIES]
+
+
+def _toward_far(socket: Socket, envelope: Envelope, layout: ZoneSpec, room_id: str,
+                across: float) -> Optional[float]:
+    """How far ``layout`` (where the fit puts it) can be moved toward the approach side
+    with every room, corridor and stairwell on the footprint, moved ``across`` it (step 40
+    task 2); None when ``across`` alone takes it off."""
+    ax, out = _RUN[socket.side]
+    cross = 1 - ax
+    boxes = _envelope_boxes(layout)
+
+    def covered(d: float) -> bool:
+        for box in boxes:
+            b = list(box)
+            b[ax], b[ax + 2] = b[ax] + out * d, b[ax + 2] + out * d
+            b[cross], b[cross + 2] = b[cross] + across, b[cross + 2] + across
+            if not envelope.covers(*b):
+                return False
+        return True
+
+    if not covered(0.0):
+        return None
+    reach = 2.0 * max(abs(p[ax] - envelope.centre[ax]) for p in envelope.footprint)
+    if covered(reach):
+        return reach
+    lo, hi = 0.0, 1.0
+    for _ in range(30):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if covered(reach * mid) else (lo, mid)
+    return reach * lo
 
 
 def _lowered_for_tunnel(host, grid, envelope: Envelope, layout: ZoneSpec,

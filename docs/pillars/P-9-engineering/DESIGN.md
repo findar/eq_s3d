@@ -61,6 +61,9 @@ or after others in one process.
 
 ## Performance (what costs what)
 
+- A parsed TER keeps its vertex and polygon blocks as numpy record arrays; its `vertices` and
+  `polygons` build Python objects only when read, and array readers (`TerFile.column`, the walk
+  gate's `build_walk_surface`) never build them ([step 52](slices/S-52-tidy/tasks.md)).
 - A 30-room cave Graph Draw takes about 3.2 s ([step 29](../P-5-look-and-feel/slices/S-29-cave-clumps/tasks.md)). A rough 30-room build took about 32 s
   ([step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md)), before `6e10e38` ([step 28](slices/S-28-test-speed/tasks.md)) moved the gate's hot loops onto arrays.
 - Outside the gate a sweep build is dominated by decor placement, map outline and outline

@@ -637,7 +637,16 @@ _ALLOWED_WEB_INPUT_IDS = {
     # The Feedback box (zone-generator-edits task 5): feedback on a finished
     # version, sent to the edit route; it never feeds a generate.
     "feedback-text",
+    # The Element select (P-1-18, S-41 task 2): the plan's elemental_tint, as
+    # Theme and Race joined above. The only id the "element" token lets through.
+    "elemental-tint",
 }
+
+# Ids a forbidden token may appear in: each one a control a later step named
+# (the token still stops any other richer control).
+_TOKEN_EXEMPT_IDS = {"elemental-tint"}  # P-1-18, S-41 task 2
+# The CLI options a forbidden token may appear in, the same way: the page's names (S-46 task 1).
+_TOKEN_EXEMPT_CLI_OPTIONS = {"--elemental-tint"}
 
 # The CLI ``generate`` option/flag names the geometry slice is allowed to add,
 # plus the non-geometry housekeeping options the task names explicitly.
@@ -653,6 +662,9 @@ _ALLOWED_CLI_OPTIONS = {
     "--finish", "--structure", "--clutter", "--overlay",  # how rooms lean (room layouts spec task 21)
     "--decor", "--decor-seed",  # Props in rooms (room-decor spec task 10)
     "--decor-layer",  # decor layers on top of the theme's (decor-rules spec task 2)
+    "--decor-layers",  # the same, by the page's name (step 46 task 1)
+    # the page's Content and corridor controls, by the page's names (step 46 task 1, P-1-8)
+    "--dungeon-theme", "--dungeon-race", "--elemental-tint", "--winding", "--hall-length",
     "--rooms-seed",  # rooms and Sites on the same World (world-sockets spec task 8)
     "--districts", "--district-theme", "--district-relationship",  # Districts (districts spec task 5)
     # the export command (export spec task 6), not generate's
@@ -726,7 +738,7 @@ def test_no_forbidden_control_ids_in_web_app():
     """
     all_ids = _all_web_ids()
     for tok in _FORBIDDEN_CONTROLS:
-        offenders = {i for i in all_ids if tok in i}
+        offenders = {i for i in all_ids if tok in i} - _TOKEN_EXEMPT_IDS
         assert not offenders, (
             f"forbidden control token {tok!r} appears in a web/index.html id: "
             f"{sorted(offenders)}"
@@ -752,7 +764,7 @@ def test_no_forbidden_options_in_cli():
     """
     opts = _cli_option_strings()
     for tok in _FORBIDDEN_CONTROLS:
-        offenders = {o for o in opts if tok in o}
+        offenders = {o for o in opts if tok in o} - _TOKEN_EXEMPT_CLI_OPTIONS
         assert not offenders, (
             f"forbidden control token {tok!r} appears in a main.py CLI option: "
             f"{sorted(offenders)}"

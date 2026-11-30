@@ -44,7 +44,7 @@ the proposed ones, which are drafts listed [below](#proposed-product-requirement
 | [P-2 Traversable](P-2-traversable/PLAN.md) | Every build can be walked: no pits, no islands, no cliffs; the walk gate proves it | [ZG-Req-4](../umbrella/requirements.md#requirement-4-traversability-gate) to [ZG-Req-7](../umbrella/requirements.md#requirement-7-natural-geometry-style-for-dungeons) |
 | [P-3 Usable in RoF2 and EQEmu](P-3-rof2-eqemu/PLAN.md) | The output loads in the client and on a server | [ZG-Req-8](../umbrella/requirements.md#requirement-8-export-time-short-name-takeover) to [ZG-Req-11](../umbrella/requirements.md#requirement-11-format-and-ir-round-trips) |
 | [P-4 True-layout artifacts](P-4-true-layout/PLAN.md) | The map and sidecar show the zone as built | [ZG-Req-12](../umbrella/requirements.md#requirement-12-mesh-derived-outline) to [ZG-Req-14](../umbrella/requirements.md#requirement-14-true-layout-map-and-artifacts-in-the-web_app) |
-| [P-5 EverQuest look and feel](P-5-look-and-feel/PLAN.md) | Indistinguishable from a hand-made Classic–PoP zone | [ZG-Req-15](../umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance) to [ZG-Req-17](../umbrella/requirements.md#requirement-17-textured-preview), [ZG-Req-33](../umbrella/requirements.md#introduction) |
+| [P-5 EverQuest look and feel](P-5-look-and-feel/PLAN.md) | Indistinguishable from a hand-made Classic–PoP zone | [ZG-Req-15](../umbrella/requirements.md#requirement-15-era-fidelity-and-measured-conformance) to [ZG-Req-17](../umbrella/requirements.md#requirement-17-textured-preview), [ZG-Req-33](../umbrella/requirements.md#requirement-33-the-cave-purpose) |
 | [P-6 Iterative feedback](P-6-iterative-feedback/PLAN.md) | Edit a build by prompt and keep what you liked | [ZG-Req-18](../umbrella/requirements.md#requirement-18-sessions-and-feedback-interpretation) to [ZG-Req-20](../umbrella/requirements.md#requirement-20-history-undo-and-redo) |
 | [P-7 Engaging every time](P-7-engaging/PLAN.md) | Layouts worth exploring, different on every seed | [ZG-Req-21](../umbrella/requirements.md#requirement-21-composed-solvable-layout) to [ZG-Req-25](../umbrella/requirements.md#requirement-25-quality_degraded-is-always-visible) |
 | [P-8 World](P-8-world/PLAN.md) | Zones that sit in a larger world: Sockets, outdoor dungeons, zone lines | proposed [ZG-Req-34](#zg-req-34) to [ZG-Req-37](#zg-req-37) |
@@ -53,7 +53,7 @@ the proposed ones, which are drafts listed [below](#proposed-product-requirement
 ## Proposed product requirements
 
 P-8 and P-9 have requirements with no parent in the umbrella spec. Each is written as a pillar
-requirement whose parent is proposed here, numbered on from the umbrella's last ([ZG-Req-33](../umbrella/requirements.md#introduction)).
+requirement whose parent is proposed here, numbered on from the umbrella's last ([ZG-Req-33](../umbrella/requirements.md#requirement-33-the-cave-purpose)).
 They are drafts for the user's review. The umbrella adopts them later; until then they live
 only here.
 

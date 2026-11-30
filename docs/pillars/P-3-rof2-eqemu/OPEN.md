@@ -23,6 +23,7 @@ IDs are `P-3-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-3-13"></a>P-3-13: [Step 17's acceptance](../../acceptance/S-17-export.md) X.2 still says the zone row keeps its fog, clip planes and sky and that `UPDATE zone` sets only the safe point and `underworld`; since step 47 it also sets the zone type's values | `e911e88` (the lead, on master: X.2 and the Known note describe the step 47 zone row; filed from [step 47 archive](slices/S-47-zone-row/archive.md#follow-ups)) |
 | No short-name concept; files named by an internal id ([umbrella Known Limitation 9](../../umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them)) | merge `17c1b94` ([M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6: Build_Name naming, the format gate, confinement); [step 17](slices/S-17-export/tasks.md) Export (closed by `be4d04e`, the step 17 close-out docs) |
 | The [M6](../../umbrella/design.md#delivery-plan) SQL export (listed in [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) as "out of this step") | [step 17](slices/S-17-export/tasks.md) |
 | Placed objects (trees, Sites, Props) invisible in the client, which crashed once: the `.zon` was written as version 2 with an empty per-object field. Stock RoF2 zones are version 1 | 2026-11-28, found on the local server: [`core/zon.py`](../../../core/zon.py) writes version 1 |

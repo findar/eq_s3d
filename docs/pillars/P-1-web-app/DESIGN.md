@@ -55,8 +55,22 @@ new `condition` axis) are not in the code; read the legacy names through the tab
 - Files panel ([`artifacts.ts`](../../../web/src/artifacts.ts)), Export row ([`exportrow.ts`](../../../web/src/exportrow.ts)), Feedback box ([`feedback.ts`](../../../web/src/feedback.ts)),
   room view ([`roomview.ts`](../../../web/src/roomview.ts)), Socket markers ([`sockets.ts`](../../../web/src/sockets.ts)): see P-3, P-4, P-5, P-6.
 - Build identity: `/api/version` gives the server's commit and a source fingerprint; the page
-  shows `server <hash> · web <hash>` and a banner when they disagree or the server is stale.
-  The server runs without auto-reload, so it serves the code it started with.
+  shows `server <hash> · web <hash>`. Its banner, a row of the top bar with a × that hides it
+  until the text changes, fires when the server's Python source has changed since it started
+  (the fingerprint, not the commit, so a docs-only merge doesn't flag it) or the page matches
+  neither the server's loaded commit nor its current one. The server runs without auto-reload,
+  so it serves the code it started with.
+- The Controls: open, they are a 344 px column at the left with the 3D view beside them. Rule
+  set, Theme, Race and Element fill from `/api/controls`, which reads `rules/topology/` on each
+  call, so a new rule-set file needs no page edit. Districts are numbered from 1 and Purposes read
+  in plain words on the panel and in warnings ([step 41](slices/S-41-web-followups/tasks.md)).
+- The address: the page fills the Controls and Describe fields from its query string, keyed by
+  the `/api/generate` body's names (`mode`, `seed`, `prompt`, each Controls key; `edges` and
+  `district_plan` read flat, `edges=N:river,W:zoneline`, `district_plan=theme[:race],...`). An
+  absent key keeps the default; an unknown key or bad value warns by name; `generate=1` builds
+  at once. After a generate the address becomes the link that rebuilds that zone (the fields off
+  their defaults, the seed used, `generate=1`), and ⟳ reproduce copies it, so an acceptance case
+  is one link ([step 41](slices/S-41-web-followups/tasks.md) task 7).
 
 ## CLI
 

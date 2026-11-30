@@ -188,11 +188,12 @@ _INHABITANT_WORDS = {
 # Decor (room-decor step 11; dungeon, city, outdoor dungeon): how much stands
 # in the rooms. Whole words or phrases, in this order, so "unfurnished" and
 # "sparsely furnished" never read as furnished. No word leaves it unchosen
-# (the default, normal).
+# (the default, none since decor-off step 34). "Bare" means no decor (step 41, P-1-19):
+# sparse is more than the default.
 _DECOR_WORDS = {
     "none": ["no props", "no decor", "no furniture", "unfurnished", "empty rooms",
-             "stripped bare", "nothing in the rooms"],
-    "sparse": ["bare", "bare rooms", "sparsely furnished", "sparse rooms", "spartan",
+             "stripped bare", "nothing in the rooms", "bare", "bare rooms"],
+    "sparse": ["sparsely furnished", "sparse rooms", "spartan",
                "austere", "barren", "few props", "little furniture"],
     "dense": ["cluttered", "furnished", "well furnished", "richly furnished",
               "lavish", "lavishly", "crowded", "full of stuff", "lots of props",

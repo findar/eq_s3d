@@ -5,7 +5,8 @@ import {
   generateZone, fetchControls, fetchSidecar, fetchVersion, fetchZoneTypes, rebuildZone,
   fetchZoneVersions, editZone,
   type DecorLayerListing, type DistrictProposal, type EditResult, type GenerateParams, type GenerateResult,
-  type RebuildParams, type ZoneSidecar, type ZoneVersionEntry,
+  type RebuildParams, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
+  districtLabel, plainWords,
 } from "./api";
 import { ZoneScene } from "./scene";
 import { FirstPersonControls } from "./controls";
@@ -18,6 +19,7 @@ import { initFeedback, setFeedbackBuild, setFeedbackBusy } from "./feedback";
 import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
+import { applyAddress, rebuildQuery, withSeed } from "./address";
 
 // How a grown zone's rooms lean: "From rules", or a number or an overlay on top.
 const SCALE_CONTROLS = ["finish", "structure", "clutter", "overlay"];
@@ -113,8 +115,25 @@ treesToggle.addEventListener("change", () =>
 // NOT what generates zones. Show which commit each side runs, and warn loudly
 // when the server's source moved on (restart) or the frontend build doesn't
 // match the server (rebuild/reload).
+//
+// The warning is keyed on the server's source fingerprint (its Python files),
+// not on the commit, so a merge that only touched docs doesn't flag it (P-1-1).
+// It sits in the bar, under the controls, so it pushes the 3D view down rather
+// than covering it or the Controls, and its × dismisses it until the warning's
+// text changes (kept per tab).
 const buildLine = $("build-line");
 const buildWarning = $("build-warning");
+const buildWarningText = $("build-warning-text");
+const DISMISSED_KEY = "eq_s3d.buildWarningDismissed";
+
+function dismissedWarning(): string | null {
+  try { return sessionStorage.getItem(DISMISSED_KEY); } catch { return null; }
+}
+
+$("build-warning-close").addEventListener("click", () => {
+  try { sessionStorage.setItem(DISMISSED_KEY, buildWarningText.innerHTML); } catch { /* private mode */ }
+  buildWarning.hidden = true;
+});
 
 async function refreshVersion(): Promise<void> {
   const web = __WEB_COMMIT__;
@@ -123,14 +142,20 @@ async function refreshVersion(): Promise<void> {
   try {
     const v = await fetchVersion();
     serverLabel = v.short + (v.dirty ? "*" : "");
-    if (v.stale) {
+    // The source the server imports changed since it started: restart. The
+    // commit alone moving (a docs-only merge) leaves the server's code as is.
+    if (v.current_fingerprint !== v.source_fingerprint) {
       warnings.push(
         "<b>Server code changed since it started</b> — restart the server " +
         `(loaded ${v.short}${v.dirty ? "*" : ""}, ` +
         `started ${new Date(v.started_at).toLocaleTimeString()}).`,
       );
     }
-    if (web !== "unknown" && v.short !== "unknown" && web !== v.short) {
+    // The frontend was built from neither the commit the server loaded nor the
+    // one checked out now. A page rebuilt after a docs-only merge matches the
+    // checkout, and the server's code is unchanged then (the fingerprint).
+    const now = v.current_commit.slice(0, 7);
+    if (web !== "unknown" && v.short !== "unknown" && web !== v.short && web !== now) {
       warnings.push(
         `<b>Frontend build doesn't match server</b> (web ${web}, server ${v.short}) ` +
         "— rebuild/reload the frontend or restart the server.",
@@ -149,8 +174,10 @@ async function refreshVersion(): Promise<void> {
   }
   buildLine.textContent = `server ${serverLabel} · web ${web}`;
   buildLine.classList.toggle("mismatch", warnings.length > 0);
-  buildWarning.innerHTML = warnings.join("<br>");
-  buildWarning.classList.toggle("hidden", warnings.length === 0);
+  const text = warnings.join("<br>");
+  buildWarningText.innerHTML = text;
+  // Compare as the browser serialises it, which is what the × stored.
+  buildWarning.hidden = text === "" || buildWarningText.innerHTML === dismissedWarning();
 }
 
 // ---- Warnings ----
@@ -175,11 +202,47 @@ function warningToWords(w: string): string {
   }
   // A degraded build's quality reason (the banner says it too; quality.ts).
   if (QUALITY_REASONS.has(w)) return `Outside quality targets: ${reasonWords(w)}.`;
+  const district = districtWords(w);
+  if (district) return district;
   return w;   // unknown token: show it verbatim rather than hide it
 }
 
+// A District note (districts_reduced, district_purpose_pinned, ...; "District 0" is the
+// layout's id) in the page's words: Districts numbered from 1 and Purposes in plain words,
+// as the Plan panel and the map name them (step 41, P-1-11).
+const DISTRICT_NOTE_LEADS: Record<string, string> = {
+  district_purpose_unknown: "Unknown District theme",
+  district_race_unknown: "Unknown District race",
+  district_relationship_unknown: "Unknown District relationship",
+  district_plan_truncated: "Too many Districts proposed",
+  districts_reduced: "Fewer Districts than asked",
+  districts_too_few_rooms: "Too few rooms for Districts",
+};
+
+function districtWords(w: string): string | null {
+  const m = w.match(/^(districts?_[a-z_]+):\s*([\s\S]*)$/);
+  if (!m) return null;
+  const detail = m[2]
+    .replace(/\bDistrict (\d+)\b/g, (_, n) => `District ${Number(n) + 1}`)
+    .replace(/\[([^\]]*)\]/g, (_, list: string) => list.replace(/'/g, ""))   // a Python list
+    .replace(/\b[a-z]+(?:_[a-z]+)+\b/g, plainWords);                         // corrupted_sanctum
+  const lead = DISTRICT_NOTE_LEADS[m[1]];
+  const text = lead ? `${lead}: ${detail}` : detail.charAt(0).toUpperCase() + detail.slice(1);
+  return /[.!?]$/.test(text) ? text : `${text}.`;
+}
+
+// The page address's refused values (address.ts), shown with the warnings of
+// the build the address asked for, and until the next generate.
+let addressNotes: string[] = [];
+
 function renderWarnings(warnings: string[] | undefined): void {
   warningsEl.innerHTML = "";
+  for (const note of addressNotes) {
+    const div = document.createElement("div");
+    div.className = "warning";
+    div.textContent = note;
+    warningsEl.appendChild(div);
+  }
   if (!warnings || warnings.length === 0) return;
   for (const w of warnings) {
     const div = document.createElement("div");
@@ -237,7 +300,7 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
     // (districts spec Req 6), and how they relate.
     if (sidecar.districts?.length) {
       rows.push(["Districts", sidecar.districts.map((d) =>
-        (d.purpose || "—") + (d.race ? ` (${d.race})` : "")).join(", ")]);
+        districtLabel(d) + (d.race ? ` (${d.race})` : "")).join(", ")]);
       rows.push(["Relationship", sidecar.districts[0].relationship || "sequential"]);
     }
     if (p.mood) rows.push(["Mood", p.mood]);
@@ -308,7 +371,7 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const themed = !!(cnt && cnt.dungeon_theme);
   $("s-content").hidden = !(themed && sidecar.rooms && sidecar.rooms.length);
   if (themed && sidecar.rooms && sidecar.rooms.length) {
-    const tbits: string[] = [cnt!.dungeon_theme!];
+    const tbits: string[] = [plainWords(cnt!.dungeon_theme!)];
     if (cnt!.dungeon_race && cnt!.dungeon_race !== "default")
       tbits.push(cnt!.dungeon_race!);
     if (cnt!.elemental_tint) tbits.push(cnt!.elemental_tint!);
@@ -412,7 +475,7 @@ const districtsBox = $("districts") as HTMLInputElement;
 function syncDistrictsBox(result: GenerateResult, sidecar: ZoneSidecar): void {
   if (result.zone_type !== "dungeon") return;
   districtsBox.checked = !!result.plan?.districts || (sidecar.districts?.length ?? 0) >= 2;
-  syncControlVisibility();          // the Districts group follows the box
+  syncControls();                   // the Districts group follows the box
 }
 
 // ---- Generate ----
@@ -452,6 +515,9 @@ const CONTROL_ZONE_TYPES: Record<string, readonly string[]> = {
   layout: ["dungeon", "outdoor_dungeon"],
   "dungeon-theme": ["dungeon", "city", "outdoor_dungeon"],
   "dungeon-race": ["dungeon", "city", "outdoor_dungeon"],
+  // Every zone type (step 41, P-1-18). Theme, Race and Element are replaced by
+  // /api/controls' zone_types on load (refreshControls), as Decor's is.
+  "elemental-tint": ["dungeon", "city", "wilderness", "outdoor_dungeon"],
   // Replaced by /api/controls' decor.zone_types on load (refreshControls).
   decor: ["dungeon", "city", "wilderness", "outdoor_dungeon"],
   // Every zone type (server: rooms_seed on any plan).
@@ -488,13 +554,20 @@ const DISTRICT_CONTROLS = ["district-relationship",
   ...DISTRICT_SLOTS.flatMap((n) => [`district-theme-${n}`, `district-race-${n}`])];
 
 // Each District theme / race select copies the Content group's options past
-// its own blank one ("Any" / "Zone's race"), so the lists stay one.
-for (const sel of document.querySelectorAll<HTMLSelectElement>("#group-districts select[data-copy]")) {
-  const from = $(sel.dataset.copy!) as HTMLSelectElement;
-  for (const opt of Array.from(from.options)) {
-    if (opt.value) sel.add(new Option(opt.text, opt.value));
+// its own blank one ("Any" / "Zone's race"), so the lists stay one. Run again
+// once /api/controls has filled the Content lists (refreshControls).
+function copyDistrictOptions(): void {
+  for (const sel of document.querySelectorAll<HTMLSelectElement>("#group-districts select[data-copy]")) {
+    const from = $(sel.dataset.copy!) as HTMLSelectElement;
+    const prev = sel.value;
+    for (const opt of Array.from(sel.options)) if (opt.value) opt.remove();
+    for (const opt of Array.from(from.options)) {
+      if (opt.value) sel.add(new Option(opt.text, opt.value));
+    }
+    sel.value = Array.from(sel.options).some((o) => o.value === prev) ? prev : "";
   }
 }
+copyDistrictOptions();
 
 // The District proposals on screen: one per slot up to the last that names a
 // theme or a race ([] when none does). A blank race is left out (the zone's).
@@ -560,6 +633,21 @@ function syncControlVisibility(): void {
   }
 }
 
+// The sliders show their value beside them.
+const SLIDER_READOUTS: [string, string][] = [["winding", "winding-value"], ["hall-length", "hall-length-value"]];
+
+// Everything the panel shows that hangs on a control's value (which fields
+// show, the slider readouts) is read from the controls themselves, never kept
+// apart: a value set by script, with or without an input or change event (the
+// address, a test harness), shows as it is sent (P-1-6). Runs on any input or
+// change in the panel and again as Generate reads the panel.
+function syncControls(): void {
+  syncControlVisibility();
+  for (const [input, out] of SLIDER_READOUTS) {
+    $(out).textContent = ($(input) as HTMLInputElement).value;
+  }
+}
+
 // The bar wraps by whole groups when narrow; keep --header-h at its real
 // height so the viewport, side panel and banner start below it, and let the
 // scene re-fit its canvas.
@@ -590,6 +678,7 @@ async function doGenerate(mode: Mode) {
     params = { mode, prompt, ...(seed !== undefined ? { seed } : {}) };
     console.log(`[input] description: "${prompt}"${seedNote}`);
   } else {
+    syncControls();   // the panel on screen is what goes out
     const state = readControlState();
     const zoneType = state.zoneType;
     const on = (id: string) => applies(id, state);
@@ -631,6 +720,8 @@ async function doGenerate(mode: Mode) {
     // Theme and race: "" (None) is sent as-is.
     const dungeonTheme = on("dungeon-theme") ? sel("dungeon-theme") : undefined;
     const dungeonRace = on("dungeon-race") ? sel("dungeon-race") : undefined;
+    // The element: "From theme" ("") is left out (the theme's).
+    const tint = on("elemental-tint") ? sel("elemental-tint") : "";
     // Decor and its seed. An empty list (no /api/controls) or a blank seed is
     // left out: the server's defaults. Under Decor None the seed box hides but
     // is still sent: no Props either way, but the sidecar's seeds block
@@ -667,6 +758,7 @@ async function doGenerate(mode: Mode) {
         ...scales,
         ...(dungeonTheme !== undefined ? { dungeon_theme: dungeonTheme } : {}),
         ...(dungeonRace !== undefined ? { dungeon_race: dungeonRace } : {}),
+        ...(tint ? { elemental_tint: tint } : {}),
         ...(decor !== undefined ? { decor } : {}),
         ...(decorSeed !== undefined ? { decor_seed: decorSeed } : {}),
         ...(decorLayer ? { decor_layers: [decorLayer] } : {}),
@@ -694,6 +786,7 @@ async function doGenerate(mode: Mode) {
       Object.entries(scales).map(([id, v]) => ` ${id}=${v || "(rules)"}`).join("") +
       (dungeonTheme !== undefined ? ` theme=${dungeonTheme || "(none)"}` : "") +
       (dungeonRace !== undefined ? ` race=${dungeonRace || "(none)"}` : "") +
+      (tint ? ` elemental_tint=${tint}` : "") +
       (decor !== undefined ? ` decor=${decor}` : "") +
       (decorSeed !== undefined ? ` decor_seed=${decorSeed}` : "") +
       (decorLayer ? ` decor_layers=${decorLayer}` : "") +
@@ -703,7 +796,10 @@ async function doGenerate(mode: Mode) {
       (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") + seedNote,
     );
   }
-  await runGenerate(params);
+  // The link that rebuilds this request, read as it goes out (address.ts).
+  const state = readControlState();
+  const link = rebuildQuery(mode, prompt, (id) => applies(id, state));
+  await runGenerate(params, link);
 }
 
 // While a request runs (Generate, a rebuild, opening a version): Generate,
@@ -740,7 +836,9 @@ function failed(what: string, err: unknown): string {
 const versionKey = (zone: string, n: number) => `${zone}/v${n}`;
 
 // Send one generate request and show what it built.
-async function runGenerate(params: GenerateParams): Promise<void> {
+// `link`: the request as a page address (address.ts); once the build is in,
+// the address bar becomes it with the build's seed, a one-click case.
+async function runGenerate(params: GenerateParams, link?: URLSearchParams): Promise<void> {
   if (generating) return;
   beginBusy("generating…");
   roomView.close();
@@ -753,6 +851,8 @@ async function runGenerate(params: GenerateParams): Promise<void> {
     results.set(versionKey(result.id, result.version), result);
     statusEl.textContent = "loading…";
     if (!(await showBuild(result, false))) return;
+    addressNotes = [];   // shown with this build; the next one starts clean
+    if (link) history.replaceState(null, "", withSeed(link, result.seed));
     await refreshVersions(result.id);
     console.info(
       `[generate] seed=${result.seed} zone_type=${result.zone_type} rooms=${result.rooms} ` +
@@ -799,8 +899,8 @@ async function runRebuild(
 }
 
 // Feedback (feedback.ts): the edit route on the open version. An accepted edit
-// opens the new version with the camera where it is and tints the rooms it
-// touched until the next edit, undo, redo or version change (showBuild clears
+// opens the new version with the camera where it is and tints the rooms and
+// corridors it touched until the next edit, undo, redo or version change (showBuild clears
 // it); one that isn't keeps the open version. Rejects with the error's words.
 async function runEdit(text: string): Promise<EditResult> {
   if (generating || !lastResult) throw new Error("another request is running");
@@ -817,7 +917,8 @@ async function runEdit(text: string): Promise<EditResult> {
       statusEl.textContent = `loading v${result.version}…`;
       await refreshVersions(result.id);
       if (await showBuild(result, true) && currentSidecar) {
-        const tinted = zoneScene.highlightRooms(res.affected.rooms, currentSidecar);
+        const tinted = zoneScene.highlightRooms(res.affected.rooms, currentSidecar,
+          res.affected.corridors);
         console.info(`[edit] ${from.id} v${from.version} -> v${result.version} (${res.how}) ` +
           `ops=${res.ops.map((o) => o.op).join(",")} tinted=${tinted.join(",") || "none"}`);
       }
@@ -1058,13 +1159,36 @@ rerollDecorBtn.addEventListener("click", () => {
   runRebuild({ decor_seed: decorSeed });
 });
 
-// Fill the Decor list from the server (/api/controls), keeping the user's
-// choice when it survives, else the server's default; the zone types it
-// applies to come from there too. The Decor rules list gets "From theme" and
-// each listed layer (its description as the option's title).
+// Fill a select past its blank first option ("From theme", "None") from one
+// /api/controls list, in plain words, keeping the user's choice when it survives
+// (else the list's default). The zone types it applies to come from there too.
+function fillList(id: string, list: ControlListing | undefined): void {
+  if (!list?.values) return;
+  const sel = $(id) as HTMLSelectElement;
+  const prev = sel.value;
+  for (const opt of Array.from(sel.options)) if (opt.value) opt.remove();
+  for (const v of list.values) {
+    const words = plainWords(v);
+    sel.add(new Option(words.charAt(0).toUpperCase() + words.slice(1), v));
+  }
+  sel.value = list.values.includes(prev) ? prev : list.default;
+  if (list.zone_types?.length && id in CONTROL_ZONE_TYPES) CONTROL_ZONE_TYPES[id] = list.zone_types;
+}
+
+// Fill the lists from the server (/api/controls), so the page hard-codes none
+// (P-1-4): the Rule set, Theme, Race and Element past their blank options
+// (fillList), then the District copies of Theme and Race; Decor, keeping the
+// user's choice when it survives, else the server's default. The Decor rules
+// list gets "From theme" and each listed layer (its description as the
+// option's title).
 async function refreshControls(): Promise<void> {
   try {
     const listing = await fetchControls();
+    fillList("rule-set", listing.rule_set);
+    fillList("dungeon-theme", listing.dungeon_theme);
+    fillList("dungeon-race", listing.dungeon_race);
+    fillList("elemental-tint", listing.elemental_tint);
+    copyDistrictOptions();
     fillDecorLayers(listing.decor_layers ?? []);
     const decor = listing.decor;
     if (decor?.values?.length) {
@@ -1083,7 +1207,7 @@ async function refreshControls(): Promise<void> {
   } catch (err) {
     console.warn("[controls]", err);    // empty list: the server's default
   }
-  syncControlVisibility();
+  syncControls();
 }
 
 function fillDecorLayers(layers: DecorLayerListing[]): void {
@@ -1149,12 +1273,13 @@ async function refreshZoneTypes(): Promise<void> {
   } catch (err) {
     console.warn("[zone_types]", err);   // keep the static options
   }
-  syncControlVisibility();
+  syncControls();
 }
 
-// The controls that gate others: re-run the visibility rules on each change.
-for (const id of ["zone-type", "layout", "decor", "sites", "districts"]) {
-  $(id).addEventListener("change", syncControlVisibility);
+// Any input or change in the panel re-reads it (syncControls): the controls
+// that gate others, the slider readouts, and any control added later.
+for (const type of ["input", "change"]) {
+  $("controls-panel").addEventListener(type, syncControls);
 }
 
 // ---- Generate mode ----
@@ -1185,6 +1310,7 @@ const modeButtons: Record<Mode, HTMLButtonElement> = {
 };
 const controlsToggle = $("controls-toggle") as HTMLButtonElement;
 const controlsPanel = $("controls-panel");
+let controlsShown = false;   // whether body has .controls-open (applyMode)
 
 // Generate is disabled while a request runs, and in Describe mode while the
 // description is empty (archive decision 3).
@@ -1204,6 +1330,12 @@ function applyMode(): void {
   promptInput.hidden = mode !== "prompt";
   controlsToggle.hidden = mode !== "controls";
   controlsPanel.hidden = mode !== "controls" || !controlsOpen;
+  // The open Controls are a column at the left of the 3D view, which starts
+  // beside it (style.css --controls-w), so they never cover the view (P-1-2).
+  if (document.body.classList.toggle("controls-open", !controlsPanel.hidden) !== controlsShown) {
+    controlsShown = !controlsPanel.hidden;
+    window.dispatchEvent(new Event("resize"));   // the scene re-fits its canvas
+  }
   controlsToggle.setAttribute("aria-expanded", String(controlsOpen));
   controlsToggle.textContent = controlsOpen ? "▾" : "▸";
   syncGenerateButton();
@@ -1265,34 +1397,25 @@ seedInput.addEventListener("keydown", (e) => {
   sizeSel.value = "";
 }
 
-// The Winding slider shows its value beside it.
-const windingInput = $("winding") as HTMLInputElement;
-windingInput.addEventListener("input", () => {
-  $("winding-value").textContent = windingInput.value;
-});
-const hallInput = $("hall-length") as HTMLInputElement;
-hallInput.addEventListener("input", () => {
-  $("hall-length-value").textContent = hallInput.value;
-});
-
 for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-length", "locks",
                   "edge-n", "edge-e", "edge-s", "edge-w", "trees", "sites", "inhabitant",
                   "layout", "rule-set", ...SCALE_CONTROLS, "dungeon-theme", "dungeon-race",
-                  "decor", "decor-layers", "decor-seed", "rooms-seed", "districts",
+                  "elemental-tint", "decor", "decor-layers", "decor-seed", "rooms-seed", "districts",
                   ...DISTRICT_CONTROLS]) {
   $(id).addEventListener("keydown", (e) => {
     if ((e as KeyboardEvent).key === "Enter") doGenerate("controls");
   });
 }
 
-// Reproduce last: refill the seed box with the last result's seed and copy it
-// to the clipboard, so the next Generate reruns the exact same zone.
+// Reproduce last: refill the seed box with the last result's seed and copy the
+// page address to the clipboard: after a generate it is the link that rebuilds
+// that zone (address.ts), so a pasted link is a one-click case.
 reproduceBtn.addEventListener("click", () => {
   if (lastSeed === null) return;
   seedInput.value = String(lastSeed);
   console.log(`[input] reproduce: seed set to ${lastSeed}`);
   if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(String(lastSeed)).catch(() => {/* non-fatal */});
+    navigator.clipboard.writeText(location.href).catch(() => {/* non-fatal */});
   }
   const prev = reproduceBtn.textContent;
   reproduceBtn.textContent = "✓ seed set";
@@ -1443,6 +1566,18 @@ function animate() {
 }
 animate();
 
-// Populate zone types, then generate one on load (controls mode) so the
-// viewport isn't empty.
-Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => doGenerate("controls"));
+// Populate zone types and the lists, then fill the page from its address
+// (address.ts; after the lists, since a value is checked against them). With
+// generate=1, or with no address at all (so the viewport isn't empty), generate
+// one; an address without generate=1 only fills the page.
+Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
+  const req = applyAddress(location.search, promptInput, seedInput);
+  addressNotes = req.notes;
+  if (req.notes.length) {
+    renderWarnings([]);
+    for (const n of req.notes) console.warn("[address]", n);
+  }
+  if (req.mode) setMode(req.mode);
+  if (req.generate) doGenerate(req.mode ?? mode);
+  else if (!req.any) doGenerate("controls");
+});

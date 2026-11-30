@@ -964,3 +964,36 @@ def test_generate_lists_artifacts_with_live_urls(client):
     by_kind = {a["kind"]: a["url"] for a in arts}
     assert body["map_url"] == by_kind["map_svg"]
     assert body["eqg_url"] == by_kind["eqg"]
+
+
+# ---------------------------------------------------------------------------
+# /api/controls: the page's lists (step 41, P-1-4 and P-1-18)
+# ---------------------------------------------------------------------------
+
+def test_controls_list_the_content_selects(client):
+    """Rule set, Theme, Race and Element come from the schema's lists, each with
+    its default ("") and the zone types it applies to, so the page hard-codes none."""
+    from ai import schema
+    got = client.get("/api/controls").json()
+    assert got["dungeon_theme"] == {"values": schema.VALID_DUNGEON_THEMES, "default": "",
+                                    "zone_types": ["dungeon", "city", "outdoor_dungeon"]}
+    assert got["dungeon_race"]["values"] == schema.VALID_DUNGEON_RACES
+    assert got["elemental_tint"] == {"values": ["lava", "ice", "water"], "default": "",
+                                     "zone_types": schema.VALID_ZONE_TYPES}
+    assert got["rule_set"] == {"values": schema.available_rule_sets(), "default": "",
+                               "zone_types": ["dungeon", "outdoor_dungeon"]}
+
+
+def test_a_new_rule_set_file_shows_in_the_list(client, tmp_path, monkeypatch):
+    """The rule sets are read from the folder on every call: a dropped-in file
+    shows up with no page edit and no restart (themes.toml is not a set)."""
+    from ai import schema
+    folder = tmp_path / "topology"
+    folder.mkdir()
+    for name in ("classic_eq", "themes", "warren"):
+        (folder / f"{name}.toml").write_text("", encoding="utf-8")
+    monkeypatch.setattr(schema, "RULES_TOPOLOGY_DIR", folder)
+    assert client.get("/api/controls").json()["rule_set"]["values"] == ["classic_eq", "warren"]
+    (folder / "catacomb.toml").write_text("", encoding="utf-8")
+    assert client.get("/api/controls").json()["rule_set"]["values"] == [
+        "catacomb", "classic_eq", "warren"]

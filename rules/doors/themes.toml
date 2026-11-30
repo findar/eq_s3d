@@ -1,0 +1,32 @@
+# rules/doors/themes.toml -- which stock zones stand for each dungeon theme, for door models.
+#
+# [themes]
+# theme = { zones = ["<stock short name>", ...] }
+#
+# Theme names are the dungeon themes (ai/schema.py VALID_DUNGEON_THEMES). A door model's themes
+# (rules/doors/catalogue.json, scripts/door_survey.py) are the themes listing a zone whose stock
+# doors rows use it. A zone may stand for more than one theme. Classic to PoP zones (the
+# default look), chosen by what each zone is in the game; a zone with no swinging door the
+# survey keeps adds nothing.
+
+[themes]
+fortress = { zones = ["highkeep", "mistmoore", "chardok", "chardokb", "karnor", "kurn",
+                      "griegsend", "torgiran"] }
+war_city = { zones = ["cabeast", "cabwest", "grobb", "oggok", "neriaka", "neriakb", "neriakc",
+                      "kaladima", "kaladimb", "freportn", "qeynos2", "halas", "felwithea",
+                      "erudnext", "akanon", "rivervale", "thurgadina", "katta", "shadowhaven",
+                      "sharvahl"] }
+warren = { zones = ["warrens", "stonebrunt", "blackburrow", "paw", "kerraridge", "crushbone",
+                    "runnyeye"] }
+temple = { zones = ["templeveeshan", "skyshrine", "cazicthule", "erudnint", "veeshan",
+                    "katta"] }
+tomb = { zones = ["befallen", "unrest", "kaesora", "trakanon", "sleeper"] }
+wizard_lair = { zones = ["najena", "frozenshadow", "mischiefplane", "akanon"] }
+corrupted_sanctum = { zones = ["charasis", "citymist", "cazicthule", "unrest", "griegsend"] }
+mine_delve = { zones = ["droga", "kaladimb", "runnyeye", "torgiran", "steamfont"] }
+sunken_ruin = { zones = ["sebilis", "gukbottom", "guktop", "kedge", "dulak", "abysmal"] }
+lava_forge = { zones = ["soldunga", "soldungb", "lavastorm"] }
+ice_keep = { zones = ["permafrost", "velketor", "halas", "thurgadina", "frozenshadow", "kael",
+                      "skyshrine"] }
+cave = { zones = ["blackburrow", "crushbone", "runnyeye", "kerraridge", "warrens", "paw",
+                  "droga", "grobb", "fungusgrove", "gukbottom"] }
