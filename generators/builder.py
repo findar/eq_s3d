@@ -1120,11 +1120,15 @@ class ZoneBuilder:
                 eqg.add_model(fname, decor.models[fname].to_bytes())
             for fname in sorted(decor.textures):
                 eqg.add_texture(fname, decor.textures[fname])
-        # The Door model and its texture, copied from the install (export task 5).
+        # The Door models and their textures, copied from the install (export task 5;
+        # one per model the doors rows name, step 55).
         if door is not None:
-            eqg.add_model(door.model_file, door.model.to_bytes())
-            for fname in sorted(door.textures):
-                eqg.add_texture(fname, door.textures[fname])
+            door_textures: Dict[str, bytes] = {}
+            for model in door.models:
+                eqg.add_model(model.model_file, model.model.to_bytes())
+                door_textures.update(model.textures)
+            for fname in sorted(door_textures):
+                eqg.add_texture(fname, door_textures[fname])
 
         # 5. Pack .eqg (confinement-checked through the OutputRoot).
         eqg_path = out_dir / f"{name}.eqg"
@@ -1446,10 +1450,10 @@ class ZoneBuilder:
                     x=p.x, y=p.y, z=p.z, yaw=p.yaw, scale=p.scale,
                 ))
 
-        # The Door model (export task 5): listed last, never placed. A door is a runtime
-        # record (an EQEmu ``doors`` row naming it), not a ZON object.
+        # The Door models (export task 5, step 55): listed last, never placed. A door is a
+        # runtime record (an EQEmu ``doors`` row naming it), not a ZON object.
         if door is not None:
-            zon.models.append(door.model_file)
+            zon.models.extend(model.model_file for model in door.models)
 
         for light in self.spec.lights:
             zon.lights.append(ZonLight(

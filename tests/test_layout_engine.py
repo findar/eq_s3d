@@ -105,9 +105,11 @@ _GOLDENS = {
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
 # build with Gates also packs the Door model (export spec task 5): recaptured
 # once, deliberately, for exactly the labels with locks. Builds with no Gates
-# don't move.
+# don't move. temple_locks recaptured once, deliberately, by step 55 task 2: its doors
+# are the temple's KATDOOR303A, packed in place of BBDOOR1 (every other entry identical);
+# outdoor_dungeon (no theme) keeps BBDOOR1 and its bytes.
 WITH_INSTALL = {
-    "temple_locks": "f3254d6254e49dd57af55bba80b21652719ea8b8ccd53611e3080d5fd2602fad",
+    "temple_locks": "b6d856a01f77ce49c3487a8cc0926e4af68544d16f4284ea86f56c24a3ee76d7",
     "outdoor_dungeon": "eb24675c3f50f0abee11c424a882144026175241eac7e1beea64cd25473c3596",
 }
 

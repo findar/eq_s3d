@@ -415,12 +415,14 @@ def test_locks_do_not_touch_geometry(s, zone_type, n, locks):
         f"locks={locks}): gating leaked into geometry"
     )
     # The ZON: objects, lights and regions the same, and the models the same but
-    # for the Door model a build with Gates lists last, unplaced, when it has an
-    # install (export spec task 5): a door is a runtime record, never an object.
+    # for the Door models a build with Gates lists last, unplaced, when it has an
+    # install (export spec task 5, step 55): a door is a runtime record, never an object.
     from core.zon import ZonFile
-    from generators.doors import DOOR_FILE
+    from generators.doors import model_file, picks_for
     gz, oz = ZonFile.from_bytes(gated_zon), ZonFile.from_bytes(open_zon)
-    gated_models = gz.models[:-1] if gz.models[-1:] == [DOOR_FILE] else gz.models
+    door_files = sorted({model_file(p.key) for p in picks_for(gated_spec).values()})
+    k = len(door_files)
+    gated_models = gz.models[:-k] if k and gz.models[-k:] == door_files else gz.models
     where = f"(seed={s}, theme={zone_type}, rooms={n}, locks={locks})"
     assert (gz.objects, gz.lights, gz.regions) == (oz.objects, oz.lights, oz.regions), (
         f"locks changed the ZON layout {where}: gating leaked into placement"
