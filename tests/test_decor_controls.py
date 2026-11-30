@@ -96,7 +96,7 @@ def test_the_plan_refuses_bad_values(fields, message):
 @pytest.mark.parametrize("prompt, decor", [
     ("a cluttered goblin warren", "dense"),
     ("a richly furnished keep", "dense"),
-    ("a bare tomb", "sparse"),
+    ("a bare tomb", "none"),                          # P-1-19 (step 41): bare is no decor
     ("a sparsely furnished crypt", "sparse"),
     ("an unfurnished fortress", "none"),
     ("a goblin warren", ""),                           # no word: the default

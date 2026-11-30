@@ -637,7 +637,14 @@ _ALLOWED_WEB_INPUT_IDS = {
     # The Feedback box (zone-generator-edits task 5): feedback on a finished
     # version, sent to the edit route; it never feeds a generate.
     "feedback-text",
+    # The Element select (P-1-18, S-41 task 2): the plan's elemental_tint, as
+    # Theme and Race joined above. The only id the "element" token lets through.
+    "elemental-tint",
 }
+
+# Ids a forbidden token may appear in: each one a control a later step named
+# (the token still stops any other richer control).
+_TOKEN_EXEMPT_IDS = {"elemental-tint"}  # P-1-18, S-41 task 2
 
 # The CLI ``generate`` option/flag names the geometry slice is allowed to add,
 # plus the non-geometry housekeeping options the task names explicitly.
@@ -726,7 +733,7 @@ def test_no_forbidden_control_ids_in_web_app():
     """
     all_ids = _all_web_ids()
     for tok in _FORBIDDEN_CONTROLS:
-        offenders = {i for i in all_ids if tok in i}
+        offenders = {i for i in all_ids if tok in i} - _TOKEN_EXEMPT_IDS
         assert not offenders, (
             f"forbidden control token {tok!r} appears in a web/index.html id: "
             f"{sorted(offenders)}"
