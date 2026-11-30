@@ -971,6 +971,8 @@ class TestMapPostPass:
         vb = _run(_good_factory(), tmp_path, validate_enabled=False)
         assert not vb.validated
         assert (vb.build_dir / "maps" / "pipe.txt").exists()
+        # A traced map never says its outline is missing (step 45).
+        assert 'class="outline-missing"' not in (vb.build_dir / "pipe.map.svg").read_text(encoding="utf-8")
 
     def test_extractor_raises_falls_back_to_schematic(self, tmp_path, monkeypatch):
         import generators.pipeline as pl
@@ -982,8 +984,11 @@ class TestMapPostPass:
         vb = _run(_good_factory(), tmp_path)
 
         bd = vb.build_dir
-        assert (bd / "pipe.map.svg").read_text(encoding="utf-8") == \
-            render_map_svg(vb.spec)
+        svg = (bd / "pipe.map.svg").read_text(encoding="utf-8")
+        assert svg == render_map_svg(vb.spec, outline_missing=True)
+        # Step 45 (P-4-3): the layers that don't need the walls, and a note, not the plain sketch.
+        assert 'class="map-layer"' in svg and 'data-layer="ids"' in svg
+        assert 'class="outline-missing"' in svg and 'data-layer="eq"' not in svg
         assert not (bd / "maps").exists()
         data = self._sidecar(vb)
         assert data["map_files"] == ["pipe.map.svg"]

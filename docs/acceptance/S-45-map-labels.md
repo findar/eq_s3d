@@ -99,6 +99,6 @@ A map with the walls missing, for 45.4 (writes `output/s45_outline_missing.map.s
 python -c "from ai.expand import plan_to_spec; from ai.rule_planner import RulePlanner; from generators.mapview import render_map_svg; s = plan_to_spec(RulePlanner().plan('a towering giant fortress the goblins tunnelled into, with 16 rooms').validate(), seed=2020); open('output/s45_outline_missing.map.svg', 'w', encoding='utf-8').write(render_map_svg(s, outline_missing=True))"
 ```
 
-On the page itself the note shows only once the pipeline passes `outline_missing` (pending the lead's OK).
+A build whose trace fails writes this map itself: the pipeline passes `outline_missing` when the trace raises.
 
 </details>
