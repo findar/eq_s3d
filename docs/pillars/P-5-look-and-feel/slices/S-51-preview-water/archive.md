@@ -11,4 +11,3 @@
 2. **The outdoor water tested is a river.** The generator makes rivers (edge and interior), not lakes, so the acceptance file's outdoor test is a wilderness with E and S rivers.
 
 ## Follow-ups
-- **The preview water wasn't looked at in the browser** (task 1): the Browser pane was hidden, so the look rests on task 3.
