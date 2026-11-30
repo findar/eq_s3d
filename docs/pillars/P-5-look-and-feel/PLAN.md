@@ -67,6 +67,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 29 | [`zone-generator-cave-clumps`](slices/S-29-cave-clumps/tasks.md) | done 2026-11-25, look skipped | 19 | Cave rooms open into each other through throats and clump |
 | 34 | [`zone-generator-decor-off`](slices/S-34-decor-off/tasks.md) | done 2026-11-28 | 6 | A generate builds no decor unless a Decor level is chosen (decor was 44% of generate time); median generate 27.3 s to 6.3 s |
 | 43 | [`S-43-feature-tops`](slices/S-43-feature-tops/tasks.md) | queued | — | Short pillars, plinths and boulders get a top that draws from above, still not floor ([P-5-41](OPEN.md#p-5-41)) |
+| 51 | [`S-51-preview-water`](slices/S-51-preview-water/tasks.md) | in flight | — | Water looks like water in the preview ([P-5-12](OPEN.md#p-5-12)) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

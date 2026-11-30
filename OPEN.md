@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 12 | 0 | 4 | 2 | 18 | 9 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 14 | 0 | 3 | 1 | 18 | 6 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 5 | 0 | 1 | 7 | 13 | 5 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 31 | 0 | 4 | 5 | 40 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 1 | 2 | 6 | 39 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 0 | 2 | 0 | 16 | 8 |
-| **All** | **119** | **1** | **16** | **24** | **160** | **75** |
+| **All** | **118** | **1** | **16** | **24** | **159** | **76** |
 
 ## Waiting on the user
 
@@ -142,7 +142,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | Hand-renamed export: does it load? | waiting | [umbrella decision 15](docs/umbrella/design.md#decisions-made-in-this-revision) |
 | [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11) | Door model catalogue (every door is `BBDOOR1`) | open | [ROADMAP "Design work captured"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) |
 | [P-3-12](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-12) | Client performance not measured | open | gap 2026-11-27 |
-| [P-3-13](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-13) | Step 17's acceptance X.2 describes the old zone row | open | [step 47 archive](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -291,11 +290,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-67 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+68 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-3-13](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-13): Step 17's acceptance X.2 describes the old zone row | `e911e88` (the lead; filed from [step 47 archive](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/archive.md#follow-ups)) | P-3 |
 | [P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19): Outdoor dungeons rarely reach three Levels | `45403af` ([step 40](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) task 1: Dramatic outdoor dungeons reach three Levels, 30 of 30 seeds at every size and race) | P-7 |
 | [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46): Giant 30 seed 3's Tunnel misses the scarp face, so it keeps a Mouth | `0716d58` ([step 40](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) task 2: a scarp host's layout moves across to meet the face; giant 30 seed 3 takes a cliff opening) | P-7 |
 | [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45): Giant scarp hosts at 12 rooms get Mouths, not cliff openings | `b5e510b` ([step 37](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) task 2: a scarp host's Mouth is laid out short of its move, so giant 12 seeds 1, 3, 7 and 15 take cliff openings) | P-7 |
