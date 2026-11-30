@@ -202,7 +202,7 @@ def ter_surface(ter: TerFile, origin: Tuple[float, float], resolution: float,
     diagonal, as ``build_wilderness_ter`` emits them. Points beyond the grid
     take the nearest edge's height."""
     nx, ny = shape
-    z = np.array([v.z for v in ter.vertices[:nx * ny]], dtype=np.float64).reshape(nx, ny)
+    z = ter.column("z", nx * ny).reshape(nx, ny)
     return _grid_surface(z, origin, resolution)
 
 
