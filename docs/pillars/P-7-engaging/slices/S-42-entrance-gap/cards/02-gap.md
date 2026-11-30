@@ -22,3 +22,4 @@ way in, on the approach, facing it.
 - The Rim, `zoneline_gap` cells and the scarp's forecourt (step 36) all sit on the approach; keep them walkable and joined.
 
 ## Result
+✔ cb44a47 · 4728 passed (full), 750 gate

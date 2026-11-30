@@ -31,8 +31,9 @@ STEP9 = {
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
-    # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel).
-    ("od", 3): "fbc949893522376257c5c55b2076a5f896d6d5ef8e6168d796583e08e7d8d6f2",
+    # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel),
+    # and by step 42 task 2 (the zone grows to keep the entrance gap: the same dungeon, moved).
+    ("od", 3): "65e5f620172a5876e2cc96eedce25a53b5e21f84eb1c85778b2314c1a4397e6b",
 }
 
 
@@ -49,8 +50,9 @@ STEP10 = {
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
     # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts, the Group order uniform, whole Groups), and by step 35 task 13
     # (the layout toward the approach, the shortest Tunnel), and by step 36 task 4 (the ruin
-    # wall's fallen block against its low end).
-    ("od", 1001, "dense"): "c372980496fd6d11441831b4b8a8feff3588c431b940dd1b5e49820a52415958",
+    # wall's fallen block against its low end), and by step 42 task 2 (the zone grows to keep
+    # the entrance gap: the same dungeon, moved).
+    ("od", 1001, "dense"): "374c95656d9428cd7ef7683d521dc0489b7367de9fb41eb630c0e19f07878ba8",
 }
 
 

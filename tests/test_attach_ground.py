@@ -32,7 +32,8 @@ from generators.sites.points import slope_key
 from generators.sites.rules import load_sites
 from generators.routing import corridor_route, route_footprint
 from generators.vegetation.placement import SPAWN_CLEARING, ter_heights
-from generators.world import World, world_of
+from generators.wilderness.matrix import OUTDOOR_DUNGEON_ZONE_SIZE
+from generators.world import World, world_for, world_of
 import generators.wilderness.build as wb
 from tests.test_attach_hillside import attach, forbid_world_and_build, record_worlds
 
@@ -326,11 +327,19 @@ def test_camp_ring_clears_its_fire_and_faces_in(name, seed, ground):
                 assert gap(t.footprint(), u.footprint()) >= sp.CLEAR_WIDTH - EPS
 
 
-def test_target_outdoor_dungeon_gets_a_site_at_normal(ground):
+def _small_outdoor(monkeypatch):
+    """outdoor_e's World (seed 1) at step 5's 1200 u zone, its rooms attached: the small
+    open ground the minimum-one rule is for. The default host zone is bigger (step 42)."""
+    world = world_for("outdoor_dungeon", 1, zone_size=OUTDOOR_DUNGEON_ZONE_SIZE)
+    forbid_world_and_build(monkeypatch)
+    return stages.apply_edits(world, [attach(world)])
+
+
+def test_target_outdoor_dungeon_gets_a_site_at_normal(monkeypatch):
     """An outdoor dungeon's open ground (~0.82e6 u^2) tries at least one Site at Normal and
     Dense (site-sockets Req 5.2); Sparse keeps step 10's draw, which gives none on most
     seeds."""
-    dug, _, _ = ground("outdoor_e")
+    dug = _small_outdoor(monkeypatch)
     for control in ("normal", "dense"):
         for seed in range(8):
             p = _sites(dug, seed, control=control).sites
@@ -338,6 +347,16 @@ def test_target_outdoor_dungeon_gets_a_site_at_normal(ground):
     p = _sites(dug, 1001, control="normal").sites
     assert p.sites
     assert min(_sites(dug, seed, control="sparse").sites.target for seed in range(8)) == 0
+
+
+def test_default_outdoor_dungeon_gets_a_site_at_normal(ground):
+    """At the default host zone (step 42) a user's Normal and Dense outdoor dungeon still
+    places a Site."""
+    dug, _, _ = ground("outdoor_e")
+    for control in ("normal", "dense"):
+        for seed in range(8):
+            assert _sites(dug, seed, control=control).sites.target >= 1, (control, seed)
+    assert _sites(dug, 1001, control="normal").sites.sites
 
 
 # ---------------------------------------------------------------------------

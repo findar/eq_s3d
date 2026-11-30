@@ -9,3 +9,4 @@ Index entry: [`tasks.md`](../tasks.md) task 4.
       between the way in and the zone's edge. Its row in `docs/acceptance/README.md`.
 
 ## Result
+✔ 5f4f071 · 5 cases, each passed the gate first build

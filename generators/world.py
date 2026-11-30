@@ -401,7 +401,7 @@ def world_for(zone_type: str, seed: Optional[int], *, biome: Optional[str] = Non
     ``zone_size`` is a square's side or a ``[width, depth]`` pair (a wilderness's from the
     plan's Size, step 35 task 6), recorded in the ``recipe`` as a side when square.
     ``landform`` is the request (a ``Landform`` or its dict): an outdoor dungeon's defaults
-    to ``DEFAULT_HOST_HILL`` and its ``zone_size`` to ``OUTDOOR_DUNGEON_ZONE_SIZE``. A
+    to ``DEFAULT_HOST_HILL`` and its ``zone_size`` to the host's (``host_zone_size``). A
     request without an approach side draws one from the matrix's stream, which a placed
     Landform (side and centre set) doesn't, so the two make different landscapes. The World
     is made on the PLACED Landform: it is placed once, then asked for again as placed (a
@@ -423,7 +423,7 @@ def world_for(zone_type: str, seed: Optional[int], *, biome: Optional[str] = Non
     from generators.wilderness.build import (DEFAULT_BIOME, grid_heights, landscape_for,
                                              normalise_edges, synthesize_landscape,
                                              wilderness_spec)
-    from generators.wilderness.matrix import (DEFAULT_HOST_HILL, OUTDOOR_DUNGEON_ZONE_SIZE,
+    from generators.wilderness.matrix import (DEFAULT_HOST_HILL, host_zone_size,
                                               zone_size_value)
 
     if seed is None:
@@ -433,7 +433,8 @@ def world_for(zone_type: str, seed: Optional[int], *, biome: Optional[str] = Non
     request = _landform(landform)
     if zone_type == "outdoor_dungeon":
         request = request if request is not None else DEFAULT_HOST_HILL
-        zone_size = zone_size if zone_size else OUTDOOR_DUNGEON_ZONE_SIZE
+        # The host's own zone, as ``outdoor_dungeon_spec`` sizes it (step 42 task 2).
+        zone_size = zone_size if zone_size else host_zone_size(request)
     zone_size = zone_size_value(zone_size) if zone_size else None
     placed = None
     if request is not None:

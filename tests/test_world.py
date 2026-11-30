@@ -187,13 +187,18 @@ def test_each_zone_type_offers_its_sockets_and_the_same_text(zone_type):
     assert bool(points) == (w.terrain is not None)
 
 
-@pytest.mark.parametrize("zone_type", ["wilderness", "outdoor_dungeon"])
-def test_points_are_site_points_on_the_worlds_own_inputs(zone_type):
+@pytest.mark.parametrize("zone_type,zone_size", [
+    ("wilderness", None), ("outdoor_dungeon", None), ("outdoor_dungeon", "base")])
+def test_points_are_site_points_on_the_worlds_own_inputs(zone_type, zone_size):
     """The ``site`` Sockets are ``site_points`` of the World's terrain, Spawn, seed and biome
-    (an outdoor dungeon's handed the hillside footprint), in rank order, after ``ground``."""
+    (an outdoor dungeon's handed the hillside footprint), in rank order, after ``ground``.
+    The default host zone (1800 u since step 42 task 2) has room for every point off the hill;
+    at step 5's 1200 u zone some are the hill's spares, so that path is tested there."""
     from generators.sites.points import site_points
+    from generators.wilderness.matrix import OUTDOOR_DUNGEON_ZONE_SIZE
 
-    w = W.world_for(zone_type, 5)
+    size = OUTDOOR_DUNGEON_ZONE_SIZE if zone_size == "base" else None
+    w = W.world_for(zone_type, 5, zone_size=size)
     hill = w.socket("hill0").ground["footprint"] if zone_type == "outdoor_dungeon" else None
     want = site_points(w.terrain, w.spawn, 5, w.recipe["biome"], hill=hill)
     got = [s for s in w.sockets if s.kind == "site"]
@@ -201,7 +206,7 @@ def test_points_are_site_points_on_the_worlds_own_inputs(zone_type):
         [(p.id, p.x, p.y, p.z, p.ground()) for p in want]
     kinds = [s.kind for s in w.sockets]
     assert kinds.index("site") == kinds.index("ground") + 1
-    if zone_type == "outdoor_dungeon":
+    if zone_size == "base":
         assert any(s.ground["hill"] for s in got)
 
 
@@ -297,8 +302,9 @@ def test_outdoor_dungeon_reads_one_landscape_seeds_0_39():
     its terrain is, and the Spawn stands on that terrain's ground."""
     from generators.wilderness.bowl import _spawn_world_point
     from generators.wilderness.build import landscape_for, wilderness_spec
-    from generators.wilderness.matrix import DEFAULT_HOST_HILL, Landform
-    from generators.wilderness.matrix import OUTDOOR_DUNGEON_ZONE_SIZE as SIZE
+    from generators.wilderness.matrix import DEFAULT_HOST_HILL, Landform, host_zone_size
+
+    SIZE = host_zone_size(DEFAULT_HOST_HILL)        # world_for's default host zone
 
     for seed in range(40):
         w = W.world_for("outdoor_dungeon", seed)
