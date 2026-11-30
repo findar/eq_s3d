@@ -19,6 +19,7 @@ import { initFeedback, setFeedbackBuild, setFeedbackBusy } from "./feedback";
 import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
+import { applyAddress, rebuildQuery, withSeed } from "./address";
 
 // How a grown zone's rooms lean: "From rules", or a number or an overlay on top.
 const SCALE_CONTROLS = ["finish", "structure", "clutter", "overlay"];
@@ -230,8 +231,18 @@ function districtWords(w: string): string | null {
   return /[.!?]$/.test(text) ? text : `${text}.`;
 }
 
+// The page address's refused values (address.ts), shown with the warnings of
+// the build the address asked for, and until the next generate.
+let addressNotes: string[] = [];
+
 function renderWarnings(warnings: string[] | undefined): void {
   warningsEl.innerHTML = "";
+  for (const note of addressNotes) {
+    const div = document.createElement("div");
+    div.className = "warning";
+    div.textContent = note;
+    warningsEl.appendChild(div);
+  }
   if (!warnings || warnings.length === 0) return;
   for (const w of warnings) {
     const div = document.createElement("div");
@@ -769,7 +780,10 @@ async function doGenerate(mode: Mode) {
       (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") + seedNote,
     );
   }
-  await runGenerate(params);
+  // The link that rebuilds this request, read as it goes out (address.ts).
+  const state = readControlState();
+  const link = rebuildQuery(mode, prompt, (id) => applies(id, state));
+  await runGenerate(params, link);
 }
 
 // While a request runs (Generate, a rebuild, opening a version): Generate,
@@ -806,7 +820,9 @@ function failed(what: string, err: unknown): string {
 const versionKey = (zone: string, n: number) => `${zone}/v${n}`;
 
 // Send one generate request and show what it built.
-async function runGenerate(params: GenerateParams): Promise<void> {
+// `link`: the request as a page address (address.ts); once the build is in,
+// the address bar becomes it with the build's seed, a one-click case.
+async function runGenerate(params: GenerateParams, link?: URLSearchParams): Promise<void> {
   if (generating) return;
   beginBusy("generating…");
   roomView.close();
@@ -819,6 +835,8 @@ async function runGenerate(params: GenerateParams): Promise<void> {
     results.set(versionKey(result.id, result.version), result);
     statusEl.textContent = "loading…";
     if (!(await showBuild(result, false))) return;
+    addressNotes = [];   // shown with this build; the next one starts clean
+    if (link) history.replaceState(null, "", withSeed(link, result.seed));
     await refreshVersions(result.id);
     console.info(
       `[generate] seed=${result.seed} zone_type=${result.zone_type} rooms=${result.rooms} ` +
@@ -1381,14 +1399,15 @@ for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-
   });
 }
 
-// Reproduce last: refill the seed box with the last result's seed and copy it
-// to the clipboard, so the next Generate reruns the exact same zone.
+// Reproduce last: refill the seed box with the last result's seed and copy the
+// page address to the clipboard: after a generate it is the link that rebuilds
+// that zone (address.ts), so a pasted link is a one-click case.
 reproduceBtn.addEventListener("click", () => {
   if (lastSeed === null) return;
   seedInput.value = String(lastSeed);
   console.log(`[input] reproduce: seed set to ${lastSeed}`);
   if (navigator.clipboard?.writeText) {
-    navigator.clipboard.writeText(String(lastSeed)).catch(() => {/* non-fatal */});
+    navigator.clipboard.writeText(location.href).catch(() => {/* non-fatal */});
   }
   const prev = reproduceBtn.textContent;
   reproduceBtn.textContent = "✓ seed set";
@@ -1539,6 +1558,18 @@ function animate() {
 }
 animate();
 
-// Populate zone types, then generate one on load (controls mode) so the
-// viewport isn't empty.
-Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => doGenerate("controls"));
+// Populate zone types and the lists, then fill the page from its address
+// (address.ts; after the lists, since a value is checked against them). With
+// generate=1, or with no address at all (so the viewport isn't empty), generate
+// one; an address without generate=1 only fills the page.
+Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
+  const req = applyAddress(location.search, promptInput, seedInput);
+  addressNotes = req.notes;
+  if (req.notes.length) {
+    renderWarnings([]);
+    for (const n of req.notes) console.warn("[address]", n);
+  }
+  if (req.mode) setMode(req.mode);
+  if (req.generate) doGenerate(req.mode ?? mode);
+  else if (!req.any) doGenerate("controls");
+});

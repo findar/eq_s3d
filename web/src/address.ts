@@ -1,0 +1,211 @@
+// address.ts: the Controls and Describe fields from the page address, and back
+// (step 41 task 7). A test case is one link:
+//
+//   /?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=1&generate=1
+//
+// Keys are the /api/generate body's own names: `mode` (controls | describe),
+// `seed`, `prompt` (Describe) and each Controls field by its `controls` key. An
+// absent key leaves its control at its default; a value that isn't one of the
+// control's options is a warning naming the key (never dropped silently).
+// `generate=1` generates once the address is applied. After a generate the
+// address bar becomes the link that rebuilds that zone: the mode, the fields
+// that differ from their defaults, and the seed it used.
+//
+// Two fields are nested in the body and flat here:
+//   edges=N:river,W:zoneline        the sides named (the rest stay mountain)
+//   district_plan=tomb:goblin,,temple   one entry per District: theme[:race]
+
+type Kind = "select" | "int" | "number" | "check";
+
+// Controls key -> its element id and how it reads. Order matters only for the
+// controls that gate others (zone type, layout, decor, sites, Districts), which
+// come first so the rest show as they would to a user.
+const FIELDS: [string, string, Kind][] = [
+  ["zone_type", "zone-type", "select"],
+  ["layout", "layout", "select"],
+  ["decor", "decor", "select"],
+  ["sites", "sites", "select"],
+  ["districts", "districts", "check"],
+  ["room_count", "rooms", "int"],
+  ["size", "size", "select"],
+  ["verticality", "verticality", "select"],
+  ["winding", "winding", "number"],
+  ["hall_length", "hall-length", "number"],
+  ["locks", "locks", "int"],
+  ["trees", "trees", "select"],
+  ["inhabitant", "inhabitant", "select"],
+  ["rule_set", "rule-set", "select"],
+  ["finish", "finish", "select"],
+  ["structure", "structure", "select"],
+  ["clutter", "clutter", "select"],
+  ["overlay", "overlay", "select"],
+  ["dungeon_theme", "dungeon-theme", "select"],
+  ["dungeon_race", "dungeon-race", "select"],
+  ["elemental_tint", "elemental-tint", "select"],
+  ["decor_layers", "decor-layers", "select"],
+  ["decor_seed", "decor-seed", "int"],
+  ["rooms_seed", "rooms-seed", "int"],
+  ["district_relationship", "district-relationship", "select"],
+];
+const SIDES = ["N", "E", "S", "W"];
+const DISTRICT_SLOTS = [1, 2, 3];
+const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan"]);
+
+const el = (id: string) => document.getElementById(id) as HTMLInputElement & HTMLSelectElement;
+
+function read(id: string, kind: Kind): string {
+  const e = el(id);
+  return kind === "check" ? (e.checked ? "1" : "") : e.value;
+}
+
+// Set a control and tell the page (its change and input handlers: visibility,
+// the slider readouts). Returns why the value was refused, or null.
+function write(id: string, kind: Kind, raw: string): string | null {
+  const e = el(id);
+  if (kind === "select") {
+    const options = Array.from(e.options).filter((o) => !o.disabled).map((o) => o.value);
+    if (!options.includes(raw)) return `one of ${options.map((o) => o || '""').join(", ")}`;
+    e.value = raw;
+  } else if (kind === "check") {
+    const v = raw.toLowerCase();
+    if (!["1", "0", "true", "false", "on", "off", ""].includes(v)) return "1 or 0";
+    e.checked = ["1", "true", "on"].includes(v);
+  } else {
+    const n = Number(raw);
+    const min = e.min === "" ? -Infinity : Number(e.min);
+    const max = e.max === "" ? Infinity : Number(e.max);
+    if (raw.trim() === "" || !Number.isFinite(n) || (kind === "int" && !Number.isInteger(n))
+        || n < min || n > max) {
+      return `${kind === "int" ? "a whole number" : "a number"} from ${e.min || "-∞"} to ${e.max || "∞"}`;
+    }
+    e.value = raw;
+  }
+  e.dispatchEvent(new Event("change", { bubbles: true }));
+  e.dispatchEvent(new Event("input", { bubbles: true }));
+  return null;
+}
+
+// Every control's value as the page stood before the address was applied:
+// what "default" means for the link written after a generate.
+let defaults: Map<string, string> | null = null;
+
+function allIds(): [string, Kind][] {
+  return [
+    ...FIELDS.map(([, id, kind]) => [id, kind] as [string, Kind]),
+    ...SIDES.map((s) => [`edge-${s.toLowerCase()}`, "select"] as [string, Kind]),
+    ...DISTRICT_SLOTS.flatMap((n) => [[`district-theme-${n}`, "select"], [`district-race-${n}`, "select"]] as [string, Kind][]),
+  ];
+}
+
+export interface AddressRequest {
+  mode: "prompt" | "controls" | null;   // null: the address named none
+  generate: boolean;
+  any: boolean;                         // the address carried any key at all
+  notes: string[];                      // a value refused, in words naming its key
+}
+
+// Fill the page from the address. Call once the lists are filled (/api/controls,
+// /api/zone_types): a value is checked against the options on screen.
+export function applyAddress(
+  search: string, prompt: HTMLInputElement, seed: HTMLInputElement,
+): AddressRequest {
+  defaults = new Map(allIds().map(([id, kind]) => [id, read(id, kind)]));
+  const q = new URLSearchParams(search);
+  const notes: string[] = [];
+  const refuse = (key: string, value: string, why: string) =>
+    notes.push(`Address: ${key}=${JSON.stringify(value)} isn't ${why}; left at its default.`);
+  let mode: AddressRequest["mode"] = null;
+
+  const m = q.get("mode");
+  if (m !== null) {
+    if (m === "controls") mode = "controls";
+    else if (m === "describe" || m === "prompt") mode = "prompt";
+    else refuse("mode", m, "controls or describe");
+  }
+  const p = q.get("prompt");
+  if (p !== null) {
+    prompt.value = p;
+    prompt.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  const s = q.get("seed");
+  if (s !== null) {
+    const n = Number(s);
+    if (s.trim() !== "" && Number.isInteger(n) && n >= 0 && n <= 2147483647) seed.value = String(n);
+    else refuse("seed", s, "a whole number from 0 to 2147483647");
+  }
+  for (const [key, id, kind] of FIELDS) {
+    const v = q.get(key);
+    if (v === null) continue;
+    const why = write(id, kind, v);
+    if (why) refuse(key, v, why);
+  }
+  const edges = q.get("edges");
+  if (edges !== null) {
+    for (const part of edges.split(",").filter(Boolean)) {
+      const [side, value = ""] = part.split(":");
+      const S = side.trim().toUpperCase();
+      if (!SIDES.includes(S)) { refuse("edges", part, "a side N, E, S or W with its edge (N:river)"); continue; }
+      const why = write(`edge-${S.toLowerCase()}`, "select", value.trim());
+      if (why) refuse("edges", part, `${S}: ${why}`);
+    }
+  }
+  const plan = q.get("district_plan");
+  if (plan !== null) {
+    const entries = plan.split(",");
+    if (entries.length > DISTRICT_SLOTS.length) refuse("district_plan", plan, `at most ${DISTRICT_SLOTS.length} Districts`);
+    entries.slice(0, DISTRICT_SLOTS.length).forEach((entry, i) => {
+      const [theme = "", race = ""] = entry.split(":");
+      const n = DISTRICT_SLOTS[i];
+      const t = write(`district-theme-${n}`, "select", theme.trim());
+      if (t) refuse("district_plan", entry, `District ${n}'s theme: ${t}`);
+      const r = write(`district-race-${n}`, "select", race.trim());
+      if (r) refuse("district_plan", entry, `District ${n}'s race: ${r}`);
+    });
+  }
+  for (const key of q.keys()) {
+    if (!TOP_KEYS.has(key) && !FIELDS.some(([k]) => k === key)) {
+      notes.push(`Address: unknown key ${JSON.stringify(key)}; ignored.`);
+    }
+  }
+  const g = q.get("generate");
+  return { mode, generate: g === "1" || g === "true", any: [...q.keys()].length > 0, notes };
+}
+
+// The link that rebuilds what is being sent: the mode and each control that
+// applies and differs from its default, read when the request goes out.
+// `applies` is the page's own rule (a control that doesn't apply is not sent).
+// The caller adds the seed the build used (withSeed) once it's back.
+export function rebuildQuery(
+  mode: "prompt" | "controls", prompt: string, applies: (id: string) => boolean,
+): URLSearchParams {
+  const q = new URLSearchParams();
+  q.set("mode", mode === "prompt" ? "describe" : "controls");
+  if (mode === "prompt") {
+    q.set("prompt", prompt);
+  } else {
+    const changed = (id: string, kind: Kind) =>
+      applies(id) && (!defaults || read(id, kind) !== defaults.get(id));
+    for (const [key, id, kind] of FIELDS) {
+      if (changed(id, kind)) q.set(key, kind === "check" ? (el(id).checked ? "1" : "0") : read(id, kind));
+    }
+    const sides = SIDES.filter((s) => changed(`edge-${s.toLowerCase()}`, "select"));
+    if (sides.length) q.set("edges", sides.map((s) => `${s}:${el(`edge-${s.toLowerCase()}`).value}`).join(","));
+    const slots = DISTRICT_SLOTS.map((n) => {
+      const t = el(`district-theme-${n}`).value, r = el(`district-race-${n}`).value;
+      return applies(`district-theme-${n}`) ? (r ? `${t}:${r}` : t) : "";
+    });
+    while (slots.length && !slots[slots.length - 1]) slots.pop();
+    if (slots.length) q.set("district_plan", slots.join(","));
+  }
+  return q;
+}
+
+// The query with the build's seed and generate=1, as the page's own address:
+// opening (or reloading) the link fills the page and builds the same zone.
+export function withSeed(q: URLSearchParams, seed: number): string {
+  const out = new URLSearchParams(q);
+  out.set("seed", String(seed));
+  out.set("generate", "1");
+  // ":" and "," stay readable (edges, district_plan); both are legal in a query.
+  return `${location.pathname}?${out.toString().replace(/%3A/gi, ":").replace(/%2C/gi, ",")}`;
+}
