@@ -40,8 +40,8 @@ from ai.schema import SEED_MAX
 from generators import layout as _layout
 from generators.rebuild import room_seeds_after
 
-__all__ = ["EditResult", "FULL", "PARTIAL", "RESIZE_OPS", "UNSUPPORTED", "apply_edits",
-           "gate_graph", "solvable"]
+__all__ = ["EditResult", "FULL", "PARTIAL", "REPLAYED", "RESIZE_OPS", "UNSUPPORTED", "apply_edits",
+           "gate_graph", "lasting_ops", "replay_edits", "solvable"]
 
 PARTIAL = "partial"
 FULL = "full"
@@ -462,3 +462,35 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
     result.affected_corridors = [str(c.get("id")) for c in out.get("corridors") or ()
                                  if str(c.get("id")) in corridors]
     return result
+
+
+# ---------------------------------------------------------------------------
+# Replaying a version's edits on a zone planned again (S-50-Req-1)
+# ---------------------------------------------------------------------------
+
+#: The ops a version's request can't say, so a build that plans again (a ``rooms_seed``
+#: rebuild) replays them on the new rooms: the purposes, the locks and the resizes. The decor
+#: ops ride in the request already (``decor_seed``, ``decor``, ``room_decor_seeds``), and
+#: ``regenerate`` is a new zone.
+REPLAYED = ("set_purpose", "add_lock", "remove_lock") + RESIZE_OPS
+
+
+def lasting_ops(ops: Sequence[Any]) -> List[Dict[str, Any]]:
+    """The ops of ``ops`` a replan replays (``REPLAYED``), in order."""
+    return [dict(op) for op in ops or () if isinstance(op, Mapping) and op.get("op") in REPLAYED]
+
+
+def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
+    """``ops`` (a version's lasting ops, oldest first) applied again to ``doc``, the spec dict
+    of the same request planned again. None of them draws, so the result is the same each time.
+    A purpose the room already has is no change, not a rejection; an op that no longer fits the
+    new rooms (a room that is gone, a lock the new graph can't take) is in ``rejected`` with its
+    note, and the rest still apply."""
+    keep = []
+    for op in lasting_ops(ops):
+        if op["op"] == "set_purpose":
+            room = next((r for r in _rooms(doc) if r.get("id") == op.get("target")), None)
+            if room is not None and room.get("semantic_type") == op.get("type"):
+                continue
+        keep.append(op)
+    return apply_edits(doc, keep, 0, 0)

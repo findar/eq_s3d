@@ -26,14 +26,14 @@ import json
 import threading
 from collections import OrderedDict
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Mapping, Optional, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 from core.pfs import PfsArchive
 from generators.builder import SavedStages, StaleStages, with_decor_layers
 from generators.zone_spec import ZoneSpec
 
 __all__ = ["SHELLS", "NoSavedStages", "ShellCache", "StaleStages", "build_spec", "rebuild_decor",
-           "parent_quality_reason", "room_ids", "room_seeds_after", "saved_spec",
+           "parent_quality_reason", "replay", "room_ids", "room_seeds_after", "saved_spec",
            "saved_stages"]
 
 
@@ -209,6 +209,29 @@ def parent_quality_reason(parent_dir: Path, name: str) -> str:
     q = side.get("quality") if isinstance(side, dict) else None
     reason = q.get("reason") if isinstance(q, dict) else None
     return reason if isinstance(reason, str) and reason else REASON_PINNED
+
+
+def replay(spec: ZoneSpec, ops: Sequence[Any]) -> ZoneSpec:
+    """``spec`` (just planned) with a version's lasting edits replayed on it
+    (``edits.replay_edits``; S-50-Req-1): what a rebuild that plans again (a ``rooms_seed``)
+    keeps of its parent's purposes, locks and resizes. A new spec through its dict, as
+    ``build_spec`` builds one, carrying ``spec``'s plain attributes (decor layers, notes); an op
+    that no longer fits the new rooms adds an ``edit_not_replayed:<why>`` note to its warnings.
+    ``spec`` itself when no op replays."""
+    from dataclasses import fields
+    from generators.edits import lasting_ops, replay_edits      # edits imports this module
+    if not lasting_ops(ops):
+        return spec
+    res = replay_edits(spec.to_dict(), ops)
+    out = ZoneSpec.from_dict(res.doc) if res.applied else spec
+    if out is not spec:
+        own = {f.name for f in fields(ZoneSpec)}
+        for key, value in vars(spec).items():
+            if key not in own:
+                setattr(out, key, value)
+    out.notes = list(getattr(spec, "notes", None) or ()) + [
+        f"edit_not_replayed:{r['reason']}" for r in res.rejected]
+    return out
 
 
 def build_spec(parent_dir: Path, doc: Mapping[str, Any], *, zone_id: str, stages: bool = True,
