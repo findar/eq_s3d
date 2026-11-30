@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 10 | 0 | 4 | 2 | 16 | 9 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 11 | 0 | 4 | 2 | 17 | 9 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 14 | 0 | 3 | 1 | 18 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 5 | 0 | 1 | 7 | 13 | 5 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 31 | 0 | 4 | 5 | 40 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 1 | 2 | 6 | 39 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 0 | 2 | 0 | 16 | 8 |
-| **All** | **116** | **1** | **16** | **24** | **157** | **75** |
+| **All** | **118** | **1** | **16** | **24** | **159** | **75** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-45 task 3](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Look at step 45's map labels and layers ([acceptance](docs/acceptance/S-45-map-labels.md)) | P-4 |
 | [S-39 task 5](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | Look at step 39's walk surface fixes ([acceptance](docs/acceptance/S-39-walk-surface.md)) | P-2 |
 | [S-42 task 5](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | Look at step 42's entrance gap ([acceptance](docs/acceptance/S-42-entrance-gap.md)) | P-7 |
 | [S-44 task 3](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | Look at step 44's web polish ([acceptance](docs/acceptance/S-44-web-polish.md)) | P-1 |
@@ -97,6 +98,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-17](docs/pillars/P-1-web-app/OPEN.md#p-1-17) | `test_cave_words_mean_dungeon` thorough failure ("cave outdoor dungeon") | open | [step 19 archive](docs/pillars/P-7-engaging/slices/S-19-quality/archive.md) |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | open | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
+| [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -148,6 +150,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-3](docs/pillars/P-4-true-layout/OPEN.md#p-4-3) | A failed outline trace gets no layers | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4) | Extra depth band at seed 403 | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
+| [P-4-6](docs/pillars/P-4-true-layout/OPEN.md#p-4-6) | Two District labels can overlap | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 

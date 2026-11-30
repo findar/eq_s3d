@@ -83,7 +83,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 42 | [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | P-7 | waiting on the user's look |
 | 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | queued |
 | 44 | [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | P-1 | waiting on the user's look |
-| 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | in flight |
+| 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | waiting on the user's look |
 | 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | in flight |
 | 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
 

@@ -52,8 +52,8 @@ The slice files keep their text as written.
 | [Step 41: Web follow-ups](S-41-web-followups.md) | [step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 42: Entrance gap](S-42-entrance-gap.md) | [step 42](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 44: Web polish](S-44-web-polish.md) | [step 44](../pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
-| [Step 47: The zone row](S-47-zone-row.md) | [step 47](../pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 | [Step 45: Map labels and layers](S-45-map-labels.md) | [step 45](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
+| [Step 47: The zone row](S-47-zone-row.md) | [step 47](../pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

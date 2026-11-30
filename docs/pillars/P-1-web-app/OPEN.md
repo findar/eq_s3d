@@ -33,6 +33,7 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-20"></a>P-1-20 | Not looked at in the browser: the Decor list defaulting to None, and a page generate building bare rooms | [step 34 archive](../P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) | waiting | record |
 | <a id="p-1-21"></a>P-1-21 | The top-down map labels a District with its raw Purpose ("District 1 — corrupted_sanctum"): `generators/mapview.district_label` numbers from 1 but doesn't plain-word it, so the map and the page differ | [step 41 archive](slices/S-41-web-followups/archive.md#follow-ups) | open | code: [`generators/mapview.py`](../../../generators/mapview.py) |
 | <a id="p-1-22"></a>P-1-22 | A Controls value set by script with no event shows on the panel only at the next Generate (what's sent is right); the page gets no signal for it (the rest of [P-1-6](#p-1-6)) | [step 44 archive](slices/S-44-web-polish/archive.md#follow-ups) | open | code: [`web/src/main.ts`](../../../web/src/main.ts) `syncControls` |
+| <a id="p-1-23"></a>P-1-23 | The plain-word rule for District and Purpose names is written twice (`web/src/api.ts` `plainWords` and `generators/mapview.plain_words`); the page could take the names from the server | [step 45 archive](../P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) | open | code: [`web/src/api.ts`](../../../web/src/api.ts), [`generators/mapview.py`](../../../generators/mapview.py) |
 
 ## Fixed (dropped from the list)
 
