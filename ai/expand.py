@@ -11,6 +11,7 @@ same ZoneSpec the dropdowns produce — so everything downstream is unchanged.
 
 from __future__ import annotations
 
+import dataclasses
 import random
 from typing import Dict, List, Mapping, Optional
 
@@ -53,6 +54,40 @@ VERTICAL_RULES = {
     "dramatic": (True, 2.0),
 }
 
+#: A race's own Purpose (step 46, P-1-10): what a zone with that race and no theme is
+#: built as, where the race has a home of its own in classic EverQuest. Without it the
+#: layout labels every unthemed room by ``semantics.DEFAULT_ARCHETYPE`` (fortress), so a
+#: kobold dungeon had a gatehouse, barracks and fortress flagstone. Warren is the
+#: burrowers' (``rules/topology/warren.toml``: kobold and gnoll burrows; Runnyeye's
+#: goblins; the trolls' and ogres' crude dens, as their Scales' low finish and high
+#: clutter say), the sunken ruin the frogloks' (Guk), the temple the lizardmen's
+#: (Cazic-Thule), the cave a dragon's lair. Giants (Kael Drakkel) and the sarnak
+#: (Chardok) are fortress builders: their own IS the fortress. A race listed in
+#: ``VALID_DUNGEON_RACES`` must be here (tests/test_planner.py checks it).
+RACE_HOME_THEME: Dict[str, str] = {
+    "goblin": "warren",
+    "kobold": "warren",
+    "gnoll": "warren",
+    "troll": "warren",
+    "ogre": "warren",
+    "froglok": "sunken_ruin",
+    "lizardman": "temple",
+    "dragon": "cave",
+    "giant": "fortress",
+    "sarnak": "fortress",
+}
+
+#: The zone types a theme and race apply to (the server's ``CONTENT_ZONE_TYPES``).
+_CONTENT_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
+
+
+def built_theme(plan: ZonePlan) -> str:
+    """The theme *plan* is built with: its own, else its race's (``RACE_HOME_THEME``) on a
+    zone type that takes one, else "" (the layout's default, a fortress)."""
+    if plan.dungeon_theme or plan.zone_type not in _CONTENT_ZONE_TYPES:
+        return plan.dungeon_theme
+    return RACE_HOME_THEME.get(plan.dungeon_race, "")
+
 
 def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
                  edges: Optional[Mapping[str, str]] = None,
@@ -84,6 +119,11 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     it with a fresh list per spec: a retry on a new seed makes new notes.
     """
     plan.validate(warnings)
+    # A race with no theme builds its own rooms (``built_theme``), on a copy: the caller's
+    # plan, which the request and sidecar keep, still says no theme was asked for.
+    asked_theme = plan.dungeon_theme
+    if built_theme(plan) != asked_theme:
+        plan = dataclasses.replace(plan, dungeon_theme=built_theme(plan))
     notes: List[str] = [] if warnings is None else warnings
     if plan.districts and plan.zone_type not in DISTRICT_ZONE_TYPES:
         notes.append(f"districts_ignored: Districts apply to dungeons only; "
@@ -124,7 +164,7 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
             if spec.layout is not None:
                 from generators.outdoor_dungeon import tunnel_doors
                 _dress_rooms(spec, plan, rooms_seed, extra_doors=tunnel_doors(spec),
-                             overlay="" if plan.dungeon_theme else "natural_cave")
+                             overlay="" if asked_theme else "natural_cave")
         # Keep the fallback record (Req 1.4) for the sidecar; only when one fired.
         if intent.substitution is not None:
             spec.wilderness["biome_substitution"] = intent.substitution.to_dict()
