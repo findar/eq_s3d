@@ -655,6 +655,22 @@ the requirements.
 
 > **Refined by step 11** (design decision 31): every build type may also pack stock Prop models copied unchanged from the user's own install (`_obj*.s3d`, catalogued in `rules/decor/catalogue.json`), their textures, one ZON object per Prop and a ZON light per light Prop. 32.7 is amended for Props only: they are external models taken from the install as generation input; every other mesh is still generated from the Zone_Spec.
 
+### Requirement 33: The `cave` Purpose
+
+**User Story:** As a zone author, I want a dungeon whose Purpose is a natural cave, so that a prompt for a cavern gives rough rock rooms at cave scale, lit cold, instead of a torch-lit fortress.
+
+> **Written by step 52** ([P-9-14](../pillars/P-9-engineering/OPEN.md#p-9-14)): cited since the umbrella was drafted and built by [step 21](../pillars/P-5-look-and-feel/slices/S-21-cave/requirements.md), its text is written here from what the code does ([P-5 DESIGN "The `cave` Purpose"](../pillars/P-5-look-and-feel/DESIGN.md#the-cave-purpose)).
+
+#### Acceptance Criteria
+
+1. THE Zone_Generator SHALL offer `cave` as a Purpose of a `dungeon` Zone_Plan and of a District, and SHALL offer no `cave` Zone_Type (Requirements 7.11 and 11.9).
+2. WHERE a Zone_Plan's or District's Purpose is `cave`, THE Layout_Generator SHALL give its entrance the Room_Type `cave_mouth`, its hub `cavern` and its climax `crystal_grotto`, and its other rooms Room_Types from `passage`, `grotto`, `flooded_gallery`, `sump`, `collapsed_gallery` and `warren`.
+3. WHERE a room's Purpose is `cave`, THE Zone_Builder SHALL light it with cold or crystal light, never warm torch light, and SHALL place no wall torches, chests or urns in it.
+4. WHERE a room's Purpose is `cave`, THE Layout_Generator SHALL draw its finish from the `cave` scale, which never selects the `built` wall style, so its rooms are built with `rough` or `hewn` walls by the Box_Backend.
+5. WHEN a `dungeon`'s Purpose is `cave` (District 0's when Districts are on), THE Zone_Generator SHALL set the Zone_Spec's Style_Profile to `cave`, taking room scale from `styles/cave.json`.
+6. WHEN a prompt's words for a cave ("cave", "grotto", "underground", "tunnel", "stalactite", "stalagmite", "subterranean") outscore every other Purpose's words, THE Planner SHALL choose the `cave` Purpose, leaving the Zone_Type to the prompt's other words.
+7. THE Zone_Builder SHALL build a `cave` dungeon with the Box_Backend under the same traversability gate as every other `dungeon` (Requirement 4).
+
 ## Delivery Model (process constraints)
 
 These govern how the system is built, not how it behaves.
@@ -703,3 +719,4 @@ Milestones and properties refer to `design.md` (Delivery plan; Correctness Prope
 | 30 Server security and sessions | Cross-cutting | M0 (bind/CORS), M4 (sessions) | P35, P36 |
 | 31 File-system confinement | Cross-cutting | M1 | P41 |
 | 32 Settled design constraints | Cross-cutting | all | — |
+| 33 The `cave` Purpose | P-E / P-G | M3 | — (step 21 tests) |
