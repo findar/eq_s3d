@@ -319,6 +319,23 @@ def test_farmsteads_keep_their_barns_altars_stand_and_the_survey_reads_one_site(
     assert farms >= 5 and altars >= 1, (farms, altars)
 
 
+def test_dense_places_at_least_normal_of_each_purpose():
+    """S-53-Req-3 over wilderness seeds 1-20: Dense places at least as many POIs of each purpose
+    as Normal, summed over the seeds (one seed can lose a lone altar or cache to the kind draw:
+    the two controls' streams part at the target)."""
+    from collections import Counter
+
+    from generators.sites.rules import POI_PURPOSES
+
+    got = {c: Counter() for c in ("normal", "dense")}
+    for seed in range(1, 21):
+        for c in got:
+            got[c].update(p.purpose for s in _seed_sites(seed, c).sites for p in s.pois)
+    short = {p: (got["normal"][p], got["dense"][p]) for p in POI_PURPOSES if got["dense"][p] < got["normal"][p]}
+    assert not short, short
+    assert got["normal"]["gathering"] >= 1, got
+
+
 # ---------------------------------------------------------------------------
 # Step 13 P4: Sites on point Sockets
 # ---------------------------------------------------------------------------
