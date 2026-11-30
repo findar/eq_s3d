@@ -596,6 +596,7 @@ class DecorBuild:
         self.models: Dict[str, TerFile] = {}
         self.textures: Dict[str, bytes] = {}
         self.placed: list = []
+        self.cut = 0                    # Props left out for cutting floor (task 7)
         self.room_seeds: Dict[str, int] = {}   # rooms placed with their own decor seed
         # Each District's decor layers (district-looks Req 2.2): ``{"id", "theme", "layers"}``
         # in id order; empty for a one-District zone, whose record is as it always was.
@@ -671,6 +672,7 @@ class DecorBuild:
                 **({"sites": n_sites} if n_sites else {}),
                 "bare": sum(1 for _, d, _ in self.rooms if d.bare),
                 "drops": sum(len(d.drops) for _, d, _ in self.rooms),
+                **({"cut": self.cut} if self.cut else {}),
                 "check": [f"{ctx.id}: {why}" for ctx, _, probs in self.rooms for why in probs]}
 
     def mesh(self) -> tuple:
@@ -876,6 +878,10 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
         d, problems, used = settle_room(ctx, d, catalogue, importer, mesh, imported)
         out.placed.extend(zip(used, d.props))
         out.rooms.append((ctx, d, problems))
+    if rooms and out.placed:
+        out.cut = drop_cutting_props(spec, ter, out, imported)
+        if out.cut:
+            warnings.append(f"{CUT_WARNING}: {out.cut}")
     # The models (and their textures) of the Props kept, each once.
     for fname, _p in out.placed:
         if fname not in out.models:
@@ -891,6 +897,54 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
 
 #: Archives the shared importer keeps between builds before it lets them go.
 ARCHIVES_KEPT = 32
+
+
+#: A Prop the build left out because it cut floor off (step 39 task 7), as its Drop's reason.
+CUT_FLOOR = "cuts floor"
+#: The build's warning when it left any out, with how many.
+CUT_WARNING = "decor_dropped:cuts_floor (Props that cut floor off from the entrance, left out)"
+
+
+def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported: dict) -> int:
+    """Leave out each placed Prop the gate would fail for cutting floor (step 39 task 7, the
+    user: "Drop the prop for now"). The gate's own test judges them, on the built TER
+    (``analyzer.traverse.shell_report`` then ``footprints.check_room_props``), every Prop as
+    the ZON will place it. While a ``footprint_cut`` stands, the last placed of the Props it
+    names drops, recorded in its room's ``drops`` (``CUT_FLOOR``), and the rest are judged
+    again. A build none of whose Props cuts floor keeps every one, each where it was drawn.
+    Returns how many dropped."""
+    from analyzer.footprints import Placed, check_room_props
+    from analyzer.traverse import shell_report
+    from generators.decor.placement import Drop
+
+    owner = [(k, p) for k, (_ctx, d, _) in enumerate(out.rooms) for p in d.props]
+    assert len(owner) == len(out.placed)
+
+    def placed_now():
+        return [Placed(f"decor_{i:04d}", f, imported[f].ter, p.x, p.y, p.z, p.yaw, 0.0, 0.0, p.scale)
+                for i, (f, p) in enumerate(out.placed)]
+
+    shell = None
+    dropped = 0
+    while out.placed:
+        if shell is None:
+            shell = shell_report(ter, spec)
+            if shell.seed_face is None:
+                return 0
+        cuts = [f for f in check_room_props(shell.surface, shell.reachable, spec, placed_now(),
+                                            shell.mesh, shell.seed_face, shell.agent)
+                if f.kind == "footprint_cut" and f.subjects]
+        if not cuts:
+            break
+        names = {f"decor_{i:04d}": i for i in range(len(out.placed))}
+        i = max(names[n] for n in cuts[0].subjects if n in names)
+        k, p = owner.pop(i)
+        out.placed.pop(i)
+        d = out.rooms[k][1]
+        del d.props[next(j for j, q in enumerate(d.props) if q is p)]
+        d.drops.append(Drop(p.step, p.line, p.key, f"{CUT_FLOOR}: {cuts[0].detail}"[:200], p.poi))
+        dropped += 1
+    return dropped
 
 
 class StaleStages(ValueError):
