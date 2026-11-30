@@ -266,6 +266,60 @@ def test_camp_keeps_its_tents_and_no_recipe_drops_a_fifth():
 
 
 # ---------------------------------------------------------------------------
+# S-53 task 1: the altar, the barn and the survey
+# ---------------------------------------------------------------------------
+
+@lru_cache(maxsize=24)
+def _seed_world(seed):
+    return world_of(wilderness_spec("t", seed, None))
+
+
+def _seed_sites(seed, control="normal", inhabitant=""):
+    """Seed ``seed``'s wilderness Sites at ``control``, as a build places them."""
+    world = _seed_world(seed)
+    return place_sites(world.terrain, world.socket("ground"), seed, control=control, rules=RULES,
+                       inhabitant=inhabitant, points=[s for s in world.sockets if s.kind == "site"])
+
+
+def test_every_built_structure_has_a_recipe():
+    """S-53-Req-1: every Structure a model builds is stood by some recipe line, as itself, as a
+    line's stand-in (``instead``) or as an Inhabitant's swap for one."""
+    named = {ln.kind for r in RULES.kinds.values() for ln in r.structures}
+    named |= {k for r in RULES.kinds.values() for ln in r.structures for k, _, _ in ln.instead}
+    named |= {k for who in RULES.inhabitants.values() for k in who.swap.values()}
+    assert set(RULES.structures) <= named, sorted(set(RULES.structures) - named)
+
+
+def test_farmsteads_keep_their_barns_altars_stand_and_the_survey_reads_one_site():
+    """S-53-Req-1 and Req-2 over wilderness seeds 1-20 at Normal (any Inhabitant, then human,
+    whose farmsteads are common): every farmstead keeps its hut, barn and corral, none of its
+    Structures dropped, and the survey's linkage (``site_survey.cluster``, stock's 100 u) reads
+    it as one Site; an altar stone stands in some shrine of the default mix, its altar POI at it."""
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    from site_survey import cluster
+
+    farms = altars = 0
+    for who in ("", "human"):
+        for seed in range(1, 21):
+            out = _seed_sites(seed, inhabitant=who)
+            for i, site in enumerate(out.sites):
+                kinds = [s.kind for s in site.structures]
+                if site.kind == "shrine" and "altar_stone" in kinds:
+                    altars += who == ""
+                    assert any(p.purpose == "altar" and p.at == "altar_stone" for p in site.pois), site.pois
+                if site.kind != "farmstead":
+                    continue
+                farms += 1
+                assert {"hut", "barn", "fence"} <= set(kinds), (who, seed, kinds)
+                assert not [d for d in out.drops if d.site == i], (who, seed, out.drops)
+                read = cluster([(s.x, s.y, s.z, s.kind, "hut") for s in site.structures])
+                assert len(read) == 1, (who, seed, [(s.kind, round(s.x), round(s.y)) for s in site.structures])
+    assert farms >= 5 and altars >= 1, (farms, altars)
+
+
+# ---------------------------------------------------------------------------
 # Step 13 P4: Sites on point Sockets
 # ---------------------------------------------------------------------------
 

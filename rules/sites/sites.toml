@@ -14,6 +14,8 @@
 #                  face    where an opening looks: in (toward the centre), out, or any
 #                  side    "open": on the Site's open side, away from the rest (a farm's corral)
 #                  chance  how likely the line is at all, 0 to 1
+#                  instead { structure = chance }: stand that Structure instead (as Enterable
+#                          as the line's own; the line's POIs follow it)
 #   ground       radius (u, the Site's own ground), slope_deg (the steepest ground it stands on),
 #                margin (u, the Site_Clear round its edge). No spacing: the biome's Groups
 #                space Sites (biomes.toml; a recipe with spacing is refused)
@@ -159,10 +161,13 @@ pois = [
 
 # Mostly a lone monument (a burial mound, an obelisk), sometimes ringed by standing stones
 # (finding 1: BURIAL, DWMONU, MONU4, MCIRCLE; a lone monument is among stock's commonest Sites).
+# Sometimes the middle stone is an altar stone, a dolmen: Feerrott's DOLMEN, DOLMEN1 and DOLMEN2
+# always stand alone, 9 of the 55 lone stone Sites in the Classic outdoor zones (towns and
+# milestones left out; scripts/site_survey.py's clusters, S-53 task 1).
 [kinds.shrine]
 arrangement = "ring"
 structures = [
-    { kind = "monument", at = "centre" },
+    { kind = "monument", at = "centre", instead = { altar_stone = 0.15 } },
     { kind = "standing_stone", count = [3, 5], face = "in", chance = 0.25 },   # MCIRCLE, MONU4 x4 in Oasis
 ]
 ground = { radius = 34, slope_deg = 8, margin = 8 }      # stones ring a burial mound
