@@ -415,13 +415,19 @@ def _site_placement(world, attachments):
 
 
 def decor_stage(recipe, rooms, control: Optional[str] = None, decor_seed: Optional[int] = None,
-                districts=None):
+                districts=None, importer=None, mesh=None):
     """Each room placed as the build places it (the bare cap included): ``[(ctx, Decorated,
     problems)]``. ``districts`` is the build's sidecar ``decor.districts`` record
     (district-looks Req 2): with it each room and corridor takes its own District's layers, as
-    the build does; without it (a staged rooms file, an old build) every room takes the zone's."""
+    the build does; without it (a staged rooms file, an old build) every room takes the zone's.
+
+    ``importer`` (the install's, ``builder._importer``) settles each room as the build does
+    (``builder.settle_room``, step 49 task 2): each Prop's model imported, its origin where the
+    model fills its footprint, and a wall Prop onto ``mesh`` (the TER's ``room_context._Mesh``;
+    None leaves wall Props where placement put them). Without one (no install) the Props stay
+    where placement put them, checked on their footprints."""
     from generators.decor.catalogue import load as load_catalogue
-    from generators.builder import BareCap
+    from generators.builder import BareCap, settle_room
     from generators.decor.placement import check
     from generators.decor.room_view import district_rules, district_spill
     from generators.decor.rules import DEFAULT_CONTROL, layers_for, load_decor
@@ -439,10 +445,14 @@ def decor_stage(recipe, rooms, control: Optional[str] = None, decor_seed: Option
     rules_of = district_rules(rules, districts, lambda ls: load_decor(layers=ls))
     spill_of = district_spill(districts, lambda ls: load_decor(layers=ls))   # breached host rooms
     cap = BareCap(rooms, rules, control, rules_of)    # the build's own cap, not a copy of it
-    out = []
+    out, imported = [], {}
     for ctx in rooms:
         d = cap.place(ctx, rules_of(ctx), cat, control, seed, spill=spill_of(ctx))
-        out.append((ctx, d, check(ctx, d)))
+        if importer is None:
+            out.append((ctx, d, check(ctx, d)))
+        else:
+            d, problems, _files = settle_room(ctx, d, cat, importer, mesh, imported)
+            out.append((ctx, d, problems))
     return control, seed, out
 
 
@@ -550,6 +560,21 @@ def cmd_rooms(args) -> List[Path]:
             root.write_text(f"{lower}.rooms.json", stages.rooms_json(recipe, rooms))]
 
 
+def _wall_mesh(rooms_path: Path):
+    """The ``room_context._Mesh`` of the TER beside a rooms file, or None (no TER there): the
+    rooms stage's ``ter_<name>.ter``, else the build's ``<name>.eqg``."""
+    from core.ter import TerFile
+    from generators.decor.room_view import _file, wall_mesh
+    from generators.room_context import _Mesh
+
+    stem = _stem(rooms_path, ".rooms.json")
+    ter = _file(rooms_path.parent, f"ter_{stem}", ".ter")
+    if ter.is_file():
+        return _Mesh(TerFile.from_bytes(ter.read_bytes(), stem.lower()))
+    eqg = _file(rooms_path.parent, stem, ".eqg")
+    return wall_mesh(eqg) if eqg.is_file() else None
+
+
 def cmd_decor(args) -> List[Path]:
     import decor_room as dr
     from generators.decor.room_view import _file
@@ -567,9 +592,13 @@ def cmd_decor(args) -> List[Path]:
     side = _file(path.parent, _stem(path, ".rooms.json"), ".zone.json")
     districts = ((json.loads(side.read_text(encoding="utf-8")).get("decor") or {}).get("districts")
                  if side.is_file() else None)
-    control, seed, done = decor_stage(recipe, rooms, args.control, args.decor_seed, districts)
     eq = None if args.boxes else dr.eq_path_of(args.eq_path)
     meshes = dr.Meshes(eq)
+    # The Props settle as the build's do (step 49 task 2), wall Props onto the TER beside the
+    # rooms file: the rooms stage's ``ter_<name>.ter``, else a build's ``.eqg``.
+    mesh = _wall_mesh(path) if meshes.importer is not None else None
+    control, seed, done = decor_stage(recipe, rooms, args.control, args.decor_seed, districts,
+                                      meshes.importer, mesh)
     room_parts, props, boxes = [], [], 0
     for ctx, d, _p in done:
         room_parts.append(dr.room_parts(ctx))
@@ -582,6 +611,8 @@ def cmd_decor(args) -> List[Path]:
     problems = [f"{ctx.id}: {p}" for ctx, _d, probs in done for p in probs]
     print(f"decor {name}: {len(done)} rooms, {n_props} Props (Decor {control}, seed {seed}); "
           f"room check: {'ok' if not problems else '; '.join(problems)}")
+    if meshes.importer is not None and mesh is None and n_props:
+        print("  note: no TER beside the rooms file: wall Props stand where placement put them")
     if eq is None and n_props:
         print("  note: Props drawn as boxes (no install, or --boxes)")
     elif boxes:
