@@ -77,8 +77,8 @@ its layers. Now it keeps every layer that doesn't need the walls, and says the w
 <summary>Reference</summary>
 
 The Districts' shapes come from `generators.mapgeom.district_regions`: each District's rooms grown 4 u, plus its
-own corridors, minus every other District's rooms except where one stacks over its own; traced on a grid of about
-400 cells across the zone (about 2 u a cell in these builds).
+own corridors, minus every cell another District's room touches, except where one stacks over its own; traced on a
+grid of about 400 cells across the zone (2 to 16 u a cell, about 1 to 2 px on the map).
 
 | Test | Request (controls, seed) | Built through the server (`agent/s45`) | Old hull over the other District's rooms |
 |---|---|---|---|
@@ -90,8 +90,9 @@ The server's layouts match `plan_to_spec` for these requests, so the cases in
 `tests/test_mapview_layers.py::test_a_district_region_covers_only_its_own_rooms` are these maps.
 
 Scan (layout only, `_outline` box): graph and classic, 12/16/24/30 rooms, intrusion/factional/rivals, 2 and 3
-Districts, seeds 2000-2009: 480 builds. Before: 58 of the first 108 had a hull over another District's room.
-After: none, and no District label in the legend's box.
+Districts, seeds 2000-2009: 480 builds. Before: 58 of the first 108 had a hull over another District's room (by
+room centre). After, judged by the region test (floor points, to within one grid cell): 0 of 480, and no District
+label in the legend's box.
 
 A map with the walls missing, for 45.4 (writes `output/s45_outline_missing.map.svg`; open it in a browser):
 
