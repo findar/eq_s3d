@@ -262,3 +262,160 @@ def test_district_labels_keep_clear_of_the_legend(case):
         assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3]), \
             (t.text, b, legend)
         assert 0 <= b[0] and b[2] <= w
+
+
+# Step 45 (P-1-21, P-4-2, P-4-3). _SANCTUM names its Districts with schema names that have
+# underscores, so a raw Purpose would show.
+_SANCTUM = [{"purpose": "corrupted_sanctum"}, {"purpose": "sunken_ruin"}]
+
+
+def _districts_spec(layout, rooms, rel, seed, plan=_PLAN):
+    return plan_to_spec(ZonePlan.from_controls(
+        {"zone_type": "dungeon", "room_count": rooms, "verticality": "moderate", "layout": layout,
+         "districts": True, "district_plan": plan, "district_relationship": rel}, []), seed=seed)
+
+
+@pytest.mark.parametrize("traced", [True, False])
+def test_the_map_names_districts_in_plain_words(traced):
+    """S-45-Req-1: the map's District names are the page's (``districtLabel``): numbered from 1,
+    the Purpose in plain words, never the raw schema name."""
+    spec = _districts_spec("graph", 16, "intrusion", 2000, _SANCTUM)
+    raw = [d.purpose for d in spec.districts if "_" in d.purpose]
+    assert {"corrupted_sanctum", "sunken_ruin"} <= set(raw)
+    svg = render_map_svg(spec, outline=_outline(spec) if traced else None)
+    for name in raw:
+        assert name not in svg
+    root = ET.fromstring(svg)
+    titles = sorted(t.text for p in root.iter(_NS + "path") if p.get("class") == "district"
+                    for t in p.iter(_NS + "title"))
+    assert titles == sorted(f"District {d.id + 1} — {d.purpose.replace('_', ' ')}" for d in spec.districts)
+    assert "District 1 — corrupted sanctum" in titles
+    if traced:
+        labels = sorted(t.text for t in root.iter(_NS + "text") if t.get("class") == "district-label")
+        assert labels == titles
+
+
+def _inside(pt, loops) -> bool:
+    """Even-odd: is ``pt`` inside ``loops``?"""
+    x, y = pt
+    c = False
+    for loop in loops:
+        for (x1, y1), (x2, y2) in zip(loop, loop[1:] + loop[:1]):
+            if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1:
+                c = not c
+    return c
+
+
+def _near(p, loops, d) -> bool:
+    """Is ``p`` within ``d`` of an edge of ``loops``?"""
+    for loop in loops:
+        for (x1, y1), (x2, y2) in zip(loop, loop[1:] + loop[:1]):
+            dx, dy = x2 - x1, y2 - y1
+            ll = dx * dx + dy * dy or 1.0
+            t = max(0.0, min(1.0, ((p[0] - x1) * dx + (p[1] - y1) * dy) / ll))
+            if math.hypot(p[0] - x1 - t * dx, p[1] - y1 - t * dy) < d:
+                return True
+    return False
+
+
+def _floor_points(loops, inset=3.0, n=12):
+    """Points on a room's floor (inside ``loops``) at least ``inset`` from its walls, on an
+    ``n`` by ``n`` grid over its box."""
+    xs = [x for loop in loops for x, _ in loop]
+    ys = [y for loop in loops for _, y in loop]
+
+    grid = [(min(xs) + (max(xs) - min(xs)) * (i + 0.5) / n, min(ys) + (max(ys) - min(ys)) * (j + 0.5) / n)
+            for i in range(n) for j in range(n)]
+    return [p for p in grid if _inside(p, loops) and not _near(p, loops, inset)]
+
+
+def _regions(root):
+    """Each District's drawn region, back in world units: id -> loops."""
+    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
+    out = {}
+    for p in root.iter(_NS + "path"):
+        if p.get("class") != "district":
+            continue
+        loops = []
+        for chunk in p.get("d").split("M ")[1:]:
+            nums = [float(v) for v in chunk.replace("L", " ").replace("Z", " ").split()]
+            loops.append([((u - a) / s, (b - v) / s) for u, v in zip(nums[0::2], nums[1::2])])
+        out[int(p.get("data-district"))] = loops
+    return out
+
+
+# District builds whose convex hulls covered another District's rooms (the step 45 scan:
+# graph and classic, 12 to 30 rooms, 2 and 3 Districts, seeds 2000-2009). The 3-District
+# ones have rooms of different Districts stacked on different Levels; the last four are
+# wide (4,600 to 6,300 u, a 12 to 16 u cell), where a centre-only grid lost and took floor;
+# the last has a room whose 7 u lobe holds no cell centre.
+_WRAPPING = [("classic", 12, "intrusion", 2001, _PLAN), ("classic", 24, "intrusion", 2000, _PLAN),
+             ("graph", 24, "factional", 2001, _PLAN), ("classic", 16, "intrusion", 2002, _PLAN),
+             ("graph", 24, "intrusion", 2001, _SANCTUM + [{"purpose": "tomb"}]),
+             ("graph", 24, "intrusion", 2002, _SANCTUM + [{"purpose": "tomb"}]),
+             ("graph", 24, "intrusion", 2006, _SANCTUM + [{"purpose": "tomb"}]),
+             ("graph", 30, "rivals", 2004, _PLAN), ("classic", 30, "intrusion", 2003, _PLAN),
+             ("classic", 24, "intrusion", 2007, _PLAN), ("graph", 30, "intrusion", 2008, _PLAN)]
+
+
+@pytest.mark.parametrize("case", _WRAPPING, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
+def test_a_district_region_covers_only_its_own_rooms(case):
+    """S-45-Req-2: each District's region covers the floor of every room of its own and none of
+    another District's room. The region is traced on a grid, so its edge steps by one cell
+    (``region.cell``): where two Districts' rooms come within a cell of each other, or stack
+    on different Levels (both own that plan area), that cell may go either way. And the map
+    draws one region per District, with no District label in the legend's box."""
+    from generators.mapgeom import district_regions
+    from generators.mapview import _room_loops, district_label_box, district_pieces
+    spec = _districts_spec(*case)
+    regions = district_regions(district_pieces(spec))
+    assert sorted(regions) == sorted(d.id for d in spec.districts)
+    for did, region in regions.items():
+        own = [_room_loops(r) for r in spec.rooms if r.district == did]
+        others = [_room_loops(r) for r in spec.rooms if r.district != did]
+        near = lambda p, rooms: any(_inside(p, o) or _near(p, o, region.cell) for o in rooms)
+        for r in spec.rooms:
+            pts = _floor_points(_room_loops(r))
+            assert pts, r.id
+            if r.district == did:
+                lost = [p for p in pts if not _inside(p, region.loops) and not near(p, others)]
+                assert not lost, (did, r.id, lost[:3])
+            else:
+                over = [p for p in pts if _inside(p, region.loops) and not near(p, own)]
+                assert not over, (did, r.id, r.district, over[:3])
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    assert sorted(_regions(root)) == sorted(regions)
+    (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
+    x0, y0 = float(box.get("x")), float(box.get("y"))
+    legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
+    for t in root.iter(_NS + "text"):
+        if t.get("class") == "district-label":
+            b = district_label_box(float(t.get("x")), float(t.get("y")), t.text)
+            assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3])
+
+
+def test_a_label_the_legend_crowds_goes_under_it():
+    """S-45-Req-2: a label over the legend, in a map too narrow to set it beside the legend
+    and over a region too short to set it under, still goes under the legend."""
+    from generators.mapview import _place_label, district_label_box
+    legend = (100.0, 6.0, 400.0, 200.0)
+    text = "District 1 — corrupted sanctum"
+    x, y = _place_label(250.0, 30.0, text, 120.0, 410.0, legend)
+    b = district_label_box(x, y, text)
+    assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3])
+    assert 0 <= b[0] and b[2] <= 410.0
+
+
+def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
+    """S-45-Req-3: no outline, told the trace failed: every layer that doesn't need the
+    walls, a note that the outline is missing, no EQ export view and no wall rows."""
+    from generators.mapview import OUTLINE_MISSING
+    traced = _layers(ET.fromstring(render_map_svg(case_p, outline=_outline(case_p))))
+    root = ET.fromstring(render_map_svg(case_p, outline_missing=True))
+    layers = _layers(root)
+    assert set(layers) == set(traced) - {"eq"} and {"districts", "races", "links", "ids"} <= set(layers)
+    (note,) = [t for t in root.iter(_NS + "text") if t.get("class") == "outline-missing"]
+    assert note.text == OUTLINE_MISSING
+    rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row" for t in g.iter(_NS + "text")]
+    assert "wall" not in rows and "ledge" not in rows and "entrance" in rows
+    assert "outline-missing" not in render_map_svg(case_p)

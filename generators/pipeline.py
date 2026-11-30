@@ -1077,7 +1077,8 @@ def _write_map_artifacts(root: OutputRoot, result: BuildResult, scratch: Path,
             logger.warning("prop marks failed for %s", name, exc_info=True)
             warnings.append(f"props_unmapped:{_cause(e)}")
     svg_path = root.write_text(str(scratch / f"{name}.map.svg"),
-                               render_map_svg(spec, outline=outline, sites=sites, props=props))
+                               render_map_svg(spec, outline=outline, sites=sites, props=props,
+                                              outline_missing=outline is None))
     result.map_path = svg_path
     map_files = [svg_path.name]
     if outline is None:

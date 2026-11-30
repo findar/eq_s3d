@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Plain labels, hulls, layers without an outline
+- [x] 1. Plain labels, hulls, layers without an outline
   - Card: [cards/01-map.md](cards/01-map.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: generators/mapview.py, generators/mapgeom.py (hulls only), tests/test_mapview_layers.py, tests/test_properties_mapview.py, tests/reference_mapview.py
+  - Owns: generators/mapview.py, generators/mapgeom.py (hulls only), tests/test_mapview_layers.py, tests/test_properties_mapview.py, tests/reference_mapview.py; generators/pipeline.py (the render_map_svg call) and tests/test_pipeline.py (the failed-trace test), added by the lead 2026-11-30
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-45-map-labels.md, its row in docs/acceptance/README.md
