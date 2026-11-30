@@ -41,6 +41,16 @@ def _checked_parent(path: Path, root: Optional["OutputRoot"]) -> Path:
     return out_path
 
 
+#: Water surfaces drawn see-through in the GLB preview (step 51): the flooded
+#: rooms' and the wilderness's visible water (``FLOOD_MATERIAL`` and
+#: ``WATER_SURFACE_MATERIAL``, both ``liquid_water``). The viewer gives them a
+#: moving procedural texture (``web/src/water.ts``); these flags make any glTF
+#: viewer show them as water too.
+PREVIEW_WATER = frozenset({"liquid_water"})
+PREVIEW_WATER_ALPHA = 180        # of 255: the floor shows through
+PREVIEW_WATER_ROUGHNESS = 0.2    # glossy: the sun's highlight reads as a sheen
+
+
 def dds_to_rgb(data: bytes):
     """Decode an uncompressed 32-bit A8R8G8B8 DDS (the format the texture
     providers write) to an (H, W, 3) uint8 RGB array, top row first. Raises
@@ -323,9 +333,19 @@ class EqgZone:
                 except Exception:  # noqa: BLE001 — fall back to base colour
                     image = None
             if image is not None:
-                material = trimesh.visual.material.PBRMaterial(
-                    name=name, baseColorTexture=image,
-                    metallicFactor=0.0, roughnessFactor=1.0)
+                if name in PREVIEW_WATER:
+                    # Step 51: preview-only water. The packed DDS stays the
+                    # image; the surface is see-through, glossy and seen
+                    # from both sides. The .eqg is untouched.
+                    material = trimesh.visual.material.PBRMaterial(
+                        name=name, baseColorTexture=image,
+                        baseColorFactor=[255, 255, 255, PREVIEW_WATER_ALPHA],
+                        alphaMode="BLEND", doubleSided=True,
+                        metallicFactor=0.0, roughnessFactor=PREVIEW_WATER_ROUGHNESS)
+                else:
+                    material = trimesh.visual.material.PBRMaterial(
+                        name=name, baseColorTexture=image,
+                        metallicFactor=0.0, roughnessFactor=1.0)
                 mesh.visual = trimesh.visual.TextureVisuals(uv=uv[used], material=material)
             else:
                 self.glb_warnings.append(f"texture_preview_fallback:{name}")

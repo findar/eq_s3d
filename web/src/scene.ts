@@ -3,6 +3,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import type { ZoneSidecar } from "./api";
+import { applyPreviewWater } from "./water";
 
 const REGION_COLORS: Record<string, number> = {
   water: 0x3a7ad0,
@@ -133,6 +134,8 @@ export class ZoneScene {
         }
       }
     });
+    // Water surfaces: see-through, rippled and moving (step 51).
+    applyPreviewWater(model);
 
     // Frame on the terrain node when the GLB has one, so trees never shift the
     // centring or the camera start; a single-mesh GLB frames on the whole model.

@@ -15,3 +15,4 @@ a slight sheen; the `.eqg` is unchanged unless the card's commit says why.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ aa9f37d · 4776 passed (full) · .eqg byte-identical on both pinned builds · NOT looked at in the browser (the pane was hidden): task 3 covers it
