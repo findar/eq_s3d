@@ -125,6 +125,29 @@ def test_a_giants_scarp_host_gets_a_cliff_opening(seed):
     assert abs(e.floor - e.room_floor) <= od.MAX_GRADE * run + 1e-6
 
 
+@pytest.mark.slow
+def test_a_layout_moves_across_to_meet_the_face():
+    """Giant 30 seed 3 (step 37 task 2's residue, P-7-46): the face stands across only part
+    of the approach (y -850 to 1310), and the Tunnel's line ran at y -1090 over the flank,
+    which falls gently, so it took a Mouth (120 u). Laid out moved across so the line meets
+    the face (step 40 task 2), it takes a cliff opening within the bar."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan(name="giant", zone_type="outdoor_dungeon", room_count=30,
+                    dungeon_race="giant", dungeon_theme="fortress", layout="graph",
+                    verticality="moderate", decor="none").validate()
+    spec = plan_to_spec(plan, seed=3)
+    assert len(spec.rooms) == 30
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    assert e.kind == od.KIND_CLIFF
+    assert e.mouth_height / (e.mouth[1] - e.mouth[0]) >= od.CLIFF_RATIO_RANGE[0] - 1e-9
+    t = od.area_world(spec).terrain
+    lf = M.Landform.from_dict(spec.wilderness["landform"])
+    run = (t.origin[e.axis] + (e.portal + 0.5) * t.res - e.wall) * e.outward
+    assert run <= lf.flank + 2 * t.res + 1e-6
+    assert abs(e.floor - e.room_floor) <= od.MAX_GRADE * run + 1e-6
+
+
 @pytest.fixture(scope="module", params=CASES, ids=lambda c: f"{c[0]}-{c[1] or 'human'}")
 def built(request):
     seed, race = request.param

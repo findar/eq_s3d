@@ -261,6 +261,10 @@ def attach_rooms(world: World, socket: Socket, fields: Mapping[str, Any],
     if getattr(engine, "stacking", False):
         # Deep enough for the stack to stand by the flank (step 35 task 13).
         depth = od.stack_depth(socket, grid, verticality, kwargs.get("dungeon_race") or "")
+        # As many Levels as the Verticality asks the depth for (step 40 task 1): a descending
+        # engine makes its graph reach them where the rules grew fewer.
+        if getattr(engine, "descend", False):
+            engine.descend_levels = 1 + od.EXTRA_LEVELS.get(verticality or "flat", 0)
     # The Mouth's width and height to width (step 35 task 5): the plan's, else drawn from
     # the seed, the width at the race's scale (``outdoor_dungeon.draw_mouth_width``,
     # ``draw_mouth_ratio``).

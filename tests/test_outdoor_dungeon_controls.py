@@ -98,3 +98,23 @@ def test_server_builds_it_and_the_sidecar_has_the_block(client):
     assert entrance["tunnel_id"] and len(entrance["apron_centre"]) == 3
     assert {"centre", "width", "height"} <= set(entrance["mouth"])
     assert len(block["outdoor_spawn"]) == 3
+
+
+@pytest.mark.parametrize("rooms,seed", [(5, 1), (5, 2), (8, 3), (12, 4)])
+def test_dramatic_reaches_three_levels(rooms, seed):
+    """Step 40 task 1 (P-7-19): Dramatic asks the hill for three Levels, and the rules grow
+    three from the entrance down hardly ever under 12 rooms (5 rooms: 0 of 30 before), so
+    the engine takes a part of the graph hung off one corridor down a Level. Every room
+    kept, the entrance on the top Level, and no corridor between rooms more than one
+    Level apart."""
+    plan = ZonePlan(name="dram", zone_type="outdoor_dungeon", room_count=rooms,
+                    dungeon_theme="fortress", layout="graph", verticality="dramatic",
+                    decor="none").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    levels = spec.layout["levels"]
+    assert len(spec.rooms) == rooms
+    assert sorted(set(levels.values())) == [-2, -1, 0]
+    entrance = next(r.id for r in spec.rooms if r.role == "entrance")
+    assert levels[entrance] == 0
+    for a, b, _rel in spec.layout["edges"]:
+        assert abs(levels[a] - levels[b]) <= 1

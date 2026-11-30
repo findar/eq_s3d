@@ -367,6 +367,9 @@ class GraphEngine:
     facing: int = 0
     entrance_side: float = 0.0
     DESCEND_TRIES = 8
+    # Levels a ``descend`` build asks for (step 40 task 1): the Verticality's, set by the
+    # outdoor dungeon (``stages.attach_rooms``: ``moderate`` two, ``dramatic`` three).
+    descend_levels: int = 2
     # Jitter draws a jittered Envelope build tries for its entrance room to
     # face the way in (``generate``).
     ENTRY_DRAWS = 8
@@ -418,7 +421,7 @@ class GraphEngine:
         # with the same seed, and every move toward the way in again), so the engine keeps
         # what it grew and puts the rng where growing it left it (step 37 task 1).
         gkey = (id(self.rules_for(ctx.build.theme)), weight, self.stacking, self.descend,
-                room_count, ctx.build, ctx.rng.getstate())
+                self.descend_levels, room_count, ctx.build, ctx.rng.getstate())
         kept = self._grown.get(gkey)
         if kept is not None:
             grown, after = kept
@@ -490,6 +493,7 @@ class GraphEngine:
                     if deep == entrance:
                         deep = order[-1]
                     levels[deep] = -1
+                self._deepen(graph, order, entrance, levels)
             heights = {r: sizes[r][2] for r in order}
             level_h = embed.level_height(list(heights.values()))
             storeys = embed.storeys(levels, heights, level_h)
@@ -595,22 +599,77 @@ class GraphEngine:
 
     def _descending(self, rs, room_count: int, ctx: LayoutContext, grown):
         """``grown``, or a graph grown again (``descend``): the first whose
-        Levels go one way from the entrance and number at least two, within
-        ``DESCEND_TRIES`` graphs in all; else the first one-way graph; else
-        the last."""
+        Levels go one way from the entrance and number at least
+        ``descend_levels``, within ``DESCEND_TRIES`` graphs in all; else the
+        first one-way graph with at least two; else the first one-way graph;
+        else the last."""
         from .topology import embed
         from .topology.rewrite import grow
 
-        fallback = None
+        want = max(2, int(self.descend_levels))
+        fallback = two = None
         for k in range(self.DESCEND_TRIES):
             if k:
                 grown = grow(rs, room_count, rng=ctx.rng, context=ctx.build)
             lv = list(embed.assign_levels(grown.graph).values())
             if min(lv) >= 0 or max(lv) <= 0:
-                if min(lv) < max(lv):
+                if max(lv) - min(lv) + 1 >= want:
                     return grown
+                if min(lv) < max(lv):
+                    two = two or grown
                 fallback = fallback or grown
-        return fallback or grown
+        return two or fallback or grown
+
+    def _deepen(self, graph, order: List[str], entrance: Optional[str],
+                levels: Dict[str, int]) -> None:
+        """Give a ``descend`` build's ``levels`` (every room at or below the
+        entrance's) the ``descend_levels`` it asks for, where its graph grew fewer
+        (step 40 task 1): a part of the graph that hangs off the rest by one
+        corridor between two rooms on one Level, with a room on the bottom Level
+        in it, goes down a Level whole, so that corridor becomes a stair and
+        every other keeps its rise. The part holding the rules' ``deep`` room
+        first, the smallest, then the one entered from later in ``order``.
+        Repeated until the Levels are asked for or no part goes. The rules grow
+        three Levels from the entrance down hardly ever under 12 rooms (Dramatic
+        5 rooms: 0 one-way graphs of 40 grown)."""
+        want = max(2, int(self.descend_levels))
+        nbrs: Dict[str, List[str]] = {r: [] for r in order}
+        pairs = []
+        for e in graph.edges():
+            if e.a in nbrs and e.b in nbrs:
+                nbrs[e.a].append(e.b)
+                nbrs[e.b].append(e.a)
+                pairs.append((e.a, e.b))
+        start = entrance if entrance in nbrs else (order[0] if order else None)
+        deep = next((n.id for n in graph.rooms() if n.kind == "deep"), None)
+        rank = {r: k for k, r in enumerate(order)}
+        while start is not None and len(set(levels.values())) < want:
+            bottom = min(levels.values())
+            best = None
+            for a, b in pairs:
+                if levels[a] != levels[b]:
+                    continue
+                seen = {start}
+                queue = [start]
+                while queue:
+                    u = queue.pop()
+                    for v in nbrs[u]:
+                        if v not in seen and {u, v} != {a, b}:
+                            seen.add(v)
+                            queue.append(v)
+                if a in seen and b in seen:
+                    continue                    # on a loop: not one corridor
+                far = [r for r in order if r not in seen]
+                if not any(levels[r] == bottom for r in far):
+                    continue
+                inner = b if a in seen else a
+                key = (deep not in far, len(far), -rank[inner])
+                if best is None or key < best[0]:
+                    best = (key, far)
+            if best is None:
+                return
+            for r in best[1]:
+                levels[r] -= 1
 
     @staticmethod
     def _record(rs, grown, order, idx, edges, graph=None, rooms=None) -> dict:
