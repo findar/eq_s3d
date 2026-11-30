@@ -17,3 +17,4 @@ farmstead's barn is dropped (fit, socket or collision) and fix that cause; fix t
 - Sites are placed after the ground; they must not change terrain or collision.
 
 ## Result
+✔ 01f5902 · 4782 passed (full), 750 (gate) · barns 28/28 and altar stones 6 over seeds 1-100; survey splits 74 -> 0 · not looked at in 3D: task 5

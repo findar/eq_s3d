@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 79c10c6 · 4782 passed (full) · no shortfall on master or now: Dense >= Normal in every purpose, seeds 1-20 summed (table in the commit) · not looked at in 3D: task 5
