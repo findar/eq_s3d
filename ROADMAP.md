@@ -90,7 +90,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | in flight |
 | 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | in flight |
 | 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | in flight |
-| 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | in flight |
+| 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

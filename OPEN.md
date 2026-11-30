@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-51 task 3](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | Look at step 51's water in the preview ([acceptance](docs/acceptance/S-51-preview-water.md)); not looked at in the browser | P-5 |
 | [S-46 task 5](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | Look at step 46's CLI flags, race homes and cave words ([acceptance](docs/acceptance/S-46-cli-planner.md)) | P-1 |
 | [S-45 task 3](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | Look at step 45's map labels and layers ([acceptance](docs/acceptance/S-45-map-labels.md)) | P-4 |
 | [S-39 task 5](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | Look at step 39's walk surface fixes ([acceptance](docs/acceptance/S-39-walk-surface.md)) | P-2 |
