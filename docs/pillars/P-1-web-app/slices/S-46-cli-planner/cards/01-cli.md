@@ -8,12 +8,13 @@ serves the lists from the server), so a new control can't miss the CLI again. Ke
 or say in the commit body why it changes.
 
 ## Done when
-- [ ] A test lists the Controls keys and finds a CLI flag for each; a CLI build and a page build with the same values
+- [x] A test lists the Controls keys and finds a CLI flag for each; a CLI build and a page build with the same values
       give the same spec.
-- [ ] Quick tier.
+- [x] Quick tier.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - `main.py` is a cross-branch hotspot ([AGENTS.md](../../../../../../AGENTS.md), "Parallel agents"): keep the edit small.
 
 ## Result
+✔ 9057610, 16863cb · 4721 passed (full)

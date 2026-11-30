@@ -8,10 +8,11 @@ should get (an outdoor dungeon is a real zone type now; the test predates it), a
 expectation to match, saying why in the commit body. No example dropped.
 
 ## Done when
-- [ ] `test_cave_words_mean_dungeon` passes 3 runs at `--hypothesis-profile thorough`.
-- [ ] Quick tier.
+- [x] `test_cave_words_mean_dungeon` passes 3 runs at `--hypothesis-profile thorough`.
+- [x] Quick tier.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 96c1f54 · thorough 3/3 passed; 4721 passed (full)
