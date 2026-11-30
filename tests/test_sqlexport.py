@@ -21,10 +21,15 @@ from generators.sqlexport import (
     UNDERWORLD_MARGIN, ZONE_COLUMNS, ZONE_ROW_COLUMNS, ZONE_ROW_PATH, SqlExportError,
     export_sql, zone_row_values,
 )
+from ai.schema import VALID_DUNGEON_THEMES
+from generators import doors as doors_mod
+from generators.doors import LEAVES, MAX_SINK, load_catalogue
 from generators.zone_types import DEFINED_ZONE_TYPES
+from scripts.door_survey import HINGE_SLACK
 from generators.zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
 
 SHORT = "arena"
+CATALOGUE = load_catalogue()
 OTHERS = ("freporte", "qeynos")
 ZONE_IDS = {"arena": 77, "freporte": 10, "qeynos": 1}
 MIN_Z = -12.0
@@ -157,13 +162,19 @@ def test_apply_once_and_twice_without_spawn_cleanup(times):
     assert con.execute("SELECT COUNT(*) FROM zone").fetchone()[0] == 6
 
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
-    assert len(doors) == 2                                  # one per Gate, only ours
-    assert [d["doorid"] for d in doors] == [1, 2]          # by tier
-    assert {d["name"] for d in doors} == {"OBJ_BBDOOR1"}
+    # Only ours, by tier: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf, corr_1's 30 x 50
+    # (taller than BBDOOR1 is for its width, no theme) a door of two TAKDOOR700 leaves.
+    assert len(doors) == 3
+    assert [d["doorid"] for d in doors] == [1, 2, 3]
+    assert [d["name"] for d in doors] == ["OBJ_BBDOOR1", "OBJ_TAKDOOR700", "OBJ_TAKDOOR700"]
     assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE,
+                                             KEYITEM_PLACEHOLDER_BASE + 1,
                                              KEYITEM_PLACEHOLDER_BASE + 1]
     assert all(d["lockpick"] == LOCKPICK_UNPICKABLE for d in doors)
-    assert [d["pos_z"] for d in doors] == [0.0, 0.0]          # each at its doorway's floor
+    # Each door's top meets its doorway's top (both floors 0, both doorways 50 tall).
+    for d in doors:
+        m = CATALOGUE[d["name"][4:]]
+        assert d["pos_z"] + m["height"] * d["size"] / 100 == pytest.approx(50.0, abs=1e-3)
     assert len(_dump(con, "doors", "zone=? AND version=1", (SHORT,))) == 3
 
     assert _others(con) == before_others
@@ -188,22 +199,41 @@ def test_spawn_cleanup_empties_only_the_targets_spawns(times):
     assert _dump(con, "grid", "zoneid=77") == []
     assert _dump(con, "grid_entries", "zoneid=77") == []
     assert _others(con) == before_others
-    assert len(_dump(con, "doors", "zone=? AND version=0", (SHORT,))) == 2
+    assert len(_dump(con, "doors", "zone=? AND version=0", (SHORT,))) == 3
 
 
-def _slab(d, door_width=10.0):
+def _slab(d, door_width=None):
     """A door row's hinge and far end in plan. The hinge is at the row's position; turned by
     -heading (EQ: clockwise, 512 a turn, task 4's convention, unverified in the client) the
-    slab's far end (local -y, door width x scale) lands on the opposite jamb."""
-    reach = door_width * d["size"] / 100.0
-    a = -d["heading"] * 2 * math.pi / 512.0           # local (0, -reach) turned by a
+    model's latch (local -y after its catalogue ``turn``, its width x scale) lands on the far
+    end. ``door_width``: an explicit model's width (turn 0) instead of the catalogue's."""
+    m = CATALOGUE.get(d["name"][4:]) if door_width is None else None
+    width = door_width if m is None else m["width"]
+    turn = 0 if m is None else m["turn"]
+    reach = width * d["size"] / 100.0
+    a = -(d["heading"] - turn) * 2 * math.pi / 512.0   # local (0, -reach) turned by a
     near = (d["pos_x"], d["pos_y"])
     return near, (d["pos_x"] + reach * math.sin(a), d["pos_y"] - reach * math.cos(a))
 
 
-def test_doors_span_the_doorway_from_one_jamb():
+def _band(d, normal):
+    """The interval a door row's slab covers along ``normal`` (a unit plan vector): the
+    model's thickness (its +x after ``turn``) at its scale, turned into the world."""
+    m = CATALOGUE[d["name"][4:]]
+    s = d["size"] / 100.0
+    a = -(d["heading"] - m["turn"]) * 2 * math.pi / 512.0
+    ax = (math.cos(a), math.sin(a))                  # the model's +x after its turn
+    k = ax[0] * normal[0] + ax[1] * normal[1]
+    base = d["pos_x"] * normal[0] + d["pos_y"] * normal[1]
+    ends = sorted((base + k * m["thickness"][0] * s, base + k * m["thickness"][1] * s))
+    return tuple(round(e, 6) for e in ends)
+
+
+def test_an_explicit_model_spans_the_doorway_from_one_jamb():
+    """``door_model`` and ``door_width`` (one leaf, on the floor): the export before step 55."""
     con = _db()
-    _apply(con, export_sql(_spec(), SHORT, bounds_min_z=MIN_Z))
+    _apply(con, export_sql(_spec(), SHORT, bounds_min_z=MIN_Z, door_model="OBJ_BBDOOR1",
+                           door_width=10.0))
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
     # Both locks sit midway, so each door takes the from end's doorway: corr_0 leaves room a
     # through its E wall (x 100, along X, width 50); corr_1 leaves b through its N wall
@@ -213,21 +243,80 @@ def test_doors_span_the_doorway_from_one_jamb():
         assert d["heading"] == heading
         assert d["size"] == round(100 * width / 10.0)
         assert (d["opentype"], d["incline"]) == (0, 0)
-        near, far = _slab(d)
+        near, far = _slab(d, 10.0)
         mid = ((near[0] + far[0]) / 2, (near[1] + far[1]) / 2)
         assert mid == pytest.approx((mx, my))
         assert math.dist(near, far) == pytest.approx(width)
+        assert d["pos_z"] == 0.0
     # A lock nearer the far end moves the door there, onto that doorway's own floor.
     spec = _spec()
     spec.gates[0].lock_y = 280                        # gate_1, on corr_1 near room c
-    _apply(con, export_sql(spec, SHORT, bounds_min_z=MIN_Z))
+    _apply(con, export_sql(spec, SHORT, bounds_min_z=MIN_Z, door_model="OBJ_BBDOOR1",
+                           door_width=10.0))
     d = _dump(con, "doors", "zone=? AND version=0 AND doorid=2", (SHORT,))[0]
-    near, far = _slab(d)
+    near, far = _slab(d, 10.0)
     assert ((near[0] + far[0]) / 2, near[1], far[1]) == pytest.approx((400, 300, 300))
     assert d["pos_z"] == 20.0
     # A wider door model makes a smaller scale.
     sql = export_sql(_spec(), SHORT, bounds_min_z=MIN_Z, door_width=25.0, door_model="OBJ_X")
     assert "'OBJ_X'" in sql and ", 200, " in sql            # 100 * 50 / 25
+
+
+#: The SQL writes positions to 3 decimals.
+EPS = 1e-3
+
+
+def _fills(leaves, along_x, plane, c0, c1, floor, height):
+    """A door's leaves (its rows) fill the doorway: a catalogue model, its leaves together
+    jamb to jamb on the wall's line (one leaf from a jamb to the other, two from each jamb
+    to the middle) within half a ``size`` step, standing in one slab, the top at the
+    doorway's top and the foot at or under its floor, at most ``MAX_SINK`` of it sunk.
+    Returns what failed, or ''."""
+    if len({d["name"] for d in leaves}) != 1 or len({d["size"] for d in leaves}) != 1:
+        return "leaves differ"
+    m = CATALOGUE.get(leaves[0]["name"][4:])
+    if m is None or len(leaves) not in LEAVES:
+        return "not a catalogue door"
+    s = leaves[0]["size"] / 100.0
+    slack = len(leaves) * m["width"] * 0.005 + 1e-6       # half a size step of the span
+    width, mid = c1 - c0, (c0 + c1) / 2
+    ends = {"one": [(c1, c0)], "two": [(c1, mid), (c0, mid)]}["one" if len(leaves) == 1 else "two"]
+    normal = (1.0, 0.0) if along_x else (0.0, 1.0)
+    bands = []
+    for d, (want_near, want_far) in zip(leaves, ends):
+        near, far = _slab(d)
+        n_near, n_far = (near[1], far[1]) if along_x else (near[0], far[0])
+        if abs(n_near - want_near) > EPS or abs(n_far - want_far) > slack + EPS:
+            return f"leaf spans {n_near:.3f}..{n_far:.3f}, not {want_near:.3f}..{want_far:.3f}"
+        if abs((far[0] if along_x else far[1]) - (near[0] if along_x else near[1])) > EPS:
+            return "leaf not along the wall"
+        bands.append(_band(d, normal))
+        top = d["pos_z"] + m["height"] * s
+        foot = d["pos_z"] + m["z0"] * s
+        if abs(top - (floor + height)) > EPS:
+            return f"top {top:.3f}, doorway top {floor + height:.3f}"
+        tall = (m["height"] - m["z0"]) * s
+        if foot > floor + EPS or floor - foot > MAX_SINK * tall + EPS:
+            return f"foot {foot:.3f} vs floor {floor:.3f}"
+    band = bands[0]
+    if any(abs(x - y) > 2 * EPS for other in bands for x, y in zip(other, band)):
+        return f"leaves stand in different slabs {bands}"
+    hinge = HINGE_SLACK * m["width"] * s + EPS            # the survey's hinge allowance
+    if not band[0] - hinge <= plane <= band[1] + hinge:
+        return f"slab {band} off the wall plane {plane}"
+    return ""
+
+
+def test_picked_doors_fill_their_doorways():
+    """Step 55: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf; corr_1's 30 x 50 one, no
+    theme, a door of two TAKDOOR700 leaves meeting in the middle."""
+    con = _db()
+    _apply(con, export_sql(_spec(), SHORT, bounds_min_z=MIN_Z))
+    doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
+    assert [len(g) for g in (doors[:1], doors[1:])] == [1, 2]
+    assert _fills(doors[:1], True, 100, -25, 25, 0.0, 50.0) == ""
+    assert _fills(doors[1:], False, 100, 385, 415, 0.0, 50.0) == ""
+    assert [d["heading"] for d in doors] == [0.0, (128 + 384) % 512, (128 + 384 + 256) % 512]
 
 
 def test_no_gates_gets_the_delete_and_no_inserts():
@@ -353,38 +442,52 @@ def _doorways(spec):
     return out
 
 
-def test_doors_stand_in_their_corridors_doorways_on_40_dungeons():
+#: The export sample's themes and races (step 55): every dungeon theme, and races that size
+#: the doorways from goblin to giant, one of each per seed in turn.
+SWEEP_THEMES = tuple(VALID_DUNGEON_THEMES)
+SWEEP_RACES = ("", "goblin", "troll", "giant", "ogre")
+
+
+def test_doors_fill_their_corridors_doorways_on_40_dungeons():
+    """Amendment A3 and step 55 (S-55-Req-1): each Gate's door rows stand in the doorway the
+    geometry cut for its corridor and fill it (:func:`_fills`) with a catalogue model, of
+    the zone's theme wherever one fits it."""
     from generators.layout import LayoutGenerator
 
-    placed = 0
+    placed, themed = 0, 0
     for seed in SWEEP_SEEDS:
+        theme = SWEEP_THEMES[seed % len(SWEEP_THEMES)]
+        race = SWEEP_RACES[seed % len(SWEEP_RACES)]
         spec = LayoutGenerator(zone_type="dungeon", seed=seed).generate(
-            "sweep", room_count=12, locks=3)
+            "sweep", room_count=12, locks=3, dungeon_theme=theme, dungeon_race=race)
         sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
         con = _db()
         _apply(con, sql)
         doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
         gates = sorted(spec.gates, key=lambda g: (g.tier, g.id))
-        assert len(doors) == len(gates) == 3, seed
+        assert len(gates) == 3, seed
         corridors = {c.id: c for c in spec.corridors}
         doorways = _doorways(spec)
-        for d, g in zip(doors, gates):
+        by_tier = {}
+        for d in doors:                                  # a Gate's leaves share its key
+            by_tier.setdefault(d["keyitem"], []).append(d)
+        assert [k - KEYITEM_PLACEHOLDER_BASE for k in by_tier] == [g.tier for g in gates], seed
+        for g, leaves in zip(gates, by_tier.values()):
             cor = corridors[g.corridor_id]
-            near, far = _slab(d)
-            along_x = d["heading"] == 0.0
-            plane = near[0] if along_x else near[1]
-            span = sorted((near[1], far[1]) if along_x else (near[0], far[0]))
-            assert abs((far[0] if along_x else far[1]) - plane) < 1e-6, seed
-            hits = [w for w in doorways
-                    if w[0] in (cor.from_room, cor.to_room) and w[1] == along_x
-                    and abs(w[2] - plane) <= 1.0                         # on the doorway's line
-                    and abs(w[3] - span[0]) <= 1.0 and abs(w[4] - span[1]) <= 1.0   # jamb to jamb
-                    and abs(w[5] - d["pos_z"]) <= 0.01]                 # on its floor
-            assert hits, (seed, g.id, d)
+            near, _far = _slab(leaves[0])
+            m = CATALOGUE[leaves[0]["name"][4:]]
+            along_x = (leaves[0]["heading"] - m["turn"]) % 512 == 0.0
+            fails = {w: _fills(leaves, *w[1:], cor.height) for w in doorways
+                     if w[0] in (cor.from_room, cor.to_room) and w[1] == along_x}
+            assert "" in fails.values(), (seed, g.id, leaves, fails)
+            themed += theme in m["themes"]
             placed += 1
+        assert {d["name"] for d in doors} == {doors_mod.model_name(p.key)
+                                              for p in doors_mod.picks_for(spec).values()}
         # The Gates' locks are still where the layout put them, for the map and the sidecar.
         for g in gates:
             cor = corridors[g.corridor_id]
             assert (g.lock_x, g.lock_y) == ((cor.from_x + cor.to_x) / 2,
                                             (cor.from_y + cor.to_y) / 2)
     assert placed == 3 * len(SWEEP_SEEDS)
+    assert themed == placed                       # every theme has a stock door that fits

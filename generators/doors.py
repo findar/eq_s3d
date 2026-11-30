@@ -1,78 +1,233 @@
 """
 generators/doors.py
 -------------------
-The Door model a build with Gates packs (export spec task 5, Requirements 3.3, 5).
+The Door models a build with Gates packs (export spec task 5, Requirements 3.3, 5), and which
+one each Gate's doorway takes (step 55, S-55-Req-1).
 
 A Gate is a door at run time: an EQEmu ``doors`` row the SQL export writes (task 4), never
 geometry or a ZON object (docs/LESSONS.md "Design calls"). The row names a model the client
-must already hold for the zone, and no door model is global (archive decision 8), so a build
-with Gates carries its own: ``BBDOOR1``, the classic plain door from ``ecommons_obj.s3d``,
-imported from the install at build time through the decor importer
-(:class:`generators.decor.stock.Importer`), exactly as a Prop's stock model is. It packs as
-``obj_bbdoor1.mod`` (the stock ``OBJ_`` convention) plus its one texture, and is listed in the
-ZON's model table with no object placed; the doors rows name it :data:`DOOR_MODEL`.
+must already hold for the zone, and no door model is global (S-17 archive decision 8), so a
+build with Gates carries the ones its rows name, imported from the install at build time
+through the decor importer (:class:`generators.decor.stock.Importer`), exactly as a Prop's
+stock model is. Each packs as ``obj_<name>.mod`` (the stock ``OBJ_`` convention) plus its
+textures, and is listed in the ZON's model table with no object placed; a row names it
+``OBJ_<NAME>`` (:func:`model_name`).
 
-The model is a slab 1 x 10 x 10.05 units (x thick, y wide, z tall) hinged at its origin
-(x -1..0, y -10..0). A doors row's ``size`` is 100 per unit of scale (decision 9), so the SQL
-scales it to a corridor of width ``w`` with ``size = round(100 * w / DOOR_WIDTH)``.
+**Which model** (:func:`pick`). The models are the stock door catalogue
+(``rules/doors/catalogue.json``, ``scripts/door_survey.py``): stock swinging doors, each
+measured in one frame, hinged at its origin with its latch on local ``-y`` after ``turn``.
+A doors row's ``size`` is 100 per unit of scale (S-17 decision 9) and scales all three axes,
+so a door fills its doorway jamb to jamb at one scale and its height follows. A doorway
+``width`` x ``height`` takes one leaf, or two mirrored leaves meeting in the middle, scaled to
+span it; its top meets the doorway's top and whatever is taller sinks below the floor
+(placed, not cut), at most :data:`MAX_SINK` of the door's height. Of the zone's theme's models
+the one that fits with the least sunk is picked (then one leaf, then the one stock uses
+most); with none that fits, ``BBDOOR1`` (:data:`DOOR_KEY`, the fallback); with that not
+fitting either, the best of every theme.
 
-**No install** (``EQ_PATH`` unset or missing): the build skips the Door model with the
+**No install** (``EQ_PATH`` unset or missing): the build skips the Door models with the
 warning :data:`NO_INSTALL`, as Decor does, and is otherwise the same build. Its bytes are
-then those of the build before this task. Nothing from the install is ever committed.
+then those of the build before task 5. Nothing from the install is ever committed.
 """
 
 from __future__ import annotations
 
+import json
+import math
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
-from typing import Callable, Dict, Optional
+from typing import Callable, Dict, List, Mapping, Optional, Tuple
 
 from core.ter import TerFile
 
-#: The catalogue key of the Door model (archive decision 8).
+ROOT = Path(__file__).resolve().parents[1]
+#: The stock door catalogue (step 55 task 1).
+CATALOGUE = ROOT / "rules" / "doors" / "catalogue.json"
+
+#: The fallback Door model's catalogue key (S-17 archive decision 8).
 DOOR_KEY = "BBDOOR1"
-#: The packed file name, and the ZON model table entry.
+#: Its packed file name, and the ZON model table entry.
 DOOR_FILE = "obj_bbdoor1.mod"
-#: The name a ``doors`` row writes: the ``.mod`` file name without ``.MOD``, upper-cased.
+#: The name a ``doors`` row writes for it: the ``.mod`` file name without ``.MOD``, upper-cased.
 DOOR_MODEL = "OBJ_BBDOOR1"
-#: The model's width in units (its y extent, hinge to latch) at ``size`` 100.
+#: Its width in units (its y extent, hinge to latch) at ``size`` 100.
 DOOR_WIDTH = 10.0
 #: Its height in units (z extent) at ``size`` 100.
 DOOR_HEIGHT = 10.05
 #: Its thickness in units (x extent).
 DOOR_THICKNESS = 1.0
 
-#: The warning a build with Gates gives when it has no install to copy the Door model from.
+#: At most this share of a door's height may sink below its doorway's floor. A door scaled to
+#: its doorway's width is taller than the doorway when the model is taller for its width than
+#: the doorway (generated doorways are 0.83 as tall as wide; stock doors 1.0 and up), and the
+#: excess goes under the floor, out of sight, so the door stands floor to lintel. A quarter
+#: keeps the model's middle, where stock doors carry their handle and bands, in view.
+MAX_SINK = 0.25
+#: A door's leaves: one, or two meeting in the middle (the second turned a half-turn).
+LEAVES = (1, 2)
+#: A half-turn in EQ heading units (512 a circle).
+HALF_TURN = 256
+
+#: The warning a build with Gates gives when it has no install to copy the Door models from.
 NO_INSTALL = "doors_none:no_install (EQ_PATH unset or missing), built with no Door model"
 #: The warning prefix when the install holds no importable Door model.
 NOT_IMPORTABLE = "doors_none:not_importable"
 
 
+@lru_cache(maxsize=None)
+def _catalogue_file(path: str) -> Mapping[str, dict]:
+    return json.loads(Path(path).read_text(encoding="utf-8"))["models"]
+
+
+def load_catalogue(path: Path = CATALOGUE) -> Mapping[str, dict]:
+    """The stock door catalogue's models, by key (read once)."""
+    return _catalogue_file(str(path))
+
+
+def model_file(key: str, catalogue: Optional[Mapping[str, dict]] = None) -> str:
+    """The packed file name of a door model: ``obj_<name>.mod``."""
+    cat = catalogue if catalogue is not None else load_catalogue()
+    name = cat[key]["name"] if key in cat else key
+    return f"obj_{name.lower()}.mod"
+
+
+def model_name(key: str, catalogue: Optional[Mapping[str, dict]] = None) -> str:
+    """The name a ``doors`` row writes: the packed file name without ``.mod``, upper-cased."""
+    return model_file(key, catalogue)[:-4].upper()
+
+
+@dataclass(frozen=True)
+class Pick:
+    """A doorway's door: the model, its leaves, their ``size``, and how to stand them.
+
+    ``turn`` (EQ heading units) turns the model so its latch lies on local ``-y``;
+    ``thickness`` is its ``x`` interval after the turn and ``top``/``bottom`` its ``z``
+    extent, all at ``size`` 100. ``sink`` is how far the door goes below the doorway's floor
+    (units, at its size); ``fit`` is the door's height over the doorway's (1 or more)."""
+    key: str
+    model: str
+    leaves: int
+    size: int
+    turn: int = 0
+    thickness: Tuple[float, float] = (-DOOR_THICKNESS, 0.0)
+    top: float = DOOR_HEIGHT
+    bottom: float = 0.0
+    sink: float = 0.0
+    fit: float = 1.0
+
+    @property
+    def scale(self) -> float:
+        return self.size / 100.0
+
+
+def _fit(key: str, m: Mapping, width: float, height: float, leaves: int,
+         catalogue: Mapping[str, dict]) -> Optional[Pick]:
+    """Model ``m`` as ``leaves`` leaves spanning a ``width`` x ``height`` doorway, or None
+    when it doesn't fit (shorter than the doorway, or more than :data:`MAX_SINK` sunk)."""
+    size = int(round(100.0 * width / leaves / m["width"]))
+    if size < 1 or size > 65535:                   # doors.size is a uint16_t
+        return None
+    s = size / 100.0
+    tall = (m["height"] - m["z0"]) * s
+    if tall < height:
+        return None
+    sink = tall - height
+    if sink > MAX_SINK * tall:
+        return None
+    return Pick(key, model_name(key, catalogue), leaves, size, int(m["turn"]),
+                (float(m["thickness"][0]), float(m["thickness"][1])),
+                float(m["height"]), float(m["z0"]), sink, tall / height)
+
+
+def _best(keys, width: float, height: float, catalogue) -> Optional[Pick]:
+    picks = []
+    for k in keys:
+        for n in LEAVES:
+            p = _fit(k, catalogue[k], width, height, n, catalogue)
+            if p is not None:
+                picks.append(p)
+    if not picks:
+        return None
+    return min(picks, key=lambda p: (round(p.fit, 6), p.leaves, -catalogue[p.key]["rows"],
+                                     p.key))
+
+
+def pick(width: float, height: float, theme: str = "",
+         catalogue: Optional[Mapping[str, dict]] = None) -> Pick:
+    """The door for a ``width`` x ``height`` doorway in a zone of dungeon theme ``theme``:
+    the theme's best fit, else ``BBDOOR1`` if it fits, else the best fit of any theme, else
+    ``BBDOOR1`` (one leaf, unfitted: only for a doorway no stock door fits)."""
+    cat = catalogue if catalogue is not None else load_catalogue()
+    themed = sorted(k for k, m in cat.items() if theme and theme in m["themes"])
+    return (_best(themed, width, height, cat)
+            or _best([DOOR_KEY], width, height, cat)
+            or _best(sorted(cat), width, height, cat)
+            or _unfitted(width, height, cat))
+
+
+def _unfitted(width: float, height: float, cat: Mapping[str, dict]) -> Pick:
+    m = cat[DOOR_KEY]
+    size = min(max(int(round(100.0 * width / m["width"])), 1), 65535)
+    tall = (m["height"] - m["z0"]) * size / 100.0
+    return Pick(DOOR_KEY, model_name(DOOR_KEY, cat), 1, size, int(m["turn"]),
+                (float(m["thickness"][0]), float(m["thickness"][1])),
+                float(m["height"]), float(m["z0"]), max(0.0, tall - height),
+                tall / height if height > 0 else math.inf)
+
+
+def picks_for(spec, catalogue: Optional[Mapping[str, dict]] = None) -> Dict[str, Pick]:
+    """Each Gate's door, by Gate id: its corridor's doorway (the corridor's width and
+    height) in the zone's dungeon theme. Gates naming a corridor the spec lacks, or one
+    with no finite positive size, get none (the SQL export refuses them by name)."""
+    cors = {c.id: c for c in spec.corridors}
+    out: Dict[str, Pick] = {}
+    for g in spec.gates:
+        cor = cors.get(g.corridor_id)
+        if cor is None:
+            continue
+        try:
+            w, h = float(cor.width), float(cor.height)
+        except (TypeError, ValueError):
+            continue
+        if not (math.isfinite(w) and math.isfinite(h)) or w <= 0 or h <= 0:
+            continue
+        out[g.id] = pick(w, h, spec.dungeon_theme, catalogue)
+    return out
+
+
 @dataclass
 class DoorModel:
-    """The packed Door model: its ``.mod`` (named :data:`DOOR_FILE`) and its textures."""
+    """A packed Door model: its ``.mod`` (named ``model_file``) and its textures."""
     model: TerFile
     textures: Dict[str, bytes] = field(default_factory=dict)
 
     @property
     def model_file(self) -> str:
-        return DOOR_FILE
+        return self.model.name
 
 
-def door_model(eq_path: Path | str, importer=None) -> DoorModel:
-    """The Door model imported from the install at ``eq_path`` (``importer``: an existing
-    :class:`~generators.decor.stock.Importer` to share its cache). Raises
+@dataclass
+class DoorModels:
+    """The Door models a build packs: one per model its doors rows name, by file name."""
+    models: List[DoorModel] = field(default_factory=list)
+
+
+def door_model(eq_path: Path | str, importer=None, key: str = DOOR_KEY) -> DoorModel:
+    """The Door model ``key`` (default ``BBDOOR1``) imported from the install at ``eq_path``
+    (``importer``: an existing :class:`~generators.decor.stock.Importer` to share its cache;
+    a door catalogue key is the prop catalogue's key). Raises
     :class:`~generators.decor.stock.NotImportable` when the install can't give it."""
     from generators.decor.stock import Importer, _renamed
 
-    stock = (importer or Importer(eq_path)).get(DOOR_KEY)
-    return DoorModel(_renamed(stock.ter, DOOR_FILE), dict(stock.textures))
+    stock = (importer or Importer(eq_path)).get(key)
+    return DoorModel(_renamed(stock.ter, model_file(key)), dict(stock.textures))
 
 
 def doors_for(spec, warnings: list, eq_path=None,
-              importer_for: Optional[Callable] = None) -> Optional[DoorModel]:
-    """The Door model for a build, or ``None``: when the spec has no Gates (the build is
-    unchanged), or with a warning when there is no install or it can't give the model.
+              importer_for: Optional[Callable] = None) -> Optional[DoorModels]:
+    """The Door models for a build, or ``None``: when the spec has no Gates (the build is
+    unchanged), or with a warning when there is no install or it can't give a model.
     ``importer_for(eq_path)`` returns the importer to use (the builder's shared one)."""
     if not spec.gates:
         return None
@@ -82,8 +237,11 @@ def doors_for(spec, warnings: list, eq_path=None,
     if eq is None:
         warnings.append(NO_INSTALL)
         return None
+    importer = importer_for(eq) if importer_for else None
+    keys = sorted({p.key for p in picks_for(spec).values()})
     try:
-        return door_model(eq, importer_for(eq) if importer_for else None)
+        models = [door_model(eq, importer, k) for k in keys]
     except NotImportable as e:
         warnings.append(f"{NOT_IMPORTABLE} ({e}), built with no Door model")
         return None
+    return DoorModels(sorted(models, key=lambda d: d.model_file))

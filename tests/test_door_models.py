@@ -1,10 +1,12 @@
 """
 tests/test_door_models.py
 -------------------------
-Door models in builds with Gates (export spec task 5; Requirements 3.3, 5).
+Door models in builds with Gates (export spec task 5; Requirements 3.3, 5; step 55).
 
-- A build with Gates packs the Door model (``obj_bbdoor1.mod`` and its texture), lists it
-  in the ZON's models and places no object of it; the TER is the build's own either way.
+- Each Gate's doorway takes the stock door of the zone's theme that fits it best
+  (``doors.pick``), ``BBDOOR1`` the fallback.
+- A build with Gates packs those Door models (``obj_<name>.mod`` and their textures), lists
+  them in the ZON's models and places no object of them; the TER is the build's own either way.
 - A build with no Gates gets no Door model (its bytes are the goldens' in
   ``tests/test_layout_engine.py``).
 - With no install a build with Gates skips the Door model with a warning, and its bytes are
@@ -63,6 +65,27 @@ def test_the_names_the_sql_writes():
     assert doors.DOOR_MODEL == "OBJ_BBDOOR1"
     assert doors.DOOR_FILE.upper() == doors.DOOR_MODEL + ".MOD"
     assert doors.DOOR_WIDTH == 10.0
+    assert doors.model_file(doors.DOOR_KEY) == doors.DOOR_FILE
+    for key in doors.load_catalogue():
+        assert doors.model_file(key).upper() == doors.model_name(key) + ".MOD"
+
+
+def test_a_doorway_takes_its_themes_closest_fit():
+    """Step 55 (S-55-Req-1): of the theme's stock doors, the one whose height comes closest
+    to the doorway's once it spans the width (one leaf or two); none of the theme fitting,
+    BBDOOR1; BBDOOR1 not fitting, the closest of any theme."""
+    cat = doors.load_catalogue()
+    p = doors.pick(18.0, 15.0, "tomb")
+    assert "tomb" in cat[p.key]["themes"] and 1.0 <= p.fit <= 1 / (1 - doors.MAX_SINK)
+    for key, m in cat.items():                     # nothing of the theme fits better
+        for n in doors.LEAVES:
+            q = doors._fit(key, m, 18.0, 15.0, n, cat)
+            if q is not None and "tomb" in m["themes"]:
+                assert round(q.fit, 6) >= round(p.fit, 6)
+    assert doors.pick(50.0, 50.0).key == doors.DOOR_KEY          # no theme: the fallback
+    tall = doors.pick(30.0, 50.0)                                 # BBDOOR1 is too squat
+    assert tall.key != doors.DOOR_KEY and tall.fit >= 1.0 and tall.leaves == 2
+    assert doors.pick(30.0, 50.0, "no_such_theme") == tall
 
 
 def test_no_gates_no_door_and_no_warning():
@@ -118,13 +141,17 @@ def test_a_build_with_gates_packs_the_door_unplaced(tmp_path, monkeypatch):
     assert not any(w.startswith("doors_none") for w in result.warnings)
     arc = PfsArchive.from_file(result.eqg_path)
     names = {n.lower() for n in arc.list_files()}
-    door = doors.door_model(EQ)
-    assert doors.DOOR_FILE in names
-    assert set(door.textures) <= names
+    keys = sorted({p.key for p in doors.picks_for(spec).values()})
+    files = [doors.model_file(k) for k in keys]
+    assert keys and doors.DOOR_KEY not in keys        # the temple's own door (step 55)
+    for k in keys:
+        door = doors.door_model(EQ, key=k)
+        assert door.model_file in names
+        assert set(door.textures) <= names
     zon = _zon(arc)
-    assert zon.models[-1] == doors.DOOR_FILE
-    door_id = len(zon.models) - 1
-    assert all(o.model_id != door_id for o in zon.objects)
+    assert zon.models[-len(files):] == sorted(files)
+    door_ids = set(range(len(zon.models) - len(files), len(zon.models)))
+    assert all(o.model_id not in door_ids for o in zon.objects)
 
     assert check_eqg(result.eqg_path, spec, sidecar_path=result.sidecar_path).passed
     rep = validate(result.eqg_path, spec=spec, check_corridors=True)
@@ -136,5 +163,5 @@ def test_a_build_with_gates_packs_the_door_unplaced(tmp_path, monkeypatch):
     ter = "ter_door.ter"
     assert arc.get(ter) == plain_arc.get(ter)
     plain_zon = _zon(plain_arc)
-    assert zon.models[:-1] == plain_zon.models
+    assert zon.models[:-len(files)] == plain_zon.models
     assert zon.objects == plain_zon.objects
