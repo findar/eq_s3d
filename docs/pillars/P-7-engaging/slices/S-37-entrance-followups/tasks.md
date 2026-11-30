@@ -29,11 +29,11 @@ lists it in `Depends`.
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/S-37-entrance-followups.md, its row in docs/acceptance/README.md
 
-- [ ] 5. HUMAN: look
+- [x] 5. HUMAN: look
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Depends: 4
 
-- [ ] 6. Close step 37
+- [x] 6. Close step 37
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 5 · Where: MAIN checkout
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (P-7, P-9 PLAN, DESIGN and OPEN), this slice

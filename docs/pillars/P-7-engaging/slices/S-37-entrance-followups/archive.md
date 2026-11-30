@@ -4,6 +4,11 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The Tunnel retry plans in bounded time: an Envelope draw whose rooms miss the Envelope is rejected before its corridors, and the retry plans the tries that reach nearer the way in first (giant 30 rng 10: 77.8 to 9.3 s planning) | `89694a3`, `43eb9a3` |
+| 2 | A scarp host whose plan took a Mouth is laid out short of its move, up to 3 times, so its Tunnel climbs to the face's foot and the way in is a cliff opening (`_cliff_shortfall`); scarp Mouths 18 to 1 over the measured plans | `b5e510b` |
+| 3 | Gate, bands and time at the base's or better; 15 of 710 sweep zones keep a nearer try (decision 5) | `4b850bf` |
+| 4 | [Acceptance section](../../../../acceptance/S-37-entrance-followups.md), rewritten 2026-11-29 as one-click cases | `38cc133`, `f6ccee5` |
+| 5 | The user's look: "37 passes too" (2026-11-29) | — |
 
 ## Decisions
 

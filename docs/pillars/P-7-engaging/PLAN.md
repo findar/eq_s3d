@@ -69,7 +69,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 32 | [`zone-generator-races-followups`](slices/S-32-races-followups/tasks.md) | done 2026-11-28 | 16 | Breach rate, map returns, same seed same build |
 | 35 | [`zone-generator-outdoor-area`](slices/S-35-outdoor-area/tasks.md) | done 2026-11-28 | 71 | The area first: extent from the Size, lava by theme, a host sized to its dungeon, a wide Mouth and a cliff opening, the dungeon laid toward its way in |
 | 36 | [`S-36-area-followups`](slices/S-36-area-followups/tasks.md) | done 2026-11-29 | 16 | The scarp at the dungeon's reach, tall cliff openings, a stranded area redrawn ([P-7-39](OPEN.md#p-7-39), [P-7-40](OPEN.md#p-7-40), [P-9-18](../P-9-engineering/OPEN.md#p-9-18)) |
-| 37 | [`S-37-entrance-followups`](slices/S-37-entrance-followups/tasks.md) | in progress | — | The Tunnel retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](../P-9-engineering/OPEN.md#p-9-21), [P-7-45](OPEN.md#p-7-45)) |
+| 37 | [`S-37-entrance-followups`](slices/S-37-entrance-followups/tasks.md) | done 2026-11-29 | 10 | The Tunnel retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](../P-9-engineering/OPEN.md#p-9-21), [P-7-45](OPEN.md#p-7-45)) |
 | 40 | [`S-40-levels`](slices/S-40-levels/tasks.md) | in progress | — | Dramatic reaching three Levels, the layout moving across to meet the scarp face ([P-7-19](OPEN.md#p-7-19), [P-7-46](OPEN.md#p-7-46)) |
 | 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | in progress | — | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
 

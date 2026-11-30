@@ -12,8 +12,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Step 37, [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the Tunnel
-  retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21), [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45)). Tasks 1-4 done; waiting on the user's look (task 5).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
@@ -76,7 +74,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 35 | [outdoor area](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | P-7 | done 2026-11-28 |
 | — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
 | 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | done 2026-11-29 |
-| 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | in flight |
+| 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | done 2026-11-29 |
 | 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
 | 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | in flight |
 | 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | in flight |
@@ -95,6 +93,7 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-37 entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md) | The Tunnel retry in bounded time (nearer tries first, missed Envelope draws rejected early: 78 to 9 s), a scarp host's Mouth laid out short of its move so giant scarp hosts take cliff openings | `89d9c44` (10 commits) |
 | [S-36 area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md) | The scarp at the hill's reach, giant and dragon faces tall enough for a cliff opening (none under 0.48 of its width), a Tunnel past the bar retrying the next layout, an unpinned generate redrawing a stranded area | `50f223c` (16 commits) |
 | [S-41 web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md) | The banner keyed on the source and dismissable, the Controls beside the view with lists from the server and an Element select, plain District names, "bare" plans no decor, and links that fill the Controls and generate | `077a1be` (8 commits) |
 | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | The docs by pillar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), nine pillars, [`OPEN.md`](OPEN.md); every step spec a slice under its pillar; this one-page roadmap; [`docs/acceptance/`](docs/acceptance/README.md) per slice; [`AGENTS.md`](AGENTS.md) and [`docs/LESSONS.md`](docs/LESSONS.md); `task_status.py --check`, [`scripts/heavy.py`](scripts/heavy.py), [`scripts/check_links.py`](scripts/check_links.py); no `.kiro/` | branch `agent/docs-3` (the lead merges) |

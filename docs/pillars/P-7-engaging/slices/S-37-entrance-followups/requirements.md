@@ -1,6 +1,6 @@
 # Requirements — S-37 Entrance follow-ups (roadmap step 37)
 
-> **STATUS: roadmap step 37, ready.** Drafted 2026-11-29 at master `50f223c` by the lead, while step 36 waits on the
+> **STATUS: roadmap step 37, done 2026-11-29.** Drafted 2026-11-29 at master `50f223c` by the lead, while step 36 waits on the
 > user's look (the user's async-validation rule). Top down, the dungeon layer's follow-ups to step 36 come next.
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars:
 > [P-7 Engaging](../../PLAN.md), [P-9 Engineering](../../../P-9-engineering/PLAN.md).

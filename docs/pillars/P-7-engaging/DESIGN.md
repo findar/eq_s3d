@@ -103,7 +103,11 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   tall as its race's cliff opening needs (`scarp_face`: giant 209 u, dragon 201 u, the default ~110 u), the hill behind
   rising to its top as a cuesta's back within `SCARP_BACK_GRADE` (`_scarp_back`), and no cliff opening is planned under
   0.48 of its width. A Tunnel that runs past the bar (the flank plus two cells, 380 u) tries the plan's next layout
-  before it stands. An unpinned generate whose area strands playable ground draws a fresh seed.
+  before it stands; the retry plans first the tries whose entrance wall reaches nearer the way in (`_reach_gap`,
+  `_facing_gaps`) and keeps the first under the bar, and a layout draw whose rooms miss the Envelope is rejected before
+  its corridors ([step 37](slices/S-37-entrance-followups/tasks.md)). A scarp host whose plan would take a Mouth is laid
+  out short of its move toward the way in, up to 3 times (`_cliff_shortfall`), so its Tunnel climbs to the face's foot
+  and the way in is a cliff opening. An unpinned generate whose area strands playable ground draws a fresh seed.
 - **Sites** ([`generators/sites/`](../../../generators/sites), [`rules/sites/`](../../../rules/sites)): the World posts point `site` Sockets on good
   ground in Groups (a per-biome `groups` block; for plains, a Clark–Evans clustering ratio of 0.50–0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind
   by biome and Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next
