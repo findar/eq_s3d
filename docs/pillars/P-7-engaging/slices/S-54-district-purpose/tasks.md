@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The condition draw and the District field
+- [x] 1. The condition draw and the District field
   - Card: [cards/01-condition.md](cards/01-condition.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py (the condition draw), where `layout.rooms.<id>.district` is written (name it in the first commit; stop and ask if it is generators/layout.py or generators/geometry.py, which step 38 may touch), their tests
