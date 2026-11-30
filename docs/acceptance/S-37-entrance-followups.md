@@ -4,114 +4,110 @@ The manual 3D pass for [step 37](../pillars/P-7-engaging/slices/S-37-entrance-fo
 
 ## Step 37 — Entrance follow-ups
 
-> Roadmap step 37, the dungeon layer's follow-ups to step 36. A **Tunnel** that runs past the bar
-> (the flank plus two cells, 380 u) still tries the plan's other layouts, but now plans first the
-> ones that reach nearer the way in, and an Envelope draw that can't fit is dropped before its
-> corridors are laid (task 1). An unpinned giant 30 generate that planned for 78 s now plans in
-> about 9 s. A **scarp host whose plan took a Mouth** is now laid out a little short of its move
-> toward the way in, so its Tunnel can climb to the face's foot and the way in becomes a **cliff
-> opening** (task 2). A giant's scarp at 12 rooms took a Mouth every time in step 36; now it takes
-> a cliff opening.
->
-> Restart the Server on the merged code first (with `EQ_PATH` pointing at the RoF2 install) and
-> check no stale-code banner shows. Then walk the cases in the viewer.
+> Roadmap step 37, the dungeon layer's follow-ups to step 36. A scarp host whose plan took a
+> **Mouth** is now laid out a little short of its move toward the way in, so its Tunnel climbs to
+> the face's foot and the way in becomes a **cliff opening** (task 2): a giant's scarp at 12 rooms
+> took a Mouth every time in step 36, and now takes a cliff opening. A Tunnel past the bar (380 u)
+> tries the nearer layouts first, so an unpinned giant 30 generate that planned for 78 s now plans
+> in about 9 s (task 1).
 
-Every build ran through `/api/generate`, one at a time: rule planner, no API key, `EQ_PATH` =
-`F:\everquest_rof2`, branch `agent/s37-3` at `4b850bf`, port 8030. Each case is a Controls
-request with only the fields shown; every other control is at its default (fortress at 12 and
-30 rooms, graph, moderate, Decor none). The bodies, exactly as sent:
+### How to run a case
 
-| Case | Request body |
-|---|---|
-| a | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 12}, "seed": 1}` |
-| b | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 12}, "seed": 7}` |
-| c | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "dragon", "room_count": 12}, "seed": 1}` |
-| d | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 30}, "seed": 3}` |
-| e | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 30}, "seed": 139951793}` |
+Run each case the same way as step 36's: see
+[How to run a case](S-36-area-followups.md#how-to-run-a-case). In short: click the link (or, until
+[step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 7 lands, set the Controls
+shown and click **Generate**). Hide the Controls with the **›** button beside **Controls**. The
+view starts at the south edge facing north, so **east is on your right and west on your left**.
+**Map** (top bar) shows the way in as a green arrow. Click to look,
+**W A S D** to move, **E**/**Q** up and down, **Shift** to go slowly, **R** back to the start.
 
-Each passed the gate and the Format_Checker on its first build, with no warnings and no quality
-fault. Seeds are not swapped. Case e is the unpinned giant 30 generate (job rng 10) that planned
-for 78 s on the base; it is pinned here to its drawn seed.
-
-Measures are from each build's `.spec.json` and its area. A Tunnel's **run** is from the
-entrance room's wall to the portal along the Tunnel. Height over width is the opening's height
-over its width; stock's p10 is 0.48. "Base" is `50f223c`, the parent of the slice's opening
-commit, measured from the same request's plan.
-
-| Case | Race, rooms | Build | Time | Vertices | Hill | Spawn |
-|---|---|---|---|---|---|---|
-| a | giant, 12 | `gen_1795979572_40b612` | 11.6 s | 71,347 | radius 2019 u, scarp **E**, face 209 u | (2500, 260, 4.5) |
-| b | giant, 12 | `gen_1795979584_3b9df1` | 9.8 s | 55,284 | radius 2019 u, scarp **W**, face 209 u | (−2140, 260, 0) |
-| c | dragon, 12 | `gen_1795979594_a18b50` | 11.0 s | 74,305 | radius 1920 u, scarp **E**, face 201 u | (2500, 260, 4.2) |
-| d | giant, 30 | `gen_1795979605_203094` | 30.6 s | 159,421 | radius 3280 u, scarp **W**, face 209 u | (−3490, 350, 0) |
-| e | giant, 30 | `gen_1795979636_ad843c` | 31.0 s | 150,577 | radius 3280 u, scarp **W**, face 209 u | (−3490, 350, 0) |
-
-| Case | Way in | Opening, width × height (h/w) | Tunnel, run | Portal (x, y) | Entrance room floor, Apron floor | Base `50f223c` |
-|---|---|---|---|---|---|---|
-| a | **cliff opening** E | **272 × 185 u (0.68)** | 40 × 55 u, **315 u** | (2220, 120) | room_0 −157 u, 0 u | **Mouth** 272 × 217 u, 195 u (step 36 case d) |
-| b | **cliff opening** W | **300 × 185 u (0.62)** | 40 × 55 u, **251 u** | (−2060, −80) | room_0 −121 u, 0 u | **Mouth** 240 × 64 u (0.27), 123 u |
-| c | **cliff opening** E | **260 × 177 u (0.68)** | 40 × 52.5 u, **295 u** | (2060, 120) | room_0 −148 u, −0.7 u | **Mouth** 260 × 207 u, 172 u (step 36 case e) |
-| d | **Mouth** W | 249 × 67 u (0.27) | 40 × 55 u, **121 u** | (−2610, −1070) | room_0 −115 u, −55 u | the same |
-| e | **cliff opening** W | **243 × 183 u (0.75)** | 40 × 55 u, **135 u** | (−3410, −30) | room_4 −68 u, −0.2 u | **Mouth** 243 × 129 u (0.53), 107 u to room_0 (−140 u) |
-
-Planning time (`plan_to_spec`, alone, three runs each): case e **77.8–77.9 s on the base, 9.3 s
-now**; case d 9.8 s against 8.2 s; cases a to c about 1.7 s on both.
-
-Rooms: a 12 of 12, 176–484 u across, floors −412 to −143 u; b 12 of 12, 176–484 u, −369 to
-−107 u; c 12 of 12, 168–462 u, −402 to −134 u; d 30 of 30, 176–484 u, −391 to −101 u; e 30 of
-30, 176–484 u, −351 to −61 u.
+Every case below was rebuilt on master `c20e6aa` and passed the gate on its first build, with no
+warnings.
 
 ### EF.1 — A giant's scarp host takes a cliff opening (cases a and b)
 
-- [ ] **[MUST] Step 36's Mouth is now a cliff opening** — Case a: the same giant 12 as step 36's
-      case d, a hill of radius 2019 u with its scarp on the E side and the giant's 209 u face. In
-      step 36 the way in was a Mouth 272 × 217 u cut into the face. Now it is a **cliff opening
-      272 u wide and 185 u tall** (0.68), its portal at (2220, 120), its floor at the foot (0 u).
-      The layout sits a little farther back under the hill, so the Tunnel (40 × 55 u) runs
-      **315 u**, under the 380 u bar, down to room_0 (floor −157 u). Walk from the Spawn
-      (2500, 260), 280 u out from the portal line, to the opening, through the Tunnel into room_0
-      and back. The opening should read as a tall cave mouth in the cliff with the Rock_Cover over
-      it and no seam of sky, and the long Tunnel should read as a passage down into the hill with
-      nothing needing a jump. Say whether it reads better than step 36's Mouth here
-      ([P-7-45](../pillars/P-7-engaging/OPEN.md#p-7-45)). Not looked at in the 3D viewer for this
-      section.
-- [ ] **[MUST] A second giant 12, on the W face** — Case b: giant, 12 rooms, scarp W. On the base
-      the way in was a low Mouth (240 × 64 u, 0.27) cut into the face. Now it is a **cliff opening
-      300 u wide and 185 u tall** (0.62) at (−2060, −80), floor 0 u, its Tunnel running **251 u**
-      to room_0 (floor −121 u). Walk it both ways from the Spawn (−2140, 260). Compare with case a:
-      both should read as the same kind of giant-sized cliff opening. Not looked at in the 3D
-      viewer for this section.
+[**Open case a**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=1&generate=1):
+Zone type **Outdoor dungeon**, Race **Giant**, Rooms **12**, Seed **1**. About 15 s.
+
+Step 36 built a Mouth here. Now the way in, on your **right** (east), is a cliff opening
+**272 u wide and 185 u tall** at the foot of a 209 u face. Its Tunnel runs about 315 u down into
+the hill to room_0.
+
+- [ ] **[MUST]** Does it read as a tall cave mouth in the cliff, with solid rock over it and no
+      seam of sky?
+- [ ] **[MUST]** Fly the whole Tunnel to room_0 and back: does it read as a passage down into the
+      hill, with nothing needing a jump?
+- [ ] **[MUST]** Does it read better than step 36's Mouth here did
+      ([P-7-45](../pillars/P-7-engaging/OPEN.md#p-7-45))?
+
+[**Open case b**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&seed=7&generate=1):
+the same, Seed **7**. About 13 s.
+
+The way in is on your **left** (west): a cliff opening **300 u wide, 185 u tall**, its Tunnel
+about 250 u to room_0. Before, it was a low Mouth (240 × 64 u).
+
+- [ ] **[MUST]** Do cases a and b read as the same kind of giant-sized cliff opening?
 
 ### EF.2 — A dragon's scarp host the same way (case c)
 
-- [ ] **[MUST] Step 36's dragon Mouth is now a cliff opening** — Case c: the same dragon 12 as
-      step 36's case e, scarp E, face 201 u. In step 36 the way in was a Mouth 260 × 207 u at
-      (2060, 120). Now it is a **cliff opening 260 u wide and 177 u tall** (0.68) at the same
-      portal, its floor at the foot (−0.7 u), its Tunnel (40 × 52.5 u) running **295 u** to
-      room_0 (floor −148 u). Walk from the Spawn (2500, 260) west over step 36's cut forecourt to
-      the face and in. The forecourt should still be level with no lip at its edge, and the face
-      should rise straight from it round the opening. Not looked at in the 3D viewer for this
-      section.
+[**Open case c**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=12&seed=1&generate=1):
+Zone type **Outdoor dungeon**, Race **Dragon**, Rooms **12**, Seed **1**. About 16 s.
 
-### EF.3 — The slow giant 30 plan (case e)
+The way in is on your **right** (east): a cliff opening **260 u wide, 177 u tall** (a Mouth in
+step 36), its Tunnel about 295 u to room_0. In front of the face is a level forecourt about 300 u
+deep, where step 36 cut away the flank.
 
-- [ ] **[MUST] The case that planned for 78 s** — Case e: giant, 30 rooms, scarp W, the seed an
-      unpinned generate drew in step 36 (job rng 10). Its first plan's Tunnel ran past the bar; on
-      the base the retry planned every other layout (78 s) and kept a Mouth 243 × 129 u whose
-      Tunnel ran 107 u. Now the retry plans the nearer layouts first and keeps the first under the
-      bar in 9.3 s: a **cliff opening 243 u wide and 183 u tall** (0.75) at (−3410, −30), floor at
-      the foot, its Tunnel running **135 u** to room_4 (floor −68 u), not room_0. Generate it from
-      the controls above and check the whole build comes back in about 30 s. Walk from the Spawn
-      (−3490, 350) to the opening and in: the entrance room should be a real room of the fortress
-      with the rest reachable from it. Not looked at in the 3D viewer for this section.
+- [ ] **[MUST]** Walk from the start toward the face: is the forecourt level, with no leftover
+      lip or step at its edge?
+- [ ] **[MUST]** Does the face rise straight from the forecourt around the opening? Fly along it
+      north and south: does the cut end cleanly where the face does?
 
-### EF.4 — Known, not this step
+### EF.3 — The two giant 30 cases (d and e)
 
-- **Giant 30 seed 3 keeps its Mouth** (case d): a Mouth 249 × 67 u (0.27) on the W side, at
-      (−2610, −1070), its Apron at −55 u and its Tunnel running 121 u to room_0 (−115 u), the same
-      as the base. Its Tunnel's line misses the scarp face: the flank there falls from about 105
-      to 70 u over 400 u, gently, so moving the layout back finds no face to open in. A cliff
-      opening would need the layout moved across the approach:
-      [P-7-46](../pillars/P-7-engaging/OPEN.md#p-7-46). Look at it from the Spawn (−3490, 350) if
-      you like: the Mouth is about 1670 u south-east of it, on the flank.
-- **Nothing in this section was looked at in the 3D viewer or the browser's map dialog.**
+[**Open case d**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1):
+Zone type **Outdoor dungeon**, Race **Giant**, Rooms **30**, Seed **3**. About 45 s.
+
+Step 37 still built a Mouth here; [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md)
+task 2 moved the layout across to meet the face, so it is now a cliff opening on your **left**
+(west), **249 u wide, 185 u tall**.
+
+- [ ] **[MUST]** Does it read like case a's opening, in the face and not on the gentle flank
+      beside it?
+
+[**Open case e**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=139951793&generate=1):
+the same, Seed **139951793**. This was the plan that took 78 s before step 37.
+
+- [ ] **[MUST]** Does the whole build come back in under a minute (about 45 s here)?
+- [ ] **[MUST]** The way in is on your **left** (west): a cliff opening **243 u wide, 183 u
+      tall**, its Tunnel about 135 u to **room_4** (not room_0). Fly in: is room_4 a real room of
+      the fortress, with the rest reachable from it?
+
+### EF.4 — The map's arrow
+
+- [ ] **[MUST]** For each case, click **Map** (the **Way in** layer is on): the arrow points
+      through the entrance on the same side as the 3D view (E, W, E, W, W), and hovering it reads
+      "Cliff opening, *N* u wide, *N* u tall" with the sizes above.
+
+### Known, not this step
+
+- **Nothing here has been looked at in the 3D viewer or the map yet.**
+
+<details>
+<summary>Measures (for reference)</summary>
+
+From each build's `.spec.json`, area and map. Each case is one Controls request with only the
+fields shown, every other control at its default (fortress, graph, moderate, Decor none). "Before"
+is `50f223c`, the parent of the slice's opening commit.
+
+| Case | Request body | Opening, w × h (h/w) | Tunnel, run | Entrance room | Before |
+|---|---|---|---|---|---|
+| a | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 12}, "seed": 1}` | 272 × 185 u (0.68), E | 40 × 55 u, 315 u | room_0, −157 u | Mouth 272 × 217 u, 195 u |
+| b | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 12}, "seed": 7}` | 300 × 185 u (0.62), W | 40 × 55 u, 251 u | room_0, −121 u | Mouth 240 × 64 u (0.27), 123 u |
+| c | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "dragon", "room_count": 12}, "seed": 1}` | 260 × 177 u (0.68), E | 40 × 52.5 u, 295 u | room_0, −148 u | Mouth 260 × 207 u, 172 u |
+| d | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 30}, "seed": 3}` | 249 × 185 u, W (step 40) | — | — | Mouth 249 × 67 u (0.27), 121 u |
+| e | `{"mode": "controls", "controls": {"zone_type": "outdoor_dungeon", "dungeon_race": "giant", "room_count": 30}, "seed": 139951793}` | 243 × 183 u (0.75), W | 40 × 55 u, 135 u | room_4, −68 u | Mouth 243 × 129 u (0.53), 107 u |
+
+Planning time (`plan_to_spec`, alone): case e 77.8 s before, 9.3 s after step 37. Rebuilt on
+`c20e6aa` through the server: a 14.7 s, b 13.4 s, c 15.7 s, d 45.8 s, e 46.6 s (whole builds).
+
+</details>
