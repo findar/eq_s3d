@@ -68,6 +68,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 34 | [`zone-generator-decor-off`](slices/S-34-decor-off/tasks.md) | done 2026-11-28 | 6 | A generate builds no decor unless a Decor level is chosen (decor was 44% of generate time); median generate 27.3 s to 6.3 s |
 | 43 | [`S-43-feature-tops`](slices/S-43-feature-tops/tasks.md) | queued | — | Short pillars, plinths and boulders get a top that draws from above, still not floor ([P-5-41](OPEN.md#p-5-41)) |
 | 51 | [`S-51-preview-water`](slices/S-51-preview-water/tasks.md) | in flight | — | Water looks like water in the preview ([P-5-12](OPEN.md#p-5-12)) |
+| 57 | [`S-57-room-tools`](slices/S-57-room-tools/tasks.md) | in flight | — | Rooms staged as built; schematic stand-ins; inspector side view ([P-5-29](OPEN.md#p-5-29), [P-5-30](OPEN.md#p-5-30), [P-5-43](OPEN.md#p-5-43), [P-7-51](../P-7-engaging/OPEN.md#p-7-51), [P-9-13](../P-9-engineering/OPEN.md#p-9-13)) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
