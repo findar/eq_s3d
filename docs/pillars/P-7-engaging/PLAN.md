@@ -72,6 +72,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 37 | [`S-37-entrance-followups`](slices/S-37-entrance-followups/tasks.md) | done 2026-11-29 | 10 | The Tunnel retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](../P-9-engineering/OPEN.md#p-9-21), [P-7-45](OPEN.md#p-7-45)) |
 | 40 | [`S-40-levels`](slices/S-40-levels/tasks.md) | done 2026-11-29 | 6 | Dramatic reaching three Levels, the layout moving across to meet the scarp face ([P-7-19](OPEN.md#p-7-19), [P-7-46](OPEN.md#p-7-46)) |
 | 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | in progress | — | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
+| 53 | [`S-53-sites`](slices/S-53-sites/tasks.md) | in flight | — | The altar stone placed, farmsteads keep the barn, Dense gathers more ([P-7-31](OPEN.md#p-7-31), [P-7-32](OPEN.md#p-7-32), [P-7-33](OPEN.md#p-7-33)) |
+| 54 | [`S-54-district-purpose`](slices/S-54-district-purpose/tasks.md) | in flight | — | `ruined` Districts; the sidecar's District field ([P-7-12](OPEN.md#p-7-12), [P-7-14](OPEN.md#p-7-14)) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
