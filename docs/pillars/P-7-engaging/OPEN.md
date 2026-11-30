@@ -74,6 +74,7 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-37"></a>P-7-37 | [Step 27](slices/S-27-random-placement/tasks.md) tasks 9–13: angled openings, long straight tunnels aimed at a room centre, held lines through frames | [step 27 archive](slices/S-27-random-placement/archive.md) | waiting | — |
 | <a id="p-7-49"></a>P-7-49 | An unbacked approach (no mountain behind the hill) keeps the old entrance gap; none of the 450 measured builds had one | [step 42 archive](slices/S-42-entrance-gap/archive.md#follow-ups) | open | code: [`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) |
 | <a id="p-7-50"></a>P-7-50 | Human Small and Medium outdoor-dungeon hosts both get the 1800 u zone since step 42, so those Sizes no longer differ in zone size | [step 42 archive](slices/S-42-entrance-gap/archive.md#follow-ups) | open | code: [`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) `host_zone_size` |
+| <a id="p-7-51"></a>P-7-51 | `scripts/topology_rules.py draw-sites` ignores `instead`: its schematic always draws a line's own Structure, never its stand-in | [step 53 archive](slices/S-53-sites/archive.md#follow-ups) | open | code: [`scripts/topology_rules.py`](../../../scripts/topology_rules.py) |
 
 ## Fixed (dropped from the list)
 

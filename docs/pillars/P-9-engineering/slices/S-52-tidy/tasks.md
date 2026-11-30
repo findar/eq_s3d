@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_properties_layout.py (comments only), docs/umbrella/requirements.md, docs/ARCHITECTURE.md, docs/STYLE.md and docs/pillars/README.md (the ZG-Req-33 links only; widened by the lead 2026-11-30)
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

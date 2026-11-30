@@ -90,12 +90,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
 | 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | in flight |
 | 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | in flight |
-| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | in flight |
+| 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | waiting on the user's look |
 | 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | waiting on the user's look |
-| 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | in flight |
-| 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | in flight |
+| 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
+| 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | waiting on the user's look |
 | 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | in flight |
-| 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | in flight |
+| 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -109,6 +109,7 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-52 terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md) | A parsed TER is read as whole arrays (the walk gate's terrain read 0.76 s to 0.006 s on a giant outdoor dungeon), ZG-Req-33 written, stale test comments fixed | `3d7152e` (5 commits) |
 | [S-40 three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md) | Dramatic outdoor dungeons reach three Levels (a hanging part moved down a Level), and a scarp host's layout moves across the approach to meet the face | `260be65` (6 commits) |
 | [S-37 entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md) | The Tunnel retry in bounded time (nearer tries first, missed Envelope draws rejected early: 78 to 9 s), a scarp host's Mouth laid out short of its move so giant scarp hosts take cliff openings | `89d9c44` (10 commits) |
 | [S-36 area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md) | The scarp at the hill's reach, giant and dragon faces tall enough for a cliff opening (none under 0.48 of its width), a Tunnel past the bar retrying the next layout, an unpinned generate redrawing a stranded area | `50f223c` (16 commits) |

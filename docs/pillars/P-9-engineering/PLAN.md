@@ -68,7 +68,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 28 | [`test-speed`](slices/S-28-test-speed/tasks.md) | done 2026-11-25 | 15 | The suite in tiers; the `gate` marker and the `quick` profile; the full run cut from 3308 s to 1323 s |
 | project-docs | [`project-docs`](slices/S-project-docs/tasks.md) | done 2026-11-28 | 12 | Pillars, [`docs/ARCHITECTURE.md`](../../ARCHITECTURE.md), [`OPEN.md`](../../../OPEN.md); slices under their pillars, a one-page roadmap, acceptance per slice, [`AGENTS.md`](../../../AGENTS.md) and [`docs/LESSONS.md`](../../LESSONS.md), `task_status.py --check`, [`scripts/heavy.py`](../../../scripts/heavy.py), [`scripts/check_links.py`](../../../scripts/check_links.py); no `.kiro/` |
 | 49 | [`S-49-decor-cost`](slices/S-49-decor-cost/tasks.md) | in flight | — | The decor cut check shares the gate's floor; `decor_stage` settles rooms ([P-9-23](OPEN.md#p-9-23), [P-5-28](../P-5-look-and-feel/OPEN.md#p-5-28)) |
-| 52 | [`S-52-tidy`](slices/S-52-tidy/tasks.md) | in flight | — | Terrain read with numpy; stale comments; ZG-Req-33 written ([P-9-6](OPEN.md#p-9-6), [P-9-14](OPEN.md#p-9-14), [P-9-17](OPEN.md#p-9-17)) |
+| 52 | [`S-52-tidy`](slices/S-52-tidy/tasks.md) | done 2026-11-30 | 5 | Terrain read with numpy; stale comments; ZG-Req-33 written ([P-9-6](OPEN.md#p-9-6), [P-9-14](OPEN.md#p-9-14), [P-9-17](OPEN.md#p-9-17)) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A parsed TER reads its vertex and polygon blocks whole with `np.frombuffer`; `vertices`/`polygons` build their objects only when read, and `TerFile.column` gives a field as an array. The walk gate's terrain read on a giant 30-room outdoor dungeon went 0.76 s to 0.006 s (seed 1) with its report hash-identical; `.eqg` bytes unchanged | `f830de8`, `5bcfa0b` |
+| 2 | ZG-Req-33 (the `cave` Purpose) written in the umbrella requirements and its links retargeted; the stale slow-marker comments fixed | `9a6b768`, `3796565` |
 
 ## Decisions
 

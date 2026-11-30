@@ -155,9 +155,6 @@ yet are listed in [the pillar README](pillars/README.md#proposed-product-require
 | [P-8 World](pillars/P-8-world/PLAN.md) | proposed [ZG-Req-34](pillars/README.md#zg-req-34) to [ZG-Req-37](pillars/README.md#zg-req-37) |
 | [P-9 Engineering](pillars/P-9-engineering/PLAN.md) | [ZG-Req-26](umbrella/requirements.md#requirement-26-determinism-and-fresh-seed-randomness) to [ZG-Req-32](umbrella/requirements.md#requirement-32-settled-design-constraints); proposed [ZG-Req-38](pillars/README.md#zg-req-38) to [ZG-Req-42](pillars/README.md#zg-req-42) |
 
-[ZG-Req-33](umbrella/requirements.md#requirement-33-the-cave-purpose) (the `cave` Purpose) is cited in the umbrella's introduction but its text was never
-written ([P-9-14](pillars/P-9-engineering/OPEN.md#p-9-14)).
-
 ## Where to read more
 
 - The pillars and how the work is spread across them: [`docs/pillars/README.md`](pillars/README.md)

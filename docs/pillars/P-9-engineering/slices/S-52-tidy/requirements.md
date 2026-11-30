@@ -1,6 +1,6 @@
 # Requirements — S-52 Terrain read and doc tidy (roadmap step 52)
 
-> **STATUS: roadmap step 52, ready.** Drafted 2026-11-30 at master `a6fb799` by the lead, on the user, 2026-11-30: "continue on, let's aim to get as much done as possible".
+> **STATUS: roadmap step 52, done 2026-11-30.** Drafted 2026-11-30 at master `a6fb799` by the lead, on the user, 2026-11-30: "continue on, let's aim to get as much done as possible".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

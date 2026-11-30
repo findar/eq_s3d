@@ -55,8 +55,8 @@ The slice files keep their text as written.
 | [Step 45: Map labels and layers](S-45-map-labels.md) | [step 45](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
 | [Step 46: CLI and planner follow-ups](S-46-cli-planner.md) | [step 46](../pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 47: The zone row](S-47-zone-row.md) | [step 47](../pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
-| [Step 51: Water in the preview](S-51-preview-water.md) | [step 51](../pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 50: Edit follow-ups](S-50-edit-followups.md) | [step 50](../pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
+| [Step 51: Water in the preview](S-51-preview-water.md) | [step 51](../pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 53: Wilderness sites](S-53-sites.md) | [step 53](../pillars/P-7-engaging/slices/S-53-sites/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 55: Door models](S-55-door-models.md) | [step 55](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 
