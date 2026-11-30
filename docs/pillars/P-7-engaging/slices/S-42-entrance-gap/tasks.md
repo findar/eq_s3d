@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure stock's entrance gap
+- [x] 1. Measure stock's entrance gap
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/entrance_gap_survey.py, styles/ (an `entrance_gap` block only), tests/test_entrance_gap_survey.py

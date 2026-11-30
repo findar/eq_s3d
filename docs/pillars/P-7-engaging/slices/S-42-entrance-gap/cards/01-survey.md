@@ -22,3 +22,4 @@ block, as `scripts/stair_survey.py` records `vertical`, and propose the target g
 - A way in is the player-facing opening, not the zoneline into the dungeon zone itself; say how the two are told apart.
 
 ## Result
+✔ 08e222f · 3411 passed
