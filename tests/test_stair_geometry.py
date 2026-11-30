@@ -117,6 +117,17 @@ def walk(path, ds):
     return np.array(pts), np.array(arcs)
 
 
+def point_on(path, s):
+    """The point at arc length ``s`` along a polyline."""
+    for p, q in zip(path, path[1:]):
+        p, q = np.asarray(p, float), np.asarray(q, float)
+        L = float(np.hypot(*(q - p)))
+        if s <= L:
+            return p + (q - p) * (s / L if L else 0.0)
+        s -= L
+    return np.asarray(path[-1], float)
+
+
 def profile_z(lay, s):
     xs, zs = zip(*lay.profile)
     return np.interp(s, xs, zs)
@@ -174,6 +185,66 @@ def test_plan_examples():
     p = stair_plan(3 * C, D)                    # 3 risers -> 2 flights of 2
     assert p.switchback and p.risers == 4
     assert p.riser == pytest.approx(3 * C / 4)
+
+
+@settings(max_examples=scaled(200), deadline=None)
+@given(rise=st.floats(0.05, 800.0), leg=st.floats(0.0, 1200.0),
+       cap=st.floats(8.0, 100.0), landing=st.floats(0.0, 60.0))
+def test_plan_rests_at_landings(rise, leg, cap, landing):
+    """Step 38 task 2: the fewest flights each climbing at most ``cap``, in a
+    line with ``landing`` between each when the leg holds them, else folded
+    into a Switchback of as many flights (two at least)."""
+    p = stair_plan(rise, leg, flight_cap=cap, landing=landing)
+    k = max(1, math.ceil(rise / cap - 1e-9))
+    assert p.riser <= RISER_CAP + 1e-9
+    assert p.riser * p.risers == pytest.approx(rise)
+    assert p.risers == p.flights * p.flight_risers
+    assert p.flight_rise <= cap + 1e-6
+    straight_run = p.flights * p.flight_run + (p.flights - 1) * landing
+    if p.switchback:
+        assert p.flights == max(2, k)
+        m = math.ceil(math.ceil(rise / RISER_CAP - 1e-9) / k)
+        assert leg + 1e-6 < k * m * TREAD_DEPTH + (k - 1) * landing
+    else:
+        assert p.flights == k and leg + 1e-6 >= straight_run
+
+
+def test_plan_without_a_cap_is_unchanged():
+    """No cap: one straight flight or a two-flight Switchback, as before."""
+    for rise, leg in ((8.0, 12.0), (20.0, 29.0), (150.0, 40.0), (6.0, 3.0)):
+        p = stair_plan(rise, leg)
+        assert p.flights == (2 if p.switchback else 1)
+
+
+# Human-scale corridors (semantics.corridor_size: 3 H wide, 2.5 H tall) and a
+# giant's: the climbs the layout makes (12-17 H between Levels).
+HUMAN, GIANT = (18.0, 15.0), (66.0, 55.0)
+
+
+@pytest.mark.parametrize("rise,run,size,kw,flights,switchback", [
+    (102.0, 60.0, HUMAN, {}, 5, True),
+    (-102.0, 60.0, HUMAN, dict(along_x=False, reverse=True), 5, True),
+    (72.0, 40.0, HUMAN, {}, 3, True),
+    (150.0, 40.0, HUMAN, dict(along_x=False), 6, True),
+    (72.0, 40.0, HUMAN, dict(jog=-160.0), 3, False),
+    (72.0, 40.0, HUMAN, dict(jog=160.0, reverse=True), 3, False),
+    (72.0, 300.0, HUMAN, {}, 3, False),
+    (262.0, 140.0, GIANT, {}, 3, True),
+], ids=["five-up", "five-down-y", "three-folded", "six-150", "three-straight-z",
+        "three-straight-z-down", "three-straight", "giant-three"])
+def test_long_climb_rests_at_landings(rise, run, size, kw, flights, switchback):
+    """A long climb is built in flights no taller than the cap, a landing at
+    least LANDING_H deep between each, and every gate check passes it."""
+    from generators.geometry import FLIGHT_RISE_H, LANDING_H, corridor_body_h
+    spec = stair_spec(rise, run, *size, **kw)
+    lay = check_stair(spec)
+    plan, h = lay.plan, corridor_body_h(size[1])
+    assert (plan.flights, plan.switchback) == (flights, switchback)
+    assert plan.flight_rise <= FLIGHT_RISE_H * h + 1e-6
+    lands = [b[0] - a[0] for a, b in zip(lay.profile[2:-1:2], lay.profile[3:-1:2])]
+    assert len(lands) == flights - 1
+    assert min(lands) >= LANDING_H * h - 1e-6
+    assert_gate_passes(spec)
 
 
 def test_only_auto_corridors_get_a_layout():
@@ -240,11 +311,13 @@ def check_stair(spec):
         q = np.clip(np.asarray(end, float), [x0 + 2, y0 + 2], [x1 - 2, y1 - 2])
         ins, zz = mesh.heights(q[None], mesh.floors)
         assert np.any(ins[0] & (np.abs(zz[0] - r.floor_z) < EPS))
-    if plan.switchback:
-        zm = (lay.from_z + lay.to_z) / 2
-        mid = (np.asarray(lay.path[2]) + np.asarray(lay.path[3])) / 2
+    # Every landing flush with both its flights: the floor halfway across it
+    # (the profile's level span between two flights) is at the landing's height.
+    for k in range(1, plan.flights):
+        (s0, zl), (s1, _) = lay.profile[2 * k], lay.profile[2 * k + 1]
+        mid = point_on(lay.path, (s0 + s1) / 2)
         ins, zz = mesh.heights(mid[None], mesh.floors)
-        assert np.any(ins[0] & (np.abs(zz[0] - zm) < EPS)), "landing not flush"
+        assert np.any(ins[0] & (np.abs(zz[0] - zl) < EPS)), f"landing {k} not flush"
 
     # Headroom over every tread and landing: at least height less a riser.
     ins, cz = mesh.heights(P, mesh.ceils)
@@ -536,8 +609,10 @@ def test_gate_fails_a_switchback_with_no_landing():
 
 @pytest.mark.parametrize("spec", [
     stair_spec(40.0, 200.0), stair_spec(30.0, 20.0),
-    stair_spec(-60.0, 100.0, 20.0, along_x=False, jog=90.0)],
-    ids=["compact-long-leg", "switchback", "switchback-z-down"])
+    stair_spec(-60.0, 100.0, 20.0, along_x=False, jog=90.0),
+    stair_spec(102.0, 60.0, *HUMAN), stair_spec(72.0, 300.0, *HUMAN)],
+    ids=["compact-long-leg", "switchback", "switchback-z-down",
+         "five-flights-folded", "three-flights-straight"])
 def test_crossing_check_reads_the_stair_floor(spec):
     """``_route_floor_z_at`` (the corridor-crossing check's own-tube test)
     puts every floor face of the built stair within a riser of its height."""
