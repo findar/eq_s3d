@@ -32,6 +32,7 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-17"></a>P-1-17 | A thorough failure in `test_cave_words_mean_dungeon`: "cave outdoor dungeon" plans an outdoor dungeon where the test expects word counts to pick `dungeon` | [step 19 archive](../P-7-engaging/slices/S-19-quality/archive.md) | open | record |
 | <a id="p-1-20"></a>P-1-20 | Not looked at in the browser: the Decor list defaulting to None, and a page generate building bare rooms | [step 34 archive](../P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) | waiting | record |
 | <a id="p-1-21"></a>P-1-21 | The top-down map labels a District with its raw Purpose ("District 1 — corrupted_sanctum"): `generators/mapview.district_label` numbers from 1 but doesn't plain-word it, so the map and the page differ | [step 41 archive](slices/S-41-web-followups/archive.md#follow-ups) | open | code: [`generators/mapview.py`](../../../generators/mapview.py) |
+| <a id="p-1-22"></a>P-1-22 | A Controls value set by script with no event shows on the panel only at the next Generate (what's sent is right); the page gets no signal for it (the rest of [P-1-6](#p-1-6)) | [step 44 archive](slices/S-44-web-polish/archive.md#follow-ups) | open | code: [`web/src/main.ts`](../../../web/src/main.ts) `syncControls` |
 
 ## Fixed (dropped from the list)
 

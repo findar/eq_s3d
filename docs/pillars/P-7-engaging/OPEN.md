@@ -72,6 +72,8 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-35"></a>P-7-35 | [Step 20](slices/S-20-districts/tasks.md): the palette and light change across a Threshold in 3D | [step 20 archive](slices/S-20-districts/archive.md) | waiting | — |
 | <a id="p-7-36"></a>P-7-36 | [Step 22](slices/S-22-district-looks/tasks.md) (District looks): nothing looked at in 3D | [ROADMAP "Pick up here"](../P-9-engineering/history/ROADMAP-2026-11-28.md#-pick-up-here-next-session), carried from step 22 | waiting | — |
 | <a id="p-7-37"></a>P-7-37 | [Step 27](slices/S-27-random-placement/tasks.md) tasks 9–13: angled openings, long straight tunnels aimed at a room centre, held lines through frames | [step 27 archive](slices/S-27-random-placement/archive.md) | waiting | — |
+| <a id="p-7-49"></a>P-7-49 | An unbacked approach (no mountain behind the hill) keeps the old entrance gap; none of the 450 measured builds had one | [step 42 archive](slices/S-42-entrance-gap/archive.md#follow-ups) | open | code: [`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) |
+| <a id="p-7-50"></a>P-7-50 | Human Small and Medium outdoor-dungeon hosts both get the 1800 u zone since step 42, so those Sizes no longer differ in zone size | [step 42 archive](slices/S-42-entrance-gap/archive.md#follow-ups) | open | code: [`generators/wilderness/matrix.py`](../../../generators/wilderness/matrix.py) `host_zone_size` |
 
 ## Fixed (dropped from the list)
 

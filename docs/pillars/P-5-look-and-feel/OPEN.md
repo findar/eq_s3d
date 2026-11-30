@@ -68,6 +68,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-35"></a>P-5-35 | [Step 26](slices/S-26-winding-control/tasks.md) task 10: the dropped Bridges, the dais decor, a stalactite over s644918873 room_12's south door | [step 26 archive](slices/S-26-winding-control/archive.md) | waiting | — |
 | <a id="p-5-36"></a>P-5-36 | [Step 29](slices/S-29-cave-clumps/tasks.md) (cave clumps): nothing looked at in 3D | [ROADMAP "Pick up here"](../P-9-engineering/history/ROADMAP-2026-11-28.md#-pick-up-here-next-session), carried from step 29 | waiting | — |
 | <a id="p-5-37"></a>P-5-37 | [Step 21](slices/S-21-cave/tasks.md) (caves): acceptance pass skipped at the user's word | [ROADMAP Done table](../P-9-engineering/history/ROADMAP-2026-11-28.md#done) | waiting | — |
+| <a id="p-5-42"></a>P-5-42 | A Prop that cuts floor is dropped, never moved or redrawn, so a room can come out with fewer Props than it drew (what's left of [P-5-38](#p-5-38) after step 39 task 7) | [step 39 archive](../P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) | open | code: [`generators/builder.py`](../../../generators/builder.py) |
 
 ## Fixed (dropped from the list)
 

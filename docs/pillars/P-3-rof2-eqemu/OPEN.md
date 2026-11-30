@@ -18,6 +18,7 @@ IDs are `P-3-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-3-10"></a>P-3-10 | Hand-renaming exported files to install over a different short name: whether client and server accept it | [umbrella decision 15](../../umbrella/design.md#decisions-made-in-this-revision) (its follow-up) | waiting (needs the client) | — |
 | <a id="p-3-11"></a>P-3-11 | Doorway-fit: catalogue RoF2 door models by theme and footprint and snap gated openings to one; today every door is `BBDOOR1` | [ROADMAP "Design work captured"](../P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) | open | code: [`generators/sqlexport.py`](../../../generators/sqlexport.py) |
 | <a id="p-3-12"></a>P-3-12 | **Client performance** not measured: frame rate, draw calls and triangle count of a decorated zone in the client | gap 2026-11-27 | open | — |
+| <a id="p-3-13"></a>P-3-13 | [Step 17's acceptance](../../acceptance/S-17-export.md) X.2 still says the zone row keeps its fog, clip planes and sky and that `UPDATE zone` sets only the safe point and `underworld`; since step 47 it also sets the zone type's values | [step 47 archive](slices/S-47-zone-row/archive.md#follow-ups) | open | doc: [`docs/acceptance/S-17-export.md`](../../acceptance/S-17-export.md) |
 
 ## Fixed (dropped from the list)
 
