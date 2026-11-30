@@ -16,6 +16,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
 - **Step 42, [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), in its own session: stock's gap between a way in and the zone's edge measured, the area grown to it, the Spawn across the approach ([P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48)).
+- **Step 43, [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md)** ([P-5](docs/pillars/P-5-look-and-feel/PLAN.md)), queued until step 38 task 2 and step 39 merge: short pillars and plinths get a top that draws from above ([P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41)).
 
 ## Next
 
@@ -79,6 +80,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | done 2026-11-29 |
 | 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
 | 42 | [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | P-7 | in flight |
+| 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | queued |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
