@@ -92,6 +92,9 @@ class Line:
     side: str = ""
     chance: float = 1.0
     variant: str = ""               # the Inhabitant's model variant, once ``recipe_for`` names one
+    #: Stand-ins: ``(kind, chance, variant)``. With that chance the line stands that Structure
+    #: instead (one draw for the line), and the POIs at the line's kind follow it.
+    instead: Tuple[Tuple[str, float, str], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -233,7 +236,9 @@ class SiteRules:
         lines = []
         for line in recipe.structures:
             k = who.swap.get(line.kind, line.kind)
-            lines.append(replace(line, kind=k, variant=who.variants.get(k, "")))
+            instead = tuple((who.swap.get(i, i), c, who.variants.get(who.swap.get(i, i), ""))
+                            for i, c, _ in line.instead)
+            lines.append(replace(line, kind=k, variant=who.variants.get(k, ""), instead=instead))
         pois = tuple(replace(p, at=who.swap.get(p.at, p.at)) for p in recipe.pois)
         return replace(recipe, structures=tuple(lines), pois=pois)
 
@@ -323,7 +328,7 @@ def _lines(chk: _Checker, raw: Any, where: str, arrangement: str, structures: Ma
     if not arr:
         chk.fail(where, "structures", arr, "at least one line: a Site is built of Structures")
     out = []
-    allowed = ("kind", "count", "at", "face", "side", "chance")
+    allowed = ("kind", "count", "at", "face", "side", "chance", "instead")
     for i, item in enumerate(arr):
         p = f"structures[{i}]."
         t = chk.table(item, where, f"structures[{i}]", '{ kind = "tent", count = [2, 4] }')
@@ -351,9 +356,37 @@ def _lines(chk: _Checker, raw: Any, where: str, arrangement: str, structures: Ma
         chance = _number(chk, t["chance"], where, p + "chance", 0.0, 1.0) if "chance" in t else 1.0
         if chance is None:
             ok = False
+        instead = _instead(chk, t["instead"], where, p + "instead", kind, structures) if "instead" in t else ()
+        if instead is None:
+            ok = False
         if ok and kind is not None:
-            out.append(Line(kind, count, at, face, side, chance))
+            out.append(Line(kind, count, at, face, side, chance, instead=instead))
     return out
+
+
+def _instead(chk: _Checker, raw: Any, where: str, fld: str, kind: Optional[str],
+             structures: Mapping[str, Structure]) -> Optional[Tuple[Tuple[str, float, str], ...]]:
+    """``{ structure = chance }``: other Structures the line stands instead, each as Enterable
+    as the line's own (its POIs follow it), the chances summing to at most 1."""
+    if not isinstance(raw, dict) or not raw:
+        chk.fail(where, fld, raw if not isinstance(raw, dict) else "{}", "{ altar_stone = 0.15 }")
+        return None
+    out = []
+    for k, v in raw.items():
+        if k not in structures or k == kind:
+            chk.fail(where, f"{fld}.{k}", "not a stand-in", _one_of(sorted(set(structures) - {kind})), raw=True)
+            return None
+        if kind in structures and structures[k].enterable != structures[kind].enterable:
+            chk.fail(where, f"{fld}.{k}", k, "a Structure as Enterable as the line's own (its POIs follow it)")
+            return None
+        c = _number(chk, v, where, f"{fld}.{k}", 0.0, 1.0)
+        if c is None:
+            return None
+        out.append((k, c, ""))
+    if sum(c for _, c, _ in out) > 1.0 + 1e-9:
+        chk.fail(where, fld, raw, "chances summing to at most 1")
+        return None
+    return tuple(out)
 
 
 def _ground(chk: _Checker, raw: Any, where: str) -> Optional[Ground]:

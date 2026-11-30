@@ -74,11 +74,13 @@ _GOLDENS = {
     # Size: unset, seed 4 draws 9750 u square where it was 2400), and by step 35 task 11 (a
     # Group's first point from the ground still clear of every Group; lean-to plank posts;
     # the Group order uniform; whole Groups), and by step 36 task 4 (the ruin wall's fallen block
-    # against its low end: the .eqg only).
+    # against its low end: the .eqg only), and by S-53 task 3 (farmsteads keep their barns and
+    # stand together, the shrine's altar stone: the .eqg only, Site objects and models and the
+    # trees off their ground; the TER unchanged).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "9de744ee8623f2580226df4560427be1d7be0818240e8357020468c02a8905b0"),
+        "0f33cf846cd92af836045a3244c21c4ef4d4ae5745fce1fc804a806aff7d9cd3"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).

@@ -41,10 +41,13 @@ STEP9 = {
 # (and Decor left unset, which the builder takes as none) must still give these, Site
 # Props or not (room-decor Req 12.2, P11). Recaptured by site-sockets task 6 (Sites stand
 # on the World's points) and task 16 (the kind first, then the point). All three recaptured by
-# step 35 task 2 (the lava patch is drawn only for a lava theme).
+# step 35 task 2 (the lava patch is drawn only for a lava theme). All three recaptured by S-53
+# task 3 (a farmstead's biggest Structure first, a cluster's Structures nearest each other, the
+# shrine's altar stone): the TER, vegetation models and dungeon unchanged, only Site objects and
+# models and the trees off their ground moved.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "9587ce1bb49e15453167cee0a5352edea4923dacce95217ca940c2b11befa8c1",
-    ("wild", 31337, "dense"): "6c90c47596daa84ef4213947ecaaa63b074e3f853cd0c6111aabcb8e86c91269",
+    ("wild", 1955208177, "normal"): "f14bb452a2f5734cc5f02757d8937791366bff4a383a767c81be9daf1e147e0f",
+    ("wild", 31337, "dense"): "4c5711e4687d2405f55c9a405d9f44a4dc68ccd8735bf0b71eba752ec5374fca",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -52,7 +55,7 @@ STEP10 = {
     # (the layout toward the approach, the shortest Tunnel), and by step 36 task 4 (the ruin
     # wall's fallen block against its low end), and by step 42 task 2 (the zone grows to keep
     # the entrance gap: the same dungeon, moved).
-    ("od", 1001, "dense"): "374c95656d9428cd7ef7683d521dc0489b7367de9fb41eb630c0e19f07878ba8",
+    ("od", 1001, "dense"): "2dd5fee3ec5acaa58fa46d598882116190c985f5aa83749776abcd35c2881bcb",
 }
 
 

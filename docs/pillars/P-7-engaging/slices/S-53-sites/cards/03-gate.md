@@ -15,3 +15,4 @@ Show the slice changed only what it meant to.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 1357dba · 750 passed (gate), 4782 (full) · STEP10 x3, wilderness golden and 6 room fixtures re-recorded, each Sites alone; record_*.py --check clean

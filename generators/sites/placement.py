@@ -37,7 +37,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -83,8 +83,11 @@ ZONELINE_REACH = 600.0
 #: The clearing like: share of eligible ground within this many quads of the centre (the
 #: World measures it per point, ``sites.points``).
 CLEARING_QUADS = 2
-#: Tries a cluster or lone Structure gets to find room.
-CLUSTER_TRIES = 40
+#: Spots drawn for a cluster (or displaced lone) Structure; it takes the fitting one nearest a
+#: Structure already standing. Over seeds 1000-1079 at Normal, 40 missed the strip a farmstead's
+#: barn fits beside its corral 7 times (the survey read the farmstead as two), 60 once, 80 never;
+#: 120 leaves room (S-53 task 1).
+CLUSTER_TRIES = 120
 #: How far in front of a solid Structure its POI stands.
 POI_OFFSET = 2.0
 
@@ -374,12 +377,15 @@ def _approach(t: _Terrain, cx: float, cy: float, outer: float, rng: random.Rando
 _PRIORITY = {CENTRE: 0, "ring": 2, "perimeter": 2, "row": 3, "lone": 4, "cluster": 4}
 
 
-def _line_order(lines: Sequence[Line]) -> List[Line]:
+def _line_order(lines: Sequence[Line], radius: Mapping[str, float]) -> List[Line]:
     """Centre first, then a line on the open side, the ring or perimeter, rows, then the rest
-    (which find room among them)."""
+    (which find room among them); within each, the biggest Structure first (``radius``, by
+    kind), so a small one drawn first can't take the only ground a big one fits (a
+    farmstead's barn: S-53 task 1), then recipe order."""
     def key(ix):
         i, line = ix
-        return (0 if line.at == CENTRE else 1 if line.side == "open" else _PRIORITY[line.at], i)
+        rank = 0 if line.at == CENTRE else 1 if line.side == "open" else _PRIORITY[line.at]
+        return (rank, -radius[line.kind], i)
     return [line for _, line in sorted(enumerate(lines), key=key)]
 
 
@@ -394,6 +400,7 @@ class _Arranger:
         self.clear: List[ClearArea] = []
         self.reserved: List[ClearShape] = []    # ground a line keeps for itself (a corral's yard)
         self.drops: List[Tuple[str, str]] = []  # (Structure kind, reason)
+        self.stand_in: Dict[str, str] = {}      # a line's kind -> the stand-in it stood instead
         self.open_side = approach + (math.pi / 2 if rng.random() < 0.5 else -math.pi / 2)
         self.inner = 0.0
 
@@ -419,8 +426,9 @@ class _Arranger:
                 return APRON_BLOCKED
         return None
 
-    def _try(self, line: Line, line_id: int, x: float, y: float, yaw: float,
-             check_reserved: bool = True) -> Optional[str]:
+    def _shapes(self, line: Line, x: float, y: float,
+                yaw: float) -> Tuple[ClearShape, Optional[ClearShape]]:
+        """A Structure's footprint at ``(x, y, yaw)`` and the apron before its opening."""
         st = self.rules.structures[line.kind]
         run = line.kind in RUN_STRUCTURES
         shape = _footprint(run, x, y, yaw, st.radius)
@@ -431,6 +439,13 @@ class _Arranger:
             w = CLEAR_WIDTH / 2
             d0, d1 = st.radius + w, st.radius + max(APRON_DEPTH - w, w)
             apron = (x + fx * d0, y + fy * d0, x + fx * d1, y + fy * d1, w)
+        return shape, apron
+
+    def _try(self, line: Line, line_id: int, x: float, y: float, yaw: float,
+             check_reserved: bool = True) -> Optional[str]:
+        st = self.rules.structures[line.kind]
+        run = line.kind in RUN_STRUCTURES
+        shape, apron = self._shapes(line, x, y, yaw)
         why = self._misfit(shape, line_id, apron, check_reserved)
         if why is None:
             s = PlacedStructure(kind=line.kind, variant=line.variant, x=x, y=y, z=0.0, yaw=_wrap(yaw),
@@ -455,6 +470,14 @@ class _Arranger:
         rng = self.rng
         if line.chance < 1.0 and rng.random() >= line.chance:
             return
+        if line.instead:        # one draw: a stand-in, or the line's own Structure
+            u, acc = rng.random(), 0.0
+            for k, c, variant in line.instead:
+                acc += c
+                if u < acc:
+                    self.stand_in[line.kind] = k
+                    line = replace(line, kind=k, variant=variant, instead=())
+                    break
         n = rng.randint(*line.count)
         if n <= 0:
             return
@@ -591,14 +614,26 @@ class _Arranger:
         if near:
             room = min(room, 2 * st.radius + CLEAR_WIDTH)
         for _ in range(n):
-            why = OUTSIDE
+            # Every try drawn; of those that fit, the one nearest a Structure already standing
+            # (origin to origin), so a cluster stands together as stock's do: a farmstead's
+            # house and barn by its corral, not across the yard from it (S-53 task 1).
+            why, best, best_d = OUTSIDE, None, math.inf
             for _ in range(CLUSTER_TRIES):
                 rr = room * math.sqrt(self.rng.random())
                 th = self.rng.uniform(0, 2 * math.pi)
                 x, y = self.cx + rr * math.cos(th), self.cy + rr * math.sin(th)
-                why = self._try(line, line_id, x, y, self._yaw(line, x, y, st.enterable))
-                if why is None:
-                    break
+                yaw = self._yaw(line, x, y, st.enterable)
+                shape, apron = self._shapes(line, x, y, yaw)
+                miss = self._misfit(shape, line_id, apron, True)
+                if miss is not None:
+                    if best is None:
+                        why = miss
+                    continue
+                d = min((math.hypot(s.x - x, s.y - y) for s, _, _ in self.kept), default=0.0)
+                if d < best_d:
+                    best, best_d = (x, y, yaw), d
+            if best is not None:
+                why = self._try(line, line_id, *best)
             self._record(line, why)
 
     # -- the whole recipe -------------------------------------------------
@@ -606,7 +641,7 @@ class _Arranger:
         """The middle first (centre lines, or a lone recipe's first line), then the way in,
         then everything else round them."""
         lines = list(self.recipe.structures)
-        order = _line_order(lines)
+        order = _line_order(lines, {k: st.radius for k, st in self.rules.structures.items()})
         ids = {id(line): k for k, line in enumerate(lines)}
         middle = [ln for ln in order if ln.at == CENTRE]
         if not middle:
@@ -668,7 +703,8 @@ def _poi_points(arr: _Arranger, recipe: SiteRecipe) -> Tuple[List[Tuple[str, str
         elif poi.at == ENTRANCE:
             pt = (cx + math.cos(a) * arr.R, cy + math.sin(a) * arr.R)
         else:
-            mine = [(s, shape) for s, shape, _ in arr.kept if s.kind == poi.at]
+            at = arr.stand_in.get(poi.at, poi.at)
+            mine = [(s, shape) for s, shape, _ in arr.kept if s.kind == at]
             if not mine:
                 reason = STRUCTURE_GONE
             else:
@@ -688,7 +724,7 @@ def _poi_points(arr: _Arranger, recipe: SiteRecipe) -> Tuple[List[Tuple[str, str
         if pt is None:
             drops.append((poi.name, reason))
         else:
-            out.append((poi.name, poi.purpose, pt[0], pt[1], poi.at))
+            out.append((poi.name, poi.purpose, pt[0], pt[1], arr.stand_in.get(poi.at, poi.at)))
     return out, drops
 
 
