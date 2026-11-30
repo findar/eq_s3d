@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure stock's zone rows
+- [x] 1. Measure stock's zone rows
   - Card: [cards/01-measure.md](cards/01-measure.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/zone_row_survey.py (new), styles/ (a zone_row block), tests/test_zone_row_survey.py (new)
