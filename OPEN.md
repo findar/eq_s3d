@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 3 | 0 | 0 | 1 | 4 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 29 | 0 | 4 | 5 | 38 | 16 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 4 | 2 | 6 | 42 | 15 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 30 | 2 | 2 | 6 | 40 | 17 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 1 | 2 | 0 | 17 | 6 |
-| **All** | **111** | **5** | **16** | **24** | **156** | **68** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 14 | 0 | 2 | 0 | 16 | 7 |
+| **All** | **111** | **2** | **16** | **24** | **153** | **71** |
 
 ## Waiting on the user
 
@@ -43,7 +43,6 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-36 task 6](docs/pillars/P-7-engaging/slices/S-36-area-followups/cards/06-look.md) | Look at step 36's cliff openings and Mouths in 3D ([acceptance](docs/acceptance/S-36-area-followups.md), cases a-e) | P-7 |
 | [S-37 task 5](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/cards/05-look.md) | Look at step 37's cliff openings on giant and dragon scarp hosts in 3D ([acceptance](docs/acceptance/S-37-entrance-followups.md), cases a-e) | P-7 |
 | [S-40 task 5](docs/pillars/P-7-engaging/slices/S-40-levels/cards/05-look.md) | Look at step 40's three-Level outdoor dungeons and moved cliff openings in 3D ([acceptance](docs/acceptance/S-40-levels.md), six cases) | P-7 |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Look at decor off by default in the browser (the Decor list on None, a page generate building bare rooms) | P-1 |
@@ -230,8 +229,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-27](docs/pillars/P-7-engaging/OPEN.md#p-7-27) | Cave stairs, flat quality fails 5.0%, entrance clump in a row | open | [step 29 archive](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) |
 | [P-7-28](docs/pillars/P-7-engaging/OPEN.md#p-7-28) | Outdoor halls stop at ~1.6× | parked | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38) | Vertical travel: rests on long stairs, other stair and ramp types, water columns | open | the user, 2026-11-28 (step 32 look) |
-| [P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39) | Giant and dragon cliff openings squat (the scarp's ~110 u face caps them) | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40) | Long cliff-opening Tunnels on big hills (scarp 150–320 u past the footprint) | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-41](docs/pillars/P-7-engaging/OPEN.md#p-7-41) | Sinkholes, ravines, ruin stairs and wells not built (no survey signal for wells) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-42](docs/pillars/P-7-engaging/OPEN.md#p-7-42) | Steps 5 and 10's surveys pick a flat sheet under the map as main ground | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-7-43](docs/pillars/P-7-engaging/OPEN.md#p-7-43) | No drop return drawn at the default drop chance in raced zones | open | [step 32 archive](docs/pillars/P-7-engaging/slices/S-32-races-followups/archive.md#follow-ups) |
@@ -276,7 +273,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-14](docs/pillars/P-9-engineering/OPEN.md#p-9-14) | [ZG-Req-33](docs/umbrella/requirements.md#introduction) cited but never written | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-17](docs/pillars/P-9-engineering/OPEN.md#p-9-17) | TER parsing per-vertex Python in [`core/ter.py`](core/ter.py) | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
-| [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18) | Unpinned generates don't retry a `StrandedAreaError` | in flight ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)) | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21) | The Tunnel retry can plan for 80 s on a wide giant layout | open | [step 36 archive](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md#follow-ups) |
@@ -284,11 +280,14 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-60 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+63 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39): Giant and dragon cliff openings squat (the scarp's ~110 u face caps them) | `0a1c0c9` ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) task 2: a giant's or dragon's scarp stands as tall as its cliff opening needs; none under 0.48 of its width) | P-7 |
+| [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40): Long cliff-opening Tunnels on big hills (scarp 150–320 u past the footprint) | `5b65e39` ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) task 1: the face at the hill's reach; a Tunnel past the 380 u bar tries the next layout (`1d819a0`)) | P-7 |
+| [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18): Unpinned generates don't retry a `StrandedAreaError` | `d1e5cae` ([step 36](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) task 3: an unpinned generate redraws a stranded area) | P-9 |
 | [P-1-1](docs/pillars/P-1-web-app/OPEN.md#p-1-1): Stale-code banner covers the Controls, can't be dismissed, fires on docs-only merges | `624c36a` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 1: the banner keys on the source and can be dismissed) | P-1 |
 | [P-1-2](docs/pillars/P-1-web-app/OPEN.md#p-1-2): Open Controls cover the top of the 3D view | `624c36a` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 1: the open Controls are a column beside the view) | P-1 |
 | [P-1-4](docs/pillars/P-1-web-app/OPEN.md#p-1-4): Rule set, Theme and Race lists hard-coded in [`web/index.html`](web/index.html) | `3e08838` ([step 41](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) task 2: the selects fill from `/api/controls`) | P-1 |

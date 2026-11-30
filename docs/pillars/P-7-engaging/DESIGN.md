@@ -98,6 +98,12 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   most 45° to a drawn width (48 u default, 32–96 u) and rising to a drawn height over width
   (0.25–1.97, p50 0.61); one that doesn't fit is tried 0.8 narrower, then one cell wide. The map's
   "Way in" layer marks it.
+- **The scarp at the hill's reach** ([step 36](slices/S-36-area-followups/tasks.md)): the face builds no farther out than
+  the hill's reach on any approach (`SCARP_REACH`), the flank in front of it cut to the level ground. A face stands as
+  tall as its race's cliff opening needs (`scarp_face`: giant 209 u, dragon 201 u, the default ~110 u), the hill behind
+  rising to its top as a cuesta's back within `SCARP_BACK_GRADE` (`_scarp_back`), and no cliff opening is planned under
+  0.48 of its width. A Tunnel that runs past the bar (the flank plus two cells, 380 u) tries the plan's next layout
+  before it stands. An unpinned generate whose area strands playable ground draws a fresh seed.
 - **Sites** ([`generators/sites/`](../../../generators/sites), [`rules/sites/`](../../../rules/sites)): the World posts point `site` Sockets on good
   ground in Groups (a per-biome `groups` block; for plains, a Clark–Evans clustering ratio of 0.50–0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind
   by biome and Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next
