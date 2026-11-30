@@ -1062,6 +1062,22 @@ def _fill_loops(mask: np.ndarray, grid, loops: Sequence[Loop2]) -> None:
     mask[rs, cs] |= inside
 
 
+def _fill_edges(mask: np.ndarray, grid, loops: Sequence[Loop2]) -> None:
+    """Set every cell an edge of ``loops`` passes through (``grid`` as ``_fill_loops``):
+    with the cells whose centre is inside, the cells the shape touches at all, however thin
+    a part of it is."""
+    x0, y0, cell = grid
+    ny, nx = mask.shape
+    for loop in loops:
+        for (x1, y1), (x2, y2) in zip(loop, list(loop[1:]) + list(loop[:1])):
+            n = int(math.ceil(math.hypot(x2 - x1, y2 - y1) / (cell / 4))) + 1
+            t = np.linspace(0.0, 1.0, n + 1)
+            j = np.floor((x1 + t * (x2 - x1) - x0) / cell).astype(int)
+            i = np.floor((y1 + t * (y2 - y1) - y0) / cell).astype(int)
+            ok = (i >= 0) & (i < ny) & (j >= 0) & (j < nx)
+            mask[i[ok], j[ok]] = True
+
+
 def _fill_capsules(mask: np.ndarray, grid, line: Loop2, r: float) -> None:
     """Set ``mask`` within ``r`` of the polyline ``line`` (``grid`` as ``_fill_loops``)."""
     x0, y0, cell = grid
@@ -1151,19 +1167,25 @@ def district_regions(pieces: Dict[int, DistrictPiece],
     nx = int(math.ceil((max(xs) + pad - x0) / cell))
     ny = int(math.ceil((max(ys) + pad - y0) / cell))
     grid = (x0, y0, cell)
-    # A room's cells: those whose centre is on it, and (``touch``) those it touches at all,
-    # so the region's one-cell steps never leave out its own floor nor take another's.
+    # A room's cells: those whose centre is on it, and (``touch``) those it touches at all
+    # (its walls' cells too), so the region's one-cell steps never leave out its own floor
+    # nor take another's.
     rooms: Dict[int, np.ndarray] = {}
     for did, piece in pieces.items():
         m = np.zeros((ny, nx), dtype=bool)
         for room in piece.rooms:
             _fill_loops(m, grid, room)
         rooms[did] = m
-    touch = {did: _grow(m, 1) for did, m in rooms.items()}
+    touch = {}
+    for did, piece in pieces.items():
+        t = rooms[did].copy()
+        for room in piece.rooms:
+            _fill_edges(t, grid, room)
+        touch[did] = t
     grow = max(int(math.ceil(margin / cell)), 1)
     out: Dict[int, DistrictRegion] = {}
     for did, piece in pieces.items():
-        m = _grow(rooms[did], grow)
+        m = _grow(touch[did], grow)
         for line, w in piece.corridors:
             _fill_capsules(m, grid, line, w / 2)
         for other in rooms:

@@ -346,15 +346,16 @@ def _regions(root):
 
 # District builds whose convex hulls covered another District's rooms (the step 45 scan:
 # graph and classic, 12 to 30 rooms, 2 and 3 Districts, seeds 2000-2009). The 3-District
-# ones have rooms of different Districts stacked on different Levels; the last three are
-# wide (4,600 to 6,300 u, a 12 to 16 u cell), where a centre-only grid lost and took floor.
+# ones have rooms of different Districts stacked on different Levels; the last four are
+# wide (4,600 to 6,300 u, a 12 to 16 u cell), where a centre-only grid lost and took floor;
+# the last has a room whose 7 u lobe holds no cell centre.
 _WRAPPING = [("classic", 12, "intrusion", 2001, _PLAN), ("classic", 24, "intrusion", 2000, _PLAN),
              ("graph", 24, "factional", 2001, _PLAN), ("classic", 16, "intrusion", 2002, _PLAN),
              ("graph", 24, "intrusion", 2001, _SANCTUM + [{"purpose": "tomb"}]),
              ("graph", 24, "intrusion", 2002, _SANCTUM + [{"purpose": "tomb"}]),
              ("graph", 24, "intrusion", 2006, _SANCTUM + [{"purpose": "tomb"}]),
              ("graph", 30, "rivals", 2004, _PLAN), ("classic", 30, "intrusion", 2003, _PLAN),
-             ("classic", 24, "intrusion", 2007, _PLAN)]
+             ("classic", 24, "intrusion", 2007, _PLAN), ("graph", 30, "intrusion", 2008, _PLAN)]
 
 
 @pytest.mark.parametrize("case", _WRAPPING, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
