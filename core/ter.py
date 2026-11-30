@@ -54,8 +54,11 @@ Reference: EQEmu/zone-utilities src/common/eqg_structs.h + eqg_model_loader.cpp
 from __future__ import annotations
 
 import struct
+from collections.abc import MutableSequence
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Sequence, Tuple
+
+import numpy as np
 
 # ---------------------------------------------------------------------------
 # Constants
@@ -152,6 +155,81 @@ class Polygon:
     flags: int    = 0       # FLAG_PASSABLE etc.
 
 
+# Record layouts on disk, read whole with ``np.frombuffer`` (step 52): field order and
+# names match the dataclasses above, so a record row is a Vertex / Polygon's arguments.
+VERTEX_V2 = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
+                      ("nx", "<f4"), ("ny", "<f4"), ("nz", "<f4"),
+                      ("u", "<f4"), ("v", "<f4")])
+VERTEX_V3 = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
+                      ("nx", "<f4"), ("ny", "<f4"), ("nz", "<f4"),
+                      ("color", "<u4"), ("unk036", "<f4"), ("unk040", "<f4"),
+                      ("u", "<f4"), ("v", "<f4")])
+POLYGON = np.dtype([("v1", "<u4"), ("v2", "<u4"), ("v3", "<u4"),
+                    ("material", "<i4"), ("flags", "<u4")])
+
+_VERTEX_FIELDS = ("x", "y", "z", "nx", "ny", "nz", "u", "v", "color")   # Vertex's order
+_POLYGON_FIELDS = ("v1", "v2", "v3", "material", "flags")
+
+
+class RecordList(MutableSequence):
+    """The ``vertices`` / ``polygons`` of a parsed TER: a thin list view over the
+    file's record array.
+
+    Until something reads an element it holds only the array (``records``), so a
+    reader that wants arrays (:meth:`TerFile.column`) never makes a Python object
+    per vertex. The first element read, iteration or edit builds the list of
+    :class:`Vertex` / :class:`Polygon` once (all columns at once, no per-field
+    unpacking) and from then on it is that list: edits go to it, and ``records``
+    is ``None``."""
+
+    __slots__ = ("_records", "_fields", "_make", "_items")
+
+    def __init__(self, records: np.ndarray, fields: Sequence[str], make: Callable[..., Any]):
+        self._records: Optional[np.ndarray] = records
+        self._fields = tuple(fields)
+        self._make = make
+        self._items: Optional[list] = None
+
+    @property
+    def records(self) -> Optional[np.ndarray]:
+        """The parsed record array, or ``None`` once the list is built."""
+        return self._records
+
+    def _list(self) -> list:
+        if self._items is None:
+            rec = self._records
+            cols = [rec[f].tolist() for f in self._fields]
+            self._items = list(map(self._make, *cols))
+            self._records = None
+        return self._items
+
+    def __len__(self) -> int:
+        return len(self._records) if self._items is None else len(self._items)
+
+    def __getitem__(self, i):
+        return self._list()[i]
+
+    def __setitem__(self, i, value) -> None:
+        self._list()[i] = value
+
+    def __delitem__(self, i) -> None:
+        del self._list()[i]
+
+    def insert(self, i: int, value) -> None:
+        self._list().insert(i, value)
+
+    def __iter__(self):
+        return iter(self._list())
+
+    def __eq__(self, other) -> bool:
+        if isinstance(other, (list, RecordList)):
+            return self._list() == list(other)
+        return NotImplemented
+
+    def __repr__(self) -> str:
+        return repr(self._list())
+
+
 @dataclass
 class TerFile:
     """
@@ -240,27 +318,15 @@ class TerFile:
                 mat.properties.append(prop)
             materials.append(mat)
 
-        # Vertices
-        vertices: List[Vertex] = []
-        if version < 3:
-            for _ in range(vert_count):
-                x, y, z, nx, ny, nz, u, v = struct.unpack_from("<ffffffff", data, pos)
-                pos += 32
-                vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz, u=u, v=v))
-        else:
-            for _ in range(vert_count):
-                x, y, z, nx, ny, nz, color, unk1, unk2, u, v = struct.unpack_from(
-                    "<ffffffIffff", data, pos
-                )
-                pos += 44
-                vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz, u=u, v=v, color=color))
-
-        # Polygons
-        polygons: List[Polygon] = []
-        for _ in range(tri_count):
-            v1, v2, v3, mat, flags = struct.unpack_from("<IIIiI", data, pos)
-            pos += 20
-            polygons.append(Polygon(v1=v1, v2=v2, v3=v3, material=mat, flags=flags))
+        # Vertices and polygons: whole record arrays, a list view over each
+        vdt = VERTEX_V2 if version < 3 else VERTEX_V3
+        vrec = np.frombuffer(data, dtype=vdt, count=vert_count, offset=pos)
+        pos += vert_count * vdt.itemsize
+        prec = np.frombuffer(data, dtype=POLYGON, count=tri_count, offset=pos)
+        pos += tri_count * POLYGON.itemsize
+        fields = _VERTEX_FIELDS if version >= 3 else _VERTEX_FIELDS[:-1]
+        vertices = RecordList(vrec, fields, Vertex)
+        polygons = RecordList(prec, _POLYGON_FIELDS, Polygon)
 
         ter = cls(name=name, magic=magic, version=version)
         ter.materials = materials
@@ -353,6 +419,25 @@ class TerFile:
     # ------------------------------------------------------------------
     # Convenience
     # ------------------------------------------------------------------
+
+    def column(self, name: str, stop: Optional[int] = None) -> np.ndarray:
+        """One field of every vertex (``x`` ... ``v``, ``color``) or polygon (``v1`` ...
+        ``flags``), the first ``stop`` of them, as a numpy array: float64 for a vertex
+        float, int64 otherwise. Straight from the parsed records when the list was never
+        built; from the objects otherwise."""
+        if name in _VERTEX_FIELDS:
+            seq, kind = self.vertices, (np.int64 if name == "color" else np.float64)
+        elif name in _POLYGON_FIELDS:
+            seq, kind = self.polygons, np.int64
+        else:
+            raise KeyError(name)
+        rec = seq.records if isinstance(seq, RecordList) else None
+        if rec is not None:
+            if name == "color" and "color" not in rec.dtype.names:
+                return np.full(len(rec[:stop]), 0xFFFFFFFF, dtype=np.int64)
+            return rec[name][:stop].astype(kind)
+        items = seq[:stop] if stop is not None else seq
+        return np.fromiter((getattr(o, name) for o in items), dtype=kind, count=len(items))
 
     @property
     def bounds(self) -> Tuple[Tuple[float, float, float], Tuple[float, float, float]]:

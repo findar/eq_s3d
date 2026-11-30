@@ -17,3 +17,5 @@ a structured dtype); keep any per-vertex accessor callers need as a thin view, a
 - Never reintroduce a per-vertex Python loop ([LESSONS](../../../../../LESSONS.md), "Performance").
 
 ## Result
+
+✔ f830de89, 5bcfa0b6 · 4778 passed (full), 750 passed (gate)
