@@ -26,6 +26,7 @@ import main as main_mod
 import server.app as app_mod
 from ai.edits import HELP, RuleEditInterpreter
 from generators.decor.stock import eq_path_from_env
+from generators.edit_tint import edit_tint
 from generators.pipeline import AttemptFailure, GenerationFailed, generate_validated
 
 pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
@@ -108,8 +109,10 @@ def test_text_edit_is_the_next_version_with_its_edit_block(server):
     assert body["build"]["glb_url"] == f"/api/zones/{zone}/v{n}/{zone}.glb"
     side = _json(root, zone, n, "zone")
     assert side["version"] == block
+    tint = edit_tint(_json(root, zone, n, "spec"), rooms)
+    assert set(tint["rooms"]) == set(rooms)
     assert side["edit"] == {"text": "much less decor", "ops": body["ops"], "interpreter": "rule",
-                            "notes": body["notes"], "affected": body["affected"]}
+                            "notes": body["notes"], "affected": body["affected"], "tint": tint}
     assert _json(root, zone, n, "spec")["decor"] == body["ops"][0]["level"]
     assert _json(root, zone, n, "request")["controls"]["decor"] == body["ops"][0]["level"]
 

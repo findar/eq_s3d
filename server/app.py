@@ -1464,10 +1464,17 @@ def _build_edit(zone: str, n: int, parent_n: int, parent_dir: Path, saved: dict,
 
 
 def _write_edit_block(zone: str, n: int, block: dict) -> None:
-    """The ``edit`` block into version ``n``'s sidecar (Req 3.3)."""
+    """The ``edit`` block into version ``n``'s sidecar (Req 3.3), with the ``tint``: the floor
+    of each room and corridor in its ``affected``, from version ``n``'s own spec
+    (``generators.edit_tint``; S-50-Req-2), which the page fills."""
+    from generators.edit_tint import edit_tint
     root = OutputRoot(OUTPUT_DIR)
     path = root.path(zone, f"v{n}", f"{zone}.zone.json")
     data = _read_json(path) or {}
+    spec_doc = _read_json(root.path(zone, f"v{n}", f"{zone}.spec.json")) or {}
+    affected = block.get("affected") or {}
+    block = {**block, "tint": edit_tint(spec_doc, affected.get("rooms") or (),
+                                        affected.get("corridors") or ())}
     data["edit"] = block
     root.write_text(str(path), json.dumps(data, indent=2))
 

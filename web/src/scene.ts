@@ -16,6 +16,13 @@ const REGION_COLORS: Record<string, number> = {
 // The tint of the rooms an accepted edit touched.
 const HIGHLIGHT = 0x4dd0e1;
 
+/** An edit's `edit.tint` (generators/edit_tint.py): each touched room's floor rings at its
+ * height, each touched corridor's floor strips (sections of [left, right] [x, y, z]). */
+interface EditTint {
+  rooms?: Record<string, { z: number; rings: number[][][] }>;
+  corridors?: Record<string, { strips: number[][][][] }>;
+}
+
 /** A mesh's material(s) as a list (three allows one or an array). */
 function materialsOf(mesh: THREE.Mesh): THREE.Material[] {
   const m = mesh.material;
@@ -294,22 +301,21 @@ export class ZoneScene {
   }
 
   /**
-   * Tint rooms of the loaded zone (an edit's Affected_Set, zone-generator-edits
-   * Req 4.4). The GLB is one terrain mesh with no per-room nodes, so the tint is
-   * an overlay drawn from the sidecar: a room with an outline (a graph layout's
-   * wall rings) gets its floor filled and its rings traced; one without (a
-   * classic layout or a city, whose sidecar keeps only the centre) a disc about
-   * its centre, sized to half the way to the nearest other room. The traces draw
-   * through walls so a tinted room can be found from anywhere. Returns the ids
-   * drawn; an id the sidecar doesn't know is skipped.
+   * Tint rooms and corridors of the loaded zone (an edit's Affected_Set,
+   * zone-generator-edits Req 4.4, S-50-Req-2). The GLB is one terrain mesh with no
+   * per-room nodes, so the tint is an overlay drawn from the sidecar: an edit's
+   * `edit.tint`, each one's own floor (`drawTint`). A sidecar written before
+   * step 50 has none: there a room with an outline (a graph layout's wall rings)
+   * gets its floor filled and its rings traced, one without (a classic layout or
+   * a city, whose sidecar keeps only the centre) a disc about its centre, sized to
+   * half the way to the nearest other room, and no corridor is drawn. The traces
+   * draw through walls so a tinted room can be found from anywhere. Returns the
+   * ids drawn; an id the sidecar doesn't know is skipped.
    */
-  highlightRooms(ids: string[], sidecar: ZoneSidecar): string[] {
+  highlightRooms(ids: string[], sidecar: ZoneSidecar, corridors: string[] = []): string[] {
     this.clearHighlight();
     const offset: THREE.Vector3 =
       this.zoneGroup.userData.offset ?? new THREE.Vector3();
-    const rooms = sidecar.rooms ?? [];
-    const outlines = sidecar.layout?.rooms ?? {};
-    const drawn: string[] = [];
     const fill = new THREE.MeshBasicMaterial({
       color: HIGHLIGHT, transparent: true, opacity: 0.38, depthWrite: false,
       side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
@@ -317,6 +323,13 @@ export class ZoneScene {
     const line = new THREE.LineBasicMaterial({
       color: HIGHLIGHT, transparent: true, opacity: 0.9, depthTest: false,
     });
+    // An edit's sidecar since step 50 carries each touched room's and corridor's own floor
+    // (`edit.tint`, generators/edit_tint.py): draw that. Older ones fall back to below.
+    const tint = (sidecar as ZoneSidecar & { edit?: { tint?: EditTint } }).edit?.tint;
+    if (tint) return this.drawTint(tint, ids, corridors, offset, fill, line);
+    const rooms = sidecar.rooms ?? [];
+    const outlines = sidecar.layout?.rooms ?? {};
+    const drawn: string[] = [];
     for (const id of ids) {
       const room = rooms.find((r) => r.id === id);
       if (!room) continue;
@@ -356,6 +369,58 @@ export class ZoneScene {
         const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), line);
         loop.renderOrder = 10;
         this.highlightGroup.add(loop);
+      }
+      drawn.push(id);
+    }
+    return drawn;
+  }
+
+  /**
+   * The tint from an edit's `edit.tint`: each room's rings filled at its floor (the largest
+   * its edge, the rest holes) and traced; each corridor's strips (sections of the floor's
+   * left and right edge, with heights) filled as a ribbon that follows a ramp, and its edge
+   * traced. Returns the ids drawn, rooms then corridors.
+   */
+  private drawTint(tint: EditTint, ids: string[], corridors: string[], offset: THREE.Vector3,
+    fill: THREE.Material, line: THREE.LineBasicMaterial): string[] {
+    const drawn: string[] = [];
+    const trace = (pts: THREE.Vector3[]) => {
+      const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), line);
+      loop.renderOrder = 10;
+      this.highlightGroup.add(loop);
+    };
+    for (const id of ids) {
+      const room = tint.rooms?.[id];
+      const rings = (room?.rings ?? []).filter((ring) => ring.length >= 3)
+        .map((ring) => ring.map(([x, y]) => new THREE.Vector2(x + offset.x, y + offset.y)));
+      if (!room || !rings.length) continue;
+      const z = room.z + offset.z;
+      const area = (r: THREE.Vector2[]) => Math.abs(THREE.ShapeUtils.area(r));
+      const outer = rings.reduce((a, b) => (area(b) > area(a) ? b : a));
+      const shape = new THREE.Shape(outer);
+      for (const ring of rings) if (ring !== outer) shape.holes.push(new THREE.Path(ring));
+      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), fill);
+      mesh.position.z = z + 0.5;
+      this.highlightGroup.add(mesh);
+      for (const ring of rings) trace(ring.map((p) => new THREE.Vector3(p.x, p.y, z + 2)));
+      drawn.push(id);
+    }
+    for (const id of corridors) {
+      const strips = (tint.corridors?.[id]?.strips ?? []).filter((s) => s.length >= 2);
+      if (!strips.length) continue;
+      for (const strip of strips) {
+        const at = (p: number[], lift: number) =>
+          new THREE.Vector3(p[0] + offset.x, p[1] + offset.y, p[2] + offset.z + lift);
+        const pos: number[] = [];
+        for (let i = 0; i + 1 < strip.length; i++) {
+          const [l0, r0] = strip[i].map((p) => at(p, 0.5));
+          const [l1, r1] = strip[i + 1].map((p) => at(p, 0.5));
+          for (const v of [l0, r0, r1, l0, r1, l1]) pos.push(v.x, v.y, v.z);
+        }
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+        this.highlightGroup.add(new THREE.Mesh(geo, fill));
+        trace([...strip.map(([l]) => at(l, 2)), ...strip.map(([, r]) => at(r, 2)).reverse()]);
       }
       drawn.push(id);
     }

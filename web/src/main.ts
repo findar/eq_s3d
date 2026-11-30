@@ -899,8 +899,8 @@ async function runRebuild(
 }
 
 // Feedback (feedback.ts): the edit route on the open version. An accepted edit
-// opens the new version with the camera where it is and tints the rooms it
-// touched until the next edit, undo, redo or version change (showBuild clears
+// opens the new version with the camera where it is and tints the rooms and
+// corridors it touched until the next edit, undo, redo or version change (showBuild clears
 // it); one that isn't keeps the open version. Rejects with the error's words.
 async function runEdit(text: string): Promise<EditResult> {
   if (generating || !lastResult) throw new Error("another request is running");
@@ -917,7 +917,8 @@ async function runEdit(text: string): Promise<EditResult> {
       statusEl.textContent = `loading v${result.version}…`;
       await refreshVersions(result.id);
       if (await showBuild(result, true) && currentSidecar) {
-        const tinted = zoneScene.highlightRooms(res.affected.rooms, currentSidecar);
+        const tinted = zoneScene.highlightRooms(res.affected.rooms, currentSidecar,
+          res.affected.corridors);
         console.info(`[edit] ${from.id} v${from.version} -> v${result.version} (${res.how}) ` +
           `ops=${res.ops.map((o) => o.op).join(",")} tinted=${tinted.join(",") || "none"}`);
       }
