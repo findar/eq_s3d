@@ -24,7 +24,7 @@ lists it in `Depends`.
   - Owns: generators/geometry.py (a spiral stair shape and its choice), tests/test_geometry*.py, tests/test_stair*.py
   - Reqs: 2, 4
 
-- [ ] 4. The walk gate swims
+- [x] 4. The walk gate swims
   - Card: [cards/04-gate-swims.md](cards/04-gate-swims.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: analyzer/traverse.py (swim links through water volumes), tests/test_traverse*.py
