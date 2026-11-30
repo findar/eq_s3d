@@ -56,6 +56,7 @@ The slice files keep their text as written.
 | [Step 46: CLI and planner follow-ups](S-46-cli-planner.md) | [step 46](../pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 47: The zone row](S-47-zone-row.md) | [step 47](../pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 | [Step 51: Water in the preview](S-51-preview-water.md) | [step 51](../pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 50: Edit follow-ups](S-50-edit-followups.md) | [step 50](../pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

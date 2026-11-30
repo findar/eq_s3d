@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. A rebuild keeps the edits
+- [x] 1. A rebuild keeps the edits
   - Card: [cards/01-rebuild.md](cards/01-rebuild.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py, generators/rebuild.py, tests/test_edits*.py, tests/test_partial_rebuild.py
 
-- [ ] 2. The tint follows the rooms
+- [x] 2. The tint follows the rooms
   - Card: [cards/02-tint.md](cards/02-tint.md)
   - Type: agent · Size: M · Depends: —
   - Owns: where the edit tint is drawn (name it in the first commit; stop and ask if it is generators/mapview.py or web/src/api.ts, which step 48 owns), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-50-edit-followups.md, its row in docs/acceptance/README.md
