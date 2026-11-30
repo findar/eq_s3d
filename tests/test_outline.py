@@ -313,8 +313,8 @@ def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     calls = []
     real = O._wander
 
-    def wander(verts, cells, keep, wobble, rng):
-        out = real(verts, cells, keep, wobble, rng)
+    def wander(verts, cells, keep, wobble, rng, *rest):
+        out = real(verts, cells, keep, wobble, rng, *rest)
         calls.append((list(verts), out, cells))
         return out
     monkeypatch.setattr(O, "_wander", wander)

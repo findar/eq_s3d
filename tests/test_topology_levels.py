@@ -70,20 +70,22 @@ def _spec_hash(spec) -> str:
 # and a shaped room's Spine runs from each door to its Core's edge (ogre).
 # Recaptured by step 39 task 1: an outline fills a Cell left out between floors
 # that no body fits in (a wall slit), all four. And by step 39 task 2: no
-# dead-end finger or sharp corner of floor no body fits in (classic_eq, warren).
+# dead-end finger or sharp corner of floor no body fits in (classic_eq, warren). And by
+# step 39 task 3: the wall wander's draws follow the wall before those passes (classic_eq,
+# warren, ogre).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "f3d73d2d2eb885958a91c35f0801286b7103c70ee62c433bc5cdc43aef208a0e"),
+                   "f977ca30876249d8bef9644139300ed2e8c95a1e0262b00927ad3341e84f9a76"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "f83349b0b8ca663df397e6f378dd91d51726eb354033317c99e8ecccd518c9ca"),
+               "44512bfa3de07a5fe1e3e5f42d7dc6989f916b43bb1224fa6e526c0c9629246d"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "94f84bd15140373679a69ebd05f377c7ab1729466e8bd70188700f26ef442628"),
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", locks=1, verticality="flat"), 21,
-             "05211e842e2e78e1080cf567ccc10420571eaec357df2b4cb0bafe8566278d72"),
+             "e32a704afe4a6fb8716f68357f20a19ecdf9a8eb709a4a8ca8e2c28147960f78"),
 }
 
 

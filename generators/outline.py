@@ -16,7 +16,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
 from scipy.spatial import Voronoi, cKDTree
@@ -595,10 +595,16 @@ def _segment_enters(p, q, r: Rect, inset: float = 0.05) -> bool:
 
 
 def _wander(verts: list, cells: list, keep_still: List[Rect], wobble: float,
-            rng: random.Random) -> list:
+            rng: random.Random, order: Optional[List[Tuple[Tuple[float, float], Optional[int]]]] = None) -> list:
     """Move each wall vertex off every Throat and the Core toward the Cells it
     belongs to, by up to ``wobble``, never past 45% of the way to their middle, never so
-    far that a Cell's fan folds over, and never so that a wall cuts through a Throat."""
+    far that a Cell's fan folds over, and never so that a wall cuts through a Throat.
+
+    ``order`` is the wall the draws follow, as (point, index or None) pairs: one draw per
+    point off the Throats and the Core, in order, a point no longer on the wall (or gone,
+    None) drawing but not moving. A wall vertex not in it draws from a side stream, so a
+    pass that changes a few Cells moves no vertex but its own (step 39 task 3: the slit
+    fill's sliver shifted every later draw, and a Prop 45 u away cut the floor)."""
     if wobble <= 0:
         return verts
     owners: Dict[int, List[List[int]]] = {}
@@ -642,14 +648,34 @@ def _wander(verts: list, cells: list, keep_still: List[Rect], wobble: float,
 
     moved = list(verts)
     tol = 1e-3
-    for i in wall:
-        x, y = verts[i]
-        if any(r[0] - tol <= x <= r[2] + tol and r[1] - tol <= y <= r[3] + tol for r in keep_still):
+    on_wall = set(wall)
+    if order is None:
+        order = [(verts[i], i) for i in wall]
+    listed = {i for _, i in order if i is not None}
+    side = None
+
+    def still(x: float, y: float) -> bool:
+        return any(r[0] - tol <= x <= r[2] + tol and r[1] - tol <= y <= r[3] + tol for r in keep_still)
+
+    draws: List[Tuple[int, float]] = []
+    for (x, y), i in order:
+        if still(x, y):
             continue
+        r = rng.random()
+        if i is not None and i in on_wall:
+            draws.append((i, r))
+    for i in wall:
+        if i not in listed and not still(*verts[i]):
+            if side is None:
+                side = random.Random(repr(rng.getstate()))
+            draws.append((i, side.random()))
+    draws.sort()
+    for i, r in draws:
+        x, y = verts[i]
         mids = [np.mean([moved[k] for k in c], axis=0) for c in owners[i]]
         to = np.mean(mids, axis=0) - np.array((x, y))
         dist = float(np.hypot(*to))
-        step = min(wobble * rng.random(), 0.45 * dist)
+        step = min(wobble * r, 0.45 * dist)
         if dist <= 1e-6:
             continue
         for scale in (1.0, 0.5, 0.25):
@@ -1095,6 +1121,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # no body fits in it. Its two sides are a wall fin that can poke into a Throat
     # (step 39 task 1: outdoor dungeon seed 1020's room_1 kept a 0.17 u Cell from the Box's
     # side down to its W Throat, read as a wall across it). Fill it, until none is left.
+    before = chosen.copy()      # the wall the wander's draws follow (``_wander`` order)
     _fill_slits(verts, cells, chosen, edge_cells)
     # A finger of floor no body fits in, its edge mostly wall, is a dead end no one walks:
     # leave it out and grow elsewhere (step 39 task 2), a few rounds at most.
@@ -1107,27 +1134,39 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         _fill_slits(verts, cells, chosen, edge_cells)
 
     # A pocket of Cells ringed by chosen ones is a hole; columns are step 9's.
-    outer = {k for owners in edge_cells.values() if len(owners) == 1 for k in owners if not chosen[k]}
-    stack, seen = list(outer), set(outer)
-    while stack:
-        for n in neighbours[stack.pop()]:
-            if not chosen[n] and n not in seen:
-                seen.add(n)
-                stack.append(n)
-    chosen |= np.array([not chosen[k] and k not in seen for k in range(len(cells))])
+    def holes_filled(chosen: np.ndarray) -> np.ndarray:
+        outer = {k for owners in edge_cells.values() if len(owners) == 1 for k in owners if not chosen[k]}
+        stack, seen = list(outer), set(outer)
+        while stack:
+            for n in neighbours[stack.pop()]:
+                if not chosen[n] and n not in seen:
+                    seen.add(n)
+                    stack.append(n)
+        return chosen | np.array([not chosen[k] and k not in seen for k in range(len(cells))])
 
-    keep = [cells[k] for k in np.nonzero(chosen)[0]]
-    used = sorted({i for c in keep for i in c})
-    remap = {old: new for new, old in enumerate(used)}
+    def wall_of(chosen: np.ndarray):
+        keep = [cells[k] for k in np.nonzero(chosen)[0]]
+        used = sorted({i for c in keep for i in c})
+        remap = {old: new for new, old in enumerate(used)}
+        keep = _close_holes([verts[i] for i in used], [[remap[i] for i in c] for c in keep], slots)
+        return keep, used, remap
+
+    chosen = holes_filled(chosen)
+    keep, used, remap = wall_of(chosen)
+    if (before == chosen).all():
+        order = None
+    else:       # the wall as it stood before the slit and finger passes, in its own order
+        b_keep, b_used, _ = wall_of(holes_filled(before))
+        b_wall = sorted({b_used[i] for edge in _wall_edges(b_keep) for i in edge})
+        order = [(verts[i], remap.get(i)) for i in b_wall]
     # Wandering walls scale down with a small room, or it loses too much of its floor.
     wobble = min(wobble, WOBBLE_SHARE * min(x1 - x0, y1 - y0))
-    keep = _close_holes([verts[i] for i in used], [[remap[i] for i in c] for c in keep], slots)
     verts = [verts[i] for i in used]
     # Splitting edges moves a Cell's mean, so judge the fans again afterwards. Nor may the
     # wander pinch the floor: walls moved in from both sides can close a neck growth judged
     # passable (district races task 10: a 7.4 u neck wandered to 5.7 u, "floor walled off").
     for scale in (1.0, 0.5, 0.25, 0.0):
-        moved = _wander(verts, keep, forced_rects, wobble * scale, rng)
+        moved = _wander(verts, keep, forced_rects, wobble * scale, rng, order)
         final, final_cells = _split_long_edges(moved, keep)
         if not all(_fans_sound(final, c) for c in final_cells):
             continue
