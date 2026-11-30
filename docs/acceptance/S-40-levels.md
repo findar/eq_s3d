@@ -1,103 +1,99 @@
-# S-40 Three Levels and the cross move — acceptance
+# Step 40: Three Levels and the cross move
 
-The manual 3D pass for [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md). Walk the [shared checklist](README.md#shared-checklist) first.
+[Step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md) is part of [P-7, Engaging every time](../pillars/P-7-engaging/PLAN.md).
 
-## Step 40 — Three Levels and the cross move
+## What changed
 
-> Roadmap step 40, two dungeon-layer items. At **Dramatic** an outdoor dungeon now goes **three
-> Levels** down into its hill (task 1). The hill always had the depth for three, but the rules
-> almost never grew a graph that used it under 12 rooms. Now a part of the graph that hangs off one
-> corridor goes down a Level whole, so that corridor becomes a stair. A **scarp host whose Tunnel's
-> line missed the face** is now laid out moved **across** the approach, so the way in opens in the
-> face as a **cliff opening** (task 2). Giant 30 seed 3 kept a Mouth in step 37; now it takes a
-> cliff opening. Moderate and Flat plans are unchanged.
->
-> Restart the Server on the merged code first (with `EQ_PATH` pointing at the RoF2 install) and
-> check no stale-code banner shows. Then walk the cases in the viewer.
+When you pick **dramatic** height, an outdoor dungeon now goes **three floors down** into its hill.
+Before, most only went two. Each floor is called a **Level**, and a slope or stair between two
+floors is a **stair** here.
 
-### How to run a case
+Some hills have a cliff on the side you walk up to. Before, the dungeon was sometimes laid out
+next to the cliff instead of behind it, so its way in became a hole in the gentle slope beside
+the cliff (a **Mouth**). Now the dungeon moves sideways to sit behind the cliff, so the way in
+is a cave mouth in the cliff itself (a **cliff opening**).
 
-Run each case the same way as [step 36's](S-36-area-followups.md#how-to-run-a-case): click the
-link, which fills the Controls and generates (from another device, change `localhost` to
-`192.168.0.16`). The view starts at the south edge facing north, so **east is on your right and
-west on your left**. **Map** (top bar) shows the way in as a green arrow and the rooms by name.
-Click to look, **W A S D** to move, **E**/**Q** up and down, **Shift** to go slowly, **R** back to
-the start. A **Level** is a storey of the dungeon (Level 0 the entrance's, then −1 and −2 below);
-a **stair** is a corridor between two Levels. Every case was rebuilt on master `2ab1a06` and
-passed the gate on its first build.
+## How to test
 
-### LV.1 — Dramatic goes three Levels down (cases a, b and c)
+Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its own link.
 
-[**Open case a**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=5&verticality=dramatic&seed=1&generate=1):
-Zone type **Outdoor dungeon**, Rooms **5**, Verticality **dramatic**, Seed **1**. A few seconds.
+## 40.1 A small dungeon goes three floors down
 
-A small human dungeon, way in on your **right** (east), a cliff opening 74 × 85 u. Before this
-step it had two Levels; now it has **three**: 3 rooms on Level 0, one on −1, one on −2, joined by
-2 stairs, each about 102 u of climb.
+A small human dungeon of 5 rooms, with dramatic height. It used to have two floors. Now it has
+three: 3 rooms on the top floor, 1 below that, and 1 at the bottom, joined by 2 stairs. The way
+in is on your **right** (east), a small cave mouth in a cliff.
 
-- [ ] **[MUST]** Go in through the opening and down each stair to the bottom room and back up:
-      nothing needs a jump.
-- [ ] **[MUST]** Does the bottom room feel like the bottom of the place, not a room tucked just
-      under the rest?
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=5&verticality=dramatic&seed=1&generate=1)
 
-[**Open case b**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&verticality=dramatic&seed=2&generate=1):
-Race **Giant**, Rooms **12**, Verticality **dramatic**, Seed **2**. About 30 s.
+- [ ] **[MUST]** Can you walk in, go down every stair to the bottom room, and come back up
+      without jumping?
+- [ ] **[MUST]** Does the bottom room feel like the bottom of the dungeon, not a room tucked
+      just under the others?
 
-A giant's hill with no cliff: the way in is a **Mouth** on your **left** (west) flank,
-134 × 89 u. Rooms are 7 / 4 / **1** over three Levels, with 3 stairs; a giant's Level is 262 u.
+## 40.2 A giant's dungeon on three floors
 
-- [ ] **[MUST]** Walk from room_0 down to the room on Level −2 and back: do the long giant
-      stairs read as stairs, not ramps into a pit?
-- [ ] **[MUST]** Where rooms stack over each other, is there rock between them?
+A giant dungeon of 12 rooms, with dramatic height. This hill has no cliff, so the way in is a
+**Mouth** on your **left** (west) side. It now has three floors (7, 4 and 1 rooms) and 3 stairs.
+A giant's floors are far apart, so its stairs are long.
 
-[**Open case c**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=30&verticality=dramatic&seed=7&generate=1):
-Race **Dragon**, Rooms **30**, Verticality **dramatic**, Seed **7**. About a minute.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=12&verticality=dramatic&seed=2&generate=1)
 
-A dragon's 30 rooms on 16 / 11 / **3**, with 8 stairs. The way in, on your **left** (west), is
-now a **cliff opening 287 × 177 u** (it was a low Mouth, 287 × 76 u).
+- [ ] **[MUST]** Walk from the first room (room_0) down to the bottom room and back. Do the long
+      stairs look like stairs, not ramps into a pit?
+- [ ] **[MUST]** Where one room sits over another, is there solid rock between them?
 
-- [ ] **[MUST]** Go in and find the three rooms on Level −2 (the Map names them): does the third
-      Level read as a real lower storey, or as a few rooms dropped below the rest
-      ([P-7-19](../pillars/P-7-engaging/OPEN.md#p-7-19))?
-- [ ] **[MUST]** Does the cliff opening read like step 36's (tall, solid rock over it, no sky
-      seam)?
+## 40.3 A dragon's big dungeon on three floors
 
-### LV.2 — The layout moves across to meet the face (case d)
+A dragon dungeon of 30 rooms, with dramatic height. It now has three floors (16, 11 and 3 rooms)
+and 8 stairs. Its way in, on your **left** (west), is now a tall cave mouth in the cliff. Before,
+it was a low slot. This build takes about a minute.
 
-[**Open case d**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1):
-Race **Giant**, Rooms **30**, Seed **3** (Verticality moderate). About 45 s. This is also
-[step 37's case d](S-37-entrance-followups.md#ef3--the-two-giant-30-cases-d-and-e).
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=30&verticality=dramatic&seed=7&generate=1)
 
-Step 37 built a low Mouth here (249 × 67 u) out on the gentle flank south of the cliff. The layout
-now moves across to meet the face, so the way in, on your **left** (west), is a **cliff opening
-249 u wide and 185 u tall**, its Tunnel about 270 u down to room_0.
+- [ ] **[MUST]** Find the 3 rooms on the bottom floor (use **Map** to find them). Do they feel
+      like a real lower floor, or like a few rooms dropped below the rest? This is open item
+      [P-7-19](../pillars/P-7-engaging/OPEN.md#p-7-19).
+- [ ] **[MUST]** Is the way in a tall cave mouth, with solid rock over it and no gap of sky?
 
-- [ ] **[MUST]** Does the opening sit in the face, with solid rock over it, and the Tunnel read as
-      a passage down into the hill with nothing needing a jump?
-- [ ] **[MUST]** Does it read better than step 37's Mouth
-      ([P-7-46](../pillars/P-7-engaging/OPEN.md#p-7-46))?
+## 40.4 The dungeon moves sideways to meet the cliff
 
-### LV.3 — A cliff opening kept with three Levels (case e)
+A giant dungeon of 30 rooms, with normal height. This is the same zone as
+[step 37's test 37.4](S-37-entrance-followups.md#374-a-big-giant-dungeon-moved-to-meet-the-cliff). There, the way in
+was a low Mouth on the slope south of the cliff. Now the dungeon sits behind the cliff, and the
+way in, on your **left** (west), is a tall cave mouth in the cliff. This build takes about 45
+seconds.
 
-[**Open case e**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=8&verticality=dramatic&seed=15&generate=1):
-Rooms **8**, Verticality **dramatic**, Seed **15**. A few seconds.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=3&generate=1)
 
-Human 8 on three Levels (4 / 3 / 1). The way in, on your **left** (west), is still a small cliff
-opening (57 × 34 u), as before this step.
+- [ ] **[MUST]** Is the way in set into the cliff, with solid rock over it? Does the tunnel lead
+      down into the hill without needing a jump?
+- [ ] **[MUST]** Does it look better than step 37's low Mouth did? That was open item
+      [P-7-46](../pillars/P-7-engaging/OPEN.md#p-7-46).
 
-- [ ] **[SHOULD]** Go in and down the three stairs: nothing needs a jump.
+## 40.5 Three floors and still a cliff opening
 
-### LV.4 — Known, not this step
+A human dungeon of 8 rooms, with dramatic height. It now has three floors (4, 3 and 1 rooms) and
+still keeps its small cave mouth in the cliff, on your **left** (west).
 
-[**Open case f**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=12&verticality=dramatic&seed=1&generate=1) if you like:
-Rooms **12**, Verticality **dramatic**, Seed **1**. Its way in is now a **Mouth** (74 × 59 u, on
-your right) where it was a cliff opening: on this small hill the three-Level layout can't move
-close enough to the face ([P-7-47](../pillars/P-7-engaging/OPEN.md#p-7-47)).
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=8&verticality=dramatic&seed=15&generate=1)
 
-- **Nothing here has been looked at in the 3D viewer or the map yet.**
+- [ ] **[SHOULD]** Can you walk in and go down all three stairs without jumping?
+
+## Known, not this step
+
+- **One small dungeon lost its cliff opening.** A human dungeon of 12 rooms with dramatic height
+  now gets a Mouth (on your right) where it used to get a cave mouth in the cliff. Its hill is
+  small, and the three-floor dungeon can't move close enough to the cliff. This is open item
+  [P-7-47](../pillars/P-7-engaging/OPEN.md#p-7-47). You can look at it if you like:
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&room_count=12&verticality=dramatic&seed=1&generate=1)
+- **Nothing here has been looked at in the 3D viewer yet.**
+
+## Reference
 
 <details>
-<summary>Measures (for reference)</summary>
+<summary>Request bodies and measurements</summary>
+
+Tests 40.1 to 40.5 are cases a, b, c, d and e below; the "known" zone is case f.
 
 Every build ran through `/api/generate`, one at a time and alone (under `scripts/heavy.py`): rule
 planner, no API key, `EQ_PATH` = `F:\everquest_rof2`, branch `agent/s40` at `0716d58`, port 8045.

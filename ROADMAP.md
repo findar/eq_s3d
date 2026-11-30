@@ -12,16 +12,11 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 
 ## In flight
 
-- **Step 36, [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the scarp
-  at the dungeon's reach, cliff openings tall for their width, an unpinned generate redrawing a
-  stranded area ([P-7-39](docs/pillars/P-7-engaging/OPEN.md#p-7-39), [P-7-40](docs/pillars/P-7-engaging/OPEN.md#p-7-40), [P-9-18](docs/pillars/P-9-engineering/OPEN.md#p-9-18)). Tasks 1-5 done; waiting on the user's look (task 6).
-- **Step 37, [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): the Tunnel
-  retry in bounded time, a giant's scarp host taking a cliff opening ([P-9-21](docs/pillars/P-9-engineering/OPEN.md#p-9-21), [P-7-45](docs/pillars/P-7-engaging/OPEN.md#p-7-45)). Tasks 1-4 done; waiting on the user's look (task 5).
 - **Step 38, [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)): rests on long
   climbs, a spiral stair, a water column swum between Levels ([P-7-38](docs/pillars/P-7-engaging/OPEN.md#p-7-38)).
 - **Step 39, [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md)** ([P-2](docs/pillars/P-2-traversable/PLAN.md)), in its own session: seed 1020's throat, thin floor fingers ([P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16), [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15)).
-- **Step 40, [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)): tasks 1-4 merged (`260be65`), waiting on your look (task 5) ([P-7-19](docs/pillars/P-7-engaging/OPEN.md#p-7-19), [P-7-46](docs/pillars/P-7-engaging/OPEN.md#p-7-46)).
 - **Step 42, [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), in its own session: stock's gap between a way in and the zone's edge measured, the area grown to it, the Spawn across the approach ([P-7-48](docs/pillars/P-7-engaging/OPEN.md#p-7-48)).
+- **Step 43, [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md)** ([P-5](docs/pillars/P-5-look-and-feel/PLAN.md)), queued until step 38 task 2 and step 39 merge: short pillars and plinths get a top that draws from above ([P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41)).
 
 ## Next
 
@@ -78,13 +73,14 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 34 | [decor off](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/tasks.md) | P-5 | done 2026-11-28 |
 | 35 | [outdoor area](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | P-7 | done 2026-11-28 |
 | — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
-| 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | in flight |
-| 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | in flight |
+| 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | done 2026-11-29 |
+| 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | done 2026-11-29 |
 | 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
 | 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | in flight |
-| 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | in flight |
+| 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | done 2026-11-29 |
 | 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
 | 42 | [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | P-7 | in flight |
+| 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | queued |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -98,5 +94,8 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-40 three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md) | Dramatic outdoor dungeons reach three Levels (a hanging part moved down a Level), and a scarp host's layout moves across the approach to meet the face | `260be65` (6 commits) |
+| [S-37 entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md) | The Tunnel retry in bounded time (nearer tries first, missed Envelope draws rejected early: 78 to 9 s), a scarp host's Mouth laid out short of its move so giant scarp hosts take cliff openings | `89d9c44` (10 commits) |
+| [S-36 area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/archive.md) | The scarp at the hill's reach, giant and dragon faces tall enough for a cliff opening (none under 0.48 of its width), a Tunnel past the bar retrying the next layout, an unpinned generate redrawing a stranded area | `50f223c` (16 commits) |
 | [S-41 web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md) | The banner keyed on the source and dismissable, the Controls beside the view with lists from the server and an Element select, plain District names, "bare" plans no decor, and links that fill the Controls and generate | `077a1be` (8 commits) |
 | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | The docs by pillar: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), nine pillars, [`OPEN.md`](OPEN.md); every step spec a slice under its pillar; this one-page roadmap; [`docs/acceptance/`](docs/acceptance/README.md) per slice; [`AGENTS.md`](AGENTS.md) and [`docs/LESSONS.md`](docs/LESSONS.md); `task_status.py --check`, [`scripts/heavy.py`](scripts/heavy.py), [`scripts/check_links.py`](scripts/check_links.py); no `.kiro/` | branch `agent/docs-3` (the lead merges) |

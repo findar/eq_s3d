@@ -7,3 +7,4 @@ blocks only task 7; other work goes on meanwhile.
 The lead keeps its server on master; the user walks "Step 36 — Area follow-ups" whenever they like.
 
 ## Result
+✔ the user, 2026-11-29: "36 passes".

@@ -1,6 +1,6 @@
 # Requirements — S-36 Area follow-ups (roadmap step 36)
 
-> **STATUS: roadmap step 36, ready.** Drafted 2026-11-28 at master `644e899` by the lead. The user: "have an agent do the documentation refactor we discussed before and then pick next steps"; the
+> **STATUS: roadmap step 36, done 2026-11-29.** Drafted 2026-11-28 at master `644e899` by the lead. The user: "have an agent do the documentation refactor we discussed before and then pick next steps"; the
 > lead picked the area layer's follow-ups first, per the user's working order (area map > dungeon > rooms >
 > decor). Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars:
 > [P-7 Engaging](../../PLAN.md), [P-8 World](../../../P-8-world/PLAN.md), [P-9 Engineering](../../../P-9-engineering/PLAN.md).

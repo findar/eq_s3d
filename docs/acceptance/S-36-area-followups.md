@@ -1,94 +1,80 @@
-# S-36 Area follow-ups — acceptance
+# Step 36: Area follow-ups
 
-The manual 3D pass for [step 36](../pillars/P-7-engaging/slices/S-36-area-followups/tasks.md). Walk the [shared checklist](README.md#shared-checklist) first.
+[Step 36](../pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) is part of [P-7, Engaging every time](../pillars/P-7-engaging/PLAN.md). Passed
+by the user on 2026-11-29 ("36 passes").
 
-## Step 36 — Area follow-ups
+## What changed
 
-> Roadmap step 36, the area layer's follow-ups to step 35. An outdoor dungeon's way in is now a
-> **cliff opening** that stands tall for its width (no opening under 0.48 of its width, any race):
-> a giant's scarp face is 209 u high and a dragon's 201 u, with the hill behind rising to it. A
-> Tunnel that runs past the bar (380 u) tries the plan's next layout (task 1). The face stands no
-> farther out than the hill's reach (task 1). An unpinned generate whose area strands ground draws
-> a fresh seed (task 3). A ruin wall's fallen block lies against the wall's low end (task 4).
+Some outdoor dungeons sit under a hill with a cliff on the side you walk up to. The way in is a
+cave mouth in that cliff (a **cliff opening**). For giants and dragons, the cliff used to be too
+short, so the way in was a wide, low slot. Now a giant's or dragon's cliff is about twice as tall,
+and every cliff opening is at least about half as tall as it is wide. The cliff also no longer
+sticks out past the edge of the hill.
 
-### How to run a case
+## How to test
 
-1. Open the lead's page: <http://localhost:5180/> on this machine, or
-   <http://192.168.0.16:5180/> from another device on the network. No orange "doesn't match"
-   banner should show at the top.
-2. Click the case's link: it fills the Controls and generates. The links point at
-   `localhost`; from another device, change that part to `192.168.0.16`. (Or set the Controls
-   shown under each case by hand, leave everything else as it is, and click **Generate**.)
-3. Wait for the zone (2 to 45 s), then hide the Controls with the **›** button just right of
-   **Controls**, so they don't cover the view. The view starts at the **south edge, facing
-   north**, so an **east** way in is on your right and a **west** one on your left.
-4. Click **Map** (top bar): the green arrow labelled "Cliff opening" is the way in (the map has
-   north up). Close it and fly there.
-5. Click the view to look around (Esc lets go). **W A S D** move, **E** or **Space** rises,
-   **Q** sinks, hold **Shift** to go slowly, **R** goes back to the start. The **Room IDs** toggle
-   (on by default) labels the rooms, so you can find room_0 inside.
+Follow [How to run a test](README.md#how-to-run-a-test). Each test below has its own link.
 
-Answer each check with yes or no, plus anything that looks wrong. Every case below was rebuilt on
-master `c20e6aa` and passed the gate on its first build.
+## 36.1 A giant's cave mouth in a tall cliff
 
-### AF.1 — A giant's cliff opening (case a)
+A giant dungeon of 30 rooms. The way in is on your **left** (west): a cave mouth 300 wide and
+185 tall in a cliff about 209 tall. A tunnel leads down into the hill to the first room. This
+build takes about 40 seconds.
 
-[**Open case a**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=7&generate=1):
-Zone type **Outdoor dungeon**, Race **Giant**, Rooms **30**, Seed **7**. Takes about 40 s.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=giant&room_count=30&seed=7&generate=1)
 
-The way in is on your **left** (west): a cliff opening **300 u wide and 185 u tall** in a face
-about 209 u high. A Tunnel runs about 250 u down into the hill to room_0.
-
-- [ ] **[MUST]** Does the opening read as a tall, giant-sized cave mouth in a cliff, not a
+- [ ] **[MUST]** Does the way in look like a tall, giant-sized cave mouth in a cliff, not a
       letterbox slot?
-- [ ] **[MUST]** Is the rock over the opening solid, with no seam of sky?
-- [ ] **[MUST]** Fly up and look at the hill: does it rise from the top of the face as a sloping
-      back, rather than a wall standing alone? Does a 209 u cliff look right for a giant's hill?
-- [ ] **[MUST]** Fly in through the Tunnel to room_0 and back out: nothing blocks the way and
-      nothing would need a jump.
+- [ ] **[MUST]** Is the rock over the opening solid, with no gap of sky?
+- [ ] **[MUST]** Fly up and look at the hill. Does it slope up to the top of the cliff, rather
+      than the cliff standing alone like a wall? Does a cliff this tall look right for giants?
+- [ ] **[MUST]** Can you walk through the tunnel to the first room (room_0) and back without
+      jumping?
 
-### AF.2 — A dragon's cliff opening (case b)
+## 36.2 A dragon's cave mouth
 
-[**Open case b**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=12&seed=3&generate=1):
-Zone type **Outdoor dungeon**, Race **Dragon**, Rooms **12**, Seed **3**. About 12 s.
+A dragon dungeon of 12 rooms. The way in is on your **left** (west): a cave mouth 237 wide and
+177 tall. Its tunnel is the longest of these tests.
 
-The way in is on your **left** (west): **237 u wide, 177 u tall**. Its Tunnel is the longest
-here, about 290 u, down to room_0.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&dungeon_race=dragon&room_count=12&seed=3&generate=1)
 
-- [ ] **[MUST]** Does it read as the same kind of cliff opening as case a, at a dragon's scale?
-- [ ] **[MUST]** Fly the Tunnel in and out: does it read as a passage into the hill, not a
-      corridor to nowhere, with nothing needing a jump?
+- [ ] **[MUST]** Does it look like the same kind of cave mouth as test 36.1, sized for a dragon?
+- [ ] **[MUST]** Walk the tunnel in and out. Does it feel like a passage into the hill, not a
+      hallway to nowhere? Is there nothing you have to jump?
 
-### AF.3 — A human one beside them (case c)
+## 36.3 A human cave mouth beside them
 
-[**Open case c**](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&seed=1&generate=1):
-Zone type **Outdoor dungeon**, Seed **1**, nothing else changed (5 rooms, human). About 2 s.
+A small human dungeon of 5 rooms. The way in is on your **right** (east): a small cave mouth, its
+tunnel climbing up to the first room.
 
-The way in is on your **right** (east): a small cliff opening, **74 u wide, 85 u tall**, its
-Tunnel climbing about 120 u up to room_0.
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&seed=1&generate=1)
 
-- [ ] **[MUST]** Side by side with cases a and b: do all three read as the same kind of cliff
-      opening, each at its race's size?
+- [ ] **[MUST]** Compared with tests 36.1 and 36.2, do all three look like the same kind of cave
+      mouth, each sized for its race?
 
-### AF.4 — The map's arrow (cases a to c)
+## 36.4 The map shows the way in
 
-- [ ] **[MUST]** For each case, click **Map** (the **Way in** layer is on): the arrow points
-      through the entrance on the same side as the 3D view (W, W, E), and hovering it reads
-      "Cliff opening, *N* u wide, *N* u tall" with the sizes above.
+For each test above, the map shows where the way in is.
 
-### Cases d and e moved to step 37
+- No separate link: use the links from tests 36.1, 36.2 and 36.3, then click **Map**.
 
-Step 36's cases d (giant 12, seed 1) and e (dragon 12, seed 1) built Mouths. Step 37 turned both
-into cliff openings, so walk them as [step 37's cases a and c](S-37-entrance-followups.md).
+- [ ] **[MUST]** Does the green arrow point through the way in, on the same side as in the 3D
+      view (west, west, east)?
+- [ ] **[MUST]** When you point at the arrow, does it say "Cliff opening" with its size?
 
-### Known, not this step
+## Known, not this step
 
-- **Case a has a quality warning** (a room with 6 corridors where the band allows 5). It comes from
-  its room graph, which was the same before this step.
-- **Nothing here has been looked at in the 3D viewer or the map yet.**
+- **Two old tests moved to step 37.** This step's tests d and e became cliff openings in step 37.
+  See [step 37's tests 37.1 and 37.3](S-37-entrance-followups.md).
+- **Test 36.1 shows a quality warning** (one room has 6 hallways where 5 is the usual most). It
+  comes from the room layout, which this step didn't change.
+
+## Reference
 
 <details>
-<summary>Measures (for reference)</summary>
+<summary>Request bodies and measurements</summary>
+
+Tests 36.1, 36.2 and 36.3 are cases a, b and c below.
 
 From each build's `.spec.json`, area and map. Each case is one Controls request with only the
 fields shown, every other control at its default (fortress, graph, moderate, Decor none). The
