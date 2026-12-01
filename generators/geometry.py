@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Dict, List, Optional, Tuple
 
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN
@@ -211,6 +211,16 @@ class StairLayout:
     cramped: bool = False
     out: int = 1
     far: float = 0.0
+    # A spiral (step 38 task 3, ``_layout_spiral``): the stair turns round a
+    # newel in a square stairwell ``2 × half`` on a side, its walk line
+    # ``radius`` from the centre, the newel ``newel`` in radius, ``rest`` the
+    # walk-line run of each landing. ``lane`` is then the leg's two squares'
+    # length (``half``).
+    spiral: bool = False
+    radius: float = 0.0
+    newel: float = 0.0
+    half: float = 0.0
+    rest: float = 0.0
 
 
 def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
@@ -330,6 +340,11 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
             cost = sum(_overlap_area(rect, o) for o in others)
             if best is None or cost < best[0] - 1e-9:
                 best = (cost, placement, side, a1, rect)
+    if height and plan.flights >= 2 and best[0] > 1e-9:
+        spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
+                                corridor_body_h(height), others, best[0])
+        if spiral is not None:
+            return spiral
     _, placement, side, a1, rect = best
     ve = c + side * hw
     u1 = a1 + d * lane / 2           # lane 1's centre line
@@ -356,6 +371,160 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     return StairLayout(lane=lane, side=side, placement=placement,
                        stairwell=rect, path=path, profile=tuple(profile),
                        out=out, far=far, **base)
+
+
+# A spiral stair (step 38 task 3, S-38-Req-2). The stair turns round a newel
+# in a square stairwell beside its carry leg: the walk turns out of the leg's
+# first square (a lane long, as a Switchback's) into the stairwell, climbs
+# round the newel (flights and landings as task 2 sets them, measured on the
+# walk line) and comes back into the leg's second square, a dividing wall
+# between the two from the newel across the leg. Only the two squares sit on
+# the leg; the stairwell's square may reach past the leg's ends beside the
+# bends. It turns less than once (round from one doorway to the other, about
+# 300 degrees; stock's spirals turn 284/434/933 degrees, p10/50/90): no tread
+# lies over another, so the gate's crossing check, the map's depth bands and
+# the layout's stairwell box all read one floor per plan point as they do for
+# a Switchback. A spiral is chosen only where every Switchback stairwell
+# overlaps the rooms or the route's other legs and a spiral's square overlaps
+# them less: the room the stair has.
+#: The least newel radius, in H.
+NEWEL_H = 0.5
+
+
+def _spiral_opening(lane: float, half: float) -> float:
+    """The angle a spiral's doorway spans from the dividing wall: a lane
+    along the stairwell's side ``half`` from its centre."""
+    return math.atan2(lane, half)
+
+
+def _layout_spiral(plan: StairPlan, base: dict, along_x: bool, us: float,
+                   ue: float, c: float, hw: float, length: float, h: float,
+                   others, beat: float) -> Optional[StairLayout]:
+    """A spiral for ``plan`` beside the leg us..ue (cross position ``c``),
+    when its two squares fit on the leg and its stairwell overlaps ``others``
+    less than ``beat`` (the Switchback's least overlap); else None. The walk
+    line is ``radius`` from the centre: the flights' and landings' run over
+    the sweep between the doorways (at least half the lane past a newel of
+    NEWEL_H × h); a longer walk line than the flights need lengthens the
+    landings. The treads are a lane wide."""
+    lane = 2 * hw
+    if 2 * lane > length + 1e-9:
+        return None
+    f, m, T = plan.flights, plan.flight_risers, plan.tread
+    treads = f * m * T
+    walk = treads + (f - 1) * plan.landing
+    rho = lane / 2 + NEWEL_H * h
+    for _ in range(50):              # the sweep shrinks as the square grows
+        sweep = 2 * math.pi - 2 * _spiral_opening(lane, rho + hw)
+        nxt = max(walk / sweep, lane / 2 + NEWEL_H * h)
+        if abs(nxt - rho) < 1e-9:
+            break
+        rho = nxt
+    rho = nxt
+    half = rho + hw
+    sweep = 2 * math.pi - 2 * _spiral_opening(lane, half)
+    rest = (rho * sweep - treads) / (f - 1)
+    d = 1.0 if ue > us else -1.0
+    best = None
+    for placement in ("start", "end"):
+        a2 = us + d * lane if placement == "start" else ue - d * lane
+        for side in (1, -1):
+            ve = c + side * hw
+            rect = _uv_rect(along_x, a2 - d * half, a2 + d * half, ve,
+                            ve + side * 2 * half)
+            cost = sum(_overlap_area(rect, o) for o in others)
+            if best is None or cost < best[0] - 1e-9:
+                best = (cost, placement, side, a2, rect)
+    cost, placement, side, a2, rect = best
+    if cost >= beat - 1e-9:
+        return None
+    lay = StairLayout(lane=lane, side=side, placement=placement,
+                      stairwell=rect, spiral=True, radius=rho,
+                      newel=rho - lane / 2, half=half, rest=rest, **base)
+    wedges, flights = spiral_steps(lay)
+    first = _spiral_opening(lane, half)
+    arc = [w[0] for w in wedges if w[0] >= first - 1e-12]
+    path = ([lay.start, _uv_to_xy(along_x, a2 - d * lane / 2, c)]
+            + [spiral_point(lay, p, rho) for p in arc]
+            + [_uv_to_xy(along_x, a2 + d * lane / 2, c), lay.end])
+    cum = [0.0]
+    for p, q in zip(path, path[1:]):
+        cum.append(cum[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    at = {p: cum[2 + i] for i, p in enumerate(arc)}
+    profile = [(0.0, lay.from_z)]
+    for a, b, za, zb in flights:
+        profile += [(at[a], za), (at[b], zb)]
+    profile.append((cum[-1], lay.to_z))
+    return replace(lay, path=tuple(path), profile=tuple(profile))
+
+
+def _spiral_frame(lay: StairLayout):
+    """(centre u, centre v, d) of a spiral, in the leg's (along, cross)
+    coordinates: ``d`` the walk's direction along the leg; the centre is on
+    the dividing wall's line, half the square past the leg's edge."""
+    (sx, sy), (ex, ey) = lay.start, lay.end
+    us, ue = (sx, ex) if lay.along_x else (sy, ey)
+    c = sy if lay.along_x else sx
+    d = 1.0 if ue > us else -1.0
+    a2 = us + d * lay.lane if lay.placement == "start" else ue - d * lay.lane
+    return a2, c + lay.side * (lay.lane / 2 + lay.half), d
+
+
+def spiral_point(lay: StairLayout, phi: float, radius: float):
+    """World XY of the point ``radius`` from a spiral's centre at angle
+    ``phi`` from the dividing wall (0 points at the leg; a quarter turn
+    points back along the leg, the way the walk came)."""
+    cu, cv, d = _spiral_frame(lay)
+    return _uv_to_xy(lay.along_x, cu - radius * d * math.sin(phi),
+                     cv - radius * lay.side * math.cos(phi))
+
+
+def spiral_outer(lay: StairLayout, phi: float):
+    """World XY where the ray at ``phi`` meets the stairwell's square."""
+    t = lay.half / max(abs(math.cos(phi)), abs(math.sin(phi)))
+    return spiral_point(lay, phi, t)
+
+
+def spiral_steps(lay: StairLayout):
+    """A spiral's floor wedges in walk order, ``(phi0, phi1, z)``, and its
+    flights, ``(phi0, phi1, z0, z1)``. The first wedge (the dividing wall to
+    the first doorway's far side) is the level entry from the leg's first
+    square, the last (the second doorway) the level exit into its second; a
+    wedge never spans a corner of the square."""
+    plan = lay.plan
+    f, m = plan.flights, plan.flight_risers
+    z0, z1 = lay.from_z, lay.to_z
+    r = (z1 - z0) / plan.risers
+    dt = plan.tread / lay.radius
+    q = max(1, int(math.ceil(lay.rest / plan.tread - 1e-9)))
+    dl = lay.rest / lay.radius / q
+    first = _spiral_opening(lay.lane, lay.half)
+    end = 2 * math.pi - first
+    raw = [(0.0, first, z0)]
+    flights = []
+    phi = first
+    for i in range(f):
+        zi = z0 + i * m * r
+        start = phi
+        for j in range(m):
+            b = end if (i == f - 1 and j == m - 1) else phi + dt
+            raw.append((phi, b, zi + j * r))
+            phi = b
+        flights.append((start, phi, zi, z0 + (i + 1) * m * r if i < f - 1 else z1))
+        if i < f - 1:
+            zl = z0 + (i + 1) * m * r
+            for _ in range(q):
+                raw.append((phi, phi + dl, zl))
+                phi += dl
+    raw.append((end, 2 * math.pi, z1))
+    out = []
+    for a, b, z in raw:
+        for k in (0.25 * math.pi, 0.75 * math.pi, 1.25 * math.pi, 1.75 * math.pi):
+            if a + 1e-9 < k < b - 1e-9:
+                out.append((a, k, z))
+                a = k
+        out.append((a, b, z))
+    return out, flights
 
 
 # ---------------------------------------------------------------------------
@@ -1988,6 +2157,10 @@ class MeshBuilder:
                               ("v0", "v1"), *mats)
             return
 
+        if lay.spiral:
+            self._add_spiral_stair(lay, hw, height, *mats)
+            return
+
         # Switchback: lanes 1 and 2 side by side along the leg, flights out
         # across it into the stairwell and back, a landing at the far end;
         # with more than two, each lane holds its flights in a line, a landing
@@ -2056,6 +2229,101 @@ class MeshBuilder:
                 self._stair_piece(along_x, a2, a3, s - side * fr,
                                   s - side * (fr + gap), z_at(out + j + 1),
                                   level(z_at(out + j + 1)), ("u0", "u1"), *mats)
+
+    def _vwall(self, p, q, lo, hi, n, wall_mat):
+        """A vertical wall from XY ``p`` to ``q``, ``lo`` to ``hi`` in Z,
+        facing the horizontal direction ``n``."""
+        if hi - lo < 1e-9:
+            return
+        if (q[0] - p[0]) * n[1] - (q[1] - p[1]) * n[0] < 0:
+            p, q = q, p
+        self.add_quad((p[0], p[1], lo), (p[0], p[1], hi), (q[0], q[1], hi),
+                      (q[0], q[1], lo), normal=(n[0], n[1], 0.0),
+                      material=wall_mat)
+
+    def _add_spiral_stair(self, lay: StairLayout, hw, height, floor_mat,
+                          wall_mat, ceiling_mat):
+        """Build a spiral (``_layout_spiral``): the leg's two squares (a
+        level approach either side, where the leg is longer), then each of ``spiral_steps``' wedges
+        from the newel to the stairwell's square, its ceiling a corridor
+        height over it, walled at the square (but where the entry and exit
+        wedges open onto the leg) and at the newel; a riser and a ceiling
+        step between wedges at two heights, and the dividing wall."""
+        along_x = lay.along_x
+        (sx, sy), (ex, ey) = lay.start, lay.end
+        us, ue = (sx, ex) if along_x else (sy, ey)
+        c = sy if along_x else sx
+        z0, z1 = lay.from_z, lay.to_z
+        mats = (floor_mat, wall_mat, ceiling_mat)
+        d = 1.0 if ue > us else -1.0
+        side, lane = lay.side, lay.lane
+        a2 = us + d * lane if lay.placement == "start" else ue - d * lane
+        a1, a3 = a2 - d * lane, a2 + d * lane
+        ve, vfar = c + side * hw, c - side * hw
+        mid_u = "u1" if d > 0 else "u0"
+        far_v = "v0" if vfar < ve else "v1"
+
+        def level(z):
+            return lambda u, v: z + height
+
+        # The leg: a level approach, the two squares, a level approach.
+        self._stair_piece(along_x, us, a1, c - hw, c + hw, z0, level(z0),
+                          ("v0", "v1"), *mats)
+        self._stair_piece(along_x, a1, a2, c - hw, c + hw, z0, level(z0),
+                          (far_v, mid_u), *mats)
+        self._stair_piece(along_x, a2, a3, c - hw, c + hw, z1, level(z1),
+                          (far_v, "u0" if mid_u == "u1" else "u1"), *mats)
+        self._stair_piece(along_x, a3, ue, c - hw, c + hw, z1, level(z1),
+                          ("v0", "v1"), *mats)
+
+        centre = spiral_point(lay, 0.0, 0.0)
+
+        def tangent(phi):           # +phi's horizontal direction, world XY
+            return _uv_to_xy(along_x, -d * math.cos(phi), side * math.sin(phi))
+
+        def facing(p, q, toward):   # the normal of p-q pointing at ``toward``
+            nx, ny = q[1] - p[1], p[0] - q[0]
+            k = math.hypot(nx, ny)
+            nx, ny = nx / k, ny / k
+            mx, my = (p[0] + q[0]) / 2, (p[1] + q[1]) / 2
+            if (toward[0] - mx) * nx + (toward[1] - my) * ny < 0:
+                nx, ny = -nx, -ny
+            return nx, ny
+
+        wedges, _ = spiral_steps(lay)
+        first = _spiral_opening(lane, lay.half)
+        end = 2 * math.pi - first
+        for k, (a, b, z) in enumerate(wedges):
+            na, nb = spiral_point(lay, a, lay.newel), spiral_point(lay, b, lay.newel)
+            oa, ob = spiral_outer(lay, a), spiral_outer(lay, b)
+            ring = [na, oa, ob, nb]
+            area = sum(p[0] * q[1] - q[0] * p[1]
+                       for p, q in zip(ring, ring[1:] + ring[:1]))
+            if area < 0:
+                ring.reverse()
+            zc = z + height
+            self.add_quad(*[(x, y, z) for x, y in ring], normal=(0, 0, 1),
+                          material=floor_mat)
+            self.add_quad(*[(x, y, zc) for x, y in reversed(ring)],
+                          normal=(0, 0, -1), material=ceiling_mat)
+            if first - 1e-9 <= a and b <= end + 1e-9:
+                self._vwall(oa, ob, z, zc, facing(oa, ob, centre), wall_mat)
+            mid = spiral_point(lay, (a + b) / 2, lay.half)
+            self._vwall(na, nb, z, zc, facing(na, nb, mid), wall_mat)
+            if k + 1 < len(wedges) and abs(wedges[k + 1][2] - z) > 1e-9:
+                zn = wedges[k + 1][2]
+                lo, hi = min(z, zn), max(z, zn)
+                t = tangent(b)
+                down = t if zn < z else (-t[0], -t[1])     # toward the lower
+                up = (-down[0], -down[1])
+                p, q = spiral_point(lay, b, lay.newel), spiral_outer(lay, b)
+                self._vwall(p, q, lo, hi, down, wall_mat)
+                self._vwall(p, q, lo + height, hi + height, up, wall_mat)
+        # The dividing wall, newel to leg: the entry's face and the exit's.
+        p, q = spiral_point(lay, 0.0, lay.newel), spiral_outer(lay, 0.0)
+        t = tangent(0.0)
+        self._vwall(p, q, z0, z0 + height, t, wall_mat)
+        self._vwall(p, q, z1, z1 + height, (-t[0], -t[1]), wall_mat)
 
     # ------------------------------------------------------------------
     # Emit

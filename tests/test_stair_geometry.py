@@ -654,3 +654,61 @@ def test_two_stairs_out_of_one_wall_keep_a_pier_apart():
         cs = [c for c in spec.corridors if r.id in (c.from_room, c.to_room)]
         for a, b in itertools.combinations(cs, 2):
             assert not LayoutGenerator._doors_clash(a, b, r), (r.id, a.id, b.id)
+
+
+# ---------------------------------------------------------------------------
+# Spiral stairs (step 38 task 3)
+# ---------------------------------------------------------------------------
+
+SPIRALS = [stair_spec(72.0, 160.0, *HUMAN, jog=70.0),
+           stair_spec(72.0, 160.0, *HUMAN, along_x=False, reverse=True, jog=70.0),
+           stair_spec(72.0, 160.0, *HUMAN, reverse=True, jog=-90.0),
+           stair_spec(72.0, 160.0, *HUMAN, along_x=False, jog=-90.0)]
+
+
+@pytest.mark.parametrize("spec", SPIRALS, ids=["up", "down-y", "down-jog", "up-y-jog"])
+def test_spiral_built_as_planned_and_passes_the_gate(spec):
+    """A three-flight human climb on a Z-route whose Switchback stairwell
+    would lie over the route's other legs turns round a newel instead: built
+    as planned (risers, treads, landings, headroom, walls: ``check_stair``),
+    and all three gate checks pass it."""
+    lay = check_stair(spec)
+    assert lay.spiral and lay.plan.flights == 3
+    assert lay.plan.flight_rise <= 25.0 + EPS
+    assert_gate_passes(spec)
+
+
+@pytest.mark.parametrize("spec", SPIRALS[:2], ids=["up", "down-y"])
+def test_spiral_has_headroom_and_no_floor_over_another(spec):
+    """Headroom, read directly over a grid on the stairwell (not only along
+    the walk): every point of the stair's floor has the corridor's height
+    clear over it, and there is one floor there, so the gate's crossing
+    check and the map's depth bands read the spiral as they do a
+    Switchback."""
+    lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
+    mesh = Mesh(spec)
+    x0, y0, x1, y1 = lay.stairwell
+    G = np.array([(x, y) for x in np.arange(x0 + 0.37, x1, 1.5)
+                  for y in np.arange(y0 + 0.41, y1, 1.5)])
+    fin, fz = mesh.heights(G, mesh.floors)
+    cin, cz = mesh.heights(G, mesh.ceils)
+    seen = 0
+    for i in range(len(G)):
+        floors = np.unique(np.round(fz[i][fin[i]], 6))
+        if not len(floors):
+            continue                          # the newel
+        assert len(floors) == 1, (G[i], floors)
+        over = cz[i][cin[i] & (cz[i] > floors[0] + 1e-6)]
+        assert over.min() - floors[0] >= spec.corridors[0].height - EPS, G[i]
+        seen += 1
+    assert seen > 100
+
+
+def test_spiral_only_where_the_switchback_overlaps():
+    """A spiral is chosen only where every Switchback stairwell overlaps the
+    rooms or the route's other legs: on a straight route nothing lies beside
+    the leg, so a climb too long for it in a line stays a Switchback."""
+    for rise, run in ((72.0, 100.0), (100.0, 60.0), (-50.0, 60.0)):
+        spec = stair_spec(rise, run, *HUMAN)
+        lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
+        assert lay.plan.switchback and not lay.spiral, (rise, run)

@@ -33,6 +33,10 @@
 5. **Two doors on one wall keep a pier apart** (task 2, Owns widened by the lead: `generators/layout.py`
    `_clash_3d`). Corridors sharing a room ask `_doors_clash` for it, as the Bridge straightening did: two stairs'
    doors abutting on room_24's east wall (seed 1752055716) left an open seam.
+6. **A spiral only where every Switchback overlaps** (task 3). A planned stair turns round a newel
+   (`geometry._layout_spiral`) only when every Switchback stairwell overlaps rooms or the route's legs and the
+   spiral's square overlaps them less; it turns under once (about 300°), so no tread is over another and every
+   check that reads one floor per plan point reads a spiral as a Switchback.
 
 ## Follow-ups
 
