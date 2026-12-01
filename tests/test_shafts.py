@@ -196,3 +196,17 @@ def test_shaft_build_floods_its_stairwell():
              and all(abs(ter.vertices[i].z - top) < 1e-6 for i in (p.v1, p.v2, p.v3))
              and all(x0 - 1e-6 <= ter.vertices[i].x <= x1 + 1e-6 for i in (p.v1, p.v2, p.v3))]
     assert len(water) == 2
+
+
+@pytest.mark.slow
+def test_an_outdoor_dungeons_shaft_keeps_its_water():
+    """An outdoor dungeon's spec is the host's with the layout's rooms and corridors moved
+    in; its shafts' water regions come too (dragon, 30 rooms, moderate, seed 15: corr_32's
+    region was left behind and the gate failed the shaft)."""
+    plan = ZonePlan(name="oddragon", zone_type="outdoor_dungeon", dungeon_race="dragon",
+                    room_count=30, verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=15)
+    cor = the_shaft(spec)
+    assert any(r.id == f"shaft_{cor.id}" and r.kind == "water" for r in spec.regions)
+    v = corridor_verdict(spec, cor.id)
+    assert v.connected, v.reason
