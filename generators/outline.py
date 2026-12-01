@@ -19,7 +19,8 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.spatial import Voronoi, cKDTree
+from scipy.ndimage import binary_dilation, distance_transform_edt, find_objects, label
+from scipy.spatial import ConvexHull, Voronoi, cKDTree
 
 from .field.noise import _value_noise_3d
 
@@ -65,16 +66,7 @@ class Outline:
                              & (pts[:, 1] >= lo[1]) & (pts[:, 1] <= hi[1]))[0]
             if not len(idx):
                 continue
-            p = pts[idx]
-            a = poly
-            b = np.roll(poly, -1, axis=0)
-            c = np.broadcast_to(poly.mean(axis=0), poly.shape)
-
-            def left_of(s, q):
-                return ((q[:, 0] - s[:, 0]) * (p[:, 1, None] - s[:, 1])
-                        - (q[:, 1] - s[:, 1]) * (p[:, 0, None] - s[:, 0])) >= -tol
-
-            out[idx] = (left_of(a, b) & left_of(b, c) & left_of(c, a)).any(axis=1)
+            out[idx] = _in_fan(poly, pts[idx], tol)
         return out
 
     def lift_at(self, i: int) -> float:
@@ -160,6 +152,24 @@ PASS_MIN = LINK_MIN + 2.0
 #: Floor stranded behind a sliver this big (u^2) is dropped and regrown: the gate's
 #: "floor walled off" pocket (``analyzer.traverse.WALLED_OFF``).
 STRANDED_POCKET = 64.0
+
+
+def _in_fan(poly: np.ndarray, p: np.ndarray, tol: float = 1e-6, quick: bool = False) -> np.ndarray:
+    """Which of the points ``p`` (N, 2) lie on the Cell ``poly`` (its corners, (M, 2)),
+    tested as the fan the mesh builds from the mean of its corners. ``quick`` tests a convex
+    Cell as itself, the same floor but for points a hair (``tol``) off its edges."""
+    a = poly
+    b = np.roll(poly, -1, axis=0)
+
+    def left_of(s, q):
+        return ((q[:, 0] - s[:, 0]) * (p[:, 1, None] - s[:, 1])
+                - (q[:, 1] - s[:, 1]) * (p[:, 0, None] - s[:, 0])) >= -tol
+
+    e = b - a
+    if quick and ((e[:, 0] * np.roll(e[:, 1], -1) - e[:, 1] * np.roll(e[:, 0], -1)) >= 0).all():
+        return left_of(a, b).all(axis=1)    # convex: the fan is the Cell itself
+    c = np.broadcast_to(poly.mean(axis=0), poly.shape)
+    return (left_of(a, b) & left_of(b, c) & left_of(c, a)).any(axis=1)
 
 
 def _wall_edges(cells: List[List[int]]) -> List[Tuple[int, int]]:
@@ -425,8 +435,19 @@ def _weld(polys) -> Tuple[list, list]:
         hit = np.nonzero((off < SNAP) & (t > 1e-9) & (t < 1 - 1e-9))[0]
         return [int(i) for i in hit[np.argsort(t[hit])]]
 
-    return verts, [[i for k, a in enumerate(c)
-                    for i in [a] + on_edge(a, c[(k + 1) % len(c)])] for c in cells]
+    out = []
+    for c in cells:
+        cell = [i for k, a in enumerate(c) for i in [a] + on_edge(a, c[(k + 1) % len(c)])]
+        if len(cell) > len(c):
+            # A thin piece whose tip lies within ``SNAP`` of its own base takes the tip into
+            # the base too: (a, b, c) becomes (a, c, b, c), no area, and the mesh fans it into
+            # two facing triangles, one at the ceiling read as floor (P-4-4, step 78). What its
+            # out-and-back runs leave is dropped as a cut's piece with no area is above.
+            bare = _no_spikes(cell)
+            if len(bare) < 3 or _area([verts[v] for v in bare]) < 1e-2:
+                continue
+        out.append(cell)
+    return verts, out
 
 
 def _split_long_edges(verts: list, cells: list) -> Tuple[list, list]:
@@ -930,32 +951,8 @@ def _blunt_spikes(verts: list, cells: List[List[int]], keep_still: List[Rect]) -
                     return (float((q - at) @ bis) < -tol and float((q - p) @ n1) > -tol
                             and float((q - p) @ n2) > -tol)
 
-                touched = {}
-                for ci, c in enumerate(cells):
-                    if not any(in_corner(i) for i in c):
-                        continue
-                    pts = []
-                    m = len(c)
-                    for q in range(m):
-                        a, b = c[q], c[(q + 1) % m]
-                        pa, pb = np.array(verts[a], float), np.array(verts[b], float)
-                        da, db = float((pa - at) @ bis), float((pb - at) @ bis)
-                        if da >= -tol:
-                            pts.append(a)
-                        if (da < -tol <= db) or (db < -tol <= da):
-                            lo, hi = (a, b) if a < b else (b, a)
-                            plo, phi = np.array(verts[lo], float), np.array(verts[hi], float)
-                            dlo, dhi = float((plo - at) @ bis), float((phi - at) @ bis)
-                            x = plo + (phi - plo) * (dlo / (dlo - dhi))
-                            key = (round(float(x[0]), PLACES), round(float(x[1]), PLACES))
-                            if key not in ids:
-                                ids[key] = len(verts)
-                                verts.append(key)
-                            if not pts or pts[-1] != ids[key]:
-                                pts.append(ids[key])
-                    if len(pts) > 1 and pts[0] == pts[-1]:
-                        pts.pop()
-                    touched[ci] = pts
+                touched = {ci: _clip_cell(verts, ids, c, at, bis, tol)
+                           for ci, c in enumerate(cells) if any(in_corner(i) for i in c)}
                 if not touched or not all(len(c) < 3 or _fans_sound(verts, c) for c in touched.values()):
                     continue
                 cells = [touched.get(ci, c) for ci, c in enumerate(cells)]
@@ -964,6 +961,238 @@ def _blunt_spikes(verts: list, cells: List[List[int]], keep_still: List[Rect]) -
                 break
             if changed:
                 break
+    used = sorted({i for c in cells for i in c})
+    remap = {old: new for new, old in enumerate(used)}
+    return [verts[i] for i in used], [[remap[i] for i in c] for c in cells]
+
+
+def _clip_cell(verts: list, ids: dict, c: List[int], at, normal, tol: float) -> List[int]:
+    """The Cell ``c`` clipped to the side of the line through ``at`` that ``normal`` points
+    to: its vertices there, and a vertex (welded through ``ids``, added to ``verts``) where
+    an edge crosses the line."""
+    pts: List[int] = []
+    m = len(c)
+    for q in range(m):
+        a, b = c[q], c[(q + 1) % m]
+        pa, pb = np.array(verts[a], float), np.array(verts[b], float)
+        da, db = float((pa - at) @ normal), float((pb - at) @ normal)
+        if da >= -tol:
+            pts.append(a)
+        if (da < -tol <= db) or (db < -tol <= da):
+            lo, hi = (a, b) if a < b else (b, a)
+            plo, phi = np.array(verts[lo], float), np.array(verts[hi], float)
+            dlo, dhi = float((plo - at) @ normal), float((phi - at) @ normal)
+            x = plo + (phi - plo) * (dlo / (dlo - dhi))
+            key = (round(float(x[0]), PLACES), round(float(x[1]), PLACES))
+            if key not in ids:
+                ids[key] = len(verts)
+                verts.append(key)
+            if not pts or pts[-1] != ids[key]:
+                pts.append(ids[key])
+    if len(pts) > 1 and pts[0] == pts[-1]:
+        pts.pop()
+    return pts
+
+
+#: The floor's sampling for the finger shave (u): the step 79 measure's own, fine enough to
+#: see a finger ``LINK_MIN`` long.
+SHAVE_RES = 0.25
+#: How far round a wall corner the shave reads the floor a body reaches.
+SHAVE_REACH = 3 * LINK_MIN
+#: How near a finger's samples a wall corner is the finger's: a sharp tip's nearest sample
+#: lies well in from it.
+SHAVE_NEAR = LINK_MIN / 2
+#: The most cuts one Outline's shave makes (each samples the floor again).
+SHAVE_ROUNDS = 24
+#: Rounds of the corner cut and the shave, in turn, until the shave cuts nothing.
+SHAVE_PASSES = 4
+#: How long a finger the shave cuts: under ``LINK_MIN`` by a margin, so a finger the measure
+#: reads on another grid's samples is one here too.
+SHAVE_LENGTH = LINK_MIN - 0.5
+#: The first look's sampling (u) and finger length: coarse, for a room with no finger at all.
+GLANCE_RES, GLANCE_LENGTH = 2 * SHAVE_RES, LINK_MIN - 1.5
+
+
+def _raster(verts: list, cells: List[List[int]], res: float) -> Tuple[np.ndarray, np.ndarray]:
+    """The floor sampled on a ``res`` grid round the Cells, a body and more of empty round
+    it, each Cell tested as its fan: (origin, mask), sample [iy, ix] at origin + res (ix, iy)."""
+    v = np.asarray(verts, dtype=np.float64)
+    used = v[sorted({i for c in cells for i in c})]     # a Cell's corners, not a cut's spares
+    pad = LINK_MIN + 2 * res
+    lo = np.floor((used.min(axis=0) - pad) / res) * res + res / 2
+    n = np.ceil((used.max(axis=0) + pad - lo) / res).astype(int) + 1
+    mask = np.zeros((n[1], n[0]), bool)
+    for cell in cells:
+        poly = v[cell]
+        a = np.clip(np.floor((poly.min(axis=0) - lo) / res).astype(int), 0, n)
+        b = np.clip(np.ceil((poly.max(axis=0) - lo) / res).astype(int) + 1, 0, n)
+        xs, ys = lo[0] + res * np.arange(a[0], b[0]), lo[1] + res * np.arange(a[1], b[1])
+        X, Y = np.meshgrid(xs, ys)
+        inside = _in_fan(poly, np.c_[X.ravel(), Y.ravel()], quick=True).reshape(X.shape)
+        mask[a[1]:b[1], a[0]:b[0]] |= inside
+    return lo, mask
+
+
+def _feret(pts: np.ndarray) -> float:
+    """The longest distance across a set of plan points."""
+    if len(pts) > 3:
+        try:
+            pts = pts[ConvexHull(pts).vertices]
+        except Exception:   # all in a line: every point stays
+            pass
+    return float(np.sqrt(((pts[:, None] - pts[None]) ** 2).sum(-1)).max())
+
+
+def _floor_fingers(mask: np.ndarray, res: float, length: float = LINK_MIN
+                   ) -> Tuple[np.ndarray, List[Tuple[np.ndarray, np.ndarray]]]:
+    """The floor a body reaches (``mask`` opened by a disc ``LINK_MIN`` across), and each
+    dead-end finger of floor it doesn't: a piece outside that opening, touching it in one
+    place, at least ``length`` long. Fingers as (iy, ix) sample indices."""
+    r = round(LINK_MIN / 2 / res)
+    # Eroded and dilated by the disc, through distances (the same samples, far faster).
+    inner = distance_transform_edt(mask) > r
+    opened = (distance_transform_edt(~inner) <= r) & mask if inner.any() else np.zeros_like(mask)
+    lab, count = label(mask & ~opened, np.ones((3, 3)))
+    out = []
+    for k, sl in enumerate(find_objects(lab), 1):
+        iy, ix = np.nonzero(lab[sl] == k)
+        if len(iy) < 3 or _feret(np.c_[ix, iy] * res) < length:
+            continue
+        wide = tuple(slice(max(s.start - 1, 0), s.stop + 1) for s in sl)
+        touch = binary_dilation(lab[wide] == k, np.ones((3, 3))) & opened[wide]
+        if label(touch, np.ones((3, 3)))[1] > 1:
+            continue
+        out.append((iy + sl[0].start, ix + sl[1].start))
+    return opened, out
+
+
+def _shave_fingers(verts: list, cells: List[List[int]], keep_still: List[Rect]) -> Tuple[list, list]:
+    """Cut off the dead-end fingers of floor no body reaches (``_floor_fingers``) that the
+    corner cut leaves: a tip whose wall bends before the cut, an end of three corners, an
+    end a little narrower than a body. Each wall corner on such a finger, tip first, is cut
+    straight, square to the way to the nearest floor a body reaches beside the finger (its
+    mouth), a sample short of it: the corner's Cells, and every Cell joined to them by an
+    edge past the line, are clipped to the line. Where that would take floor a body reaches,
+    the line backs off before it. The cut stays only if it takes no floor a body reaches,
+    nothing of a Throat or the Core, keeps every fan sound and the wall as many loops. What's
+    cut is floor no body covers (step 79). No draw: the room's rng is untouched."""
+    verts = list(verts)
+    cells = [list(c) for c in cells]
+    ids = {v: i for i, v in enumerate(verts)}
+    res, tol = SHAVE_RES, 1e-3
+    tried: set = set()
+    if not _floor_fingers(_raster(verts, cells, GLANCE_RES)[1], GLANCE_RES, GLANCE_LENGTH)[1]:
+        return verts, cells
+    loops = len(Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops())
+
+    def in_keep(piece) -> bool:
+        for t in keep_still:
+            inside = list(piece)
+            for side_p, side_n in (((t[0], 0.0), (1.0, 0.0)), ((t[2], 0.0), (-1.0, 0.0)),
+                                   ((0.0, t[1]), (0.0, 1.0)), ((0.0, t[3]), (0.0, -1.0))):
+                inside = _halfplane(inside, np.array(side_p), np.array(side_n))
+                if len(inside) < 3:
+                    break
+            if len(inside) >= 3 and _area(inside) > tol:
+                return True
+        return False
+
+    def cut_at(i: int, open_pts: np.ndarray, mouth: np.ndarray, mouth_tree) -> Optional[List[List[int]]]:
+        p = np.array(verts[i], float)
+        dist, k = mouth_tree.query(p)
+        if not np.isfinite(dist) or dist > SHAVE_REACH or dist < 1e-9:
+            return None
+        d = (mouth[k] - p) / dist
+        edge_cells: Dict[Tuple[int, int], List[int]] = {}
+        for ci, c in enumerate(cells):
+            for a, b in zip(c, c[1:] + c[:1]):
+                edge_cells.setdefault((min(a, b), max(a, b)), []).append(ci)
+        reach = dist - res      # less a sample: the floor between is a body's
+        for _try in range(4):
+            if reach <= 0.05:
+                return None
+            at = p + d * reach
+
+            def past(j):
+                return float((np.array(verts[j], float) - at) @ d) < -tol
+            # The corner's Cells, and each Cell joined to them by an edge past the line: every
+            # Cell the cut parts, so the floor stays welded, and no more.
+            picked = {ci for ci, c in enumerate(cells) if i in c}
+            stack = list(picked)
+            while stack:
+                c = cells[stack.pop()]
+                for a, b in zip(c, c[1:] + c[:1]):
+                    if not (past(a) or past(b)):
+                        continue
+                    for o in edge_cells[(min(a, b), max(a, b))]:
+                        if o not in picked:
+                            picked.add(o)
+                            stack.append(o)
+            if not picked:
+                return None
+            removed = [_halfplane([tuple(verts[j]) for j in cells[ci]], at, -d) for ci in picked]
+            removed = [piece for piece in removed if len(piece) >= 3]
+            hit = []
+            for piece in removed:
+                poly = np.array(piece)
+                lo, hi = poly.min(axis=0), poly.max(axis=0)
+                box = open_pts[(open_pts[:, 0] >= lo[0]) & (open_pts[:, 0] <= hi[0])
+                               & (open_pts[:, 1] >= lo[1]) & (open_pts[:, 1] <= hi[1])]
+                if len(box):
+                    hit.extend(box[_in_fan(poly, box)])
+            if hit:     # floor a body reaches: back the line off to before it
+                reach = min(reach - res, float(((np.array(hit) - p) @ d).min()) - res)
+                continue
+            if any(in_keep(piece) for piece in removed):
+                return None
+            new = [_clip_cell(verts, ids, c, at, d, tol) if ci in picked else c
+                   for ci, c in enumerate(cells)]
+            if not all(len(c) < 3 or _fans_sound(verts, c) for c in new):
+                return None
+            new = [c for c in new if len(c) >= 3 and _area([verts[j] for j in c]) >= 1e-2]
+            if len(Outline(verts=verts, cells=new, core=(0, 0, 0, 0)).wall_loops()) != loops:
+                return None
+            return new
+        return None
+
+    for _round in range(SHAVE_ROUNDS):
+        lo, mask = _raster(verts, cells, res)
+        opened, fingers = _floor_fingers(mask, res, SHAVE_LENGTH)
+        if not fingers:
+            break
+        oy, ox = np.nonzero(opened)
+        open_pts = np.c_[lo[0] + res * ox, lo[1] + res * oy]
+        wall = sorted({i for edge in _wall_edges(cells) for i in edge})
+        wall_pts = np.array([verts[i] for i in wall], float)
+        changed = False
+        for iy, ix in fingers:
+            tree = cKDTree(np.c_[lo[0] + res * ix, lo[1] + res * iy])
+            # Its mouth: the floor a body reaches beside it.
+            my = (iy[:, None] + np.array([-1, -1, -1, 0, 0, 1, 1, 1])).ravel()
+            mx = (ix[:, None] + np.array([-1, 0, 1, -1, 1, -1, 0, 1])).ravel()
+            at_mouth = opened[my, mx]
+            mouth = np.unique(np.c_[mx[at_mouth], my[at_mouth]], axis=0)
+            if not len(mouth):
+                continue
+            mouth = lo + res * mouth
+            mouth_tree = cKDTree(mouth)
+            on = [i for i, dist in zip(wall, tree.query(wall_pts)[0])
+                  if dist <= SHAVE_NEAR and verts[i] not in tried
+                  and not any(t[0] - tol <= verts[i][0] <= t[2] + tol and t[1] - tol <= verts[i][1] <= t[3] + tol
+                              for t in keep_still)]
+            # The tip first: the corner farthest from the finger's mouth.
+            on.sort(key=lambda i: (-mouth_tree.query(verts[i])[0], i))
+            for i in on:
+                tried.add(verts[i])
+                new = cut_at(i, open_pts, mouth, mouth_tree)
+                if new is not None:
+                    cells = new
+                    changed = True
+                    break
+            if changed:
+                break
+        if not changed:
+            break
     used = sorted({i for c in cells for i in c})
     remap = {old: new for new, old in enumerate(used)}
     return [verts[i] for i in used], [[remap[i] for i in c] for c in cells]
@@ -1175,7 +1404,13 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         break
     # The wander narrows Cells too: leave out the fingers it made, then cut the spikes.
     final_cells = _drop_final_fingers(final, final_cells, forced_rects)
-    final, final_cells = _blunt_spikes(final, final_cells, forced_rects)
+    # The shave's cuts can leave a corner sharp enough to cut: cut it, and shave again.
+    for _round in range(SHAVE_PASSES):
+        final, final_cells = _blunt_spikes(final, final_cells, forced_rects)
+        shaved = _shave_fingers(final, final_cells, forced_rects)
+        if shaved == (final, final_cells):
+            break
+        final, final_cells = shaved
     return Outline(verts=final, cells=final_cells, core=core, throats=throats)
 
 
