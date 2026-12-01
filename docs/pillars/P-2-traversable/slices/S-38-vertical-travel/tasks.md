@@ -12,7 +12,7 @@ lists it in `Depends`.
   - Owns: scripts/stair_survey.py (new), styles/ (a `vertical` block, if the survey adds one), tests/test_stair_survey.py
   - Reqs: 1, 2, 3
 
-- [ ] 2. A long climb rests at landings
+- [x] 2. A long climb rests at landings
   - Card: [cards/02-landings.md](cards/02-landings.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/geometry.py (`StairPlan`, `stair_plan`, `_layout_stair` and the flight builders), tests/test_geometry*.py, tests/test_stair*.py, goldens it changes; widened by the lead: generators/layout.py `_clash_3d`, tests/test_bridges.py, tests/test_decor_cut_drop.py and its fixture tests/fixtures/decor_cut_floor_spec.json
