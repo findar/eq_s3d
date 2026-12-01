@@ -5,18 +5,24 @@ The pinned outdoor dungeon (5 rooms, Decor normal, seed 2) placed a Prop on a ne
 that cut 136 u^2 of floor off from the entrance, and the gate failed ``footprint_cut``. The
 build now judges its Props with the gate's own test (``builder.drop_cutting_props``) and leaves
 that one out, recorded in its room's drops and in the build's warnings.
+
+The spec is that seed's, saved from master at 151f63a1 (``fixtures/decor_cut_floor_spec.json``,
+``plan_to_spec(...).to_dict()``): step 38 task 2's bigger stairwells moved the seed's whole
+layout by a translation, and the cutting Prop with it, so the test pins the spec, not the seed.
 """
 
 import json
 import os
+from pathlib import Path
 
 import pytest
 
-from ai.expand import plan_to_spec
-from ai.schema import ZonePlan
 from analyzer.traverse import validate
 from generators.builder import CUT_FLOOR, CUT_WARNING, ZoneBuilder
 from generators.pipeline import _with_decor
+from generators.zone_spec import ZoneSpec
+
+FIXTURE = Path(__file__).parent / "fixtures" / "decor_cut_floor_spec.json"
 
 pytestmark = [pytest.mark.slow,
               pytest.mark.skipif(not os.environ.get("EQ_PATH"),
@@ -24,8 +30,7 @@ pytestmark = [pytest.mark.slow,
 
 
 def test_a_prop_that_cuts_floor_is_left_out(tmp_path):
-    plan = ZonePlan.from_controls({"zone_type": "outdoor_dungeon", "room_count": 5, "decor": "normal"}, [])
-    spec = _with_decor(plan_to_spec(plan, seed=2, warnings=[]))
+    spec = _with_decor(ZoneSpec.from_dict(json.loads(FIXTURE.read_text(encoding="utf-8"))))
     res = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     assert f"{CUT_WARNING}: 1" in res.warnings
     side = json.loads(res.sidecar_path.read_text(encoding="utf-8"))

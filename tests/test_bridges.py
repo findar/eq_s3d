@@ -336,32 +336,36 @@ def test_marking_bridges_moves_nothing_else(monkeypatch, rule_set, n, seed):
     assert d1 == d0
 
 
+@pytest.mark.slow
 def test_straightening_keeps_off_a_door_already_on_the_wall():
     """Cave graph moderate 30 rooms, seed 432395022, Winding 2 (winding-control task 4):
     straightening room_6-room_2 into a Bridge moved its door onto room_2's west wall 14 u
     from the stair to room_8's door, both 18 u wide; the overlapping openings left an open
     seam. ``_straight_cor`` judged the new route only against corridors leaving neither
     room. It now judges every corridor and keeps two doors on one wall a width and a pier
-    (``U_DOOR_MARGIN``) apart. Re-pinned by cave clumps task 3 (throats moved the cave's
-    rooms; seed 432395022's room_2 has no west door now): at seed 21 the Bridge corr_12 and
-    corr_5 both leave room_7 by its west wall, 39.4 u apart."""
+    (``U_DOOR_MARGIN``) apart. Pinned to a seed twice and moved twice (cave clumps task 3,
+    vertical travel task 2), so it finds its own case now: over seeds 1-20 at least one
+    layout has a Bridge and another corridor leaving one room by the same wall, and in
+    every layout scanned no two doors on one wall clash (``_doors_clash``: they overlap, or
+    stand closer than the pier). Slow: 20 layouts, about 2 s each."""
     import itertools
 
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 30, "verticality": "moderate",
                                    "layout": "graph", "dungeon_theme": "cave", "winding": 2}, [])
     plan.name = "doors"
-    spec = plan_to_spec(plan, seed=21, warnings=[])
-    room_7 = next(r for r in spec.rooms if r.id == "room_7")
-    cors = {c.id: c for c in spec.corridors}
-    assert "corr_12" in cors and cors["corr_12"].bridge and "corr_5" in cors, "the layout moved: re-pin"
-    walls = [(LayoutGenerator._door_on_wall(cors[k], room_7) or ("",))[0] for k in ("corr_12", "corr_5")]
-    assert walls == ["W", "W"], "the layout moved: re-pin"
-    for r in spec.rooms:
-        cs = [c for c in spec.corridors if r.id in (c.from_room, c.to_room)]
-        for a, b in itertools.combinations(cs, 2):
-            da, db = LayoutGenerator._door_on_wall(a, r), LayoutGenerator._door_on_wall(b, r)
-            if da and db and da[0] == db[0] and abs(da[1] - db[1]) > 1e-6:
-                assert abs(da[1] - db[1]) >= (a.width + b.width) / 2, (r.id, a.id, b.id)
+    found = []
+    for seed in range(1, 21):
+        spec = plan_to_spec(plan, seed=seed, warnings=[])
+        for r in spec.rooms:
+            cs = [c for c in spec.corridors if r.id in (c.from_room, c.to_room)]
+            for a, b in itertools.combinations(cs, 2):
+                da, db = LayoutGenerator._door_on_wall(a, r), LayoutGenerator._door_on_wall(b, r)
+                if not (da and db and da[0] == db[0] and abs(da[1] - db[1]) > 1e-6):
+                    continue
+                assert not LayoutGenerator._doors_clash(a, b, r), (seed, r.id, a.id, b.id)
+                if a.bridge or b.bridge:
+                    found.append((seed, r.id, a.id, b.id))
+    assert found, "no Bridge beside another door on one wall in seeds 1-20"
 
 
 def test_a_slot_keeps_off_a_door_on_the_bridged_rooms_wall():

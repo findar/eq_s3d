@@ -4752,7 +4752,11 @@ class LayoutGenerator:
         reads floors only (task 18)."""
         shared = set(ea) & set(eb)
         sa, sb = self._shape(rooms, *ea), self._shape(rooms, *eb)
-        return self._pieces_clash(sa.pieces, sb.pieces, shared)
+        # Two doors on one wall of a room both leave keep a width and a pier apart: the
+        # pieces may touch there, and two stairs' doors abutting on one wall left the floor
+        # an edge across both (S-38 task 2: seed 1752055716, room_24's east wall, open seam).
+        return (self._pieces_clash(sa.pieces, sb.pieces, shared)
+                or any(self._doors_clash(sa.cor, sb.cor, rooms[m]) for m in shared))
 
     # ------------------------------------------------------------------
     # Helpers

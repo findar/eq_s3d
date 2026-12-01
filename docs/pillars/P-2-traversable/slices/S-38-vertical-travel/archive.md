@@ -21,6 +21,18 @@
    open voxel over it, or a lip when an open edge is within `max_step_up` of the water line with a clear climb out.
    Pools link walk components two-way. Task 5: a shaft's region must start under its bottom floor and its top lie
    within 3 u of the upper floor's lip.
+4. **A long climb rests at landings** (task 2, `generators/geometry.py`). A flight climbs at most `FLIGHT_RISE_H`
+   = 25/6 H (stock's big-climb longest flight, p50; the card said p90, but its 56 u is the long flight the user
+   complains of, and the brief asked for about 24 u), a landing is at least `LANDING_H` = 13/6 H (stock's landing
+   p50), both read from the `vertical` block and scaled by the corridor's H (its height / 2.5): 25 u for a human,
+   92 u for a giant. The fewest flights `k` under the cap: straight (`k` in a line, a landing between each) when
+   the carry leg holds them, else a Switchback in today's two-lane stairwell: lane 1 holds the first half of the
+   flights out (the odd one), lane 2 the rest back, a landing between each, so no floor is over another (stacking
+   the flights two by two split each stair over extra map bands, and the gate's crossing check reads one floor per
+   plan point). Two-flight and uncapped plans build as before; a cramped leg keeps the old stretched stair.
+5. **Two doors on one wall keep a pier apart** (task 2, Owns widened by the lead: `generators/layout.py`
+   `_clash_3d`). Corridors sharing a room ask `_doors_clash` for it, as the Bridge straightening did: two stairs'
+   doors abutting on room_24's east wall (seed 1752055716) left an open seam.
 
 ## Follow-ups
 
@@ -30,6 +42,7 @@
   such zones (task 1).
 - [P-5-40](../../../P-5-look-and-feel/OPEN.md#p-5-40): the water shafts found are not checked in 3D or in the client: the qcat and kedge ones that "join" nothing
   may be BSP-region quirks rather than shafts (task 1).
+- The Sidecar's connector record (`builder.py`) says `switchback` but not how many flights or landings (task 2).
 - [P-2-17](../../OPEN.md#p-2-17): `generators/rebuild.py` `SHELLS.key` leaves the spec's regions out, so a kept shell could carry swims for water
   regions a later spec with the same TER no longer has (task 4; a partial rebuild keeps them, so it is latent).
 - [P-2-18](../../OPEN.md#p-2-18): `corridor_continuity` knows nothing of swims: if task 5 builds the water column as a corridor, its local flood
