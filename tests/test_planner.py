@@ -172,6 +172,48 @@ class TestTopologyWords:
         assert match_topology(prompt) == topology
         assert RulePlanner().plan(prompt).rule_set == rule_set
 
+    # Step 82 (S-82-Req-2): the words set the plan's ``topology`` (step 73's field) too, where
+    # the layout reads it; a phrase naming fewer loops is never "loops"' looped.
+    @pytest.mark.parametrize("prompt, topology, rule_set", [
+        ("a dark maze", "looped", "warren"),
+        ("a crypt with more loops", "looped", "warren"),
+        ("a labyrinth under the keep", "looped", "warren"),
+        ("a linear crypt", "linear", "linear"),
+        ("a straightforward keep", "linear", "linear"),
+        ("a tomb with one path", "linear", "linear"),
+        ("a crypt with no loops", "linear", "linear"),
+        ("a crypt without loops", "linear", "linear"),
+        ("a loopless keep", "linear", "linear"),
+        ("a branching crypt", "branching", "classic_eq"),
+        ("a tomb with a few loops", "branching", "classic_eq"),
+        ("a crypt with fewer loops", "branching", "classic_eq"),
+        ("a linear maze", "looped", "warren"),          # looped still wins (22.5)
+        ("a maze with no loops", "looped", "warren"),
+        ("a city maze", "looped", ""),                  # a city's layout reads it; no rule set
+        ("a linear town", "linear", ""),
+    ])
+    def test_words_set_the_plans_topology(self, prompt, topology, rule_set):
+        plan = RulePlanner().plan(prompt)
+        assert (plan.topology, plan.rule_set) == (topology, rule_set)
+        assert plan.to_dict()["topology"] == topology
+
+    @pytest.mark.parametrize("prompt", ["a cave in a hill with many loops", "a maze in the forest"])
+    def test_no_topology_where_the_layout_doesnt_read_it(self, prompt):
+        plan = RulePlanner().plan(prompt)
+        assert plan.zone_type in ("outdoor_dungeon", "wilderness")
+        assert plan.topology == ""
+
+    def test_the_topology_zone_types_are_the_edits(self):
+        from ai import rule_planner
+        from generators.edits import TOPOLOGY_ZONE_TYPES
+        assert rule_planner._TOPOLOGY_ZONE_TYPES == TOPOLOGY_ZONE_TYPES
+
+    def test_a_linear_word_reaches_the_build(self):
+        from generators.layout import spec_cycle_rank
+        plan = RulePlanner().plan("a linear crypt of 8 rooms", name="t")
+        assert plan.topology == "linear"
+        assert spec_cycle_rank(plan_to_spec(plan, seed=7).to_dict()) == 0
+
     @pytest.mark.parametrize("prompt, rule_set", [
         ("a classic eq dungeon", "classic_eq"),
         ("a classic_eq crypt", "classic_eq"),
@@ -213,6 +255,7 @@ class TestTopologyWords:
         from ai import rule_planner
         now = RulePlanner().plan(prompt, name="t")
         monkeypatch.setattr(rule_planner, "match_rule_set", lambda text: "")
+        monkeypatch.setattr(rule_planner, "match_topology", lambda text: "")
         before = RulePlanner().plan(prompt, name="t")
         assert now.to_dict() == before.to_dict()
         if now.zone_type == "dungeon" and now.room_count <= 9:
@@ -239,7 +282,8 @@ class TestTopologyWords:
         @settings(deadline=None, max_examples=scaled(100))
         @given(st.lists(st.sampled_from(vocab), min_size=1, max_size=8))
         def check(words):
-            assert RulePlanner().plan(" ".join(words)).rule_set == "", words
+            plan = RulePlanner().plan(" ".join(words))
+            assert (plan.rule_set, plan.topology) == ("", ""), words
 
         check()
 
