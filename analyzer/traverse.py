@@ -2900,9 +2900,38 @@ def _route_floor_z_at(route, cor: CorridorSpec, x: float, y: float,
     return float(best_z)
 
 
+def _near_line(line, x: np.ndarray, y: np.ndarray, reach: float) -> np.ndarray:
+    """Which of the points ``(x, y)`` lie within ``reach`` of the polyline ``line``."""
+    best = np.full(len(x), np.inf)
+    for (ax, ay), (bx, by) in zip(line, line[1:]):
+        dx, dy = bx - ax, by - ay
+        seg2 = dx * dx + dy * dy
+        t = (np.zeros(len(x)) if seg2 <= 1e-12
+             else np.clip(((x - ax) * dx + (y - ay) * dy) / seg2, 0.0, 1.0))
+        best = np.minimum(best, (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2)
+    return best <= reach * reach
+
+
+def _line_z_at(line, zs, x: float, y: float) -> float:
+    """The floor height of a route line (``zs`` per vertex, ``routing.path_zs``) at its
+    point nearest ``(x, y)``: the builder raises it evenly along each run."""
+    best_d, best_z = float("inf"), float(zs[0])
+    for k in range(len(line) - 1):
+        (ax, ay), (bx, by) = line[k], line[k + 1]
+        dx, dy = bx - ax, by - ay
+        seg2 = dx * dx + dy * dy
+        t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, (
+            (x - ax) * dx + (y - ay) * dy) / seg2))
+        d = (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2
+        if d < best_d:
+            best_d, best_z = d, zs[k] + t * (zs[k + 1] - zs[k])
+    return float(best_z)
+
+
 def _corridor_floor_z(surf: WalkSurface, cor: CorridorSpec,
                       agent: AgentModel,
                       rooms: Optional[Mapping[str, "RoomSpec"]] = None,
+                      spec: Optional[ZoneSpec] = None,
                       ) -> Dict[Tuple[int, int], List[float]]:
     """Bucket a corridor's OWN walkable floor heights by a coarse XY grid cell.
 
@@ -2934,19 +2963,46 @@ def _corridor_floor_z(surf: WalkSurface, cor: CorridorSpec,
     # gate flag pairs whose real tubes never touch (false-positive conflicts,
     # confirmed on the flat sweep: the mesh floors share zero XY cells). Pass
     # the real rooms so the gate measures the geometry that was actually built.
-    route = corridor_route(cor, rooms if rooms is not None else {})
-    rects = route_footprint(route, hw)
-    lay = stair_layout(cor, rooms if rooms is not None else {})
+    from generators.routing import built_line, path_zs, tunnel_for, winding_legs
+    rooms = rooms if rooms is not None else {}
+    route = corridor_route(cor, rooms)
+    lay = stair_layout(cor, rooms)
+    # The path the corridor is built along (step 74 task 2, P-2-13): a route
+    # line (``CorridorSpec.path``, or an angled corridor's line) replaces the
+    # legs, and a wound leg strays off its straight footprint. Each is a strip
+    # ``hw`` either side of its centreline, as ``corridor_continuity`` reads it.
+    rules = tunnel_for(cor, spec) if spec is not None else None
+    line = built_line(cor, rooms, rules)
+    if line:
+        strips, rects = [line], []
+    else:
+        strips = [w for w in winding_legs(cor, rooms, rules) if w]
+        rects = route_footprint(route, hw)
     if lay is not None and lay.stairwell is not None:
         rects = rects + [lay.stairwell]
+    # A mitred turn reaches past ``hw`` at its outer corner; the Z band below
+    # keeps a crossing corridor's floor out of this one's either way.
+    reach = hw * 1.1
+    for s in strips:
+        rects = rects + [(min(p[0], q[0]) - reach, min(p[1], q[1]) - reach,
+                          max(p[0], q[0]) + reach, max(p[1], q[1]) + reach)
+                         for p, q in zip(s, s[1:])]
     faces = _region_faces(surf, rects, [])
+    if line:
+        # Only the strip, not the bounding boxes of its slanted runs.
+        cen = surf.centroids[faces]
+        faces = faces[_near_line(line, cen[:, 0], cen[:, 1], reach)]
+        line_zs = path_zs(line, cor.from_z, cor.to_z)
     cell = max(agent.adjacency_eps * 4.0, 16.0)
     slack = agent.max_step_up
     buckets: Dict[Tuple[int, int], List[float]] = {}
     for f in faces:
         c = surf.centroids[f]
-        floor_z = _route_floor_z_at(route, cor, float(c[0]), float(c[1]),
-                                    lay)
+        if line:
+            floor_z = _line_z_at(line, line_zs, float(c[0]), float(c[1]))
+        else:
+            floor_z = _route_floor_z_at(route, cor, float(c[0]), float(c[1]),
+                                        lay)
         # Only this corridor's own tube: floor (minus a step) up through the
         # clearance (plus a step). Crossing corridors at a separated height fall
         # outside this band and are dropped.
@@ -2977,7 +3033,7 @@ def corridor_conflicts(surf: WalkSurface, spec: ZoneSpec,
     """
     corridors = list(spec.corridors)
     rooms = {r.id: r for r in spec.rooms}
-    buckets = [_corridor_floor_z(surf, c, agent, rooms) for c in corridors]
+    buckets = [_corridor_floor_z(surf, c, agent, rooms, spec) for c in corridors]
     pairs: List[Tuple[str, str]] = []
 
     for i in range(len(corridors)):
