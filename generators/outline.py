@@ -19,8 +19,8 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
-from scipy.ndimage import binary_dilation, distance_transform_edt, find_objects, label
-from scipy.spatial import ConvexHull, Voronoi, cKDTree
+from scipy.ndimage import binary_dilation, find_objects, label
+from scipy.spatial import Voronoi, cKDTree
 
 from .field.noise import _value_noise_3d
 
@@ -1015,32 +1015,141 @@ GLANCE_RES, GLANCE_LENGTH = 2 * SHAVE_RES, LINK_MIN - 1.5
 
 def _raster(verts: list, cells: List[List[int]], res: float) -> Tuple[np.ndarray, np.ndarray]:
     """The floor sampled on a ``res`` grid round the Cells, a body and more of empty round
-    it, each Cell tested as its fan: (origin, mask), sample [iy, ix] at origin + res (ix, iy)."""
+    it, each Cell tested as its fan: (origin, mask), sample [iy, ix] at origin + res (ix, iy).
+    Read a row at a time (step 88): a convex Cell is one piece, any other each triangle of
+    its fan, and along a row each of a piece's sides tests, the same floats as ``_in_fan``,
+    turn at most once, so halving finds where; the row's floor runs from the last start to
+    the first end."""
+    tol = 1e-6
     v = np.asarray(verts, dtype=np.float64)
     used = v[sorted({i for c in cells for i in c})]     # a Cell's corners, not a cut's spares
     pad = LINK_MIN + 2 * res
     lo = np.floor((used.min(axis=0) - pad) / res) * res + res / 2
     n = np.ceil((used.max(axis=0) + pad - lo) / res).astype(int) + 1
     mask = np.zeros((n[1], n[0]), bool)
-    for cell in cells:
-        poly = v[cell]
-        a = np.clip(np.floor((poly.min(axis=0) - lo) / res).astype(int), 0, n)
-        b = np.clip(np.ceil((poly.max(axis=0) - lo) / res).astype(int) + 1, 0, n)
-        xs, ys = lo[0] + res * np.arange(a[0], b[0]), lo[1] + res * np.arange(a[1], b[1])
-        X, Y = np.meshgrid(xs, ys)
-        inside = _in_fan(poly, np.c_[X.ravel(), Y.ravel()], quick=True).reshape(X.shape)
-        mask[a[1]:b[1], a[0]:b[0]] |= inside
+    # Every Cell's sides at once: side k runs from corner s[k] by e[k]; nxt[k] is the next.
+    sizes = np.array([len(c) for c in cells])
+    first = np.cumsum(sizes) - sizes
+    corner = np.concatenate([np.asarray(c, dtype=int) for c in cells])
+    nxt = np.arange(len(corner)) + 1
+    nxt[first + sizes - 1] = first
+    s = v[corner]
+    e = v[corner[nxt]] - s
+    convex = np.logical_and.reduceat(e[:, 0] * e[nxt, 1] - e[:, 1] * e[nxt, 0] >= 0, first)
+    a = np.clip(np.floor((np.minimum.reduceat(s, first) - lo) / res).astype(int), 0, n)
+    b = np.clip(np.ceil((np.maximum.reduceat(s, first) - lo) / res).astype(int) + 1, 0, n)
+    # The pieces: (its sides' starts and runs, its Cell's box on the grid).
+    starts, runs_, boxes = [], [], []
+    for ci in np.nonzero((b[:, 0] > a[:, 0]) & (b[:, 1] > a[:, 1]))[0]:
+        k = slice(first[ci], first[ci] + sizes[ci])
+        if convex[ci]:
+            starts.append(s[k])
+            runs_.append(e[k])
+            boxes.append(ci)
+            continue
+        mid = np.broadcast_to(v[cells[ci]].mean(axis=0), s[k].shape)
+        nb = s[k][nxt[k] - first[ci]]       # each side's end corner
+        # The fan's triangle on each side: its corners a, b, then the middle.
+        starts.extend(np.stack([s[k], nb, mid], axis=1))
+        runs_.extend(np.stack([e[k], mid - nb, s[k] - mid], axis=1))
+        boxes.extend([ci] * sizes[ci])
+    if not boxes:
+        return lo, mask
+    m_of = np.array([len(x) for x in starts])
+    side_first = np.cumsum(m_of) - m_of
+    S, E = np.concatenate(starts), np.concatenate(runs_)
+    box = np.array(boxes)
+    # One entry per piece's row (rp its piece, iy the row), then per row's side.
+    h = b[box, 1] - a[box, 1]
+    rp = np.repeat(np.arange(len(box)), h)
+    iy = a[box[rp], 1] + np.arange(len(rp)) - np.repeat(np.cumsum(h) - h, h)
+    m = m_of[rp]
+    row_first = np.cumsum(m) - m
+    pr = np.repeat(np.arange(len(rp)), m)
+    k = side_first[rp][pr] + np.arange(len(pr)) - row_first[pr]
+    sx, sy, ex, ey = S[k, 0], S[k, 1], E[k, 0], E[k, 1]
+    across = ex * ((lo[1] + res * iy[pr]) - sy)
+    x0, x1 = a[box[rp], 0][pr], b[box[rp], 0][pr]
+
+    def left_of(ix):        # _in_fan's left_of at sample ix of each row, side by side
+        return (across - ey * ((lo[0] + res * ix) - sx)) >= -tol
+
+    # True then false along the row (ey > 0), false then true (ey < 0): the first sample
+    # past the turn, by halving. With ey == 0 the test is the same all along the row.
+    want = ey < 0
+    low, high = x0.copy(), x1.copy()
+    while True:
+        live = low < high
+        if not live.any():
+            break
+        half = (low + high) // 2
+        hit = left_of(half) == want
+        high = np.where(live & hit, half, high)
+        low = np.where(live & ~hit, half + 1, low)
+    level = left_of(x0)
+    start = np.where(ey > 0, x0, np.where(ey < 0, low, np.where(level, x0, x1)))
+    end = np.where(ey > 0, low, np.where(ey < 0, x1, np.where(level, x1, x0)))
+    start = np.maximum.reduceat(start, row_first)
+    end = np.minimum.reduceat(end, row_first)
+    on = start < end
+    size = n[1] * (n[0] + 1)
+    row = iy[on] * (n[0] + 1)
+    count = (np.bincount(row + start[on], minlength=size)
+             - np.bincount(row + end[on], minlength=size)).reshape(n[1], n[0] + 1)
+    mask |= np.cumsum(count, axis=1)[:, :n[0]] > 0
     return lo, mask
 
 
 def _feret(pts: np.ndarray) -> float:
-    """The longest distance across a set of plan points."""
+    """The longest distance across a set of grid samples (plan points on a power-of-two
+    grid, so every squared distance is exact). The longest pair are corners of the hull,
+    and every hull corner is a row's first or last sample: only those are compared (step
+    88; step 79 took the hull, the same pairs among more)."""
     if len(pts) > 3:
-        try:
-            pts = pts[ConvexHull(pts).vertices]
-        except Exception:   # all in a line: every point stays
-            pass
+        order = np.lexsort((pts[:, 0], pts[:, 1]))
+        p = pts[order]
+        new_row = np.r_[True, p[1:, 1] != p[:-1, 1]]
+        ends = new_row | np.r_[new_row[1:], True]       # each row's first and last
+        pts = p[ends]
     return float(np.sqrt(((pts[:, None] - pts[None]) ** 2).sum(-1)).max())
+
+
+def _spans(pts: np.ndarray, length: float) -> bool:
+    """``_feret(pts) >= length``, from the points' box where it settles it (step 88): the
+    longest distance is at least the box's longer side (two points lie on its opposite
+    sides) and at most its diagonal, in the same floats."""
+    w, h = pts.max(axis=0) - pts.min(axis=0)
+    if max(w, h) >= length:
+        return True
+    if np.sqrt(w * w + h * h) < length:
+        return False
+    return _feret(pts) >= length
+
+
+def _by_disc(mask: np.ndarray, r: int, grow: bool) -> np.ndarray:
+    """``mask`` eroded (or, ``grow``, dilated) by the disc of samples ``r`` from its middle
+    (dx^2 + dy^2 <= r^2), for a ``mask`` with no floor within ``r`` of the grid's edge (the
+    raster's pad): each of the disc's rows a run along a mask row, counted from the row's
+    running total (step 88: the same samples as the distances step 79 thresholded, in a
+    fraction of the time)."""
+    ny, nx = mask.shape
+    total = np.zeros((ny, nx + 2 * r + 1), np.int32)     # floor samples left of each, padded
+    np.cumsum(mask, axis=1, dtype=np.int32, out=total[:, r + 1:r + 1 + nx])
+    total[:, r + 1 + nx:] = total[:, r + nx:r + 1 + nx]
+    out = np.zeros_like(mask) if grow else np.ones_like(mask)
+    runs: Dict[int, np.ndarray] = {}
+    for dy in range(-r, r + 1):
+        w = math.isqrt(r * r - dy * dy)
+        if w not in runs:
+            count = total[:, r + 1 + w:r + 1 + w + nx] - total[:, r - w:r - w + nx]
+            runs[w] = count > 0 if grow else count == 2 * w + 1
+        src = runs[w][dy:] if dy >= 0 else runs[w][:ny + dy]
+        dst = out[:ny - dy] if dy >= 0 else out[-dy:]
+        if grow:
+            dst |= src
+        else:
+            dst &= src
+    return out
 
 
 def _floor_fingers(mask: np.ndarray, res: float, length: float = LINK_MIN
@@ -1049,14 +1158,13 @@ def _floor_fingers(mask: np.ndarray, res: float, length: float = LINK_MIN
     dead-end finger of floor it doesn't: a piece outside that opening, touching it in one
     place, at least ``length`` long. Fingers as (iy, ix) sample indices."""
     r = round(LINK_MIN / 2 / res)
-    # Eroded and dilated by the disc, through distances (the same samples, far faster).
-    inner = distance_transform_edt(mask) > r
-    opened = (distance_transform_edt(~inner) <= r) & mask if inner.any() else np.zeros_like(mask)
+    inner = _by_disc(mask, r, grow=False)
+    opened = _by_disc(inner, r, grow=True) & mask if inner.any() else np.zeros_like(mask)
     lab, count = label(mask & ~opened, np.ones((3, 3)))
     out = []
     for k, sl in enumerate(find_objects(lab), 1):
         iy, ix = np.nonzero(lab[sl] == k)
-        if len(iy) < 3 or _feret(np.c_[ix, iy] * res) < length:
+        if len(iy) < 3 or not _spans(np.c_[ix, iy] * res, length):
             continue
         wide = tuple(slice(max(s.start - 1, 0), s.stop + 1) for s in sl)
         touch = binary_dilation(lab[wide] == k, np.ones((3, 3))) & opened[wide]
