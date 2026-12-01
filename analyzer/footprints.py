@@ -149,10 +149,11 @@ def placed_from_zon(zon: ZonFile, models: Mapping[str, TerFile]) -> List[Placed]
 
 
 def collidable_triangles(model: TerFile) -> np.ndarray:
-    """The model's collidable triangles, (T, 3, 3), model space."""
-    v = np.array([[p.x, p.y, p.z] for p in model.vertices], dtype=np.float64).reshape(-1, 3)
-    f = np.array([[q.v1, q.v2, q.v3] for q in model.polygons
-                  if not q.flags & FLAG_PASSABLE], dtype=np.int64).reshape(-1, 3)
+    """The model's collidable triangles, (T, 3, 3), model space. Read as whole columns
+    (``TerFile.column``): no Python object per vertex or polygon."""
+    v = np.stack([model.column(c) for c in ("x", "y", "z")], axis=1).reshape(-1, 3)
+    f = np.stack([model.column(c) for c in ("v1", "v2", "v3")], axis=1).reshape(-1, 3)
+    f = f[(model.column("flags") & FLAG_PASSABLE) == 0]
     return v[f]
 
 

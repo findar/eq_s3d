@@ -1481,8 +1481,7 @@ class _Grid:
         self.nx, self.ny = shape
         self.origin = (float(origin[0]), float(origin[1]))
         self.res = float(resolution)
-        self.z = np.array([v.z for v in ter.vertices[:self.nx * self.ny]],
-                          dtype=np.float64).reshape(self.nx, self.ny)
+        self.z = ter.column("z", self.nx * self.ny).reshape(self.nx, self.ny)
 
     @classmethod
     def of(cls, heights: np.ndarray, origin, resolution: float) -> "_Grid":
