@@ -2,6 +2,7 @@
 count, race) before the dungeon is laid in, and the zone grows to hold it."""
 
 import math
+from dataclasses import replace
 
 import pytest
 
@@ -10,11 +11,12 @@ from generators.builder import ZoneBuilder
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import outdoor_dungeon as od
-from generators.wilderness.matrix import (DEFAULT_CELL_SIZE, DEFAULT_HOST_HILL, ENTRANCE_GAP,
-                                          HOST_MARGIN, HOST_SIDE_RATIO,
-                                          OUTDOOR_DUNGEON_ZONE_SIZE, SPAWN_WALK,
-                                          draw_outdoor_zone_extent, host_zone_size,
-                                          zone_extent)
+from generators.wilderness.matrix import (DEFAULT_CELL_SIZE, DEFAULT_HOST_HILL, DEFAULT_SIDES,
+                                          ENTRANCE_GAP, HOST_MARGIN, HOST_SIDE_RATIO,
+                                          OUTDOOR_DUNGEON_ZONE_SIZE, SCARP_FOOT, SPAWN_WALK,
+                                          _SIDE_STEP, EdgeConnection, build_matrix,
+                                          draw_outdoor_zone_extent, gap_cells,
+                                          host_zone_size, zone_extent)
 
 
 def test_default_plan_keeps_the_default_host():
@@ -190,3 +192,41 @@ def test_way_in_keeps_the_entrance_gap_and_the_spawn_stands_out_on_it(race, room
         # within a cell and a half of it: the Spawn stands on a matrix cell's middle
         assert 0 < out <= gap and out >= min(SPAWN_WALK, gap) - 1.5 * 4 * res, (seed, out, gap)
     assert len(sides) > 1
+
+
+#: Rim edges with no mountain behind any approach (step 66 task 2, P-7-49): every side an
+#: exit, and a pinned approach whose opposite is a zoneline.
+UNBACKED = [({s: "zoneline" for s in DEFAULT_SIDES}, None),
+            ({"N": "river", "E": "river", "S": "zoneline", "W": "zoneline"}, None),
+            ({"S": "zoneline"}, "N")]
+
+
+@pytest.mark.parametrize("edges,approach", UNBACKED, ids=["zonelines", "rivers", "pinned"])
+@pytest.mark.parametrize("race,rooms", [("", 5), ("", 12), ("", 30), ("giant", 5)])
+def test_an_unbacked_approach_keeps_the_entrance_gap(edges, approach, race, rooms):
+    """Step 66 task 2 (P-7-49): with no mountain behind it the hill stays centred (moving it
+    back runs it into the exit behind), so the zone grows instead: ``host_zone_size`` on the
+    Rim's edges keeps ``gap_cells`` level cells (relief under ``SCARP_FOOT``) between the
+    Rim and the hill straight out along the approach, as a backed hill's zone does. On the
+    backed zone the same matrix left 1 or 2 (measured on built terrain, 160-320 u from the
+    way in to the Rim's ring)."""
+    hill = od.host_for(rooms, race)[0]
+    if approach:
+        hill = replace(hill, approach=approach)
+    zone = host_zone_size(hill, edges=edges)
+    assert zone > host_zone_size(hill)
+    ecs = [EdgeConnection(side=s, edge_type=t) for s, t in edges.items()]
+    for seed in range(1, 5):
+        m = build_matrix("plains", ecs, seed, zone_size=zone, landform=hill)
+        lf = m.landform
+        assert lf.centre == (0.0, 0.0)                   # unbacked: centred
+        di, dj = _SIDE_STEP[lf.approach]
+        si, sj = m.nx // 2, m.ny // 2
+        level = 0
+        for k in range(1, max(m.nx, m.ny)):              # in from the Rim's ring
+            i = (k if di < 0 else m.nx - 1 - k) if di else si
+            j = (k if dj < 0 else m.ny - 1 - k) if dj else sj
+            if m.cells[i, j].relief > SCARP_FOOT:
+                break
+            level += 1
+        assert level >= gap_cells(), (seed, lf.approach, level)
