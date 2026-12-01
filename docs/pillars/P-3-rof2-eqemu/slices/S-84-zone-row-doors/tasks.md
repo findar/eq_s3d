@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The zone row
+- [x] 1. The zone row
   - Card: [cards/01-row.md](cards/01-row.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/sqlexport.py (the zone row only), its tests
 
-- [ ] 2. Door models
+- [x] 2. Door models
   - Card: [cards/02-doors.md](cards/02-doors.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/sqlexport.py (the door rows only), a new rules/doors.toml, a survey script in scripts/, their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-84-zone-row-doors.md, its row in docs/acceptance/README.md
