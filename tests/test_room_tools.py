@@ -9,9 +9,13 @@ view of a Site draws its Structures.
 Two builds, as the pipeline leaves them (gate off, the install needed):
 
 - the outdoor dungeon of ``tests/test_decor_cut_drop.py`` (5 rooms, Decor normal, seed 2), whose
-  build leaves one Prop of ``room_4`` out for cutting floor, and whose ground has Sites;
+  build leaves one Prop of ``room_4`` out for cutting floor, and whose ground has Sites. Its spec
+  is pinned (``fixtures/decor_cut_floor_spec.json``, as that test pins it): step 38 task 2's
+  bigger stairwells moved seed 2's layout, and its build no longer cuts a Prop;
 - a fortress-then-cave dungeon with Districts (``tests/test_district_decor.py``'s), one room
   keeping a decor seed of its own.
+
+The staged chain starts from a seed, so it is checked against seed 2's own build.
 """
 
 from __future__ import annotations
@@ -30,6 +34,7 @@ from ai.schema import ZonePlan
 from generators.builder import CUT_FLOOR
 from generators.decor.stock import eq_path_from_env
 from generators.pipeline import generate_validated
+from generators.zone_spec import ZoneSpec
 
 ROOT = Path(__file__).resolve().parent.parent
 EQ = eq_path_from_env()
@@ -49,6 +54,7 @@ decor_room = _script("decor_room")
 
 CUT = ("rt_cut", "outdoor_dungeon", 2)          # its build cuts one Prop of room_4
 CUT_ROOM = "room_4"
+CUT_SPEC = ROOT / "tests" / "fixtures" / "decor_cut_floor_spec.json"   # its pinned spec
 DISTRICTED = ("rt_dd", "dungeon", 3)
 OWN_SEED = ("room_2", 4242)                     # the districted build's one room seed
 
@@ -60,23 +66,27 @@ def _plan(name, zone_type):
     return ZonePlan(name=name, zone_type=zone_type, room_count=5, decor="normal").validate()
 
 
+def _build(root, name, zt, seed, pinned=False):
+    """A build's (folder, sidecar): from the plan at ``seed``, or (``pinned``) CUT's pinned spec."""
+    plan = _plan(name, zt)
+
+    def factory(s, rs=None):
+        if pinned:
+            return ZoneSpec.from_dict(dict(json.loads(CUT_SPEC.read_text(encoding="utf-8")), name=name))
+        spec = plan_to_spec(plan, seed=s, warnings=[])
+        if zt == "dungeon":
+            spec.room_decor_seeds = {OWN_SEED[0]: OWN_SEED[1]}
+        return spec
+    vb = generate_validated(factory, zone_type=zt, zone_id=name, seed=seed, output_dir=root,
+                            write_glb=False, validate_enabled=False, failure_log=None)
+    return vb.build_dir, json.loads((vb.build_dir / f"{name}.zone.json").read_text(encoding="utf-8"))
+
+
 @pytest.fixture(scope="module")
 def builds(tmp_path_factory):
     """Each build's (name, folder, sidecar) in an output root, as the Server keeps them."""
     root = tmp_path_factory.mktemp("s57") / "web"
-    out = {}
-    for name, zt, seed in (CUT, DISTRICTED):
-        plan = _plan(name, zt)
-
-        def factory(s, rs=None, plan=plan, zt=zt):
-            spec = plan_to_spec(plan, seed=s, warnings=[])
-            if zt == "dungeon":
-                spec.room_decor_seeds = {OWN_SEED[0]: OWN_SEED[1]}
-            return spec
-        vb = generate_validated(factory, zone_type=zt, zone_id=name, seed=seed, output_dir=root,
-                                write_glb=False, validate_enabled=False, failure_log=None)
-        side = json.loads((vb.build_dir / f"{name}.zone.json").read_text(encoding="utf-8"))
-        out[name] = (vb.build_dir, side)
+    out = {name: _build(root, name, zt, seed, pinned=name == CUT[0]) for name, zt, seed in (CUT, DISTRICTED)}
     assert out[CUT[0]][1]["decor"]["cut"] == 1, "the pinned build no longer cuts a Prop"
     dd = out[DISTRICTED[0]][1]
     assert {d["theme"] for d in dd["decor"]["districts"]} == {"fortress", "cave"}
@@ -121,12 +131,11 @@ def test_stage_decor_on_a_build_gives_its_props(builds, tmp_path, which):
         assert cut[CUT_ROOM], "the build's cut Prop is a drop of its room"
 
 
-def test_the_staged_chain_gives_the_builds_props(builds, tmp_path):
+def test_the_staged_chain_gives_the_builds_props(tmp_path):
     """World, Attach, Rooms then Decor from the hand-offs alone: the rooms stage writes the spec
-    the build wrote, and the decor stage's Props are the build's, the cut one left out."""
-    _root, out = builds
+    the build at that seed wrote, and the decor stage's Props and cut drops are that build's."""
     name, zt, seed = CUT
-    build_dir, side = out[name]
+    build_dir, side = _build(tmp_path / "web", name, zt, seed)
     assert stage.main(["world", name, "--zone-type", zt, "--seed", str(seed), "--out", str(tmp_path)]) == 0
     plan = ["--plan", "room_count=5"]
     assert stage.main(["attach", str(tmp_path / f"{name}.world.json"), *plan, "--out", str(tmp_path)]) == 0
@@ -139,7 +148,7 @@ def test_the_staged_chain_gives_the_builds_props(builds, tmp_path):
     want = _built_props(side)
     for r in doc["rooms"]:
         _same(r["props"], want[r["id"]], r["id"])
-    assert _cut_drops(next(r for r in doc["rooms"] if r["id"] == CUT_ROOM)["drops"])
+    assert sum(len(_cut_drops(r["drops"])) for r in doc["rooms"]) == side["decor"].get("cut", 0)
 
 
 @pytest.fixture
