@@ -476,3 +476,41 @@ class TestCorridorContinuityExamples:
             from_room="c", to_room="d"))
         spec.safe_point = (-500.0, 0.0, 5.0)
         return spec
+
+    # -- 5. a winding corridor crosses another only off its straight line ----
+    @pytest.mark.parametrize("cd_z, conflict", [(0.0, True), (200.0, False)])
+    def test_winding_path_conflict_off_its_straight_line(self, cd_z, conflict):
+        # corr_ab runs W-E at y=0, but its path (step 25's ``CorridorSpec.path``)
+        # bulges out to y=80 on the way; corr_cd runs S-N at x=0 from y=50, so it
+        # crosses the path and never the straight route. The gate measures the
+        # path the corridor takes (step 74 task 2, P-2-13): a conflict at the
+        # same height, none with the clearance between them.
+        spec = ZoneSpec(name="wind", zone_type="dungeon")
+        spec.corridors = [
+            CorridorSpec("corr_ab", -200, 0, 200, 0, from_z=0.0, to_z=0.0,
+                         width=20, height=30, from_room="a", to_room="b",
+                         path=[(-200, 0), (-150, 0), (-100, 80), (100, 80),
+                               (150, 0), (200, 0)]),
+            CorridorSpec("corr_cd", 0, 50, 0, 300, from_z=cd_z, to_z=cd_z,
+                         width=20, height=30, from_room="c", to_room="d"),
+        ]
+        v, p = [], []
+
+        def floor(x0, y0, x1, y1, z, step=10.0):
+            for u in range(int(x0), int(x1), int(step)):
+                for w in range(int(y0), int(y1), int(step)):
+                    base = len(v)
+                    v.extend(Vertex(x=x, y=y, z=z) for x, y in (
+                        (u, w), (u + step, w), (u + step, w + step), (u, w + step)))
+                    p.extend((Polygon(base, base + 1, base + 2, 0, 0),
+                              Polygon(base, base + 2, base + 3, 0, 0)))
+
+        floor(-200, -10, -150, 10, 0.0)        # the run-outs
+        floor(150, -10, 200, 10, 0.0)
+        floor(-100, 70, 100, 90, 0.0)          # the bulge
+        floor(-10, 50, 10, 300, cd_z)          # corr_cd
+        ter = TerFile(name="wind")
+        ter.vertices, ter.polygons = v, p
+        surf = build_walk_surface(ter, AgentModel())
+        conflicts = T.corridor_conflicts(surf, spec, AgentModel())
+        assert (("corr_ab", "corr_cd") in conflicts) == conflict, conflicts
