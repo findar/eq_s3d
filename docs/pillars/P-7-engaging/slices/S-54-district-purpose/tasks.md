@@ -11,12 +11,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py (the condition draw), where `layout.rooms.<id>.district` is written (name it in the first commit; stop and ask if it is generators/layout.py or generators/geometry.py, which step 38 may touch), their tests
 
-- [ ] 2. Gate and goldens
+- [x] 2. Gate and goldens
   - Card: [cards/02-gate.md](cards/02-gate.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: tests/ (goldens and corpus this slice moves, each named)
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: docs/acceptance/S-54-district-purpose.md, its row in docs/acceptance/README.md
