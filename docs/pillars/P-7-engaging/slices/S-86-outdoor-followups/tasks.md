@@ -6,22 +6,22 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Approach clear
+- [x] 1. Approach clear
   - Card: [cards/01-clear.md](cards/01-clear.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (`APPROACH_CLEAR` only), its tests
 
-- [ ] 2. Host sizes and the unbacked gap
+- [x] 2. Host sizes and the unbacked gap
   - Card: [cards/02-sizes.md](cards/02-sizes.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/wilderness/matrix.py, its tests
 
-- [ ] 3. Docs and comments
+- [x] 3. Docs and comments
   - Card: [cards/03-docs.md](cards/03-docs.md)
   - Type: agent · Size: S · Depends: —
   - Owns: docs/TOPOLOGY_RULES.md, rules/topology/README.md, scripts/record_worlds.py (comments only)
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: docs/acceptance/S-86-outdoor-followups.md, its row in docs/acceptance/README.md

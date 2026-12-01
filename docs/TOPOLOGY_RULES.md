@@ -44,6 +44,7 @@ In this engine:
 rules/topology/
   classic_eq.toml          base set: the classic EQ dungeon
   warren.toml              base set: kobold / gnoll burrows (task 6)
+  linear.toml              base set: one way through, few side rooms (step 75)
   layers/temple.toml       theme layer: a nave with side chapels
   themes.toml              theme -> base set + layers
   README.md                points here

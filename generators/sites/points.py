@@ -65,12 +65,31 @@ FREE_CAP = 160.0
 FREE_STEP = 0.25
 #: Points are rounded to this many decimals (u): their text stays short.
 XY_DIGITS = 2
-#: How far the approach's Kept_Clear reaches across its line (u, step 72 task 2): the Apron's
-#: capsule for the widest default Mouth (128 u) plus the Entrance's offset across the hill's
-#: centre line (80 u at most over outdoor-dungeon seeds 1-39). The Entrance and Apron are
-#: planned after the points, but the approach is axis-aligned and the Spawn stands at its far
-#: end (step 42), so it runs from the hill's centre straight out toward the Spawn.
-APPROACH_CLEAR = 208.0
+#: How far the approach's Kept_Clear reaches across its line on the default host (u, step 72
+#: task 2; step 86 task 1): the Apron's capsule for the widest default Mouth (128 u) plus the
+#: Entrance's offset across the hill's centre line, 100 u at most over outdoor-dungeon seeds
+#: 1-39 (seeds 3 and 11; step 72 read 80 u and took 208 u, which their Aprons, 228 u, passed).
+#: The Entrance and Apron are planned after the points, but the approach is axis-aligned and
+#: the Spawn stands at its far end (step 42), so it runs from the hill's centre straight out
+#: toward the Spawn. A bigger host widens it (:func:`approach_clear`).
+APPROACH_CLEAR = 228.0
+
+
+def approach_clear(hill: Sequence[Sequence[float]], along_x: bool) -> float:
+    """How far the approach's Kept_Clear reaches across its line for the host whose footprint
+    is ``hill``, the approach running along x (``along_x``) or y (step 86 task 1, P-7-60):
+    ``APPROACH_CLEAR`` plus what the footprint's half-width across the approach grew over the
+    default host's (``radius + flank / 2``, 400 u). The Entrance lies on a room's wall, and the
+    rooms spread across the hill as far as it is wide, so the Apron's offset from the centre
+    line grows with the host: human 30 seed 8's Apron reached 378 u, giant 30 seed 33's 1068 u.
+    The default host's is ``APPROACH_CLEAR`` exactly."""
+    from generators.wilderness.matrix import DEFAULT_HOST_HILL
+
+    across = [float(p[1] if along_x else p[0]) for p in hill]
+    half = (max(across) - min(across)) / 2.0
+    base = DEFAULT_HOST_HILL.radius + DEFAULT_HOST_HILL.flank / 2.0
+    grow = half - base
+    return APPROACH_CLEAR + (grow if grow > 1e-6 else 0.0)   # the default's exactly
 
 
 @dataclass(frozen=True)
@@ -201,18 +220,20 @@ class _Free:
 
 def _off_approach(hill: Sequence[Sequence[float]], spawn: Tuple[float, float],
                   outer: float):
-    """A test that a disc of radius ``outer`` round ``(x, y)`` keeps ``APPROACH_CLEAR`` from the
-    approach's line: from the hill footprint's centre straight out, along whichever axis the
-    Spawn lies farther along, as far as the Spawn. Off where the Apron will lie."""
+    """A test that a disc of radius ``outer`` round ``(x, y)`` keeps :func:`approach_clear`
+    from the approach's line: from the hill footprint's centre straight out, along whichever
+    axis the Spawn lies farther along, as far as the Spawn. Off where the Apron will lie."""
     cx = sum(float(p[0]) for p in hill) / len(hill)
     cy = sum(float(p[1]) for p in hill) / len(hill)
     sx, sy = spawn
-    ex, ey = (sx - cx, 0.0) if abs(sx - cx) >= abs(sy - cy) else (0.0, sy - cy)
+    along_x = abs(sx - cx) >= abs(sy - cy)
+    ex, ey = (sx - cx, 0.0) if along_x else (0.0, sy - cy)
     ll = ex * ex + ey * ey
+    keep = outer + approach_clear(hill, along_x)
 
     def ok(x: float, y: float) -> bool:
         u = 0.0 if ll <= 0.0 else min(max(((x - cx) * ex + (y - cy) * ey) / ll, 0.0), 1.0)
-        return math.hypot(x - cx - u * ex, y - cy - u * ey) >= outer + APPROACH_CLEAR
+        return math.hypot(x - cx - u * ex, y - cy - u * ey) >= keep
 
     return ok
 
@@ -419,5 +440,5 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     return out
 
 
-__all__ = ["APPROACH_CLEAR", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
+__all__ = ["APPROACH_CLEAR", "approach_clear", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
            "site_points", "slope_key"]
