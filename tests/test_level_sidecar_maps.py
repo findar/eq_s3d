@@ -23,8 +23,13 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.builder import STAIR_SHAPES, _union_area, layout_sidecar, stacked_share
-from generators.eqmap import map_to_world, parse_map_layer
+from generators.builder import STAIR_SHAPES, _union_area, layout_sidecar, stacked_share, stair_shape
+import math
+
+import generators.eqmap as eqmap
+from generators.eqmap import (STAIR_COLOUR, STAIR_TEXT, build_map_file, map_to_world,
+                              parse_map_layer)
+from generators.mapgeom import DepthBand, OutlineSet, Polyline
 from generators.geometry import AUTO_STAIRS, stair_layout
 from generators.mapview import render_map_svg
 from generators.layout import LayoutGenerator
@@ -175,6 +180,44 @@ def test_spiral_and_water_column_read_as_such():
         assert (recs[c.id]["flights"], recs[c.id]["landings"]) == (p.flights, p.flights - 1)
 
 
+def _legend_rows(svg):
+    """The layered map's legend: (data-layer, label) per row."""
+    root = ET.fromstring(svg)
+    (legend,) = [g for g in root.iter(_SVG + "g") if g.get("id") == "legend"]
+    return [(g.get("data-layer"), g.find(_SVG + "text").text) for g in legend.iter(_SVG + "g")
+            if g.get("class") == "legend-row"]
+
+
+def test_s90_stairs_legend_row_and_map_file_labels(monkeypatch):
+    """S-90-Req-1: the layered map's legend names the Stairs layer (and only where a
+    stair is drawn); the EQ map file carries one label per stair naming its shape, in
+    ``STAIR_COLOUR``, and every other record is what it was without them."""
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                   "verticality": "moderate", "dungeon_race": ""}, [])
+    plan.name = "s90"
+    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and Switchbacks
+    rooms = {r.id: r for r in spec.rooms}
+    shapes = [s[0] for s in (stair_shape(c, rooms) for c in spec.corridors) if s]
+    assert {"water_column", "switchback"} <= set(shapes)
+
+    rows = _legend_rows(render_map_svg(spec, outline_missing=True))
+    assert ("stairs", "stair (by its shape)") in rows
+    flat = ZoneSpec.from_dict(spec.to_dict())
+    flat.corridors = [c for c in flat.corridors if stair_shape(c, rooms) is None]
+    assert "stairs" not in {k for k, _ in _legend_rows(render_map_svg(flat, outline_missing=True))}
+
+    band = DepthBand(0, -math.inf, math.inf, 0.0, "main", 0)
+    outline = OutlineSet((Polyline(((0.0, 0.0, 0.0), (0.0, 10.0, 0.0)), "wall", 0),),
+                         (band,), (0, 0, 0, 0, 0, 0), 0, True)
+    (layer,) = build_map_file(outline, spec, "s90").layers
+    stairs = [p for p in layer.labels if (p.r, p.g, p.b) == STAIR_COLOUR]
+    assert sorted(p.text for p in stairs) == sorted(STAIR_TEXT[s] for s in shapes)
+    monkeypatch.setattr(eqmap, "stair_marks", lambda spec: [])
+    (bare,) = build_map_file(outline, spec, "s90").layers
+    assert bare.lines == layer.lines
+    assert bare.labels == [p for p in layer.labels if (p.r, p.g, p.b) != STAIR_COLOUR]
+
+
 def test_outdoor_dungeon_accepts_verticality():
     """The Controls panel now sends verticality for an outdoor dungeon; the
     plan keeps it and expands without error (task 7 makes it act)."""
@@ -234,3 +277,21 @@ def test_v9_each_level_on_its_own_band_and_map_layer(stacked_build):
         layer = layers[_band_of(bands, r.floor_z)]
         assert any(in_room(l.x1, l.y1, l.z1) and in_room(l.x2, l.y2, l.z2)
                    for l in layer.lines), r.id
+
+
+def test_s90_each_stair_labelled_in_its_band_file(stacked_build):
+    """S-90-Req-1 over a stacked build: the written map files hold one stair label per
+    stair the Sidecar records, naming its shape, in the file of the band holding the
+    stair's mid height."""
+    vb, side = stacked_build
+    bands = side["outline"]["bands"]
+    got = []
+    for b in bands:
+        parsed = parse_map_layer((vb.build_dir / b["file"]).read_text(encoding="utf-8"),
+                                 b["index"])
+        got += [(b["index"], p.text) for p in parsed.layer.labels
+                if (p.r, p.g, p.b) == STAIR_COLOUR]
+    want = [(_band_of(bands, (c.from_z + c.to_z) / 2),
+             STAIR_TEXT[side["layout"]["connectors"][c.id]["stair"]])
+            for c in vb.spec.corridors if side["layout"]["connectors"][c.id]["stair"]]
+    assert want and sorted(got) == sorted(want)
