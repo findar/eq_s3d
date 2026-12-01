@@ -96,12 +96,14 @@ _GOLDENS = {
     # layout laid out toward the approach, the shortest Tunnel first: the hill unchanged), and by
     # step 36 task 4 (the ruin wall's fallen block against its low end: the .eqg only), and by
     # step 42 task 2 (the zone grows to keep the entrance gap, 2400 x 1800 u: the same rooms
-    # and corridors, moved together onto the new ground).
+    # and corridors, moved together onto the new ground), and by step 66 task 2 (seed 3 draws
+    # the medium Size, which now stands a step over small: 2400 x 2100 u, was 2400 x 1800; the
+    # same rooms and corridors, moved together 1.6 u down onto the new ground).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "a75df3811af04b11f1e346bd8360e5d437c2987226291efa23d0bb7e55c81e91",
-        "d3f82715825f642fea7bd1a9afe4ccbc18ffeb16e765d8b1f3e7c1d6be93836e"),
+        "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
+        "fc1b0d2a32368564f58f6475f2885f4eb5b1049f1676ae82c32aa3065ee2e6b1"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -112,7 +114,7 @@ _GOLDENS = {
 # outdoor_dungeon (no theme) keeps BBDOOR1 and its bytes.
 WITH_INSTALL = {
     "temple_locks": "b6d856a01f77ce49c3487a8cc0926e4af68544d16f4284ea86f56c24a3ee76d7",
-    "outdoor_dungeon": "eb24675c3f50f0abee11c424a882144026175241eac7e1beea64cd25473c3596",
+    "outdoor_dungeon": "6687865191b220af81ab7bd1fcc0e2bba7c10c118338f9c9c50072386c57c76d",
 }
 
 
