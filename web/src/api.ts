@@ -71,7 +71,11 @@ export interface GenerateParams {
   rooms_seed?: number;
 }
 
+// The plan as the server sends it: ai/schema.py ZonePlan.to_dict, every field
+// (tests/test_web_panel.py checks the names against the dataclass). A key is
+// optional where to_dict leaves it out or a plan saved before it lacks it.
 export interface ZonePlan {
+  name?: string;
   zone_type: string;
   room_count: number;
   size: string;
@@ -83,14 +87,35 @@ export interface ZonePlan {
   regions: string[];
   mood: string;
   prompt: string;
+  locks?: number;
+  // The content layer: "" for none (the generator's default archetype).
+  dungeon_theme?: string;
+  dungeon_race?: string;
+  elemental_tint?: string;
+  // The layout engine (classic | graph), the graph's base rule set ("" for the
+  // theme's), its wall style ("" for the theme's) and how much stands in its rooms.
+  layout?: string;
+  rule_set?: string;
+  walls?: string;
+  features?: string;
+  // The scale controls (rules/rooms/scales.toml): null is the rules alone, 0-10
+  // leans on each room's draw; overlay "" is none.
+  finish?: number | null;
+  structure?: number | null;
+  clutter?: number | null;
+  overlay?: string;
   // Sites (wilderness / outdoor dungeon): how many, and who builds them.
   sites?: string;
   inhabitant?: string;
   // Decor ("" = the default) and the decor seed (null = the zone's).
   decor?: string;
   decor_seed?: number | null;
+  // Decor layers on top of the theme's; absent while none are named.
+  decor_layers?: string[];
   // The rooms seed (null = the zone's).
   rooms_seed?: number | null;
+  // Rooms that keep their own decor seed (room id -> seed); absent while none do.
+  room_decor_seeds?: Record<string, number>;
   // Districts on (dungeon only; absent on a plan from before step 20).
   districts?: boolean;
   // Absent while Districts are at their defaults (ZonePlan.to_dict leaves them out).
@@ -340,12 +365,61 @@ export interface ZoneSidecar {
   // The traced outline (pipeline map post-pass): bounds are
   // [x0, y0, z0, x1, y1, z1] of the Floor_Region.
   outline?: { bounds: number[] } | null;
-  // The layout engine's report; on a graph layout each room's outline rings
-  // (world x, y), which the map dialog hit-tests a click against.
-  layout?: { rooms?: Record<string, { outline?: number[][][] }> } | null;
+  // The layout engine's report (generators/builder.py layout_sidecar); absent
+  // where the zone has no rooms (wilderness).
+  layout?: ZoneLayoutReport | null;
   // The Quality_Block (zone-generator-quality Req 3, 4): absent on a version
   // built before step 19 (quality.ts shows "quality unknown").
   quality?: QualityBlock;
+}
+
+// One room of a graph layout's report (generators/layout_engine.py _record; the
+// wall styles add the rest): its node's kind, size and shape, and the outline
+// rings (world x, y) the map dialog and Room view hit-test a click against.
+export interface LayoutRoom {
+  kind?: string;
+  size?: string;
+  shape?: string;
+  district?: number;
+  wing?: string;
+  node?: string;
+  rule_shape?: string;
+  style?: string;
+  complex?: boolean;
+  fill?: number;
+  outline?: number[][][] | null;
+  // What the room's recipe stood in it (generators/room_layouts.py apply_features).
+  [key: string]: unknown;
+}
+
+// The sidecar's layout block (generators/builder.py layout_sidecar): the
+// engine's record plus the built graph's shape. A classic build carries only
+// `engine` and `shape`; a graph build the rest too.
+export interface ZoneLayoutReport {
+  engine: string;
+  shape: { dead_end_share: number; cycle_rank: number; deep_end: number };
+  rule_set?: string;
+  layers?: string[];
+  placement?: string;
+  coherence?: Record<string, unknown>;
+  applied?: [string, string][];
+  rooms?: Record<string, LayoutRoom>;
+  edges?: [string, string, string][];
+  // The wall style the graph's rooms were drawn in.
+  walls?: string;
+  levels?: Record<string, number>;
+  connectors?: Record<string, {
+    kind: string; rise: number; risers: number; switchback: boolean; over?: string;
+  }>;
+  stacked_share?: number;
+  // How much stands in the rooms, the share of the grammar's edges kept, the
+  // height relations broken (null on a flat build), whether placement
+  // jittered, and the corridors' transitions.
+  features?: string;
+  edge_fidelity?: number;
+  relations_broken?: number | null;
+  jitter?: boolean;
+  transitions?: unknown[];
 }
 
 // The build's quality (umbrella 25.2-25.4): the same in the generate, rebuild

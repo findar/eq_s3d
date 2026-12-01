@@ -1461,7 +1461,7 @@ mapModal.addEventListener("click", (e) => {
   if (e.target === mapModal) closeMap();
 });
 // Movement keys stay out of the camera while a Files link or the map dialog has
-// focus: controls.ts only skips form fields, and links/buttons aren't those.
+// focus: controls.ts skips form fields and buttons (holdsMovementKeys), not links.
 // Stop them here, before they bubble to its document listener; the default
 // action (Enter follows the link, arrows scroll) is untouched.
 const MOVE_KEYS = new Set([
