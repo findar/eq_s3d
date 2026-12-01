@@ -160,6 +160,7 @@ def client(builds, monkeypatch):
     root, _out = builds
     monkeypatch.setattr(app_module, "OUTPUT_DIR", root)
     monkeypatch.setattr(app_module, "_ROOM_BUILDS", {})
+    monkeypatch.setattr(app_module, "_ROOM_WARM", {})
     return TestClient(app_module.app)
 
 
@@ -249,3 +250,20 @@ def test_a_reroll_drops_a_prop_that_cuts_floor(builds, client, tmp_path):
     rep = json.loads((tmp_path / f"{name}_{CUT_ROOM}.decor.json").read_text(encoding="utf-8"))
     _same(rep["props"], want, "decor_room reroll")
     assert rep["cut"] == 1
+
+
+def test_opening_the_view_warms_the_floor_for_the_first_reroll(builds, client):
+    """S-69-Req-2: opening a room as built warms the build's floor-cut check in the background;
+    once it ends the check and its walk surface's sampled floor are kept, and the first reroll
+    judges on them with the build's verdict (the cut Prop dropped)."""
+    from analyzer import footprints
+    _root, out = builds
+    name = CUT[0]
+    _view(client, name, CUT_ROOM)
+    assert app_module._room_warmed(name, "v1", timeout=600)
+    build = app_module._ROOM_BUILDS[(name, "v1")][1]
+    check = build._check
+    assert check, "the warm made the build's cut check"
+    assert footprints._FLOORS.of(check.shell.surface, check.shell.reachable)._fs is not None
+    rep = _view(client, name, CUT_ROOM, decor_seed=out[name][1]["decor"]["seed"])
+    assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1

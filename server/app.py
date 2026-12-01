@@ -1706,6 +1706,52 @@ def _room_build(zone: str, version: str, build_dir: Path):
     return hit[1]
 
 
+#: Each kept build's floor warm (S-69-Req-2), by (zone, version): (the ``room_view.Build`` it
+#: warms, its thread). One per build, started when its room view opens.
+_ROOM_WARM: dict[tuple[str, str], tuple[Any, threading.Thread]] = {}
+_ROOM_WARM_LOCK = threading.Lock()
+
+
+def _warm_floor(build) -> None:
+    """Make the build's floor-cut check (its walk surface) and judge the build's own Props on
+    it (``footprints.check_room_props``), so the floor it samples, its walls' and models'
+    cover and its block components are kept for the first reroll. The verdict is the build's
+    own and is not used. A failure is logged and left for the reroll to meet again."""
+    from analyzer.footprints import check_room_props
+    try:
+        check = build.cut_check()
+        if check is None or check.shell.seed_face is None:
+            return
+        sh = check.shell
+        check_room_props(sh.surface, sh.reachable, check.spec, check.decor, sh.mesh,
+                         sh.seed_face, sh.agent)
+    except Exception:  # noqa: BLE001 - a warm never fails a request
+        logger.exception("warming the room view's floor of %s failed", build.name)
+
+
+def _room_warm(key: tuple[str, str], build) -> threading.Thread:
+    """The build's floor warm, started in the background on first call for this build."""
+    with _ROOM_WARM_LOCK:
+        hit = _ROOM_WARM.get(key)
+        if hit is None or hit[0] is not build:
+            for k in [k for k in _ROOM_WARM if k not in _ROOM_BUILDS and k != key]:
+                _ROOM_WARM.pop(k)
+            t = threading.Thread(target=_warm_floor, args=(build,), daemon=True,
+                                 name=f"room-warm-{key[0]}-{key[1]}")
+            _ROOM_WARM[key] = hit = (build, t)
+            t.start()
+        return hit[1]
+
+
+def _room_warmed(zone: str, version: str, timeout: Optional[float] = None) -> bool:
+    """Wait for the floor warm of (zone, version) to end; True when none is running."""
+    hit = _ROOM_WARM.get((zone, version))
+    if hit is not None:
+        hit[1].join(timeout)
+        return not hit[1].is_alive()
+    return True
+
+
 #: How tall the room view draws a Site's Structures (``room_view.SITE_STRUCTURE_HEIGHT``).
 from generators.decor.room_view import SITE_STRUCTURE_HEIGHT  # noqa: E402,F401
 
@@ -1750,12 +1796,20 @@ def room_decor(req: RoomDecorRequest):
     if not build_dir.is_dir():
         raise HTTPException(404, f"no build {zone}/{version}")
     build = _room_build(zone, version, build_dir)
+    eq_path = _room_eq_path()
+    if eq_path is not None:
+        # The floor-cut check's floor, made in the background once the view opens, so the
+        # first reroll finds it kept (S-69-Req-2); a draw that runs the check waits for it
+        # rather than making the same floor alongside.
+        warm = _room_warm((zone, version), build)
+        if req.decor_seed is not None or req.control is not None or req.decor_layers is not None:
+            warm.join()
 
     # The room as the build dressed it, or drawn anew (a reroll, another Decor level or layers)
     # with the build's floor-cut check (S-57-Req-1, S-59-Req-2): ``room_view.view_room``, the
     # one redraw ``scripts/decor_room.py`` uses too.
     try:
-        glb, report = view_room(build, req.room, eq_path=_room_eq_path(), control=req.control,
+        glb, report = view_room(build, req.room, eq_path=eq_path, control=req.control,
                                 extra_layers=extra, room_seed=req.decor_seed,
                                 rules_dir=rules_dir)
     except NoRoom:
