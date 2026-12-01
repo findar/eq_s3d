@@ -303,6 +303,36 @@ def test_remove_lock(docs):
     assert none.how is None and "no locks" in none.notes[0]
 
 
+def _districts_true(doc: dict) -> bool:
+    """Each District's ``room_ids`` are the rooms whose ``district`` is its id, in order."""
+    return all(d["room_ids"] == [r["id"] for r in doc["rooms"] if r.get("district", 0) == d["id"]]
+               for d in doc["districts"])
+
+
+def test_an_edit_keeps_every_districts_room_ids_true():
+    """S-80-Req-2 (P-6-5): no op adds or takes out rooms yet (``add_room``, ``remove_room``
+    are unsupported), so a room taken out by hand stands in for one: the next edit that
+    applies rebuilds each District's ids from the rooms, and one that changes rooms keeps them."""
+    spec = plan_to_spec(ZonePlan(name="ed_districts", zone_type="dungeon", room_count=12,
+                                 layout="classic", districts=True).validate(), seed=1)
+    doc = spec.to_dict()
+    assert len(doc["districts"]) >= 2 and _districts_true(doc)
+    room = _not_entrance(doc)
+    for op in ({"op": "set_purpose", "target": room, "type": "forge"},
+               {"op": "widen_room", "target": room, "by": 0.25}):
+        res = apply_edits(doc, [op], 7, 1)
+        assert res.applied and _districts_true(res.doc)
+        assert [d["room_ids"] for d in res.doc["districts"]] == \
+               [d["room_ids"] for d in doc["districts"]]
+    gone = next(r for r in doc["rooms"] if r["id"] not in (room, doc["rooms"][0]["id"]))
+    stale = copy.deepcopy(doc)
+    stale["rooms"] = [r for r in stale["rooms"] if r["id"] != gone["id"]]
+    assert not _districts_true(stale)
+    res = apply_edits(stale, [{"op": "set_purpose", "target": room, "type": "forge"}], 7, 1)
+    assert res.applied and _districts_true(res.doc)
+    assert all(gone["id"] not in d["room_ids"] for d in res.doc["districts"])
+
+
 # ---------------------------------------------------------------------------
 # A partial op built with the parent's stages equals a full build (needs the install)
 # ---------------------------------------------------------------------------
