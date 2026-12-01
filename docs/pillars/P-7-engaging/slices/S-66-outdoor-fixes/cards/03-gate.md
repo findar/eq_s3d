@@ -14,3 +14,4 @@ Show the slice changed only what it meant to.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ `aa0a794` · outdoor_dungeon golden recaptured (zone size alone) · quick ✔ 3587 passed; gate and full: lead batch

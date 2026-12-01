@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 60 edits this file's Site points; touch only the retry.
 
 ## Result
-✔ 931a79a · dragon 30 moderate seeds 1-40 all gated first try (38 byte-identical to base, 15 and 17 crashed there) · quick 3586 passed
+✔ 931a79a · dragon 30 moderate seeds 1-40 all gated first try (38 byte-identical to base, 15 and 17 crashed there) · quick ✔ 3587 passed; gate and full: lead batch
