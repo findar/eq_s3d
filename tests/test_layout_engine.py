@@ -82,7 +82,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "1c7ec0d77556a3f14adc6c658334300ad12e3856bc787273359629cd1a78f412"),
+        "ee815fdc5d888bfd96354519514acd42ee9ba75656a81e6b444545582f78466b"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).

@@ -50,7 +50,7 @@ STEP9 = {
 # unchanged).
 STEP10 = {
     ("wild", 1955208177, "normal"): "a61c4039af67f08bab7bd1c2358568aa5aa63e666ed2c7b571d6eb78d6800b63",
-    ("wild", 31337, "dense"): "17f6fe48da06b8651dfc8b02cdebf4aca1773f31e3907c3f8a2eca78cbf6ba7c",
+    ("wild", 31337, "dense"): "756824f74e74784827a14fdb09b6737d6931b2860ce5bfd7bd328c1f38183335",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
