@@ -31,11 +31,11 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 35 | 0 | 4 | 5 | 44 | 17 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 33 | 1 | 2 | 6 | 42 | 20 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 5 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 34 | 1 | 2 | 6 | 43 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 11 | 0 | 2 | 0 | 13 | 15 |
-| **All** | **126** | **1** | **16** | **24** | **167** | **84** |
+| **All** | **128** | **1** | **16** | **24** | **169** | **84** |
 
 ## Waiting on the user
 
@@ -43,6 +43,9 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-62 task 5](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | Look at step 62's District looks: light across a Threshold, each cave District's grotto boss ([acceptance](docs/acceptance/S-62-district-looks.md)) | P-7 |
+| [S-61 task 3](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | Look at step 61's edit ops: water, lava and ice put in and taken out, flatter and steeper ([acceptance](docs/acceptance/S-61-edit-ops.md)) | P-6 |
+| [S-60 task 5](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | Look at step 60's Site weights: a wilderness's Site kinds and an outdoor dungeon's farmstead ([acceptance](docs/acceptance/S-60-site-weights.md)) | P-7 |
 | [S-59 task 4](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | Look at step 59's room view: a Site in the list, a reroll dropping the blocking Prop ([acceptance](docs/acceptance/S-59-room-view.md)) | P-5 |
 | [S-58 task 3](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | Look at step 58's prompt words ([acceptance](docs/acceptance/S-58-prompt-words.md)) | P-1 |
 | [S-57 task 4](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | Look at step 57's room tools ([acceptance](docs/acceptance/S-57-room-tools.md)) | P-5 |
@@ -227,6 +230,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-6](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-6) | A contents seed for Structure and Clutter | open | steps [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md), [11](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) and [12](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) archives |
 | [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page or a prompt | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
+| [P-6-9](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-9) | `set_topology` is not yet supported | open | [step 61 archive](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -276,6 +280,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-51](docs/pillars/P-7-engaging/OPEN.md#p-7-51) | The `draw-sites` schematic ignores `instead` | open | [step 53 archive](docs/pillars/P-7-engaging/slices/S-53-sites/archive.md#follow-ups) |
 | [P-7-52](docs/pillars/P-7-engaging/OPEN.md#p-7-52) | The linear prompt words have no linear rule set to pick | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
 | [P-7-53](docs/pillars/P-7-engaging/OPEN.md#p-7-53) | Two dragon 30-room outdoor dungeons crash in the placement retry | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-7-54](docs/pillars/P-7-engaging/OPEN.md#p-7-54) | The rooms can take an outdoor dungeon's only farmstead point | open | [step 60 archive](docs/pillars/P-7-engaging/slices/S-60-site-weights/archive.md#follow-ups) |
 
 ### P-8 World
 
