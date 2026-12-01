@@ -64,6 +64,7 @@ The slice files keep their text as written.
 | [Step 57: Room tools](S-57-room-tools.md) | [step 57](../pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md), [P-7](../pillars/P-7-engaging/PLAN.md), [P-9](../pillars/P-9-engineering/PLAN.md) |
 | [Step 58: Prompt words](S-58-prompt-words.md) | [step 58](../pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 59: Room view follow-ups](S-59-room-view.md) | [step 59](../pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 66: Outdoor dungeon fixes](S-66-outdoor-fixes.md) | [step 66](../pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
