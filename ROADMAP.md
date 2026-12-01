@@ -120,13 +120,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 72 | [outdoor sizes](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | P-7 | waiting on the user's look |
 | 73 | [rebuild and edits](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) | P-6 | waiting on the user's look |
 | 74 | [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md) | P-2 | done 2026-12-01 |
-| 75 | [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md) | P-7 | in flight |
-| 76 | [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md) | P-5 | in flight |
-| 77 | [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | P-1 | in flight |
-| 78 | [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) | P-4 | in flight |
-| 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | in flight |
-| 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | in flight |
-| 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | in flight |
+| 75 | [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md) | P-7 | done 2026-12-01 |
+| 76 | [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md) | P-5 | done 2026-12-01 |
+| 77 | [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | P-1 | waiting on the user's look |
+| 78 | [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) | P-4 | waiting on the user's look |
+| 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | waiting on the user's look |
+| 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | waiting on the user's look |
+| 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -140,6 +140,9 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-81 split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/archive.md) | The longest test 184.6 s to 24.2 s; `site_survey` finds stock dungeons' water and zone lines | `c4e06901` batch (3 commits) |
+| [S-76 decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/archive.md) | Survey readers of generated zones take the spec; `decor_stage`'s drops checked against the build | `c4e06901` batch (3 commits) |
+| [S-75 rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/archive.md) | A linear rule set the linear prompt words pick; the placement crash and `draw-sites` found already fixed | `c4e06901` batch (2 commits) |
 | [S-74 grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/archive.md) | The grade cap's oracle reads bearing doors (0 of 1440 over); conflicts measured on the built path | `e1e05dd6` batch (4 commits) |
 | [S-71 stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/archive.md) | The Sidecar names each stair's shape, flights and landings; the map labels them | `e1e05dd6` batch (2 commits) |
 | [S-69 first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/archive.md) | The staged chain starts from a spec; the room view warms its floor, a first reroll 2.2 s to 0.35 s | `e1e05dd6` batch (3 commits) |

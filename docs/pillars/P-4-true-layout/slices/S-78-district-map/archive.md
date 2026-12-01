@@ -24,9 +24,6 @@
    and the area check again and drop what's left with no area (`_close_holes` already closes such pinholes). Not
    applied: `outline.py` is step 79's, and `tests/test_corridor_clearance.py` (where seed 403's regression would
    go) is step 81's. Task 2 stays open.
+5. **The spike-cell fix landed in step 79** (`ab4f5cc3`, trailer `Task: S-78-district-map/2`): `_weld` drops zero-area cells; seeds 142 and 175 back to 3 bands on 3 Levels, pinned in `tests/test_outline.py`.
 
 ## Follow-ups
-
-- **Spike Cells from `outline._weld`** (task 2, decision 4): re-check `_no_spikes` and the area after `on_edge`'s
-  insertion in `generators/outline.py`, then pin dungeon 30 moderate 142 and dungeon 20 dramatic 175 in
-  `test_elevated_box_builds_have_one_band` (`tests/test_corridor_clearance.py`). Needs steps 79 and 81 to land.

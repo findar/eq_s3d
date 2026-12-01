@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `decor_stage`'s tests check each staged room's cut drops are the build's, record for record (the code already matched since step 57) | `22dbac71` |
+| 2 | Five survey readers take `spec=` and refuse a generated zone without it, so a Feature top is never floor | `82a7e036` |
 
 ## Decisions
 

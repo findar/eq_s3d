@@ -16,6 +16,9 @@ for anyone who rebuilds natural geometry that way.
 | Vegetation | [`styles/vegetation.json`](../../../styles/vegetation.json) (plains grassland: broadleaf, conifer, sapling) | tree kit |
 | Surveys | `scripts/*_survey.py`, [`analyzer/style_builder.py`](../../../analyzer/style_builder.py) | room sizes per race (body height H), walls, tunnels, decor bands, Sites |
 
+A survey that reads a generated zone builds its walk surface with the zone's spec and refuses one without it
+([step 76](slices/S-76-decor-readers/tasks.md)).
+
 [`analyzer/inspect.py`](../../../analyzer/inspect.py) prints a zone's metrics against its profile. Light density reads 0 in
 profiles because most stock dungeons are lit by light models placed in the zone, not ZON lights: accurate,
 not a bug.

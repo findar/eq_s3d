@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The clearance sweep is 240 tests and the door sweep 21; the two files 207.8 s to 73.1 s, the longest test 184.6 s to 24.2 s | `75ae464a` |
+| 2 | `site_survey` reads a region's type from its user data too: 0 to 6707 water and 288 zone-line regions over 42 stock dungeons | `3e25de2c` |
 
 ## Decisions
 

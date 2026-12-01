@@ -17,6 +17,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-6-9"></a>P-6-9 | `set_topology` still answers "not yet supported": it needs a topology field on the plan and a loop control in the layout (the rest of P-6-1, beside `add_room` and `remove_room`) | [step 61 archive](slices/S-61-edit-ops/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-6-10"></a>P-6-10 | Small zones often have no room for a new loop (5-room graph dungeons, seeds 1-6: none): `more loops` then builds the same zone with a `topology_unchanged` warning, as a new version | [step 73 archive](slices/S-73-rebuild-edits/archive.md#follow-ups) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
 | <a id="p-6-11"></a>P-6-11 | An outdoor dungeon refuses `set_topology`: its layout runs in `generators/outdoor_dungeon.py`, which doesn't pass the plan's topology | [step 73 archive](slices/S-73-rebuild-edits/archive.md#follow-ups) | open | code: [`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py) |
+| <a id="p-6-12"></a>P-6-12 | When `remove_room` lands, a District's `entrance_room`, `climax_room` and `threshold_corridor` can name what is gone (`_sync_districts` rebuilds `room_ids` only), and `add_room` must set the new room's `district` | [step 80 archive](slices/S-80-edit-tint/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 
 ## Fixed (dropped from the list)
 

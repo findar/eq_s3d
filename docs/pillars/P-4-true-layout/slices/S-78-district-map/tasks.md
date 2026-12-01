@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapgeom.py, generators/mapview.py (the legend placement only), their tests
 
-- [ ] 2. Seed 403's extra band
+- [x] 2. Seed 403's extra band
   - Card: [cards/02-band.md](cards/02-band.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (elevation only), its tests

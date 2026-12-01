@@ -15,7 +15,7 @@ saved before [step 6](slices/S-6-graph-layout/tasks.md) use Classic.
 | | Classic (`ClassicEngine`) | Graph (`GraphEngine`) |
 |---|---|---|
 | Rooms | scatter, push apart, join by a Delaunay triangulation cut to a minimum spanning tree plus some loops (TinyKeep) | grown by graph rewriting: a rule set's recipe of stages applies pattern → replacement rules until no placeholder is left |
-| Rules | in code | TOML under [`rules/topology/`](../../../rules/topology) ([`classic_eq.toml`](../../../rules/topology/classic_eq.toml), [`warren.toml`](../../../rules/topology/warren.toml), layer [`temple.toml`](../../../rules/topology/layers/temple.toml), `themes.toml`), checked strictly on load |
+| Rules | in code | TOML under [`rules/topology/`](../../../rules/topology) ([`classic_eq.toml`](../../../rules/topology/classic_eq.toml), [`warren.toml`](../../../rules/topology/warren.toml), [`linear.toml`](../../../rules/topology/linear.toml) (step 75), layer [`temple.toml`](../../../rules/topology/layers/temple.toml), `themes.toml`), checked strictly on load |
 | Placement | scatter spread × hall length | spring layout, each neighbour on its own wall; caves at any bearing with angled entries; outdoor jitter inside the Envelope; built and hewn keep the row-and-column lattice (the user's choice) |
 | Levels | one | whole-number Levels from `above` / `below` / `level` relations; `may_overlap_in_plan` stacks rooms; Verticality scales the vertical rules (flat one Level, moderate as written, dramatic double) |
 | Climax | pacing's deepest room | the rules' `deep` room |

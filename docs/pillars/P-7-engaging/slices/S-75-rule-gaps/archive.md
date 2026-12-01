@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The placement crash was already fixed by step 66 (`931a79a`); its pinned seeds pass again | `931a79a` |
+| 2 | `rules/topology/linear.toml` grows a line of rooms (longest path 0.89-1.0 of rooms, no loops over 3120 graphs; 48 of 48 builds through the gate); the linear prompt words plan it | `eda72190` |
+| 3 | `draw-sites` already drew `instead`'s stand-in since step 57 (`6051582`) | `6051582` |
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Requirements — S-81 Split sweeps (roadmap step 81)
 
-> **STATUS: roadmap step 81, ready.** Drafted 2026-11-30 at master `3100831` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 81, done 2026-12-01.** Drafted 2026-11-30 at master `3100831` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

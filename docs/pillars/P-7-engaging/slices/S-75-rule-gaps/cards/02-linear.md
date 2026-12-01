@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ eda7219 · longest path ≥ 0.893 of rooms in 3120 graphs; 48/48 builds gated first try · quick ✔ 3880 passed; gate and full: lead batch
+✔ eda7219 · longest path ≥ 0.893 of rooms in 3120 graphs; 48/48 builds gated first try · quick ✔ 3880 passed; gate and full: lead batch; full ✔ 5561 passed (lead batch `c4e06901`)
