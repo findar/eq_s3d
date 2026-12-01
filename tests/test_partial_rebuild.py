@@ -339,3 +339,68 @@ def test_shells_are_keyed_by_the_ter_and_bounded(server, monkeypatch):
     for k in range(3):
         cache.keep_outline((str(k),), object())
     assert len(cache) == 2 and cache.outline(("0",)) is None and cache.outline(("2",)) is not None
+
+
+# ---------------------------------------------------------------------------
+# Step 73 (S-73-Req-2): the shell key reads the regions; a moved shaft takes its water along
+# ---------------------------------------------------------------------------
+
+def _water(rid, x):
+    from generators.zone_spec import RegionSpec
+    return RegionSpec(id=rid, kind="water", center_x=x, center_y=0.0, center_z=0.0,
+                      extent_x=5.0, extent_y=5.0, extent_z=5.0)
+
+
+def test_a_shell_is_never_reused_across_differing_regions():
+    """P-2-17: the key holds the spec's regions, so one TER with other water asks again."""
+    from generators.zone_spec import RoomSpec
+    spec = ZoneSpec(name="k", zone_type="dungeon", seed=1,
+                    rooms=[RoomSpec(id="room_0", center_x=0.0, center_y=0.0)])
+    key = rebuild_mod.ShellCache.key(b"ter", spec, None)
+    same = replace(spec, regions=[])
+    assert rebuild_mod.ShellCache.key(b"ter", same, None) == key
+    wet = replace(spec, regions=[_water("pool", 0.0)])
+    moved = replace(spec, regions=[_water("pool", 40.0)])
+    keys = {key, rebuild_mod.ShellCache.key(b"ter", wet, None),
+            rebuild_mod.ShellCache.key(b"ter", moved, None)}
+    assert len(keys) == 3
+
+
+#: A dungeon with a water column (``corr_4``) whose stairwell moves when ``room_4`` widens.
+SHAFT_PLAN = {"zone_type": "dungeon", "room_count": 8, "verticality": "dramatic",
+              "decor": "none"}
+SHAFT_SEED, SHAFT_CORR, SHAFT_ROOM = 13, "corr_4", "room_4"
+
+
+def test_a_rerouted_shafts_water_sits_on_its_new_corridor(tmp_path):
+    """P-2-23: a resize that moves a water column's stairwell builds its ``shaft_<id>`` region
+    over the new stairwell (``rebuild.build_spec``, ``layout.move_shaft_regions``); a spec whose
+    stairwells didn't move keeps its regions as saved."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import geometry, shafts
+    from generators.edits import apply_edits
+
+    spec = plan_to_spec(ZonePlan.from_controls(SHAFT_PLAN), seed=SHAFT_SEED)
+    assert next(c for c in spec.corridors if c.id == SHAFT_CORR).shaft
+    parent = spec.to_dict()
+    (tmp_path / "z.spec.json").write_text(json.dumps(parent), encoding="utf-8")
+
+    def built(doc):
+        return rebuild_mod.build_spec(tmp_path, doc, zone_id="z", stages=False,
+                                      generate=lambda factory, **_k: factory(doc["seed"]))
+
+    def region(s):
+        return next(r for r in s.regions if r.id == f"shaft_{SHAFT_CORR}")
+
+    assert built(parent).to_dict()["regions"] == parent["regions"]     # nothing moved
+    res = apply_edits(parent, [{"op": "widen_room", "target": SHAFT_ROOM, "by": 0.25}], 1, 1)
+    assert res.applied, res.notes
+    out = built(res.doc)
+    cor = next(c for c in out.corridors if c.id == SHAFT_CORR)
+    lay = geometry.stair_layout(cor, {r.id: r for r in out.rooms})
+    assert cor.shaft and region(out) == shafts.shaft_region(f"shaft_{SHAFT_CORR}", lay)
+    assert region(out) != region(spec)
+    # The replay of a rooms_seed rebuild moves it the same way.
+    again = rebuild_mod.replay(spec, res.applied)
+    assert region(again) == region(out)
