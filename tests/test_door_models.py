@@ -23,13 +23,13 @@ import numpy as np
 import pytest
 
 from ai.expand import plan_to_spec
-from ai.schema import ZonePlan
+from ai.schema import VALID_DUNGEON_THEMES, ZonePlan
 from analyzer.rof2check import check_eqg
 from analyzer.traverse import validate
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from core.zon import ZonFile
-from generators import doors
+from generators import doors, semantics
 from generators.builder import ZoneBuilder
 from generators.decor.stock import eq_path_from_env
 from generators.zone_spec import GateSpec, ZoneSpec
@@ -86,6 +86,34 @@ def test_a_doorway_takes_its_themes_closest_fit():
     tall = doors.pick(30.0, 50.0)                                 # BBDOOR1 is too squat
     assert tall.key != doors.DOOR_KEY and tall.fit >= 1.0 and tall.leaves == 2
     assert doors.pick(30.0, 50.0, "no_such_theme") == tall
+
+
+#: Every doorway the layout cuts: a corridor is its race's ``semantics.corridor_size``.
+DOORWAYS = sorted({semantics.corridor_size(r) for r in ("", *semantics.RACE_HEIGHT)})
+
+
+@pytest.mark.parametrize("theme", sorted(VALID_DUNGEON_THEMES))
+def test_each_themes_door_fits_its_doorways_within_10_percent(theme):
+    """Step 84 (S-84-Req-2): at every doorway size, the theme's door spans the doorway's width
+    within 10% (S-84 decision 2), stands floor to lintel with at most ``MAX_SINK`` of it
+    below the floor, is the theme's least-sunk fit, and is ``BBDOOR1`` only where nothing
+    of the theme fits."""
+    cat = doors.load_catalogue()
+    themed = sorted(k for k, m in cat.items() if theme in m["themes"])
+    assert themed, theme
+    for w, h in DOORWAYS:
+        p = doors.pick(w, h, theme)
+        best = doors._best(themed, w, h, cat)
+        if p.key == doors.DOOR_KEY:                  # the fallback: nothing of the theme fits
+            assert best is None, (theme, w, h)
+        if best is not None:
+            assert p == best and theme in cat[p.key]["themes"], (theme, w, h, p.key)
+        m = cat[p.key]
+        span = p.leaves * m["width"] * p.scale
+        assert abs(span - w) <= 0.10 * w, (theme, w, h, p.key, span)
+        tall = (m["height"] - m["z0"]) * p.scale
+        assert tall - p.sink == pytest.approx(h), (theme, w, h, p.key)
+        assert 0.0 <= p.sink <= doors.MAX_SINK * tall + 1e-9, (theme, w, h, p.key)
 
 
 def test_no_gates_no_door_and_no_warning():

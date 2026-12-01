@@ -17,8 +17,8 @@ import sqlite3
 import pytest
 
 from generators.sqlexport import (
-    DOORS_COLUMNS, KEYITEM_PLACEHOLDER_BASE, LOCKPICK_UNPICKABLE, QUARTER_TURN,
-    UNDERWORLD_MARGIN, ZONE_COLUMNS, ZONE_ROW_COLUMNS, ZONE_ROW_PATH, SqlExportError,
+    DOORS_COLUMNS, GROUND_SPAWN_TYPES, KEYITEM_PLACEHOLDER_BASE, LOCKPICK_UNPICKABLE,
+    QUARTER_TURN, SPAWN_LIFT, UNDERWORLD_MARGIN, ZONE_COLUMNS, ZONE_ROW_COLUMNS, ZONE_ROW_PATH, SqlExportError,
     export_sql, zone_row_values,
 )
 from ai.schema import VALID_DUNGEON_THEMES
@@ -375,11 +375,20 @@ def test_only_pinned_columns_are_written():
     assert set(ZONE_ROW_COLUMNS) <= set(ZONE_COLUMNS)
 
 
+#: Umbrella decision 19's EQ zone-type code per zone type, which stock carries in
+#: ``time_type`` (``ztype`` stays 255, S-47 decision 2): 0 indoor dungeon, 1 outdoor,
+#: 2 outdoor city (10 of the 17 stock cities; 7 are 3, dungeon city), 5 outdoor dungeon.
+DECISION_19_CODE = {"dungeon": 0, "wilderness": 1, "city": 2, "outdoor_dungeon": 5}
+
+
 @pytest.mark.parametrize("zone_type", DEFINED_ZONE_TYPES)
 def test_the_zone_row_takes_stocks_values_for_the_zone_type(zone_type):
     # Step 47: the exported row sets the zone type's measured group (styles/zone_row.json),
-    # so a dungeon over an outdoor short name is indoor with a dungeon's fog.
+    # so a dungeon over an outdoor short name is indoor with a dungeon's fog. Step 84
+    # (S-84-Req-1): that group is decision 19's zone type, and the safe point and
+    # underworld are still the build's.
     group = json.loads(ZONE_ROW_PATH.read_text())["zone_row"][zone_type]
+    assert group["time_type"] == DECISION_19_CODE[zone_type] and group["ztype"] == 255
     spec = _spec(gates=False)
     spec.zone_type = zone_type
     con = _db()
@@ -391,6 +400,10 @@ def test_the_zone_row_takes_stocks_values_for_the_zone_type(zone_type):
     assert _dump(con, "zone", "short_name=? AND version=1", (SHORT,))[0]["fog_red"] == 7
     indoor = zone_type == "dungeon"
     assert (z["time_type"] == 0) == indoor and (z["castoutdoor"] == 0) == indoor
+    lift = SPAWN_LIFT if zone_type in GROUND_SPAWN_TYPES else 0.0
+    assert (z["safe_x"], z["safe_y"]) == (12.5, -40.25)
+    assert z["safe_z"] == pytest.approx(3.0 + lift) and z["safe_heading"] == 64
+    assert z["underworld"] == pytest.approx(MIN_Z - UNDERWORLD_MARGIN)
 
 
 @pytest.mark.parametrize("mutate, field", [
