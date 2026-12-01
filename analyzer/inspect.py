@@ -5,7 +5,9 @@ Rich terminal inspector for EQG zone files.
 
 Prints a detailed breakdown of a zone's metrics alongside its style profile,
 so you can validate whether measurements match what you'd expect from
-knowing the zone.
+knowing the zone. An ``.eqg``'s terrain is drawn in ASCII twice: from above
+(X-Y) and from the side (X-Z, the side elevation; S-57-Req-2), floors ``=``
+and the rest ``#``, so a stacked zone's storeys show one over the other.
 
 Usage::
 
@@ -20,9 +22,16 @@ import json
 import math
 import sys
 from pathlib import Path
-from typing import Optional
+from typing import List, Optional
+
+import numpy as np
 
 from .extractor import ZoneExtractor, ZoneMetrics
+
+#: A face this upright or more is floor in the views (``analyzer.traverse``'s walkable cut is
+#: steeper; the views only tell floor from the rest).
+FLOOR_NZ = 0.7
+VIEW_COLS, VIEW_ROWS = 40, 12
 
 # ---------------------------------------------------------------------------
 # Rich import (fallback to plain text if not installed)
@@ -58,11 +67,13 @@ class ZoneInspector:
 
         metrics = ZoneExtractor(path).extract()
         profile = self._load_profile(theme) if theme else self._guess_profile(metrics)
+        tris = zone_triangles(path)
+        drawn = views_text(tris) if tris is not None and len(tris) else self._bbox_diagram(metrics)
 
         if _HAS_RICH:
-            self._render_rich(metrics, profile, theme)
+            self._render_rich(metrics, profile, theme, drawn)
         else:
-            self._render_plain(metrics, profile)
+            self._render_plain(metrics, profile, drawn)
 
         return metrics
 
@@ -82,7 +93,8 @@ class ZoneInspector:
     # Rich rendering
     # ------------------------------------------------------------------
 
-    def _render_rich(self, m: ZoneMetrics, profile: Optional[dict], theme: Optional[str]) -> None:
+    def _render_rich(self, m: ZoneMetrics, profile: Optional[dict], theme: Optional[str],
+                     drawn: str = "") -> None:
         c = self.console
 
         c.print()
@@ -151,8 +163,8 @@ class ZoneInspector:
                 tex.add_row("...", f"(+{len(m.texture_filenames)-30} more)")
             c.print(tex)
 
-        # --- Bounding box diagram ---
-        c.print(self._bbox_diagram(m))
+        # --- Top and side views (or the bounding box, without the mesh) ---
+        c.print(drawn or self._bbox_diagram(m), markup=False, highlight=False, soft_wrap=True)
 
         # --- Profile info ---
         if profile:
@@ -200,8 +212,9 @@ class ZoneInspector:
         c.print(t)
         c.print()
 
-    def _render_plain(self, m: ZoneMetrics, profile: Optional[dict]) -> None:
+    def _render_plain(self, m: ZoneMetrics, profile: Optional[dict], drawn: str = "") -> None:
         print(m.summary())
+        print(drawn or self._bbox_diagram(m))
         if profile:
             print(f"\nStyle profile: {profile.get('theme', '?')} "
                   f"({profile.get('zone_count','?')} reference zones)")
@@ -251,6 +264,98 @@ class ZoneInspector:
             lines.append("".join(line))
         scale = f"  {m.width_x:.0f}u × {m.width_y:.0f}u × {m.ceiling_height:.0f}u (XYZ)"
         return "\n".join(lines) + "\n" + scale
+
+
+# ---------------------------------------------------------------------------
+# Top and side views
+# ---------------------------------------------------------------------------
+
+def zone_triangles(path: str | Path) -> Optional[np.ndarray]:
+    """The terrain triangles (T, 3, 3) of an ``.eqg`` (its zone ``.ter``, else its first);
+    None for another container or one without a readable TER."""
+    from core.pfs import PfsArchive
+    from core.ter import TerFile
+    path = Path(path)
+    if path.suffix.lower() != ".eqg":
+        return None
+    try:
+        arc = PfsArchive.from_bytes(path.read_bytes())
+        data = arc.get(f"{path.stem}.ter")
+        if data is None:
+            ters = arc.get_by_extension("ter")
+            data = ters[0].data if ters else None
+        if data is None:
+            return None
+        ter = TerFile.from_bytes(data, name=path.stem)
+    except (OSError, ValueError):
+        return None
+    if not ter.polygons:
+        return np.zeros((0, 3, 3))
+    v = np.array([(p.x, p.y, p.z) for p in ter.vertices], float)
+    f = np.array([(q.v1, q.v2, q.v3) for q in ter.polygons], np.int64)
+    return v[f]
+
+
+def _samples(tris: np.ndarray, step: float):
+    """Points over every triangle about ``step`` apart (its corners included), with the index
+    of the triangle each lies on, so a big floor quad fills every cell it covers."""
+    edges = np.linalg.norm(tris - np.roll(tris, 1, axis=1), axis=2).max(axis=1)
+    n = np.clip(np.ceil(edges / max(step, 1e-6)).astype(int), 1, 64)
+    pts, owner = [], []
+    for k in np.unique(n):
+        idx = np.flatnonzero(n == k)
+        a, b = np.meshgrid(np.arange(k + 1), np.arange(k + 1), indexing="ij")
+        keep = a + b <= k
+        w1, w2 = a[keep] / k, b[keep] / k
+        w0 = 1.0 - w1 - w2
+        t = tris[idx]
+        p = (w0[None, :, None] * t[:, None, 0] + w1[None, :, None] * t[:, None, 1]
+             + w2[None, :, None] * t[:, None, 2])
+        pts.append(p.reshape(-1, 3))
+        owner.append(np.repeat(idx, len(w0)))
+    return np.concatenate(pts), np.concatenate(owner)
+
+
+def views(tris: np.ndarray, cols: int = VIEW_COLS, rows: int = VIEW_ROWS) -> dict:
+    """The zone from above (``top``: X across, Y up the page) and from the side (``side``: X
+    across, Z up the page, the side elevation), each a list of text rows ``cols`` wide: ``=``
+    where a floor face (wound up, as a TER floor is: normal Z at least ``FLOOR_NZ``) lies, ``#`` other geometry, a space
+    none; floor wins a cell. ``z_rows`` is each side row's middle Z (top row first) and
+    ``extent`` the (x0, y0, z0, x1, y1, z1) drawn."""
+    lo, hi = tris.reshape(-1, 3).min(axis=0), tris.reshape(-1, 3).max(axis=0)
+    span = np.maximum(hi - lo, 1e-6)
+    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
+    nz = n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12)
+    floor = nz >= FLOOR_NZ
+    pts, owner = _samples(tris, float(min(span[0] / cols, span[1] / rows, max(span[2] / rows, 1.0))))
+    is_floor = floor[owner]
+    cx = np.minimum((pts[:, 0] - lo[0]) / span[0] * cols, cols - 1).astype(int)
+
+    def grid(v: np.ndarray, k: int) -> List[str]:
+        r = rows - 1 - np.minimum((v - lo[k]) / span[k] * rows, rows - 1).astype(int)
+        g = np.zeros((rows, cols), np.int8)
+        np.maximum.at(g, (r, cx), np.where(is_floor, 2, 1).astype(np.int8))
+        return ["".join(" #="[c] for c in row) for row in g]
+    z_rows = [float(lo[2] + (rows - 0.5 - k) * span[2] / rows) for k in range(rows)]
+    return {"top": grid(pts[:, 1], 1), "side": grid(pts[:, 2], 2), "z_rows": z_rows,
+            "extent": (*lo.tolist(), *hi.tolist())}
+
+
+def views_text(tris: np.ndarray, cols: int = VIEW_COLS, rows: int = VIEW_ROWS) -> str:
+    """The top view and the side view side by side, framed, the side view's rows labelled with
+    their Z, and the extent under them."""
+    v = views(tris, cols, rows)
+    bar = "\u2500" * cols
+    left = [f"\u250c{bar}\u2510"] + [f"\u2502{r}\u2502" for r in v["top"]] + [f"\u2514{bar}\u2518"]
+    right = ([f"        \u250c{bar}\u2510"]
+             + [f"{z:7.0f} \u2502{r}\u2502" for z, r in zip(v["z_rows"], v["side"])]
+             + [f"        \u2514{bar}\u2518"])
+    x0, y0, z0, x1, y1, z1 = v["extent"]
+    head = f"{'Top (X-Y)':<{cols + 4}}{'':8}Side (X-Z)"
+    body = [f"{a}  {b}" for a, b in zip(left, right)]
+    foot = (f"  X {x0:.0f}..{x1:.0f}, Y {y0:.0f}..{y1:.0f}, Z {z0:.0f}..{z1:.0f}: "
+            f"{x1 - x0:.0f}u x {y1 - y0:.0f}u x {z1 - z0:.0f}u; = floor, # walls and ceilings")
+    return "\n".join([head, *body, foot])
 
 
 # ---------------------------------------------------------------------------
