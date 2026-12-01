@@ -16,4 +16,4 @@ read alike, and make a Threshold's two sides differ by a set margin (say it and 
 - Light changes looks only; geometry and collision stay the same.
 
 ## Result
-✔ 902fcdb9 · quick 3591 passed; 490 Thresholds over seeds 1-40: ends alike 72 → 0, Districts alike 41 → 0
+✔ 902fcdb9 · quick ✔ 3591, gate ✔ 750; full: lead batch. 490 Thresholds, seeds 1-40: ends alike 72 → 0, Districts alike 41 → 0
