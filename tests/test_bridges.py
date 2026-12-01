@@ -293,10 +293,21 @@ def test_bridge_dungeons_pass_the_gate_first_try(tmp_path, v, n, seed):
 @pytest.mark.slow
 def test_a_third_of_the_sweep_grows_a_bridge():
     """The sweep above reaches Bridges: at least a third of its plans grow one (planning
-    only; the builds are the per-case tests')."""
-    grown = [(v, n, s) for v, n, s in SWEEP if _bridges(plan_to_spec(_plan(n, v), seed=s))]
-    print(f"\nbridges grown in {len(grown)}/{len(SWEEP)} builds")
-    assert len(grown) >= len(SWEEP) // 3, grown
+    only; the builds are the per-case tests'). The plans are read until a third have
+    grown one (step 88: the same check, without planning the rest), the kinds that grew
+    the most a second of planning in step 88's count first; the order only sets how soon
+    the scan stops."""
+    first = [("dramatic", 8), ("moderate", 16), ("dramatic", 16), ("moderate", 12)]
+    scan = sorted(SWEEP, key=lambda c: (first + [(c[0], c[1])]).index((c[0], c[1])))
+    assert sorted(scan) == sorted(SWEEP)
+    need, grown = len(SWEEP) // 3, []
+    for k, (v, n, s) in enumerate(scan):
+        if _bridges(plan_to_spec(_plan(n, v), seed=s)):
+            grown.append((v, n, s))
+            if len(grown) >= need:
+                break
+    print(f"\nbridges grown in {len(grown)} of the first {k + 1}/{len(SWEEP)} builds")
+    assert len(grown) >= need, grown
 
 
 @pytest.mark.parametrize("n, seed", [(12, s) for s in range(6)])

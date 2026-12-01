@@ -39,11 +39,10 @@ are geometric treads and risers only. Tread faces carrying a stair material are
 counted too, to say how far the names can be trusted.
 
 **Water shafts.** Water is the WLD's water regions (BSP leaves of a ``WT``
-region-type fragment, as ``site_survey.regions`` reads them; the 0x10 passable
-faces are only the visible surface; ``site_survey.regions`` reads only the
-fragment's name, which in these dungeons is ``Z0001_ZONE``: the type is in its
-user-data string, read here). Every ``SHAFT_CELL`` u column with floor in it
-is sampled every ``SHAFT_DZ`` u; each unbroken water run of at least
+region-type fragment, as ``site_survey.regions_of`` reads them: from the
+fragment's name or, where most of these dungeons name it ``Z0001_ZONE``, from
+its user-data string; the 0x10 passable faces are only the visible surface).
+Every ``SHAFT_CELL`` u column with floor in it is sampled every ``SHAFT_DZ`` u; each unbroken water run of at least
 ``SHAFT_DEPTH`` u in a column is kept, and runs in neighbouring columns that
 overlap in height are one water body. A body is a **shaft** when its depth (the
 deepest run) is at least its width (the larger plan extent of the columns at
@@ -97,9 +96,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from analyzer.footprints import PLAYER_HALF_WIDTH  # noqa: E402
 from core.pfs import PfsArchive  # noqa: E402
 from core.ter import FLAG_PASSABLE  # noqa: E402
-from core.wld import _decode_string_hash, load_wld  # noqa: E402
+from core.wld import load_wld  # noqa: E402
 from dungeon_topology_survey import _samples  # noqa: E402
-from site_survey import _frags, _name, region_of, regions  # noqa: E402
+from site_survey import _frags, _name, region_of, regions_of  # noqa: E402
 from stock_room_shapes import KINDS  # noqa: E402
 
 #: The dungeons: stock_room_shapes' built and cave kinds, the mixed zones the
@@ -176,25 +175,12 @@ def _wld_materials(data: bytes) -> list:
     return out
 
 
-def water_regions(data: bytes) -> np.ndarray:
-    """BSP region indices (1-based) of the WLD's water regions.
-
-    A 0x29 region-type fragment names its type either in its own name (``WT_ZONE``)
-    or, in most dungeons, in the user-data string after its region list, under a
-    ``Z0001_ZONE`` name (``WTN__00596``). ``site_survey.regions`` reads only the
-    name, so it sees no water in those zones."""
-    out = []
-    for fid, b, _size, s in _frags(data):
-        if fid != 0x29:
-            continue
-        nref, _flags, n = struct.unpack_from("<iII", data, b)
-        nm = _name(s, nref).upper()
-        p = b + 12 + 4 * n
-        (sz,) = struct.unpack_from("<I", data, p)
-        txt = _decode_string_hash(data[p + 4:p + 4 + sz]).rstrip(b"\0").decode("latin1")
-        if nm.startswith("WT") or txt.upper().startswith("WT"):
-            out.extend(r + 1 for r in struct.unpack_from(f"<{n}I", data, b + 12))
-    return np.array(sorted(out), np.int64)
+def water_regions(kinds: dict) -> np.ndarray:
+    """BSP region indices (1-based) of the WLD's water regions, from the region kinds
+    ``site_survey.regions_of`` reads. A 0x29 region-type fragment names its type in its
+    own name (``WT_ZONE``) or, in most dungeons, in the user-data string after its region
+    list, under a ``Z0001_ZONE`` name (``WTN__00596``); ``regions_of`` reads both."""
+    return np.array(sorted(r for r, k in kinds.items() if k == "water"), np.int64)
 
 
 def _weld(verts: np.ndarray, faces: np.ndarray):
@@ -229,8 +215,8 @@ def load_s3d(eq_path: Path, zone: str) -> Zone:
             mn.append(np.full(int(ok.sum()), "", object))
         base += len(v)
     verts, faces = _weld(np.concatenate(vs), np.concatenate(fs))
-    nodes, _kinds = regions(eq_path, zone)
-    wet = water_regions(data)
+    nodes, kinds = regions_of(data)
+    wet = water_regions(kinds)
 
     def water(p: np.ndarray) -> np.ndarray:
         if len(wet) == 0 or nodes is None:

@@ -219,11 +219,17 @@ def test_no_corridor_clips_a_room_over_the_sweep(n, v, seed):
     assert not bad, (n, v, seed, bad[:5])
 
 
+#: (rule set, room count, seed index): the 32 stacked builds, a test each (step 88).
+STACKED_SWEEP = [(r, n, s) for r in ("classic_eq", "warren") for n in (15, 30) for s in range(8)]
+
+
 @pytest.mark.slow
-@pytest.mark.parametrize("rule_set", ["classic_eq", "warren"])
-def test_stacked_corridors_clear_each_other_on_their_final_floors(monkeypatch, rule_set):
+@pytest.mark.parametrize("rule_set, n, s", STACKED_SWEEP,
+                         ids=[f"{r}-{n}-{s}" for r, n, s in STACKED_SWEEP])
+def test_stacked_corridors_clear_each_other_on_their_final_floors(monkeypatch, rule_set, n, s):
     """Job B's last word on a stacked build: on the floors it builds, no two
-    corridors clash, restored edges included (step 7 task 12)."""
+    corridors clash, restored edges included (step 7 task 12). One build a test,
+    so the 32 spread over the workers."""
     clashes = []
     build = LayoutGenerator._build_corridors
 
@@ -234,12 +240,10 @@ def test_stacked_corridors_clear_each_other_on_their_final_floors(monkeypatch, r
         return build(self, spec, rooms, edges)
 
     monkeypatch.setattr(LayoutGenerator, "_build_corridors", checked)
-    for n in (15, 30):
-        for s in range(8):
-            plan = ZonePlan(name="clear", zone_type="dungeon", room_count=n, layout="graph",
-                            rule_set=rule_set, verticality="dramatic").validate()
-            plan_to_spec(plan, seed=1000 * n + s)
-            assert not clashes, (n, s, clashes)
+    plan = ZonePlan(name="clear", zone_type="dungeon", room_count=n, layout="graph",
+                    rule_set=rule_set, verticality="dramatic").validate()
+    plan_to_spec(plan, seed=1000 * n + s)
+    assert not clashes, (n, s, clashes)
 
 
 @pytest.mark.slow
