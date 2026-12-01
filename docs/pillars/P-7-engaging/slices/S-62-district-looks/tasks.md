@@ -6,22 +6,22 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Light across a Threshold
+- [x] 1. Light across a Threshold
   - Card: [cards/01-light.md](cards/01-light.md)
   - Type: agent · Size: S · Depends: —
-  - Owns: where District light is chosen (name it in the first commit), rules/ (light data), their tests
+  - Owns: where District light is chosen (generators/semantics.py), rules/ (light data, rules/lights/districts.toml), their tests; generators/layout.py at the one call after `part.thresholds` is recomputed (widened by the lead)
 
-- [ ] 2. The crystal grotto
+- [x] 2. The crystal grotto
   - Card: [cards/02-grotto.md](cards/02-grotto.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/districts.py, generators/semantics.py (the boss and grotto choice), their tests
 
-- [ ] 3. Gate and goldens
+- [x] 3. Gate and goldens
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: tests/ (goldens and corpus this slice moves, each named)
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/S-62-district-looks.md, its row in docs/acceptance/README.md

@@ -66,7 +66,7 @@
     <div class="adv-body" id="controls-panel">
       <fieldset class="group" id="group-zone">
         <legend>Zone</legend>
-        <label class="field"><span>Zone type</span>
+        <label class="field" title="What kind of zone: a dungeon or city of rooms, a wilderness of open land, or an outdoor dungeon (rooms set in open land)"><span>Zone type</span>
           <!-- Populated from /api/zone_types on load (disabled options carry
                their reason). These static options are the offline fallback. -->
           <select id="zone-type">
@@ -76,10 +76,10 @@
             <option value="outdoor_dungeon">Outdoor dungeon</option>
           </select>
         </label>
-        <label class="field"><span>Rooms</span>
+        <label class="field" title="How many rooms (1 to 30)"><span>Rooms</span>
           <input type="number" id="rooms" min="1" max="30" step="1" value="5" />
         </label>
-        <label class="field"><span>Size</span>
+        <label class="field" title="How big the rooms are; on a wilderness or outdoor dungeon, how big the whole area is"><span>Size</span>
           <select id="size">
             <option>small</option>
             <option selected>medium</option>
@@ -87,7 +87,7 @@
             <option>huge</option>
           </select>
         </label>
-        <label class="field"><span>Verticality</span>
+        <label class="field" title="How far the rooms rise and fall from one another: flat, moderate or dramatic"><span>Verticality</span>
           <select id="verticality">
             <option>flat</option>
             <option selected>moderate</option>
@@ -112,7 +112,7 @@
             <output id="hall-length-value" for="hall-length" style="width: 2.5em; text-align: right;">1</output>
           </span>
         </label>
-        <label class="field"><span>Locks</span>
+        <label class="field" title="How many locked gates bar the way, each with its key earlier on (0 to 5; 0 leaves the zone open)"><span>Locks</span>
           <input type="number" id="locks" min="0" max="5" step="1" value="0" />
         </label>
         <!-- Dungeon only: split the rooms into 2-3 Districts, each with its own
@@ -131,19 +131,19 @@
            Classic is TinyKeep. -->
       <fieldset class="group" id="group-layout">
         <legend>Layout</legend>
-        <label class="field"><span>Layout</span>
+        <label class="field" title="How the rooms are laid out: Graph grows them by a rule set; Classic scatters rooms and joins them"><span>Layout</span>
           <select id="layout">
             <option value="graph" selected>Graph</option>
             <option value="classic">Classic</option>
           </select>
         </label>
         <!-- The base sets come from /api/controls (rules/topology/) on load. -->
-        <label class="field"><span>Rule set</span>
+        <label class="field" title="The rules a Graph layout grows the rooms by; From theme lets the dungeon theme pick"><span>Rule set</span>
           <select id="rule-set">
             <option value="" selected>From theme</option>
           </select>
         </label>
-        <label class="field"><span>Finish</span>
+        <label class="field" title="How finished the rooms are, 0 raw rock to 10 dressed stone (it picks their wall style); From rules lets the rules decide"><span>Finish</span>
           <select id="finish">
             <option value="" selected>From rules</option>
             <option value="0">0</option><option value="1">1</option><option value="2">2</option>
@@ -152,7 +152,7 @@
             <option value="9">9</option><option value="10">10</option>
           </select>
         </label>
-        <label class="field"><span>Structure</span>
+        <label class="field" title="How much is built into the rooms (pillars, plinths, daises), 0 to 10; From rules lets the rules decide"><span>Structure</span>
           <select id="structure">
             <option value="" selected>From rules</option>
             <option value="0">0</option><option value="1">1</option><option value="2">2</option>
@@ -161,7 +161,7 @@
             <option value="9">9</option><option value="10">10</option>
           </select>
         </label>
-        <label class="field"><span>Clutter</span>
+        <label class="field" title="How much lies about the rooms (boulders and the like), 0 to 10; From rules lets the rules decide"><span>Clutter</span>
           <select id="clutter">
             <option value="" selected>From rules</option>
             <option value="0">0</option><option value="1">1</option><option value="2">2</option>
@@ -170,7 +170,7 @@
             <option value="9">9</option><option value="10">10</option>
           </select>
         </label>
-        <label class="field"><span>Overlay</span>
+        <label class="field" title="What has become of the place: a fresh dig, a natural cave, reclaimed or ruined; it leans every room's Finish, Structure and Clutter"><span>Overlay</span>
           <select id="overlay">
             <option value="" selected>From rules</option>
             <option value="fresh_dig">Fresh dig</option>
@@ -189,12 +189,12 @@
            "None" sends "", no theme or race; "From theme" sends no element. -->
       <fieldset class="group" id="group-content">
         <legend>Content</legend>
-        <label class="field"><span>Theme</span>
+        <label class="field" title="What the dungeon is: its rooms' purposes and look"><span>Theme</span>
           <select id="dungeon-theme">
             <option value="" selected title="No theme asked for: the race's own (kobolds a warren, frogloks a sunken ruin, ...); with no race, plain rooms (a fortress's when an Element is picked)">None: race's own, if any</option>
           </select>
         </label>
-        <label class="field"><span>Race</span>
+        <label class="field" title="Who lives here; their height sizes the rooms"><span>Race</span>
           <select id="dungeon-race">
             <option value="" selected>None</option>
           </select>
@@ -222,22 +222,22 @@
             <option value="intrusion">Intrusion</option>
           </select>
         </label>
-        <label class="field"><span>District 1 theme</span>
+        <label class="field" title="District 1's theme; Any leaves it to the Relationship"><span>District 1 theme</span>
           <select id="district-theme-1" data-copy="dungeon-theme"><option value="" selected>Any</option></select>
         </label>
-        <label class="field"><span>District 1 race</span>
+        <label class="field" title="Who lives in District 1; Zone's race uses the Race above"><span>District 1 race</span>
           <select id="district-race-1" data-copy="dungeon-race"><option value="" selected>Zone's race</option></select>
         </label>
-        <label class="field"><span>District 2 theme</span>
+        <label class="field" title="District 2's theme; Any leaves it to the Relationship"><span>District 2 theme</span>
           <select id="district-theme-2" data-copy="dungeon-theme"><option value="" selected>Any</option></select>
         </label>
-        <label class="field"><span>District 2 race</span>
+        <label class="field" title="Who lives in District 2; Zone's race uses the Race above"><span>District 2 race</span>
           <select id="district-race-2" data-copy="dungeon-race"><option value="" selected>Zone's race</option></select>
         </label>
-        <label class="field"><span>District 3 theme</span>
+        <label class="field" title="District 3's theme; Any leaves it to the Relationship"><span>District 3 theme</span>
           <select id="district-theme-3" data-copy="dungeon-theme"><option value="" selected>Any</option></select>
         </label>
-        <label class="field"><span>District 3 race</span>
+        <label class="field" title="Who lives in District 3; Zone's race uses the Race above"><span>District 3 race</span>
           <select id="district-race-3" data-copy="dungeon-race"><option value="" selected>Zone's race</option></select>
         </label>
       </fieldset>
@@ -248,11 +248,11 @@
            Sites and who builds them. -->
       <fieldset class="group" id="edges" hidden>
         <legend>Landscape</legend>
-        <label class="field"><span>North edge</span><select id="edge-n"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
-        <label class="field"><span>East edge</span><select id="edge-e"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
-        <label class="field"><span>South edge</span><select id="edge-s"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
-        <label class="field"><span>West edge</span><select id="edge-w"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
-        <label class="field"><span>Trees</span><select id="trees"><option>none</option><option>sparse</option><option selected>normal</option><option>dense</option></select></label>
+        <label class="field" title="What the north side of the map is: a mountain or river seals it, a zoneline is a walkable exit"><span>North edge</span><select id="edge-n"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
+        <label class="field" title="What the east side of the map is: a mountain or river seals it, a zoneline is a walkable exit"><span>East edge</span><select id="edge-e"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
+        <label class="field" title="What the south side of the map is: a mountain or river seals it, a zoneline is a walkable exit"><span>South edge</span><select id="edge-s"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
+        <label class="field" title="What the west side of the map is: a mountain or river seals it, a zoneline is a walkable exit"><span>West edge</span><select id="edge-w"><option selected>mountain</option><option>river</option><option>zoneline</option></select></label>
+        <label class="field" title="How wooded the open land is"><span>Trees</span><select id="trees"><option>none</option><option>sparse</option><option selected>normal</option><option>dense</option></select></label>
         <label class="field" title="Camps, huts, farmsteads, towers, shrines and ruins in the landscape"><span>Sites</span><select id="sites"><option>none</option><option>sparse</option><option selected>normal</option><option>dense</option></select></label>
         <label class="field" title="Who builds the Sites"><span>Inhabitants</span><select id="inhabitant"><option value="" selected>biome's mix</option><option>human</option><option>orc</option><option>gnoll</option><option>centaur</option></select></label>
       </fieldset>

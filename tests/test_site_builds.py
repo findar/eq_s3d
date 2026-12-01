@@ -44,10 +44,14 @@ STEP9 = {
 # step 35 task 2 (the lava patch is drawn only for a lava theme). All three recaptured by S-53
 # task 3 (a farmstead's biggest Structure first, a cluster's Structures nearest each other, the
 # shrine's altar stone): the TER, vegetation models and dungeon unchanged, only Site objects and
-# models and the trees off their ground moved.
+# models and the trees off their ground moved. All three recaptured by S-60 tasks 1-2 (the kind
+# first, then the Group; stock's weights; points offer each recipe's ground): the same, the
+# .zon and site_ models alone (the trees re-drawn round the new Site ground; Sites none, STEP9,
+# unchanged). The two wild entries recaptured by S-60's fix (a farmstead's three fences, not
+# three or four): farmstead objects alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "f14bb452a2f5734cc5f02757d8937791366bff4a383a767c81be9daf1e147e0f",
-    ("wild", 31337, "dense"): "4c5711e4687d2405f55c9a405d9f44a4dc68ccd8735bf0b71eba752ec5374fca",
+    ("wild", 1955208177, "normal"): "0c8f5d30b7362b294820d26711c47a8f89798e31c37cc5cec3928ac66212e4b0",
+    ("wild", 31337, "dense"): "b320481ddc4e9a0eb2c576f362269094e0db5c430cdcddc580caedb595e57e55",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -55,7 +59,7 @@ STEP10 = {
     # (the layout toward the approach, the shortest Tunnel), and by step 36 task 4 (the ruin
     # wall's fallen block against its low end), and by step 42 task 2 (the zone grows to keep
     # the entrance gap: the same dungeon, moved).
-    ("od", 1001, "dense"): "2dd5fee3ec5acaa58fa46d598882116190c985f5aa83749776abcd35c2881bcb",
+    ("od", 1001, "dense"): "3b760d41fbac1da3cf0aaa87b3bdfa4f23638f91cf8b11a44e8dd4e01e56e020",
 }
 
 

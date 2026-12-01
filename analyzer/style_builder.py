@@ -257,9 +257,10 @@ def _zone_meshes(archive, zone: str, path: Path) -> Iterable[Tuple[np.ndarray, n
         for name in archive.list_files():
             if name.lower().endswith(".ter"):
                 ter = TerFile.from_bytes(archive.get(name))
-                yield (np.array([[v.x, v.y, v.z] for v in ter.vertices]),
-                       np.array([[v.u, v.v] for v in ter.vertices]),
-                       np.array([[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int64))
+                yield (np.stack([ter.column(c) for c in ("x", "y", "z")], axis=1).reshape(-1, 3),
+                       np.stack([ter.column(c) for c in ("u", "v")], axis=1).reshape(-1, 2),
+                       np.stack([ter.column(c) for c in ("v1", "v2", "v3")],
+                                axis=1).reshape(-1, 3))
 
 
 def _zone_images(archive) -> Iterable[np.ndarray]:

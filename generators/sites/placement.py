@@ -884,82 +884,66 @@ def usable_points(points: Sequence[Any], rules: SiteRules,
     return out
 
 
-def _group_order(usable: Sequence[Any], rng: random.Random) -> List[Any]:
-    """The usable points Group by Group: each next Group drawn uniformly from those left (Req
-    3.4, revised by step 35 task 11: the points' Group sizes already carry stock's mix, Req 2.3,
-    so weighting by size counted it twice), its points in rank order."""
+def _groups_of(usable: Sequence[Any]) -> Dict[int, List[Any]]:
+    """The usable points by Group, each Group's points in rank order."""
     groups: Dict[int, List[Any]] = {}
     for p in sorted(usable, key=lambda p: int(p.ground["rank"])):
         groups.setdefault(int(p.ground["group"]), []).append(p)
-    order: List[Any] = []
-    while groups:
-        names = sorted(groups)
-        g = names[rng.randrange(len(names))]
-        order.extend(groups.pop(g))
-    return order
+    return groups
 
 
-def _whole_groups(order: Sequence[Any], target: int) -> Tuple[List[Any], int]:
-    """The Groups of ``order`` (usable points, Group by Group) the Sites take whole (step 35
-    task 11), and how many Sites to try. Each Group in turn is taken while the count stays at
-    or under ``target``; one that would pass it is taken when that leaves the count nearer
-    ``target`` than leaving it out does (taken on a tie), else passed over for the next. So
-    no Group is cut short where the target is met: a cut Group read as singles, and at small
-    zones (about 5 Sites) put them at 0.80 of the Groups against stock's 0.69. When every
-    Group is taken and the count is still short, ``target`` Sites are tried (the rest drop,
-    as before)."""
-    groups: List[List[Any]] = []
-    for p in order:
-        if groups and int(groups[-1][0].ground["group"]) == int(p.ground["group"]):
-            groups[-1].append(p)
-        else:
-            groups.append([p])
-    taken: List[Any] = []
-    passed = False
-    for g in groups:
-        if len(taken) >= target:
-            break
-        n = len(taken) + len(g)
-        if n <= target or n - target <= target - len(taken):
-            taken.extend(g)
-        else:
-            passed = True
-    if not passed and len(taken) < target:
-        return taken, target
-    return taken, len(taken)
+def _takes(tried: int, size: int, target: int) -> bool:
+    """Whether a Group of ``size`` points may open with ``tried`` Sites tried so far (step 35
+    task 11's whole Groups): it keeps the count at or under ``target``, or passes it by less
+    than leaving it out falls short (taken on a tie). So no Group is cut short where the
+    target is met: a cut Group reads as singles."""
+    n = tried + size
+    return n <= target or n - target <= target - tried
 
 
 def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: str,
                      inhabitant: str, rng: random.Random, points: Sequence[Any],
                      keep_clear: Sequence[ClearShape]) -> None:
     """Sites on point Sockets (step 13 design "The Sites stage on points"; Req 3.2 as revised
-    by task 16, archive decision 9: the kind first, then the point); ``out.target`` is drawn.
-    The ``SITES_SALT`` stream draws, after the target, in this order (every Site build's bytes
-    depend on it):
+    by step 13 task 16, archive decision 9: the kind first, then the point; and by step 60
+    task 1: the kind first, then the Group); ``out.target`` is drawn.
 
-    1. the Group order: one draw per Group with a usable point (:func:`_group_order`); the
-       Groups the Sites take whole, and so ``out.target``, follow from it (:func:`_whole_groups`);
-    2. then per Site tried: its Inhabitant; the kind, by the biome's and Inhabitant's weights
-       alone, among the kinds with a weight that fit some point left (a redraw, the kind that
-       found no point left out, each time the drawn kind's points all lack a way in); then,
-       on the point it stands on, the way in (:func:`_approach`, its draws per point tried)
-       and the arrangement (``_Arranger``'s draws).
+    Sites fill one Group at a time, and take each Group whole (:func:`_takes`). A Site in an
+    open Group with a point left that some kind fits stands there; otherwise it opens a new
+    Group. Per Site tried the ``SITES_SALT`` stream draws, after the target, in this order
+    (every Site build's bytes depend on it):
+
+    1. its Inhabitant;
+    2. the kind, by the biome's and Inhabitant's weights alone, among the kinds with a weight
+       that fit a point it may take: a point left in the open Group, or else a point of a
+       Group it may open (a redraw, the kind that found no point left out, each time the
+       drawn kind's points all lack a way in);
+    3. opening a Group: the Group, uniformly among those the kind fits that it may open;
+    4. then, on the point it stands on, the way in (:func:`_approach`, its draws per point
+       tried) and the arrangement (``_Arranger``'s draws).
+
+    Drawing the Group after the kind is what keeps the built mix on the weights (step 60
+    task 1): a Group drawn first held a point a farmstead fits on 1 draw in 4, so the big
+    recipes went missing and the small ones stood in.
 
     A kind fits a point when its ``radius + margin`` is within the point's Free radius at the
     recipe's slope, its disc meets no Kept_Clear shape and no earlier Site's way in, and keeps
-    ``CLEAR_WIDTH`` from every earlier Site's ground and margin. The drawn kind stands in the
-    Group of the first point in the Group order it fits, on that Group's fitting point its
-    likes score best (the earlier point on a tie; no draw). A point with no way in is used up
-    and the next fitting point is tried; every point is taken at most once, and a point a kind
-    passed over stays for later Sites. A Site no kind fits any point left for is dropped
-    (``NO_POINT``); one whose arrangement fails is dropped, named, and its point used up."""
+    ``CLEAR_WIDTH`` from every earlier Site's ground and margin. Within its Group the kind
+    stands on the fitting point its likes score best (the earlier point on a tie; no draw). A
+    point with no way in is used up and the next fitting point is tried; every point is taken
+    at most once. A Site no kind fits any point it may take for is dropped (``NO_POINT``); one
+    whose arrangement fails is dropped, named, and its point used up. When a Group would be
+    passed over (opening it would take the count too far past the target), the target is cut
+    to the Sites tried; when every Group is open and Sites are still short, the rest drop."""
     from generators.sites.points import slope_key
 
     for p in points:
         if p.kind != "site":
             raise ValueError(f"Socket {p.id!r} ({p.kind}) is not a point Site Socket")
-    left, out.target = _whole_groups(_group_order(usable_points(points, rules, keep_clear), rng),
-                                     out.target)
+    closed = _groups_of(usable_points(points, rules, keep_clear))   # Groups not yet opened
+    target = out.target
+    cur: List[Any] = []                 # the open Group's points left
+    tried = 0
     grounds: List[ClearShape] = []      # earlier Sites' ground and margin
     ways: List[ClearShape] = []         # earlier Sites' ways in, beyond their margin
 
@@ -973,28 +957,44 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
             return False
         return not any(gap(disc, s) < CLEAR_WIDTH for s in grounds)
 
-    for _ in range(out.target):
+    while tried < target:
         who = rules.draw_inhabitant(biome, rng, inhabitant)
         weights = rules.kind_weights(biome, who)
         kinds = [k for k in sorted(weights) if weights[k] > 0]
+        in_cur = any(fits(k, p) for k in kinds for p in cur)
+        if in_cur:
+            opening: Dict[int, List[Any]] = {}
+        else:
+            cur = []
+            opening = {g: ps for g, ps in sorted(closed.items()) if _takes(tried, len(ps), target)}
+            if closed and not opening:     # every Group left passes the target: cut it here
+                target = tried
+                break
+        tried += 1
         placed = False
         while not placed:
-            kinds = [k for k in kinds if any(fits(k, p) for p in left)]
+            kinds = [k for k in kinds
+                     if any(fits(k, p) for p in cur)
+                     or any(fits(k, p) for ps in opening.values() for p in ps)]
             if not kinds:
                 out.drops.append(Drop("site", "", NO_POINT))
                 break
             kind = rng.choices(kinds, weights=[weights[k] for k in kinds])[0]
             recipe = rules.recipe_for(kind, who)
             outer = recipe.ground.radius + recipe.ground.margin
+            if not in_cur:
+                where = [g for g, ps in opening.items() if any(fits(kind, p) for p in ps)]
+                g = where[rng.randrange(len(where))]
+                cur = closed.pop(g)
+                opening = {}
+                in_cur = True
             while True:
-                first = next((p for p in left if fits(kind, p)), None)
-                if first is None:          # every fitting point lacked a way in: redraw
+                cands = [p for p in cur if fits(kind, p)]
+                if not cands:              # every fitting point lacked a way in: redraw
                     kinds.remove(kind)
                     break
-                group = int(first.ground["group"])
-                cands = [p for p in left if int(p.ground["group"]) == group and fits(kind, p)]
                 p = max(cands, key=lambda q: _point_likes(rules.kinds[kind], q.ground))
-                left.remove(p)
+                cur.remove(p)
                 cx, cy = float(p.x), float(p.y)
                 # The way in keeps off earlier Sites' grounds and the Kept_Clear (an outdoor
                 # dungeon's rooms reach under the hill's flat ground, site-sockets P7).
@@ -1008,6 +1008,7 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
                     ways.append(approach_way(cx, cy, outer, a))
                 placed = True
                 break
+    out.target = target
 
 
 __all__ = ["APRON_DEPTH", "CLEAR_WIDTH", "ClearArea", "Drop", "NO_POINT", "POIPoint",

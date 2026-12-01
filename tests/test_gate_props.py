@@ -273,3 +273,122 @@ def test_no_models_in_the_room_graph_same_report(label, tmp_path):
     none = validate(eqg, spec=spec, check_corridors=True, placed=[])
     assert _report_key(shipped) == _report_key(none)
     assert shipped.passed and shipped.corridors_passed
+
+
+# ---------------------------------------------------------------------------
+# The kept verdict (step 56 task 2, P-9-25)
+# ---------------------------------------------------------------------------
+
+def test_a_kept_verdict_is_the_verdict(built, monkeypatch):
+    """``check_room_props`` keeps its verdict per walk surface: the same models in the room
+    graph judged again on the same floor, with others far from every room added round them
+    (an outdoor dungeon's trees and Sites), give the kept findings without a second look;
+    a changed spec, or a model moved, is judged afresh. Each answer is the fresh one."""
+    import copy
+
+    from analyzer import footprints
+    from analyzer.traverse import load_ter_from_eqg, shell_report
+
+    spec, eqg = built
+    ter, name = load_ter_from_eqg(eqg)
+    shell = shell_report(ter, spec, None, True, zone_name=name)
+    judged = []
+    real = footprints._judge_room_props
+    monkeypatch.setattr(footprints, "_judge_room_props",
+                        lambda *a: judged.append(1) or real(*a))
+
+    def check(s, placed):
+        return footprints.check_room_props(shell.surface, shell.reachable, s, placed,
+                                           shell.mesh, shell.seed_face, shell.agent)
+
+    def fresh(s, placed):
+        footprints._VERDICTS._entries.clear()
+        return check(s, placed)
+
+    cut = _case(spec, "cut", 0b10)
+    far = [Placed(f"tree_{k}", "props_crate.mod", crate(3.0), 5000.0 + 40 * k, 5000.0, 0.0, 0.0)
+           for k in range(3)]
+    want = fresh(spec, cut)
+    assert _kinds_of(want) == EXPECTED["cut"][0]
+    judged.clear()
+    assert check(spec, far[:2] + cut + far[2:]) == want and not judged
+
+    other = copy.deepcopy(spec)                   # an equal spec, not this one: judged again
+    assert check(other, cut) == fresh(other, cut) and judged
+    judged.clear()
+    room = _room(spec, "room_2")
+    poi = room.pois[0]
+    monkeypatch.setattr(poi, "x", poi.x + 0.5)    # the spec changed under the kept verdict
+    assert check(spec, cut) == fresh(spec, cut) and judged
+    judged.clear()
+    (p,) = cut
+    moved = [Placed(p.name, p.model_name, p.model, p.x, p.y, p.z + HEAD_HEIGHT + 1.5, p.yaw)]
+    assert check(spec, moved) == fresh(spec, moved) == [] and judged
+
+
+def _kinds_of(found):
+    return sorted({f.kind for f in found})
+
+
+# ---------------------------------------------------------------------------
+# The kept floor (step 65, S-65-Req-1)
+# ---------------------------------------------------------------------------
+
+def test_a_kept_floor_judges_as_a_fresh_one(built):
+    """``check_room_props`` keeps the reached floor's samples, edges, wall hits, each model's
+    hits and its block components per walk surface. Judged one after another on that kept
+    floor, each case's verdict is the one a fresh floor gives (a mutable ``reached`` is never
+    kept); and each kept piece is what the module's own functions give from scratch."""
+    from analyzer import footprints as F
+    from analyzer.traverse import load_ter_from_eqg, shell_report
+
+    spec, eqg = built
+    ter, name = load_ter_from_eqg(eqg)
+    shell = shell_report(ter, spec, None, True, zone_name=name)
+    room = _room(spec, "room_1")
+    (x0, y0, z0), (x1, y1, _) = room.bounds
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    crates = [Placed(f"crate_{k}", "props_crate.mod", crate(3.0), cx + dx, cy + dy, z0, 0.0)
+              for k, (dx, dy) in enumerate([(-6, -6), (6, 6), (-1, -1), (6, -6)])]
+    cases = [_case(spec, "cut", 0b10), _case(spec, "narrow", 0), _case(spec, "poi", 0b10100101),
+             crates, _case(spec, "cut", 0b10) + _case(spec, "poi", 0) + crates, crates[:2]]
+
+    def check(reached, placed):
+        F._VERDICTS._entries.clear()
+        return F.check_room_props(shell.surface, reached, spec, placed, shell.mesh,
+                                  shell.seed_face, shell.agent)
+
+    for placed in cases:
+        assert check(shell.reachable, placed) == check(set(shell.reachable), placed)
+    assert _kinds_of(check(shell.reachable, cases[0])) == EXPECTED["cut"][0]
+
+    # Each kept piece against the module's functions, on every model of every case at once
+    # (crates overlapping, so a sample's owner is chosen among several).
+    floor = F._FLOORS.of(shell.surface, shell.reachable)
+    fs = floor.samples()
+    every = [p for c in cases for p in c]
+    _kept, props, own = F._in_room_graph(every, spec)
+    step_up, low = shell.agent.max_step_up, shell.agent.max_step_up
+    for f in (fs, floor.room(spec, room, step_up)[1]):
+        want = F.cover_samples(f, props, own, F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT)
+        got = floor.cover(f, props, own, F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT)
+        assert np.array_equal(got.covered, want.covered) and np.array_equal(got.owner, want.owner)
+        assert want.covered.any()
+    mlo, mhi = floor.mesh_box(shell.mesh)
+    walls = floor.walls(fs, shell.mesh, F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT)
+    for box in ((x0 - 10, y0 - 10, z0 - 10, x1 + 10, y1 + 10, z0 + 20), (-1e6, -1e6, -1e6, 1e6, 1e6, 1e6)):
+        chosen = F._boxes_hit(mlo, mhi, np.array([box]))
+        want = F.cover_samples(fs, shell.mesh[chosen], np.zeros(int(chosen.sum()), np.int32),
+                               F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT).covered
+        assert np.array_equal(walls.covered(shell.mesh, chosen), want) and want.any()
+        edges = floor.edges(step_up)
+        for free in (~want, ~want & ~F.cover_samples(fs, props, own, F.PLAYER_HALF_WIDTH, low,
+                                                     HEAD_HEIGHT).covered):
+            ref = F._sample_labels(len(fs), edges, free)
+            got = floor.labels(step_up, free)
+            # The same components, numbered in scipy's order (by their lowest sample).
+            assert np.array_equal(got >= 0, ref >= 0)
+            idx = np.nonzero(ref >= 0)[0]
+            _u, first, inv = np.unique(ref[idx], return_index=True, return_inverse=True)
+            assert (np.diff(idx[first]) > 0).all()
+            assert np.array_equal(got[idx], inv.ravel())

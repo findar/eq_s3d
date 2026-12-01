@@ -95,3 +95,17 @@ def test_full_generate_fits_the_time_budget(tmp_path):
     elapsed = time.perf_counter() - t0
     assert vb.validated
     assert elapsed <= DEFAULT_TIMEOUT_S["outdoor_dungeon"] == 60.0, elapsed
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("seed", [15, 17])
+def test_dragon_30_crash_seeds_build_and_pass_the_gate(tmp_path, seed):
+    """Step 66 task 1 (P-7-53): dragon, 30 rooms, moderate, seeds 15 and 17 crashed in
+    ``plan_dungeon``'s retry (``math.floor`` of a raised try's -inf gap). Pinned, they
+    plan, build and pass the gate in one attempt."""
+    plan = ZonePlan(name="oddragon", zone_type="outdoor_dungeon", dungeon_race="dragon",
+                    room_count=30, verticality="moderate").validate()
+    vb = generate_validated(lambda s: plan_to_spec(plan, seed=s), zone_type="outdoor_dungeon",
+                            zone_id="oddragon", seed=seed, output_dir=tmp_path,
+                            write_glb=False, failure_log=None, verticality="moderate")
+    assert vb.validated and vb.attempts == 1

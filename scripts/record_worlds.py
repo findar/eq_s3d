@@ -60,7 +60,7 @@ RECORDINGS: List[Dict] = [
     {"name": "outdoor_e", "zone_type": "outdoor_dungeon", "seed": 1, "side": "E"},
     {"name": "outdoor_w", "zone_type": "outdoor_dungeon", "seed": 2, "side": "W"},
     # A Site over the hill: at the 1800 u host zone (step 42) 18 of 200 seeds put one there.
-    {"name": "outdoor_hill", "zone_type": "outdoor_dungeon", "seed": 18, "side": "W"},
+    {"name": "outdoor_hill", "zone_type": "outdoor_dungeon", "seed": 29, "side": "W"},
     # Wet, with a zone line: seed 1 with these edges approaches from S (the river's side).
     {"name": "outdoor_river", "zone_type": "outdoor_dungeon", "seed": 1, "side": "S",
      "edges": {"S": "river", "W": "zoneline"}},

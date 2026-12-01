@@ -200,6 +200,24 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
   (`python scripts/heavy.py status`, `python scripts/heavy.py log`). The quick tier doesn't need it.
 - Build the frontend when web files change: `cd web; npx vite build`.
 
+### Batched gate and full runs (parallel steps)
+
+The user, 2026-11-30: "Ok then let's go the route that saves time", on merging several finished
+branches and running the gate and full suites once over all of them, since a full run needs
+~13 GB of the machine's 32 GB and two at once fail with `MemoryError`.
+
+- **A branch worked in parallel stops at the quick tier** (plus any sweep or measurement its card
+  names, under the lock). It does NOT run `-m gate` or the full suite itself; its card Result
+  says `quick ✔ <N> passed; gate and full: lead batch`.
+- **The lead merges the ready branches into master locally, unpushed**, then runs one gate and
+  one full run over the batch under the lock. Green: tick each task's full-run line with the
+  batch hash and push.
+- **A failure is bisected, not rerun whole:** take the failing test IDs, rerun only those with
+  `-n 0` against subsets of the batch's branches (split in thirds or halves, built in a scratch
+  worktree) until one branch or pair owns it, then fix it there (or take that branch back out).
+  Rerun the full suite once more only when the batch changed.
+- Bar raiser unchanged: nothing is closed until the batch's full run passes.
+
 ## Commits and branches
 
 - **Commit regularly**, one logical change per commit, and **push `master` periodically**

@@ -7,6 +7,18 @@
 
 import * as THREE from "three";
 
+/** True when focus is in a form field: a text, number or range input, a
+ *  checkbox, a select, a textarea or an editable node. Every Controls value
+ *  is one of these, so the movement keys never act while a control has focus
+ *  (S-63-Req-2): the camera skips them, and so do the page's other key
+ *  handlers (main.ts, roomview.ts), which share this one rule. */
+export function typingTarget(target: EventTarget | null): boolean {
+  const el = target as HTMLElement | null;
+  if (!el) return false;
+  const tag = el.tagName;
+  return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el.isContentEditable === true;
+}
+
 export class FirstPersonControls {
   private camera: THREE.PerspectiveCamera;
   private domElement: HTMLElement;
@@ -35,7 +47,7 @@ export class FirstPersonControls {
     // WASD/Space/R edit the text instead of flying the camera. We still record
     // keyups so a key held before focusing an input doesn't get stuck down.
     document.addEventListener("keydown", (e) => {
-      if (this._typingTarget(e.target)) return;
+      if (typingTarget(e.target)) return;
       this.keys[e.code] = true;
     });
     document.addEventListener("keyup", (e) => { this.keys[e.code] = false; });
@@ -61,19 +73,6 @@ export class FirstPersonControls {
       const lim = Math.PI / 2 - 0.02;
       this.pitch = Math.max(-lim, Math.min(lim, this.pitch));
     });
-  }
-
-  /** True when focus is in a text input / select / textarea / editable node. */
-  private _typingTarget(target: EventTarget | null): boolean {
-    const el = target as HTMLElement | null;
-    if (!el) return false;
-    const tag = el.tagName;
-    return (
-      tag === "INPUT" ||
-      tag === "SELECT" ||
-      tag === "TEXTAREA" ||
-      el.isContentEditable === true
-    );
   }
 
   /** Set the camera start position and the yaw it should face, and move the

@@ -388,7 +388,8 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
                   mesh=None, rules_dir: Optional[Path] = None, catalogue: Optional[Catalogue] = None,
                   preview_any_use: bool = False, room_seed: Optional[int] = None,
                   room_seeds: Optional[Mapping[str, int]] = None,
-                  districts: Optional[Sequence[Mapping[str, Any]]] = None) -> Tuple[bytes, dict]:
+                  districts: Optional[Sequence[Mapping[str, Any]]] = None,
+                  judge=None) -> Tuple[bytes, dict]:
     """Decorate room ``room_id`` of a build's ``contexts`` (all of them, in build order) and
     draw it alone: (GLB bytes, report).
 
@@ -415,7 +416,11 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
     empty: every context takes ``layers``, as before. The report's ``layers`` are the ones
     this room was placed with. An intruder District's record names the host rooms its breaches
     enter (``spill``, task 8): those rooms take their share from it (``district_spill``) and the
-    report lists the lines spilled (``spill``)."""
+    report lists the lines spilled (``spill``).
+
+    ``judge`` (a build's :class:`CutCheck`; with the install only) runs the build's floor-cut
+    check on the settled Props, before they are drawn: one that cuts floor off drops, recorded
+    with the build's reason (``builder.CUT_FLOOR``), and the report's ``cut`` counts them."""
     from ai import schema
     from generators.builder import settle_room
     from generators.decor.rules import load_decor
@@ -437,10 +442,14 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
     d, replayed, used = _decorated(contexts, k, rules, cat, control, seed, own, rules_of, spill_of)
     notes: List[str] = []
     meshes = meshes_for(eq_path)
+    cut = 0
     if eq_path is not None:
-        d, problems, _files = settle_room(ctx, d, cat, meshes.importer, mesh, {})
+        imported: dict = {}
+        d, problems, files = settle_room(ctx, d, cat, meshes.importer, mesh, imported)
         if mesh is None:
             notes.append("no wall mesh: wall Props stand where placement put them")
+        if judge is not None:
+            cut = judge(contexts, k, d, files, imported)
     else:
         problems = check(ctx, d)
         notes.append(NO_INSTALL_NOTE)
@@ -480,6 +489,7 @@ def decorate_room(contexts: Sequence[RoomContext], room_id: str, *, seed: Option
         "check": list(problems),
         "install": eq_path is not None,
         "bare_replayed": replayed,
+        **({"cut": cut} if cut else {}),
         "notes": notes,
         "took_ms": 0,
     }
@@ -509,6 +519,23 @@ class Build:
     # The sidecar's ``decor.districts`` (district-looks Req 2): each District's layers; empty for
     # a one-District build or an old sidecar. Pass it to ``decorate_room(districts=...)``.
     districts: List[Dict[str, Any]] = field(default_factory=list)
+    dir: Optional[Path] = None              # the build folder (its sidecar, spec and .eqg)
+    _check: Any = field(default=None, repr=False, compare=False)
+
+    def side(self) -> Dict[str, Any]:
+        """The build's sidecar (``<name>.zone.json``); ``{}`` when it has none."""
+        import json
+        if self.dir is None:
+            return {}
+        path = _file(self.dir, self.name, ".zone.json")
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+
+    def cut_check(self) -> Optional["CutCheck"]:
+        """The build's floor-cut check (:class:`CutCheck`), made on first use and kept with
+        the build; None when the build had no rooms or lacks its spec or ``.eqg``."""
+        if self._check is None:
+            self._check = CutCheck.of(self) or False
+        return self._check or None
 
 
 def zone_theme_race(recipe: Dict[str, Any], contexts: Sequence[RoomContext],
@@ -570,8 +597,229 @@ def load_build(build_dir: Path, name: str, with_mesh: bool = True) -> Build:
                  mesh=mesh, recipe=dict(recipe),
                  room_seeds={str(r): int(v) for r, v in
                              ((side.get("seeds") or {}).get("room_decor_seeds") or {}).items()},
-                 districts=[dict(d) for d in decor.get("districts") or ()])
+                 districts=[dict(d) for d in decor.get("districts") or ()], dir=Path(build_dir))
 
 
-__all__ = ["Build", "CATEGORY_RGB", "Meshes", "NoRoom", "any_use", "decorate_room", "district_rules", "district_spill", "eq_path_of", "glb_bytes",
+# ---------------------------------------------------------------------------
+# One room of a build, as built or drawn anew (S-59-Req-2)
+# ---------------------------------------------------------------------------
+
+#: How tall the room view draws a Site's Structures (``scripts/stage.py`` draws them so).
+SITE_STRUCTURE_HEIGHT = 12.0
+SITE_STRUCTURE_RGB = (150, 90, 50)
+
+
+def room_record(side: Mapping[str, Any], room_id: str) -> dict:
+    """A build sidecar's record of one room, corridor or Site (``site<n>``, the n-th of its
+    ``sites`` block): its kept ``props`` and its ``decor_drops``. ``{}`` when it has none."""
+    import re
+    for rec in list(side.get("rooms") or ()) + list(side.get("corridors") or ()):
+        if isinstance(rec, dict) and rec.get("id") == room_id:
+            return rec
+    block = side.get("sites")
+    sites = (block.get("sites") or []) if isinstance(block, dict) else []
+    m = re.fullmatch(r"site([0-9]+)", room_id)
+    if m and int(m.group(1)) < len(sites) and isinstance(sites[int(m.group(1))], dict):
+        return sites[int(m.group(1))]
+    return {}
+
+
+def _near(a: Mapping[str, Any], x: float, y: float, z: float) -> bool:
+    return all(abs(float(a.get(k, 1e9)) - v) <= 0.01 for k, v in zip("xyz", (x, y, z)))
+
+
+def built_cuts(props: list, record: Mapping[str, Any]) -> List[Tuple[int, dict]]:
+    """The report's ``props`` the build left out for cutting floor, as (index, the build's
+    drop): for each of the record's cut drops (``builder.CUT_FLOOR``), the last Prop from its
+    line (step, line, model, POI) that isn't one the build kept (same model, origin within
+    0.01 u). A drop no such Prop matches (the rules changed since the build) leaves none out."""
+    from generators.builder import CUT_FLOOR
+    kept = record.get("props") or []
+
+    def is_kept(p) -> bool:
+        return any(p["key"] == q.get("key") and _near(q, p["x"], p["y"], p["z"]) for q in kept)
+    out: List[Tuple[int, dict]] = []
+    for drop in record.get("decor_drops") or ():
+        if not isinstance(drop, dict) or not str(drop.get("reason", "")).startswith(CUT_FLOOR):
+            continue
+        taken = {i for i, _d in out}
+        hits = [i for i, p in enumerate(props) if i not in taken and not is_kept(p)
+                and (p["step"], p["line"], p["key"], p.get("poi"))
+                == (drop.get("step"), drop.get("line"), drop.get("what"), drop.get("poi"))]
+        if hits:
+            out.append((hits[-1], drop))
+    return out
+
+
+def redraw(ctx: RoomContext, report: dict, cut: List[Tuple[int, dict]],
+           eq_path: Optional[Path]) -> Tuple[bytes, dict]:
+    """The room's GLB and report again with the Props ``cut`` (:func:`built_cuts`) left out,
+    each a drop with the build's reason, and a Site's Structures drawn as columns of their
+    plan (``SITE_STRUCTURE_HEIGHT`` tall). The nodes are :func:`decorate_room`'s: ``room``,
+    then each Prop as ``prop_<n>``, ``n`` its index in the report; a Site adds ``structures``."""
+    gone = {i for i, _d in cut}
+    props = [p for i, p in enumerate(report["props"]) if i not in gone]
+    drops = list(report["drops"]) + [dict(d) for _i, d in cut]
+    parts: Dict[str, Part] = {"room": room_parts(ctx)}
+    if ctx.source == "site":
+        cols = []
+        for f in ctx.features:
+            plan = np.asarray(f.get("plan") or [], float)
+            if len(plan) >= 3:
+                z = float(f.get("z") or 0.0)
+                cols.append(_prism(plan, z, z + SITE_STRUCTURE_HEIGHT, SITE_STRUCTURE_RGB))
+        parts["structures"] = _merge(cols)
+    meshes = meshes_for(eq_path)
+    for n, p in enumerate(props):
+        parts[f"prop_{n}"] = prop_part(Prop(**p), meshes)[0]
+    pois = [dict(poi, dressing=[p["key"] for p in props if p.get("poi") == poi["index"]],
+                 props=[i for i, p in enumerate(props) if p.get("poi") == poi["index"]],
+                 dropped=[d["reason"] for d in drops if d.get("poi") == poi["index"]])
+            for poi in report["pois"]]
+    n_cut = int(report.get("cut") or 0) + len(cut)
+    return glb_bytes(parts), {**report, "props": props, "drops": drops, "pois": pois,
+                              **({"cut": n_cut} if n_cut else {})}
+
+
+class CutCheck:
+    """The build's floor-cut check (``builder.drop_cutting_props``) for one room drawn anew,
+    every other Prop as the build placed it (S-59-Req-2). ``decorate_room(judge=...)`` calls it
+    on the room's settled Props: the build's other Props (its ZON's ``decor_`` objects, less the
+    room's own) with the room's new ones where the room's stood (build order), judged by the
+    gate's own test (``footprints.check_room_props``) on the walk surface of the built TER as
+    written. While a ``footprint_cut`` stands, the last placed of the Props it names drops (one
+    of another room: left out of the judging, as the build would drop it), and the rest are
+    judged again. So a reroll never shows a Prop a build with that seed would drop.
+
+    The walk surface is the gate's (``shell_report`` with the build's arguments, or the one
+    ``rebuild.SHELLS`` kept for the same TER), worked out once per build. A Prop of another
+    room that the build dropped stays out (the build's ZON doesn't hold it)."""
+
+    def __init__(self, build: Build, spec, shell, decor: list):
+        self.build, self.spec, self.shell, self.decor = build, spec, shell, decor
+        self._packed: Dict[str, Any] = {}
+
+    @classmethod
+    def of(cls, build: Build) -> Optional["CutCheck"]:
+        import json
+        from analyzer.traverse import placed_models, shell_report
+        from core.pfs import PfsArchive
+        from core.ter import TerFile
+        from generators.rebuild import SHELLS
+        from generators.zone_spec import ZoneSpec
+
+        if build.dir is None:
+            return None
+        spec_path, eqg = _file(build.dir, build.name, ".spec.json"), _file(build.dir, build.name, ".eqg")
+        if not (spec_path.is_file() and eqg.is_file()):
+            return None
+        doc = json.loads(spec_path.read_text(encoding="utf-8"))
+        doc.pop("decor_layers", None)
+        spec = ZoneSpec.from_dict(doc)
+        if not spec.rooms:                  # the build runs its cut check on rooms alone
+            return None
+        arc = PfsArchive.from_bytes(eqg.read_bytes())
+        name = next((f for f in arc.list_files() if f.lower().startswith("ter_") and f.lower().endswith(".ter")),
+                    None)
+        if name is None:
+            return None
+        data = arc.get(name)
+        shell = SHELLS.shell(SHELLS.key(data, spec, None))
+        if shell is None:
+            shell = shell_report(TerFile.from_bytes(data, name=name), spec, None, True)
+        decor = [q for q in placed_models(eqg, arc=arc) if q.name.startswith("decor_")]
+        return cls(build, spec, shell, decor)
+
+    def _model(self, f: str, imported: dict):
+        from core.ter import TerFile
+        if f not in self._packed:           # the model as the archive packs it
+            self._packed[f] = TerFile.from_bytes(imported[f].ter.to_bytes(), name=f)
+        return self._packed[f]
+
+    def __call__(self, contexts: Sequence[RoomContext], k: int, d, files: List[str], imported: dict) -> int:
+        from analyzer.footprints import Placed, check_room_props
+        from generators.builder import CUT_FLOOR
+        from generators.decor.placement import Drop
+
+        if self.shell.seed_face is None:
+            return 0
+        side = self.build.side()
+        old = room_record(side, contexts[k].id).get("props") or []
+        mine = [i for i, q in enumerate(self.decor) if any(_near(p, q.x, q.y, q.z) for p in old)]
+        # Where the room's Props stand among the zone's: where its own stood, else after every
+        # Prop of the contexts before it (the build places them in context order).
+        at = mine[0] if mine else sum(len(room_record(side, c.id).get("props") or []) for c in contexts[:k])
+        others = [q for i, q in enumerate(self.decor) if i not in set(mine)]
+        pairs = list(zip(files, d.props))
+
+        def f32(v) -> float:                # as the ZON stores it
+            return float(np.float32(v))
+        dropped = 0
+        while pairs:
+            new = [Placed(f"view_{n:04d}", f, self._model(f, imported), f32(p.x), f32(p.y), f32(p.z),
+                          f32(p.yaw), 0.0, 0.0, f32(p.scale)) for n, (f, p) in enumerate(pairs)]
+            placed = others[:at] + new + others[at:]
+            sh = self.shell
+            found = check_room_props(sh.surface, sh.reachable, self.spec, placed, sh.mesh, sh.seed_face, sh.agent)
+            cuts = [x for x in found if x.kind == "footprint_cut" and x.subjects]
+            if not cuts:
+                break
+            order = {q.name: i for i, q in enumerate(placed)}
+            i = max(order[n] for n in cuts[0].subjects if n in order)
+            if placed[i].name.startswith("view_"):
+                _f, p = pairs.pop(int(placed[i].name[5:]))
+                del d.props[next(j for j, q in enumerate(d.props) if q is p)]
+                d.drops.append(Drop(p.step, p.line, p.key, f"{CUT_FLOOR}: {cuts[0].detail}"[:200], p.poi))
+                dropped += 1
+            else:
+                others.remove(placed[i])
+                at -= i < at
+        return dropped
+
+
+def view_room(build: Build, room_id: str, *, eq_path: Optional[Path], control: Optional[str] = None,
+              extra_layers: Optional[Sequence[str]] = None, room_seed: Optional[int] = None,
+              rules_dir: Optional[Path] = None, catalogue: Optional[Catalogue] = None,
+              preview_any_use: bool = False) -> Tuple[bytes, dict]:
+    """One room of a build drawn alone (S-57-Req-1, S-59-Req-2): the room view's one redraw,
+    for the Server's route and ``scripts/decor_room.py``.
+
+    The room is dressed as the build dressed it: its Decor level (``control`` overrides), zone
+    decor seed, layers (``extra_layers`` adds to the theme's and race's, on every District's
+    theme, as a build asking for them would), each District's layers, the room's own decor
+    seed (``room_seed`` overrides: a reroll) and the built walls. As built (no override that
+    changes the draw) it reads the build's cut drops from its sidecar (:func:`built_cuts`), so
+    it stays quick; every other draw runs the build's floor-cut check (:class:`CutCheck`). A
+    Site's Structures are drawn standing (:func:`redraw`). Raises ``NoRoom`` and
+    ``RuleSetError`` as :func:`decorate_room` does."""
+    from ai import schema
+    from generators.decor.rules import layers_for
+
+    rdir = Path(rules_dir) if rules_dir is not None else schema.RULES_DECOR_DIR
+    control = control or build.control
+    if extra_layers is None:
+        layers, districts = build.layers, build.districts
+    else:
+        extra = tuple(extra_layers)
+        layers = layers_for(build.theme, build.race, extra, rdir)
+        districts = [dict(d, layers=list(layers_for(d.get("theme") or "", build.race, extra, rdir)))
+                     for d in build.districts]
+    as_built = (room_seed is None and control == build.control and tuple(layers) == tuple(build.layers)
+                and not preview_any_use)
+    judge = build.cut_check() if (not as_built and eq_path is not None) else None
+    glb, report = decorate_room(build.contexts, room_id, seed=build.seed, control=control, layers=layers,
+                                eq_path=eq_path, mesh=build.mesh if eq_path is not None else None,
+                                rules_dir=rdir, catalogue=catalogue, preview_any_use=preview_any_use,
+                                room_seed=room_seed, room_seeds=build.room_seeds, districts=districts,
+                                judge=judge)
+    ctx = next(c for c in build.contexts if c.id == room_id)
+    cut = built_cuts(report["props"], room_record(build.side(), room_id)) \
+        if as_built and eq_path is not None else []
+    if cut or ctx.source == "site":
+        glb, report = redraw(ctx, report, cut, eq_path)
+    return glb, report
+
+
+__all__ = ["Build", "CATEGORY_RGB", "CutCheck", "SITE_STRUCTURE_HEIGHT", "built_cuts", "redraw", "room_record",
+           "view_room", "Meshes", "NoRoom", "any_use", "decorate_room", "district_rules", "district_spill", "eq_path_of", "glb_bytes",
            "load_build", "meshes_for", "prop_part", "prop_parts", "room_parts", "shipped_catalogue", "wall_mesh", "write_glb", "zone_theme_race"]

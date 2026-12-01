@@ -677,6 +677,7 @@ def test_flush_openings(seed, zone_type, n, verticality):
 # one of VALID_ZONE_TYPES, which covers the cave case without special-casing it.
 @settings(deadline=None, max_examples=scaled(100))
 @given(d=zone_plan_dicts)
+@example(d={"zone_type": "OUTDOOR_DUNGEON"})   # a thorough failure (P-1-26): size left unset
 def test_zoneplan_normalisation(d):
     """Feature: zone-generator-m1-controls-traversability, Property 5: Plan normalisation.
 
@@ -691,7 +692,8 @@ def test_zoneplan_normalisation(d):
        plan has ``zone_type`` in VALID_ZONE_TYPES (an out-of-vocab value, "cave"
        and "outdoor"->wilderness included, maps into the defined set);
        ``room_count`` clamped to ``[1, 30]``; ``locks`` clamped to ``[0, 5]``;
-       ``size`` in {small, medium, large, huge}; ``verticality`` in
+       ``size`` in {small, medium, large, huge}, or ``""`` only when ``d`` gives no
+       size and the zone is a landscape (wilderness, outdoor dungeon); ``verticality`` in
        {flat, moderate, dramatic}; ``regions`` a list whose every kind is in
        VALID_REGION_KINDS; ``dungeon_theme`` / ``dungeon_race`` /
        ``elemental_tint`` each in their vocabulary or the empty string;
@@ -721,6 +723,7 @@ def test_zoneplan_normalisation(d):
     Validates: Requirements 1.2, 2.4.
     """
     from ai.schema import (
+        AREA_SIZE_ZONE_TYPES,
         VALID_ZONE_TYPES,
         VALID_REGION_KINDS,
         VALID_DUNGEON_THEMES,
@@ -741,9 +744,19 @@ def test_zoneplan_normalisation(d):
             f"[{path}] room_count {plan.room_count!r} outside [1, 30] "
             f"(input room_count={d.get('room_count')!r} rooms={d.get('rooms')!r})"
         )
-        assert plan.size in ("small", "medium", "large", "huge"), (
-            f"[{path}] size {plan.size!r} outside its vocab (input {d.get('size')!r})"
-        )
+        # An unset size stays unset ("") on a landscape zone, whose area is then
+        # drawn from stock's range (step 35, `AREA_SIZE_ZONE_TYPES`); every other
+        # zone, and any size given, lands in the vocab.
+        unset = not str(d.get("size") or "").strip()
+        if plan.size == "":
+            assert unset and plan.zone_type in AREA_SIZE_ZONE_TYPES, (
+                f"[{path}] size left unset on a {plan.zone_type!r} zone "
+                f"(input {d.get('size')!r})"
+            )
+        else:
+            assert plan.size in ("small", "medium", "large", "huge"), (
+                f"[{path}] size {plan.size!r} outside its vocab (input {d.get('size')!r})"
+            )
         assert plan.verticality in ("flat", "moderate", "dramatic"), (
             f"[{path}] verticality {plan.verticality!r} outside its vocab "
             f"(input verticality={d.get('verticality')!r} elevation={d.get('elevation')!r})"

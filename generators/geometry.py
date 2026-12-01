@@ -976,19 +976,17 @@ class MeshBuilder:
             top = feat.height if feat.height > 0 else room.height
             self._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                             floor_mat if feat.kind == "dais" else wall_mat,
-                            walkable=feat.kind == "dais")
+                            walkable=feat.kind == "dais", shown_top=_shows_top(feat, room))
             if feat.kind == "dais":
                 self._add_dais_steps(feat, room, wall_mat, floor_mat)
 
-    def _add_solid(self, plan, z0, z1, side_mat, top_mat, walkable=False) -> None:
+    def _add_solid(self, plan, z0, z1, side_mat, top_mat, walkable=False, shown_top=False) -> None:
         """A closed solid over ``plan``, from z0 to z1. Its foot and head stand past a moving
         floor or ceiling, so those meet it with no gap. Its caps close it; only a walkable
-        top faces up, so nothing else reads as floor."""
-        # Long sides split to the era's edge, in the caps too, so there's no T-junction.
-        pts = []
-        for a, b in zip(plan, list(plan[1:]) + list(plan[:1])):
-            pieces = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / WALL_ROW))
-            pts += [(a[0] + (b[0] - a[0]) * k / pieces, a[1] + (b[1] - a[1]) * k / pieces) for k in range(pieces)]
+        top faces up as floor. A ``shown_top`` (a short Feature's, step 43) adds a face up on
+        the down-facing lid, so the top draws from above; it is collidable, as the lid is,
+        and every reader of floor leaves it out by its Feature (:func:`feature_top_faces`)."""
+        pts = _solid_ring(plan)
         rows = max(1, math.ceil((z1 - z0) / WALL_ROW))
         scale = self._uv_scale[side_mat]
         along = 0.0
@@ -1010,7 +1008,7 @@ class MeshBuilder:
         top_at: Dict[Tuple[float, float], int] = {}
 
         def top_vertex(x, y):
-            """A walkable top shares its vertices: one floor, with no seams for the gate."""
+            """A walkable or shown top shares its vertices: one surface, with no seams."""
             k = top_at.get((x, y))
             if k is None:
                 k = top_at[(x, y)] = len(self.vertices)
@@ -1027,6 +1025,9 @@ class MeshBuilder:
             tri = [(cx, cy), b, a]
             self._add_face([(x, y, z0) for x, y in tri], [(x * top_uv, -y * top_uv) for x, y in tri],
                            (0, 0, -1), top_mat)
+        if shown_top and not walkable:
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                self.polygons.append(Polygon(top_vertex(cx, cy), top_vertex(*a), top_vertex(*b), top_mat, 0))
 
     def _add_dais_steps(self, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
         """Steps up the dais's ``steps_side``: each a closed block, the lowest furthest out. A
@@ -2412,6 +2413,58 @@ def step_plans(feat, n: int) -> List[List[Tuple[float, float]]]:
         c0, c1 = mid - width / 2, mid + width / 2
         out.append([(a0, c0), (a1, c0), (a1, c1), (a0, c1)] if not along_x
                    else [(c0, a0), (c1, a0), (c1, a1), (c0, a1)])
+    return out
+
+
+def _solid_ring(plan) -> List[Tuple[float, float]]:
+    """A solid's outline as ``_add_solid`` builds it: long sides split to the era's edge, in
+    the caps too, so there's no T-junction."""
+    pts = []
+    for a, b in zip(plan, list(plan[1:]) + list(plan[:1])):
+        pieces = max(1, math.ceil(math.hypot(b[0] - a[0], b[1] - a[1]) / WALL_ROW))
+        pts += [(a[0] + (b[0] - a[0]) * k / pieces, a[1] + (b[1] - a[1]) * k / pieces) for k in range(pieces)]
+    return pts
+
+
+def _shows_top(feat, room: RoomSpec) -> bool:
+    """A Feature whose top stands in the room, under its ceiling, and isn't floor (a dais's
+    is): a plinth, a boulder, a short pillar. Its top draws from above (step 43)."""
+    return feat.kind != "dais" and 0.0 < feat.height < room.height
+
+
+def feature_tops(spec: ZoneSpec) -> List[Tuple[float, List[Tuple[float, float]]]]:
+    """Each shown Feature top in ``spec``: its height and its corners (the centre first),
+    as ``_add_solid`` places them."""
+    out = []
+    for room in spec.rooms:
+        for feat in room.features:
+            if _shows_top(feat, room):
+                pts = _solid_ring(feat.plan)
+                cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
+                out.append((room.floor_z + feat.height, [(cx, cy)] + pts))
+    return out
+
+
+def feature_top_faces(tri, up, spec: ZoneSpec):
+    """(M,) bool: which of the triangles ``tri`` ((M, 3, 3), ``up`` (M,) bool where one faces
+    up) are a shown Feature top of ``spec`` (step 43). Such a top draws, but it isn't floor:
+    the walk gate, the room context and decor read it as they read the down-facing lid
+    under it, so they leave it out. A face is one when it faces up and all three of its
+    corners are that top's corners, compared as the TER stores them (float32), so a parsed
+    ``.eqg`` and the builder's own mesh read alike."""
+    import numpy as np
+    tri = np.asarray(tri, dtype=np.float64).reshape(-1, 3, 3)
+    out = np.zeros(len(tri), bool)
+    tops = feature_tops(spec)
+    if not tops or not len(tri):
+        return out
+    f32 = np.float32
+    keys = {(float(f32(x)), float(f32(y)), float(f32(z))) for z, pts in tops for x, y in pts}
+    zs = np.array(sorted({k[2] for k in keys}), dtype=np.float32)
+    t32 = tri.astype(np.float32)
+    cand = np.asarray(up, bool) & np.isin(t32[:, :, 2], zs).all(axis=1)
+    for i in np.nonzero(cand)[0]:
+        out[i] = all((float(x), float(y), float(z)) in keys for x, y, z in t32[i])
     return out
 
 

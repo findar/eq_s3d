@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Feature tops draw from above
+- [x] 1. Feature tops draw from above
   - Card: [cards/01-tops.md](cards/01-tops.md)
   - Type: agent · Size: M · Depends: — (starts after step 38 task 2 and step 39 merge)
   - Owns: generators/geometry.py (`_add_solid` and the Feature tops), analyzer/traverse.py (only how a Feature top is read), generators/room_context.py (only how a Feature top is read), tests/test_geometry*.py, tests/test_room_features*.py
 
-- [ ] 2. Gate, bands and time
+- [x] 2. Gate, bands and time
   - Card: [cards/02-gate.md](cards/02-gate.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: fixes only where a failure is new (stop and report first)
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: docs/acceptance/S-43-feature-tops.md, its row in docs/acceptance/README.md

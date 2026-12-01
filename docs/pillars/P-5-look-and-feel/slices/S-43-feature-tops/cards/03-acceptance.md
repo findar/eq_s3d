@@ -9,3 +9,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
       you couldn't before. Its row in `docs/acceptance/README.md`.
 
 ## Result
+✔ 50bbb9c · quick ✔ 3616 passed; gate and full: lead batch. Not looked at in 3D.

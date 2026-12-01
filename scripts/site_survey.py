@@ -197,6 +197,73 @@ def cluster(objs, gap: float = GAP) -> list:
     return sites
 
 
+# --- Site kinds (step 60) ---------------------------------------------------------------
+
+#: The plains zones (step 13's ``site_clustering.ZONE_BIOME``): the biome the wilderness builds.
+PLAINS = ("qeytoqrg", "qey2hh1", "northkarana", "eastkarana", "southkarana")
+#: Our recipes' kinds, as :func:`site_kind` sorts a stock Site.
+SITE_KINDS = ("camp", "farmstead", "hut", "ruin", "shrine", "watchtower")
+_FARM = re.compile(r"BARN|CORRALL")
+_FARMHOUSE = re.compile(r"^R?HOUSE")
+
+
+def site_kind(site: Site) -> str:
+    """Which of our recipes a stock Site is (``SITE_KINDS``), from its Structures, or
+    ``"other"`` (a road's milestones, a corral standing apart, a diving board), first match:
+
+    - **watchtower**: any tower;
+    - **camp**: a fire or a tent (the commonest stock group: CAMPFIRE with tents or lean-tos;
+      South Karana's centaur fires among their armories);
+    - **ruin**: any ruin;
+    - **farmstead**: a barn; a corral beside a building; or two farmhouses (HOUSE, RHOUSE)
+      (the Karanas' BARN1, RHOUSE1, HOUSE1 and CORRALL, 60-150 u apart);
+    - **hut**: any other building (a hut, a house, an outpost, a lean-to);
+    - **shrine**: stones only, milestones aside (MONU, BURIAL, TIKI, DOLMEN, MCIRCLE)."""
+    st = site.structures
+    k = Counter(m[4] for m in st)
+    names = [m[3].upper() for m in st]
+    buildings = k["house"] + k["hut"] + k["lean-to"]
+    if k["tower"]:
+        return "watchtower"
+    if k["fire"] or k["tent"]:
+        return "camp"
+    if k["ruin"]:
+        return "ruin"
+    if (any("BARN" in n for n in names) or (buildings and any(_FARM.search(n) for n in names))
+            or sum(bool(_FARMHOUSE.search(n)) for n in names) >= 2):
+        return "farmstead"
+    if buildings:
+        return "hut"
+    if st and all(m[4] == "stone" and "MILESTONE" not in m[3].upper() for m in st):
+        return "shrine"
+    return "other"
+
+
+def kind_counts(eq_path: Path, zones=PLAINS) -> Counter:
+    """Stock Sites per :func:`site_kind` over ``zones``, at the survey's own linkage."""
+    out: Counter = Counter()
+    for zone in zones:
+        out.update(site_kind(s) for s in cluster(placed(eq_path, zone)))
+    return out
+
+
+#: The band's half-width in standard errors: 95 % family-wise over the six kinds (Bonferroni,
+#: two-sided 0.05 / 6 per kind).
+KIND_Z = 2.64
+
+
+def share_band(counts, kind: str, n_built: int, z: float) -> tuple:
+    """The band a built share of ``kind`` must sit in to agree with the stock ``counts``
+    (``"other"`` left out): the stock share +- ``z`` standard errors of the difference of two
+    shares, the stock sample's and ``n_built`` Sites', Agresti-Caffo adjusted (one Site of
+    the kind and one not added to each sample, so a kind stock never shows still gets a
+    band), clipped to [0, 1]."""
+    n = sum(v for k, v in counts.items() if k != "other")
+    p = (counts.get(kind, 0) + 1) / (n + 2)
+    se = math.sqrt(p * (1 - p) * (1 / (n + 2) + 1 / (n_built + 2)))
+    return max(0.0, p - z * se), min(1.0, p + z * se)
+
+
 @dataclass
 class Ground:
     """The walked ground: standable faces of the main network, plus every up face."""
@@ -545,6 +612,23 @@ def plot(zone: str, ground: Ground, kinds: dict, objs, sites, out: Path) -> None
     plt.close(fig)
 
 
+def print_kinds(eq_path: Path, n_built: int = 76, z: float = KIND_Z) -> int:
+    """Each plains zone's Sites by kind, then the pooled shares and :func:`share_band`'s band
+    for ``n_built`` built Sites."""
+    total: Counter = Counter()
+    for zone in PLAINS:
+        c = kind_counts(eq_path, (zone,))
+        total.update(c)
+        print(f"{zone:12} " + ", ".join(f"{k} {c[k]}" for k in SITE_KINDS + ("other",) if c[k]))
+    n = sum(v for k, v in total.items() if k != "other")
+    print(f"\nplains, {n} Sites sorted ({total['other']} other left out); band for {n_built} "
+          f"built Sites at z {z}:")
+    for k in SITE_KINDS:
+        lo, hi = share_band(total, k, n_built, z)
+        print(f"  {k:10} {total[k]:3d} {total[k] / n:6.1%}   band {lo:6.1%} - {hi:6.1%}")
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--eq-path", required=True, type=Path)
@@ -552,7 +636,12 @@ def main(argv=None) -> int:
     ap.add_argument("--gap", type=float, default=GAP)
     ap.add_argument("--plots", type=Path)
     ap.add_argument("--cache", type=Path, default=ROOT / "output" / "site_survey" / "cache")
+    ap.add_argument("--kinds", action="store_true",
+                    help="only sort each plains zone's Sites into our kinds (step 60) and print "
+                         "the pooled shares with their bands")
     args = ap.parse_args(argv)
+    if args.kinds:
+        return print_kinds(args.eq_path)
     agent = AgentModel()
     zones = [z for z in args.zones.split(",") if z]
 

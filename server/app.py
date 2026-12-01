@@ -1417,9 +1417,10 @@ def _set_in_request(body: dict, key: str, value: Any) -> None:
 def _edited_request(saved: dict, result) -> dict:
     """The request an edit's version saves: the parent's, with what the edit changed that a
     request can say (the decor seed, the room decor seeds, the decor level), and its purposes,
-    locks and resizes added to the parent's ``edits`` (``generators.edits.lasting_ops``) for a
+    locks, regions and resizes added to the parent's ``edits`` (``generators.edits.lasting_ops``) for a
     build that plans it again to replay (S-50-Req-1). A ``regenerate`` is the parent's request
-    at the new seed, its stage seeds left to follow it and no ``edits``: a new zone."""
+    at the new seed, its stage seeds left to follow it and no ``edits``: a new zone. A replan
+    (``set_verticality``) sets its plan fields (``result.plan``) and keeps the parent's seeds."""
     from generators.edits import lasting_ops
     body = dict(saved)
     doc = result.doc
@@ -1433,6 +1434,9 @@ def _edited_request(saved: dict, result) -> dict:
     kept = list(body.get("edits") or ()) + lasting_ops(result.applied)
     if kept:
         body["edits"] = kept
+    for key, value in result.plan.items():
+        # A replan (``set_verticality``, S-61-Req-1): the plan field set, the seeds kept.
+        _set_in_request(body, key, value)
     if "decor_seed" in result.changed:
         body["decor_seed"] = doc.get("decor_seed")
     if "decor_seed" in result.changed or "room_decor_seeds" in result.changed:
@@ -1460,8 +1464,10 @@ def _build_edit(zone: str, n: int, parent_n: int, parent_dir: Path, saved: dict,
         return _generate(gen_req, zone, n, saved=body, version_meta=info.model_dump(),
                          raise_failed=True, **how)
 
-    if result.seed is not None:
-        # A ``regenerate``: planned again at the edit's seed, measured as an edit (A4).
+    if result.seed is not None or result.plan:
+        # A ``regenerate``: planned again at the edit's seed; a ``set_verticality``: planned
+        # again at the parent's seeds with the new plan, its kept edits replayed (S-61-Req-1).
+        # Either is measured as an edit (A4).
         return build(quality_reason=REASON_EDIT), info
     if result.how == "partial":
         try:
@@ -1544,7 +1550,8 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
                             help=None if rejected else HELP)
 
     base = req.seed if req.seed is not None else random.SystemRandom().randint(SEED_MIN, SEED_MAX)
-    result = apply_edits(spec_doc, ops, base, parent_n)
+    plan = saved.get("plan") if isinstance(saved.get("plan"), dict) else None
+    result = apply_edits(spec_doc, ops, base, parent_n, plan)
     if result.how is None:
         return EditResponse(**out, notes=notes + result.notes,
                             rejected=rejected + [{"op": r["op"], "reason": r["reason"]}
@@ -1557,7 +1564,7 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
         for k in range(EDIT_CANDIDATES):
             if k:
                 # The next seed; an edit that draws nothing builds exactly one candidate.
-                nxt = apply_edits(spec_doc, ops, (base + k) % (SEED_MAX + 1), parent_n)
+                nxt = apply_edits(spec_doc, ops, (base + k) % (SEED_MAX + 1), parent_n, plan)
                 if nxt.applied == result.applied:
                     break
                 result = nxt
@@ -1699,81 +1706,8 @@ def _room_build(zone: str, version: str, build_dir: Path):
     return hit[1]
 
 
-#: How tall the room view draws a Site's Structures (``scripts/stage.py`` draws them so).
-SITE_STRUCTURE_HEIGHT = 12.0
-SITE_STRUCTURE_RGB = (150, 90, 50)
-
-
-def _room_record(build_dir: Path, zone: str, room_id: str) -> dict:
-    """The build sidecar's record of one room, corridor or Site (``site<n>``, the n-th of its
-    ``sites`` block): its kept ``props`` and its ``decor_drops``. ``{}`` when it has none."""
-    from generators.decor.room_view import _file
-    side = _read_json(_file(build_dir, zone, ".zone.json")) or {}
-    for rec in list(side.get("rooms") or ()) + list(side.get("corridors") or ()):
-        if isinstance(rec, dict) and rec.get("id") == room_id:
-            return rec
-    block = side.get("sites")
-    sites = (block.get("sites") or []) if isinstance(block, dict) else []
-    m = re.fullmatch(r"site([0-9]+)", room_id)
-    if m and int(m.group(1)) < len(sites) and isinstance(sites[int(m.group(1))], dict):
-        return sites[int(m.group(1))]
-    return {}
-
-
-def _built_cuts(props: list, record: dict) -> list[tuple[int, dict]]:
-    """The room view's ``props`` the build left out for cutting floor, as (index, the build's
-    drop): for each of the record's cut drops (``builder.CUT_FLOOR``), the last Prop from its
-    line (step, line, model, POI) that isn't one the build kept (same model, origin within
-    0.01 u). A drop no such Prop matches (the rules changed since the build) leaves none out."""
-    from generators.builder import CUT_FLOOR
-    kept = record.get("props") or []
-
-    def is_kept(p) -> bool:
-        return any(p["key"] == q.get("key") and all(abs(p[k] - q.get(k, 1e9)) <= 0.01 for k in "xyz")
-                   for q in kept)
-    out: list[tuple[int, dict]] = []
-    for drop in record.get("decor_drops") or ():
-        if not isinstance(drop, dict) or not str(drop.get("reason", "")).startswith(CUT_FLOOR):
-            continue
-        taken = {i for i, _d in out}
-        hits = [i for i, p in enumerate(props) if i not in taken and not is_kept(p)
-                and (p["step"], p["line"], p["key"], p.get("poi"))
-                == (drop.get("step"), drop.get("line"), drop.get("what"), drop.get("poi"))]
-        if hits:
-            out.append((hits[-1], drop))
-    return out
-
-
-def _redrawn(ctx, report: dict, cut: list[tuple[int, dict]], eq_path) -> tuple[bytes, dict]:
-    """The room view's GLB and report again with the Props ``cut`` (``_built_cuts``) left out,
-    each a drop with the build's reason, and a Site's Structures drawn as columns of their
-    plan (``SITE_STRUCTURE_HEIGHT`` tall). The nodes are ``decorate_room``'s: ``room``, then
-    each Prop as ``prop_<n>``, ``n`` its index in the report; a Site adds ``structures``."""
-    from generators.decor.placement import Prop
-    from generators.decor.room_view import _merge, _prism, glb_bytes, meshes_for, prop_part, room_parts
-    import numpy as np
-
-    gone = {i for i, _d in cut}
-    props = [p for i, p in enumerate(report["props"]) if i not in gone]
-    drops = list(report["drops"]) + [dict(d) for _i, d in cut]
-    parts = {"room": room_parts(ctx)}
-    if ctx.source == "site":
-        cols = []
-        for f in ctx.features:
-            plan = np.asarray(f.get("plan") or [], float)
-            if len(plan) >= 3:
-                z = float(f.get("z") or 0.0)
-                cols.append(_prism(plan, z, z + SITE_STRUCTURE_HEIGHT, SITE_STRUCTURE_RGB))
-        parts["structures"] = _merge(cols)
-    meshes = meshes_for(eq_path)
-    for n, p in enumerate(props):
-        parts[f"prop_{n}"] = prop_part(Prop(**p), meshes)[0]
-    pois = [dict(poi, dressing=[p["key"] for p in props if p.get("poi") == poi["index"]],
-                 props=[i for i, p in enumerate(props) if p.get("poi") == poi["index"]],
-                 dropped=[d["reason"] for d in drops if d.get("poi") == poi["index"]])
-            for poi in report["pois"]]
-    return glb_bytes(parts), {**report, "props": props, "drops": drops, "pois": pois,
-                              **({"cut": len(cut)} if cut else {})}
+#: How tall the room view draws a Site's Structures (``room_view.SITE_STRUCTURE_HEIGHT``).
+from generators.decor.room_view import SITE_STRUCTURE_HEIGHT  # noqa: E402,F401
 
 
 @app.post("/api/room_decor")
@@ -1785,8 +1719,8 @@ def room_decor(req: RoomDecorRequest):
     route. Every id is a safe path segment inside the output root (400 otherwise); an unknown
     build or room is a 404; a rule file that fails its check is a 400 listing the failures."""
     from ai import schema
-    from generators.decor.room_view import NoRoom, decorate_room
-    from generators.decor.rules import CONTROLS, layers_for
+    from generators.decor.room_view import NoRoom, view_room
+    from generators.decor.rules import CONTROLS
     from generators.topology.ruleset import RuleSetError
     from core.paths import OutsideOutputError
 
@@ -1817,38 +1751,19 @@ def room_decor(req: RoomDecorRequest):
         raise HTTPException(404, f"no build {zone}/{version}")
     build = _room_build(zone, version, build_dir)
 
-    control = req.control or build.control
-    eq_path = _room_eq_path()
+    # The room as the build dressed it, or drawn anew (a reroll, another Decor level or layers)
+    # with the build's floor-cut check (S-57-Req-1, S-59-Req-2): ``room_view.view_room``, the
+    # one redraw ``scripts/decor_room.py`` uses too.
     try:
-        layers = build.layers if extra is None else layers_for(build.theme, build.race, extra, rules_dir)
-        # Each District dresses from its own layers, as the build did; asked-for layers go on
-        # every District's theme, as a build asking for them would take them (S-57-Req-1).
-        districts = build.districts if extra is None else [
-            dict(d, layers=list(layers_for(d.get("theme") or "", build.race, extra, rules_dir)))
-            for d in build.districts]
-        # The zone's decor seed draws the room's bare decision, as the build drew it; a
-        # ``decor_seed`` here is the room's own (a reroll), and "As built" (none) takes the
-        # room's own seed from the build when it has one (partial-rebuild Req 3.2, 3.4).
-        glb, report = decorate_room(build.contexts, req.room, seed=build.seed, control=control,
-                                    layers=layers, eq_path=eq_path, mesh=build.mesh,
-                                    rules_dir=rules_dir, room_seed=req.decor_seed,
-                                    room_seeds=build.room_seeds, districts=districts)
+        glb, report = view_room(build, req.room, eq_path=_room_eq_path(), control=req.control,
+                                extra_layers=extra, room_seed=req.decor_seed,
+                                rules_dir=rules_dir)
     except NoRoom:
         raise HTTPException(404, f"build {zone}/{version} has no room {req.room!r}; it has "
                                  + ", ".join(c.id for c in build.contexts))
     except RuleSetError as exc:
         raise HTTPException(400, {"message": "the decor rules fail their check",
                                   "errors": [str(e) for e in exc.errors]})
-    # As built (the build's seed, Decor level and layers), the room leaves out the Props the
-    # build left out for cutting floor (``builder.drop_cutting_props``, its sidecar's record);
-    # a Site's Structures are drawn standing (S-57-Req-1).
-    as_built = (req.decor_seed is None and control == build.control
-                and tuple(layers) == tuple(build.layers))
-    record = _room_record(build_dir, zone, req.room)
-    cut = _built_cuts(report["props"], record) if as_built and eq_path is not None else []
-    ctx = next(c for c in build.contexts if c.id == req.room)
-    if cut or ctx.source == "site":
-        glb, report = _redrawn(ctx, report, cut, eq_path)
 
     fname = f"room_{req.room}_{hashlib.sha1(glb).hexdigest()[:10]}.glb"
     target = root.write_bytes(f"{zone}/{version}/{fname}", glb)

@@ -61,10 +61,14 @@ or after others in one process.
 
 ## Performance (what costs what)
 
+- Every reader of a parsed TER reads `TerFile.column`. With decor off, writing the map files is about a tenth
+  of a dungeon's generate and under a quarter of a wilderness's; the map writer reuses the bowl report's walk
+  surface ([step 56](slices/S-56-generate-speed/tasks.md)).
 - A decor build's cut check judges the floor and Props as the gate reads them, and the gate reuses that
   floor and Prop verdict when the bytes and Placed list match, so a room-graph decor build works out
   its walkable floor once ([step 49](slices/S-49-decor-cost/tasks.md)); an outdoor dungeon's Placed
-  list also holds vegetation and Sites, so its gate checks the Props again ([P-9-25](OPEN.md#p-9-25)).
+  list also holds vegetation and Sites; `check_room_props` keeps its verdict per walk surface and reads only
+  the Props in the room graph, so that gate reuses it too ([step 56](slices/S-56-generate-speed/tasks.md)).
 - A parsed TER keeps its vertex and polygon blocks as numpy record arrays; its `vertices` and
   `polygons` build Python objects only when read, and array readers (`TerFile.column`, the walk
   gate's `build_walk_surface`) never build them ([step 52](slices/S-52-tidy/tasks.md)).

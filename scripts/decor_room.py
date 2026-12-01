@@ -16,12 +16,13 @@ Props are the client's own models, read from the install (``EQ_PATH``, or ``--eq
 Category, and the script says so. A recording has no built wall mesh, so wall Props stand where
 placement put them.
 
-A build's rooms file (its sidecar ``<name>.zone.json`` beside it) is dressed as the build dressed
-it (S-57-Req-1): its Decor level, decor seed and layers, each District's own layers, the room's
-own decor seed and wall Props flush on the built walls (its ``.eqg``). As built, a Prop the build
-left out for cutting floor is left out (the build's cut check, run through ``scripts/stage.py``
-on the ``.spec.json`` and ``.eqg`` beside it). ``--decor-seed`` then rerolls the room alone, as
-the Server's room view does.
+A build's rooms file (its sidecar ``<name>.zone.json`` beside it) is drawn by the Server's room
+view's own redraw (``room_view.view_room``; S-57-Req-1, S-59-Req-2): dressed as the build dressed
+it (its Decor level, decor seed and layers, each District's own layers, the room's own decor seed,
+wall Props flush on the built walls of its ``.eqg``). As built, a Prop the build left out for
+cutting floor is left out (its sidecar's drops); ``--decor-seed`` rerolls the room alone, and any
+draw other than as built runs the build's floor-cut check (on the ``.spec.json`` and ``.eqg``
+beside it), so a Prop that cuts floor off drops as a build would drop it.
 
 Usage::
 
@@ -43,15 +44,14 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-for _p in (ROOT, ROOT / "scripts"):        # scripts: stage.py, for a build's cut check
-    if str(_p) not in sys.path:
-        sys.path.insert(0, str(_p))
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from generators.decor.catalogue import load as load_catalogue  # noqa: E402
 from ai import schema  # noqa: E402
 from generators.decor.rules import CONTROLS, DEFAULT_CONTROL, layers_for  # noqa: E402
 from generators.decor.room_view import (  # noqa: E402,F401 - Meshes, prop_parts, room_parts: scripts/stage.py's
-    Meshes, any_use, decorate_room, eq_path_of, prop_parts, room_parts, write_glb, zone_theme_race)
+    Meshes, any_use, decorate_room, eq_path_of, prop_parts, room_parts, view_room, write_glb, zone_theme_race)
 from generators.room_context import load  # noqa: E402
 
 
@@ -62,60 +62,7 @@ def _build_beside(path: Path):
     stem = path.name.removesuffix(".rooms.json") if path.name.endswith(".rooms.json") else path.stem
     if not _file(path.parent, stem, ".zone.json").is_file():
         return None
-    build = load_build(path.parent, stem)
-    side = json.loads(_file(path.parent, stem, ".zone.json").read_text(encoding="utf-8"))
-    build.cut = int((side.get("decor") or {}).get("cut") or 0)      # Props it left out for cutting floor
-    return build
-
-
-def _built_room(path: Path, build, rooms, ctx, args, eq, cat):
-    """One room of a build as the build dressed it (S-57-Req-1): the build's Decor level, zone
-    seed, layers, each District's layers, the room's own decor seed and the built walls; then,
-    as built (no --control, --decor-seed, --layer or --any-use of its own), the build's cut
-    check (``scripts/stage.py`` ``decor_stage`` over the whole zone, ``builder.drop_cutting_props``)
-    when the build left any Prop out for cutting floor. ``--decor-seed`` is the room's own seed
-    (a reroll), as in the Server's room view; ``--layer`` goes on every District's theme."""
-    from generators.builder import CUT_FLOOR
-    from generators.decor.room_view import glb_bytes, meshes_for, prop_part
-    from generators.room_context import _Mesh
-
-    control = args.control or build.control
-    extra = tuple(args.layer)
-    rdir = schema.RULES_DECOR_DIR
-    layers = build.layers if not extra else layers_for(build.theme, build.race, extra, rdir)
-    districts = build.districts if not extra else [
-        dict(d, layers=list(layers_for(d.get("theme") or "", build.race, extra, rdir))) for d in build.districts]
-    glb, report = decorate_room(rooms, ctx.id, seed=build.seed, control=control, layers=layers, eq_path=eq,
-                                mesh=build.mesh if eq is not None else None, catalogue=cat,
-                                preview_any_use=args.any_use, room_seed=args.decor_seed,
-                                room_seeds=build.room_seeds, districts=districts)
-    as_built = (args.decor_seed is None and control == build.control and not extra and not args.any_use
-                and eq is not None)
-    if not (as_built and build.cut):
-        return glb, report
-    import stage
-    spec, built = stage.built_spec(path), stage.built_ter(path)
-    if spec is None or built is None:
-        report["notes"].append("no spec or TER beside the rooms file: the build's cut check not run")
-        return glb, report
-    ter, data = built
-    meshes = meshes_for(eq)
-    _c, _s, done = stage.decor_stage(build.recipe, rooms, control, None, build.districts, meshes.importer,
-                                     _Mesh(ter), spec, ter, data)
-    _ctx, d, problems = next(x for x in done if x[0].id == ctx.id)
-    props = [p.to_dict() for p in d.props]
-    if props == report["props"]:
-        return glb, report
-    drops = [x.to_dict() for x in d.drops]
-    parts = {"room": room_parts(ctx)}
-    for n, p in enumerate(d.props):
-        parts[f"prop_{n}"] = prop_part(p, meshes)[0]
-    pois = [dict(poi, dressing=[p.key for p in d.props if p.poi == poi["index"]],
-                 props=[i for i, p in enumerate(d.props) if p.poi == poi["index"]],
-                 dropped=[x["reason"] for x in drops if x["poi"] == poi["index"]]) for poi in report["pois"]]
-    cut = sum(x["reason"].startswith(CUT_FLOOR) for x in drops)
-    return glb_bytes(parts), {**report, "props": props, "drops": drops, "pois": pois, "check": list(problems),
-                              "cut": cut}
+    return load_build(path.parent, stem)
 
 
 def main(argv=None) -> int:
@@ -152,7 +99,9 @@ def main(argv=None) -> int:
         glb, report = decorate_room(rooms, room, seed=args.decor_seed, control=args.control or DEFAULT_CONTROL,
                                     layers=layers, eq_path=eq, catalogue=cat, preview_any_use=args.any_use)
     else:
-        glb, report = _built_room(path, build, rooms, ctx, args, eq, cat)
+        glb, report = view_room(build, room, eq_path=eq, control=args.control,
+                                extra_layers=tuple(args.layer) if args.layer else None,
+                                room_seed=args.decor_seed, catalogue=cat, preview_any_use=args.any_use)
     out = Path(args.out)
     stem = f"{path.stem.removesuffix('.rooms')}_{room}"
     out.mkdir(parents=True, exist_ok=True)

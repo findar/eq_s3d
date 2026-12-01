@@ -165,8 +165,7 @@ class Ground:
 def ter_heights(ter: TerFile, shape: Tuple[int, int]) -> np.ndarray:
     """The TER's grid vertex heights (the first nx*ny vertices, row-major i, j)."""
     nx, ny = shape
-    z = np.fromiter((v.z for v in ter.vertices[:nx * ny]), dtype=np.float64, count=nx * ny)
-    return z.reshape(nx, ny)
+    return ter.column("z", nx * ny).reshape(nx, ny)
 
 
 def eligible_quads(heights: np.ndarray, node_type: np.ndarray, rim_seal: np.ndarray,

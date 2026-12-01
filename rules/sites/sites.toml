@@ -137,7 +137,10 @@ arrangement = "cluster"
 structures = [
     { kind = "hut", face = "any" },
     { kind = "barn", face = "any" },                       # BARN1 x4 to RHOUSE1 x3: one a farm
-    { kind = "fence", count = [3, 4], at = "row", side = "open" },        # the corral (CORRALL 46x43)
+    { kind = "fence", count = [3, 3], at = "row", side = "open" },        # the corral (CORRALL 46x43)
+# Three fences, not three or four (step 60): stock counts its corral as ONE object, so a farm
+# reads 2-4 Structures there; once farms were a third of the Sites, a fourth fence put the
+# zones' Structures-per-Site p90 at 6, over stock's 1.8-5.6 (test_site_bands).
 ]
 ground = { radius = 90, slope_deg = 5, margin = 10 }     # house, barn, corral 60-150 apart
 likes = { low_ground = 3 }
