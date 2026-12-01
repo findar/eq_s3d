@@ -82,14 +82,15 @@ OPS: Dict[str, Dict[str, Param]] = {
     "add_lock": {"target": _room()},
     "remove_lock": {"target": _room(False)},
     "reroll_room": {"target": _room()},
-    "set_topology": {"shape": Param("choice", choices=TOPOLOGY)},
+    "set_topology": {"shape": Param("choice", False, choices=TOPOLOGY),
+                     "delta": Param("int", False, -1, 1)},
     "regenerate": {"seed": Param("int", False, 0, SEED_MAX)},
     "reroll_decor": {},
     "set_decor_level": {"level": Param("choice", choices=tuple(VALID_DECOR))},
 }
 
 #: Ops that need one of several optional parameters.
-_ONE_OF = {"set_verticality": ("level", "delta")}
+_ONE_OF = {"set_verticality": ("level", "delta"), "set_topology": ("shape", "delta")}
 
 #: Shown when an edit gives no ops (umbrella 18.4).
 HELP = ("Try: \"make the boss room bigger\", \"lock the way into the crypt\", "
@@ -290,7 +291,8 @@ def validate_op(op: Any, spec_doc: Mapping[str, Any]) -> Tuple[Optional[Dict[str
     need = _ONE_OF.get(name)
     if need and not any(k in out for k in need):
         return None, f"{name}: needs one of {', '.join(need)}", "schema"
-    if name == "set_verticality" and out.get("delta") == 0 and "level" not in out:
+    if (name in _ONE_OF and out.get("delta") == 0
+            and not any(k in out for k in _ONE_OF[name] if k != "delta")):
         return None, f"{name}: delta must be -1 or 1", "schema"
     return out, "", ""
 
@@ -582,10 +584,16 @@ def _verticality(c, spec_doc, last):
 
 def _topology(c, spec_doc, last):
     t = c.text
+    if re.search(r"\b(?:linear|one path|single path|straight line|no branches|no loops|"
+                 r"without (?:any )?loops)\b", t):
+        return {"op": "set_topology", "shape": "linear"}
+    # "fewer loops" steps one back (looped -> as drawn -> linear); it names loops, so it
+    # must not read as "more loops" below.
+    if re.search(r"\b(?:fewer|less|reduce|cut down|cut back|take out some|drop some)"
+                 r"(?: \w+){0,2}? (?:loops?|loopy|cycles?|circuits?)\b", t):
+        return {"op": "set_topology", "delta": -1}
     if re.search(r"\b(?:more loops|loops?|loopy|looped|interconnected|circular|circuit)\b", t):
         return {"op": "set_topology", "shape": "looped"}
-    if re.search(r"\b(?:linear|one path|single path|straight line|no branches)\b", t):
-        return {"op": "set_topology", "shape": "linear"}
     if re.search(r"\b(?:branch\w*|more side rooms|forks?)\b", t):
         return {"op": "set_topology", "shape": "branching"}
     return None

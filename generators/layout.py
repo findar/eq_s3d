@@ -24,7 +24,7 @@ import math
 import random
 from functools import partial
 from pathlib import Path
-from typing import Dict, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
+from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Set, Tuple, Union
 
 from .zone_spec import (
     ZoneSpec, RoomSpec, CorridorSpec, LightSpec, RegionSpec, MaterialSpec,
@@ -709,6 +709,185 @@ ENTRANCE_ASPECT = 1.5
 
 
 # ---------------------------------------------------------------------------
+# Topology: the loop control (step 73, S-73-Req-1)
+# ---------------------------------------------------------------------------
+
+#: A looped zone's cycle rank per room: warren's, the shipped set with the most loops
+#: (0.23 against classic_eq's 0.13; ``rules/topology/warren.toml``'s header).
+LOOPED_RANK = 0.23
+#: A loop the control adds closes a ring of 3 to 5 rooms (the grammar's rings are 4 or 5,
+#: ``topology.rewrite``'s ``LOOP_MAX``; the classic engine's Delaunay loops are often
+#: triangles): the two rooms are 2 to 4 hops apart.
+LOOP_HOPS = (2, 3, 4)
+#: A new loop's corridor is no longer than this times the graph's longest edge, centre to
+#: centre (rooms a few hops apart sit a little farther apart than neighbours do).
+LOOP_REACH = 1.25
+#: A looped zone is drawn with this many times the loops it asks for, each in turn until
+#: one ends with more loops than the zone drawn as it was (``LayoutGenerator._looped``): the
+#: conflict pass drops a loop whose corridor would clash, so spares stand in, and those left
+#: over are trimmed after it (``trim_topology``).
+LOOP_SPARES = ((1, LOOP_REACH), (2, LOOP_REACH), (4, 1.5), (4, 2.0))
+#: No room takes a loop past this many corridors (the grammar's degree cap).
+LOOP_DEGREE = 4
+
+
+def cycle_rank(n: int, edges: Sequence[Sequence[int]]) -> int:
+    """The number of independent loops in a graph of ``n`` rooms: edges less rooms plus
+    connected parts (a tree has none)."""
+    parent = list(range(n))
+
+    def find(i: int) -> int:
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    parts = n
+    pairs = set()
+    for e in edges:
+        a, b = int(e[0]), int(e[1])
+        if a == b or frozenset((a, b)) in pairs:
+            continue
+        pairs.add(frozenset((a, b)))
+        ra, rb = find(a), find(b)
+        if ra != rb:
+            parent[ra] = rb
+            parts -= 1
+    return len(pairs) - n + parts
+
+
+def spec_cycle_rank(spec: Any) -> int:
+    """The loops of a built zone's room graph: its corridors joining two rooms
+    (``ZoneSpec`` or its dict)."""
+    def get(x, key):
+        return x.get(key) if isinstance(x, Mapping) else getattr(x, key, None)
+    rooms = get(spec, "rooms") or ()
+    index = {get(r, "id"): i for i, r in enumerate(rooms)}
+    edges = []
+    for c in get(spec, "corridors") or ():
+        a, b = index.get(get(c, "from_room")), index.get(get(c, "to_room"))
+        if a is not None and b is not None and a != b:
+            edges.append((a, b))
+    return cycle_rank(len(rooms), edges)
+
+
+def _hops(n: int, edges: Sequence[Sequence[int]], start: int) -> List[Optional[int]]:
+    adj: Dict[int, List[int]] = {}
+    for e in edges:
+        adj.setdefault(e[0], []).append(e[1])
+        adj.setdefault(e[1], []).append(e[0])
+    dist: List[Optional[int]] = [None] * n
+    dist[start] = 0
+    todo = [start]
+    for u in todo:
+        for v in adj.get(u, ()):
+            if dist[v] is None:
+                dist[v] = dist[u] + 1
+                todo.append(v)
+    return dist
+
+
+def looped_target(n: int, rank: int) -> int:
+    """The cycle rank a ``looped`` zone of ``n`` rooms whose engine drew ``rank`` loops aims
+    for: ``LOOPED_RANK`` a room, and at least one more than it had."""
+    return max(rank + 1, math.ceil(LOOPED_RANK * n))
+
+
+def shape_topology(topology: str, rooms: Sequence[RoomSpec], edges: Sequence[tuple],
+                   levels: Optional[Sequence[int]] = None,
+                   keep: Sequence[Tuple[int, int]] = (), spare: int = 1,
+                   reach: float = LOOP_REACH) -> List[tuple]:
+    """The engine's room graph (``edges``: ``(i, j[, relation])`` room index pairs) shaped to
+    a plan's ``topology``, before Job B reads it. ``linear``: a spanning tree, the edges in
+    ``keep`` (a placement's throats) first, then the rest in the engine's order; every loop
+    edge goes. ``looped``: new loop edges, each between two rooms ``LOOP_HOPS`` apart (a ring
+    of 3 to 5) on one Level, neither at ``LOOP_DEGREE`` corridors, no farther apart than
+    ``reach`` times the graph's longest edge, nearest first, up to ``spare`` times the
+    loops ``looped_target`` asks for: Job B's conflict pass drops a loop whose corridor would
+    clash, so the spares stand in, and ``trim_topology`` takes off any left over.
+    Anything else: ``edges`` as they are. No rng: the same rooms and graph give the same
+    result. The kept edges keep their order; new ones follow."""
+    edges = [tuple(e) for e in edges]
+    n = len(rooms)
+    if topology == "linear":
+        parent = list(range(n))
+
+        def find(i: int) -> int:
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        wanted = {frozenset(p) for p in keep}
+        order = ([k for k, e in enumerate(edges) if frozenset(e[:2]) in wanted]
+                 + [k for k, e in enumerate(edges) if frozenset(e[:2]) not in wanted])
+        tree = set()
+        for k in order:
+            ra, rb = find(edges[k][0]), find(edges[k][1])
+            if ra != rb:
+                parent[ra] = rb
+                tree.add(k)
+        return [e for k, e in enumerate(edges) if k in tree]
+    if topology != "looped" or n < 3:
+        return edges
+
+    def length(i: int, j: int) -> float:
+        return math.hypot(rooms[i].center_x - rooms[j].center_x,
+                          rooms[i].center_y - rooms[j].center_y)
+
+    reach = reach * max((length(e[0], e[1]) for e in edges), default=0.0)
+    rank = cycle_rank(n, edges)
+    want = rank + max(1, int(spare)) * (looped_target(n, rank) - rank)
+    out = list(edges)
+    while cycle_rank(n, out) < want:
+        degree = [0] * n
+        joined = set()
+        for e in out:
+            degree[e[0]] += 1
+            degree[e[1]] += 1
+            joined.add(frozenset(e[:2]))
+        best = None
+        for i in range(n):
+            if degree[i] >= LOOP_DEGREE:
+                continue
+            hops = _hops(n, out, i)
+            for j in range(i + 1, n):
+                if (degree[j] >= LOOP_DEGREE or frozenset((i, j)) in joined
+                        or hops[j] not in LOOP_HOPS
+                        or (levels is not None and levels[i] != levels[j])):
+                    continue
+                d = length(i, j)
+                if d <= reach + 1e-6 and (best is None or (d, i, j) < best):
+                    best = (d, i, j)
+        if best is None:
+            break
+        out.append((best[1], best[2]))
+    return out
+
+
+def trim_topology(topology: str, n: int, edges: List[Tuple[int, int]], target: int,
+                  added: Set[frozenset]) -> bool:
+    """Job B's graph (``edges``, changed in place) brought back to its topology once the
+    crossing and conflict passes are done: a ``linear`` zone loses any loop a split made
+    (``target`` 0), a ``looped`` one the spare loops ``shape_topology`` added (``added``)
+    past ``target``. Only a loop edge goes, the last first, so the rooms stay joined.
+    Returns whether any went."""
+    if topology not in ("linear", "looped"):
+        return False
+    gone = False
+    k = len(edges) - 1
+    while k >= 0 and cycle_rank(n, edges) > target:
+        e = edges[k]
+        if topology == "linear" or frozenset(e) in added:
+            rest = edges[:k] + edges[k + 1:]
+            if cycle_rank(n, rest) < cycle_rank(n, edges):
+                del edges[k]
+                gone = True
+        k -= 1
+    return gone
+
+
+# ---------------------------------------------------------------------------
 # Layout generator
 # ---------------------------------------------------------------------------
 
@@ -728,6 +907,11 @@ class LayoutGenerator:
     # (district races Req 4; set per pass), else None: every room and corridor is
     # then sized by the zone's race (``self.race``), as before.
     _room_race: Optional[Dict[str, str]] = None
+    # How the rooms join (a plan's ``topology``, step 73): "" or ``branching`` leaves the
+    # engine's graph as drawn; ``linear`` and ``looped`` shape it (``shape_topology``).
+    topology: str = ""
+    # A looped pass's spare loops and reach (one of ``LOOP_SPARES``; ``_looped`` sets it).
+    _loop_try: Tuple[int, float] = (1, LOOP_REACH)
 
     def __init__(self, zone_type: str = "dungeon", seed: Optional[int] = None,
                  engine: Union[LayoutEngine, str, None] = None,
@@ -986,12 +1170,13 @@ class LayoutGenerator:
                 dungeon_race, elemental_tint, room_type_overrides)
         if envelope is None:
             if not (districts and self.zone_type in DISTRICT_ZONE_TYPES):
-                return self._generate_once(room_count, *args)
+                return self._looped(lambda: self._generate_once(room_count, *args))
             plan = (list(district_plan or []), district_relationship or "")
             for attempt in range(DISTRICT_ATTEMPTS):
                 kept = len(self.warnings)
                 try:
-                    return self._generate_once(room_count, *args, districts=plan)
+                    return self._looped(
+                        lambda: self._generate_once(room_count, *args, districts=plan))
                 except DistrictSplitError:
                     del self.warnings[kept:]
                     if attempt == DISTRICT_ATTEMPTS - 1:
@@ -1017,6 +1202,41 @@ class LayoutGenerator:
         raise EnvelopeFitError(
             f"{floor} rooms do not fit the envelope after "
             f"{ENVELOPE_ATTEMPTS} attempts")
+
+    def _looped(self, run: Callable[[], ZoneSpec]) -> ZoneSpec:
+        """``run()`` (one layout pass), for a ``looped`` topology until it ends with more loops
+        than the same draw laid out as drawn (step 73): that draw first, then a looped pass
+        at each of ``LOOP_SPARES`` (spares, reach) in turn, the rng as it was before the first each time. The
+        first with more loops is the layout (so the generator's state is its own); none, and
+        the one with the most is laid out once more and warned of (``topology_unchanged``).
+        Any other topology: ``run()``, once."""
+        if self.topology != "looped":
+            return run()
+        state = self.rng.getstate()
+        kept = len(self.warnings)
+
+        def once(topology: str, how: Tuple[int, float]) -> Tuple[ZoneSpec, int]:
+            self.rng.setstate(state)
+            del self.warnings[kept:]
+            self.topology, self._loop_try = topology, how
+            try:
+                spec = run()
+            finally:
+                self.topology, self._loop_try = "looped", (1, LOOP_REACH)
+            return spec, spec_cycle_rank(spec)
+
+        _, drawn = once("", (1, LOOP_REACH))
+        best = None
+        for how in LOOP_SPARES:
+            spec, rank = once("looped", how)
+            if rank > drawn:
+                return spec
+            if best is None or rank > best[1]:
+                best = (how, rank)
+        spec, _ = once("looped", best[0])
+        self.warnings.append(f"topology_unchanged: no more loops fit these rooms "
+                             f"({drawn} as drawn)")
+        return spec
 
     def _widest_fit(self, top: float, count: int, args: tuple,
                     envelope: Envelope) -> ZoneSpec:
@@ -1102,6 +1322,24 @@ class LayoutGenerator:
             # whatever its walls (random placement task 3).
             ctx.jitter = True
         result = self.engine.generate(ctx, room_count, envelope)
+        # The plan's topology (step 73): the engine's graph shaped before anything reads it,
+        # so pacing, elevation and the corridors all see the shaped one; ``trim_topology``
+        # takes off what Job B's passes leave past the loops asked for.
+        loops_added: Set[frozenset] = set()
+        loops_target = 0
+        if self.topology in ("linear", "looped"):
+            before = {frozenset(e[:2]) for e in result.edges}
+            shaped = shape_topology(self.topology, result.rooms, result.edges, result.levels,
+                                    keep=result.throats, spare=self._loop_try[0],
+                                    reach=self._loop_try[1])
+            joined = {frozenset(e[:2]) for e in shaped}
+            loops_added = joined - before
+            if self.topology == "looped":
+                loops_target = looped_target(len(result.rooms),
+                                             cycle_rank(len(result.rooms), result.edges))
+            result = dataclasses.replace(
+                result, edges=shaped,
+                throats=[t for t in result.throats if frozenset(t) in joined])
         self._straight_doors = getattr(result, "jittered", False)
         self._bearing_doors = getattr(result, "bearing", False)
         rooms = result.rooms
@@ -1320,6 +1558,12 @@ class LayoutGenerator:
                     if not self._resolve_conflicts(rooms, edges):
                         break
                     relax()
+        # The plan's topology once more (step 73): a linear zone keeps no loop a split made,
+        # a looped one no spare loop past the ones asked for. Taking a loop edge away only
+        # loosens what the floors were fitted to, so they stand. An intrusion zone's breaches
+        # are loops it needs: a linear one keeps them.
+        if not (breach and self.topology == "linear"):
+            trim_topology(self.topology, len(rooms), edges, loops_target, loops_added)
 
         # Req 3.3: the splits and swaps above may have joined two Districts a
         # second time (an intrusion pair: more than its links); that Draw is
@@ -1355,6 +1599,8 @@ class LayoutGenerator:
             # The floor-to-floor height the floors were placed at (the
             # engine's, grown to hold the rooms as themed, plus the variation).
             self.layout_record["level_height"] = self._stack.level_height
+        if self.topology in ("linear", "looped") and self.layout_record is not None:
+            self.layout_record["topology"] = self.topology   # the graph was shaped (step 73)
 
         # Point every surface still on the bare default name at the shared
         # Material_Name (themed rooms already carry their own; Req 1.3).

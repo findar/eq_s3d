@@ -19,6 +19,8 @@ the notes, and how the next version is built.
                      at ``EditResult.seed``
     set_verticality  none: the parent's request planned again at its     full
                      seeds, with ``EditResult.plan``'s verticality
+    set_topology     none: the same, with ``EditResult.plan``'s           full
+                     topology (``layout.shape_topology``)
     resize ops       one room's box, its corridors' ends, the rooms'     full
                      walls and features (``generators.resize``)
 
@@ -39,7 +41,7 @@ from dataclasses import asdict, dataclass, field
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
-from ai.edits import VERTICALITY, validate_op
+from ai.edits import TOPOLOGY, VERTICALITY, validate_op
 from ai.schema import SEED_MAX
 from generators import layout as _layout
 from generators.rebuild import room_seeds_after
@@ -55,7 +57,7 @@ FULL = "full"
 RESIZE_OPS = ("widen_room", "narrow_room", "taller_room", "lower_room")
 
 #: Ops ``ai.edits`` recognises that no build applies yet (amendment A3).
-UNSUPPORTED = ("add_room", "remove_room", "set_topology")
+UNSUPPORTED = ("add_room", "remove_room")
 
 
 @dataclass
@@ -69,7 +71,8 @@ class EditResult:
     applied ops changed (the version block's ``changed``), in op order. ``applied``: the ops
     applied (validated, with any drawn seed filled in). ``rejected``: ``{op, reason}`` for each
     op that didn't apply. ``seed``: ``regenerate``'s new zone seed, else ``None``. ``plan``:
-    the plan fields a replan sets in the parent's request (``set_verticality``), else empty."""
+    the plan fields a replan sets in the parent's request (``set_verticality``,
+    ``set_topology``), else empty."""
     doc: Dict[str, Any]
     affected_rooms: List[str] = field(default_factory=list)
     affected_corridors: List[str] = field(default_factory=list)
@@ -100,7 +103,7 @@ class _Done:
     corridors: Sequence[str] = ()
     how: str = PARTIAL
     op: Optional[Dict[str, Any]] = None     # the op as applied, when it differs from the input
-    plan: Optional[Dict[str, Any]] = None   # plan fields a replan sets (set_verticality)
+    plan: Optional[Dict[str, Any]] = None   # plan fields a replan sets (verticality, topology)
 
 
 # ---------------------------------------------------------------------------
@@ -436,6 +439,50 @@ def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Ran
                  how=FULL, op={"op": "set_verticality", "level": level}, plan=fields)
 
 
+#: The zone types whose rooms a topology edit lays out again: an outdoor dungeon's layout
+#: runs under its hill (``outdoor_dungeon``), which doesn't take a topology yet.
+TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
+
+
+def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random,
+                  plan: Optional[Mapping[str, Any]] = None) -> _Done:
+    """The zone planned again from its request at its own seeds, its rooms joined another way
+    (S-73-Req-1): ``shape`` names ``linear`` (no loops), ``branching`` (the graph as the
+    engine draws it) or ``looped`` (more loops, ``layout.shape_topology``); ``delta`` steps
+    one along them ("more loops", "fewer loops"). As ``set_verticality``, the caller replans
+    (``EditResult.plan``) and the version's lasting edits replay on the new rooms. A zone with
+    no loop takes no fewer; the applied op names the shape."""
+    if not isinstance(plan, Mapping):
+        raise _Rejected("set_topology: this version has no saved plan to plan again")
+    kind = doc.get("zone_type")
+    if kind not in TOPOLOGY_ZONE_TYPES:
+        raise _Rejected(f"set_topology: {_a(str(kind or 'zone').replace('_', ' '))}'s rooms "
+                        f"can't be joined another way yet")
+    now = plan.get("topology") or "branching"
+    if now not in TOPOLOGY:
+        now = "branching"
+    loops = _layout.spec_cycle_rank(doc)
+    if op.get("shape") is not None:
+        shape = op["shape"]
+    else:
+        i = TOPOLOGY.index(now) + int(op["delta"])
+        if i < 0 or (int(op["delta"]) < 0 and loops == 0):
+            raise _Rejected("set_topology: the zone has no loops to take away")
+        if i >= len(TOPOLOGY):
+            raise _Rejected(f"set_topology: the zone is already {now}")
+        shape = TOPOLOGY[i]
+    if shape == now:
+        raise _Rejected(f"set_topology: the zone is already {shape}")
+    if shape == "linear" and loops == 0:
+        raise _Rejected("set_topology: the zone has no loops to take away")
+    words = {"linear": "no loops", "branching": "the loops as drawn", "looped": "more loops"}
+    return _Done(["topology"], f"topology {now} -> {shape} ({words[shape]}): the rooms "
+                               f"planned again",
+                 rooms=_all_room_ids(doc),
+                 corridors=[str(c.get("id")) for c in doc.get("corridors") or ()],
+                 how=FULL, op={"op": "set_topology", "shape": shape}, plan={"topology": shape})
+
+
 def _in_room(region: Mapping[str, Any], room: Mapping[str, Any]) -> bool:
     """Whether ``region``'s centre is inside ``room``'s box: its footprint, and from just under
     its floor (a flood's foot) to its ceiling, so a room stacked over another keeps its own."""
@@ -515,6 +562,7 @@ _APPLY: Dict[str, Callable[[Dict[str, Any], Mapping[str, Any], random.Random], _
     "add_region": _add_region,
     "remove_region": _remove_region,
     "set_verticality": _set_verticality,
+    "set_topology": _set_topology,
     **{name: _resize for name in RESIZE_OPS},
     **{name: _unsupported for name in UNSUPPORTED},
 }
@@ -556,9 +604,10 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
         work = copy.deepcopy(out)
         rng = random.Random(f"{seed}:{version}:{i}")
         try:
-            if good["op"] == "set_verticality":
+            if good["op"] in ("set_verticality", "set_topology"):
                 now = None if plan is None else {**plan, **result.plan}
-                done = _set_verticality(work, good, rng, now)
+                replan = _set_verticality if good["op"] == "set_verticality" else _set_topology
+                done = replan(work, good, rng, now)
             else:
                 done = _APPLY[good["op"]](work, good, rng)
         except _Rejected as exc:
