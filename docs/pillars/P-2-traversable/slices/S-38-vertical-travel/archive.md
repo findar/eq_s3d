@@ -33,6 +33,15 @@
 5. **Two doors on one wall keep a pier apart** (task 2, Owns widened by the lead: `generators/layout.py`
    `_clash_3d`). Corridors sharing a room ask `_doors_clash` for it, as the Bridge straightening did: two stairs'
    doors abutting on room_24's east wall (seed 1752055716) left an open seam.
+6. **A spiral only where every Switchback overlaps** (task 3). A planned stair turns round a newel
+   (`geometry._layout_spiral`) only when every Switchback stairwell overlaps rooms or the route's legs and the
+   spiral's square overlaps them less; it turns under once (about 300°), so no tread is over another and every
+   check that reads one floor per plan point reads a spiral as a Switchback.
+7. **A water column takes a stair's own volume** (task 5, Owns widened by the lead). A planned Switchback is
+   built as a flooded shaft (`generators/shafts.py`) in its stairwell, drawn at stock's share, 37/606 (stock's
+   flooded shafts joining floors over its stairs, task 1), from its own rng after gating, never on a drop, a Bridge,
+   a locked corridor, nor where it would be the only way to a climax or a room a lock needs. The gate judges it by
+   its swim (`traverse.pool_links`), not the stair walk; a build the draw leaves dry is byte-identical.
 
 ## Follow-ups
 
@@ -42,8 +51,16 @@
   such zones (task 1).
 - [P-5-40](../../../P-5-look-and-feel/OPEN.md#p-5-40): the water shafts found are not checked in 3D or in the client: the qcat and kedge ones that "join" nothing
   may be BSP-region quirks rather than shafts (task 1).
-- The Sidecar's connector record (`builder.py`) says `switchback` but not how many flights or landings (task 2).
+- [P-2-21](../../OPEN.md#p-2-21): the Sidecar's connector record (`builder.py`) says `switchback` but not how many flights or landings (task 2).
 - [P-2-17](../../OPEN.md#p-2-17): `generators/rebuild.py` `SHELLS.key` leaves the spec's regions out, so a kept shell could carry swims for water
   regions a later spec with the same TER no longer has (task 4; a partial rebuild keeps them, so it is latent).
 - [P-2-18](../../OPEN.md#p-2-18): `corridor_continuity` knows nothing of swims: if task 5 builds the water column as a corridor, its local flood
   will fail it (task 4).
+- The Sidecar's connector record and the map read a spiral or a water column as a `switchback` stair
+  (tasks 3 and 5).
+- A room edit that reroutes a shaft corridor keeps its `shaft_<id>` water region where it was; the layout sets
+  it once (task 5).
+- A water column's lower doorway is a vertical water face the player walks into: not looked at in 3D or the
+  client (task 5).
+- [P-7-53](../../../P-7-engaging/OPEN.md#p-7-53): `outdoor_dungeon.py`'s placement retry takes `math.floor` of an infinite reading and crashes outdoor dungeon,
+  dragon, 30 rooms, seeds 15 and 17 (moderate); on master too (found in task 3's sweep).

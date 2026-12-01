@@ -213,6 +213,11 @@ class CorridorSpec:
     # by the map, not inferred. Label only, never geometry; the JSON carries it only when set.
     drop_return: bool = False
 
+    # A water column (step 38 task 5): a planned stair built as a flooded shaft in its own
+    # stairwell, swum up or down (``generators.shafts``; its water is a ``RegionSpec`` the
+    # layout adds). False for every other corridor; the JSON carries it only when set.
+    shaft: bool = False
+
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
     def floor_z(self) -> float:
@@ -310,11 +315,11 @@ def _room_dict(room: RoomSpec) -> Dict[str, Any]:
 
 def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     """A corridor's JSON; ``side``, ``bridge``, ``rough``, ``wind``, ``path``, ``entry``,
-    ``transition``, ``threshold``, ``drop`` and ``drop_return`` only when set (step 6 corridors
+    ``transition``, ``threshold``, ``drop``, ``drop_return`` and ``shaft`` only when set (step 6 corridors
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return"):
+                "drop_return", "shaft"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):

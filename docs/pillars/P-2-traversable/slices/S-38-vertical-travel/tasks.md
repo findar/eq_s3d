@@ -18,7 +18,7 @@ lists it in `Depends`.
   - Owns: generators/geometry.py (`StairPlan`, `stair_plan`, `_layout_stair` and the flight builders), tests/test_geometry*.py, tests/test_stair*.py, goldens it changes; widened by the lead: generators/layout.py `_clash_3d`, tests/test_bridges.py, tests/test_decor_cut_drop.py and its fixture tests/fixtures/decor_cut_floor_spec.json
   - Reqs: 1, 4
 
-- [ ] 3. A spiral stair for a big climb
+- [x] 3. A spiral stair for a big climb
   - Card: [cards/03-spiral.md](cards/03-spiral.md)
   - Type: agent · Size: M · Depends: 2
   - Owns: generators/geometry.py (a spiral stair shape and its choice), tests/test_geometry*.py, tests/test_stair*.py
@@ -30,10 +30,10 @@ lists it in `Depends`.
   - Owns: analyzer/traverse.py (swim links through water volumes), tests/test_traverse*.py
   - Reqs: 3
 
-- [ ] 5. A water column between Levels
+- [x] 5. A water column between Levels
   - Card: [cards/05-water-column.md](cards/05-water-column.md)
   - Type: agent · Size: M · Depends: 3, 4
-  - Owns: generators/shafts.py (new), the one call site that places it (named in the first commit), tests/test_shafts.py
+  - Owns: generators/shafts.py (new), the one call site that places it (named in the first commit), tests/test_shafts.py; widened by the lead: generators/zone_spec.py `CorridorSpec.shaft`, generators/geometry.py `_add_planned_stair` (and the corridor call that reaches it), analyzer/traverse.py (the shaft skip only), generators/layout.py's stair choice (`_choose_shafts`, not `_layout_record`)
   - Reqs: 3, 4
 
 - [ ] 6. Gate, bands and time

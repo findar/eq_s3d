@@ -1376,6 +1376,10 @@ class LayoutGenerator:
         if locks > 0:
             self._apply_gating(spec, rooms, edges, entrance, n_locks=locks,
                                thresholds=threshold_ids)
+        # Some planned stairs are water columns (step 38 task 5): drawn last, from their own
+        # salted rng, so a draw that takes none leaves the build as it was.
+        if rooms:
+            self._choose_shafts(spec, rooms[entrance].id)
 
         return spec
 
@@ -4741,6 +4745,75 @@ class LayoutGenerator:
                 self.warnings.append(note)
             return None
         return blocked
+
+    def _choose_shafts(self, spec: ZoneSpec, entrance: str) -> List[str]:
+        """Build some planned stairs as water columns (step 38 task 5, S-38-Req-3): each
+        planned stair draws once from an rng salted off the zone seed (``:shafts``, so nothing
+        else draws differently) and is a shaft with chance ``shafts.SHAFT_SHARE`` (stock's
+        37 flooded shafts over its 606 stairs) where it can be one: a Switchback with its
+        stairwell (``shafts.shaft_fits``), no drop, no Bridge, no lock on it, and a shaft is
+        never the only way to a climax or to a room a lock needs (its key's room, the locked
+        corridor's two rooms), there and back, the drops walked one way. A shaft keeps its
+        stair's route and stairwell (every clash check reads them) and gets ``shaft`` and a
+        water region over its stairwell (``shafts.shaft_region``). Returns their ids."""
+        from collections import deque
+
+        from core.ter import SHADER_ALPHA
+        from . import shafts
+        from .semantics import FLOOD_COLOR, FLOOD_MATERIAL
+        by_id = {r.id: r for r in spec.rooms}
+        locked = {g.corridor_id for g in spec.gates}
+        needs = {r.id for r in spec.rooms if r.role == "climax"}
+        cors = {c.id: c for c in spec.corridors}
+        for g in spec.gates:
+            needs.add(g.key_room_id)
+            if g.corridor_id in cors:
+                needs.update((cors[g.corridor_id].from_room, cors[g.corridor_id].to_room))
+        needs.discard(entrance)
+
+        def ways(skip: set) -> bool:
+            """Is every needed room reachable from the entrance and back, past no ``skip``?"""
+            fwd: Dict[str, List[str]] = {}
+            back: Dict[str, List[str]] = {}
+            for c in spec.corridors:
+                if c.id in skip or c.from_room not in by_id or c.to_room not in by_id:
+                    continue
+                a, b = c.from_room, c.to_room
+                arc = drop_arc(corridor_drop(c), a, b, by_id[a].floor_z, by_id[b].floor_z)
+                pairs = [arc] if arc is not None else [(a, b), (b, a)]
+                for u, v in pairs:
+                    fwd.setdefault(u, []).append(v)
+                    back.setdefault(v, []).append(u)
+
+            def reach(adj):
+                seen, todo = {entrance}, deque([entrance])
+                while todo:
+                    for v in adj.get(todo.popleft(), ()):
+                        if v not in seen:
+                            seen.add(v)
+                            todo.append(v)
+                return seen
+            return needs <= reach(fwd) and needs <= reach(back)
+
+        rng = random.Random(f"{self.seed}:shafts")
+        picked: List[str] = []
+        for cor in spec.corridors:
+            if cor.steps != AUTO_STAIRS:
+                continue
+            if rng.random() >= shafts.SHAFT_SHARE:
+                continue
+            if corridor_drop(cor) > 0 or cor.bridge or cor.id in locked:
+                continue
+            lay = stair_layout(cor, by_id)
+            if not shafts.shaft_fits(lay) or not ways(set(picked) | {cor.id}):
+                continue
+            picked.append(cor.id)
+            cor.shaft = True
+            spec.regions.append(shafts.shaft_region(f"shaft_{cor.id}", lay))
+        if picked and FLOOD_MATERIAL not in spec.materials:
+            spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
+                              color=FLOOD_COLOR, description="still dark cave water surface")
+        return picked
 
     def _clash_3d(self, rooms: List[RoomSpec], ea: Tuple[int, int],
                   eb: Tuple[int, int]) -> bool:
