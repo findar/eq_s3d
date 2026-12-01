@@ -13,7 +13,9 @@
 import { districtLabel, type ZonePlan, type ZoneSidecar } from "./api";
 
 // How a grown zone's rooms lean: "From rules", or a number or an overlay on top.
-export const SCALE_CONTROLS = ["finish", "structure", "clutter", "overlay"];
+// Each control's id is its plan field's name.
+const SCALE_FIELDS = ["finish", "structure", "clutter", "overlay"] as const;
+export const SCALE_CONTROLS: readonly string[] = SCALE_FIELDS;
 
 // Mirrors the server's expand path: rooms and locks reach an outdoor dungeon's
 // layout, size only a dungeon's or city's; verticality a dungeon's (classic or
@@ -128,25 +130,17 @@ export function watchControlWrites(
 
 // ---- The plan readout ----
 
-// The plan as the server sends it: ZonePlan.to_dict, which carries more than
-// api.ts's ZonePlan names.
-type Plan = ZonePlan & {
-  layout?: string; rule_set?: string; walls?: string; features?: string;
-  [key: string]: unknown;
-};
-type Sidecar = ZoneSidecar & { layout?: { rule_set?: string } | null };
-
 /** The rule set a graph layout grew by: the plan's own (a description's words
  *  or the Rule set control), else the one the theme picked, which the build's
  *  layout report names ("" when it names none). */
-export function ruleSetLabel(plan: Plan, sidecar: Sidecar): string {
+export function ruleSetLabel(plan: ZonePlan, sidecar: ZoneSidecar): string {
   if (plan.rule_set) return plan.rule_set;
   const grown = sidecar.layout?.rule_set;
   return grown ? `${grown} (from theme)` : "from theme";
 }
 
 /** The plan readout's rows past mode, zone type and rooms: [label, value]. */
-export function planRows(plan: Plan, sidecar: Sidecar): [string, string][] {
+export function planRows(plan: ZonePlan, sidecar: ZoneSidecar): [string, string][] {
   const p = plan;
   // Size and verticality only where the zone type reads them.
   const rows: [string, string][] = [
@@ -162,7 +156,7 @@ export function planRows(plan: Plan, sidecar: Sidecar): [string, string][] {
       ? [["Rule set", ruleSetLabel(p, sidecar)] as [string, string]] : []),
     ...(p.walls ? [["Walls", p.walls] as [string, string]] : []),
     ...(p.features && p.layout === "graph" ? [["Features", p.features] as [string, string]] : []),
-    ...SCALE_CONTROLS.flatMap((id) => p[id] != null && p[id] !== ""
+    ...SCALE_FIELDS.flatMap((id) => p[id] != null && p[id] !== ""
       ? [[id[0].toUpperCase() + id.slice(1), String(p[id])] as [string, string]] : []),
   ];
   if (usesControl(p.zone_type, "edges") && p.sites) {

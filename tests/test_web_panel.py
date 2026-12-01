@@ -6,8 +6,10 @@ The page fixes of step 63 (S-63-Req-1 to S-63-Req-3), run under node: ``web/src/
 
 - A Controls value a script sets with no event shows on the panel at once (``watchControlWrites``
   calling the readout sync), before any Generate.
-- WASD with the Hall length slider focused, or any other control, never moves the camera.
+- WASD with the Hall length slider focused, or any other control, never moves the camera; nor
+  with a header button focused (step 70, S-70-Req-1).
 - The plan readout names the rule set the plan chose, else the one the theme picked.
+- ``api.ts``'s ``ZonePlan`` names every plan field the server sends (S-70-Req-2).
 """
 
 from __future__ import annotations
@@ -99,13 +101,24 @@ const fire = (type, code, target) => (listeners[type] || []).forEach((fn) => fn(
 """
 
 
+def _header_buttons() -> list[str]:
+    """Every button's id in the page header (Generate, Map, Reset View, the mode switch...)."""
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    header = html[html.index('<header id="controls">'):html.index("</header>")]
+    return re.findall(r'<button[^>]*\bid="([^"]+)"', header)
+
+
+def test_the_header_has_the_buttons_named_in_p_1_27():
+    assert {"generate", "show-map", "reset-view"} <= set(_header_buttons())
+
+
 @pytest.mark.parametrize("target", [
     {"tagName": "INPUT", "type": "range", "id": "hall-length"},
     {"tagName": "INPUT", "type": "range", "id": "winding"},
     {"tagName": "SELECT", "id": "rule-set"},
     {"tagName": "INPUT", "type": "number", "id": "rooms"},
     {"tagName": "INPUT", "type": "checkbox", "id": "districts"},
-])
+] + [{"tagName": "BUTTON", "id": b} for b in _header_buttons()])
 def test_wasd_with_a_control_focused_never_moves_the_camera(tmp_path, target):
     entry = tmp_path / "camera.ts"
     entry.write_text('export * from "' + (WEB / "src" / "controls.ts").as_posix().removesuffix(".ts") + '";\n'
@@ -127,16 +140,35 @@ for (const k of ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "Space", "Arrow
   ctl.update(0.05);
 }}
 const withFocus = at();
-const skipped = m.typingTarget(focused);
+const skipped = m.holdsMovementKeys(focused);
 fire("keydown", "KeyW", {{ tagName: "CANVAS" }});   // the same key on the view does move it
 ctl.update(0.05);
-console.log(JSON.stringify({{ start, withFocus, skipped, onView: at() }}));
+console.log(JSON.stringify({{ start, withFocus, skipped, typing: m.typingTarget(focused), onView: at() }}));
 """, encoding="utf-8")
     out = json.loads(subprocess.run(["node", str(run)], capture_output=True, encoding="utf-8",
                                     check=True).stdout)
     assert out["skipped"] is True
+    # A focused button holds only the camera's keys: M still opens the map from it.
+    assert out["typing"] is (target["tagName"] != "BUTTON")
     assert out["withFocus"] == out["start"]
     assert out["onView"] != out["start"]
+
+
+def test_the_zone_plan_type_names_every_plan_field():
+    """api.ts's ZonePlan names every field ZonePlan.to_dict can send (S-70-Req-2), and the
+    sidecar's layout report its rule set, so panel.ts reads both with no local widening."""
+    from dataclasses import fields
+
+    from ai.schema import ZonePlan
+
+    api = (WEB / "src" / "api.ts").read_text(encoding="utf-8")
+    body = re.search(r"export interface ZonePlan \{(.*?)\n\}", api, re.S).group(1)
+    named = set(re.findall(r"^\s+(\w+)\??:", body, re.M))
+    assert {f.name for f in fields(ZonePlan)} - named == set()
+    report = re.search(r"export interface ZoneLayoutReport \{(.*?)\n\}", api, re.S).group(1)
+    assert re.search(r"^\s+rule_set\?: string;", report, re.M)
+    panel = (WEB / "src" / "panel.ts").read_text(encoding="utf-8")
+    assert "ZonePlan &" not in panel and "ZoneSidecar &" not in panel
 
 
 def test_the_page_key_handlers_share_the_cameras_rule():

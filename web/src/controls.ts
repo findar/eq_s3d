@@ -19,6 +19,15 @@ export function typingTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA" || el.isContentEditable === true;
 }
 
+/** True when the focused element keeps the movement keys from the camera: a
+ *  form field (typingTarget) or a button, such as the header's Generate, Map
+ *  and Reset View (S-70-Req-1), where Space presses the button. Only the
+ *  camera asks this; the page's other shortcuts (M for the map) still work on
+ *  a focused button, so they keep to typingTarget. */
+export function holdsMovementKeys(target: EventTarget | null): boolean {
+  return typingTarget(target) || (target as HTMLElement | null)?.tagName === "BUTTON";
+}
+
 export class FirstPersonControls {
   private camera: THREE.PerspectiveCamera;
   private domElement: HTMLElement;
@@ -43,11 +52,12 @@ export class FirstPersonControls {
     // Make the camera treat Z as up so the horizon stays level in our Z-up world.
     this.camera.up.set(0, 0, 1);
 
-    // Ignore movement keys while the user is typing into a form field, so
-    // WASD/Space/R edit the text instead of flying the camera. We still record
-    // keyups so a key held before focusing an input doesn't get stuck down.
+    // Ignore movement keys while a form field or a button has focus, so
+    // WASD/Space/R edit the text (or press the button) instead of flying the
+    // camera. We still record keyups so a key held before focusing one
+    // doesn't get stuck down.
     document.addEventListener("keydown", (e) => {
-      if (typingTarget(e.target)) return;
+      if (holdsMovementKeys(e.target)) return;
       this.keys[e.code] = true;
     });
     document.addEventListener("keyup", (e) => { this.keys[e.code] = false; });
