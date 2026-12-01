@@ -15,7 +15,8 @@ Two builds, as the pipeline leaves them (gate off, the install needed):
 - a fortress-then-cave dungeon with Districts (``tests/test_district_decor.py``'s), one room
   keeping a decor seed of its own.
 
-The staged chain starts from a seed, so it is checked against seed 2's own build.
+The staged chain starts from the pinned spec (``stage.py --spec``, S-69-Req-1), so it is
+checked against the pinned build, cut Prop and all.
 """
 
 from __future__ import annotations
@@ -131,16 +132,17 @@ def test_stage_decor_on_a_build_gives_its_props(builds, tmp_path, which):
         assert cut[CUT_ROOM], "the build's cut Prop is a drop of its room"
 
 
-def test_the_staged_chain_gives_the_builds_props(tmp_path):
-    """World, Attach, Rooms then Decor from the hand-offs alone: the rooms stage writes the spec
-    the build at that seed wrote, and the decor stage's Props and cut drops are that build's."""
-    name, zt, seed = CUT
-    build_dir, side = _build(tmp_path / "web", name, zt, seed)
-    assert stage.main(["world", name, "--zone-type", zt, "--seed", str(seed), "--out", str(tmp_path)]) == 0
-    plan = ["--plan", "room_count=5"]
-    assert stage.main(["attach", str(tmp_path / f"{name}.world.json"), *plan, "--out", str(tmp_path)]) == 0
-    assert stage.main(["rooms", str(tmp_path / f"{name}.attach.json"), *plan, "--decor", "normal",
-                       "--out", str(tmp_path)]) == 0
+def test_the_staged_chain_gives_the_builds_props(builds, tmp_path):
+    """World, Attach, Rooms then Decor from the pinned spec and the hand-offs alone: the rooms
+    stage writes the spec the pinned build wrote, and the decor stage's Props and cut drops are
+    that build's, the Prop it cuts among them (S-69-Req-1)."""
+    name = CUT[0]
+    _root, out = builds
+    build_dir, side = out[name]
+    spec = ["--spec", str(CUT_SPEC)]
+    assert stage.main(["world", name, *spec, "--out", str(tmp_path)]) == 0
+    assert stage.main(["attach", str(tmp_path / f"{name}.world.json"), *spec, "--out", str(tmp_path)]) == 0
+    assert stage.main(["rooms", str(tmp_path / f"{name}.attach.json"), *spec, "--out", str(tmp_path)]) == 0
     staged = json.loads((tmp_path / f"{name}.spec.json").read_text(encoding="utf-8"))
     assert staged == json.loads((build_dir / f"{name}.spec.json").read_text(encoding="utf-8"))
     assert stage.main(["decor", str(tmp_path / f"{name}.rooms.json"), "--out", str(tmp_path)]) == 0
@@ -148,7 +150,9 @@ def test_the_staged_chain_gives_the_builds_props(tmp_path):
     want = _built_props(side)
     for r in doc["rooms"]:
         _same(r["props"], want[r["id"]], r["id"])
-    assert sum(len(_cut_drops(r["drops"])) for r in doc["rooms"]) == side["decor"].get("cut", 0)
+    cut = {r["id"]: _cut_drops(r["drops"]) for r in doc["rooms"]}
+    assert sum(map(len, cut.values())) == side["decor"]["cut"] == 1
+    assert cut[CUT_ROOM], "the pinned build's cut Prop is a drop of its room"
 
 
 @pytest.fixture
@@ -156,6 +160,7 @@ def client(builds, monkeypatch):
     root, _out = builds
     monkeypatch.setattr(app_module, "OUTPUT_DIR", root)
     monkeypatch.setattr(app_module, "_ROOM_BUILDS", {})
+    monkeypatch.setattr(app_module, "_ROOM_WARM", {})
     return TestClient(app_module.app)
 
 
@@ -245,3 +250,20 @@ def test_a_reroll_drops_a_prop_that_cuts_floor(builds, client, tmp_path):
     rep = json.loads((tmp_path / f"{name}_{CUT_ROOM}.decor.json").read_text(encoding="utf-8"))
     _same(rep["props"], want, "decor_room reroll")
     assert rep["cut"] == 1
+
+
+def test_opening_the_view_warms_the_floor_for_the_first_reroll(builds, client):
+    """S-69-Req-2: opening a room as built warms the build's floor-cut check in the background;
+    once it ends the check and its walk surface's sampled floor are kept, and the first reroll
+    judges on them with the build's verdict (the cut Prop dropped)."""
+    from analyzer import footprints
+    _root, out = builds
+    name = CUT[0]
+    _view(client, name, CUT_ROOM)
+    assert app_module._room_warmed(name, "v1", timeout=600)
+    build = app_module._ROOM_BUILDS[(name, "v1")][1]
+    check = build._check
+    assert check, "the warm made the build's cut check"
+    assert footprints._FLOORS.of(check.shell.surface, check.shell.reachable)._fs is not None
+    rep = _view(client, name, CUT_ROOM, decor_seed=out[name][1]["decor"]["seed"])
+    assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1

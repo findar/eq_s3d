@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Stage from a spec
+- [x] 1. Stage from a spec
   - Card: [cards/01-stage.md](cards/01-stage.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stage.py, tests/test_room_tools.py
 
-- [ ] 2. Warm the floor
+- [x] 2. Warm the floor
   - Card: [cards/02-warm.md](cards/02-warm.md)
   - Type: agent · Size: S · Depends: —
   - Owns: server/app.py (the room view route only), analyzer/footprints.py, their tests

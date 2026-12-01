@@ -25,12 +25,19 @@ Plan fields are ``--plan key=value`` (any ``ZonePlan`` field: ``room_count=8``,
 ``dungeon_theme=crypt``, ``layout=classic``, ``sites=dense``, ...). ``attach`` and ``rooms``
 read the same plan, so give both the same fields. The name defaults to the input file's.
 
+``--spec FILE`` (S-69-Req-1) starts the chain from a saved spec (a build's
+``<name>.spec.json``, or a pinned one) instead of a seed and a plan: ``world`` makes the World
+the spec was made on, ``attach`` takes the spec's rooms (its layout, and an outdoor dungeon's
+Entrance) as a build takes them, and ``rooms`` builds the spec itself. Give all three the same
+file; the spec takes the stage's name.
+
 Usage::
 
     python scripts/stage.py world sw --zone-type outdoor_dungeon --seed 3 --out output/stage
     python scripts/stage.py attach output/stage/sw.world.json --rooms-seed 9 --out output/stage
     python scripts/stage.py rooms output/stage/sw.attach.json --out output/stage
     python scripts/stage.py decor output/stage/sw.rooms.json --out output/stage
+    python scripts/stage.py world cut --spec tests/fixtures/decor_cut_floor_spec.json
 
 Every file is written through an ``OutputRoot`` on ``--out``, as builds write theirs. The
 World and Attachments files are version 2; a file of another version is refused with the
@@ -287,13 +294,19 @@ def _tunnel_doors(world, entrance) -> dict:
     return entrance_doors(world.terrain, entrance)
 
 
-def attach_stage(world, plan, rooms_seed: Optional[int] = None):
+def attach_stage(world, plan, rooms_seed: Optional[int] = None, spec=None):
     """The Attachments of ``plan`` on ``world``, in attach order, as a build makes them, and
     the layout specs drawn in the GLB. ``rooms_seed`` lays the rooms out and places the
-    Sites (``None``: the World's seed)."""
+    Sites (``None``: the World's seed).
+
+    With ``spec`` (a saved spec made on ``world``; S-69-Req-1) the rooms are the spec's, read
+    off it as a build reads them (``stages.build_attachments``), and the Sites are placed with
+    the spec's controls and rooms seed; ``plan`` and ``rooms_seed`` are not used."""
     from ai.expand import _dress_rooms, layout_block, layout_engine, plan_to_spec
     from generators.wilderness.build import DEFAULT_BIOME, DEFAULT_SITES
 
+    if spec is not None:
+        return _spec_attachments(world, spec)
     seed = stages.rooms_seed(int(world.recipe["seed"]), rooms_seed)
     out, specs = [], []
     for socket in sorted(world.sockets, key=lambda s: stages.ORDER.index(s.kind)):
@@ -331,25 +344,67 @@ def attach_stage(world, plan, rooms_seed: Optional[int] = None):
     return out, specs
 
 
+def _spec_attachments(world, spec):
+    """``attach_stage`` on a saved spec: its rooms' Attachment as the build reads it off the
+    spec, then the ground Socket's Sites placed on the World with the rooms' edits, as the
+    build places them (``wilderness.build.sites_for``)."""
+    _check_world(world, spec)
+    out, specs = [], []
+    for att in stages.build_attachments(spec, world):
+        if att.kind == "ground":
+            ground = stages.apply_edits(world, out)
+            att = stages.attach_sites(ground, ground.socket(att.socket), att.seed, **att.controls)
+        else:
+            specs.append(spec)
+        out.append(att)
+    return out, specs
+
+
+def _check_world(world, spec) -> None:
+    if world_mod.world_of(spec).to_json() != world.to_json():
+        raise SystemExit("the spec wasn't made on this World; give the World made from the "
+                         "same spec (world --spec)")
+
+
+def read_spec(path: Path, name: Optional[str] = None):
+    """The ``ZoneSpec`` saved in ``path`` (``<name>.spec.json``, with its decor layers), named
+    ``name`` when given; a missing or unreadable file stops the command."""
+    from generators.builder import with_decor_layers
+    from generators.zone_spec import ZoneSpec
+
+    try:
+        doc = json.loads(Path(path).read_text(encoding="utf-8"))
+        layers = doc.pop("decor_layers", None) or ()
+        spec = with_decor_layers(ZoneSpec.from_dict(doc), layers)
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise SystemExit(f"--spec {path}: {e}") from None
+    if name:
+        spec.name = name
+    return spec
+
+
 def _plain(d):
     return json.loads(world_mod.dumps(world_mod._plain(d)))
 
 
-def zone_spec(world, attachments, plan):
-    """The zone's spec for the Build: ``plan_to_spec`` on the World's seed and edges, with
-    the rooms' Attachment from the file (its layout, and an outdoor dungeon's Entrance,
-    Envelope and Spawn) wherever the plan's own differs (another rooms seed)."""
+def zone_spec(world, attachments, plan, spec=None):
+    """The zone's spec for the Build: ``plan_to_spec`` on the World's seed and edges (or
+    ``spec``, a saved one; S-69-Req-1), with the rooms' Attachment from the file (its layout,
+    and an outdoor dungeon's Entrance, Envelope and Spawn) wherever the plan's own differs
+    (another rooms seed)."""
     from ai.expand import plan_to_spec
     from ai.schema import DEFAULT_DECOR
     from generators.zone_spec import ZoneSpec
 
-    spec = plan_to_spec(plan, seed=int(world.recipe["seed"]), edges=world.recipe.get("edges"))
+    if spec is not None:
+        _check_world(world, spec)
+    else:
+        spec = plan_to_spec(plan, seed=int(world.recipe["seed"]), edges=world.recipe.get("edges"))
+        if world_mod.world_of(spec).to_json() != world.to_json():
+            raise SystemExit("the plan doesn't make this World (another zone type, biome or "
+                             "edges?); give the plan the World was made for")
     if spec.decor is None:              # the pipeline's default (_with_decor)
         spec.decor = DEFAULT_DECOR
-    again = world_mod.world_of(spec)
-    if again.to_json() != world.to_json():
-        raise SystemExit("the plan doesn't make this World (another zone type, biome or "
-                         "edges?); give the plan the World was made for")
     rooms = next((a for a in attachments if a.kind in ("root", "hillside")), None)
     if rooms is None:
         return spec
@@ -370,15 +425,16 @@ def zone_spec(world, attachments, plan):
     return ZoneSpec.from_dict(d)
 
 
-def rooms_stage(world, attachments, plan, eq_path=None, use_env: bool = True):
+def rooms_stage(world, attachments, plan, eq_path=None, use_env: bool = True, spec=None):
     """The Build's TER and RoomContexts from the World and its Attachments: ``(spec, ter,
     recipe, rooms)``. RoomContexts are made as the build makes them for decor: none with
-    Decor ``none`` or without the install."""
+    Decor ``none`` or without the install. ``spec``: a saved spec to build instead of the
+    plan's (S-69-Req-1)."""
     from generators.builder import ZoneBuilder, assign_texel_densities
     from generators.decor.stock import eq_path_from_env
     from generators.room_context import _Mesh, contexts, site_contexts
 
-    spec = zone_spec(world, attachments, plan)
+    spec = zone_spec(world, attachments, plan, spec)
     name = spec.name.lower()
     assign_texel_densities(spec)
     ter, _backend, _warnings = ZoneBuilder(spec)._build_geometry(name, 2)
@@ -541,7 +597,14 @@ def _zone_size(args):
 
 def cmd_world(args) -> List[Path]:
     root = OutputRoot(Path(args.out))
-    world = world_stage(args.zone_type, args.seed, args.biome, _edges(args.edges), _zone_size(args))
+    if args.spec:
+        spec = read_spec(Path(args.spec))
+        args.zone_type, args.seed = spec.zone_type, spec.seed
+        world = world_mod.world_of(spec)
+    elif args.zone_type is None or args.seed is None:
+        raise SystemExit("world: give --zone-type and --seed, or --spec")
+    else:
+        world = world_stage(args.zone_type, args.seed, args.biome, _edges(args.edges), _zone_size(args))
     meshes = {"sockets": sockets_part(world), "points": points_part(world)}
     if world.terrain is not None:
         meshes = {"terrain": terrain_part(world), **meshes}
@@ -558,8 +621,9 @@ def cmd_attach(args) -> List[Path]:
     path = Path(args.world)
     world = _read(world_mod.load, path)
     name = args.name or _stem(path, ".world.json")
-    plan = make_plan(name, world.recipe["zone_type"], args.plan)
-    attachments, specs = attach_stage(world, plan, args.rooms_seed)
+    spec = read_spec(Path(args.spec), name) if args.spec else None
+    plan = None if spec is not None else make_plan(name, world.recipe["zone_type"], args.plan)
+    attachments, specs = attach_stage(world, plan, args.rooms_seed, spec)
     text = stages.attachments_json(attachments)
     out = [root.write_text(f"{name}.attach.json", text)]
     from generators.geometry import build_mesh
@@ -589,12 +653,14 @@ def cmd_rooms(args) -> List[Path]:
     wpath = Path(args.world) if args.world else path.with_name(f"{_stem(path, '.attach.json')}.world.json")
     world = _read(world_mod.load, wpath)
     attachments = _read(stages.load_attachments, path)
-    plan = make_plan(name, world.recipe["zone_type"], args.plan)
-    if args.decor:
-        plan.decor = args.decor
-    if args.decor_seed is not None:
-        plan.decor_seed = args.decor_seed
-    spec, ter, recipe, rooms = rooms_stage(world, attachments, plan)
+    spec = read_spec(Path(args.spec), name) if args.spec else None
+    plan = None if spec is not None else make_plan(name, world.recipe["zone_type"], args.plan)
+    for target in (spec if spec is not None else plan,):
+        if args.decor:
+            target.decor = args.decor
+        if args.decor_seed is not None:
+            target.decor_seed = args.decor_seed
+    spec, ter, recipe, rooms = rooms_stage(world, attachments, plan, spec=spec)
     print(f"rooms {name}: TER {len(ter.vertices)} verts, {len(ter.polygons)} polys; "
           f"{len(rooms)} RoomContexts (Decor {recipe['decor']})")
     if not rooms and recipe["decor"] != "none":
@@ -716,8 +782,8 @@ def parser() -> argparse.ArgumentParser:
 
     w = sub.add_parser("world", help="zone type, World inputs and a seed -> <name>.world.json")
     w.add_argument("name")
-    w.add_argument("--zone-type", required=True)
-    w.add_argument("--seed", type=int, required=True)
+    w.add_argument("--zone-type", help="required without --spec")
+    w.add_argument("--seed", type=int, help="required without --spec")
     w.add_argument("--biome")
     w.add_argument("--edges", help="the Rim's declared sides, e.g. N=zoneline,E=zoneline")
     w.add_argument("--zone-size", help="the zone's side, or W,D (default: a wilderness's or "
@@ -725,12 +791,15 @@ def parser() -> argparse.ArgumentParser:
     w.add_argument("--size", choices=["small", "medium", "large", "huge"],
                    help="a wilderness's or outdoor dungeon's Size (default unset: drawn from "
                         "stock's range)")
+    w.add_argument("--spec", help="a saved spec: its World, instead of --zone-type and --seed "
+                   "(S-69-Req-1)")
     w.set_defaults(run=cmd_world)
 
     def plan_args(p):
         p.add_argument("--name", help="the zone's name (default: the input file's)")
         p.add_argument("--plan", action="append", default=[], metavar="KEY=VALUE",
                        help="a ZonePlan field (repeatable)")
+        p.add_argument("--spec", help="a saved spec to stage instead of the plan (S-69-Req-1)")
 
     a = sub.add_parser("attach", help="a World file -> <name>.attach.json")
     a.add_argument("world")
