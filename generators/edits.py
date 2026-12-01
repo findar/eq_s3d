@@ -125,6 +125,17 @@ def _all_room_ids(doc: Mapping[str, Any]) -> List[str]:
     return [str(r.get("id")) for r in _rooms(doc)]
 
 
+def _sync_districts(doc: Dict[str, Any]) -> None:
+    """Each District's ``room_ids`` rebuilt from the rooms (S-80-Req-2): the rooms whose
+    ``district`` is its id, in the spec's order, as ``layout`` fills them. An op that adds or
+    takes out rooms (none does yet: ``UNSUPPORTED``) leaves no District naming a room that is
+    gone or missing one that is new."""
+    for d in doc.get("districts") or ():
+        if isinstance(d, dict):
+            d["room_ids"] = [str(r.get("id")) for r in _rooms(doc)
+                             if int(r.get("district") or 0) == int(d.get("id") or 0)]
+
+
 def _draw_seed(rng: random.Random, old: Optional[int] = None) -> int:
     s = rng.randint(0, SEED_MAX)
     while s == old:
@@ -614,6 +625,7 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
             result.rejected.append({"op": good, "reason": str(exc)})
             result.notes.append(str(exc))
             continue
+        _sync_districts(work)               # S-80-Req-2: true after any op that changes rooms
         out.clear()
         out.update(work)
         result.applied.append(done.op or good)
