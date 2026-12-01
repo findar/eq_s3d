@@ -78,6 +78,7 @@ see the section at the end of this module.
 from __future__ import annotations
 
 import math
+import weakref
 from dataclasses import dataclass, field
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -1153,16 +1154,91 @@ def check_room_props(surf, reached, spec, placed: Sequence[Placed], mesh: np.nda
         body CLEAR_WIDTH wide through without the models and doesn't with them.
     ``poi_unreached``
         A POI on reached floor without the models isn't with them.
-    """
-    from analyzer.traverse import WALLED_OFF, _door_strips, _faces_in_room
 
+    The verdict reads only the models standing in the room graph, so it is kept per walk
+    surface (:class:`_Verdicts`): judging the same of them again on the same floor (an
+    outdoor dungeon's gate after the decor cut check, its ZON placing trees and Sites
+    beside the same Props) gives the kept findings without sampling the floor again.
+    """
     agent = agent or AgentModel()
-    low, high = agent.max_step_up, HEAD_HEIGHT
     if not placed or seed_face is None:
         return []
     kept, props, own = _in_room_graph(placed, spec)
     if not kept:
         return []
+    key = _Verdicts.key(surf, reached, spec, placed, kept, props, own, mesh, seed_face, agent)
+    found = _VERDICTS.get(key)
+    if found is None:
+        found = _judge_room_props(surf, reached, spec, placed, kept, props, own, mesh,
+                                  seed_face, agent)
+        _VERDICTS.put(key, found)
+    return list(found)
+
+
+class _Verdicts:
+    """:func:`check_room_props`'s last few verdicts (P-9-25). A verdict is a function of the
+    floor (walk surface, reached faces, mesh triangles, seed face, agent), the spec and the
+    models standing in the room graph, in order: their names, origins and turns, and their
+    world triangles. ``placed`` round them (a tree or a Site's Prop far from every room)
+    changes nothing, nor do the indices in ``placed`` (the triangles' owners are kept by
+    rank). The floor and spec are matched by identity, held weakly; a mutable ``reached``
+    is never kept. The spec's safe point and each room's box and POIs are matched by value
+    too, in case the spec changed in between."""
+
+    SIZE = 4
+
+    def __init__(self) -> None:
+        self._entries: list = []
+
+    @staticmethod
+    def key(surf, reached, spec, placed, kept, props, own, mesh, seed_face, agent):
+        if not isinstance(reached, frozenset):
+            return None
+        try:
+            refs = tuple(weakref.ref(o) for o in (surf, reached, mesh, spec))
+        except TypeError:
+            return None
+        models = tuple((placed[k].name, placed[k].model_name.lower(), placed[k].x,
+                        placed[k].y, placed[k].z, placed[k].yaw, placed[k].pitch,
+                        placed[k].roll, placed[k].scale) for k in kept)
+        rooms = tuple((r.id, r.bounds, tuple((q.purpose, q.x, q.y, q.z) for q in r.pois))
+                      for r in spec.rooms)
+        rank = np.searchsorted(np.asarray(kept), own)
+        return refs, (seed_face, repr(agent), tuple(spec.safe_point), rooms, models), props, rank
+
+    def _match(self, entry, key) -> bool:
+        refs, values, props, rank = key
+        erefs, evalues, eprops, erank = entry[0]
+        return (all(a() is not None and a() is b() for a, b in zip(erefs, refs))
+                and evalues == values and np.array_equal(erank, rank)
+                and np.array_equal(eprops, props))
+
+    def get(self, key) -> Optional[tuple]:
+        if key is None:
+            return None
+        for entry in list(self._entries):
+            if self._match(entry, key):
+                return entry[1]
+        return None
+
+    def put(self, key, found) -> None:
+        if key is None:
+            return
+        live = [e for e in self._entries if all(r() is not None for r in e[0][0])]
+        self._entries = (live + [(key, tuple(found))])[-self.SIZE:]
+
+
+_VERDICTS = _Verdicts()
+
+
+def _judge_room_props(surf, reached, spec, placed: Sequence[Placed], kept: List[int],
+                      props: np.ndarray, own: np.ndarray, mesh: np.ndarray,
+                      seed_face: int, agent: AgentModel) -> List[GateFailure]:
+    """:func:`check_room_props` on the models ``kept`` (their world triangles ``props``,
+    each triangle's index in ``placed`` ``own``)."""
+    from analyzer.traverse import WALLED_OFF, _door_strips, _faces_in_room
+
+    low, high = agent.max_step_up, HEAD_HEIGHT
     names = {k: placed[k].name for k in kept}
     plo, phi = props.min(axis=1), props.max(axis=1)
     mlo, mhi = mesh.min(axis=1), mesh.max(axis=1)

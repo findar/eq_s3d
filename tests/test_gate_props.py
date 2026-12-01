@@ -273,3 +273,58 @@ def test_no_models_in_the_room_graph_same_report(label, tmp_path):
     none = validate(eqg, spec=spec, check_corridors=True, placed=[])
     assert _report_key(shipped) == _report_key(none)
     assert shipped.passed and shipped.corridors_passed
+
+
+# ---------------------------------------------------------------------------
+# The kept verdict (step 56 task 2, P-9-25)
+# ---------------------------------------------------------------------------
+
+def test_a_kept_verdict_is_the_verdict(built, monkeypatch):
+    """``check_room_props`` keeps its verdict per walk surface: the same models in the room
+    graph judged again on the same floor, with others far from every room added round them
+    (an outdoor dungeon's trees and Sites), give the kept findings without a second look;
+    a changed spec, or a model moved, is judged afresh. Each answer is the fresh one."""
+    import copy
+
+    from analyzer import footprints
+    from analyzer.traverse import load_ter_from_eqg, shell_report
+
+    spec, eqg = built
+    ter, name = load_ter_from_eqg(eqg)
+    shell = shell_report(ter, spec, None, True, zone_name=name)
+    judged = []
+    real = footprints._judge_room_props
+    monkeypatch.setattr(footprints, "_judge_room_props",
+                        lambda *a: judged.append(1) or real(*a))
+
+    def check(s, placed):
+        return footprints.check_room_props(shell.surface, shell.reachable, s, placed,
+                                           shell.mesh, shell.seed_face, shell.agent)
+
+    def fresh(s, placed):
+        footprints._VERDICTS._entries.clear()
+        return check(s, placed)
+
+    cut = _case(spec, "cut", 0b10)
+    far = [Placed(f"tree_{k}", "props_crate.mod", crate(3.0), 5000.0 + 40 * k, 5000.0, 0.0, 0.0)
+           for k in range(3)]
+    want = fresh(spec, cut)
+    assert _kinds_of(want) == EXPECTED["cut"][0]
+    judged.clear()
+    assert check(spec, far[:2] + cut + far[2:]) == want and not judged
+
+    other = copy.deepcopy(spec)                   # an equal spec, not this one: judged again
+    assert check(other, cut) == fresh(other, cut) and judged
+    judged.clear()
+    room = _room(spec, "room_2")
+    poi = room.pois[0]
+    monkeypatch.setattr(poi, "x", poi.x + 0.5)    # the spec changed under the kept verdict
+    assert check(spec, cut) == fresh(spec, cut) and judged
+    judged.clear()
+    (p,) = cut
+    moved = [Placed(p.name, p.model_name, p.model, p.x, p.y, p.z + HEAD_HEIGHT + 1.5, p.yaw)]
+    assert check(spec, moved) == fresh(spec, moved) == [] and judged
+
+
+def _kinds_of(found):
+    return sorted({f.kind for f in found})
