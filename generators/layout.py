@@ -1327,6 +1327,9 @@ class LayoutGenerator:
         # now stand, and an intrusion pair's others its breaches.
         if part is not None:
             part.thresholds = self._district_thresholds(part, edges, links)
+            if themed:
+                # The light rule again, on the Thresholds as they now stand (step 62).
+                semantics.separate_threshold_lights(spec, part.thresholds)
             if links > 1:
                 part.breaches = self._district_breaches(part, edges)
             part.edges = list(edges)
