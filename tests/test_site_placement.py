@@ -440,3 +440,49 @@ def test_target_keeps_the_expected_value(band, area):
     hi = math.floor(band[1] * area / 1e6) + 1
     assert set(draws) <= set(range(lo, hi + 1))
     assert any(draws), "never a Site"
+
+
+# ---------------------------------------------------------------------------
+# S-60 task 1: the kinds in stock's shares
+# ---------------------------------------------------------------------------
+
+#: Stock plains Sites by kind (``python scripts/site_survey.py --eq-path <EQ> --kinds``: the
+#: five plains zones, ``site_survey.site_kind``; 14 "other" left out).
+STOCK_KINDS = {"camp": 11, "farmstead": 26, "hut": 28, "ruin": 1, "shrine": 11, "watchtower": 0}
+
+
+def _survey():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
+    import site_survey
+    return site_survey
+
+
+@pytest.mark.parametrize("control", ["normal", "dense"])
+def test_site_kinds_come_out_in_stock_shares(control):
+    """S-60-Req-1 over wilderness seeds 1-40: each kind's built share sits in the band
+    ``site_survey.share_band`` sets from the stock plains count (95 % family-wise over the six
+    kinds, the stock and built samples' own spread)."""
+    from collections import Counter
+
+    ss = _survey()
+    got = Counter(s.kind for seed in range(1, 41) for s in _seed_sites(seed, control).sites)
+    n = sum(got.values())
+    out = {}
+    for k in ss.SITE_KINDS:
+        lo, hi = ss.share_band(STOCK_KINDS, k, n, ss.KIND_Z)
+        if not lo <= got[k] / n <= hi:
+            out[k] = (got[k], f"{got[k] / n:.1%}", f"{lo:.1%}-{hi:.1%}")
+    assert not out, (n, out)
+
+
+def test_stock_kind_counts_read_from_the_install():
+    """The survey still sorts the stock plains Sites into ``STOCK_KINDS``."""
+    import os
+    from pathlib import Path
+    eq = os.environ.get("EQ_PATH")
+    if not eq or not Path(eq).exists():
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    got = _survey().kind_counts(Path(eq))
+    assert {k: got[k] for k in STOCK_KINDS} == STOCK_KINDS, got
