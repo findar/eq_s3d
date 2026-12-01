@@ -20,7 +20,9 @@ trees' never move. In five steps:
    constraints), so the search ends only when no such quad is left (step 35 task 11: 192
    random tries over the whole zone missed the last gaps). Off the hill, the first starts take
    one recipe need each, the biggest first: a uniform quad among the open ones where that
-   need fits, while one is (step 60 task 2). Each further point a ``within``
+   need fits, while one is (step 60 task 2); given a hill, a start that took the biggest need
+   on the approach from the hill to the Spawn is followed by one more for it, off the approach
+   (step 72 task 2). Each further point a ``within``
    distance from a point of its Group, no nearer than ``within``'s low to any of them. Every
    point's smallest-outer disc keeps ``CLEAR_WIDTH`` from every other's. A further point not
    placed in ``TRIES`` tries ends its Group.
@@ -63,6 +65,12 @@ FREE_CAP = 160.0
 FREE_STEP = 0.25
 #: Points are rounded to this many decimals (u): their text stays short.
 XY_DIGITS = 2
+#: How far the approach's Kept_Clear reaches across its line (u, step 72 task 2): the Apron's
+#: capsule for the widest default Mouth (128 u) plus the Entrance's offset across the hill's
+#: centre line (80 u at most over outdoor-dungeon seeds 1-39). The Entrance and Apron are
+#: planned after the points, but the approach is axis-aligned and the Spawn stands at its far
+#: end (step 42), so it runs from the hill's centre straight out toward the Spawn.
+APPROACH_CLEAR = 208.0
 
 
 @dataclass(frozen=True)
@@ -191,6 +199,24 @@ class _Free:
         return out
 
 
+def _off_approach(hill: Sequence[Sequence[float]], spawn: Tuple[float, float],
+                  outer: float):
+    """A test that a disc of radius ``outer`` round ``(x, y)`` keeps ``APPROACH_CLEAR`` from the
+    approach's line: from the hill footprint's centre straight out, along whichever axis the
+    Spawn lies farther along, as far as the Spawn. Off where the Apron will lie."""
+    cx = sum(float(p[0]) for p in hill) / len(hill)
+    cy = sum(float(p[1]) for p in hill) / len(hill)
+    sx, sy = spawn
+    ex, ey = (sx - cx, 0.0) if abs(sx - cx) >= abs(sy - cy) else (0.0, sy - cy)
+    ll = ex * ex + ey * ey
+
+    def ok(x: float, y: float) -> bool:
+        u = 0.0 if ll <= 0.0 else min(max(((x - cx) * ex + (y - cy) * ey) / ll, 0.0), 1.0)
+        return math.hypot(x - cx - u * ex, y - cy - u * ey) >= outer + APPROACH_CLEAR
+
+    return ok
+
+
 def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains",
                 rules: Optional[SiteRules] = None,
                 hill: Optional[Sequence[Sequence[float]]] = None) -> List[Point]:
@@ -290,7 +316,15 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     # A quad whose centre is nearer than this to a point of another Group holds no spot
     # ``spacing`` from it.
     reach = groups.spacing - res / math.sqrt(2.0)
+    # Given a hill, a start that took the biggest need on the approach is followed by one more
+    # for it, off the approach (step 72 task 2, P-7-54): the rooms' Kept_Clear takes the Apron
+    # in front of the hill, and seed 29's only farmstead point stood there. A World whose
+    # first start missed the approach draws as it did.
+    biggest = first[0]
+    lane = None if hill is None else _off_approach(hill, spawn_xy, biggest[1])
+    clear = None    # the off-approach test the next start's need must pass, if any
     for on_hill, where in phases:
+        clear = None if on_hill else clear
         cells = np.argwhere(where)
         centres = g.origin + (cells + 1.0) * res
         need_at = {n: m[cells[:, 0], cells[:, 1]] for n, m in could_need.items()}
@@ -313,9 +347,14 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
             # spot that fits only a smaller recipe leaves its quad open for the fallback, a
             # start over every open quad. (Drawing a need for every later start as well put
             # Sites further apart: Normal's R pooled 0.88 -> 0.97, over the plains target.)
-            need = first.pop(0) if not on_hill and first else None
+            if clear is not None:
+                need, wants = biggest, ((biggest, clear), (None, None))
+                clear = None
+            else:
+                need = first.pop(0) if not on_hill and first else None
+                wants = ((need, None), (None, None)) if need else ((None, None),)
             start = None
-            for want in ((need, None) if need else (None,)):
+            for want, off in wants:
                 left = np.flatnonzero(open_ & need_at[want] if want else open_)
                 n_left = len(left)
                 while n_left:
@@ -326,7 +365,9 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
                     x = round(x0 + rng.random() * res, XY_DIGITS)
                     y = round(y0 + rng.random() * res, XY_DIGITS)
                     got = accept(x, y, group, on_hill)
-                    if got is not None and (want is None or got[1][slope_key(want[0])] >= want[1]):
+                    if (got is not None
+                            and (want is None or got[1][slope_key(want[0])] >= want[1])
+                            and (off is None or off(x, y))):
                         start = (x, y, got)
                         break
                     if got is None:
@@ -339,6 +380,10 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
             if start is None:
                 break
             add(start[0], start[1], group, on_hill, start[2])
+            if (lane is not None and need == biggest and wants[0][1] is None
+                    and start[2][1][slope_key(biggest[0])] >= biggest[1]
+                    and not lane(start[0], start[1])):
+                clear = lane
             members = [len(px) - 1]
             while len(members) < size and len(px) < n_offer:
                 placed = False
@@ -374,5 +419,5 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     return out
 
 
-__all__ = ["FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
+__all__ = ["APPROACH_CLEAR", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
            "site_points", "slope_key"]

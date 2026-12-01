@@ -149,8 +149,10 @@ def test_fresh_landscapes_hold_p2_p3_and_the_count(fresh):
 
 def test_the_corpus_has_groups_and_spares_over_the_hill():
     # A spare over the hill is the corpus's to hold, not each outdoor World's: at the 1800 u
-    # host zone (step 42) 18 of 200 seeds reach the hill, and outdoor_hill is the recording
-    # that does. test_world's 1200 u case keeps one per build at the old zone.
+    # host zone (step 42) 18 of 200 seeds reach the hill. Since step 72 task 2 (an extra
+    # farmstead start off the approach; 22 -> 23 of 200 seeds) outdoor_hill's points (seed
+    # 29) fill up off the hill, and outdoor_river's two spares are the corpus's. test_world's
+    # 1200 u case keeps one per build at the old zone.
     sized, over = {}, []
     for name in LANDSCAPES:
         world = load(WORLDS / f"{name}.json")
@@ -163,7 +165,7 @@ def test_the_corpus_has_groups_and_spares_over_the_hill():
             assert not any(p.hill for p in points)
         for p in points:
             sized[p.group, name] = sized.get((p.group, name), 0) + 1
-    assert "outdoor_hill" in over
+    assert "outdoor_river" in over
     assert max(sized.values()) >= 2
 
 
@@ -231,9 +233,10 @@ def test_outdoor_dungeons_fit_farmsteads_as_often_as_a_wilderness_their_size():
     step 60 28 against 34; the first starts now offer each recipe's
     ground, the biggest first, so every World's first point fits a farmstead (each seed here
     has the room). That pins the cause: the band alone holds master's 28 against its own
-    wilderness's 34. A seed can still lose its point to the rooms' Kept_Clear, which the World
-    doesn't know (seed 29: the approach). The farmsteads built are counted alongside (the step
-    60 task 2 commit), not asserted: one or two Sites a zone at Normal."""
+    wilderness's 34. Since step 72 (S-72-Req-2) every seed keeps one past the rooms'
+    Kept_Clear: a farmstead start on the approach is followed by one off it (seed 29 lost its
+    only one there). The farmsteads built are counted alongside (the step 60 task 2 commit), not
+    asserted: one or two Sites a zone at Normal."""
     import sys
     sys.path.insert(0, str(ROOT / "scripts"))
     from site_survey import share_band
@@ -245,3 +248,14 @@ def test_outdoor_dungeons_fit_farmsteads_as_often_as_a_wilderness_their_size():
     lo, hi = share_band({"fit": wild[0], "miss": n - wild[0]}, "fit", n, 1.96)
     assert lo <= od[0] / n <= hi, (od, wild, lo, hi)
     assert od[2] == wild[2] == n, (od, wild)
+    assert od[0] == n, od
+
+
+def test_seed_29_keeps_a_farmstead_point_off_the_approach():
+    """Step 72 task 2 (S-72-Req-2, P-7-54): outdoor-dungeon seed 29's one farmstead point
+    stood on the approach, under the Apron's Kept_Clear once the rooms attach. A farmstead
+    start within ``APPROACH_CLEAR`` of the approach's line (the hill's centre straight out
+    toward the Spawn) is now followed by one more off it, so a usable point still fits a
+    farmstead after the Kept_Clear. Its first point stays where it was (the corpus's point
+    under a Kept_Clear, ``test_site_placement.POINT_WORLDS``)."""
+    assert _farm_fit_seeds("outdoor_dungeon", [29])[0] == 1
