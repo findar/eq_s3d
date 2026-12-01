@@ -48,7 +48,8 @@ def _measure_style(key):
     for seed in (2, 4, 7, 10):
         plan = ZonePlan(name="w12", zone_type="dungeon", room_count=20, layout="graph", walls=style, features="none",
                         verticality="flat").validate()
-        r = measure(build_mesh(plan_to_spec(plan, seed=seed)).to_ter("w12"), agent, floors_up=True)
+        spec = plan_to_spec(plan, seed=seed)
+        r = measure(build_mesh(spec).to_ter("w12"), agent, floors_up=True, spec=spec)
         r["run"] = r["run"][1]
         rows.append(r)
     return {k: median(row[k] for row in rows) for k in BANDS[style]}

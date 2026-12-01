@@ -47,7 +47,7 @@ from core.wld import _decode_string_hash  # noqa: E402
 from core.ter import FLAG_PASSABLE  # noqa: E402
 from dungeon_topology_survey import CELL, Floor, split  # noqa: E402
 from outdoor_dungeon_survey import load_mesh  # noqa: E402
-from wall_survey import LEFT_OUT, STYLES, WIDTH, _arrays, stock_faces  # noqa: E402
+from wall_survey import LEFT_OUT, STYLES, WIDTH, _arrays, _needs_spec, stock_faces  # noqa: E402
 
 INSET = 10.0        # a solid stands this far inside the room's edge (u)
 MIN_TALL = 4.0      # at least this tall (u)
@@ -111,10 +111,13 @@ def _classify(faces, tri, n):
     return ("free" if free else "partition"), side, (low + high) / 2
 
 
-def measure_rooms(mesh, agent: AgentModel, floors_up: bool = True, faces=None) -> dict:
-    """Every measure of one mesh; see the module docstring."""
+def measure_rooms(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=None) -> dict:
+    """Every measure of one mesh; see the module docstring. ``spec`` is a generated zone's
+    ``ZoneSpec`` (required with ``floors_up``: ``wall_survey._needs_spec``), so a shown
+    Feature top is not read as raised floor."""
+    _needs_spec(floors_up, faces, spec)
     if faces is None:
-        surf = build_walk_surface(mesh, agent, floors_up=floors_up)
+        surf = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
         all_tri = surf.verts[surf.faces]
         up = surf.normals[:, 2] > 0 if floors_up else surf.normals[:, 2] < 0
         floor_tris = all_tri[np.nonzero(surf.standable & up)[0]]

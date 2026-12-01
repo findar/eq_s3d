@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. decor_stage matches the build
+- [x] 1. decor_stage matches the build
   - Card: [cards/01-stage.md](cards/01-stage.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stage.py (`decor_stage` only), tests/test_room_tools.py
 
-- [ ] 2. Walk-surface readers
+- [x] 2. Walk-surface readers
   - Card: [cards/02-readers.md](cards/02-readers.md)
   - Type: agent · Size: S · Depends: —
   - Owns: the callers of `analyzer.traverse` walk surfaces in scripts/ and analyzer/ (name them in the first commit), their tests

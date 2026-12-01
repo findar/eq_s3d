@@ -197,11 +197,21 @@ def _flat_share(tris) -> float:
     return float(a[ok][np.abs(n[ok, 2]) / a[ok] > FLAT_NZ].sum() / a[ok].sum())
 
 
-def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None) -> dict:
+def _needs_spec(floors_up, faces, spec):
+    """A generated zone's walk surface is built with its spec, so a shown Feature top (a
+    plinth's, a boulder's) is not read as floor, as the gate reads it (S-76-Req-2). Stock
+    floors wind down (``floors_up=False``), a generated zone's up."""
+    if floors_up and faces is None and spec is None:
+        raise ValueError("a generated zone's walk surface needs its spec: pass spec=")
+
+
+def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=None) -> dict:
     """Every measure of one mesh. ``faces`` is (floor triangles, ceiling triangles)
-    when the caller already has them (``build_walk_surface`` is slow)."""
+    when the caller already has them (``build_walk_surface`` is slow). ``spec`` is a
+    generated zone's ``ZoneSpec`` (required with ``floors_up``: :func:`_needs_spec`)."""
+    _needs_spec(floors_up, faces, spec)
     if faces is None:
-        surf = build_walk_surface(mesh, agent, floors_up=floors_up)
+        surf = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
         tri = surf.verts[surf.faces]
         nz = surf.normals[:, 2]
         upward = nz > 0 if floors_up else nz < 0

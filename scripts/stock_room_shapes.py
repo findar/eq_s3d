@@ -59,7 +59,9 @@ both in H and in u (a giant's hall is long in u and short in H). LDoN adventure 
 race of them weighs four zones of one designer's kit.
 
 ``--eqg A.eqg ...`` runs the same method on built zones: the calibration, since a
-built room's true side, aspect and square doors are known from its spec.
+built room's true side, aspect and square doors are known from its spec. Each needs the
+``<name>.spec.json`` its build wrote beside it, so its walk surface leaves the shown Feature
+tops out as the gate does (S-76-Req-2); a built zone without one is refused.
 
 ``--plots DIR`` draws each zone's chambers and edges (``DIR/<zone>.png``).
 ``--cache DIR`` keeps each zone's floor faces. ``.eqg`` zones are read from
@@ -179,12 +181,25 @@ def _mesh(eq_path: Path, zone: str):
     return TerFile.from_bytes(arc.get(ter[0])), True
 
 
+def built_spec(eqg: Path):
+    """The ``ZoneSpec`` a build wrote beside its ``.eqg`` (``<name>.spec.json``); a built zone's
+    walk surface needs it (S-76-Req-2), so one without it is refused."""
+    from generators.zone_spec import ZoneSpec
+    path = eqg.with_name(f"{eqg.stem}.spec.json")
+    if not path.is_file():
+        raise SystemExit(f"{eqg}: no {path.name} beside it (a built zone's walk surface needs "
+                         "its spec, or a Feature top reads as floor)")
+    return ZoneSpec.from_dict(json.loads(path.read_text(encoding="utf-8")))
+
+
 def floor_tris(eq_path: Path, zone: str, agent: AgentModel, cache: Path = None) -> np.ndarray:
-    cache = None if zone.endswith(".eqg") else cache
+    built = zone.endswith(".eqg")
+    cache = None if built else cache
     if cache is not None and (cache / f"{zone}.npz").exists():
         return np.load(cache / f"{zone}.npz")["floor"]
     mesh, eqg = _mesh(eq_path, zone)
-    surf = build_walk_surface(mesh, agent, floors_up=eqg)
+    spec = built_spec(Path(zone)) if built else None
+    surf = build_walk_surface(mesh, agent, floors_up=eqg, spec=spec)
     tri = surf.verts[surf.faces]
     nz = surf.normals[:, 2]
     if eqg:

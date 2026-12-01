@@ -44,7 +44,7 @@ def _measure(walls, theme=""):
     rows, solid = [], []
     for seed in (2, 4, 7, 10):
         spec = plan_to_spec(_plan(walls, theme), seed=seed)
-        rows.append(measure_rooms(build_mesh(spec).to_ter("w11"), agent, floors_up=True))
+        rows.append(measure_rooms(build_mesh(spec).to_ter("w11"), agent, floors_up=True, spec=spec))
         solid.append(sum(any(f.kind != "dais" for f in r.features) for r in spec.rooms) / len(spec.rooms))
     return {"survey": median(r["with_free"] for r in rows), "solid": median(solid),
             "raised": median(r["raised"] for r in rows), "rise": median(r["rise"] for r in rows)}

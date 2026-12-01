@@ -113,6 +113,16 @@ def _cut_drops(drops):
     return [d for d in drops if d["reason"].startswith(CUT_FLOOR)]
 
 
+def _same_cuts(rooms, side):
+    """Each staged room's cut drops are the build's (its sidecar's ``decor_drops``), Prop by
+    Prop: the same model left out, for the same cut (S-76-Req-1)."""
+    built = {r["id"]: r.get("decor_drops", []) for r in side["rooms"] + side.get("corridors", [])}
+    built.update({f"site{n}": s.get("decor_drops", [])
+                  for n, s in enumerate((side.get("sites") or {}).get("sites", []))})
+    for r in rooms:
+        assert _cut_drops(r["drops"]) == _cut_drops(built[r["id"]]), r["id"]
+
+
 @pytest.mark.parametrize("which", [CUT[0], DISTRICTED[0]])
 def test_stage_decor_on_a_build_gives_its_props(builds, tmp_path, which):
     """``stage.py decor`` on a build's rooms file: every room, corridor and Site has the build's
@@ -128,6 +138,7 @@ def test_stage_decor_on_a_build_gives_its_props(builds, tmp_path, which):
         _same(r["props"], want[r["id"]], (which, r["id"]))
     cut = {r["id"]: _cut_drops(r["drops"]) for r in doc["rooms"]}
     assert sum(map(len, cut.values())) == side["decor"].get("cut", 0)
+    _same_cuts(doc["rooms"], side)
     if which == CUT[0]:
         assert cut[CUT_ROOM], "the build's cut Prop is a drop of its room"
 
@@ -153,6 +164,7 @@ def test_the_staged_chain_gives_the_builds_props(builds, tmp_path):
     cut = {r["id"]: _cut_drops(r["drops"]) for r in doc["rooms"]}
     assert sum(map(len, cut.values())) == side["decor"]["cut"] == 1
     assert cut[CUT_ROOM], "the pinned build's cut Prop is a drop of its room"
+    _same_cuts(doc["rooms"], side)
 
 
 @pytest.fixture
