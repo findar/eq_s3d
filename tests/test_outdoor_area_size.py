@@ -26,7 +26,11 @@ def test_zone_holds_the_host_on_even_cells(size):
             if size:   # the Size's side is the built terrain's (a cell builds as 160 u)
                 assert max(M.built_extent((w, d))) >= M.OUTDOOR_DUNGEON_SIZES[size]
             if host > M.OUTDOOR_DUNGEON_SIZES["huge"]:
-                assert w == d == host     # past stock's largest: square, no extra terrain
+                # Past stock's largest: square, no extra terrain for the aspect, and never
+                # under an in-range host's longest side at the Size (step 72 task 1).
+                floors = {max(host, M._in_range_ceiling(s) * M.DEFAULT_CELL_SIZE)
+                          for s in ([size] if size else M.SIZES)}
+                assert w == d and w in floors
 
 
 def test_zone_is_non_square_as_stock_is():
@@ -116,3 +120,24 @@ def test_each_size_has_its_own_zone_for_a_human_host(rooms):
         for (w0, d0), (w1, d1) in zip(zones, zones[1:]):
             assert min(w1, d1) > min(w0, d0) and max(w1, d1) >= max(w0, d0), (seed, zones)
         assert min(zones[0]) == host        # the small Size is the least that holds the host
+
+
+def test_a_bigger_host_never_gets_a_smaller_zone():
+    """Step 72 task 1 (S-72-Req-1, P-7-55): past the huge Size's side every Size was the
+    host's square, so a human 12 host's huge zone (3000 by 3300 u) outgrew a human 30
+    host's (2700 u). Over every race's host at 1 to 30 rooms, and every Size, a bigger
+    host's zone is never shorter on either side than a smaller host's on the same seed."""
+    from ai.schema import VALID_DUNGEON_RACES
+    hosts = sorted({od.host_for(rooms, race)[1]
+                    for race in [""] + VALID_DUNGEON_RACES for rooms in range(1, 31)})
+    assert hosts[0] <= M.OUTDOOR_DUNGEON_SIZES["huge"] < hosts[-1]
+    for size in M.SIZES:
+        for seed in range(100):
+            zones = [sorted(M.draw_outdoor_zone_extent(size, host, seed)) for host in hosts]
+            for (s0, l0), (s1, l1) in zip(zones, zones[1:]):
+                assert s1 >= s0 and l1 >= l0, (size, seed, zones)
+    # The P-7-55 pair: a human 30 host's huge zone holds a human 12 host's.
+    for seed in range(100):
+        small = sorted(M.draw_outdoor_zone_extent("huge", od.host_for(12, "")[1], seed))
+        big = sorted(M.draw_outdoor_zone_extent("huge", od.host_for(30, "")[1], seed))
+        assert big[0] >= small[0] and big[1] >= small[1], seed

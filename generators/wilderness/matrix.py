@@ -651,6 +651,21 @@ def built_extent(zone_size: "ZoneSize" = None,
                  for v in zone_extent(zone_size))
 
 
+def _in_range_ceiling(size: str, cell_size: float = DEFAULT_CELL_SIZE) -> int:
+    """The longest side, in matrix cells, ``draw_outdoor_zone_extent`` gives at ``size`` a
+    host within stock's range (up to the huge Size's side), on any seed: the biggest such
+    host's floor and the stretch two cells past it, or the Size's own side at stock's least
+    aspect, whichever is longer."""
+    built = built_cell_size(cell_size)
+    side = OUTDOOR_DUNGEON_SIZES[size]
+    lift = 2 * SIZES.index(size)
+    n_huge = _even_cells(OUTDOOR_DUNGEON_SIZES["huge"], built)
+    top = _even_cells(OUTDOOR_DUNGEON_SIZES["huge"], cell_size) + lift
+    cap = max(n_huge, top + 2) if lift else n_huge
+    return max(_even_cells(side, built),
+               _even_cells(side / OUTDOOR_DUNGEON_ASPECT_QUANTILES[0], built), top, cap)
+
+
 def draw_outdoor_zone_extent(size: str, host_size: float, seed: int,
                              cell_size: float = DEFAULT_CELL_SIZE) -> Tuple[float, float]:
     """An outdoor dungeon's zone ``(width, depth)`` (X, Y) for the plan's Size (step 35
@@ -661,7 +676,8 @@ def draw_outdoor_zone_extent(size: str, host_size: float, seed: int,
     its host, archive decision 4); the longer is that times the aspect, never under the
     Size's side, and lengthened by the aspect only as far as the huge Size's side: a host
     bigger than that (a giant or dragon dungeon, past stock's largest) keeps its zone
-    square rather than grow terrain for the aspect alone. Both
+    square rather than grow terrain for the aspect alone. Each Size above small stands two
+    cells over the one below at every host, so zone size grows with the host. Both
     are even numbers of matrix cells (the nearest, the shorter rounded up), so the zone stays
     centred on a cell corner as the default's is. The Size's side is the built terrain's
     (cells of ``built_cell_size``); ``host_size`` is in matrix cells, as the host is placed.
@@ -678,15 +694,21 @@ def draw_outdoor_zone_extent(size: str, host_size: float, seed: int,
     # entrance gap grew the least human host's zone to 1800 u (step 42), over the small,
     # medium and large Sizes' own sides, so the host's floor took them all. Each Size
     # above the smallest now stands two cells (one each side) over the one below it, and
-    # its aspect lengthens it to two cells past that, or the huge Size's side. A host past
-    # stock's largest keeps its square zone, whatever the Size, as before.
-    lift = (2 * SIZES.index(size)
-            if host_size <= OUTDOOR_DUNGEON_SIZES["huge"] + 1e-6 else 0)
-    n_floor = _even_cells(host_size, cell_size) + lift
-    n_short = max(_even_cells(side / aspect, built), n_floor)
-    cap = max(n_huge, n_floor + 2) if lift else n_huge
-    stretched = min(2 * int(round(n_short * aspect / 2.0)), cap)
-    n_long = max(_even_cells(side, built), stretched, n_short)
+    # its aspect lengthens it to two cells past that, or the huge Size's side.
+    lift = 2 * SIZES.index(size)
+    if host_size <= OUTDOOR_DUNGEON_SIZES["huge"] + 1e-6:
+        n_floor = _even_cells(host_size, cell_size) + lift
+        n_short = max(_even_cells(side / aspect, built), n_floor)
+        cap = max(n_huge, n_floor + 2) if lift else n_huge
+        stretched = min(2 * int(round(n_short * aspect / 2.0)), cap)
+        n_long = max(_even_cells(side, built), stretched, n_short)
+    else:
+        # A host past stock's largest keeps a square zone: its aspect grows no terrain (step
+        # 35). That square is never under the longest side an in-range host's zone can have
+        # at this Size (step 72 task 1, P-7-55: a human 12 host's huge zone, 3000 by 3300 u,
+        # outgrew a human 30 host's 2700 u), so a bigger host never gets a smaller zone.
+        n_short = n_long = max(_even_cells(host_size, cell_size),
+                               _in_range_ceiling(size, cell_size))
     sides = (n_long, n_short) if rng.random() < 0.5 else (n_short, n_long)
     return (float(sides[0] * cell_size), float(sides[1] * cell_size))
 
