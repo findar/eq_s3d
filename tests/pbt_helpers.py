@@ -279,6 +279,17 @@ def run_for(spec, theme, room_count, size, a, b) -> float:
     # A jittered layout (winding control task 8) ran its facing pairs straight
     # across their shared span; its record says so.
     gen._straight_doors = bool((spec.layout or {}).get("jitter"))
+    # A jittered layout without an Envelope is a cave's bearing placement
+    # (``layout_engine``: ``bearing = jittered and ctx.bearing and envelope is
+    # None``, and ``ctx.bearing`` is the generator's ``jitter``, as ``jittered``
+    # is): its doors stand where the line between the rooms' centres crosses the
+    # wall (``_bearing_across``), and a straight door keeps off the wall's ends.
+    # Without it the run is measured between other doors than the ones the
+    # elevation pass capped and the mesh built (step 74 task 1, P-2-20: seed 3,
+    # 2 rooms, dramatic, cave measured a 91.4 u jog where the built one is
+    # 110.3 u).
+    gen._bearing_doors = gen._straight_doors and "outdoor_dungeon" not in (
+        theme, spec.zone_type)
     return gen._elevation_run(a, b)
 
 

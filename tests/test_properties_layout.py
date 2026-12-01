@@ -297,6 +297,11 @@ def test_gating_solvable(seed, zone_type, n, locks, semantic, expect_fallback):
     elevation=st.booleans(),
     semantic=semantic_inputs,
 )
+# P-2-20 (step 74 task 1): a cave's bearing placement; the run was measured
+# between the wrong doors (``run_for``).
+@example(seed=3, zone_type="dungeon", n=2, vert="dramatic", elevation=True,
+         semantic={"dungeon_theme": "cave", "dungeon_race": "",
+                   "elemental_tint": None})
 def test_elevation_grade_cap(seed, zone_type, n, vert, elevation, semantic):
     """Feature: zone-generator-m0-hygiene, Property 7: Elevation grade cap.
 
