@@ -218,10 +218,12 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     # Quads where some recipe could fit at some spot: a necessary test (a spot in the quad is
     # at most res/sqrt(2) from its centre), so sampling wastes few tries.
     could = np.zeros(t.base.shape, dtype=bool)
+    could_need: Dict[Tuple[float, float], np.ndarray] = {}
     for s, outer in needs:
         m = masks[slope_key(s)]
         edt = distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1] * res
-        could |= m & (edt + res / math.sqrt(2.0) >= outer)
+        could_need[(s, outer)] = m & (edt + res / math.sqrt(2.0) >= outer)
+        could |= could_need[(s, outer)]
     clearing = uniform_filter(t.base.astype(np.float64), size=2 * CLEARING_QUADS + 1, mode="constant")
 
     rng = random.Random(_salted_seed(int(seed) & 0x7FFFFFFF, *POINTS_SALT))
@@ -282,12 +284,14 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     else:
         phases = ((False, could),)
     group = 0
+    first = sorted(needs, key=lambda n: (-n[1], n[0]))     # each need once, the biggest first
     # A quad whose centre is nearer than this to a point of another Group holds no spot
     # ``spacing`` from it.
     reach = groups.spacing - res / math.sqrt(2.0)
     for on_hill, where in phases:
         cells = np.argwhere(where)
         centres = g.origin + (cells + 1.0) * res
+        need_at = {n: m[cells[:, 0], cells[:, 1]] for n, m in could_need.items()}
         # The quads a new Group may start in: those still clear of every Group (spares over
         # the hill keep clear of the Groups off it only), less those a start was tried in.
         open_ = np.ones(len(cells), dtype=bool)
@@ -298,25 +302,38 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
                     near = np.hypot(centres[:, 0] - px[k], centres[:, 1] - py[k]) < reach
                     open_ &= ~near
             seen = len(px)
-            left = np.flatnonzero(open_)
-            n_left = len(left)
             size = rng.choices(sizes, weights=shares)[0]
+            # The start stands where a recipe's ground fits while such a quad is open (step 60
+            # task 2): off the hill, each recipe's need once, the biggest first, then a need
+            # drawn uniformly (never the kinds' weights: the points read no Sites control or
+            # Inhabitant, Req 2.1). So every World offers each recipe a point where its ground
+            # allows one, and offers the big ones as often as the small: a hill's flank leaves
+            # little ground a farmstead fits, and starts drawn over all the ground seldom fit
+            # one. A spot that fits only a smaller recipe leaves its quad open for the
+            # fallback, a start over every open quad as before.
+            need = first.pop(0) if not on_hill and first else needs[rng.randrange(len(needs))]
             start = None
-            while n_left:
-                pick = rng.randrange(n_left)
-                c = int(left[pick])
-                i, j = cells[c]
-                x0, y0, _, _ = g.quad_rect(int(i), int(j))
-                x = round(x0 + rng.random() * res, XY_DIGITS)
-                y = round(y0 + rng.random() * res, XY_DIGITS)
-                got = accept(x, y, group, on_hill)
-                if got is not None:
-                    start = (x, y, got)
+            for want in (need, None):
+                left = np.flatnonzero(open_ & need_at[want] if want else open_)
+                n_left = len(left)
+                while n_left:
+                    pick = rng.randrange(n_left)
+                    c = int(left[pick])
+                    i, j = cells[c]
+                    x0, y0, _, _ = g.quad_rect(int(i), int(j))
+                    x = round(x0 + rng.random() * res, XY_DIGITS)
+                    y = round(y0 + rng.random() * res, XY_DIGITS)
+                    got = accept(x, y, group, on_hill)
+                    if got is not None and (want is None or got[1][slope_key(want[0])] >= want[1]):
+                        start = (x, y, got)
+                        break
+                    if got is None:
+                        # Points only ever add constraints: a quad that missed is not tried again.
+                        open_[c] = False
+                    n_left -= 1
+                    left[pick] = left[n_left]
+                if start is not None:
                     break
-                # Points only ever add constraints: a quad that missed is not tried again.
-                open_[c] = False
-                n_left -= 1
-                left[pick] = left[n_left]
             if start is None:
                 break
             add(start[0], start[1], group, on_hill, start[2])

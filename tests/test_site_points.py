@@ -193,3 +193,55 @@ def test_a_biome_without_groups_is_refused():
     world = load(WORLDS / "wilderness_plains.json")
     with pytest.raises(ValueError, match="groups"):
         _points(world, rules)
+
+
+def _farm_fit_seeds(zone_type, seeds, size=None):
+    """How many of ``seeds`` offer a usable point a farmstead fits (an outdoor dungeon's after
+    its rooms attach, the Kept_Clear applied), the farmsteads Normal builds there, and how many
+    Worlds' first point (rank 0) fits one."""
+    from generators import stages
+    from generators.sites import placement as sp
+    from tests.test_attach_hillside import attach
+
+    farm = RULES.kinds["farmstead"].ground
+    key, outer = pts.slope_key(farm.slope_deg), farm.radius + farm.margin
+    fit = built = first = 0
+    for seed in seeds:
+        world = world_for(zone_type, seed, zone_size=size)
+        p0 = next(s for s in world.sockets if s.kind == "site" and s.ground["rank"] == 0)
+        first += p0.ground["free"].get(key, 0.0) >= outer
+        if zone_type == "outdoor_dungeon":
+            world = stages.apply_edits(world, [attach(world)])
+        points = [s for s in world.sockets if s.kind == "site"]
+        ground = world.socket("ground")
+        keep = [tuple(s) for s in ground.ground.get("keep_clear", ())]
+        fit += any(p.ground["free"].get(key, 0.0) >= outer
+                   and all(sp.gap((p.x, p.y, p.x, p.y, outer), k) >= 0 for k in keep)
+                   for p in sp.usable_points(points, RULES, keep))
+        out = sp.place_sites(world.terrain, ground, seed, control="normal", rules=RULES, points=points)
+        built += sum(s.kind == "farmstead" for s in out.sites)
+    return fit, built, first
+
+
+@pytest.mark.slow
+def test_outdoor_dungeons_fit_farmsteads_as_often_as_a_wilderness_their_size():
+    """S-60-Req-2 over seeds 1-39: an outdoor dungeon offers a point a farmstead fits on as
+    many seeds as a wilderness of its size does, within the two-share band
+    (``site_survey.share_band``, one comparison: z 1.96). Step 13 found 1 of 39, master before
+    step 60 28 against 34; the points' starts now offer each recipe's
+    ground, the biggest first, so every World's first point fits a farmstead (each seed here
+    has the room). That pins the cause: the band alone holds master's 28 against its own
+    wilderness's 34. A seed can still lose its point to the rooms' Kept_Clear, which the World
+    doesn't know (seed 29: the approach). The farmsteads built are counted alongside (the step
+    60 task 2 commit), not asserted: one or two Sites a zone at Normal."""
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from site_survey import share_band
+
+    n = 39
+    size = float(world_for("outdoor_dungeon", 1).recipe["zone_size"])
+    od = _farm_fit_seeds("outdoor_dungeon", range(1, n + 1))
+    wild = _farm_fit_seeds("wilderness", range(1, n + 1), size)
+    lo, hi = share_band({"fit": wild[0], "miss": n - wild[0]}, "fit", n, 1.96)
+    assert lo <= od[0] / n <= hi, (od, wild, lo, hi)
+    assert od[2] == wild[2] == n, (od, wild)
