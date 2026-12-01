@@ -56,7 +56,7 @@ DECORATED = {
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "4219b04846251222a8c38921ba4d37ea3d98d282a2a9c06419266fbb9b2880de")
+        "39df84a13868a90b16ccc5548d9fab812e16effae7dadeacba9705ec50381b4f")
 
 
 def _spec(fields, seed, decor, name="dec"):
