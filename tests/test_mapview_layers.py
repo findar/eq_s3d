@@ -19,7 +19,8 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.rule_planner import RulePlanner
 from ai.schema import ZonePlan
-from generators.eqmap import build_map_file, format_map_layer, map_to_world, parse_map_layer
+from generators.eqmap import (STAIR_TEXT, build_map_file, format_map_layer, map_to_world,
+                              parse_map_layer, stair_marks)
 from generators.mapgeom import DepthBand, OutlineSet, Polyline
 from generators.mapview import MAP_LAYERS, render_map_svg
 from generators.semantics import room_race
@@ -135,7 +136,8 @@ def test_eq_view_is_what_the_map_file_carries(case_p):
             x, y, _ = map_to_world(lab.x, lab.y, lab.z)
             want_labels.append((layer.index, lab.text, (x, y)))
     assert {i for i, *_ in want_segs} == {0, 1}
-    assert {t for _i, t, _p in want_labels} == {"Entrance", "Boss"}
+    stairs = {STAIR_TEXT[m.shape] for m in stair_marks(case_p)}      # step 90
+    assert stairs and {t for _i, t, _p in want_labels} == {"Entrance", "Boss"} | stairs
 
     def same(got, want):
         assert len(got) == len(want)

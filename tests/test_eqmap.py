@@ -35,6 +35,9 @@ from generators.eqmap import (
     LABEL_SIZE,
     MAP_CONVENTION,
     REFERENCE_ZONES,
+    STAIR_COLOUR,
+    STAIR_LABEL_SIZE,
+    STAIR_TEXT,
     MapFile,
     MapLabel,
     MapLayer,
@@ -47,6 +50,7 @@ from generators.eqmap import (
     load_reference,
     map_to_world,
     parse_map_layer,
+    stair_marks,
     world_to_map,
     write_map_files,
 )
@@ -504,6 +508,9 @@ def _check_mirror(outline: OutlineSet, spec, name: str, tmp: Path) -> None:
             assert (l.r, l.g, l.b) == BAND_COLOURS[band.offset]
         colours[band.index] = BAND_COLOURS[band.offset]
         labels += [(band, p) for p in res.layer.labels]
+    stairs = [(band, p) for band, p in labels if (p.r, p.g, p.b) == STAIR_COLOUR]
+    labels = [(band, p) for band, p in labels if (p.r, p.g, p.b) != STAIR_COLOUR]
+    _check_stair_labels(stairs, spec, by_band)
     assert colours[0] == (0, 0, 0)
     others = [c for i, c in colours.items() if i != 0]
     assert (0, 0, 0) not in others and len(set(others)) == len(others)
@@ -520,6 +527,25 @@ def _check_mirror(outline: OutlineSet, spec, name: str, tmp: Path) -> None:
         room = next(r for r in rooms
                     if _close(world, (r.center_x, r.center_y, r.floor_z + 2)))
         holder = next((b for b in by_band if b.contains(room.floor_z)), by_band[0])
+        assert band.index == holder.index
+
+
+def _check_stair_labels(stairs, spec, by_band) -> None:
+    """Step 90 (S-90-Req-1): one label per stair, naming its shape, size
+    ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point lifted 2 u, in the file
+    of the band holding its mid height (else the Main_Band)."""
+    marks = stair_marks(spec)
+    assert len(stairs) == len(marks)
+    left = list(stairs)
+    for m in marks:
+        want = (m.x, m.y, m.z + 2)
+        hit = next(((band, p) for band, p in left if p.text == STAIR_TEXT[m.shape]
+                    and _close(map_to_world(p.x, p.y, p.z), want)), None)
+        assert hit is not None, m
+        left.remove(hit)
+        band, p = hit
+        assert p.size == STAIR_LABEL_SIZE
+        holder = next((b for b in by_band if b.contains(m.z)), by_band[0])
         assert band.index == holder.index
 
 
@@ -571,7 +597,8 @@ def test_map_records_on_floor(world):
     For box and wilderness builds (a wilderness map has no labels): every ``L`` endpoint mapped back to world lies inside the
     Floor_Region's XY bounding box plus 0.5 u with Z in
     ``[min floor Z, max floor Z + 6]``; every ``P`` label lies inside its
-    room's footprint with Z in ``[floor_z, floor_z + 6]``.
+    room's footprint with Z in ``[floor_z, floor_z + 6]`` (a stair's label,
+    step 90: inside the lines' bounds, under the same Z rule).
 
     Validates: Requirements 5.4, 5.6
     """
@@ -594,6 +621,11 @@ def test_map_records_on_floor(world):
                 assert lo[2] - 1e-6 <= z <= hi[2] + 6, end
         for p in layer.labels:
             x, y, z = map_to_world(p.x, p.y, p.z)
+            if (p.r, p.g, p.b) == STAIR_COLOUR:
+                # A stair's label (step 90) is over its stairwell, halfway up it.
+                assert lo[0] - 0.5 <= x <= hi[0] + 0.5 and lo[1] - 0.5 <= y <= hi[1] + 0.5, p
+                assert lo[2] - 1e-6 <= z <= hi[2] + 6, p
+                continue
             role = "entrance" if p.text == "Entrance" else "climax"
             assert any(r.role == role
                        and abs(x - r.center_x) <= r.width / 2

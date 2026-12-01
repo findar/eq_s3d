@@ -404,6 +404,56 @@ def prop_marks(eqg_path: Path | str, sidecar: dict) -> Optional[PropMarks]:
     return PropMarks(tuple(footprints), tuple(points))
 
 
+# ---------------------------------------------------------------------------
+# Stairs (step 90, S-90-Req-1)
+# ---------------------------------------------------------------------------
+
+STAIR_COLOUR = (0, 110, 140)  # teal: one label per stair, naming its shape
+STAIR_LABEL_SIZE = 1          # smaller than Entrance / Boss
+#: How each stair shape (``builder.stair_shape``) reads in the client's map
+#: window: stock labels are capitalised words joined by ``_`` (``to_Icewell_Keep``).
+STAIR_TEXT = {"straight": "Stair", "switchback": "Switchback", "spiral": "Spiral_stair",
+              "water_column": "Water_column"}
+
+
+@dataclass(frozen=True)
+class StairMark:
+    """One stair's map point: its shape (``builder.stair_shape``) at its
+    stairwell's centre (a Switchback, spiral or water column), else its carry
+    leg's middle (a straight stair), else the corridor's; at the height
+    halfway up it."""
+    corridor: str
+    shape: str
+    x: float
+    y: float
+    z: float
+
+
+def stair_marks(spec: "ZoneSpec") -> list[StairMark]:
+    """Every stair of ``spec`` in corridor order, placed where the layered
+    map's Stairs layer labels it (``mapview._stair_labels``)."""
+    from generators.builder import stair_shape
+    from generators.geometry import stair_layout
+
+    rooms = {r.id: r for r in spec.rooms}
+    out = []
+    for c in spec.corridors:
+        shape = stair_shape(c, rooms)
+        if shape is None:
+            continue
+        name = shape[0]
+        lay = stair_layout(c, rooms) if c.steps < 0 else None
+        if lay is not None and lay.stairwell is not None and name != "straight":
+            x0, y0, x1, y1 = lay.stairwell
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        elif lay is not None:
+            x, y = (lay.start[0] + lay.end[0]) / 2, (lay.start[1] + lay.end[1]) / 2
+        else:
+            x, y = (c.from_x + c.to_x) / 2, (c.from_y + c.to_y) / 2
+        out.append(StairMark(c.id, name, float(x), float(y), (c.from_z + c.to_z) / 2))
+    return out
+
+
 def _band_of(bands, z: float) -> int:
     return next((b.index for b in bands if b.contains(z)), 0)
 
@@ -421,7 +471,12 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
     ``SITE_COLOUR``, in the band holding their ground.
 
     ``props`` (room-decor Req 10.4) adds each floor Prop's Footprint as a
-    closed loop of ``L`` lines in ``PROP_COLOUR``, in the band holding it."""
+    closed loop of ``L`` lines in ``PROP_COLOUR``, in the band holding it.
+
+    Every stair (step 90) gets a label naming its shape (``STAIR_TEXT``) in
+    ``STAIR_COLOUR``, size ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point
+    lifted ``LABEL_LIFT``, in the band holding its mid height (else the
+    Main_Band)."""
     bands = sorted(outline.bands, key=lambda b: b.index)
     layers = {b.index: MapLayer(b.index) for b in bands}
     colour = {b.index: BAND_COLOURS[b.offset] for b in bands}
@@ -442,6 +497,13 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
         band = next((b.index for b in bands if b.contains(z)), 0)
         x, y, mz = _map_point(room.center_x, room.center_y, z + LABEL_LIFT)
         layers[band].labels.append(MapLabel(x, y, mz, *rgb, LABEL_SIZE, text))
+
+    main = next((b.index for b in bands if b.offset == 0), bands[0].index)
+    for st in stair_marks(spec):
+        layer = layers.get(_band_of(bands, st.z), layers[main])
+        x, y, mz = _map_point(st.x, st.y, st.z + LABEL_LIFT)
+        layer.labels.append(MapLabel(x, y, mz, *STAIR_COLOUR, STAIR_LABEL_SIZE,
+                                     STAIR_TEXT[st.shape]))
 
     if sites:
         main = next((b.index for b in bands if b.offset == 0), bands[0].index)
