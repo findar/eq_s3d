@@ -259,3 +259,48 @@ def test_seed_29_keeps_a_farmstead_point_off_the_approach():
     farmstead after the Kept_Clear. Its first point stays where it was (the corpus's point
     under a Kept_Clear, ``test_site_placement.POINT_WORLDS``)."""
     assert _farm_fit_seeds("outdoor_dungeon", [29])[0] == 1
+
+
+def _apron_reach(race, rooms, seed):
+    """The outdoor dungeon's Apron Kept_Clear's reach from the points' approach line (the
+    hill's centre straight out toward the Spawn), and ``approach_clear`` for its host."""
+    import generators.outdoor_dungeon as od
+    from generators import stages
+
+    spec = od.outdoor_dungeon_spec("clear", seed, room_count=rooms, dungeon_race=race)
+    world = getattr(spec, od.AREA_ATTR)
+    hill = next(s for s in world.sockets if s.kind == "hillside")
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    x0, y0, x1, y1, r = stages.entrance_keep_clear(world, hill, e, spec)[1]
+    foot = hill.ground["footprint"]
+    cx = sum(float(p[0]) for p in foot) / len(foot)
+    cy = sum(float(p[1]) for p in foot) / len(foot)
+    sx, sy = world.spawn[:2]
+    along_x = abs(sx - cx) >= abs(sy - cy)
+    ex, ey = (sx - cx, 0.0) if along_x else (0.0, sy - cy)
+    ll = ex * ex + ey * ey
+
+    def dist(x, y):
+        u = min(max(((x - cx) * ex + (y - cy) * ey) / ll, 0.0), 1.0)
+        return math.hypot(x - cx - u * ex, y - cy - u * ey)
+
+    return max(dist(x0, y0), dist(x1, y1)) + r, pts.approach_clear(foot, along_x)
+
+
+@pytest.mark.parametrize("race,rooms,seed", [
+    ("", 5, 3), ("", 5, 11), ("", 30, 8), ("froglok", 30, 8), ("sarnak", 30, 8),
+    ("troll", 5, 3), ("giant", 5, 16), pytest.param("giant", 30, 33, marks=pytest.mark.slow),
+    ("dragon", 30, 28)])
+def test_every_races_apron_stays_inside_the_cleared_approach(race, rooms, seed):
+    """Step 86 task 1 (S-86-Req-1, P-7-60): ``APPROACH_CLEAR`` (208 u) was sized from the
+    default host's Apron, but the default host's reached 228 u (seeds 3 and 11), and the
+    Entrance lies as far across the hill's centre line as the rooms spread, so a bigger host's
+    reached further (human 30 seed 8: 378 u; giant 30 seed 33: 1068 u). ``APPROACH_CLEAR`` is
+    228 u and ``approach_clear`` grows it with the host's footprint across the approach. These
+    are each race's widest Aprons over seeds 1-39 at 5, 8, 12 and 30 rooms and the ones nearest
+    their clear (goblin, kobold, lizardman, gnoll and ogre share a host and a Mouth with one
+    here); the default host's clear is ``APPROACH_CLEAR`` exactly."""
+    reach, clear = _apron_reach(race, rooms, seed)
+    assert reach <= clear, (reach, clear)
+    if (race, rooms) == ("", 5):
+        assert clear == pts.APPROACH_CLEAR
