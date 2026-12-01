@@ -765,16 +765,135 @@ def _tri_tri_xy_contact_batch(TI: np.ndarray, TJ: np.ndarray):
     return dist, pt
 
 
-def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float) -> np.ndarray:
+#: How far each way across a seam the wall test reaches into the two floors (u).
+SEAM_REACH = 0.5
+#: Samples per edge (between its corners) the wall test looks along for where a seam is.
+_SEAM_SAMPLES = 7
+
+
+def _seam_walls(T: np.ndarray, solid: np.ndarray, nz: np.ndarray):
+    """The solid walls a seam may not join floors through (step 83): ``(walls (W, 3, 3),
+    grid)``, every solid face steeper than 45 deg (``|nz| < 0.7``, as the Feature and
+    Transition checks read a wall) and the XY cells each one touches."""
+    walls = T[solid & (np.abs(nz) < 0.7)]
+    if not len(walls):
+        return walls, {}
+    return walls, _cells(walls[:, :, :2].min(axis=1) - 0.01, walls[:, :, :2].max(axis=1) + 0.01, 16.0)
+
+
+def _surface_walls(surf: "WalkSurface"):
+    """:func:`_seam_walls` of ``surf``'s solid faces, worked out once per surface (the
+    corridor and room checks ask it of many regions)."""
+    walls = surf.__dict__.get("_seam_walls")
+    if walls is None:
+        walls = _seam_walls(surf.verts[surf.faces], _solid(surf), surf.normals[:, 2])
+        surf.__dict__["_seam_walls"] = walls
+    return walls
+
+
+def _seam_probe(TI: np.ndarray, TJ: np.ndarray, eps: float):
+    """Across each seam ``TI``-``TJ`` (N, 3, 3): (start (N, 2), end (N, 2), ok (N,)), a short
+    walk from inside ``TI`` over the seam into ``TJ`` at the middle of where the two touch.
+    The points on ``TI``'s edges within ``eps`` of ``TJ`` (its corners, samples along each edge
+    and the feet of ``TJ``'s corners) are where they touch; the one nearest their mean is the
+    middle, away from a door jamb at either end. The walk starts ``SEAM_REACH`` from it
+    toward ``TI``'s centroid and ends as far from ``TJ``'s nearest point toward ``TJ``'s, so
+    it crosses a wall standing on the seam (even one on a corner both floors touch). ``ok`` is
+    False where no sample is near (an edge-crossing contact): no probe, no wall test."""
+    n = len(TI)
+    A = TI[:, :, :2]
+    pts = []
+    for k in range(3):
+        a, b = A[:, k], A[:, (k + 1) % 3]
+        for f in np.arange(_SEAM_SAMPLES + 1) / (_SEAM_SAMPLES + 1):
+            pts.append(a + f * (b - a))
+        for m in range(3):                         # the foot of TJ's corner m on this edge
+            ab = b - a
+            den = np.maximum((ab * ab).sum(axis=1), 1e-12)
+            t = np.clip(((TJ[:, m, :2] - a) * ab).sum(axis=1) / den, 0.0, 1.0)
+            pts.append(a + t[:, None] * ab)
+    P = np.stack(pts, axis=1)                       # (N, S, 2)
+    S = P.shape[1]
+    # Each sample's distance to TJ in XY and TJ's nearest point to it.
+    flatP = P.reshape(-1, 2)
+    TJr = np.repeat(TJ, S, axis=0)
+    inside = _in_tri_xy_batch(flatP[:, 0], flatP[:, 1], TJr)
+    best_d = np.where(inside, 0.0, np.inf)
+    best_q = flatP.copy()
+    for m in range(3):
+        a, b = TJr[:, m, :2], TJr[:, (m + 1) % 3, :2]
+        ab = b - a
+        den = np.maximum((ab * ab).sum(axis=1), 1e-12)
+        t = np.clip(((flatP - a) * ab).sum(axis=1) / den, 0.0, 1.0)
+        q = a + t[:, None] * ab
+        d = np.hypot(*(flatP - q).T)
+        better = ~inside & (d < best_d)
+        best_d = np.where(better, d, best_d)
+        best_q[better] = q[better]
+    near = (best_d <= eps + CONTACT_TOL).reshape(n, S)
+    Q = best_q.reshape(n, S, 2)
+    ok = near.any(axis=1)
+    cnt = np.maximum(near.sum(axis=1), 1)
+    mean = (P * near[:, :, None]).sum(axis=1) / cnt[:, None]
+    dist = np.where(near, np.hypot(*(P - mean[:, None]).transpose(2, 0, 1)), np.inf)
+    pick = np.argmin(dist, axis=1)
+    rows = np.arange(n)
+    p, q = P[rows, pick], Q[rows, pick]
+
+    def inward(x, tri):
+        """``x`` moved ``SEAM_REACH`` toward ``tri``'s centroid (to it, if nearer)."""
+        d = tri[:, :, :2].mean(axis=1) - x
+        r = np.hypot(d[:, 0], d[:, 1])
+        return x + d * (np.minimum(r, SEAM_REACH) / np.maximum(r, 1e-12))[:, None]
+
+    return inward(p, TI), inward(q, TJ), ok
+
+
+def _through_wall(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float, walls) -> np.ndarray:
+    """(N,) bool: does a solid wall (``walls``, from :func:`_seam_walls`) stand across the
+    seam ``TI``-``TJ`` (step 83)? The probe (:func:`_seam_probe`) is walked just over a step
+    above each floor (a lip the agent steps onto doesn't block, as :func:`find_drops`
+    steps off a ledge), and a wall face it crosses is between the two floors."""
+    W, grid = walls
+    out = np.zeros(len(TI), bool)
+    if not len(TI) or not len(W):
+        return out
+    s, e, ok = _seam_probe(TI, TJ, eps)
+    h = step + 0.5
+    S = np.column_stack([s, _plane_z_at_batch(TI, s[:, 0], s[:, 1]) + h])
+    E = np.column_stack([e, _plane_z_at_batch(TJ, e[:, 0], e[:, 1]) + h])
+    cell, none = 16.0, np.zeros(0, np.int64)
+    pk, pt = [], []
+    for j in np.nonzero(ok)[0].tolist():
+        near = set()
+        for x, y in (S[j, :2], (S[j, :2] + E[j, :2]) / 2, E[j, :2]):
+            near.update(grid.get((math.floor(x / cell), math.floor(y / cell)), none).tolist())
+        pk.extend([j] * len(near))
+        pt.extend(near)
+    if pk:
+        pk = np.asarray(pk, np.int64)
+        pt = np.asarray(pt, np.int64)
+        crossed = _seg_tri(S[pk], E[pk], W[pt])
+        out[pk[crossed]] = True
+    return out
+
+
+def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float,
+                walls=None) -> np.ndarray:
     """(N,) bool: do faces ``TI`` and ``TJ`` meet across a seam, by the scalar test the
     seam passes apply to one pair: XY contact within ``eps`` and floors within ``step``
-    of each other at the contact point (each limit with ``CONTACT_TOL``)."""
+    of each other at the contact point (each limit with ``CONTACT_TOL``), and, given the
+    mesh's ``walls`` (:func:`_seam_walls`), no wall standing between them (step 83)."""
     if not len(TI):
         return np.zeros(0, bool)
     dist, pt = _tri_tri_xy_contact_batch(TI, TJ)
     zi = _plane_z_at_batch(TI, pt[:, 0], pt[:, 1])
     zj = _plane_z_at_batch(TJ, pt[:, 0], pt[:, 1])
-    return (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
+    joins = (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
+    if walls is not None and joins.any():
+        k = np.nonzero(joins)[0]
+        joins[k[_through_wall(TI[k], TJ[k], eps, step, walls)]] = False
+    return joins
 
 
 def _sorted_unique(a: np.ndarray) -> np.ndarray:
@@ -1123,7 +1242,9 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # earlier seam) changes nothing, so it is dropped here as the per-pair loop
     # dropped it before its contact test. Components, and the edges recorded,
     # are the per-pair loop's.
-    joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up)
+    solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
+    joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up,
+                        _seam_walls(tris, solid, normals[:, 2]) if len(cand_i) else None)
     seam_keys: List[int] = []
     for fi, fj, ok in zip(cand_i, cand_j, joins.tolist()):
         if not ok:
@@ -2528,7 +2649,8 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
             & (zlo[cj] <= zhi[ci] + step) & (zhi[cj] >= zlo[ci] - step)
             & (comp[ci] != comp[cj]))
     ci, cj = ci[keep], cj[keep]
-    joins = _seam_joins(tris[ci], tris[cj], eps, step)
+    joins = _seam_joins(tris[ci], tris[cj], eps, step,
+                        _surface_walls(surf) if len(ci) else None)
     # Replayed in the scan's order (by i, then j): a pair is skipped once an
     # earlier seam has joined its faces, as the scan skipped it.
     seam_a: List[int] = []

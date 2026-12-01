@@ -628,7 +628,14 @@ def test_walk_surface_equivalence(zone_type, n, vert, s):
         result, _ter_bytes, _zon_bytes = build_raw(spec, out)
         ter, _zone_name = T.load_ter_from_eqg(result.eqg_path)
 
-        opt_surf = T.build_walk_surface(ter, agent)
+        # The fork point's seam rule has no wall test (step 83 added it): the speed-up
+        # is compared with the walls left out of the live seam rule too.
+        real_walls = T._seam_walls
+        T._seam_walls = lambda *_a: (np.zeros((0, 3, 3)), {})
+        try:
+            opt_surf = T.build_walk_surface(ter, agent)
+        finally:
+            T._seam_walls = real_walls
         ref_surf = _reference_floors_only(ter, ref_agent, opt_surf)
 
         # Live optimised per-room results (validate builds its own optimised

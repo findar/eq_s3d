@@ -242,13 +242,13 @@ def _alongside():
     return spec
 
 
-def test_a_drop_alongside_its_lower_room_is_refused():
-    """The gate's seam reach (2 u, no wall test) joins the jog to ``b``'s floor through the
-    wall: the corridor check says so rather than pass a way back the player hasn't, and the
-    layout never places such a drop (``_drop_seams_clear``)."""
+def test_a_drop_alongside_its_lower_room_walks_one_way():
+    """The gate's seam rule doesn't join the jog to ``b``'s floor through ``b``'s wall (step
+    83; before it the check read a way back the player hasn't, "drop walks both ways"). The
+    layout still never places such a drop (``_drop_seams_clear``)."""
     spec = _alongside()
     got = _corridors(spec)
-    assert not got["corr_0"].connected and got["corr_0"].reason == "drop walks both ways"
+    assert got["corr_0"].connected, got["corr_0"].reason
     assert not LayoutGenerator._drop_seams_clear(spec.rooms, spec.corridors[0], spec.rooms[1])
     assert LayoutGenerator._drop_seams_clear(_pair(False).rooms, _pair(False).corridors[0],
                                              _pair(False).rooms[1])
