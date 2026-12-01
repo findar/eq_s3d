@@ -158,6 +158,12 @@ def rooms_seed(value: Any) -> Optional[int]:
     return decor_seed(value, "rooms_seed")
 
 
+# Topology (step 73, S-73-Req-1): how a room-graph zone's rooms join, fewest loops first.
+# "branching" is the engine's graph as drawn, as "" (unset) is; "linear" keeps no loop and
+# "looped" adds some (``generators.layout.shape_topology``). Only an edit sets it today.
+VALID_TOPOLOGIES = ("", "linear", "branching", "looped")
+
+
 # Winding (winding-control step 26, Req 1): how far rough corridors stray, a multiple of the
 # stock-measured tunnel's wander (``rules/walls/rough.toml`` ``[tunnel]``). 0 builds them
 # straight, 1 is stock. Above 1 a cave's run grows with it (``layout.profile_run_factor``).
@@ -375,6 +381,9 @@ class ZonePlan:
 
     # Lock-and-key gating: number of locked gates (0 = open dungeon).
     locks: int = 0
+    # How the rooms join (step 73, the ``set_topology`` edit): "" the engine's graph as drawn,
+    # or one of VALID_TOPOLOGIES (``layout.shape_topology``). ``to_dict`` leaves it out at "".
+    topology: str = ""
 
     # Content / semantic layer (dungeon theme). All optional — a terse prompt
     # or sparse plan still yields a valid zone (the generator falls back to a
@@ -456,6 +465,9 @@ class ZonePlan:
         self.hall_length = hall_length_value(self.hall_length)
         self.regions = [r for r in self.regions if r in VALID_REGION_KINDS]
         self.locks = max(0, min(5, int(self.locks)))
+        self.topology = str(self.topology or "").strip().lower()
+        if self.topology not in VALID_TOPOLOGIES:
+            self.topology = ""
         if self.dungeon_theme and self.dungeon_theme not in VALID_DUNGEON_THEMES:
             self.dungeon_theme = ""
         if self.dungeon_race and self.dungeon_race not in VALID_DUNGEON_RACES:
@@ -533,6 +545,8 @@ class ZonePlan:
             out.pop("winding", None)
         if out.get("hall_length") == DEFAULT_HALL_LENGTH:
             out.pop("hall_length", None)
+        if not out.get("topology"):
+            out.pop("topology", None)
         layers = out.pop("decor_layers", ())
         if layers:
             out["decor_layers"] = list(layers)

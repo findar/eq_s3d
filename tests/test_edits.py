@@ -139,7 +139,6 @@ def test_regenerate_is_full_with_a_new_seed_and_skips_the_rest(docs):
 
 @pytest.mark.parametrize("op", [
     {"op": "add_room"}, {"op": "remove_room", "target": "room_1"},
-    {"op": "set_topology", "shape": "looped"},
 ])
 def test_ops_not_yet_supported_are_rejected_with_a_note(docs, op):
     doc = docs["graph"]

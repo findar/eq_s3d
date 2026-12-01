@@ -194,6 +194,8 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     chance, rise_min, rise_max = _VERTICALITY.get(plan.verticality, _VERTICALITY["moderate"])
     gen.elevation_chance = chance
     gen.rise_h = (rise_min, rise_max)
+    # How the rooms join (step 73): "" leaves the engine's graph as drawn.
+    gen.topology = plan.topology
 
     spec = gen.generate(
         plan.name,

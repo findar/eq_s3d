@@ -2,7 +2,7 @@
 tests/test_edits_ops.py
 -----------------------
 Step 61's edit ops through the edit route (S-61-Req-1, S-61-Req-2): ``add_region``,
-``remove_region`` and ``set_verticality`` (``set_topology`` stays refused). Each applied op
+``remove_region`` and ``set_verticality`` (``set_topology``: ``test_edits_topology.py``). Each applied op
 makes the next version, whose saved spec (or, for a replan, request) differs from its parent's
 only in what the op names; the parent's files are untouched, so Undo (opening the parent) gives
 its bytes back; a bad argument is refused with its reason and nothing on disk changes; and a
@@ -213,7 +213,6 @@ def test_set_verticality_plans_again_at_the_parents_seeds_and_keeps_its_edits(se
     ({"op": "set_verticality", "delta": 0}, "invalid", "delta must be -1 or 1"),
     ({"op": "set_verticality", "level": "steep"}, "invalid",
      "is not one of: flat, moderate, dramatic"),
-    ({"op": "set_topology", "shape": "looped"}, "rejected", "set_topology is not yet supported"),
 ])
 def test_a_bad_verticality_edit_is_refused_and_changes_nothing(server, op, field, reason):
     client, root, zone = server

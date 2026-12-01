@@ -101,7 +101,7 @@ def test_defaults_are_filled_and_names_normalised():
     ({"op": "widen_room"}, "widen_room: missing parameter target"),
     ({"op": "set_purpose", "target": "room_1"}, "set_purpose: missing parameter type"),
     ({"op": "add_region", "target": "room_1"}, "add_region: missing parameter kind"),
-    ({"op": "set_topology"}, "set_topology: missing parameter shape"),
+    ({"op": "set_topology"}, "set_topology: needs one of shape, delta"),
     ({"op": "set_decor_level"}, "set_decor_level: missing parameter level"),
     ({"op": "set_verticality"}, "set_verticality: needs one of level, delta"),
     ({"op": "set_verticality", "delta": 0}, "set_verticality: delta must be -1 or 1"),

@@ -44,9 +44,10 @@ class ShellCache:
 
     The key is the TER bytes' hash (not the version: two versions with one TER share it),
     with the agent and what the gate reads of the spec besides the mesh (the rooms, the
-    corridors, the safe point and the race whose height a transition is judged by), so a
-    kept result is only ever reused for the same question. A shell never outlives the
-    process: the first rebuild after a restart runs the full gate."""
+    corridors, the regions whose water it swims through, the safe point and the race whose
+    height a transition is judged by), so a kept result is only ever reused for the same
+    question. A shell never outlives the process: the first rebuild after a restart runs the
+    full gate."""
 
     def __init__(self, size: int = 4):
         self.size = size
@@ -58,7 +59,11 @@ class ShellCache:
         from analyzer.traverse import AgentModel
 
         doc = spec.to_dict()
+        # The regions too (P-2-17): the shell's swims are found through the spec's water
+        # volumes (``analyzer.traverse.find_swims``), so a TER kept with other regions is
+        # another question.
         asks = json.dumps({"rooms": doc["rooms"], "corridors": doc["corridors"],
+                           "regions": doc.get("regions") or [],
                            "safe_point": doc["safe_point"],
                            "dungeon_race": doc.get("dungeon_race")},
                           sort_keys=True, default=str)
@@ -225,6 +230,9 @@ def replay(spec: ZoneSpec, ops: Sequence[Any]) -> ZoneSpec:
     res = replay_edits(spec.to_dict(), ops)
     out = ZoneSpec.from_dict(res.doc) if res.applied else spec
     if out is not spec:
+        # A replayed resize can move a water column's stairwell: its water goes with it.
+        from generators.layout import move_shaft_regions
+        move_shaft_regions(spec, out)
         own = {f.name for f in fields(ZoneSpec)}
         for key, value in vars(spec).items():
             if key not in own:
@@ -261,6 +269,22 @@ def build_spec(parent_dir: Path, doc: Mapping[str, Any], *, zone_id: str, stages
     if pipeline.get("seed") not in (None, seed):
         raise ValueError(f"a partial rebuild keeps the parent's seed {seed}, not {pipeline['seed']}")
     pipeline["seed"] = seed
+
+    # The layout sets a water column's region once, over its stairwell (``layout
+    # ._choose_shafts``); an edit that moved the stairwell (a resize moves a corridor's end)
+    # moves its water with it (P-2-23). Measured against the parent's own spec, so a spec
+    # whose stairwells are where they were keeps its regions as saved.
+    try:
+        parent = ZoneSpec.from_dict({k: v for k, v in saved_spec(parent_dir, name).items()
+                                     if k != "decor_layers"})
+    except NoSavedStages:
+        parent = None
+    if parent is not None:
+        from generators.layout import move_shaft_regions
+        spec = ZoneSpec.from_dict(json.loads(json.dumps(doc)))
+        if move_shaft_regions(parent, spec):
+            after = spec.to_dict()
+            doc["regions"], doc["corridors"] = after["regions"], after["corridors"]
 
     text = json.dumps(doc)
 

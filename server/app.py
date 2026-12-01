@@ -1420,7 +1420,8 @@ def _edited_request(saved: dict, result) -> dict:
     locks, regions and resizes added to the parent's ``edits`` (``generators.edits.lasting_ops``) for a
     build that plans it again to replay (S-50-Req-1). A ``regenerate`` is the parent's request
     at the new seed, its stage seeds left to follow it and no ``edits``: a new zone. A replan
-    (``set_verticality``) sets its plan fields (``result.plan``) and keeps the parent's seeds."""
+    (``set_verticality``, ``set_topology``) sets its plan fields (``result.plan``) and keeps
+    the parent's seeds."""
     from generators.edits import lasting_ops
     body = dict(saved)
     doc = result.doc
@@ -1435,7 +1436,8 @@ def _edited_request(saved: dict, result) -> dict:
     if kept:
         body["edits"] = kept
     for key, value in result.plan.items():
-        # A replan (``set_verticality``, S-61-Req-1): the plan field set, the seeds kept.
+        # A replan (``set_verticality``, S-61-Req-1; ``set_topology``, S-73-Req-1): the plan
+        # field set, the seeds kept.
         _set_in_request(body, key, value)
     if "decor_seed" in result.changed:
         body["decor_seed"] = doc.get("decor_seed")
@@ -1465,8 +1467,9 @@ def _build_edit(zone: str, n: int, parent_n: int, parent_dir: Path, saved: dict,
                          raise_failed=True, **how)
 
     if result.seed is not None or result.plan:
-        # A ``regenerate``: planned again at the edit's seed; a ``set_verticality``: planned
-        # again at the parent's seeds with the new plan, its kept edits replayed (S-61-Req-1).
+        # A ``regenerate``: planned again at the edit's seed; a ``set_verticality`` or
+        # ``set_topology``: planned again at the parent's seeds with the new plan, its kept
+        # edits replayed (S-61-Req-1, S-73-Req-1).
         # Either is measured as an edit (A4).
         return build(quality_reason=REASON_EDIT), info
     if result.how == "partial":
