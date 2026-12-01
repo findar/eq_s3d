@@ -24,6 +24,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
+import { typingTarget } from "./controls";
 import {
   fetchRoomDecor, districtLabel, wordsFor,
   type RoomDecorParams, type RoomDecorReport, type ZoneSidecar,
@@ -70,12 +71,6 @@ function el<K extends keyof HTMLElementTagNameMap>(
   if (cls) e.className = cls;
   if (text) e.textContent = text;
   return e;
-}
-
-function typingTarget(t: EventTarget | null): boolean {
-  const e = t as HTMLElement | null;
-  return !!e && (e.tagName === "INPUT" || e.tagName === "SELECT" ||
-    e.tagName === "TEXTAREA" || e.isContentEditable);
 }
 
 /** A camera-facing text sprite `height` world units tall. */

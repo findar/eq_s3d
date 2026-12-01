@@ -68,6 +68,7 @@ The slice files keep their text as written.
 | [Step 61: More edit ops](S-61-edit-ops.md) | [step 61](../pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
 | [Step 62: District looks](S-62-district-looks.md) | [step 62](../pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 67: Map names](S-67-map-names.md) | [step 67](../pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
+| [Step 63: Page fixes](S-63-page-fixes.md) | [step 63](../pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
