@@ -29,7 +29,9 @@ the notes, and how the next version is built.
                      and features drawn again
     remove_room      the room, its corridors and what stands in it;      full
                      refused when it would cut the zone; each
-                     District's links kept true (``_relink``)
+                     District's links kept true (``_relink``), every
+                     depth and drop's way back too (``_true_depths``,
+                     ``_stale_returns``)
 
 ``partial`` means the parent's saved stages (its TER and textures) build the edited spec; a
 partial edit that turns out to change the TER is caught by the build's ``StaleStages`` and built
@@ -1091,6 +1093,47 @@ def _relink(spec: ZoneSpec, gone) -> List[str]:
     return notes
 
 
+def _true_depths(spec: ZoneSpec) -> None:
+    """Every room's ``graph_depth`` made its corridor hops from the entrance as the player
+    walks them (a drop corridor one way, ``gate_graph``), after a removal (S-93-Req-2, P-6-15):
+    a room the removal took a way through is deeper now. Breadth first, as the layout counts
+    depth (``LayoutGenerator._apply_pacing``), but over the corridors the zone has."""
+    from collections import deque
+    g = gate_graph(spec.to_dict())
+    adj = _layout.gate_adjacency(g.edges, g.oneway)
+    depth = {g.entrance: 0}
+    todo = deque([g.entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt, _k in adj[cur]:
+            if nxt not in depth:
+                depth[nxt] = depth[cur] + 1
+                todo.append(nxt)
+    for i, r in enumerate(spec.rooms):
+        r.graph_depth = depth.get(i, 0)
+
+
+def _stale_returns(spec: ZoneSpec) -> List[str]:
+    """A ``drop_return`` label taken off a corridor whose drops are gone (S-93-Req-2, P-6-15):
+    the layout marks a return only while every other link between its two Districts is a drop
+    (``LayoutGenerator`` drop pass); a removal that took one of those away, or every one, leaves
+    the corridor a plain link. Returns notes."""
+    district = {r.id: r.district for r in spec.rooms}
+
+    def pair(c):
+        return frozenset((district.get(c.from_room), district.get(c.to_room)))
+
+    notes = []
+    for c in spec.corridors:
+        if not c.drop_return:
+            continue
+        others = [o for o in spec.corridors if o is not c and pair(o) == pair(c)]
+        if not others or not all(o.drop > 0 for o in others):
+            c.drop_return = False
+            notes.append(f"{c.id} is no longer a drop's way back")
+    return notes
+
+
 def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """The room, its corridors and what stands in it (its lights, regions, lock keys, decor
     seed) taken out; the walls it had doors in closed again; the zone drawn into its wall style
@@ -1164,6 +1207,8 @@ def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random)
         if isinstance(spec.layout.get("transitions"), list):
             spec.layout["transitions"] = [t for t in spec.layout["transitions"]
                                           if t.get("corridor") not in gone_ids]
+    _true_depths(spec)
+    notes += _stale_returns(spec)
     notes += _relink(spec, room)
     _redress(spec)
     rooms, corridors = _changed_ids(old, spec)

@@ -67,6 +67,35 @@ def _sound(doc: dict) -> None:
     _links_true(doc)
 
 
+def _depths_and_returns_true(doc: dict) -> None:
+    """P-6-15: every room's ``graph_depth`` is its corridor hops from the entrance as the
+    player walks them, and every ``drop_return`` corridor's District pair has other links, all
+    drops."""
+    from collections import deque
+
+    from generators.edits import gate_graph
+    from generators.layout import gate_adjacency
+    g = gate_graph(doc)
+    adj = gate_adjacency(g.edges, g.oneway)
+    hops, todo = {g.entrance: 0}, deque([g.entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt, _k in adj[cur]:
+            if nxt not in hops:
+                hops[nxt] = hops[cur] + 1
+                todo.append(nxt)
+    assert [r.get("graph_depth", 0) for r in doc["rooms"]] == [hops[i] for i in range(len(g.ids))]
+    district = {r["id"]: r.get("district", 0) for r in doc["rooms"]}
+
+    def pair(c):
+        return {district[c["from_room"]], district[c["to_room"]]}
+
+    for c in doc["corridors"]:
+        if c.get("drop_return"):
+            others = [o for o in doc["corridors"] if o is not c and pair(o) == pair(c)]
+            assert others and all(o.get("drop", 0) > 0 for o in others), c["id"]
+
+
 # ---------------------------------------------------------------------------
 # The words
 # ---------------------------------------------------------------------------
@@ -155,6 +184,7 @@ def test_every_removal_applies_soundly_or_is_refused_with_a_reason(docs, label):
         # Every pacing group keeps a climax.
         assert any(r["role"] == "climax" for r in res.doc["rooms"])
         _sound(res.doc)
+        _depths_and_returns_true(res.doc)
     assert applied
 
 
@@ -207,6 +237,23 @@ def test_a_district_whose_entrance_goes_is_entered_by_its_other_link():
     walls = {r["id"]: r["open_walls"] for r in res.doc["rooms"]}
     assert walls == {"room_0": ["E", "N"], "room_1": ["W"], "room_3": ["S"]}
     _links_true(res.doc)
+
+
+def test_a_removal_makes_every_depth_true_and_drops_an_orphan_return():
+    """P-6-15: room_2 goes with corr_1 (a drop from room_1, District 1's one other link), so
+    room_3 is one hop in by corr_3 now, and corr_3 is no drop's way back any more."""
+    doc = _square()
+    doc["corridors"][1]["drop"] = 6.0
+    doc["corridors"][3]["drop_return"] = True
+    _depths_and_returns_true({**doc, "rooms": [{**r, "graph_depth": d} for r, d
+                                               in zip(doc["rooms"], (0, 1, 2, 1))]})
+    res = apply_edits(doc, [{"op": "remove_room", "target": "room_2"}], 7, 1)
+    assert res.how == "full", res.notes
+    assert {r["id"]: r.get("graph_depth", 0) for r in res.doc["rooms"]} == \
+           {"room_0": 0, "room_1": 1, "room_3": 1}
+    assert not any(c.get("drop_return") for c in res.doc["corridors"])
+    assert "corr_3 is no longer a drop's way back" in res.notes[0]
+    _depths_and_returns_true(res.doc)
 
 
 def test_a_district_whose_climax_goes_takes_its_deepest_room():
