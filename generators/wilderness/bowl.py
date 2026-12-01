@@ -880,6 +880,7 @@ def check_bowl(
     agent: Optional[AgentModel] = None,
     ter: Optional[TerFile] = None,
     surface=None,
+    spec=None,
 ) -> BowlCheckResult:
     """Prove the bowl invariant on the REAL built mesh (task 10.2, Req 4.2-4.6 / 12).
 
@@ -910,8 +911,9 @@ def check_bowl(
         ter = build_bowl_ter(bowl, synth)
 
     # ``surface``: the walk surface a caller already built on this ``ter`` for this agent
-    # (an outdoor dungeon's room gate, step 35 task 14), else built here.
-    surf = surface if surface is not None else build_walk_surface(ter, agent)
+    # (an outdoor dungeon's room gate, step 35 task 14), else built here with ``spec``, the
+    # zone's ``ZoneSpec``, as the gate builds it: a shown Feature top is not floor (step 87).
+    surf = surface if surface is not None else build_walk_surface(ter, agent, spec=spec)
     result = BowlCheckResult(
         passed=False,
         total_faces=len(surf.faces),
