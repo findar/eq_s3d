@@ -51,6 +51,7 @@ The slice files keep their text as written.
 | [Step 40: Three Levels and the cross move](S-40-levels.md) | [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 41: Web follow-ups](S-41-web-followups.md) | [step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 42: Entrance gap](S-42-entrance-gap.md) | [step 42](../pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 43: Feature tops](S-43-feature-tops.md) | [step 43](../pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 44: Web polish](S-44-web-polish.md) | [step 44](../pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 45: Map labels and layers](S-45-map-labels.md) | [step 45](../pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
 | [Step 46: CLI and planner follow-ups](S-46-cli-planner.md) | [step 46](../pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
