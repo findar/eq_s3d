@@ -336,8 +336,39 @@ def test_marking_bridges_moves_nothing_else(monkeypatch, rule_set, n, seed):
     assert d1 == d0
 
 
+def _doors_plan():
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 30, "verticality": "moderate",
+                                   "layout": "graph", "dungeon_theme": "cave", "winding": 2}, [])
+    plan.name = "doors"
+    return plan
+
+
+def _bridge_doors_on_one_wall(seed):
+    """Seed ``seed``'s layout of :func:`_doors_plan`: assert no two doors on one wall
+    clash; return the Bridges standing beside another door on one wall."""
+    import itertools
+
+    spec = plan_to_spec(_doors_plan(), seed=seed, warnings=[])
+    found = []
+    for r in spec.rooms:
+        cs = [c for c in spec.corridors if r.id in (c.from_room, c.to_room)]
+        for a, b in itertools.combinations(cs, 2):
+            da, db = LayoutGenerator._door_on_wall(a, r), LayoutGenerator._door_on_wall(b, r)
+            if not (da and db and da[0] == db[0] and abs(da[1] - db[1]) > 1e-6):
+                continue
+            assert not LayoutGenerator._doors_clash(a, b, r), (seed, r.id, a.id, b.id)
+            if a.bridge or b.bridge:
+                found.append((seed, r.id, a.id, b.id))
+    return found
+
+
+#: The layouts the door-clash sweep scans.
+DOOR_SEEDS = range(1, 21)
+
+
 @pytest.mark.slow
-def test_straightening_keeps_off_a_door_already_on_the_wall():
+@pytest.mark.parametrize("seed", DOOR_SEEDS)
+def test_straightening_keeps_off_a_door_already_on_the_wall(seed):
     """Cave graph moderate 30 rooms, seed 432395022, Winding 2 (winding-control task 4):
     straightening room_6-room_2 into a Bridge moved its door onto room_2's west wall 14 u
     from the stair to room_8's door, both 18 u wide; the overlapping openings left an open
@@ -347,25 +378,18 @@ def test_straightening_keeps_off_a_door_already_on_the_wall():
     vertical travel task 2), so it finds its own case now: over seeds 1-20 at least one
     layout has a Bridge and another corridor leaving one room by the same wall, and in
     every layout scanned no two doors on one wall clash (``_doors_clash``: they overlap, or
-    stand closer than the pier). Slow: 20 layouts, about 2 s each."""
-    import itertools
+    stand closer than the pier). One layout per test, so the 20 spread over the workers
+    (about 2 s each); :func:`test_the_door_sweep_finds_a_bridge_beside_a_door` asks
+    that the sweep holds a case."""
+    _bridge_doors_on_one_wall(seed)
 
-    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 30, "verticality": "moderate",
-                                   "layout": "graph", "dungeon_theme": "cave", "winding": 2}, [])
-    plan.name = "doors"
-    found = []
-    for seed in range(1, 21):
-        spec = plan_to_spec(plan, seed=seed, warnings=[])
-        for r in spec.rooms:
-            cs = [c for c in spec.corridors if r.id in (c.from_room, c.to_room)]
-            for a, b in itertools.combinations(cs, 2):
-                da, db = LayoutGenerator._door_on_wall(a, r), LayoutGenerator._door_on_wall(b, r)
-                if not (da and db and da[0] == db[0] and abs(da[1] - db[1]) > 1e-6):
-                    continue
-                assert not LayoutGenerator._doors_clash(a, b, r), (seed, r.id, a.id, b.id)
-                if a.bridge or b.bridge:
-                    found.append((seed, r.id, a.id, b.id))
-    assert found, "no Bridge beside another door on one wall in seeds 1-20"
+
+@pytest.mark.slow
+def test_the_door_sweep_finds_a_bridge_beside_a_door():
+    """At least one layout of the door-clash sweep has a Bridge and another corridor
+    leaving one room by the same wall (scanned in seed order, up to the first found)."""
+    assert any(_bridge_doors_on_one_wall(seed) for seed in DOOR_SEEDS), \
+        "no Bridge beside another door on one wall in seeds 1-20"
 
 
 def test_a_slot_keeps_off_a_door_on_the_bridged_rooms_wall():

@@ -202,15 +202,21 @@ def test_found_on_seeds_clear_and_one_band(zone_type, n, verticality, seed):
         f"seed {seed}: {len(bands)} depth bands, {_level_count(spec)} Levels")
 
 
+#: (room count, verticality, seed): the 240 dungeon builds of the clearance sweep.
+CLEARANCE_SWEEP = [(n, v, s) for n in (12, 20, 30)
+                   for v in ("moderate", "dramatic") for s in range(40)]
+
+
 @pytest.mark.slow
-def test_no_corridor_clips_a_room_over_the_sweep():
-    """A stacked edge a third room blocks on every route, after its one split,
-    is dropped or swapped (step 7 task 12). It used to be kept, its stub in
-    that room's corner: 4 of these 240 builds, all at 30 rooms."""
-    builds = [("dungeon", n, v, s) for n in (12, 20, 30)
-              for v in ("moderate", "dramatic") for s in range(40)]
-    bad = [b for b in builds if clearance_violations(_plan_spec(*b))]
-    assert not bad, f"{len(bad)} of {len(builds)} builds: {bad[:5]}"
+@pytest.mark.parametrize("n, v, seed", CLEARANCE_SWEEP,
+                         ids=[f"{n}-{v}-{s}" for n, v, s in CLEARANCE_SWEEP])
+def test_no_corridor_clips_a_room_over_the_sweep(n, v, seed):
+    """One case of the sweep (a test each, so it spreads over the workers): a
+    stacked edge a third room blocks on every route, after its one split, is
+    dropped or swapped (step 7 task 12). It used to be kept, its stub in that
+    room's corner: 4 of these 240 builds, all at 30 rooms."""
+    bad = clearance_violations(_plan_spec("dungeon", n, v, seed))
+    assert not bad, (n, v, seed, bad[:5])
 
 
 @pytest.mark.slow
