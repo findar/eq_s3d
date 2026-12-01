@@ -232,3 +232,30 @@ def test_every_control_has_a_tooltip():
     assert [name for attrs, name in fields if 'title="' not in attrs] == []
     decor = dict((name, attrs) for attrs, name in fields)["Decor"]
     assert "rooms and Sites" in decor
+
+
+def test_the_sidecar_type_names_the_edit_block():
+    """api.ts's ZoneSidecar names the ``edit`` block server/app.py writes, its ``tint`` included,
+    so scene.ts reads ``edit.tint`` with no local widening (P-1-31, S-82-Req-1)."""
+    api = (WEB / "src" / "api.ts").read_text(encoding="utf-8")
+    sidecar = re.search(r"export interface ZoneSidecar \{(.*?)\n\}", api, re.S).group(1)
+    assert re.search(r"^\s+edit\?: ZoneEditBlock;", sidecar, re.M)
+    block = re.search(r"export interface ZoneEditBlock \{(.*?)\n\}", api, re.S).group(1)
+    named = set(re.findall(r"^\s+(\w+)\??:", block, re.M))
+    app = (ROOT / "server" / "app.py").read_text(encoding="utf-8")
+    call = re.search(r"_write_edit_block\(req\.zone, n, \{(.*?)\}\)", app, re.S).group(1)
+    written = set(re.findall(r'"(\w+)":', call)) | {"tint"}   # tint: added by _write_edit_block
+    assert written - named == set()
+    scene = (WEB / "src" / "scene.ts").read_text(encoding="utf-8")
+    assert "ZoneSidecar &" not in scene and "interface EditTint" not in scene
+    assert "sidecar.edit?.tint" in scene
+
+
+def test_generate_is_unfocused_once_a_build_loads():
+    """A Generate button that kept focus held W (controls.ts skips a focused button), so the
+    page blurs it once the build is in (P-1-32, S-82-Req-1)."""
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    body = re.search(r"async function runGenerate\(.*?\n\}\n", main, re.S).group(0)
+    loaded = body.index("await showBuild(result, false)")
+    blur = body.index("if (document.activeElement === generateBtn) generateBtn.blur();")
+    assert loaded < blur < body.index("} catch")

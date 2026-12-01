@@ -784,6 +784,10 @@ async function runGenerate(params: GenerateParams, link?: URLSearchParams): Prom
     results.set(versionKey(result.id, result.version), result);
     statusEl.textContent = "loading…";
     if (!(await showBuild(result, false))) return;
+    // The build is in: a Generate button that kept its focus would hold the movement keys
+    // (controls.ts holdsMovementKeys skips a focused button), so W did nothing until the
+    // view was clicked (P-1-32, S-82-Req-1). Give the keys back to the view.
+    if (document.activeElement === generateBtn) generateBtn.blur();
     addressNotes = [];   // shown with this build; the next one starts clean
     if (link) history.replaceState(null, "", withSeed(link, result.seed));
     await refreshVersions(result.id);
