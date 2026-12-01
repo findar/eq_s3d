@@ -748,6 +748,13 @@ def _pick_by_depth(arc: Tuple[str, ...], room: RoomSpec, max_depth: int,
     return _pick_at(arc, room.graph_depth, max_depth, rng)
 
 
+def _arc_at(arch: Archetype, depth: int, max_depth: int) -> str:
+    """The archetype's arc type at a normalised depth, with no jitter (draws nothing)."""
+    arc = arch.arc or ("passage",)
+    frac = (depth / max_depth) if max_depth > 0 else 0.0
+    return arc[int(round(frac * (len(arc) - 1)))]
+
+
 def _pick_at(arc: Tuple[str, ...], depth: int, max_depth: int,
              rng: random.Random) -> str:
     """:func:`_pick_by_depth` at an explicit depth (a District's in-District depth)."""
@@ -1192,10 +1199,20 @@ def _label_districted(spec: ZoneSpec, rooms: List[RoomSpec], rng: random.Random,
         arch, kmap, md = archs[d], kmaps[d], max_depth[d]
         if r.id in overrides and overrides[r.id] in ROOM_TYPES:
             type_name = overrides[r.id]
+        elif r.role == "climax":
+            # Each District's boss room is its climax (step 62, P-7-13): pacing sets one
+            # per District, while the grown graph's ``deep`` room is the zone's alone. A
+            # kind still draws its jitter, so no other room's type moves.
+            if r.kind and r.kind in kmap:
+                _pick_at(kmap[r.kind], depth[i], md, rng)
+            type_name = arch.climax_type
+        elif r.kind and kmap.get(r.kind) == (arch.climax_type,):
+            # A ``deep`` room that is not its District's climax takes the arc at its
+            # depth (no jitter, no draw), never a second boss room such as a stray
+            # crystal grotto (seed 1840275513).
+            type_name = _arc_at(arch, depth[i], md)
         elif r.kind and r.kind in kmap:
             type_name = _pick_at(kmap[r.kind], depth[i], md, rng)
-        elif r.role == "climax":
-            type_name = arch.climax_type
         elif i == start[d] or r.role == "entrance":
             type_name = arch.entrance_type
         elif r.role == "hub":
