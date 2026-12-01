@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Header focus and plan types
+- [x] 1. Header focus and plan types
   - Card: [cards/01-page.md](cards/01-page.md)
   - Type: agent · Size: M · Depends: —
   - Owns: web/src/controls.ts, web/src/main.ts, web/src/api.ts, web/src/panel.ts, web tests
 
-- [ ] 2. Race homes as rule data
+- [x] 2. Race homes as rule data
   - Card: [cards/02-races.md](cards/02-races.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/expand.py, rules/topology/themes.toml, their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-70-page-followups.md, its row in docs/acceptance/README.md
