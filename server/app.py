@@ -1801,13 +1801,13 @@ def room_decor(req: RoomDecorRequest):
         raise HTTPException(404, f"no build {zone}/{version}")
     build = _room_build(zone, version, build_dir)
     eq_path = _room_eq_path()
-    if eq_path is not None:
-        # The floor-cut check's floor, made in the background once the view opens, so the
-        # first reroll finds it kept (S-69-Req-2); a draw that runs the check waits for it
-        # rather than making the same floor alongside.
-        warm = _room_warm((zone, version), build)
-        if req.decor_seed is not None or req.control is not None or req.decor_layers is not None:
-            warm.join()
+    # The floor-cut check's floor, made in the background so the first reroll finds it kept
+    # (S-69-Req-2). A draw that runs the check (a reroll, another Decor level or layers) starts
+    # it now and waits for it rather than making the same floor alongside; the room as built
+    # starts it after its own draw, so the open doesn't share the CPU with it (S-87-Req-2).
+    redraw = req.decor_seed is not None or req.control is not None or req.decor_layers is not None
+    if eq_path is not None and redraw:
+        _room_warm((zone, version), build).join()
 
     # The room as the build dressed it, or drawn anew (a reroll, another Decor level or layers)
     # with the build's floor-cut check (S-57-Req-1, S-59-Req-2): ``room_view.view_room``, the
@@ -1822,6 +1822,8 @@ def room_decor(req: RoomDecorRequest):
     except RuleSetError as exc:
         raise HTTPException(400, {"message": "the decor rules fail their check",
                                   "errors": [str(e) for e in exc.errors]})
+    if eq_path is not None and not redraw:
+        _room_warm((zone, version), build)
 
     fname = f"room_{req.room}_{hashlib.sha1(glb).hexdigest()[:10]}.glb"
     target = root.write_bytes(f"{zone}/{version}/{fname}", glb)
