@@ -210,21 +210,34 @@ def test_a_version_without_a_saved_request_is_404(server, tmp_path):
 
 
 def test_two_rebuilds_at_once_take_two_numbers(server, monkeypatch):
-    """Both rebuilds hold their numbers before either finishes (a barrier in the build)."""
+    """Both rebuilds hold their numbers before either finishes (a gate in the build).
+
+    The gate waits on events, not a clock: each build waits until the other rebuild has
+    reached its build too, or has returned without one (then the asserts say why). A
+    timed barrier failed once on a loaded machine (P-9-30) and, broken, hid the reason."""
     client, root, zone, _ = server
     real = app_mod.generate_validated
-    barrier = threading.Barrier(2, timeout=60)
+    gate = threading.Condition()
+    state = {"built": 0, "returned": 0}
 
     def gated(*a, **k):
-        barrier.wait()
+        with gate:
+            state["built"] += 1
+            gate.notify_all()
+            gate.wait_for(lambda: state["built"] + state["returned"] >= 2)
         return real(*a, **k)
 
     monkeypatch.setattr(app_mod, "generate_validated", gated)
     results = {}
 
     def run(seed):
-        results[seed] = client.post("/api/rebuild", json={"zone": zone, "version": 1,
-                                                          "decor_seed": seed})
+        try:
+            results[seed] = client.post("/api/rebuild", json={"zone": zone, "version": 1,
+                                                              "decor_seed": seed})
+        finally:
+            with gate:
+                state["returned"] += 1
+                gate.notify_all()
 
     threads = [threading.Thread(target=run, args=(s,)) for s in (11, 12)]
     for t in threads:
@@ -232,6 +245,7 @@ def test_two_rebuilds_at_once_take_two_numbers(server, monkeypatch):
     for t in threads:
         t.join()
     assert all(r.status_code == 200 for r in results.values()), [r.text for r in results.values()]
+    assert state["built"] == 2              # both were at their builds at once
     numbers = {r.json()["version"] for r in results.values()}
     assert len(numbers) == 2
     for seed, r in results.items():

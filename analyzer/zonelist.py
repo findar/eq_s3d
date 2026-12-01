@@ -149,7 +149,7 @@ def archive_names(path: Path) -> List[str]:
             crc, offset, size = struct.unpack_from("<III", data, dir_offset + 4 + i * 12)
             if crc != _DIR_SENTINEL_CRC:
                 continue
-            block = _inflate_chunks(data[offset:], size)
+            block = _inflate_chunks(data, size, offset)     # in place, no tail copy
             (n,) = struct.unpack_from("<I", block, 0)
             names, pos = [], 4
             for _ in range(n):
