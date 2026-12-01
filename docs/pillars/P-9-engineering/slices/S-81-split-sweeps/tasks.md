@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Split the sweeps
+- [x] 1. Split the sweeps
   - Card: [cards/01-split.md](cards/01-split.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_corridor_clearance.py, tests/test_bridges.py
 
-- [ ] 2. Survey region types
+- [x] 2. Survey region types
   - Card: [cards/02-survey.md](cards/02-survey.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/site_survey.py, its tests
