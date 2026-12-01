@@ -14,3 +14,4 @@ picks one; the inspector prints a side (X-Z) view beside its top view.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 6051582 · quick 3498 passed, full 4816 passed 11 skipped; not looked at

@@ -567,13 +567,30 @@ def cmd_draw_rooms(out: Path) -> int:
 def _site_spots(recipe: SiteRecipe, rules: SiteRules, rng: random.Random):
     """A schematic plan of a recipe, for review only (placement is generators/sites/placement.py):
     each line's Structures at its arrangement's ideal spots round the centre, at a drawn count.
-    Yields (structure, x, y, yaw toward the centre or not)."""
+    A line with ``instead`` makes placement's one draw first (``Arranger.place_line``): a
+    stand-in, drawn in its place, or the line's own Structure. Returns ``[(line, x, y, stood)]``
+    (a stood-in line carries its stand-in's kind, ``stood`` the line's own kind; else None) and
+    the stand-ins, a line's kind -> the kind it stood (the POIs at a line's kind follow its
+    stand-in, as placement's do)."""
+    from dataclasses import replace
     r = recipe.ground.radius
     out = []
     by_at = {}
+    stand_in = {}
+    stood_of = {}       # a stood-in line (by id) -> the line's own kind
     for line in recipe.structures:
         if line.chance < 1.0 and rng.random() >= line.chance:
             continue
+        if line.instead:
+            u, acc = rng.random(), 0.0
+            for k, c, variant in line.instead:
+                acc += c
+                if u < acc:
+                    stand_in[line.kind] = k
+                    own = line.kind
+                    line = replace(line, kind=k, variant=variant, instead=())
+                    stood_of[id(line)] = own
+                    break
         n = rng.randint(*line.count)
         by_at.setdefault(line.at, []).extend([line] * n)
     centre_taken = bool(by_at.get(CENTRE))
@@ -597,8 +614,8 @@ def _site_spots(recipe: SiteRecipe, rules: SiteRules, rng: random.Random):
                 a = rng.uniform(0, 2 * math.pi)
                 d = rng.uniform(0.25, 0.6) * r
                 x, y = d * math.cos(a), d * math.sin(a) * (0.5 if line.side == "open" else 1.0)
-            out.append((line, x, y))
-    return out
+            out.append((line, x, y, stood_of.get(id(line))))
+    return out, stand_in
 
 
 def _site_svg(recipe: SiteRecipe, rules: SiteRules, rng: random.Random, title: str, scale: float = 3.0) -> str:
@@ -617,14 +634,15 @@ def _site_svg(recipe: SiteRecipe, rules: SiteRules, rng: random.Random, title: s
                  f'stroke-dasharray="4 3"><title>Site_Clear margin</title></circle>')
     parts.append(f'<circle cx="{c[0]}" cy="{c[1]}" r="{_f(recipe.ground.radius * scale)}" fill="#e3dcc4" '
                  f'stroke="#b8ad8a"><title>ground, radius {recipe.ground.radius:g} u</title></circle>')
-    placed = _site_spots(recipe, rules, rng)
+    placed, stand_in = _site_spots(recipe, rules, rng)
     colours = {"fire_ring": "#d9682b", "altar_stone": "#8a6fb3"}
     seen = {}
-    for line, x, y in placed:
+    for line, x, y, stood in placed:
         st = rules.structures[line.kind]
         at = px(x, y)
         fill = colours.get(line.kind, "#7a5a3a" if st.enterable else "#555")
-        label = line.kind + (f" ({line.variant})" if line.variant else "") + (", enterable" if st.enterable else "")
+        label = (line.kind + (f" ({line.variant})" if line.variant else "") + (", enterable" if st.enterable else "")
+                 + (f", standing in for {stood}" if stood else ""))
         if line.kind in ("fence", "ruin_wall"):
             a = math.atan2(y, x) + math.pi / 2 if line.at != "row" else 0.0
             dx, dy = st.radius * math.cos(a), st.radius * math.sin(a)
@@ -641,8 +659,9 @@ def _site_svg(recipe: SiteRecipe, rules: SiteRules, rng: random.Random, title: s
                              f'stroke-width="2"><title>opening</title></line>')
         seen.setdefault(line.kind, (x, y))
     for poi in recipe.pois:
-        if poi.at in seen:
-            x, y = seen[poi.at]
+        at_kind = stand_in.get(poi.at, poi.at)
+        if at_kind in seen:
+            x, y = seen[at_kind]
         elif poi.at == "entrance":
             x, y = 0.0, -recipe.ground.radius
         else:
@@ -650,7 +669,7 @@ def _site_svg(recipe: SiteRecipe, rules: SiteRules, rng: random.Random, title: s
         at = px(x, y + 2.5)
         colour = "#f2c230" if poi.purpose == "Light_Spot" else "#2b6fd6"
         parts.append(f'<circle cx="{at[0]}" cy="{at[1]}" r="5" fill="{colour}" stroke="#123"><title>'
-                     f'{_esc(poi.name)}: {_esc(poi.purpose)} at {_esc(poi.at)}</title></circle>')
+                     f'{_esc(poi.name)}: {_esc(poi.purpose)} at {_esc(at_kind)}</title></circle>')
     parts.append("</svg>")
     return "".join(parts)
 
@@ -693,7 +712,8 @@ def cmd_draw_sites(out: Path) -> int:
             "td,th{border:1px solid #ccc;padding:3px 8px;text-align:right}</style><h1>Site recipes</h1>"
             "<p>A schematic plan of each recipe as each Inhabitant builds it, at a drawn count: not placement. "
             "Tan is the Site's ground, the dashed ring its Site_Clear margin; brown Structures are Enterable, "
-            "grey solid, white ticks openings, lines fence and wall runs. Yellow is a Light_Spot POI, blue the "
+            "grey solid, white ticks openings, lines fence and wall runs; a line's stand-in (its <code>instead</code>) "
+            "is drawn when its draw picks one, named in its hover. Yellow is a Light_Spot POI, blue the "
             "others. Hover for names.</p>" + "".join(body))
     out.mkdir(parents=True, exist_ok=True)
     path = out / "sites.html"

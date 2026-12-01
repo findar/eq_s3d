@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. A room staged as built
+- [x] 1. A room staged as built
   - Card: [cards/01-stage.md](cards/01-stage.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/stage.py, scripts/decor_room.py, server/app.py (the room view route only), their tests
 
-- [ ] 2. Schematic stand-ins and a side view
+- [x] 2. Schematic stand-ins and a side view
   - Card: [cards/02-tools.md](cards/02-tools.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/topology_rules.py, analyzer/inspect.py, their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-57-room-tools.md, its row in docs/acceptance/README.md

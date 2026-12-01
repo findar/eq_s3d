@@ -16,3 +16,4 @@ shows the room's Sites.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 0bfc287 · quick 3498 passed, full 4816 passed 11 skipped; test_room_tools 9 passed; not looked at in 3D

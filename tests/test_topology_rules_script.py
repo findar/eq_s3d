@@ -41,3 +41,29 @@ def test_draw_writes_parseable_page(tmp_path):
     n_rules = len(base.rules) + sum(len(l.rules) for l in topology_rules.fitting_layers(base))
     assert len(svgs) == 2 + n_rules + 1
     assert 'id="rule-shortcut"' in page and 'id="rule-nave"' in page
+
+
+def test_draw_sites_draws_a_lines_stand_in():
+    """S-57 task 2: a line whose ``instead`` picks a stand-in is drawn as the stand-in (named
+    in its hover as standing in for the line's own), and the POIs at the line's kind follow it,
+    as placement's do; a draw that keeps the line's own Structure draws that."""
+    import random
+    from dataclasses import replace
+    rules = topology_rules.load_sites()
+    shrine = rules.recipe_for("shrine", sorted(rules.inhabitants)[0])
+    line = next(ln for ln in shrine.structures if ln.instead)
+    own, (stand, _c, variant) = line.kind, line.instead[0]
+
+    def drawn(chance):
+        lines = tuple(replace(ln, instead=((stand, chance, variant),)) if ln is line else ln
+                      for ln in shrine.structures)
+        svg = topology_rules._site_svg(replace(shrine, structures=lines), rules, random.Random(1), "t")
+        ET.fromstring(svg)
+        return re.findall(r"<title>(.*?)</title>", svg)
+    titles = drawn(1.0)
+    assert any(t.startswith(stand) and f"standing in for {own}" in t for t in titles), titles
+    assert not any(t.startswith(own) for t in titles), titles
+    at_own = [p.name for p in shrine.pois if p.at == own]
+    assert all(any(t.startswith(f"{n}:") and t.endswith(f"at {stand}") for t in titles) for n in at_own)
+    titles = drawn(0.0)
+    assert any(t.startswith(own) for t in titles) and not any("standing in" in t for t in titles)

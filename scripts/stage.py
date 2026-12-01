@@ -12,12 +12,14 @@ a GLB of that stage alone, and prints its time:
 ``attach``  a World file, plan fields and a rooms seed -> ``<name>.attach.json`` and
             ``<name>.attach.glb`` (the attached rooms alone, as the box mesh of the layout,
             and the Sites as their ground and Structures).
-``rooms``   a World and Attachments -> ``ter_<name>.ter``, ``<name>.rooms.glb`` (that TER)
-            and ``<name>.rooms.json`` (the RoomContexts; none with Decor ``none`` or no
-            install, as a build).
+``rooms``   a World and Attachments -> ``ter_<name>.ter``, ``<name>.rooms.glb`` (that TER),
+            ``<name>.rooms.json`` (the RoomContexts; none with Decor ``none`` or no
+            install, as a build) and ``<name>.spec.json`` (the spec, as a build writes it).
 ``decor``   a rooms file -> ``<name>.decor.glb`` (every room and its Props) and
             ``<name>.decor.json``, as ``scripts/decor_room.py`` does for one room. A build's
-            rooms file with its sidecar beside it dresses each District with its own layers.
+            rooms file with its sidecar beside it dresses each District with its own layers;
+            the spec and TER beside a rooms file give each room its own decor seed and the
+            build's cut check, so every room gets the build's Props (S-57-Req-1).
 
 Plan fields are ``--plan key=value`` (any ``ZonePlan`` field: ``room_count=8``,
 ``dungeon_theme=crypt``, ``layout=classic``, ``sites=dense``, ...). ``attach`` and ``rooms``
@@ -414,20 +416,47 @@ def _site_placement(world, attachments):
     return None
 
 
+def district_record(spec) -> List[dict]:
+    """The build's sidecar ``decor.districts`` record of ``spec`` (``builder.decor_for``'s):
+    each District's id, theme and layers, an intruder's race and the host rooms it spills
+    into; empty for a one-District zone. For a staged rooms file, which has no sidecar."""
+    from generators.builder import _decor_data, _spill_hosts, decor_layers_of, district_themes
+    if not spec.districts:
+        return []
+    hosts, by_theme, out = _spill_hosts(spec), {}, []
+    for did, theme in district_themes(spec):
+        layers = by_theme.setdefault(theme, _decor_data(decor_layers_of(spec, theme))[0]).layers
+        rec = {"id": did, "theme": theme, "layers": list(layers)}
+        if did in hosts:
+            rec.update(race=hosts[did][0], spill=hosts[did][1])
+        out.append(rec)
+    return out
+
+
 def decor_stage(recipe, rooms, control: Optional[str] = None, decor_seed: Optional[int] = None,
-                districts=None, importer=None, mesh=None):
+                districts=None, importer=None, mesh=None, spec=None, ter=None,
+                ter_bytes: Optional[bytes] = None):
     """Each room placed as the build places it (the bare cap included): ``[(ctx, Decorated,
     problems)]``. ``districts`` is the build's sidecar ``decor.districts`` record
     (district-looks Req 2): with it each room and corridor takes its own District's layers, as
-    the build does; without it (a staged rooms file, an old build) every room takes the zone's.
+    the build does; without it (a staged rooms file, an old build) the spec's record
+    (:func:`district_record`), else every room takes the zone's.
 
     ``importer`` (the install's, ``builder._importer``) settles each room as the build does
     (``builder.settle_room``, step 49 task 2): each Prop's model imported, its origin where the
     model fills its footprint, and a wall Prop onto ``mesh`` (the TER's ``room_context._Mesh``;
     None leaves wall Props where placement put them). Without one (no install) the Props stay
-    where placement put them, checked on their footprints."""
+    where placement put them, checked on their footprints.
+
+    ``spec`` is the build's ``ZoneSpec`` (its ``<name>.spec.json``; S-57-Req-1): it gives the
+    build's decor layers (``builder.decor_layers_of``, the request's included) and each room's
+    own decor seed (``room_decor_seeds``, placed as ``BareCap.place`` places them; a
+    ``decor_seed`` other than the build's clears them, as a rebuild does). With ``ter`` (the
+    built TER, ``ter_bytes`` as written) and an importer, the build's cut check runs on the
+    placed Props (``builder.drop_cutting_props``): a Prop that cuts floor off drops, recorded in
+    its room's drops, as the build drops it."""
     from generators.decor.catalogue import load as load_catalogue
-    from generators.builder import BareCap, settle_room
+    from generators.builder import BareCap, DecorBuild, decor_layers_of, drop_cutting_props, settle_room
     from generators.decor.placement import check
     from generators.decor.room_view import district_rules, district_spill
     from generators.decor.rules import DEFAULT_CONTROL, layers_for, load_decor
@@ -435,24 +464,40 @@ def decor_stage(recipe, rooms, control: Optional[str] = None, decor_seed: Option
     control = control or recipe.get("decor") or DEFAULT_CONTROL
     if control == "none":
         control = DEFAULT_CONTROL
-    seed = decor_seed if decor_seed is not None else recipe.get("decor_seed")
-    # The build's decor layers (builder.decor_layers_of): its theme's and race's from the theme map.
-    # A room's and a corridor's context carry the zone's theme and race (a Site's carry its biome
-    # and inhabitant instead), so the first of them stands for the build.
-    zone = next((c for c in rooms if c.source in ("room", "corridor")), None)
-    layers = layers_for(zone.theme, zone.race) if zone is not None else ()
+    built_seed = recipe.get("decor_seed")
+    seed = decor_seed if decor_seed is not None else built_seed
+    if spec is not None:
+        layers = decor_layers_of(spec)
+        own = dict(spec.room_decor_seeds or {}) if seed == built_seed else {}
+        if districts is None:
+            districts = district_record(spec)
+    else:
+        # The build's decor layers (builder.decor_layers_of): its theme's and race's from the
+        # theme map. A room's and a corridor's context carry the zone's theme and race (a Site's
+        # carry its biome and inhabitant instead), so the first of them stands for the build.
+        zone = next((c for c in rooms if c.source in ("room", "corridor")), None)
+        layers = layers_for(zone.theme, zone.race) if zone is not None else ()
+        own = {}
     rules, cat = load_decor(layers=layers), load_catalogue()
     rules_of = district_rules(rules, districts, lambda ls: load_decor(layers=ls))
     spill_of = district_spill(districts, lambda ls: load_decor(layers=ls))   # breached host rooms
     cap = BareCap(rooms, rules, control, rules_of)    # the build's own cap, not a copy of it
-    out, imported = [], {}
+    out, imported, placed = [], {}, []
     for ctx in rooms:
-        d = cap.place(ctx, rules_of(ctx), cat, control, seed, spill=spill_of(ctx))
+        d = cap.place(ctx, rules_of(ctx), cat, control, seed,
+                      own.get(ctx.id) if ctx.source == "room" else None, spill_of(ctx))
         if importer is None:
             out.append((ctx, d, check(ctx, d)))
         else:
-            d, problems, _files = settle_room(ctx, d, cat, importer, mesh, imported)
+            d, problems, files = settle_room(ctx, d, cat, importer, mesh, imported)
+            placed.extend(zip(files, d.props))
             out.append((ctx, d, problems))
+    if importer is not None and spec is not None and ter is not None and spec.rooms and placed:
+        # The build's own cut check on the Props as placed: it drops from each room's
+        # Decorated in place (``out`` holds the same ones).
+        build = DecorBuild(control, seed)
+        build.rooms, build.placed = out, placed
+        drop_cutting_props(spec, ter, build, imported, ter_bytes)
     return control, seed, out
 
 
@@ -557,28 +602,62 @@ def cmd_rooms(args) -> List[Path]:
     lower = spec.name.lower()
     return [root.write_bytes(f"ter_{lower}.ter", ter.to_bytes()),
             root.write_bytes(f"{lower}.rooms.glb", glb_bytes({"terrain": ter_part(ter, spec_colors(spec, ter))})),
-            root.write_text(f"{lower}.rooms.json", stages.rooms_json(recipe, rooms))]
+            root.write_text(f"{lower}.rooms.json", stages.rooms_json(recipe, rooms)),
+            # The spec the decor stage reads its layers, room seeds and cut check from.
+            root.write_text(f"{lower}.spec.json", spec_json(spec))]
 
 
-def _wall_mesh(rooms_path: Path):
-    """The ``room_context._Mesh`` of the TER beside a rooms file, or None (no TER there): the
-    rooms stage's ``ter_<name>.ter``, else the build's ``<name>.eqg``."""
+def spec_json(spec) -> str:
+    """``<name>.spec.json`` as a build writes it (``pipeline._write_inputs``): ``ZoneSpec.to_dict``
+    plus the request's ``decor_layers``."""
+    doc = {**spec.to_dict(), "decor_layers": list(getattr(spec, "decor_layers", ()) or ())}
+    return json.dumps(doc, indent=2)
+
+
+def built_spec(rooms_path: Path):
+    """The ``ZoneSpec`` beside a rooms file (``<name>.spec.json``, a build's or the rooms
+    stage's), with its decor layers; None when there is none."""
+    from generators.builder import with_decor_layers
+    from generators.decor.room_view import _file
+    from generators.zone_spec import ZoneSpec
+
+    path = _file(rooms_path.parent, _stem(rooms_path, ".rooms.json"), ".spec.json")
+    if not path.is_file():
+        return None
+    doc = json.loads(path.read_text(encoding="utf-8"))
+    layers = doc.pop("decor_layers", None) or ()
+    return with_decor_layers(ZoneSpec.from_dict(doc), layers)
+
+
+def built_ter(rooms_path: Path):
+    """The TER beside a rooms file and its bytes as written, or None (no TER there): the rooms
+    stage's ``ter_<name>.ter``, else the ``ter_`` model in the build's ``<name>.eqg``."""
+    from core.pfs import PfsArchive
     from core.ter import TerFile
-    from generators.decor.room_view import _file, wall_mesh
-    from generators.room_context import _Mesh
+    from generators.decor.room_view import _file
 
     stem = _stem(rooms_path, ".rooms.json")
-    ter = _file(rooms_path.parent, f"ter_{stem}", ".ter")
-    if ter.is_file():
-        return _Mesh(TerFile.from_bytes(ter.read_bytes(), stem.lower()))
-    eqg = _file(rooms_path.parent, stem, ".eqg")
-    return wall_mesh(eqg) if eqg.is_file() else None
+    path = _file(rooms_path.parent, f"ter_{stem}", ".ter")
+    if path.is_file():
+        data, name = path.read_bytes(), stem.lower()
+    else:
+        eqg = _file(rooms_path.parent, stem, ".eqg")
+        if not eqg.is_file():
+            return None
+        arc = PfsArchive.from_bytes(eqg.read_bytes())
+        name = next((f for f in arc.list_files()
+                     if f.lower().startswith("ter_") and f.lower().endswith(".ter")), None)
+        if name is None:
+            return None
+        data = arc.get(name)
+    return TerFile.from_bytes(data, name), data
 
 
 def cmd_decor(args) -> List[Path]:
     import decor_room as dr
+    from generators.builder import CUT_FLOOR
     from generators.decor.room_view import _file
-    from generators.room_context import load
+    from generators.room_context import _Mesh, load
 
     root = OutputRoot(Path(args.out))
     path = Path(args.rooms)
@@ -595,10 +674,14 @@ def cmd_decor(args) -> List[Path]:
     eq = None if args.boxes else dr.eq_path_of(args.eq_path)
     meshes = dr.Meshes(eq)
     # The Props settle as the build's do (step 49 task 2), wall Props onto the TER beside the
-    # rooms file: the rooms stage's ``ter_<name>.ter``, else a build's ``.eqg``.
-    mesh = _wall_mesh(path) if meshes.importer is not None else None
+    # rooms file: the rooms stage's ``ter_<name>.ter``, else a build's ``.eqg``. The spec beside
+    # it gives the build's layers, room decor seeds and cut check (S-57-Req-1).
+    spec = built_spec(path)
+    built = built_ter(path) if meshes.importer is not None else None
+    ter, ter_bytes = built if built is not None else (None, None)
+    mesh = _Mesh(ter) if ter is not None else None
     control, seed, done = decor_stage(recipe, rooms, args.control, args.decor_seed, districts,
-                                      meshes.importer, mesh)
+                                      meshes.importer, mesh, spec, ter, ter_bytes)
     room_parts, props, boxes = [], [], 0
     for ctx, d, _p in done:
         room_parts.append(dr.room_parts(ctx))
@@ -609,10 +692,14 @@ def cmd_decor(args) -> List[Path]:
            "rooms": [{"id": ctx.id, "check": probs, **d.to_dict()} for ctx, d, probs in done]}
     n_props = sum(len(d.props) for _c, d, _p in done)
     problems = [f"{ctx.id}: {p}" for ctx, _d, probs in done for p in probs]
+    cut = sum(x.reason.startswith(CUT_FLOOR) for _c, d, _p in done for x in d.drops)
     print(f"decor {name}: {len(done)} rooms, {n_props} Props (Decor {control}, seed {seed}); "
-          f"room check: {'ok' if not problems else '; '.join(problems)}")
+          f"room check: {'ok' if not problems else '; '.join(problems)}"
+          + (f"; {cut} left out for cutting floor" if cut else ""))
     if meshes.importer is not None and mesh is None and n_props:
         print("  note: no TER beside the rooms file: wall Props stand where placement put them")
+    if meshes.importer is not None and spec is None and n_props:
+        print("  note: no spec beside the rooms file: no room decor seeds, no cut check")
     if eq is None and n_props:
         print("  note: Props drawn as boxes (no install, or --boxes)")
     elif boxes:
