@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py, generators/vegetation/placement.py, analyzer/style_builder.py, analyzer/extractor.py, generators/outdoor_dungeon.py (its TER grid read only), their tests
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

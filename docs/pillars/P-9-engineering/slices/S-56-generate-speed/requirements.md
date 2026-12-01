@@ -1,6 +1,6 @@
 # Requirements — S-56 Generate speed (roadmap step 56)
 
-> **STATUS: roadmap step 56, ready.** Drafted 2026-11-30 at master `a685ca5` by the lead, on the user, 2026-11-30: "Ok continue doing work".
+> **STATUS: roadmap step 56, done 2026-11-30.** Drafted 2026-11-30 at master `a685ca5` by the lead, on the user, 2026-11-30: "Ok continue doing work".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

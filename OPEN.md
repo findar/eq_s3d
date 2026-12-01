@@ -34,8 +34,8 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 33 | 1 | 2 | 6 | 42 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 12 |
-| **All** | **126** | **1** | **16** | **24** | **167** | **81** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 11 | 0 | 2 | 0 | 13 | 15 |
+| **All** | **125** | **1** | **16** | **24** | **166** | **84** |
 
 ## Waiting on the user
 
@@ -298,19 +298,21 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-13](docs/pillars/P-9-engineering/OPEN.md#p-9-13) | Inspector has no side-elevation view | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
-| [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-22](docs/pillars/P-9-engineering/OPEN.md#p-9-22) | `site_survey` misses region types kept in user data | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
-| [P-9-24](docs/pillars/P-9-engineering/OPEN.md#p-9-24) | TER readers outside the gate still build per-vertex objects | open | [step 52 archive](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md#follow-ups) |
-| [P-9-25](docs/pillars/P-9-engineering/OPEN.md#p-9-25) | Outdoor dungeons' gate checks the Props twice | open | [step 49 archive](docs/pillars/P-9-engineering/slices/S-49-decor-cost/archive.md#follow-ups) |
+| [P-9-26](docs/pillars/P-9-engineering/OPEN.md#p-9-26) | Reading a PFS entry copies the rest of the archive | open | [step 56 archive](docs/pillars/P-9-engineering/slices/S-56-generate-speed/archive.md#follow-ups) |
+| [P-9-27](docs/pillars/P-9-engineering/OPEN.md#p-9-27) | `test_versions` depends on test order | open | [step 56 archive](docs/pillars/P-9-engineering/slices/S-56-generate-speed/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-73 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+76 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19): Map files 57% of generate time with decor off | `55786d8` ([step 56](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) task 1: map writing 8.23 s to 2.88 s over four decor-off builds) | P-9 |
+| [P-9-24](docs/pillars/P-9-engineering/OPEN.md#p-9-24): TER readers outside the gate still build per-vertex objects | `3eef71b` ([step 56](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) task 2: every TER reader reads whole columns; filed from the [step 52 archive](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md#follow-ups)) | P-9 |
+| [P-9-25](docs/pillars/P-9-engineering/OPEN.md#p-9-25): Outdoor dungeons' gate checks the Props twice | `afeeee9` ([step 56](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) task 2: outdoor dungeons 33.9 s to 26.1 s, the no-cut base) | P-9 |
 | [P-5-28](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-28): `stage.py decor_stage` doesn't `settle_room` | `09a1d54` ([step 49](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md)) | P-5 |
 | [P-9-23](docs/pillars/P-9-engineering/OPEN.md#p-9-23): The decor cut check builds the gate's floor twice (about 1.3 s per decor build) | `c4a2399` ([step 49](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md)) | P-9 |
 | [P-9-6](docs/pillars/P-9-engineering/OPEN.md#p-9-6): Stale "no `slow` marker" comments | `9a6b768` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 2: the comments say the tiers as they are) | P-9 |

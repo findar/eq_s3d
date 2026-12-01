@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The map writer reuses the wilderness bowl's walk surface and the outline tracer's hot spots are whole-array: map files byte-identical, decor-off map writing 8.23 s to 2.88 s over four builds (wilderness 6.57 s to 1.82 s, 52% to 23% of generate) | `1eee117`, `55786d8` |
+| 2 | Every TER reader reads `TerFile.column`; `check_room_props` keeps its verdict per walk surface, so an outdoor dungeon's gate reuses the cut check's: 38 decor builds identical, outdoor dungeons 33.9 s to 26.1 s (no-cut base 26.3 s) | `3eef71b`, `afeeee9` |
 
 ## Decisions
 
