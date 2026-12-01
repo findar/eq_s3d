@@ -71,7 +71,7 @@ import numpy as np
 from analyzer.footprints import CLEAR_WIDTH as FOOTPRINT_CLEAR_WIDTH
 from core.ter import MAGIC_TERRAIN, Material, Polygon, TerFile, Vertex
 from generators.envelope import Envelope, EnvelopeFitError
-from generators.geometry import MeshBuilder, _ensure_materials, stair_layout
+from generators.geometry import MeshBuilder, _ensure_materials
 from generators import semantics
 from generators.layout import LayoutGenerator
 from generators.routing import corridor_route, route_footprint
@@ -1080,8 +1080,8 @@ def _cliff_across(socket: Socket, grid: _Grid, layout: ZoneSpec, e: "Entrance",
 def _toward_far(socket: Socket, envelope: Envelope, layout: ZoneSpec, room_id: str,
                 across: float) -> Optional[float]:
     """How far ``layout`` (where the fit puts it) can be moved toward the approach side
-    with every room, corridor and stairwell on the footprint, moved ``across`` it (step 40
-    task 2); None when ``across`` alone takes it off."""
+    with every room and corridor leg on the footprint (:func:`_envelope_boxes`), moved
+    ``across`` it (step 40 task 2); None when ``across`` alone takes it off."""
     ax, out = _RUN[socket.side]
     cross = 1 - ax
     boxes = _envelope_boxes(layout)
@@ -1196,23 +1196,30 @@ ACROSS_SHARES: Tuple[float, ...] = (0.0, 0.25, 0.5, 0.75, 1.0)
 
 
 def _envelope_boxes(layout: ZoneSpec) -> List[Tuple[float, float, float, float]]:
-    """The plan rectangles ``LayoutGenerator.fits`` tests, as ``(x0, y0, x1, y1)``: every
-    room, and every corridor leg and stairwell."""
+    """The plan rectangles a move toward the approach keeps on the footprint, as
+    ``(x0, y0, x1, y1)``: every room and every corridor leg.
+
+    Not a Switchback's stairwell (step 68 task 1, P-9-28): the move lays the layout out
+    again at the moved Envelope, where the floors are fitted under the ground there, so
+    each stair's rise, its flights and landings, and its stairwell are the engine's to
+    choose afresh (its stair routes inside the footprint first; ``LayoutGenerator.fits``
+    still tests every stairwell). Since step 38's landings a stairwell is a few flights
+    and landings deep, and held to the centred layout's stairwells the move stopped short
+    of the flank (seed 481985981: 263 u where the rooms allow 382), so the first sizes'
+    Tunnels ran past the bar and the planner retried every other one."""
     boxes = [(r.center_x - r.width / 2, r.center_y - r.depth / 2,
               r.center_x + r.width / 2, r.center_y + r.depth / 2) for r in layout.rooms]
     rooms = {r.id: r for r in layout.rooms}
     for c in layout.corridors:
         boxes += list(route_footprint(corridor_route(c, rooms), c.width / 2))
-        lay = stair_layout(c, rooms)
-        if lay is not None and lay.stairwell is not None:
-            boxes.append(tuple(lay.stairwell))
     return boxes
 
 
 def toward_approach(host, terrain, envelope: Envelope, layout: ZoneSpec,
                     room_id: str) -> Tuple[float, float]:
-    """How far ``layout`` can be moved toward the approach side with every room, corridor
-    and stairwell still on the Envelope's footprint (step 35 task 13), as ``(across, out)``
+    """How far ``layout`` can be moved toward the approach side with every room and corridor
+    leg still on the Envelope's footprint (step 35 task 13; a stairwell is the re-laid
+    layout's own, :func:`_envelope_boxes`), as ``(across, out)``
     (u): across the approach some share (``ACROSS_SHARES``) of the way that puts entrance
     room ``room_id`` on the way in's line (the hill's centre line), then outward as far as
     the footprint holds; of those, the one that leaves the least footprint between the

@@ -123,6 +123,36 @@ def test_retry_plans_the_nearer_tries_first(monkeypatch):
     assert len(calls) <= 8
 
 
+@pytest.mark.parametrize("verticality,rooms,theme,seed,most", [
+    ("moderate", 19, "", 481985981, 4),
+    pytest.param("dramatic", 27, "lava_forge", 1019623287, 8, marks=pytest.mark.slow)])
+def test_stairwells_dont_hold_the_move_back(monkeypatch, verticality, rooms, theme, seed, most):
+    """Step 68 task 1 (P-9-28): the move toward the way in keeps the rooms and corridor
+    legs on the footprint, not the centred layout's stairwells; the layout laid out again
+    there picks its own. Held to them since step 38's landings, the first size's Tunnel ran
+    past the bar and the retry planned every size and facing: the step 38 sweep's worst
+    outdoor graph Draw, seed 1019623287, took 26 s before the landings and 95 s after (91
+    layouts here); seed 481985981 went from 5 layouts to 36. Both plan their first try under
+    the bar again, in a handful of layouts (their time, pinned machine-free)."""
+    calls = []
+    real = od.layout_in_envelope
+    monkeypatch.setattr(od, "layout_in_envelope", lambda *a, **k: calls.append(1) or real(*a, **k))
+    c = {"zone_type": "outdoor_dungeon", "room_count": rooms, "verticality": verticality,
+         "layout": "graph"}
+    if theme:
+        c["dungeon_theme"] = theme
+    plan = ZonePlan.from_controls(c, [])
+    plan.name = "sweep"
+    spec = plan_to_spec(plan, seed=seed, warnings=[])
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    terrain = od.area_world(spec).terrain
+    portal = terrain.origin[e.axis] + (e.portal + 0.5) * terrain.res
+    hill = spec.wilderness["landform"]
+    assert len(spec.rooms) == rooms
+    assert (portal - e.wall) * e.outward <= hill["flank"] + 2 * terrain.res
+    assert len(calls) <= most
+
+
 def test_draws_missed_early_lay_out_as_before(monkeypatch):
     """Step 37 task 1: an Envelope draw whose rooms miss the Envelope is rejected before
     its corridors (``LayoutGenerator._rooms_fit_envelope``), and the engine keeps the
