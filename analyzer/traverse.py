@@ -835,8 +835,13 @@ def _seam_probe(TI: np.ndarray, TJ: np.ndarray, eps: float):
     ok = near.any(axis=1)
     cnt = np.maximum(near.sum(axis=1), 1)
     mean = (P * near[:, :, None]).sum(axis=1) / cnt[:, None]
-    dist = np.where(near, np.hypot(*(P - mean[:, None]).transpose(2, 0, 1)), np.inf)
-    pick = np.argmin(dist, axis=1)
+    dist = np.where(near, np.round(np.hypot(*(P - mean[:, None]).transpose(2, 0, 1)), 9), np.inf)
+    # Ties go to the least x, then y, so the pick doesn't hang on the face's vertex order.
+    tie = dist == dist.min(axis=1)[:, None]
+    for c in (0, 1):
+        v = np.where(tie, P[:, :, c], np.inf)
+        tie &= v == v.min(axis=1)[:, None]
+    pick = np.argmax(tie, axis=1)
     rows = np.arange(n)
     p, q = P[rows, pick], Q[rows, pick]
 
@@ -851,13 +856,21 @@ def _seam_probe(TI: np.ndarray, TJ: np.ndarray, eps: float):
 
 def _through_wall(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float, walls) -> np.ndarray:
     """(N,) bool: does a solid wall (``walls``, from :func:`_seam_walls`) stand across the
-    seam ``TI``-``TJ`` (step 83)? The probe (:func:`_seam_probe`) is walked just over a step
-    above each floor (a lip the agent steps onto doesn't block, as :func:`find_drops`
-    steps off a ledge), and a wall face it crosses is between the two floors."""
+    seam ``TI``-``TJ`` (step 83)? Each way over the seam (:func:`_seam_probe` from ``TI``
+    and from ``TJ``) is walked just over a step above each floor (a lip the agent steps
+    onto doesn't block, as :func:`find_drops` steps off a ledge); a wall face it crosses,
+    its edges included (so a walk past a wall's very end is blocked whatever the face
+    order), blocks it. A wall stands between the floors when both ways are blocked: a way
+    that is clear is a way across."""
     W, grid = walls
-    out = np.zeros(len(TI), bool)
     if not len(TI) or not len(W):
-        return out
+        return np.zeros(len(TI), bool)
+    return _probe_blocked(TI, TJ, eps, step, W, grid) & _probe_blocked(TJ, TI, eps, step, W, grid)
+
+
+def _probe_blocked(TI, TJ, eps, step, W, grid) -> np.ndarray:
+    """(N,) bool: :func:`_through_wall`'s walk from ``TI`` over to ``TJ`` crosses a wall."""
+    out = np.zeros(len(TI), bool)
     s, e, ok = _seam_probe(TI, TJ, eps)
     h = step + 0.5
     S = np.column_stack([s, _plane_z_at_batch(TI, s[:, 0], s[:, 1]) + h])
@@ -869,11 +882,11 @@ def _through_wall(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float, walls
         for x, y in (S[j, :2], (S[j, :2] + E[j, :2]) / 2, E[j, :2]):
             near.update(grid.get((math.floor(x / cell), math.floor(y / cell)), none).tolist())
         pk.extend([j] * len(near))
-        pt.extend(near)
+        pt.extend(sorted(near))
     if pk:
         pk = np.asarray(pk, np.int64)
         pt = np.asarray(pt, np.int64)
-        crossed = _seg_tri(S[pk], E[pk], W[pt])
+        crossed = _seg_tri(S[pk], E[pk], W[pt], edge_tol=1e-9)
         out[pk[crossed]] = True
     return out
 
@@ -1403,9 +1416,11 @@ DROP_SAMPLE = 4.0
 _DROP_CHUNK = 20000
 
 
-def _seg_tri(p0: np.ndarray, p1: np.ndarray, tri: np.ndarray, eps: float = 1e-9) -> np.ndarray:
+def _seg_tri(p0: np.ndarray, p1: np.ndarray, tri: np.ndarray, eps: float = 1e-9,
+             edge_tol: float = 0.0) -> np.ndarray:
     """(N,) bool: does segment ``p0`` -> ``p1`` (N, 3) cross triangle ``tri`` (N, 3, 3)
-    strictly between its ends (Moller-Trumbore)."""
+    strictly between its ends (Moller-Trumbore)? ``edge_tol`` (barycentric) counts a
+    crossing on the triangle's edge whatever its vertex order rounds it to."""
     d = p1 - p0
     e1 = tri[:, 1] - tri[:, 0]
     e2 = tri[:, 2] - tri[:, 0]
@@ -1418,7 +1433,8 @@ def _seg_tri(p0: np.ndarray, p1: np.ndarray, tri: np.ndarray, eps: float = 1e-9)
     q = np.cross(s, e1)
     v = f * np.einsum("ij,ij->i", d, q)
     t = f * np.einsum("ij,ij->i", e2, q)
-    return ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6) & (t < 1 - 1e-6)
+    return (ok & (u >= -edge_tol) & (v >= -edge_tol) & (u + v <= 1 + edge_tol)
+            & (t > 1e-6) & (t < 1 - 1e-6))
 
 
 def _open_edge_probes(surf: WalkSurface):
