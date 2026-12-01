@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Outdoor Draws and landings
+- [x] 1. Outdoor Draws and landings
   - Card: [cards/01-draws.md](cards/01-draws.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (the Site retry only), generators/sites/ (envelopes only), their tests
 
-- [ ] 2. Zone list and the version test
+- [x] 2. Zone list and the version test
   - Card: [cards/02-flakes.md](cards/02-flakes.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/zonelist.py, tests/test_versions.py, their tests
