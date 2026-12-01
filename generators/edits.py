@@ -17,6 +17,8 @@ the notes, and how the next version is built.
     remove_lock      ``gates``                                           partial
     regenerate       none: a new zone from the parent's request,         full
                      at ``EditResult.seed``
+    set_verticality  none: the parent's request planned again at its     full
+                     seeds, with ``EditResult.plan``'s verticality
     resize ops       one room's box, its corridors' ends, the rooms'     full
                      walls and features (``generators.resize``)
 
@@ -37,7 +39,7 @@ from dataclasses import asdict, dataclass, field
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Set, Tuple
 
-from ai.edits import validate_op
+from ai.edits import VERTICALITY, validate_op
 from ai.schema import SEED_MAX
 from generators import layout as _layout
 from generators.rebuild import room_seeds_after
@@ -53,7 +55,7 @@ FULL = "full"
 RESIZE_OPS = ("widen_room", "narrow_room", "taller_room", "lower_room")
 
 #: Ops ``ai.edits`` recognises that no build applies yet (amendment A3).
-UNSUPPORTED = ("add_room", "remove_room", "set_verticality", "set_topology")
+UNSUPPORTED = ("add_room", "remove_room", "set_topology")
 
 
 @dataclass
@@ -66,7 +68,8 @@ class EditResult:
     ``"full"`` (a full build), or ``None`` when no op applied. ``changed``: the spec fields the
     applied ops changed (the version block's ``changed``), in op order. ``applied``: the ops
     applied (validated, with any drawn seed filled in). ``rejected``: ``{op, reason}`` for each
-    op that didn't apply. ``seed``: ``regenerate``'s new zone seed, else ``None``."""
+    op that didn't apply. ``seed``: ``regenerate``'s new zone seed, else ``None``. ``plan``:
+    the plan fields a replan sets in the parent's request (``set_verticality``), else empty."""
     doc: Dict[str, Any]
     affected_rooms: List[str] = field(default_factory=list)
     affected_corridors: List[str] = field(default_factory=list)
@@ -76,6 +79,7 @@ class EditResult:
     applied: List[Dict[str, Any]] = field(default_factory=list)
     rejected: List[Dict[str, Any]] = field(default_factory=list)
     seed: Optional[int] = None
+    plan: Dict[str, Any] = field(default_factory=dict)
 
     @property
     def affected(self) -> Dict[str, List[str]]:
@@ -96,6 +100,7 @@ class _Done:
     corridors: Sequence[str] = ()
     how: str = PARTIAL
     op: Optional[Dict[str, Any]] = None     # the op as applied, when it differs from the input
+    plan: Optional[Dict[str, Any]] = None   # plan fields a replan sets (set_verticality)
 
 
 # ---------------------------------------------------------------------------
@@ -391,14 +396,55 @@ def _resize(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _
                  corridors=res.affected["corridors"], how=FULL)
 
 
+def _verticality(plan: Optional[Mapping[str, Any]]) -> Optional[str]:
+    """The verticality a saved plan builds with (``expand.plan_to_spec``: no elevation is
+    flat), or ``None`` without a plan."""
+    if not isinstance(plan, Mapping):
+        return None
+    if plan.get("elevation") is False:
+        return "flat"
+    level = plan.get("verticality")
+    return level if level in VERTICALITY else "moderate"
+
+
+def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random,
+                     plan: Optional[Mapping[str, Any]] = None) -> _Done:
+    """The zone planned again from its request at its own seeds, with the new level
+    (``delta``: one step along ``flat``, ``moderate``, ``dramatic``). The request's plan is
+    what knows the level, so the caller replans (``EditResult.plan``), and the version's
+    lasting edits replay on the new rooms (step 50). The applied op names the level."""
+    now = _verticality(plan)
+    if now is None:
+        raise _Rejected("set_verticality: this version has no saved plan to plan again")
+    if doc.get("zone_type") == "wilderness":
+        raise _Rejected("set_verticality: a wilderness has no rooms to raise or lower")
+    if op.get("level") is not None:
+        level = op["level"]
+    else:
+        i = VERTICALITY.index(now) + int(op["delta"])
+        if not 0 <= i < len(VERTICALITY):
+            raise _Rejected(f"set_verticality: the zone is already {now}")
+        level = VERTICALITY[i]
+    if level == now:
+        raise _Rejected(f"set_verticality: the zone is already {level}")
+    fields: Dict[str, Any] = {"verticality": level}
+    if level != "flat" and isinstance(plan, Mapping) and plan.get("elevation") is False:
+        fields["elevation"] = True          # no elevation builds flat whatever the level
+    return _Done(["verticality"], f"verticality {now} -> {level}: the rooms planned again",
+                 rooms=_all_room_ids(doc),
+                 corridors=[str(c.get("id")) for c in doc.get("corridors") or ()],
+                 how=FULL, op={"op": "set_verticality", "level": level}, plan=fields)
+
+
 def _in_room(region: Mapping[str, Any], room: Mapping[str, Any]) -> bool:
     """Whether ``region``'s centre is inside ``room``'s box: its footprint, and from just under
     its floor (a flood's foot) to its ceiling, so a room stacked over another keeps its own."""
     from generators.semantics import FLOOD_FOOT
     cx, cy, cz = (float(region.get(k) or 0.0) for k in ("center_x", "center_y", "center_z"))
     floor = float(room.get("floor_z") or 0.0)
-    return (abs(cx - float(room.get("center_x") or 0.0)) <= float(room.get("width") or 0.0) / 2.0
-            and abs(cy - float(room.get("center_y") or 0.0)) <= float(room.get("depth") or 0.0) / 2.0
+    half_w, half_d = float(room.get("width") or 0.0) / 2.0, float(room.get("depth") or 0.0) / 2.0
+    return (abs(cx - float(room.get("center_x") or 0.0)) <= half_w
+            and abs(cy - float(room.get("center_y") or 0.0)) <= half_d
             and floor - FLOOD_FOOT <= cz <= floor + float(room.get("height") or 0.0))
 
 
@@ -468,6 +514,7 @@ _APPLY: Dict[str, Callable[[Dict[str, Any], Mapping[str, Any], random.Random], _
     "regenerate": _regenerate,
     "add_region": _add_region,
     "remove_region": _remove_region,
+    "set_verticality": _set_verticality,
     **{name: _resize for name in RESIZE_OPS},
     **{name: _unsupported for name in UNSUPPORTED},
 }
@@ -477,10 +524,12 @@ _APPLY: Dict[str, Callable[[Dict[str, Any], Mapping[str, Any], random.Random], _
 # apply_edits
 # ---------------------------------------------------------------------------
 
-def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: int) -> EditResult:
+def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: int,
+                plan: Optional[Mapping[str, Any]] = None) -> EditResult:
     """Apply ``ops`` in order to a copy of ``doc`` (a version's saved spec dict). ``seed`` and
     ``version`` (the parent's number) salt the random draws: op ``i`` draws from
-    ``random.Random(f"{seed}:{version}:{i}")``.
+    ``random.Random(f"{seed}:{version}:{i}")``. ``plan`` is the version's saved plan (its
+    ``request.json``'s ``plan``), which ``set_verticality`` reads its level from.
 
     Each op is checked again against the spec as edited so far (``ai.edits.validate_op``); one
     that is invalid, names no room, or can't apply is rejected with a note and the rest still
@@ -505,8 +554,13 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
             result.notes.append(reason)
             continue
         work = copy.deepcopy(out)
+        rng = random.Random(f"{seed}:{version}:{i}")
         try:
-            done = _APPLY[good["op"]](work, good, random.Random(f"{seed}:{version}:{i}"))
+            if good["op"] == "set_verticality":
+                now = None if plan is None else {**plan, **result.plan}
+                done = _set_verticality(work, good, rng, now)
+            else:
+                done = _APPLY[good["op"]](work, good, rng)
         except _Rejected as exc:
             result.rejected.append({"op": good, "reason": str(exc)})
             result.notes.append(str(exc))
@@ -524,6 +578,8 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
             result.how = done.how
         if good["op"] == "regenerate":
             result.seed = int((done.op or good)["seed"])
+        if done.plan:
+            result.plan.update(done.plan)
     result.affected_rooms = [r for r in _all_room_ids(out) if r in rooms]
     result.affected_corridors = [str(c.get("id")) for c in out.get("corridors") or ()
                                  if str(c.get("id")) in corridors]
@@ -535,9 +591,10 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
 # ---------------------------------------------------------------------------
 
 #: The ops a version's request can't say, so a build that plans again (a ``rooms_seed``
-#: rebuild) replays them on the new rooms: the purposes, the locks, the regions and the resizes. The decor
-#: ops ride in the request already (``decor_seed``, ``decor``, ``room_decor_seeds``), and
-#: ``regenerate`` is a new zone.
+#: rebuild) replays them on the new rooms: the purposes, the locks, the regions and the
+#: resizes. The decor ops and the verticality ride in the request already (``decor_seed``,
+#: ``decor``, ``room_decor_seeds``, the plan's ``verticality``), and ``regenerate`` is a new
+#: zone.
 REPLAYED = ("set_purpose", "add_lock", "remove_lock", "add_region", "remove_region") + RESIZE_OPS
 
 
@@ -549,9 +606,9 @@ def lasting_ops(ops: Sequence[Any]) -> List[Dict[str, Any]]:
 def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
     """``ops`` (a version's lasting ops, oldest first) applied again to ``doc``, the spec dict
     of the same request planned again. None of them draws, so the result is the same each time.
-    A purpose or a region the room already has is no change, not a rejection; an op that no longer fits the
-    new rooms (a room that is gone, a lock the new graph can't take) is in ``rejected`` with its
-    note, and the rest still apply."""
+    A purpose or a region the room already has is no change, not a rejection; an op that no
+    longer fits the new rooms (a room that is gone, a lock the new graph can't take) is in
+    ``rejected`` with its note, and the rest still apply."""
     keep = []
     for op in lasting_ops(ops):
         if op["op"] == "set_purpose":

@@ -1,11 +1,12 @@
 """
 tests/test_edits_ops.py
 -----------------------
-Step 61's edit ops through the edit route (S-61-Req-1, S-61-Req-2): ``add_region`` and
-``remove_region``. Each applied op makes the next version, whose saved spec differs from its
-parent's only in what the op names; the parent's files are untouched, so Undo (opening the
-parent) gives its bytes back; a bad argument is refused with its reason and nothing on disk
-changes; and a ``rooms_seed`` rebuild of the edited version keeps the edit (step 50).
+Step 61's edit ops through the edit route (S-61-Req-1, S-61-Req-2): ``add_region``,
+``remove_region`` and ``set_verticality`` (``set_topology`` stays refused). Each applied op
+makes the next version, whose saved spec (or, for a replan, request) differs from its parent's
+only in what the op names; the parent's files are untouched, so Undo (opening the parent) gives
+its bytes back; a bad argument is refused with its reason and nothing on disk changes; and a
+``rooms_seed`` rebuild of the edited version keeps the edit (step 50).
 Built ``.eqg`` files hold the client's art: they live in ``tmp_path`` only.
 """
 
@@ -153,3 +154,71 @@ def test_a_rooms_seed_rebuild_keeps_the_region_edit(server):
     spec = _json(root, zone, r.json()["version_info"]["n"], "spec")
     assert spec["rooms_seed"] == ROOMS_SEED and "water" in _kinds_in(spec, room)
     assert FLOOD_MATERIAL in spec["materials"]
+
+
+# ---------------------------------------------------------------------------
+# set_verticality: the request planned again at the parent's seeds
+# ---------------------------------------------------------------------------
+
+def _floors(spec: dict) -> set:
+    return {round(float(r["floor_z"]), 1) for r in spec["rooms"]}
+
+
+@pytest.mark.slow
+def test_set_verticality_plans_again_at_the_parents_seeds_and_keeps_its_edits(server):
+    client, root, zone = server
+    v1 = _json(root, zone, 1, "spec")
+    assert _json(root, zone, 1, "request")["plan"]["verticality"] == "moderate"
+    assert len(_floors(v1)) > 1, "the fixture needs a zone with more than one floor height"
+    room = _plain_room(v1)["id"]
+    was = next(r for r in v1["rooms"] if r["id"] == room).get("semantic_type")
+    kind = "forge" if was != "forge" else "vault"
+    pur = _edit(client, zone, 1, [{"op": "set_purpose", "target": room, "type": kind}])
+    assert pur["applied"], pur["notes"]
+    v2 = pur["version"]
+    parent = _hashes(_dir(root, zone, v2))
+
+    out = _edit(client, zone, v2, [{"op": "set_verticality", "delta": -1}])
+    assert out["applied"] and out["how"] == "full", out["notes"]
+    assert out["ops"] == [{"op": "set_verticality", "level": "flat"}]
+    v3 = out["version"]
+    # The request: only the verticality differs; the seeds and the kept edits are the parent's.
+    req2, req3 = _json(root, zone, v2, "request"), _json(root, zone, v3, "request")
+    assert _diff(req2["plan"], req3["plan"]) == {"verticality"}
+    assert req3["plan"]["verticality"] == req3["controls"]["verticality"] == "flat"
+    assert req3["seed"] == req2["seed"] and req3["edits"] == req2["edits"]
+    # The build: the same zone's seeds and rooms, on one floor, the purpose replayed.
+    flat = _json(root, zone, v3, "spec")
+    assert {k: flat.get(k) for k in ("seed", "rooms_seed", "zone_type", "dungeon_theme")} == \
+        {k: v1.get(k) for k in ("seed", "rooms_seed", "zone_type", "dungeon_theme")}
+    assert len(_floors(flat)) == 1
+    assert next(r for r in flat["rooms"] if r["id"] == room)["semantic_type"] == kind
+    assert _hashes(_dir(root, zone, v2)) == parent          # Undo opens these bytes
+
+    # Back up a step: the parent's plan again, so its zone byte for byte.
+    back = _edit(client, zone, v3, [{"op": "set_verticality", "level": "moderate"}])
+    assert back["applied"], back["notes"]
+    assert _json(root, zone, back["version"], "spec") == _json(root, zone, v2, "spec")
+    assert _eqg(root, zone, back["version"]) == _eqg(root, zone, v2)
+
+    # A rooms reroll of the flat version stays flat (the level rides in the request).
+    r = client.post("/api/rebuild", json={"zone": zone, "version": v3, "rooms_seed": ROOMS_SEED})
+    assert r.status_code == 200, r.text
+    assert len(_floors(_json(root, zone, r.json()["version_info"]["n"], "spec"))) == 1
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("op, field, reason", [
+    ({"op": "set_verticality", "level": "moderate"}, "rejected", "the zone is already moderate"),
+    ({"op": "set_verticality", "delta": 0}, "invalid", "delta must be -1 or 1"),
+    ({"op": "set_verticality", "level": "steep"}, "invalid",
+     "is not one of: flat, moderate, dramatic"),
+    ({"op": "set_topology", "shape": "looped"}, "rejected", "set_topology is not yet supported"),
+])
+def test_a_bad_verticality_edit_is_refused_and_changes_nothing(server, op, field, reason):
+    client, root, zone = server
+    before = _hashes(root)
+    out = _edit(client, zone, 1, [op])
+    assert out["applied"] is False and out["version"] is None
+    assert reason in out[field][0]["reason"], out
+    assert _hashes(root) == before

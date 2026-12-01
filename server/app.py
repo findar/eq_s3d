@@ -1417,9 +1417,10 @@ def _set_in_request(body: dict, key: str, value: Any) -> None:
 def _edited_request(saved: dict, result) -> dict:
     """The request an edit's version saves: the parent's, with what the edit changed that a
     request can say (the decor seed, the room decor seeds, the decor level), and its purposes,
-    locks and resizes added to the parent's ``edits`` (``generators.edits.lasting_ops``) for a
+    locks, regions and resizes added to the parent's ``edits`` (``generators.edits.lasting_ops``) for a
     build that plans it again to replay (S-50-Req-1). A ``regenerate`` is the parent's request
-    at the new seed, its stage seeds left to follow it and no ``edits``: a new zone."""
+    at the new seed, its stage seeds left to follow it and no ``edits``: a new zone. A replan
+    (``set_verticality``) sets its plan fields (``result.plan``) and keeps the parent's seeds."""
     from generators.edits import lasting_ops
     body = dict(saved)
     doc = result.doc
@@ -1433,6 +1434,9 @@ def _edited_request(saved: dict, result) -> dict:
     kept = list(body.get("edits") or ()) + lasting_ops(result.applied)
     if kept:
         body["edits"] = kept
+    for key, value in result.plan.items():
+        # A replan (``set_verticality``, S-61-Req-1): the plan field set, the seeds kept.
+        _set_in_request(body, key, value)
     if "decor_seed" in result.changed:
         body["decor_seed"] = doc.get("decor_seed")
     if "decor_seed" in result.changed or "room_decor_seeds" in result.changed:
@@ -1460,8 +1464,10 @@ def _build_edit(zone: str, n: int, parent_n: int, parent_dir: Path, saved: dict,
         return _generate(gen_req, zone, n, saved=body, version_meta=info.model_dump(),
                          raise_failed=True, **how)
 
-    if result.seed is not None:
-        # A ``regenerate``: planned again at the edit's seed, measured as an edit (A4).
+    if result.seed is not None or result.plan:
+        # A ``regenerate``: planned again at the edit's seed; a ``set_verticality``: planned
+        # again at the parent's seeds with the new plan, its kept edits replayed (S-61-Req-1).
+        # Either is measured as an edit (A4).
         return build(quality_reason=REASON_EDIT), info
     if result.how == "partial":
         try:
@@ -1544,7 +1550,8 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
                             help=None if rejected else HELP)
 
     base = req.seed if req.seed is not None else random.SystemRandom().randint(SEED_MIN, SEED_MAX)
-    result = apply_edits(spec_doc, ops, base, parent_n)
+    plan = saved.get("plan") if isinstance(saved.get("plan"), dict) else None
+    result = apply_edits(spec_doc, ops, base, parent_n, plan)
     if result.how is None:
         return EditResponse(**out, notes=notes + result.notes,
                             rejected=rejected + [{"op": r["op"], "reason": r["reason"]}
@@ -1557,7 +1564,7 @@ def _edit_locked(req: EditRequest, zone_dir: Path, parent_n: int, parent_dir: Pa
         for k in range(EDIT_CANDIDATES):
             if k:
                 # The next seed; an edit that draws nothing builds exactly one candidate.
-                nxt = apply_edits(spec_doc, ops, (base + k) % (SEED_MAX + 1), parent_n)
+                nxt = apply_edits(spec_doc, ops, (base + k) % (SEED_MAX + 1), parent_n, plan)
                 if nxt.applied == result.applied:
                     break
                 result = nxt
