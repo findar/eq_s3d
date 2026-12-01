@@ -65,6 +65,7 @@ The slice files keep their text as written.
 | [Step 58: Prompt words](S-58-prompt-words.md) | [step 58](../pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 59: Room view follow-ups](S-59-room-view.md) | [step 59](../pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 61: More edit ops](S-61-edit-ops.md) | [step 61](../pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
+| [Step 62: District looks](S-62-district-looks.md) | [step 62](../pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
