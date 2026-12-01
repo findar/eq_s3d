@@ -61,6 +61,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 71 | [`S-71-stair-records`](slices/S-71-stair-records/tasks.md) | done 2026-12-01 | 2 | Stair kinds, flights and landings in the Sidecar and map (P-2-21, P-2-22) |
 | 74 | [`S-74-grade-cap`](slices/S-74-grade-cap/tasks.md) | done 2026-12-01 | 2 | The grade cap; conflicts on the path (P-2-13, P-2-20) |
 | 79 | [`S-79-floor-fingers`](slices/S-79-floor-fingers/tasks.md) | in flight | — | Outline fingers; swims in continuity (P-2-15, P-2-18, P-2-19) |
+| 83 | [`S-83-headroom-seams`](slices/S-83-headroom-seams/tasks.md) | in flight | — | Headroom over standable faces; seams through walls (P-2-1, P-2-2) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

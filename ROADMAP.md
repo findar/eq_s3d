@@ -25,6 +25,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 63 to 67**, each in its own session, opened 2026-11-30: [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md), [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md), [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md), [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md), [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md).
 - **Steps 68 to 74**, opened 2026-12-01: [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md), [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md), [page follow-ups](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md), [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md), [outdoor sizes](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md), [rebuild and edits](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md), [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md).
 - **Steps 75 to 81**, opened 2026-12-01: [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md), [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md), [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md), [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md), [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md), [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md), [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md).
+- **Steps 82 to 88**, opened 2026-12-01: [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md), [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md), [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md), [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md), [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md), [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md), [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md).
 
 ## Next
 
@@ -127,6 +128,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | waiting on the user's look |
 | 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | waiting on the user's look |
 | 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
+| 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | in flight |
+| 83 | [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md) | P-2 | in flight |
+| 84 | [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | P-3 | in flight |
+| 85 | [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) | P-6 | in flight |
+| 86 | [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) | P-7 | in flight |
+| 87 | [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md) | P-5 | in flight |
+| 88 | [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

@@ -1,0 +1,15 @@
+# 2 — Warm after the draw
+
+Index entry: [`tasks.md`](../tasks.md) task 2.
+
+## Goal
+[S-87-Req-2](../requirements.md#s-87-req-2). Start the floor warm after the open's draw.
+
+## Done when
+- [ ] First-open and first-reroll times before and after in the commit; step 69's test passes.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+
+## Result

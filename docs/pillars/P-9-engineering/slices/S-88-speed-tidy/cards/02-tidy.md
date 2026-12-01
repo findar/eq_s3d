@@ -1,0 +1,15 @@
+# 2 — Surveys and slow tests
+
+Index entry: [`tasks.md`](../tasks.md) task 2.
+
+## Goal
+[S-88-Req-2](../requirements.md#s-88-req-2). Make `water_regions` call `site_survey.regions_of` and fix its docstrings; split the two slow tests per case.
+
+## Done when
+- [ ] Stair survey counts unchanged over the 42 dungeons; the longest of those tests' cases in the commit (under 15 s), same cases and checks.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+
+## Result

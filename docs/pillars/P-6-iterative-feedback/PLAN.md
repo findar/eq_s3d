@@ -53,6 +53,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 61 | [`S-61-edit-ops`](slices/S-61-edit-ops/tasks.md) | in flight | — | Verticality, topology and region edits ([P-6-1](OPEN.md#p-6-1), four of six ops) |
 | 73 | [`S-73-rebuild-edits`](slices/S-73-rebuild-edits/tasks.md) | in flight | — | set_topology; edits and regions through a rebuild (P-6-2, P-6-9, P-2-17, P-2-23) |
 | 80 | [`S-80-edit-tint`](slices/S-80-edit-tint/tasks.md) | in flight | — | Tint shape; District ids (P-6-3, P-6-5) |
+| 85 | [`S-85-room-edits`](slices/S-85-room-edits/tasks.md) | in flight | — | Add and remove rooms; no-op loops (P-6-1, P-6-10, P-6-12) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built
