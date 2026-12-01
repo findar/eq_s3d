@@ -661,7 +661,8 @@ def draw_outdoor_zone_extent(size: str, host_size: float, seed: int,
     its host, archive decision 4); the longer is that times the aspect, never under the
     Size's side, and lengthened by the aspect only as far as the huge Size's side: a host
     bigger than that (a giant or dragon dungeon, past stock's largest) keeps its zone
-    square rather than grow terrain for the aspect alone. Both
+    square rather than grow terrain for the aspect alone. Each Size above small stands two
+    cells over the one below at every host, so zone size grows with the host. Both
     are even numbers of matrix cells (the nearest, the shorter rounded up), so the zone stays
     centred on a cell corner as the default's is. The Size's side is the built terrain's
     (cells of ``built_cell_size``); ``host_size`` is in matrix cells, as the host is placed.
@@ -679,12 +680,19 @@ def draw_outdoor_zone_extent(size: str, host_size: float, seed: int,
     # medium and large Sizes' own sides, so the host's floor took them all. Each Size
     # above the smallest now stands two cells (one each side) over the one below it, and
     # its aspect lengthens it to two cells past that, or the huge Size's side. A host past
-    # stock's largest keeps its square zone, whatever the Size, as before.
-    lift = (2 * SIZES.index(size)
-            if host_size <= OUTDOOR_DUNGEON_SIZES["huge"] + 1e-6 else 0)
+    # stock's largest takes the same lift (step 72 task 1, P-7-55: without it every Size
+    # was the host's square, so a human 12 host's huge zone outgrew a human 30 host's),
+    # but stays square: its aspect grows no terrain (step 35). Its least side is two cells
+    # over the biggest in-range host's, whose stretch stops two cells over its own floor,
+    # so a bigger host never gets a smaller zone.
+    lift = 2 * SIZES.index(size)
+    in_range = host_size <= OUTDOOR_DUNGEON_SIZES["huge"] + 1e-6
     n_floor = _even_cells(host_size, cell_size) + lift
     n_short = max(_even_cells(side / aspect, built), n_floor)
-    cap = max(n_huge, n_floor + 2) if lift else n_huge
+    if not in_range:
+        cap = n_floor
+    else:
+        cap = max(n_huge, n_floor + 2) if lift else n_huge
     stretched = min(2 * int(round(n_short * aspect / 2.0)), cap)
     n_long = max(_even_cells(side, built), stretched, n_short)
     sides = (n_long, n_short) if rng.random() < 0.5 else (n_short, n_long)
