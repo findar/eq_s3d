@@ -176,13 +176,13 @@ def test_regenerate_plans_again_at_the_new_seed(server):
     ({"ops": [{"op": "set_decor_level"}]}, "invalid"),
     ({"ops": [{"op": "reroll_room", "target": "no_such_room"}]}, "rejected"),
     ({"ops": [{"op": "add_lock", "target": "ENTRANCE"}]}, "rejected"),
-    ({"ops": [{"op": "add_room"}]}, "rejected"),
+    ({"ops": [{"op": "remove_room", "target": "ENTRANCE"}]}, "rejected"),
 ])
 def test_not_applied_changes_nothing(server, body, field):
     client, root, zone = server
     if body.get("ops") and isinstance(body["ops"], list) and body["ops"][0].get("target") == "ENTRANCE":
         entrance = next(x["id"] for x in _rooms(root, zone) if x.get("role") == "entrance")
-        body = {"ops": [{"op": "add_lock", "target": entrance}]}
+        body = {"ops": [{**body["ops"][0], "target": entrance}]}
     before = _hashes(root)
     r = client.post("/api/edit", json={"zone": zone, "version": 1, **body})
     assert r.status_code == 200, r.text
