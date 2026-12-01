@@ -16,4 +16,4 @@ reopening step 42's gap, and close the gap on an unbacked approach (build one on
 - Step 42's entrance gap fix ([step 42](../../S-42-entrance-gap/tasks.md)).
 
 ## Result
-✔ `173e312` · quick ✔ 3587 passed; gate and full: lead batch · unbacked sizing not wired into `outdoor_dungeon_spec` (follow-up)
+✔ `173e312`, `c47d7c8` · quick ✔ 3675 passed; gate and full: lead batch
