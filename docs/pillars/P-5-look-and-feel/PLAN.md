@@ -74,6 +74,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 69 | [`S-69-first-reroll`](slices/S-69-first-reroll/tasks.md) | done 2026-12-01 | 3 | Stage from a spec; warm the floor (P-5-50, P-5-51) |
 | 76 | [`S-76-decor-readers`](slices/S-76-decor-readers/tasks.md) | done 2026-12-01 | 3 | decor_stage matches the build; walk-surface readers pass the spec (P-5-43, P-5-49) |
 | 87 | [`S-87-spec-readers-warm`](slices/S-87-spec-readers-warm/tasks.md) | done 2026-12-01 | 3 | Generator readers take the spec; warm after the draw (P-5-52, P-5-54) |
+| 92 | [`S-92-room-view-speed`](slices/S-92-room-view-speed/tasks.md) | in flight | — | Open and reroll; the map writer's spec (P-5-53, P-5-56, P-5-57) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

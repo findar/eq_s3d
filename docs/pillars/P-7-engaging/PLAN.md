@@ -80,6 +80,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 72 | [`S-72-outdoor-sizes`](slices/S-72-outdoor-sizes/tasks.md) | in flight | — | Zone size order; the farmstead point (P-7-54, P-7-55) |
 | 75 | [`S-75-rule-gaps`](slices/S-75-rule-gaps/tasks.md) | done 2026-12-01 | 2 | The placement crash; a linear rule set; draw-sites stand-ins (P-7-51, P-7-52, P-7-53) |
 | 86 | [`S-86-outdoor-followups`](slices/S-86-outdoor-followups/tasks.md) | in flight | — | Approach clear; host sizes; docs (P-7-49, P-7-50, P-7-59, P-7-60, P-7-61) |
+| 94 | [`S-94-approach-tunnel`](slices/S-94-approach-tunnel/tasks.md) | in flight | — | Tunnel blockers; the approach band (P-7-57, P-7-63, P-7-64) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

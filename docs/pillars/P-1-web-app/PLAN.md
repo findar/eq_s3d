@@ -66,6 +66,7 @@ under another pillar that also served this one.
 | 70 | [`S-70-page-followups`](slices/S-70-page-followups/tasks.md) | in flight | — | Header focus, plan types, race homes as data (P-1-24, P-1-27, P-1-28) |
 | 77 | [`S-77-page-readout`](slices/S-77-page-readout/tasks.md) | in flight | — | The rule set in the readout; loading when hidden (P-1-25, P-1-29) |
 | 82 | [`S-82-page-words`](slices/S-82-page-words/tasks.md) | in flight | — | Page focus and types; topology words (P-1-30, P-1-31, P-1-32, P-1-33) |
+| 89 | [`S-89-planner-followups`](slices/S-89-planner-followups/tasks.md) | in flight | — | Readout and words; planners (P-1-5, P-1-10, P-1-34, P-1-35) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

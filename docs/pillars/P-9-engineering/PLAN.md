@@ -74,6 +74,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 68 | [`S-68-speed-flakes`](slices/S-68-speed-flakes/tasks.md) | done 2026-12-01 | 4 | Outdoor Draws after landings, the zone list, a load-bound test (P-9-28, P-9-29, P-9-30) |
 | 81 | [`S-81-split-sweeps`](slices/S-81-split-sweeps/tasks.md) | done 2026-12-01 | 3 | Split the sweeps; survey region types (P-9-5, P-9-22) |
 | 88 | [`S-88-speed-tidy`](slices/S-88-speed-tidy/tasks.md) | done 2026-12-01 | 3 | Finger pass speed; surveys and slow tests (P-9-31, P-9-32, P-9-33) |
+| 95 | [`S-95-steady-tests`](slices/S-95-steady-tests/tasks.md) | in flight | — | Load-free timing; thorough failures (P-9-34, P-9-35, P-2-8) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.
