@@ -157,14 +157,14 @@ class TestTopologyWords:
         ("a tomb full of loops", "looped", "warren"),
         ("a branching crypt", "branching", "classic_eq"),
         ("a forked mine", "branching", "classic_eq"),
-        # No shipped rule set is linear: the word is read, the Rule set stays the theme's.
-        ("a linear crypt", "linear", ""),
-        ("a straightforward keep", "linear", ""),
-        ("a tomb with one path", "linear", ""),
+        # The linear set (step 75): one way through, few side rooms.
+        ("a linear crypt", "linear", "linear"),
+        ("a straightforward keep", "linear", "linear"),
+        ("a tomb with one path", "linear", "linear"),
         # Looped wins over linear (22.5), and both over branching.
         ("a linear maze", "looped", "warren"),
         ("a branching labyrinth", "looped", "warren"),
-        ("a linear crypt with no branches", "linear", ""),
+        ("a linear crypt with no branches", "linear", "linear"),
         ("a dark crypt", "", ""),
     ])
     def test_words_choose_the_topology(self, prompt, topology, rule_set):

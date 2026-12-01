@@ -1,0 +1,186 @@
+# rules/topology/linear.toml -- one way through, few side rooms (roadmap step 75).
+#
+# The third base rule set for the graph layout engine, written only as data
+# (read classic_eq.toml first: its comments cover the format). The prompt
+# words "linear", "straightforward", "one path" ... pick it (ai/rule_planner.py
+# _TOPOLOGY_SETS), as "maze" picks warren.
+#
+# What it aims for: a dungeon you walk from the entrance to the deep end with
+# almost no choice of way, a crypt or a mine adit rather than a warren. No
+# stock zone was surveyed as linear, so its band is the request's own: the
+# longest path, counted in rooms, holds at least 0.8 of the rooms in every
+# graph (tests/test_ruleset_linear.py, seeds 1-40 x 5-30 rooms). It has no
+# loops (no rule closes one), and only a few dead ends: one side room per ten
+# or so rooms on the way.
+#
+# How the shape comes about: the start graph is the way itself (entrance,
+# one placeholder, deep end), and every growth rule but `branch` and `annex`
+# puts its room IN LINE on the way (reattach = { x = [<room>, "x"] } splits
+# the placeholder's way in and way on). The side rooms come from one small
+# stage, and the finishing stage grows only in line too.
+
+[set]
+name        = "linear"
+description = "One way through: rooms in a line to the deep end, few side rooms, no loops."
+placement   = "spring"
+
+# The start graph: the way in, one placeholder, the way's far end.
+start_nodes = [ {id = "e", kind = "entrance", size = "medium"},
+                {id = "a", kind = "Area"},
+                {id = "d", kind = "deep",     size = "huge"} ]
+start_edges = [ {a = "e", b = "a"},
+                {a = "a", b = "d"} ]
+
+# ---------------------------------------------------------------------------
+# Rules. Every one of them but `branch` and `annex` keeps the graph a line:
+# it takes a placeholder on the way and puts rooms in line in its place.
+# ---------------------------------------------------------------------------
+
+# The way gets one placeholder longer: its way in and way on split one each.
+[rules.lengthen]
+description = "The way through gets one placeholder longer"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "x", b = "y"} ]
+reattach = { x = ["x", "y"] }
+
+# A narrow passage room in line. Flat: the way's Level drops come from the
+# two vertical rules below, so a flat build still grows in line.
+[rules.corridor_room]
+description = "A narrow passage room in line on the way"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "p", kind = "passage", size = "small"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "p", b = "x"} ]
+reattach = { x = ["p", "x"] }
+
+# ---------------------------------------------------------------------------
+# Vertical rules (step 7): an "above" or "below" edge joins two rooms on
+# different Levels by a stair, and the Verticality control scales the rule's
+# weight (flat 0, moderate as written, dramatic x2). Both of these stay in
+# line, so the way goes down as it goes on.
+# ---------------------------------------------------------------------------
+
+# A narrow passage in line, and the way drops a Level after it ("x is below p").
+[rules.passage]
+description = "A narrow passage room on the way through, going down"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "p", kind = "passage", size = "small"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "p", b = "x", rel = "below"} ]
+reattach = { x = ["p", "x"] }
+
+# A chamber in line, and a stair down from it to the rest of the way.
+[rules.descent]
+description = "The way on goes down a stair to the next Level"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "d", kind = "chamber", size = "medium"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "d", b = "x", rel = "below"} ]
+reattach = { x = ["d", "x"] }
+
+# A large hall in line on the way: the line's set pieces.
+[rules.hall]
+description = "A large hall on the way through"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "h", kind = "hall", size = "large"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "h", b = "x"} ]
+reattach = { x = ["h", "x"] }
+
+# A huge chamber in line on the way, the main source of huge rooms after the
+# deep end itself.
+[rules.cavern]
+description = "A big cave on the way through"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "c", kind = "chamber", size = "huge"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "c", b = "x"} ]
+reattach = { x = ["c", "x"] }
+
+# Offered only when the build's race is big (race scale 1.4 or more): a huge
+# hall in line, as classic_eq's great_hall.
+[rules.great_hall]
+description = "Big races get a great hall on the way"
+when     = { race_scale = ">=1.4" }
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "g", kind = "hall", size = "huge"}, {id = "x", kind = "Area"} ]
+edges    = [ {a = "g", b = "x"} ]
+reattach = { x = ["g", "x"] }
+
+# The few side rooms: a dead end off the way. The placeholder keeps all its
+# edges and gains a small room.
+[rules.branch]
+description = "A dead-end side room off the way through"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "Area"}, {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "x", b = "l"} ]
+reattach = { x = ["x"] }
+
+# A passage room on the edge between two joined chambers: grows the line from
+# finished rooms, the last stage's fallback when no placeholder is left.
+[rules.split]
+description = "A short passage room between two joined chambers"
+match       = [ {id = "p", kind = "chamber"}, {id = "q", kind = "chamber"} ]
+match_edges = [ {a = "p", b = "q"} ]
+replace     = [ {id = "p", kind = "chamber", size = "medium"},
+                {id = "m", kind = "passage", size = "small"},
+                {id = "q", kind = "chamber", size = "medium"} ]
+edges       = [ {a = "p", b = "m"}, {a = "m", b = "q"} ]
+reattach    = { p = ["p"], q = ["q"] }
+
+# The same between a chamber and the passage after it, so a line of
+# alternating rooms can still grow.
+[rules.split_passage]
+description = "A short passage room between a chamber and a passage"
+match       = [ {id = "p", kind = "chamber"}, {id = "q", kind = "passage"} ]
+match_edges = [ {a = "p", b = "q"} ]
+replace     = [ {id = "p", kind = "chamber", size = "medium"},
+                {id = "m", kind = "passage", size = "small"},
+                {id = "q", kind = "passage", size = "small"} ]
+edges       = [ {a = "p", b = "m"}, {a = "m", b = "q"} ]
+reattach    = { p = ["p"], q = ["q"] }
+
+# A dead end off a finished chamber: the last stage's other fallback, at a
+# low weight (a side room the line can spare).
+[rules.annex]
+description = "A small room off a finished chamber"
+match    = [ {id = "c", kind = "chamber"} ]
+replace  = [ {id = "c", kind = "chamber", size = "medium"},
+             {id = "l", kind = "lair", size = "small"} ]
+edges    = [ {a = "c", b = "l"} ]
+reattach = { c = ["c"] }
+
+# Finishing: a placeholder becomes a room and keeps every edge. Two sizes, so
+# the last stage's weights set the medium / large mix.
+[rules.finish]
+description = "A placeholder becomes a medium chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "medium"} ]
+reattach = { x = ["x"] }
+
+# The same, large.
+[rules.finish_large]
+description = "A placeholder becomes a large chamber"
+match    = [ {id = "x", kind = "Area"} ]
+replace  = [ {id = "x", kind = "chamber", size = "large"} ]
+reattach = { x = ["x"] }
+
+# ---------------------------------------------------------------------------
+# The recipe: almost every room is grown in line; one small stage hangs the
+# side rooms off the way. Raise its share for more dead ends (the band test
+# holds the line at 0.8 of the rooms).
+# ---------------------------------------------------------------------------
+
+# The way: most of the budget, all of it in line.
+[[recipe]]
+stage = "The way"
+apply = { lengthen = 3, corridor_room = 1, passage = 1, descent = 2, hall = 1.2, cavern = 0.8, great_hall = 1 }
+share = 0.8
+
+# A few dead ends off the way: about one per ten rooms.
+[[recipe]]
+stage = "Side rooms"
+apply = { branch = 1 }
+share = 0.08
+
+# Finish every placeholder; keep growing in line until the count is reached.
+[[recipe]]
+stage = "Finish"
+apply = { finish = 1.6, finish_large = 1.4, lengthen = 0.5, split = 0.3, split_passage = 0.2, annex = 0.05 }
+share = "rest"
