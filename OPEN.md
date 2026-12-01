@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 15 | 0 | 4 | 2 | 21 | 11 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 18 | 0 | 3 | 1 | 22 | 6 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 19 | 0 | 4 | 2 | 25 | 11 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 17 | 0 | 3 | 1 | 21 | 10 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 38 | 0 | 4 | 5 | 47 | 18 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 35 | 1 | 2 | 6 | 44 | 20 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 38 | 0 | 4 | 5 | 47 | 20 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 10 | 0 | 0 | 1 | 11 | 5 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 40 | 1 | 2 | 6 | 49 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 17 |
-| **All** | **137** | **1** | **16** | **24** | **178** | **89** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 9 | 0 | 2 | 0 | 11 | 20 |
+| **All** | **144** | **1** | **16** | **24** | **185** | **98** |
 
 ## Waiting on the user
 
@@ -43,6 +43,9 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-73 task 4](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) | Look at step 73's rebuild edits: more loops, fewer loops, make it linear ([acceptance](docs/acceptance/S-73-rebuild-edits.md)) | P-6 |
+| [S-72 task 4](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | Look at step 72's outdoor sizes: the four Sizes in order, the farmstead point ([acceptance](docs/acceptance/S-72-outdoor-sizes.md)) | P-7 |
+| [S-70 task 4](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) | Look at step 70's page follow-ups: header-button keys, race homes ([acceptance](docs/acceptance/S-70-page-followups.md)) | P-1 |
 | [S-67 task 4](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | Look at step 67's map names: labels apart, District regions edge to edge ([acceptance](docs/acceptance/S-67-map-names.md)) | P-4 |
 | [S-66 task 5](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | Look at step 66's outdoor dungeon fixes: dragon seed 15, the four Sizes, an unbacked approach ([acceptance](docs/acceptance/S-66-outdoor-fixes.md)) | P-7 |
 | [S-63 task 3](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | Look at step 63's page fixes: tooltips, script-set values, WASD on focus, the rule set ([acceptance](docs/acceptance/S-63-page-fixes.md)) | P-1 |
@@ -121,6 +124,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-27](docs/pillars/P-1-web-app/OPEN.md#p-1-27) | WASD acts while a header button has focus | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
 | [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28) | The page's plan types lag the server | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
 | [P-1-29](docs/pillars/P-1-web-app/OPEN.md#p-1-29) | The page hangs in a hidden Browser pane | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
+| [P-1-30](docs/pillars/P-1-web-app/OPEN.md#p-1-30) | Step 46's acceptance names the old race table | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
+| [P-1-31](docs/pillars/P-1-web-app/OPEN.md#p-1-31) | `scene.ts` widens the sidecar for `edit.tint` | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
+| [P-1-32](docs/pillars/P-1-web-app/OPEN.md#p-1-32) | W does nothing after Generate until the view is clicked | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
+| [P-1-33](docs/pillars/P-1-web-app/OPEN.md#p-1-33) | Prompt topology words don't set the `topology` field | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -138,17 +145,16 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-10](docs/pillars/P-2-traversable/OPEN.md#p-2-10) | Intersecting corridors on the elevated path (seed 105770060) | parked | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) |
 | [P-2-11](docs/pillars/P-2-traversable/OPEN.md#p-2-11) | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) human acceptance walk (22.5) | waiting | M1 |
 | [P-2-12](docs/pillars/P-2-traversable/OPEN.md#p-2-12) | Elevation on drops the semantic sink/raise | open | [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes) |
-| [P-2-13](docs/pillars/P-2-traversable/OPEN.md#p-2-13) | `corridor_conflicts` measures the straight route, not the path | open | [step 25 archive](docs/pillars/P-5-look-and-feel/slices/S-25-winding-routes/archive.md) |
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review |
 | [P-2-16](docs/pillars/P-2-traversable/OPEN.md#p-2-16) | Outdoor dungeon seed 1020 (1800 u zone): "room_1: wall across throat" | open | [step 35 archive](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/archive.md#follow-ups) |
 | [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17) | The rebuild's shell key leaves out the spec's water regions | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19) | Four short floor fingers (about 4 u) remain in rough rooms | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
-| [P-2-20](docs/pillars/P-2-traversable/OPEN.md#p-2-20) | A dramatic 2-room cave corridor climbs past the grade cap | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
-| [P-2-21](docs/pillars/P-2-traversable/OPEN.md#p-2-21) | The Sidecar doesn't say a stair's flights and landings | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
-| [P-2-22](docs/pillars/P-2-traversable/OPEN.md#p-2-22) | A spiral or water column reads as a switchback | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-23](docs/pillars/P-2-traversable/OPEN.md#p-2-23) | A room edit leaves a shaft's water region behind | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
+| [P-2-24](docs/pillars/P-2-traversable/OPEN.md#p-2-24) | The map's Stairs layer has no legend row | open | [step 71 archive](docs/pillars/P-2-traversable/slices/S-71-stair-records/archive.md#follow-ups) |
+| [P-2-25](docs/pillars/P-2-traversable/OPEN.md#p-2-25) | Client map files carry no stair labels | open | [step 71 archive](docs/pillars/P-2-traversable/slices/S-71-stair-records/archive.md#follow-ups) |
+| [P-2-26](docs/pillars/P-2-traversable/OPEN.md#p-2-26) | The grade cap's oracle guesses bearing doors | open | [step 74 archive](docs/pillars/P-2-traversable/slices/S-74-grade-cap/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -227,8 +233,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-46](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-46) | The room view and `decor_room.py` each redraw a room their own way | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
 | [P-5-48](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-48) | A water column's lower doorway not looked at | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-5-49](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-49) | Walk surfaces built without the spec read a Feature top as floor | open | [step 43 archive](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/archive.md#follow-ups) |
-| [P-5-50](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-50) | The staged chain test no longer covers a cut | open | [step 65 archive](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/archive.md#follow-ups) |
-| [P-5-51](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-51) | A build's first reroll takes about 7 s | open | [step 65 archive](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/archive.md#follow-ups) |
+| [P-5-52](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-52) | The floor warm slows a build's first room-view open | open | [step 69 archive](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/archive.md#follow-ups) |
+| [P-5-53](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-53) | A build's first room-view open pays stock-model loads | open | [step 69 archive](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -243,6 +249,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page or a prompt | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
 | [P-6-9](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-9) | `set_topology` is not yet supported | open | [step 61 archive](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/archive.md#follow-ups) |
+| [P-6-10](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-10) | `more loops` on a small zone makes an unchanged version | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
+| [P-6-11](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-11) | Outdoor dungeons refuse `set_topology` | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -294,6 +302,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-53](docs/pillars/P-7-engaging/OPEN.md#p-7-53) | Two dragon 30-room outdoor dungeons crash in the placement retry | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-7-54](docs/pillars/P-7-engaging/OPEN.md#p-7-54) | The rooms can take an outdoor dungeon's only farmstead point | open | [step 60 archive](docs/pillars/P-7-engaging/slices/S-60-site-weights/archive.md#follow-ups) |
 | [P-7-55](docs/pillars/P-7-engaging/OPEN.md#p-7-55) | A human 12 huge zone outgrows a human 30 one | open | [step 66 archive](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/archive.md#follow-ups) |
+| [P-7-56](docs/pillars/P-7-engaging/OPEN.md#p-7-56) | 195 outdoor plans changed by step 68, not looked at | open | [step 68 archive](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/archive.md#follow-ups) |
+| [P-7-57](docs/pillars/P-7-engaging/OPEN.md#p-7-57) | An Entrance Tunnel may cross a stairwell | open | [step 68 archive](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/archive.md#follow-ups) |
+| [P-7-58](docs/pillars/P-7-engaging/OPEN.md#p-7-58) | The biggest hosts get one zone for every Size | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
+| [P-7-59](docs/pillars/P-7-engaging/OPEN.md#p-7-59) | `record_worlds.py`'s `outdoor_hill` comment is stale | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
+| [P-7-60](docs/pillars/P-7-engaging/OPEN.md#p-7-60) | `APPROACH_CLEAR` unmeasured for wide Aprons | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -320,17 +333,23 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-22](docs/pillars/P-9-engineering/OPEN.md#p-9-22) | `site_survey` misses region types kept in user data | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
-| [P-9-28](docs/pillars/P-9-engineering/OPEN.md#p-9-28) | Outdoor graph Draws 15% slower since landings | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
-| [P-9-29](docs/pillars/P-9-engineering/OPEN.md#p-9-29) | The zone list still copies each archive's tail | open | [step 64 archive](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/archive.md#follow-ups) |
-| [P-9-30](docs/pillars/P-9-engineering/OPEN.md#p-9-30) | A version test may time out under load | open | [step 64 archive](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-81 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+90 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-13](docs/pillars/P-2-traversable/OPEN.md#p-2-13): `corridor_conflicts` measures the straight route, not the path | `b4e3ca90` ([step 74](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md) task 2: conflicts read the built path) | P-2 |
+| [P-2-20](docs/pillars/P-2-traversable/OPEN.md#p-2-20): A dramatic 2-room cave corridor climbs past the grade cap | `2cbdc660` ([step 74](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md) task 1: the oracle's doors, not the layout; 0 of 1440 over) | P-2 |
+| [P-2-22](docs/pillars/P-2-traversable/OPEN.md#p-2-22): A spiral or water column reads as a switchback | `0538cedc` ([step 71](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md) task 1: spirals and water columns named as such) | P-2 |
+| [P-2-21](docs/pillars/P-2-traversable/OPEN.md#p-2-21): The Sidecar doesn't say a stair's flights and landings | `0538cedc` ([step 71](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md) task 1: flights and landings in each connector record) | P-2 |
+| [P-5-51](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-51): A build's first reroll takes about 7 s | `5153e53f` ([step 69](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md) task 2: the first reroll 2.2 s to 0.35 s; filed from the [step 65 archive](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/archive.md#follow-ups)) | P-5 |
+| [P-5-50](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-50): The staged chain test no longer covers a cut | `1f14ce60` ([step 69](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md) task 1: the chain starts from the pinned spec; filed from the [step 65 archive](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/archive.md#follow-ups)) | P-5 |
+| [P-9-30](docs/pillars/P-9-engineering/OPEN.md#p-9-30): A version test may time out under load | `d95e6055` ([step 68](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md) task 2: the gate waits on events; filed from the [step 64 archive](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/archive.md#follow-ups)) | P-9 |
+| [P-9-29](docs/pillars/P-9-engineering/OPEN.md#p-9-29): The zone list still copies each archive's tail | `08ddb903` ([step 68](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md) task 2: the name block read in place; filed from the [step 64 archive](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/archive.md#follow-ups)) | P-9 |
+| [P-9-28](docs/pillars/P-9-engineering/OPEN.md#p-9-28): Outdoor graph Draws 15% slower since landings | `e37002e1` ([step 68](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md) task 1: 600 Draws 1521 s to 1336 s, p99 19.6 s to 12.4 s) | P-9 |
 | [P-5-47](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-47): A room-view reroll takes 4 to 9 s | `98a2bf84` ([step 65](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md) task 1: a reroll 4.8-6.9 s to 0.5-0.6 s; filed from the [step 59 archive](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/archive.md#follow-ups)) | P-5 |
 | [P-1-17](docs/pillars/P-1-web-app/OPEN.md#p-1-17): `test_cave_words_mean_dungeon` thorough failure ("cave outdoor dungeon") | `96c1f547` ([step 64](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) found fixed by step 46 task 3) | P-1 |
 | [P-1-26](docs/pillars/P-1-web-app/OPEN.md#p-1-26): `test_zoneplan_normalisation` fails on the thorough profile | `c2ed6311` ([step 64](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) task 2: the test asserts the outdoor no-size rule) | P-1 |

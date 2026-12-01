@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Connector records name a stair's shape (`straight`, `switchback`, `spiral`, `water_column`), flights and landings; the map's Stairs layer labels each; 626 stairs over 160 layouts, 0 mismatches | `0538cedc` |
 
 ## Decisions
 

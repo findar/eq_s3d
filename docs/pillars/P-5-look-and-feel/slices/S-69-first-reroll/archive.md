@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `scripts/stage.py` `world`, `attach` and `rooms` take `--spec FILE`; the staged chain test starts from the pinned cutting spec and shows the cut drop again | `1f14ce60` |
+| 2 | Opening a build's room view warms its floor in a background thread: the first reroll 2.2 s to 0.34-0.38 s, same verdict | `5153e53f` |
 | 1 | `stage.py --spec`: the staged chain test stages the pinned cutting spec and drops the build's cut Prop | `1f14ce60` |
 | 2 | The room view warms its build's floor on open: first reroll 2.2 s to 0.34-0.38 s, same verdict | `5153e53f` |
 

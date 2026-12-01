@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 73 edits other functions in `server/app.py`; touch only the room view route.
 
 ## Result
-✔ 5153e53f · quick ✔ 3834 passed; first reroll 2.2 s to 0.34-0.38 s; gate and full: lead batch
+✔ 5153e53f · quick ✔ 3834 passed; first reroll 2.2 s to 0.34-0.38 s; gate and full: lead batch; full ✔ 5226 passed (lead batch `e1e05dd6`)

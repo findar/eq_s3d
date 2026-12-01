@@ -62,7 +62,8 @@ or after others in one process.
 ## Performance (what costs what)
 
 - A PFS archive's entries are read where they sit, without copying the archive's tail
-  ([step 64](slices/S-64-test-hygiene/tasks.md)).
+  ([step 64](slices/S-64-test-hygiene/tasks.md)); the zone list reads each name block in place too
+  ([step 68](slices/S-68-speed-flakes/tasks.md)).
 - Every reader of a parsed TER reads `TerFile.column`. With decor off, writing the map files is about a tenth
   of a dungeon's generate and under a quarter of a wilderness's; the map writer reuses the bowl report's walk
   surface ([step 56](slices/S-56-generate-speed/tasks.md)).

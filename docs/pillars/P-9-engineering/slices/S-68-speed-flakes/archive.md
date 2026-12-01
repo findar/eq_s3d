@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The move toward the way in is held by rooms and corridor legs, not the centred layout's stairwells: 600 outdoor Draws 1521 s to 1336 s, p99 19.6 s to 12.4 s, seed 1019623287 92.6 s to 7.3 s | `e37002e1` |
+| 2 | The zone list reads each name block in place; the version test's gate waits on events, not a 60 s clock | `08ddb903`, `d95e6055` |
 
 ## Decisions
 

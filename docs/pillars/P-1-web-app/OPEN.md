@@ -38,6 +38,10 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-27"></a>P-1-27 | WASD acts while a header button (Generate, Map, Reset View) has focus: only form fields hold the movement keys | [step 63 archive](slices/S-63-page-fixes/archive.md#follow-ups) | open | code: [`web/src/controls.ts`](../../../web/src/controls.ts) |
 | <a id="p-1-28"></a>P-1-28 | `web/src/api.ts` types lag the server: `ZonePlan` lacks `layout`, `rule_set`, `walls`, `features` and the scale fields; `web/src/panel.ts` widens them locally | [step 63 archive](slices/S-63-page-fixes/archive.md#follow-ups) | open | code: [`web/src/api.ts`](../../../web/src/api.ts) |
 | <a id="p-1-29"></a>P-1-29 | In the hidden Browser pane the page stops before `/api/zone_types` (master too), so a page look there can't be automated | [step 63 archive](slices/S-63-page-fixes/archive.md#follow-ups) | open | record |
+| <a id="p-1-30"></a>P-1-30 | `docs/acceptance/S-46-cli-planner.md` Reference still names `RACE_HOME_THEME` in `ai/expand.py`; the race homes are the `[races]` table of `rules/topology/themes.toml` since step 48 | [step 70 archive](slices/S-70-page-followups/archive.md#follow-ups) | open | record |
+| <a id="p-1-31"></a>P-1-31 | `web/src/scene.ts` still widens the sidecar locally for `edit.tint`; `ZoneSidecar` could name the `edit` block | [step 70 archive](slices/S-70-page-followups/archive.md#follow-ups) | open | code: [`web/src/scene.ts`](../../../web/src/scene.ts) |
+| <a id="p-1-32"></a>P-1-32 | After Generate the button may keep focus, so W does nothing until the view is clicked; the page could blur Generate when a build loads | [step 70 archive](slices/S-70-page-followups/archive.md#follow-ups) | open | code: [`web/src/controls.ts`](../../../web/src/controls.ts) |
+| <a id="p-1-33"></a>P-1-33 | The prompt planner's topology words still pick a rule set (step 58), not the new `topology` field (step 73) | [step 73 archive](../P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
 
 ## Fixed (dropped from the list)
 

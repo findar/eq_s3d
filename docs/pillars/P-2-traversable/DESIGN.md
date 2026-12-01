@@ -58,10 +58,11 @@ outdoor Spawn.
 - **Ramps** are split into segments rising at most 2.5 u (`MAX_SEG_RISE`), because the agent
   compares triangle heights; a single-quad ramp reads as a cliff.
 - **Stairs** (`StairPlan`): a straight flight or a Switchback (two half-rise flights and one
-  landing), risers at most 2 u. **Bridges** cross a lower room through a shaft in its ceiling.
+  landing), risers at most 2 u; the Sidecar's connector record names the stair's shape, flights and
+  landings, and the map labels it ([step 71](slices/S-71-stair-records/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
 - **Winding**: a rough corridor's centreline winds only into clearance measured from the
   finished spec (`CorridorSpec.path`), keeping a player's half-width from every room and corridor
-  that overlaps it in Z.
+  that overlaps it in Z; `corridor_conflicts` checks that same path ([step 74](slices/S-74-grade-cap/tasks.md)).
 - **Drops**: 1 in 10 links between Districts may be a one-way drop of 6–80 u; never the only way
   back.
 
@@ -87,6 +88,5 @@ Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.m
 - No general headroom check over a standable face (only Transitions and Enterable openings).
 - The seam rule joins floors within 2 u in XY and 3 u in Z with no wall test.
 - A solid Feature's hollow can read as floor (decor works round it).
-- `corridor_conflicts` measures a corridor's straight route, not its winding path.
 
 See this pillar's [`OPEN.md`](OPEN.md): [P-2-1](OPEN.md#p-2-1), [P-2-2](OPEN.md#p-2-2), [P-2-3](OPEN.md#p-2-3), [P-2-13](OPEN.md#p-2-13).

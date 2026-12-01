@@ -88,7 +88,8 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
 - **The dungeon** is laid out inside an Envelope ([`envelope.py`](../../../generators/envelope.py): the hill's footprint, a floor limit, the
   surface less a Rock_Cover); rooms go only down from the Tunnel's Level. `plan_dungeon` lays each
   layout out again moved toward the way in (`toward_approach`, `toward_envelope`), as far as the
-  Rock_Cover over every room holds, and keeps the farthest move with as many rooms; Entrance
+  Rock_Cover over every room holds (rooms and corridor legs bound the move; the re-lay fits its own
+  stairwells: [step 68](../P-9-engineering/slices/S-68-speed-flakes/tasks.md)), and keeps the farthest move with as many rooms; Entrance
   candidates take the shortest Tunnel, then the least digging. A stacked tall race's floor limit is
   deep enough for its stack under the footprint's approach edge (`stack_depth`). The hill never moves.
 - **The way in**: on about 1 seed in 3 (`SCARP_SHARE` = 46/131) the host hill carries a scarp, a

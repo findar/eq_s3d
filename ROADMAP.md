@@ -112,13 +112,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 65 | [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md) | P-5 | done 2026-12-01 |
 | 66 | [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | P-7 | waiting on the user's look |
 | 67 | [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | P-4 | waiting on the user's look |
-| 68 | [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md) | P-9 | in flight |
-| 69 | [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md) | P-5 | in flight |
-| 70 | [page follow-ups](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) | P-1 | in flight |
-| 71 | [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md) | P-2 | in flight |
-| 72 | [outdoor sizes](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | P-7 | in flight |
-| 73 | [rebuild and edits](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) | P-6 | in flight |
-| 74 | [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md) | P-2 | in flight |
+| 68 | [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md) | P-9 | done 2026-12-01 |
+| 69 | [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md) | P-5 | done 2026-12-01 |
+| 70 | [page follow-ups](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) | P-1 | waiting on the user's look |
+| 71 | [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md) | P-2 | done 2026-12-01 |
+| 72 | [outdoor sizes](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | P-7 | waiting on the user's look |
+| 73 | [rebuild and edits](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) | P-6 | waiting on the user's look |
+| 74 | [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md) | P-2 | done 2026-12-01 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -132,6 +132,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-74 grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/archive.md) | The grade cap's oracle reads bearing doors (0 of 1440 over); conflicts measured on the built path | `e1e05dd6` batch (4 commits) |
+| [S-71 stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/archive.md) | The Sidecar names each stair's shape, flights and landings; the map labels them | `e1e05dd6` batch (2 commits) |
+| [S-69 first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/archive.md) | The staged chain starts from a spec; the room view warms its floor, a first reroll 2.2 s to 0.35 s | `e1e05dd6` batch (3 commits) |
+| [S-68 speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/archive.md) | Outdoor Draws back to their pre-landing time (600 Draws 1336 s, p99 12.4 s); the zone list reads in place; the version test waits on events | `e1e05dd6` batch (4 commits) |
 | [S-65 reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/archive.md) | A room view reroll's cut check 4.8-6.9 s to 0.5-0.6 s, the same verdict | `8a267e0` batch (2 commits) |
 | [S-64 test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/archive.md) | PFS entries read in place (20 MB `.eqg` 0.3-0.7 s, was up to 9.7 s); `test_versions` order-free; the outdoor no-size rule pinned | `8a267e0` batch (3 commits) |
 | [S-56 generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/archive.md) | Map writing 8.23 s to 2.88 s over four decor-off builds (wilderness 52% to 23% of generate), every TER reader on whole columns, outdoor dungeons' gate reuses the cut check's Prop verdict | `edd1093` (6 commits) |

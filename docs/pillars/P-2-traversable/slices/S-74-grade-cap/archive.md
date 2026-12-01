@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The grade cap held: the test's oracle now finds a cave's bearing doors (seed 3 pinned); 1440 plans, 0 over the cap | `2cbdc660` |
+| 2 | `corridor_conflicts` measures the path each corridor is built along; same verdicts on 120 builds | `b4e3ca90` |
 
 ## Decisions
 
