@@ -7,7 +7,7 @@ plan → ZoneSpec expansion.
 
 import pytest
 
-from ai.schema import ZonePlan, VALID_ZONE_TYPES
+from ai.schema import ZonePlan, VALID_DUNGEON_RACES, VALID_ZONE_TYPES
 from ai.rule_planner import RulePlanner
 from ai.llm_planner import LLMPlanner
 from ai.expand import plan_to_spec
@@ -451,6 +451,61 @@ class TestLLMPlanner:
     def test_available_with_key(self, monkeypatch):
         monkeypatch.setenv("ANTHROPIC_API_KEY", "sk-test")
         assert LLMPlanner().available() is True
+
+
+def _stub_llm(monkeypatch, reply: dict) -> LLMPlanner:
+    """An LLMPlanner whose model answers *reply* (no network, no real key)."""
+    llm = LLMPlanner()
+    llm.openai_key, llm.anthropic_key = "", "sk-test"
+    monkeypatch.setattr(llm, "_call_anthropic", lambda system, prompt: dict(reply))
+    return llm
+
+
+class TestLLMPromptWords:
+    """Step 89 task 2 (P-1-35): the LLM's plan takes the rule planner's topology and rule-set
+    words where the model left them empty."""
+
+    def test_a_linear_crypt_is_linear(self, monkeypatch):
+        llm = _stub_llm(monkeypatch, {"zone_type": "dungeon", "room_count": 8,
+                                      "dungeon_theme": "tomb"})
+        plan = llm.plan("a linear crypt")
+        rules = RulePlanner().plan("a linear crypt")
+        assert (plan.topology, plan.rule_set) == ("linear", "linear")
+        assert (plan.topology, plan.rule_set) == (rules.topology, rules.rule_set)
+
+    @pytest.mark.parametrize("prompt", ["a maze of tunnels under the hills",
+                                        "a crypt with no loops", "a branching mine"])
+    def test_it_agrees_with_the_rule_planner(self, monkeypatch, prompt):
+        rules = RulePlanner().plan(prompt)
+        llm = _stub_llm(monkeypatch, {"zone_type": rules.zone_type, "room_count": 8})
+        plan = llm.plan(prompt)
+        assert (plan.topology, plan.rule_set) == (rules.topology, rules.rule_set)
+
+    def test_the_models_own_choice_wins(self, monkeypatch):
+        llm = _stub_llm(monkeypatch, {"zone_type": "dungeon", "room_count": 8,
+                                      "topology": "looped", "rule_set": "warren"})
+        plan = llm.plan("a linear crypt")
+        assert (plan.topology, plan.rule_set) == ("looped", "warren")
+
+    def test_no_words_leave_them_empty(self, monkeypatch):
+        llm = _stub_llm(monkeypatch, {"zone_type": "dungeon", "room_count": 8})
+        plan = llm.plan("a damp crypt")
+        assert (plan.topology, plan.rule_set) == ("", "")
+
+    def test_no_topology_where_the_layout_reads_none(self, monkeypatch):
+        llm = _stub_llm(monkeypatch, {"zone_type": "wilderness"})
+        plan = llm.plan("a linear valley")
+        assert (plan.topology, plan.rule_set) == ("", "")
+
+    @pytest.mark.parametrize("race", VALID_DUNGEON_RACES)
+    def test_a_race_with_no_theme_plans_its_home(self, monkeypatch, race):
+        """P-1-10 through the LLM path: a race and no theme builds the race's home."""
+        from ai.expand import race_homes
+        llm = _stub_llm(monkeypatch, {"zone_type": "dungeon", "room_count": 6,
+                                      "dungeon_race": race})
+        plan = llm.plan(f"a {race} dungeon")
+        assert plan.dungeon_theme == ""
+        assert plan_to_spec(plan, seed=7).dungeon_theme == race_homes()[race]
 
 
 class TestRaceWithNoTheme:
