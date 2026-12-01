@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Light across a Threshold
+- [x] 1. Light across a Threshold
   - Card: [cards/01-light.md](cards/01-light.md)
   - Type: agent · Size: S · Depends: —
   - Owns: where District light is chosen (generators/semantics.py), rules/ (light data, rules/lights/districts.toml), their tests; generators/layout.py at the one call after `part.thresholds` is recomputed (widened by the lead)
 
-- [ ] 2. The crystal grotto
+- [x] 2. The crystal grotto
   - Card: [cards/02-grotto.md](cards/02-grotto.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/districts.py, generators/semantics.py (the boss and grotto choice), their tests

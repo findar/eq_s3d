@@ -7,12 +7,13 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 read alike, and make a Threshold's two sides differ by a set margin (say it and its source in the commit).
 
 ## Done when
-- [ ] Every theme pair a Threshold can join differs by the margin (a test over the table); over districted seeds 1-40
+- [x] Every theme pair a Threshold can join differs by the margin (a test over the table); over districted seeds 1-40
       no Threshold joins alike light.
-- [ ] Quick tier.
+- [x] Quick tier.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Light changes looks only; geometry and collision stay the same.
 
 ## Result
+✔ 902fcdb9 · quick 3591 passed; 490 Thresholds over seeds 1-40: ends alike 72 → 0, Districts alike 41 → 0
