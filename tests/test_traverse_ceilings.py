@@ -162,3 +162,17 @@ def test_a_floor_under_a_low_slab_is_not_standable():
         floor = np.abs(surf.centroids[:, 2]) < 1e-9
         assert floor.sum() == 2 and (surf.normals[floor, 2] > 0).all()
         assert surf.standable[floor].all() == clear, over
+
+
+def test_a_floor_partly_under_a_low_slab_still_stands():
+    """A room's big floor triangle running on under a plinth (its top 4.2 u up, over the
+    triangle's centroid) still has floor beside it to stand on: the temple altar POI beside
+    a plinth (outdoor dungeon case c, dramatic, room_4) stood on such a face."""
+    m = _Mesh()
+    m._quad((0, 0, 0), (40, 0, 0), (40, 40, 0), (0, 40, 0))               # the floor
+    m._quad((22, 18, 4.2), (32, 18, 4.2), (32, 8, 4.2), (22, 8, 4.2))       # a lid over part
+    surf = build_walk_surface(m.ter(), AGENT)
+    floor = np.abs(surf.centroids[:, 2]) < 1e-9
+    under = floor & (surf.centroids[:, 0] > 22) & (surf.centroids[:, 0] < 32)
+    assert under.sum() == 1                       # the lid covers one triangle's centroid
+    assert surf.standable[floor].all()
