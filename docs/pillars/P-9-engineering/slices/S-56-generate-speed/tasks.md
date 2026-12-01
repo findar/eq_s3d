@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/pipeline.py (`_write_map_artifacts` only), generators/mapview.py and generators/eqmap.py (speed only), their tests, a timing test if warranted
 
-- [ ] 2. TER readers and the Prop check
+- [x] 2. TER readers and the Prop check
   - Card: [cards/02-ter-props.md](cards/02-ter-props.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py, generators/vegetation/placement.py, analyzer/style_builder.py, analyzer/extractor.py, generators/outdoor_dungeon.py (its TER grid read only), their tests
