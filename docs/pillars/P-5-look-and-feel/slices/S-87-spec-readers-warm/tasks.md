@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Generator readers
+- [x] 1. Generator readers
   - Card: [cards/01-readers.md](cards/01-readers.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/mapgeom.py (`extract_outline`'s fallback only), generators/wilderness/bowl.py, generators/wilderness/build.py (`_reached_faces` only), their tests
 
-- [ ] 2. Warm after the draw
+- [x] 2. Warm after the draw
   - Card: [cards/02-warm.md](cards/02-warm.md)
   - Type: agent · Size: S · Depends: —
   - Owns: server/app.py (the room view route only), its tests

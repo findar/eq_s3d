@@ -1000,17 +1000,21 @@ def _plane_z(tri: np.ndarray, x: float, y: float) -> float:
 def extract_outline(ter: TerFile, safe_point: Tuple[float, float, float],
                     agent: Optional[AgentModel] = None, *,
                     reachable_only: bool = True,
-                    surface: Optional[WalkSurface] = None) -> OutlineSet:
+                    surface: Optional[WalkSurface] = None,
+                    spec=None) -> OutlineSet:
     """Trace the walls and ledges of the walkable floor (Req 1, 2).
 
     ``surface`` is the walk surface the validator already built for this TER
-    and agent; when ``None`` it is built here. Raises ``EmptyFloorRegion`` when
-    no Floor_Face is reachable from the safe point.
+    and agent; when ``None`` it is built here, with ``spec`` (the zone's
+    ``ZoneSpec``) as the gate builds it, so a shown Feature top is not floor
+    (step 87). A generated zone's caller passes its spec; ``None`` reads a mesh
+    with no Features. Raises ``EmptyFloorRegion`` when no Floor_Face is
+    reachable from the safe point.
     """
     agent = agent or AgentModel()
     V, F = _arrays(ter)
     floor = _floor_mask(ter, V, F)
-    surf = surface if surface is not None else build_walk_surface(ter, agent)
+    surf = surface if surface is not None else build_walk_surface(ter, agent, spec=spec)
     seed = seed_face_for(surf, safe_point)
     if seed is None:
         raise EmptyFloorRegion("the mesh has no standable face")

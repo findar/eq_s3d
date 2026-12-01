@@ -320,7 +320,7 @@ def bowl_report(spec: ZoneSpec, ter: TerFile,
     agent = agent or AgentModel()
     land = landscape_for(spec)
     res = check_bowl(land.bowl, land.synth, land.matrix, agent=agent, ter=ter,
-                     surface=surface)
+                     surface=surface, spec=spec)
     # The Footprint checks below read the same flood on the same TER: hand it on, so the
     # walk surface (pure Python per triangle, growing with the area) is built once.
     flood = (res.surface, res.reached)
@@ -638,7 +638,7 @@ def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
     from generators.wilderness.bowl import _flood_excluding, _invisible_wall_faces
 
     land = landscape_for(spec)
-    surf = build_walk_surface(ter, agent)
+    surf = build_walk_surface(ter, agent, spec=spec)
     spawn = _spawn_world_point(land.synth, land.matrix, land.bowl.heights)
     seed = _nearest_standable_face(surf, np.asarray(spawn, dtype=np.float64),
                                    xy_radius=float(land.synth.resolution) * 8.0)
