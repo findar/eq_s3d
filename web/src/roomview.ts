@@ -16,7 +16,8 @@
 // untouched: its camera doesn't move while this is open (movement keys stop
 // here) and main.ts skips its render loop.
 //
-// Opened from the side panel's room list (setBuild fills it) and from a click
+// Opened from the side panel's room list (setBuild fills it: each room, then
+// each Site as `site<n>`, named in plain words) and from a click
 // on a room in the map dialog (wireMap: the click goes through the SVG's world
 // frame, data-frame-a/b/s, and is hit-tested against each room's outline).
 
@@ -24,7 +25,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import {
-  fetchRoomDecor, districtLabel,
+  fetchRoomDecor, districtLabel, wordsFor,
   type RoomDecorParams, type RoomDecorReport, type ZoneSidecar,
 } from "./api";
 
@@ -114,6 +115,34 @@ function disposeTree(root: THREE.Object3D): void {
       mat.dispose();
     }
   });
+}
+
+// ---- The side panel's room list ----
+
+/** One entry of the room list: the id the room view opens (a room's, or a
+ *  Site's `site<n>`, the n-th of the sidecar's `sites`), the button's words and
+ *  how many Props the build kept there. */
+export interface RoomEntry {
+  id: string;
+  label: string;
+  kind: string;
+  props: number;
+}
+
+/** A Site's name in plain words: "Site 1 — ruined tower" (its kind's words). */
+export function siteLabel(n: number, kind?: string): string {
+  return `Site ${n + 1}` + (kind ? ` — ${wordsFor(kind).replace(/_/g, " ")}` : "");
+}
+
+/** The room list of a build (S-59-Req-1): its rooms, then each Site. */
+export function roomEntries(sidecar: ZoneSidecar): RoomEntry[] {
+  const rooms: RoomEntry[] = (sidecar.rooms ?? []).map((r) => ({
+    id: r.id, label: r.id, kind: r.semantic_type ?? "", props: r.props?.length ?? 0,
+  }));
+  const sites: RoomEntry[] = (sidecar.sites?.sites ?? []).map((s, n) => ({
+    id: `site${n}`, label: siteLabel(n, s.kind), kind: s.kind ?? "", props: s.props?.length ?? 0,
+  }));
+  return [...rooms, ...sites];
 }
 
 // ---- The map dialog: which room a click is on ----
@@ -313,16 +342,15 @@ export class RoomView {
     const listEl = document.getElementById("m-room-list");
     if (!section || !listEl) return;
     listEl.replaceChildren();
-    const rooms = build?.sidecar.rooms ?? [];
-    section.hidden = !(build?.sidecar.decor && rooms.length);
+    const entries = build ? roomEntries(build.sidecar) : [];
+    section.hidden = !(build?.sidecar.decor && entries.length);
     if (section.hidden) return;
-    for (const r of rooms) {
-      const b = el("button", "rv-room", r.id);
-      const n = r.props?.length ?? 0;
+    for (const r of entries) {
+      const b = el("button", "rv-room", r.label);
       const district = this.districtRow(r.id)[0]?.[1];
-      b.title = `Open ${r.id} in the room view` + (r.semantic_type ? ` (${r.semantic_type})` : "") +
-        (district ? ` · ${district}` : "") + ` · ${n} Props`;
-      const count = el("span", "rv-room-n", String(n));
+      b.title = `Open ${r.label} in the room view` + (r.kind && r.label === r.id ? ` (${r.kind})` : "") +
+        (district ? ` · ${district}` : "") + ` · ${r.props} Props`;
+      const count = el("span", "rv-room-n", String(r.props));
       b.appendChild(count);
       b.addEventListener("click", () => this.open(r.id));
       listEl.appendChild(b);
@@ -355,7 +383,7 @@ export class RoomView {
     const reopen = this.isOpen;
     this.roomId = roomId;
     this.report = null;
-    this.title.textContent = roomId;
+    this.title.textContent = this.labelOf(roomId);
     this.seedEl.textContent = "";
     this.copyOptions(this.opts.decorSelect, this.levelSel);
     this.copyOptions(this.opts.layerSelect, this.layerSel);
@@ -618,7 +646,8 @@ export class RoomView {
     }
     this.levelSel.value = report.control;
     const r = report.room;
-    this.title.textContent = `${r.id}` + (r.room_type ? ` · ${r.room_type}` : r.kind ? ` · ${r.kind}` : "");
+    this.title.textContent = r.source === "site" ? this.labelOf(r.id)
+      : `${r.id}` + (r.room_type ? ` · ${r.room_type}` : r.kind ? ` · ${r.kind}` : "");
     const built = this.builtSeed(r.id);
     this.seedEl.textContent = `seed ${report.seed}` +
       (built !== null && built !== report.seed ? ` (zone has ${built})` : "");
@@ -628,6 +657,12 @@ export class RoomView {
 
   /** The room's District and its theme ("District 1 — tomb", districts spec Req 6.3), from
    *  the build's sidecar; none on a zone of one District. */
+  /** A room's name in the list (a Site's in plain words), else its id. */
+  private labelOf(roomId: string): string {
+    const s = this.build?.sidecar;
+    return (s && roomEntries(s).find((e) => e.id === roomId)?.label) || roomId;
+  }
+
   private districtRow(roomId: string): [string, string][] {
     const districts = this.build?.sidecar.districts ?? [];
     if (districts.length < 2) return [];
