@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-54 task 4](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | Look at step 54's District purposes ([acceptance](docs/acceptance/S-54-district-purpose.md)) | P-7 |
 | [S-48 task 4](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | Look at step 48's names and map labels ([acceptance](docs/acceptance/S-48-names.md)) | P-1 |
 | [S-50 task 4](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | Look at step 50's edit follow-ups ([acceptance](docs/acceptance/S-50-edit-followups.md)) | P-6 |
 | [S-53 task 5](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | Look at step 53's wilderness sites ([acceptance](docs/acceptance/S-53-sites.md)) | P-7 |

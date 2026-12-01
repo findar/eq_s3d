@@ -95,7 +95,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | waiting on the user's look |
 | 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
 | 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | waiting on the user's look |
-| 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | in flight |
+| 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | waiting on the user's look |
 | 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
 | 56 | [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) | P-9 | in flight |
 | 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | in flight |
