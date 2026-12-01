@@ -6,10 +6,13 @@ import {
   fetchZoneVersions, editZone,
   type DecorLayerListing, type DistrictProposal, type EditResult, type GenerateParams, type GenerateResult,
   type RebuildParams, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
-  districtLabel, setWords, wordsFor,
+  setWords, wordsFor,
 } from "./api";
 import { ZoneScene } from "./scene";
-import { FirstPersonControls } from "./controls";
+import { FirstPersonControls, typingTarget } from "./controls";
+import {
+  CONTROL_ZONE_TYPES, SCALE_CONTROLS, planRows, syncReadouts, usesControl, watchControlWrites,
+} from "./panel";
 import {
   showArtifacts, loadMapSvg, mapLayers, hasEqView, applyMapLayers, mapLayerState,
   setMapLayerState, shownMapSvgUrl,
@@ -20,9 +23,6 @@ import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
 import { applyAddress, rebuildQuery, withSeed } from "./address";
-
-// How a grown zone's rooms lean: "From rules", or a number or an overlay on top.
-const SCALE_CONTROLS = ["finish", "structure", "clutter", "overlay"];
 
 // The two generation modes, chosen explicitly by the Describe | Controls
 // switch (or which field's Enter fired) — the server no longer infers it from
@@ -275,36 +275,8 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const extra = $("m-plan-extra");
   extra.innerHTML = "";
   if (result.plan) {
-    const p = result.plan;
-    // Size and verticality only where the zone type reads them.
-    const rows: [string, string][] = [
-      ...(usesControl(p.zone_type, "size") ? [["Size", p.size || "any"] as [string, string]] : []),
-      ...(usesControl(p.zone_type, "verticality")
-        ? [["Verticality", p.verticality] as [string, string]] : []),
-      ...(usesControl(p.zone_type, "winding")
-        ? [["Winding", String(p.winding ?? 1)] as [string, string]] : []),
-      ...(usesControl(p.zone_type, "hall-length")
-        ? [["Hall length", String(p.hall_length ?? 1)] as [string, string]] : []),
-      ...(p.walls ? [["Walls", p.walls] as [string, string]] : []),
-      ...(p.features && p.layout === "graph" ? [["Features", p.features] as [string, string]] : []),
-      ...SCALE_CONTROLS.flatMap((id) => p[id] != null && p[id] !== ""
-        ? [[id[0].toUpperCase() + id.slice(1), String(p[id])] as [string, string]] : []),
-    ];
-    if (usesControl(p.zone_type, "edges") && p.sites) {
-      rows.push(["Sites", p.sites]);
-      if (p.sites !== "none") rows.push(["Inhabitants", p.inhabitant || "biome's mix"]);
-    }
-    if (usesControl(p.zone_type, "decor") && p.decor) rows.push(["Decor", p.decor]);
-    if (p.regions.length) rows.push(["Regions", p.regions.join(", ")]);
-    // Districts: each one's theme (and its own race, step 31), in id order
-    // (districts spec Req 6), and how they relate.
-    if (sidecar.districts?.length) {
-      rows.push(["Districts", sidecar.districts.map((d) =>
-        districtLabel(d) + (d.race ? ` (${d.race})` : "")).join(", ")]);
-      rows.push(["Relationship", sidecar.districts[0].relationship || "sequential"]);
-    }
-    if (p.mood) rows.push(["Mood", p.mood]);
-    for (const [k, v] of rows) {
+    // The rows past mode, zone type and rooms, the rule set among them (panel.ts).
+    for (const [k, v] of planRows(result.plan, sidecar)) {
       const div = document.createElement("div");
       div.className = "row";
       div.innerHTML = `<span>${k}</span><span>${v}</span>`;
@@ -493,42 +465,7 @@ function readSeed(): number | undefined {
 // The zone types each Controls-panel control applies to; for the others it is
 // hidden and not sent (the server ignores it there). "edges" is the Landscape
 // group (map edges, trees, Sites); the rest are the room-graph controls.
-// Mirrors the server's expand path: rooms and locks reach an outdoor dungeon's
-// layout, size only a dungeon's or city's; verticality a dungeon's (classic or
-// graph layout), a city's and an outdoor dungeon's (step 7: it scales the
-// Levels the hill holds); layout a dungeon's or outdoor dungeon's (server
-// LAYOUT_ZONE_TYPES); the dungeon theme and race every room-graph type's
-// (server CONTENT_ZONE_TYPES: a city goes through the same semantic layer as a
-// dungeon). Keys are the control's element id. `applies` adds the rules that
-// hang on another control.
-const CONTROL_ZONE_TYPES: Record<string, readonly string[]> = {
-  rooms: ["dungeon", "city", "outdoor_dungeon"],
-  locks: ["dungeon", "city", "outdoor_dungeon"],
-  // A dungeon's rooms; a wilderness's or outdoor dungeon's whole area too (step 35 task 6).
-  size: ["dungeon", "city", "wilderness", "outdoor_dungeon"],
-  verticality: ["dungeon", "city", "outdoor_dungeon"],
-  // Where a zone can have rough corridors (winding-control step 26).
-  winding: ["dungeon", "city", "outdoor_dungeon"],
-  // Where a zone has halls between rooms (hall-length step 30).
-  "hall-length": ["dungeon", "city", "outdoor_dungeon"],
-  edges: ["wilderness", "outdoor_dungeon"],
-  layout: ["dungeon", "outdoor_dungeon"],
-  "dungeon-theme": ["dungeon", "city", "outdoor_dungeon"],
-  "dungeon-race": ["dungeon", "city", "outdoor_dungeon"],
-  // Every zone type (step 41, P-1-18). Theme, Race and Element are replaced by
-  // /api/controls' zone_types on load (refreshControls), as Decor's is.
-  "elemental-tint": ["dungeon", "city", "wilderness", "outdoor_dungeon"],
-  // Replaced by /api/controls' decor.zone_types on load (refreshControls).
-  decor: ["dungeon", "city", "wilderness", "outdoor_dungeon"],
-  // Every zone type (server: rooms_seed on any plan).
-  "rooms-seed": ["dungeon", "city", "wilderness", "outdoor_dungeon"],
-  // Dungeon only (server: DISTRICT_ZONE_TYPES; elsewhere a districts_ignored note).
-  districts: ["dungeon"],
-};
-
-function usesControl(zoneType: string, control: string): boolean {
-  return CONTROL_ZONE_TYPES[control].includes(zoneType);
-}
+// Which zone types read each control: CONTROL_ZONE_TYPES and usesControl (panel.ts).
 
 // How many decor layers /api/controls listed (refreshControls): with none the
 // Decor rules control has nothing to offer past "From theme", so it hides.
@@ -633,19 +570,15 @@ function syncControlVisibility(): void {
   }
 }
 
-// The sliders show their value beside them.
-const SLIDER_READOUTS: [string, string][] = [["winding", "winding-value"], ["hall-length", "hall-length-value"]];
-
 // Everything the panel shows that hangs on a control's value (which fields
 // show, the slider readouts) is read from the controls themselves, never kept
-// apart: a value set by script, with or without an input or change event (the
-// address, a test harness), shows as it is sent (P-1-6). Runs on any input or
-// change in the panel and again as Generate reads the panel.
+// apart, and every way a value changes runs this: an input or change event in
+// the panel, and a script's write with no event (the address, a test harness:
+// panel.ts watchControlWrites). So a value shows at once, as it is sent
+// (P-1-6, P-1-22). Generate runs it once more as it reads the panel.
 function syncControls(): void {
   syncControlVisibility();
-  for (const [input, out] of SLIDER_READOUTS) {
-    $(out).textContent = ($(input) as HTMLInputElement).value;
-  }
+  syncReadouts((id) => $(id) as HTMLInputElement);
 }
 
 // The bar wraps by whole groups when narrow; keep --header-h at its real
@@ -1278,10 +1211,12 @@ async function refreshZoneTypes(): Promise<void> {
 }
 
 // Any input or change in the panel re-reads it (syncControls): the controls
-// that gate others, the slider readouts, and any control added later.
+// that gate others, the slider readouts, and any control added later. A
+// script's write with no event does too (panel.ts watchControlWrites).
 for (const type of ["input", "change"]) {
   $("controls-panel").addEventListener(type, syncControls);
 }
+watchControlWrites($("controls-panel"), syncControls);
 
 // ---- Generate mode ----
 // Describe shows the description box, Controls the Controls panel (folded
@@ -1539,13 +1474,11 @@ for (const id of ["artifacts", "map-dialog", "version-nav", "s-feedback"]) {
   });
 }
 
-// M toggles the map, Esc closes it — but not while typing in a field.
+// M toggles the map, Esc closes it — but not while a field has focus (the
+// camera's own rule, controls.ts typingTarget).
 document.addEventListener("keydown", (e) => {
   const ev = e as KeyboardEvent;
-  const el = ev.target as HTMLElement | null;
-  const typing = el && (el.tagName === "INPUT" || el.tagName === "SELECT" ||
-    el.tagName === "TEXTAREA" || el.isContentEditable);
-  if (typing) return;
+  if (typingTarget(ev.target)) return;
   if (ev.key === "m" || ev.key === "M") {
     mapModal.classList.contains("hidden") ? openMap() : closeMap();
   } else if (ev.key === "Escape" && !mapModal.classList.contains("hidden")) {

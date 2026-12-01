@@ -1,0 +1,182 @@
+"""
+tests/test_web_panel.py
+-----------------------
+The page fixes of step 63 (S-63-Req-1 to S-63-Req-3), run under node: ``web/src/panel.ts`` and
+``web/src/controls.ts`` are bundled with the frontend's own esbuild, as ``test_roomview_list`` does.
+
+- A Controls value a script sets with no event shows on the panel at once (``watchControlWrites``
+  calling the readout sync), before any Generate.
+- WASD with the Hall length slider focused, or any other control, never moves the camera.
+- The plan readout names the rule set the plan chose, else the one the theme picked.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+WEB = ROOT / "web"
+ESBUILD = WEB / "node_modules" / ".bin" / ("esbuild.cmd" if shutil.which("cmd") else "esbuild")
+
+pytestmark = pytest.mark.skipif(shutil.which("node") is None or not ESBUILD.exists(),
+                                reason="node or the frontend's esbuild is not installed")
+
+
+def _run(tmp_path: Path, module: str, body: str):
+    """Bundle ``web/src/<module>.ts`` for node, run ``body`` against it as ``m``, return its JSON."""
+    bundle = tmp_path / f"{module}.mjs"
+    subprocess.run([str(ESBUILD), str(WEB / "src" / f"{module}.ts"), "--bundle", "--format=esm",
+                    "--platform=node", "--log-level=error", f"--outfile={bundle}"],
+                   cwd=WEB, check=True)
+    run = tmp_path / "run.mjs"
+    run.write_text(f"const m = await import({json.dumps(bundle.as_uri())});\n{body}\n", encoding="utf-8")
+    out = subprocess.run(["node", str(run)], capture_output=True, encoding="utf-8", check=True).stdout
+    return json.loads(out)
+
+
+# A stand-in DOM: a control's value lives behind a setter on its prototype, as the browser's
+# does, and setting it fires no event.
+FAKE_DOM = """
+class Control {
+  constructor(id, value, parent) { this.id = id; this._v = value; this.parent = parent; this.textContent = null; }
+  get value() { return this._v; }
+  set value(v) { this._v = String(v); }
+}
+const panel = { contains: (el) => el.parent === panel };
+const elsewhere = {};
+const els = Object.fromEntries([
+  new Control("winding", "1", panel), new Control("winding-value", "", panel),
+  new Control("hall-length", "1", panel), new Control("hall-length-value", "", panel),
+  new Control("seed", "", elsewhere),
+].map((c) => [c.id, c]));
+const byId = (id) => els[id];
+let syncs = 0;
+"""
+
+
+def test_a_value_set_by_script_shows_at_once(tmp_path):
+    out = _run(tmp_path, "panel", FAKE_DOM + """
+m.syncReadouts(byId);
+const before = els["hall-length-value"].textContent;
+m.watchControlWrites(panel, () => { syncs++; m.syncReadouts(byId); }, [Control.prototype]);
+els["hall-length"].value = 2.5;                 // a script, no event, no Generate
+const after = els["hall-length-value"].textContent;
+els["winding"].value = "0.25";
+const syncsInPanel = syncs;
+els["seed"].value = "7";                         // outside the panel: no sync
+console.log(JSON.stringify({ before, after, winding: els["winding-value"].textContent,
+                             syncsInPanel, syncs, read: els["hall-length"].value }));
+""")
+    assert out["before"] == "1"
+    assert out["after"] == "2.5" and out["read"] == "2.5"
+    assert out["winding"] == "0.25"
+    assert out["syncsInPanel"] == 2 and out["syncs"] == 2
+
+
+def test_main_wires_script_writes_to_the_panel_sync():
+    """The page uses the watcher on the Controls panel with the same sync its events run."""
+    main = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    assert 'watchControlWrites($("controls-panel"), syncControls)' in main
+    assert re.search(r'addEventListener\(type, syncControls\)', main)
+
+
+# The camera under node: a document whose keydown/keyup listeners the test fires by hand, with
+# the target an element of the given tag.
+CAMERA = """
+const listeners = {};
+const on = (type, fn) => { (listeners[type] ||= []).push(fn); };
+globalThis.document = { addEventListener: on, pointerLockElement: null };
+globalThis.window = { addEventListener: () => {} };
+const THREE = m.THREE;
+const fire = (type, code, target) => (listeners[type] || []).forEach((fn) => fn({ code, key: code, target }));
+"""
+
+
+@pytest.mark.parametrize("target", [
+    {"tagName": "INPUT", "type": "range", "id": "hall-length"},
+    {"tagName": "INPUT", "type": "range", "id": "winding"},
+    {"tagName": "SELECT", "id": "rule-set"},
+    {"tagName": "INPUT", "type": "number", "id": "rooms"},
+    {"tagName": "INPUT", "type": "checkbox", "id": "districts"},
+])
+def test_wasd_with_a_control_focused_never_moves_the_camera(tmp_path, target):
+    entry = tmp_path / "camera.ts"
+    entry.write_text('export * from "' + (WEB / "src" / "controls.ts").as_posix().removesuffix(".ts") + '";\n'
+                     'export * as THREE from "three";\n', encoding="utf-8")
+    bundle = tmp_path / "camera.mjs"
+    subprocess.run([str(ESBUILD), str(entry), "--bundle", "--format=esm", "--platform=node",
+                    "--log-level=error", f"--outfile={bundle}"],
+                   cwd=WEB, check=True, env={**os.environ, "NODE_PATH": str(WEB / "node_modules")})
+    run = tmp_path / "run.mjs"
+    run.write_text(f"const m = await import({json.dumps(bundle.as_uri())});\n" + CAMERA + f"""
+const cam = new THREE.PerspectiveCamera();
+const ctl = new m.FirstPersonControls(cam, {{ addEventListener: () => {{}}, requestPointerLock: () => {{}} }});
+ctl.setStart(new THREE.Vector3(0, 0, 50));
+const at = () => cam.position.toArray();
+const start = at();
+const focused = {json.dumps(target)};
+for (const k of ["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "Space", "ArrowUp", "ArrowLeft"]) {{
+  fire("keydown", k, focused);
+  ctl.update(0.05);
+}}
+const withFocus = at();
+const skipped = m.typingTarget(focused);
+fire("keydown", "KeyW", {{ tagName: "CANVAS" }});   // the same key on the view does move it
+ctl.update(0.05);
+console.log(JSON.stringify({{ start, withFocus, skipped, onView: at() }}));
+""", encoding="utf-8")
+    out = json.loads(subprocess.run(["node", str(run)], capture_output=True, encoding="utf-8",
+                                    check=True).stdout)
+    assert out["skipped"] is True
+    assert out["withFocus"] == out["start"]
+    assert out["onView"] != out["start"]
+
+
+def test_the_page_key_handlers_share_the_cameras_rule():
+    """main.ts and roomview.ts skip a focused control by controls.ts's one typingTarget."""
+    for name in ("main.ts", "roomview.ts"):
+        src = (WEB / "src" / name).read_text(encoding="utf-8")
+        assert re.search(r'import \{[^}]*\btypingTarget\b[^}]*\} from "\./controls"', src), name
+        assert "function typingTarget" not in src and 'tagName === "INPUT"' not in src, name
+
+
+PLAN = {"zone_type": "dungeon", "room_count": 8, "size": "medium", "elevation": True,
+        "verticality": "moderate", "regions": [], "mood": "", "prompt": "", "layout": "graph"}
+
+
+@pytest.mark.parametrize("plan, sidecar, want", [
+    ({"rule_set": "warren"}, {"layout": {"rule_set": "warren"}}, "warren"),
+    ({"rule_set": ""}, {"layout": {"rule_set": "classic_eq"}}, "classic_eq (from theme)"),
+    ({"rule_set": ""}, {}, "from theme"),
+])
+def test_the_readout_names_the_rule_set(tmp_path, plan, sidecar, want):
+    p = {**PLAN, **plan}
+    out = _run(tmp_path, "panel",
+               f"console.log(JSON.stringify(m.planRows({json.dumps(p)}, {json.dumps(sidecar)})));")
+    assert ["Rule set", want] in out
+
+
+@pytest.mark.parametrize("plan", [{"layout": "classic", "rule_set": ""},
+                                  {"zone_type": "wilderness", "rule_set": ""}])
+def test_no_rule_set_row_where_no_graph_grew(tmp_path, plan):
+    p = {**PLAN, **plan}
+    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows({json.dumps(p)}, {{}})));")
+    assert not any(k == "Rule set" for k, _ in out)
+
+
+def test_every_control_has_a_tooltip():
+    """Each Controls field says what it does (S-63-Req-1), Decor naming the Sites too (P-1-5)."""
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    panel = html[html.index('id="controls-panel"'):html.index("</header>")]
+    fields = re.findall(r'<label class="field"([^>]*)><span>([^<]+)</span>', panel)
+    assert len(fields) > 30
+    assert [name for attrs, name in fields if 'title="' not in attrs] == []
+    decor = dict((name, attrs) for attrs, name in fields)["Decor"]
+    assert "rooms and Sites" in decor
