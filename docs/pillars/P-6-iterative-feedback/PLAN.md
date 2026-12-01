@@ -51,6 +51,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 18 | [`zone-generator-edits`](slices/S-18-edits/tasks.md) | done 2026-11-18, acceptance skipped | 22 | Chat edits on versions; undo and redo along parent links |
 | 50 | [`S-50-edit-followups`](slices/S-50-edit-followups/tasks.md) | in flight | — | A rebuild keeps edits; the tint follows the rooms ([P-6-2](OPEN.md#p-6-2), [P-6-3](OPEN.md#p-6-3)) |
 | 61 | [`S-61-edit-ops`](slices/S-61-edit-ops/tasks.md) | in flight | — | Verticality, topology and region edits ([P-6-1](OPEN.md#p-6-1), four of six ops) |
+| 73 | [`S-73-rebuild-edits`](slices/S-73-rebuild-edits/tasks.md) | in flight | — | set_topology; edits and regions through a rebuild (P-6-2, P-6-9, P-2-17, P-2-23) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built

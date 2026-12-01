@@ -77,6 +77,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 60 | [`S-60-site-weights`](slices/S-60-site-weights/tasks.md) | in flight | — | Site kinds in stock's shares; big recipes fit outdoors ([P-7-29](OPEN.md#p-7-29), [P-7-30](OPEN.md#p-7-30)) |
 | 62 | [`S-62-district-looks`](slices/S-62-district-looks/tasks.md) | in flight | — | Light differs across a Threshold; each cave District's grotto boss ([P-7-11](OPEN.md#p-7-11), [P-7-13](OPEN.md#p-7-13)) |
 | 66 | [`S-66-outdoor-fixes`](slices/S-66-outdoor-fixes/tasks.md) | in flight | — | The placement retry crash, Small vs Medium zone size, the unbacked approach ([P-7-49](OPEN.md#p-7-49), [P-7-50](OPEN.md#p-7-50), [P-7-53](OPEN.md#p-7-53)) |
+| 72 | [`S-72-outdoor-sizes`](slices/S-72-outdoor-sizes/tasks.md) | in flight | — | Zone size order; the farmstead point (P-7-54, P-7-55) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

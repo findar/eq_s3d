@@ -23,6 +23,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 56 to 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
 - **Steps 59 to 62**, each in its own session, opened 2026-11-30: [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md), [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md), [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md), [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md).
 - **Steps 63 to 67**, each in its own session, opened 2026-11-30: [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md), [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md), [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md), [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md), [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md).
+- **Steps 68 to 74**, opened 2026-12-01: [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md), [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md), [page follow-ups](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md), [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md), [outdoor sizes](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md), [rebuild and edits](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md), [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md).
 
 ## Next
 
@@ -111,6 +112,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 65 | [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md) | P-5 | done 2026-12-01 |
 | 66 | [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | P-7 | waiting on the user's look |
 | 67 | [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | P-4 | waiting on the user's look |
+| 68 | [speed and flakes](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/tasks.md) | P-9 | in flight |
+| 69 | [first reroll](docs/pillars/P-5-look-and-feel/slices/S-69-first-reroll/tasks.md) | P-5 | in flight |
+| 70 | [page follow-ups](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) | P-1 | in flight |
+| 71 | [stair records](docs/pillars/P-2-traversable/slices/S-71-stair-records/tasks.md) | P-2 | in flight |
+| 72 | [outdoor sizes](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | P-7 | in flight |
+| 73 | [rebuild and edits](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) | P-6 | in flight |
+| 74 | [grade cap](docs/pillars/P-2-traversable/slices/S-74-grade-cap/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

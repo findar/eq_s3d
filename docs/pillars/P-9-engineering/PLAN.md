@@ -71,6 +71,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 52 | [`S-52-tidy`](slices/S-52-tidy/tasks.md) | done 2026-11-30 | 5 | Terrain read with numpy; stale comments; ZG-Req-33 written ([P-9-6](OPEN.md#p-9-6), [P-9-14](OPEN.md#p-9-14), [P-9-17](OPEN.md#p-9-17)) |
 | 56 | [`S-56-generate-speed`](slices/S-56-generate-speed/tasks.md) | done 2026-11-30 | 6 | Map files faster; TER readers on arrays; outdoor gates check Props once ([P-9-19](OPEN.md#p-9-19), [P-9-24](OPEN.md#p-9-24), [P-9-25](OPEN.md#p-9-25)) |
 | 64 | [`S-64-test-hygiene`](slices/S-64-test-hygiene/tasks.md) | done 2026-12-01 | 3 | PFS entry reads; order and thorough failures ([P-9-26](OPEN.md#p-9-26), [P-9-27](OPEN.md#p-9-27), P-1-17, P-1-26) |
+| 68 | [`S-68-speed-flakes`](slices/S-68-speed-flakes/tasks.md) | in flight | — | Outdoor Draws after landings, the zone list, a load-bound test (P-9-28, P-9-29, P-9-30) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

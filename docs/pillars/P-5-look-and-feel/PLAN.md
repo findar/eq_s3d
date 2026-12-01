@@ -71,6 +71,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 57 | [`S-57-room-tools`](slices/S-57-room-tools/tasks.md) | in flight | — | Rooms staged as built; schematic stand-ins; inspector side view ([P-5-29](OPEN.md#p-5-29), [P-5-30](OPEN.md#p-5-30), [P-5-43](OPEN.md#p-5-43), [P-7-51](../P-7-engaging/OPEN.md#p-7-51), [P-9-13](../P-9-engineering/OPEN.md#p-9-13)) |
 | 59 | [`S-59-room-view`](slices/S-59-room-view/tasks.md) | in flight | — | One room redraw with the cut check; Sites in the room list ([P-5-44](OPEN.md#p-5-44), [P-5-45](OPEN.md#p-5-45), [P-5-46](OPEN.md#p-5-46)) |
 | 65 | [`S-65-reroll-speed`](slices/S-65-reroll-speed/tasks.md) | done 2026-12-01 | 2 | A quick cut check for a room view reroll ([P-5-47](OPEN.md#p-5-47)) |
+| 69 | [`S-69-first-reroll`](slices/S-69-first-reroll/tasks.md) | in flight | — | Stage from a spec; warm the floor (P-5-50, P-5-51) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
