@@ -1699,6 +1699,83 @@ def _room_build(zone: str, version: str, build_dir: Path):
     return hit[1]
 
 
+#: How tall the room view draws a Site's Structures (``scripts/stage.py`` draws them so).
+SITE_STRUCTURE_HEIGHT = 12.0
+SITE_STRUCTURE_RGB = (150, 90, 50)
+
+
+def _room_record(build_dir: Path, zone: str, room_id: str) -> dict:
+    """The build sidecar's record of one room, corridor or Site (``site<n>``, the n-th of its
+    ``sites`` block): its kept ``props`` and its ``decor_drops``. ``{}`` when it has none."""
+    from generators.decor.room_view import _file
+    side = _read_json(_file(build_dir, zone, ".zone.json")) or {}
+    for rec in list(side.get("rooms") or ()) + list(side.get("corridors") or ()):
+        if isinstance(rec, dict) and rec.get("id") == room_id:
+            return rec
+    block = side.get("sites")
+    sites = (block.get("sites") or []) if isinstance(block, dict) else []
+    m = re.fullmatch(r"site([0-9]+)", room_id)
+    if m and int(m.group(1)) < len(sites) and isinstance(sites[int(m.group(1))], dict):
+        return sites[int(m.group(1))]
+    return {}
+
+
+def _built_cuts(props: list, record: dict) -> list[tuple[int, dict]]:
+    """The room view's ``props`` the build left out for cutting floor, as (index, the build's
+    drop): for each of the record's cut drops (``builder.CUT_FLOOR``), the last Prop from its
+    line (step, line, model, POI) that isn't one the build kept (same model, origin within
+    0.01 u). A drop no such Prop matches (the rules changed since the build) leaves none out."""
+    from generators.builder import CUT_FLOOR
+    kept = record.get("props") or []
+
+    def is_kept(p) -> bool:
+        return any(p["key"] == q.get("key") and all(abs(p[k] - q.get(k, 1e9)) <= 0.01 for k in "xyz")
+                   for q in kept)
+    out: list[tuple[int, dict]] = []
+    for drop in record.get("decor_drops") or ():
+        if not isinstance(drop, dict) or not str(drop.get("reason", "")).startswith(CUT_FLOOR):
+            continue
+        taken = {i for i, _d in out}
+        hits = [i for i, p in enumerate(props) if i not in taken and not is_kept(p)
+                and (p["step"], p["line"], p["key"], p.get("poi"))
+                == (drop.get("step"), drop.get("line"), drop.get("what"), drop.get("poi"))]
+        if hits:
+            out.append((hits[-1], drop))
+    return out
+
+
+def _redrawn(ctx, report: dict, cut: list[tuple[int, dict]], eq_path) -> tuple[bytes, dict]:
+    """The room view's GLB and report again with the Props ``cut`` (``_built_cuts``) left out,
+    each a drop with the build's reason, and a Site's Structures drawn as columns of their
+    plan (``SITE_STRUCTURE_HEIGHT`` tall). The nodes are ``decorate_room``'s: ``room``, then
+    each Prop as ``prop_<n>``, ``n`` its index in the report; a Site adds ``structures``."""
+    from generators.decor.placement import Prop
+    from generators.decor.room_view import _merge, _prism, glb_bytes, meshes_for, prop_part, room_parts
+    import numpy as np
+
+    gone = {i for i, _d in cut}
+    props = [p for i, p in enumerate(report["props"]) if i not in gone]
+    drops = list(report["drops"]) + [dict(d) for _i, d in cut]
+    parts = {"room": room_parts(ctx)}
+    if ctx.source == "site":
+        cols = []
+        for f in ctx.features:
+            plan = np.asarray(f.get("plan") or [], float)
+            if len(plan) >= 3:
+                z = float(f.get("z") or 0.0)
+                cols.append(_prism(plan, z, z + SITE_STRUCTURE_HEIGHT, SITE_STRUCTURE_RGB))
+        parts["structures"] = _merge(cols)
+    meshes = meshes_for(eq_path)
+    for n, p in enumerate(props):
+        parts[f"prop_{n}"] = prop_part(Prop(**p), meshes)[0]
+    pois = [dict(poi, dressing=[p["key"] for p in props if p.get("poi") == poi["index"]],
+                 props=[i for i, p in enumerate(props) if p.get("poi") == poi["index"]],
+                 dropped=[d["reason"] for d in drops if d.get("poi") == poi["index"]])
+            for poi in report["pois"]]
+    return glb_bytes(parts), {**report, "props": props, "drops": drops, "pois": pois,
+                              **({"cut": len(cut)} if cut else {})}
+
+
 @app.post("/api/room_decor")
 def room_decor(req: RoomDecorRequest):
     """Re-decorate one room of an accepted build (decor-rules Req 4) from the build's saved
@@ -1741,24 +1818,37 @@ def room_decor(req: RoomDecorRequest):
     build = _room_build(zone, version, build_dir)
 
     control = req.control or build.control
+    eq_path = _room_eq_path()
     try:
         layers = build.layers if extra is None else layers_for(build.theme, build.race, extra, rules_dir)
+        # Each District dresses from its own layers, as the build did; asked-for layers go on
+        # every District's theme, as a build asking for them would take them (S-57-Req-1).
+        districts = build.districts if extra is None else [
+            dict(d, layers=list(layers_for(d.get("theme") or "", build.race, extra, rules_dir)))
+            for d in build.districts]
         # The zone's decor seed draws the room's bare decision, as the build drew it; a
         # ``decor_seed`` here is the room's own (a reroll), and "As built" (none) takes the
         # room's own seed from the build when it has one (partial-rebuild Req 3.2, 3.4).
         glb, report = decorate_room(build.contexts, req.room, seed=build.seed, control=control,
-                                    layers=layers, eq_path=_room_eq_path(), mesh=build.mesh,
+                                    layers=layers, eq_path=eq_path, mesh=build.mesh,
                                     rules_dir=rules_dir, room_seed=req.decor_seed,
-                                    room_seeds=build.room_seeds,
-                                    # Each District dresses from its own layers, as the build
-                                    # did; asked-for layers stay zone-wide (one list).
-                                    districts=build.districts if extra is None else None)
+                                    room_seeds=build.room_seeds, districts=districts)
     except NoRoom:
         raise HTTPException(404, f"build {zone}/{version} has no room {req.room!r}; it has "
                                  + ", ".join(c.id for c in build.contexts))
     except RuleSetError as exc:
         raise HTTPException(400, {"message": "the decor rules fail their check",
                                   "errors": [str(e) for e in exc.errors]})
+    # As built (the build's seed, Decor level and layers), the room leaves out the Props the
+    # build left out for cutting floor (``builder.drop_cutting_props``, its sidecar's record);
+    # a Site's Structures are drawn standing (S-57-Req-1).
+    as_built = (req.decor_seed is None and control == build.control
+                and tuple(layers) == tuple(build.layers))
+    record = _room_record(build_dir, zone, req.room)
+    cut = _built_cuts(report["props"], record) if as_built and eq_path is not None else []
+    ctx = next(c for c in build.contexts if c.id == req.room)
+    if cut or ctx.source == "site":
+        glb, report = _redrawn(ctx, report, cut, eq_path)
 
     fname = f"room_{req.room}_{hashlib.sha1(glb).hexdigest()[:10]}.glb"
     target = root.write_bytes(f"{zone}/{version}/{fname}", glb)

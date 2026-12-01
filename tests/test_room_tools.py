@@ -1,0 +1,218 @@
+"""
+tests/test_room_tools.py
+------------------------
+A room staged or viewed as built (S-57 task 1, S-57-Req-1): ``scripts/stage.py decor``,
+``scripts/decor_room.py`` and ``POST /api/room_decor`` give each room the build's Props, by model
+and position, with its District's layers, its own decor seed and the build's cut drops; the room
+view of a Site draws its Structures.
+
+Two builds, as the pipeline leaves them (gate off, the install needed):
+
+- the outdoor dungeon of ``tests/test_decor_cut_drop.py`` (5 rooms, Decor normal, seed 2), whose
+  build leaves one Prop of ``room_4`` out for cutting floor, and whose ground has Sites;
+- a fortress-then-cave dungeon with Districts (``tests/test_district_decor.py``'s), one room
+  keeping a decor seed of its own.
+"""
+
+from __future__ import annotations
+
+import importlib.util
+import io
+import json
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+import server.app as app_module
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from generators.builder import CUT_FLOOR
+from generators.decor.stock import eq_path_from_env
+from generators.pipeline import generate_validated
+
+ROOT = Path(__file__).resolve().parent.parent
+EQ = eq_path_from_env()
+pytestmark = [pytest.mark.slow,
+              pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")]
+
+
+def _script(name: str):
+    spec = importlib.util.spec_from_file_location(f"{name}_s57", ROOT / "scripts" / f"{name}.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+stage = _script("stage")
+decor_room = _script("decor_room")
+
+CUT = ("rt_cut", "outdoor_dungeon", 2)          # its build cuts one Prop of room_4
+CUT_ROOM = "room_4"
+DISTRICTED = ("rt_dd", "dungeon", 3)
+OWN_SEED = ("room_2", 4242)                     # the districted build's one room seed
+
+
+def _plan(name, zone_type):
+    if zone_type == "dungeon":
+        return ZonePlan(name=name, zone_type="dungeon", room_count=12, districts=True, decor="normal",
+                        district_plan=[{"purpose": "fortress"}, {"purpose": "cave"}]).validate()
+    return ZonePlan(name=name, zone_type=zone_type, room_count=5, decor="normal").validate()
+
+
+@pytest.fixture(scope="module")
+def builds(tmp_path_factory):
+    """Each build's (name, folder, sidecar) in an output root, as the Server keeps them."""
+    root = tmp_path_factory.mktemp("s57") / "web"
+    out = {}
+    for name, zt, seed in (CUT, DISTRICTED):
+        plan = _plan(name, zt)
+
+        def factory(s, rs=None, plan=plan, zt=zt):
+            spec = plan_to_spec(plan, seed=s, warnings=[])
+            if zt == "dungeon":
+                spec.room_decor_seeds = {OWN_SEED[0]: OWN_SEED[1]}
+            return spec
+        vb = generate_validated(factory, zone_type=zt, zone_id=name, seed=seed, output_dir=root,
+                                write_glb=False, validate_enabled=False, failure_log=None)
+        side = json.loads((vb.build_dir / f"{name}.zone.json").read_text(encoding="utf-8"))
+        out[name] = (vb.build_dir, side)
+    assert out[CUT[0]][1]["decor"]["cut"] == 1, "the pinned build no longer cuts a Prop"
+    dd = out[DISTRICTED[0]][1]
+    assert {d["theme"] for d in dd["decor"]["districts"]} == {"fortress", "cave"}
+    assert next(r for r in dd["rooms"] if r["id"] == OWN_SEED[0])["decor_seed"] == OWN_SEED[1]
+    return root, out
+
+
+def _built_props(side) -> dict:
+    """Every room's, corridor's and Site's Props as the build kept them, by context id."""
+    want = {r["id"]: r.get("props", []) for r in side["rooms"] + side.get("corridors", [])}
+    want.update({f"site{n}": s.get("props", []) for n, s in enumerate((side.get("sites") or {}).get("sites", []))})
+    return want
+
+
+def _same(got, want, where):
+    assert [p["key"] for p in got] == [p["key"] for p in want], where
+    for a, b in zip(got, want):
+        for k in ("x", "y", "z", "yaw", "scale"):
+            assert a[k] == pytest.approx(b[k], abs=0.01), (where, a["key"], k)
+
+
+def _cut_drops(drops):
+    return [d for d in drops if d["reason"].startswith(CUT_FLOOR)]
+
+
+@pytest.mark.parametrize("which", [CUT[0], DISTRICTED[0]])
+def test_stage_decor_on_a_build_gives_its_props(builds, tmp_path, which):
+    """``stage.py decor`` on a build's rooms file: every room, corridor and Site has the build's
+    Props, by model and position: the cut Prop left out, each District's own layers, the room
+    with its own seed placed from it."""
+    _root, out = builds
+    build_dir, side = out[which]
+    assert stage.main(["decor", str(build_dir / f"{which}.rooms.json"), "--out", str(tmp_path)]) == 0
+    doc = json.loads((tmp_path / f"{which}.decor.json").read_text(encoding="utf-8"))
+    want = _built_props(side)
+    assert {r["id"] for r in doc["rooms"]} == set(want)
+    for r in doc["rooms"]:
+        _same(r["props"], want[r["id"]], (which, r["id"]))
+    cut = {r["id"]: _cut_drops(r["drops"]) for r in doc["rooms"]}
+    assert sum(map(len, cut.values())) == side["decor"].get("cut", 0)
+    if which == CUT[0]:
+        assert cut[CUT_ROOM], "the build's cut Prop is a drop of its room"
+
+
+def test_the_staged_chain_gives_the_builds_props(builds, tmp_path):
+    """World, Attach, Rooms then Decor from the hand-offs alone: the rooms stage writes the spec
+    the build wrote, and the decor stage's Props are the build's, the cut one left out."""
+    _root, out = builds
+    name, zt, seed = CUT
+    build_dir, side = out[name]
+    assert stage.main(["world", name, "--zone-type", zt, "--seed", str(seed), "--out", str(tmp_path)]) == 0
+    plan = ["--plan", "room_count=5"]
+    assert stage.main(["attach", str(tmp_path / f"{name}.world.json"), *plan, "--out", str(tmp_path)]) == 0
+    assert stage.main(["rooms", str(tmp_path / f"{name}.attach.json"), *plan, "--decor", "normal",
+                       "--out", str(tmp_path)]) == 0
+    staged = json.loads((tmp_path / f"{name}.spec.json").read_text(encoding="utf-8"))
+    assert staged == json.loads((build_dir / f"{name}.spec.json").read_text(encoding="utf-8"))
+    assert stage.main(["decor", str(tmp_path / f"{name}.rooms.json"), "--out", str(tmp_path)]) == 0
+    doc = json.loads((tmp_path / f"{name}.decor.json").read_text(encoding="utf-8"))
+    want = _built_props(side)
+    for r in doc["rooms"]:
+        _same(r["props"], want[r["id"]], r["id"])
+    assert _cut_drops(next(r for r in doc["rooms"] if r["id"] == CUT_ROOM)["drops"])
+
+
+@pytest.fixture
+def client(builds, monkeypatch):
+    root, _out = builds
+    monkeypatch.setattr(app_module, "OUTPUT_DIR", root)
+    monkeypatch.setattr(app_module, "_ROOM_BUILDS", {})
+    return TestClient(app_module.app)
+
+
+def _view(client, zone, room, **body):
+    r = client.post("/api/room_decor", json={"zone": zone, "version": 1, "room": room, **body})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+@pytest.mark.parametrize("which", [CUT[0], DISTRICTED[0]])
+def test_the_room_view_as_built_gives_the_builds_props(builds, client, which):
+    """Every room, corridor and Site through the route, as built: the build's Props (the cut
+    one left out, a drop with the build's reason), each District's layers."""
+    _root, out = builds
+    _dir, side = out[which]
+    for room, want in _built_props(side).items():
+        rep = _view(client, which, room)
+        _same(rep["props"], want, (which, room))
+    if which == CUT[0]:
+        rep = _view(client, which, CUT_ROOM)
+        assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
+        assert sum(len(p["props"]) for p in rep["pois"]) == sum(p.get("poi") is not None for p in rep["props"])
+
+
+def test_the_room_view_of_a_site_shows_it(builds, client):
+    """A Site's room view: its report names the Site, and its GLB draws the Site's Structures
+    standing (``structures``) beside its ground and Props."""
+    import trimesh
+    name = CUT[0]
+    _dir, side = builds[1][name]
+    assert side["sites"]["sites"], "the pinned build has no Sites"
+    rep = _view(client, name, "site0")
+    assert rep["room"]["source"] == "site" and rep["room"]["room_type"] == side["sites"]["sites"][0]["kind"]
+    glb = client.get(rep["glb_url"])
+    assert glb.status_code == 200
+    scene = trimesh.load(io.BytesIO(glb.content), file_type="glb")
+    assert {"room", "structures"} <= set(scene.geometry)
+    assert scene.geometry["structures"].extents[2] >= app_module.SITE_STRUCTURE_HEIGHT - 0.01
+
+
+def test_asked_for_layers_go_on_each_district(builds, client):
+    """``decor_layers`` in the room view (``[]``: the themes' own) dresses a cave room from the
+    cave District's layers, not one zone-wide list: so as built, the build's Props."""
+    _root, out = builds
+    name = DISTRICTED[0]
+    _dir, side = out[name]
+    cave = {d["theme"]: d["layers"] for d in side["decor"]["districts"]}["cave"]
+    want = _built_props(side)
+    rooms = [r["id"] for r in side["rooms"] if r.get("props")]
+    caves = [rid for rid in rooms if _view(client, name, rid)["layers"] == cave]
+    assert caves
+    for rid in caves:
+        rep = _view(client, name, rid, decor_layers=[])
+        assert rep["layers"] == cave
+        _same(rep["props"], want[rid], rid)
+
+
+@pytest.mark.parametrize("which, room", [(CUT[0], CUT_ROOM), (DISTRICTED[0], OWN_SEED[0])])
+def test_decor_room_on_a_build_gives_its_props(builds, tmp_path, which, room):
+    """``scripts/decor_room.py`` on a build's rooms file: the room as built (its District's
+    layers, its own seed, the cut Prop left out), flush on the built walls."""
+    _root, out = builds
+    build_dir, side = out[which]
+    decor_room.main([str(build_dir / f"{which}.rooms.json"), "--room", room, "--out", str(tmp_path)])
+    rep = json.loads((tmp_path / f"{which}_{room}.decor.json").read_text(encoding="utf-8"))
+    _same(rep["props"], _built_props(side)[room], (which, room))
+    assert rep["room_seed"] == (OWN_SEED[1] if which == DISTRICTED[0] else None)
+    if which == CUT[0]:
+        assert rep["cut"] == 1
