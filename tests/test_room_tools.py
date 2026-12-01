@@ -216,3 +216,23 @@ def test_decor_room_on_a_build_gives_its_props(builds, tmp_path, which, room):
     assert rep["room_seed"] == (OWN_SEED[1] if which == DISTRICTED[0] else None)
     if which == CUT[0]:
         assert rep["cut"] == 1
+
+
+def test_a_reroll_drops_a_prop_that_cuts_floor(builds, client, tmp_path):
+    """S-59-Req-2: a reroll runs the build's floor-cut check. Rerolled with the build's own decor
+    seed, the cut room draws the Prop the build left out, and the route and ``decor_room.py``
+    (one redraw, ``room_view.view_room``) both drop it again: the build's Props, the cut a drop."""
+    _root, out = builds
+    name = CUT[0]
+    build_dir, side = out[name]
+    seed = side["decor"]["seed"]
+    want = _built_props(side)[CUT_ROOM]
+    rep = _view(client, name, CUT_ROOM, decor_seed=seed)
+    assert rep["room_seed"] == seed
+    _same(rep["props"], want, "route reroll")
+    assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
+    decor_room.main([str(build_dir / f"{name}.rooms.json"), "--room", CUT_ROOM, "--decor-seed", str(seed),
+                     "--out", str(tmp_path)])
+    rep = json.loads((tmp_path / f"{name}_{CUT_ROOM}.decor.json").read_text(encoding="utf-8"))
+    _same(rep["props"], want, "decor_room reroll")
+    assert rep["cut"] == 1
