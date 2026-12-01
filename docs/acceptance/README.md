@@ -60,6 +60,7 @@ The slice files keep their text as written.
 | [Step 51: Water in the preview](S-51-preview-water.md) | [step 51](../pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 53: Wilderness sites](S-53-sites.md) | [step 53](../pillars/P-7-engaging/slices/S-53-sites/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 55: Door models](S-55-door-models.md) | [step 55](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
+| [Step 54: District purposes](S-54-district-purpose.md) | [step 54](../pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

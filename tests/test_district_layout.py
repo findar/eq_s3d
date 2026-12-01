@@ -140,6 +140,16 @@ def test_districted_dungeon(layout, seed):
     assert spec.to_dict()["districts"]
 
 
+@pytest.mark.parametrize("seed", range(3))
+def test_layout_record_names_each_rooms_district(seed):
+    """Step 54 (P-7-14): the sidecar's ``layout.rooms.<id>.district`` is the room's own."""
+    gen, spec = _districted("graph", seed, 16, 0)
+    rooms = gen.layout_record["rooms"]
+    assert len(spec.districts) >= 2 and rooms
+    assert all(rooms[r.id]["district"] == r.district for r in spec.rooms if r.id in rooms)
+    assert {v["district"] for v in rooms.values()} == {d.id for d in spec.districts}
+
+
 @pytest.mark.parametrize("layout", LAYOUTS)
 def test_districts_need_no_theme_and_honour_one(layout):
     """With Districts on, rooms are labelled even when no theme was given; a
