@@ -1683,6 +1683,26 @@ def _swim_pools(surf: WalkSurface, agent: AgentModel, vol: WaterVolume,
     return pools
 
 
+def pool_links(surf: WalkSurface, agent: AgentModel,
+               volumes: Sequence[WaterVolume]) -> Dict[int, List[int]]:
+    """``{face: [faces]}``: every floor in or on a pool of ``volumes`` linked to the others
+    in or on that pool, two-way, by :func:`find_swims`' rule, whatever their walk components
+    (``find_swims`` keeps only links between components). A water column's corridor check
+    reads these (step 38 task 5): its two floors are often one component already, joined
+    the long way round the zone."""
+    if not volumes or not len(surf.faces) or not surf.standable.any():
+        return {}
+    probes = _open_edge_probes(surf)
+    links: Dict[int, set] = {}
+    for vol in volumes:
+        for _p, floors in sorted(_swim_pools(surf, agent, vol, probes).items()):
+            chain = sorted(floors)
+            for a, b in zip(chain, chain[1:]):
+                links.setdefault(a, set()).add(b)
+                links.setdefault(b, set()).add(a)
+    return {u: sorted(v) for u, v in sorted(links.items())}
+
+
 def find_swims(surf: WalkSurface, agent: AgentModel,
                volumes: Sequence[WaterVolume]) -> Dict[int, List[int]]:
     """The walk surface's swims: ``{face: [faces]}``, two-way links between floors of
@@ -2636,6 +2656,7 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
     rooms_by_id: Dict[str, RoomSpec] = {r.id: r for r in spec.rooms}
     results: List[CorridorResult] = []
     floors = floors or _RoomFloors(surf, spec.rooms)
+    swims = None          # the swims, worked out at the first water column
 
     for cor in spec.corridors:
         a = rooms_by_id.get(cor.from_room)
@@ -2748,6 +2769,22 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
             reason = "no floor in from_room"
         elif not goal:
             reason = "no floor in to_room"
+        elif getattr(cor, "shaft", False):
+            # A water column (step 38 task 5): no walk joins its floors, the swim does. The
+            # flood takes the swims (``pool_links``: floors one pool of the spec's water
+            # joins, by ``find_swims``' rule) between the corridor's own faces as well as the
+            # walk: no swim, no way through.
+            if swims is None:
+                swims = pool_links(surf, agent, water_volumes(spec))
+            adj = _local_adjacency(surf, agent, region_faces)
+            for u, vs in swims.items():
+                if u in faces_set:
+                    adj[u] = list(adj.get(u, ())) + [v for v in vs if v in faces_set]
+            reached = _flood_subset(adj, start)
+            if reached & goal:
+                connected = True
+            else:
+                reason = "shaft: no swim joins its floors"
         else:
             adj = _local_adjacency(surf, agent, region_faces)
             reached = _flood_subset(adj, start)
@@ -2772,9 +2809,11 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
         # its built floor also passes the connector check: risers, treads,
         # headroom and flush ends, read off the same mesh. The flood above
         # can't see a tread too short or a ceiling too low. Not run for flat
-        # corridors and ramps, whose verdict stays the flood's alone.
+        # corridors and ramps, whose verdict stays the flood's alone, nor for a
+        # water column, which has no treads: its swim is its check.
         if (start and goal and not walled
-                and (is_staircase(cor) or bridged)):
+                and (is_staircase(cor) or bridged)
+                and not getattr(cor, "shaft", False)):
             chk = check_connector(surf, cor, rooms_by_id, agent,
                                   route=route, bridged=bridged)
             if not chk.ok:

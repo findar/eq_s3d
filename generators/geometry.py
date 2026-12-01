@@ -1215,9 +1215,18 @@ class MeshBuilder:
             avoid=_room_rects(spec.rooms) if cor.steps < 0 else (),
             bridge=bridge_layout(cor, rooms) if cor.bridge else None, rough=cor.rough,
             seam=self._seam(cor, spec), winds=winding_legs(cor, rooms, tunnel_for(cor, spec)),
-            path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor))
+            path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
+            shaft=self._shaft_water(cor, spec))
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
+
+    def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
+        """For a water column (``cor.shaft``): ``(water material or None,)``, else None."""
+        if not getattr(cor, "shaft", False):
+            return None
+        from .semantics import FLOOD_MATERIAL
+        water = spec.materials.get(FLOOD_MATERIAL)
+        return (self.material_id(water) if water is not None else None,)
 
     def _seam(self, cor: CorridorSpec, spec: ZoneSpec):
         """Where a corridor's look changes: ((x, y), the materials past it, the break past it).
@@ -1282,7 +1291,7 @@ class MeshBuilder:
 
     def _emit_route(self, waypoints, axes, carry, from_z, to_z, hw, height,
                     steps, floor_mat, wall_mat, ceiling_mat, avoid=(), bridge=None, rough=0.0, seam=None,
-                    winds=None, path=None, angled=False):
+                    winds=None, path=None, angled=False, shaft=None):
         """
         Shared multi-segment corridor builder. `waypoints` is an ordered list of
         (x, y) points (>= 2); each consecutive pair is one axis-aligned leg, and
@@ -1353,7 +1362,7 @@ class MeshBuilder:
                                     avoid, height=height)
                 if lay is not None:
                     self._add_planned_stair(lay, hw, height, floor_mat,
-                                            wall_mat, ceiling_mat)
+                                            wall_mat, ceiling_mat, shaft=shaft)
                     continue
             ends = self._leg_ends(waypoints, k, hw, zs)
             if ends is None:
@@ -2110,8 +2119,15 @@ class MeshBuilder:
                               wall_mat)
 
     def _add_planned_stair(self, lay: StairLayout, hw, height, floor_mat,
-                           wall_mat, ceiling_mat):
-        """Build a planned stair (``stair_layout``) on its carry leg."""
+                           wall_mat, ceiling_mat, shaft=None):
+        """Build a planned stair (``stair_layout``) on its carry leg. ``shaft``
+        (``(water material or None,)``) builds it as a water column instead
+        (``generators.shafts``, step 38 task 5), where its layout can hold one."""
+        from . import shafts
+        if shaft is not None and shafts.shaft_fits(lay):
+            shafts.build_shaft(self, lay, hw, height, floor_mat, wall_mat,
+                               ceiling_mat, shaft[0])
+            return
         plan = lay.plan
         along_x = lay.along_x
         (sx, sy), (ex, ey) = lay.start, lay.end

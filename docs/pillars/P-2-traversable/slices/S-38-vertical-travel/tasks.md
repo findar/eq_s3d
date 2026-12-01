@@ -33,7 +33,7 @@ lists it in `Depends`.
 - [ ] 5. A water column between Levels
   - Card: [cards/05-water-column.md](cards/05-water-column.md)
   - Type: agent · Size: M · Depends: 3, 4
-  - Owns: generators/shafts.py (new), the one call site that places it (named in the first commit), tests/test_shafts.py
+  - Owns: generators/shafts.py (new), the one call site that places it (named in the first commit), tests/test_shafts.py; widened by the lead: generators/zone_spec.py `CorridorSpec.shaft`, generators/geometry.py `_add_planned_stair` (and the corridor call that reaches it), analyzer/traverse.py (the shaft skip only), generators/layout.py's stair choice (`_choose_shafts`, not `_layout_record`)
   - Reqs: 3, 4
 
 - [ ] 6. Gate, bands and time
