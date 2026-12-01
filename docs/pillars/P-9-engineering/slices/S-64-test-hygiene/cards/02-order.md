@@ -8,7 +8,7 @@ test on one worker (`-p no:randomly -n 0` with both, in that order); the two tho
 example. Fix the code where the code is wrong; where the test claims too much, show why in the commit.
 
 ## Done when
-- [ ] `test_versions` passes run right after the rebuild test; `pytest <both thorough tests> --hypothesis-profile
+- [x] `test_versions` passes run right after the rebuild test; `pytest <both thorough tests> --hypothesis-profile
       thorough` passes three times; each failing example pinned as an `@example`.
 - [ ] Quick tier; the full suite alone at close (`scripts/heavy.py run -- ...`).
 
@@ -16,3 +16,4 @@ example. Fix the code where the code is wrong; where the test claims too much, s
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ c2ed631 · quick ✔ 3574 passed; gate and full: lead batch

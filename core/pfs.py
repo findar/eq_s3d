@@ -109,27 +109,30 @@ def _deflate_chunks(data: bytes, chunk_size: int = _CHUNK_SIZE) -> bytes:
     return out.getvalue()
 
 
-def _inflate_chunks(data: bytes, expected_size: int) -> bytes:
+def _inflate_chunks(data: bytes, expected_size: int, offset: int = 0) -> bytes:
     """
-    Decompress a stream of [deflated_size][inflated_size][data] blocks
-    until *expected_size* bytes have been recovered.
+    Decompress a stream of [deflated_size][inflated_size][data] blocks that
+    starts at *offset* in *data*, until *expected_size* bytes are recovered.
 
-    Reads chunks until the total decompressed output reaches expected_size.
     Each chunk header is 8 bytes: deflated_size (uint32) + inflated_size (uint32).
+    The chunks are read in place through a memoryview, so reading one entry costs
+    that entry's bytes, not a copy of the rest of the archive (P-9-26).
     """
     out = bytearray()
-    buf = io.BytesIO(data)
+    view = memoryview(data)
+    pos = offset
+    end = len(view)
     while len(out) < expected_size:
-        header = buf.read(8)
-        if len(header) < 8:
+        if pos + 8 > end:
             break
-        deflated_sz, inflated_sz = struct.unpack("<II", header)
+        deflated_sz, _inflated_sz = struct.unpack_from("<II", view, pos)
+        pos += 8
         if deflated_sz == 0:
             break
-        compressed = buf.read(deflated_sz)
-        if len(compressed) < deflated_sz:
+        if pos + deflated_sz > end:
             break
-        out.extend(zlib.decompress(compressed))
+        out.extend(zlib.decompress(view[pos : pos + deflated_sz]))
+        pos += deflated_sz
     return bytes(out)
 
 
@@ -259,7 +262,7 @@ def read_directory(data: bytes) -> tuple[List[RawEntry], List[str]]:
         if offset < 0 or offset >= len(data):
             return None, f"offset {offset} out of range (archive is {len(data)} bytes)"
         try:
-            inflated = _inflate_chunks(data[offset:], size)
+            inflated = _inflate_chunks(data, size, offset)
         except (zlib.error, struct.error) as e:
             return None, f"deflate error at offset {offset}: {e}"
         if len(inflated) != size:
@@ -422,8 +425,7 @@ class PfsArchive:
         raw_data = data  # keep a reference for seeking
 
         def _read_entry(entry: _DirEntry) -> bytes:
-            chunk_stream = raw_data[entry.offset :]
-            return _inflate_chunks(chunk_stream, entry.size)
+            return _inflate_chunks(raw_data, entry.size, entry.offset)
 
         name_by_crc: Dict[int, str] = {}
         file_data_by_crc: Dict[int, bytes] = {}
