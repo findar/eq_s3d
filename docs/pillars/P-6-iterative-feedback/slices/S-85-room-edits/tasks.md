@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Add and remove rooms
+- [x] 1. Add and remove rooms
   - Card: [cards/01-rooms.md](cards/01-rooms.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py, generators/rebuild.py, ai/ (the edit words only), tests/test_edits*.py
 
-- [ ] 2. No-op loops
+- [x] 2. No-op loops
   - Card: [cards/02-noop.md](cards/02-noop.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/edits.py (`set_topology` only), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-85-room-edits.md, its row in docs/acceptance/README.md
