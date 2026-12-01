@@ -997,3 +997,33 @@ def test_a_new_rule_set_file_shows_in_the_list(client, tmp_path, monkeypatch):
     (folder / "catacomb.toml").write_text("", encoding="utf-8")
     assert client.get("/api/controls").json()["rule_set"]["values"] == [
         "catacomb", "classic_eq", "warren"]
+
+
+def test_the_lists_name_districts_as_the_map_does(client):
+    """S-48-Req-1: one plain-word rule. /api/controls sends each listed name in plain words
+    (``words``), and the map's District names are exactly those: a two-District build's
+    labels and titles read "District <n> — <words[purpose]>"."""
+    import xml.etree.ElementTree as ET
+    from ai import schema
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.mapview import render_map_svg
+    words = client.get("/api/controls").json()["words"]
+    named = (schema.available_rule_sets() + schema.VALID_DUNGEON_THEMES + schema.VALID_DUNGEON_RACES
+             + schema.VALID_ELEMENTAL_TINTS + schema.VALID_DISTRICT_RELATIONSHIPS)
+    assert set(words) == set(named)
+    assert words["corrupted_sanctum"] == "corrupted sanctum"
+    assert words["abandoned_vs_active"] == "abandoned vs active"
+    spec = plan_to_spec(ZonePlan.from_controls(
+        {"zone_type": "dungeon", "room_count": 16, "verticality": "moderate", "layout": "graph",
+         "districts": True, "district_relationship": "intrusion",
+         "district_plan": [{"purpose": "corrupted_sanctum"}, {"purpose": "sunken_ruin"}]}, []),
+        seed=2000)
+    ns = "{http://www.w3.org/2000/svg}"
+    root = ET.fromstring(render_map_svg(spec, outline_missing=True))
+    want = sorted(f"District {d.id + 1} — {words[d.purpose]}" for d in spec.districts)
+    assert "District 1 — corrupted sanctum" in want
+    labels = sorted(t.text for t in root.iter(ns + "text") if t.get("class") == "district-label")
+    titles = sorted(t.text for p in root.iter(ns + "path") if p.get("class") == "district"
+                    for t in p.iter(ns + "title"))
+    assert labels == want and titles == want

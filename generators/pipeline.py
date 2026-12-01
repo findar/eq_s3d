@@ -61,13 +61,13 @@ from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence
 
 from analyzer.rof2check import FormatReport, check_eqg
 from analyzer.traverse import (
-    AgentModel, RoomResult, TraversalReport, load_ter_from_eqg, placed_models, report_with_props,
-    shell_report, ter_bytes_from_eqg, validate,
+    AgentModel, OutlineResult, RoomResult, TraversalReport, load_ter_from_eqg, placed_models,
+    report_with_props, shell_report, ter_bytes_from_eqg, validate,
 )
 from core.paths import OutputRoot
 from core.pfs import PfsArchive
 from core.ter import TerFile
-from generators.builder import BuildResult, SavedStages, ZoneBuilder
+from generators.builder import BuildResult, SavedStages, ZoneBuilder, placed_key
 from generators.eqmap import build_map_file, prop_marks, site_marks, write_map_files
 from generators.mapgeom import extract_outline, outline_summary, with_solids
 from generators.mapview import render_map_svg
@@ -222,7 +222,7 @@ class GenerationFailed(Exception):
 # ---------------------------------------------------------------------------
 
 def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel], *,
-                      reuse: bool = False) -> TraversalReport:
+                      reuse: bool = False, built=None) -> TraversalReport:
     """The traversability verdict for a built zone.
 
     Room-graph zones: every room reachable + corridor continuity
@@ -235,36 +235,47 @@ def _traversal_report(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel
     The room gate (room-graph zones and an outdoor dungeon's rooms) is :func:`_room_gate`:
     ``reuse`` (a partial rebuild) judges the Props against a kept shell of this TER when
     there is one. An outdoor dungeon's bowl, and an open wilderness's, always run in full:
-    the bowl judges the Sites' Props, which the decor seed places too.
+    the bowl judges the Sites' Props, which the decor seed places too. ``built`` (the
+    ``BuildResult``) hands the room gate the decor cut check's shell of this TER.
     """
     if is_outdoor_dungeon(spec):
         # The TER is read and parsed once, for the room gate and the bowl (step 35 task 14).
         arc = PfsArchive.from_file(eqg_path)
         data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
         ter = TerFile.from_bytes(data, name=zone_name)
-        rooms = _room_gate(eqg_path, spec, agent, reuse, arc=arc, ter=ter)
+        rooms = _room_gate(eqg_path, spec, agent, reuse, arc=arc, ter=ter, built=built)
         return outdoor_dungeon_report(eqg_path, spec, agent, rooms=rooms, ter=ter)
     if spec.wilderness is not None:
         from generators.wilderness.build import bowl_report
         data, name = ter_bytes_from_eqg(eqg_path)
         return bowl_report(spec, TerFile.from_bytes(data, name=name), agent)
-    return _room_gate(eqg_path, spec, agent, reuse)
+    return _room_gate(eqg_path, spec, agent, reuse, built=built)
 
 
 def _room_gate(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
                reuse: bool, *, arc: Optional[PfsArchive] = None,
-               ter: Optional[TerFile] = None) -> TraversalReport:
+               ter: Optional[TerFile] = None, built=None) -> TraversalReport:
     """``validate(eqg_path, spec=spec, agent=agent, check_corridors=True)``, as its two parts
     (``shell_report`` then ``report_with_props``): the same verdict either way. With
     ``reuse`` the shell kept for this TER (``generators.rebuild.SHELLS``) stands in for the
     first part; with none kept it is made and kept for next time. The report's ``shell``
     carries its cache key, so an accepted build can keep it (:func:`_keep_shell`). ``arc``
-    and ``ter``: the archive and its TER parsed, when the caller has read them."""
+    and ``ter``: the archive and its TER parsed, when the caller has read them. ``built``: the
+    build, whose decor cut check made this shell already when it judged the same TER bytes
+    with the same agent (step 49 task 1); it stands in as a kept one does, and when the ZON
+    places exactly the Props its check last judged, that verdict is the gate's."""
     if arc is None:
         arc = PfsArchive.from_file(eqg_path)      # read once, for the TER and the ZON
     data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
     key = SHELLS.key(data, spec, agent)
     shell = SHELLS.shell(key) if reuse else None
+    made, judged = getattr(built, "shell", None), None
+    if (shell is None and made is not None and built.ter_bytes == data
+            and repr(made.agent) == key[1]):
+        shell, judged = made, built.judged
+        shell.key = key
+        if reuse:
+            SHELLS.keep_shell(key, shell)
     if shell is None:
         if ter is None:
             ter = TerFile.from_bytes(data, name=zone_name)
@@ -273,7 +284,13 @@ def _room_gate(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
         if reuse:
             SHELLS.keep_shell(key, shell)
     placed = placed_models(eqg_path, arc=arc) if shell.seed_face is not None else ()
-    return report_with_props(shell, spec, placed, zone_name=zone_name)
+    if judged is None or judged[0] != placed_key(placed):
+        return report_with_props(shell, spec, placed, zone_name=zone_name)
+    # The cut check judged these very Props on this shell: its findings, as report_with_props
+    # records them.
+    report = report_with_props(shell, spec, (), zone_name=zone_name)
+    report.outlines += [OutlineResult(f.where or "props", False, str(f)) for f in judged[1]]
+    return report
 
 
 def _keep_shell(report: TraversalReport) -> None:
@@ -901,8 +918,8 @@ def generate_validated(
                 saved=stages,
             )
             # A partial rebuild judges its Props against the shell kept for its TER.
-            report = (_traversal_report(result.eqg_path, spec, agent) if stages is None
-                      else _traversal_report(result.eqg_path, spec, agent, reuse=True))
+            report = _traversal_report(result.eqg_path, spec, agent, reuse=stages is not None,
+                                       built=result)
             fmt = check_eqg(result.eqg_path, spec,
                             sidecar_path=scratch / f"{spec.name.lower()}.zone.json",
                             agent=agent)

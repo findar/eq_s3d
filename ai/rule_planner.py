@@ -18,7 +18,8 @@ import re
 from typing import Dict, List, Optional, Tuple
 
 from .schema import (
-    DECOR_ZONE_TYPES, DEFAULT_SITES, DISTRICT_ZONE_TYPES, SITES_ZONE_TYPES, ZonePlan,
+    DECOR_ZONE_TYPES, DEFAULT_SITES, DISTRICT_ZONE_TYPES, LAYOUT_ZONE_TYPES, SITES_ZONE_TYPES,
+    ZonePlan, available_rule_sets,
 )
 
 
@@ -113,6 +114,26 @@ _HALL_WORDS = {
 _HALL_SHORT_PHRASE = re.compile(rf"\bshort\s+{_HALL_NOUNS}\b")
 _HALL_LONG_PHRASE = re.compile(rf"\blong\s+{_HALL_NOUNS}\b")
 
+# Topology (prompt-words step 58, ZG-Req-22.5-22.7): how the rooms join, linear, branching or
+# looped. Whole words and phrases on word boundaries. Looped wins over linear, and both over
+# branching (22.5). "maze" and "labyrinth" also raise the room count (_MANY_WORDS), and
+# "labyrinthine" also twists the halls (_WINDING_WORDS): they agree. "winding" is left out
+# (22.5 names it): since step 26 it is the Winding control's word, for twisty halls, and
+# "winding stairs" would read as a maze. "straight" and "straightforward" also straighten
+# the halls (Winding) where "straight" is said: they agree too.
+_TOPOLOGY_WORDS = {
+    "looped": ["maze", "mazes", "maze-like", "mazelike", "labyrinth", "labyrinths",
+               "labyrinthine", "interconnected", "looped", "looping", "loops", "loopy"],
+    "linear": ["linear", "straight", "straightforward", "one path", "single path",
+               "no branches", "unbranching"],
+    "branching": ["branching", "branched", "branches", "branchy", "forking", "forked"],
+}
+# The rule set each topology grows with (the Rule set control, rules/topology/): warren grows
+# the most loops (cycle rank per room 0.23 against classic_eq's 0.13, warren.toml's header);
+# classic_eq is "a way through, side rooms, a few loops". No shipped set is linear: "" leaves
+# the Rule set unchosen (the theme's), so a linear word plans as before until one ships.
+_TOPOLOGY_SETS = {"looped": "warren", "branching": "classic_eq", "linear": ""}
+
 # Rough room-count hints
 _MANY_WORDS = ["many", "lots", "numerous", "maze", "labyrinth", "sprawling", "warren"]
 _FEW_WORDS = ["few", "couple", "single", "one big", "simple"]
@@ -145,6 +166,10 @@ _ARCHETYPE_WORDS = {
     "cave": ["cave", "grotto", "underground", "tunnel", "stalactite",
              "stalagmite", "subterranean"],
 }
+
+# Every word that already chooses a Purpose: a rule set named by one ("warren") isn't
+# chosen by its name (match_rule_set).
+_PURPOSE_WORDS = {w for words in _ARCHETYPE_WORDS.values() for w in words}
 
 # Keyword → inhabiting race (scales rooms/corridors).
 _RACE_WORDS = {
@@ -320,6 +345,9 @@ class RulePlanner:
             districts = (proposals, districts[1])
             if zone_race is not None:
                 dungeon_race = zone_race
+        # The Rule set (graph-layout zone types only; step 58): a set's own name, else the
+        # topology's set. No such word leaves it "" (the theme's), as before.
+        rule_set = match_rule_set(text) if zone_type in LAYOUT_ZONE_TYPES else ""
 
         return ZonePlan(
             name=name,
@@ -330,6 +358,7 @@ class RulePlanner:
             verticality=verticality,
             winding=winding,
             hall_length=hall_length,
+            rule_set=rule_set,
             regions=regions,
             locks=locks,
             dungeon_theme=dungeon_theme,
@@ -546,6 +575,27 @@ def _taker(word: str) -> str:
         if word in words:
             return purpose
     return ""
+
+
+def match_topology(text: str) -> str:
+    """The topology a prompt's words name: "looped", "linear" or "branching", "" for none.
+    Looped wins over linear and both over branching (ZG-Req-22.5). *text* is lower-cased."""
+    return _match_words(text, _TOPOLOGY_WORDS, "")
+
+
+def match_rule_set(text: str) -> str:
+    """The Rule set a prompt's words name (step 58): a base set's own name ("classic_eq" or
+    "classic eq"), else the set of the topology its words name (``_TOPOLOGY_SETS``), else ""
+    (the theme's, as before). A name that is already a Purpose word ("warren") stays one: it
+    chooses the Purpose, which grows with its own set (rules/topology/themes.toml), so "a
+    temple warren" plans as it always did. *text* is lower-cased."""
+    for name in available_rule_sets():
+        spoken = {name, name.replace("_", " ")}
+        if spoken & _PURPOSE_WORDS:
+            continue
+        if any(re.search(rf"\b{re.escape(w)}\b", text) for w in spoken):
+            return name
+    return _TOPOLOGY_SETS.get(match_topology(text), "")
 
 
 def match_winding(text: str) -> float:

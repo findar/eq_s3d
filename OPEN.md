@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 12 | 0 | 4 | 2 | 18 | 9 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 14 | 0 | 3 | 1 | 18 | 6 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 14 | 0 | 4 | 2 | 20 | 9 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 16 | 0 | 3 | 1 | 20 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 31 | 0 | 4 | 5 | 40 | 16 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 34 | 0 | 4 | 5 | 43 | 17 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 31 | 1 | 2 | 6 | 40 | 20 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 33 | 1 | 2 | 6 | 42 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 11 |
-| **All** | **117** | **1** | **16** | **24** | **158** | **79** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 12 |
+| **All** | **126** | **1** | **16** | **24** | **167** | **81** |
 
 ## Waiting on the user
 
@@ -43,6 +43,10 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-58 task 3](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | Look at step 58's prompt words ([acceptance](docs/acceptance/S-58-prompt-words.md)) | P-1 |
+| [S-57 task 4](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | Look at step 57's room tools ([acceptance](docs/acceptance/S-57-room-tools.md)) | P-5 |
+| [S-54 task 4](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | Look at step 54's District purposes ([acceptance](docs/acceptance/S-54-district-purpose.md)) | P-7 |
+| [S-48 task 4](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | Look at step 48's names and map labels ([acceptance](docs/acceptance/S-48-names.md)) | P-1 |
 | [S-50 task 4](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | Look at step 50's edit follow-ups ([acceptance](docs/acceptance/S-50-edit-followups.md)) | P-6 |
 | [S-53 task 5](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | Look at step 53's wilderness sites ([acceptance](docs/acceptance/S-53-sites.md)) | P-7 |
 | [S-55 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | Check step 55's door models in the client ([acceptance](docs/acceptance/S-55-door-models.md)) | P-3 |
@@ -105,6 +109,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | open | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
 | [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 | [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24) | A race's home theme is set in code, not rule data | open | [step 46 archive](docs/pillars/P-1-web-app/slices/S-46-cli-planner/archive.md#follow-ups) |
+| [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25) | The panel doesn't show the rule set a description chose | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
+| [P-1-26](docs/pillars/P-1-web-app/OPEN.md#p-1-26) | `test_zoneplan_normalisation` fails on the thorough profile | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -129,6 +135,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17) | The rebuild's shell key leaves out the spec's water regions | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19) | Four short floor fingers (about 4 u) remain in rough rooms | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
+| [P-2-20](docs/pillars/P-2-traversable/OPEN.md#p-2-20) | A dramatic 2-room cave corridor climbs past the grade cap | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
+| [P-2-21](docs/pillars/P-2-traversable/OPEN.md#p-2-21) | The Sidecar doesn't say a stair's flights and landings | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -187,7 +195,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-25](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-25) | Decor survey reads the tallest room as open sky | open | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
 | [P-5-26](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-26) | Stair and Bridge corridors get no decor | open | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-5-27](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-27) | Dais fallback looser than the gate | open | [step 26 archive](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) |
-| [P-5-28](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-28) | `stage.py decor_stage` doesn't `settle_room` | open | [step 15 archive](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/archive.md) |
 | [P-5-29](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-29) | [`decor_room.py`](scripts/decor_room.py) ignores Districts | open | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-5-30](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-30) | Sites not in the room view | open | [step 15 archive](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/archive.md) |
 | [P-5-31](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-31) | Room view's slow first call | parked | [step 15 archive](docs/pillars/P-5-look-and-feel/slices/S-15-decor-rules/archive.md) |
@@ -201,6 +208,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-40](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-40) | Stock water shafts not checked in 3D | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-5-41](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-41) | Short pillars and plinths have no top texture from above (the lid faces down) | open | the user, 2026-11-29 |
 | [P-5-42](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-42) | A Prop that cuts floor is dropped, not moved or redrawn | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
+| [P-5-43](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-43) | `decor_stage` skips the build's cut drops and decor seeds | open | [step 49 archive](docs/pillars/P-9-engineering/slices/S-49-decor-cost/archive.md#follow-ups) |
+| [P-5-44](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-44) | The page's room list has no Sites | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
+| [P-5-45](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-45) | A room-view reroll skips the floor-cut check | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
+| [P-5-46](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-46) | The room view and `decor_room.py` each redraw a room their own way | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -261,6 +272,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-49](docs/pillars/P-7-engaging/OPEN.md#p-7-49) | An approach with no mountain behind keeps the old entrance gap | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-7-50](docs/pillars/P-7-engaging/OPEN.md#p-7-50) | Human Small and Medium hosts get the same 1800 u zone | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-7-51](docs/pillars/P-7-engaging/OPEN.md#p-7-51) | The `draw-sites` schematic ignores `instead` | open | [step 53 archive](docs/pillars/P-7-engaging/slices/S-53-sites/archive.md#follow-ups) |
+| [P-7-52](docs/pillars/P-7-engaging/OPEN.md#p-7-52) | The linear prompt words have no linear rule set to pick | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
+| [P-7-53](docs/pillars/P-7-engaging/OPEN.md#p-7-53) | Two dragon 30-room outdoor dungeons crash in the placement retry | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -288,16 +301,18 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-19](docs/pillars/P-9-engineering/OPEN.md#p-9-19) | Map files 57% of generate time with decor off | open | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-22](docs/pillars/P-9-engineering/OPEN.md#p-9-22) | `site_survey` misses region types kept in user data | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
-| [P-9-23](docs/pillars/P-9-engineering/OPEN.md#p-9-23) | The decor cut check builds the gate's floor twice (about 1.3 s per decor build) | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
 | [P-9-24](docs/pillars/P-9-engineering/OPEN.md#p-9-24) | TER readers outside the gate still build per-vertex objects | open | [step 52 archive](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md#follow-ups) |
+| [P-9-25](docs/pillars/P-9-engineering/OPEN.md#p-9-25) | Outdoor dungeons' gate checks the Props twice | open | [step 49 archive](docs/pillars/P-9-engineering/slices/S-49-decor-cost/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-71 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+73 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-28](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-28): `stage.py decor_stage` doesn't `settle_room` | `09a1d54` ([step 49](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md)) | P-5 |
+| [P-9-23](docs/pillars/P-9-engineering/OPEN.md#p-9-23): The decor cut check builds the gate's floor twice (about 1.3 s per decor build) | `c4a2399` ([step 49](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md)) | P-9 |
 | [P-9-6](docs/pillars/P-9-engineering/OPEN.md#p-9-6): Stale "no `slow` marker" comments | `9a6b768` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 2: the comments say the tiers as they are) | P-9 |
 | [P-9-14](docs/pillars/P-9-engineering/OPEN.md#p-9-14): [ZG-Req-33](docs/umbrella/requirements.md#requirement-33-the-cave-purpose) cited but never written | `9a6b768` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 2: ZG-Req-33 written, links retargeted) | P-9 |
 | [P-9-17](docs/pillars/P-9-engineering/OPEN.md#p-9-17): TER parsing per-vertex Python in [`core/ter.py`](core/ter.py) | `f830de8` ([step 52](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) task 1: TER read as whole arrays; the gate's read 0.76 s to 0.006 s) | P-9 |

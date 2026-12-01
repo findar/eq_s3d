@@ -18,3 +18,4 @@ labels off the legend.
 - The map only draws; it must not change the spec or the build. `tests/reference_mapview.py` (Property 14) is frozen.
 
 ## Result
+✔ a765661, 37faebb · 4782 passed (full, alone); label scan 0 of 720 overlapping (30 of 288 before)

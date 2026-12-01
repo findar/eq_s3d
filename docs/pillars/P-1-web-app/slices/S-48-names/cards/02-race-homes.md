@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 7a2599e · 4782 passed (full, alone); 90 race specs (seeds 7, 46, 1001) same hash

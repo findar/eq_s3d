@@ -74,6 +74,8 @@ def test_list_flags_offer_the_served_lists():
     flags = _flags()
     page = _page_controls()
     for key, body in listing.items():
+        if key == "words":
+            continue                    # the listed names in plain words (step 48), not a control
         assert key in page, f"/api/controls lists {key!r}, which the page has no field for"
         if key == "decor_layers":
             continue                    # a folder listing, checked by its converter

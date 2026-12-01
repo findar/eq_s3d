@@ -7,12 +7,13 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 users. Same verdicts, same Props dropped.
 
 ## Done when
-- [ ] Decor builds byte-identical to master over the 37 decor builds step 39 timed (name them), and their total
+- [x] Decor builds byte-identical to master over the 37 decor builds step 39 timed (name them), and their total
       time measured before and after alone.
-- [ ] Gate verdicts unchanged; quick tier; `-m gate` and the full suite alone (`scripts/heavy.py`).
+- [x] Gate verdicts unchanged; quick tier; `-m gate` and the full suite alone (`scripts/heavy.py`).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - `generators/pipeline.py` is a cross-branch hotspot ([AGENTS.md](../../../../../../AGENTS.md), "Parallel agents"): keep it small.
 
 ## Result
+✔ c4a23992, 51b7d91b · 4773 passed (full), 750 (gate)

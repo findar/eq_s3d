@@ -143,6 +143,122 @@ class TestRulePlanner:
             assert p.dungeon_theme == ""
 
 
+class TestTopologyWords:
+    """Step 58 (S-58-Req-1, ZG-Req-22.5-22.7): words choose the topology and the Rule set, as
+    the Rule set control does; a prompt without them plans as before."""
+
+    @pytest.mark.parametrize("prompt, topology, rule_set", [
+        ("a dark maze", "looped", "warren"),
+        ("a maze-like crypt", "looped", "warren"),
+        ("a labyrinth under the keep", "looped", "warren"),
+        ("labyrinthine halls", "looped", "warren"),
+        ("an interconnected fortress", "looped", "warren"),
+        ("a crypt of looping passages", "looped", "warren"),
+        ("a tomb full of loops", "looped", "warren"),
+        ("a branching crypt", "branching", "classic_eq"),
+        ("a forked mine", "branching", "classic_eq"),
+        # No shipped rule set is linear: the word is read, the Rule set stays the theme's.
+        ("a linear crypt", "linear", ""),
+        ("a straightforward keep", "linear", ""),
+        ("a tomb with one path", "linear", ""),
+        # Looped wins over linear (22.5), and both over branching.
+        ("a linear maze", "looped", "warren"),
+        ("a branching labyrinth", "looped", "warren"),
+        ("a linear crypt with no branches", "linear", ""),
+        ("a dark crypt", "", ""),
+    ])
+    def test_words_choose_the_topology(self, prompt, topology, rule_set):
+        from ai.rule_planner import match_topology
+        assert match_topology(prompt) == topology
+        assert RulePlanner().plan(prompt).rule_set == rule_set
+
+    @pytest.mark.parametrize("prompt, rule_set", [
+        ("a classic eq dungeon", "classic_eq"),
+        ("a classic_eq crypt", "classic_eq"),
+        ("a classic eq maze", "classic_eq"),          # a set's name wins over a topology
+        # "warren" is a Purpose word: it chooses the Purpose, never the set by name.
+        ("a temple warren", ""),
+        ("a goblin warren of tunnels", ""),
+        ("a branching warren", "classic_eq"),
+        ("a cave in a hill with many loops", "warren"),   # outdoor dungeon takes a set too
+    ])
+    def test_a_sets_own_name(self, prompt, rule_set):
+        assert RulePlanner().plan(prompt).rule_set == rule_set
+
+    @pytest.mark.parametrize("prompt", ["a maze in the forest", "a city maze",
+                                        "a classic eq town"])
+    def test_only_the_graph_layout_zone_types(self, prompt):
+        plan = RulePlanner().plan(prompt)
+        assert plan.zone_type not in ("dungeon", "outdoor_dungeon")
+        assert plan.rule_set == ""
+
+    def test_the_word_reaches_the_build(self):
+        spec = plan_to_spec(RulePlanner().plan("a dark maze of 6 rooms", name="t"), seed=7)
+        assert spec.layout["rule_set"] == "warren"
+
+    # The planner's own sample prompts (this file's, the page's placeholder) with none of
+    # the words: the plan, and so the spec, are what they were with no word reading at all.
+    SAMPLES = ["a flooded temple with lots of chambers", "a big flooded cave", "a dark cavern",
+               "a crystal grotto deep underground", "winding tunnels", "an old mine",
+               "a flooded temple in a cave", "a goblin warren of tunnels", "a cave in a hill",
+               "a dungeon with 7 rooms", "a towering multi-level temple",
+               "a giant fortress with huge halls", "a molten forge full of lava",
+               "a sunken drowned ruin full of submerged chambers", "a small frozen dungeon",
+               "a sprawling forest with rolling hills", "a crypt of long halls"]
+
+    @pytest.mark.parametrize("prompt", SAMPLES)
+    def test_no_word_plans_as_before(self, prompt, monkeypatch):
+        import hashlib
+        import json
+        from ai import rule_planner
+        now = RulePlanner().plan(prompt, name="t")
+        monkeypatch.setattr(rule_planner, "match_rule_set", lambda text: "")
+        before = RulePlanner().plan(prompt, name="t")
+        assert now.to_dict() == before.to_dict()
+        if now.zone_type == "dungeon" and now.room_count <= 9:
+            digest = [hashlib.sha256(json.dumps(plan_to_spec(p, seed=7).to_dict(), sort_keys=True,
+                                                default=str).encode()).hexdigest()
+                      for p in (now, before)]
+            assert digest[0] == digest[1]
+
+    def test_any_prompt_without_the_words_plans_as_before(self):
+        """Property: a prompt built from every other planner word, with none of the topology
+        words and no set named, plans with the Rule set unchosen, as before step 58."""
+        from hypothesis import given, settings, strategies as st
+        from ai import rule_planner as rp
+        from tests.pbt_helpers import scaled
+        new = {w for ws in rp._TOPOLOGY_WORDS.values() for w in ws}
+        tables = [rp._ZONE_TYPE_WORDS, rp._REGION_WORDS, rp._SIZE_WORDS, rp._VERTICALITY_WORDS,
+                  rp._ARCHETYPE_WORDS, rp._RACE_WORDS, rp._SITES_WORDS, rp._DECOR_WORDS,
+                  rp._WINDING_WORDS, rp._HALL_WORDS]
+        vocab = sorted({w for t in tables for ws in t.values() for w in ws}
+                       | set(rp._MANY_WORDS) | set(rp._FEW_WORDS) | set(rp._GATED_WORDS)
+                       | set(rp._OUTDOOR_DUNGEON_PHRASES))
+        vocab = [w for w in vocab if not any(n in w for n in new) and "classic" not in w]
+
+        @settings(deadline=None, max_examples=scaled(100))
+        @given(st.lists(st.sampled_from(vocab), min_size=1, max_size=8))
+        def check(words):
+            assert RulePlanner().plan(" ".join(words)).rule_set == "", words
+
+        check()
+
+    def test_controls_win_over_words(self, tmp_path, monkeypatch):
+        # Controls mode reads the Controls, never the prompt's words.
+        from fastapi.testclient import TestClient
+        import server.app as app_mod
+        out = tmp_path / "web_out"
+        out.mkdir()
+        monkeypatch.setattr(app_mod, "OUTPUT_DIR", out)
+        monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
+        r = TestClient(app_mod.app).post("/api/generate", json={
+            "mode": "controls", "seed": 4, "prompt": "a dark maze",
+            "controls": {"zone_type": "dungeon", "room_count": 5, "rule_set": "classic_eq"}})
+        assert r.status_code == 200, r.text
+        assert r.json()["mode"] == "controls"
+        assert r.json()["plan"]["rule_set"] == "classic_eq"
+
+
 class TestExpand:
     def test_plan_to_spec_basic(self):
         plan = ZonePlan(name="t", zone_type="dungeon", room_count=4)
@@ -297,21 +413,41 @@ class TestRaceWithNoTheme:
     """Step 46 task 2 (P-1-10): a race with no theme builds its own rooms, not the
     layout's default fortress."""
 
+    # Step 46's table, moved to rules/topology/themes.toml [races] by step 48: pinned so
+    # the move (and any later edit of the rule data) is a deliberate change.
+    STEP_46_HOMES = {
+        "goblin": "warren", "kobold": "warren", "gnoll": "warren", "troll": "warren",
+        "ogre": "warren", "froglok": "sunken_ruin", "lizardman": "temple", "dragon": "cave",
+        "giant": "fortress", "sarnak": "fortress",
+    }
+
     def test_every_race_has_a_home(self):
-        from ai.expand import RACE_HOME_THEME
+        from ai.expand import race_homes
         from ai.schema import VALID_DUNGEON_RACES, VALID_DUNGEON_THEMES
-        assert set(RACE_HOME_THEME) == set(VALID_DUNGEON_RACES)
-        assert set(RACE_HOME_THEME.values()) <= set(VALID_DUNGEON_THEMES)
+        homes = race_homes()
+        assert set(homes) == set(VALID_DUNGEON_RACES)
+        assert set(homes.values()) <= set(VALID_DUNGEON_THEMES)
+        assert homes == self.STEP_46_HOMES
+
+    def test_the_races_table_is_checked(self, tmp_path):
+        from generators.topology.ruleset import RuleSetError, load_theme_map
+        p = tmp_path / "themes.toml"
+        p.write_text('default = { base = "classic_eq" }\n[races]\n'
+                     'kobold = "warren"\nelf = "warren"\ngnoll = "castle"\n', encoding="utf-8")
+        with pytest.raises(RuleSetError) as exc:
+            load_theme_map(p)
+        text = str(exc.value)
+        assert "elf" in text and "an unknown race" in text
+        assert "castle" in text and "a theme" in text
 
     @pytest.mark.parametrize("zone_type", ["dungeon", "city", "outdoor_dungeon"])
     def test_no_fortress_rooms_where_the_race_has_its_own(self, zone_type):
-        from ai.expand import RACE_HOME_THEME
         from ai.schema import VALID_DUNGEON_RACES
         from generators import semantics
         fortress = semantics.ARCHETYPES["fortress"]
         fortress_types = {fortress.entrance_type, fortress.hub_type, *fortress.arc}
         for race in VALID_DUNGEON_RACES:
-            home = RACE_HOME_THEME[race]
+            home = self.STEP_46_HOMES[race]
             plan = ZonePlan.from_controls({"zone_type": zone_type, "dungeon_race": race,
                                            "room_count": 8})
             spec = plan_to_spec(plan, seed=7)

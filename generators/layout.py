@@ -2350,6 +2350,10 @@ class LayoutGenerator:
         if result.record is None:
             return None
         rec = dict(result.record)
+        # Each room's District is the partition's, set after the engine ran (P-7-14).
+        district = {r.id: r.district for r in rooms}
+        rec["rooms"] = {rid: {**room, "district": district.get(rid, room.get("district", 0))}
+                        for rid, room in rec.get("rooms", {}).items()}
         grammar = {frozenset((e[0], e[1])) for e in result.edges}
         final = {frozenset(e) for e in edges}
         rec["edge_fidelity"] = (len(grammar & final) / len(grammar)) if grammar else 1.0

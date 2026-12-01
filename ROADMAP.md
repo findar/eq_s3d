@@ -20,6 +20,8 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 44 to 47**, each in its own session, opened 2026-11-30 from open items no other step's files touch: [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) ([P-1](docs/pillars/P-1-web-app/PLAN.md)), [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) ([P-4](docs/pillars/P-4-true-layout/PLAN.md)), [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) ([P-1](docs/pillars/P-1-web-app/PLAN.md)), [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) ([P-3](docs/pillars/P-3-rof2-eqemu/PLAN.md)).
 - **Steps 48 to 51**, each in its own session, opened 2026-11-30 from unblocked open items: [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md), [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md), [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md), [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md).
 - **Steps 52 to 55**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md), [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md).
+- **Steps 56 to 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
+- **Steps 59 to 62**, each in its own session, opened 2026-11-30: [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md), [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md), [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md), [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md).
 
 ## Next
 
@@ -88,14 +90,21 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | waiting on the user's look |
 | 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | waiting on the user's look |
 | 47 | [zone row](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | P-3 | waiting on the user's client check |
-| 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | in flight |
-| 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | in flight |
+| 48 | [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | P-1 | waiting on the user's look |
+| 49 | [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md) | P-9 | done 2026-11-30 |
 | 50 | [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md) | P-6 | waiting on the user's look |
 | 51 | [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md) | P-5 | waiting on the user's look |
 | 52 | [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md) | P-9 | done 2026-11-30 |
 | 53 | [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md) | P-7 | waiting on the user's look |
-| 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | in flight |
+| 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | waiting on the user's look |
 | 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
+| 56 | [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) | P-9 | in flight |
+| 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | waiting on the user's look |
+| 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | waiting on the user's look |
+| 59 | [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | P-5 | in flight |
+| 60 | [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | P-7 | in flight |
+| 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | in flight |
+| 62 | [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | P-7 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -109,6 +118,7 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-49 decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/archive.md) | The gate reuses the decor cut check's floor and Prop verdict (38 decor builds 218.8 s to 200.8 s, byte-identical); `decor_stage` settles rooms | `99be5ea` (4 commits) |
 | [S-52 terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md) | A parsed TER is read as whole arrays (the walk gate's terrain read 0.76 s to 0.006 s on a giant outdoor dungeon), ZG-Req-33 written, stale test comments fixed | `3d7152e` (5 commits) |
 | [S-40 three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/archive.md) | Dramatic outdoor dungeons reach three Levels (a hanging part moved down a Level), and a scarp host's layout moves across the approach to meet the face | `260be65` (6 commits) |
 | [S-37 entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/archive.md) | The Tunnel retry in bounded time (nearer tries first, missed Envelope draws rejected early: 78 to 9 s), a scarp host's Mouth laid out short of its move so giant scarp hosts take cliff openings | `89d9c44` (10 commits) |
