@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Labels and plain words
+- [x] 1. Labels and plain words
   - Card: [cards/01-labels.md](cards/01-labels.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapview.py, web/src/api.ts (plain words only), server/app.py (only to serve names), their tests
 
-- [ ] 2. Hulls and failed traces
+- [x] 2. Hulls and failed traces
   - Card: [cards/02-hulls.md](cards/02-hulls.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/mapview.py, generators/mapgeom.py, their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: docs/acceptance/S-67-map-names.md, its row in docs/acceptance/README.md

@@ -9,6 +9,7 @@ viewer's dialog shows and hides, and the EQ export view draws exactly what the i
 
 from __future__ import annotations
 
+import functools
 import math
 import re
 import xml.etree.ElementTree as ET
@@ -449,6 +450,90 @@ def test_a_label_moves_off_a_placed_one():
     hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
     assert not hit(b, first) and not hit(b, legend)
     assert (x, y) == (260.0, first[3] + 12.0 + 4.0)      # just under the first: the nearest
+
+
+# Step 67 (S-67-Req-1, S-67-Req-2): districted seeds 1-40, each with a layout, a room count,
+# a relationship and a District plan drawn from its seed (two or three Districts, named or
+# left to the relationship).
+_SWEEP_PLANS = (_PLAN, _SANCTUM, _SANCTUM + [{"purpose": "tomb"}], [])
+_SWEEP_RELS = ("intrusion", "factional", "sequential", "abandoned_vs_active")
+
+
+@functools.lru_cache(maxsize=None)
+def _sweep_spec(seed):
+    import random
+    rng = random.Random(seed)
+    return _districts_spec(rng.choice(("graph", "classic")), rng.choice((12, 16, 24, 30)),
+                           rng.choice(_SWEEP_RELS), seed, rng.choice(_SWEEP_PLANS))
+
+
+def _label_boxes(root):
+    from generators.mapview import district_label_box
+    return [(t, district_label_box(float(t.get("x")), float(t.get("y")), t.text))
+            for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+
+
+def _legend_box(root):
+    (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
+    x0, y0 = float(box.get("x")), float(box.get("y"))
+    return (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
+
+
+@pytest.mark.parametrize("seed", range(1, 41))
+def test_sweep_labels_keep_apart_and_name_districts_as_the_page(seed):
+    """S-67-Req-1, over districted seeds 1-40: on the traced map and on a failed trace's, no
+    two District labels overlap, none meets the legend, each stays on the map, and each reads
+    as the page names that District (``districtLabel``: "District <id + 1> — " and the
+    Purpose as ``/api/controls`` words it)."""
+    from server.app import list_controls
+    words = list_controls()["words"]
+    spec = _sweep_spec(seed)
+    assert len(spec.districts) >= 2
+    want = sorted(f"District {d.id + 1} — {words[d.purpose]}" for d in spec.districts)
+    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+    for svg in (render_map_svg(spec, outline=_outline(spec)), render_map_svg(spec, outline_missing=True)):
+        root = ET.fromstring(svg)
+        w, h = float(root.get("width")), float(root.get("height"))
+        legend = _legend_box(root)
+        labels = _label_boxes(root)
+        assert sorted(t.text for t, _b in labels) == want
+        boxes = [b for _t, b in labels]
+        for i, a in enumerate(boxes):
+            assert 0 <= a[0] and a[2] <= w and 0 <= a[1] and a[3] <= h, a
+            assert not hit(a, legend), (a, legend)
+            for b in boxes[i + 1:]:
+                assert not hit(a, b), (a, b)
+
+
+@pytest.mark.parametrize("seed", range(1, 41))
+def test_sweep_district_regions_never_overlap(seed):
+    """S-67-Req-2, over districted seeds 1-40: no plan point is in two Districts' regions.
+    Every region is traced on one grid (its edges on the cell lines), so each is filled at
+    that grid's cell centres and no cell may be filled twice. Before step 67 14 of 38 such
+    builds (seeds 1-2) had two regions sharing cells: two margins in a gap between rooms, a
+    corridor along another District's margin, or rooms stacked on different Levels."""
+    import numpy as np
+    from generators.mapgeom import _fill_loops, district_regions
+    from generators.mapview import district_pieces
+    spec = _sweep_spec(seed)
+    regions = district_regions(district_pieces(spec))
+    assert sorted(regions) == sorted(d.id for d in spec.districts)
+    cell = {r.cell for r in regions.values()}
+    assert len(cell) == 1
+    cell = cell.pop()
+    pts = [p for r in regions.values() for loop in r.loops for p in loop]
+    x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    nx = int(round((max(p[0] for p in pts) - x0) / cell)) + 1
+    ny = int(round((max(p[1] for p in pts) - y0) / cell)) + 1
+    count = np.zeros((ny, nx), dtype=int)
+    for r in regions.values():
+        m = np.zeros((ny, nx), dtype=bool)
+        _fill_loops(m, (x0, y0, cell), r.loops)
+        assert m.any()
+        count += m
+    assert not (count > 1).any(), int((count > 1).sum())
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    assert sorted(_regions(root)) == sorted(regions)
 
 
 def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):

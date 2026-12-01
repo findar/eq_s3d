@@ -1236,12 +1236,63 @@ def _trace_mask(mask: np.ndarray, x0: float, y0: float, cell: float) -> List[Loo
     return loops
 
 
+def _split_shared(masks: Dict[int, np.ndarray], cores: Dict[int, np.ndarray]) -> None:
+    """Give each cell two or more Districts' shapes claim to one of them, in place, so no
+    two shapes overlap (step 67, P-4-2): where a District's own room is (``cores``, its
+    rooms' centre-in cells) it keeps the cell, and the rest of a shared patch (two margins,
+    a margin and a corridor, two corridors) goes to whichever claimant reaches it first,
+    growing a cell at a time from what it holds alone: each side takes its half of a gap.
+    A cell two claimants reach at once, or two Districts' rooms stacked on different
+    Levels, goes to the lower District id."""
+    ids = sorted(masks)
+    if len(ids) < 2:
+        return
+    claims = np.stack([masks[d] for d in ids])
+    shared = claims.sum(axis=0) > 1
+    if not shared.any():
+        return
+    # Work in the shared cells' box, one cell wider, where every decision is made.
+    rows, cols = np.nonzero(shared)
+    rs = slice(max(int(rows.min()) - 1, 0), int(rows.max()) + 2)
+    cs = slice(max(int(cols.min()) - 1, 0), int(cols.max()) + 2)
+    claim = claims[:, rs, cs]
+    open_ = shared[rs, cs].copy()
+    held = claim & ~open_                          # what each holds alone
+    core = np.stack([cores[d][rs, cs] for d in ids]) & claim & open_
+    for k in range(len(ids)):                      # a room's own cells first, low id first
+        take = core[k] & open_
+        held[k] |= take
+        open_ &= ~take
+    while open_.any():
+        moved = False
+        for k in range(len(ids)):                  # low id first: it wins a tie
+            g = held[k].copy()
+            g[1:, :] |= held[k][:-1, :]
+            g[:-1, :] |= held[k][1:, :]
+            g[:, 1:] |= held[k][:, :-1]
+            g[:, :-1] |= held[k][:, 1:]
+            take = g & claim[k] & open_
+            if take.any():
+                held[k] |= take
+                open_ &= ~take
+                moved = True
+        if not moved:                              # cut off from every claimant: lowest id
+            for k in range(len(ids)):
+                take = claim[k] & open_
+                held[k] |= take
+                open_ &= ~take
+    for k, d in enumerate(ids):
+        masks[d][rs, cs] = held[k]
+
+
 def district_regions(pieces: Dict[int, DistrictPiece],
                      margin: float = REGION_MARGIN) -> Dict[int, DistrictRegion]:
     """Each District's shape on the map (``DistrictRegion``), from what it owns
     (``DistrictPiece``): its rooms and its own corridors, grown by ``margin``, with every
     other District's rooms cut out (but not where one stacks over its own, on another Level),
-    so no District's shape covers another's room. A
+    so no District's shape covers another's room. Where two shapes still claim one cell (two
+    margins in a gap, a corridor along another's margin, rooms stacked on different Levels)
+    it goes to one of them (``_split_shared``), so no two shapes overlap. A
     District with nothing to draw is left out. Draws only: reads the pieces, nothing else."""
     pts = [p for piece in pieces.values() for room in piece.rooms for loop in room for p in loop]
     pts += [p for piece in pieces.values() for line, _w in piece.corridors for p in line]
@@ -1272,7 +1323,7 @@ def district_regions(pieces: Dict[int, DistrictPiece],
             _fill_edges(t, grid, room)
         touch[did] = t
     grow = max(int(math.ceil(margin / cell)), 1)
-    out: Dict[int, DistrictRegion] = {}
+    masks: Dict[int, np.ndarray] = {}
     for did, piece in pieces.items():
         m = _grow(touch[did], grow)
         for line, w in piece.corridors:
@@ -1280,6 +1331,10 @@ def district_regions(pieces: Dict[int, DistrictPiece],
         for other in rooms:
             if other != did:
                 m &= ~touch[other] | rooms[did]   # a room stacked over its own stays its own
+        masks[did] = m
+    _split_shared(masks, rooms)                   # no two shapes overlap (step 67)
+    out: Dict[int, DistrictRegion] = {}
+    for did, m in masks.items():
         if not m.any():
             continue
         top = int(np.nonzero(m.any(axis=1))[0].max())
