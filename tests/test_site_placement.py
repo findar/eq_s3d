@@ -366,8 +366,10 @@ def _point_world(name):
     return stages.apply_edits(world, atts), _point_sockets(world)
 
 
+#: outdoor_hill added by S-60 task 3: since task 2 its site0 is the corpus's point under a
+#: Kept_Clear (the rooms' approach), which the skip check needs.
 POINT_WORLDS = ["wilderness_plains", "wilderness_river", "outdoor_n", "outdoor_s", "outdoor_e",
-                "outdoor_w", "outdoor_river", 1000, 1001, 1002, 1003]
+                "outdoor_w", "outdoor_river", "outdoor_hill", 1000, 1001, 1002, 1003]
 
 
 def _smallest_outer(free):

@@ -19,7 +19,9 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 3. Gate, bands and time
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2
-  - Owns: tests/ (goldens and corpus this slice moves, each named)
+  - Owns: tests/ (goldens and corpus this slice moves, each named: tests/test_site_builds.py, tests/test_layout_engine.py,
+    tests/fixtures/rooms/, tests/fixtures/worlds/, tests/test_site_placement.py, tests/test_attach_ground.py); widened by the
+    lead 2026-11-30: scripts/record_worlds.py (the outdoor_hill seed line only)
 
 - [ ] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
