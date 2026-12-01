@@ -134,18 +134,32 @@ def test_a_rebuild_of_a_rebuild_keeps_its_seeds(server):
 
 
 def test_versions_lists_every_version(server):
+    """The listing names every version on disk, each with its own sidecar's block. The
+    other tests share this module's zone and may have rebuilt it in any order (v2 is a
+    ``rooms_seed`` rebuild, a ``full`` one, when that test ran first: P-9-27), so the
+    partial version checked here is a decor rebuild of v1 this test finds or makes."""
     client, root, zone, _ = server
-    if not (root / zone / "v2").is_dir():
-        assert client.post("/api/rebuild", json={"zone": zone, "version": 1,
-                                                 "decor_seed": 11}).status_code == 200
-    r = client.get(f"/api/zones/{zone}/versions")
-    assert r.status_code == 200, r.text
-    versions = r.json()["versions"]
+    decor_of_v1 = {"parent": 1, "changed": ["decor_seed"], "how": "partial"}
+
+    def listing():
+        r = client.get(f"/api/zones/{zone}/versions")
+        assert r.status_code == 200, r.text
+        return r.json()["versions"]
+
+    versions = listing()
+    if not any({k: v[k] for k in decor_of_v1} == decor_of_v1 for v in versions):
+        made = client.post("/api/rebuild", json={"zone": zone, "version": 1, "decor_seed": 11})
+        assert made.status_code == 200, made.text
+        versions = listing()
     on_disk = sorted(int(d.name[1:]) for d in (root / zone).iterdir())
     assert [v["n"] for v in versions] == on_disk
-    v1, v2 = versions[0], versions[1]
+    v1 = versions[0]
     assert (v1["parent"], v1["changed"], v1["how"]) == (None, [], None)
-    assert v2["parent"] is not None and v2["how"] == "partial" and v2["changed"]
+    assert any({k: v[k] for k in decor_of_v1} == decor_of_v1 for v in versions[1:])
+    for v in versions[1:]:
+        block = _sidecar(root, zone, v["n"])["version"]
+        assert {k: v[k] for k in ("n", "parent", "changed", "how")} == block
+        assert v["parent"] is not None and v["changed"] and v["how"] in ("partial", "full")
     for v in versions:
         assert isinstance(v["took_ms"], int) and v["created"]
         assert v["eqg_url"] == f"/api/zones/{zone}/v{v['n']}/{zone}.eqg"
