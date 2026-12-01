@@ -376,18 +376,24 @@ def scarp_face(race: str = "") -> float:
     return ROCK_COVER + tallest + SCARP_FACE_MARGIN
 
 
-def host_for(room_count: int = DEFAULT_ROOMS, race: str = "") -> Tuple[Landform, float]:
+def host_for(room_count: int = DEFAULT_ROOMS, race: str = "",
+             edges=None) -> Tuple[Landform, float]:
     """The Host_Hill request and the zone size an outdoor dungeon of ``room_count`` rooms
     of ``race`` is built on (step 35 task 4): the hill sized to :func:`interior_side`
     (``matrix.host_hill``, never under ``DEFAULT_HOST_HILL``), the zone the least that
     holds it as the default zone holds the default hill (``matrix.host_zone_size``). Its
     depth is the Verticality's (:func:`floor_depth`). A scarp's face is the race's
-    (:func:`scarp_face`, step 36 task 2) where that is taller than the default hill's."""
+    (:func:`scarp_face`, step 36 task 2) where that is taller than the default hill's.
+    ``edges`` (the Rim, ``{side: edge type}``) size the zone for an approach with no
+    mountain behind it, which keeps its hill centred (step 66 task 2)."""
     hill = host_hill(interior_side(room_count, race))
     face = scarp_face(race)
     if face > DEFAULT_HOST_HILL.relief - SCARP_DROP:
         hill = replace(hill, face=face)
-    return hill, host_zone_size(hill)
+    if edges:
+        from generators.wilderness.build import normalise_edges
+        edges = normalise_edges(edges)
+    return hill, host_zone_size(hill, edges=edges)
 
 
 def host_envelope(host, terrain, *,
@@ -781,8 +787,11 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                       and (best is None or values[k] < best - 1e-6)]
             if nearer:
                 # Nearest first; within a terrain cell (where the Tunnel's portal row falls
-                # alike) the earlier try.
-                k = min(nearer, key=lambda j: (math.floor(values[j] / grid.res), j))
+                # alike) the earlier try. A try whose layout raised reads -inf, so it is
+                # planned first (it costs nothing); it has no cell to floor (step 66 task 1:
+                # dragon 30 seeds 15 and 17 crashed on ``math.floor`` of it).
+                k = min(nearer, key=lambda j: (math.floor(values[j] / grid.res)
+                                               if math.isfinite(values[j]) else values[j], j))
             else:
                 unknown = [k for k in left if values[k] is None and not laid(k)]
                 if not unknown:
@@ -2383,7 +2392,7 @@ def outdoor_dungeon_spec(name: str, seed: int, edges=None, biome: str = DEFAULT_
     # records the placed Landform and the zone size, so ``area_world`` keys on both.
     # The lava patch only when the plan's theme calls for it (step 35 task 2).
     lava = wants_lava(layout_kwargs.get("elemental_tint"), layout_kwargs.get("dungeon_theme"))
-    request, zone_size = host_for(room_count, layout_kwargs.get("dungeon_race") or "")
+    request, zone_size = host_for(room_count, layout_kwargs.get("dungeon_race") or "", edges)
     if size is not None:
         zone_size = draw_outdoor_zone_extent(size, zone_size, seed)
     world = world_for("outdoor_dungeon", seed, biome=biome, edges=edges,

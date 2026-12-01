@@ -381,29 +381,58 @@ def approach_shift(landform: Landform, cells: int, base: float,
     return max(base, math.floor(cap / cell_size + 1e-9) * cell_size)
 
 
-def _gap_held(landform: Landform, cells: int, cell_size: float) -> bool:
+def _gap_held(landform: Landform, cells: int, cell_size: float, backed: bool = True) -> bool:
     """Does a zone ``cells`` matrix cells along the approach keep ``landform``'s entrance
-    gap (``approach_shift`` reaching what it needs within its cap)?"""
+    gap (``approach_shift`` reaching what it needs within its cap)? Unbacked, the hill
+    stays centred (``_place_landform``), so the half zone alone must hold it."""
     half = 0.5 * cells * cell_size
     need = (gap_cells(cell_size) + 0.5) * cell_size + flat_reach(landform) - half
+    if not backed:
+        return need <= 1e-6
     return approach_shift(landform, cells, 0.0, cell_size) >= need - 1e-6
 
 
-def host_zone_size(landform: Landform, cell_size: Optional[float] = None) -> float:
+def _backed_sides(edges: List["EdgeConnection"]) -> List[str]:
+    """The approach sides a Landform backs onto a mountain from, on the resolved Rim
+    ``edges``: those whose opposite side is a ``mountain`` (an undeclared side is)."""
+    kinds = {ec.side: ec.edge_type for ec in edges}
+    return [sd for sd in DEFAULT_SIDES if kinds.get(_OPPOSITE[sd], "mountain") == "mountain"]
+
+
+def _approach_backed(landform: Landform, edges: Any) -> bool:
+    """Is ``landform``'s approach backed by a mountain on the Rim ``edges`` (a list of
+    ``EdgeConnection`` or a side -> edge type mapping, as a spec records them; None is the
+    all-mountain default)? As ``_place_landform`` picks it: a pinned approach is backed
+    when its opposite is a mountain; an unpinned one is drawn from the backed sides, so it
+    is unbacked only when there are none."""
+    if isinstance(edges, dict):
+        edges = [EdgeConnection(side=s, edge_type=t) for s, t in edges.items()]
+    backed = _backed_sides(_resolve_edges(list(edges or [])))
+    return landform.approach in backed if landform.approach is not None else bool(backed)
+
+
+def host_zone_size(landform: Landform, cell_size: Optional[float] = None,
+                   edges: Any = None) -> float:
     """The least outdoor-dungeon zone that holds ``landform`` as the default zone holds
     the default hill: ``OUTDOOR_DUNGEON_ZONE_SIZE`` grown by what the hill's reach
     (``radius + flank``) grew either side, so the Rim behind it is the default's, and
     grown again until the open approach in front of it keeps the entrance gap
     (``approach_shift``: ``gap_cells`` level cells inside the Rim, with its back no further
     past the far edge than the default's; step 42 task 2); an even number of matrix cells,
-    so the zone stays centred on a cell corner as the default's is."""
+    so the zone stays centred on a cell corner as the default's is.
+
+    On Rim ``edges`` that leave the approach unbacked (no mountain behind the hill: every
+    side an exit, or a pinned approach whose opposite is one), the hill stays centred, so
+    the zone grows until the half zone in front of it keeps the gap (step 66 task 2,
+    P-7-49). ``edges`` None is the all-mountain default: always backed."""
     cell_size = DEFAULT_CELL_SIZE if cell_size is None else cell_size
     base = DEFAULT_HOST_HILL.radius + DEFAULT_HOST_HILL.flank
     grow = max(0.0, landform.radius + landform.flank - base)
     size = OUTDOOR_DUNGEON_ZONE_SIZE + 2.0 * grow
     cells = math.ceil(size / cell_size - 1e-9)
     cells += cells % 2
-    while not _gap_held(landform, cells, cell_size):
+    backed = _approach_backed(landform, edges)
+    while not _gap_held(landform, cells, cell_size, backed):
         cells += 2
     return float(cells) * cell_size
 
@@ -644,9 +673,19 @@ def draw_outdoor_zone_extent(size: str, host_size: float, seed: int,
     built = built_cell_size(cell_size)
     side = OUTDOOR_DUNGEON_SIZES[size]
     aspect = draw_aspect(rng, OUTDOOR_DUNGEON_ASPECT_QUANTILES)
-    n_short = max(_even_cells(side / aspect, built), _even_cells(host_size, cell_size))
-    stretched = min(2 * int(round(n_short * aspect / 2.0)),
-                    _even_cells(OUTDOOR_DUNGEON_SIZES["huge"], built))
+    n_huge = _even_cells(OUTDOOR_DUNGEON_SIZES["huge"], built)
+    # A host within stock's range still lets each Size differ (step 66 task 2, P-7-50): the
+    # entrance gap grew the least human host's zone to 1800 u (step 42), over the small,
+    # medium and large Sizes' own sides, so the host's floor took them all. Each Size
+    # above the smallest now stands two cells (one each side) over the one below it, and
+    # its aspect lengthens it to two cells past that, or the huge Size's side. A host past
+    # stock's largest keeps its square zone, whatever the Size, as before.
+    lift = (2 * SIZES.index(size)
+            if host_size <= OUTDOOR_DUNGEON_SIZES["huge"] + 1e-6 else 0)
+    n_floor = _even_cells(host_size, cell_size) + lift
+    n_short = max(_even_cells(side / aspect, built), n_floor)
+    cap = max(n_huge, n_floor + 2) if lift else n_huge
+    stretched = min(2 * int(round(n_short * aspect / 2.0)), cap)
     n_long = max(_even_cells(side, built), stretched, n_short)
     sides = (n_long, n_short) if rng.random() < 0.5 else (n_short, n_long)
     return (float(sides[0] * cell_size), float(sides[1] * cell_size))
@@ -1529,9 +1568,7 @@ def _place_landform(landform: Landform, rng, cells, interior, nx: int, ny: int,
     none is; an unbacked Landform stays centred). Relief tapers to nothing within a flank of a zoneline, water or
     river cell: those are frozen flat, and a Landform running into one would
     leave a step no one can walk."""
-    kinds = {ec.side: ec.edge_type for ec in edges}
-    backed = [sd for sd in DEFAULT_SIDES
-              if kinds.get(_OPPOSITE[sd], "mountain") == "mountain"]
+    backed = _backed_sides(edges)
     side = landform.approach
     if side is None:
         pool = backed or list(DEFAULT_SIDES)

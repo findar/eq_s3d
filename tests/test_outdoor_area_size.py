@@ -101,3 +101,18 @@ def test_non_square_scarp_host_is_walkable_both_ways(built):
                                     find_drops(surf, agent))
     for room in spec.rooms:
         assert set(_faces_in_room(surf, room).tolist()) & both, room.id
+
+
+@pytest.mark.parametrize("rooms", [5, 12])
+def test_each_size_has_its_own_zone_for_a_human_host(rooms):
+    """Step 66 task 2 (P-7-50): the entrance gap grew a human host's zone (1800 u for 5
+    rooms, 2100 u for 12; step 42) over the small, medium and large Sizes' own sides, so
+    every Size took the host's zone. Each Size's zone is its own again, on every seed:
+    each a step bigger than the Size below it, both ways round."""
+    host = od.host_for(rooms, "")[1]
+    assert host <= M.OUTDOOR_DUNGEON_SIZES["huge"]
+    for seed in range(200):
+        zones = [M.draw_outdoor_zone_extent(size, host, seed) for size in M.SIZES]
+        for (w0, d0), (w1, d1) in zip(zones, zones[1:]):
+            assert min(w1, d1) > min(w0, d0) and max(w1, d1) >= max(w0, d0), (seed, zones)
+        assert min(zones[0]) == host        # the small Size is the least that holds the host

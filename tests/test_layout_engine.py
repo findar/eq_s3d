@@ -99,12 +99,15 @@ _GOLDENS = {
     # step 36 task 4 (the ruin wall's fallen block against its low end: the .eqg only), and by
     # step 42 task 2 (the zone grows to keep the entrance gap, 2400 x 1800 u: the same rooms
     # and corridors, moved together onto the new ground), and by S-60 tasks 1-2 (Sites alone:
-    # the .eqg's .zon and site_ models; the spec, TER and dungeon unchanged).
+    # the .eqg's .zon and site_ models; the spec, TER and dungeon unchanged), and by step 66
+    # task 2 (seed 3 draws the medium Size, which now stands a step over small: 2400 x 2100 u,
+    # was 2400 x 1800; the same rooms and corridors, moved together 1.6 u down onto the new
+    # ground).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "a75df3811af04b11f1e346bd8360e5d437c2987226291efa23d0bb7e55c81e91",
-        "a442908ce0ffb68b8d7f2c3d9282dffaa73c18ce728c1ec0625907817fff333a"),
+        "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
+        "050316cf177feb28d742dc2e9fce9d9d59fbd98bd0c2efd311c3da10b9274e80"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -113,10 +116,10 @@ _GOLDENS = {
 # don't move. temple_locks recaptured once, deliberately, by step 55 task 2: its doors
 # are the temple's KATDOOR303A, packed in place of BBDOOR1 (every other entry identical);
 # outdoor_dungeon (no theme) keeps BBDOOR1 and its bytes. outdoor_dungeon recaptured by S-60
-# task 3, as its no-install entry above (Sites alone).
+# task 3, as its no-install entry above (Sites alone), and by step 66 task 2 (the zone).
 WITH_INSTALL = {
     "temple_locks": "b6d856a01f77ce49c3487a8cc0926e4af68544d16f4284ea86f56c24a3ee76d7",
-    "outdoor_dungeon": "7e7ab4c8e16653ab3f313a93e3b74d9cdc1c0ef37dcc926a83b0fee3bd1e491b",
+    "outdoor_dungeon": "47098524411e673c1ee51492d7e77b35ae9957589796df11651140d32ce1632c",
 }
 
 

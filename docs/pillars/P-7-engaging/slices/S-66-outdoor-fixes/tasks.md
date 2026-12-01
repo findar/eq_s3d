@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The placement retry crash
+- [x] 1. The placement retry crash
   - Card: [cards/01-crash.md](cards/01-crash.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (the placement retry only), its tests
 
-- [ ] 2. Zone sizes and the unbacked approach
+- [x] 2. Zone sizes and the unbacked approach
   - Card: [cards/02-sizes.md](cards/02-sizes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/matrix.py, its tests
@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: tests/ (goldens and corpus this slice moves, each named)
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 3
   - Owns: docs/acceptance/S-66-outdoor-fixes.md, its row in docs/acceptance/README.md
