@@ -50,7 +50,7 @@ from core.wld import load_wld  # noqa: E402
 from dungeon_topology_survey import Floor, _sub_components, chamber_graph, split  # noqa: E402
 from outdoor_dungeon_survey import load_mesh  # noqa: E402
 from wall_survey import (AXIS_TOL, LEFT_OUT, MIN_ROOM, STYLES, WALL_NZ, WIDTH, _band, _main_grid,  # noqa: E402
-                         stock_faces, walls_beside_floor)
+                         _needs_spec, stock_faces, walls_beside_floor)
 
 CELL_AREA_MIN = MIN_ROOM * MIN_ROOM
 #: Axis share -> finish: the style bands of step 8 (rough 0.37-0.57, hewn 0.52-0.69, built
@@ -156,11 +156,14 @@ def fit_coherence(values: np.ndarray, edges, seed: int = 0) -> float:
     return float(best)
 
 
-def measure_scales(mesh, agent: AgentModel, floors_up: bool = True, faces=None, textures=None) -> dict:
+def measure_scales(mesh, agent: AgentModel, floors_up: bool = True, faces=None, textures=None,
+                   spec=None) -> dict:
     """Every measure of one mesh. ``faces`` is the (floor, ceiling) triangles if the caller has
-    them, ``textures`` each polygon's texture index if it wants the material columns."""
+    them, ``textures`` each polygon's texture index if it wants the material columns. ``spec``
+    is a generated zone's ``ZoneSpec`` (required with ``floors_up``: ``wall_survey._needs_spec``)."""
+    _needs_spec(floors_up, faces, spec)
     if faces is None:
-        surf = build_walk_surface(mesh, agent, floors_up=floors_up)
+        surf = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
         nz = surf.normals[:, 2]
         floor_tris = surf.verts[surf.faces][np.nonzero(surf.standable & (nz > 0 if floors_up else nz < 0))[0]]
     else:

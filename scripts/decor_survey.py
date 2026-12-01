@@ -71,7 +71,7 @@ from core.wld import _decode_string_hash  # noqa: E402
 from dungeon_topology_survey import CELL, Floor, _samples, split  # noqa: E402
 from outdoor_dungeon_survey import load_mesh  # noqa: E402
 from room_feature_survey import MIN_ROOM  # noqa: E402
-from wall_survey import STYLES, WIDTH, stock_faces  # noqa: E402
+from wall_survey import STYLES, WIDTH, _needs_spec, stock_faces  # noqa: E402
 
 #: Finding 1's cities (Grobb has no ``.s3d`` in the install).
 CITIES = ("qeynos2", "qeynos", "freportw", "freportn", "neriaka", "neriakb", "halas",
@@ -471,14 +471,17 @@ def doors(floor: Floor, chamber: np.ndarray, rooms: set) -> list:
 
 
 def measure_zone(mesh, agent: AgentModel, objs: list, sizes, floors_up: bool = False,
-                 faces=None, city: bool = False) -> dict:
+                 faces=None, city: bool = False, spec=None) -> dict:
     """Every measure of one zone: ``objs`` are ``Placed``, ``sizes`` each one's
     (h, below, w, d) in model units (or None). ``faces`` is (floor, ceiling) triangles when
-    the caller already has the walk surface's. ``city``: rooms are the covered chambers."""
+    the caller already has the walk surface's. ``city``: rooms are the covered chambers.
+    ``spec`` is a generated zone's ``ZoneSpec`` (required with ``floors_up``:
+    ``wall_survey._needs_spec``)."""
+    _needs_spec(floors_up, faces, spec)
     surf = Surfaces(mesh, floors_up)
     if faces is None:
         from analyzer.traverse import build_walk_surface
-        ws = build_walk_surface(mesh, agent, floors_up=floors_up)
+        ws = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
         up = ws.normals[:, 2] > 0 if floors_up else ws.normals[:, 2] < 0
         faces = (ws.verts[ws.faces][np.nonzero(ws.standable & up)[0]], None)
     floor = floor_pieces(faces[0], agent)

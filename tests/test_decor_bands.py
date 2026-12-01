@@ -155,7 +155,7 @@ def _make_zone(key: tuple) -> dict:
             return {"gate": False, "why": fails[:3] or ["traversal, corridors or format"]}
         side = json.loads(r.sidecar_path.read_text(encoding="utf-8"))
         ter, placed, sizes = _read_back(r.eqg_path, side)
-    m = ds.measure_zone(ter, AgentModel(), placed, sizes, floors_up=True, city=zone_type == "city")
+    m = ds.measure_zone(ter, AgentModel(), placed, sizes, floors_up=True, city=zone_type == "city", spec=spec)
     return {"gate": gate, "m": m, "props": len(placed)}
 
 

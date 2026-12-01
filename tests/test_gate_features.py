@@ -160,7 +160,7 @@ def _report(seed, **fields):
     spec = plan_to_spec(ZonePlan(name="gf", zone_type="dungeon", layout="graph", verticality="moderate",
                                  **fields).validate(), seed=seed)
     agent = AgentModel()
-    surf = build_walk_surface(build_mesh(spec).to_ter("gf"), agent, floors_up=True)
+    surf = build_walk_surface(build_mesh(spec).to_ter("gf"), agent, floors_up=True, spec=spec)
     return [v for v in outline_checks(surf, spec, agent) if not v.ok]
 
 
