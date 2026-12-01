@@ -11,6 +11,7 @@ IDs are `P-4-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-4-4"></a>P-4-4 | A box build with an extra depth band: a 30-room moderate dungeon at seed 403 has 4 bands on 3 Levels (test `test_elevated_box_builds_have_one_band`; a layout problem older than [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md)) | [step 13 archive](../P-7-engaging/slices/S-13-site-sockets/archive.md) | open | record |
 | <a id="p-4-5"></a>P-4-5 | The in-client map window has never shown one of our `.txt` files | [umbrella decision 21](../../umbrella/design.md#decisions-made-in-this-revision), part c | waiting (on [P-3-1](../P-3-rof2-eqemu/OPEN.md#p-3-1)) | — |
 | <a id="p-4-6"></a>P-4-6 | Two District labels can sit on each other when their regions' tops line up; nothing keeps labels apart from each other | [step 45 archive](slices/S-45-map-labels/archive.md#follow-ups) | open | code: [`generators/mapview.py`](../../../generators/mapview.py) |
+| <a id="p-4-7"></a>P-4-7 | Where two Districts' rooms stack on different Levels the shared spot goes to the lower District id, so the other District's region has a gap; the upper room would be the better owner, but `DistrictPiece` carries no heights | [step 67 archive](slices/S-67-map-names/archive.md#follow-ups) | open | code: [`generators/mapgeom.py`](../../../generators/mapgeom.py) |
 
 ## Fixed (dropped from the list)
 

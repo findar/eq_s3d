@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/matrix.py, its tests
 
-- [ ] 3. Gate and goldens
+- [x] 3. Gate and goldens
   - Card: [cards/03-gate.md](cards/03-gate.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: tests/ (goldens and corpus this slice moves, each named)

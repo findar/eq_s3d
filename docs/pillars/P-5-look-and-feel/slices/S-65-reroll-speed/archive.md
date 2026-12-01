@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `check_room_props` keeps the reached floor, its links and each wall's and Prop's cover per walk surface: a room view reroll 4.8-6.9 s to 0.5-0.6 s, same verdict over 20 decor builds | `98a2bf84` |
 
 ## Decisions
 

@@ -81,7 +81,9 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   light at each light Prop's flame. Needs `EQ_PATH`; without it Decor falls back to none with a
   warning.
 - **Room view** ([`generators/decor/room_view.py`](../../../generators/decor/room_view.py), `/api/room_decor`, [`web/src/roomview.ts`](../../../web/src/roomview.ts)): re-decorates one
-  saved room with the rule files read fresh, same seed derivation as the build.
+  saved room with the rule files read fresh, same seed derivation as the build. A reroll runs the build's
+  floor-cut check on the room's new Props against the floor the build kept, about half a second
+  ([steps 59](slices/S-59-room-view/tasks.md) and [65](slices/S-65-reroll-speed/tasks.md)).
 
 ## Wilderness and trees
 

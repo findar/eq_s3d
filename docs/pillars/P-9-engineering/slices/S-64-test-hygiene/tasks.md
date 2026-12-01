@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. PFS entry reads
+- [x] 1. PFS entry reads
   - Card: [cards/01-pfs.md](cards/01-pfs.md)
   - Type: agent · Size: S · Depends: —
   - Owns: core/pfs.py, tests/test_pfs*.py
 
-- [ ] 2. Order and thorough failures
+- [x] 2. Order and thorough failures
   - Card: [cards/02-order.md](cards/02-order.md)
   - Type: agent · Size: M · Depends: —
   - Owns: tests/test_versions.py, the two thorough tests' files, ai/ (only if the planner is the cause), server/app.py (only if version state is the cause)
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

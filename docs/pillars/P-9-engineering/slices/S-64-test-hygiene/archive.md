@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Each PFS entry is read where it sits: 20 MB stock `.eqg` reads 1.8-9.7 s to 0.3-0.7 s, every entry byte-identical | `5558eb52` |
+| 2 | `test_versions` makes its own decor rebuild (order-free); `test_zoneplan_normalisation` asserts the outdoor no-size rule; P-1-17 found fixed by step 46 | `c2ed6311` |
 
 ## Decisions
 

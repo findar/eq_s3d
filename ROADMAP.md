@@ -81,12 +81,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | — | [project-docs](docs/pillars/P-9-engineering/slices/S-project-docs/tasks.md) | P-9 | done 2026-11-28 |
 | 36 | [area follow-ups](docs/pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | P-7 | done 2026-11-29 |
 | 37 | [entrance follow-ups](docs/pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | P-7 | done 2026-11-29 |
-| 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | in flight |
+| 38 | [vertical travel](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | P-2 | waiting on the user's look |
 | 39 | [walk surface fixes](docs/pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | P-2 | waiting on the user's look |
 | 40 | [three Levels and the cross move](docs/pillars/P-7-engaging/slices/S-40-levels/tasks.md) | P-7 | done 2026-11-29 |
 | 41 | [web follow-ups](docs/pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | P-1 | done 2026-11-29 |
 | 42 | [entrance gap](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/tasks.md) | P-7 | waiting on the user's look |
-| 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | queued |
+| 43 | [feature tops](docs/pillars/P-5-look-and-feel/slices/S-43-feature-tops/tasks.md) | P-5 | waiting on the user's look |
 | 44 | [web polish](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | P-1 | waiting on the user's look |
 | 45 | [map labels and layers](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) | P-4 | waiting on the user's look |
 | 46 | [CLI and planner follow-ups](docs/pillars/P-1-web-app/slices/S-46-cli-planner/tasks.md) | P-1 | waiting on the user's look |
@@ -106,11 +106,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 60 | [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | P-7 | waiting on the user's look |
 | 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | waiting on the user's look |
 | 62 | [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | P-7 | waiting on the user's look |
-| 63 | [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | P-1 | in flight |
-| 64 | [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) | P-9 | in flight |
-| 65 | [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md) | P-5 | in flight |
-| 66 | [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | P-7 | in flight |
-| 67 | [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | P-4 | in flight |
+| 63 | [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | P-1 | waiting on the user's look |
+| 64 | [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) | P-9 | done 2026-12-01 |
+| 65 | [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md) | P-5 | done 2026-12-01 |
+| 66 | [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | P-7 | waiting on the user's look |
+| 67 | [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | P-4 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -124,6 +124,8 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-65 reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/archive.md) | A room view reroll's cut check 4.8-6.9 s to 0.5-0.6 s, the same verdict | `8a267e0` batch (2 commits) |
+| [S-64 test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/archive.md) | PFS entries read in place (20 MB `.eqg` 0.3-0.7 s, was up to 9.7 s); `test_versions` order-free; the outdoor no-size rule pinned | `8a267e0` batch (3 commits) |
 | [S-56 generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/archive.md) | Map writing 8.23 s to 2.88 s over four decor-off builds (wilderness 52% to 23% of generate), every TER reader on whole columns, outdoor dungeons' gate reuses the cut check's Prop verdict | `edd1093` (6 commits) |
 | [S-49 decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/archive.md) | The gate reuses the decor cut check's floor and Prop verdict (38 decor builds 218.8 s to 200.8 s, byte-identical); `decor_stage` settles rooms | `99be5ea` (4 commits) |
 | [S-52 terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/archive.md) | A parsed TER is read as whole arrays (the walk gate's terrain read 0.76 s to 0.006 s on a giant outdoor dungeon), ZG-Req-33 written, stale test comments fixed | `3d7152e` (5 commits) |
