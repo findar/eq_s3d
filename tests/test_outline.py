@@ -18,7 +18,7 @@ from tests.pbt_helpers import scaled
 from analyzer.traverse import AgentModel, build_walk_surface, check_outline
 from generators.geometry import _ensure_materials, build_mesh, room_doors
 from generators.outline import (COMPLEXES, EDGE_MAX, SHAPES, _blunt_spikes, _drop_final_fingers,
-                                _fans_sound, draw_outline)
+                                _fans_sound, _shave_fingers, draw_outline)
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -332,7 +332,8 @@ def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
 def test_no_finger_of_floor_no_body_fits_in(w, d, shape, seed, picks):
     """Step 39 task 2: a rough (Voronoi) Outline keeps no dead-end finger of floor under
     ``LINK_MIN`` wide, nor a wall corner sharper than ``SPIKE_ANGLE`` it could cut: one
-    more pass of either changes nothing. Cells at a rough room's scale (8 u)."""
+    more pass of either changes nothing. Step 79 task 1: nor a finger the shave could cut.
+    Cells at a rough room's scale (8 u)."""
     box = (-w / 2, -d / 2, w / 2, d / 2)
     doors = _doors(w, d, picks)
     o = draw_outline(box, doors, [], complex="voronoi", cell_size=8.0, fill=0.75,
@@ -341,3 +342,18 @@ def test_no_finger_of_floor_no_body_fits_in(w, d, shape, seed, picks):
     assert _drop_final_fingers(o.verts, o.cells, keep) == o.cells
     verts, cells = _blunt_spikes(o.verts, o.cells, keep)
     assert (verts, cells) == (o.verts, o.cells)
+    verts, cells = _shave_fingers(o.verts, o.cells, keep)
+    assert (verts, cells) == (o.verts, o.cells)
+
+
+@pytest.mark.parametrize("n, verticality, seed", [(30, "moderate", 142), (20, "dramatic", 175)])
+def test_no_zero_area_cell_adds_a_depth_band(n, verticality, seed):
+    """P-4-4 (step 78 task 2): ``_weld`` kept a thin piece whose tip lay within ``SNAP`` of its
+    own base, and taking the tip into the base left a Cell with no area, (a, c, b, c). The mesh
+    fanned it into two facing triangles, one at the ceiling read as floor: a depth band too
+    many. Those two dungeons had 4 bands on 3 Levels; the piece is dropped, as a cut's piece
+    with no area is."""
+    from tests.test_corridor_clearance import _bands, _bands_ok, _level_count, _plan_spec
+    spec = _plan_spec("dungeon", n, verticality, seed)
+    bands = _bands(spec)
+    assert _bands_ok(spec, bands), f"{len(bands)} depth bands, {_level_count(spec)} Levels"
