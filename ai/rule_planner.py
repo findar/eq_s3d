@@ -130,9 +130,9 @@ _TOPOLOGY_WORDS = {
 }
 # The rule set each topology grows with (the Rule set control, rules/topology/): warren grows
 # the most loops (cycle rank per room 0.23 against classic_eq's 0.13, warren.toml's header);
-# classic_eq is "a way through, side rooms, a few loops". No shipped set is linear: "" leaves
-# the Rule set unchosen (the theme's), so a linear word plans as before until one ships.
-_TOPOLOGY_SETS = {"looped": "warren", "branching": "classic_eq", "linear": ""}
+# classic_eq is "a way through, side rooms, a few loops"; linear (step 75) grows one way
+# through, its longest path at least 0.8 of the rooms, no loops (linear.toml's header).
+_TOPOLOGY_SETS = {"looped": "warren", "branching": "classic_eq", "linear": "linear"}
 
 # Rough room-count hints
 _MANY_WORDS = ["many", "lots", "numerous", "maze", "labyrinth", "sprawling", "warren"]
@@ -588,10 +588,13 @@ def match_rule_set(text: str) -> str:
     "classic eq"), else the set of the topology its words name (``_TOPOLOGY_SETS``), else ""
     (the theme's, as before). A name that is already a Purpose word ("warren") stays one: it
     chooses the Purpose, which grows with its own set (rules/topology/themes.toml), so "a
-    temple warren" plans as it always did. *text* is lower-cased."""
+    temple warren" plans as it always did. A name that is a topology word ("linear", step 75)
+    is read as that word, so looped still wins over it ("a linear maze" is warren's).
+    *text* is lower-cased."""
+    topology_words = {w for ws in _TOPOLOGY_WORDS.values() for w in ws}
     for name in available_rule_sets():
         spoken = {name, name.replace("_", " ")}
-        if spoken & _PURPOSE_WORDS:
+        if spoken & (_PURPOSE_WORDS | topology_words):
             continue
         if any(re.search(rf"\b{re.escape(w)}\b", text) for w in spoken):
             return name
