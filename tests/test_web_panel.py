@@ -195,6 +195,26 @@ def test_the_readout_names_the_rule_set(tmp_path, plan, sidecar, want):
     assert ["Rule set", want] in out
 
 
+def test_a_cave_warren_shows_its_rule_set(tmp_path):
+    """P-1-25 end to end: the rule planner's plan for "a cave warren" and the layout block its
+    build's sidecar carries (``layout_sidecar``, as builder.py writes it) give the readout a
+    Rule set row naming the set the warren grows by."""
+    from ai.expand import plan_to_spec
+    from ai.rule_planner import RulePlanner
+    from generators.builder import layout_sidecar
+
+    plan = RulePlanner().plan("a cave warren")
+    spec = plan_to_spec(plan, seed=5)
+    # "warren" is a Purpose word: the theme chooses it and grows by its own set
+    # (rules/topology/themes.toml), so the plan's own rule_set stays "".
+    assert (plan.layout, plan.dungeon_theme, plan.rule_set) == ("graph", "warren", "")
+    assert spec.layout["rule_set"] == "warren"
+    sidecar = {"layout": layout_sidecar(spec)}
+    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows("
+               f"{json.dumps(plan.to_dict())}, {json.dumps(sidecar)})));")
+    assert ["Rule set", "warren (from theme)"] in out
+
+
 @pytest.mark.parametrize("plan", [{"layout": "classic", "rule_set": ""},
                                   {"zone_type": "wilderness", "rule_set": ""}])
 def test_no_rule_set_row_where_no_graph_grew(tmp_path, plan):
