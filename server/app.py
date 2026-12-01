@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import mimetypes
 import re
 import subprocess
 import threading
@@ -2076,6 +2077,18 @@ def version():
 # Serve the built front-end (if present). During development the Vite dev
 # server runs separately on :5173; in production `vite build` fills web/dist.
 # ---------------------------------------------------------------------------
+
+def serve_scripts_as_javascript() -> None:
+    """Pin ``.js`` and ``.mjs`` to ``text/javascript`` in ``mimetypes``, which StaticFiles and
+    FileResponse ask for a file's Content-Type (P-1-29). On Windows ``mimetypes`` reads the
+    registry, and a machine whose ``HKCR\\.js`` says ``text/plain`` (this one does) has the
+    page's bundle served as text: the browser refuses a module script of that type, so none
+    of main.ts runs and the page never asks for ``/api/zone_types``."""
+    for ext in (".js", ".mjs"):
+        mimetypes.add_type("text/javascript", ext)
+
+
+serve_scripts_as_javascript()
 
 if WEB_DIST.exists():
     app.mount("/", StaticFiles(directory=str(WEB_DIST), html=True), name="web")

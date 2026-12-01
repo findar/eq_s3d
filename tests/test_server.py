@@ -1027,3 +1027,29 @@ def test_the_lists_name_districts_as_the_map_does(client):
     titles = sorted(t.text for p in root.iter(ns + "path") if p.get("class") == "district"
                     for t in p.iter(ns + "title"))
     assert labels == want and titles == want
+
+
+# --- the page's scripts are JavaScript (P-1-29) -------------------------------------------------
+
+def test_page_scripts_are_served_as_javascript(tmp_path):
+    """A registry that maps .js to text/plain (this machine's does) left the page's module bundle
+    refused by the browser, so it never fetched /api/zone_types. With that registry entry
+    simulated, the server's fix serves .js and .mjs as JavaScript again."""
+    import mimetypes
+
+    from fastapi import FastAPI
+    from fastapi.staticfiles import StaticFiles
+
+    (tmp_path / "index.js").write_text("export {};\n", encoding="utf-8")
+    (tmp_path / "chunk.mjs").write_text("export {};\n", encoding="utf-8")
+    page = FastAPI()
+    page.mount("/", StaticFiles(directory=str(tmp_path)), name="web")
+    web = TestClient(page)
+    try:
+        mimetypes.add_type("text/plain", ".js")          # what HKCR\.js says here
+        assert web.get("/index.js").headers["content-type"].startswith("text/plain")
+        app_mod.serve_scripts_as_javascript()
+        for name in ("index.js", "chunk.mjs"):
+            assert web.get(f"/{name}").headers["content-type"].startswith("text/javascript"), name
+    finally:
+        app_mod.serve_scripts_as_javascript()
