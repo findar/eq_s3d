@@ -339,6 +339,7 @@ MAP_LAYERS: Tuple[Tuple[str, str, bool], ...] = (
     ("districts", "Districts", True),
     ("races", "Races", True),
     ("links", "Links and drops", True),
+    ("stairs", "Stairs", True),
     ("mixed", "Mixed rooms", False),
     ("gates", "Gates and pacing", False),
     ("types", "Room types", False),
@@ -732,6 +733,10 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                     f'<text class="drop-height" x="{dx + 8:.1f}" y="{dy + 4:.1f}" fill="{_DROP_FILL}" '
                     f'font-size="10" font-family="sans-serif" font-weight="bold">{c.drop:.0f} u</text>')
 
+    # ---- Stairs (step 71): each labelled by its shape (the layered map only) ----
+    if layered:
+        lay["stairs"] += _stair_labels(spec, rooms_by_id, px, py)
+
     # ---- An outdoor dungeon's way in (step 35 task 12): an arrow through it, and its kind ----
     for way in ways_in:
         put("entrance", _way_in_mark(way, px, py))
@@ -806,6 +811,42 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
     parts.append("</svg>")
     return "".join(parts)
+
+
+#: How each stair shape (``builder.stair_shape``) reads on the map.
+STAIR_LABEL = {"straight": "stair", "switchback": "switchback", "spiral": "spiral",
+               "water_column": "water column"}
+_STAIR_FILL = "#ffe082"
+
+
+def _stair_labels(spec: ZoneSpec, rooms_by_id, px, py) -> List[str]:
+    """A label on each stair naming its shape (``builder.stair_shape``, as the Sidecar's
+    connector record has it), at its stairwell's centre (a Switchback, spiral or water
+    column), else its carry leg's middle (a straight stair), else the corridor's."""
+    from .builder import stair_shape
+    from .geometry import stair_layout
+    out = []
+    for c in spec.corridors:
+        shape = stair_shape(c, rooms_by_id)
+        if shape is None:
+            continue
+        name, _risers, flights, landings = shape
+        lay = stair_layout(c, rooms_by_id) if c.steps < 0 else None
+        if lay is not None and lay.stairwell is not None and name != "straight":
+            x0, y0, x1, y1 = lay.stairwell
+            x, y = (x0 + x1) / 2, (y0 + y1) / 2
+        elif lay is not None:
+            x, y = (lay.start[0] + lay.end[0]) / 2, (lay.start[1] + lay.end[1]) / 2
+        else:
+            x, y = (c.from_x + c.to_x) / 2, (c.from_y + c.to_y) / 2
+        text = STAIR_LABEL[name]
+        how = "swum" if name == "water_column" else f"{flights} flights, {landings} landings"
+        out.append(
+            f'<text class="stair" data-kind="{name}" data-corridor="{_esc(c.id)}" '
+            f'x="{px(x):.1f}" y="{py(y) + 3:.1f}" fill="{_STAIR_FILL}" font-size="9" '
+            f'font-family="sans-serif" text-anchor="middle">{_esc(text)}'
+            f'<title>{_esc(text)}: {how} ({_esc(c.id)})</title></text>')
+    return out
 
 
 _WAY_IN = "#7cfc9a"
