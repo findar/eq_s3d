@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Connector records
+- [x] 1. Connector records
   - Card: [cards/01-records.md](cards/01-records.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/builder.py (the connector record only), generators/mapview.py (the stair label only), their tests

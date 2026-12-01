@@ -17,14 +17,16 @@ post-pass that writes the outline and the EQ map files).
 from __future__ import annotations
 
 import json
+import xml.etree.ElementTree as ET
 
 import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.builder import _union_area, layout_sidecar, stacked_share
+from generators.builder import STAIR_SHAPES, _union_area, layout_sidecar, stacked_share
 from generators.eqmap import map_to_world, parse_map_layer
-from generators.geometry import AUTO_STAIRS
+from generators.geometry import AUTO_STAIRS, stair_layout
+from generators.mapview import render_map_svg
 from generators.layout import LayoutGenerator
 from generators.layout_engine import GraphEngine
 from generators.pipeline import generate_validated
@@ -32,6 +34,8 @@ from generators.topology.ruleset import load_rule_set
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 from tests.test_topology_levels import VERT
+
+_SVG = "{http://www.w3.org/2000/svg}"
 
 # (rooms, seed): two Levels and three Levels on the shipped code.
 STACKED = [(8, 1), (12, 4)]
@@ -76,15 +80,23 @@ def test_stacked_sidecar_records_levels_connectors_and_share(stacked_build):
     for c in spec.corridors:
         rec = lay["connectors"][c.id]
         extra = {"over"} if c.bridge else set()
-        assert set(rec) == {"kind", "rise", "risers", "switchback"} | extra
+        assert set(rec) == {"kind", "rise", "stair", "risers", "flights", "landings",
+                            "switchback"} | extra
         assert rec["rise"] == pytest.approx(abs(c.to_z - c.from_z), abs=0.01)
         if levels[c.from_room] != levels[c.to_room]:
             # Every edge across Levels is a planned stair (task 5).
             assert c.steps == AUTO_STAIRS and rec["kind"] == "stair"
-            assert rec["risers"] >= rec["rise"] / 2.0 - 1e-6     # Riser_Cap 2 u
+            assert rec["stair"] in STAIR_SHAPES
+            assert rec["switchback"] is (rec["stair"] == "switchback")
+            if rec["stair"] == "water_column":           # swum: nothing to climb
+                assert (rec["risers"], rec["flights"], rec["landings"]) == (0, 0, 0)
+            else:
+                assert rec["risers"] >= rec["rise"] / 2.0 - 1e-6     # Riser_Cap 2 u
+                assert rec["flights"] >= 1 and rec["landings"] == rec["flights"] - 1
         else:
             kinds = ("bridge",) if c.bridge else ("ramp", "flat")
             assert rec["kind"] in kinds and rec["risers"] == 0
+            assert rec["stair"] is None and rec["flights"] == rec["landings"] == 0
             assert rec["switchback"] is False
     assert any(r["switchback"] for r in lay["connectors"].values())
     assert 0.0 < lay["stacked_share"] < 1.0
@@ -120,7 +132,47 @@ def test_stacked_share_method():
     spec.corridors = [CorridorSpec("c", 0, 0, 1, 0, from_z=0, to_z=150,
                                    steps=10, from_room="low", to_room="high")]
     rec = layout_sidecar(spec)["connectors"]["c"]
-    assert rec == {"kind": "stair", "rise": 150.0, "risers": 10, "switchback": False}
+    assert rec == {"kind": "stair", "rise": 150.0, "stair": "straight", "risers": 10,
+                   "flights": 1, "landings": 0, "switchback": False}
+
+
+def _stair_labels(spec):
+    """The map's stair labels (the layered map): corridor id -> data-kind."""
+    root = ET.fromstring(render_map_svg(spec, outline_missing=True))
+    return {t.get("data-corridor"): t.get("data-kind") for t in root.iter(_SVG + "text")
+            if t.get("class") == "stair"}
+
+
+def test_spiral_and_water_column_read_as_such():
+    """S-71-Req-1: a spiral and a water column are recorded and labelled by their shape,
+    not as a Switchback (P-2-22); a Switchback's flights and landings are its plan's."""
+    from tests.test_stair_geometry import SPIRALS
+    spiral = SPIRALS[0]
+    (cor,) = [c for c in spiral.corridors if c.steps == AUTO_STAIRS]
+    cid, lay = cor.id, stair_layout(cor, {r.id: r for r in spiral.rooms})
+    spiral = ZoneSpec.from_dict(spiral.to_dict())        # SPIRALS is shared: a copy
+    spiral.layout = {"engine": "graph"}
+    rec = layout_sidecar(spiral)["connectors"][cid]
+    assert (rec["stair"], rec["switchback"]) == ("spiral", False)
+    assert (rec["flights"], rec["landings"], rec["risers"]) == (3, 2, lay.plan.risers)
+    assert _stair_labels(spiral)[cid] == "spiral"
+
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                   "verticality": "moderate", "dungeon_race": ""}, [])
+    plan.name = "s71"
+    spec = plan_to_spec(plan, seed=13, warnings=[])        # one water column, two Switchbacks
+    rooms = {r.id: r for r in spec.rooms}
+    recs = layout_sidecar(spec)["connectors"]
+    labels = _stair_labels(spec)
+    shafts = [c for c in spec.corridors if c.shaft]
+    assert shafts and all(recs[c.id]["stair"] == "water_column" for c in shafts)
+    assert all(not recs[c.id]["switchback"] and labels[c.id] == "water_column" for c in shafts)
+    switchbacks = [c for c in spec.corridors if recs[c.id]["stair"] == "switchback"]
+    assert switchbacks
+    for c in switchbacks:
+        p = stair_layout(c, rooms).plan
+        assert recs[c.id]["switchback"] and labels[c.id] == "switchback"
+        assert (recs[c.id]["flights"], recs[c.id]["landings"]) == (p.flights, p.flights - 1)
 
 
 def test_outdoor_dungeon_accepts_verticality():
