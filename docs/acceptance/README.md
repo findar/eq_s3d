@@ -62,6 +62,7 @@ The slice files keep their text as written.
 | [Step 54: District purposes](S-54-district-purpose.md) | [step 54](../pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 55: Door models](S-55-door-models.md) | [step 55](../pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 | [Step 57: Room tools](S-57-room-tools.md) | [step 57](../pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md), [P-7](../pillars/P-7-engaging/PLAN.md), [P-9](../pillars/P-9-engineering/PLAN.md) |
+| [Step 62: District looks](S-62-district-looks.md) | [step 62](../pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
