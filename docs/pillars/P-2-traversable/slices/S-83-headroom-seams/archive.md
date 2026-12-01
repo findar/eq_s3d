@@ -8,5 +8,22 @@
 ## Decisions
 
 1. **Headroom and seams is step 83** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+2. **Headroom reads overhead as the Transition check does** (task 1): a standable face drops out when a solid face
+   wound down covers its centroid more than `HEAD_LID` (1 u, a solid's lid resting on the floor, left to the Feature
+   checks) and less than the player's height less `HEAD_TOL` (0.01 u, float32 heights) above it. The connector walk
+   takes floor by slope alone, since it judges a flight's headroom itself.
+3. **A seam joins two floors only if one way across is clear of walls** (task 2): from the middle of where the faces
+   touch, a walk 0.5 u into each floor toward its centroid, 3.5 u up (just over a step), each way; a solid face
+   steeper than 45 deg it crosses, its edges included, blocks it. Both ways blocked is a wall between them.
+4. **Owns widened** (tasks 1 and 2): `tests/test_properties_core.py` (M1-P4 hides low-headroom floors from the frozen
+   reference and leaves the walls out of the live seam rule it compares), `tests/test_drops.py` (the alongside drop
+   now walks one way) and `tests/strategies.py` (`slab_worlds` puts no wall on a side another slab meets, since such a
+   wall now cuts the walk its oracles assume).
 
 ## Follow-ups
+
+- The layout still keeps a drop corridor's low legs `DROP_SEAM_GAP` (4 u) off the lower room (step 31 decision 14,
+  `generators/layout.py` `_drop_seams_clear`), a work-round for the seam rule's missing wall test; the gate no longer
+  needs it (`test_drops.py` alongside case now walks one way). Retire it in a layout step.
+- Headroom is judged at a floor face's centroid: a big floor triangle partly under a low ceiling stands or not by its
+  centroid. No build in the 120-build sweep has a floor under a low ceiling at all.
