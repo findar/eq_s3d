@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The grade cap
+- [x] 1. The grade cap
   - Card: [cards/01-grade.md](cards/01-grade.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (elevation only), its tests
