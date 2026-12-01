@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 83 task 2 also edits `analyzer/traverse.py`: run them in order.
 
 ## Result
-✔ b146f3bf, 28760753, e6bea6db · quick ✔ 3910 passed; gate and full: lead batch
+✔ b146f3bf, 28760753, e6bea6db · quick ✔ 3910 passed; gate and full: lead batch; full ✔ 5666 passed (lead batch `6755bb7b`)

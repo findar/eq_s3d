@@ -7,8 +7,9 @@ How walkability is made and proven now. Checked against the code at master `c3d9
 ## The agent
 
 [`analyzer/traverse.py`](../../../analyzer/traverse.py) `AgentModel`: 1 u ≈ 1 foot, a player about 6 u tall, Z up. A triangle is
-standable when its slope is under 40°. Two standable triangles connect when they truly touch
-(shared geometry or touching footprints) at matching floor height, within the 3 u step-up. EQ
+standable when its slope is under 40° and a player's height is clear above it. Two standable triangles connect when they truly touch
+(shared geometry or touching footprints) at matching floor height, within the 3 u step-up, and a seam joins two
+floors only when no wall stands between them ([step 83](slices/S-83-headroom-seams/tasks.md)). EQ
 collision is per triangle ([lessons-learned](../../LESSONS.md#file-formats)), so a walk over the mesh is faithful to the client.
 
 ## What the gate checks
@@ -85,8 +86,6 @@ Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.m
 
 ## Known gaps in the model
 
-- No general headroom check over a standable face (only Transitions and Enterable openings).
-- The seam rule joins floors within 2 u in XY and 3 u in Z with no wall test.
 - A solid Feature's hollow can read as floor (decor works round it).
 
 See this pillar's [`OPEN.md`](OPEN.md): [P-2-1](OPEN.md#p-2-1), [P-2-2](OPEN.md#p-2-2), [P-2-3](OPEN.md#p-2-3), [P-2-13](OPEN.md#p-2-13).

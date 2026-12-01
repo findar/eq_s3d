@@ -42,6 +42,8 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-31"></a>P-1-31 | `web/src/scene.ts` still widens the sidecar locally for `edit.tint`; `ZoneSidecar` could name the `edit` block | [step 70 archive](slices/S-70-page-followups/archive.md#follow-ups) | open | code: [`web/src/scene.ts`](../../../web/src/scene.ts) |
 | <a id="p-1-32"></a>P-1-32 | After Generate the button may keep focus, so W does nothing until the view is clicked; the page could blur Generate when a build loads | [step 70 archive](slices/S-70-page-followups/archive.md#follow-ups) | open | code: [`web/src/controls.ts`](../../../web/src/controls.ts) |
 | <a id="p-1-33"></a>P-1-33 | The prompt planner's topology words still pick a rule set (step 58), not the new `topology` field (step 73) | [step 73 archive](../P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
+| <a id="p-1-34"></a>P-1-34 | The plan readout (`web/src/panel.ts`) doesn't show the plan's `topology` (step 73); the page shows it only on the Map and in the sidecar's `layout.topology` | [step 82 archive](slices/S-82-page-words/archive.md#follow-ups) | open | code: [`web/src/panel.ts`](../../../web/src/panel.ts) |
+| <a id="p-1-35"></a>P-1-35 | The LLM planner (`ai/llm_planner.py`) sets neither `topology` nor `rule_set`, so with a key set the topology words do nothing | [step 82 archive](slices/S-82-page-words/archive.md#follow-ups) | open | code: [`ai/llm_planner.py`](../../../ai/llm_planner.py) |
 
 ## Fixed (dropped from the list)
 

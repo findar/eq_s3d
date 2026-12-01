@@ -9,7 +9,7 @@ Checked against the code at master `c3d9b99` (2026-11-27, the commit that opened
 pipeline run, or anything 10 s or more at the timed worker count) and `gate` (a sweep of many
 builds through the gate). Hypothesis profiles in [`tests/conftest.py`](../../../tests/conftest.py): default (derandomised),
 `quick` (25 examples), `thorough` (5 times the default). A sweep is one test per case, so no single test runs
-much past 25 s ([step 81](slices/S-81-split-sweeps/tasks.md)).
+much past 25 s ([steps 81](slices/S-81-split-sweeps/tasks.md) and [88](slices/S-88-speed-tidy/tasks.md)).
 
 | Tier | Command | When | Size (measured in [step 28](slices/S-28-test-speed/tasks.md)) |
 |---|---|---|---|

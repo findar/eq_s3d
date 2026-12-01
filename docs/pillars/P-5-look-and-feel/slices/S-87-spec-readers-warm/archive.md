@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `mapgeom.extract_outline`, `bowl.check_bowl` and `build._reached_faces` build their walk surface with the spec; 440 files over 40 builds byte-identical | `da09bb3c` |
+| 2 | Opening a room view draws first, then warms the floor: first open 2.5-2.9 s to 2.1-2.4 s | `80ae2255` |
 
 ## Decisions
 

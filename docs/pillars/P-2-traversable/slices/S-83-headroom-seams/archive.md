@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A floor is standable only with a player's height (6 u) clear above it; stairs and bridges find floor by slope and check headroom themselves; a face drops only when its centre and corners are all under a low ceiling | `b146f3bf`, `28760753`, `e6bea6db` |
+| 2 | Two floors join across a seam only when no wall stands between them (a short walk over the seam each way); 120 of 120 builds pass before and after | `47b0bebc`, `9008f11e` |
 
 ## Decisions
 

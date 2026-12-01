@@ -86,8 +86,8 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
 - **Room view** ([`generators/decor/room_view.py`](../../../generators/decor/room_view.py), `/api/room_decor`, [`web/src/roomview.ts`](../../../web/src/roomview.ts)): re-decorates one
   saved room with the rule files read fresh, same seed derivation as the build. A reroll runs the build's
   floor-cut check on the room's new Props against the floor the build kept, about half a second
-  ([steps 59](slices/S-59-room-view/tasks.md) and [65](slices/S-65-reroll-speed/tasks.md)). Opening the view warms that
-  floor in the background, so the first reroll finds it ready ([step 69](slices/S-69-first-reroll/tasks.md)).
+  ([steps 59](slices/S-59-room-view/tasks.md) and [65](slices/S-65-reroll-speed/tasks.md)). Opening the view draws the room, then warms that
+  floor in the background, so a later reroll finds it ready ([steps 69](slices/S-69-first-reroll/tasks.md) and [87](slices/S-87-spec-readers-warm/tasks.md)).
 
 ## Wilderness and trees
 

@@ -6,8 +6,6 @@ IDs are `P-2-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-2-1"></a>P-2-1 | No ceiling-clearance check over an ordinary standable face (only Transitions and Enterable openings check head height) | [umbrella Known Limitation 10](../../umbrella/design.md#known-limitations-as-built-findings-with-the-milestone-that-resolves-them) | open | code: [`analyzer/traverse.py`](../../../analyzer/traverse.py) |
-| <a id="p-2-2"></a>P-2-2 | The gate's seam rule joins floors within 2 u in XY and 3 u in Z with no wall test; geometry hugging a room's outside wall can read as joined through it | [step 31 archive](../P-7-engaging/slices/S-31-district-races/archive.md) | open | record |
 | <a id="p-2-3"></a>P-2-3 | The gate reads a solid Feature's hollow as floor; decor refuses the Prop that would move the core there, the gate should skip samples inside a solid Feature's plan | [step 29 archive](../P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) | open | record |
 | <a id="p-2-4"></a>P-2-4 | Three gate failures left over (footprint cuts), each written as Purpose, layout, verticality, room count and seed: warren classic flat 23 s490919952 (decor alley), warren classic flat 26 s1205085953 (Prop-to-wall gap), cave classic moderate 8 s1728424002 (door jamb missing from decor's room data) | steps [23](../P-5-look-and-feel/slices/S-23-winding-tunnels/archive.md), [26](../P-5-look-and-feel/slices/S-26-winding-control/archive.md) archives | open | record |
 | <a id="p-2-5"></a>P-2-5 | Moved to [P-5-38](../P-5-look-and-feel/OPEN.md#p-5-38): a decor floor cut is decor generation's problem, not cave generation's (the user, 2026-11-27: "decor cutting into floor is a decor generation problem, not a cave generation one so it's work that needs to be done when we refine the decor generation steps in teh future") | — | moved | — |
@@ -28,11 +26,15 @@ IDs are `P-2-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-2-24"></a>P-2-24 | The map's "Stairs" layer has no legend row, and its labels are not looked at in the browser viewer | [step 71 archive](slices/S-71-stair-records/archive.md#follow-ups) | open | code: [`generators/mapview.py`](../../../generators/mapview.py) |
 | <a id="p-2-25"></a>P-2-25 | The in-client EQ map files (`eqmap`) carry no stair labels | [step 71 archive](slices/S-71-stair-records/archive.md#follow-ups) | open | record |
 | <a id="p-2-26"></a>P-2-26 | The layout record says `jitter` but not `bearing`, so the grade cap's oracle (`run_for`) re-derives bearing doors from the engine's rule; recording `bearing` in the Sidecar would end the guess (moves every cave's `.zone.json`) | [step 74 archive](slices/S-74-grade-cap/archive.md#follow-ups) | open | code: [`tests/pbt_helpers.py`](../../../tests/pbt_helpers.py) |
+| <a id="p-2-27"></a>P-2-27 | The layout's 4 u gap keeping a drop corridor's low legs off the lower room (`_drop_seams_clear`) was a workaround for the missing seam wall test (step 83); the gate no longer needs it | [step 83 archive](slices/S-83-headroom-seams/archive.md#follow-ups) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
+| <a id="p-2-28"></a>P-2-28 | Headroom is judged at each floor face's centre, so a large floor triangle partly under a low ceiling counts by its centre (none of 120 builds has one) | [step 83 archive](slices/S-83-headroom-seams/archive.md#follow-ups) | open | code: [`analyzer/traverse.py`](../../../analyzer/traverse.py) |
 
 ## Fixed (dropped from the list)
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-2-2"></a>P-2-2: The gate's seam rule joins floors within 2 u in XY and 3 u in Z with no wall test; geometry hugging a room's outside wall can read as joined through it | `47b0bebc` ([step 83](slices/S-83-headroom-seams/tasks.md) task 2: no seam joins through a wall) |
+| <a id="p-2-1"></a>P-2-1: No ceiling-clearance check over an ordinary standable face (only Transitions and Enterable openings check head height) | `b146f3bf` ([step 83](slices/S-83-headroom-seams/tasks.md) task 1: headroom over every standable face) |
 | <a id="p-2-13"></a>P-2-13: `corridor_conflicts` measures a corridor's straight route, not its winding path | `b4e3ca90` ([step 74](slices/S-74-grade-cap/tasks.md) task 2: conflicts read the built path) |
 | <a id="p-2-20"></a>P-2-20: `test_elevation_grade_cap` under the thorough profile: seed 3, 2 rooms, dramatic, cave gives a corridor climb of 40.12 against a cap of 36.69, the same on master (found by step 58) | `2cbdc660` ([step 74](slices/S-74-grade-cap/tasks.md) task 1: the oracle's doors, not the layout; 0 of 1440 over) |
 | <a id="p-2-22"></a>P-2-22: The Sidecar's connector record and the map read a spiral or a water column as a `switchback` stair | `0538cedc` ([step 71](slices/S-71-stair-records/tasks.md) task 1: spirals and water columns named as such) |

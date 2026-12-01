@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The finger shave 69.7 to 15.5 ms a room: a rough room draws in 50.9 ms (105.1 on master, 35.4 before step 79), outlines identical on 578 rooms | `dbdeb9ee` |
+| 2 | `stair_survey` reads regions through `site_survey.regions_of` (identical over 47 zones); the stacked-corridor test split per build (longest 3.9 s); the bridge count stops at 12 (13.4 s) | `7207df6e` |
 
 ## Decisions
 

@@ -128,13 +128,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 79 | [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | P-2 | waiting on the user's look |
 | 80 | [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | P-6 | waiting on the user's look |
 | 81 | [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md) | P-9 | done 2026-12-01 |
-| 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | in flight |
-| 83 | [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md) | P-2 | in flight |
-| 84 | [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | P-3 | in flight |
-| 85 | [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) | P-6 | in flight |
-| 86 | [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) | P-7 | in flight |
-| 87 | [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md) | P-5 | in flight |
-| 88 | [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md) | P-9 | in flight |
+| 82 | [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | P-1 | waiting on the user's look |
+| 83 | [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md) | P-2 | done 2026-12-01 |
+| 84 | [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | P-3 | waiting on the user's look |
+| 85 | [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) | P-6 | waiting on the user's look |
+| 86 | [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) | P-7 | waiting on the user's look |
+| 87 | [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md) | P-5 | done 2026-12-01 |
+| 88 | [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md) | P-9 | done 2026-12-01 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -148,6 +148,9 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-88 speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/archive.md) | Rough rooms draw in 51 ms (105 after step 79, 35 before); one region reader; two slow tests split | `6755bb7b` batch (3 commits) |
+| [S-87 spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/archive.md) | Generator readers take the spec; the room view's first open back to about 2.2 s | `6755bb7b` batch (3 commits) |
+| [S-83 headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/archive.md) | The gate checks headroom over every standable face and joins no seam through a wall; 120 of 120 and 160 temple and stacked verdicts unchanged | `6755bb7b` batch (7 commits) |
 | [S-81 split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/archive.md) | The longest test 184.6 s to 24.2 s; `site_survey` finds stock dungeons' water and zone lines | `c4e06901` batch (3 commits) |
 | [S-76 decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/archive.md) | Survey readers of generated zones take the spec; `decor_stage`'s drops checked against the build | `c4e06901` batch (3 commits) |
 | [S-75 rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/archive.md) | A linear rule set the linear prompt words pick; the placement crash and `draw-sites` found already fixed | `c4e06901` batch (2 commits) |

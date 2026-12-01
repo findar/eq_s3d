@@ -1,6 +1,6 @@
 # Requirements — S-83 Headroom and seams (roadmap step 83)
 
-> **STATUS: roadmap step 83, ready.** Drafted 2026-11-30 at master `f0ba7f7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 83, done 2026-12-01.** Drafted 2026-11-30 at master `f0ba7f7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

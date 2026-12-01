@@ -83,6 +83,8 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-60"></a>P-7-60 | `APPROACH_CLEAR` is sized from the default Mouth; a giant's or dragon's wider Apron may reach past it (not measured) | [step 72 archive](slices/S-72-outdoor-sizes/archive.md#follow-ups) | open | code: [`generators/outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py) |
 | <a id="p-7-61"></a>P-7-61 | `docs/TOPOLOGY_RULES.md` ("Files") and `rules/topology/README.md` don't list `linear.toml` (step 75) | [step 75 archive](slices/S-75-rule-gaps/archive.md#follow-ups) | open | record |
 | <a id="p-7-62"></a>P-7-62 | No linear build (step 75's `linear.toml`) has been looked at in 3D; a 30-room line's layout may snake or fold | [step 75 archive](slices/S-75-rule-gaps/archive.md#follow-ups) | open | record |
+| <a id="p-7-63"></a>P-7-63 | The approach band runs out to the Spawn, past where the Apron can end; a band that stopped at the Apron's reach would move fewer Site points | [step 86 archive](slices/S-86-outdoor-followups/archive.md#follow-ups) | open | code: [`generators/sites/points.py`](../../../generators/sites/points.py) |
+| <a id="p-7-64"></a>P-7-64 | `APPROACH_CLEAR` (228 u) is the widest Apron reach seen on seeds 1-39; a later seed could go further | [step 86 archive](slices/S-86-outdoor-followups/archive.md#follow-ups) | open | code: [`generators/sites/points.py`](../../../generators/sites/points.py) |
 
 ## Fixed (dropped from the list)
 
