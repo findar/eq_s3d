@@ -124,10 +124,11 @@ def test_add_room_with_no_anchor_draws_one_and_takes_a_purpose(docs):
     _sound(res.doc)
 
 
-def test_add_room_is_refused_on_an_outdoor_dungeon():
-    res = apply_edits({"zone_type": "outdoor_dungeon", "rooms": [{"id": "room_0"}]},
+def test_add_room_is_refused_on_a_wilderness():
+    # An outdoor dungeon takes it since step 93 (tests/test_edits_outdoor.py).
+    res = apply_edits({"zone_type": "wilderness", "rooms": [{"id": "room_0"}]},
                       [{"op": "add_room"}], 7, 1)
-    assert res.how is None and "can't be added or taken out" in res.rejected[0]["reason"]
+    assert res.how is None and "a wilderness has no rooms" in res.rejected[0]["reason"]
 
 
 # ---------------------------------------------------------------------------

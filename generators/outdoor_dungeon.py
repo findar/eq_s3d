@@ -440,7 +440,7 @@ def tunnel_wall(resolution: float) -> float:
 def layout_in_envelope(name: str, seed: Optional[int], envelope: Envelope,
                        room_count: int = DEFAULT_ROOMS, scale: float = 1.0,
                        engine=None, facing: int = 0, entrance_side: float = 0.0,
-                       hall_length: float = 1.0,
+                       hall_length: float = 1.0, topology: str = "",
                        **kwargs) -> Tuple[ZoneSpec, List[str]]:
     """A box-dungeon layout inside ``envelope``.
 
@@ -457,9 +457,12 @@ def layout_in_envelope(name: str, seed: Optional[int], envelope: Envelope,
     room keeps ``entrance_side`` on both sides (the layout sees to it).
     ``hall_length`` (a plan's Hall length, step 30) spaces the rooms wider
     after the fit to the hill (``layout.hall_gap_scale``); 1 is as before.
+    ``topology`` is the plan's (step 93, as a dungeon's: ``LayoutGenerator.topology``);
+    "" leaves the engine's graph as drawn.
     Returns the layout and the generator's warnings (``rooms_reduced`` when
     rooms were dropped)."""
     gen = LayoutGenerator("dungeon", seed=seed, engine=engine, hall_length=hall_length)
+    gen.topology = topology
     lo, hi = semantics.ROOM_SIDE_BAND
     gen.size_shift = math.log(scale) / math.log(hi / lo)
     gen.entrance_side = entrance_side

@@ -97,12 +97,13 @@ def test_a_topology_edit_that_changes_nothing_is_rejected(plan, op, why):
     assert res.how is None and why in res.rejected[0]["reason"]
 
 
-def test_fewer_loops_on_a_zone_with_none_and_an_outdoor_dungeon_are_rejected():
+def test_fewer_loops_on_a_zone_with_none_and_a_wilderness_are_rejected():
     res = apply_edits(_spec(loops=False), [{"op": "set_topology", "delta": -1}], 1, 1, {})
     assert "no loops to take away" in res.rejected[0]["reason"]
-    res = apply_edits(_spec("outdoor_dungeon"), [{"op": "set_topology", "shape": "looped"}],
+    # An outdoor dungeon takes it since step 93 (tests/test_edits_outdoor.py).
+    res = apply_edits(_spec("wilderness"), [{"op": "set_topology", "shape": "looped"}],
                       1, 1, {})
-    assert "an outdoor dungeon's rooms can't be joined another way yet" in res.rejected[0]["reason"]
+    assert "a wilderness has no rooms to join another way" in res.rejected[0]["reason"]
 
 
 @pytest.mark.parametrize("plan, op, shape", [
