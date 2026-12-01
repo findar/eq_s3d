@@ -21,6 +21,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 48 to 51**, each in its own session, opened 2026-11-30 from unblocked open items: [names and labels](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md), [decor check cost](docs/pillars/P-9-engineering/slices/S-49-decor-cost/tasks.md), [edit follow-ups](docs/pillars/P-6-iterative-feedback/slices/S-50-edit-followups/tasks.md), [water in the preview](docs/pillars/P-5-look-and-feel/slices/S-51-preview-water/tasks.md).
 - **Steps 52 to 55**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md), [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md).
 - **Steps 56 to 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
+- **Steps 59 to 62**, each in its own session, opened 2026-11-30: [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md), [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md), [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md), [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md).
 
 ## Next
 
@@ -100,6 +101,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 56 | [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) | P-9 | in flight |
 | 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | waiting on the user's look |
 | 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | in flight |
+| 59 | [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | P-5 | in flight |
+| 60 | [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | P-7 | in flight |
+| 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | in flight |
+| 62 | [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | P-7 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

@@ -74,6 +74,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 42 | [`S-42-entrance-gap`](slices/S-42-entrance-gap/tasks.md) | in progress | — | Stock's entrance gap measured; the area keeps it and the Spawn stands across the approach ([P-7-48](OPEN.md#p-7-48)) |
 | 53 | [`S-53-sites`](slices/S-53-sites/tasks.md) | in flight | — | The altar stone placed, farmsteads keep the barn, Dense gathers more ([P-7-31](OPEN.md#p-7-31), [P-7-32](OPEN.md#p-7-32), [P-7-33](OPEN.md#p-7-33)) |
 | 54 | [`S-54-district-purpose`](slices/S-54-district-purpose/tasks.md) | in flight | — | `ruined` Districts; the sidecar's District field ([P-7-12](OPEN.md#p-7-12), [P-7-14](OPEN.md#p-7-14)) |
+| 60 | [`S-60-site-weights`](slices/S-60-site-weights/tasks.md) | in flight | — | Site kinds in stock's shares; big recipes fit outdoors ([P-7-29](OPEN.md#p-7-29), [P-7-30](OPEN.md#p-7-30)) |
+| 62 | [`S-62-district-looks`](slices/S-62-district-looks/tasks.md) | in flight | — | Light differs across a Threshold; each cave District's grotto boss ([P-7-11](OPEN.md#p-7-11), [P-7-13](OPEN.md#p-7-13)) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
