@@ -19,3 +19,4 @@ regions. Each lands in history, undoes and redoes. `set_topology` stays "not yet
 - Step 50's rebuild keeps edits ([step 50](../../S-50-edit-followups/tasks.md)); a new op must survive a `rooms_seed` rebuild.
 
 ## Result
+✔ a03c28e, 46bf990 · quick ✔ 3509, gate ✔ 750; full: lead batch
