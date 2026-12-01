@@ -228,7 +228,7 @@ def test_outdoor_dungeons_fit_farmsteads_as_often_as_a_wilderness_their_size():
     """S-60-Req-2 over seeds 1-39: an outdoor dungeon offers a point a farmstead fits on as
     many seeds as a wilderness of its size does, within the two-share band
     (``site_survey.share_band``, one comparison: z 1.96). Step 13 found 1 of 39, master before
-    step 60 28 against 34; the points' starts now offer each recipe's
+    step 60 28 against 34; the first starts now offer each recipe's
     ground, the biggest first, so every World's first point fits a farmstead (each seed here
     has the room). That pins the cause: the band alone holds master's 28 against its own
     wilderness's 34. A seed can still lose its point to the rooms' Kept_Clear, which the World

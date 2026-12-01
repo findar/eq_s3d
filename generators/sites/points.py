@@ -18,7 +18,9 @@ trees' never move. In five steps:
    centre is not within ``spacing`` (less half the quad's diagonal) of another Group's point,
    then a uniform spot in it; a quad whose spot fails is not tried again (points only add
    constraints), so the search ends only when no such quad is left (step 35 task 11: 192
-   random tries over the whole zone missed the last gaps). Each further point a ``within``
+   random tries over the whole zone missed the last gaps). Off the hill, the first starts take
+   one recipe need each, the biggest first: a uniform quad among the open ones where that
+   need fits, while one is (step 60 task 2). Each further point a ``within``
    distance from a point of its Group, no nearer than ``within``'s low to any of them. Every
    point's smallest-outer disc keeps ``CLEAR_WIDTH`` from every other's. A further point not
    placed in ``TRIES`` tries ends its Group.
@@ -303,17 +305,17 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
                     open_ &= ~near
             seen = len(px)
             size = rng.choices(sizes, weights=shares)[0]
-            # The start stands where a recipe's ground fits while such a quad is open (step 60
-            # task 2): off the hill, each recipe's need once, the biggest first, then a need
-            # drawn uniformly (never the kinds' weights: the points read no Sites control or
-            # Inhabitant, Req 2.1). So every World offers each recipe a point where its ground
-            # allows one, and offers the big ones as often as the small: a hill's flank leaves
-            # little ground a farmstead fits, and starts drawn over all the ground seldom fit
-            # one. A spot that fits only a smaller recipe leaves its quad open for the
-            # fallback, a start over every open quad as before.
-            need = first.pop(0) if not on_hill and first else needs[rng.randrange(len(needs))]
+            # Off the hill, the first starts stand where each recipe's ground fits, one need
+            # (slope, radius + margin) each, the biggest first, while such a quad is open (step
+            # 60 task 2); then a start over every open quad, as before. So every World offers
+            # each recipe a point where its ground allows one: a hill's flank leaves little
+            # ground a farmstead fits, and starts drawn over all the ground seldom fit one. A
+            # spot that fits only a smaller recipe leaves its quad open for the fallback, a
+            # start over every open quad. (Drawing a need for every later start as well put
+            # Sites further apart: Normal's R pooled 0.88 -> 0.97, over the plains target.)
+            need = first.pop(0) if not on_hill and first else None
             start = None
-            for want in (need, None):
+            for want in ((need, None) if need else (None,)):
                 left = np.flatnonzero(open_ & need_at[want] if want else open_)
                 n_left = len(left)
                 while n_left:
