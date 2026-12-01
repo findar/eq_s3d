@@ -69,7 +69,7 @@ from core.ter import FLAG_PASSABLE, TerFile
 from scipy.ndimage import binary_dilation, binary_erosion, label
 
 from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, bridge_layout,
-                                 drop_end, is_auto_stair, stair_layout)
+                                 drop_end, feature_top_faces, is_auto_stair, stair_layout)
 from generators.routing import Rect, corridor_route, route_footprint
 from generators.semantics import body_height, corridor_race
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -831,7 +831,8 @@ def _ter_arrays(ter: TerFile) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
-                       floors_up: bool = True) -> WalkSurface:
+                       floors_up: bool = True,
+                       spec: Optional[ZoneSpec] = None) -> WalkSurface:
     """
     Classify standable triangles and build walkable adjacency between them.
 
@@ -859,6 +860,11 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     plane) are never standable when ``skip_passable`` is set — the client walks
     through them. Generated dungeon/city meshes are all solid, so this leaves
     their results unchanged.
+
+    With ``spec``, its shown Feature tops (step 43: a plinth's, a boulder's, a short
+    pillar's, faced up so they draw) are read as the down-facing lid under each is:
+    neither floor nor solid, so the gate sees the solid as it did before they drew
+    (:func:`generators.geometry.feature_top_faces`).
     """
     verts, faces, flags = _ter_arrays(ter)
 
@@ -884,6 +890,9 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     passable = (flags & FLAG_PASSABLE) != 0
     if skip_passable:
         standable &= ~passable
+    shown = (feature_top_faces(np.stack([a, b, c], axis=1), normals[:, 2] > 0, spec)
+             if spec is not None else np.zeros(len(faces), bool))
+    standable &= ~shown
 
     std_idx = np.nonzero(standable)[0]
 
@@ -1111,7 +1120,7 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
 
     return WalkSurface(verts, faces, normals, centroids, standable,
                        adjacency_lists, component,
-                       ~passable if skip_passable else np.ones(len(faces), bool))
+                       (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown)
 
 
 # ---------------------------------------------------------------------------
@@ -3925,7 +3934,7 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
     """The room gate on ``ter`` without the placed models (:class:`Shell`): what
     :func:`validate` computes before it judges the Props, in the same order."""
     agent = agent or AgentModel()
-    surf = build_walk_surface(ter, agent)
+    surf = build_walk_surface(ter, agent, spec=spec)
     shell = Shell(zone_name=zone_name, agent=agent, surface=surf,
                   total_rooms=len(spec.rooms), ter=ter)
 

@@ -300,6 +300,20 @@ class _Mesh:
         self.lo = self.tri.min(axis=1)
         self.hi = self.tri.max(axis=1)
 
+    def without_feature_tops(self, spec) -> "_Mesh":
+        """This mesh less ``spec``'s shown Feature tops (step 43): a plinth's top faces up so
+        it draws, but it isn't floor, so the room context reads the solid as it did before
+        (by its down-facing lid). Itself when there are none."""
+        from generators.geometry import feature_top_faces
+        drop = feature_top_faces(self.tri, self.normal[:, 2] > 0, spec)
+        if not drop.any():
+            return self
+        out = object.__new__(_Mesh)
+        keep = ~drop
+        out.tri, out.normal, out.material = self.tri[keep], self.normal[keep], self.material[keep]
+        out.lo, out.hi = self.lo[keep], self.hi[keep]
+        return out
+
     def within(self, x0, y0, z0, x1, y1, z1) -> np.ndarray:
         return ((self.hi[:, 0] >= x0) & (self.lo[:, 0] <= x1) & (self.hi[:, 1] >= y0)
                 & (self.lo[:, 1] <= y1) & (self.hi[:, 2] >= z0) & (self.lo[:, 2] <= z1))
@@ -511,7 +525,7 @@ def contexts(spec, mesh) -> List[RoomContext]:
     from generators.room_layouts import CELL, RoomGrid
     from generators.semantics import body_height, room_race
 
-    m = mesh if isinstance(mesh, _Mesh) else _Mesh(mesh)
+    m = (mesh if isinstance(mesh, _Mesh) else _Mesh(mesh)).without_feature_tops(spec)
     records = (spec.layout or {}).get("rooms", {})
     extra = _extra_doors(spec)
     out = []
@@ -742,7 +756,7 @@ def corridor_contexts(spec, mesh) -> List[RoomContext]:
     from generators.routing import built_line, corridor_route, tunnel_for, winding_legs
     from generators.semantics import body_height, corridor_race
 
-    m = mesh if isinstance(mesh, _Mesh) else _Mesh(mesh)
+    m = (mesh if isinstance(mesh, _Mesh) else _Mesh(mesh)).without_feature_tops(spec)
     rooms = {r.id: r for r in spec.rooms}
     # Each room's plan box with its height range: a corridor's cells under a room are the
     # room's (its doorway), but only a room at the corridor's own heights; a room on another
