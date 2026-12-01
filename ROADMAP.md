@@ -22,6 +22,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 52 to 55**, each in its own session, opened 2026-11-30: [terrain read and doc tidy](docs/pillars/P-9-engineering/slices/S-52-tidy/tasks.md), [wilderness sites](docs/pillars/P-7-engaging/slices/S-53-sites/tasks.md), [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md), [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md).
 - **Steps 56 to 58**, each in its own session, opened 2026-11-30: [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md), [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md), [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md).
 - **Steps 59 to 62**, each in its own session, opened 2026-11-30: [room view follow-ups](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md), [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md), [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md), [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md).
+- **Steps 63 to 67**, each in its own session, opened 2026-11-30: [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md), [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md), [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md), [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md), [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md).
 
 ## Next
 
@@ -105,6 +106,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 60 | [site weights](docs/pillars/P-7-engaging/slices/S-60-site-weights/tasks.md) | P-7 | in flight |
 | 61 | [more edit ops](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/tasks.md) | P-6 | in flight |
 | 62 | [District looks](docs/pillars/P-7-engaging/slices/S-62-district-looks/tasks.md) | P-7 | in flight |
+| 63 | [page fixes](docs/pillars/P-1-web-app/slices/S-63-page-fixes/tasks.md) | P-1 | in flight |
+| 64 | [test hygiene](docs/pillars/P-9-engineering/slices/S-64-test-hygiene/tasks.md) | P-9 | in flight |
+| 65 | [reroll speed](docs/pillars/P-5-look-and-feel/slices/S-65-reroll-speed/tasks.md) | P-5 | in flight |
+| 66 | [outdoor dungeon fixes](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | P-7 | in flight |
+| 67 | [map names](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | P-4 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

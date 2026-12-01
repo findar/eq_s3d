@@ -47,6 +47,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | Top-down map (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#done)) | — | done | (before specs) | Spec-derived schematic SVG and web modal |
 | 1b | [`zone-generator-m2-true-layout-artifacts`](slices/S-1b-true-layout-artifacts/tasks.md) | done 2026-10-31 | 35 | Outline from the mesh, EQ map files, outline layer, artifact routes, Files panel |
 | 45 | [`S-45-map-labels`](slices/S-45-map-labels/tasks.md) | in flight | — | Plain District names on the map, hulls and labels clear, layers without an outline ([P-1-21](../P-1-web-app/OPEN.md#p-1-21), [P-4-2](OPEN.md#p-4-2), [P-4-3](OPEN.md#p-4-3)) |
+| 67 | [`S-67-map-names`](slices/S-67-map-names/tasks.md) | in flight | — | Labels apart, plain words from one rule, hulls clipped, layers after a failed trace ([P-4-2](OPEN.md#p-4-2), [P-4-3](OPEN.md#p-4-3), [P-4-6](OPEN.md#p-4-6), P-1-21, P-1-23) |
 
 Also served by: [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (a map band per stacked Level; P-7), [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) (the SVG carries its frame
 for Socket markers; P-7), [step 18](../P-6-iterative-feedback/slices/S-18-edits/tasks.md) (edit tint overlay; P-6), [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md) (map layers, EQ-map view;
