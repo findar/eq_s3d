@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Quick cut check
+- [x] 1. Quick cut check
   - Card: [cards/01-speed.md](cards/01-speed.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py, generators/decor/room_view.py, tests/test_room_tools.py, footprint tests
