@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Zone size order
+- [x] 1. Zone size order
   - Card: [cards/01-order.md](cards/01-order.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/wilderness/matrix.py, its tests
 
-- [ ] 2. The farmstead point
+- [x] 2. The farmstead point
   - Card: [cards/02-point.md](cards/02-point.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/sites/points.py, its tests
