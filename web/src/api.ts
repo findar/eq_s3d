@@ -96,6 +96,8 @@ export interface ZonePlan {
   // theme's), its wall style ("" for the theme's) and how much stands in its rooms.
   layout?: string;
   rule_set?: string;
+  // How the rooms join (step 73): "" | linear | branching | looped; only an edit sets it.
+  topology?: string;
   walls?: string;
   features?: string;
   // The scale controls (rules/rooms/scales.toml): null is the rules alone, 0-10
