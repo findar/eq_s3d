@@ -10,6 +10,8 @@ the notes, and how the next version is built.
     set_purpose      the room's ``semantic_type``                        partial
     reroll_room      ``room_decor_seeds[room]`` (a drawn seed)           partial
     reroll_decor     ``decor_seed`` (drawn), clearing room decor seeds   partial
+    add_region       ``regions`` (+ the water material for water)        full (water),
+    remove_region    ``regions`` (- the water material, none left)       else partial
     set_decor_level  ``decor``                                           partial
     add_lock         ``gates`` (the layout's gating rule)                partial
     remove_lock      ``gates``                                           partial
@@ -39,6 +41,7 @@ from ai.edits import validate_op
 from ai.schema import SEED_MAX
 from generators import layout as _layout
 from generators.rebuild import room_seeds_after
+from generators.zone_spec import ZoneSpec
 
 __all__ = ["EditResult", "FULL", "PARTIAL", "REPLAYED", "RESIZE_OPS", "UNSUPPORTED", "apply_edits",
            "gate_graph", "lasting_ops", "replay_edits", "solvable"]
@@ -50,8 +53,7 @@ FULL = "full"
 RESIZE_OPS = ("widen_room", "narrow_room", "taller_room", "lower_room")
 
 #: Ops ``ai.edits`` recognises that no build applies yet (amendment A3).
-UNSUPPORTED = ("add_room", "remove_room", "add_region", "remove_region", "set_verticality",
-               "set_topology")
+UNSUPPORTED = ("add_room", "remove_room", "set_verticality", "set_topology")
 
 
 @dataclass
@@ -389,6 +391,68 @@ def _resize(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _
                  corridors=res.affected["corridors"], how=FULL)
 
 
+def _in_room(region: Mapping[str, Any], room: Mapping[str, Any]) -> bool:
+    """Whether ``region``'s centre is inside ``room``'s box: its footprint, and from just under
+    its floor (a flood's foot) to its ceiling, so a room stacked over another keeps its own."""
+    from generators.semantics import FLOOD_FOOT
+    cx, cy, cz = (float(region.get(k) or 0.0) for k in ("center_x", "center_y", "center_z"))
+    floor = float(room.get("floor_z") or 0.0)
+    return (abs(cx - float(room.get("center_x") or 0.0)) <= float(room.get("width") or 0.0) / 2.0
+            and abs(cy - float(room.get("center_y") or 0.0)) <= float(room.get("depth") or 0.0) / 2.0
+            and floor - FLOOD_FOOT <= cz <= floor + float(room.get("height") or 0.0))
+
+
+def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
+    """A region of ``kind`` in the room, as the semantic pass puts one (``semantics
+    ._add_room_region``): water floods the whole room to its race's water line and gets the
+    water surface (a new material and mesh, so a full build); lava and ice are a pool volume in
+    the room's middle (the ZON's regions alone). A room that has one of that kind is refused."""
+    from generators.semantics import FLOOD_MATERIAL, _add_room_region
+    room = _room(doc, op["target"])
+    kind = op["kind"]
+    regions = [dict(x) for x in doc.get("regions") or ()]
+    if any(x.get("kind") == kind and _in_room(x, room) for x in regions):
+        raise _Rejected(f"add_region: {room['id']} already has {kind}")
+    spec = ZoneSpec.from_dict({k: v for k, v in doc.items() if k != "decor_layers"})
+    taken = {str(x.get("id")) for x in regions}
+    idx = 0
+    while f"{kind}_{idx}" in taken:
+        idx += 1
+    had = set(spec.materials)
+    _add_room_region(spec, next(r for r in spec.rooms if r.id == room["id"]), kind, idx)
+    doc["regions"] = regions + [asdict(spec.regions[-1])]
+    changed = ["regions"]
+    if FLOOD_MATERIAL not in had and FLOOD_MATERIAL in spec.materials:
+        doc["materials"] = {**(doc.get("materials") or {}),
+                            FLOOD_MATERIAL: asdict(spec.materials[FLOOD_MATERIAL])}
+        changed.append("materials")
+    return _Done(changed, f"{room['id']} now has {kind}", rooms=[room["id"]],
+                 how=FULL if kind == "water" else PARTIAL)
+
+
+def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
+    """The regions in the room (of ``kind`` when named) taken out. Water's surface goes with
+    its region (a full build); the water material goes when no water is left to use it."""
+    from generators.semantics import FLOOD_MATERIAL
+    room = _room(doc, op["target"])
+    kind = op.get("kind")
+    regions = [dict(x) for x in doc.get("regions") or ()]
+    gone = [x for x in regions if _in_room(x, room) and (kind is None or x.get("kind") == kind)]
+    if not gone:
+        raise _Rejected(f"remove_region: {room['id']} has no {kind or 'region'}")
+    ids = {id(x) for x in gone}
+    doc["regions"] = [x for x in regions if id(x) not in ids]
+    changed = ["regions"]
+    water = any(x.get("kind") == "water" for x in gone)
+    if (water and FLOOD_MATERIAL in (doc.get("materials") or {})
+            and not any(x.get("kind") == "water" for x in doc["regions"])):
+        doc["materials"] = {k: v for k, v in doc["materials"].items() if k != FLOOD_MATERIAL}
+        changed.append("materials")
+    kinds = sorted({str(x.get("kind")) for x in gone})
+    return _Done(changed, f"took the {' and '.join(kinds)} out of {room['id']}", rooms=[room["id"]],
+                 how=FULL if water else PARTIAL)
+
+
 def _unsupported(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     raise _Rejected(f"{op['op']} is not yet supported")
 
@@ -402,6 +466,8 @@ _APPLY: Dict[str, Callable[[Dict[str, Any], Mapping[str, Any], random.Random], _
     "add_lock": _add_lock,
     "remove_lock": _remove_lock,
     "regenerate": _regenerate,
+    "add_region": _add_region,
+    "remove_region": _remove_region,
     **{name: _resize for name in RESIZE_OPS},
     **{name: _unsupported for name in UNSUPPORTED},
 }
@@ -469,10 +535,10 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
 # ---------------------------------------------------------------------------
 
 #: The ops a version's request can't say, so a build that plans again (a ``rooms_seed``
-#: rebuild) replays them on the new rooms: the purposes, the locks and the resizes. The decor
+#: rebuild) replays them on the new rooms: the purposes, the locks, the regions and the resizes. The decor
 #: ops ride in the request already (``decor_seed``, ``decor``, ``room_decor_seeds``), and
 #: ``regenerate`` is a new zone.
-REPLAYED = ("set_purpose", "add_lock", "remove_lock") + RESIZE_OPS
+REPLAYED = ("set_purpose", "add_lock", "remove_lock", "add_region", "remove_region") + RESIZE_OPS
 
 
 def lasting_ops(ops: Sequence[Any]) -> List[Dict[str, Any]]:
@@ -483,7 +549,7 @@ def lasting_ops(ops: Sequence[Any]) -> List[Dict[str, Any]]:
 def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
     """``ops`` (a version's lasting ops, oldest first) applied again to ``doc``, the spec dict
     of the same request planned again. None of them draws, so the result is the same each time.
-    A purpose the room already has is no change, not a rejection; an op that no longer fits the
+    A purpose or a region the room already has is no change, not a rejection; an op that no longer fits the
     new rooms (a room that is gone, a lock the new graph can't take) is in ``rejected`` with its
     note, and the rest still apply."""
     keep = []
@@ -491,6 +557,11 @@ def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
         if op["op"] == "set_purpose":
             room = next((r for r in _rooms(doc) if r.get("id") == op.get("target")), None)
             if room is not None and room.get("semantic_type") == op.get("type"):
+                continue
+        if op["op"] == "add_region":
+            room = next((r for r in _rooms(doc) if r.get("id") == op.get("target")), None)
+            if room is not None and any(x.get("kind") == op.get("kind") and _in_room(x, room)
+                                        for x in doc.get("regions") or ()):
                 continue
         keep.append(op)
     return apply_edits(doc, keep, 0, 0)

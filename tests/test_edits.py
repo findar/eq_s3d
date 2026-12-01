@@ -139,9 +139,7 @@ def test_regenerate_is_full_with_a_new_seed_and_skips_the_rest(docs):
 
 @pytest.mark.parametrize("op", [
     {"op": "add_room"}, {"op": "remove_room", "target": "room_1"},
-    {"op": "add_region", "target": "room_1", "kind": "water"},
-    {"op": "remove_region", "target": "room_1"}, {"op": "set_verticality", "level": "flat"},
-    {"op": "set_topology", "shape": "looped"},
+    {"op": "set_verticality", "level": "flat"}, {"op": "set_topology", "shape": "looped"},
 ])
 def test_ops_not_yet_supported_are_rejected_with_a_note(docs, op):
     doc = docs["graph"]
@@ -149,6 +147,28 @@ def test_ops_not_yet_supported_are_rejected_with_a_note(docs, op):
     assert res.notes[0] == f"{op['op']} is not yet supported"
     assert [r["op"]["op"] for r in res.rejected] == [op["op"]]
     assert res.how == PARTIAL and res.changed == ["decor"]       # the rest still apply
+
+
+@pytest.mark.parametrize("label", ["graph", "city"])
+def test_region_ops_change_only_the_regions(docs, label):
+    from generators.semantics import FLOOD_MATERIAL
+    doc = docs[label]
+    before = copy.deepcopy(doc)
+    room = _not_entrance(doc)
+    wet = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "water"}], 7, 1)
+    assert wet.how == FULL and wet.changed == ["regions", "materials"], wet.notes
+    assert _diff(doc, wet.doc) == {"regions", "materials"} and wet.affected_rooms == [room]
+    assert set(wet.doc["materials"]) - set(doc["materials"]) == {FLOOD_MATERIAL}
+    hot = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "lava"}], 7, 1)
+    assert hot.how == PARTIAL and _diff(doc, hot.doc) == {"regions"}, hot.notes
+    # Taking the water out again gives the spec back; a second one is refused.
+    dry = apply_edits(wet.doc, [{"op": "remove_region", "target": room},
+                                {"op": "remove_region", "target": room}], 7, 2)
+    assert dry.doc == doc and dry.how == FULL
+    assert dry.notes[1] == f"remove_region: {room} has no region"
+    again = apply_edits(wet.doc, [{"op": "add_region", "target": room, "kind": "water"}], 7, 2)
+    assert again.how is None and again.notes == [f"add_region: {room} already has water"]
+    assert doc == before
 
 
 def test_bad_ops_are_rejected_and_nothing_applied(docs):
