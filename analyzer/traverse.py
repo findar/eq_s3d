@@ -3645,8 +3645,11 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     else:
         near = np.zeros(0, bool)
     nz = surf.normals[:, 2] if len(surf.faces) else np.zeros(0)
-    floor_m = near & surf.standable & (nz > 1e-9)
-    steep_m = near & ~surf.standable & (nz > 1e-6)
+    # Floor by slope alone: the walk surface leaves out a floor under a low ceiling (step 83),
+    # and this walk judges a flight's headroom itself ("no headroom").
+    up = nz >= agent.min_up_normal
+    floor_m = near & up & (nz > 1e-9)
+    steep_m = near & ~up & (nz > 1e-6)
     ceil_m = near & (nz < -1e-6)
     T_floor = tris_all[floor_m]
     T_steep = tris_all[steep_m]
