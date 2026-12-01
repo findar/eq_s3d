@@ -14,3 +14,4 @@ District's hull is clipped where it meets a neighbour.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 44b6355 · quick ✔ 3653 passed; gate and full: lead batch
