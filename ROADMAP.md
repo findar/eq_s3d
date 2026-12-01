@@ -98,7 +98,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 54 | [District purposes](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | P-7 | waiting on the user's look |
 | 55 | [door models](docs/pillars/P-3-rof2-eqemu/slices/S-55-door-models/tasks.md) | P-3 | waiting on the user's client check |
 | 56 | [generate speed](docs/pillars/P-9-engineering/slices/S-56-generate-speed/tasks.md) | P-9 | in flight |
-| 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | in flight |
+| 57 | [room tools](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | P-5 | waiting on the user's look |
 | 58 | [prompt words](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | P-1 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
