@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Finger pass speed
+- [x] 1. Finger pass speed
   - Card: [cards/01-fingers.md](cards/01-fingers.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outline.py (the finger pass only), its tests
 
-- [ ] 2. Surveys and slow tests
+- [x] 2. Surveys and slow tests
   - Card: [cards/02-tidy.md](cards/02-tidy.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stair_survey.py, tests/test_corridor_clearance.py, tests/test_bridges.py
