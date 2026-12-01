@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (elevation only), its tests
 
-- [ ] 2. Conflicts on the path
+- [x] 2. Conflicts on the path
   - Card: [cards/02-conflicts.md](cards/02-conflicts.md)
   - Type: agent · Size: S · Depends: —
   - Owns: where `corridor_conflicts` lives (name it in the first commit), its tests
