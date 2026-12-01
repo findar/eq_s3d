@@ -72,7 +72,10 @@ OPS: Dict[str, Dict[str, Param]] = {
     "taller_room": {"target": _room(), "by": _frac(0.1, 1.0, 0.25)},
     "lower_room": {"target": _room(), "by": _frac(0.05, 0.4, 0.2)},
     "add_room": {"target": _room(False), "count": Param("int", False, 1, 3, default=1),
-                 "type": Param("choice", False, choices=_TYPES)},
+                 "type": Param("choice", False, choices=_TYPES),
+                 # The placement draw's seed (``generators.edits._add_room``): set on the op
+                 # applied, so a replan replays the same rooms.
+                 "seed": Param("int", False, 0, SEED_MAX)},
     "remove_room": {"target": _room()},
     "add_region": {"target": _room(), "kind": Param("choice", choices=REGION_KINDS)},
     "remove_region": {"target": _room(), "kind": Param("choice", False, choices=REGION_KINDS)},
@@ -544,9 +547,11 @@ def _purpose(c, spec_doc, last):
 def _add_room(c, spec_doc, last):
     t = c.text
     m = re.search(r"\b(?:add|another|extra|one more|new)\b(?: (\d|one|two|three|a|an|some))?"
-                  r"(?: \w+)? (?:rooms?|chambers?)\b|\bmore (?:rooms|chambers)\b", t)
+                  r"(?: (\w+))? (?:rooms?|chambers?)\b|\bmore (?:rooms|chambers)\b", t)
     if not m:
         return None
+    # "add a forge room": the word before "room", when it names a purpose.
+    kind = _choice("type", m.group(2), OPS["add_room"]["type"])[0] if m.group(2) else None
     count = {"one": 1, "a": 1, "an": 1, "two": 2, "three": 3, "some": 2}.get(m.group(1) or "", None)
     if count is None and m.group(1) and m.group(1).isdigit():
         count = int(m.group(1))
@@ -555,6 +560,8 @@ def _add_room(c, spec_doc, last):
     op: Dict[str, Any] = {"op": "add_room"}
     if count:
         op["count"] = count
+    if kind:
+        op["type"] = kind
     target = None
     a = re.search(r"\b(?:off|near|next to|beside|by|after|from|behind|past|to)\b(.*)$", t)
     if a:

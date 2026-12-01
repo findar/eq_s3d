@@ -81,6 +81,7 @@ The slice files keep their text as written.
 | [Step 80: Edit tint](S-80-edit-tint.md) | [step 80](../pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
 | [Step 82: Page and words](S-82-page-words.md) | [step 82](../pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 84: Zone row and doors](S-84-zone-row-doors.md) | [step 84](../pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
+| [Step 85: Room edits](S-85-room-edits.md) | [step 85](../pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

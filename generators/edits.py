@@ -23,6 +23,12 @@ the notes, and how the next version is built.
                      topology (``layout.shape_topology``)
     resize ops       one room's box, its corridors' ends, the rooms'     full
                      walls and features (``generators.resize``)
+    add_room         new rooms beside the anchor, each by a straight     full
+                     level corridor through free space; the walls and
+                     features drawn again
+    remove_room      the room, its corridors and what stands in it;      full
+                     refused when it would cut the zone; each
+                     District's links kept true (``_relink``)
 
 ``partial`` means the parent's saved stages (its TER and textures) build the edited spec; a
 partial edit that turns out to change the TER is caught by the build's ``StaleStages`` and built
@@ -56,8 +62,8 @@ FULL = "full"
 #: The resize ops: ``_resize`` applies them through ``generators.resize``.
 RESIZE_OPS = ("widen_room", "narrow_room", "taller_room", "lower_room")
 
-#: Ops ``ai.edits`` recognises that no build applies yet (amendment A3).
-UNSUPPORTED = ("add_room", "remove_room")
+#: Ops ``ai.edits`` recognises that no build applies yet (amendment A3; none since step 85).
+UNSUPPORTED: Tuple[str, ...] = ()
 
 
 @dataclass
@@ -128,8 +134,8 @@ def _all_room_ids(doc: Mapping[str, Any]) -> List[str]:
 def _sync_districts(doc: Dict[str, Any]) -> None:
     """Each District's ``room_ids`` rebuilt from the rooms (S-80-Req-2): the rooms whose
     ``district`` is its id, in the spec's order, as ``layout`` fills them. An op that adds or
-    takes out rooms (none does yet: ``UNSUPPORTED``) leaves no District naming a room that is
-    gone or missing one that is new."""
+    takes out rooms (``add_room``, ``remove_room``) leaves no District naming a room that is
+    gone or missing one that is new; ``_relink`` keeps its other links true."""
     for d in doc.get("districts") or ():
         if isinstance(d, dict):
             d["room_ids"] = [str(r.get("id")) for r in _rooms(doc)
@@ -455,6 +461,29 @@ def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Ran
 TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
 
 
+def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[str]:
+    """Why a ``looped`` replan would build the zone as it is (S-85-Req-2, P-6-10), or ``None``
+    when it adds a loop: the layout's own answer, from laying the request's rooms out again
+    at the version's seeds as the replan will (``ai.expand.plan_to_spec``, the plan's
+    ``topology`` set to ``looped``, its ``rooms_seed`` the spec's). The layout says so with a
+    ``topology_unchanged`` note (``LayoutGenerator._looped``); its words are the reason. A
+    plan that can't be laid out here is left to the build (``None``)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    seed = doc.get("seed")
+    if seed is None:
+        return None
+    try:
+        asked = ZonePlan.from_dict({**plan, "topology": "looped",
+                                    "rooms_seed": doc.get("rooms_seed")})
+        notes: List[str] = []
+        plan_to_spec(asked, seed=int(seed), warnings=notes)
+    except Exception:       # noqa: BLE001 - the build reports its own failures
+        return None
+    why = next((n for n in notes if n.startswith("topology_unchanged:")), None)
+    return None if why is None else why.split(":", 1)[1].strip()
+
+
 def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random,
                   plan: Optional[Mapping[str, Any]] = None) -> _Done:
     """The zone planned again from its request at its own seeds, its rooms joined another way
@@ -486,7 +515,11 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
         raise _Rejected(f"set_topology: the zone is already {shape}")
     if shape == "linear" and loops == 0:
         raise _Rejected("set_topology: the zone has no loops to take away")
-    words = {"linear": "no loops", "branching": "the loops as drawn", "looped": "more loops"}
+    if shape == "looped":
+        full = _no_loop_fits(doc, plan)
+        if full is not None:
+            raise _Rejected(f"set_topology: {full}; the zone is unchanged")
+    words ={"linear": "no loops", "branching": "the loops as drawn", "looped": "more loops"}
     return _Done(["topology"], f"topology {now} -> {shape} ({words[shape]}): the rooms "
                                f"planned again",
                  rooms=_all_room_ids(doc),
@@ -557,6 +590,498 @@ def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Rando
                  how=FULL if water else PARTIAL)
 
 
+# ---------------------------------------------------------------------------
+# Adding and removing rooms (S-85-Req-1)
+# ---------------------------------------------------------------------------
+
+#: The zone types whose rooms an edit adds or takes out: an outdoor dungeon's rooms sit under
+#: its hill (``outdoor_dungeon``), a wilderness has none.
+ROOM_ZONE_TYPES = ("dungeon", "city")
+#: Clear space kept round a new room, as a share of its corridor's width (its walls never meet
+#: another room's or corridor's), and round its corridor (u).
+_ROOM_CLEAR = 1.0
+_CORRIDOR_CLEAR = 2.0
+#: A new door keeps this much wall each side of it, to the wall's ends and to the next door (u).
+_DOOR_GAP = 4.0
+#: How far a corridor end sits in from its room's wall (the layout's inset).
+_INSET = 2.0
+
+
+def _spec(doc: Mapping[str, Any]) -> ZoneSpec:
+    import json
+    return ZoneSpec.from_dict(json.loads(json.dumps({k: v for k, v in doc.items()
+                                                     if k != "decor_layers"})))
+
+
+def _put(doc: Dict[str, Any], spec: ZoneSpec) -> None:
+    """``doc`` made ``spec``'s dict, as saved (lists, not tuples), keeping its decor layers."""
+    import json
+    layers = doc.get("decor_layers")
+    doc.clear()
+    doc.update(json.loads(json.dumps(spec.to_dict())))
+    if layers is not None:
+        doc["decor_layers"] = layers
+
+
+def _num(ident: str) -> int:
+    tail = str(ident).rsplit("_", 1)[-1]
+    return int(tail) if tail.isdigit() else -1
+
+
+def _next_id(prefix: str, taken: Sequence[str]) -> str:
+    return f"{prefix}_{max((_num(t) for t in taken), default=-1) + 1}"
+
+
+def _room_kind_check(doc: Mapping[str, Any], name: str) -> None:
+    kind = doc.get("zone_type")
+    if kind not in ROOM_ZONE_TYPES:
+        raise _Rejected(f"{name}: {_a(str(kind or 'zone').replace('_', ' '))}'s rooms can't be "
+                        f"added or taken out yet")
+
+
+def _walkable_both_ways(doc: Mapping[str, Any]) -> List[str]:
+    """The rooms a player can't walk to from the entrance, or back from (a drop corridor is one
+    way, ``gate_graph``): the walk gate's strong connectivity on the spec's room graph."""
+    g = gate_graph(doc)
+    n = len(g.ids)
+    fwd: List[Set[int]] = [set() for _ in range(n)]
+    back: List[Set[int]] = [set() for _ in range(n)]
+    for k, (a, b) in enumerate(g.edges):
+        pairs = [g.oneway[k]] if k in g.oneway else [(a, b), (b, a)]
+        for u, v in pairs:
+            fwd[u].add(v)
+            back[v].add(u)
+
+    def reach(adj: List[Set[int]]) -> Set[int]:
+        seen, todo = {g.entrance}, [g.entrance]
+        while todo:
+            for v in adj[todo.pop()]:
+                if v not in seen:
+                    seen.add(v)
+                    todo.append(v)
+        return seen
+
+    ok = reach(fwd) & reach(back)
+    return [g.ids[i] for i in range(n) if i not in ok]
+
+
+def _changed_ids(old: ZoneSpec, new: ZoneSpec) -> Tuple[List[str], List[str]]:
+    """The rooms and corridors of ``new`` that are new or differ from ``old``'s."""
+    from generators.zone_spec import _corridor_dict, _room_dict
+    rooms0 = {r.id: _room_dict(r) for r in old.rooms}
+    cors0 = {c.id: _corridor_dict(c) for c in old.corridors}
+    return ([r.id for r in new.rooms if rooms0.get(r.id) != _room_dict(r)],
+            [c.id for c in new.corridors if cors0.get(c.id) != _corridor_dict(c)])
+
+
+def _redress(spec: ZoneSpec) -> None:
+    """Every room's walls and features drawn again (``resize.redress``): a room whose doors
+    didn't move draws what it had."""
+    from generators.resize import redress
+    redress(spec)
+
+
+# -- adding ------------------------------------------------------------------
+
+def _hit(a, b) -> bool:
+    """Two plan rectangles ``(x0, y0, x1, y1)`` overlap."""
+    return all(min(a[i + 2], b[i + 2]) - max(a[i], b[i]) > 0.01 for i in range(2))
+
+
+def _taken(spec: ZoneSpec) -> List[Tuple[str, tuple]]:
+    """Every room's, corridor's and stairwell's plan rectangle, by ``R:<id>`` / ``C:<id>``."""
+    from generators import geometry as geo
+    from generators.routing import corridor_route, route_footprint
+    rooms = {r.id: r for r in spec.rooms}
+    out = []
+    for r in spec.rooms:
+        (x0, y0, _), (x1, y1, _) = r.bounds
+        out.append(("R:" + r.id, (x0, y0, x1, y1)))
+    for c in spec.corridors:
+        for rect in route_footprint(corridor_route(c, rooms), c.width / 2):
+            out.append(("C:" + c.id, tuple(rect)))
+        lay = geo.stair_layout(c, rooms)
+        if lay is not None and lay.stairwell is not None:
+            out.append(("C:" + c.id, tuple(lay.stairwell)))
+        for p, q in zip(c.path, c.path[1:]):
+            hw = c.width / 2
+            out.append(("C:" + c.id, (min(p[0], q[0]) - hw, min(p[1], q[1]) - hw,
+                                      max(p[0], q[0]) + hw, max(p[1], q[1]) + hw)))
+    return out
+
+
+def _median(values: Sequence[float], default: float) -> float:
+    vals = sorted(values)
+    return vals[len(vals) // 2] if vals else default
+
+
+def _door_cuts(room, spec: ZoneSpec, side: str) -> List[Tuple[float, float]]:
+    from generators import geometry as geo
+    return [(c0, c1) for c0, c1, _top in geo._door_openings(room, spec).get(side, [])]
+
+
+def _new_room_at(spec: ZoneSpec, anchor, side: str, cross: float, gap: float, size,
+                 cor_tmpl, rid: str, cid: str):
+    """The room ``size`` (w, d, h) ``gap`` past ``anchor``'s ``side`` wall, centred on
+    ``cross`` along it, and the straight, level corridor joining them."""
+    from dataclasses import replace
+    from generators.zone_spec import CorridorSpec
+    w, d, h = size
+    (ax0, ay0, _), (ax1, ay1, _) = anchor.bounds
+    if side == "E":
+        cx, cy, fx, fy, tx, ty = ax1 + gap + w / 2, cross, ax1 - _INSET, cross, ax1 + gap + _INSET, cross
+    elif side == "W":
+        cx, cy, fx, fy, tx, ty = ax0 - gap - w / 2, cross, ax0 + _INSET, cross, ax0 - gap - _INSET, cross
+    elif side == "N":
+        cx, cy, fx, fy, tx, ty = cross, ay1 + gap + d / 2, cross, ay1 - _INSET, cross, ay1 + gap + _INSET
+    else:
+        cx, cy, fx, fy, tx, ty = cross, ay0 - gap - d / 2, cross, ay0 + _INSET, cross, ay0 - gap - _INSET
+    back = {"E": "W", "W": "E", "N": "S", "S": "N"}[side]
+    room = replace(anchor, id=rid, center_x=cx, center_y=cy, width=w, depth=d, height=h,
+                   open_walls=[back], outline=None, features=[], pois=[], boss=False,
+                   prop_hints=[], encounter_intent="")
+    cor = CorridorSpec(id=cid, from_x=fx, from_y=fy, to_x=tx, to_y=ty,
+                       from_z=anchor.floor_z, to_z=anchor.floor_z,
+                       width=cor_tmpl.width, height=cor_tmpl.height,
+                       floor_material=cor_tmpl.floor_material,
+                       wall_material=cor_tmpl.wall_material,
+                       ceiling_material=cor_tmpl.ceiling_material,
+                       from_room=anchor.id, to_room=rid, rough=cor_tmpl.rough)
+    return room, cor
+
+
+def _fits(spec: ZoneSpec, taken, anchor, room, cor) -> bool:
+    """The new room clears everything in plan by a corridor width, its corridor everything but
+    its two rooms by ``_CORRIDOR_CLEAR``, and the corridor routes straight. In plan, whatever
+    the heights: the walk gate reads a corridor's floor in plan, less every other room's
+    footprint (``analyzer.traverse.corridor_continuity``), so a new room over or under a
+    corridor, or a new corridor under a room, would cut it."""
+    from generators.routing import corridor_route, route_footprint
+    rooms = {r.id: r for r in spec.rooms}
+    rooms[room.id] = room
+    route = corridor_route(cor, rooms)
+    if route.kind != "straight":
+        return False
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    pad = _ROOM_CLEAR * cor.width
+    mine = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
+    legs = [(a - _CORRIDOR_CLEAR, b - _CORRIDOR_CLEAR, c + _CORRIDOR_CLEAR, d + _CORRIDOR_CLEAR)
+            for a, b, c, d in route_footprint(route, cor.width / 2)]
+    for key, box in taken:
+        if _hit(mine, box):
+            return False
+        if key != "R:" + anchor.id and any(_hit(leg, box) for leg in legs):
+            return False
+    return True
+
+
+def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str):
+    """A new room beside ``anchor``, joined to it by a straight level corridor: a ring search
+    over its four walls (in a drawn order), a door along each, the gap and a size drawn from the
+    zone's own rooms. ``None`` when nothing fits."""
+    cors = [c for c in spec.corridors if anchor.id in (c.from_room, c.to_room)]
+    if not cors and not spec.corridors:
+        return None
+    tmpl = cors[0] if cors else spec.corridors[0]
+    w = tmpl.width
+    runs = [abs(c.to_x - c.from_x) + abs(c.to_y - c.from_y) - 2 * _INSET for c in spec.corridors
+            if c.from_room != c.to_room]
+    gap = max(2.0 * w, _median(runs, 3.0 * w))
+    gaps = [gap, gap * 1.5, max(2.0 * w, gap * 0.6)]
+    pool = [r for r in spec.rooms if r.district == anchor.district
+            and r.role not in ("entrance", "climax")] or list(spec.rooms)
+    sizes = [(r.width, r.depth, max(r.height, tmpl.height + 5.0))
+             for r in rng.sample(pool, min(4, len(pool)))]
+    sizes += [(sw * 0.7, sd * 0.7, sh) for sw, sd, sh in sizes]
+    sides = ["N", "E", "S", "W"]
+    rng.shuffle(sides)
+    taken = _taken(spec)
+    (ax0, ay0, _), (ax1, ay1, _) = anchor.bounds
+    for side in sides:
+        lo, hi = (ay0, ay1) if side in "EW" else (ax0, ax1)
+        mid, room_for = (lo + hi) / 2, (hi - lo) / 2 - w / 2 - _DOOR_GAP
+        if room_for < 0:
+            continue
+        cuts = _door_cuts(anchor, spec, side) if side in anchor.open_walls else []
+        offs = [0.0, 0.5, -0.5, 1.0, -1.0]
+        for off in offs:
+            cross = mid + off * room_for
+            if any(cross + w / 2 + _DOOR_GAP > c0 and cross - w / 2 - _DOOR_GAP < c1
+                   for c0, c1 in cuts):
+                continue
+            for g in gaps:
+                for size in sizes:
+                    if min(size[0], size[1]) < w + 2 * _DOOR_GAP:
+                        continue
+                    room, cor = _new_room_at(spec, anchor, side, cross, g, size, tmpl, rid, cid)
+                    if _fits(spec, taken, anchor, room, cor):
+                        return room, cor, side
+    return None
+
+
+def _light_for(spec: ZoneSpec, anchor, room, label: str):
+    """The new room's light: its anchor's colour, at the height and reach the layout gives a
+    room's (``LayoutGenerator._add_room_lights``)."""
+    from generators.zone_spec import LightSpec
+    k = _num(anchor.id)
+    base = next((lt for lt in spec.lights if lt.id.startswith(f"light_{k}_")), None)
+    rgb = (base.r, base.g, base.b) if base is not None else (0.8, 0.45, 0.13)
+    ids = {lt.id for lt in spec.lights}
+    lid = f"light_{_num(room.id)}_{label}"
+    while lid in ids:
+        lid += "_"
+    return LightSpec(id=lid, x=room.center_x, y=room.center_y,
+                     z=room.floor_z + room.height * 0.75, r=rgb[0], g=rgb[1], b=rgb[2],
+                     radius=max(room.width, room.depth) * 0.9)
+
+
+def _new_semantics(spec: ZoneSpec, anchor, room, kind: Optional[str], rng: random.Random) -> None:
+    """The new room's purpose: the one asked for, else one drawn from its District's ordinary
+    rooms (a zone with none keeps none); its prop hints from a room of that purpose."""
+    pool = [r for r in spec.rooms if r.district == anchor.district and r.semantic_type
+            and r.role not in ("entrance", "climax")]
+    if kind is None and pool:
+        kind = rng.choice(pool).semantic_type
+    if kind:
+        room.semantic_type = kind
+        like = next((r for r in spec.rooms if r.semantic_type == kind), None)
+        if like is not None:
+            room.prop_hints = list(like.prop_hints)
+            room.encounter_intent = like.encounter_intent
+            room.room_theme = like.room_theme if like.district == room.district else room.room_theme
+
+
+def _add_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
+    """``count`` new rooms beside the anchor (``target``; none named: one drawn), each joined to
+    it, or to a room added before it, by a straight level corridor through free space
+    (umbrella design "add_room": a ring search round the anchor). Each takes the anchor's floor,
+    materials and District, a size from its District's rooms and the purpose asked for (or one
+    of its District's), is a dead end of the pacing, and is drawn into the zone's wall style.
+    The applied op names the anchor and the draw's seed, so a replan replays it the same."""
+    import copy as _copy
+    _room_kind_check(doc, "add_room")
+    seed = op.get("seed")
+    if seed is None:
+        seed = _draw_seed(rng)
+    draw = random.Random(f"add_room:{seed}")
+    spec = _spec(doc)
+    old = _spec(doc)
+    if not spec.rooms:
+        raise _Rejected("add_room: the zone has no rooms to add to")
+    by_id = {r.id: r for r in spec.rooms}
+    target = op.get("target")
+    if target is not None and target not in by_id:
+        raise _Rejected(f"no room {target!r}")
+    anchors = [target] if target is not None else draw.sample(list(by_id), len(by_id))
+    count = int(op.get("count") or 1)
+    uses_deadends = any(r.role == "deadend" for r in spec.rooms)
+    added: List[Tuple[Any, Any]] = []
+    anchor_id = None
+    for anchor_name in anchors:
+        trial = _copy.deepcopy(spec)
+        made: List[Tuple[Any, Any]] = []
+        near = [anchor_name]
+        for _k in range(count):
+            rid = _next_id("room", [r.id for r in trial.rooms])
+            cid = _next_id("corr", [c.id for c in trial.corridors])
+            got = None
+            for name in near:
+                anchor = next(r for r in trial.rooms if r.id == name)
+                got = _place_room(trial, anchor, draw, rid, cid)
+                if got is not None:
+                    break
+            if got is None:
+                break
+            room, cor, _side = got
+            side = {"W": "E", "E": "W", "N": "S", "S": "N"}[room.open_walls[0]]
+            if side not in anchor.open_walls:
+                anchor.open_walls.append(side)
+            room.graph_depth = anchor.graph_depth + 1
+            room.role = "deadend" if uses_deadends else "standard"
+            if anchor.role == "deadend":
+                anchor.role = "standard"
+            if room.kind:
+                room.kind = "chamber"
+            _new_semantics(trial, anchor, room, op.get("type"), draw)
+            trial.rooms.append(room)
+            trial.corridors.append(cor)
+            trial.lights.append(_light_for(trial, anchor, room, room.semantic_type or room.role))
+            if trial.layout is not None:
+                recs = trial.layout.get("rooms")
+                if isinstance(recs, dict):
+                    rec = copy.deepcopy(recs.get(anchor.id) or {})
+                    for key in ("outline", "features", "dropped", "pois", "room_layout", "style",
+                                "complex", "fill", "shape", "node"):
+                        rec.pop(key, None)
+                    rec["rule_shape"] = "auto"
+                    if room.kind:
+                        rec["kind"] = room.kind
+                    recs[room.id] = rec
+                if isinstance(trial.layout.get("levels"), dict) and anchor.id in trial.layout["levels"]:
+                    trial.layout["levels"][room.id] = trial.layout["levels"][anchor.id]
+                if isinstance(trial.layout.get("edges"), list):
+                    trial.layout["edges"].append([anchor.id, room.id, "any"])
+            made.append((room, cor))
+            near = [anchor_name] + [r.id for r, _c in made]
+        if len(made) == count:
+            spec, added, anchor_id = trial, made, anchor_name
+            break
+    if not added:
+        where = f"beside {target}" if target is not None else "beside any room"
+        raise _Rejected(f"add_room: no free space {where} for a new room")
+    _redress(spec)
+    rooms, corridors = _changed_ids(old, spec)
+    rooms = list(dict.fromkeys([anchor_id] + rooms))
+    _put(doc, spec)
+    names = ", ".join(r.id for r, _c in added)
+    applied = {"op": "add_room", "target": anchor_id, "count": count, "seed": int(seed)}
+    if op.get("type") is not None:
+        applied["type"] = op["type"]
+    return _Done(["rooms", "corridors"], f"added {names} off {anchor_id}",
+                 rooms=rooms, corridors=corridors, how=FULL, op=applied)
+
+
+# -- removing ----------------------------------------------------------------
+
+def _in_box(x: float, y: float, z: float, room) -> bool:
+    (x0, y0, z0), (x1, y1, z1) = room.bounds
+    return x0 <= x <= x1 and y0 <= y <= y1 and z0 <= z <= z1
+
+
+def _relink(spec: ZoneSpec, gone) -> List[str]:
+    """Each District's links made true after room ``gone`` went (P-6-12): a District with no
+    rooms left goes; one whose entrance room or Threshold went is entered now by the corridor
+    joining it to the rest at its shallowest room (that corridor its Threshold, that room its
+    entrance); one whose climax went takes its deepest room as the climax (the role, and the
+    boss when the old one had it). A zone with no Districts moves its climax the same way.
+    Returns notes."""
+    notes: List[str] = []
+    rooms = {r.id: r for r in spec.rooms}
+    cors = {c.id: c for c in spec.corridors}
+
+    def new_climax(members):
+        pick = [r for r in members if r.role != "entrance"] or list(members)
+        best = max(pick, key=lambda r: r.graph_depth)          # the first of the deepest
+        if best.role != "entrance":
+            best.role = "climax"
+        best.boss = best.boss or gone.boss
+        return best
+
+    if not spec.districts:
+        if gone.role == "climax" and not any(r.role == "climax" for r in spec.rooms):
+            notes.append(f"{new_climax(spec.rooms).id} is the climax now")
+        return notes
+    kept = []
+    for d in spec.districts:
+        members = [r for r in spec.rooms if r.district == d.id]
+        if not members:
+            notes.append(f"District {d.id} had no rooms left and went")
+            continue
+        kept.append(d)
+        ids = {r.id for r in members}
+        if d.id != 0 and (d.entrance_room not in ids or d.threshold_corridor not in cors):
+            links = [c for c in spec.corridors if (c.from_room in ids) != (c.to_room in ids)]
+            if links:
+                def inner(c):
+                    return rooms[c.from_room if c.from_room in ids else c.to_room]
+                link = min(links, key=lambda c: inner(c).graph_depth)
+                for c in spec.corridors:
+                    if c.id == d.threshold_corridor:
+                        c.threshold = False
+                link.threshold = True
+                d.threshold_corridor = link.id
+                d.entrance_room = inner(link).id
+                notes.append(f"District {d.id} is entered by {link.id} into {d.entrance_room} now")
+        if d.climax_room not in ids:
+            d.climax_room = new_climax(members).id
+            notes.append(f"{d.climax_room} is District {d.id}'s climax now")
+    spec.districts = kept
+    return notes
+
+
+def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
+    """The room, its corridors and what stands in it (its lights, regions, lock keys, decor
+    seed) taken out; the walls it had doors in closed again; the zone drawn into its wall style
+    again. Refused for the entrance, a room a Bridge crosses, the last two rooms, or a removal
+    that leaves a room the player can't walk to and back from (the walk gate's rule), or a lock
+    whose key can't be had. A District keeps its links true (``_relink``)."""
+    from generators.semantics import FLOOD_MATERIAL
+    _room_kind_check(doc, "remove_room")
+    rid = _room(doc, op["target"])["id"]
+    spec = _spec(doc)
+    old = _spec(doc)
+    room = next(r for r in spec.rooms if r.id == rid)
+    if room.role == "entrance":
+        raise _Rejected(f"remove_room: {rid} is the entrance")
+    if len(spec.rooms) < 3:
+        raise _Rejected("remove_room: a zone keeps at least two rooms")
+    if any(c.bridge == rid for c in spec.corridors):
+        raise _Rejected(f"remove_room: a bridge crosses {rid}")
+    gone = [c for c in spec.corridors if rid in (c.from_room, c.to_room)]
+    gone_ids = {c.id for c in gone}
+    # The walls each neighbour had a door to the room in, read before it goes.
+    from generators import geometry as geo
+    sides: Dict[str, Set[str]] = {}
+    for r in spec.rooms:
+        if r.id == rid:
+            continue
+        for cor, _end, side, *_rest in geo._corridor_openings(r, spec):
+            if cor.id in gone_ids:
+                sides.setdefault(r.id, set()).add(side)
+    lights = [lt for lt in spec.lights if not _in_box(lt.x, lt.y, lt.z, room)]
+    regions = [x for x in spec.regions
+               if x.id not in {f"shaft_{c}" for c in gone_ids}
+               and not _in_room(asdict(x), {"center_x": room.center_x, "center_y": room.center_y,
+                                            "floor_z": room.floor_z, "width": room.width,
+                                            "depth": room.depth, "height": room.height})]
+    spec.rooms = [r for r in spec.rooms if r.id != rid]
+    spec.corridors = [c for c in spec.corridors if c.id not in gone_ids]
+    trial = {**spec.to_dict()}
+    cut = _walkable_both_ways(trial)
+    if cut:
+        raise _Rejected(f"remove_room: taking {rid} out would cut off {', '.join(cut)}")
+    gates = [g for g in spec.gates if g.corridor_id not in gone_ids and g.key_room_id != rid]
+    if not solvable(trial, [asdict(g) for g in gates]):
+        raise _Rejected(f"remove_room: taking {rid} out would leave a lock whose key can't be had")
+    notes = []
+    if len(gates) < len(spec.gates):
+        notes.append(f"its lock{'s' if len(spec.gates) - len(gates) > 1 else ''} went with it")
+    spec.gates = gates
+    spec.lights = lights
+    if len(regions) < len(spec.regions):
+        spec.regions = regions
+        if (FLOOD_MATERIAL in spec.materials
+                and not any(x.kind == "water" for x in spec.regions)):
+            del spec.materials[FLOOD_MATERIAL]
+    spec.room_decor_seeds = {k: v for k, v in (spec.room_decor_seeds or {}).items() if k != rid}
+    neighbours = []
+    for r in spec.rooms:
+        if r.id not in sides:
+            continue
+        neighbours.append(r.id)
+        still = {side for _c, _e, side, *_rest in geo._corridor_openings(r, spec)}
+        r.open_walls = [s for s in r.open_walls if s not in sides[r.id] or s in still]
+    if spec.layout is not None:
+        recs = spec.layout.get("rooms")
+        if isinstance(recs, dict):
+            recs.pop(rid, None)
+        if isinstance(spec.layout.get("levels"), dict):
+            spec.layout["levels"].pop(rid, None)
+        if isinstance(spec.layout.get("edges"), list):
+            spec.layout["edges"] = [e for e in spec.layout["edges"] if rid not in e[:2]]
+        if isinstance(spec.layout.get("transitions"), list):
+            spec.layout["transitions"] = [t for t in spec.layout["transitions"]
+                                          if t.get("corridor") not in gone_ids]
+    notes += _relink(spec, room)
+    _redress(spec)
+    rooms, corridors = _changed_ids(old, spec)
+    rooms = list(dict.fromkeys(neighbours + rooms))
+    _put(doc, spec)
+    note = f"took {rid} out with {', '.join(sorted(gone_ids, key=_num)) or 'no corridors'}"
+    return _Done(["rooms", "corridors"], "; ".join([note] + notes), rooms=rooms,
+                 corridors=corridors, how=FULL)
+
+
 def _unsupported(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     raise _Rejected(f"{op['op']} is not yet supported")
 
@@ -574,6 +1099,8 @@ _APPLY: Dict[str, Callable[[Dict[str, Any], Mapping[str, Any], random.Random], _
     "remove_region": _remove_region,
     "set_verticality": _set_verticality,
     "set_topology": _set_topology,
+    "add_room": _add_room,
+    "remove_room": _remove_room,
     **{name: _resize for name in RESIZE_OPS},
     **{name: _unsupported for name in UNSUPPORTED},
 }
@@ -652,11 +1179,12 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
 # ---------------------------------------------------------------------------
 
 #: The ops a version's request can't say, so a build that plans again (a ``rooms_seed``
-#: rebuild) replays them on the new rooms: the purposes, the locks, the regions and the
-#: resizes. The decor ops and the verticality ride in the request already (``decor_seed``,
+#: rebuild) replays them on the new rooms: the purposes, the locks, the regions, the
+#: resizes and the rooms added (at their recorded draw) or taken out (step 85). The decor ops and the verticality ride in the request already (``decor_seed``,
 #: ``decor``, ``room_decor_seeds``, the plan's ``verticality``), and ``regenerate`` is a new
 #: zone.
-REPLAYED = ("set_purpose", "add_lock", "remove_lock", "add_region", "remove_region") + RESIZE_OPS
+REPLAYED = ("set_purpose", "add_lock", "remove_lock", "add_region", "remove_region", "add_room",
+            "remove_room") + RESIZE_OPS
 
 
 def lasting_ops(ops: Sequence[Any]) -> List[Dict[str, Any]]:

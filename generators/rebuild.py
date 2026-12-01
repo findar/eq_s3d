@@ -218,8 +218,9 @@ def parent_quality_reason(parent_dir: Path, name: str) -> str:
 
 def replay(spec: ZoneSpec, ops: Sequence[Any]) -> ZoneSpec:
     """``spec`` (just planned) with a version's lasting edits replayed on it
-    (``edits.replay_edits``; S-50-Req-1): what a rebuild that plans again (a ``rooms_seed``)
-    keeps of its parent's purposes, locks and resizes. A new spec through its dict, as
+    (``edits.replay_edits``; S-50-Req-1): what a rebuild that plans again (a ``rooms_seed``,
+    a ``set_verticality`` or ``set_topology``) keeps of its parent's purposes, locks, regions,
+    resizes and added or removed rooms (S-85-Req-1; an added room replays its recorded draw). A new spec through its dict, as
     ``build_spec`` builds one, carrying ``spec``'s plain attributes (decor layers, notes); an op
     that no longer fits the new rooms adds an ``edit_not_replayed:<why>`` note to its warnings.
     ``spec`` itself when no op replays."""

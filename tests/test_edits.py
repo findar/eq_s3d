@@ -137,17 +137,6 @@ def test_regenerate_is_full_with_a_new_seed_and_skips_the_rest(docs):
     assert pinned.seed == 42 and pinned.applied == [{"op": "regenerate", "seed": 42}]
 
 
-@pytest.mark.parametrize("op", [
-    {"op": "add_room"}, {"op": "remove_room", "target": "room_1"},
-])
-def test_ops_not_yet_supported_are_rejected_with_a_note(docs, op):
-    doc = docs["graph"]
-    res = apply_edits(doc, [op, {"op": "set_decor_level", "level": "sparse"}], 7, 1)
-    assert res.notes[0] == f"{op['op']} is not yet supported"
-    assert [r["op"]["op"] for r in res.rejected] == [op["op"]]
-    assert res.how == PARTIAL and res.changed == ["decor"]       # the rest still apply
-
-
 @pytest.mark.parametrize("label", ["graph", "city"])
 def test_region_ops_change_only_the_regions(docs, label):
     from generators.semantics import FLOOD_MATERIAL
@@ -310,9 +299,9 @@ def _districts_true(doc: dict) -> bool:
 
 
 def test_an_edit_keeps_every_districts_room_ids_true():
-    """S-80-Req-2 (P-6-5): no op adds or takes out rooms yet (``add_room``, ``remove_room``
-    are unsupported), so a room taken out by hand stands in for one: the next edit that
-    applies rebuilds each District's ids from the rooms, and one that changes rooms keeps them."""
+    """S-80-Req-2 (P-6-5): a room taken out by hand (a spec saved before an op could): the
+    next edit that applies rebuilds each District's ids from the rooms, and one that changes
+    rooms keeps them. ``tests/test_edits_rooms.py`` checks ``add_room`` and ``remove_room``."""
     spec = plan_to_spec(ZonePlan(name="ed_districts", zone_type="dungeon", room_count=12,
                                  layout="classic", districts=True).validate(), seed=1)
     doc = spec.to_dict()
