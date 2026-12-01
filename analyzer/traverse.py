@@ -971,12 +971,21 @@ HEAD_LID = 1.0
 HEAD_TOL = 0.01
 
 
+#: Where :func:`_low_headroom` looks over a floor face: its centroid, and each corner this
+#: far in toward the centroid (a fraction of the way).
+HEAD_CORNER_IN = 0.1
+
+
 def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: np.ndarray,
                   agent: AgentModel) -> np.ndarray:
     """(F,) bool: the standable faces of ``T`` (F, 3, 3) with no player's height clear over
-    them (step 83): a solid face wound down (``nz``, the floor-wise normal Z, below -0.1)
-    over the face's centroid, more than ``HEAD_LID`` and less than ``agent.player_height``
-    above it, as :func:`check_transition` reads a Transition's headroom."""
+    them (step 83): over the face's centroid and each of its corners (``HEAD_CORNER_IN`` in),
+    a solid face wound down (``nz``, the floor-wise normal Z, below -0.1) more than
+    ``HEAD_LID`` and less than ``agent.player_height`` above the floor, as
+    :func:`check_transition` reads a Transition's headroom. A face low at some of those
+    points and clear at others stays: the walk stands on a face or not, and one only partly
+    under a low ceiling (a room's big floor triangle running on under a plinth beside a POI)
+    still has floor to stand on."""
     low = np.zeros(len(T), bool)
     std = np.nonzero(standable)[0]
     det = ((T[:, 1, 1] - T[:, 2, 1]) * (T[:, 0, 0] - T[:, 2, 0])
@@ -984,11 +993,16 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     over = np.nonzero(solid & (nz < -0.1) & (np.abs(det) >= 1e-6))[0]
     if not len(std) or not len(over):
         return low
-    P = T[std].mean(axis=1)
-    k, t, inside, z = _point_pairs(T[over], P[:, :2])
-    gap = z - P[k, 2]
-    hit = inside & (gap > HEAD_LID) & (gap < agent.player_height - HEAD_TOL)
-    low[std[k[hit]]] = True
+    C = T[std].mean(axis=1)
+    every = np.ones(len(std), bool)
+    for P in (C, *((1.0 - HEAD_CORNER_IN) * T[std, i] + HEAD_CORNER_IN * C for i in range(3))):
+        k, t, inside, z = _point_pairs(T[over], P[:, :2])
+        gap = z - P[k, 2]
+        hit = inside & (gap > HEAD_LID) & (gap < agent.player_height - HEAD_TOL)
+        here = np.zeros(len(std), bool)
+        here[k[hit]] = True
+        every &= here
+    low[std[every]] = True
     return low
 
 
