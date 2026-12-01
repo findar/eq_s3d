@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outline.py, its tests, goldens it moves
 
-- [ ] 2. Swims in continuity
+- [x] 2. Swims in continuity
   - Card: [cards/02-swims.md](cards/02-swims.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`corridor_continuity` only), its tests
