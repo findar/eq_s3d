@@ -781,8 +781,11 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                       and (best is None or values[k] < best - 1e-6)]
             if nearer:
                 # Nearest first; within a terrain cell (where the Tunnel's portal row falls
-                # alike) the earlier try.
-                k = min(nearer, key=lambda j: (math.floor(values[j] / grid.res), j))
+                # alike) the earlier try. A try whose layout raised reads -inf, so it is
+                # planned first (it costs nothing); it has no cell to floor (step 66 task 1:
+                # dragon 30 seeds 15 and 17 crashed on ``math.floor`` of it).
+                k = min(nearer, key=lambda j: (math.floor(values[j] / grid.res)
+                                               if math.isfinite(values[j]) else values[j], j))
             else:
                 unknown = [k for k in left if values[k] is None and not laid(k)]
                 if not unknown:
