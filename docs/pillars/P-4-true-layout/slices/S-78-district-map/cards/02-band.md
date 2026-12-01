@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+Open: the cause is in `generators/outline.py` (step 79's) and the regression goes in `tests/test_corridor_clearance.py` (step 81's); see [archive](../archive.md) decision 4.
