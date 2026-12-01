@@ -257,6 +257,17 @@ def _uv_rect(along_x, u0, u1, v0, v1):
     return (ua, va, ub, vb) if along_x else (va, ua, vb, ub)
 
 
+#: A spiral's square may touch its own route's other legs by this much (a wall line's
+#: rounding: the pinned Z-route spirals meet their far leg's bend 0.2 u deep), no more.
+LEG_TOUCH = 1.0
+
+
+def _overlap_depth(a, b) -> float:
+    """How deep rectangles ``a`` and ``b`` (x0, y0, x1, y1) overlap: the lesser of the
+    overlap's width and depth, 0 when apart."""
+    return max(0.0, min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])))
+
+
 def _overlap_area(a, b) -> float:
     w = min(a[2], b[2]) - max(a[0], b[0])
     h = min(a[3], b[3]) - max(a[1], b[1])
@@ -324,13 +335,14 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     depth = run1 + far
     # The route's other legs (bend squares included) and the rooms: the
     # stairwell keeps off them where it can.
-    others = list(avoid)
+    legs = []
     for k in range(len(waypoints) - 1):
         if k == carry:
             continue
         (ax, ay), (bx, by) = waypoints[k], waypoints[k + 1]
-        others.append((min(ax, bx) - hw, min(ay, by) - hw,
-                       max(ax, bx) + hw, max(ay, by) + hw))
+        legs.append((min(ax, bx) - hw, min(ay, by) - hw,
+                     max(ax, bx) + hw, max(ay, by) + hw))
+    others = list(avoid) + legs
     best = None
     for placement in ("start", "end"):
         a1 = us if placement == "start" else ue - 2 * d * lane
@@ -342,7 +354,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                 best = (cost, placement, side, a1, rect)
     if height and plan.flights >= 2 and best[0] > 1e-9:
         spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
-                                corridor_body_h(height), others, best[0])
+                                corridor_body_h(height), others, best[0], legs)
         if spiral is not None:
             return spiral
     _, placement, side, a1, rect = best
@@ -399,10 +411,13 @@ def _spiral_opening(lane: float, half: float) -> float:
 
 def _layout_spiral(plan: StairPlan, base: dict, along_x: bool, us: float,
                    ue: float, c: float, hw: float, length: float, h: float,
-                   others, beat: float) -> Optional[StairLayout]:
+                   others, beat: float, legs=()) -> Optional[StairLayout]:
     """A spiral for ``plan`` beside the leg us..ue (cross position ``c``),
     when its two squares fit on the leg and its stairwell overlaps ``others``
-    less than ``beat`` (the Switchback's least overlap); else None. The walk
+    less than ``beat`` (the Switchback's least overlap) and none of ``legs``
+    deeper than ``LEG_TOUCH`` (the route's own other legs: the layout clears a
+    stairwell of rooms only, so a square over its own leg would rise through
+    that leg's floor); else None. The walk
     line is ``radius`` from the centre: the flights' and landings' run over
     the sweep between the doorways (at least half the lane past a newel of
     NEWEL_H × h); a longer walk line than the flights need lengthens the
@@ -432,9 +447,13 @@ def _layout_spiral(plan: StairPlan, base: dict, along_x: bool, us: float,
             ve = c + side * hw
             rect = _uv_rect(along_x, a2 - d * half, a2 + d * half, ve,
                             ve + side * 2 * half)
+            if any(_overlap_depth(rect, o) > LEG_TOUCH for o in legs):
+                continue
             cost = sum(_overlap_area(rect, o) for o in others)
             if best is None or cost < best[0] - 1e-9:
                 best = (cost, placement, side, a2, rect)
+    if best is None:
+        return None
     cost, placement, side, a2, rect = best
     if cost >= beat - 1e-9:
         return None

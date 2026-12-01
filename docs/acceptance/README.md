@@ -47,6 +47,7 @@ The slice files keep their text as written.
 | [S-35 Outdoor area](S-35-outdoor-area.md) | [step 35](../pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 36: Area follow-ups](S-36-area-followups.md) | [step 36](../pillars/P-7-engaging/slices/S-36-area-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 37: Entrance follow-ups](S-37-entrance-followups.md) | [step 37](../pillars/P-7-engaging/slices/S-37-entrance-followups/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 38: Vertical travel](S-38-vertical-travel.md) | [step 38](../pillars/P-2-traversable/slices/S-38-vertical-travel/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 39: Walk surface fixes](S-39-walk-surface.md) | [step 39](../pillars/P-2-traversable/slices/S-39-walk-surface/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 40: Three Levels and the cross move](S-40-levels.md) | [step 40](../pillars/P-7-engaging/slices/S-40-levels/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 41: Web follow-ups](S-41-web-followups.md) | [step 41](../pillars/P-1-web-app/slices/S-41-web-followups/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |

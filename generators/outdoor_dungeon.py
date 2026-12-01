@@ -2417,6 +2417,8 @@ def outdoor_dungeon_spec(name: str, seed: int, edges=None, biome: str = DEFAULT_
     spec.corridors = layout.corridors
     spec.lights = layout.lights
     spec.gates = layout.gates
+    # The layout's own regions (a water column's water, step 38 task 5) join the host's.
+    spec.regions.extend(layout.regions)
     for mat_name, mat in layout.materials.items():
         spec.materials.setdefault(mat_name, mat)
     # The Mouth's materials, from the biome kit, whether or not the host

@@ -712,3 +712,41 @@ def test_spiral_only_where_the_switchback_overlaps():
         spec = stair_spec(rise, run, *HUMAN)
         lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
         assert lay.plan.switchback and not lay.spiral, (rise, run)
+
+
+@pytest.mark.slow
+def test_a_spiral_never_overlaps_its_own_legs():
+    """The layout clears a stairwell of the rooms only, so a spiral's square over its own
+    route's other legs rose through that leg's floor (warren, rough, 14 rooms, moderate,
+    seed 8: corr_11's spiral under its first leg out of room_11, 0.2 u of headroom on the
+    gate). Every spiral keeps off its own legs (a touch under ``LEG_TOUCH`` aside)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.geometry import LEG_TOUCH, _overlap_depth
+    from generators.routing import corridor_route
+
+    def specs():
+        yield plan_to_spec(ZonePlan(name="w11", zone_type="dungeon", room_count=14, layout="graph",
+                                    walls="rough", features="none", dungeon_theme="warren",
+                                    verticality="moderate").validate(), seed=8)
+        for seed in range(1, 21):
+            plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 30}, [])
+            yield plan_to_spec(plan, seed=seed, warnings=[])
+
+    spirals = 0
+    for spec in specs():
+        rooms = {r.id: r for r in spec.rooms}
+        for cor in spec.corridors:
+            lay = stair_layout(cor, rooms)
+            if lay is None or not lay.spiral:
+                continue
+            spirals += 1
+            wps = corridor_route(cor, rooms).waypoints
+            hw = cor.width / 2
+            for k in range(len(wps) - 1):
+                if k == lay.carry:
+                    continue
+                (ax, ay), (bx, by) = wps[k], wps[k + 1]
+                leg = (min(ax, bx) - hw, min(ay, by) - hw, max(ax, bx) + hw, max(ay, by) + hw)
+                assert _overlap_depth(lay.stairwell, leg) <= LEG_TOUCH, (spec.seed, cor.id, k)
+    assert spirals >= 3
