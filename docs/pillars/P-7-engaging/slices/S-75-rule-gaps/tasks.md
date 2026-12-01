@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The placement crash
+- [x] 1. The placement crash
   - Card: [cards/01-crash.md](cards/01-crash.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (the placement retry only), its tests
 
-- [ ] 2. A linear rule set
+- [x] 2. A linear rule set
   - Card: [cards/02-linear.md](cards/02-linear.md)
   - Type: agent · Size: M · Depends: —
   - Owns: rules/topology/linear.toml (new), ai/rule_planner.py (`_TOPOLOGY_SETS` only), their tests
 
-- [ ] 3. draw-sites stand-ins
+- [x] 3. draw-sites stand-ins
   - Card: [cards/03-instead.md](cards/03-instead.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/topology_rules.py (the `draw-sites` command only), its tests
