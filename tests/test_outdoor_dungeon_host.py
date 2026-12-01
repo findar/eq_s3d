@@ -230,3 +230,30 @@ def test_an_unbacked_approach_keeps_the_entrance_gap(edges, approach, race, room
                 break
             level += 1
         assert level >= gap_cells(), (seed, lf.approach, level)
+
+
+@pytest.mark.parametrize("rooms,seed", [(12, 1), (12, 3)])
+def test_a_built_unbacked_zone_keeps_its_open_ground(tmp_path, rooms, seed):
+    """Step 66 task 2 (P-7-49): an outdoor dungeon whose Rim is all zonelines (no mountain
+    behind any approach) is sized for it (``outdoor_dungeon_spec`` passes its edges to
+    ``host_zone_size``). On the host's own zone (no Size), human 12 seeds 1 and 3 left 320 u
+    of open ground straight out from the way in to where the ground rises past 40 degrees,
+    and 160 u to the Rim's ring, on the 2100 u backed zone; on the 2700 u unbacked zone both
+    keep stock's ``ENTRANCE_GAP``, and the build passes the gate."""
+    edges = {s: "zoneline" for s in DEFAULT_SIDES}
+    spec = od.outdoor_dungeon_spec("odunbacked", seed, edges=edges, room_count=rooms)
+    hill = od.host_for(rooms, "")[0]
+    assert spec.wilderness["zone_size"] == host_zone_size(hill, edges=edges) == 2700.0
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    t = od.area_world(spec).terrain
+    line = t.heights[:, e.cross] if e.axis == 0 else t.heights[e.cross, :]
+    slope = math.tan(math.radians(40.0))
+    k = e.portal + 2 * e.outward             # off the Apron's lip
+    while 0 <= k + e.outward < len(line) and abs(line[k + e.outward] - line[k]) <= slope * t.res:
+        k += e.outward
+    assert abs(k - e.portal) * t.res >= ENTRANCE_GAP
+    to_edge = (len(line) - 1 - e.portal) if e.outward > 0 else e.portal
+    assert to_edge * t.res - 4 * t.res >= ENTRANCE_GAP          # less the Rim's ring cell
+    result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
+    report = od.outdoor_dungeon_report(result.eqg_path, spec)
+    assert report.passed, report.summary()

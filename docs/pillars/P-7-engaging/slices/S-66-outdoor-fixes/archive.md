@@ -16,12 +16,9 @@
    square at the host's size, whatever the Size (step 35).
 4. **An unbacked approach grows the zone, not the shift** (task 2): `host_zone_size(landform, edges=...)` grows the
    zone until the centred hill's half zone keeps the gap (+600 u on every host measured); the hill still never moves
-   toward an exit.
+   toward an exit. `outdoor_dungeon_spec` (through `host_for`) and `world_for`'s default zone pass the Rim's edges.
 
 ## Follow-ups
 
-- **Wire the unbacked zone in.** `outdoor_dungeon_spec` (and `world_for`'s default zone) must pass the Rim's edges to
-  `host_zone_size`; outdoor_dungeon.py was step 60's while task 2 ran, so a built unbacked approach still keeps the
-  short gap until that line lands (P-7-49 stays open until then).
 - **Past the huge Size every Size is the host's square.** A human 12 host's huge zone (3000 × 3300 u) now outgrows a
   human 30 host's (2700 u, every Size).

@@ -433,8 +433,9 @@ def world_for(zone_type: str, seed: Optional[int], *, biome: Optional[str] = Non
     request = _landform(landform)
     if zone_type == "outdoor_dungeon":
         request = request if request is not None else DEFAULT_HOST_HILL
-        # The host's own zone, as ``outdoor_dungeon_spec`` sizes it (step 42 task 2).
-        zone_size = zone_size if zone_size else host_zone_size(request)
+        # The host's own zone, as ``outdoor_dungeon_spec`` sizes it (step 42 task 2), on the
+        # Rim's edges (step 66 task 2: an unbacked approach's zone is bigger).
+        zone_size = zone_size if zone_size else host_zone_size(request, edges=edges)
     zone_size = zone_size_value(zone_size) if zone_size else None
     placed = None
     if request is not None:
