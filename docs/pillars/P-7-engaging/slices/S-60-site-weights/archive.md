@@ -25,6 +25,9 @@
    before, 22 after; 29 is the lowest with side W, and also gives the corpus a point under a Kept_Clear and a Site that
    moves across rooms seeds. `outdoor_hill` joins `POINT_WORLDS` and the rooms-seed test; `outdoor_e` keeps the
    fitting-point check, not the move (one fitting point at target 1).
+8. **A farmstead has three fences, not three or four** (task 1's fix, after the lead's batch): stock counts its
+   corral as one object, so a farm reads 2-4 Structures; with farms a third of the Sites, a fourth fence put the
+   Normal zones' Structures-per-Site p90 median at 6.00, over stock's 1.8-5.6. Five Structures keeps the pen.
 
 ## Follow-ups
 
