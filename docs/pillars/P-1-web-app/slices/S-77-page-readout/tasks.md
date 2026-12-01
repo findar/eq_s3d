@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The rule set in the readout
+- [x] 1. The rule set in the readout
   - Card: [cards/01-readout.md](cards/01-readout.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/main.ts (`updatePanel` only), web tests
 
-- [ ] 2. Loading when hidden
+- [x] 2. Loading when hidden
   - Card: [cards/02-hidden.md](cards/02-hidden.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/main.ts (start-up only), web/src/scene.ts (start-up only), web tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-77-page-readout.md, its row in docs/acceptance/README.md

@@ -99,8 +99,10 @@ export class ZoneScene {
     // row on a narrow window (main.ts keeps --header-h), so 52 is only a
     // fallback.
     const canvas = this.renderer.domElement;
-    const w = canvas.clientWidth || window.innerWidth - 240;
-    const h = canvas.clientHeight || window.innerHeight - 52;
+    // A hidden window lays out at 0 x 0, where the fallbacks go negative (glViewport
+    // rejects that); 1 x 1 until a resize brings a real size.
+    const w = Math.max(1, canvas.clientWidth || window.innerWidth - 240);
+    const h = Math.max(1, canvas.clientHeight || window.innerHeight - 52);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
