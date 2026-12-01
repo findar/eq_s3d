@@ -78,8 +78,10 @@ see the section at the end of this module.
 from __future__ import annotations
 
 import math
+import threading
 import weakref
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -874,11 +876,12 @@ class FloorSamples:
     face: np.ndarray
     key: np.ndarray
 
-    @property
+    # Worked out once: the samples are never changed in place.
+    @cached_property
     def x(self) -> np.ndarray:
         return self.x0 + (self.i + 0.5) * self.step
 
-    @property
+    @cached_property
     def y(self) -> np.ndarray:
         return self.y0 + (self.j + 0.5) * self.step
 
@@ -980,6 +983,88 @@ def _sample_labels(n: int, edges, free: np.ndarray) -> np.ndarray:
     return np.where(free, lab, -1)
 
 
+def _first_order(lab: np.ndarray, free: np.ndarray, count: int) -> np.ndarray:
+    """``lab`` (component ids below ``count``) renumbered by each component's lowest free
+    sample, -1 off ``free``: the numbering :func:`_sample_labels` gives, since scipy labels
+    components in the order of their lowest node."""
+    idx = np.nonzero(free)[0]
+    first = np.full(count, len(lab), dtype=np.int64)
+    np.minimum.at(first, lab[idx], idx)
+    used = np.nonzero(first < len(lab))[0]
+    rank = np.full(count, -1, dtype=np.int64)
+    rank[used[np.argsort(first[used], kind="stable")]] = np.arange(len(used))
+    return np.where(free, rank[lab], -1)
+
+
+class _BlockLabels:
+    """:func:`_sample_labels` on one floor's samples and edges for any ``free`` mask that
+    leaves out only a few samples (S-65-Req-1), with the same verdicts: each component the
+    same samples, numbered in the same order (by its lowest sample).
+
+    The samples are cut into blocks of ``BLOCK`` x ``BLOCK`` grid cells. Each block's own
+    components (its inner edges only) are worked out once, for every sample free; a call
+    works out again only the blocks holding a sample that isn't free, then joins the blocks'
+    components across their edges."""
+
+    BLOCK = 32
+
+    def __init__(self, fs: FloorSamples, edges) -> None:
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        n = self.n = len(fs)
+        a, b = edges
+        nbj = int(fs.j.max()) // self.BLOCK + 1 if n else 1
+        block = (fs.i // self.BLOCK) * nbj + fs.j // self.BLOCK
+        inner = block[a] == block[b]
+        g = coo_matrix((np.ones(int(inner.sum()), np.int8), (a[inner], b[inner])), shape=(n, n))
+        self.count, self.lab = connected_components(g, directed=False)
+        self.ca, self.cb = a[~inner], b[~inner]
+        ia, ib = a[inner], b[inner]
+        eo = np.argsort(block[ia], kind="stable")
+        self.ia, self.ib, self.eblock = ia[eo], ib[eo], block[ia][eo]
+        so = np.argsort(block, kind="stable")
+        self.sorder, self.sblock = so, block[so]
+        self.block = block
+
+    def labels(self, free: np.ndarray) -> np.ndarray:
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+
+        n = self.n
+        if n == 0:
+            return np.zeros(0, dtype=np.int64)
+        dirty = np.unique(self.block[~free])
+        ids = self.lab
+        count = self.count
+        if len(dirty):
+            # The dirty blocks' samples and inner edges, their components among the free.
+            s0 = np.searchsorted(self.sblock, dirty, side="left")
+            s1 = np.searchsorted(self.sblock, dirty, side="right")
+            _r, si = _expand(s0, s1 - s0)
+            samples = self.sorder[si]
+            e0 = np.searchsorted(self.eblock, dirty, side="left")
+            e1 = np.searchsorted(self.eblock, dirty, side="right")
+            _r, ei = _expand(e0, e1 - e0)
+            ea, eb = self.ia[ei], self.ib[ei]
+            keep = free[ea] & free[eb]
+            local = np.full(n, -1, dtype=np.int64)
+            local[samples] = np.arange(len(samples))
+            m = len(samples)
+            g = coo_matrix((np.ones(int(keep.sum()), np.int8), (local[ea[keep]], local[eb[keep]])),
+                           shape=(m, m))
+            c, sub = connected_components(g, directed=False)
+            ids = self.lab.copy()
+            ids[samples] = count + sub
+            count += c
+        # Join the blocks' components across their edges.
+        keep = free[self.ca] & free[self.cb]
+        g = coo_matrix((np.ones(int(keep.sum()), np.int8), (ids[self.ca[keep]], ids[self.cb[keep]])),
+                       shape=(count, count))
+        c, joined = connected_components(g, directed=False)
+        return _first_order(joined[ids], free, c)
+
+
 def cover_samples(fs: FloorSamples, tris: np.ndarray, owners: np.ndarray,
                   radius: float, low: float, high: float) -> Coverage:
     """:func:`coverage`'s "near a triangle" rule on floor samples: a sample
@@ -988,8 +1073,17 @@ def cover_samples(fs: FloorSamples, tris: np.ndarray, owners: np.ndarray,
     n = len(fs)
     covered = np.zeros(n, dtype=bool)
     owner = np.full(n, -1, dtype=np.int32)
-    if n == 0 or len(tris) == 0:
-        return Coverage(covered, owner)
+    for row, p in _cover_hits(fs, tris, radius, low, high):
+        covered[p] = True
+        owner[p] = owners[row]
+    return Coverage(covered, owner)
+
+
+def _cover_hits(fs: FloorSamples, tris: np.ndarray, radius: float, low: float, high: float):
+    """:func:`cover_samples`'s hits, a batch at a time: (which triangle, which sample) for
+    each sample a triangle covers. A pair's hit depends on that triangle and sample alone."""
+    if len(fs) == 0 or len(tris) == 0:
+        return
     s = fs.step
     ni = int(fs.i.max()) + 1
     lo, hi = tris.min(axis=1), tris.max(axis=1)
@@ -1022,9 +1116,36 @@ def cover_samples(fs: FloorSamples, tris: np.ndarray, owners: np.ndarray,
             continue
         d = _dist_to_polygon(poly[ok], fs.x[p[ok]], fs.y[p[ok]])
         hit = d <= radius
-        covered[p[ok][hit]] = True
-        owner[p[ok][hit]] = owners[row[ok][hit]]
-    return Coverage(covered, owner)
+        yield row[ok][hit], p[ok][hit]
+
+
+class _WallCover:
+    """:func:`cover_samples`'s ``covered`` on one floor's samples for any subset of one
+    mesh's triangles, each triangle's hits worked out once (S-65-Req-1): a sample is
+    covered when any chosen triangle covers it, so the union of their hits is exact."""
+
+    def __init__(self, fs: FloorSamples, radius: float, low: float, high: float, n_tris: int):
+        self.fs, self.radius, self.low, self.high = fs, radius, low, high
+        self.done = np.zeros(n_tris, dtype=bool)
+        self.tri = np.zeros(0, np.int64)
+        self.sample = np.zeros(0, np.int64)
+        self._lock = threading.Lock()       # the Server's room views may judge at once
+
+    def covered(self, mesh: np.ndarray, chosen: np.ndarray) -> np.ndarray:
+        """Samples covered by ``mesh[chosen]`` (``chosen`` a mask over the mesh)."""
+        with self._lock:
+            new = np.nonzero(chosen & ~self.done)[0]
+            if len(new):
+                tri, sample = [self.tri], [self.sample]
+                for row, p in _cover_hits(self.fs, mesh[new], self.radius, self.low, self.high):
+                    tri.append(new[row])
+                    sample.append(p)
+                self.tri, self.sample = np.concatenate(tri), np.concatenate(sample)
+                self.done[new] = True
+            tri, sample = self.tri, self.sample
+        out = np.zeros(len(self.fs), dtype=bool)
+        out[sample[chosen[tri]]] = True
+        return out
 
 
 def _boxes_hit(lo: np.ndarray, hi: np.ndarray, boxes: np.ndarray) -> np.ndarray:
@@ -1159,6 +1280,8 @@ def check_room_props(surf, reached, spec, placed: Sequence[Placed], mesh: np.nda
     surface (:class:`_Verdicts`): judging the same of them again on the same floor (an
     outdoor dungeon's gate after the decor cut check, its ZON placing trees and Sites
     beside the same Props) gives the kept findings without sampling the floor again.
+    The floor itself is kept per walk surface too (:class:`_Floor`): judging other models
+    on it (a room view reroll, the build's next cut-check pass) pays only for the models.
     """
     agent = agent or AgentModel()
     if not placed or seed_face is None:
@@ -1231,21 +1354,171 @@ class _Verdicts:
 _VERDICTS = _Verdicts()
 
 
+class _Floor:
+    """The reached floor of one walk surface, as :func:`_judge_room_props` samples it, made on
+    first use and kept (S-65-Req-1): its samples at GATE_STEP, their 4-neighbour edges per
+    step-up, and per room the reached faces in it, sampled at ROOM_WIDE_STEP, with their
+    edges. None of it depends on the models judged, so a room view reroll judging new Props
+    on the build's floor pays only for the Props."""
+
+    def __init__(self, surf, reached) -> None:
+        # Weak references when kept (:class:`_Floors`): a kept floor never keeps its surface.
+        self._surf, self._reached = surf, reached
+        self._fs: Optional[FloorSamples] = None
+        self._edges: Dict[float, tuple] = {}
+        self._rooms: Dict[tuple, tuple] = {}
+        self._walls: Dict[tuple, tuple] = {}
+        self._boxes: Dict[int, tuple] = {}
+        self._near: Dict[tuple, np.ndarray] = {}
+        self._models: Dict[tuple, tuple] = {}
+        self._labels: Dict[float, _BlockLabels] = {}
+
+    @property
+    def surf(self):
+        return self._surf() if isinstance(self._surf, weakref.ref) else self._surf
+
+    @property
+    def reached(self):
+        return self._reached() if isinstance(self._reached, weakref.ref) else self._reached
+
+    def samples(self) -> FloorSamples:
+        if self._fs is None:
+            faces = np.array(sorted(int(f) for f in self.reached), dtype=np.int64)
+            self._fs = floor_samples(self.surf.verts[self.surf.faces[faces]], faces, GATE_STEP)
+        return self._fs
+
+    def edges(self, step_up: float):
+        if step_up not in self._edges:
+            self._edges[step_up] = _sample_edges(self.samples(), step_up)
+        return self._edges[step_up]
+
+    def labels(self, step_up: float, free: np.ndarray) -> np.ndarray:
+        """``_sample_labels(len(fs), self.edges(step_up), free)``, by :class:`_BlockLabels`."""
+        if step_up not in self._labels:
+            self._labels[step_up] = _BlockLabels(self.samples(), self.edges(step_up))
+        return self._labels[step_up].labels(free)
+
+    def room(self, spec, room, step_up: float):
+        """(the room's reached faces, their samples, the samples' edges); the samples and
+        edges are None when there are no faces."""
+        from analyzer.traverse import _faces_in_room
+
+        key = (room.id, room.bounds, id(room.outline), step_up,
+               tuple((r.id, r.bounds, id(r.outline)) for r in spec.rooms))
+        got = self._rooms.get(key)
+        if got is None:
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            rf = np.array([int(f) for f in _faces_in_room(self.surf, room, spec.rooms)
+                           if int(f) in self.reached], dtype=np.int64)
+            rs = redges = None
+            if len(rf):
+                rs = floor_samples(self.surf.verts[self.surf.faces[rf]], rf, ROOM_WIDE_STEP,
+                                   (x0, y0, x1, y1))
+                redges = _sample_edges(rs, step_up)
+            # The outlines are held so their ids stay theirs while the entry is kept.
+            got = self._rooms[key] = (rf, rs, redges, [r.outline for r in spec.rooms])
+        return got[:3]
+
+    def walls(self, fs: FloorSamples, mesh: np.ndarray, radius: float, low: float,
+              high: float) -> _WallCover:
+        """The :class:`_WallCover` of ``mesh`` on ``fs`` (this floor's samples, or a room's),
+        the mesh matched by identity."""
+        key = (id(fs), id(mesh), radius, low, high)
+        got = self._walls.get(key)
+        if got is None or got[0]() is not mesh:
+            got = self._walls[key] = (weakref.ref(mesh), _WallCover(fs, radius, low, high, len(mesh)))
+        return got[1]
+
+    def mesh_box(self, mesh: np.ndarray):
+        """Each of ``mesh``'s triangles' (lowest, highest) corner."""
+        got = self._boxes.get(id(mesh))
+        if got is None or got[0]() is not mesh:
+            got = self._boxes[id(mesh)] = (weakref.ref(mesh), mesh.min(axis=1), mesh.max(axis=1))
+        return got[1], got[2]
+
+    #: How many models' hits :meth:`cover` keeps per floor before it starts again.
+    MODELS = 4096
+
+    def cover(self, fs: FloorSamples, props: np.ndarray, own: np.ndarray, radius: float,
+              low: float, high: float) -> Coverage:
+        """``cover_samples(fs, props, own, ...)`` for ``own`` ascending (each model's
+        triangles together, in order, as :func:`_in_room_graph` gives them), each model's
+        hits kept by its world triangles. ``cover_samples`` names a sample's last covering
+        triangle in order, so its owner is the highest; that is what this names."""
+        covered = np.zeros(len(fs), dtype=bool)
+        owner = np.full(len(fs), -1, dtype=np.int32)
+        if len(own) == 0:
+            return Coverage(covered, owner)
+        cut = np.r_[0, np.nonzero(own[1:] != own[:-1])[0] + 1, len(own)]
+        for a, b in zip(cut[:-1], cut[1:]):
+            t = props[a:b]
+            key = (id(fs), radius, low, high, t.shape, hash(t.tobytes()))
+            got = self._models.get(key)
+            if got is None or got[2] is not fs or not np.array_equal(got[0], t):
+                if len(self._models) >= self.MODELS:
+                    self._models.clear()
+                hits = [p for _row, p in _cover_hits(fs, t, radius, low, high)]
+                got = self._models[key] = (t.copy(), np.unique(np.concatenate(hits)) if hits
+                                           else np.zeros(0, np.int64), fs)
+            covered[got[1]] = True
+            owner[got[1]] = own[a]
+        return Coverage(covered, owner)
+
+    def near(self, x: float, y: float, z: float, reach: float, dz: float) -> np.ndarray:
+        """Indices of this floor's samples within ``reach`` of (x, y) in plan and ``dz`` of z."""
+        key = (x, y, z, reach, dz)
+        if key not in self._near:
+            fs = self.samples()
+            d = np.hypot(fs.x - x, fs.y - y)
+            self._near[key] = np.nonzero((d <= reach) & (np.abs(fs.z - z) <= dz))[0]
+        return self._near[key]
+
+
+class _Floors:
+    """The last few walk surfaces' :class:`_Floor`, matched by identity of the surface and
+    of its reached faces, held weakly; a mutable ``reached`` is never kept (each call makes
+    its own)."""
+
+    SIZE = 4
+
+    def __init__(self) -> None:
+        self._entries: list = []
+
+    def of(self, surf, reached) -> _Floor:
+        if not isinstance(reached, frozenset):
+            return _Floor(surf, reached)
+        try:
+            refs = (weakref.ref(surf), weakref.ref(reached))
+        except TypeError:
+            return _Floor(surf, reached)
+        for (a, b), floor in self._entries:
+            if a() is surf and b() is reached:
+                return floor
+        floor = _Floor(*refs)
+        live = [e for e in self._entries if e[0][0]() is not None and e[0][1]() is not None]
+        self._entries = (live + [(refs, floor)])[-self.SIZE:]
+        return floor
+
+
+_FLOORS = _Floors()
+
+
 def _judge_room_props(surf, reached, spec, placed: Sequence[Placed], kept: List[int],
                       props: np.ndarray, own: np.ndarray, mesh: np.ndarray,
                       seed_face: int, agent: AgentModel) -> List[GateFailure]:
     """:func:`check_room_props` on the models ``kept`` (their world triangles ``props``,
     each triangle's index in ``placed`` ``own``)."""
-    from analyzer.traverse import WALLED_OFF, _door_strips, _faces_in_room
+    from analyzer.traverse import WALLED_OFF, _door_strips
 
     low, high = agent.max_step_up, HEAD_HEIGHT
     names = {k: placed[k].name for k in kept}
     plo, phi = props.min(axis=1), props.max(axis=1)
-    mlo, mhi = mesh.min(axis=1), mesh.max(axis=1)
 
-    # The reached floor, sampled; the mesh's own walls read round each model.
-    faces = np.array(sorted(int(f) for f in reached), dtype=np.int64)
-    fs = floor_samples(surf.verts[surf.faces[faces]], faces, GATE_STEP)
+    # The reached floor, sampled (kept per walk surface, with what each mesh triangle
+    # covers of it); the mesh's own walls read round each model.
+    floor = _FLOORS.of(surf, reached)
+    mlo, mhi = floor.mesh_box(mesh)
+    fs = floor.samples()
     if len(fs) == 0:
         return []
     windows = []
@@ -1255,12 +1528,12 @@ def _judge_room_props(surf, reached, spec, placed: Sequence[Placed], kept: List[
         windows.append((a[0] - ROOM_WINDOW, a[1] - ROOM_WINDOW, a[2] - HEAD_HEIGHT,
                         b[0] + ROOM_WINDOW, b[1] + ROOM_WINDOW, b[2] + HEAD_HEIGHT))
     windows = np.array(windows)
-    near = mesh[_boxes_hit(mlo, mhi, windows)]
-    walls = cover_samples(fs, near, np.zeros(len(near), np.int32), PLAYER_HALF_WIDTH, low, high)
-    cov = cover_samples(fs, props, own, PLAYER_HALF_WIDTH, low, high)
-    edges = _sample_edges(fs, agent.max_step_up)
-    before = _sample_labels(len(fs), edges, ~walls.covered)
-    after = _sample_labels(len(fs), edges, ~walls.covered & ~cov.covered)
+    walled = floor.walls(fs, mesh, PLAYER_HALF_WIDTH, low, high).covered(
+        mesh, _boxes_hit(mlo, mhi, windows))
+    cov = floor.cover(fs, props, own, PLAYER_HALF_WIDTH, low, high)
+    edges = floor.edges(agent.max_step_up)
+    before = floor.labels(agent.max_step_up, ~walled)
+    after = floor.labels(agent.max_step_up, ~walled & ~cov.covered)
 
     # The entrance: the free sample nearest the safe point on the seed face.
     safe = np.asarray(spec.safe_point, dtype=np.float64)
@@ -1313,8 +1586,7 @@ def _judge_room_props(surf, reached, spec, placed: Sequence[Placed], kept: List[
 
     # POIs: on reached floor without the models, so on it with them.
     def stands(mask, poi) -> bool:
-        d = np.hypot(fs.x - poi.x, fs.y - poi.y)
-        return bool((mask & (d <= POI_REACH) & (np.abs(fs.z - poi.z) <= agent.max_step_up)).any())
+        return bool(mask[floor.near(poi.x, poi.y, poi.z, POI_REACH, agent.max_step_up)].any())
 
     for room in spec.rooms:
         for poi in room.pois:
@@ -1343,23 +1615,17 @@ def _judge_room_props(surf, reached, spec, placed: Sequence[Placed], kept: List[
         mine = _boxes_hit(plo, phi, grown)
         if not mine.any():
             continue
-        rf = np.array([int(f) for f in _faces_in_room(surf, room, spec.rooms) if int(f) in reached],
-                      dtype=np.int64)
-        if not len(rf):
-            continue
-        rs = floor_samples(surf.verts[surf.faces[rf]], rf, ROOM_WIDE_STEP, (x0, y0, x1, y1))
-        if not len(rs):
+        rf, rs, redges = floor.room(spec, room, agent.max_step_up)
+        if not len(rf) or not len(rs):
             continue
         # The room's walls round those models (far from them, nothing changes).
         win = np.r_[plo[mine].min(axis=0) - ROOM_WINDOW, phi[mine].max(axis=0) + ROOM_WINDOW]
         win[2], win[5] = z0 - HEAD_HEIGHT, z1 + HEAD_HEIGHT
         win = win.reshape(1, 6)
-        rmesh = mesh[_boxes_hit(mlo, mhi, win)]
-        rwalls = cover_samples(rs, rmesh, np.zeros(len(rmesh), np.int32), radius, low, high)
-        rcov = cover_samples(rs, props[mine], own[mine], radius, low, high)
-        redges = _sample_edges(rs, agent.max_step_up)
-        wide_before = _sample_labels(len(rs), redges, ~rwalls.covered)
-        wide_after = _sample_labels(len(rs), redges, ~rwalls.covered & ~rcov.covered)
+        rwalled = floor.walls(rs, mesh, radius, low, high).covered(mesh, _boxes_hit(mlo, mhi, win))
+        rcov = floor.cover(rs, props[mine], own[mine], radius, low, high)
+        wide_before = _sample_labels(len(rs), redges, ~rwalled)
+        wide_after = _sample_labels(len(rs), redges, ~rwalled & ~rcov.covered)
         if room.outline is not None:
             c = room.outline.core
             core = ((c[0] + c[2]) / 2, (c[1] + c[3]) / 2)

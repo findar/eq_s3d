@@ -328,3 +328,67 @@ def test_a_kept_verdict_is_the_verdict(built, monkeypatch):
 
 def _kinds_of(found):
     return sorted({f.kind for f in found})
+
+
+# ---------------------------------------------------------------------------
+# The kept floor (step 65, S-65-Req-1)
+# ---------------------------------------------------------------------------
+
+def test_a_kept_floor_judges_as_a_fresh_one(built):
+    """``check_room_props`` keeps the reached floor's samples, edges, wall hits, each model's
+    hits and its block components per walk surface. Judged one after another on that kept
+    floor, each case's verdict is the one a fresh floor gives (a mutable ``reached`` is never
+    kept); and each kept piece is what the module's own functions give from scratch."""
+    from analyzer import footprints as F
+    from analyzer.traverse import load_ter_from_eqg, shell_report
+
+    spec, eqg = built
+    ter, name = load_ter_from_eqg(eqg)
+    shell = shell_report(ter, spec, None, True, zone_name=name)
+    room = _room(spec, "room_1")
+    (x0, y0, z0), (x1, y1, _) = room.bounds
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    crates = [Placed(f"crate_{k}", "props_crate.mod", crate(3.0), cx + dx, cy + dy, z0, 0.0)
+              for k, (dx, dy) in enumerate([(-6, -6), (6, 6), (-1, -1), (6, -6)])]
+    cases = [_case(spec, "cut", 0b10), _case(spec, "narrow", 0), _case(spec, "poi", 0b10100101),
+             crates, _case(spec, "cut", 0b10) + _case(spec, "poi", 0) + crates, crates[:2]]
+
+    def check(reached, placed):
+        F._VERDICTS._entries.clear()
+        return F.check_room_props(shell.surface, reached, spec, placed, shell.mesh,
+                                  shell.seed_face, shell.agent)
+
+    for placed in cases:
+        assert check(shell.reachable, placed) == check(set(shell.reachable), placed)
+    assert _kinds_of(check(shell.reachable, cases[0])) == EXPECTED["cut"][0]
+
+    # Each kept piece against the module's functions, on every model of every case at once
+    # (crates overlapping, so a sample's owner is chosen among several).
+    floor = F._FLOORS.of(shell.surface, shell.reachable)
+    fs = floor.samples()
+    every = [p for c in cases for p in c]
+    _kept, props, own = F._in_room_graph(every, spec)
+    step_up, low = shell.agent.max_step_up, shell.agent.max_step_up
+    for f in (fs, floor.room(spec, room, step_up)[1]):
+        want = F.cover_samples(f, props, own, F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT)
+        got = floor.cover(f, props, own, F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT)
+        assert np.array_equal(got.covered, want.covered) and np.array_equal(got.owner, want.owner)
+        assert want.covered.any()
+    mlo, mhi = floor.mesh_box(shell.mesh)
+    walls = floor.walls(fs, shell.mesh, F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT)
+    for box in ((x0 - 10, y0 - 10, z0 - 10, x1 + 10, y1 + 10, z0 + 20), (-1e6, -1e6, -1e6, 1e6, 1e6, 1e6)):
+        chosen = F._boxes_hit(mlo, mhi, np.array([box]))
+        want = F.cover_samples(fs, shell.mesh[chosen], np.zeros(int(chosen.sum()), np.int32),
+                               F.PLAYER_HALF_WIDTH, low, HEAD_HEIGHT).covered
+        assert np.array_equal(walls.covered(shell.mesh, chosen), want) and want.any()
+        edges = floor.edges(step_up)
+        for free in (~want, ~want & ~F.cover_samples(fs, props, own, F.PLAYER_HALF_WIDTH, low,
+                                                     HEAD_HEIGHT).covered):
+            ref = F._sample_labels(len(fs), edges, free)
+            got = floor.labels(step_up, free)
+            # The same components, numbered in scipy's order (by their lowest sample).
+            assert np.array_equal(got >= 0, ref >= 0)
+            idx = np.nonzero(ref >= 0)[0]
+            _u, first, inv = np.unique(ref[idx], return_index=True, return_inverse=True)
+            assert (np.diff(idx[first]) > 0).all()
+            assert np.array_equal(got[idx], inv.ravel())
