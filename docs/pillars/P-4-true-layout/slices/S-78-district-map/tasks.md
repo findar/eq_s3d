@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Stacked and wrapping Districts
+- [x] 1. Stacked and wrapping Districts
   - Card: [cards/01-map.md](cards/01-map.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapgeom.py, generators/mapview.py (the legend placement only), their tests
