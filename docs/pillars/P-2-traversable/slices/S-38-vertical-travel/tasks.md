@@ -15,7 +15,7 @@ lists it in `Depends`.
 - [ ] 2. A long climb rests at landings
   - Card: [cards/02-landings.md](cards/02-landings.md)
   - Type: agent · Size: M · Depends: 1
-  - Owns: generators/geometry.py (`StairPlan`, `stair_plan`, `_layout_stair` and the flight builders), tests/test_geometry*.py, tests/test_stair*.py, goldens it changes
+  - Owns: generators/geometry.py (`StairPlan`, `stair_plan`, `_layout_stair` and the flight builders), tests/test_geometry*.py, tests/test_stair*.py, goldens it changes; widened by the lead: generators/layout.py `_clash_3d`, tests/test_bridges.py, tests/test_decor_cut_drop.py and its fixture tests/fixtures/decor_cut_floor_spec.json
   - Reqs: 1, 4
 
 - [ ] 3. A spiral stair for a big climb
