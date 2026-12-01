@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { ZoneSidecar } from "./api";
+import type { EditTint, ZoneSidecar } from "./api";
 import { applyPreviewWater } from "./water";
 
 const REGION_COLORS: Record<string, number> = {
@@ -16,13 +16,6 @@ const REGION_COLORS: Record<string, number> = {
 
 // The tint of the rooms an accepted edit touched.
 const HIGHLIGHT = 0x4dd0e1;
-
-/** An edit's `edit.tint` (generators/edit_tint.py): each touched room's floor rings at its
- * height, each touched corridor's floor strips (sections of [left, right] [x, y, z]). */
-interface EditTint {
-  rooms?: Record<string, { z: number; rings: number[][][] }>;
-  corridors?: Record<string, { strips: number[][][][] }>;
-}
 
 /** A mesh's material(s) as a list (three allows one or an array). */
 function materialsOf(mesh: THREE.Mesh): THREE.Material[] {
@@ -330,7 +323,7 @@ export class ZoneScene {
     });
     // An edit's sidecar since step 50 carries each touched room's and corridor's own floor
     // (`edit.tint`, generators/edit_tint.py): draw that. Older ones fall back to below.
-    const tint = (sidecar as ZoneSidecar & { edit?: { tint?: EditTint } }).edit?.tint;
+    const tint = sidecar.edit?.tint;
     if (tint) return this.drawTint(tint, ids, corridors, offset, fill, line);
     const rooms = sidecar.rooms ?? [];
     const outlines = sidecar.layout?.rooms ?? {};

@@ -373,6 +373,27 @@ export interface ZoneSidecar {
   // The Quality_Block (zone-generator-quality Req 3, 4): absent on a version
   // built before step 19 (quality.ts shows "quality unknown").
   quality?: QualityBlock;
+  // The edit that made this version (server/app.py _write_edit_block; S-50-Req-2): absent on
+  // a version no edit made.
+  edit?: ZoneEditBlock;
+}
+
+/** An edit's `edit.tint` (generators/edit_tint.py): each touched room's floor rings at its
+ * height, each touched corridor's floor strips (sections of [left, right] [x, y, z]). */
+export interface EditTint {
+  rooms?: Record<string, { z: number; rings: number[][][] }>;
+  corridors?: Record<string, { strips: number[][][][] }>;
+}
+
+/** A sidecar's `edit` block: the edit's words (null when ops were sent), the ops it applied,
+ * the interpreter that read it, its notes, what it touched and that floor's tint. */
+export interface ZoneEditBlock {
+  text?: string | null;
+  ops?: EditOp[];
+  interpreter?: string | null;
+  notes?: string[];
+  affected?: { rooms?: string[]; corridors?: string[] };
+  tint?: EditTint;
 }
 
 // One room of a graph layout's report (generators/layout_engine.py _record; the

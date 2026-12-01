@@ -92,7 +92,8 @@ hill, entered from open ground.
 | dragon | cave |
 | giant, sarnak | fortress |
 
-The table is `RACE_HOME_THEME` in [`ai/expand.py`](../../ai/expand.py); the plan keeps the
+The table is the `[races]` table of [`rules/topology/themes.toml`](../../rules/topology/themes.toml)
+(since step 48), read by `race_homes` in [`ai/expand.py`](../../ai/expand.py); the plan keeps the
 Theme empty and the spec carries the race's theme. New CLI flags: `--winding` (0 to 2),
 `--hall-length` (0.5 to 3), `--dungeon-theme`, `--dungeon-race`, `--elemental-tint` (`""` is
 none), `--decor-layers` (the old `--decor-layer` still works), `--district-theme PURPOSE[:RACE]`.

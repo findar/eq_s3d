@@ -133,6 +133,17 @@ _TOPOLOGY_WORDS = {
 # classic_eq is "a way through, side rooms, a few loops"; linear (step 75) grows one way
 # through, its longest path at least 0.8 of the rooms, no loops (linear.toml's header).
 _TOPOLOGY_SETS = {"looped": "warren", "branching": "classic_eq", "linear": "linear"}
+# Phrases that name FEWER loops (step 82): each is its own topology, never "loops"' looped, so
+# "a crypt with no loops" is linear and "a tomb with a few loops" branching (classic_eq's "a
+# few loops"). A looped word elsewhere in the prompt still wins (22.5).
+_FEWER_LOOPS = {
+    "linear": ["no loops", "no loop", "without loops", "loopless"],
+    "branching": ["few loops", "fewer loops", "less loops"],
+}
+# The zone types whose layout reads the plan's topology (step 73): generators/edits.py
+# TOPOLOGY_ZONE_TYPES, which tests/test_planner.py pins this to. An outdoor dungeon's layout
+# runs under its hill, which doesn't take a topology yet; its words still pick the rule set.
+_TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
 
 # Rough room-count hints
 _MANY_WORDS = ["many", "lots", "numerous", "maze", "labyrinth", "sprawling", "warren"]
@@ -348,6 +359,9 @@ class RulePlanner:
         # The Rule set (graph-layout zone types only; step 58): a set's own name, else the
         # topology's set. No such word leaves it "" (the theme's), as before.
         rule_set = match_rule_set(text) if zone_type in LAYOUT_ZONE_TYPES else ""
+        # The topology (step 73's field; step 82): the same words shape the room graph where
+        # the layout reads it. No such word leaves it "" (the graph as drawn), as before.
+        topology = match_topology(text) if zone_type in _TOPOLOGY_ZONE_TYPES else ""
 
         return ZonePlan(
             name=name,
@@ -359,6 +373,7 @@ class RulePlanner:
             winding=winding,
             hall_length=hall_length,
             rule_set=rule_set,
+            topology=topology,
             regions=regions,
             locks=locks,
             dungeon_theme=dungeon_theme,
@@ -579,8 +594,18 @@ def _taker(word: str) -> str:
 
 def match_topology(text: str) -> str:
     """The topology a prompt's words name: "looped", "linear" or "branching", "" for none.
-    Looped wins over linear and both over branching (ZG-Req-22.5). *text* is lower-cased."""
-    return _match_words(text, _TOPOLOGY_WORDS, "")
+    Looped wins over linear and both over branching (ZG-Req-22.5). A phrase naming fewer
+    loops (``_FEWER_LOOPS``) counts as its own topology, not as a looped "loops" (step 82).
+    *text* is lower-cased."""
+    named = set()
+    for value, phrases in _FEWER_LOOPS.items():
+        for w in phrases:
+            pattern = rf"\b{re.escape(w)}\b"
+            if re.search(pattern, text):
+                named.add(value)
+                text = re.sub(pattern, " ", text)
+    named.add(_match_words(text, _TOPOLOGY_WORDS, ""))
+    return next((value for value in _TOPOLOGY_WORDS if value in named), "")
 
 
 def match_rule_set(text: str) -> str:
