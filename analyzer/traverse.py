@@ -829,6 +829,37 @@ def _ter_arrays(ter: TerFile) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     return verts, faces, flags
 
 
+#: A down-facing solid face closer than this over a floor is the lid of a solid resting on
+#: it (the floor runs on under a Feature), not a ceiling over it; the Feature checks judge
+#: those (u). The Transition check reads overhead the same way.
+HEAD_LID = 1.0
+#: A ceiling at a player's height is clear: TER heights are float32, so a slab exactly 6 u
+#: over a floor reads 5.99999 u (outdoor dungeon seed 16), and the Transition check allows
+#: the same 0.01 u under its headroom (u).
+HEAD_TOL = 0.01
+
+
+def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: np.ndarray,
+                  agent: AgentModel) -> np.ndarray:
+    """(F,) bool: the standable faces of ``T`` (F, 3, 3) with no player's height clear over
+    them (step 83): a solid face wound down (``nz``, the floor-wise normal Z, below -0.1)
+    over the face's centroid, more than ``HEAD_LID`` and less than ``agent.player_height``
+    above it, as :func:`check_transition` reads a Transition's headroom."""
+    low = np.zeros(len(T), bool)
+    std = np.nonzero(standable)[0]
+    det = ((T[:, 1, 1] - T[:, 2, 1]) * (T[:, 0, 0] - T[:, 2, 0])
+           + (T[:, 2, 0] - T[:, 1, 0]) * (T[:, 0, 1] - T[:, 2, 1]))
+    over = np.nonzero(solid & (nz < -0.1) & (np.abs(det) >= 1e-6))[0]
+    if not len(std) or not len(over):
+        return low
+    P = T[std].mean(axis=1)
+    k, t, inside, z = _point_pairs(T[over], P[:, :2])
+    gap = z - P[k, 2]
+    hit = inside & (gap > HEAD_LID) & (gap < agent.player_height - HEAD_TOL)
+    low[std[k[hit]]] = True
+    return low
+
+
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True,
@@ -843,7 +874,8 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     and ceilings down (``generators.geometry``; ``mapgeom`` reads floors the
     same way), and so does the EQG we write. ``floors_up=False`` is for meshes
     wound the other way, as the WLD loaders of the step 6/7 surveys read stock
-    zones (floor normals point down there).
+    zones (floor normals point down there). A floor under a ceiling lower than a
+    player's height is not standable either (:func:`_low_headroom`, step 83).
 
     Two standable faces are adjacent (the agent can walk between them) when
     their floors genuinely MEET: either they share a mesh vertex (an exact
@@ -893,6 +925,10 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     shown = (feature_top_faces(np.stack([a, b, c], axis=1), normals[:, 2] > 0, spec)
              if spec is not None else np.zeros(len(faces), bool))
     standable &= ~shown
+    # Headroom (step 83): a floor counts only where a player's height is clear over it.
+    standable &= ~_low_headroom(np.stack([a, b, c], axis=1), nz, standable,
+                                (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown,
+                                agent)
 
     std_idx = np.nonzero(standable)[0]
 

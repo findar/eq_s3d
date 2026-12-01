@@ -521,10 +521,15 @@ def _reference_floors_only(ter, ref_agent, opt_surf):
     the same mesh with every down-wound flat face (a ceiling) collapsed to a
     point, so it can't stand there, and then carries the mesh's own normals
     and centroids (the connector walk reads ceilings by them). Everything this
-    property compares is still the speed-up against the fork point.
+    property compares is still the speed-up against the fork point. A floor under
+    a ceiling lower than a player's height (step 83's headroom) is hidden the
+    same way.
     """
     from dataclasses import replace
     hide = opt_surf.normals[:, 2] <= -ref_agent.min_up_normal
+    hide |= T._low_headroom(opt_surf.verts[opt_surf.faces], opt_surf.normals[:, 2],
+                            opt_surf.normals[:, 2] >= ref_agent.min_up_normal,
+                            T._solid(opt_surf), T.AgentModel())
     polys = [replace(p, v2=p.v1, v3=p.v1) if hide[k] else p
              for k, p in enumerate(ter.polygons)]
     ref = RT.build_walk_surface(replace(ter, polygons=polys), ref_agent)
