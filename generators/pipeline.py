@@ -1060,7 +1060,8 @@ def _write_map_artifacts(root: OutputRoot, result: BuildResult, scratch: Path,
         traced = SHELLS.outline(key) if reuse else None
         if traced is None:
             ter = TerFile.from_bytes(data, name=zone_name)
-            traced = extract_outline(ter, spec.safe_point, agent, surface=surface)
+            traced = extract_outline(ter, spec.safe_point, agent, surface=surface,
+                                     spec=spec)
             if key is not None:
                 SHELLS.keep_outline(key, traced)
         outline = with_solids(traced, spec)
