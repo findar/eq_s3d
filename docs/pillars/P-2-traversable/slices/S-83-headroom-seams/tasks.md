@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Headroom
+- [x] 1. Headroom
   - Card: [cards/01-headroom.md](cards/01-headroom.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (standable faces only), its tests
 
-- [ ] 2. Seams through walls
+- [x] 2. Seams through walls
   - Card: [cards/02-seams.md](cards/02-seams.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (the seam rule only), its tests

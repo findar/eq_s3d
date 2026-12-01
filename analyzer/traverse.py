@@ -765,16 +765,148 @@ def _tri_tri_xy_contact_batch(TI: np.ndarray, TJ: np.ndarray):
     return dist, pt
 
 
-def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float) -> np.ndarray:
+#: How far each way across a seam the wall test reaches into the two floors (u).
+SEAM_REACH = 0.5
+#: Samples per edge (between its corners) the wall test looks along for where a seam is.
+_SEAM_SAMPLES = 7
+
+
+def _seam_walls(T: np.ndarray, solid: np.ndarray, nz: np.ndarray):
+    """The solid walls a seam may not join floors through (step 83): ``(walls (W, 3, 3),
+    grid)``, every solid face steeper than 45 deg (``|nz| < 0.7``, as the Feature and
+    Transition checks read a wall) and the XY cells each one touches."""
+    walls = T[solid & (np.abs(nz) < 0.7)]
+    if not len(walls):
+        return walls, {}
+    return walls, _cells(walls[:, :, :2].min(axis=1) - 0.01, walls[:, :, :2].max(axis=1) + 0.01, 16.0)
+
+
+def _surface_walls(surf: "WalkSurface"):
+    """:func:`_seam_walls` of ``surf``'s solid faces, worked out once per surface (the
+    corridor and room checks ask it of many regions)."""
+    walls = surf.__dict__.get("_seam_walls")
+    if walls is None:
+        walls = _seam_walls(surf.verts[surf.faces], _solid(surf), surf.normals[:, 2])
+        surf.__dict__["_seam_walls"] = walls
+    return walls
+
+
+def _seam_probe(TI: np.ndarray, TJ: np.ndarray, eps: float):
+    """Across each seam ``TI``-``TJ`` (N, 3, 3): (start (N, 2), end (N, 2), ok (N,)), a short
+    walk from inside ``TI`` over the seam into ``TJ`` at the middle of where the two touch.
+    The points on ``TI``'s edges within ``eps`` of ``TJ`` (its corners, samples along each edge
+    and the feet of ``TJ``'s corners) are where they touch; the one nearest their mean is the
+    middle, away from a door jamb at either end. The walk starts ``SEAM_REACH`` from it
+    toward ``TI``'s centroid and ends as far from ``TJ``'s nearest point toward ``TJ``'s, so
+    it crosses a wall standing on the seam (even one on a corner both floors touch). ``ok`` is
+    False where no sample is near (an edge-crossing contact): no probe, no wall test."""
+    n = len(TI)
+    A = TI[:, :, :2]
+    pts = []
+    for k in range(3):
+        a, b = A[:, k], A[:, (k + 1) % 3]
+        for f in np.arange(_SEAM_SAMPLES + 1) / (_SEAM_SAMPLES + 1):
+            pts.append(a + f * (b - a))
+        for m in range(3):                         # the foot of TJ's corner m on this edge
+            ab = b - a
+            den = np.maximum((ab * ab).sum(axis=1), 1e-12)
+            t = np.clip(((TJ[:, m, :2] - a) * ab).sum(axis=1) / den, 0.0, 1.0)
+            pts.append(a + t[:, None] * ab)
+    P = np.stack(pts, axis=1)                       # (N, S, 2)
+    S = P.shape[1]
+    # Each sample's distance to TJ in XY and TJ's nearest point to it.
+    flatP = P.reshape(-1, 2)
+    TJr = np.repeat(TJ, S, axis=0)
+    inside = _in_tri_xy_batch(flatP[:, 0], flatP[:, 1], TJr)
+    best_d = np.where(inside, 0.0, np.inf)
+    best_q = flatP.copy()
+    for m in range(3):
+        a, b = TJr[:, m, :2], TJr[:, (m + 1) % 3, :2]
+        ab = b - a
+        den = np.maximum((ab * ab).sum(axis=1), 1e-12)
+        t = np.clip(((flatP - a) * ab).sum(axis=1) / den, 0.0, 1.0)
+        q = a + t[:, None] * ab
+        d = np.hypot(*(flatP - q).T)
+        better = ~inside & (d < best_d)
+        best_d = np.where(better, d, best_d)
+        best_q[better] = q[better]
+    near = (best_d <= eps + CONTACT_TOL).reshape(n, S)
+    Q = best_q.reshape(n, S, 2)
+    ok = near.any(axis=1)
+    cnt = np.maximum(near.sum(axis=1), 1)
+    mean = (P * near[:, :, None]).sum(axis=1) / cnt[:, None]
+    dist = np.where(near, np.round(np.hypot(*(P - mean[:, None]).transpose(2, 0, 1)), 9), np.inf)
+    # Ties go to the least x, then y, so the pick doesn't hang on the face's vertex order.
+    tie = dist == dist.min(axis=1)[:, None]
+    for c in (0, 1):
+        v = np.where(tie, P[:, :, c], np.inf)
+        tie &= v == v.min(axis=1)[:, None]
+    pick = np.argmax(tie, axis=1)
+    rows = np.arange(n)
+    p, q = P[rows, pick], Q[rows, pick]
+
+    def inward(x, tri):
+        """``x`` moved ``SEAM_REACH`` toward ``tri``'s centroid (to it, if nearer)."""
+        d = tri[:, :, :2].mean(axis=1) - x
+        r = np.hypot(d[:, 0], d[:, 1])
+        return x + d * (np.minimum(r, SEAM_REACH) / np.maximum(r, 1e-12))[:, None]
+
+    return inward(p, TI), inward(q, TJ), ok
+
+
+def _through_wall(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float, walls) -> np.ndarray:
+    """(N,) bool: does a solid wall (``walls``, from :func:`_seam_walls`) stand across the
+    seam ``TI``-``TJ`` (step 83)? Each way over the seam (:func:`_seam_probe` from ``TI``
+    and from ``TJ``) is walked just over a step above each floor (a lip the agent steps
+    onto doesn't block, as :func:`find_drops` steps off a ledge); a wall face it crosses,
+    its edges included (so a walk past a wall's very end is blocked whatever the face
+    order), blocks it. A wall stands between the floors when both ways are blocked: a way
+    that is clear is a way across."""
+    W, grid = walls
+    if not len(TI) or not len(W):
+        return np.zeros(len(TI), bool)
+    return _probe_blocked(TI, TJ, eps, step, W, grid) & _probe_blocked(TJ, TI, eps, step, W, grid)
+
+
+def _probe_blocked(TI, TJ, eps, step, W, grid) -> np.ndarray:
+    """(N,) bool: :func:`_through_wall`'s walk from ``TI`` over to ``TJ`` crosses a wall."""
+    out = np.zeros(len(TI), bool)
+    s, e, ok = _seam_probe(TI, TJ, eps)
+    h = step + 0.5
+    S = np.column_stack([s, _plane_z_at_batch(TI, s[:, 0], s[:, 1]) + h])
+    E = np.column_stack([e, _plane_z_at_batch(TJ, e[:, 0], e[:, 1]) + h])
+    cell, none = 16.0, np.zeros(0, np.int64)
+    pk, pt = [], []
+    for j in np.nonzero(ok)[0].tolist():
+        near = set()
+        for x, y in (S[j, :2], (S[j, :2] + E[j, :2]) / 2, E[j, :2]):
+            near.update(grid.get((math.floor(x / cell), math.floor(y / cell)), none).tolist())
+        pk.extend([j] * len(near))
+        pt.extend(sorted(near))
+    if pk:
+        pk = np.asarray(pk, np.int64)
+        pt = np.asarray(pt, np.int64)
+        crossed = _seg_tri(S[pk], E[pk], W[pt], edge_tol=1e-9)
+        out[pk[crossed]] = True
+    return out
+
+
+def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float,
+                walls=None) -> np.ndarray:
     """(N,) bool: do faces ``TI`` and ``TJ`` meet across a seam, by the scalar test the
     seam passes apply to one pair: XY contact within ``eps`` and floors within ``step``
-    of each other at the contact point (each limit with ``CONTACT_TOL``)."""
+    of each other at the contact point (each limit with ``CONTACT_TOL``), and, given the
+    mesh's ``walls`` (:func:`_seam_walls`), no wall standing between them (step 83)."""
     if not len(TI):
         return np.zeros(0, bool)
     dist, pt = _tri_tri_xy_contact_batch(TI, TJ)
     zi = _plane_z_at_batch(TI, pt[:, 0], pt[:, 1])
     zj = _plane_z_at_batch(TJ, pt[:, 0], pt[:, 1])
-    return (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
+    joins = (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
+    if walls is not None and joins.any():
+        k = np.nonzero(joins)[0]
+        joins[k[_through_wall(TI[k], TJ[k], eps, step, walls)]] = False
+    return joins
 
 
 def _sorted_unique(a: np.ndarray) -> np.ndarray:
@@ -829,6 +961,37 @@ def _ter_arrays(ter: TerFile) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     return verts, faces, flags
 
 
+#: A down-facing solid face closer than this over a floor is the lid of a solid resting on
+#: it (the floor runs on under a Feature), not a ceiling over it; the Feature checks judge
+#: those (u). The Transition check reads overhead the same way.
+HEAD_LID = 1.0
+#: A ceiling at a player's height is clear: TER heights are float32, so a slab exactly 6 u
+#: over a floor reads 5.99999 u (outdoor dungeon seed 16), and the Transition check allows
+#: the same 0.01 u under its headroom (u).
+HEAD_TOL = 0.01
+
+
+def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: np.ndarray,
+                  agent: AgentModel) -> np.ndarray:
+    """(F,) bool: the standable faces of ``T`` (F, 3, 3) with no player's height clear over
+    them (step 83): a solid face wound down (``nz``, the floor-wise normal Z, below -0.1)
+    over the face's centroid, more than ``HEAD_LID`` and less than ``agent.player_height``
+    above it, as :func:`check_transition` reads a Transition's headroom."""
+    low = np.zeros(len(T), bool)
+    std = np.nonzero(standable)[0]
+    det = ((T[:, 1, 1] - T[:, 2, 1]) * (T[:, 0, 0] - T[:, 2, 0])
+           + (T[:, 2, 0] - T[:, 1, 0]) * (T[:, 0, 1] - T[:, 2, 1]))
+    over = np.nonzero(solid & (nz < -0.1) & (np.abs(det) >= 1e-6))[0]
+    if not len(std) or not len(over):
+        return low
+    P = T[std].mean(axis=1)
+    k, t, inside, z = _point_pairs(T[over], P[:, :2])
+    gap = z - P[k, 2]
+    hit = inside & (gap > HEAD_LID) & (gap < agent.player_height - HEAD_TOL)
+    low[std[k[hit]]] = True
+    return low
+
+
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True,
@@ -843,7 +1006,8 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     and ceilings down (``generators.geometry``; ``mapgeom`` reads floors the
     same way), and so does the EQG we write. ``floors_up=False`` is for meshes
     wound the other way, as the WLD loaders of the step 6/7 surveys read stock
-    zones (floor normals point down there).
+    zones (floor normals point down there). A floor under a ceiling lower than a
+    player's height is not standable either (:func:`_low_headroom`, step 83).
 
     Two standable faces are adjacent (the agent can walk between them) when
     their floors genuinely MEET: either they share a mesh vertex (an exact
@@ -893,6 +1057,10 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     shown = (feature_top_faces(np.stack([a, b, c], axis=1), normals[:, 2] > 0, spec)
              if spec is not None else np.zeros(len(faces), bool))
     standable &= ~shown
+    # Headroom (step 83): a floor counts only where a player's height is clear over it.
+    standable &= ~_low_headroom(np.stack([a, b, c], axis=1), nz, standable,
+                                (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown,
+                                agent)
 
     std_idx = np.nonzero(standable)[0]
 
@@ -1087,7 +1255,9 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # earlier seam) changes nothing, so it is dropped here as the per-pair loop
     # dropped it before its contact test. Components, and the edges recorded,
     # are the per-pair loop's.
-    joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up)
+    solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
+    joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up,
+                        _seam_walls(tris, solid, normals[:, 2]) if len(cand_i) else None)
     seam_keys: List[int] = []
     for fi, fj, ok in zip(cand_i, cand_j, joins.tolist()):
         if not ok:
@@ -1246,9 +1416,11 @@ DROP_SAMPLE = 4.0
 _DROP_CHUNK = 20000
 
 
-def _seg_tri(p0: np.ndarray, p1: np.ndarray, tri: np.ndarray, eps: float = 1e-9) -> np.ndarray:
+def _seg_tri(p0: np.ndarray, p1: np.ndarray, tri: np.ndarray, eps: float = 1e-9,
+             edge_tol: float = 0.0) -> np.ndarray:
     """(N,) bool: does segment ``p0`` -> ``p1`` (N, 3) cross triangle ``tri`` (N, 3, 3)
-    strictly between its ends (Moller-Trumbore)."""
+    strictly between its ends (Moller-Trumbore)? ``edge_tol`` (barycentric) counts a
+    crossing on the triangle's edge whatever its vertex order rounds it to."""
     d = p1 - p0
     e1 = tri[:, 1] - tri[:, 0]
     e2 = tri[:, 2] - tri[:, 0]
@@ -1261,7 +1433,8 @@ def _seg_tri(p0: np.ndarray, p1: np.ndarray, tri: np.ndarray, eps: float = 1e-9)
     q = np.cross(s, e1)
     v = f * np.einsum("ij,ij->i", d, q)
     t = f * np.einsum("ij,ij->i", e2, q)
-    return ok & (u >= 0) & (v >= 0) & (u + v <= 1) & (t > 1e-6) & (t < 1 - 1e-6)
+    return (ok & (u >= -edge_tol) & (v >= -edge_tol) & (u + v <= 1 + edge_tol)
+            & (t > 1e-6) & (t < 1 - 1e-6))
 
 
 def _open_edge_probes(surf: WalkSurface):
@@ -2492,7 +2665,8 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
             & (zlo[cj] <= zhi[ci] + step) & (zhi[cj] >= zlo[ci] - step)
             & (comp[ci] != comp[cj]))
     ci, cj = ci[keep], cj[keep]
-    joins = _seam_joins(tris[ci], tris[cj], eps, step)
+    joins = _seam_joins(tris[ci], tris[cj], eps, step,
+                        _surface_walls(surf) if len(ci) else None)
     # Replayed in the scan's order (by i, then j): a pair is skipped once an
     # earlier seam has joined its faces, as the scan skipped it.
     seam_a: List[int] = []
@@ -3609,8 +3783,11 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     else:
         near = np.zeros(0, bool)
     nz = surf.normals[:, 2] if len(surf.faces) else np.zeros(0)
-    floor_m = near & surf.standable & (nz > 1e-9)
-    steep_m = near & ~surf.standable & (nz > 1e-6)
+    # Floor by slope alone: the walk surface leaves out a floor under a low ceiling (step 83),
+    # and this walk judges a flight's headroom itself ("no headroom").
+    up = nz >= agent.min_up_normal
+    floor_m = near & up & (nz > 1e-9)
+    steep_m = near & ~up & (nz > 1e-6)
     ceil_m = near & (nz < -1e-6)
     T_floor = tris_all[floor_m]
     T_steep = tris_all[steep_m]

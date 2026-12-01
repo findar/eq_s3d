@@ -521,10 +521,15 @@ def _reference_floors_only(ter, ref_agent, opt_surf):
     the same mesh with every down-wound flat face (a ceiling) collapsed to a
     point, so it can't stand there, and then carries the mesh's own normals
     and centroids (the connector walk reads ceilings by them). Everything this
-    property compares is still the speed-up against the fork point.
+    property compares is still the speed-up against the fork point. A floor under
+    a ceiling lower than a player's height (step 83's headroom) is hidden the
+    same way.
     """
     from dataclasses import replace
     hide = opt_surf.normals[:, 2] <= -ref_agent.min_up_normal
+    hide |= T._low_headroom(opt_surf.verts[opt_surf.faces], opt_surf.normals[:, 2],
+                            opt_surf.normals[:, 2] >= ref_agent.min_up_normal,
+                            T._solid(opt_surf), T.AgentModel())
     polys = [replace(p, v2=p.v1, v3=p.v1) if hide[k] else p
              for k, p in enumerate(ter.polygons)]
     ref = RT.build_walk_surface(replace(ter, polygons=polys), ref_agent)
@@ -623,7 +628,14 @@ def test_walk_surface_equivalence(zone_type, n, vert, s):
         result, _ter_bytes, _zon_bytes = build_raw(spec, out)
         ter, _zone_name = T.load_ter_from_eqg(result.eqg_path)
 
-        opt_surf = T.build_walk_surface(ter, agent)
+        # The fork point's seam rule has no wall test (step 83 added it): the speed-up
+        # is compared with the walls left out of the live seam rule too.
+        real_walls = T._seam_walls
+        T._seam_walls = lambda *_a: (np.zeros((0, 3, 3)), {})
+        try:
+            opt_surf = T.build_walk_surface(ter, agent)
+        finally:
+            T._seam_walls = real_walls
         ref_surf = _reference_floors_only(ter, ref_agent, opt_surf)
 
         # Live optimised per-room results (validate builds its own optimised

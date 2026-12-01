@@ -148,3 +148,17 @@ def test_room_under_a_corridor_and_under_a_room():
         faces = T._faces_in_room(surf, by[rid], rooms)
         assert len(faces)
         assert np.allclose(surf.centroids[faces][:, 2], z, atol=0.5), rid
+
+
+def test_a_floor_under_a_low_slab_is_not_standable():
+    """Step 83 (S-83-Req-1): a face is standable only where a player's height is clear
+    over it. A slab's underside 4 u over a floor leaves no room to stand; at the player's
+    height it does, and a lid resting on the floor (a solid's underside) is not a ceiling."""
+    for over, clear in ((4.0, False), (AGENT.player_height, True), (0.5, True)):
+        m = _Mesh()
+        m._quad((0, 0, 0), (40, 0, 0), (40, 40, 0), (0, 40, 0))          # the floor
+        m._quad((0, 40, over), (40, 40, over), (40, 0, over), (0, 0, over))   # its underside
+        surf = build_walk_surface(m.ter(), AGENT)
+        floor = np.abs(surf.centroids[:, 2]) < 1e-9
+        assert floor.sum() == 2 and (surf.normals[floor, 2] > 0).all()
+        assert surf.standable[floor].all() == clear, over

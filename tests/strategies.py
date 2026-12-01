@@ -899,6 +899,20 @@ def _related_slab(draw, parent):
     return (x0 + a, y0 + inset - depth, x0 + b, y0 + inset, nz)
 
 
+def _meets_another(slabs, k, base) -> bool:
+    """Does a slab other than ``slabs[k]`` come within the walk's seam reach of the side
+    ``base`` (2 u in XY, 3 u in Z), so that a wall on it would stand between two floors?"""
+    (ax, ay, z), (bx, by, _z) = base
+    for j, (x0, y0, x1, y1, zj) in enumerate(slabs):
+        if j == k or abs(zj - z) > 3:
+            continue
+        dx = max(x0 - max(ax, bx), 0.0, min(ax, bx) - x1)
+        dy = max(y0 - max(ay, by), 0.0, min(ay, by) - y1)
+        if _math.hypot(dx, dy) <= 2.0:
+            return True
+    return False
+
+
 @st.composite
 def slab_worlds(draw, island=None, walls: bool = True, max_slabs: int = 8):
     """1-``max_slabs`` related floor slabs at heights 0-10 (so nothing is
@@ -930,9 +944,11 @@ def slab_worlds(draw, island=None, walls: bool = True, max_slabs: int = 8):
         _emit_slab(mb, draw, s)
     wall_bases = []
     if walls:
-        for s in slabs:
+        for k, s in enumerate(slabs):
             for side, base in sorted(_side_edges(s).items()):
-                if draw(st.booleans()):
+                # No wall on a side another slab's floor meets: the walk doesn't join floors
+                # through a wall (step 83), and every slab but the island is walked to.
+                if draw(st.booleans()) and not _meets_another(slabs, k, base):
                     _emit_wall(mb, draw, base, draw(st.integers(4, 16)))
                     wall_bases.append(base)
     x0, y0, x1, y1, z = s0
