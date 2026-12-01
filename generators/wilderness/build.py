@@ -352,6 +352,9 @@ def bowl_report(spec: ZoneSpec, ter: TerFile,
         total_faces=res.total_faces, standable_faces=res.standable_faces,
         reachable_faces=res.reachable_faces, seed_face=res.seed_face,
         notes=list(res.notes),
+        # The walk surface the bowl flooded, for the map writer's outline (step 56 task 1):
+        # the same ``build_walk_surface(ter, agent)`` it would build again.
+        surface=res.surface,
     )
 
 

@@ -9,7 +9,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 1. Map files faster
   - Card: [cards/01-maps.md](cards/01-maps.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: generators/pipeline.py (`_write_map_artifacts` only), generators/mapview.py and generators/eqmap.py (speed only), their tests, a timing test if warranted
+  - Owns: generators/pipeline.py (`_write_map_artifacts` only), generators/mapview.py, generators/eqmap.py and generators/mapgeom.py (speed only; mapgeom widened by the lead, 2026-11-30), generators/wilderness/build.py (only to hand the bowl report's walk surface to the map writer; widened by the lead, 2026-11-30), their tests, a timing test if warranted
 
 - [x] 2. TER readers and the Prop check
   - Card: [cards/02-ter-props.md](cards/02-ter-props.md)
