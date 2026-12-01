@@ -393,9 +393,7 @@ def prop_marks(eqg_path: Path | str, sidecar: dict) -> Optional[PropMarks]:
         points.append((float(p.x), float(p.y), float(p.z), mount))
         if mount != "floor":
             continue
-        v = np.array([[q.x, q.y, q.z] for q in p.model.vertices], dtype=np.float64).reshape(-1, 3)
-        f = np.array([[q.v1, q.v2, q.v3] for q in p.model.polygons], dtype=np.int64).reshape(-1, 3)
-        tri = world_triangles(p, v[f])
+        tri = world_triangles(p, _triangles(p.model))
         if not len(tri):
             continue
         hull = _hull(tri[..., :2].reshape(-1, 2))
@@ -551,18 +549,23 @@ def write_map_files(mf: MapFile, maps_dir: Path, root: OutputRoot) -> list[Path]
 # Grounding_Check
 # ---------------------------------------------------------------------------
 
+def _triangles(ter: TerFile) -> np.ndarray:
+    """Every triangle of ``ter`` (F, 3, 3), read as whole columns (``TerFile.column``)."""
+    v = np.stack([ter.column(c) for c in ("x", "y", "z")], axis=1).reshape(-1, 3)
+    f = np.stack([ter.column(c) for c in ("v1", "v2", "v3")], axis=1).reshape(-1, 3)
+    return v[f]
+
+
 def _wall_samples(ter: TerFile, spacing: float = SAMPLE_SPACING) -> np.ndarray:
     """Points every <= ``spacing`` u along the edges of the TER's
     non-Floor_Faces (degenerate faces skipped)."""
-    verts = np.array([(v.x, v.y, v.z) for v in ter.vertices], dtype=np.float64)
-    faces = np.array([(p.v1, p.v2, p.v3) for p in ter.polygons], dtype=np.int64)
-    if len(faces) == 0:
+    tri = _triangles(ter)
+    if len(tri) == 0:
         return np.zeros((0, 3))
-    tri = verts[faces]
     n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
     ln = np.linalg.norm(n, axis=1)
     ok = ln > 1e-12
-    nz = np.zeros(len(faces))
+    nz = np.zeros(len(tri))
     nz[ok] = n[ok, 2] / ln[ok]
     walls = tri[ok & (nz < FLOOR_MIN_NZ)]
     if len(walls) == 0:
