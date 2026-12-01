@@ -64,6 +64,7 @@ under another pillar that also served this one.
 | [step 58](slices/S-58-prompt-words/tasks.md) | [`S-58-prompt-words`](slices/S-58-prompt-words/tasks.md) | in flight | — | Prompt words choose the topology ([P-1-9](OPEN.md#p-1-9)) |
 | 63 | [`S-63-page-fixes`](slices/S-63-page-fixes/tasks.md) | in flight | — | Script-set values on the panel, tooltips, WASD on focus, the rule set in the readout ([P-1-5](OPEN.md#p-1-5), [P-1-6](OPEN.md#p-1-6), [P-1-7](OPEN.md#p-1-7), [P-1-22](OPEN.md#p-1-22), [P-1-25](OPEN.md#p-1-25)) |
 | 70 | [`S-70-page-followups`](slices/S-70-page-followups/tasks.md) | in flight | — | Header focus, plan types, race homes as data (P-1-24, P-1-27, P-1-28) |
+| 77 | [`S-77-page-readout`](slices/S-77-page-readout/tasks.md) | in flight | — | The rule set in the readout; loading when hidden (P-1-25, P-1-29) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;
