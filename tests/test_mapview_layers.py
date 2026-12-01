@@ -549,3 +549,20 @@ def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row" for t in g.iter(_NS + "text")]
     assert "wall" not in rows and "ledge" not in rows and "entrance" in rows
     assert "outline-missing" not in render_map_svg(case_p)
+
+
+@pytest.mark.parametrize("upper", [0, 1])
+def test_a_stacked_spot_goes_to_the_upper_district(upper):
+    """S-78-Req-1: two Districts' rooms stacked on different Levels: the spot both cover goes
+    to the upper room's District (what a top-down map shows), whichever id it has; the lower
+    District keeps the rest of its room."""
+    from generators.mapgeom import DistrictPiece, district_regions
+    sq = lambda h: ((((-h, -h), (h, -h), (h, h), (-h, h)),),)
+    big, small = sq(60.0), sq(30.0)
+    lower = 1 - upper
+    pieces = {upper: DistrictPiece(small, (), (40.0,)), lower: DistrictPiece(big, (), (0.0,))}
+    regions = district_regions(pieces)
+    for p in [(0.0, 0.0), (20.0, -20.0), (-25.0, 25.0)]:
+        assert _inside(p, regions[upper].loops) and not _inside(p, regions[lower].loops), p
+    for p in [(50.0, 0.0), (0.0, -50.0)]:
+        assert _inside(p, regions[lower].loops) and not _inside(p, regions[upper].loops), p

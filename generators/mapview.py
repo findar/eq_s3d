@@ -272,7 +272,8 @@ def _region_path(region, px, py) -> str:
 
 def district_pieces(spec: ZoneSpec) -> dict:
     """What each District owns on the map (``mapgeom.DistrictPiece`` by District id): its
-    rooms' footprints and the corridors between two of its rooms, along their built routes."""
+    rooms' footprints, the corridors between two of its rooms, along their built routes,
+    and its rooms' floor heights (step 78: the upper of two stacked Districts owns the spot)."""
     from .mapgeom import DistrictPiece
     rooms_by_id = {r.id: r for r in spec.rooms}
     pieces = {}
@@ -282,7 +283,8 @@ def district_pieces(spec: ZoneSpec) -> dict:
         cors = tuple((tuple(corridor_path(c, rooms_by_id, tunnel_for(c, spec))), float(c.width))
                      for c in spec.corridors if c.from_room in ids and c.to_room in ids)
         if mine:
-            pieces[d.id] = DistrictPiece(tuple(tuple(_room_loops(r)) for r in mine), cors)
+            pieces[d.id] = DistrictPiece(tuple(tuple(_room_loops(r)) for r in mine), cors,
+                                         tuple(float(r.floor_z) for r in mine))
     return pieces
 
 
