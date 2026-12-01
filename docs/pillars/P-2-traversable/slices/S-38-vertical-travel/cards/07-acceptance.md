@@ -8,3 +8,4 @@ Index entry: [`tasks.md`](../tasks.md) task 7.
       Its row in `docs/acceptance/README.md`.
 
 ## Result
+✔ 774781c2 · check_links clean; not looked at in 3D

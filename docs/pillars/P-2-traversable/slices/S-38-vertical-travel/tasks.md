@@ -36,13 +36,13 @@ lists it in `Depends`.
   - Owns: generators/shafts.py (new), the one call site that places it (named in the first commit), tests/test_shafts.py; widened by the lead: generators/zone_spec.py `CorridorSpec.shaft`, generators/geometry.py `_add_planned_stair` (and the corridor call that reaches it), analyzer/traverse.py (the shaft skip only), generators/layout.py's stair choice (`_choose_shafts`, not `_layout_record`)
   - Reqs: 3, 4
 
-- [ ] 6. Gate, bands and time
+- [x] 6. Gate, bands and time
   - Card: [cards/06-gate.md](cards/06-gate.md)
   - Type: agent · Size: S · Depends: 2, 3, 5
   - Owns: fixes only where a failure is new (stop and report first)
   - Reqs: 4
 
-- [ ] 7. Acceptance section
+- [x] 7. Acceptance section
   - Card: [cards/07-acceptance.md](cards/07-acceptance.md)
   - Type: agent · Size: S · Depends: 6
   - Owns: docs/acceptance/S-38-vertical-travel.md, its row in docs/acceptance/README.md

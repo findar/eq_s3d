@@ -8,3 +8,4 @@ Index entry: [`tasks.md`](../tasks.md) task 6. [S-38-Req-4](../requirements.md#s
 - [ ] Byte changes listed with counts and causes; `-m gate` and the full suite alone.
 
 ## Result
+✔ bdb6967a · bands equal to the base at 200 per key; times within budget; gate and full: lead batch
