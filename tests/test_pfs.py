@@ -183,3 +183,59 @@ class TestReadDirectory:
         # Still returns; at least something is flagged.
         assert isinstance(entries, list)
         assert archive_errors or any(e.error is not None for e in entries)
+
+
+# ---------------------------------------------------------------------------
+# A stock archive reads byte-identical to the old copying read (S-64 task 1)
+# ---------------------------------------------------------------------------
+
+import io
+import os
+import zlib
+from pathlib import Path
+
+
+def _copying_inflate(data: bytes, offset: int, expected_size: int) -> bytes:
+    """The read before step 64: slice the archive from the entry's offset, then
+    inflate from a stream over that copy. Kept here as the reference."""
+    out = bytearray()
+    buf = io.BytesIO(data[offset:])
+    while len(out) < expected_size:
+        header = buf.read(8)
+        if len(header) < 8:
+            break
+        deflated_sz, _inflated_sz = struct.unpack("<II", header)
+        if deflated_sz == 0:
+            break
+        compressed = buf.read(deflated_sz)
+        if len(compressed) < deflated_sz:
+            break
+        out.extend(zlib.decompress(compressed))
+    return bytes(out)
+
+
+_STOCK_EQG = "devastation.eqg"  # 19.8 MB, 407 entries
+
+
+def test_stock_eqg_entries_read_like_the_copying_read():
+    """Every entry of a 20 MB stock .eqg reads the same bytes through both read
+    paths as the old slice-and-copy read did (P-9-26)."""
+    eq = os.environ.get("EQ_PATH")
+    path = Path(eq) / _STOCK_EQG if eq else None
+    if path is None or not path.is_file():
+        pytest.skip("EQ_PATH is not set or lacks the stock archive")
+    data = path.read_bytes()
+
+    entries, archive_errors = read_directory(data)
+    assert archive_errors == []
+    assert len(entries) > 100
+    by_crc = {}
+    for e in entries:
+        assert e.error is None, e.error
+        assert e.data == _copying_inflate(data, e.offset, e.size)
+        by_crc[e.crc] = e.data
+
+    arc = PfsArchive.from_bytes(data)
+    assert len(arc.files) == len(entries) - 1  # the name block is not a file
+    for pf in arc.files:
+        assert pf.data == by_crc[_filename_crc32(pf.name)]
