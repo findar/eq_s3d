@@ -505,6 +505,37 @@ def test_sweep_labels_keep_apart_and_name_districts_as_the_page(seed):
                 assert not hit(a, b), (a, b)
 
 
+@pytest.mark.parametrize("seed", range(1, 41))
+def test_sweep_district_regions_never_overlap(seed):
+    """S-67-Req-2, over districted seeds 1-40: no plan point is in two Districts' regions.
+    Every region is traced on one grid (its edges on the cell lines), so each is filled at
+    that grid's cell centres and no cell may be filled twice. Before step 67 14 of 38 such
+    builds (seeds 1-2) had two regions sharing cells: two margins in a gap between rooms, a
+    corridor along another District's margin, or rooms stacked on different Levels."""
+    import numpy as np
+    from generators.mapgeom import _fill_loops, district_regions
+    from generators.mapview import district_pieces
+    spec = _sweep_spec(seed)
+    regions = district_regions(district_pieces(spec))
+    assert sorted(regions) == sorted(d.id for d in spec.districts)
+    cell = {r.cell for r in regions.values()}
+    assert len(cell) == 1
+    cell = cell.pop()
+    pts = [p for r in regions.values() for loop in r.loops for p in loop]
+    x0, y0 = min(p[0] for p in pts), min(p[1] for p in pts)
+    nx = int(round((max(p[0] for p in pts) - x0) / cell)) + 1
+    ny = int(round((max(p[1] for p in pts) - y0) / cell)) + 1
+    count = np.zeros((ny, nx), dtype=int)
+    for r in regions.values():
+        m = np.zeros((ny, nx), dtype=bool)
+        _fill_loops(m, (x0, y0, cell), r.loops)
+        assert m.any()
+        count += m
+    assert not (count > 1).any(), int((count > 1).sum())
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    assert sorted(_regions(root)) == sorted(regions)
+
+
 def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
     """S-45-Req-3: no outline, told the trace failed: every layer that doesn't need the
     walls, a note that the outline is missing, no EQ export view and no wall rows."""
