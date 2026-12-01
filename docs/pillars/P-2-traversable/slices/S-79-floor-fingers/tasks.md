@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Outline fingers
+- [x] 1. Outline fingers
   - Card: [cards/01-fingers.md](cards/01-fingers.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outline.py, its tests, goldens it moves
