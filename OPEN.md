@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 12 | 0 | 4 | 2 | 18 | 9 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 14 | 0 | 3 | 1 | 18 | 6 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 14 | 0 | 4 | 2 | 20 | 9 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 15 | 0 | 3 | 1 | 19 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 34 | 0 | 4 | 5 | 43 | 17 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 31 | 1 | 2 | 6 | 40 | 20 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 32 | 1 | 2 | 6 | 41 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 12 |
-| **All** | **120** | **1** | **16** | **24** | **161** | **81** |
+| **All** | **124** | **1** | **16** | **24** | **165** | **81** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-58 task 3](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | Look at step 58's prompt words ([acceptance](docs/acceptance/S-58-prompt-words.md)) | P-1 |
 | [S-57 task 4](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | Look at step 57's room tools ([acceptance](docs/acceptance/S-57-room-tools.md)) | P-5 |
 | [S-54 task 4](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | Look at step 54's District purposes ([acceptance](docs/acceptance/S-54-district-purpose.md)) | P-7 |
 | [S-48 task 4](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) | Look at step 48's names and map labels ([acceptance](docs/acceptance/S-48-names.md)) | P-1 |
@@ -108,6 +109,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | open | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
 | [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 | [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24) | A race's home theme is set in code, not rule data | open | [step 46 archive](docs/pillars/P-1-web-app/slices/S-46-cli-planner/archive.md#follow-ups) |
+| [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25) | The panel doesn't show the rule set a description chose | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
+| [P-1-26](docs/pillars/P-1-web-app/OPEN.md#p-1-26) | `test_zoneplan_normalisation` fails on the thorough profile | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -132,6 +135,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17) | The rebuild's shell key leaves out the spec's water regions | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19) | Four short floor fingers (about 4 u) remain in rough rooms | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
+| [P-2-20](docs/pillars/P-2-traversable/OPEN.md#p-2-20) | A dramatic 2-room cave corridor climbs past the grade cap | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -267,6 +271,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-49](docs/pillars/P-7-engaging/OPEN.md#p-7-49) | An approach with no mountain behind keeps the old entrance gap | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-7-50](docs/pillars/P-7-engaging/OPEN.md#p-7-50) | Human Small and Medium hosts get the same 1800 u zone | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
 | [P-7-51](docs/pillars/P-7-engaging/OPEN.md#p-7-51) | The `draw-sites` schematic ignores `instead` | open | [step 53 archive](docs/pillars/P-7-engaging/slices/S-53-sites/archive.md#follow-ups) |
+| [P-7-52](docs/pillars/P-7-engaging/OPEN.md#p-7-52) | The linear prompt words have no linear rule set to pick | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
 
 ### P-8 World
 

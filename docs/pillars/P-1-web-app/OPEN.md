@@ -35,6 +35,8 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-22"></a>P-1-22 | A Controls value set by script with no event shows on the panel only at the next Generate (what's sent is right); the page gets no signal for it (the rest of [P-1-6](#p-1-6)) | [step 44 archive](slices/S-44-web-polish/archive.md#follow-ups) | open | code: [`web/src/main.ts`](../../../web/src/main.ts) `syncControls` |
 | <a id="p-1-23"></a>P-1-23 | The plain-word rule for District and Purpose names is written twice (`web/src/api.ts` `plainWords` and `generators/mapview.plain_words`); the page could take the names from the server | [step 45 archive](../P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) | open | code: [`web/src/api.ts`](../../../web/src/api.ts), [`generators/mapview.py`](../../../generators/mapview.py) |
 | <a id="p-1-24"></a>P-1-24 | The race home table is Python (`ai/expand.py` `RACE_HOME_THEME`), not rule data: a `[races]` table in `rules/topology/themes.toml` would let a new race's home be set without a code change | [step 46 archive](slices/S-46-cli-planner/archive.md#follow-ups) | open | code: [`ai/expand.py`](../../../ai/expand.py) |
+| <a id="p-1-25"></a>P-1-25 | The page's plan readout leaves out the rule set a description chose (the plan carries it) | [step 58 archive](slices/S-58-prompt-words/archive.md#follow-ups) | open | code: [`web/src/main.ts`](../../../web/src/main.ts) `updatePanel` |
+| <a id="p-1-26"></a>P-1-26 | `test_zoneplan_normalisation` fails under `--hypothesis-profile thorough` on master (found by step 58) | [step 58 archive](slices/S-58-prompt-words/archive.md#follow-ups) | open | code: [`tests/`](../../../tests) |
 
 ## Fixed (dropped from the list)
 
