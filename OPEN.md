@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 16 | 0 | 3 | 1 | 20 | 6 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 4 | 0 | 1 | 7 | 12 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 34 | 0 | 4 | 5 | 43 | 17 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 35 | 0 | 4 | 5 | 44 | 17 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 5 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 33 | 1 | 2 | 6 | 42 | 20 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 11 | 0 | 2 | 0 | 13 | 15 |
-| **All** | **125** | **1** | **16** | **24** | **166** | **84** |
+| **All** | **126** | **1** | **16** | **24** | **167** | **84** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-59 task 4](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/tasks.md) | Look at step 59's room view: a Site in the list, a reroll dropping the blocking Prop ([acceptance](docs/acceptance/S-59-room-view.md)) | P-5 |
 | [S-58 task 3](docs/pillars/P-1-web-app/slices/S-58-prompt-words/tasks.md) | Look at step 58's prompt words ([acceptance](docs/acceptance/S-58-prompt-words.md)) | P-1 |
 | [S-57 task 4](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/tasks.md) | Look at step 57's room tools ([acceptance](docs/acceptance/S-57-room-tools.md)) | P-5 |
 | [S-54 task 4](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) | Look at step 54's District purposes ([acceptance](docs/acceptance/S-54-district-purpose.md)) | P-7 |
@@ -212,6 +213,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-44](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-44) | The page's room list has no Sites | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
 | [P-5-45](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-45) | A room-view reroll skips the floor-cut check | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
 | [P-5-46](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-46) | The room view and `decor_room.py` each redraw a room their own way | open | [step 57 archive](docs/pillars/P-5-look-and-feel/slices/S-57-room-tools/archive.md#follow-ups) |
+| [P-5-47](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-47) | A room-view reroll takes 4 to 9 s | open | [step 59 archive](docs/pillars/P-5-look-and-feel/slices/S-59-room-view/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
