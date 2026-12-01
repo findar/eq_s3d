@@ -21,13 +21,21 @@
 # 0.1-0.5 Sites per 1e6 u^2; Normal aims at 0.3-0.5, so Dense (x2) lands at 0.6-1.0, round the
 # all-zone median 0.8, and Sparse (x0.5) at 0.15-0.25. Mix: of the plains' 91 Sites, South
 # Karana's 8 are centaur and the rest the Karanas' farms, houses and camps (human); gnolls camp
-# in the hills; orcs are rare there. Weights: half of all stock Sites are one Structure (a hut,
-# a lone stone), camps are the commonest group, towers rare (none on the plains).
+# in the hills; orcs are rare there.
+#
+# Step 60 task 1 (`python scripts/site_survey.py --eq-path <EQ> --kinds`): the plains' Sites
+# sorted into our kinds (77, 14 milestones and stray corrals left out): hut 28 (36 %),
+# farmstead 26 (34 %), camp 11, shrine 11 (14 % each), ruin 1 (1.3 %), watchtower 0. The
+# Inhabitant mix is stock's: South Karana's 7 sorted Sites centaur (9 %), Qeynos Hills' camps
+# gnoll (5 %), orcs rare, the rest human. The kind weights solve for those shares given the
+# Inhabitants' own weights; the Layers combine as a geometric mean, so a biome's weight ratio is
+# the square of the share ratio it moves (hence 485 to 1). Watchtower aims at 1 %, inside the
+# survey's band (0-6 %), so a lone tower still turns up.
 
 [biomes.plains]
 density = [0.3, 0.5]
-inhabitants = { human = 6, gnoll = 2, centaur = 1.5, orc = 0.5 }
-weights = { camp = 1, hut = 9, farmstead = 2, watchtower = 0.5, shrine = 3, ruin = 1 }
+inhabitants = { human = 8.5, gnoll = 0.5, centaur = 1, orc = 0.25 }
+weights = { camp = 65, hut = 485, farmstead = 475, watchtower = 2, shrine = 120, ruin = 1 }
 
 # Step 13 design finding 1 (`python scripts/site_clustering.py --eq-path <EQ>`): the plains' 91
 # Sites, single linkage at 300 u (nothing more joins up to 400 u): 58 Groups, 69 % single, 19 %

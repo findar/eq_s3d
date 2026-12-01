@@ -76,11 +76,13 @@ _GOLDENS = {
     # the Group order uniform; whole Groups), and by step 36 task 4 (the ruin wall's fallen block
     # against its low end: the .eqg only), and by S-53 task 3 (farmsteads keep their barns and
     # stand together, the shrine's altar stone: the .eqg only, Site objects and models and the
-    # trees off their ground; the TER unchanged).
+    # trees off their ground; the TER unchanged), and by S-60 tasks 1-2 (the kind first, then
+    # the Group; stock's weights; points offer each recipe's ground: the .eqg only, the .zon
+    # and site_ models; the trees re-drawn round the new Site ground; the TER unchanged).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "0f33cf846cd92af836045a3244c21c4ef4d4ae5745fce1fc804a806aff7d9cd3"),
+        "ee815fdc5d888bfd96354519514acd42ee9ba75656a81e6b444545582f78466b"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -96,14 +98,16 @@ _GOLDENS = {
     # layout laid out toward the approach, the shortest Tunnel first: the hill unchanged), and by
     # step 36 task 4 (the ruin wall's fallen block against its low end: the .eqg only), and by
     # step 42 task 2 (the zone grows to keep the entrance gap, 2400 x 1800 u: the same rooms
-    # and corridors, moved together onto the new ground), and by step 66 task 2 (seed 3 draws
-    # the medium Size, which now stands a step over small: 2400 x 2100 u, was 2400 x 1800; the
-    # same rooms and corridors, moved together 1.6 u down onto the new ground).
+    # and corridors, moved together onto the new ground), and by S-60 tasks 1-2 (Sites alone:
+    # the .eqg's .zon and site_ models; the spec, TER and dungeon unchanged), and by step 66
+    # task 2 (seed 3 draws the medium Size, which now stands a step over small: 2400 x 2100 u,
+    # was 2400 x 1800; the same rooms and corridors, moved together 1.6 u down onto the new
+    # ground).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "fc1b0d2a32368564f58f6475f2885f4eb5b1049f1676ae82c32aa3065ee2e6b1"),
+        "050316cf177feb28d742dc2e9fce9d9d59fbd98bd0c2efd311c3da10b9274e80"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -111,10 +115,11 @@ _GOLDENS = {
 # once, deliberately, for exactly the labels with locks. Builds with no Gates
 # don't move. temple_locks recaptured once, deliberately, by step 55 task 2: its doors
 # are the temple's KATDOOR303A, packed in place of BBDOOR1 (every other entry identical);
-# outdoor_dungeon (no theme) keeps BBDOOR1 and its bytes.
+# outdoor_dungeon (no theme) keeps BBDOOR1 and its bytes. outdoor_dungeon recaptured by S-60
+# task 3, as its no-install entry above (Sites alone), and by step 66 task 2 (the zone).
 WITH_INSTALL = {
     "temple_locks": "b6d856a01f77ce49c3487a8cc0926e4af68544d16f4284ea86f56c24a3ee76d7",
-    "outdoor_dungeon": "6687865191b220af81ab7bd1fcc0e2bba7c10c118338f9c9c50072386c57c76d",
+    "outdoor_dungeon": "47098524411e673c1ee51492d7e77b35ae9957589796df11651140d32ce1632c",
 }
 
 

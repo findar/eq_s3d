@@ -13,3 +13,4 @@ Show the slice changed only what it meant to.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ e6bf7149 (a5b860d9, 2d757e6f) · quick ✔ 3513 passed; gate and full: lead batch

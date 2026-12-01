@@ -24,8 +24,11 @@ but intentionally generalised to high-fantasy / real-world analogues.
 
 from __future__ import annotations
 
+import colorsys
 import random
+import tomllib
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
 from core.ter import SHADER_ALPHA, SHADER_OPAQUE
@@ -748,6 +751,13 @@ def _pick_by_depth(arc: Tuple[str, ...], room: RoomSpec, max_depth: int,
     return _pick_at(arc, room.graph_depth, max_depth, rng)
 
 
+def _arc_at(arch: Archetype, depth: int, max_depth: int) -> str:
+    """The archetype's arc type at a normalised depth, with no jitter (draws nothing)."""
+    arc = arch.arc or ("passage",)
+    frac = (depth / max_depth) if max_depth > 0 else 0.0
+    return arc[int(round(frac * (len(arc) - 1)))]
+
+
 def _pick_at(arc: Tuple[str, ...], depth: int, max_depth: int,
              rng: random.Random) -> str:
     """:func:`_pick_by_depth` at an explicit depth (a District's in-District depth)."""
@@ -1047,7 +1057,7 @@ def _set_room_light(spec: ZoneSpec, room: RoomSpec, idx: int,
 # A multi-District zone labels each room from its own District's Purpose and
 # realises each District's palette and light. A District's palette is its
 # Purpose's at a variant level: 0 as built, 1 ``abandoned`` (half saturation,
-# dimmer and colder light), 2 ``ruined`` (further still). The level is in the
+# dimmer and greyer light), 2 ``ruined`` (further still). The level is in the
 # palette key (``temple``, ``temple_abandoned``) and so in the Material_Name,
 # which keys the texture. Nothing here runs for a one-District zone.
 # ---------------------------------------------------------------------------
@@ -1080,15 +1090,75 @@ PURPOSE_PALETTES: Dict[str, Dict[str, Tuple[Tuple[int, int, int], str]]] = {
 }
 
 #: Variant levels: name (in the palette key), light mood, colour saturation and
-#: value, light intensity, and how far the light leans to cold.
+#: value, light intensity, and how much of its colour the light loses (step 62: it
+#: fades toward grey at its own hue, no longer toward cold, which made every faded
+#: District read like a cave).
 VARIANTS: Tuple[str, ...] = ("", "abandoned", "ruined")
 LIGHT_MOODS: Tuple[str, ...] = ("lit", "dim", "faint")
 _VARIANT_SAT = (1.0, 0.5, 0.25)
 _VARIANT_VALUE = (1.0, 0.85, 0.7)
 _VARIANT_LIGHT = (1.0, 0.65, 0.45)
-_VARIANT_COLD = (0.0, 0.25, 0.45)
-#: A Threshold whose two ends would still light the same: the child's scale.
-_THRESHOLD_DIM = 0.8
+_VARIANT_FADE = (0.0, 0.25, 0.45)
+#: Each Purpose's own light and the margin two lights must differ by (step 62,
+#: P-7-11): ``rules/lights/districts.toml``. Multi-District zones only.
+DISTRICT_LIGHTS_FILE = Path(__file__).resolve().parent.parent / "rules" / "lights" / "districts.toml"
+
+
+def _load_district_lights():
+    data = tomllib.loads(DISTRICT_LIGHTS_FILE.read_text(encoding="utf-8"))
+    lights = {name: colorsys.hsv_to_rgb(v["hue"] / 360.0, v["saturation"], v["value"])
+              for name, v in data["purpose"].items()}
+    return lights, {k: float(v) for k, v in data["margin"].items()}
+
+
+PURPOSE_LIGHTS: Dict[str, Tuple[float, float, float]]
+PURPOSE_LIGHTS, _MARGIN = _load_district_lights()
+#: Two lights read alike under this many degrees of hue apart ...
+LIGHT_HUE_MARGIN = _MARGIN["hue"]
+#: ... and under this many times apart in level (HSV value).
+LIGHT_LEVEL_MARGIN = _MARGIN["level"]
+#: A light under this saturation has no hue to tell it by.
+LIGHT_GREY = _MARGIN["grey"]
+
+
+def lights_alike(a: Sequence[float], b: Sequence[float]) -> bool:
+    """Whether two lights (r, g, b) read alike: hues under :data:`LIGHT_HUE_MARGIN`
+    apart (or either one grey) and levels under :data:`LIGHT_LEVEL_MARGIN` apart."""
+    ha, sa, va = colorsys.rgb_to_hsv(*_clamp(a))
+    hb, sb, vb = colorsys.rgb_to_hsv(*_clamp(b))
+    hue = abs(ha - hb) * 360.0
+    hue = min(hue, 360.0 - hue)
+    if min(sa, sb) < LIGHT_GREY:
+        hue = 0.0
+    lo, hi = sorted((va, vb))
+    if hi <= 0.0:
+        return True
+    return hue < LIGHT_HUE_MARGIN and (lo > 0.0 and hi / lo < LIGHT_LEVEL_MARGIN)
+
+
+def purpose_light(purpose: str, level: int = 0) -> Tuple[float, float, float]:
+    """A Purpose's own light at a condition *level* (what its Districts lean toward)."""
+    return _district_light(PURPOSE_LIGHTS[purpose], level % len(VARIANTS))
+
+
+def _lean_to_purpose(rgb: Tuple[float, float, float], purpose: str) -> Tuple[float, float, float]:
+    """A District room's light: its Purpose's hue and saturation at the room's own level
+    (its Room_Type's light) times the Purpose's level. So every room of a District shares
+    one hue, and two Districts differ as their Purposes do in the table."""
+    own = PURPOSE_LIGHTS.get(purpose)
+    if own is None:
+        return rgb
+    h, s, v = colorsys.rgb_to_hsv(*own)
+    return colorsys.hsv_to_rgb(h, s, v * max(rgb))
+
+
+def _light_apart(parent: Tuple[float, ...], child: Tuple[float, ...]) -> Tuple[float, ...]:
+    """*child* dimmed to just past :data:`LIGHT_LEVEL_MARGIN` below *parent*."""
+    pv, cv = max(_clamp(parent)), max(_clamp(child))
+    if cv <= 0.0:
+        return child
+    k = pv / (LIGHT_LEVEL_MARGIN * 1.01) / cv
+    return tuple(c * k for c in child)
 
 
 def palette_key(purpose: str, level: int = 0) -> str:
@@ -1143,9 +1213,12 @@ def _desaturate(color: Tuple[int, int, int], level: int) -> Tuple[int, int, int]
 
 
 def _district_light(rgb: Tuple[float, float, float], level: int) -> Tuple[float, float, float]:
-    """A variant's light: leaned toward cold, then dimmed."""
-    cold, k = _VARIANT_COLD[level], _VARIANT_LIGHT[level]
-    return tuple((c * (1.0 - cold) + w * cold) * k for c, w in zip(rgb, _COLD))
+    """A variant's light: the same hue, some of its colour lost (toward grey at the same
+    level), then dimmed. One Purpose's conditions so sit the variant steps apart (x1.54,
+    x1.44), each past :data:`LIGHT_LEVEL_MARGIN` (step 62)."""
+    fade, k = _VARIANT_FADE[level], _VARIANT_LIGHT[level]
+    top = max(rgb)
+    return tuple((c * (1.0 - fade) + top * fade) * k for c in rgb)
 
 
 def _label_districted(spec: ZoneSpec, rooms: List[RoomSpec], rng: random.Random,
@@ -1192,10 +1265,20 @@ def _label_districted(spec: ZoneSpec, rooms: List[RoomSpec], rng: random.Random,
         arch, kmap, md = archs[d], kmaps[d], max_depth[d]
         if r.id in overrides and overrides[r.id] in ROOM_TYPES:
             type_name = overrides[r.id]
+        elif r.role == "climax":
+            # Each District's boss room is its climax (step 62, P-7-13): pacing sets one
+            # per District, while the grown graph's ``deep`` room is the zone's alone. A
+            # kind still draws its jitter, so no other room's type moves.
+            if r.kind and r.kind in kmap:
+                _pick_at(kmap[r.kind], depth[i], md, rng)
+            type_name = arch.climax_type
+        elif r.kind and kmap.get(r.kind) == (arch.climax_type,):
+            # A ``deep`` room that is not its District's climax takes the arc at its
+            # depth (no jitter, no draw), never a second boss room such as a stray
+            # crystal grotto (seed 1840275513).
+            type_name = _arc_at(arch, depth[i], md)
         elif r.kind and r.kind in kmap:
             type_name = _pick_at(kmap[r.kind], depth[i], md, rng)
-        elif r.role == "climax":
-            type_name = arch.climax_type
         elif i == start[d] or r.role == "entrance":
             type_name = arch.entrance_type
         elif r.role == "hub":
@@ -1244,7 +1327,8 @@ def _realize_districted(spec: ZoneSpec, districts: Sequence[DistrictSpec],
         rt = ROOM_TYPES.get(room.semantic_type, ROOM_TYPES["passage"])
         if rt.region:
             _add_room_region(spec, room, rt.region, i)
-        rgb = _room_light(room, rt)
+        purpose, level = _district_palette(home(room))
+        rgb = _lean_to_purpose(_room_light(room, rt), purpose)
         intensity = rt.intensity
         if tint_rgb is not None and rt.region:
             rgb = tint_rgb
@@ -1252,17 +1336,37 @@ def _realize_districted(spec: ZoneSpec, districts: Sequence[DistrictSpec],
         intensity *= max(0.5, 1.0 - room.graph_depth * 0.05)
         if room.role == "entrance":
             intensity = max(intensity, 0.95)
-        _, level = _district_palette(home(room))
         moods.append(_district_light(tuple(c * intensity for c in rgb), level))
-
-    # The light half of 23.5: the child end of a Threshold that would still
-    # light like the parent end is dimmed (parents first, so a chain settles).
-    for a, b in ends:
-        if all(abs(x - y) < 1e-3 for x, y in zip(_clamp(moods[a]), _clamp(moods[b]))):
-            moods[b] = tuple(c * _THRESHOLD_DIM for c in moods[b])
 
     for i, room in enumerate(spec.rooms):
         _set_room_light(spec, room, i, *moods[i])
+    separate_threshold_lights(spec, ends)
+
+
+def _room_lamp(spec: ZoneSpec, room: RoomSpec) -> Optional[LightSpec]:
+    """The light :func:`_set_room_light` tints for *room* (matched by position), or None."""
+    for lt in spec.lights:
+        if abs(lt.x - room.center_x) < 1.0 and abs(lt.y - room.center_y) < 1.0:
+            return lt
+    return None
+
+
+def separate_threshold_lights(spec: ZoneSpec, thresholds: Sequence[Tuple[int, int]]) -> None:
+    """The light half of 23.5 (step 62, P-7-11): the child end of a Threshold whose light
+    still reads alike with the parent end's (:func:`lights_alike`) is dimmed past the level
+    margin. *thresholds* are ``(parent side, child side)`` indices into ``spec.rooms``,
+    parents first so a chain settles. The layout calls it again on its final Thresholds,
+    which a crossing swap can move after :func:`realize_semantics`. Draws nothing."""
+    n = len(spec.rooms)
+    for a, b in thresholds:
+        if not (0 <= a < n and 0 <= b < n):
+            continue
+        la, lb = _room_lamp(spec, spec.rooms[a]), _room_lamp(spec, spec.rooms[b])
+        if la is None or lb is None or la is lb:
+            continue
+        pa, pb = (la.r, la.g, la.b), (lb.r, lb.g, lb.b)
+        if lights_alike(pa, pb):
+            lb.r, lb.g, lb.b = _clamp(_light_apart(pa, pb))
 
 
 def _clamp(rgb) -> Tuple[float, ...]:

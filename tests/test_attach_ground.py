@@ -231,21 +231,35 @@ def test_a_point_under_kept_clear_is_skipped(ground):
     assert gsock.ground["keep_clear"] == []
 
 
-@pytest.mark.parametrize("name", ["wilderness_plains", "outdoor_e"])
-def test_a_rooms_seed_moves_sites_only_among_the_points(name, ground):
+#: Worlds and whether their Site must move across the rooms seeds. outdoor_e (S-60 task 2): at
+#: Normal its target is 1, so only its single-point Groups may open whole, and of those only
+#: site0 fits a hut or a farmstead (site1 has no ground at 5-6 degrees): its Site stands on
+#: site0 for these seeds (seed 16's shrine stands on site1). It still checks the rest.
+ROOMS_SEED_WORLDS = [("wilderness_plains", True), ("outdoor_e", False), ("outdoor_hill", True)]
+
+
+@pytest.mark.parametrize("name, moves", ROOMS_SEED_WORLDS)
+def test_a_rooms_seed_moves_sites_only_among_the_points(name, moves, ground):
     """P6 (site-sockets): another ``rooms_seed`` leaves the World's text (its points with it)
-    as it was and stands its Sites on the same World's points, on other ones."""
+    as it was and stands its Sites on the same World's points, each on a point its kind fits;
+    on a World with more than one fitting point, on other ones."""
+    from generators.sites.points import slope_key
+
     dug, world, _ = ground(name)
     before = world.to_json()
-    pts = {s.id: (s.x, s.y) for s in dug.sockets if s.kind == "site"}
+    pts = {s.id: s for s in dug.sockets if s.kind == "site"}
     placed = []
     for seed in (1001, 11, 12, 13):
         p = _sites(dug, seed, control="normal").sites
         assert world.to_json() == before
-        assert all(pts[s.socket] == (s.x, s.y) for s in p.sites)
+        assert all((pts[s.socket].x, pts[s.socket].y) == (s.x, s.y) for s in p.sites)
+        for s in p.sites:
+            g = RULES.kinds[s.kind].ground
+            assert pts[s.socket].ground["free"][slope_key(g.slope_deg)] >= g.radius + g.margin, (name, seed, s.kind)
         placed.append(sorted(s.socket for s in p.sites))
     assert any(placed), name
-    assert len({tuple(p) for p in placed}) > 1, placed
+    if moves:
+        assert len({tuple(p) for p in placed}) > 1, placed
 
 
 # ---------------------------------------------------------------------------

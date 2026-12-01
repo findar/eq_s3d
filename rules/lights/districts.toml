@@ -1,0 +1,37 @@
+# rules/lights/districts.toml -- each Purpose's own light, in a zone with Districts (step 62).
+#
+# A room in a District takes its Purpose's hue and saturation from here, at its Room_Type's
+# level times the Purpose's value, before its intensity, depth fade and condition (as built,
+# abandoned, ruined) apply. A zone with one District never reads this file.
+#
+# Two lights "read alike" when their hues are under `hue` degrees apart AND their levels (HSV
+# value) under `level` times apart. A light under `grey` saturation has no hue to tell it by.
+#   hue   = 30   one step of the twelve-part colour wheel: neighbouring named hues
+#   level = 1.4  the smallest step between two existing conditions (abandoned 0.65 to
+#                ruined 0.45 is x1.44), rounded down
+#
+# Every two Purposes here differ by that margin (tests/test_district_light.py), so any two
+# Districts a Threshold joins light apart. Bright Purposes sit at value 1.0 and the
+# underground or dead ones at 0.7 (x1.43): within a tier the hues are at least 30 degrees apart.
+# Measured before (step 62 task 1): seven of the twelve Purposes lit torch-orange (hue 25-28),
+# and tomb against sunken_ruin read alike; 19 pairs in all.
+
+[margin]
+hue = 30.0
+level = 1.4
+grey = 0.15
+
+# hue in degrees, saturation and value 0-1.
+[purpose]
+lava_forge        = { hue = 6,   saturation = 0.85, value = 1.0 }   # fire, red-orange
+fortress          = { hue = 38,  saturation = 0.75, value = 1.0 }   # torch amber
+war_city          = { hue = 72,  saturation = 0.6,  value = 1.0 }   # brazier yellow
+ice_keep          = { hue = 195, saturation = 0.45, value = 1.0 }   # ice cyan
+wizard_lair       = { hue = 258, saturation = 0.5,  value = 1.0 }   # arcane blue-violet
+temple            = { hue = 292, saturation = 0.5,  value = 1.0 }   # sacred violet
+warren            = { hue = 25,  saturation = 0.7,  value = 0.7 }   # dull tallow
+mine_delve        = { hue = 58,  saturation = 0.6,  value = 0.7 }   # lamp yellow
+corrupted_sanctum = { hue = 100, saturation = 0.55, value = 0.7 }   # sickly green
+tomb              = { hue = 145, saturation = 0.4,  value = 0.7 }   # grave green
+sunken_ruin       = { hue = 180, saturation = 0.5,  value = 0.7 }   # sea teal
+cave              = { hue = 218, saturation = 0.4,  value = 0.7 }   # blue-grey rock
