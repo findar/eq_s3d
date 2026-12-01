@@ -461,6 +461,29 @@ def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Ran
 TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
 
 
+def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[str]:
+    """Why a ``looped`` replan would build the zone as it is (S-85-Req-2, P-6-10), or ``None``
+    when it adds a loop: the layout's own answer, from laying the request's rooms out again
+    at the version's seeds as the replan will (``ai.expand.plan_to_spec``, the plan's
+    ``topology`` set to ``looped``, its ``rooms_seed`` the spec's). The layout says so with a
+    ``topology_unchanged`` note (``LayoutGenerator._looped``); its words are the reason. A
+    plan that can't be laid out here is left to the build (``None``)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    seed = doc.get("seed")
+    if seed is None:
+        return None
+    try:
+        asked = ZonePlan.from_dict({**plan, "topology": "looped",
+                                    "rooms_seed": doc.get("rooms_seed")})
+        notes: List[str] = []
+        plan_to_spec(asked, seed=int(seed), warnings=notes)
+    except Exception:       # noqa: BLE001 - the build reports its own failures
+        return None
+    why = next((n for n in notes if n.startswith("topology_unchanged:")), None)
+    return None if why is None else why.split(":", 1)[1].strip()
+
+
 def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random,
                   plan: Optional[Mapping[str, Any]] = None) -> _Done:
     """The zone planned again from its request at its own seeds, its rooms joined another way
@@ -492,6 +515,10 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
         raise _Rejected(f"set_topology: the zone is already {shape}")
     if shape == "linear" and loops == 0:
         raise _Rejected("set_topology: the zone has no loops to take away")
+    if shape == "looped":
+        full = _no_loop_fits(doc, plan)
+        if full is not None:
+            raise _Rejected(f"set_topology: {full}; the zone is unchanged")
     words ={"linear": "no loops", "branching": "the loops as drawn", "looped": "more loops"}
     return _Done(["topology"], f"topology {now} -> {shape} ({words[shape]}): the rooms "
                                f"planned again",

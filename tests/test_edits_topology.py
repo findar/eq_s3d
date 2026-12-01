@@ -230,3 +230,41 @@ def test_a_bad_topology_edit_is_refused_and_changes_nothing(server, ops, field, 
     assert out["applied"] is False and out["version"] is None
     assert reason in out[field][0]["reason"], out
     assert _hashes(root) == before
+
+
+# ---------------------------------------------------------------------------
+# No room for a loop (S-85-Req-2, P-6-10)
+# ---------------------------------------------------------------------------
+
+#: A 5-room graph dungeon whose rooms take no new loop (P-6-10: seeds 1-6 all take none).
+SMALL = {"zone_type": "dungeon", "room_count": 5, "decor": "none"}
+
+
+def test_more_loops_with_no_room_for_one_is_refused_on_the_spec():
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan(name="small", zone_type="dungeon", room_count=5).validate()
+    doc = plan_to_spec(plan, seed=1).to_dict()
+    res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
+    assert res.how is None and res.plan == {}
+    assert res.rejected[0]["reason"] == ("set_topology: no more loops fit these rooms "
+                                         "(0 as drawn); the zone is unchanged")
+
+
+def test_more_loops_on_a_small_zone_makes_no_version(tmp_path, monkeypatch):
+    if eq_path_from_env() is None:
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    root = tmp_path / "web"
+    root.mkdir()
+    monkeypatch.setattr(app_mod, "OUTPUT_DIR", root)
+    monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
+    monkeypatch.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
+    client = TestClient(app_mod.app)
+    r = client.post("/api/generate", json={"controls": SMALL, "seed": 1})
+    assert r.status_code == 200, r.text
+    zone = r.json()["id"]
+    before = _hashes(root)
+    out = _edit(client, zone, 1, "more loops")
+    assert out["applied"] is False and out["version"] is None and out["build"] is None
+    assert "no more loops fit these rooms" in out["rejected"][0]["reason"], out
+    assert _hashes(root) == before
