@@ -139,8 +139,6 @@ def test_regenerate_is_full_with_a_new_seed_and_skips_the_rest(docs):
 
 @pytest.mark.parametrize("op", [
     {"op": "add_room"}, {"op": "remove_room", "target": "room_1"},
-    {"op": "add_region", "target": "room_1", "kind": "water"},
-    {"op": "remove_region", "target": "room_1"}, {"op": "set_verticality", "level": "flat"},
     {"op": "set_topology", "shape": "looped"},
 ])
 def test_ops_not_yet_supported_are_rejected_with_a_note(docs, op):
@@ -149,6 +147,54 @@ def test_ops_not_yet_supported_are_rejected_with_a_note(docs, op):
     assert res.notes[0] == f"{op['op']} is not yet supported"
     assert [r["op"]["op"] for r in res.rejected] == [op["op"]]
     assert res.how == PARTIAL and res.changed == ["decor"]       # the rest still apply
+
+
+@pytest.mark.parametrize("label", ["graph", "city"])
+def test_region_ops_change_only_the_regions(docs, label):
+    from generators.semantics import FLOOD_MATERIAL
+    doc = docs[label]
+    before = copy.deepcopy(doc)
+    room = _not_entrance(doc)
+    wet = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "water"}], 7, 1)
+    assert wet.how == FULL and wet.changed == ["regions", "materials"], wet.notes
+    assert _diff(doc, wet.doc) == {"regions", "materials"} and wet.affected_rooms == [room]
+    assert set(wet.doc["materials"]) - set(doc["materials"]) == {FLOOD_MATERIAL}
+    hot = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "lava"}], 7, 1)
+    assert hot.how == PARTIAL and _diff(doc, hot.doc) == {"regions"}, hot.notes
+    # Taking the water out again gives the spec back; a second one is refused.
+    dry = apply_edits(wet.doc, [{"op": "remove_region", "target": room},
+                                {"op": "remove_region", "target": room}], 7, 2)
+    assert dry.doc == doc and dry.how == FULL
+    assert dry.notes[1] == f"remove_region: {room} has no region"
+    again = apply_edits(wet.doc, [{"op": "add_region", "target": room, "kind": "water"}], 7, 2)
+    assert again.how is None and again.notes == [f"add_region: {room} already has water"]
+    assert doc == before
+
+
+def test_set_verticality_asks_for_a_replan_of_the_plan(docs):
+    doc = docs["graph"]
+    every = [r["id"] for r in doc["rooms"]]
+    res = apply_edits(doc, [{"op": "set_verticality", "delta": 1}], 7, 1,
+                      plan={"verticality": "moderate"})
+    assert res.how == FULL and res.doc == doc and res.changed == ["verticality"]
+    assert res.plan == {"verticality": "dramatic"} and res.affected_rooms == every
+    assert res.applied == [{"op": "set_verticality", "level": "dramatic"}]
+    # No elevation builds flat: a level up is moderate, with the elevation turned on.
+    res = apply_edits(doc, [{"op": "set_verticality", "delta": 1}], 7, 1,
+                      plan={"verticality": "moderate", "elevation": False})
+    assert res.plan == {"verticality": "moderate", "elevation": True}
+    # Two steps in one edit read the level the first one left.
+    res = apply_edits(doc, [{"op": "set_verticality", "delta": -1}] * 3, 7, 1,
+                      plan={"verticality": "dramatic"})
+    assert res.plan == {"verticality": "flat"}
+    assert res.notes[2] == "set_verticality: the zone is already flat"
+    for plan, op, note in [
+        (None, {"op": "set_verticality", "level": "flat"}, "has no saved plan"),
+        ({"verticality": "flat"}, {"op": "set_verticality", "level": "flat"}, "already flat"),
+        ({"verticality": "dramatic"}, {"op": "set_verticality", "delta": 1}, "already dramatic"),
+    ]:
+        res = apply_edits(doc, [op], 7, 1, plan=plan)
+        assert res.how is None and res.plan == {} and note in res.notes[0], res.notes
 
 
 def test_bad_ops_are_rejected_and_nothing_applied(docs):
