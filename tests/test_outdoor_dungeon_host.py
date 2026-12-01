@@ -159,7 +159,10 @@ def test_big_race_keeps_every_room(race, seed):
     spec = plan_to_spec(plan, seed=seed)
     assert len(spec.rooms) == 5
     hill, zone = od.host_for(5, race)
-    assert spec.wilderness["zone_size"] == zone
+    # The zone is drawn from the plan's Size round the host's (step 35 task 6); past stock's
+    # largest it stays square, never under an in-range host's at that Size (step 72 task 1).
+    drawn = draw_outdoor_zone_extent(plan.size, zone, seed)
+    assert zone_extent(spec.wilderness["zone_size"]) == drawn and drawn[0] == drawn[1] >= zone
     assert spec.wilderness["landform"]["radius"] == hill.radius
     assert od.area_world(spec) is getattr(spec, od.AREA_ATTR)
 

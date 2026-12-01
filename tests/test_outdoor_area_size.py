@@ -26,10 +26,11 @@ def test_zone_holds_the_host_on_even_cells(size):
             if size:   # the Size's side is the built terrain's (a cell builds as 160 u)
                 assert max(M.built_extent((w, d))) >= M.OUTDOOR_DUNGEON_SIZES[size]
             if host > M.OUTDOOR_DUNGEON_SIZES["huge"]:
-                # Past stock's largest: square, no terrain for the aspect; each Size two
-                # cells over the one below (step 72 task 1); "" draws one of them.
-                lifts = ([M.SIZES.index(size)] if size else range(len(M.SIZES)))
-                assert w == d and w in {host + 2 * k * M.DEFAULT_CELL_SIZE for k in lifts}
+                # Past stock's largest: square, no extra terrain for the aspect, and never
+                # under an in-range host's longest side at the Size (step 72 task 1).
+                floors = {max(host, M._in_range_ceiling(s) * M.DEFAULT_CELL_SIZE)
+                          for s in ([size] if size else M.SIZES)}
+                assert w == d and w in floors
 
 
 def test_zone_is_non_square_as_stock_is():
