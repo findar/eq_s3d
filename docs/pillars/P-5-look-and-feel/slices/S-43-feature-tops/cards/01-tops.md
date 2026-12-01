@@ -23,3 +23,4 @@ Say in the commit body which was chosen and why. A dais is unchanged.
 - [P-2-3](../../../../P-2-traversable/OPEN.md#p-2-3): the gate already misreads a solid Feature's hollow as floor.
 
 ## Result
+✔ 1d6bd2b · quick ✔ 3616 passed; gate and full: lead batch. Gate, contexts and decor identical to base over 22 pinned builds. Not looked at in 3D; acceptance seed: dungeon temple 8 rooms seed 4.
