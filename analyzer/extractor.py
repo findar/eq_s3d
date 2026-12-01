@@ -25,6 +25,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+import numpy as np
+
 from core.pfs import PfsArchive
 from core.ter import TerFile, MAGIC_TERRAIN, MAGIC_MODEL
 from core.zon import ZonFile, ZonLight, ZonRegion
@@ -213,15 +215,14 @@ class ZoneExtractor:
     # ------------------------------------------------------------------
 
     def _extract_geometry(self, ter: TerFile, metrics: ZoneMetrics) -> None:
-        if not ter.vertices:
+        if not len(ter.vertices):
             return
 
-        xs = [v.x for v in ter.vertices]
-        ys = [v.y for v in ter.vertices]
-        zs = [v.z for v in ter.vertices]
+        # Whole columns (``TerFile.column``), no Python object per vertex.
+        xs, ys, zs = (ter.column(c) for c in ("x", "y", "z"))
 
-        bmin = (min(xs), min(ys), min(zs))
-        bmax = (max(xs), max(ys), max(zs))
+        bmin = (_lowest(xs), _lowest(ys), _lowest(zs))
+        bmax = (_highest(xs), _highest(ys), _highest(zs))
 
         metrics.bbox_min = bmin
         metrics.bbox_max = bmax
@@ -238,14 +239,11 @@ class ZoneExtractor:
         # UV scale: use per-vertex UV magnitude, clipped at 99th percentile to
         # avoid skew from large terrain tiling values (outdoor zones legitimately
         # use U/V values of 50–200+ for texture repetition across large meshes).
-        import math
-        uv_scales = []
-        for v in ter.vertices:
-            scale = max(abs(v.u), abs(v.v))
-            if scale > 0 and not math.isnan(scale) and not math.isinf(scale):
-                uv_scales.append(scale)
+        au, av = np.abs(ter.column("u")), np.abs(ter.column("v"))
+        scale = np.where(av > au, av, au)            # Python's max(|u|, |v|), NaN and all
+        scale = np.sort(scale[(scale > 0) & np.isfinite(scale)])
+        uv_scales = scale.tolist()
         if uv_scales:
-            uv_scales.sort()
             # Clip at 99th percentile before computing stats
             p99_idx = int(len(uv_scales) * 0.99)
             clipped = uv_scales[:p99_idx] if p99_idx > 0 else uv_scales
@@ -316,14 +314,23 @@ class ZoneExtractor:
     # ------------------------------------------------------------------
 
     def _extract_fidelity_ter(self, ter: TerFile, metrics: ZoneMetrics) -> None:
-        verts = ter.vertices
-        tris = [(verts[p.v1], verts[p.v2], verts[p.v3])
-                for p in ter.polygons
-                if p.v1 < len(verts) and p.v2 < len(verts) and p.v3 < len(verts)]
-        self._edge_stats(
-            [((a.x, a.y, a.z), (b.x, b.y, b.z), (c.x, c.y, c.z)) for a, b, c in tris],
-            metrics,
-        )
+        # Whole columns (``TerFile.column``): the same triangles and edge lengths as one
+        # Python object per vertex gave, worked out as arrays.
+        P = np.stack([ter.column(c) for c in ("x", "y", "z")], axis=1).reshape(-1, 3)
+        F = np.stack([ter.column(c) for c in ("v1", "v2", "v3")], axis=1).reshape(-1, 3)
+        F = F[(F < len(P)).all(axis=1)]
+        if not len(F):
+            return
+        step = max(1, len(F) // 15000)
+        t = P[F[::step]]
+
+        def dist(a, b):
+            d = t[:, a] - t[:, b]
+            return np.sqrt(d[:, 0] ** 2 + d[:, 1] ** 2 + d[:, 2] ** 2)
+
+        edges = np.stack([dist(0, 1), dist(1, 2), dist(2, 0)], axis=1).ravel().tolist()
+        metrics.edge_median = statistics.median(edges)
+        metrics.edge_mean = statistics.mean(edges)
 
     def _extract_fidelity_wld(self, wld: WldZone, metrics: ZoneMetrics) -> None:
         self._edge_stats(wld.all_triangles(), metrics)
@@ -341,6 +348,23 @@ class ZoneExtractor:
         if edges:
             metrics.edge_median = statistics.median(edges)
             metrics.edge_mean = statistics.mean(edges)
+
+
+def _lowest(a: np.ndarray) -> float:
+    """``min`` over the array as Python's ``min`` reads a list: a NaN is kept only when it
+    comes first (every comparison with it is false)."""
+    keep = a[~np.isnan(a)]
+    if np.isnan(a[0]) or not len(keep):
+        return float(a[0])
+    return float(keep.min())
+
+
+def _highest(a: np.ndarray) -> float:
+    """``max`` over the array as Python's ``max`` reads a list (see :func:`_lowest`)."""
+    keep = a[~np.isnan(a)]
+    if np.isnan(a[0]) or not len(keep):
+        return float(a[0])
+    return float(keep.max())
 
 
 def _dist(a, b) -> float:

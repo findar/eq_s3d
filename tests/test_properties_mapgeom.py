@@ -666,3 +666,40 @@ def test_outline_summary_shape():
     (band,) = summary["bands"]
     assert band == {"index": 0, "role": "main", "z_lo": None, "z_hi": None,
                     "median_z": 0.0, "walls": 1, "ledges": 1}
+
+
+def test_bin_helpers_match_their_definitions():
+    """Step 56 task 1: ``_cell_pairs`` keeps each pair once from the first bin both boxes
+    share, and ``_covered_cells`` marks boxes on a difference table; each gives what its
+    definition does: every pair sharing a bin, sorted; every cell of every box, sorted."""
+    import math as _m
+
+    from generators.mapgeom import PAIR_CELL, _cell_pairs, _covered_cells
+
+    rng = np.random.default_rng(56)
+    for trial in range(60):
+        na, nb = (int(x) for x in rng.integers(1, 40, 2))
+        sc = float(rng.choice([5.0, 50.0, 300.0]))
+        amin = rng.uniform(-sc, sc, (na, 3))
+        amax = amin + rng.exponential(sc / 5, (na, 3))
+        bmin = rng.uniform(-sc, sc, (nb, 3))
+        bmax = bmin + rng.exponential(sc / 5, (nb, 3))
+        if trial % 5 == 0:                           # boxes on the bin lines
+            amin[:, :2] = np.round(amin[:, :2] / PAIR_CELL) * PAIR_CELL
+            amax[:, :2] = amin[:, :2] + PAIR_CELL
+
+        def bins(lo, hi):
+            return {(x, y) for x in range(_m.floor(lo[0] / PAIR_CELL), _m.floor(hi[0] / PAIR_CELL) + 1)
+                    for y in range(_m.floor(lo[1] / PAIR_CELL), _m.floor(hi[1] / PAIR_CELL) + 1)}
+
+        ba = [bins(amin[i], amax[i]) for i in range(na)]
+        bb = [bins(bmin[j], bmax[j]) for j in range(nb)]
+        want = sorted((i, j) for i in range(na) for j in range(nb) if ba[i] & bb[j])
+        pa, pb = _cell_pairs(amin, amax, bmin, bmax)
+        assert list(zip(pa.tolist(), pb.tolist())) == want
+
+        cmin = rng.integers(-20, 20, (na, 2))
+        cmax = cmin + rng.integers(0, 6, (na, 2))
+        cells = sorted({(x, y) for k in range(na) for x in range(cmin[k, 0], cmax[k, 0] + 1)
+                        for y in range(cmin[k, 1], cmax[k, 1] + 1)})
+        assert [tuple(c) for c in _covered_cells(cmin, cmax).tolist()] == cells

@@ -137,8 +137,10 @@ def with_solids(outline: OutlineSet, spec) -> OutlineSet:
 # ---------------------------------------------------------------------------
 
 def _arrays(ter: TerFile) -> Tuple[np.ndarray, np.ndarray]:
-    V = np.array([[v.x, v.y, v.z] for v in ter.vertices], dtype=np.float64).reshape(-1, 3)
-    F = np.array([[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int64).reshape(-1, 3)
+    """The TER's vertices (V, 3) and faces (F, 3), read as whole columns
+    (``TerFile.column``): no Python object per vertex or polygon."""
+    V = np.stack([ter.column(c) for c in ("x", "y", "z")], axis=1).reshape(-1, 3)
+    F = np.stack([ter.column(c) for c in ("v1", "v2", "v3")], axis=1).reshape(-1, 3)
     return V, F
 
 
@@ -151,7 +153,7 @@ def _floor_mask(ter: TerFile, V: np.ndarray, F: np.ndarray) -> np.ndarray:
     ok = ln > 1e-9
     nz = np.zeros(len(F))
     nz[ok] = n[ok, 2] / ln[ok]
-    passable = np.array([bool(p.flags & FLAG_PASSABLE) for p in ter.polygons], dtype=bool)
+    passable = (ter.column("flags") & FLAG_PASSABLE) != 0
     # Signed rule (Decision 1): a face pointing DOWN (a box ceiling) is never
     # floor, whatever its |n_z|. Passable faces are walked through, not on.
     return ok & (nz >= FLOOR_COS) & ~passable
@@ -286,10 +288,10 @@ def _cell_pairs(amin: np.ndarray, amax: np.ndarray, bmin: np.ndarray, bmax: np.n
         cnt = nx * ny
         idx = np.repeat(np.arange(len(mn), dtype=np.int64), cnt)
         k = np.arange(int(cnt.sum()), dtype=np.int64) - np.repeat(np.cumsum(cnt) - cnt, cnt)
-        return idx, (c0[idx, 0] + k // ny[idx]) * width + (c0[idx, 1] + k % ny[idx])
+        return idx, (c0[idx, 0] + k // ny[idx]) * width + (c0[idx, 1] + k % ny[idx]), c0
 
-    ai, ac = binned(amin, amax)
-    bi, bc = binned(bmin, bmax)
+    ai, ac, a0 = binned(amin, amax)
+    bi, bc, b0 = binned(bmin, bmax)
     order = np.argsort(bc, kind="stable")
     sbc = bc[order]
     s = np.searchsorted(sbc, ac, side="left")
@@ -297,9 +299,14 @@ def _cell_pairs(amin: np.ndarray, amax: np.ndarray, bmin: np.ndarray, bmax: np.n
     if int(m.sum()) == 0:
         return none, none
     pa = np.repeat(ai, m)
+    at = np.repeat(ac, m)
     off = np.arange(int(m.sum()), dtype=np.int64) - np.repeat(np.cumsum(m) - m, m)
     pb = bi[order[np.repeat(s, m) + off]]
-    key = np.unique(pa * np.int64(len(bmin)) + pb)
+    # Each pair once, from the first bin the two boxes share (the larger of their first
+    # bins on each axis), instead of every shared bin then ``np.unique`` (step 56 task 1):
+    # the same pairs, sorted the same.
+    first = (np.maximum(a0[pa, 0], b0[pb, 0]) * width + np.maximum(a0[pa, 1], b0[pb, 1]))
+    key = np.sort(pa[at == first] * np.int64(len(bmin)) + pb[at == first])
     return key // len(bmin), key % len(bmin)
 
 
@@ -445,8 +452,11 @@ def _fold_angled_lines(groups: Dict[tuple, list]) -> Dict[tuple, List[tuple]]:
     pieces lies within WELD of that line. An axis-aligned line keys exactly (its ends share
     the coordinate across it), so it is never folded and keeps its own key."""
     kept: Dict[tuple, List[tuple]] = {}
-    lines_d: List[np.ndarray] = []
-    lines_p: List[np.ndarray] = []
+    # The lines so far, as arrays grown in place (step 56 task 1): ``D[:n]`` is the array
+    # of their directions that was rebuilt from a list for every key.
+    D = np.zeros((16, 3))
+    LP = np.zeros((16, 3))
+    n = 0
     lines_k: List[tuple] = []
     for key in sorted(groups):
         kept[key] = [key]
@@ -456,10 +466,12 @@ def _fold_angled_lines(groups: Dict[tuple, list]) -> Dict[tuple, List[tuple]]:
         d /= np.linalg.norm(d)
         ends = np.array([p for P, Q in groups[key] for p in (P, Q)], float)
         home = None
-        if lines_d:
-            D = np.array(lines_d)
-            for i in np.nonzero(np.abs(D @ d) >= _FOLD_COS)[0]:
-                r = ends - lines_p[i]
+        if n:
+            near = np.nonzero(np.abs(D[:n] @ d) >= _FOLD_COS)[0]
+            if len(near):
+                near = near[_may_hold(ends, LP[near], D[near])]
+            for i in near:
+                r = ends - LP[i]
                 off = r - np.outer(r @ D[i], D[i])
                 if np.all(np.linalg.norm(off, axis=1) <= WELD):
                     home = lines_k[i]
@@ -468,10 +480,28 @@ def _fold_angled_lines(groups: Dict[tuple, list]) -> Dict[tuple, List[tuple]]:
             kept[home].append(key)
             del kept[key]
             continue
-        lines_d.append(d)
-        lines_p.append(ends[0])
+        if n == len(D):
+            D = np.concatenate([D, np.zeros_like(D)])
+            LP = np.concatenate([LP, np.zeros_like(LP)])
+        D[n], LP[n] = d, ends[0]
+        n += 1
         lines_k.append(key)
     return kept
+
+
+#: Slack on :func:`_may_hold`'s distances, far above their rounding (u).
+_HOLD_SLACK = 1e-6
+
+
+def _may_hold(ends: np.ndarray, P: np.ndarray, D: np.ndarray) -> np.ndarray:
+    """Which lines (through ``P[k]`` along unit ``D[k]``) may hold every one of ``ends``
+    within WELD: all at once, and loose by ``_HOLD_SLACK``, so a line it rules out is one
+    the exact test in :func:`_fold_angled_lines` fails too; that test then runs on the rest
+    in order, alone deciding."""
+    r = ends[None, :, :] - P[:, None, :]
+    t = (r * D[:, None, :]).sum(axis=2)
+    off = r - t[:, :, None] * D[:, None, :]
+    return np.sqrt((off * off).sum(axis=2)).max(axis=1) <= WELD + _HOLD_SLACK
 
 
 def _merge_collinear_pieces(pieces):
@@ -580,9 +610,24 @@ def _classify(pieces, V, F, nonfloor):
 # Depth bands
 # ---------------------------------------------------------------------------
 
+#: Most cells a dense per-cell table may hold; past it the sparse (sorted) path runs.
+_DENSE_CELLS = 1 << 26
+
+
+#: About how many (triangle, cell) candidates :func:`_points_in_tris` works on at once: its
+#: arrays stay in cache, the batches run in triangle order, so the answer is the same.
+_PAIR_BATCH = 1 << 16
+
+
 def _points_in_tris(pts: np.ndarray, T: np.ndarray):
     """All (point, triangle) pairs with the point in the triangle's XY closure,
-    via an 8 u cell bin. Returns ``(pi, ti, z)`` with ``z`` the plane height."""
+    via an 8 u cell bin. Returns ``(pi, ti, z)`` with ``z`` the plane height, in
+    triangle order (then cell, then point).
+
+    Each pair's values are one arithmetic expression per pair, the same whatever is
+    precomputed: the per-triangle terms (edge differences, determinant, normal) are
+    worked out once per triangle, the plane height only for the pairs inside, and the
+    triangles go in batches (step 56 task 1)."""
     if len(pts) == 0 or len(T) == 0:
         return np.zeros(0, np.int64), np.zeros(0, np.int64), np.zeros(0)
     pc = np.floor(pts[:, :2] / BAND_CELL).astype(np.int64)
@@ -592,37 +637,87 @@ def _points_in_tris(pts: np.ndarray, T: np.ndarray):
     span = np.maximum(pc.max(axis=0), tmax.max(axis=0)) - base + 1
     pid = (pc[:, 0] - base[0]) * span[1] + (pc[:, 1] - base[1])
     porder = np.argsort(pid, kind="stable")
-    spid = pid[porder]
-    nx = tmax[:, 0] - tmin[:, 0] + 1
-    ny = tmax[:, 1] - tmin[:, 1] + 1
-    cnt = nx * ny
-    ti = np.repeat(np.arange(len(T)), cnt)
-    k = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt)
-    cx = tmin[ti, 0] + k // ny[ti]
-    cy = tmin[ti, 1] + k % ny[ti]
-    cid = (cx - base[0]) * span[1] + (cy - base[1])
-    s = np.searchsorted(spid, cid, side="left")
-    e = np.searchsorted(spid, cid, side="right")
-    m = e - s
-    ti2 = np.repeat(ti, m)
-    off = np.arange(m.sum()) - np.repeat(np.cumsum(m) - m, m)
-    pi2 = porder[np.repeat(s, m) + off]
-    tri = T[ti2]
-    p = pts[pi2]
-    a, b, c = tri[:, 0], tri[:, 1], tri[:, 2]
+    ncell = int(span[0]) * int(span[1])
+    if ncell <= _DENSE_CELLS:
+        # The points per cell as a table (first in ``porder``, how many): the runs a
+        # search of the sorted cell ids finds.
+        per = np.bincount(pid, minlength=ncell)
+        first = np.cumsum(per) - per
+
+        def runs(cid):
+            return first[cid], per[cid]
+    else:
+        spid = pid[porder]
+
+        def runs(cid):
+            s = np.searchsorted(spid, cid, side="left")
+            return s, np.searchsorted(spid, cid, side="right") - s
+    a, b, c = T[:, 0], T[:, 1], T[:, 2]
     det = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
     okd = np.abs(det) > 1e-12
     det = np.where(okd, det, 1.0)
-    l1 = ((b[:, 1] - c[:, 1]) * (p[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (p[:, 1] - c[:, 1])) / det
-    l2 = ((c[:, 1] - a[:, 1]) * (p[:, 0] - c[:, 0]) + (a[:, 0] - c[:, 0]) * (p[:, 1] - c[:, 1])) / det
-    l3 = 1.0 - l1 - l2
-    tol = -1e-9
-    inside = okd & (l1 >= tol) & (l2 >= tol) & (l3 >= tol)
+    bc1, cb0 = b[:, 1] - c[:, 1], c[:, 0] - b[:, 0]
+    ca1, ac0 = c[:, 1] - a[:, 1], a[:, 0] - c[:, 0]
     # Plane height by slopes, not barycentric weights: exact on a flat face.
     n = np.cross(b - a, c - a)
     nz = np.where(np.abs(n[:, 2]) > 1e-12, n[:, 2], 1.0)
-    z = a[:, 2] - (n[:, 0] * (p[:, 0] - a[:, 0]) + n[:, 1] * (p[:, 1] - a[:, 1])) / nz
-    return pi2[inside], ti2[inside], z[inside]
+    nx = tmax[:, 0] - tmin[:, 0] + 1
+    ny = tmax[:, 1] - tmin[:, 1] + 1
+    cnt = nx * ny
+    ends = np.cumsum(cnt)
+    cuts = np.searchsorted(ends, np.arange(_PAIR_BATCH, int(ends[-1]), _PAIR_BATCH), side="left")
+    bounds = np.unique(np.r_[0, cuts + 1, len(T)].clip(0, len(T)))
+    out_p, out_t, out_z = [], [], []
+    for t0, t1 in zip(bounds[:-1].tolist(), bounds[1:].tolist()):
+        cn = cnt[t0:t1]
+        ti = np.repeat(np.arange(t0, t1), cn)
+        k = np.arange(int(cn.sum())) - np.repeat(np.cumsum(cn) - cn, cn)
+        cx = tmin[ti, 0] + k // ny[ti]
+        cy = tmin[ti, 1] + k % ny[ti]
+        s, m = runs((cx - base[0]) * span[1] + (cy - base[1]))
+        ti2 = np.repeat(ti, m)
+        off = np.arange(int(m.sum())) - np.repeat(np.cumsum(m) - m, m)
+        pi2 = porder[np.repeat(s, m) + off]
+        p = pts[pi2]
+        dx, dy = p[:, 0] - c[ti2, 0], p[:, 1] - c[ti2, 1]
+        dt = det[ti2]
+        l1 = (bc1[ti2] * dx + cb0[ti2] * dy) / dt
+        l2 = (ca1[ti2] * dx + ac0[ti2] * dy) / dt
+        l3 = 1.0 - l1 - l2
+        tol = -1e-9
+        inside = okd[ti2] & (l1 >= tol) & (l2 >= tol) & (l3 >= tol)
+        pi2, ti2, p = pi2[inside], ti2[inside], p[inside]
+        at, nt = a[ti2], n[ti2]
+        out_p.append(pi2)
+        out_t.append(ti2)
+        out_z.append(at[:, 2] - (nt[:, 0] * (p[:, 0] - at[:, 0])
+                                 + nt[:, 1] * (p[:, 1] - at[:, 1])) / nz[ti2])
+    return np.concatenate(out_p), np.concatenate(out_t), np.concatenate(out_z)
+
+
+def _covered_cells(cmin: np.ndarray, cmax: np.ndarray) -> np.ndarray:
+    """Every integer cell in some box ``cmin[k]``..``cmax[k]`` (inclusive), each once, in
+    (x, y) order: ``_unique_rows_int`` of every box's cells, marked on a dense grid by
+    a 2D difference table instead of listing each box's cells and sorting them."""
+    lo = cmin.min(axis=0)
+    w, h = (cmax.max(axis=0) - lo + 1).tolist()
+    if (w + 1) * (h + 1) > _DENSE_CELLS:
+        nx = cmax[:, 0] - cmin[:, 0] + 1
+        ny = cmax[:, 1] - cmin[:, 1] + 1
+        cnt = nx * ny
+        fi = np.repeat(np.arange(len(cmin)), cnt)
+        k = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        cells = np.stack([cmin[fi, 0] + k // ny[fi], cmin[fi, 1] + k % ny[fi]], axis=1)
+        return _unique_rows_int(cells)
+    x0, y0 = cmin[:, 0] - lo[0], cmin[:, 1] - lo[1]
+    x1, y1 = cmax[:, 0] - lo[0] + 1, cmax[:, 1] - lo[1] + 1
+    stride = h + 1
+    idx = np.concatenate([x0 * stride + y0, x1 * stride + y1, x1 * stride + y0, x0 * stride + y1])
+    sign = np.repeat(np.array([1, 1, -1, -1], np.int64), len(cmin))
+    grid = np.bincount(idx, weights=sign, minlength=(w + 1) * stride).reshape(w + 1, stride)
+    grid = grid.cumsum(axis=0).cumsum(axis=1)[:w, :h]
+    cx, cy = np.nonzero(grid > 0.5)
+    return np.stack([cx + lo[0], cy + lo[1]], axis=1)
 
 
 def _stack_intervals(tris: np.ndarray) -> np.ndarray:
@@ -634,13 +729,7 @@ def _stack_intervals(tris: np.ndarray) -> np.ndarray:
     so stabbing these stabs every stacked pair."""
     cmin = np.floor(tris[:, :, :2].min(axis=1) / BAND_CELL - 0.5).astype(np.int64)
     cmax = np.floor(tris[:, :, :2].max(axis=1) / BAND_CELL - 0.5).astype(np.int64) + 1
-    nx = cmax[:, 0] - cmin[:, 0] + 1
-    ny = cmax[:, 1] - cmin[:, 1] + 1
-    cnt = nx * ny
-    fi = np.repeat(np.arange(len(tris)), cnt)
-    k = np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt)
-    cells = np.stack([cmin[fi, 0] + k // ny[fi], cmin[fi, 1] + k % ny[fi]], axis=1)
-    cells = _unique_rows_int(cells)
+    cells = _covered_cells(cmin, cmax)
     centres = (cells + 0.5) * BAND_CELL
     centres = np.concatenate([centres, np.zeros((len(centres), 1))], axis=1)
     pi, ti, z = _points_in_tris(centres, tris)
