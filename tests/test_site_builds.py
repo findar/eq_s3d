@@ -47,10 +47,11 @@ STEP9 = {
 # models and the trees off their ground moved. All three recaptured by S-60 tasks 1-2 (the kind
 # first, then the Group; stock's weights; points offer each recipe's ground): the same, the
 # .zon and site_ models alone (the trees re-drawn round the new Site ground; Sites none, STEP9,
-# unchanged).
+# unchanged). The two wild entries recaptured by S-60's fix (a farmstead's three fences, not
+# three or four): farmstead objects alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "a61c4039af67f08bab7bd1c2358568aa5aa63e666ed2c7b571d6eb78d6800b63",
-    ("wild", 31337, "dense"): "756824f74e74784827a14fdb09b6737d6931b2860ce5bfd7bd328c1f38183335",
+    ("wild", 1955208177, "normal"): "0c8f5d30b7362b294820d26711c47a8f89798e31c37cc5cec3928ac66212e4b0",
+    ("wild", 31337, "dense"): "b320481ddc4e9a0eb2c576f362269094e0db5c430cdcddc580caedb595e57e55",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
