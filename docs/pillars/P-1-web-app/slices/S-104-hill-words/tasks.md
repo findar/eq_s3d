@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hill words
+- [x] 1. Hill words
   - Card: [cards/01-hill.md](cards/01-hill.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/rule_planner.py, its tests
