@@ -39,6 +39,9 @@
    Mouth, the move still halves back for a cliff opening, as it did when the farthest didn't plan (cliff seed 32
    keeps its 115 u cliff opening). `outdoor_dungeon_spec` seed 1001 plans its farthest move a step back now (one
    layout, not four; a Mouth of 103 u for 86 u): `test_site_builds.py`'s od 1001 golden is recaptured.
+8. The winding check no longer asks that more corridors wind at 2 than at 1 (the lead, `9ebd3f30`): a leg winds wherever its
+   clearance allows, so the share follows the layout; over cave seeds 0-39 it fell from 1 to 2 on master too (0.225 to
+   0.213). The mean and p90 stray checks stay.
 
 ## Follow-ups
 
@@ -51,11 +54,3 @@
   lanes; a tower with fewer, taller flights would break the 2 H cap.
 - **A stair walked down has a riser less headroom at each tread's end** than walked up (the lid follows the pitch
   line through each tread's walk-start), as every stair since step 7; never under the player's height.
-- **More corridors don't wind at Winding 2, on master either** (left for the lead; the check is unchanged).
-  `test_winding_control.py::test_winding_two_strays_clearly_more_than_one`'s third check (`wind2 > wind1`, cave seeds
-  0-9) fails here: 0.237 at 1, 0.194 at 2. Over seeds 0-39 the share falls from 1 to 2 on both: master 0.225 → 0.213
-  (151 → 141 rough square corridors), this branch 0.235 → 0.224 (149 → 143), the branch above master at each. The
-  mean (2.63 → 5.20) and p90 (7.44 → 22.86) still rise wide. Not the towers: a leg winds where its clearance lets
-  it (`transitions.measure_winds`), and Winding 2's longer cave run lays out other rooms, so the share is the
-  layout's, not the Winding's; master passed seeds 0-9 by chance (it fails 10-29). The check wants a statistic
-  Winding drives (the share of the same corridors winding further), or to go.
