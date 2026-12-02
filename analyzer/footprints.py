@@ -179,6 +179,50 @@ def world_triangles(p: Placed, local: Optional[np.ndarray] = None) -> np.ndarray
     return tri @ rot.T * p.scale + np.array([p.x, p.y, p.z])
 
 
+def _placed_triangles(placed: Sequence[Placed], locals_: Dict[int, np.ndarray]):
+    """Every placed object's :func:`world_triangles`, concatenated in ``placed`` order,
+    and each triangle's owner (its index in ``placed``). ``locals_`` caches each model's
+    :func:`collidable_triangles` by ``id``.
+
+    The same floats as calling :func:`world_triangles` per object, but the objects that
+    place one model are turned in one stacked ``matmul`` (each 3 x 3 slice is the same
+    product as the single one); a huge dense zone's ~8000 trees took ~0.2 s one by one.
+    A rotation with no pitch or roll is its yaw matrix: ``rz @ I @ I`` is ``rz``."""
+    per_model: Dict[int, List[int]] = {}
+    for k, p in enumerate(placed):
+        loc = locals_.get(id(p.model))
+        if loc is None:
+            loc = locals_[id(p.model)] = collidable_triangles(p.model)
+        if len(loc):
+            per_model.setdefault(id(p.model), []).append(k)
+    if not per_model:
+        return np.zeros((0, 3, 3)), np.zeros(0, np.int32)
+    world: Dict[int, np.ndarray] = {}
+    for mid, ks in per_model.items():
+        loc = locals_[mid]
+        rots = np.empty((len(ks), 3, 3))
+        moves = np.empty((len(ks), 3))
+        scales = np.empty(len(ks))
+        for n, k in enumerate(ks):
+            p = placed[k]
+            if p.pitch == 0.0 and p.roll == 0.0:
+                cy, sy = math.cos(p.yaw), math.sin(p.yaw)
+                rots[n] = ((cy, -sy, 0.0), (sy, cy, 0.0), (0.0, 0.0, 1.0))
+            else:
+                rots[n] = _rotation(p.yaw, p.pitch, p.roll)
+            moves[n] = (p.x, p.y, p.z)
+            scales[n] = p.scale
+        out = np.matmul(loc[None], rots.transpose(0, 2, 1)[:, None])
+        out = out * scales[:, None, None, None] + moves[:, None, None, :]
+        for n, k in enumerate(ks):
+            world[k] = out[n]
+    order = sorted(world)
+    tris = np.concatenate([world[k] for k in order])
+    own = np.repeat(np.asarray(order, dtype=np.int32),
+                    [len(world[k]) for k in order]).astype(np.int32)
+    return tris, own
+
+
 # ---------------------------------------------------------------------------
 # The ground raster
 # ---------------------------------------------------------------------------
@@ -737,16 +781,7 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
     agent = agent or AgentModel()
     low, high = agent.max_step_up, HEAD_HEIGHT
     locals_: Dict[int, np.ndarray] = {}
-    parts, owners = [], []
-    for k, p in enumerate(placed):
-        loc = locals_.get(id(p.model))
-        if loc is None:
-            loc = locals_[id(p.model)] = collidable_triangles(p.model)
-        if len(loc):
-            parts.append(world_triangles(p, loc))
-            owners.append(np.full(len(loc), k, dtype=np.int32))
-    tris = np.concatenate(parts) if parts else np.zeros((0, 3, 3))
-    own = np.concatenate(owners) if owners else np.zeros(0, np.int32)
+    tris, own = _placed_triangles(placed, locals_)
     cov = coverage(ground, tris, own, PLAYER_HALF_WIDTH, low, high)
     covered = cov.covered
 

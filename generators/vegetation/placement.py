@@ -324,6 +324,28 @@ class _Spacing:
         self._max_r = max(self._max_r, r)
 
 
+#: Relative margin round the spacing bound inside which :func:`_clear_of` redoes a
+#: centre's test in Python floats. Far wider than the few ulps that ``x ** 2`` (the C
+#: library's ``pow``) and numpy's ``x * x`` can differ by.
+_SEP_MARGIN = 1e-9
+
+
+def _clear_of(cx: float, cy: float, ox: np.ndarray, oy: np.ndarray, sep2: float) -> bool:
+    """``all((cx - x) ** 2 + (cy - y) ** 2 >= sep2 for x, y in zip(ox, oy))``, with
+    the same answer, as arrays (that loop over every grove centre cost ~0.35 s at
+    huge dense). Python's ``** 2`` is ``pow`` and can differ from ``x * x`` in the last
+    bit, so a centre within :data:`_SEP_MARGIN` of the bound is judged by the Python
+    expression itself; every other is on the same side either way."""
+    if not len(ox):
+        return True
+    dx, dy = cx - ox, cy - oy
+    d2 = dx * dx + dy * dy
+    if bool((d2 < sep2 * (1.0 - _SEP_MARGIN)).any()):
+        return False
+    near = np.nonzero(d2 < sep2 * (1.0 + _SEP_MARGIN))[0]
+    return all((cx - float(ox[k])) ** 2 + (cy - float(oy[k])) ** 2 >= sep2 for k in near)
+
+
 # ---------------------------------------------------------------------------
 # Placement
 # ---------------------------------------------------------------------------
@@ -395,11 +417,16 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
 
     centres: List[Tuple[float, float]] = []
     min_sep = 2.0 * max(g.radius[1], 1.5 * spread(mean_size, 0.0))
+    sep2 = min_sep ** 2
+    acc_x = np.empty(max(want_groves, 1))
+    acc_y = np.empty(max(want_groves, 1))
     for _ in range(ATTEMPTS_PER_TREE * max(want_groves, 1)):
-        if len(centres) >= want_groves:
+        n = len(centres)
+        if n >= want_groves:
             break
         cx, cy = random_eligible_point()
-        if all((cx - ox) ** 2 + (cy - oy) ** 2 >= min_sep ** 2 for ox, oy in centres):
+        if _clear_of(cx, cy, acc_x[:n], acc_y[:n], sep2):
+            acc_x[n], acc_y[n] = cx, cy
             centres.append((cx, cy))
 
     # Grove sizes and dominants: dominants are apportioned by weight across

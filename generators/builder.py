@@ -344,19 +344,43 @@ def _vegetation_meshes(veg) -> Optional[list]:
             col[[q.v1, q.v2, q.v3]] = rgba.get(q.material, rgba[0])
         parts[species] = (v, n, f, col)
 
-    verts, norms, faces, cols = [], [], [], []
-    base = 0
-    for tree in veg.placement.instances:
-        v, n, f, col = parts[tree.species]
-        c, s = np.cos(tree.yaw), np.sin(tree.yaw)
-        rot = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
-        verts.append(v @ rot.T * tree.scale + (tree.x, tree.y, tree.z))
-        norms.append(n @ rot.T)
-        faces.append(f + base)
-        cols.append(col)
-        base += len(v)
-    return [("vegetation", np.vstack(verts), np.vstack(faces), np.vstack(cols),
-             np.vstack(norms))]
+    # Each Species' trees turned in one stacked ``matmul`` (each tree's 3 x 3 slice is
+    # the same product as ``v @ rot.T`` alone, so the same floats), then laid out in
+    # placement order; one tree at a time cost ~0.15 s at huge dense (step 96).
+    trees = veg.placement.instances
+    by_species = {}
+    for k, tree in enumerate(trees):
+        by_species.setdefault(tree.species, []).append(k)
+    sizes = np.array([len(parts[t.species][0]) for t in trees], dtype=np.int64)
+    starts = np.concatenate(([0], np.cumsum(sizes)[:-1]))
+    total = int(sizes.sum())
+    verts = np.empty((total, 3))
+    norms = np.empty((total, 3))
+    cols = np.empty((total, 4), dtype=np.uint8)
+    fsizes = np.array([len(parts[t.species][2]) for t in trees], dtype=np.int64)
+    fstarts = np.concatenate(([0], np.cumsum(fsizes)[:-1]))
+    faces = np.empty((int(fsizes.sum()), 3), dtype=np.int64)
+    for species, ks in by_species.items():
+        v, n, f, col = parts[species]
+        rots = np.empty((len(ks), 3, 3))
+        moves = np.empty((len(ks), 3))
+        scales = np.empty(len(ks))
+        for m, k in enumerate(ks):
+            tree = trees[k]
+            c, s = np.cos(tree.yaw), np.sin(tree.yaw)
+            rots[m] = ((c, -s, 0.0), (s, c, 0.0), (0.0, 0.0, 1.0))
+            moves[m] = (tree.x, tree.y, tree.z)
+            scales[m] = tree.scale
+        rot_t = rots.transpose(0, 2, 1)
+        vv = np.matmul(v[None], rot_t) * scales[:, None, None] + moves[:, None, :]
+        nn = np.matmul(n[None], rot_t)
+        rows = (starts[ks][:, None] + np.arange(len(v))[None, :]).ravel()
+        verts[rows] = vv.reshape(-1, 3)
+        norms[rows] = nn.reshape(-1, 3)
+        cols[rows] = np.tile(col, (len(ks), 1))
+        frows = (fstarts[ks][:, None] + np.arange(len(f))[None, :]).ravel()
+        faces[frows] = (f[None] + starts[ks][:, None, None]).reshape(-1, 3)
+    return [("vegetation", verts, faces, cols, norms)]
 
 
 def _sites_mesh(sites) -> Optional[tuple]:
