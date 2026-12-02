@@ -150,10 +150,12 @@ def test_a_wall_prop_that_cuts_floor_is_moved_along_the_wall(tmp_path, monkeypat
     assert [r.get("props") for r in again["rooms"]] == [r.get("props") for r in side["rooms"]]
 
 
-def _group_cut_build(tmp_path, monkeypatch, sub):
+def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
     """A city whose cut check is told that a stacked Prop (one on its Group's anchor) cuts
-    floor where it was drawn (S-121-Req-1: the cut is said, as for the wall move). Returns (the
-    sidecar, the spec, the build, the Group's members as drawn)."""
+    floor where it was drawn (S-121-Req-1: the cut is said, as for the wall move). ``movable``:
+    the first stacked Prop whose Group has a spot to move to (the build's own
+    ``builder.moved_props`` call, so the move is the build's), else the first stacked Prop drawn.
+    Returns (the sidecar, the spec, the build, the Group's members as drawn)."""
     from analyzer import footprints
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
@@ -162,14 +164,27 @@ def _group_cut_build(tmp_path, monkeypatch, sub):
     target = {}
     real_drop, real_check = builder.drop_cutting_props, footprints.check_room_props
 
-    def drop(spec, ter, out, *a, **k):
-        i = next(i for i, (_f, p) in enumerate(out.placed) if p.mount == "raised")
+    def has_spot(out, imported, catalogue, mesh, i):
+        cat = catalogue if catalogue is not None else builder._decor_data()[1]
+        k = next(k for k, (_c, d, _) in enumerate(out.rooms) if any(q is out.placed[i][1] for q in d.props))
+        ctx, d, _ = out.rooms[k]
+        room = [(f, p) for f, p in out.placed if any(q is p for q in d.props)]
+        j = next(j for j, (_f, p) in enumerate(room) if p is out.placed[i][1])
+        return bool(builder.moved_props(ctx, room, j, cat, imported, str(out.seed), mesh))
+
+    def drop(spec, ter, out, imported, ter_bytes=None, catalogue=None, mesh=None):
+        raised = [i for i, (_f, p) in enumerate(out.placed) if p.mount == "raised"]
+        if movable:
+            i = next((i for i in raised if has_spot(out, imported, catalogue, mesh, i)), None)
+            assert i is not None, "no stacked Prop in the build has a spot its Group can move to"
+        else:
+            i = raised[0]
         p = out.placed[i][1]
         d = next(d for _c, d, _ in out.rooms if any(q is p for q in d.props))
         members = [q for q in d.props if q.group == p.group]
         target.update(file=out.placed[i][0].lower(), xy=(float(np.float32(p.x)), float(np.float32(p.y))),
                       members=[(q.key, q.x, q.y, q.z, q.yaw) for q in members])
-        return real_drop(spec, ter, out, *a, **k)
+        return real_drop(spec, ter, out, imported, ter_bytes, catalogue, mesh)
 
     def check(surf, reached, spec, placed, *a, **k):
         found = real_check(surf, reached, spec, placed, *a, **k)
@@ -202,3 +217,20 @@ def test_a_stacked_prop_that_cuts_floor_moves_with_its_group(tmp_path, monkeypat
     assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
     again, *_ = _group_cut_build(tmp_path, monkeypatch, "b")      # same seed, same Props
     assert [r.get("props") for r in again["rooms"]] == [r.get("props") for r in side["rooms"]]
+
+
+def test_a_stacked_prop_whose_group_has_no_spot_drops_alone(tmp_path, monkeypatch):
+    """The first crate stack's wall is full (48 faces tried, 1 legal = its own spot): the stacked crate drops, its base stays."""
+    side, spec, res, target = _group_cut_build(tmp_path, monkeypatch, "a", movable=False)
+    (base, *_), (top, *_) = target["members"]
+    assert side["decor"].get("cut") == 1 and "moved" not in side["decor"], side["decor"]
+    assert f"{CUT_WARNING}: 1" in res.warnings
+    rooms = [r for r in side["rooms"] if any(d["what"] == top for d in _cut_drops(r))]
+    assert len(rooms) == 1 and len(_cut_drops(rooms[0])) == 1
+    bx, by = target["members"][0][1:3]
+    kept = rooms[0]["props"]
+    assert any(p["key"] == base and abs(p["x"] - bx) <= 0.01 and abs(p["y"] - by) <= 0.01 for p in kept)
+    tx, ty = target["members"][1][1:3]
+    assert not any(p["key"] == top and abs(p["x"] - tx) <= 0.01 and abs(p["y"] - ty) <= 0.01 for p in kept)
+    report = validate(res.eqg_path, spec=spec)
+    assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
