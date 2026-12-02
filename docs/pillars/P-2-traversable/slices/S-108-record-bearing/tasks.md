@@ -6,10 +6,10 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Record bearing
+- [x] 1. Record bearing
   - Card: [cards/01-bearing.md](cards/01-bearing.md)
   - Type: agent · Size: S · Depends: —
-  - Owns: the layout record writer (name it), tests/pbt_helpers.py (`run_for` only), their tests
+  - Owns: the layout record writer (`generators/layout.py` `_layout_record`), tests/pbt_helpers.py (`run_for` only), their tests
 
 - [ ] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
