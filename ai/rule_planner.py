@@ -61,6 +61,17 @@ _OUTDOOR_DUNGEON_PHRASES = [
 # hilly plain", "a forest hill with goblins") or a city ("a goblin town on a hill") keeps its
 # zone type.
 _HILL = re.compile(r"\bhill\b")
+# Landscape words (step 115, P-1-40): open country a prompt names that no word above catches
+# ("a hilly plain" planned a dungeon). Whole words only. They plan a wilderness only when the
+# prompt names no zone-type word at all, so a dungeon or city prompt never moves ("a crypt in
+# the lowlands" stays a dungeon). "plain" counts only as a noun, at the end of the prompt or
+# before punctuation or a joining word ("a hilly plain", "a plain with goblins"), not as the
+# adjective in "a plain room".
+_LANDSCAPE = re.compile(
+    r"\b(?:hilly|lowlands?|highlands?|uplands?|woodlands?|countryside|glades?|dales?"
+    r"|vales?|glens?|marsh(?:es|land|lands)?|fens?|tundra|jungles?|badlands|farmlands?"
+    r"|scrublands?|wilds|heathlands?|wetlands?|downs"
+    r"|plain(?=\s*(?:$|[,.;:!?]|(?:of|with|and|or|where|in|under|near|by|beside|dotted|full)\b)))\b")
 
 
 def _names_a_dungeon_or_race(text: str) -> bool:
@@ -418,6 +429,8 @@ class RulePlanner:
             score = sum(text.count(w) for w in words)
             if score > best_score:
                 best, best_score = zone_type, score
+        if best_score == 0 and _LANDSCAPE.search(text):
+            best = "wilderness"
         if best == "dungeon" and _HILL.search(text) and _names_a_dungeon_or_race(text):
             return "outdoor_dungeon"
         return best
