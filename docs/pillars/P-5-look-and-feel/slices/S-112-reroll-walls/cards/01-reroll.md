@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ f4c69a09 · reroll at once after show and open, 3 fresh-server rounds each: new seed 3.12/3.08/3.22 s to 0.78/0.72/0.76 s; the build's seed (cut, moved) 3.49/3.43/4.17 s to 2.88/2.87/2.95 s; verdicts identical; local look sound on 464 rerolls of 8 builds (384 skip the whole floor) · quick ✔ 4057 passed; gate and full: lead batch

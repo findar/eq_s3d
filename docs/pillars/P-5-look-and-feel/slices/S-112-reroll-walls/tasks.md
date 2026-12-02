@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Reroll first
+- [x] 1. Reroll first
   - Card: [cards/01-reroll.md](cards/01-reroll.md)
   - Type: agent · Size: S · Depends: —
   - Owns: server/app.py (the warm and the reroll's floor only), generators/decor/room_view.py (the floor load only), their tests
 
-- [ ] 2. Wall Props
+- [x] 2. Wall Props
   - Card: [cards/02-wall.md](cards/02-wall.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/builder.py (the move only), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-112-reroll-walls.md, its row in docs/acceptance/README.md
