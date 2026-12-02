@@ -88,18 +88,22 @@ def _stock(block: dict, *keys, default: float) -> float:
 # longest flight, 25 u (4.2 H), which the user read as stops that don't make
 # sense: a 100 u climb in five flights of 22 u, landings shallower than the
 # stair is wide, and a Switchback's second lane starting with a long level
-# stretch where it held a flight fewer. A real landing is at least as deep as
-# the stair is wide (``_layout_stair`` takes the larger of LANDING_H, stock's
-# landing p50, and the corridor's width), and a Switchback holds as many
-# flights in each lane (an even count), so every stop is a landing a real
-# flight needs and none is a level pause.
+# stretch where it held a flight fewer. A Switchback holds as many flights in
+# each lane (an even count), so every stop is a landing a real flight needs and
+# none is a level pause. A landing is LANDING_H deep, stock's landing p50; the
+# one where a Switchback turns (its far landing) is as deep as the stair is
+# wide too. Building codes ask a landing in a straight run for no more than
+# about 4 ft, so the landings between two flights in a line stay at stock's
+# depth: as deep as the corridor is wide, a human's 102 u climb took a
+# stairwell 22 u deeper than at stock's, and it stood in rooms and loops the
+# layout then dropped (step 117: ogre fortress 20 rooms seed 0).
 from .semantics import CORRIDOR_HEIGHT_H, DEFAULT_RACE_HEIGHT   # noqa: E402
 
 _VERTICAL = _vertical_block()
 #: The most one flight climbs between landings, in H (a real flight's).
 FLIGHT_RISE_H = 2.0
 #: The least depth of a landing between two flights, in H (stock's landing
-#: p50); never less than the stair's width either.
+#: p50); a Switchback's turning landing is never less than its lane either.
 LANDING_H = _stock(_VERTICAL, "landing_depth", "p50", default=13.0) / DEFAULT_RACE_HEIGHT
 
 
@@ -308,7 +312,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     if height:
         h = corridor_body_h(height)
         plan = stair_plan(z1 - z0, length, flight_cap=FLIGHT_RISE_H * h,
-                          landing=max(LANDING_H * h, 2 * hw))
+                          landing=LANDING_H * h)
     else:
         plan = stair_plan(z1 - z0, length)
     base = dict(plan=plan, carry=carry, along_x=along_x, start=ends[0],

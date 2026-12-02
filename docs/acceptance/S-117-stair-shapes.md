@@ -15,8 +15,8 @@ Waiting on your look ([task 5](../pillars/P-2-traversable/slices/S-117-stair-sha
 A real flight of stairs climbs about two of your own heights, then you reach a landing. Our flights were nearly four
 heights tall, the landings were shallower than the stair was wide, and the way back in a stair that turns had a long
 flat bit before its first step. Now each flight climbs at most two heights of the race it is built for (the same
-steps as before: stock's 2-unit risers and 3-unit treads), every landing is at least as deep as the stair is wide,
-and both halves of a turning stair have the same flights, so every stop is a landing.
+steps as before: stock's 2-unit risers and 3-unit treads), the landing where a stair turns back is at least as deep
+as the stair is wide, the ones between two flights in a line are stock's depth, and both halves of a turning stair have the same flights, so every stop is a landing.
 
 A water column is now a **waterfall**: a narrow pillar of falling water in a dry shaft, with a shallow pool at its
 foot. You walk across the shaft's floor to the pillar and swim up it, and climb out at the top. A spiral stair's
@@ -38,7 +38,8 @@ would over many floors of a building. It turns back once beside its corridor.
       you do it without jumping or falling?
 - [ ] **[MUST]** Does each flight look about as tall as a real flight between two floors: about two of your heights,
       then a landing?
-- [ ] **[MUST]** Is every landing at least as deep as the stair is wide, so it reads as a place to stop?
+- [ ] **[MUST]** Is every landing deep enough to read as a place to stop, and the one where the stair turns back at
+      least as deep as the stair is wide?
 - [ ] **[MUST]** Going down and back up, is there any flat stretch that isn't a landing between two flights (like
       the long flat start the turning stair used to have)? It should be no.
 - [ ] **[SHOULD]** Does the stair as a whole look like one someone built, with its stops where you'd expect them?
@@ -60,16 +61,16 @@ The same zone. From room_2 down to room_1 there is no stair: a waterfall falls d
 
 ## 117.3 A spiral stair's smooth ceiling
 
-A human dungeon of 30 rooms. The climb from room_14 up to room_22 had no room beside its corridor for a stair that
+A human dungeon of 30 rooms. The drop from room_1 down to room_4 had no room beside its corridor for a stair that
 turns back, so it is a spiral stair round a post.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=13&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=35&generate=1)
 
-- [ ] **[MUST]** Use **Map** to find room_14 and room_22. Walk up the spiral and look up as you go. Is the ceiling a
+- [ ] **[MUST]** Use **Map** to find room_1 and room_4. Walk down the spiral and back up it and look up as you go. Is the ceiling a
       smooth slope that climbs with the stairs, with no steps in it?
 - [ ] **[MUST]** Is there room over your head on every step and landing?
 - [ ] **[MUST]** Where the spiral meets each corridor, is the ceiling closed (no gap to the outside)?
-- [ ] **[SHOULD]** Do the flights round the post now have landings as deep as the stair is wide?
+- [ ] **[SHOULD]** Do the flights round the post now have landings between them?
 
 ## Known, not this step
 
@@ -80,20 +81,20 @@ turns back, so it is a spiral stair round a post.
 <details>
 <summary>Reference</summary>
 
-Code: `generators/geometry.py` (`FLIGHT_RISE_H` = 2 H, the landing `max(LANDING_H × H, corridor width)` in
-`_layout_stair`, an even flight count for a Switchback in `stair_plan`; `spiral_lid` for the spiral's ceiling) and
+Code: `generators/geometry.py` (`FLIGHT_RISE_H` = 2 H, the landing `LANDING_H × H` and a Switchback's far
+landing at least its lane in `_layout_stair`, an even flight count for a Switchback in `stair_plan`; `spiral_lid` for the spiral's ceiling) and
 `generators/shafts.py` (`shaft_rect`, `column_rect`, `build_shaft`, `_waterfall`).
 
 Builds (validated in one attempt at the link's seed):
 
 | Test | Build | Climbs (corridor, rooms, shape) |
 |---|---|---|
-| 117.1, 117.2 | dungeon, 12 rooms, seed 13 | corr_3 room_7→room_6 switchback, 12 flights of 6 risers, 18 u landings; corr_11 room_5→room_3 switchback, 10 flights; corr_6 room_2→room_1 water column (102 u) |
-| 117.3 | dungeon, 30 rooms, seed 13 | corr_22 room_14→room_22 spiral, 10 flights; corr_15 room_6→room_12 water column; corr_5, corr_20, corr_26 switchbacks |
+| 117.1, 117.2 | dungeon, 12 rooms, seed 13 | corr_3 room_7→room_6 switchback, 12 flights of 6 risers, 13 u landings; corr_11 room_5→room_3 switchback, 10 flights; corr_6 room_2→room_1 water column (102 u) |
+| 117.3 | dungeon, 30 rooms, seed 35 | corr_15 room_1→room_4 spiral, 10 flights; corr_6, corr_7, corr_8, corr_11, corr_14, corr_27, corr_29 switchbacks |
 
 Measurements (seeds 1-40, dungeon, temple and fortress at moderate and dramatic, 10 rooms, 240 builds, before → after):
 risers a flight 11/11/13 → 5/6/6 (min/median/max); a flight's rise 3.4-4.2 H → 1.6-2.0 H; landings a stair 3/4/9 →
-7/9/19; landing depth 13 u → 18 u; Switchbacks starting their second lane level 488 of 511 → 0 of 512; the gate
+7/9/19; landing depth 13 u → 13 u (stock's p50; a Switchback's turning landing a lane deep); Switchbacks starting their second lane level 488 of 511 → 0 of 512; the gate
 240/240 → 240/240. Water column region, corr_6 above: 36 × 143 × 103 u (530 k u³) → a 12 × 12 u pillar (14.8 k u³).
 Spiral ceiling (the test spirals): 37 ceiling heights and 36 ceiling steps → 2 heights (the level doorways) and 0
 steps (1 lintel walking down); headroom never under the corridor's 15 u.
