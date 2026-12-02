@@ -143,3 +143,17 @@ kinds = { crystal_cluster = "debris" }
 # --- decor data (step 106) -------------------------------------------------------------------
 # A square cut slab (6.6 x 6.7 x 0.9 u), not a rock: the auto-tagger's name pattern reads BLOCK as rock.
 "VSPBLOCK301" = { kind = "brick" }
+
+# --- decor scale (step 110) ------------------------------------------------------------------
+# The other placeable BLOCK models, by what they are; suits as the auto-tagger gives the new kind
+# (the zone types stock places it in, then the kind's rooms), not a rock's rubble rooms.
+# A square cut stone plinth, 17.6 x 17.6 x 10 u, plank-grained (Dreadlands, Warsliks Woods).
+"CABLOCK103" = { kind = "structure", suits = ["outdoor"] }
+# The same plinth with an Iksar crest on its face and a carved base band (Warsliks Woods).
+"CABLOCK105" = { kind = "structure", suits = ["outdoor"] }
+# A butcher's chopping block on four legs, a cleaver in its bloody top (Thurgadin).
+"CHOPBLOCK200" = { kind = "workbench", suits = ["city", "storeroom"] }
+# A long cut stone beam, 4 x 40 x 4 u (80 u long at stock's 2) (Erudin).
+"ERUBLOCK" = { kind = "beam", suits = ["city"] }
+# A standing dark stone slab, 58 u tall, rounded on one side (Mirg).
+"MIRBLOCK701" = { kind = "structure", suits = ["dungeon"] }

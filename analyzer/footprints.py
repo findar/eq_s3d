@@ -548,6 +548,8 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
     rest = ~first & ~hit[group]
     hit[group[rest][hits(order[rest], False)]] = True
     key = key[first][hit]                   # ascending: object, then pixel
+    if not len(key):                        # pairs near in plan, none in the band
+        return
     obj, pix = key // (nx * ny), key % (nx * ny)
     by_pix = np.lexsort((obj, pix))
     pix, obj = pix[by_pix], obj[by_pix]
