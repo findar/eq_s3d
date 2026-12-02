@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 101de7e8 · seeds 1-40 of dungeon, temple, city and outdoor dungeon at dense decor, before and after: 160 builds each, all pass the gate, 0 Props dropped for cutting floor, 0 moved, the same Props in all 160 (no golden changes); the Group move checked on a said cut (dense city seed 3, crate stack moved whole, same Props twice) · quick ✔ 4076 passed; decor bands, builds, cut drop and room tools (slow included) 280 passed; gate and full: lead batch

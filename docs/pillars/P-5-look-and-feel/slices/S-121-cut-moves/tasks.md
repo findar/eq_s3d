@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Stacked and Group moves
+- [x] 1. Stacked and Group moves
   - Card: [cards/01-moves.md](cards/01-moves.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py (the stacked and Group moves only), generators/builder.py (the drop path only), their tests
 
-- [ ] 2. Local moves and their proof
+- [x] 2. Local moves and their proof
   - Card: [cards/02-local.md](cards/02-local.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`cuts_nothing_new` only), server/app.py and generators/decor/room_view.py (the reroll's move only), their tests
