@@ -539,6 +539,9 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
         cliff_ratio = draw_cliff_ratio(seed)
     scarp = mouth_width is not None and has_scarp(socket)
     records = (errors, no_tunnel, crossing)
+    # Set only before a scarp host's plan would be refused (step 107): ``plan_at`` then also
+    # tries the layout moved across the approach (:func:`_wide_moves`).
+    wide = False
 
     def plan(k: int, drop_rooms: bool):
         """Try ``k``: its layout and Entrance, or None (``errors`` /
@@ -674,6 +677,20 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                         and tunnel_run(grid, got[2]) <= bar + 1e-6):
                     planned = got
                     break
+        if (wide and scarp and planned is not None
+                and tunnel_run(grid, planned[2]) > bar + 1e-6):
+            # Still past the bar, and the plan would be refused (step 107): another room
+            # holds the layout back short of the flank (giant 5 seed 21's room_3 stood 72 u
+            # nearer the way in than its entrance room). The layout is laid out again moved
+            # across the approach, either way, to where the footprint lets its entrance wall
+            # reach nearest the scarp's face (:func:`_wide_moves`); the first within the bar
+            # stands.
+            for side_by, far_by in _wide_moves(socket, grid, envelope, layout, first,
+                                               mouth_width, bar):
+                got = toward(far_by, side_by)
+                if got is not None and tunnel_run(grid, got[2]) <= bar + 1e-6:
+                    planned = got
+                    break
         if planned is None:
             layout = align_to_grid(socket, grid, envelope, layout, first)
             try:
@@ -709,8 +726,10 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     # (``sites.points.approach_band``) bounds the Apron by it. When no try plans under it,
     # each long plan's nearer Entrance is tried (``under_bar``: a scarp host's Mouth, where
     # its cliff opening runs past the bar; dragon 30 seed 3's smallest try: 116 u against
-    # 516 u), shortest first, then the plans with rooms dropped; when none is under it, the
-    # plan is refused (``EntranceError``, so the pipeline draws a fresh seed).
+    # 516 u), shortest first, then the plans with rooms dropped; when none is under it, a
+    # scarp host's long plans are laid out again moved across the approach (``wide``, step
+    # 107), and only then is the plan refused (``EntranceError``, so the pipeline draws a
+    # fresh seed).
     bar = float(socket.ground["landform"]["flank"]) + 2.0 * grid.res
     long = None
     longs = {}
@@ -888,6 +907,16 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
         if len(lowered[0].rooms) == room_count:
             return lowered
         fallback = fallback or lowered
+    if fallback is None and past_bar and scarp:
+        # Before a scarp host's plan is refused, each long full plan is laid out again with
+        # its layout moved across the approach for the reach (``wide``, step 107), shortest
+        # first.
+        wide = True
+        for k in sorted(longs, key=lambda j: (longs[j][0], j)):
+            planned = plan(k, drop_rooms=False)
+            if (planned is not None and len(planned[0].rooms) == room_count
+                    and tunnel_run(grid, planned[2]) <= bar + 1e-6):
+                return planned
     if fallback is None:
         if past_bar:
             raise EntranceError(
@@ -1118,6 +1147,65 @@ def _cliff_across(socket: Socket, grid: _Grid, layout: ZoneSpec, e: "Entrance",
         if all(abs(s - t) >= grid.res / 2.0 for t in kept):
             kept.append(s)
     return kept[:CLIFF_ACROSS_TRIES]
+
+
+#: How many of :func:`_wide_moves`'s moves ``plan_dungeon`` lays out (step 107).
+WIDE_TRIES: int = 3
+
+
+def _wide_moves(socket: Socket, grid: _Grid, envelope: Envelope, layout: ZoneSpec,
+                room_id: str, mouth_width: Optional[float],
+                bar: float) -> List[Tuple[float, float]]:
+    """Moves ``(across, out)`` (u) of ``layout`` (where the fit puts it) that bring entrance
+    room ``room_id``'s wall within ``bar`` of a scarp host's face on the Tunnel's line, the
+    nearest first (at most ``WIDE_TRIES``; step 107). Each is a move across the approach,
+    either way, in half cells over the footprint's inradius, then out as far as the footprint
+    holds there (:func:`_toward_far`). :func:`toward_approach` moves only toward the hill's
+    centre line, which a round footprint favours; but a room nearer the way in than the
+    entrance room, on the line's other side, holds the layout back there (giant 5 seed 21:
+    the entrance wall 396 u from the face against a bar of 380 u; moved 175 u away from the
+    line, 364 u). The face is read as :func:`_cliff_shortfall` reads it: the first row out
+    from the wall (``MIN_TUNNEL`` at least) whose cover over the ground in front holds the
+    least cliff opening across the narrowest opening's columns. Empty without a cliff
+    opening's width."""
+    ax, out = _RUN[socket.side]
+    cross = 1 - ax
+    race = layout.dungeon_race or ""
+    widths = _mouth_widths(mouth_width, race)[:-1]
+    room = next((r for r in layout.rooms if r.id == room_id), None)
+    if not widths or room is None:
+        return []
+    narrowest = min(widths)
+    least = max(float(semantics.corridor_size(race)[1]), CLIFF_RATIO_RANGE[0] * narrowest)
+    cover = float(socket.ground["rock_cover"])
+    mid = room.center_y if ax == 0 else room.center_x
+    wall = (room.center_x + out * room.width / 2 if ax == 0
+            else room.center_y + out * room.depth / 2)
+    rows = range(grid.size(ax)) if out > 0 else range(grid.size(ax) - 1, -1, -1)
+    step = grid.res / 2.0
+    n = int(envelope.inradius // step)
+    found = []
+    for j in range(-n, n + 1):
+        across = j * step
+        far = _toward_far(socket, envelope, layout, room_id, across)
+        if far is None or far < grid.res:
+            continue
+        lo, hi = grid.columns(cross, *_opening(grid, ax, mid + across, narrowest))
+        if lo < 0 or hi > grid.size(cross) - 1:
+            continue
+        for m in rows:
+            if not 0 <= m + 2 * out < grid.size(ax):
+                continue
+            run = (grid.coord(ax, m) - (wall + out * far)) * out
+            if run < MIN_TUNNEL:
+                continue
+            top = min(float(grid.z[grid.ij(ax, m, c)]) for c in range(lo, hi + 1))
+            foot = min(float(grid.z[grid.ij(ax, m + out, c)]) for c in range(lo, hi + 1))
+            if top - cover - foot >= least - 1e-9:
+                if run <= bar + 1e-6:
+                    found.append((run, abs(across), across, far))
+                break
+    return [(across, far) for _run, _a, across, far in sorted(found)[:WIDE_TRIES]]
 
 
 def _toward_far(socket: Socket, envelope: Envelope, layout: ZoneSpec, room_id: str,
