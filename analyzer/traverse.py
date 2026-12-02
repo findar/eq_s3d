@@ -68,8 +68,9 @@ from core.pfs import PfsArchive
 from core.ter import FLAG_PASSABLE, TerFile
 from scipy.ndimage import binary_dilation, binary_erosion, label
 
-from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, bridge_layout,
-                                 drop_end, feature_top_faces, is_auto_stair, stair_layout)
+from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, _solid_ring,
+                                 bridge_layout, drop_end, feature_top_faces, is_auto_stair,
+                                 stair_layout)
 from generators.routing import Rect, corridor_route, route_footprint
 from generators.semantics import body_height, corridor_race
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -1033,8 +1034,42 @@ def _ceiling_cover(floor, ceil, agent: AgentModel) -> list:
     return halves
 
 
+def _solid_cover(floor, plan_tri, lo: float, hi: float) -> list:
+    """The half-planes whose meet is where the floor face ``floor`` (3, 3) runs on inside a
+    solid Feature (step 103): inside ``plan_tri`` (3, 2), a triangle of the solid's plan, at a
+    height from ``lo`` to ``HEAD_LID`` under the solid's top ``hi`` (a dais's top, at ``hi``,
+    is floor)."""
+    f0, fx, fy = _plane_xy(floor)
+    halves = [(fx, fy, f0 - lo), (-fx, -fy, hi - HEAD_LID - f0)]
+    (ax, ay), (bx, by), (cx, cy) = plan_tri
+    ccw = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0.0
+    for (px, py), (qx, qy) in (((ax, ay), (bx, by)), ((bx, by), (cx, cy)), ((cx, cy), (ax, ay))):
+        a, b = -(qy - py), qx - px
+        if not ccw:
+            a, b = -a, -b
+        halves.append((a, b, -(a * px + b * py)))
+    return halves
+
+
+def _feature_solids(spec: Optional[ZoneSpec], agent: AgentModel):
+    """Every solid Feature of ``spec`` as the triangles of its plan (S, 3, 2), fanned from its
+    centre as the builder caps it, and each one's height band (S, 2): from a step under the
+    room's floor (where the solid's foot stands) to its top (step 103)."""
+    tris, band = [], []
+    for room in (spec.rooms if spec is not None else ()):
+        for feat in room.features:
+            ring = _solid_ring(feat.plan)
+            cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+            top = room.floor_z + (feat.height if feat.height > 0 else room.height)
+            pts = [tuple(p) for p in feat.plan]
+            for a, b in zip(pts, pts[1:] + pts[:1]):
+                tris.append(((cx, cy), tuple(a), tuple(b)))
+                band.append((room.floor_z - agent.max_step_up, top))
+    return np.asarray(tris, np.float64).reshape(-1, 3, 2), np.asarray(band, np.float64).reshape(-1, 2)
+
+
 def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: np.ndarray,
-                  agent: AgentModel) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+                  agent: AgentModel, solids=None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The standable faces of ``T`` (F, 3, 3) a low ceiling covers, and their clear pieces
     (steps 83 and 103). A low ceiling over a floor is a solid face wound down (``nz``, the
     floor-wise normal Z, below -0.1) more than ``HEAD_LID`` and less than
@@ -1045,25 +1080,33 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     ceiling, as triangles wound like their face, each cut from face ``parent`` (P,). A face
     under a ceiling all over gives none; a room's big floor triangle running on under a
     plinth keeps the floor beside it (the temple altar's spot, step 97 Decision 3). Covers
-    and pieces under ``HEAD_CUT_AREA`` are float slivers and dropped."""
+    and pieces under ``HEAD_CUT_AREA`` are float slivers and dropped.
+
+    ``solids`` (:func:`_feature_solids`: plan triangles (S, 3, 2) and height bands (S, 2))
+    cover the floor running on inside a solid Feature the same way: nobody stands in a
+    solid, however tall (:func:`_solid_cover`)."""
     low = np.zeros(len(T), bool)
     none = (low, np.zeros((0, 3, 3)), np.zeros(0, np.int64))
     std = np.nonzero(standable)[0]
     det = ((T[:, 1, 1] - T[:, 2, 1]) * (T[:, 0, 0] - T[:, 2, 0])
            + (T[:, 2, 0] - T[:, 1, 0]) * (T[:, 0, 1] - T[:, 2, 1]))
     over = np.nonzero(solid & (nz < -0.1) & (np.abs(det) >= 1e-6))[0]
-    if not len(std) or not len(over):
+    plans, band = solids if solids is not None else (np.zeros((0, 3, 2)), np.zeros((0, 2)))
+    # The covers: the ceilings, then the solids' plan triangles; XY boxes and height ranges.
+    cxy = np.concatenate([T[over, :, :2], plans])
+    m = len(cxy)
+    if not len(std) or not m:
         return none
-    # Floor and ceiling pairs whose XY boxes share a grid cell, then whose boxes overlap and
-    # whose heights can put the ceiling in the low band over the floor.
+    # Floor and cover pairs whose XY boxes share a grid cell, then whose boxes overlap and
+    # whose heights can put the cover's band over the floor.
     cell = 16.0
     keys = []
-    for idx in (std, over):
-        lo = np.floor(T[idx, :, :2].min(axis=1) / cell).astype(np.int64)
-        hi = np.floor(T[idx, :, :2].max(axis=1) / cell).astype(np.int64)
+    for box in (T[std, :, :2], cxy):
+        lo = np.floor(box.min(axis=1) / cell).astype(np.int64)
+        hi = np.floor(box.max(axis=1) / cell).astype(np.int64)
         ny = hi[:, 1] - lo[:, 1] + 1
         cnt = (hi[:, 0] - lo[:, 0] + 1) * ny
-        ent = np.repeat(np.arange(len(idx)), cnt)
+        ent = np.repeat(np.arange(len(box)), cnt)
         k = np.arange(len(ent)) - np.repeat(np.cumsum(cnt) - cnt, cnt)
         gx = lo[ent, 0] + k // ny[ent]
         gy = lo[ent, 1] + k % ny[ent]
@@ -1075,13 +1118,19 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     n = np.searchsorted(ck, fk, side="right") - a0
     pf = np.repeat(fe, n)
     pc = ce[np.repeat(a0, n) + (np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n, n))]
-    pair = np.unique(pf * np.int64(len(over)) + pc)
-    pf, pc = std[pair // len(over)], over[pair % len(over)]
-    Tf, Tc = T[pf], T[pc]
-    ok = ((Tf[:, :, :2].min(axis=1) < Tc[:, :, :2].max(axis=1))
-          & (Tc[:, :, :2].min(axis=1) < Tf[:, :, :2].max(axis=1))).all(axis=1)
-    ok &= Tc[:, :, 2].max(axis=1) - Tf[:, :, 2].min(axis=1) > HEAD_LID
-    ok &= Tc[:, :, 2].min(axis=1) - Tf[:, :, 2].max(axis=1) < agent.player_height - HEAD_TOL
+    pair = np.unique(pf * np.int64(m) + pc)
+    pf, pc = std[pair // m], pair % m
+    Tf, Cxy = T[pf], cxy[pc]
+    ok = ((Tf[:, :, :2].min(axis=1) < Cxy.max(axis=1))
+          & (Cxy.min(axis=1) < Tf[:, :, :2].max(axis=1))).all(axis=1)
+    fz_lo, fz_hi = Tf[:, :, 2].min(axis=1), Tf[:, :, 2].max(axis=1)
+    ceil = pc < len(over)
+    cz = T[over[np.minimum(pc, max(len(over) - 1, 0))], :, 2] if len(over) else np.zeros((len(pc), 3))
+    bd = band[np.maximum(pc - len(over), 0)] if len(band) else np.zeros((len(pc), 2))
+    ok &= np.where(ceil,
+                   (cz.max(axis=1) - fz_lo > HEAD_LID)
+                   & (cz.min(axis=1) - fz_hi < agent.player_height - HEAD_TOL),
+                   (fz_hi >= bd[:, 0]) & (fz_lo < bd[:, 1] - HEAD_LID))
     pf, pc = pf[ok], pc[ok]
     if not len(pf):
         return none
@@ -1095,7 +1144,8 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
         clear = [floor]
         cut = False
         for c in pc[s:e].tolist():
-            halves = _ceiling_cover(tri, T[c].tolist(), agent)
+            halves = (_ceiling_cover(tri, T[over[c]].tolist(), agent) if c < len(over) else
+                      _solid_cover(tri, plans[c - len(over)].tolist(), *band[c - len(over)].tolist()))
             kept = []
             for piece in clear:
                 under = piece
@@ -1189,7 +1239,8 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     With ``spec``, its shown Feature tops (step 43: a plinth's, a boulder's, a short
     pillar's, faced up so they draw) are read as the down-facing lid under each is:
     neither floor nor solid, so the gate sees the solid as it did before they drew
-    (:func:`generators.geometry.feature_top_faces`).
+    (:func:`generators.geometry.feature_top_faces`), and the floor running on inside each of
+    its solid Features is cut out as a low ceiling's is (step 103, :func:`_feature_solids`).
     """
     verts, faces, flags = _ter_arrays(ter)
 
@@ -1223,7 +1274,9 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # faces of their own after the mesh's (vertices likewise), so a face index under the
     # mesh's count is still its polygon.
     solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
-    low, pieces, parent = _low_headroom(np.stack([a, b, c], axis=1), nz, standable, solid, agent)
+    # With ``spec``, floor running on inside a solid Feature drops out the same way (step 103).
+    low, pieces, parent = _low_headroom(np.stack([a, b, c], axis=1), nz, standable, solid, agent,
+                                        _feature_solids(spec, agent))
     standable &= ~low
     # The pieces are walk floor, not mesh: never solid (the mesh's own face stays solid
     # under them), so the checks reading walls, seams and lids from the mesh never see them.
