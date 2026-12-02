@@ -69,6 +69,26 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path):
             assert g[1:] == pytest.approx(w[1:], abs=0.01), (seed, g, w)
         assert not rep.get("cut"), seed
 
+    # S-121-Req-2: the reroll's move is judged on the floor round the room first; the throne's
+    # spot shown to cut nothing there skips the whole floor's second look, with the same Props.
+    from analyzer import footprints
+    from generators.decor import room_view
+    calls = []
+    real = footprints.check_room_props
+    got = []
+    try:
+        footprints.check_room_props = lambda *a, **k: calls.append(1) or real(*a, **k)
+        for local in (True, False):
+            room_view.CutCheck.LOCAL = local
+            calls.clear()
+            _glb, rep = view_room(build, ROOM, eq_path=eq, room_seed=side["decor"]["seed"])
+            got.append(([(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]], rep["drops"], len(calls)))
+    finally:
+        footprints.check_room_props = real
+        room_view.CutCheck.LOCAL = True
+    assert got[0][:2] == got[1][:2]
+    assert got[0][2] < got[1][2], (got[0][2], got[1][2])
+
 
 def test_with_no_spot_to_try_it_drops(tmp_path, monkeypatch):
     monkeypatch.setattr(placement, "MOVE_TRIES", 0)

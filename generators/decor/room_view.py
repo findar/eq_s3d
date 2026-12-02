@@ -854,14 +854,25 @@ class CutCheck:
             pairs[n] = (pairs[n][0], new)
             d.props[next(j for j, q in enumerate(d.props) if q is old)] = new
 
+        n_others = len(others)
+
         def move(n):
             """The build's move (``builder.drop_cutting_props``): Prop ``n`` (with its Group)
-            at the next spots its line allows, kept at the first where no cut names it."""
+            at the next spots its line allows, kept at the first where no cut names it. A spot
+            the floor round the room shows cuts nothing at all (``cuts_nothing_new``, while
+            every other room's Prop is judged as built: the build's verdict holds for them) is
+            kept without the whole floor, which would keep it too (S-121-Req-2)."""
             for mv in moved_props(contexts[k], pairs, n, shipped_catalogue(), imported, str(self.build.seed),
                                   self.build.mesh):
                 was = [(j, pairs[j][1], new) for j, new in mv]
                 for j, old, new in was:
                     put(j, old, new)
+                if self.LOCAL and len(others) == n_others and \
+                        cuts_nothing_new(sh.surface, sh.reachable, self.spec, others,
+                                         [self.decor[i] for i in mine], placed_new(), sh.mesh,
+                                         sh.seed_face, sh.agent):
+                    moved.update(id(new) for _j, _old, new in was)
+                    return others[:at] + placed_new() + others[at:], []
                 got = judge()
                 names = {f"view_{j:04d}" for j, _old, _new in was}
                 if not any(names & set(c.subjects) for c in got[1]):
