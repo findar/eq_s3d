@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cap the run
+- [x] 1. Cap the run
   - Card: [cards/01-cap.md](cards/01-cap.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (`plan_dungeon`'s bar only), its tests
 
-- [ ] 2. Docs
+- [x] 2. Docs
   - Card: [cards/02-docs.md](cards/02-docs.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/record_worlds.py (the comment only), the rule-set docs (name the file)
