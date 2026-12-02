@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Depths
+- [x] 1. Depths
   - Card: [cards/01-depths.md](cards/01-depths.md)
   - Type: agent · Size: S · Depends: —
   - Owns: the module that writes `graph_depth` (name it in the first commit), its tests
 
-- [ ] 2. Resize and loops under a hill
+- [x] 2. Resize and loops under a hill
   - Card: [cards/02-hill.md](cards/02-hill.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py, its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-99-hill-edits.md, its row in docs/acceptance/README.md
