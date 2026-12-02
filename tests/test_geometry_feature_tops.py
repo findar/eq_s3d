@@ -78,6 +78,42 @@ def test_a_full_height_feature_and_a_dais_add_nothing():
         assert with_tops.polygons == before.polygons and with_tops.vertices == before.vertices
 
 
+@pytest.mark.parametrize("walls, seed", [("hewn", 1), ("built", 3)])
+def test_every_top_seen_from_above_faces_up_in_a_temple_build(walls, seed):
+    """S-100-Req-2 (P-5-41), on a built temple, not a hand-made room: every plinth, boulder and
+    short pillar has a top facing up over its whole plan, with its down lid under it (the
+    readers' solid, S-100 decision 2); a full-height Feature meets its ceiling, so no top of it
+    is seen from above."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    spec = plan_to_spec(ZonePlan(name="t", zone_type="dungeon", room_count=12, layout="graph", walls=walls,
+                                 features="dense", dungeon_theme="temple", verticality="dramatic").validate(),
+                        seed=seed)
+    ter = _built(spec)
+    tri, nz = _arrays(ter)
+    short = full = 0
+    for room in spec.rooms:
+        for feat in room.features:
+            if feat.kind == "dais":
+                continue
+            if not G._shows_top(feat, room):
+                assert feat.height <= 0 or feat.height >= room.height, (room.id, feat.kind)
+                full += 1
+                continue
+            short += 1
+            z = room.floor_z + feat.height
+            xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
+            on = ((np.abs(tri[:, :, 2] - z) < 1e-3).all(axis=1)
+                  & (tri[:, :, 0] >= min(xs) - 1e-3).all(axis=1) & (tri[:, :, 0] <= max(xs) + 1e-3).all(axis=1)
+                  & (tri[:, :, 1] >= min(ys) - 1e-3).all(axis=1) & (tri[:, :, 1] <= max(ys) + 1e-3).all(axis=1))
+            area = lambda m: sum(0.5 * abs(np.cross(t[1] - t[0], t[2] - t[0])[2]) for t in tri[m])
+            plan_area = 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1]
+                                      for a, b in zip(feat.plan, feat.plan[1:] + feat.plan[:1])))
+            assert area(on & (nz > 0.999)) == pytest.approx(plan_area, rel=1e-4), (room.id, feat.kind, "up")
+            assert area(on & (nz < -0.999)) == pytest.approx(plan_area, rel=1e-4), (room.id, feat.kind, "lid")
+    assert short and full, "the temple builds a short Feature and a full one"
+
+
 FEATURES = [Feature(PLINTH, solid_plan("cut", -35.0, 0.0, 10.0, random.Random(2)), height=2.0),
             Feature(BOULDER, solid_plan("rough", 20.0, -25.0, 14.0, random.Random(3)), height=9.0),
             Feature(DAIS, [(-30.0, 22.0), (10.0, 22.0), (10.0, 40.0), (-30.0, 40.0)], height=6.0, steps_side="S"),
