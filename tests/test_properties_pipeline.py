@@ -1337,7 +1337,7 @@ def test_map_artifacts_only_for_accepted(zone_type, seed, rooms, k):
         assert not (out / ".attempts").exists()
 
         ter, _ = load_ter_from_eqg(vb.result.eqg_path)
-        outline = extract_outline(ter, vb.spec.safe_point)
+        outline = extract_outline(ter, vb.spec.safe_point, spec=vb.spec)   # as the pipeline
         side = _json_m2.loads((bd / f"{name}.zone.json").read_text())
         props = prop_marks(vb.result.eqg_path, side) if side.get("decor") else None
         expected = {f"{name}.map.svg":
