@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Spirals and mid-size climbs
+- [x] 1. Spirals and mid-size climbs
   - Card: [cards/01-shapes.md](cards/01-shapes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the stair layouts only), their tests
 
-- [ ] 2. Headroom both ways
+- [x] 2. Headroom both ways
   - Card: [cards/02-lid.md](cards/02-lid.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/geometry.py (the stair lid only), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-126-stair-followups.md, its row in docs/acceptance/README.md
