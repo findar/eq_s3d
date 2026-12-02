@@ -5,6 +5,8 @@ from the mesh. Rooms and solids here are built by hand, so each break is the one
 
 import json
 
+import numpy as np
+
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface, check_features, outline_checks
 from generators.room_features import POI, Feature
@@ -152,6 +154,43 @@ def _steps(mb, mat):
 def test_a_dais_with_steps_passes():
     v = _verdict(_spec([DAIS]), solids=[(-20.0, 10.0, 20.0, 26.0, 8.0)], extra=_steps)
     assert v.ok, v.reason
+
+
+def test_a_dais_with_a_plinth_on_its_centre_passes():
+    """Step 103 (S-103-Req-2): a plinth stands on the dais's centre, its top 3 u over the dais
+    top, so no floor is there; the dais is still walked onto, round the plinth. Built as the
+    builder builds them: the dais's top a fan from its centre, the plinth's top a lid."""
+    plan = [(-20.0, 10.0), (20.0, 10.0), (20.0, 26.0), (-20.0, 26.0)]
+    plinth = [(-4.0, 14.0), (4.0, 14.0), (4.0, 22.0), (-4.0, 22.0)]
+
+    def dais(mb, mat):
+        mb._add_solid(plan, 0.0, 8.0, mat, mat, walkable=True)
+        mb._add_solid(plinth, 0.0, 11.0, mat, mat)
+        _steps(mb, mat)
+
+    v = _verdict(_spec([DAIS]), extra=dais)
+    assert v.ok, v.reason
+
+
+def test_no_floor_stands_inside_a_hollow_solid():
+    """Step 103 (S-103-Req-3, P-2-3): a pillar to the ceiling is hollow, the room's floor
+    running on inside it, and no low ceiling is over that floor. With the spec, the walk
+    surface has no floor inside the pillar's plan, and the floor round it stands."""
+    from generators.geometry import build_mesh
+    spec = _spec([Feature("pillar", [(-10.0, -10.0), (10.0, -10.0), (10.0, 10.0), (-10.0, 10.0)])])
+    ter = build_mesh(spec).to_ter("f")
+
+    def floor_at(surf, x, y):
+        return [f for f in np.nonzero(surf.standable)[0]
+                if abs(surf.centroids[f, 2]) < 1e-6 and T._point_in_tri_xy(x, y, surf.verts[surf.faces[f]])]
+
+    assert floor_at(build_walk_surface(ter, AGENT), 0.0, 0.0)        # the hollow, read as floor
+    surf = build_walk_surface(ter, AGENT, spec=spec)
+    for x, y in ((0.0, 0.0), (9.0, 9.0), (-9.0, 5.0)):
+        assert not floor_at(surf, x, y), (x, y)
+    for x, y in ((11.0, 0.0), (0.0, -11.0), (30.0, 20.0)):
+        assert floor_at(surf, x, y), (x, y)
+    assert check_features(surf, spec.rooms[0], spec, AGENT).ok
 
 
 def test_a_poi_on_a_cut_off_dais_is_unreachable():

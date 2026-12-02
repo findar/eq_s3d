@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cut at the ceiling's edge
+- [x] 1. Cut at the ceiling's edge
   - Card: [cards/01-cut.md](cards/01-cut.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`build_walk_surface` and `_low_headroom` only), its tests
 
-- [ ] 2. Dais probe
+- [x] 2. Dais probe
   - Card: [cards/02-dais.md](cards/02-dais.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`check_features`' dais check only), its tests
 
-- [ ] 3. Solid hollows
+- [x] 3. Solid hollows
   - Card: [cards/03-hollow.md](cards/03-hollow.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (the walk surface's solid-plan skip only), its tests

@@ -153,6 +153,7 @@ def walk_data(eq_path: Path, zone: str, cache: Path | None) -> dict:
     edges = np.array([(i, j) for i, nb in surf.adjacency.items() for j in nb if i < j],
                      np.int64).reshape(-1, 2)
     solid = np.array([not (p.flags & FLAG_PASSABLE) for p in mesh.polygons])
+    solid = np.concatenate([solid, np.zeros(len(surf.faces) - len(solid), bool)])   # cut floor pieces (step 103)
     d = {"verts": surf.verts, "faces": surf.faces, "solid": solid,
          "standable": surf.standable, "component": surf.component, "edges": edges}
     if f is not None:

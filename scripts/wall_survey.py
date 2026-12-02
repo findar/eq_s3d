@@ -216,6 +216,8 @@ def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=No
         nz = surf.normals[:, 2]
         upward = nz > 0 if floors_up else nz < 0
         passable = np.array([bool(p.flags & FLAG_PASSABLE) for p in mesh.polygons])
+        # The floor pieces the walk surface cuts (step 103) follow the mesh's faces.
+        passable = np.concatenate([passable, np.zeros(len(tri) - len(passable), bool)])
         floor_tris = tri[np.nonzero(surf.standable & upward)[0]]
         down = nz < -0.1 if floors_up else nz > 0.1
         ceil_tris = tri[down & ~passable]
@@ -303,6 +305,7 @@ def stock_faces(eq_path: Path, zone: str, mesh, agent: AgentModel, cache: Path =
     tri = surf.verts[surf.faces]
     nz = surf.normals[:, 2]
     passable = np.array([bool(p.flags & FLAG_PASSABLE) for p in mesh.polygons])
+    passable = np.concatenate([passable, np.zeros(len(surf.faces) - len(passable), bool)])   # cut floor pieces (step 103)
     floor, ceil = tri[np.nonzero(surf.standable & (nz < 0))[0]], tri[(nz > 0.1) & ~passable]
     if cache is not None:
         cache.mkdir(parents=True, exist_ok=True)

@@ -110,6 +110,7 @@ def load_faces(eq_path: Path, zone: str, agent: AgentModel, cache: Path = None):
     # Same filter as load_floor: WLD floors wind with the normal down.
     floor = tri[np.nonzero(surf.standable & (surf.normals[:, 2] < 0))[0]]
     passable = np.array([bool(p.flags & FLAG_PASSABLE) for p in mesh.polygons])
+    passable = np.concatenate([passable, np.zeros(len(surf.faces) - len(passable), bool)])   # cut floor pieces (step 103)
     nz = surf.normals[:, 2]
     ceil = tri[(nz > 0.1) & ~passable]
     wet = tri[(np.abs(nz) > 0.1) & passable]

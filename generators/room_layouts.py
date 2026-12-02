@@ -415,6 +415,25 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random) -> Optional[F
     return None
 
 
+def _covers_poi(plan, pois: Sequence[POI]) -> bool:
+    """Does the solid ``plan``, grown by a body's radius, hold any of ``pois``?"""
+    pts = np.array(plan)
+    lo, hi = pts.min(axis=0) - BODY_RADIUS, pts.max(axis=0) + BODY_RADIUS
+    return any(lo[0] <= p.x <= hi[0] and lo[1] <= p.y <= hi[1] for p in pois)
+
+
+def _before_solid(poi: POI, dais: Feature, plan) -> POI:
+    """``poi`` moved onto ``dais``'s top between the solid ``plan`` standing on it and the
+    dais's edge on its steps side, halfway, along the line from the dais's centre."""
+    d = {"N": (0.0, 1.0), "S": (0.0, -1.0), "E": (1.0, 0.0), "W": (-1.0, 0.0)}.get(dais.steps_side)
+    if d is None:
+        return poi
+    c = np.array(dais.plan).mean(axis=0)
+    reach = lambda pts: float(max((np.array(pts) - c) @ np.array(d)))
+    t = (reach(plan) + reach(dais.plan)) / 2
+    return replace(poi, x=float(c[0] + d[0] * t), y=float(c[1] + d[1] * t))
+
+
 def _steps_run(height: float) -> float:
     from .geometry import RISER_CAP, TREAD_DEPTH, dais_steps
     return dais_steps(height) * TREAD_DEPTH if height > RISER_CAP else 0.0
@@ -461,6 +480,14 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
                 height = base + (ask.height_h * body_height or body_height)
                 out.features.append(Feature(ask.kind, plan, height=round(height, 3)))
                 placed += 1
+                # The dais's POI stood at its centre, now inside this solid: it stands on the
+                # dais top in front of it, toward the steps (step 103).
+                dais = out.features[dais_at[3]]
+                out.pois = [_before_solid(p, dais, plan) if p.feature == dais_at[3] else p
+                            for p in out.pois]
+                continue
+            # Nothing stands on a POI already placed, with a body's room round it (step 103).
+            if _covers_poi(plan, out.pois):
                 continue
             cells = grid.footprint(plan)
             if not grid.clear_for(cells) or not grid.doors_stay_joined(cells):
