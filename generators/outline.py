@@ -128,8 +128,10 @@ class Outline:
 EDGE_MAX = 14.0     # the era's edge: longer Cell edges split (design finding 1)
 PLACES = 3          # vertices keep this many decimals
 SNAP = 0.01         # points closer than this are one vertex
+SLIVER = 0.05       # a Throat's side this near the Box's lies on it
 WOBBLE_SHARE = 0.08 # a wall wanders at most this share of the Box's short side
 FILL_FLOOR = 0.65   # a room's floor never goes under this share of its Box
+WANDER_TAKE = 0.12  # the wander leaves the floor at least the fill asked less this share of the Box
 SHAPES = ("blob", "long", "cut", "ell", "cross")
 COMPLEXES = ("voronoi", "grid", "facet")
 JITTER = {"voronoi": 0.25, "grid": 0.0, "facet": 0.0}   # how far growth strays from its shape
@@ -446,6 +448,8 @@ def _weld(polys) -> Tuple[list, list]:
             bare = _no_spikes(cell)
             if len(bare) < 3 or _area([verts[v] for v in bare]) < 1e-2:
                 continue
+            if not _fans_sound(verts, cell) and _fans_sound(verts, bare):
+                cell = bare
         out.append(cell)
     return verts, out
 
@@ -951,12 +955,19 @@ def _blunt_spikes(verts: list, cells: List[List[int]], keep_still: List[Rect]) -
                     return (float((q - at) @ bis) < -tol and float((q - p) @ n1) > -tol
                             and float((q - p) @ n2) > -tol)
 
+                fresh = len(verts)
                 touched = {ci: _clip_cell(verts, ids, c, at, bis, tol)
                            for ci, c in enumerate(cells) if any(in_corner(i) for i in c)}
                 if not touched or not all(len(c) < 3 or _fans_sound(verts, c) for c in touched.values()):
                     continue
-                cells = [touched.get(ci, c) for ci, c in enumerate(cells)]
-                cells = [c for c in cells if len(c) >= 3 and _area([verts[i] for i in c]) >= 1e-2]
+                cut_cells = [touched.get(ci, c) if ci in touched else _weld_onto(verts, c, fresh, tol)
+                             for ci, c in enumerate(cells)]
+                cut_cells = [c for c in cut_cells if len(c) >= 3 and _area([verts[i] for i in c]) >= 1e-2]
+                # A sliver the cut leaves without area drops out; the gap it leaves must not
+                # be a pinhole in the floor (step 95: a second wall loop of 0.004 u^2).
+                if len(Outline(verts=verts, cells=cut_cells, core=(0, 0, 0, 0)).wall_loops()) > len(loops):
+                    continue
+                cells = cut_cells
                 changed = True
                 break
             if changed:
@@ -964,6 +975,33 @@ def _blunt_spikes(verts: list, cells: List[List[int]], keep_still: List[Rect]) -
     used = sorted({i for c in cells for i in c})
     remap = {old: new for new, old in enumerate(used)}
     return [verts[i] for i in used], [[remap[i] for i in c] for c in cells]
+
+
+def _weld_onto(verts: list, c: List[int], fresh: int, tol: float) -> List[int]:
+    """The Cell ``c`` with each vertex from ``fresh`` on (the ones a cut just added) that
+    lies inside one of its edges put into that edge, in order along it: a cut that splits
+    a neighbour's edge leaves the two Cells still sharing what is left of it, not a wall
+    between floors (step 95: without it the next round read such an edge as a wall and
+    cut into the floor behind it)."""
+    if fresh >= len(verts):
+        return c
+    new = np.array(verts[fresh:], float)
+    out: List[int] = []
+    for a, b in zip(c, c[1:] + c[:1]):
+        out.append(a)
+        pa, pb = np.array(verts[a], float), np.array(verts[b], float)
+        d = pb - pa
+        run = float(d @ d)
+        if run < 1e-12:
+            continue
+        rel = new - pa
+        t = (rel @ d) / run
+        off = np.abs(rel[:, 0] * d[1] - rel[:, 1] * d[0]) / math.sqrt(run)
+        on = np.nonzero((off <= tol) & (t > 1e-6) & (t < 1 - 1e-6))[0]
+        for j in on[np.argsort(t[on])]:
+            if fresh + int(j) not in (a, b):
+                out.append(fresh + int(j))
+    return out
 
 
 def _clip_cell(verts: list, ids: dict, c: List[int], at, normal, tol: float) -> List[int]:
@@ -1355,6 +1393,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     for s in slots:
         throats += [s] + _link(s, core, max(door_width, 6.0))
     throats = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1)) for t in throats]
+    # A Throat's side next to the Box's is on it: the strip between would be a Cell too thin
+    # for its fan to keep its winding (step 95: a door 0.011 u in from the Box's corner).
+    throats = [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
+                x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in throats]
 
     if complex == "voronoi":
         polys = _voronoi_cells(box, cell_size, relax, rng)
@@ -1502,12 +1544,17 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # Splitting edges moves a Cell's mean, so judge the fans again afterwards. Nor may the
     # wander pinch the floor: walls moved in from both sides can close a neck growth judged
     # passable (district races task 10: a 7.4 u neck wandered to 5.7 u, "floor walled off").
+    # Nor may it take more than ``WANDER_TAKE`` of the Box off the floor asked for (step 95:
+    # a small full room's walls all wander in from the Box's sides, 15% of its floor).
+    least = (fill - WANDER_TAKE) * box_area if complex != "facet" else 0.0
     for scale in (1.0, 0.5, 0.25, 0.0):
         moved = _wander(verts, keep, forced_rects, wobble * scale, rng, order)
         final, final_cells = _split_long_edges(moved, keep)
         if not all(_fans_sound(final, c) for c in final_cells):
             continue
         if scale > 0.0 and _pinches(verts, moved, keep):
+            continue
+        if scale > 0.0 and sum(_area([moved[i] for i in c]) for c in keep) < least:
             continue
         break
     # The wander narrows Cells too: leave out the fingers it made, then cut the spikes.
