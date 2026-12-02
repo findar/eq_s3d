@@ -459,6 +459,29 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
         led[pick] += sizes[k]
     radii = [float(rng.uniform(*g.radius)) for _ in centres]
 
+    # Dart throwing at a Python float a draw (step 113): ``uniform(lo, hi)`` is
+    # ``lo + (hi - lo) * random()``, the same word of the stream and the same float, at a
+    # third of the call's cost; and a disc on wholly eligible quads is told by a summed
+    # count of them (four list reads) instead of a numpy slice. Both give what
+    # ``rng.uniform`` and ``Ground.disc_on_eligible`` give, which still judges the rest.
+    rand = rng.random
+    nqx, nqy = ground.eligible.shape
+    count = np.zeros((nqx + 1, nqy + 1), dtype=np.int64)
+    np.cumsum(np.cumsum(ground.eligible, axis=0), axis=1, out=count[1:, 1:])
+    count = count.tolist()
+    ox, oy, res = ground.origin[0], ground.origin[1], ground.res
+
+    def on_eligible(x: float, y: float, r: float) -> bool:
+        i0 = math.floor(((x - r) - ox) / res - 0.5)
+        j0 = math.floor(((y - r) - oy) / res - 0.5)
+        i1 = math.floor(((x + r) - ox) / res - 0.5)
+        j1 = math.floor(((y + r) - oy) / res - 0.5)
+        if 0 <= i0 and 0 <= j0 and i1 < nqx and j1 < nqy and (
+                count[i1 + 1][j1 + 1] - count[i0][j1 + 1] - count[i1 + 1][j0] + count[i0][j0]
+                == (i1 - i0 + 1) * (j1 - j0 + 1)):
+            return True
+        return ground.disc_on_eligible(x, y, r)
+
     spacing = _Spacing()
     placed: List[TreeInstance] = []
     counts = {k: 0 for k in weights}
@@ -471,16 +494,17 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
 
     def try_place(species_name: str, x: float, y: float) -> bool:
         sp = kit.species[species_name]
-        scale = float(rng.uniform(*sp.scale))
+        lo, hi = sp.scale
+        scale = lo + (hi - lo) * rand()
         r = sp.trunk_radius * scale
-        if not ground.disc_on_eligible(x, y, r + TREE_CLEARANCE):
+        if not on_eligible(x, y, r + TREE_CLEARANCE):
             return False
         if not spacing.fits(x, y, r):
             return False
         spacing.add(x, y, r)
         placed.append(TreeInstance(
             species=species_name, x=float(x), y=float(y), z=ground.surface_z(x, y),
-            yaw=float(rng.uniform(-math.pi, math.pi)), scale=scale, radius=r))
+            yaw=-math.pi + (math.pi - -math.pi) * rand(), scale=scale, radius=r))
         counts[species_name] += 1
         return True
 

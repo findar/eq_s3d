@@ -51,6 +51,26 @@ PREVIEW_WATER_ALPHA = 180        # of 255: the floor shows through
 PREVIEW_WATER_ROUGHNESS = 0.2    # glossy: the sun's highlight reads as a sheen
 
 
+def _extra_trimesh(v, f, colors, normals):
+    """One of ``write_glb``'s extra meshes (the trees' ``vegetation`` node, a Site's, the
+    decor's) as a trimesh: float32 vertices and normals, int32 faces, uint8 colours.
+
+    Built once, written once and dropped, so its caches never go stale: they are held
+    from the start (step 113). Otherwise trimesh checks them by hashing every array
+    (blake2b without ``xxhash``), about 0.1 s for a huge dense zone's trees. The arrays
+    written are the same."""
+    import numpy as np
+    import trimesh
+
+    mesh = trimesh.Trimesh(vertices=np.asarray(v, dtype=np.float32),
+                           faces=np.asarray(f, dtype=np.int32), process=False)
+    mesh._cache._lock += 1          # Cache.verify returns at once while locked
+    mesh.visual._cache._lock += 1
+    mesh.vertex_normals = np.asarray(normals, dtype=np.float32)
+    mesh.visual.vertex_colors = np.asarray(colors, dtype=np.uint8)
+    return mesh
+
+
 def dds_to_rgb(data: bytes):
     """Decode an uncompressed 32-bit A8R8G8B8 DDS (the format the texture
     providers write) to an (H, W, 3) uint8 RGB array, top row first. Raises
@@ -263,27 +283,15 @@ class EqgZone:
         if textures:
             scene = self._textured_terrain_scene(ter, textures, vertex_colors)
             for name, v, f, colors, normals in extra_meshes or []:
-                extra_mesh = trimesh.Trimesh(
-                    vertices=np.asarray(v, dtype=np.float32),
-                    faces=np.asarray(f, dtype=np.int32),
-                    vertex_normals=np.asarray(normals, dtype=np.float32),
-                    process=False,
-                )
-                extra_mesh.visual.vertex_colors = np.asarray(colors, dtype=np.uint8)
-                scene.add_geometry(extra_mesh, node_name=name, geom_name=name)
+                scene.add_geometry(_extra_trimesh(v, f, colors, normals),
+                                   node_name=name, geom_name=name)
             scene.export(str(out_path))
         elif extra_meshes:
             scene = trimesh.Scene()
             scene.add_geometry(mesh, node_name="terrain", geom_name="terrain")
             for name, v, f, colors, normals in extra_meshes:
-                extra_mesh = trimesh.Trimesh(
-                    vertices=np.asarray(v, dtype=np.float32),
-                    faces=np.asarray(f, dtype=np.int32),
-                    vertex_normals=np.asarray(normals, dtype=np.float32),
-                    process=False,
-                )
-                extra_mesh.visual.vertex_colors = np.asarray(colors, dtype=np.uint8)
-                scene.add_geometry(extra_mesh, node_name=name, geom_name=name)
+                scene.add_geometry(_extra_trimesh(v, f, colors, normals),
+                                   node_name=name, geom_name=name)
             scene.export(str(out_path))
         else:
             mesh.export(str(out_path))

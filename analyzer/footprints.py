@@ -487,6 +487,26 @@ def _sure_hits(tri: np.ndarray, px: np.ndarray, py: np.ndarray, g: np.ndarray,
     return best <= reach
 
 
+def _sure_misses(tri: np.ndarray, px: np.ndarray, py: np.ndarray, g: np.ndarray,
+                 low: float, high: float, reach: float) -> np.ndarray:
+    """Pairs the clip would surely call a miss, found without clipping (step 113): a
+    sloped triangle's part in the band lies in the strip of plan where its plane is
+    between ``g + low`` and ``g + high``, so a pixel centre farther than ``reach`` from
+    that strip is farther from the part. The distance is the plane's height off the band
+    over its slope (exact but for rounding far under :data:`_SURE_MARGIN`, which
+    ``reach`` adds to the radius). False for a level or upright triangle (no strip, or
+    no slope to measure it by) and wherever the strip is in reach: those are clipped."""
+    a = tri[:, 0]
+    n = np.cross(tri[:, 1] - a, tri[:, 2] - a)
+    nh = np.sqrt(n[:, 0] * n[:, 0] + n[:, 1] * n[:, 1])
+    nz = np.abs(n[:, 2])
+    ok = (nz > 1e-9 * nh) & (nh > 0)
+    safe = np.where(ok, n[:, 2], 1.0)
+    z = a[:, 2] - (n[:, 0] * (px - a[:, 0]) + n[:, 1] * (py - a[:, 1])) / safe
+    off = np.maximum(z - (g + high), (g + low) - z)     # the plane's height off the band
+    return ok & (off * nz > reach * np.where(ok, nh, 1.0))
+
+
 def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, covered,
                     owner, skip):
     """Rule 1 as :func:`_near_each` decides it, for owners in triangle order (each
@@ -527,18 +547,21 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
         out = np.zeros(len(sel), dtype=bool)
         for s in range(0, len(sel), _CLIP_BATCH):
             k = sel[s:s + _CLIP_BATCH]
-            if not pretest:
-                out[s:s + len(k)] = _band_hits(ground, tris, radius, low, high,
-                                               row[k], ii[k], jj[k], g[k])
-                continue
-            # A pair the mid-band slice already settles needs no clip (step 96).
-            sure = _sure_hits(tris[row[k]], ground.xs[ii[k]], ground.ys[jj[k]], g[k],
-                              low, high, radius - _SURE_MARGIN)
-            res = sure.copy()
-            k = k[~sure]
+            res = np.zeros(len(k), dtype=bool)
+            todo = np.ones(len(k), dtype=bool)
+            if pretest:
+                # A pair the mid-band slice already settles needs no clip (step 96).
+                res = _sure_hits(tris[row[k]], ground.xs[ii[k]], ground.ys[jj[k]], g[k],
+                                 low, high, radius - _SURE_MARGIN)
+                todo = ~res
+            # Nor one the triangle's band strip keeps out of reach (step 113).
+            todo[todo] = ~_sure_misses(tris[row[k[todo]]], ground.xs[ii[k[todo]]],
+                                       ground.ys[jj[k[todo]]], g[k[todo]], low, high,
+                                       radius + _SURE_MARGIN)
+            k = k[todo]
             if len(k):
-                res[~sure] = _band_hits(ground, tris, radius, low, high,
-                                        row[k], ii[k], jj[k], g[k])
+                res[todo] = _band_hits(ground, tris, radius, low, high,
+                                       row[k], ii[k], jj[k], g[k])
             out[s:s + len(res)] = res
         return out
 
