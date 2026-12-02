@@ -63,7 +63,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 79 | [`S-79-floor-fingers`](slices/S-79-floor-fingers/tasks.md) | in flight | — | Outline fingers; swims in continuity (P-2-15, P-2-18, P-2-19) |
 | 83 | [`S-83-headroom-seams`](slices/S-83-headroom-seams/tasks.md) | done 2026-12-01 | 2 | Headroom over standable faces; seams through walls (P-2-1, P-2-2) |
 | 90 | [`S-90-stair-maps`](slices/S-90-stair-maps/tasks.md) | in flight | — | Stairs legend; client map labels (P-2-24, P-2-25) |
-| 91 | [`S-91-gate-residuals`](slices/S-91-gate-residuals/tasks.md) | in flight | — | The named seeds; retire the drop seam gap (P-2-6, P-2-7, P-2-16, P-2-27) |
+| 91 | [`S-91-gate-residuals`](slices/S-91-gate-residuals/tasks.md) | done 2026-12-01 | 2 | The named seeds; retire the drop seam gap (P-2-6, P-2-7, P-2-16, P-2-27) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

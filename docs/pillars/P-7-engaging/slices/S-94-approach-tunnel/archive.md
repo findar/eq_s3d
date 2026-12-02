@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The Tunnel keeps off Switchback stairwells: crossings 3 to 0 of 600 Draws, the other 597 byte-identical | `3d3de177` |
+| 2 | The approach band is built from the planner's own rules (`approach_band`): 540 u across against 228, ending 1308 u out against about 1478; all 1711 Aprons inside it | `f203425a`, `1a0c92bb` |
 
 ## Decisions
 

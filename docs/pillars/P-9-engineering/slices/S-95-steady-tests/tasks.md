@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Load-free timing
+- [x] 1. Load-free timing
   - Card: [cards/01-timing.md](cards/01-timing.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_wilderness_trees.py, tests/test_bridges.py (the bridge count only)
@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: the module each failure's cause lives in (name it), its tests
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

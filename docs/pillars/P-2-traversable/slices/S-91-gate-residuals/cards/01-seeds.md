@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 83 and 79 changed the gate and the outline: many may already pass.
 
 ## Result
-✔ e398c5ec · quick ✔ 4015 passed (merged with master cb4d1443 at 1c8e7f89); gate and full: lead batch
+✔ e398c5ec · quick ✔ 4015 passed (merged with master cb4d1443 at 1c8e7f89); gate and full: lead batch; full ✔ 5710 passed (lead batch `8d5d5847`)

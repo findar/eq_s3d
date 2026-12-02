@@ -136,13 +136,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 86 | [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) | P-7 | waiting on the user's look |
 | 87 | [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md) | P-5 | done 2026-12-01 |
 | 88 | [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md) | P-9 | done 2026-12-01 |
-| 89 | [planner follow-ups](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) | P-1 | in flight |
-| 90 | [stair maps](docs/pillars/P-2-traversable/slices/S-90-stair-maps/tasks.md) | P-2 | in flight |
-| 91 | [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md) | P-2 | in flight |
-| 92 | [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md) | P-5 | in flight |
-| 93 | [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | P-6 | in flight |
-| 94 | [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md) | P-7 | in flight |
-| 95 | [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md) | P-9 | in flight |
+| 89 | [planner follow-ups](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) | P-1 | waiting on the user's look |
+| 90 | [stair maps](docs/pillars/P-2-traversable/slices/S-90-stair-maps/tasks.md) | P-2 | waiting on the user's look |
+| 91 | [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md) | P-2 | done 2026-12-01 |
+| 92 | [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md) | P-5 | done 2026-12-01 |
+| 93 | [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | P-6 | waiting on the user's look |
+| 94 | [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md) | P-7 | done 2026-12-01 |
+| 95 | [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md) | P-9 | done 2026-12-01 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -156,6 +156,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-95 steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/archive.md) | Bridge count 13.4 to 4.4 s; thorough failures fixed at their cause (five outline faults); the trees timing stays open | `8d5d5847` batch (3 commits) |
+| [S-94 approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md) | Tunnels keep off stairwells (3 to 0 of 600); the approach band bounded by the planner's rules, every Apron inside | `8d5d5847` batch (4 commits) |
+| [S-92 room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/archive.md) | Room view warm at server start (open 1.9 to 0.14 s, reroll at once 2.1 to 0.34 s); the map writer passes its spec | `8d5d5847` batch (3 commits) |
+| [S-91 gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/archive.md) | Four residual seeds traced (all pass), a Throat pinhole fixed (160/160), the drop seam gap retired | `8d5d5847` batch (3 commits) |
 | [S-88 speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/archive.md) | Rough rooms draw in 51 ms (105 after step 79, 35 before); one region reader; two slow tests split | `6755bb7b` batch (3 commits) |
 | [S-87 spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/archive.md) | Generator readers take the spec; the room view's first open back to about 2.2 s | `6755bb7b` batch (3 commits) |
 | [S-83 headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/archive.md) | The gate checks headroom over every standable face and joins no seam through a wall; 120 of 120 and 160 temple and stacked verdicts unchanged | `6755bb7b` batch (7 commits) |

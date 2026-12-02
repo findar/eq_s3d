@@ -1,6 +1,6 @@
 # Requirements — S-95 Steady tests (roadmap step 95)
 
-> **STATUS: roadmap step 95, ready.** Drafted 2026-11-30 at master `54ca9d8` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 95, done 2026-12-01.** Drafted 2026-11-30 at master `54ca9d8` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md), [P-2 Traversable](../../../P-2-traversable/PLAN.md).
 
 ## Introduction

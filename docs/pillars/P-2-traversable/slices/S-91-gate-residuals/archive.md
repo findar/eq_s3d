@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The four named seeds pass on master (P-2-16 by `81b1730a`, P-2-7 by `c31edefc`, ice_keep by `d745e9dc`, sunken_ruin rerolled by `8b3dd115`); seeds 1-40 of the four settings 160/160 after a pinhole fix that keeps a Throat's corner out of the Throat | `e398c5ec` |
+| 2 | The drop corridor's 4 u seam gap is retired: the seam wall test keeps a drop's low legs apart; 160/160 intrusion builds before and after | `6aa0b0c0` |
 
 ## Decisions
 

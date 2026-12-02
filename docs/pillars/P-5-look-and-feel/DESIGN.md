@@ -88,6 +88,8 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   floor-cut check on the room's new Props against the floor the build kept, about half a second
   ([steps 59](slices/S-59-room-view/tasks.md) and [65](slices/S-65-reroll-speed/tasks.md)). Opening the view draws the room, then warms that
   floor in the background, so a later reroll finds it ready ([steps 69](slices/S-69-first-reroll/tasks.md) and [87](slices/S-87-spec-readers-warm/tasks.md)).
+  The server loads the view's models and warms the newest build's floor at start, so a first open takes about 0.14 s
+  ([step 92](slices/S-92-room-view-speed/tasks.md)).
 
 ## Wilderness and trees
 

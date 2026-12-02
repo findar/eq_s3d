@@ -65,7 +65,8 @@ outdoor Spawn.
   finished spec (`CorridorSpec.path`), keeping a player's half-width from every room and corridor
   that overlaps it in Z; `corridor_conflicts` checks that same path ([step 74](slices/S-74-grade-cap/tasks.md)).
 - **Drops**: 1 in 10 links between Districts may be a one-way drop of 6–80 u; never the only way
-  back.
+  back. A drop's low legs may run beside the lower room: the gate's seam wall test, not a layout gap, keeps them
+  apart ([step 91](slices/S-91-gate-residuals/tasks.md)).
 
 ## Landscapes
 

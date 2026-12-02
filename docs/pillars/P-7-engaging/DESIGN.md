@@ -119,7 +119,10 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   ground in Groups (a per-biome `groups` block; for plains, a Clark–Evans clustering ratio of 0.50–0.95, where 1 is random and lower is more clustered). The Sites stage draws a kind
   by biome and Inhabitant weights (human, orc, gnoll, centaur) and takes Groups whole, the next
   drawn uniformly from those left (`placement.py`), a Group starting only on ground still clear.
-  11 Structure kinds; camp, hut, farmstead, watchtower, shrine, ruin recipes.
+  11 Structure kinds; camp, hut, farmstead, watchtower, shrine, ruin recipes. A Site point on the approach band
+  (`approach_band`: across, anywhere a Tunnel can leave a room on the footprint; along, to the footprint's edge plus the
+  Tunnel bar plus the Apron) moves off it ([steps 86](slices/S-86-outdoor-followups/tasks.md) and [94](slices/S-94-approach-tunnel/tasks.md)); the Tunnel keeps off
+  Switchback stairwells ([step 94](slices/S-94-approach-tunnel/tasks.md)).
 - **No ground cut off**: the area's cliff band is laid whole, or a cell at a time when whole it would
   strand playable ground from the Spawn (see P-2's design, "Landscapes").
 

@@ -44,6 +44,9 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-33"></a>P-1-33 | The prompt planner's topology words still pick a rule set (step 58), not the new `topology` field (step 73) | [step 73 archive](../P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
 | <a id="p-1-34"></a>P-1-34 | The plan readout (`web/src/panel.ts`) doesn't show the plan's `topology` (step 73); the page shows it only on the Map and in the sidecar's `layout.topology` | [step 82 archive](slices/S-82-page-words/archive.md#follow-ups) | open | code: [`web/src/panel.ts`](../../../web/src/panel.ts) |
 | <a id="p-1-35"></a>P-1-35 | The LLM planner (`ai/llm_planner.py`) sets neither `topology` nor `rule_set`, so with a key set the topology words do nothing | [step 82 archive](slices/S-82-page-words/archive.md#follow-ups) | open | code: [`ai/llm_planner.py`](../../../ai/llm_planner.py) |
+| <a id="p-1-36"></a>P-1-36 | Comments in `web/src/api.ts` and `ai/schema.py` still say only an edit sets `topology`, though the rule planner sets it from words since step 89 | [step 89 archive](slices/S-89-planner-followups/archive.md#follow-ups) | open | code: [`web/src/api.ts`](../../../web/src/api.ts) |
+| <a id="p-1-37"></a>P-1-37 | `TOPOLOGY_ZONE_TYPES` is copied a third time in `web/src/panel.ts`; the page could read it from the server | [step 89 archive](slices/S-89-planner-followups/archive.md#follow-ups) | open | code: [`web/src/panel.ts`](../../../web/src/panel.ts) |
+| <a id="p-1-38"></a>P-1-38 | On an outdoor prompt the loop words pick the outdoor rule set, not the topology | [step 93 archive](../P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
 
 ## Fixed (dropped from the list)
 

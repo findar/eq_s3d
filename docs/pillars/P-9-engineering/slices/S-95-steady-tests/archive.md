@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The bridge count plans without dressing rooms (13.4 to 4.4 s); the huge-trees timing stays open as P-9-35 | `03ec4953` |
+| 2 | The P-2-8 thorough cases pass and are pinned; the outline test's budget scales again, and five outline faults it found at 300 examples are fixed (15 of 15 thorough runs) | `ab43b14d` |
 
 ## Decisions
 

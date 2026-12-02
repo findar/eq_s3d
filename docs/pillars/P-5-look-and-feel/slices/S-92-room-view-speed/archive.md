@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The server loads the room view's models and warms the newest build's floor at start: first open 1.9 to 0.14 s, a reroll at once 2.1 to 0.34 s, same verdicts | `1cdcd137` |
+| 2 | The map writer hands its spec to `extract_outline`; 254 map files over 80 builds identical | `d69091e7` |
 
 ## Decisions
 

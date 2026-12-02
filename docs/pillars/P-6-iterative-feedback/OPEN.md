@@ -21,6 +21,9 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-6-13"></a>P-6-13 | `add_room` makes only straight, flat halls, so a crowded or stacked anchor is refused (8 of 36 room-specific adds in step 85's sweep) | [step 85 archive](slices/S-85-room-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-6-14"></a>P-6-14 | Outdoor dungeons and wildernesses refuse `add_room` and `remove_room` | [step 85 archive](slices/S-85-room-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-6-15"></a>P-6-15 | After `remove_room` the other rooms' `graph_depth` stays as it was, and a hall's `drop_return` label may outlive its drop (advisory only) | [step 85 archive](slices/S-85-room-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
+| <a id="p-6-16"></a>P-6-16 | The saved `graph_depth` disagrees with the halls on 10 of 30 unedited zones, so `add_room` gives a new room its anchor's depth plus one from a stale base | [step 93 archive](slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
+| <a id="p-6-17"></a>P-6-17 | Rooms under a hill can't be resized | [step 93 archive](slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
+| <a id="p-6-18"></a>P-6-18 | Asking for more loops on a 5-room hill is refused on 4 of 6 seeds | [step 93 archive](slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 
 ## Fixed (dropped from the list)
 
