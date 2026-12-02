@@ -58,7 +58,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   geometric mean; a room leans toward its neighbours by a Coherence, stopping at a District edge.
 - **Features**: solid structure (pillar, boulder, dais and kin) placed by recipes
   ([`layouts.toml`](../../../rules/rooms/layouts.toml)) off the Spine, the paths joining a room's doors; the gate judges them.
-- **POIs**: advisory spots in the sidecar.
+- **POIs**: advisory spots in the sidecar; a throne's boss and a shrine plinth's altar stand on the dais top
+  ([steps 103](../P-2-traversable/slices/S-103-cut-faces/tasks.md) and [111](slices/S-111-altars-refusal/tasks.md)).
 - **Transitions**: where two rooms' styles meet, a corridor carries a Seam, Frame or Breach
   ([`transitions.toml`](../../../rules/rooms/transitions.toml)).
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Landscape words (hilly, plain as a noun, lowlands, marsh, tundra and kin) plan a wilderness when no zone-type word is named; 4 of 2859 corpus plans changed (one prompt, three non-prompts) | `156d1d17` |
 
 ## Decisions
 

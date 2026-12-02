@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_eqmap.py (a pinned build), the fixture it needs
 
-- [ ] 3. Close
+- [x] 3. Close
   - Card: [cards/03-close.md](cards/03-close.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

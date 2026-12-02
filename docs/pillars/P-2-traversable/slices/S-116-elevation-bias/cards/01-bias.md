@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ 6389ab37 · 276 of 589 sinks kept (0 before), 160 builds gate ✔, goldens: 2 temples in test_material_names, the tomb in test_decor_builds; quick ✔ 4059 passed; gate and full: lead batch
+✔ 6389ab37 · 276 of 589 sinks kept (0 before), 160 builds gate ✔, goldens: 2 temples in test_material_names, the tomb in test_decor_builds; quick ✔ 4059 passed; gate and full: lead batch; full ✔ 5776 passed (lead batch `2fb6152e`)

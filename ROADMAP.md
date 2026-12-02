@@ -160,14 +160,14 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 107 | [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md) | P-7 | done 2026-12-02 |
 | 108 | [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md) | P-2 | done 2026-12-02 |
 | 109 | [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | P-5 | waiting on the user's look |
-| 110 | [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md) | P-5 | in flight |
-| 111 | [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md) | P-7 | in flight |
-| 112 | [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md) | P-5 | in flight |
-| 113 | [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md) | P-9 | in flight |
-| 114 | [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | P-7 | in flight |
-| 115 | [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md) | P-1 | in flight |
-| 116 | [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md) | P-2 | in flight |
-| 117 | [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | P-2 | in flight |
+| 110 | [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md) | P-5 | waiting on the user's look |
+| 111 | [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md) | P-7 | done 2026-12-02 |
+| 112 | [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md) | P-5 | waiting on the user's look |
+| 113 | [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md) | P-9 | done 2026-12-02 |
+| 114 | [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | P-7 | waiting on the user's look |
+| 115 | [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md) | P-1 | done 2026-12-02 |
+| 116 | [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md) | P-2 | done 2026-12-02 |
+| 117 | [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | P-2 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -181,6 +181,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-116 elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/archive.md) | A room's sink or raise survives elevation (276 of 589); a real three-layer stair pinned | `2fb6152e` batch (4 commits) |
+| [S-115 landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/archive.md) | "a hilly plain" plans a wilderness; no dungeon or city prompt moved | `2fb6152e` batch (2 commits) |
+| [S-113 draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/archive.md) | Trees' coverage, placement and GLB node cheaper; rough rooms 50 to 45 ms; output identical | `2fb6152e` batch (3 commits) |
+| [S-111 altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/archive.md) | A shrine plinth's altar POI on the dais top; the Tunnel-bar refusal pinned | `2fb6152e` batch (3 commits) |
 | [S-96 cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/archive.md) | Dense trees add 1.25 s at huge (was 1.66); the tree timing tests compare alternating CPU-time pairs, steady under load | `8f3e9e2a` batch (5 commits) |
 | [S-108 record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/archive.md) | The layout record names bearing doors; the grade cap's oracle reads them | `8f3e9e2a` batch (2 commits) |
 | [S-107 deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/archive.md) | A scarp host's long plan moves across before refusal; refusals 1 to 0 of 1716 | `8f3e9e2a` batch (2 commits) |

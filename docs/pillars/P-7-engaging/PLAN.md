@@ -83,7 +83,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 94 | [`S-94-approach-tunnel`](slices/S-94-approach-tunnel/tasks.md) | done 2026-12-01 | 3 | Tunnel blockers; the approach band (P-7-57, P-7-63, P-7-64) |
 | 101 | [`S-101-tunnel-bar`](slices/S-101-tunnel-bar/tasks.md) | done 2026-12-01 | 3 | Cap the run; docs (P-7-59, P-7-61, P-7-65) |
 | 107 | [`S-107-deep-scarps`](slices/S-107-deep-scarps/tasks.md) | done 2026-12-02 | 2 | Shallow under a scarp (P-7-67) |
-| 111 | [`S-111-altars-refusal`](slices/S-111-altars-refusal/tasks.md) | in flight | — | Shrine altars; pin the refusal (P-7-68, P-7-69) |
+| 111 | [`S-111-altars-refusal`](slices/S-111-altars-refusal/tasks.md) | done 2026-12-02 | 3 | Shrine altars; pin the refusal (P-7-68, P-7-69) |
 | 114 | [`S-114-raced-drops`](slices/S-114-raced-drops/tasks.md) | in flight | — | Returns and breaches (P-7-43, P-7-44) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to

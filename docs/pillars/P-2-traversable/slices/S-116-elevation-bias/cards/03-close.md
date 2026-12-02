@@ -3,7 +3,8 @@
 Index entry: [`tasks.md`](../tasks.md) task 3.
 
 ## Done when
-- [ ] Run by the lead in the MAIN checkout: `ROADMAP.md` step DONE with its Done row; [P-2-12](../../../OPEN.md#p-2-12) and [P-2-33](../../../OPEN.md#p-2-33) marked fixed with their
+- [x] Run by the lead in the MAIN checkout: `ROADMAP.md` step DONE with its Done row; [P-2-12](../../../OPEN.md#p-2-12) and [P-2-33](../../../OPEN.md#p-2-33) marked fixed with their
       commits; the P-2 DESIGN updated; archive filled; requirements STATUS done; pushed.
 
 ## Result
+✔ closed by the lead on master at `2fb6152e`.

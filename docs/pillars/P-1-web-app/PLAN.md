@@ -69,7 +69,7 @@ under another pillar that also served this one.
 | 89 | [`S-89-planner-followups`](slices/S-89-planner-followups/tasks.md) | in flight | — | Readout and words; planners (P-1-5, P-1-10, P-1-34, P-1-35) |
 | 98 | [`S-98-page-tidy`](slices/S-98-page-tidy/tasks.md) | in flight | — | Outdoor loop words; one list, plain names (P-1-21, P-1-36, P-1-37, P-1-38) |
 | 104 | [`S-104-hill-words`](slices/S-104-hill-words/tasks.md) | done 2026-12-02 | 2 | Hill words (P-1-39) |
-| 115 | [`S-115-landscape-words`](slices/S-115-landscape-words/tasks.md) | in flight | — | Landscape words (P-1-40) |
+| 115 | [`S-115-landscape-words`](slices/S-115-landscape-words/tasks.md) | done 2026-12-02 | 2 | Landscape words (P-1-40) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

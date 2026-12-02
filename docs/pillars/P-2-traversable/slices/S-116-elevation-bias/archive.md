@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The elevation walk carries each room's floor without its sink/raise and adds the bias within the grade cap (stacked builds too); kept 0 to 276 of 589 over seeds 1-40; three goldens recaptured | `bbc1c728`, `6389ab37` |
+| 2 | A real build (dungeon 12, seed 5) pins a stair labelled on three map layers | `3a401299` |
 
 ## Decisions
 

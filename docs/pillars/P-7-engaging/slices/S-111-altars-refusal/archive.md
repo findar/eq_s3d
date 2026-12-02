@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A shrine's on-dais plinth gets its altar POI on the dais top: temple 1-40, 0 to 60 of 60, gate 40/40 | `57164f91` |
+| 2 | `plan_dungeon`'s Tunnel-bar refusal has a test (fails with the refusal removed) | `50d4c94b` |
 
 ## Decisions
 
