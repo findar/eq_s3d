@@ -31,10 +31,12 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None or not ESBUILD.exis
                                 reason="node or the frontend's esbuild is not installed")
 
 
-def _run(tmp_path: Path, module: str, body: str):
-    """Bundle ``web/src/<module>.ts`` for node, run ``body`` against it as ``m``, return its JSON."""
-    bundle = tmp_path / f"{module}.mjs"
-    subprocess.run([str(ESBUILD), str(WEB / "src" / f"{module}.ts"), "--bundle", "--format=esm",
+def _run(tmp_path: Path, module, body: str):
+    """Bundle ``web/src/<module>.ts`` (or the entry file ``module``, a Path) for node, run
+    ``body`` against it as ``m``, return its JSON."""
+    src = module if isinstance(module, Path) else WEB / "src" / f"{module}.ts"
+    bundle = tmp_path / f"{src.stem}.mjs"
+    subprocess.run([str(ESBUILD), str(src), "--bundle", "--format=esm",
                     "--platform=node", "--log-level=error", f"--outfile={bundle}"],
                    cwd=WEB, check=True)
     run = tmp_path / "run.mjs"
@@ -223,31 +225,77 @@ def test_no_rule_set_row_where_no_graph_grew(tmp_path, plan):
     assert not any(k == "Rule set" for k, _ in out)
 
 
+def _served_topology() -> str:
+    """The line main.ts refreshControls runs on load: the Topology row's zone types from the
+    server's /api/controls (P-1-37), as JS."""
+    import server.app as app_mod
+    types = app_mod.list_controls()["topology_zone_types"]
+    return f"m.CONTROL_ZONE_TYPES.topology = {json.dumps(types)};\n"
+
+
+def _rows(tmp_path, plan) -> list:
+    return _run(tmp_path, "panel", _served_topology()
+                + f"console.log(JSON.stringify(m.planRows({json.dumps(plan)}, {{}})));")
+
+
 @pytest.mark.parametrize("zone_type, topology, want", [
     ("dungeon", "linear", "linear"), ("city", "looped", "looped"),
     ("dungeon", "branching", "branching"), ("dungeon", "", "as drawn"),
+    ("outdoor_dungeon", "looped", "looped"), ("outdoor_dungeon", "", "as drawn"),
 ])
 def test_the_readout_names_the_topology(tmp_path, zone_type, topology, want):
     """P-1-34: the readout shows how the rooms join where the layout reads it."""
-    p = {**PLAN, "zone_type": zone_type, "topology": topology}
-    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows({json.dumps(p)}, {{}})));")
+    out = _rows(tmp_path, {**PLAN, "zone_type": zone_type, "topology": topology})
     assert ["Topology", want] in out
 
 
-@pytest.mark.parametrize("zone_type", ["wilderness", "outdoor_dungeon"])
-def test_no_topology_row_where_the_layout_reads_none(tmp_path, zone_type):
-    p = {**PLAN, "zone_type": zone_type, "topology": ""}
+def test_no_topology_row_where_the_layout_reads_none(tmp_path):
+    out = _rows(tmp_path, {**PLAN, "zone_type": "wilderness", "topology": ""})
+    assert not any(k == "Topology" for k, _ in out)
+
+
+def test_the_topology_row_waits_for_the_servers_list(tmp_path):
+    """P-1-37: the page keeps no copy of the list; before /api/controls answers, no row."""
+    p = {**PLAN, "topology": "looped"}
     out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows({json.dumps(p)}, {{}})));")
     assert not any(k == "Topology" for k, _ in out)
 
 
-def test_a_linear_crypt_shows_its_topology(tmp_path):
-    """P-1-34 end to end: the rule planner's plan for "a linear crypt" reaches the readout."""
+def test_main_reads_the_topology_list_from_the_server():
+    src = (WEB / "src" / "main.ts").read_text(encoding="utf-8")
+    assert "CONTROL_ZONE_TYPES.topology = listing.topology_zone_types" in src
+
+
+def test_the_readout_names_districts_as_the_map_does(tmp_path):
+    """P-1-21: the readout's Districts row and the map's District labels are one name, the
+    Purpose in plain words from the server (``/api/controls`` words, ``mapview.district_label``),
+    never the raw schema name."""
+    import server.app as app_mod
+    from generators.mapview import district_label
+    words = app_mod.list_controls()["words"]
+    districts = [{"id": 0, "purpose": "corrupted_sanctum", "relationship": "intrusion"},
+                 {"id": 1, "purpose": "sunken_ruin", "relationship": "intrusion"}]
+    # One bundle of panel.ts and api.ts's setWords, so they share api.ts's word list.
+    entry = tmp_path / "entry.ts"
+    entry.write_text(f'export * from {json.dumps((WEB / "src" / "panel.ts").as_posix())};\n'
+                     f'export {{ setWords }} from {json.dumps((WEB / "src" / "api.ts").as_posix())};\n',
+                     encoding="utf-8")
+    out = _run(tmp_path, entry, f"m.setWords({json.dumps(words)});\n"
+               f"console.log(JSON.stringify(m.planRows({json.dumps(PLAN)}, "
+               f"{json.dumps({'districts': districts})})));")
+    row = dict((k, v) for k, v in out)["Districts"]
+    assert row == ", ".join(district_label(d["id"], d["purpose"]) for d in districts)
+    assert row == "District 1 — corrupted sanctum, District 2 — sunken ruin"
+
+
+@pytest.mark.parametrize("prompt, want", [("a linear crypt", "linear"),
+                                          ("a looping goblin barrow", "looped")])
+def test_a_prompts_topology_shows(tmp_path, prompt, want):
+    """P-1-34 and P-1-38 end to end: the rule planner's plan reaches the readout, under a hill
+    too."""
     from ai.rule_planner import RulePlanner
-    plan = RulePlanner().plan("a linear crypt")
-    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows("
-               f"{json.dumps(plan.to_dict())}, {{}})));")
-    assert ["Topology", "linear"] in out
+    out = _rows(tmp_path, RulePlanner().plan(prompt).to_dict())
+    assert ["Topology", want] in out
 
 
 def test_the_theme_none_says_what_it_builds():

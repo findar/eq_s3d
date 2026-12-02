@@ -1122,6 +1122,7 @@ async function refreshControls(): Promise<void> {
   try {
     const listing = await fetchControls();
     setWords(listing.words);
+    if (listing.topology_zone_types) CONTROL_ZONE_TYPES.topology = listing.topology_zone_types;
     fillList("rule-set", listing.rule_set);
     fillList("dungeon-theme", listing.dungeon_theme);
     fillList("dungeon-race", listing.dungeon_race);

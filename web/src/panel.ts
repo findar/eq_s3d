@@ -48,6 +48,11 @@ export const CONTROL_ZONE_TYPES: Record<string, readonly string[]> = {
   "rooms-seed": ["dungeon", "city", "wilderness", "outdoor_dungeon"],
   // Dungeon only (server: DISTRICT_ZONE_TYPES; elsewhere a districts_ignored note).
   districts: ["dungeon"],
+  // Not a control: the plan readout's Topology row, where the layout reads the plan's
+  // topology. The server's one list (generators/edits.py TOPOLOGY_ZONE_TYPES), set from
+  // /api/controls' topology_zone_types on load (main.ts refreshControls, P-1-37); none
+  // until it answers.
+  topology: [],
 };
 
 export function usesControl(zoneType: string, control: string): boolean {
@@ -139,11 +144,6 @@ export function ruleSetLabel(plan: ZonePlan, sidecar: ZoneSidecar): string {
   return grown ? `${grown} (from theme)` : "from theme";
 }
 
-/** The zone types whose layout reads the plan's topology (step 73): server
- *  generators/edits.py TOPOLOGY_ZONE_TYPES, which ai/rule_planner.py mirrors.
- *  An outdoor dungeon's hill takes none yet. */
-export const TOPOLOGY_ZONE_TYPES: readonly string[] = ["dungeon", "city"];
-
 /** How the plan's rooms join (P-1-34): its topology (prompt words or an edit),
  *  else the engine's graph "as drawn". */
 export function topologyLabel(plan: ZonePlan): string {
@@ -162,8 +162,8 @@ export function planRows(plan: ZonePlan, sidecar: ZoneSidecar): [string, string]
       ? [["Winding", String(p.winding ?? 1)] as [string, string]] : []),
     ...(usesControl(p.zone_type, "hall-length")
       ? [["Hall length", String(p.hall_length ?? 1)] as [string, string]] : []),
-    // How the rooms join (P-1-34), where the layout reads it.
-    ...(TOPOLOGY_ZONE_TYPES.includes(p.zone_type)
+    // How the rooms join (P-1-34), where the layout reads it (the server's list).
+    ...(usesControl(p.zone_type, "topology")
       ? [["Topology", topologyLabel(p)] as [string, string]] : []),
     // The rule set the graph grew by (P-1-25): the description's words choose it too.
     ...(usesControl(p.zone_type, "layout") && p.layout === "graph"

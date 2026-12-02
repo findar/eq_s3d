@@ -96,7 +96,8 @@ export interface ZonePlan {
   // theme's), its wall style ("" for the theme's) and how much stands in its rooms.
   layout?: string;
   rule_set?: string;
-  // How the rooms join (step 73): "" | linear | branching | looped; only an edit sets it.
+  // How the rooms join (step 73): "" | linear | branching | looped; a prompt's words
+  // (the rule planner, step 82) or an edit set it.
   topology?: string;
   walls?: string;
   features?: string;
@@ -271,6 +272,9 @@ export interface ControlsListing {
   elemental_tint?: ControlListing;
   // Step 48 (P-1-23): every name above, and each District relationship, in plain words.
   words?: Record<string, string>;
+  // Step 98 (P-1-37): the zone types whose layout reads the plan's topology, where the
+  // plan readout shows a Topology row (panel.ts CONTROL_ZONE_TYPES.topology).
+  topology_zone_types?: string[];
 }
 
 // A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): how the
