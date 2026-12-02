@@ -85,6 +85,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 107 | [`S-107-deep-scarps`](slices/S-107-deep-scarps/tasks.md) | done 2026-12-02 | 2 | Shallow under a scarp (P-7-67) |
 | 111 | [`S-111-altars-refusal`](slices/S-111-altars-refusal/tasks.md) | done 2026-12-02 | 3 | Shrine altars; pin the refusal (P-7-68, P-7-69) |
 | 114 | [`S-114-raced-drops`](slices/S-114-raced-drops/tasks.md) | in flight | — | Returns and breaches (P-7-43, P-7-44) |
+| 120 | [`S-120-breach-marks`](slices/S-120-breach-marks/tasks.md) | in flight | — | A breach survives; return marks (P-7-7, P-7-70) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
