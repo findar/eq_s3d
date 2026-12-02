@@ -64,15 +64,24 @@ def test_grid_pairs_holds_every_overlapping_pair_once_in_order():
     assert over <= set(got)
 
 
+def _slivers(rng, n):
+    """``n`` thin triangles (|det| from 1e-14 to 1): a corner nudged off the line of
+    the other two, the case a box can bound only by the rounding (step 127)."""
+    a = rng.random((n, 2)) * 90
+    d = rng.random((n, 2)) * 10 - 5
+    off = np.stack([-d[:, 1], d[:, 0]], axis=1) * (10.0 ** rng.uniform(-15, -1, (n, 1)))
+    xy = np.stack([a, a + d, a + d * rng.random((n, 1)) + off], axis=1)
+    return np.concatenate([xy, rng.integers(0, 4, size=(n, 3, 1)) * 3.0], axis=2)
+
+
 def test_tri_buckets_find_what_bary_z_finds():
     rng = np.random.default_rng(11)
-    tris = _tris(rng, 400, lattice=8.0, spread=12)
-    P = np.r_[rng.random((500, 2)) * 96, tris[:50, 0, :2], tris[50:100, :2, :2].mean(axis=1)]
+    tris = np.r_[_tris(rng, 400, lattice=8.0, spread=12), _slivers(rng, 200)]
+    P = np.r_[rng.random((500, 2)) * 96, tris[:50, 0, :2], tris[50:100, :2, :2].mean(axis=1),
+              tris[400:, :2, :2].mean(axis=1), tris[400:, 2, :2]]
     ins, z = T._bary_z(P, tris)
     grid = T._TriBuckets(tris)
     k, t, gins, gz = grid.pairs(P)
     assert {(a, b) for a, b in zip(k[gins].tolist(), t[gins].tolist())} == set(map(tuple, np.argwhere(ins).tolist()))
     assert (gz[gins] == z[k[gins], t[gins]]).all()
-    for i in range(0, len(P), 7):
-        hins, hz = grid.heights(float(P[i, 0]), float(P[i, 1]))
-        assert hz[hins].tolist() == z[i][ins[i]].tolist()
+    assert np.all(np.diff(k) >= 0) and all(np.all(np.diff(t[k == i]) > 0) for i in range(len(P)))

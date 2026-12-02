@@ -55,7 +55,6 @@ Usage::
 
 from __future__ import annotations
 
-import bisect
 import math
 import sys
 from dataclasses import dataclass, field, replace
@@ -3940,31 +3939,64 @@ def _bary_z(P: np.ndarray, T: np.ndarray):
 
 
 class _TriBuckets:
-    """An XY grid over triangles ``T`` (M, 3, 3) for one-point lookups: ``heights(x, y)``
-    looks at, in ascending order, every triangle ``_bary_z`` could find holding (x, y).
+    """An XY grid over triangles ``T`` (M, 3, 3) for point lookups: ``pairs(P)`` looks at,
+    for each point, in ascending order, every triangle ``_bary_z`` could find holding it.
 
     A triangle goes in each cell its XY box touches, the box grown by more than
-    ``_bary_z``'s tolerance can reach (1e-7 of a barycentric coordinate is under
-    1e-6 of the triangle's size). A near-degenerate triangle (|det| < 1), whose
-    rounding no box bounds, is in every lookup."""
+    ``_bary_z``'s tolerance and rounding can reach (:meth:`_reach`). A triangle whose
+    rounding no box bounds (badly conditioned) is in every lookup; one ``_bary_z``
+    never finds a point in (|det| <= 1e-12) is in none.
 
-    def __init__(self, T: np.ndarray, cell: float = 16.0):
+    The cells are one flat list of triangles, a run per cell in (x, y) cell order, with
+    the every-lookup ones alone as the last run (a point in no cell): a lookup finds
+    every point's run at once (step 127) instead of a dict read per point."""
+
+    TOL = 1e-7          # ``_bary_z``'s inside tolerance on a barycentric coordinate
+
+    @staticmethod
+    def _reach(size, det, a1, b1, a2, b2):
+        """How far outside its plan box a point can be that ``_bary_z`` finds inside the
+        triangle (step 127), or ``inf`` when rounding can't be bounded.
+
+        ``_bary_z`` works the barycentrics of the triangle its rounded terms describe,
+        each off by at most ``g`` times the largest one: ``rho`` from ``det`` (two
+        products' rounding over ``|det|``) and the rest from each numerator (``8 u
+        W^2 / |det|`` per unit of the largest, the point at most ``2 W`` per unit off).
+        A point found inside then has no exact barycentric under ``-nu``, ``nu <= (1.01
+        tol + 3u + g) / (1 - 2g)``, so it lies within ``2 nu W`` of the box (W the
+        box's larger side). Only ``g <= 1e-4`` is bounded: below that ``nu`` is about
+        ``tol`` for every triangle of any real size, and the 0.01 u ``__init__`` adds
+        holds the rounding of the point's and the corners' own coordinates."""
+        u = 2.0 ** -53
+        adet = np.abs(det)
+        rho = 1.01 * u * ((np.abs(a1 * b2) + np.abs(b1 * a2)) / adet + 1.0)
+        g = 2.2 * (rho + 4 * u + 8 * u * size * size / adet)
+        nu = (1.01 * _TriBuckets.TOL + 3 * u + g) / (1 - 2 * np.minimum(g, 0.25))
+        return np.where(g <= 1e-4, 2 * nu * size, np.inf)
+
+    def __init__(self, T: np.ndarray, cell: float = 4.0):
         self.cell = cell
-        self.cells: Dict[Tuple[int, int], tuple] = {}
         self.always = np.zeros(0, np.int64)
+        self.n_cells = 0
         if not len(T):
             return
         lo = T[:, :, :2].min(axis=1)
         hi = T[:, :, :2].max(axis=1)
-        slack = 0.01 + 1e-6 * (hi - lo).max(axis=1, keepdims=True)
-        c_lo = np.floor((lo - slack) / cell).astype(np.int64)
-        c_hi = np.floor((hi + slack) / cell).astype(np.int64)
         ax, ay, bx, by = T[:, 0, 0], T[:, 0, 1], T[:, 1, 0], T[:, 1, 1]
         cx, cy = T[:, 2, 0], T[:, 2, 1]
         det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
-        self.always = np.nonzero(np.abs(det) < 1.0)[0]
+        ok = np.abs(det) > 1e-12
+        size = (hi - lo).max(axis=1)
+        reach = self._reach(size, np.where(ok, det, 1.0), by - cy, cx - bx, cy - ay, ax - cx)
+        bounded = ok & np.isfinite(reach)
+        self.always = np.nonzero(ok & ~bounded)[0]
+        # The box grown by 1e-6 of its size (step 127's reach is under that for any
+        # triangle of a real zone), or by the reach where that is larger.
+        slack = (0.01 + np.maximum(1e-6 * size, 1.01 * np.where(bounded, reach, 0.0)))[:, None]
+        c_lo = np.floor((lo - slack) / cell).astype(np.int64)
+        c_hi = np.floor((hi + slack) / cell).astype(np.int64)
         ny = c_hi[:, 1] - c_lo[:, 1] + 1
-        cnt = (c_hi[:, 0] - c_lo[:, 0] + 1) * ny
+        cnt = np.where(bounded, (c_hi[:, 0] - c_lo[:, 0] + 1) * ny, 0)
         box = np.repeat(np.arange(len(T)), cnt)
         k = np.arange(len(box)) - np.repeat(np.cumsum(cnt) - cnt, cnt)
         gx = c_lo[box, 0] + k // ny[box]
@@ -3975,28 +4007,46 @@ class _TriBuckets:
         ends = np.r_[starts[1:], len(box)]
         # ``_bary_z``'s per-triangle terms, worked out once: per call only the
         # point's own terms are left (each value is the one ``_bary_z`` computes).
-        ok = np.abs(det) > 1e-12
         self.coef = np.stack([by - cy, cx - bx, cy - ay, ax - cx, cx, cy,
                               np.where(ok, det, 1.0), T[:, 0, 2], T[:, 1, 2], T[:, 2, 2]])
         self.ok = ok
-        for s0, s1 in zip(starts.tolist(), ends.tolist()):
-            here = box[s0:s1]
-            if len(self.always):
-                here = np.union1d(here, self.always)
-            self.cells[(int(gx[s0]), int(gy[s0]))] = (here, self.coef[:, here], ok[here])
-        self.none = (self.always, self.coef[:, self.always], ok[self.always])
+        if not len(box):
+            starts = ends = np.zeros(0, np.int64)
+        if len(self.always) and len(starts):
+            runs = [np.union1d(box[s0:s1], self.always)
+                    for s0, s1 in zip(starts.tolist(), ends.tolist())]
+            size = np.array([len(r) for r in runs], np.int64)
+        else:
+            runs, size = [box], ends - starts
+        self.n_cells = len(starts)
+        self.flat = np.concatenate(runs + [self.always]).astype(np.int64)
+        self.size = np.r_[size, len(self.always)].astype(np.int64)
+        self.start = np.cumsum(self.size) - self.size
+        # Each cell as one sortable int (cells in (x, y) order, so ascending).
+        cgx, cgy = gx[starts], gy[starts]
+        self.gx0, self.gy0 = (int(cgx.min()), int(cgy.min())) if len(starts) else (0, 0)
+        self.w = int(cgy.max()) - self.gy0 + 1 if len(starts) else 1
+        self.codes = (cgx - self.gx0) * self.w + (cgy - self.gy0)
 
     def pairs(self, P: np.ndarray):
         """``_bary_z`` of points ``P`` (N, 2) against their cells' triangles, as pairs:
         (point, triangle, inside, z), each (K,), by point then triangle. A pair left
         out is one ``_bary_z`` finds outside."""
-        if not self.cells or not len(P):
+        if not len(P) or not (self.n_cells or len(self.always)):
             e = np.zeros(0, np.int64)
             return e, e, np.zeros(0, bool), np.zeros(0)
-        lists = [self.cells.get((math.floor(x / self.cell), math.floor(y / self.cell)),
-                                self.none)[0] for x, y in P[:, :2].tolist()]
-        k = np.repeat(np.arange(len(P)), [len(t) for t in lists])
-        t = np.concatenate(lists).astype(np.int64)
+        cid = np.zeros(len(P), np.int64)          # the every-lookup run alone
+        if self.n_cells:
+            # The cell ``floor(x / cell)`` of each point, then its run.
+            gx = np.floor(P[:, 0] / self.cell).astype(np.int64) - self.gx0
+            gy = np.floor(P[:, 1] / self.cell).astype(np.int64) - self.gy0
+            code = gx * self.w + gy
+            pos = np.minimum(np.searchsorted(self.codes, code), self.n_cells - 1)
+            found = (gx >= 0) & (gy >= 0) & (gy < self.w) & (self.codes[pos] == code)
+            cid = np.where(found, pos, self.n_cells)
+        n = self.size[cid]
+        k = np.repeat(np.arange(len(P)), n)
+        t = self.flat[np.arange(len(k)) - np.repeat(np.cumsum(n) - n - self.start[cid], n)]
         a1, b1, a2, b2, cx, cy, det, az, bz, cz = self.coef[:, t]
         dx = P[k, 0] - cx
         dy = P[k, 1] - cy
@@ -4006,23 +4056,6 @@ class _TriBuckets:
         tol = 1e-7
         inside = self.ok[t] & (l1 >= -tol) & (l2 >= -tol) & (l3 >= -tol)
         return k, t, inside, l1 * az + l2 * bz + l3 * cz
-
-    def heights(self, x: float, y: float):
-        """``_bary_z`` of the point against the triangles of its cell: (inside, z),
-        each (k,), the triangles in ascending order."""
-        if not self.cells:
-            return np.zeros(0, bool), np.zeros(0)
-        _idx, c, ok = self.cells.get((math.floor(x / self.cell), math.floor(y / self.cell)),
-                                     self.none)
-        a1, b1, a2, b2, cx, cy, det, az, bz, cz = c
-        dx = x - cx
-        dy = y - cy
-        l1 = (a1 * dx + b1 * dy) / det
-        l2 = (a2 * dx + b2 * dy) / det
-        l3 = 1.0 - l1 - l2
-        tol = 1e-7
-        inside = ok & (l1 >= -tol) & (l2 >= -tol) & (l3 >= -tol)
-        return inside, l1 * az + l2 * bz + l3 * cz
 
 
 def check_connector(surf: WalkSurface, cor: CorridorSpec,
@@ -4135,13 +4168,15 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     margin = hw + agent.adjacency_eps + 1.0
     pmin = pts_a.min(axis=0) - margin
     pmax = pts_a.max(axis=0) + margin
-    tris_all = surf.verts[surf.faces] if len(surf.faces) else np.zeros((0, 3, 3))
-    if len(tris_all):
-        tmin = tris_all[:, :, :2].min(axis=1)
-        tmax = tris_all[:, :, :2].max(axis=1)
-        near = ((tmax[:, 0] >= pmin[0]) & (tmin[:, 0] <= pmax[0]) &
-                (tmax[:, 1] >= pmin[1]) & (tmin[:, 1] <= pmax[1]))
-        near &= _solid(surf)
+    if len(surf.faces):
+        # A face's box misses the path's box when all three corners lie past one of
+        # its sides (step 127: one flag per vertex, not every face's corners and box).
+        V = surf.verts
+        u8 = np.uint8
+        side = ((V[:, 0] < pmin[0]).astype(u8) | ((V[:, 0] > pmax[0]).astype(u8) << 1)
+                | ((V[:, 1] < pmin[1]).astype(u8) << 2) | ((V[:, 1] > pmax[1]).astype(u8) << 3))
+        c = side[surf.faces]
+        near = ((c[:, 0] & c[:, 1] & c[:, 2]) == 0) & _solid(surf)
     else:
         near = np.zeros(0, bool)
     nz = surf.normals[:, 2] if len(surf.faces) else np.zeros(0)
@@ -4151,49 +4186,38 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     floor_m = near & up & (nz > 1e-9)
     steep_m = near & ~up & (nz > 1e-6)
     ceil_m = near & (nz < -1e-6)
-    T_floor = tris_all[floor_m]
-    T_steep = tris_all[steep_m]
-    T_ceil = tris_all[ceil_m]
+
+    def tris(m: np.ndarray) -> np.ndarray:
+        return surf.verts[surf.faces[m]] if len(surf.faces) else np.zeros((0, 3, 3))
+
+    T_floor = tris(floor_m)
+    T_steep = tris(steep_m)
+    T_ceil = tris(ceil_m)
 
     floor_grid = _TriBuckets(T_floor)
-    cum_l, seg_l = cum.tolist(), seg.tolist()
-    pts_l = pts_a.tolist()
 
-    def xy_at(s: float) -> Tuple[float, float]:
-        """``point_at`` for one position, in Python floats (the same operations)."""
-        i = min(max(bisect.bisect_right(cum_l, s) - 1, 0), len(seg_l) - 1)
-        t = (s - cum_l[i]) / seg_l[i] if seg_l[i] > 1e-12 else 0.0
-        (ax_, ay_), (bx_, by_) = pts_l[i][:2], pts_l[i + 1][:2]
-        return ax_ + (bx_ - ax_) * t, ay_ + (by_ - ay_) * t
-
-    def floors_at(s: float) -> np.ndarray:
-        """Floor heights in the band at arc position ``s``."""
-        if not len(T_floor):
-            return np.zeros(0)
-        # Only the floors whose box holds the point can hold it: ``_bary_z`` on
-        # those alone, in the same order with the same arithmetic per face.
-        ins, z = floor_grid.heights(*xy_at(s))
-        ze = float(expected_z(s))
-        m = ins & (np.abs(z - ze) <= band)
-        return z[m]
-
-    def continues(s: float, s_ref: float, z_ref: float) -> bool:
-        """Is the floor at ``s`` a continuous surface from (s_ref, z_ref)?"""
-        c = floors_at(s)
-        return bool(len(c)) and bool(
-            np.any(np.abs(c - z_ref) <= slope_rate * abs(s - s_ref) + 1e-3))
-
-    def edge(s_in: float, s_out: float, z_ref: float) -> float:
-        """Bisect the edge of the surface holding (s_in, z_ref): ``s_in`` is on
-        it, ``s_out`` is not. Returns the last position still on it."""
-        lo, hi = s_in, s_out
+    def edges(asks: List[Tuple[float, float, float]]) -> List[float]:
+        """Bisect the edge of the surface holding (s_in, z_ref) for each ask
+        (s_in, s_out, z_ref): ``s_in`` is on it, ``s_out`` is not. Returns the last
+        position still on it, per ask. Every ask's 40 halvings run side by side
+        (step 127); each judges its midpoint ``m`` as the walk did one point at a
+        time, by the same arithmetic: a floor in the band at ``m`` within the slope's
+        reach of ``z_ref``, ``|z - z_ref| <= slope_rate * |m - s_in| + 1e-3``."""
+        if not asks:
+            return []
+        s_in, hi, z_ref = (np.array(c, dtype=np.float64) for c in zip(*asks))
+        lo = s_in.copy()
         for _ in range(40):
             m = (lo + hi) / 2
-            if continues(m, s_in, z_ref):
-                lo = m
-            else:
-                hi = m
-        return lo
+            on = np.zeros(len(m), bool)
+            if len(T_floor):
+                k, _t, ins, z = floor_grid.pairs(point_at(m))
+                ok = ins & (np.abs(z - expected_z(m)[k]) <= band)
+                ok &= np.abs(z - z_ref[k]) <= slope_rate * np.abs(m - s_in)[k] + 1e-3
+                on[k[ok]] = True
+            lo = np.where(on, m, lo)
+            hi = np.where(on, hi, m)
+        return lo.tolist()
 
     # ---- sample the floor along the path -----------------------------------
     ds = PROFILE_STEP
@@ -4213,46 +4237,76 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     k, _t, ins, z = floor_grid.pairs(P_all)
     m = ins & (np.abs(z - zexp[k]) <= band)
     k, z = k[m], z[m]
-    cut = np.searchsorted(k, np.arange(len(S) + 1))
-    cand: List[np.ndarray] = [z[cut[i]:cut[i + 1]] for i in range(len(S))]
+    cut = np.searchsorted(k, np.arange(len(S) + 1)).tolist()
+    cand_z = z.tolist()
     steep_at = np.zeros(len(S), bool)
     if len(T_steep):
         k, _t, ins, z = _TriBuckets(T_steep).pairs(P_all)
         steep_at[k[ins & (np.abs(z - zexp[k]) <= band + agent.player_height)]] = True
+    steep_l = steep_at.tolist()
+    S_l, zexp_l = S.tolist(), zexp.tolist()
 
-    floor_z = np.full(len(S), np.nan)
-    risers: List[Tuple[float, float, float]] = []  # (pos, signed rise, floor before)
-    breaks: List[Tuple[str, float, float, str]] = []  # (what, s0, s1, detail)
+    # The walk: the floor it stands on at each sample (nearest the last one), and
+    # what it met in order. An edge's position is asked for here and bisected
+    # after the walk, all at once (``edges``): the walk itself never reads one.
+    floor_z = [math.nan] * len(S)
+    asks: List[Tuple[float, float, float]] = []
+    met: List[tuple] = []
+
+    def ask(s_in: float, s_out: float, z_ref: float) -> int:
+        asks.append((s_in, s_out, z_ref))
+        return len(asks) - 1
+
     prev_k: Optional[int] = None                # last sample with floor
     hole_k: Optional[int] = None                # first sample of current hole
     steep_in_hole = False
     for k in range(len(S)):
-        c = cand[k]
-        if len(c):
-            ref = floor_z[prev_k] if prev_k is not None else float(zexp[k])
-            z = float(c[int(np.argmin(np.abs(c - ref)))])
-        else:
-            z = None
-        if z is None:
+        c0, c1 = cut[k], cut[k + 1]
+        if c0 == c1:
             if hole_k is None:
                 hole_k = k
                 steep_in_hole = False
-            steep_in_hole = steep_in_hole or bool(steep_at[k])
+            steep_in_hole = steep_in_hole or steep_l[k]
             continue
+        if c1 - c0 == 1:
+            z = cand_z[c0]
+        else:
+            # The first of the nearest (``np.argmin``'s pick), in float64 either way.
+            ref = floor_z[prev_k] if prev_k is not None else zexp_l[k]
+            c = cand_z[c0:c1]
+            z = min(c, key=lambda v: abs(v - ref))
         floor_z[k] = z
         if prev_k is None:
             if hole_k is not None:       # no floor where the walk starts
-                right = S[k] if k == 0 else edge(S[k], S[hole_k], z)
-                breaks.append(("hole", 0.0, right,
-                               f"{right:.1f}u without floor"))
+                met.append(("start", ask(S_l[k], S_l[hole_k], z)))
         elif hole_k is not None:
-            zl = float(floor_z[prev_k])
-            left = edge(S[prev_k], S[hole_k], zl)
-            right = edge(S[k], S[k - 1], z)
-            gap = right - left
+            zl = floor_z[prev_k]
+            met.append(("hole", ask(S_l[prev_k], S_l[hole_k], zl), ask(S_l[k], S_l[k - 1], z),
+                        z - zl, zl, steep_in_hole))
+        else:
+            zl = floor_z[prev_k]
             dz = z - zl
+            if abs(dz) > jump_thr and abs(dz) >= RISER_MIN:
+                met.append(("riser", ask(S_l[prev_k], S_l[k], zl), dz, zl))
+        prev_k = k
+        hole_k = None
+    if hole_k is not None:                       # no floor where the walk ends
+        met.append(("end", None if prev_k is None
+                    else ask(S_l[prev_k], S_l[hole_k], floor_z[prev_k])))
+
+    at = edges(asks)
+    risers: List[Tuple[float, float, float]] = []  # (pos, signed rise, floor before)
+    breaks: List[Tuple[str, float, float, str]] = []  # (what, s0, s1, detail)
+    for e in met:
+        if e[0] == "start":
+            right = at[e[1]]
+            breaks.append(("hole", 0.0, right, f"{right:.1f}u without floor"))
+        elif e[0] == "hole":
+            _, li, ri, dz, zl, steep = e
+            left, right = at[li], at[ri]
+            gap = right - left
             if gap > agent.adjacency_eps:
-                what = "steep" if steep_in_hole else "hole"
+                what = "steep" if steep else "hole"
                 breaks.append((what, left, right,
                                f"{gap:.1f}u without floor"
                                if what == "hole" else
@@ -4260,24 +4314,16 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
                                f"{agent.walkable_slope_deg:.0f}deg cap"))
             elif abs(dz) >= RISER_MIN:
                 risers.append(((left + right) / 2, dz, zl))
+        elif e[0] == "riser":
+            _, pi, dz, zl = e
+            risers.append((at[pi], dz, zl))
         else:
-            zl = float(floor_z[prev_k])
-            dz = z - zl
-            if abs(dz) > jump_thr:
-                pos = edge(S[prev_k], S[k], zl)
-                if abs(dz) >= RISER_MIN:
-                    risers.append((pos, dz, zl))
-        prev_k = k
-        hole_k = None
-    if hole_k is not None:                       # no floor where the walk ends
-        left = 0.0 if prev_k is None else edge(S[prev_k], S[hole_k],
-                                               float(floor_z[prev_k]))
-        breaks.append(("hole", left, total, f"{total - left:.1f}u without floor"))
+            left = 0.0 if e[1] is None else at[e[1]]
+            breaks.append(("hole", left, total, f"{total - left:.1f}u without floor"))
 
     # ---- headroom along the corridor (not inside the rooms) ----------------
     min_head = math.inf
-    head_pts = [(float(S[k]), float(floor_z[k])) for k in range(len(S))
-                if not np.isnan(floor_z[k])]
+    head_pts = [(s, z) for s, z in zip(S_l, floor_z) if not math.isnan(z)]
     for pos, dz, zl in risers:   # both sides of each riser: a tread's ends
         head_pts.append((pos - 1e-6, zl))
         head_pts.append((pos + 1e-6, zl + dz))
