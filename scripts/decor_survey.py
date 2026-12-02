@@ -881,7 +881,8 @@ def observed_entry(per_zone: dict, types: dict) -> dict:
         "scale": [round(float(min(scales)), 2), round(float(np.median(scales)), 2),
                   round(float(max(scales)), 2)],
         "mount": {m: round(mounts[m] / n, 2) for m in MOUNTS + ("unknown",) if mounts[m]},
-        "near": [k for k, _ in near.most_common(3)],
+        # Ties by name: a set's order changes with each process's string hashes.
+        "near": [k for k, _ in sorted(near.items(), key=lambda kv: (-kv[1], kv[0]))[:3]],
         "zones": zones,
     }
 
