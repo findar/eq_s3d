@@ -176,6 +176,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-30](docs/pillars/P-2-traversable/OPEN.md#p-2-30) | A tall stair is labelled on one layer only | open | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
 | [P-2-32](docs/pillars/P-2-traversable/OPEN.md#p-2-32) | The dais check probes under the plinth | open | [step 97 archive](docs/pillars/P-2-traversable/slices/S-97-gate-readings/archive.md#follow-ups) |
 | [P-2-33](docs/pillars/P-2-traversable/OPEN.md#p-2-33) | A three-layer stair seen only in a unit test | open | [step 102 archive](docs/pillars/P-2-traversable/slices/S-102-stair-labels/archive.md#follow-ups) |
+| [P-2-34](docs/pillars/P-2-traversable/OPEN.md#p-2-34) | A water column should be a waterfall pillar, not a flooded room | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
+| [P-2-35](docs/pillars/P-2-traversable/OPEN.md#p-2-35) | Stair landings don't follow real-world flight lengths | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
+| [P-2-36](docs/pillars/P-2-traversable/OPEN.md#p-2-36) | A spiral stair's ceiling is stepped like its floor | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
 
 ### P-3 Usable in RoF2 and EQEmu
 
