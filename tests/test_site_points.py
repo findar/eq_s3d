@@ -254,16 +254,16 @@ def test_outdoor_dungeons_fit_farmsteads_as_often_as_a_wilderness_their_size():
 def test_seed_29_keeps_a_farmstead_point_off_the_approach():
     """Step 72 task 2 (S-72-Req-2, P-7-54): outdoor-dungeon seed 29's one farmstead point
     stood on the approach, under the Apron's Kept_Clear once the rooms attach. A farmstead
-    start within ``APPROACH_CLEAR`` of the approach's line (the hill's centre straight out
-    toward the Spawn) is now followed by one more off it, so a usable point still fits a
+    start where an Apron can lie (``approach_band``, since step 94) is now followed by one
+    more off it, so a usable point still fits a
     farmstead after the Kept_Clear. Its first point stays where it was (the corpus's point
     under a Kept_Clear, ``test_site_placement.POINT_WORLDS``)."""
     assert _farm_fit_seeds("outdoor_dungeon", [29])[0] == 1
 
 
-def _apron_reach(race, rooms, seed):
-    """The outdoor dungeon's Apron Kept_Clear's reach from the points' approach line (the
-    hill's centre straight out toward the Spawn), and ``approach_clear`` for its host."""
+def _apron_in_band(race, rooms, seed):
+    """The outdoor dungeon's Apron Kept_Clear capsule and the points' ``approach_band`` for
+    its World."""
     import generators.outdoor_dungeon as od
     from generators import stages
 
@@ -271,36 +271,65 @@ def _apron_reach(race, rooms, seed):
     world = getattr(spec, od.AREA_ATTR)
     hill = next(s for s in world.sockets if s.kind == "hillside")
     e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
-    x0, y0, x1, y1, r = stages.entrance_keep_clear(world, hill, e, spec)[1]
-    foot = hill.ground["footprint"]
-    cx = sum(float(p[0]) for p in foot) / len(foot)
-    cy = sum(float(p[1]) for p in foot) / len(foot)
-    sx, sy = world.spawn[:2]
-    along_x = abs(sx - cx) >= abs(sy - cy)
-    ex, ey = (sx - cx, 0.0) if along_x else (0.0, sy - cy)
-    ll = ex * ex + ey * ey
-
-    def dist(x, y):
-        u = min(max(((x - cx) * ex + (y - cy) * ey) / ll, 0.0), 1.0)
-        return math.hypot(x - cx - u * ex, y - cy - u * ey)
-
-    return max(dist(x0, y0), dist(x1, y1)) + r, pts.approach_clear(foot, along_x)
+    apron = stages.entrance_keep_clear(world, hill, e, spec)[1]
+    band = pts.approach_band(hill.ground["footprint"], world.spawn[:2], world.terrain.res)
+    return apron, band
 
 
 @pytest.mark.parametrize("race,rooms,seed", [
-    ("", 5, 3), ("", 5, 11), ("", 30, 8), ("froglok", 30, 8), ("sarnak", 30, 8),
+    ("", 5, 3), ("", 5, 11), ("", 5, 18), ("", 30, 8), ("froglok", 30, 8), ("sarnak", 30, 8),
     ("troll", 5, 3), ("giant", 5, 16), pytest.param("giant", 30, 33, marks=pytest.mark.slow),
     ("dragon", 30, 28)])
 def test_every_races_apron_stays_inside_the_cleared_approach(race, rooms, seed):
-    """Step 86 task 1 (S-86-Req-1, P-7-60): ``APPROACH_CLEAR`` (208 u) was sized from the
-    default host's Apron, but the default host's reached 228 u (seeds 3 and 11), and the
-    Entrance lies as far across the hill's centre line as the rooms spread, so a bigger host's
-    reached further (human 30 seed 8: 378 u; giant 30 seed 33: 1068 u). ``APPROACH_CLEAR`` is
-    228 u and ``approach_clear`` grows it with the host's footprint across the approach. These
-    are each race's widest Aprons over seeds 1-39 at 5, 8, 12 and 30 rooms and the ones nearest
-    their clear (goblin, kobold, lizardman, gnoll and ogre share a host and a Mouth with one
-    here); the default host's clear is ``APPROACH_CLEAR`` exactly."""
-    reach, clear = _apron_reach(race, rooms, seed)
-    assert reach <= clear, (reach, clear)
-    if (race, rooms) == ("", 5):
-        assert clear == pts.APPROACH_CLEAR
+    """Step 86 task 1 (S-86-Req-1, P-7-60), and step 94 task 2 (S-94-Req-2, P-7-63, P-7-64):
+    the Apron's Kept_Clear lies inside the approach band, which is read off the Apron's own
+    measure (``approach_band``: its line on the footprint, its Tunnel within the planner's
+    bar, ``APRON_REACH + 1`` rows past the portal, the widest Mouth the host's races draw),
+    not off seeds: step 86's 228 u was the widest of seeds 1-39. Both ends of the capsule are
+    inside the band's region and its radius is within the band's. These are each race's
+    widest Aprons across the approach over seeds 1-39 at 5, 8, 12 and 30 rooms (human 30 seed
+    8: 378 u; giant 30 seed 33: 1068 u), the default host's (seeds 3 and 11, 228 u) and the
+    Apron that ends nearest the band's end (seed 18: its portal 140 u past the hill's foot)."""
+    (x0, y0, x1, y1, r), band = _apron_in_band(race, rooms, seed)
+    assert band.distance(x0, y0) == 0.0 and band.distance(x1, y1) == 0.0, (band, x0, y0, x1, y1)
+    assert r <= band.radius, (r, band.radius)
+
+
+def test_a_start_past_where_an_apron_can_end_stays_on_the_approach():
+    """Step 94 task 2 (S-94-Req-2, P-7-63): the band ended at the Spawn, past where any Apron
+    can end, so a start out on the approach beyond the Apron's reach was followed by another
+    off it. The band now ends where an Apron can: on the approach's line, a disc whose edge
+    stands past the band's end keeps clear of every Apron, and one reaching back over it
+    doesn't."""
+    hill = [(400.0 * math.cos(2 * math.pi * k / 64), 400.0 * math.sin(2 * math.pi * k / 64))
+            for k in range(64)]
+    spawn, res, outer = (0.0, 1250.0), 40.0, 100.0
+    band = pts.approach_band(hill, spawn, res)
+    end = band.end(0.0)
+    lane = pts._off_approach(hill, spawn, outer, res)
+    past = end + band.radius + outer
+    assert past < spawn[1] + 228.0 + outer      # inside step 86's band, round the Spawn
+    assert lane(0.0, past + 1.0)
+    assert not lane(0.0, past - 1.0)
+    # Across the line the band's edge is where a Tunnel can leave a room.
+    assert lane(band.c_hi + band.radius + outer + 1.0, 0.0)
+    assert not lane(band.c_hi + band.radius + outer - 1.0, 0.0)
+
+
+def test_giant_8_seed_3s_first_start_past_the_aprons_end_stays():
+    """Step 94 task 2 (P-7-63) on a World: giant 8 seed 3's first start (site0, a farmstead
+    start) stands out on the approach 98 u short of the Spawn, inside step 86's band, which
+    ran to the Spawn, but 700 u past where any Apron can end at its offset. It no longer
+    calls for another start off the approach."""
+    import generators.outdoor_dungeon as od
+
+    request, zone = od.host_for(8, "giant")
+    world = world_for("outdoor_dungeon", 3, landform=request, zone_size=zone)
+    hill = _hill(world)
+    band = pts.approach_band(hill, world.spawn[:2], world.terrain.res)
+    site0 = world.socket("site0")
+    a, c = band.frame(site0.x, site0.y)
+    assert band.c_lo <= c <= band.c_hi and a > band.end(c)
+    farm = RULES.kinds["farmstead"].ground
+    assert pts._off_approach(hill, world.spawn[:2], farm.radius + farm.margin,
+                             world.terrain.res)(site0.x, site0.y)
