@@ -216,6 +216,17 @@ debris = 0.8
 furniture = 0.3
 container = 0.5
 
+# A chamber's laid table (table, 1-3 chairs, a candle) and crate stack were a built dungeon's
+# furniture and crates: at the recipe's own counts the Normal sweep (test_decor_bands, seeds 0-40)
+# stood at 16% furniture and 12% containers over all its Props, so both medians sat on their
+# band's top (.09-.15, .03-.11; finding 1: 14%, 8%) and any re-draw took them out (step 106:
+# furniture .167). Fewer of both (blended with the default: 0.3 and 0.8), a little more lying
+# about (1.2). The sweep's medians then: furniture .111, containers .100, debris .29, light .44.
+[weights.kinds.chamber]
+furniture = 0.09
+container = 0.64
+debris = 1.44
+
 [weights.types.prison_cell]
 light = 0.4
 bare = 0.4
