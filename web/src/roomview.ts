@@ -26,7 +26,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { typingTarget } from "./controls";
 import {
-  fetchRoomDecor, districtLabel, wordsFor,
+  fetchRoomDecor, districtLabel, warmRoomView, wordsFor,
   type RoomDecorParams, type RoomDecorReport, type ZoneSidecar,
 } from "./api";
 
@@ -340,6 +340,8 @@ export class RoomView {
     const entries = build ? roomEntries(build.sidecar) : [];
     section.hidden = !(build?.sidecar.decor && entries.length);
     if (section.hidden) return;
+    // Its rooms can open: warm its room view now, not at the first open (S-100-Req-1).
+    warmRoomView(build!.zone, build!.version);
     for (const r of entries) {
       const b = el("button", "rv-room", r.label);
       const district = this.districtRow(r.id)[0]?.[1];

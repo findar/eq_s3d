@@ -1750,12 +1750,71 @@ def _room_view_start() -> None:
         newest = _newest_room_build()
         if newest is None:
             return
-        zone, version, build_dir = newest
-        build = _room_build(zone, version, build_dir)
-        preload(eq_path, build)
-        _room_warm((zone, version), build).join()
+        _warm_build(*newest, eq_path)
     except Exception:  # noqa: BLE001 - a warm never fails the Server
         logger.exception("warming the room view at start failed")
+
+
+def _warm_build(zone: str, version: str, build_dir: Path, eq_path: Path) -> None:
+    """One build's room view warm: its inputs, every model it kept and its floor (joined)."""
+    from generators.decor.room_view import preload
+    build = _room_build(zone, version, build_dir)
+    preload(eq_path, build)
+    _room_warm((zone, version), build).join()
+
+
+#: The warm a shown build starts (S-100-Req-1), by (zone, version): its thread, while it runs.
+_SHOWN_WARM: dict[tuple[str, str], threading.Thread] = {}
+
+
+def _shown_warm(zone: str, version: str, build_dir: Path, eq_path: Path) -> None:
+    try:
+        _warm_build(zone, version, build_dir, eq_path)
+    except Exception:  # noqa: BLE001 - a warm never fails the Server
+        logger.exception("warming the room view of %s/%s failed", zone, version)
+
+
+class RoomWarmRequest(BaseModel):
+    """A build the page shows, whose room view to warm."""
+    model_config = ConfigDict(extra="ignore")
+
+    zone: StrictStr
+    version: StrictInt | StrictStr = 1
+
+
+@app.post("/api/room_warm", status_code=202)
+def room_warm(req: RoomWarmRequest):
+    """Warm the room view of a build the page shows (S-100-Req-1): its inputs, the models it
+    kept and its floor, in the background, so its first open and a reroll sent at once don't
+    make them. The answer comes at once; ``warming`` is False when there's nothing to warm (no
+    install, or a build with no RoomContexts). A build already warm, or warming, starts
+    nothing new. The ids are checked as ``/api/room_decor`` checks them (400, unknown 404)."""
+    from core.paths import OutsideOutputError
+    zone = req.zone
+    version = f"v{req.version}" if isinstance(req.version, int) else req.version
+    if not re.fullmatch(r"v[0-9]{1,6}", version) or not all(_safe_segment(s) for s in (zone, version)):
+        raise HTTPException(400, "zone and version must each be one safe name (a version: 1, or \"v1\")")
+    try:
+        build_dir = OutputRoot(OUTPUT_DIR).path(zone, version)
+    except OutsideOutputError:
+        raise HTTPException(400, "zone and version must name a build inside the output folder")
+    if not build_dir.is_dir():
+        raise HTTPException(404, f"no build {zone}/{version}")
+    from generators.decor.room_view import _file
+    eq_path = _room_eq_path()
+    if eq_path is None or not _file(build_dir, zone, ".rooms.json").is_file():
+        return {"zone": zone, "version": version, "warming": False}
+    key = (zone, version)
+    with _ROOM_WARM_LOCK:
+        running = _SHOWN_WARM.get(key)
+        if running is None or not running.is_alive():
+            for k in [k for k, t in _SHOWN_WARM.items() if not t.is_alive()]:
+                _SHOWN_WARM.pop(k)
+            running = _SHOWN_WARM[key] = threading.Thread(
+                target=_shown_warm, args=(zone, version, build_dir, eq_path), daemon=True,
+                name=f"room-shown-{zone}-{version}")
+            running.start()
+    return {"zone": zone, "version": version, "warming": True}
 
 
 #: Each kept build's floor warm (S-69-Req-2), by (zone, version): (the ``room_view.Build`` it

@@ -526,6 +526,17 @@ export interface RoomDecorReport {
   took_ms: number;
 }
 
+// POST /api/room_warm (S-100-Req-1): the shown build's room view made warm in
+// the background (its inputs, models and floor), so its first open and a reroll
+// sent at once don't wait for them. Fire and forget: a failure only costs speed.
+export function warmRoomView(zone: string, version: number | string): void {
+  fetch("/api/room_warm", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ zone, version }),
+  }).catch(() => { /* the open makes them itself */ });
+}
+
 export async function fetchRoomDecor(params: RoomDecorParams): Promise<RoomDecorReport> {
   const res = await fetch("/api/room_decor", {
     method: "POST",
