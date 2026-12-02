@@ -1,0 +1,16 @@
+# 1 — Cheaper trees
+
+Index entry: [`tasks.md`](../tasks.md) task 1.
+
+## Goal
+[S-96-Req-1](../requirements.md#s-96-req-1). Profile a dense huge build with Sites; vectorise the grove-centre spacing and the tree Footprint checks, and cut what the GLB tree node repeats, with the same placements and verdicts.
+
+## Done when
+- [ ] Tree placements and gate verdicts identical over seeds 1-20 (count); `test_dense_trees_add_at_most_3s_at_huge_with_sites` passes ten times beside a quick tier (say how); the added CPU time before and after in the commit.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+- Step 95's archive Decision 3 and Follow-ups list the costs. No loosened budget.
+
+## Result

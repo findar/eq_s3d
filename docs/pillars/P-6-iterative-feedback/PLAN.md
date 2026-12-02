@@ -55,6 +55,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 80 | [`S-80-edit-tint`](slices/S-80-edit-tint/tasks.md) | in flight | — | Tint shape; District ids (P-6-3, P-6-5) |
 | 85 | [`S-85-room-edits`](slices/S-85-room-edits/tasks.md) | in flight | — | Add and remove rooms; no-op loops (P-6-1, P-6-10, P-6-12) |
 | 93 | [`S-93-outdoor-edits`](slices/S-93-outdoor-edits/tasks.md) | in flight | — | Outdoor dungeon edits; depths and drop labels (P-6-11, P-6-14, P-6-15) |
+| 99 | [`S-99-hill-edits`](slices/S-99-hill-edits/tasks.md) | in flight | — | Depths; resize and loops under a hill (P-6-16, P-6-17, P-6-18) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built
