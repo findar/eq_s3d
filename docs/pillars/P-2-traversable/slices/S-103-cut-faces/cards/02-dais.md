@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Run after task 1 (shared file).
 
 ## Result
-✔ 5615857b · quick ✔ 4043 passed; gate and full: lead batch. Temple 12 dramatic seeds 9, 34, 39, 40 pass with the probe on reached dais floor
+✔ 5615857b · quick ✔ 4043 passed; gate and full: lead batch. Temple 12 dramatic seeds 9, 34, 39, 40 pass with the probe on reached dais floor; full ✔ 5755 passed (lead batch `8f3e9e2a`)

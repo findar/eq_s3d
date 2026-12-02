@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A scarp host's long plan is laid out again moved across the approach (`_wide_moves`, at most 3) before refusal; refused 1 to 0 of 1716, only giant 5 seed 21 changed (a 362.8 u cliff opening, passes the gate) | `b16b9675` |
 | 1 | Before a scarp host's plan is refused, its long plans are laid out again moved across the approach; refused 1 to 0 of 1711 (giant 5 seed 21, 363 u cliff opening), 1715 of 1716 jobs identical | `b16b9675` |
 
 ## Decisions

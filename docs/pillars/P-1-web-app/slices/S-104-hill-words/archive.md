@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | "hill" with a dungeon word or a race plans an outdoor dungeon ("a looping goblin hill"); 0 of 2852 corpus plans changed | `40e77cb5` |
 
 ## Decisions
 

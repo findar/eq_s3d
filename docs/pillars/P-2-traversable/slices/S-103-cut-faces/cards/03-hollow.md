@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Run after tasks 1 and 2 (shared file).
 
 ## Result
-✔ 3a49c444, ec9acd57, 1ee6d87e · quick ✔ 4043 passed; gate and full: lead batch. Cave and temple seeds 1-40 80/80 before and after (fresh builds); 30-room temple gate 1.51 s
+✔ 3a49c444, ec9acd57, 1ee6d87e · quick ✔ 4043 passed; gate and full: lead batch. Cave and temple seeds 1-40 80/80 before and after (fresh builds); 30-room temple gate 1.51 s; full ✔ 5755 passed (lead batch `8f3e9e2a`)

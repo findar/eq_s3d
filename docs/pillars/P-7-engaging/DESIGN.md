@@ -104,7 +104,8 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   tall as its race's cliff opening needs (`scarp_face`: giant 209 u, dragon 201 u, the default ~110 u), the hill behind
   rising to its top as a cuesta's back within `SCARP_BACK_GRADE` (`_scarp_back`), and no cliff opening is planned under
   0.48 of its width. A Tunnel that runs past the bar (the flank plus two cells, 380 u) tries the plan's next layout,
-  then its nearer Entrance and the fallbacks, and never stands past it: a plan with none within the bar is refused
+  then its nearer Entrance and the fallbacks, and never stands past it: on a scarp host a long plan is first laid out
+  again moved across the approach (`_wide_moves`, [step 107](slices/S-107-deep-scarps/tasks.md)), and a plan with none within the bar is refused
   ([step 101](slices/S-101-tunnel-bar/tasks.md)); the retry plans first the tries whose entrance wall reaches nearer the way in (`_reach_gap`,
   `_facing_gaps`) and keeps the first under the bar, and a layout draw whose rooms miss the Envelope is rejected before
   its corridors ([step 37](slices/S-37-entrance-followups/tasks.md)). A scarp host whose plan would take a Mouth is laid

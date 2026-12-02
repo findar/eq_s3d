@@ -47,12 +47,13 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-36"></a>P-1-36 | Comments in `web/src/api.ts` and `ai/schema.py` still say only an edit sets `topology`, though the rule planner sets it from words since step 89 | [step 89 archive](slices/S-89-planner-followups/archive.md#follow-ups) | open | code: [`web/src/api.ts`](../../../web/src/api.ts) |
 | <a id="p-1-37"></a>P-1-37 | `TOPOLOGY_ZONE_TYPES` is copied a third time in `web/src/panel.ts`; the page could read it from the server | [step 89 archive](slices/S-89-planner-followups/archive.md#follow-ups) | open | code: [`web/src/panel.ts`](../../../web/src/panel.ts) |
 | <a id="p-1-38"></a>P-1-38 | On an outdoor prompt the loop words pick the outdoor rule set, not the topology | [step 93 archive](../P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
-| <a id="p-1-39"></a>P-1-39 | "hill" alone doesn't name an outdoor dungeon, so "a looping goblin hill" plans a plain dungeon; "barrow" and the other hill words do | [step 98 archive](slices/S-98-page-tidy/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
+| <a id="p-1-40"></a>P-1-40 | "a hilly plain" plans a dungeon: neither "hilly" nor "plain" is a wilderness word | [step 104 archive](slices/S-104-hill-words/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
 
 ## Fixed (dropped from the list)
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-1-39"></a>P-1-39: "hill" alone doesn't name an outdoor dungeon, so "a looping goblin hill" plans a plain dungeon; "barrow" and the other hill words do | `40e77cb5` ([step 104](slices/S-104-hill-words/tasks.md) task 1: hill words; filed from the [step 98 archive](slices/S-98-page-tidy/archive.md#follow-ups)) |
 | <a id="p-1-17"></a>P-1-17: A thorough failure in `test_cave_words_mean_dungeon`: "cave outdoor dungeon" plans an outdoor dungeon where the test expects word counts to pick `dungeon` | `96c1f547` ([step 64](../P-9-engineering/slices/S-64-test-hygiene/tasks.md) found fixed by step 46 task 3) |
 | <a id="p-1-26"></a>P-1-26: `test_zoneplan_normalisation` fails under `--hypothesis-profile thorough` on master (found by step 58) | `c2ed6311` ([step 64](../P-9-engineering/slices/S-64-test-hygiene/tasks.md) task 2: the test asserts the outdoor no-size rule) |
 | <a id="p-1-1"></a>P-1-1: The stale-code banner covers the Controls and can't be dismissed; it fires whenever the checked-out commit changes, so a docs-only merge flags the server as stale (consider keying it on `source_fingerprint`) | `624c36a` ([step 41](slices/S-41-web-followups/tasks.md) task 1: the banner keys on the source and can be dismissed) |

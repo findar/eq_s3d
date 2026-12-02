@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 101's archive has the sweep scripts and giant 5 seed 21's numbers.
 
 ## Result
-✔ b16b9675 · refused 1 to 0 of 1711, 1 plan changed (giant 5 seed 21, gate passed), 1715 of 1716 jobs identical · quick ✔ 4040 passed; gate and full: lead batch
+✔ b16b9675 · refused 1 to 0 of 1711, 1 plan changed (giant 5 seed 21, gate passed), 1715 of 1716 jobs identical · quick ✔ 4040 passed; gate and full: lead batch; full ✔ 5755 passed (lead batch `8f3e9e2a`)

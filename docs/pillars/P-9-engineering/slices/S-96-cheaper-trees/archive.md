@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Grove spacing, tree triangles and the GLB tree node cheaper with identical placements and verdicts (41/41): dense trees add 1.66 to 1.25 s alone; the tree timing tests take the median of five alternating none/dense CPU-time pairs (the user's call), 10 of 10 beside a quick tier | `582c74e7`, `88114e1f`, `5a69d9c2` |
 
 ## Decisions
 

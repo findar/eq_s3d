@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 97's archive Decision 3 has the failed per-face rules and the seeds they broke.
 
 ## Result
-✔ de23443f, ec9acd57, 1ee6d87e · quick ✔ 4043 passed; gate and full: lead batch. 280 builds 280/280 before and after (fresh builds); 30-room temple gate 1.35 s -> 1.43 s
+✔ de23443f, ec9acd57, 1ee6d87e · quick ✔ 4043 passed; gate and full: lead batch. 280 builds 280/280 before and after (fresh builds); 30-room temple gate 1.35 s -> 1.43 s; full ✔ 5755 passed (lead batch `8f3e9e2a`)

@@ -73,6 +73,8 @@ or after others in one process.
   its walkable floor once ([step 49](slices/S-49-decor-cost/tasks.md)); an outdoor dungeon's Placed
   list also holds vegetation and Sites; `check_room_props` keeps its verdict per walk surface and reads only
   the Props in the room graph, so that gate reuses it too ([step 56](slices/S-56-generate-speed/tasks.md)).
+- Dense trees add about 1.25 s to a huge wilderness with Sites, alone; the tree timing tests compare the median of five
+  alternating none/dense CPU-time pairs, so machine load lands on both halves ([step 96](slices/S-96-cheaper-trees/tasks.md)).
 - A parsed TER keeps its vertex and polygon blocks as numpy record arrays; its `vertices` and
   `polygons` build Python objects only when read, and array readers (`TerFile.column`, the walk
   gate's `build_walk_surface`) never build them ([step 52](slices/S-52-tidy/tasks.md)).

@@ -19,12 +19,12 @@ floods it from the safe point.
 
 | Check | Function | Fails when |
 |---|---|---|
-| Walk surface | `build_walk_surface` | (built once) only floor-wound faces count, so a ceiling never reads as floor |
+| Walk surface | `build_walk_surface` | (built once) only floor-wound faces count, so a ceiling never reads as floor; a floor face partly under a low ceiling is cut where the ceiling ends, and no floor counts inside a solid Feature's plan ([step 103](slices/S-103-cut-faces/tasks.md)) |
 | Room reach | the flood | a room's floor footprint isn't reached from the safe point |
 | Way back | `find_drops` + a reverse flood | a room is reached only by a one-way drop with no way back (strong connectivity) |
 | Corridors | continuity and conflicts | a corridor's floor has a gap, or two corridors clash |
 | Outlines | `check_outline` | a shaped room's floor is walled off or a Throat (the floor a door needs) is narrow; two diagonal free cells join when the corner between them clears a body ([step 97](slices/S-97-gate-readings/tasks.md)) |
-| Features | `check_features` | a pillar, boulder or dais walls part of the room off |
+| Features | `check_features` | a pillar, boulder or dais walls part of the room off; a dais passes when any reached floor is on its top |
 | Transitions | `check_transition` | a Seam, Frame or Breach leaves under 2 H of headroom or a narrow way |
 | Connectors | `check_connector` | a stair or Bridge isn't climbable or is walled through a room |
 | Placed models | [`analyzer/footprints.py`](../../../analyzer/footprints.py) | a Prop, Structure or tree cuts the way (`footprint_cut`) or an Enterable opening is under 8 u wide or high |
@@ -55,7 +55,8 @@ outdoor Spawn.
   cross-axis pair. The whole rise sits on one leg, so both openings land flush.
 - **Grade cap**: room heights come from a breadth-first walk over the room graph, each step capped at
   `run × 0.5` (about 26.6°); `_relax_elevation` then pulls every room into the walkable band of
-  all its neighbours, loop edges included.
+  all its neighbours, loop edges included. A cave's layout record says `bearing` when its doors sit on the bearing line,
+  so the cap's test oracle reads it rather than re-deriving it ([step 108](slices/S-108-record-bearing/tasks.md)).
 - **Ramps** are split into segments rising at most 2.5 u (`MAX_SEG_RISE`), because the agent
   compares triangle heights; a single-quad ramp reads as a cliff.
 - **Stairs** (`StairPlan`): a straight flight or a Switchback (two half-rise flights and one

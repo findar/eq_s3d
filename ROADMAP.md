@@ -145,20 +145,20 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 93 | [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | P-6 | waiting on the user's look |
 | 94 | [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md) | P-7 | done 2026-12-01 |
 | 95 | [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md) | P-9 | done 2026-12-01 |
-| 96 | [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md) | P-9 | waiting on the user's decision |
+| 96 | [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md) | P-9 | done 2026-12-02 |
 | 97 | [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md) | P-2 | done 2026-12-01 |
 | 98 | [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | P-1 | waiting on the user's look |
 | 99 | [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | P-6 | waiting on the user's look |
 | 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | waiting on the user's look |
 | 101 | [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md) | P-7 | done 2026-12-01 |
 | 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | waiting on the user's look |
-| 103 | [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md) | P-2 | in flight |
-| 104 | [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md) | P-1 | in flight |
-| 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | in flight |
-| 106 | [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | P-5 | in flight |
-| 107 | [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md) | P-7 | in flight |
-| 108 | [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md) | P-2 | in flight |
-| 109 | [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | P-5 | in flight |
+| 103 | [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md) | P-2 | done 2026-12-02 |
+| 104 | [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md) | P-1 | done 2026-12-02 |
+| 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | waiting on the user's look |
+| 106 | [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | P-5 | waiting on the user's look |
+| 107 | [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md) | P-7 | done 2026-12-02 |
+| 108 | [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md) | P-2 | done 2026-12-02 |
+| 109 | [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | P-5 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -172,6 +172,11 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-96 cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/archive.md) | Dense trees add 1.25 s at huge (was 1.66); the tree timing tests compare alternating CPU-time pairs, steady under load | `8f3e9e2a` batch (5 commits) |
+| [S-108 record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/archive.md) | The layout record names bearing doors; the grade cap's oracle reads them | `8f3e9e2a` batch (2 commits) |
+| [S-107 deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/archive.md) | A scarp host's long plan moves across before refusal; refusals 1 to 0 of 1716 | `8f3e9e2a` batch (2 commits) |
+| [S-104 hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/archive.md) | "hill" with a dungeon word or a race plans an outdoor dungeon; no corpus plan moved | `8f3e9e2a` batch (2 commits) |
+| [S-103 cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/archive.md) | Floor faces cut at a low ceiling's edge; the dais check on reached floor; no floor inside a solid; 320/320 | `8f3e9e2a` batch (8 commits) |
 | [S-101 tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/archive.md) | No outdoor plan's Tunnel stands past the bar (2 to 0 of 1711; one refused, one a Mouth) | `a205053b` batch (3 commits) |
 | [S-97 gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/archive.md) | The walled-off check joins a diagonal neck a body fits; headroom by area left open (per-face rules fail real floor) | `a205053b` batch (4 commits) |
 | [S-95 steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/archive.md) | Bridge count 13.4 to 4.4 s; thorough failures fixed at their cause (five outline faults); the trees timing stays open | `8d5d5847` batch (3 commits) |

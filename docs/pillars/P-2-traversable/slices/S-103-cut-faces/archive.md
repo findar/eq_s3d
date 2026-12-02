@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A floor face partly under a low ceiling is cut where the ceiling ends: the covered part drops, the clear pieces stay; 320/320 gate builds (with the POI fix), gate time on a 30-room temple 1.35 to 1.51 s | `de23443f`, `1ee6d87e` |
+| 2 | The dais check passes on any reached floor of the dais top | `5615857b` |
+| 3 | No floor counts inside a solid Feature's plan; no later Feature is placed on a POI, and a throne's boss stands on the dais top | `3a49c444`, `ec9acd57` |
 
 ## Decisions
 

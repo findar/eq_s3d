@@ -75,7 +75,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 81 | [`S-81-split-sweeps`](slices/S-81-split-sweeps/tasks.md) | done 2026-12-01 | 3 | Split the sweeps; survey region types (P-9-5, P-9-22) |
 | 88 | [`S-88-speed-tidy`](slices/S-88-speed-tidy/tasks.md) | done 2026-12-01 | 3 | Finger pass speed; surveys and slow tests (P-9-31, P-9-32, P-9-33) |
 | 95 | [`S-95-steady-tests`](slices/S-95-steady-tests/tasks.md) | done 2026-12-01 | 3 | Load-free timing; thorough failures (P-9-34, P-9-35, P-2-8) |
-| 96 | [`S-96-cheaper-trees`](slices/S-96-cheaper-trees/tasks.md) | in flight | — | Cheaper trees (P-9-35) |
+| 96 | [`S-96-cheaper-trees`](slices/S-96-cheaper-trees/tasks.md) | done 2026-12-02 | 5 | Cheaper trees (P-9-35) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

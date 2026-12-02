@@ -19,6 +19,7 @@ IDs are `P-3-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-3-11"></a>P-3-11 | Doorway-fit: catalogue RoF2 door models by theme and footprint and snap gated openings to one; today every door is `BBDOOR1` | [ROADMAP "Design work captured"](../P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) | open | code: [`generators/sqlexport.py`](../../../generators/sqlexport.py) |
 | <a id="p-3-12"></a>P-3-12 | **Client performance** not measured: frame rate, draw calls and triangle count of a decorated zone in the client | gap 2026-11-27 | open | — |
 | <a id="p-3-14"></a>P-3-14 | The door choice ranks by height fit, not the model's own width, so a giant's 66-wide doorway can take a 10-wide model scaled to `size` 660 | [step 84 archive](slices/S-84-zone-row-doors/archive.md#follow-ups) | open | code: [`generators/sqlexport.py`](../../../generators/sqlexport.py) |
+| <a id="p-3-15"></a>P-3-15 | lava_forge has no door model wider than 10, so a giant's lava forge door is still scaled to `size` 660 | [step 105 archive](slices/S-105-door-fit/archive.md#follow-ups) | open | code: [`generators/doors.py`](../../../generators/doors.py) |
 
 ## Fixed (dropped from the list)
 

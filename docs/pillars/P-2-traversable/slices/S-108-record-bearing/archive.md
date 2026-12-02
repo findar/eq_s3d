@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A cave's layout record says `"bearing": true` when its doors sit on the bearing line, and the grade cap's oracle reads it; 0 of 16557 corridors' answers differ over 2880 plans | `c950b642` |
 
 ## Decisions
 
