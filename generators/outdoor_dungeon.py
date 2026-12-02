@@ -705,9 +705,33 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
     # is under the bar, those that reach nearer the way in first (``retry``, step 37 task
     # 1: in turn, a wide giant 30 planned for 80 s); if none is, the shortest Tunnel stands
     # (the first try, at a tie).
+    # No plan stands past the bar (step 101, P-7-65): the approach band
+    # (``sites.points.approach_band``) bounds the Apron by it. When no try plans under it,
+    # each long plan's nearer Entrance is tried (``under_bar``: a scarp host's Mouth, where
+    # its cliff opening runs past the bar; dragon 30 seed 3's smallest try: 116 u against
+    # 516 u), shortest first, then the plans with rooms dropped; when none is under it, the
+    # plan is refused (``EntranceError``, so the pipeline draws a fresh seed).
     bar = float(socket.ground["landform"]["flank"]) + 2.0 * grid.res
     long = None
+    longs = {}
     crowded, reduced = [], {}
+    past_bar = []
+
+    def under_bar(planned):
+        """``planned`` when its Tunnel runs within the bar; else, a cliff opening's, the
+        same layout with its nearest Mouth when that is within it; else None."""
+        if planned is None or tunnel_run(grid, planned[2]) <= bar + 1e-6:
+            return planned
+        past_bar.append(tunnel_run(grid, planned[2]))
+        body, said, e = planned
+        if e.kind != KIND_CLIFF:
+            return None
+        try:
+            near = plan_entrance(socket, grid, body, room_id=e.room_id,
+                                 mouth_width=mouth_width, mouth_ratio=mouth_ratio, cliff=False)
+        except EntranceError:
+            return None
+        return (body, said, near) if tunnel_run(grid, near) <= bar + 1e-6 else None
 
     def visit(k: int):
         """Plan try ``k`` at the full count: the plan when its Tunnel is under the bar,
@@ -720,6 +744,7 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                 run = tunnel_run(grid, planned[2])
                 if run <= bar + 1e-6:
                     return planned
+                longs[k] = (run, planned)
                 if long is None or run < long[0] - 1e-6 or (
                         abs(run - long[0]) <= 1e-6 and k < long[1]):
                     long = (run, k, planned)
@@ -827,20 +852,28 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
         planned = retry(k)
         if planned is not None:
             return planned
-        return long[2]
+        for k in sorted(longs, key=lambda j: (longs[j][0], j)):
+            planned = under_bar(longs[k][1])
+            if planned is not None:
+                return planned
     for k in crowded:
         if reduced and k > min(reduced):
             break
-        planned = plan(k, drop_rooms=True)
+        planned = under_bar(plan(k, drop_rooms=True))
         if planned is not None:
             if len(planned[0].rooms) == room_count:
                 return planned
             reduced[k] = planned
-    if reduced:
-        return reduced[min(reduced)]
+    for k in sorted(reduced):
+        planned = under_bar(reduced[k])
+        if planned is not None:
+            return planned
     if crossing:
         full = [k for k, p in crossing.items() if len(p[0].rooms) == room_count]
-        return crossing[min(full or crossing)]
+        for k in sorted(full) + sorted(set(crossing) - set(full)):
+            planned = under_bar(crossing[k])
+            if planned is not None:
+                return planned
     error = errors[max(errors)] if errors else None
     fallback = None
     for k in sorted(no_tunnel):
@@ -849,10 +882,17 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                                       mouth_ratio)
         if lowered is None:
             continue
+        lowered = under_bar((lowered[0], warnings, lowered[1]))
+        if lowered is None:
+            continue
         if len(lowered[0].rooms) == room_count:
-            return lowered[0], warnings, lowered[1]
-        fallback = fallback or (lowered[0], warnings, lowered[1])
+            return lowered
+        fallback = fallback or lowered
     if fallback is None:
+        if past_bar:
+            raise EntranceError(
+                f"no plan's Tunnel under {socket.id!r} is within the bar ({bar:g} u; "
+                f"the shortest ran {min(past_bar):.0f} u)")
         raise error
     return fallback
 
@@ -1896,7 +1936,8 @@ def plan_entrance(host, terrain, dungeon: ZoneSpec, *,
                   room_id: Optional[str] = None,
                   mouth_width: Optional[float] = None,
                   mouth_ratio: Optional[float] = None,
-                  cliff_ratio: Optional[float] = None) -> Entrance:
+                  cliff_ratio: Optional[float] = None,
+                  cliff: bool = True) -> Entrance:
     """The Entrance with the shortest Tunnel, then the least Apron digging (step 35
     task 13: by digging alone, a portal far out on the flank won over a short Tunnel
     with a deeper Apron), over every room wall facing
@@ -1924,7 +1965,8 @@ def plan_entrance(host, terrain, dungeon: ZoneSpec, *,
     (``CLIFF_RATIO`` when None), or as tall as the face over it keeps the Rock_Cover (never
     under the Tunnel's height, nor under ``CLIFF_RATIO_RANGE``'s floor times its width), its portal in the scarp's face and its floor no higher than
     the ground at the foot, which its Apron lowers by at most ``CLIFF_DIG``. Only when no
-    wall gives one is a Mouth planned.
+    wall gives one is a Mouth planned. ``cliff`` False plans a Mouth on such a host too
+    (``plan_dungeon``'s nearer Entrance when a cliff opening runs past its bar, step 101).
 
     ``host`` and ``terrain`` are as :func:`plan_dungeon` takes them: the
     approach side, the undiggable cells and (unless ``rock_cover`` is given)
@@ -1938,7 +1980,7 @@ def plan_entrance(host, terrain, dungeon: ZoneSpec, *,
     ratio = MOUTH_RATIO if mouth_ratio is None else float(mouth_ratio)
     tunnel_height = semantics.corridor_size(race)[1]
     error = None
-    if mouth_width is not None and has_scarp(socket):
+    if cliff and mouth_width is not None and has_scarp(socket):
         tall = CLIFF_RATIO if cliff_ratio is None else float(cliff_ratio)
         for width in _mouth_widths(mouth_width, race)[:-1]:
             try:
