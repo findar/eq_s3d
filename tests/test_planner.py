@@ -97,6 +97,19 @@ class TestRulePlanner:
     def test_hill_with_a_dungeon_word_or_race_is_an_outdoor_dungeon(self, prompt, zone_type):
         assert self.rp.plan(prompt).zone_type == zone_type
 
+    @pytest.mark.parametrize("prompt, zone_type", [
+        # Step 115 (P-1-40): landscape words plan a wilderness when no zone word is said.
+        ("a hilly plain", "wilderness"),
+        ("a plain with goblins", "wilderness"),
+        ("a frozen tundra", "wilderness"),
+        # ... but never move a dungeon or city prompt, and "plain" the adjective isn't land.
+        ("a crypt in the lowlands", "dungeon"),
+        ("a goblin town on the plain", "city"),
+        ("a plain room", "dungeon"),
+    ])
+    def test_landscape_words_plan_a_wilderness(self, prompt, zone_type):
+        assert self.rp.plan(prompt).zone_type == zone_type
+
     def test_detects_wilderness(self):
         p = self.rp.plan("a sprawling forest with rolling hills")
         assert p.zone_type == "wilderness"
