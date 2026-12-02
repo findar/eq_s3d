@@ -3743,6 +3743,14 @@ class LayoutGenerator:
           - ``level``: no change (no rng draws).
         The rise is bounded by the run the same way for all of them, so
         ``_relax_elevation`` may still pull a room to keep a loop walkable.
+
+        The content layer's sink/raise (the floor_z each room arrives with)
+        is a bias on top of the walk (S-116, P-2-12): the walk carries the
+        unbiased floor from room to room and each ``any`` room sits at that
+        floor plus its own bias, held within its corridor's grade cap of the
+        room it was reached from. So a sunk arena sits below its neighbours
+        and its neighbours don't inherit the sink. An ``above`` / ``below`` /
+        ``level`` edge keeps its relation to the floor as built (no bias).
         """
         from collections import defaultdict, deque
         adj = defaultdict(list)
@@ -3750,6 +3758,8 @@ class LayoutGenerator:
             adj[i].append(j)
             adj[j].append(i)
 
+        bias = [r.floor_z for r in rooms]
+        walk = {entrance: 0.0}
         visited = {entrance}
         q = deque([entrance])
         while q:
@@ -3759,7 +3769,7 @@ class LayoutGenerator:
                     continue
                 visited.add(nxt)
                 rel = self._relation(relations, cur, nxt)
-                z = rooms[cur].floor_z
+                z = walk[cur] if rel == "any" else rooms[cur].floor_z
                 if rel == "level":
                     pass
                 elif rel != "any" or self.rng.random() < self.elevation_chance:
@@ -3781,6 +3791,13 @@ class LayoutGenerator:
                         else:
                             sign = 1 if rel == "above" else -1
                         z += rise * sign
+                if rel == "any":
+                    walk[nxt] = z
+                    cap = self._edge_cap(rooms, cur, nxt)
+                    base = rooms[cur].floor_z
+                    z = min(max(z + bias[nxt], base - cap), base + cap)
+                else:
+                    walk[nxt] = z - bias[nxt]
                 rooms[nxt].floor_z = z
                 q.append(nxt)
 
@@ -4579,6 +4596,11 @@ class LayoutGenerator:
             adj[j].append(i)
         delta = [min(max(r.floor_z, -half), half) for r in rooms]
         if elevation:
+            # The sink/raise rides on the walk as a bias, as in
+            # ``_assign_elevation`` (S-116): the walk carries the unbiased
+            # variation, each ``any`` room adds its own bias within the cap.
+            bias = list(delta)
+            walk = {entrance: 0.0}
             visited = {entrance}
             q = deque([entrance])
             while q:
@@ -4587,8 +4609,8 @@ class LayoutGenerator:
                     if nxt in visited:
                         continue
                     visited.add(nxt)
-                    z = delta[cur]
                     rel = self._relation(relations, cur, nxt)
+                    z = walk[cur] if rel == "any" else delta[cur]
                     if not self._is_stair(cur, nxt) and rel != "level" and (
                             rel != "any" or self.rng.random() < self.elevation_chance):
                         rise = self.rng.uniform(self.step_rise_min, self.step_rise_max)
@@ -4598,6 +4620,14 @@ class LayoutGenerator:
                                    * self.max_grade)
                         if rise >= 1.0:
                             z += rise * self.rng.choice([1, -1])
+                    if rel == "any":
+                        walk[nxt] = z
+                        z += bias[nxt]
+                        if not self._is_stair(cur, nxt):
+                            cap = self._edge_cap(rooms, cur, nxt)
+                            z = min(max(z, delta[cur] - cap), delta[cur] + cap)
+                    else:
+                        walk[nxt] = z - bias[nxt]
                     delta[nxt] = min(max(z, -half), half)
                     q.append(nxt)
         for k, r in enumerate(rooms):

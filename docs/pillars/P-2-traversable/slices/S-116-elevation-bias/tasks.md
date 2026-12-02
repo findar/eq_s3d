@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Keep the bias
+- [x] 1. Keep the bias
   - Card: [cards/01-bias.md](cards/01-bias.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_assign_elevation` and `_relax_elevation` only), its tests
 
-- [ ] 2. A three-layer stair
+- [x] 2. A three-layer stair
   - Card: [cards/02-stair.md](cards/02-stair.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_eqmap.py (a pinned build), the fixture it needs

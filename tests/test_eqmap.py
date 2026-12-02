@@ -636,6 +636,29 @@ def test_map_records_on_floor(world):
                        and r.floor_z <= z <= r.floor_z + 6 for r in spec.rooms), p
 
 
+def test_s116_a_real_stair_is_labelled_on_three_layers():
+    """S-116-Req-2 (P-2-33): a real build whose stair crosses three map layers.
+    Seed 5, a 12-room moderate dungeon: corr_4 (a Switchback, about -215 to -11)
+    crosses all three depth bands, and the map has its label on each, 2 u over
+    the middle of its part there (``stair_layers``)."""
+    world = BoxBuild("dungeon", 12, 5, "moderate")
+    outline = extract_outline(world.ter, world.safe_point)
+    bands = sorted(outline.bands, key=lambda b: b.index)
+    (mark,) = [m for m in stair_marks(world.spec) if m.corridor == "corr_4"]
+    crossed = [b for b in bands if b.z_lo <= mark.z_hi and mark.z_lo < b.z_hi]
+    assert len(crossed) == len(bands) == 3, (mark, bands)
+    layers = build_map_file(outline, world.spec, "gen_1_abc").layers
+    got = {}
+    for layer in layers:
+        for p in layer.labels:
+            if (p.r, p.g, p.b) == STAIR_COLOUR and _close(map_to_world(p.x, p.y, p.z)[:2],
+                                                         (mark.x, mark.y)):
+                got[layer.index] = map_to_world(p.x, p.y, p.z)[2]
+    for b in crossed:
+        mid = (max(mark.z_lo, b.z_lo) + min(mark.z_hi, b.z_hi)) / 2
+        assert got.get(b.index) == pytest.approx(mid + 2, abs=TOL), (b, got)
+
+
 def test_build_labels_and_bytes():
     """One ``Entrance`` and one ``Boss`` per climax room, all size 2, and no
     other label; equal input gives equal bytes with no ``-0`` in them."""

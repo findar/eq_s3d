@@ -605,6 +605,28 @@ class TestElevation:
         # With elevation on and 8 rooms, we expect multiple distinct heights
         assert len(floor_zs) > 1
 
+    def test_sink_and_raise_survive_elevation(self):
+        """S-116-Req-1 (P-2-12): with elevation on, a sunk room stays sunk and a
+        raised one raised, within the grade cap of the room it was reached
+        from, and their neighbours don't inherit the bias."""
+        gen = LayoutGenerator(zone_type="dungeon", seed=7)
+        gen.elevation_chance = 0.0          # no random rises: the bias alone
+        rooms = [RoomSpec(f"r{i}", 300.0 * i, 0, width=100, depth=100)
+                 for i in range(5)]
+        rooms[1].floor_z = -10.0            # a sunk arena
+        rooms[3].floor_z = 6.0              # a raised throne
+        gen._assign_elevation(rooms, [(0, 1), (1, 2), (2, 3), (3, 4)], 0)
+        assert [r.floor_z for r in rooms] == pytest.approx([0, -10, 0, 6, 0])
+
+        # A bias steeper than the run carries is held at the cap.
+        rooms = [RoomSpec(f"r{i}", 120.0 * i, 0, width=100, depth=100)
+                 for i in range(3)]
+        rooms[1].floor_z = -500.0
+        gen._assign_elevation(rooms, [(0, 1), (1, 2)], 0)
+        cap = gen._elevation_run(rooms[0], rooms[1]) * gen.max_grade
+        assert rooms[1].floor_z == pytest.approx(-cap)
+        assert rooms[2].floor_z == pytest.approx(0.0)
+
     def test_elevation_off_keeps_flat(self):
         gen = LayoutGenerator(zone_type="dungeon", seed=7)
         spec = gen.generate("flat", room_count=8, elevation=False)
