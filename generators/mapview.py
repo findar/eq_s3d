@@ -737,7 +737,7 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
     # ---- Stairs (step 71): each labelled by its shape (the layered map only) ----
     if layered:
-        lay["stairs"] += _stair_labels(spec, rooms_by_id, px, py)
+        lay["stairs"] += _stair_labels(spec, px, py)
 
     # ---- An outdoor dungeon's way in (step 35 task 12): an arrow through it, and its kind ----
     for way in ways_in:
@@ -822,33 +822,23 @@ STAIR_LABEL = {"straight": "stair", "switchback": "switchback", "spiral": "spira
 _STAIR_FILL = "#ffe082"
 
 
-def _stair_labels(spec: ZoneSpec, rooms_by_id, px, py) -> List[str]:
+def _stair_labels(spec: ZoneSpec, px, py) -> List[str]:
     """A label on each stair naming its shape (``builder.stair_shape``, as the Sidecar's
     connector record has it), at its stairwell's centre (a Switchback, spiral or water
-    column), else its carry leg's middle (a straight stair), else the corridor's."""
-    from .builder import stair_shape
-    from .geometry import stair_layout
+    column), else its carry leg's middle (a straight stair), else the corridor's. The
+    stairs and points are ``eqmap.stair_marks``', the finder the client map uses too
+    (step 102, S-102-Req-1)."""
+    from .eqmap import stair_marks
     out = []
-    for c in spec.corridors:
-        shape = stair_shape(c, rooms_by_id)
-        if shape is None:
-            continue
-        name, _risers, flights, landings = shape
-        lay = stair_layout(c, rooms_by_id) if c.steps < 0 else None
-        if lay is not None and lay.stairwell is not None and name != "straight":
-            x0, y0, x1, y1 = lay.stairwell
-            x, y = (x0 + x1) / 2, (y0 + y1) / 2
-        elif lay is not None:
-            x, y = (lay.start[0] + lay.end[0]) / 2, (lay.start[1] + lay.end[1]) / 2
-        else:
-            x, y = (c.from_x + c.to_x) / 2, (c.from_y + c.to_y) / 2
+    for m in stair_marks(spec):
+        name, x, y = m.shape, m.x, m.y
         text = STAIR_LABEL[name]
-        how = "swum" if name == "water_column" else f"{flights} flights, {landings} landings"
+        how = "swum" if name == "water_column" else f"{m.flights} flights, {m.landings} landings"
         out.append(
-            f'<text class="stair" data-kind="{name}" data-corridor="{_esc(c.id)}" '
+            f'<text class="stair" data-kind="{name}" data-corridor="{_esc(m.corridor)}" '
             f'x="{px(x):.1f}" y="{py(y) + 3:.1f}" fill="{_STAIR_FILL}" font-size="9" '
             f'font-family="sans-serif" text-anchor="middle">{_esc(text)}'
-            f'<title>{_esc(text)}: {how} ({_esc(c.id)})</title></text>')
+            f'<title>{_esc(text)}: {how} ({_esc(m.corridor)})</title></text>')
     return out
 
 

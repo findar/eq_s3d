@@ -279,10 +279,16 @@ def test_v9_each_level_on_its_own_band_and_map_layer(stacked_build):
                    for l in layer.lines), r.id
 
 
+def _bands_crossed(bands, lo, hi):
+    """The Sidecar bands holding some height in ``[lo, hi]``."""
+    return [b["index"] for b in bands
+            if (b["z_lo"] is None or b["z_lo"] <= hi) and (b["z_hi"] is None or lo < b["z_hi"])]
+
+
 def test_s90_each_stair_labelled_in_its_band_file(stacked_build):
-    """S-90-Req-1 over a stacked build: the written map files hold one stair label per
-    stair the Sidecar records, naming its shape, in the file of the band holding the
-    stair's mid height."""
+    """S-90-Req-1, S-102-Req-1 over a stacked build: the written map files hold a stair
+    label per stair the Sidecar records per band its run crosses, naming its shape, in
+    that band's file. A stacked build's stairs join Levels, so some cross two bands."""
     vb, side = stacked_build
     bands = side["outline"]["bands"]
     got = []
@@ -291,7 +297,79 @@ def test_s90_each_stair_labelled_in_its_band_file(stacked_build):
                                  b["index"])
         got += [(b["index"], p.text) for p in parsed.layer.labels
                 if (p.r, p.g, p.b) == STAIR_COLOUR]
-    want = [(_band_of(bands, (c.from_z + c.to_z) / 2),
-             STAIR_TEXT[side["layout"]["connectors"][c.id]["stair"]])
-            for c in vb.spec.corridors if side["layout"]["connectors"][c.id]["stair"]]
+    want = [(i, STAIR_TEXT[side["layout"]["connectors"][c.id]["stair"]])
+            for c in vb.spec.corridors if side["layout"]["connectors"][c.id]["stair"]
+            for i in _bands_crossed(bands, *sorted((c.from_z, c.to_z)))]
     assert want and sorted(got) == sorted(want)
+    assert len(want) > sum(1 for c in vb.spec.corridors
+                           if side["layout"]["connectors"][c.id]["stair"])
+
+
+def test_s102_one_finder_serves_both_maps(monkeypatch):
+    """S-102-Req-1: the layered map's stair labels and the client map's are one list,
+    ``eqmap.stair_marks``: the same stairs at the same plan points, and with that finder
+    emptied neither map draws a stair."""
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                   "verticality": "moderate", "dungeon_race": ""}, [])
+    plan.name = "s102"
+    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and Switchbacks
+    marks = eqmap.stair_marks(spec)
+    assert len(marks) >= 3
+
+    svg = render_map_svg(spec, outline_missing=True)
+    root = ET.fromstring(svg)
+    a, b, s = (float(root.get(f"data-frame-{k}")) for k in "abs")
+    page = [(t.get("data-corridor"), t.get("data-kind"),
+             (float(t.get("x")) - a) / s, (b - float(t.get("y")) + 3) / s)
+            for t in root.iter(_SVG + "text") if t.get("class") == "stair"]
+    assert [(c, k) for c, k, _x, _y in page] == [(m.corridor, m.shape) for m in marks]
+    tol = 0.051 / s + 1e-6
+    assert all(abs(x - m.x) <= tol and abs(y - m.y) <= tol for (_c, _k, x, y), m in zip(page, marks))
+
+    band = DepthBand(0, -math.inf, math.inf, 0.0, "main", 0)
+    outline = OutlineSet((Polyline(((0.0, 0.0, 0.0), (0.0, 10.0, 0.0)), "wall", 0),),
+                         (band,), (0, 0, 0, 0, 0, 0), 0, True)
+    (layer,) = build_map_file(outline, spec, "s102").layers
+    client = [(p.text, map_to_world(p.x, p.y, p.z)[:2]) for p in layer.labels
+              if (p.r, p.g, p.b) == STAIR_COLOUR]
+    assert [t for t, _ in client] == [STAIR_TEXT[m.shape] for m in marks]
+    assert all(math.isclose(x, m.x, abs_tol=1e-3) and math.isclose(y, m.y, abs_tol=1e-3)
+               for (_t, (x, y)), m in zip(client, marks))
+
+    monkeypatch.setattr(eqmap, "stair_marks", lambda spec: [])
+    assert 'class="stair"' not in render_map_svg(spec, outline_missing=True)
+    (bare,) = build_map_file(outline, spec, "s102").layers
+    assert not [p for p in bare.labels if (p.r, p.g, p.b) == STAIR_COLOUR]
+
+
+def test_s102_a_tall_stair_is_labelled_on_every_layer(monkeypatch):
+    """S-102-Req-1 (P-2-30): a stair from 0 to 150 over three bands split at 50 and 100
+    has a label on each, 2 u over the middle of its part there (25, 75, 125); one inside a
+    band keeps its one label at its mid height; the walls and the room labels are what they
+    were without the stairs."""
+    spec = ZoneSpec(name="tall", zone_type="dungeon")
+    spec.rooms = [RoomSpec("low", 0, 0, floor_z=0, role="entrance"),
+                  RoomSpec("high", 300, 0, floor_z=150, role="climax"),
+                  RoomSpec("mid", 0, 300, floor_z=60),
+                  RoomSpec("mid2", 300, 300, floor_z=80)]
+    spec.corridors = [CorridorSpec("tall", 0, 0, 300, 0, from_z=0, to_z=150,
+                                   steps=10, from_room="low", to_room="high"),
+                      CorridorSpec("short", 0, 300, 300, 300, from_z=60, to_z=80,
+                                   steps=4, from_room="mid", to_room="mid2")]
+    bands = (DepthBand(0, -math.inf, 50.0, 0.0, "main", 0),
+             DepthBand(1, 50.0, 100.0, 70.0, "above", 1),
+             DepthBand(2, 100.0, math.inf, 150.0, "above", 2))
+    walls = tuple(Polyline(((0.0, 0.0, z), (0.0, 10.0, z)), "wall", i)
+                  for i, z in ((0, 0.0), (1, 70.0), (2, 150.0)))
+    outline = OutlineSet(walls, bands, (0, 0, 0, 0, 0, 0), 0, True)
+    layers = build_map_file(outline, spec, "tall").layers
+    got = sorted((layer.index, p.text, tuple(round(v, 4) for v in map_to_world(p.x, p.y, p.z)))
+                 for layer in layers for p in layer.labels if (p.r, p.g, p.b) == STAIR_COLOUR)
+    assert got == [(0, "Stair", (150.0, 0.0, 27.0)), (1, "Stair", (150.0, 0.0, 77.0)),
+                   (1, "Stair", (150.0, 300.0, 72.0)), (2, "Stair", (150.0, 0.0, 127.0))]
+
+    monkeypatch.setattr(eqmap, "stair_marks", lambda spec: [])
+    bare = build_map_file(outline, spec, "tall").layers
+    for with_, without in zip(layers, bare):
+        assert with_.lines == without.lines
+        assert without.labels == [p for p in with_.labels if (p.r, p.g, p.b) != STAIR_COLOUR]

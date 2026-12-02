@@ -531,22 +531,25 @@ def _check_mirror(outline: OutlineSet, spec, name: str, tmp: Path) -> None:
 
 
 def _check_stair_labels(stairs, spec, by_band) -> None:
-    """Step 90 (S-90-Req-1): one label per stair, naming its shape, size
-    ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point lifted 2 u, in the file
-    of the band holding its mid height (else the Main_Band)."""
-    marks = stair_marks(spec)
-    assert len(stairs) == len(marks)
+    """Step 90 (S-90-Req-1), step 102 (S-102-Req-1): a label per stair per band
+    its run crosses (some height between its two ends in the band), naming its
+    shape, size ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point, 2 u over the
+    middle of the run's part in that band; nothing else in ``STAIR_COLOUR``."""
+    ends = {c.id: sorted((c.from_z, c.to_z)) for c in spec.corridors}
     left = list(stairs)
-    for m in marks:
-        want = (m.x, m.y, m.z + 2)
-        hit = next(((band, p) for band, p in left if p.text == STAIR_TEXT[m.shape]
-                    and _close(map_to_world(p.x, p.y, p.z), want)), None)
-        assert hit is not None, m
-        left.remove(hit)
-        band, p = hit
-        assert p.size == STAIR_LABEL_SIZE
-        holder = next((b for b in by_band if b.contains(m.z)), by_band[0])
-        assert band.index == holder.index
+    for m in stair_marks(spec):
+        lo, hi = ends[m.corridor]
+        crossed = [b for b in by_band if b.z_lo <= hi and lo < b.z_hi]
+        assert crossed, m          # the bands cover every height
+        for band in crossed:
+            z = (max(lo, band.z_lo) + min(hi, band.z_hi)) / 2
+            hit = next(((b, p) for b, p in left if b.index == band.index
+                        and p.text == STAIR_TEXT[m.shape]
+                        and _close(map_to_world(p.x, p.y, p.z), (m.x, m.y, z + 2))), None)
+            assert hit is not None, (m, band.index)
+            left.remove(hit)
+            assert hit[1].size == STAIR_LABEL_SIZE
+    assert left == []
 
 
 @settings(max_examples=scaled(100), deadline=None,
