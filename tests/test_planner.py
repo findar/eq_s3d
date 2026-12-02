@@ -240,6 +240,22 @@ class TestTopologyWords:
         assert (plan.topology, plan.rule_set) == (topology, rule_set)
         assert plan.to_dict()["topology"] == topology
 
+    @pytest.mark.parametrize("prompt, topology, rule_set, layout", [
+        # Step 123 (P-1-9): the kin of the layout words, and the layout engine's own words.
+        ("a crypt with a central hub", "branching", "classic_eq", "graph"),
+        ("a hub-and-spoke keep", "branching", "classic_eq", "graph"),
+        ("a crypt full of dead ends", "branching", "classic_eq", "graph"),
+        ("a circuit of tunnels", "looped", "warren", "graph"),
+        ("a crypt in one loop", "looped", "warren", "graph"),
+        ("a tomb with one way through", "linear", "linear", "graph"),
+        ("a crypt with a classic layout", "", "", "classic"),
+        ("a dark crypt", "", "", "graph"),
+        ("a city hub", "branching", "", "classic"),     # a city's engine is classic
+    ])
+    def test_layout_words_choose_the_layout(self, prompt, topology, rule_set, layout):
+        plan = RulePlanner().plan(prompt)
+        assert (plan.topology, plan.rule_set, plan.layout) == (topology, rule_set, layout)
+
     def test_no_topology_where_the_layout_doesnt_read_it(self):
         plan = RulePlanner().plan("a maze in the forest")
         assert plan.zone_type == "wilderness"

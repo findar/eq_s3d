@@ -152,13 +152,21 @@ _HALL_LONG_PHRASE = re.compile(rf"\blong\s+{_HALL_NOUNS}\b")
 # (22.5 names it): since step 26 it is the Winding control's word, for twisty halls, and
 # "winding stairs" would read as a maze. "straight" and "straightforward" also straighten
 # the halls (Winding) where "straight" is said: they agree too.
+# Step 123 (P-1-9) adds the kin: a loop or circuit is looped, one way through is linear, and a
+# hub with spokes (a middle room the rest branch off) or dead ends is branching.
 _TOPOLOGY_WORDS = {
     "looped": ["maze", "mazes", "maze-like", "mazelike", "labyrinth", "labyrinths",
-               "labyrinthine", "interconnected", "looped", "looping", "loops", "loopy"],
+               "labyrinthine", "interconnected", "looped", "looping", "loops", "loopy",
+               "loop", "circuit", "circuits"],
     "linear": ["linear", "straight", "straightforward", "one path", "single path",
-               "no branches", "unbranching"],
-    "branching": ["branching", "branched", "branches", "branchy", "forking", "forked"],
+               "no branches", "unbranching", "one way through", "one route"],
+    "branching": ["branching", "branched", "branches", "branchy", "forking", "forked",
+                  "hub", "hubs", "hub-and-spoke", "spokes", "radial", "dead ends", "dead-ends"],
 }
+# The layout engine (ai.schema VALID_LAYOUTS; step 123, P-1-9): "graph" is the default on a
+# dungeon, so only the classic engine's words choose one. "" leaves it to the default.
+_LAYOUT_WORDS = {"classic": ["classic layout", "classic engine"],
+                 "graph": ["graph layout", "graph engine"]}
 # The rule set each topology grows with (the Rule set control, rules/topology/): warren grows
 # the most loops (cycle rank per room 0.23 against classic_eq's 0.13, warren.toml's header);
 # classic_eq is "a way through, side rooms, a few loops"; linear (step 75) grows one way
@@ -394,6 +402,8 @@ class RulePlanner:
         # The topology (step 73's field; step 82): the same words shape the room graph where
         # the layout reads it. No such word leaves it "" (the graph as drawn), as before.
         topology = match_topology(text) if zone_type in _TOPOLOGY_ZONE_TYPES else ""
+        # The layout engine (step 123): its own words, else "" (the default, as before).
+        layout = _match_words(text, _LAYOUT_WORDS, "") if zone_type in LAYOUT_ZONE_TYPES else ""
 
         return ZonePlan(
             name=name,
@@ -404,6 +414,7 @@ class RulePlanner:
             verticality=verticality,
             winding=winding,
             hall_length=hall_length,
+            layout=layout,
             rule_set=rule_set,
             topology=topology,
             regions=regions,
