@@ -179,6 +179,50 @@ def world_triangles(p: Placed, local: Optional[np.ndarray] = None) -> np.ndarray
     return tri @ rot.T * p.scale + np.array([p.x, p.y, p.z])
 
 
+def _placed_triangles(placed: Sequence[Placed], locals_: Dict[int, np.ndarray]):
+    """Every placed object's :func:`world_triangles`, concatenated in ``placed`` order,
+    and each triangle's owner (its index in ``placed``). ``locals_`` caches each model's
+    :func:`collidable_triangles` by ``id``.
+
+    The same floats as calling :func:`world_triangles` per object, but the objects that
+    place one model are turned in one stacked ``matmul`` (each 3 x 3 slice is the same
+    product as the single one); a huge dense zone's ~8000 trees took ~0.2 s one by one.
+    A rotation with no pitch or roll is its yaw matrix: ``rz @ I @ I`` is ``rz``."""
+    per_model: Dict[int, List[int]] = {}
+    for k, p in enumerate(placed):
+        loc = locals_.get(id(p.model))
+        if loc is None:
+            loc = locals_[id(p.model)] = collidable_triangles(p.model)
+        if len(loc):
+            per_model.setdefault(id(p.model), []).append(k)
+    if not per_model:
+        return np.zeros((0, 3, 3)), np.zeros(0, np.int32)
+    world: Dict[int, np.ndarray] = {}
+    for mid, ks in per_model.items():
+        loc = locals_[mid]
+        rots = np.empty((len(ks), 3, 3))
+        moves = np.empty((len(ks), 3))
+        scales = np.empty(len(ks))
+        for n, k in enumerate(ks):
+            p = placed[k]
+            if p.pitch == 0.0 and p.roll == 0.0:
+                cy, sy = math.cos(p.yaw), math.sin(p.yaw)
+                rots[n] = ((cy, -sy, 0.0), (sy, cy, 0.0), (0.0, 0.0, 1.0))
+            else:
+                rots[n] = _rotation(p.yaw, p.pitch, p.roll)
+            moves[n] = (p.x, p.y, p.z)
+            scales[n] = p.scale
+        out = np.matmul(loc[None], rots.transpose(0, 2, 1)[:, None])
+        out = out * scales[:, None, None, None] + moves[:, None, None, :]
+        for n, k in enumerate(ks):
+            world[k] = out[n]
+    order = sorted(world)
+    tris = np.concatenate([world[k] for k in order])
+    own = np.repeat(np.asarray(order, dtype=np.int32),
+                    [len(world[k]) for k in order]).astype(np.int32)
+    return tris, own
+
+
 # ---------------------------------------------------------------------------
 # The ground raster
 # ---------------------------------------------------------------------------
@@ -403,6 +447,44 @@ _PLAN_SLACK = 1e-6
 #: Pairs per numpy batch of the clip-and-measure step: small enough that its
 #: (pairs, 12, 3) temporaries stay in cache.
 _CLIP_BATCH = 4_000
+#: How far inside the radius :func:`_sure_hits` must find a point (u): far above the
+#: rounding of the clip and the distance (~1e-11 u at the zone's ~1e4 u coordinates),
+#: so a pair it calls a hit is one the clip calls a hit.
+_SURE_MARGIN = 1e-6
+
+
+def _sure_hits(tri: np.ndarray, px: np.ndarray, py: np.ndarray, g: np.ndarray,
+               low: float, high: float, reach: float) -> np.ndarray:
+    """Pairs the clip would surely call a hit, found without clipping (step 96): the
+    triangle's slice at the band's middle height ``g + (low + high) / 2`` is a segment
+    (or a point) inside the triangle's part in the band, so a pixel centre within
+    ``reach`` of it in plan is within the radius of that part. Clipping then measures
+    that part; ``reach`` is the radius less :data:`_SURE_MARGIN`, so rounding can't
+    take the answer back. False where the slice misses the triangle or is too far:
+    those pairs are clipped as before. Trunk sides span the band, so most are settled
+    here; at huge dense about half the clips go."""
+    zm = g + 0.5 * (low + high)
+    qs, valid = [], []
+    for k in range(3):
+        a, b = tri[:, k], tri[:, (k + 1) % 3]
+        da, db = a[:, 2] - zm, b[:, 2] - zm
+        ok = ((da <= 0) & (db >= 0) | (da >= 0) & (db <= 0)) & (da != db)
+        s = np.where(ok, da / np.where(ok, da - db, 1.0), 0.0)
+        qs.append(a[:, :2] + s[:, None] * (b[:, :2] - a[:, :2]))
+        valid.append(ok)
+    p = np.stack([px, py], axis=-1)
+    best = np.full(len(tri), np.inf)
+    for m, n in ((0, 1), (1, 2), (0, 2)):
+        both = valid[m] & valid[n]
+        if not both.any():
+            continue
+        a, ab = qs[m], qs[n] - qs[m]
+        ap = p - a
+        l2 = (ab * ab).sum(-1)
+        t = np.clip((ap * ab).sum(-1) / np.where(l2 > 0, l2, 1.0), 0.0, 1.0)
+        d = np.sqrt(((ap - t[:, None] * ab) ** 2).sum(-1))
+        best = np.where(both, np.minimum(best, d), best)
+    return best <= reach
 
 
 def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, covered,
@@ -441,17 +523,30 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
     first = np.r_[True, key[1:] != key[:-1]]
     group = np.cumsum(first) - 1
 
-    def hits(sel):
+    def hits(sel, pretest):
         out = np.zeros(len(sel), dtype=bool)
         for s in range(0, len(sel), _CLIP_BATCH):
             k = sel[s:s + _CLIP_BATCH]
-            out[s:s + len(k)] = _band_hits(ground, tris, radius, low, high,
-                                           row[k], ii[k], jj[k], g[k])
+            if not pretest:
+                out[s:s + len(k)] = _band_hits(ground, tris, radius, low, high,
+                                               row[k], ii[k], jj[k], g[k])
+                continue
+            # A pair the mid-band slice already settles needs no clip (step 96).
+            sure = _sure_hits(tris[row[k]], ground.xs[ii[k]], ground.ys[jj[k]], g[k],
+                              low, high, radius - _SURE_MARGIN)
+            res = sure.copy()
+            k = k[~sure]
+            if len(k):
+                res[~sure] = _band_hits(ground, tris, radius, low, high,
+                                        row[k], ii[k], jj[k], g[k])
+            out[s:s + len(res)] = res
         return out
 
-    hit = hits(order[first])                # one flag per (object, pixel)
+    # The nearest triangles mostly hit, so they are tried by the slice first; the
+    # rest mostly miss, which the slice can't tell, so they go straight to the clip.
+    hit = hits(order[first], True)          # one flag per (object, pixel)
     rest = ~first & ~hit[group]
-    hit[group[rest][hits(order[rest])]] = True
+    hit[group[rest][hits(order[rest], False)]] = True
     key = key[first][hit]                   # ascending: object, then pixel
     obj, pix = key // (nx * ny), key % (nx * ny)
     by_pix = np.lexsort((obj, pix))
@@ -737,16 +832,7 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
     agent = agent or AgentModel()
     low, high = agent.max_step_up, HEAD_HEIGHT
     locals_: Dict[int, np.ndarray] = {}
-    parts, owners = [], []
-    for k, p in enumerate(placed):
-        loc = locals_.get(id(p.model))
-        if loc is None:
-            loc = locals_[id(p.model)] = collidable_triangles(p.model)
-        if len(loc):
-            parts.append(world_triangles(p, loc))
-            owners.append(np.full(len(loc), k, dtype=np.int32))
-    tris = np.concatenate(parts) if parts else np.zeros((0, 3, 3))
-    own = np.concatenate(owners) if owners else np.zeros(0, np.int32)
+    tris, own = _placed_triangles(placed, locals_)
     cov = coverage(ground, tris, own, PLAYER_HALF_WIDTH, low, high)
     covered = cov.covered
 
