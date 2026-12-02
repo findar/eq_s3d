@@ -1567,6 +1567,8 @@ class LayoutGenerator:
         # breaches on the final rooms (district races Req 6), as loop edges the
         # crossing and conflict passes below judge like any other.
         breach = part is not None and links > 1
+        # The conflict passes below keep a pair's last breach over another loop (step 120).
+        self._breach_part = part if breach else None
         tried: set = set()
         added = breach and self._add_breaches(rooms, edges, part, links, tried)
         graph_changed = self._resolve_crossings(rooms, edges)
@@ -3694,7 +3696,9 @@ class LayoutGenerator:
                 # every room and corridor; the graph is unchanged.
                 safety -= 1
                 continue
-            if is_removable(a, edges):
+            if is_removable(a, edges) and not (self._sole_breach(edges[a], edges)
+                                               and not self._sole_breach(edges[b], edges)
+                                               and is_removable(b, edges)):
                 del edges[a]
             elif is_removable(b, edges):
                 del edges[b]
@@ -3721,6 +3725,22 @@ class LayoutGenerator:
         if self._stack is not None:
             restore_dropped(before)
         return removed_any
+
+    def _sole_breach(self, e: Tuple[int, int], edges: List[Tuple[int, int]]) -> bool:
+        """Whether dropping *e* would leave its intrusion Threshold pair with no breach
+        (step 120): *e* joins a Threshold's two Districts and the pair has two links or
+        fewer in *edges* (its Threshold and one breach: whichever goes, one link is
+        left). A clash between two loop edges drops the other one first, so an intrusion
+        keeps a breach (``_resolve_crossings`` puts the breaches it re-adds first, where
+        the clash rule would drop them). False outside the breach passes."""
+        part = getattr(self, "_breach_part", None)
+        if part is None:
+            return False
+        assign = part.assign
+        pair = {assign[e[0]], assign[e[1]]}
+        if len(pair) < 2 or not any({assign[p], assign[c]} == pair for p, c in part.thresholds):
+            return False
+        return sum({assign[o[0]], assign[o[1]]} == pair for o in edges) <= 2
 
     def _assign_elevation(self, rooms: List[RoomSpec],
                           edges: List[Tuple[int, int]],
