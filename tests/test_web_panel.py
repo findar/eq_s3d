@@ -223,6 +223,45 @@ def test_no_rule_set_row_where_no_graph_grew(tmp_path, plan):
     assert not any(k == "Rule set" for k, _ in out)
 
 
+@pytest.mark.parametrize("zone_type, topology, want", [
+    ("dungeon", "linear", "linear"), ("city", "looped", "looped"),
+    ("dungeon", "branching", "branching"), ("dungeon", "", "as drawn"),
+])
+def test_the_readout_names_the_topology(tmp_path, zone_type, topology, want):
+    """P-1-34: the readout shows how the rooms join where the layout reads it."""
+    p = {**PLAN, "zone_type": zone_type, "topology": topology}
+    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows({json.dumps(p)}, {{}})));")
+    assert ["Topology", want] in out
+
+
+@pytest.mark.parametrize("zone_type", ["wilderness", "outdoor_dungeon"])
+def test_no_topology_row_where_the_layout_reads_none(tmp_path, zone_type):
+    p = {**PLAN, "zone_type": zone_type, "topology": ""}
+    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows({json.dumps(p)}, {{}})));")
+    assert not any(k == "Topology" for k, _ in out)
+
+
+def test_a_linear_crypt_shows_its_topology(tmp_path):
+    """P-1-34 end to end: the rule planner's plan for "a linear crypt" reaches the readout."""
+    from ai.rule_planner import RulePlanner
+    plan = RulePlanner().plan("a linear crypt")
+    out = _run(tmp_path, "panel", f"console.log(JSON.stringify(m.planRows("
+               f"{json.dumps(plan.to_dict())}, {{}})));")
+    assert ["Topology", "linear"] in out
+
+
+def test_the_theme_none_says_what_it_builds():
+    """P-1-10: the Theme select's blank option says a race's own home is built, not "no theme"."""
+    html = (WEB / "index.html").read_text(encoding="utf-8")
+    select = html[html.index('<select id="dungeon-theme">'):]
+    select = select[:select.index("</select>")]
+    blank = re.search(r'<option value=""[^>]*title="([^"]+)"[^>]*>([^<]+)</option>', select)
+    assert blank, "the Theme select keeps its blank option, with a title"
+    title, text = blank.groups()
+    assert text.strip() != "None" and "race's own" in text
+    assert "warren" in title and "race" in title
+
+
 def test_every_control_has_a_tooltip():
     """Each Controls field says what it does (S-63-Req-1), Decor naming the Sites too (P-1-5)."""
     html = (WEB / "index.html").read_text(encoding="utf-8")

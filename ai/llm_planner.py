@@ -17,9 +17,10 @@ import json
 from typing import Optional
 
 from core.env import env_value
+from . import rule_planner as _rules
 from .schema import (
     ZonePlan, ZONE_PLAN_JSON_SCHEMA, VALID_DISTRICT_RELATIONSHIPS, VALID_DUNGEON_RACES,
-    VALID_DUNGEON_THEMES, VALID_ZONE_TYPES, WINDING_MAX, HALL_MIN, HALL_MAX,
+    VALID_DUNGEON_THEMES, VALID_ZONE_TYPES, WINDING_MAX, HALL_MIN, HALL_MAX, LAYOUT_ZONE_TYPES,
 )
 
 
@@ -77,6 +78,20 @@ def system_prompt() -> str:
         hall_min=f"{HALL_MIN:g}", hall_max=f"{HALL_MAX:g}")
 
 
+def with_prompt_words(plan: ZonePlan, prompt: str) -> ZonePlan:
+    """*plan* with the topology and rule set the rule planner reads from *prompt* (P-1-35),
+    where the model left them empty: the model's schema has neither field, so without this
+    "a linear crypt" planned with a key set grew the theme's graph. The same words and zone
+    types as the rule planner (``match_topology`` on the zone types whose layout reads a
+    topology, ``match_rule_set`` on the graph-layout ones), so both planners agree."""
+    text = (prompt or "").lower()
+    if not plan.topology and plan.zone_type in _rules._TOPOLOGY_ZONE_TYPES:
+        plan.topology = _rules.match_topology(text)
+    if not plan.rule_set and plan.zone_type in LAYOUT_ZONE_TYPES:
+        plan.rule_set = _rules.match_rule_set(text)
+    return plan.validate()
+
+
 class LLMPlanner:
     name = "llm"
 
@@ -103,7 +118,7 @@ class LLMPlanner:
         plan = ZonePlan.from_dict(data)
         plan.name = name
         plan.prompt = prompt
-        return plan.validate()
+        return with_prompt_words(plan.validate(), prompt)
 
     # ------------------------------------------------------------------
 
