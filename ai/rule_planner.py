@@ -63,8 +63,8 @@ _OUTDOOR_DUNGEON_PHRASES = [
 _HILL = re.compile(r"\bhill\b")
 # Landscape words (step 115, P-1-40): open country a prompt names that no word above catches
 # ("a hilly plain" planned a dungeon). Whole words only. They plan a wilderness only when the
-# prompt names no zone-type word at all, so a dungeon or city prompt never moves ("a crypt in
-# the lowlands" stays a dungeon). "plain" counts only as a noun, at the end of the prompt or
+# prompt names no zone-type word at all, so a city prompt never moves; beside a dungeon word they
+# plan an outdoor dungeon ("a crypt in the lowlands", step 123). "plain" counts only as a noun, at the end of the prompt or
 # before punctuation or a joining word ("a hilly plain", "a plain with goblins"), not as the
 # adjective in "a plain room".
 _LANDSCAPE = re.compile(
@@ -72,6 +72,12 @@ _LANDSCAPE = re.compile(
     r"|vales?|glens?|marsh(?:es|land|lands)?|fens?|tundra|jungles?|badlands|farmlands?"
     r"|scrublands?|wilds|heathlands?|wetlands?|downs"
     r"|plain(?=\s*(?:$|[,.;:!?]|(?:of|with|and|or|where|in|under|near|by|beside|dotted|full)\b)))\b")
+
+
+def _names_a_dungeon(text: str) -> bool:
+    """Whether *text* says a dungeon word as a whole word (a plural counts)."""
+    alts = "|".join(re.escape(w) for w in sorted(_ZONE_TYPE_WORDS["dungeon"], key=len, reverse=True))
+    return re.search(rf"\b(?:{alts})(?:s|es)?\b", text) is not None
 
 
 def _names_a_dungeon_or_race(text: str) -> bool:
@@ -146,13 +152,21 @@ _HALL_LONG_PHRASE = re.compile(rf"\blong\s+{_HALL_NOUNS}\b")
 # (22.5 names it): since step 26 it is the Winding control's word, for twisty halls, and
 # "winding stairs" would read as a maze. "straight" and "straightforward" also straighten
 # the halls (Winding) where "straight" is said: they agree too.
+# Step 123 (P-1-9) adds the kin: a loop or circuit is looped, one way through is linear, and a
+# hub with spokes (a middle room the rest branch off) or dead ends is branching.
 _TOPOLOGY_WORDS = {
     "looped": ["maze", "mazes", "maze-like", "mazelike", "labyrinth", "labyrinths",
-               "labyrinthine", "interconnected", "looped", "looping", "loops", "loopy"],
+               "labyrinthine", "interconnected", "looped", "looping", "loops", "loopy",
+               "loop", "circuit", "circuits"],
     "linear": ["linear", "straight", "straightforward", "one path", "single path",
-               "no branches", "unbranching"],
-    "branching": ["branching", "branched", "branches", "branchy", "forking", "forked"],
+               "no branches", "unbranching", "one way through", "one route"],
+    "branching": ["branching", "branched", "branches", "branchy", "forking", "forked",
+                  "hub", "hubs", "hub-and-spoke", "spokes", "radial", "dead ends", "dead-ends"],
 }
+# The layout engine (ai.schema VALID_LAYOUTS; step 123, P-1-9): "graph" is the default on a
+# dungeon, so only the classic engine's words choose one. "" leaves it to the default.
+_LAYOUT_WORDS = {"classic": ["classic layout", "classic engine"],
+                 "graph": ["graph layout", "graph engine"]}
 # The rule set each topology grows with (the Rule set control, rules/topology/): warren grows
 # the most loops (cycle rank per room 0.23 against classic_eq's 0.13, warren.toml's header);
 # classic_eq is "a way through, side rooms, a few loops"; linear (step 75) grows one way
@@ -388,6 +402,8 @@ class RulePlanner:
         # The topology (step 73's field; step 82): the same words shape the room graph where
         # the layout reads it. No such word leaves it "" (the graph as drawn), as before.
         topology = match_topology(text) if zone_type in _TOPOLOGY_ZONE_TYPES else ""
+        # The layout engine (step 123): its own words, else "" (the default, as before).
+        layout = _match_words(text, _LAYOUT_WORDS, "") if zone_type in LAYOUT_ZONE_TYPES else ""
 
         return ZonePlan(
             name=name,
@@ -398,6 +414,7 @@ class RulePlanner:
             verticality=verticality,
             winding=winding,
             hall_length=hall_length,
+            layout=layout,
             rule_set=rule_set,
             topology=topology,
             regions=regions,
@@ -425,10 +442,19 @@ class RulePlanner:
         if any(p in text for p in _OUTDOOR_DUNGEON_PHRASES):
             return "outdoor_dungeon"
         best, best_score = "dungeon", 0
+        scores = {}
         for zone_type, words in _ZONE_TYPE_WORDS.items():
-            score = sum(text.count(w) for w in words)
+            score = scores[zone_type] = sum(text.count(w) for w in words)
             if score > best_score:
                 best, best_score = zone_type, score
+        # A dungeon in open country (step 123, P-1-41): a dungeon word, said as a whole word,
+        # beside a wilderness or landscape word ("a crypt in the jungle", "a crypt in a forest")
+        # is a dungeon under the land, an outdoor dungeon, as "hill" is (step 104). A race
+        # alone doesn't count: "a forest with goblins" is a wilderness its Inhabitants build
+        # Sites in. A city word keeps the old scoring ("a forest town with a temple").
+        if (scores["city"] == 0 and _names_a_dungeon(text)
+                and (scores["wilderness"] > 0 or _LANDSCAPE.search(text))):
+            return "outdoor_dungeon"
         if best_score == 0 and _LANDSCAPE.search(text):
             best = "wilderness"
         if best == "dungeon" and _HILL.search(text) and _names_a_dungeon_or_race(text):

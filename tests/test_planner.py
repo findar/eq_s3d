@@ -102,12 +102,27 @@ class TestRulePlanner:
         ("a hilly plain", "wilderness"),
         ("a plain with goblins", "wilderness"),
         ("a frozen tundra", "wilderness"),
-        # ... but never move a dungeon or city prompt, and "plain" the adjective isn't land.
-        ("a crypt in the lowlands", "dungeon"),
+        # ... but never move a city prompt, and "plain" the adjective isn't land.
         ("a goblin town on the plain", "city"),
         ("a plain room", "dungeon"),
     ])
     def test_landscape_words_plan_a_wilderness(self, prompt, zone_type):
+        assert self.rp.plan(prompt).zone_type == zone_type
+
+    @pytest.mark.parametrize("prompt, zone_type", [
+        # Step 123 (P-1-41): a dungeon word in open country is an outdoor dungeon, whether the
+        # country is a landscape word or an older wilderness word.
+        ("a crypt in the jungle", "outdoor_dungeon"),
+        ("a crypt in a forest", "outdoor_dungeon"),
+        ("a crypt in the lowlands", "outdoor_dungeon"),
+        ("a cave in the forest", "outdoor_dungeon"),
+        # ... but a race alone is a wilderness's Inhabitants, and a city word keeps its scoring.
+        ("a forest with goblins", "wilderness"),
+        ("a goblin camp in the jungle", "wilderness"),
+        ("a maze in the forest", "wilderness"),
+        ("a goblin town on the plain", "city"),
+    ])
+    def test_a_dungeon_word_in_open_country_is_an_outdoor_dungeon(self, prompt, zone_type):
         assert self.rp.plan(prompt).zone_type == zone_type
 
     def test_detects_wilderness(self):
@@ -165,10 +180,10 @@ class TestRulePlanner:
         assert p.elemental_tint == "lava"
 
     def test_no_archetype_for_non_dungeon(self):
-        p = self.rp.plan("a sprawling forest fortress")  # wilderness wins zone_type
-        # dungeon_theme only set for the dungeon zone type
-        if p.zone_type != "dungeon":
-            assert p.dungeon_theme == ""
+        p = self.rp.plan("a sprawling forest with rolling hills")
+        # dungeon_theme only set for the dungeon zone types
+        assert p.zone_type == "wilderness"
+        assert p.dungeon_theme == ""
 
 
 class TestTopologyWords:
@@ -224,6 +239,22 @@ class TestTopologyWords:
         plan = RulePlanner().plan(prompt)
         assert (plan.topology, plan.rule_set) == (topology, rule_set)
         assert plan.to_dict()["topology"] == topology
+
+    @pytest.mark.parametrize("prompt, topology, rule_set, layout", [
+        # Step 123 (P-1-9): the kin of the layout words, and the layout engine's own words.
+        ("a crypt with a central hub", "branching", "classic_eq", "graph"),
+        ("a hub-and-spoke keep", "branching", "classic_eq", "graph"),
+        ("a crypt full of dead ends", "branching", "classic_eq", "graph"),
+        ("a circuit of tunnels", "looped", "warren", "graph"),
+        ("a crypt in one loop", "looped", "warren", "graph"),
+        ("a tomb with one way through", "linear", "linear", "graph"),
+        ("a crypt with a classic layout", "", "", "classic"),
+        ("a dark crypt", "", "", "graph"),
+        ("a city hub", "branching", "", "classic"),     # a city's engine is classic
+    ])
+    def test_layout_words_choose_the_layout(self, prompt, topology, rule_set, layout):
+        plan = RulePlanner().plan(prompt)
+        assert (plan.topology, plan.rule_set, plan.layout) == (topology, rule_set, layout)
 
     def test_no_topology_where_the_layout_doesnt_read_it(self):
         plan = RulePlanner().plan("a maze in the forest")
