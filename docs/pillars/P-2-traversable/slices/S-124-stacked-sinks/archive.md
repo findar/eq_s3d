@@ -9,4 +9,10 @@
 
 1. **Stacked sinks is step 124** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
 
+2. **Stacked floors fold, stair rooms take their bias** (task 1). `_assign_stacked_elevation`'s unbiased walk folds back into the Level band at its edges instead of clamping onto them (a 20-80 u rise overshoots the 28 u band), and a room reached up or down a stair takes its sink/raise, unless a relation inside its own Level ties its floor. The rng draws are unchanged; classic builds don't move. Measure (step 116's, 14 rooms): graph moderate 64/144 to 91/144, graph dramatic 28/136 to 90/136, classic 93/143 and 68/143 unchanged.
+3. **The outdoor stairwell pin for seed 481985981 is 6 layouts, not 4** (task 1): the seed now lays out 6, master's own median and most at moderate 19 rooms over seeds 1-20 (284 layouts on master, 285 after, over 80 zones). The lead should confirm this re-pin.
+4. **P-2-4's residuals were fixed by later work** (task 2): all three pass the gate and format check on master `390275f7` at Decor normal; no code change, a slow regression test per seed (`tests/test_gate_residuals.py`).
+
 ## Follow-ups
+
+- A stacked room tied by an in-Level relation and reached over a stair still drops its sink (task 1 keeps its floor as built); 'level' partners could take the bias together.
