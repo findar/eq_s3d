@@ -311,12 +311,18 @@ class _Spacing:
         self._max_r = 0.0
 
     def fits(self, x: float, y: float, r: float) -> bool:
-        reach = r + self._max_r + TREE_CLEARANCE
-        span = int(math.ceil(reach / _BUCKET))
-        ci, cj = int(math.floor(x / _BUCKET)), int(math.floor(y / _BUCKET))
-        for i in range(ci - span, ci + span + 1):
-            for j in range(cj - span, cj + span + 1):
-                for (ox, oy, orad) in self._cells.get((i, j), ()):
+        # Only the buckets the square of half-side ``reach`` (+ 1 u for rounding) round the
+        # point meets (step 122): a disc in any other is more than ``reach`` + 1 u off on
+        # one axis, and its gap is at most ``reach``, so the test below would pass it.
+        reach = r + self._max_r + TREE_CLEARANCE + 1.0
+        get = self._cells.get
+        js = range(math.floor((y - reach) / _BUCKET), math.floor((y + reach) / _BUCKET) + 1)
+        for i in range(math.floor((x - reach) / _BUCKET), math.floor((x + reach) / _BUCKET) + 1):
+            for j in js:
+                cell = get((i, j))
+                if cell is None:
+                    continue
+                for (ox, oy, orad) in cell:
                     gap = r + orad + TREE_CLEARANCE
                     if (x - ox) ** 2 + (y - oy) ** 2 < gap * gap:
                         return False
@@ -402,12 +408,18 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
     weights = {k: sp.weight for k, sp in kit.species.items()}
     g = kit.groves
 
-    eq = np.argwhere(ground.eligible)
+    # Eligible quads in ``np.argwhere`` order, as flat indices: one numpy read a draw,
+    # its (i, j) by divmod (step 122). The same quad, so the same point, as before.
+    eq = np.flatnonzero(ground.eligible)
+    n_eq, nqy_eq = len(eq), ground.eligible.shape[1]
+    integers, random_, normal = rng.integers, rng.random, rng.normal
+    ox0, oy0, res0 = ground.origin[0], ground.origin[1], ground.res
 
     def random_eligible_point() -> Tuple[float, float]:
-        i, j = eq[rng.integers(len(eq))]
-        x0, y0, _, _ = ground.quad_rect(int(i), int(j))
-        return x0 + rng.random() * ground.res, y0 + rng.random() * ground.res
+        i, j = divmod(int(eq[integers(n_eq)]), nqy_eq)
+        x0 = ox0 + (i + 0.5) * res0       # Ground.quad_rect's corner
+        y0 = oy0 + (j + 0.5) * res0
+        return x0 + random_() * res0, y0 + random_() * res0
 
     # Grove centres: spaced 2 x the largest grove radius, on eligible ground.
     mean_size = (g.trees_per_grove[0] + g.trees_per_grove[1]) / 2.0
@@ -492,6 +504,23 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
         n = len(placed) + 1
         return max(names, key=lambda k: weights[k] / wsum * n - counts[k])
 
+    # The tree's z read as Python floats (step 122): float64 arithmetic either way, so
+    # Ground.surface_z's float; heights of another dtype keep surface_z.
+    h = ground.heights
+    item = h.item if h.dtype == np.float64 else None
+
+    def surface_z(x: float, y: float) -> float:
+        if item is None:
+            return ground.surface_z(x, y)
+        gx = (x - ox) / res - 0.5               # Ground.quad_of and surface_z
+        gy = (y - oy) / res - 0.5
+        i, j = math.floor(gx), math.floor(gy)
+        fx, fy = gx - i, gy - j
+        ha, hb, hc, hd = item(i, j), item(i + 1, j), item(i + 1, j + 1), item(i, j + 1)
+        if fx >= fy:
+            return float(ha + fx * (hb - ha) + fy * (hc - hb))
+        return float(ha + fy * (hd - ha) + fx * (hc - hd))
+
     def try_place(species_name: str, x: float, y: float) -> bool:
         sp = kit.species[species_name]
         lo, hi = sp.scale
@@ -503,7 +532,7 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
             return False
         spacing.add(x, y, r)
         placed.append(TreeInstance(
-            species=species_name, x=float(x), y=float(y), z=ground.surface_z(x, y),
+            species=species_name, x=float(x), y=float(y), z=surface_z(x, y),
             yaw=-math.pi + (math.pi - -math.pi) * rand(), scale=scale, radius=r))
         counts[species_name] += 1
         return True
@@ -511,9 +540,9 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
     for (cx, cy), size, dom, rad in zip(centres, sizes, dominants, radii):
         sigma = spread(size, rad)
         for _ in range(size):
-            name = dom if rng.random() < GROVE_DOMINANCE else neediest()
+            name = dom if random_() < GROVE_DOMINANCE else neediest()
             for _ in range(ATTEMPTS_PER_TREE):
-                x, y = cx + rng.normal(0.0, sigma), cy + rng.normal(0.0, sigma)
+                x, y = cx + normal(0.0, sigma), cy + normal(0.0, sigma)
                 if try_place(name, x, y):
                     break
 

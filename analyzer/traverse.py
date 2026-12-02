@@ -694,42 +694,43 @@ def _plane_z_at_batch(T, px, py):
 
 def _pt_seg_batch(p, a, b):
     """``_seg_seg_closest_xy``'s ``pt_seg`` per row: (distance, midpoint of p and its
-    projection), points ``p`` and segments ``a``-``b`` each (N, 2)."""
-    abx, aby = b[:, 0] - a[:, 0], b[:, 1] - a[:, 1]
+    projection), points ``p`` and segments ``a``-``b`` each (..., 2)."""
+    abx, aby = b[..., 0] - a[..., 0], b[..., 1] - a[..., 1]
     denom = abx * abx + aby * aby
-    dx, dy = p[:, 0] - a[:, 0], p[:, 1] - a[:, 1]
+    dx, dy = p[..., 0] - a[..., 0], p[..., 1] - a[..., 1]
     with np.errstate(divide="ignore", invalid="ignore"):
         t = np.clip((dx * abx + dy * aby) / denom, 0.0, 1.0)
     t = np.where(denom <= 1e-12, 0.0, t)
-    projx, projy = a[:, 0] + t * abx, a[:, 1] + t * aby
-    ex, ey = p[:, 0] - projx, p[:, 1] - projy
+    projx, projy = a[..., 0] + t * abx, a[..., 1] + t * aby
+    ex, ey = p[..., 0] - projx, p[..., 1] - projy
     d = np.sqrt(ex * ex + ey * ey)
-    return d, np.stack([(p[:, 0] + projx) * 0.5, (p[:, 1] + projy) * 0.5], axis=1)
+    return d, np.stack([(p[..., 0] + projx) * 0.5, (p[..., 1] + projy) * 0.5], axis=-1)
 
 
 def _seg_seg_closest_xy_batch(p1, p2, p3, p4):
-    """``_seg_seg_closest_xy`` per row: (distance (N,), point (N, 2))."""
+    """``_seg_seg_closest_xy`` per row: (distance (...,), point (..., 2)), segments
+    ``p1``-``p2`` and ``p3``-``p4`` (..., 2) (any leading shape, broadcast)."""
     def ccw(a, b, c):
-        return (c[:, 1] - a[:, 1]) * (b[:, 0] - a[:, 0]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        return (c[..., 1] - a[..., 1]) * (b[..., 0] - a[..., 0]) - (b[..., 1] - a[..., 1]) * (c[..., 0] - a[..., 0])
 
     d1, d2 = ccw(p3, p4, p1), ccw(p3, p4, p2)
     d3, d4 = ccw(p1, p2, p3), ccw(p1, p2, p4)
     proper = ((d1 > 0) != (d2 > 0)) & ((d3 > 0) != (d4 > 0))
-    den = (p1[:, 0] - p2[:, 0]) * (p3[:, 1] - p4[:, 1]) - (p1[:, 1] - p2[:, 1]) * (p3[:, 0] - p4[:, 0])
+    den = ((p1[..., 0] - p2[..., 0]) * (p3[..., 1] - p4[..., 1])
+           - (p1[..., 1] - p2[..., 1]) * (p3[..., 0] - p4[..., 0]))
     crossing = np.abs(den) > 1e-12
     with np.errstate(divide="ignore", invalid="ignore"):
-        t = ((p1[:, 0] - p3[:, 0]) * (p3[:, 1] - p4[:, 1]) -
-             (p1[:, 1] - p3[:, 1]) * (p3[:, 0] - p4[:, 0])) / np.where(crossing, den, 1.0)
-    ip = np.where(crossing[:, None], p1 + t[:, None] * (p2 - p1), (p1 + p3) * 0.5)
+        t = ((p1[..., 0] - p3[..., 0]) * (p3[..., 1] - p4[..., 1]) -
+             (p1[..., 1] - p3[..., 1]) * (p3[..., 0] - p4[..., 0])) / np.where(crossing, den, 1.0)
+    ip = np.where(crossing[..., None], p1 + t[..., None] * (p2 - p1), (p1 + p3) * 0.5)
 
     cands = [_pt_seg_batch(p1, p3, p4), _pt_seg_batch(p2, p3, p4),
              _pt_seg_batch(p3, p1, p2), _pt_seg_batch(p4, p1, p2)]
-    ds = np.stack([c[0] for c in cands], axis=1)             # (N, 4)
-    mids = np.stack([c[1] for c in cands], axis=1)           # (N, 4, 2)
-    k = np.argmin(ds, axis=1)
-    rows = np.arange(len(k))
-    d = np.where(proper, 0.0, ds[rows, k])
-    pt = np.where(proper[:, None], ip, mids[rows, k])
+    ds = np.stack([c[0] for c in cands], axis=-1)            # (..., 4)
+    mids = np.stack([c[1] for c in cands], axis=-2)          # (..., 4, 2)
+    k = np.argmin(ds, axis=-1)[..., None]
+    d = np.where(proper, 0.0, np.take_along_axis(ds, k, axis=-1)[..., 0])
+    pt = np.where(proper[..., None], ip, np.take_along_axis(mids, k[..., None], axis=-2)[..., 0, :])
     return d, pt
 
 
@@ -737,7 +738,7 @@ def _tri_tri_xy_contact_batch(TI: np.ndarray, TJ: np.ndarray):
     """``_tri_tri_xy_contact`` per row of ``TI``, ``TJ`` (N, 3, 3): (distance (N,),
     point (N, 2)). A vertex inside the other triangle wins first (TI's vertices in
     order, then TJ's); otherwise the nearest of the nine edge pairs, in the scalar
-    loop's order."""
+    loop's order (step 122: the nine in one broadcast, TI's edge k by TJ's edge m)."""
     n = len(TI)
     dist = np.full(n, np.inf)
     pt = np.zeros((n, 2))
@@ -751,18 +752,14 @@ def _tri_tri_xy_contact_batch(TI: np.ndarray, TJ: np.ndarray):
     rest = np.nonzero(todo)[0]
     if len(rest):
         A, B = TI[rest, :, :2], TJ[rest, :, :2]
-        ds, pts = [], []
-        for k in range(3):
-            for m in range(3):
-                d, p = _seg_seg_closest_xy_batch(A[:, k], A[:, (k + 1) % 3],
-                                                 B[:, m], B[:, (m + 1) % 3])
-                ds.append(d)
-                pts.append(p)
-        ds = np.stack(ds, axis=1)                             # (R, 9)
+        nxt = [1, 2, 0]
+        d, p = _seg_seg_closest_xy_batch(A[:, :, None, :], A[:, nxt, None, :],
+                                         B[:, None, :, :], B[:, None, nxt, :])
+        ds = d.reshape(len(rest), 9)                          # (R, 9), k by m
         best = np.argmin(ds, axis=1)
         rows = np.arange(len(rest))
         dist[rest] = ds[rows, best]
-        pt[rest] = np.stack(pts, axis=1)[rows, best]
+        pt[rest] = p.reshape(len(rest), 9, 2)[rows, best]
     return dist, pt
 
 
@@ -779,7 +776,8 @@ def _seam_walls(T: np.ndarray, solid: np.ndarray, nz: np.ndarray):
     walls = T[solid & (np.abs(nz) < 0.7)]
     if not len(walls):
         return walls, {}
-    return walls, _cells(walls[:, :, :2].min(axis=1) - 0.01, walls[:, :, :2].max(axis=1) + 0.01, 16.0)
+    return walls, _WallGrid(_cells(walls[:, :, :2].min(axis=1) - 0.01,
+                                   walls[:, :, :2].max(axis=1) + 0.01, _WALL_CELL))
 
 
 def _surface_walls(surf: "WalkSurface"):
@@ -803,36 +801,50 @@ def _seam_probe(TI: np.ndarray, TJ: np.ndarray, eps: float):
     False where no sample is near (an edge-crossing contact): no probe, no wall test."""
     n = len(TI)
     A = TI[:, :, :2]
+    # Per edge of TI: its samples, then the feet of TJ's corners on it (step 122: each
+    # edge's in one broadcast, the same products and sums as one sample at a time).
+    F = (np.arange(_SEAM_SAMPLES + 1) / (_SEAM_SAMPLES + 1))[None, :, None]
+    C = TJ[:, :, :2]
     pts = []
     for k in range(3):
         a, b = A[:, k], A[:, (k + 1) % 3]
-        for f in np.arange(_SEAM_SAMPLES + 1) / (_SEAM_SAMPLES + 1):
-            pts.append(a + f * (b - a))
-        for m in range(3):                         # the foot of TJ's corner m on this edge
-            ab = b - a
-            den = np.maximum((ab * ab).sum(axis=1), 1e-12)
-            t = np.clip(((TJ[:, m, :2] - a) * ab).sum(axis=1) / den, 0.0, 1.0)
-            pts.append(a + t[:, None] * ab)
-    P = np.stack(pts, axis=1)                       # (N, S, 2)
-    S = P.shape[1]
-    # Each sample's distance to TJ in XY and TJ's nearest point to it.
-    flatP = P.reshape(-1, 2)
-    TJr = np.repeat(TJ, S, axis=0)
-    inside = _in_tri_xy_batch(flatP[:, 0], flatP[:, 1], TJr)
-    best_d = np.where(inside, 0.0, np.inf)
-    best_q = flatP.copy()
-    for m in range(3):
-        a, b = TJr[:, m, :2], TJr[:, (m + 1) % 3, :2]
         ab = b - a
-        den = np.maximum((ab * ab).sum(axis=1), 1e-12)
-        t = np.clip(((flatP - a) * ab).sum(axis=1) / den, 0.0, 1.0)
-        q = a + t[:, None] * ab
-        d = np.hypot(*(flatP - q).T)
+        pts.append(a[:, None, :] + F * ab[:, None, :])
+        den = np.maximum(ab[:, 0] * ab[:, 0] + ab[:, 1] * ab[:, 1], 1e-12)[:, None]
+        w = C - a[:, None, :]                      # the foot of TJ's corner m on this edge
+        t = np.clip((w[:, :, 0] * ab[:, 0:1] + w[:, :, 1] * ab[:, 1:2]) / den, 0.0, 1.0)
+        pts.append(a[:, None, :] + t[:, :, None] * ab[:, None, :])
+    P = np.concatenate(pts, axis=1)                 # (N, S, 2)
+    # Each sample's distance to TJ in XY and TJ's nearest point to it: TJ's terms per
+    # row, broadcast over its samples (step 122; the same operations as
+    # ``_in_tri_xy_batch`` and the edge feet on TJ repeated per sample).
+    px, py = P[:, :, 0], P[:, :, 1]
+    ax, ay = TJ[:, 0, 0:1], TJ[:, 0, 1:2]
+    bx, by = TJ[:, 1, 0:1], TJ[:, 1, 1:2]
+    cx, cy = TJ[:, 2, 0:1], TJ[:, 2, 1:2]
+    det = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy)
+    tri_ok = np.abs(det) >= 1e-12
+    det = np.where(tri_ok, det, 1.0)
+    l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / det
+    l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / det
+    l3 = 1.0 - l1 - l2
+    inside = tri_ok & (l1 >= -1e-9) & (l2 >= -1e-9) & (l3 >= -1e-9)
+    best_d = np.where(inside, 0.0, np.inf)
+    best_m = np.full(best_d.shape, -1)              # the nearest edge of TJ; -1 inside
+    feet = []
+    for m in range(3):
+        a, b = TJ[:, m, :2], TJ[:, (m + 1) % 3, :2]
+        ab = b - a
+        den = np.maximum(ab[:, 0] * ab[:, 0] + ab[:, 1] * ab[:, 1], 1e-12)[:, None]
+        t = np.clip(((px - a[:, 0:1]) * ab[:, 0:1] + (py - a[:, 1:2]) * ab[:, 1:2]) / den, 0.0, 1.0)
+        qx = a[:, 0:1] + t * ab[:, 0:1]
+        qy = a[:, 1:2] + t * ab[:, 1:2]
+        d = np.hypot(px - qx, py - qy)
         better = ~inside & (d < best_d)
         best_d = np.where(better, d, best_d)
-        best_q[better] = q[better]
-    near = (best_d <= eps + CONTACT_TOL).reshape(n, S)
-    Q = best_q.reshape(n, S, 2)
+        best_m = np.where(better, m, best_m)
+        feet.append((qx, qy))
+    near = best_d <= eps + CONTACT_TOL
     ok = near.any(axis=1)
     cnt = np.maximum(near.sum(axis=1), 1)
     mean = (P * near[:, :, None]).sum(axis=1) / cnt[:, None]
@@ -844,7 +856,11 @@ def _seam_probe(TI: np.ndarray, TJ: np.ndarray, eps: float):
         tie &= v == v.min(axis=1)[:, None]
     pick = np.argmax(tie, axis=1)
     rows = np.arange(n)
-    p, q = P[rows, pick], Q[rows, pick]
+    p, m = P[rows, pick], best_m[rows, pick]
+    q = p.copy()                                    # TJ's nearest point to it (itself inside)
+    for k, (qx, qy) in enumerate(feet):
+        on = m == k
+        q[on, 0], q[on, 1] = qx[on, pick[on]], qy[on, pick[on]]
 
     def inward(x, tri):
         """``x`` moved ``SEAM_REACH`` toward ``tri``'s centroid (to it, if nearer)."""
@@ -876,20 +892,67 @@ def _probe_blocked(TI, TJ, eps, step, W, grid) -> np.ndarray:
     h = step + 0.5
     S = np.column_stack([s, _plane_z_at_batch(TI, s[:, 0], s[:, 1]) + h])
     E = np.column_stack([e, _plane_z_at_batch(TJ, e[:, 0], e[:, 1]) + h])
-    cell, none = 16.0, np.zeros(0, np.int64)
-    pk, pt = [], []
-    for j in np.nonzero(ok)[0].tolist():
-        near = set()
-        for x, y in (S[j, :2], (S[j, :2] + E[j, :2]) / 2, E[j, :2]):
-            near.update(grid.get((math.floor(x / cell), math.floor(y / cell)), none).tolist())
-        pk.extend([j] * len(near))
-        pt.extend(sorted(near))
-    if pk:
-        pk = np.asarray(pk, np.int64)
-        pt = np.asarray(pt, np.int64)
-        crossed = _seg_tri(S[pk], E[pk], W[pt], edge_tol=1e-9)
-        out[pk[crossed]] = True
+    # Each walk against the walls in the grid cells of its start, middle and end: every
+    # (walk, wall) once, by walk then wall (step 122: as arrays, the pairs the per-walk
+    # set built).
+    j = np.nonzero(ok)[0]
+    if not len(j):
+        return out
+    mid = (S[j, :2] + E[j, :2]) / 2
+    xy = np.concatenate([S[j, :2], mid, E[j, :2]])
+    walk = np.tile(j, 3)
+    lo, hi, ids = _grid_lookup(grid, np.floor(xy / _WALL_CELL).astype(np.int64))
+    n = hi - lo
+    if not n.sum():
+        return out
+    pk = np.repeat(walk, n)
+    pt = ids[np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n - lo, n)]
+    code = _sorted_unique(pk * len(W) + pt)
+    pk, pt = code // len(W), code % len(W)
+    crossed = _seg_tri(S[pk], E[pk], W[pt], edge_tol=1e-9)
+    out[pk[crossed]] = True
     return out
+
+
+#: The wall grid's cell (u), :func:`_seam_walls`'s.
+_WALL_CELL = 16.0
+
+
+class _WallGrid(dict):
+    """:func:`_cells`' grid of the seam walls, cell -> wall indices, with the same grid
+    as sorted arrays for :func:`_grid_lookup` (built on first use)."""
+
+    csr = None
+
+
+def _grid_lookup(grid, cells: np.ndarray):
+    """For each cell (N, 2) of ``grid`` (cell -> indices): (start (N,), end (N,), ids), so
+    cell k's indices are ``ids[start[k]:end[k]]`` (empty for a cell not in the grid)."""
+    def code(x, y):          # one sortable int per cell (cells stay far inside +-2**31)
+        return (np.asarray(x, np.int64) << 32) + (np.asarray(y, np.int64) + (1 << 31))
+
+    csr = getattr(grid, "csr", None)
+    if csr is None:
+        keys = sorted(grid)
+        if keys:
+            parts = [grid[k] for k in keys]
+            size = np.array([len(p) for p in parts], np.int64)
+            ids = np.concatenate(parts).astype(np.int64)
+            codes = code([k[0] for k in keys], [k[1] for k in keys])
+        else:
+            codes = size = ids = np.zeros(0, np.int64)
+        start = np.cumsum(size) - size
+        csr = (codes, start, start + size, ids)
+        if isinstance(grid, _WallGrid):
+            grid.csr = csr
+    codes, start, end, ids = csr
+    if not len(codes):
+        z = np.zeros(len(cells), np.int64)
+        return z, z, ids
+    want = code(cells[:, 0], cells[:, 1])
+    k = np.minimum(np.searchsorted(codes, want), len(codes) - 1)
+    found = codes[k] == want
+    return np.where(found, start[k], 0), np.where(found, end[k], 0), ids
 
 
 def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float,

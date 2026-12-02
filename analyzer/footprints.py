@@ -372,23 +372,93 @@ class Coverage:
     owner: np.ndarray
 
 
+def _span_pairs(lo_i, hi_i, lo_j, hi_j):
+    """:func:`_pairs`'s (row, i, j), in its order, built by repeats instead of an
+    integer division and remainder per pair (step 122): one run of ``j`` per (row, i)."""
+    ni = np.maximum(hi_i - lo_i, 0)
+    nj = np.maximum(hi_j - lo_j, 0)
+    total = int((ni * nj).sum())
+    if total == 0:
+        e = np.zeros(0, np.int64)
+        return e, e, e
+    srow = np.repeat(np.arange(len(ni)), ni)
+    si = np.arange(len(srow)) - np.repeat(np.cumsum(ni) - ni, ni) + lo_i[srow]
+    slen = nj[srow]
+    keep = slen > 0
+    srow, si, slen = srow[keep], si[keep], slen[keep]
+    jj = np.arange(total) - np.repeat(np.cumsum(slen) - slen - lo_j[srow], slen)
+    return np.repeat(srow, slen), np.repeat(si, slen), jj
+
+
+def _ground_z(ground: GroundRaster, ii: np.ndarray, jj: np.ndarray) -> np.ndarray:
+    """:meth:`GroundRaster.z_at` (the same floats), each face's plane worked out once per
+    run of pixels on it (step 122): pixels come a row at a time, so neighbours mostly
+    share a face. The plane is :func:`_plane_z`'s, its ``np.cross`` written out term by
+    term (the same products and differences)."""
+    if ground.face_of is None or not len(ii):
+        return ground.z_at(ii, jj)
+    f = ground.face_of[ii, jj]
+    start = np.r_[True, f[1:] != f[:-1]]
+    run = np.cumsum(start) - 1
+    t = ground.face_verts[f[start]]
+    a0, a1, a2 = t[:, 0, 0], t[:, 0, 1], t[:, 0, 2]
+    u0, u1, u2 = t[:, 1, 0] - a0, t[:, 1, 1] - a1, t[:, 1, 2] - a2
+    v0, v1, v2 = t[:, 2, 0] - a0, t[:, 2, 1] - a1, t[:, 2, 2] - a2
+    n0, n1, nz = u1 * v2 - u2 * v1, u2 * v0 - u0 * v2, u0 * v1 - u1 * v0
+    ok = np.abs(nz) > 1e-12
+    safe = np.where(ok, nz, 1.0)
+    z = a2[run] - (n0[run] * (ground.xs[ii] - a0[run])
+                   + n1[run] * (ground.ys[jj] - a1[run])) / safe[run]
+    return np.where(ok[run], z, t[:, :, 2].min(axis=1)[run])
+
+
+class _Heights:
+    """Ground heights round each object, worked out once per :func:`coverage` (step 122):
+    every pixel of each owner's box (the union of its triangles' boxes ``i0:i1`` x
+    ``j0:j1``) by :func:`_ground_z`, so a pair's ground height is a read, not a plane per
+    pair or a sort to find each pixel once. A pixel's height is its own, so the floats
+    are :meth:`GroundRaster.z_at`'s. ``at(rows, ii, jj)`` reads triangle
+    ``rows``' pixels, each inside its box."""
+
+    def __init__(self, ground: GroundRaster, owners: np.ndarray, i0, i1, j0, j1) -> None:
+        n_own = int(owners.max()) + 1 if len(owners) else 0
+        big = np.iinfo(np.int64).max
+        oi0, oj0 = np.full(n_own, big), np.full(n_own, big)
+        oi1, oj1 = np.zeros(n_own, np.int64), np.zeros(n_own, np.int64)
+        has = (i1 > i0) & (j1 > j0)
+        o = owners[has]
+        np.minimum.at(oi0, o, i0[has])
+        np.maximum.at(oi1, o, i1[has])
+        np.minimum.at(oj0, o, j0[has])
+        np.maximum.at(oj1, o, j1[has])
+        used = oi1 > 0
+        oi0, oj0 = np.where(used, oi0, 0), np.where(used, oj0, 0)
+        onj = np.maximum(oj1 - oj0, 0)
+        area = np.maximum(oi1 - oi0, 0) * onj
+        _, ii, jj = _span_pairs(oi0, oi1, oj0, oj1)
+        self.z = _ground_z(ground, ii, jj)
+        base = np.cumsum(area) - area - oi0 * onj - oj0   # flat index of pixel (0, 0)
+        self._base = base[owners]
+        self._nj = onj[owners]
+
+    def at(self, rows: np.ndarray, ii: np.ndarray, jj: np.ndarray) -> np.ndarray:
+        return self.z[self._base[rows] + ii * self._nj[rows] + jj]
+
+
 def _band_pairs(ground: GroundRaster, lo: np.ndarray, hi: np.ndarray, low: float,
                 high: float, spans, a: int, b: int, skip: Optional[np.ndarray] = None):
     """Rule 1's (triangle, pixel) pairs for triangles ``a:b``: each pixel in the
     triangle's grown box whose band meets the triangle's z span (the quick reject:
     a triangle wholly under or over the band can't touch it), leaving out pixels
-    ``skip`` marks. Returns the rows, the pixels and their ground heights."""
-    i0, i1, j0, j1, _ = spans
-    row, ii, jj = _pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
+    ``skip`` marks. Returns the rows, the pixels and their ground heights (read from
+    ``spans``' :class:`_Heights`, built on these same grown boxes)."""
+    i0, i1, j0, j1, _, heights = spans
+    row, ii, jj = _span_pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
     row = row + a
     if skip is not None:
         keep = ~skip[ii, jj]
         row, ii, jj = row[keep], ii[keep], jj[keep]
-    if skip is None or len(row) == 0:
-        g = ground.z_at(ii, jj)
-    else:  # each pixel's height once (a pixel's height is its own: the same value)
-        pix, inv = np.unique(ii * len(ground.ys) + jj, return_inverse=True)
-        g = ground.z_at(pix // len(ground.ys), pix % len(ground.ys))[inv]
+    g = heights.at(row, ii, jj)
     keep = (hi[row, 2] >= g + low) & (lo[row, 2] <= g + high)
     return row[keep], ii[keep], jj[keep], g[keep]
 
@@ -604,23 +674,28 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
         i1 = np.clip(np.floor((b - x00) / s).astype(np.int64) + 1, 0, n)
         return i0, i1
 
-    # Rule 2 (inside a solid) is found first and written last: the pixels it takes
-    # are its whatever Rule 1 says of them, so Rule 1 can leave them out.
-    inside = _inside_solids(ground, tris, owners, low, lo, hi, span)
-
-    # Rule 1: near a triangle's part in the band.
+    # Rule 1 reads pixels in each triangle's box grown by the radius; Rule 2 in its
+    # box. Both read their ground heights from one table over the grown boxes.
     i0, i1 = span(lo[:, 0] - radius, hi[:, 0] + radius, x0, nx)
     j0, j1 = span(lo[:, 1] - radius, hi[:, 1] + radius, y0, ny)
+    heights = _Heights(ground, owners, i0, i1, j0, j1)
+
+    # Rule 2 (inside a solid) is found first and written last: the pixels it takes
+    # are its whatever Rule 1 says of them, so Rule 1 can leave them out.
+    inside = _inside_solids(ground, tris, owners, low, lo, hi, span, heights)
+
+    # Rule 1: near a triangle's part in the band.
     counts = np.maximum(i1 - i0, 0) * np.maximum(j1 - j0, 0)
+    spans = (i0, i1, j0, j1, counts, heights)
     if by_object and (len(owners) < 2 or bool((np.diff(owners) >= 0).all())):
         skip = np.zeros((nx, ny), dtype=bool)
         if inside is not None:
             skip[inside[0], inside[1]] = True
         _near_by_object(ground, tris, owners, radius, low, high, lo, hi,
-                        (i0, i1, j0, j1, counts), covered, owner, skip)
+                        spans, covered, owner, skip)
     else:
         _near_each(ground, tris, owners, radius, low, high, lo, hi,
-                   (i0, i1, j0, j1, counts), covered, owner)
+                   spans, covered, owner)
     if inside is not None:
         fi, fj, o = inside
         covered[fi, fj] = True
@@ -629,9 +704,14 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
 
 
 def _inside_solids(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
-                   low: float, lo: np.ndarray, hi: np.ndarray, span):
+                   low: float, lo: np.ndarray, hi: np.ndarray, span, heights: _Heights):
     """Rule 2: inside a solid. The first triangle above the band's floor, in plan
-    over the pixel, faces up. Returns those pixels and their objects, or None."""
+    over the pixel, faces up. Returns those pixels and their objects, or None.
+
+    Each triangle's corners, edges and normal are read per pair from arrays made once
+    (step 122), by the same arithmetic as before: the edge test's terms, and
+    :func:`_plane_z`'s with its normal (every triangle here has ``|nz| > 1e-9``, so the
+    plane, never the corner fallback); ground heights come from ``heights``."""
     nx, ny = len(ground.xs), len(ground.ys)
     x0, y0 = float(ground.xs[0]), float(ground.ys[0])
     n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
@@ -641,30 +721,36 @@ def _inside_solids(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
         i0, i1 = span(lo[idx, 0], hi[idx, 0], x0, nx)
         j0, j1 = span(lo[idx, 1], hi[idx, 1], y0, ny)
         counts = np.maximum(i1 - i0, 0) * np.maximum(j1 - j0, 0)
+        T = tris[idx]
+        vx = [np.ascontiguousarray(T[:, k, 0]) for k in range(3)]
+        vy = [np.ascontiguousarray(T[:, k, 1]) for k in range(3)]
+        ex = [T[:, (k + 1) % 3, 0] - T[:, k, 0] for k in range(3)]
+        ey = [T[:, (k + 1) % 3, 1] - T[:, k, 1] for k in range(3)]
+        az = np.ascontiguousarray(T[:, 0, 2])
+        n0, n1, n2 = (np.ascontiguousarray(n[idx, c]) for c in range(3))
+        up, own = n2 > 0, owners[idx]
         keys, zs, ups, objs = [], [], [], []
         for a, b in _batches(counts):
-            row, ii, jj = _pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
-            if len(row) == 0:
+            r, ii, jj = _span_pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
+            if len(r) == 0:
                 continue
-            t = idx[row + a]
+            r = r + a
             px, py = ground.xs[ii], ground.ys[jj]
-            tri = tris[t]
             # Inside the triangle's plan (either winding).
-            e = [(tri[:, (k + 1) % 3, :2] - tri[:, k, :2]) for k in range(3)]
-            w = [e[k][:, 0] * (py - tri[:, k, 1]) - e[k][:, 1] * (px - tri[:, k, 0])
-                 for k in range(3)]
+            w = [ex[k][r] * (py - vy[k][r]) - ey[k][r] * (px - vx[k][r]) for k in range(3)]
             inside = (((w[0] >= 0) & (w[1] >= 0) & (w[2] >= 0))
                       | ((w[0] <= 0) & (w[1] <= 0) & (w[2] <= 0)))
-            t, ii, jj, px, py = t[inside], ii[inside], jj[inside], px[inside], py[inside]
-            if len(t) == 0:
+            r, ii, jj, px, py = r[inside], ii[inside], jj[inside], px[inside], py[inside]
+            if len(r) == 0:
                 continue
-            z = _plane_z(tris[t], px, py)
-            g = ground.z_at(ii, jj)
+            z = az[r] - (n0[r] * (px - vx[0][r]) + n1[r] * (py - vy[0][r])) / n2[r]
+            g = heights.at(idx[r], ii, jj)
             above = z >= g + low
+            r = r[above]
             keys.append(ii[above] * ny + jj[above])
             zs.append(z[above])
-            ups.append(n[t[above], 2] > 0)
-            objs.append(owners[t[above]])
+            ups.append(up[r])
+            objs.append(own[r])
         if keys:
             keys = np.concatenate(keys)
             zs = np.concatenate(zs)
