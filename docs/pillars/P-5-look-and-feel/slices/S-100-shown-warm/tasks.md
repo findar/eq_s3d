@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Warm on show
+- [x] 1. Warm on show
   - Card: [cards/01-warm.md](cards/01-warm.md)
   - Type: agent · Size: S · Depends: —
   - Owns: server/app.py (the warm only), web/src/ (the call when a build is shown; name the file), their tests
 
-- [ ] 2. Lids
+- [x] 2. Lids
   - Card: [cards/02-lids.md](cards/02-lids.md)
   - Type: agent · Size: S · Depends: —
   - Owns: the Feature mesh writer for pillars and plinths (name it in the first commit), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-100-shown-warm.md, its row in docs/acceptance/README.md

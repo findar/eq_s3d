@@ -173,6 +173,7 @@ def client(builds, monkeypatch):
     monkeypatch.setattr(app_module, "OUTPUT_DIR", root)
     monkeypatch.setattr(app_module, "_ROOM_BUILDS", {})
     monkeypatch.setattr(app_module, "_ROOM_WARM", {})
+    monkeypatch.setattr(app_module, "_SHOWN_WARM", {})
     return TestClient(app_module.app)
 
 
@@ -305,3 +306,41 @@ def test_the_servers_start_warms_the_newest_build(builds, client, monkeypatch):
     assert set(room_view.built_keys(side)) <= set(meshes._cache)
     rep = _view(client, name, CUT_ROOM, decor_seed=side["decor"]["seed"])
     assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
+
+
+def test_showing_a_build_warms_its_room_view(builds, client, monkeypatch):
+    """S-100-Req-1: the page shows a build that isn't the newest (``POST /api/room_warm``, as
+    ``roomview.ts`` sends it when a build with rooms is shown): the answer comes at once and the
+    build is warmed as the start warms the newest, its inputs kept, every model it kept read,
+    its floor-cut check and floor made; a reroll then keeps the build's verdict. A second show
+    starts nothing new, and ids are checked as the room view checks them."""
+    from analyzer import footprints
+    from generators.decor import room_view
+    root, out = builds
+    name = CUT[0]
+    build_dir, side = out[name]
+    newest = max(p.stat().st_mtime for p in root.glob("*/v*/*.rooms.json"))
+    rooms = build_dir / f"{name}.rooms.json"
+    if rooms.stat().st_mtime >= newest:      # another test made it the newest: make it not
+        other = out[DISTRICTED[0]][0] / f"{DISTRICTED[0]}.rooms.json"
+        import os
+        os.utime(other, (newest + 1, newest + 1))
+    monkeypatch.setattr(room_view, "_MESHES", {})
+    r = client.post("/api/room_warm", json={"zone": name, "version": 1})
+    assert r.status_code == 202 and r.json()["warming"] is True, r.text
+    app_module._SHOWN_WARM[(name, "v1")].join(600)
+    assert (name, "v1") in app_module._ROOM_BUILDS
+    assert app_module._room_warmed(name, "v1", timeout=0)
+    build = app_module._ROOM_BUILDS[(name, "v1")][1]
+    assert build._check, "showing it made the build's cut check"
+    assert footprints._FLOORS.of(build._check.shell.surface, build._check.shell.reachable)._fs is not None
+    assert set(room_view.built_keys(side)) <= set(room_view.meshes_for(EQ)._cache)
+    warm = app_module._ROOM_WARM[(name, "v1")]
+    assert client.post("/api/room_warm", json={"zone": name, "version": "v1"}).status_code == 202
+    app_module._SHOWN_WARM[(name, "v1")].join(600)
+    assert app_module._ROOM_WARM[(name, "v1")] is warm, "a warm build is warmed once"
+    rep = _view(client, name, CUT_ROOM, decor_seed=side["decor"]["seed"])
+    assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
+    assert client.post("/api/room_warm", json={"zone": "../x", "version": 1}).status_code == 400
+    assert client.post("/api/room_warm", json={"zone": name, "version": "1x"}).status_code == 400
+    assert client.post("/api/room_warm", json={"zone": "nobuild", "version": 1}).status_code == 404
