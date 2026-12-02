@@ -480,8 +480,8 @@ def doors(floor: Floor, chamber: np.ndarray, rooms: set) -> list:
 
 def alcoves(floor: Floor, chamber: np.ndarray, rooms: set) -> np.ndarray:
     """Per floor node, the room whose edge it is (else -1): a piece of the split's leftover
-    floor (in no room) that touches one room only and lies all within ``WIDTH`` of that room's
-    floor. The split leaves a room's corners out where its chambers don't reach them: a
+    floor (in no chamber) that touches one room and no other chamber, and lies all within
+    ``WIDTH`` of that room's floor. The split leaves a room's corners out where its chambers don't reach them: a
     climax's corners beside the Features whose floor step 103 cuts out (dungeon seed 11's
     WALLTORCHARMSTUB200 hung on its climax's wall over such a corner, and read as a corridor's,
     step 110). A piece touching two rooms or more is a way between them; a longer one is a
@@ -491,12 +491,15 @@ def alcoves(floor: Floor, chamber: np.ndarray, rooms: set) -> np.ndarray:
     if not rooms:
         return out
     lab = np.where(np.isin(chamber, list(rooms)), chamber, -1)
-    plab = _sub_components(floor.graph, lab < 0)
+    # Only the split's own leftovers: a chamber left out of the rooms (too small, or a city's
+    # open ground) is no room's edge, and a leftover piece that also meets one leads on.
+    plab = _sub_components(floor.graph, chamber < 0)
     g = floor.graph.tocoo()
-    edge = (lab[g.row] >= 0) & (plab[g.col] >= 0)
+    edge = (chamber[g.row] >= 0) & (plab[g.col] >= 0)
     touch = defaultdict(set)
-    for r, q in zip(lab[g.row][edge], plab[g.col][edge]):
-        touch[int(q)].add(int(r))
+    for c, q in zip(chamber[g.row][edge], plab[g.col][edge]):
+        touch[int(q)].add(int(c))
+    touch = {q: cs for q, cs in touch.items() if cs <= rooms}
     pts = np.c_[floor.xy, floor.z]
     trees = {}
     for q, rs in touch.items():
