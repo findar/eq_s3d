@@ -71,9 +71,10 @@ def test_the_names_the_sql_writes():
 
 
 def test_a_doorway_takes_its_themes_closest_fit():
-    """Step 55 (S-55-Req-1): of the theme's stock doors, the one whose height comes closest
-    to the doorway's once it spans the width (one leaf or two); none of the theme fitting,
-    BBDOOR1; BBDOOR1 not fitting, the closest of any theme."""
+    """Steps 55 and 105 (S-55-Req-1, S-105-Req-1): of the theme's stock doors, the one least
+    stretched from its own shape (``doors.stretch``: its scale either way plus its sunk
+    share) once it spans the width (one leaf or two); none of the theme fitting, BBDOOR1;
+    BBDOOR1 not fitting, the least stretched of any theme."""
     cat = doors.load_catalogue()
     p = doors.pick(18.0, 15.0, "tomb")
     assert "tomb" in cat[p.key]["themes"] and 1.0 <= p.fit <= 1 / (1 - doors.MAX_SINK)
@@ -81,11 +82,25 @@ def test_a_doorway_takes_its_themes_closest_fit():
         for n in doors.LEAVES:
             q = doors._fit(key, m, 18.0, 15.0, n, cat)
             if q is not None and "tomb" in m["themes"]:
-                assert round(q.fit, 6) >= round(p.fit, 6)
+                assert round(doors.stretch(q), 6) >= round(doors.stretch(p), 6)
     assert doors.pick(50.0, 50.0).key == doors.DOOR_KEY          # no theme: the fallback
-    tall = doors.pick(30.0, 50.0)                                 # BBDOOR1 is too squat
+    tall = doors.pick(70.0, 50.0)                                 # BBDOOR1 is too squat
     assert tall.key != doors.DOOR_KEY and tall.fit >= 1.0 and tall.leaves == 2
-    assert doors.pick(30.0, 50.0, "no_such_theme") == tall
+    assert doors.pick(70.0, 50.0, "no_such_theme") == tall
+
+
+def test_a_giants_doorway_takes_a_wide_door_not_a_small_one_scaled_up():
+    """Step 105 (S-105-Req-1): a fortress giant's 66 x 55 doorway took ``KNDOOR102`` (10 wide)
+    at ``size`` 660; it now takes the theme's 20-wide ``CDDOOR102`` at 330, still spanning
+    the width and standing floor to lintel."""
+    w, h = semantics.corridor_size("giant")
+    assert (w, h) == (66.0, 55.0)
+    p = doors.pick(w, h, "fortress")
+    assert (p.key, p.leaves, p.size) == ("CDDOOR102", 1, 330)
+    assert p.fit <= 1 / (1 - doors.MAX_SINK)
+    small = doors._fit("KNDOOR102", doors.load_catalogue()["KNDOOR102"], w, h, 1,
+                       doors.load_catalogue())
+    assert small is not None and small.size == 660 and doors.stretch(small) > doors.stretch(p)
 
 
 #: Every doorway the layout cuts: a corridor is its race's ``semantics.corridor_size``.
@@ -96,8 +111,8 @@ DOORWAYS = sorted({semantics.corridor_size(r) for r in ("", *semantics.RACE_HEIG
 def test_each_themes_door_fits_its_doorways_within_10_percent(theme):
     """Step 84 (S-84-Req-2): at every doorway size, the theme's door spans the doorway's width
     within 10% (S-84 decision 2), stands floor to lintel with at most ``MAX_SINK`` of it
-    below the floor, is the theme's least-sunk fit, and is ``BBDOOR1`` only where nothing
-    of the theme fits."""
+    below the floor, is the theme's least-stretched fit (step 105), and is ``BBDOOR1`` only
+    where nothing of the theme fits."""
     cat = doors.load_catalogue()
     themed = sorted(k for k, m in cat.items() if theme in m["themes"])
     assert themed, theme

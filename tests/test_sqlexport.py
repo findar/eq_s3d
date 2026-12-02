@@ -48,7 +48,7 @@ SPAWN_COLUMNS = {
 
 
 def _spec(gates: bool = True) -> ZoneSpec:
-    """Three rooms in an L: an X-running corridor (width 50) and a Y-running one (width 30)."""
+    """Three rooms in an L: an X-running corridor (width 50) and a Y-running one (width 70)."""
     spec = ZoneSpec(name="gen_test")
     spec.safe_point = (12.5, -40.25, 3.0)
     spec.rooms = [
@@ -58,7 +58,7 @@ def _spec(gates: bool = True) -> ZoneSpec:
     ]
     spec.corridors = [
         CorridorSpec("corr_0", 100, 0, 300, 0, width=50, from_room="a", to_room="b"),
-        CorridorSpec("corr_1", 400, 100, 400, 300, from_z=0, to_z=20, width=30,
+        CorridorSpec("corr_1", 400, 100, 400, 300, from_z=0, to_z=20, width=70,
                      from_room="b", to_room="c"),
     ]
     if gates:
@@ -162,11 +162,11 @@ def test_apply_once_and_twice_without_spawn_cleanup(times):
     assert con.execute("SELECT COUNT(*) FROM zone").fetchone()[0] == 6
 
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
-    # Only ours, by tier: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf, corr_1's 30 x 50
-    # (taller than BBDOOR1 is for its width, no theme) a door of two TAKDOOR700 leaves.
+    # Only ours, by tier: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf, corr_1's 70 x 50
+    # (too wide for BBDOOR1 to stand in, no theme) a door of two KATDOOR303A leaves.
     assert len(doors) == 3
     assert [d["doorid"] for d in doors] == [1, 2, 3]
-    assert [d["name"] for d in doors] == ["OBJ_BBDOOR1", "OBJ_TAKDOOR700", "OBJ_TAKDOOR700"]
+    assert [d["name"] for d in doors] == ["OBJ_BBDOOR1", "OBJ_KATDOOR303A", "OBJ_KATDOOR303A"]
     assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE,
                                              KEYITEM_PLACEHOLDER_BASE + 1,
                                              KEYITEM_PLACEHOLDER_BASE + 1]
@@ -237,9 +237,9 @@ def test_an_explicit_model_spans_the_doorway_from_one_jamb():
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
     # Both locks sit midway, so each door takes the from end's doorway: corr_0 leaves room a
     # through its E wall (x 100, along X, width 50); corr_1 leaves b through its N wall
-    # (y 100, along Y, width 30) on the ramp's low end.
+    # (y 100, along Y, width 70) on the ramp's low end.
     for d, (mx, my, width, heading) in zip(doors, [(100, 0, 50, 0.0),
-                                                  (400, 100, 30, QUARTER_TURN)]):
+                                                  (400, 100, 70, QUARTER_TURN)]):
         assert d["heading"] == heading
         assert d["size"] == round(100 * width / 10.0)
         assert (d["opentype"], d["incline"]) == (0, 0)
@@ -308,15 +308,16 @@ def _fills(leaves, along_x, plane, c0, c1, floor, height):
 
 
 def test_picked_doors_fill_their_doorways():
-    """Step 55: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf; corr_1's 30 x 50 one, no
-    theme, a door of two TAKDOOR700 leaves meeting in the middle."""
+    """Step 55: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf; corr_1's 70 x 50 one, no
+    theme, a door of two KATDOOR303A leaves meeting in the middle (step 105: the stock door
+    least stretched from its own shape)."""
     con = _db()
     _apply(con, export_sql(_spec(), SHORT, bounds_min_z=MIN_Z))
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
     assert [len(g) for g in (doors[:1], doors[1:])] == [1, 2]
     assert _fills(doors[:1], True, 100, -25, 25, 0.0, 50.0) == ""
-    assert _fills(doors[1:], False, 100, 385, 415, 0.0, 50.0) == ""
-    assert [d["heading"] for d in doors] == [0.0, (128 + 384) % 512, (128 + 384 + 256) % 512]
+    assert _fills(doors[1:], False, 100, 365, 435, 0.0, 50.0) == ""
+    assert [d["heading"] for d in doors] == [0.0, 128 + 0, (128 + 0 + 256) % 512]  # KATDOOR303A turn 0
 
 
 def test_no_gates_gets_the_delete_and_no_inserts():

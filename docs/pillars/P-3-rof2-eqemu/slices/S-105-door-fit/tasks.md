@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Door choice by shape
+- [x] 1. Door choice by shape
   - Card: [cards/01-choice.md](cards/01-choice.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/sqlexport.py (the door choice only), its tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-105-door-fit.md, its row in docs/acceptance/README.md
