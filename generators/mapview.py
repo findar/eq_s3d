@@ -372,16 +372,19 @@ def race_colour(race: str) -> str:
 
 
 def link_kinds(spec: ZoneSpec) -> dict:
-    """Each corridor joining two Districts: corridor id -> ``threshold``, ``breach`` or
-    ``return``. A return is the corridor the layout recorded as a drop's flush way back
-    (``CorridorSpec.drop_return``, set by ``layout._add_return``), never inferred."""
+    """Each corridor joining two Districts: corridor id -> its kinds, drawn in order:
+    ``("threshold",)``, ``("breach",)``, ``("return",)``, or ``("threshold", "return")`` for
+    a Threshold that is also a return (step 120). A return is the corridor the layout
+    recorded as a drop's flush way back (``CorridorSpec.drop_return``, set by
+    ``layout._add_return`` and ``layout._mark_returns``), never inferred."""
     rooms = {r.id: r for r in spec.rooms}
     out = {}
     for c in spec.corridors:
         a, b = rooms.get(c.from_room), rooms.get(c.to_room)
         if a is None or b is None or a.district == b.district:
             continue
-        out[c.id] = "threshold" if c.threshold else "return" if c.drop_return else "breach"
+        first = ("threshold" if c.threshold else "return" if c.drop_return else "breach",)
+        out[c.id] = first + (("return",) if c.threshold and c.drop_return else ())
     return out
 
 
@@ -690,18 +693,21 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
         if has_districts:
             kinds = link_kinds(spec)
             for c in spec.corridors:
-                kind = kinds.get(c.id)
-                if kind is None:
+                if c.id not in kinds:
                     continue
                 pts = " ".join(f"{px(x):.1f},{py(y):.1f}"
                                for x, y in corridor_path(c, rooms_by_id, tunnel_for(c, spec)))
                 cw = max(1.0, c.width * scale * 0.25)
-                dash = ' stroke-dasharray="6 4"' if kind == "return" else ""
-                lay["links"].append(
-                    f'<polyline class="link link-{kind}" points="{pts}" fill="none" '
-                    f'stroke="{_LINK_STROKE[kind]}" stroke-opacity="0.9" stroke-width="{cw * 2.5 + 1:.1f}" '
-                    f'stroke-linecap="round" stroke-linejoin="round"{dash}>'
-                    f'<title>{kind} ({_esc(c.id)})</title></polyline>')
+                for n, kind in enumerate(kinds[c.id]):
+                    # A Threshold that is also a return (step 120): its dashed return line
+                    # rides on the Threshold's, narrower, so both read.
+                    width = cw * 2.5 + 1 if n == 0 else cw * 1.2 + 1
+                    dash = ' stroke-dasharray="6 4"' if kind == "return" else ""
+                    lay["links"].append(
+                        f'<polyline class="link link-{kind}" points="{pts}" fill="none" '
+                        f'stroke="{_LINK_STROKE[kind]}" stroke-opacity="0.9" stroke-width="{width:.1f}" '
+                        f'stroke-linecap="round" stroke-linejoin="round"{dash}>'
+                        f'<title>{kind} ({_esc(c.id)})</title></polyline>')
             mixed = mixed_rooms(spec)
             for r in spec.rooms:
                 race = mixed.get(r.id)
@@ -789,7 +795,7 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             w, has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
             has_sites=bool(sites),
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
-            races=sorted(set(races)), links=sorted(set(kinds.values())), has_mixed=bool(mixed),
+            races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]))
         if has_districts:
             lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,

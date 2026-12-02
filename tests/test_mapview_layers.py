@@ -192,6 +192,31 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     assert "return (way back)" in rows
 
 
+def test_a_threshold_return_is_marked_as_both(monkeypatch):
+    """Step 120 (P-7-70): classic 16 seed 2083 with every cross link drawn to drop: the
+    Threshold ``corr_10`` is also its pair's return (step 114, ``_mark_returns``). The links
+    layer draws it as a Threshold and, over that, as a dashed return; the key lists both."""
+    from generators import layout as L
+    from generators.districts import INTRUSION
+    from generators.mapview import link_kinds
+    monkeypatch.setattr(L, "DROP_SHARE", 1.0)
+    spec = L.LayoutGenerator("dungeon", seed=2083, engine="classic").generate(
+        "t", room_count=16, districts=True, district_plan=_PLAN,
+        district_relationship=INTRUSION, elevation=True)
+    (cor,) = [c for c in spec.corridors if c.threshold and c.drop_return]
+    assert cor.id == "corr_10"
+    assert link_kinds(spec)[cor.id] == ("threshold", "return")
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    marks = [(p.get("class"), p.find(_NS + "title").text)
+             for p in _layers(root)["links"].iter(_NS + "polyline")
+             if p.find(_NS + "title").text.endswith(f"({cor.id})")]
+    assert marks == [("link link-threshold", "threshold (corr_10)"),
+                     ("link link-return", "return (corr_10)")]
+    rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
+            for t in g.iter(_NS + "text")]
+    assert "threshold" in rows and "return (way back)" in rows
+
+
 def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     """The same zone with the drop that called for ``corr_25`` refused (the strong-connection
     test fails the one trial after it is laid): the corridor is still laid, now a plain flush
