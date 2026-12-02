@@ -16,6 +16,11 @@
    Threshold return is a Threshold line with a dashed return line over it. The EQ map file has no link labels, so
    `eqmap.py` is unchanged.
 
+- **Task 1 reverted in batch 118-124** (the lead): keeping a clash's last breach let classic 16 seed 2097 keep a
+  401.5 u goblin breach (67.6 H; the goblin test's median 63.1 > 60). Two bounds were tried and dropped: a breach no
+  longer than its Threshold (1198 pairs with no breach) and the Districts' own halls in `_add_breaches` only (337,
+  seating still reaching for the old bound). Master's 265 stands; the fix needs seating and the breach bound read alike.
+
 ## Follow-ups
 
 - 222 of 2356 intrusion pairs still have no breach (task 1 sweep): 162 never had a candidate within the breach bound,

@@ -137,36 +137,6 @@ def test_a_race_less_breach_may_climb_between_levels():
     assert climbed >= 8, climbed
 
 
-def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
-    """Step 120 (P-7-7): classic dramatic 12, fortress + warren intrusion with no race,
-    seed 2005. ``_resolve_crossings`` rebuilds the edge list with the breach it was handed
-    last now first, and a clash drops the first loop edge of its pair, so the pair's one
-    breach fell and the warren was joined by its Threshold alone. A clash now drops the
-    other loop edge when that one would leave its pair without a breach."""
-    from ai.expand import plan_to_spec
-    from ai.schema import ZonePlan
-    kept = []
-    sole = LayoutGenerator._sole_breach
-
-    def spy(self, e, edges):
-        out = sole(self, e, edges)
-        kept.append(out)
-        return out
-
-    monkeypatch.setattr(LayoutGenerator, "_sole_breach", spy)
-    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
-                                   "verticality": "dramatic", "layout": "classic",
-                                   "districts": True, "district_relationship": "intrusion",
-                                   "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
-    spec = plan_to_spec(plan, seed=2005, warnings=[])
-    assert any(kept)
-    by = {r.id: r for r in spec.rooms}
-    links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
-                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
-    assert links and min(links.values()) >= 2, links
-    assert breach_hosts(spec)
-
-
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""

@@ -13,4 +13,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ 52fcdf65 · 1440 intrusion zones: pairs with no breach 265 -> 222 of 2356 (43 fixed, none worse); 81 changed builds, 81/81 pass the gate; no golden is an intrusion zone, room corpus unchanged; quick ✔ 4078 passed; gate and full: lead batch
+
+✗ `52fcdf65` reverted by the lead: kept breaches built a 67.6 H goblin link (classic 16, seed 2097), failing `test_goblin_links_keep_goblin_lengths`; reopened.

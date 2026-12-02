@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [x] 1. A breach survives
+- [ ] 1. A breach survives
   - Card: [cards/01-breach.md](cards/01-breach.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_add_breaches` and its call after `_resolve_conflicts` only), its tests
