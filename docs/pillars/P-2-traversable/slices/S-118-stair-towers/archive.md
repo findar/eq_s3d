@@ -39,6 +39,12 @@
    Mouth, the move still halves back for a cliff opening, as it did when the farthest didn't plan (cliff seed 32
    keeps its 115 u cliff opening). `outdoor_dungeon_spec` seed 1001 plans its farthest move a step back now (one
    layout, not four; a Mouth of 103 u for 86 u): `test_site_builds.py`'s od 1001 golden is recaptured.
+8. **A stacked build splits a stair through a room that doesn't lead back** (task 1, the lead widening Owns to
+   `generators/layout.py`, `_split_room`). `test_edits_topology.py::test_more_then_fewer_loops_and_undo` failed on
+   this branch alone: in dungeon 12 seed 6's looped replan, room_3 to room_4's stair, as a tower, met room_1 first,
+   so its split led back to room_1 to room_4, split already, kept blocked and dropped, and no spare pass kept a third
+   loop. A split whose half was split already now takes the third room another of the stair's routes meets first
+   (room_0 here, as master's in-line lanes did); else as before. `outdoor_tomb_goblin`'s room contexts re-recorded.
 
 ## Follow-ups
 
