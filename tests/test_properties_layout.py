@@ -19,7 +19,8 @@ from hypothesis import example, given, settings
 from hypothesis import strategies as st
 
 from ai.expand import plan_to_spec
-from ai.rule_planner import RulePlanner, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS
+from ai.rule_planner import (RulePlanner, _LANDSCAPE, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS,
+                             _names_a_dungeon)
 from ai.schema import ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, is_auto_stair,
                                  stair_layout)
@@ -959,6 +960,16 @@ def test_cave_words_mean_dungeon(prompt):
     # The open-air bucket key is "wilderness" post-rename (word list unchanged).
     outdoor_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["wilderness"])
     city_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["city"])
+
+    # (3a) A dungeon word in open country is a dungeon under the land, an outdoor dungeon,
+    # whatever the scores (step 123, P-1-41), unless a city word is said. The predicates
+    # are the planner's own, so they can't drift.
+    if (city_score == 0 and _names_a_dungeon(text_lower)
+            and (outdoor_score > 0 or _LANDSCAPE.search(text_lower))):
+        assert zone_type == "outdoor_dungeon", (
+            f"prompt {prompt!r} names a dungeon in open country, but planner chose {zone_type!r}"
+        )
+        return
 
     if dungeon_score > outdoor_score and dungeon_score > city_score:
         assert zone_type == "dungeon", (
