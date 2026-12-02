@@ -412,7 +412,10 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
     # its (i, j) by divmod (step 122). The same quad, so the same point, as before.
     eq = np.flatnonzero(ground.eligible)
     n_eq, nqy_eq = len(eq), ground.eligible.shape[1]
-    integers, random_, normal = rng.integers, rng.random, rng.normal
+    # ``normal(0.0, sigma)`` is ``0.0 + sigma * standard_normal()`` (numpy's
+    # ``random_normal``): the same word of the stream and the same float, at half the
+    # call's cost (step 127).
+    integers, random_, std_normal = rng.integers, rng.random, rng.standard_normal
     ox0, oy0, res0 = ground.origin[0], ground.origin[1], ground.res
 
     def random_eligible_point() -> Tuple[float, float]:
@@ -521,11 +524,12 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
             return float(ha + fx * (hb - ha) + fy * (hc - hb))
         return float(ha + fy * (hd - ha) + fx * (hc - hd))
 
+    sizing = {k: (sp.trunk_radius, sp.scale[0], sp.scale[1]) for k, sp in kit.species.items()}
+
     def try_place(species_name: str, x: float, y: float) -> bool:
-        sp = kit.species[species_name]
-        lo, hi = sp.scale
+        trunk, lo, hi = sizing[species_name]
         scale = lo + (hi - lo) * rand()
-        r = sp.trunk_radius * scale
+        r = trunk * scale
         if not on_eligible(x, y, r + TREE_CLEARANCE):
             return False
         if not spacing.fits(x, y, r):
@@ -542,7 +546,7 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
         for _ in range(size):
             name = dom if random_() < GROVE_DOMINANCE else neediest()
             for _ in range(ATTEMPTS_PER_TREE):
-                x, y = cx + normal(0.0, sigma), cy + normal(0.0, sigma)
+                x, y = cx + (0.0 + sigma * std_normal()), cy + (0.0 + sigma * std_normal())
                 if try_place(name, x, y):
                     break
 

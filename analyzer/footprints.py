@@ -297,43 +297,66 @@ def _plane_z(t: np.ndarray, px: np.ndarray, py: np.ndarray) -> np.ndarray:
 # Coverage
 # ---------------------------------------------------------------------------
 
-def _clip(poly: np.ndarray, sign: float, c: np.ndarray):
-    """Clip convex polygons ``poly`` (N, K, 3) to ``sign * (z - c) >= 0``.
-    Returns (N, 2K, 3) polygons (missing corners repeat a neighbour) and which
-    rows are non-empty."""
-    n, k, _ = poly.shape
-    d = sign * (poly[..., 2] - c[:, None])
-    nxt = np.roll(poly, -1, axis=1)
-    dn = np.roll(d, -1, axis=1)
+def _next(a: np.ndarray) -> np.ndarray:
+    """``np.roll(a, -1, axis=1)``: each row's next corner (the first after the last)."""
+    return np.concatenate([a[:, 1:], a[:, :1]], axis=1)
+
+
+def _clip_cols(cols, sign: float, c: np.ndarray):
+    """:func:`_clip` on the corners' coordinates as columns ``(x, y, z)``, each (N, K):
+    returns the (N, 2K) columns and which rows are non-empty. The same floats as
+    :func:`_clip` (step 127): each corner and cut point is worked out by the same
+    arithmetic, only without the (N, K, 3) copies a roll, a stack and a gather made."""
+    n, k = cols[2].shape
+    d = sign * (cols[2] - c[:, None])
+    dn = _next(d)
     keep = d >= 0
     cross = keep != (dn >= 0)
     denom = np.where(cross, d - dn, 1.0)
     t = np.where(cross, d / denom, 0.0)
-    ip = poly + t[..., None] * (nxt - poly)
-    out = np.stack([poly, ip], axis=2).reshape(n, 2 * k, 3)
-    ok = np.stack([keep, cross], axis=2).reshape(n, 2 * k)
+    ok = np.empty((n, 2 * k), dtype=bool)
+    ok[:, 0::2], ok[:, 1::2] = keep, cross
     idx = np.where(ok, np.arange(2 * k)[None, :], -1)
     idx = np.maximum.accumulate(idx, axis=1)
     idx = np.where(idx < 0, idx[:, -1:], idx)
-    out = np.take_along_axis(out, np.maximum(idx, 0)[..., None], axis=1)
+    pick = np.maximum(idx, 0) + (2 * k) * np.arange(n)[:, None]
+    out = []
+    for p in cols:
+        q = np.empty((n, 2 * k))
+        q[:, 0::2], q[:, 1::2] = p, p + t * (_next(p) - p)
+        out.append(q.ravel()[pick])
     return out, ok.any(axis=1)
+
+
+def _clip(poly: np.ndarray, sign: float, c: np.ndarray):
+    """Clip convex polygons ``poly`` (N, K, 3) to ``sign * (z - c) >= 0``.
+    Returns (N, 2K, 3) polygons (missing corners repeat a neighbour) and which
+    rows are non-empty."""
+    cols, ok = _clip_cols([poly[..., m] for m in range(3)], sign, c)
+    return np.stack(cols, axis=-1), ok
+
+
+def _dist_cols(x: np.ndarray, y: np.ndarray, px: np.ndarray, py: np.ndarray) -> np.ndarray:
+    """:func:`_dist_to_polygon` on the corners' columns ``x``, ``y`` (N, M): the same
+    floats (step 127), each term written per coordinate (``ab ** 2`` summed over x and
+    y is ``abx * abx + aby * aby``; the area's sum is over the same (N, M) array)."""
+    abx, aby = _next(x) - x, _next(y) - y
+    apx, apy = px[:, None] - x, py[:, None] - y
+    l2 = abx * abx + aby * aby
+    t = np.clip((apx * abx + apy * aby) / np.where(l2 > 0, l2, 1.0), 0.0, 1.0)
+    qx, qy = apx - t * abx, apy - t * aby
+    d = np.sqrt(qx * qx + qy * qy).min(axis=1)
+    cr = abx * apy - aby * apx
+    area = 0.5 * np.abs((x * _next(y) - _next(x) * y).sum(axis=1))
+    inside = (area > 1e-9) & ((cr >= -1e-9).all(axis=1) | (cr <= 1e-9).all(axis=1))
+    return np.where(inside, 0.0, d)
 
 
 def _dist_to_polygon(poly: np.ndarray, px: np.ndarray, py: np.ndarray) -> np.ndarray:
     """Plan distance from (px, py) to each convex polygon (N, M, 2+), zero
     inside. A polygon of no area (a wall seen from above) is its edges."""
-    a = poly[..., :2]
-    b = np.roll(a, -1, axis=1)
-    p = np.stack([px, py], axis=-1)[:, None, :]
-    ab = b - a
-    ap = p - a
-    l2 = (ab ** 2).sum(-1)
-    t = np.clip((ap * ab).sum(-1) / np.where(l2 > 0, l2, 1.0), 0.0, 1.0)
-    d = np.sqrt(((ap - t[..., None] * ab) ** 2).sum(-1)).min(axis=1)
-    cr = ab[..., 0] * ap[..., 1] - ab[..., 1] * ap[..., 0]
-    area = 0.5 * np.abs((a[..., 0] * b[..., 1] - b[..., 0] * a[..., 1]).sum(axis=1))
-    inside = (area > 1e-9) & ((cr >= -1e-9).all(axis=1) | (cr <= 1e-9).all(axis=1))
-    return np.where(inside, 0.0, d)
+    return _dist_cols(np.ascontiguousarray(poly[..., 0]), np.ascontiguousarray(poly[..., 1]),
+                      px, py)
 
 
 def _pairs(lo_i, hi_i, lo_j, hi_j):
@@ -489,11 +512,12 @@ def _band_hits(ground: GroundRaster, tris: np.ndarray, radius: float, low: float
                high: float, row, ii, jj, g) -> np.ndarray:
     """For each pair, whether the triangle clipped to the pixel's band comes within
     ``radius`` of the pixel's centre in plan."""
-    poly, ok1 = _clip(tris[row], 1.0, g + low)
-    poly, ok2 = _clip(poly, -1.0, g + high)
+    t = tris[row]
+    cols, ok1 = _clip_cols([t[:, :, 0], t[:, :, 1], t[:, :, 2]], 1.0, g + low)
+    (x, y, _z), ok2 = _clip_cols(cols, -1.0, g + high)
     ok = ok1 & ok2
     hit = np.zeros(len(row), dtype=bool)
-    hit[ok] = _dist_to_polygon(poly[ok], ground.xs[ii[ok]], ground.ys[jj[ok]]) <= radius
+    hit[ok] = _dist_cols(x[ok], y[ok], ground.xs[ii[ok]], ground.ys[jj[ok]]) <= radius
     return hit
 
 
@@ -703,6 +727,19 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
     return Coverage(covered, owner)
 
 
+def _runs_of(counts: np.ndarray, limit: int = _BATCH):
+    """Consecutive runs of rows holding at most ``limit`` pairs (a row over it alone),
+    found by a search per run, not a step per row as :func:`_batches` takes (step 127).
+    Runs only bound the memory: the pairs, and their order, are the same however cut."""
+    ends = np.cumsum(counts)
+    a = 0
+    while a < len(counts):
+        base = int(ends[a - 1]) if a else 0
+        b = max(int(np.searchsorted(ends, base + limit, side="right")), a + 1)
+        yield a, b
+        a = b
+
+
 def _inside_solids(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
                    low: float, lo: np.ndarray, hi: np.ndarray, span, heights: _Heights):
     """Rule 2: inside a solid. The first triangle above the band's floor, in plan
@@ -730,7 +767,7 @@ def _inside_solids(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
         n0, n1, n2 = (np.ascontiguousarray(n[idx, c]) for c in range(3))
         up, own = n2 > 0, owners[idx]
         keys, zs, ups, objs = [], [], [], []
-        for a, b in _batches(counts):
+        for a, b in _runs_of(counts):
             r, ii, jj = _span_pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
             if len(r) == 0:
                 continue
