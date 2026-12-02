@@ -627,6 +627,26 @@ class TestElevation:
         assert rooms[1].floor_z == pytest.approx(-cap)
         assert rooms[2].floor_z == pytest.approx(0.0)
 
+    def test_stacked_floor_folds_off_the_band_edge_and_keeps_a_stair_sink(self):
+        """S-124-Req-1 (P-2-37): in a stacked build a rise that overshoots the
+        Level band folds back into it instead of piling on its edge, and a room
+        reached up a stair (an ``above`` edge) keeps its sink."""
+        from generators.layout import LEVEL_VARIATION, _Stack
+        gen = LayoutGenerator(zone_type="dungeon", seed=7)
+        gen.elevation_chance = 1.0
+        gen.step_rise_min = gen.step_rise_max = 30.0     # past the 28 u band
+        rooms = [RoomSpec(f"r{i}", 300.0 * i, 0, width=100, depth=100)
+                 for i in range(3)]
+        rooms[2].floor_z = -6.0                          # a sunk room up the stair
+        gen._stack = _Stack([0, 0, 1], 200.0, LEVEL_VARIATION)
+        gen._assign_stacked_elevation(rooms, [(0, 1), (1, 2)], 0, {(1, 2): "above"},
+                                      elevation=True, themed=True)
+        half = LEVEL_VARIATION / 2
+        # 0 +/- 30 folds at +/-14 to -/+2, not clamped to +/-14.
+        assert abs(rooms[1].floor_z) == pytest.approx(2.0)
+        assert abs(rooms[1].floor_z) < half
+        assert rooms[2].floor_z - 200.0 == pytest.approx(rooms[1].floor_z - 6.0)
+
     def test_elevation_off_keeps_flat(self):
         gen = LayoutGenerator(zone_type="dungeon", seed=7)
         spec = gen.generate("flat", room_count=8, elevation=False)
