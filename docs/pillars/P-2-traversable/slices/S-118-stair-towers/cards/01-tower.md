@@ -16,4 +16,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 117's archive has the stair sweep script and the renders; the user's words are in [P-2-38](../../../OPEN.md#p-2-38).
 
 ## Result
-Open: 3747dcfc, 5f5c5f36, a8026d8e, 0b2bddad · quick 4080 passed, 1 failed (outdoor host's pinned seed, 6 layouts for 4: archive follow-up); gate and full: lead batch
+✔ 3747dcfc, 5f5c5f36, a8026d8e, 0b2bddad, de074968, de7c88a3 · quick ✔ 4081 passed; gate and full: lead batch (winding share check: archive follow-up)

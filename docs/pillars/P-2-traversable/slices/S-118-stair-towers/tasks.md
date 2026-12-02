@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Stair towers
+- [x] 1. Stair towers
   - Card: [cards/01-tower.md](cards/01-tower.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the stair layouts only), generators/builder.py, generators/eqmap.py and generators/mapview.py (the stair shape's name only), their tests
