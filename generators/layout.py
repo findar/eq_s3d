@@ -1182,10 +1182,15 @@ class LayoutGenerator:
         for count in range(room_count, floor - 1, -1):
             for _ in range(ENVELOPE_ATTEMPTS):
                 try:
+                    # A looped plan (step 93): each attempt's draw laid out with more loops
+                    # than as drawn where one fits (``_looped``); any other, as before.
                     if top > 1.0:
-                        spec = self._widest_fit(top, count, args, envelope)
+                        spec = self._looped(
+                            lambda: self._widest_fit(top, count, args, envelope), envelope)
                     else:
-                        spec = self._generate_once(count, *args, envelope=envelope)
+                        spec = self._looped(
+                            lambda: self._generate_once(count, *args, envelope=envelope),
+                            envelope)
                 except _DrawMissed:
                     continue
                 if self.fits(spec, envelope):
@@ -1198,13 +1203,19 @@ class LayoutGenerator:
             f"{floor} rooms do not fit the envelope after "
             f"{ENVELOPE_ATTEMPTS} attempts")
 
-    def _looped(self, run: Callable[[], ZoneSpec]) -> ZoneSpec:
+    def _looped(self, run: Callable[[], ZoneSpec],
+                envelope: Optional[Envelope] = None) -> ZoneSpec:
         """``run()`` (one layout pass), for a ``looped`` topology until it ends with more loops
         than the same draw laid out as drawn (step 73): that draw first, then a looped pass
         at each of ``LOOP_SPARES`` (spares, reach) in turn, the rng as it was before the first each time. The
         first with more loops is the layout (so the generator's state is its own); none, and
         the one with the most is laid out once more and warned of (``topology_unchanged``).
-        Any other topology: ``run()``, once."""
+        Any other topology: ``run()``, once.
+
+        With an ``envelope`` (an outdoor dungeon's attempt, step 93) a looped pass counts only
+        when it fits (``fits``; a pass that misses, ``_DrawMissed``, counts as none): a draw
+        that misses as drawn misses here too, and the best fitting pass is the one laid out
+        again (any pass, when none fits: the attempt then misses as it would)."""
         if self.topology != "looped":
             return run()
         state = self.rng.getstate()
@@ -1223,11 +1234,17 @@ class LayoutGenerator:
         _, drawn = once("", (1, LOOP_REACH))
         best = None
         for how in LOOP_SPARES:
-            spec, rank = once("looped", how)
-            if rank > drawn:
+            try:
+                spec, rank = once("looped", how)
+            except _DrawMissed:
+                continue
+            fit = envelope is None or self.fits(spec, envelope)
+            if rank > drawn and fit:
                 return spec
-            if best is None or rank > best[1]:
-                best = (how, rank)
+            if best is None or (fit, rank) > best[1]:
+                best = (how, (fit, rank))
+        if best is None:
+            raise _DrawMissed("no looped pass of this draw fits the envelope")
         spec, _ = once("looped", best[0])
         self.warnings.append(f"topology_unchanged: no more loops fit these rooms "
                              f"({drawn} as drawn)")

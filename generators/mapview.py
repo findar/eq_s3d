@@ -789,7 +789,8 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             w, has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
             has_sites=bool(sites),
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
-            races=sorted(set(races)), links=sorted(set(kinds.values())), has_mixed=bool(mixed))
+            races=sorted(set(races)), links=sorted(set(kinds.values())), has_mixed=bool(mixed),
+            has_stairs=bool(lay["stairs"]))
         if has_districts:
             lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,
                                                      avoid=legend_box))
@@ -951,7 +952,8 @@ def _legend(w: float, h: float, has_gates: bool, has_outline: bool = False, has_
 
 def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_doors: bool, has_sites: bool, has_props: bool,
                     districts: List[Tuple[str, str]], has_drops: bool, races: List[str],
-                    links: List[str], has_mixed: bool) -> Tuple[str, Tuple[float, float, float, float]]:
+                    links: List[str], has_mixed: bool,
+                    has_stairs: bool = False) -> Tuple[str, Tuple[float, float, float, float]]:
     """The layered map's key, top right: one ``<g class="legend-row" data-layer=KEY>`` per row,
     placed by ``transform`` (row ``i`` at ``16 i``), so the map dialog can drop the rows of a
     hidden layer and restack the rest; ``base`` rows (room roles, walls) always show (walls
@@ -983,6 +985,8 @@ def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_
             rows.append(("links", line(_LINK_STROKE[kind], 4, dash), names[kind]))
     if has_drops:
         rows.append(("links", box(_DROP_FILL), "drop (one way, u)"))
+    if has_stairs:      # step 90: each stair is labelled by its shape (``_stair_labels``)
+        rows.append(("stairs", box(_STAIR_FILL), "stair (by its shape)"))
     if has_mixed:
         rows.append(("mixed", line(_MIXED_STROKE, 2, ' stroke-dasharray="4 3"'), "mixed room"))
     if has_gates:

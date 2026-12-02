@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✘ partial: the bridge count ✔ 03ec4953 (13.4 s to 4.2-4.6 s); the huge-trees timing not fixed (CPU-time pairs failed 3 of 5 beside a quick tier; archive Decision 3, Follow-ups) · quick ✔ 3976 passed

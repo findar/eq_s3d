@@ -139,6 +139,17 @@ export function ruleSetLabel(plan: ZonePlan, sidecar: ZoneSidecar): string {
   return grown ? `${grown} (from theme)` : "from theme";
 }
 
+/** The zone types whose layout reads the plan's topology (step 73): server
+ *  generators/edits.py TOPOLOGY_ZONE_TYPES, which ai/rule_planner.py mirrors.
+ *  An outdoor dungeon's hill takes none yet. */
+export const TOPOLOGY_ZONE_TYPES: readonly string[] = ["dungeon", "city"];
+
+/** How the plan's rooms join (P-1-34): its topology (prompt words or an edit),
+ *  else the engine's graph "as drawn". */
+export function topologyLabel(plan: ZonePlan): string {
+  return plan.topology || "as drawn";
+}
+
 /** The plan readout's rows past mode, zone type and rooms: [label, value]. */
 export function planRows(plan: ZonePlan, sidecar: ZoneSidecar): [string, string][] {
   const p = plan;
@@ -151,6 +162,9 @@ export function planRows(plan: ZonePlan, sidecar: ZoneSidecar): [string, string]
       ? [["Winding", String(p.winding ?? 1)] as [string, string]] : []),
     ...(usesControl(p.zone_type, "hall-length")
       ? [["Hall length", String(p.hall_length ?? 1)] as [string, string]] : []),
+    // How the rooms join (P-1-34), where the layout reads it.
+    ...(TOPOLOGY_ZONE_TYPES.includes(p.zone_type)
+      ? [["Topology", topologyLabel(p)] as [string, string]] : []),
     // The rule set the graph grew by (P-1-25): the description's words choose it too.
     ...(usesControl(p.zone_type, "layout") && p.layout === "graph"
       ? [["Rule set", ruleSetLabel(p, sidecar)] as [string, string]] : []),

@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Legend and client labels
+- [x] 1. Legend and client labels
   - Card: [cards/01-labels.md](cards/01-labels.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/mapview.py (the legend only), the eqmap writer (name it in the first commit), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-90-stair-maps.md, its row in docs/acceptance/README.md

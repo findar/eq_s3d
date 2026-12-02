@@ -10,7 +10,7 @@ from collections import Counter
 
 import numpy as np
 import pytest
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 from analyzer.footprints import collidable_triangles, measure_opening
@@ -73,6 +73,8 @@ def _pieces_volume(tris):
 @P3
 @given(kv=st.sampled_from(MODELS), material_set=st.sampled_from(sorted(MATERIAL_SETS)),
        seed=st.integers(0, 2**31 - 1))
+# P-2-8: the gate read this tent as enterable until its poles stood inside the canvas (8c54a8cd).
+@example(kv=("tent", "canvas"), material_set="crude_timber", seed=963196)
 def test_property_p3_closed_round_trips_counts_skirt_and_openings(kv, material_set, seed):
     kind, variant = kv
     m = structure_model(kind, variant, material_set, seed)

@@ -24,11 +24,14 @@ the notes, and how the next version is built.
     resize ops       one room's box, its corridors' ends, the rooms'     full
                      walls and features (``generators.resize``)
     add_room         new rooms beside the anchor, each by a straight     full
-                     level corridor through free space; the walls and
-                     features drawn again
+                     level corridor through free space (an outdoor
+                     dungeon's: under its hill, ``_Hill``); the walls
+                     and features drawn again
     remove_room      the room, its corridors and what stands in it;      full
                      refused when it would cut the zone; each
-                     District's links kept true (``_relink``)
+                     District's links kept true (``_relink``), every
+                     depth and drop's way back too (``_true_depths``,
+                     ``_stale_returns``)
 
 ``partial`` means the parent's saved stages (its TER and textures) build the edited spec; a
 partial edit that turns out to change the TER is caught by the build's ``StaleStages`` and built
@@ -456,9 +459,13 @@ def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Ran
                  how=FULL, op={"op": "set_verticality", "level": level}, plan=fields)
 
 
-#: The zone types whose rooms a topology edit lays out again: an outdoor dungeon's layout
-#: runs under its hill (``outdoor_dungeon``), which doesn't take a topology yet.
+#: The zone types a prompt's topology words set the plan's topology on (``ai.rule_planner``
+#: pins its own to these): an outdoor dungeon's words still pick a rule set.
 TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
+#: The zone types whose rooms a topology edit lays out again: those, and an outdoor dungeon,
+#: whose layout under its hill takes the plan's topology as a dungeon's does (step 93). A
+#: wilderness has no rooms.
+EDIT_TOPOLOGY_ZONE_TYPES = TOPOLOGY_ZONE_TYPES + ("outdoor_dungeon",)
 
 
 def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[str]:
@@ -466,7 +473,8 @@ def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[s
     when it adds a loop: the layout's own answer, from laying the request's rooms out again
     at the version's seeds as the replan will (``ai.expand.plan_to_spec``, the plan's
     ``topology`` set to ``looped``, its ``rooms_seed`` the spec's). The layout says so with a
-    ``topology_unchanged`` note (``LayoutGenerator._looped``); its words are the reason. A
+    ``topology_unchanged`` note (``LayoutGenerator._looped``); its words are the reason. An
+    outdoor dungeon is measured instead: the replan must have more loops than the version. A
     plan that can't be laid out here is left to the build (``None``)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
@@ -477,10 +485,17 @@ def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[s
         asked = ZonePlan.from_dict({**plan, "topology": "looped",
                                     "rooms_seed": doc.get("rooms_seed")})
         notes: List[str] = []
-        plan_to_spec(asked, seed=int(seed), warnings=notes)
+        spec = plan_to_spec(asked, seed=int(seed), warnings=notes)
     except Exception:       # noqa: BLE001 - the build reports its own failures
         return None
-    why = next((n for n in notes if n.startswith("topology_unchanged:")), None)
+    why =next((n for n in notes if n.startswith("topology_unchanged:")), None)
+    if doc.get("zone_type") == "outdoor_dungeon":
+        # Under a hill the plan that stands is one of many layouts (each shrink and turn
+        # ``outdoor_dungeon.plan_dungeon`` tries, each with its own note), and may be another
+        # than the version's: the answer is whether it ends with more loops than the version.
+        now = _layout.spec_cycle_rank(doc)
+        more = _layout.spec_cycle_rank(spec.to_dict()) > now
+        return None if more else f"no more loops fit these rooms under the hill ({now} now)"
     return None if why is None else why.split(":", 1)[1].strip()
 
 
@@ -495,7 +510,9 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
     if not isinstance(plan, Mapping):
         raise _Rejected("set_topology: this version has no saved plan to plan again")
     kind = doc.get("zone_type")
-    if kind not in TOPOLOGY_ZONE_TYPES:
+    if kind == "wilderness":
+        raise _Rejected("set_topology: a wilderness has no rooms to join another way")
+    if kind not in EDIT_TOPOLOGY_ZONE_TYPES:
         raise _Rejected(f"set_topology: {_a(str(kind or 'zone').replace('_', ' '))}'s rooms "
                         f"can't be joined another way yet")
     now = plan.get("topology") or "branching"
@@ -594,9 +611,9 @@ def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Rando
 # Adding and removing rooms (S-85-Req-1)
 # ---------------------------------------------------------------------------
 
-#: The zone types whose rooms an edit adds or takes out: an outdoor dungeon's rooms sit under
-#: its hill (``outdoor_dungeon``), a wilderness has none.
-ROOM_ZONE_TYPES = ("dungeon", "city")
+#: The zone types whose rooms an edit adds or takes out: an outdoor dungeon's new rooms stay
+#: under its hill (``_Hill``, step 93); a wilderness has none.
+ROOM_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 #: Clear space kept round a new room, as a share of its corridor's width (its walls never meet
 #: another room's or corridor's), and round its corridor (u).
 _ROOM_CLEAR = 1.0
@@ -634,6 +651,8 @@ def _next_id(prefix: str, taken: Sequence[str]) -> str:
 
 def _room_kind_check(doc: Mapping[str, Any], name: str) -> None:
     kind = doc.get("zone_type")
+    if kind == "wilderness":
+        raise _Rejected(f"{name}: a wilderness has no rooms to add to or take out")
     if kind not in ROOM_ZONE_TYPES:
         raise _Rejected(f"{name}: {_a(str(kind or 'zone').replace('_', ' '))}'s rooms can't be "
                         f"added or taken out yet")
@@ -676,9 +695,70 @@ def _changed_ids(old: ZoneSpec, new: ZoneSpec) -> Tuple[List[str], List[str]]:
 
 def _redress(spec: ZoneSpec) -> None:
     """Every room's walls and features drawn again (``resize.redress``): a room whose doors
-    didn't move draws what it had."""
-    from generators.resize import redress
-    redress(spec)
+    didn't move draws what it had. An outdoor dungeon's entrance room keeps the Tunnel's door
+    in its wall (``outdoor_dungeon.tunnel_doors``, as ``ai.expand`` dresses it)."""
+    from generators.resize import _LOOK, redress
+    if spec.zone_type != "outdoor_dungeon":
+        redress(spec)
+        return
+    if spec.layout is None or "walls" not in spec.layout:
+        return
+    from generators.outdoor_dungeon import tunnel_doors
+    from generators.room_layouts import apply_features
+    from generators.wall_styles import PLAN_RULES, apply_walls, apply_walls_by_finish, load_styles
+    extra = tunnel_doors(spec)
+    old = {c.id: c.transition for c in spec.corridors}
+    seed = spec.rooms_seed if spec.rooms_seed is not None else spec.seed
+    if spec.layout["walls"] == PLAN_RULES:
+        apply_walls_by_finish(spec, seed, extra_doors=extra)
+    else:
+        apply_walls(spec, load_styles()[spec.layout["walls"]], seed, extra_doors=extra)
+    apply_features(spec, "", seed, spec.layout.get("features", "normal"), extra_doors=extra)
+    for c in spec.corridors:
+        t0, t1 = old.get(c.id), c.transition
+        if t0 is not None and t1 is not None and t0.form == t1.form:
+            for k in _LOOK:
+                setattr(t1, k, getattr(t0, k))
+
+
+@dataclass
+class _Hill:
+    """What a new room of an outdoor dungeon keeps to: the Envelope it was laid out in (under
+    the Rock_Cover of the ground as the Apron leaves it, over the floor limit, inside the
+    hill's footprint) and the plan rectangles round the Tunnel and the Apron
+    (``stages.entrance_keep_clear``'s first two capsules)."""
+    envelope: Any
+    keep_off: List[Tuple[str, tuple]]
+
+    def holds(self, x0: float, y0: float, z0: float, x1: float, y1: float, z1: float) -> bool:
+        return self.envelope.contains_box(x0, y0, z0, x1, y1, z1)
+
+
+def _hill(spec: ZoneSpec) -> Optional[_Hill]:
+    """An outdoor dungeon's ``_Hill`` (``None`` for any other zone): its World made again from
+    the spec (``outdoor_dungeon.area_world``), its ``hillside`` Socket, the Apron dug as the
+    build digs it (``stages.entrance_attachment``), the saved Rock_Cover and floor limit."""
+    if spec.zone_type != "outdoor_dungeon":
+        return None
+    from generators import outdoor_dungeon as od
+    from generators import stages
+    from generators.envelope import Envelope
+    payload = (spec.wilderness or {}).get(od.DUNGEON_KEY) or {}
+    world = od.area_world(spec)
+    socket = next(s for s in world.sockets if s.kind == "hillside")
+    entrance = od.Entrance.from_dict(payload["entrance"])
+    attached = stages.entrance_attachment(world, socket, entrance, spec)
+    dug = stages.apply_edits(world, [attached])
+    grid = od.socket_grid(socket, dug.terrain)
+    envelope = Envelope(tuple(tuple(p) for p in socket.ground["footprint"]),
+                        float(payload["floor_limit"]),
+                        od._grid_surface(grid.z, grid.origin, grid.res),
+                        float(payload["rock_cover"]))
+    keep_off = []
+    for x0, y0, x1, y1, r in attached.keep_clear[:2]:
+        keep_off.append(("T:entrance", (min(x0, x1) - r, min(y0, y1) - r,
+                                        max(x0, x1) + r, max(y0, y1) + r)))
+    return _Hill(envelope, keep_off)
 
 
 # -- adding ------------------------------------------------------------------
@@ -750,12 +830,14 @@ def _new_room_at(spec: ZoneSpec, anchor, side: str, cross: float, gap: float, si
     return room, cor
 
 
-def _fits(spec: ZoneSpec, taken, anchor, room, cor) -> bool:
+def _fits(spec: ZoneSpec, taken, anchor, room, cor, hill: Optional[_Hill] = None) -> bool:
     """The new room clears everything in plan by a corridor width, its corridor everything but
     its two rooms by ``_CORRIDOR_CLEAR``, and the corridor routes straight. In plan, whatever
     the heights: the walk gate reads a corridor's floor in plan, less every other room's
     footprint (``analyzer.traverse.corridor_continuity``), so a new room over or under a
-    corridor, or a new corridor under a room, would cut it."""
+    corridor, or a new corridor under a room, would cut it. Under a ``hill`` (an outdoor
+    dungeon) the room and its corridor also lie inside its Envelope, as the layout's
+    (``LayoutGenerator.fits``), and clear of the Tunnel and the Apron."""
     from generators.routing import corridor_route, route_footprint
     rooms = {r.id: r for r in spec.rooms}
     rooms[room.id] = room
@@ -765,20 +847,31 @@ def _fits(spec: ZoneSpec, taken, anchor, room, cor) -> bool:
     (x0, y0, _), (x1, y1, _) = room.bounds
     pad = _ROOM_CLEAR * cor.width
     mine = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
+    pieces = list(route_footprint(route, cor.width / 2))
     legs = [(a - _CORRIDOR_CLEAR, b - _CORRIDOR_CLEAR, c + _CORRIDOR_CLEAR, d + _CORRIDOR_CLEAR)
-            for a, b, c, d in route_footprint(route, cor.width / 2)]
+            for a, b, c, d in pieces]
     for key, box in taken:
         if _hit(mine, box):
             return False
         if key != "R:" + anchor.id and any(_hit(leg, box) for leg in legs):
             return False
+    if hill is not None:
+        if not hill.holds(x0, y0, room.floor_z, x1, y1, room.floor_z + room.height):
+            return False
+        z0, z1 = min(cor.from_z, cor.to_z), max(cor.from_z, cor.to_z) + cor.height
+        if not all(hill.holds(a, b, z0, c, d, z1) for a, b, c, d in pieces):
+            return False
+        if any(_hit(mine, box) or any(_hit(leg, box) for leg in legs)
+               for _key, box in hill.keep_off):
+            return False
     return True
 
 
-def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str):
+def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str,
+                hill: Optional[_Hill] = None):
     """A new room beside ``anchor``, joined to it by a straight level corridor: a ring search
     over its four walls (in a drawn order), a door along each, the gap and a size drawn from the
-    zone's own rooms. ``None`` when nothing fits."""
+    zone's own rooms. ``None`` when nothing fits (under ``hill``, nothing in its Envelope)."""
     cors = [c for c in spec.corridors if anchor.id in (c.from_room, c.to_room)]
     if not cors and not spec.corridors:
         return None
@@ -814,7 +907,7 @@ def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str):
                     if min(size[0], size[1]) < w + 2 * _DOOR_GAP:
                         continue
                     room, cor = _new_room_at(spec, anchor, side, cross, g, size, tmpl, rid, cid)
-                    if _fits(spec, taken, anchor, room, cor):
+                    if _fits(spec, taken, anchor, room, cor, hill):
                         return room, cor, side
     return None
 
@@ -868,6 +961,7 @@ def _add_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) ->
     old = _spec(doc)
     if not spec.rooms:
         raise _Rejected("add_room: the zone has no rooms to add to")
+    hill = _hill(spec)
     by_id = {r.id: r for r in spec.rooms}
     target = op.get("target")
     if target is not None and target not in by_id:
@@ -887,7 +981,7 @@ def _add_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) ->
             got = None
             for name in near:
                 anchor = next(r for r in trial.rooms if r.id == name)
-                got = _place_room(trial, anchor, draw, rid, cid)
+                got = _place_room(trial, anchor, draw, rid, cid, hill)
                 if got is not None:
                     break
             if got is None:
@@ -999,6 +1093,47 @@ def _relink(spec: ZoneSpec, gone) -> List[str]:
     return notes
 
 
+def _true_depths(spec: ZoneSpec) -> None:
+    """Every room's ``graph_depth`` made its corridor hops from the entrance as the player
+    walks them (a drop corridor one way, ``gate_graph``), after a removal (S-93-Req-2, P-6-15):
+    a room the removal took a way through is deeper now. Breadth first, as the layout counts
+    depth (``LayoutGenerator._apply_pacing``), but over the corridors the zone has."""
+    from collections import deque
+    g = gate_graph(spec.to_dict())
+    adj = _layout.gate_adjacency(g.edges, g.oneway)
+    depth = {g.entrance: 0}
+    todo = deque([g.entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt, _k in adj[cur]:
+            if nxt not in depth:
+                depth[nxt] = depth[cur] + 1
+                todo.append(nxt)
+    for i, r in enumerate(spec.rooms):
+        r.graph_depth = depth.get(i, 0)
+
+
+def _stale_returns(spec: ZoneSpec) -> List[str]:
+    """A ``drop_return`` label taken off a corridor whose drops are gone (S-93-Req-2, P-6-15):
+    the layout marks a return only while every other link between its two Districts is a drop
+    (``LayoutGenerator`` drop pass); a removal that took one of those away, or every one, leaves
+    the corridor a plain link. Returns notes."""
+    district = {r.id: r.district for r in spec.rooms}
+
+    def pair(c):
+        return frozenset((district.get(c.from_room), district.get(c.to_room)))
+
+    notes = []
+    for c in spec.corridors:
+        if not c.drop_return:
+            continue
+        others = [o for o in spec.corridors if o is not c and pair(o) == pair(c)]
+        if not others or not all(o.drop > 0 for o in others):
+            c.drop_return = False
+            notes.append(f"{c.id} is no longer a drop's way back")
+    return notes
+
+
 def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """The room, its corridors and what stands in it (its lights, regions, lock keys, decor
     seed) taken out; the walls it had doors in closed again; the zone drawn into its wall style
@@ -1072,6 +1207,8 @@ def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random)
         if isinstance(spec.layout.get("transitions"), list):
             spec.layout["transitions"] = [t for t in spec.layout["transitions"]
                                           if t.get("corridor") not in gone_ids]
+    _true_depths(spec)
+    notes += _stale_returns(spec)
     notes += _relink(spec, room)
     _redress(spec)
     rooms, corridors = _changed_ids(old, spec)
