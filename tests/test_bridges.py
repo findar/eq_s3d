@@ -31,6 +31,7 @@ import numpy as np
 import pytest
 
 import analyzer.traverse as T
+from ai import expand
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface
@@ -291,12 +292,18 @@ def test_bridge_dungeons_pass_the_gate_first_try(tmp_path, v, n, seed):
 
 
 @pytest.mark.slow
-def test_a_third_of_the_sweep_grows_a_bridge():
+def test_a_third_of_the_sweep_grows_a_bridge(monkeypatch):
     """The sweep above reaches Bridges: at least a third of its plans grow one (planning
     only; the builds are the per-case tests'). The plans are read until a third have
     grown one (step 88: the same check, without planning the rest), the kinds that grew
     the most a second of planning in step 88's count first; the order only sets how soon
-    the scan stops."""
+    the scan stops.
+
+    Each plan is laid out but its rooms are not dressed (step 95): the layout marks every
+    Bridge (``LayoutGenerator._mark_bridges``), and the dressing after it (Scales, wall
+    outlines, Features) never sets or clears a corridor's ``bridge``, so the count reads
+    the same Bridges without the dressing that was most of each plan's time."""
+    monkeypatch.setattr(expand, "_dress_rooms", lambda *a, **k: None)
     first = [("dramatic", 8), ("moderate", 16), ("dramatic", 16), ("moderate", 12)]
     scan = sorted(SWEEP, key=lambda c: (first + [(c[0], c[1])]).index((c[0], c[1])))
     assert sorted(scan) == sorted(SWEEP)
