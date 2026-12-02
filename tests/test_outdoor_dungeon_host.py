@@ -105,18 +105,21 @@ def test_tunnel_runs_no_further_than_the_flank(race, rooms, seed):
 def test_no_plan_stands_past_the_bar():
     """Step 101 (P-7-65): the approach band bounds the Apron by the bar, so no plan keeps a
     Tunnel past it. Dragon 30 seed 3's every try planned a cliff opening past it (413 u at
-    best); its smallest try's Mouth runs 116 u, and stands. Giant 5 seed 21's rooms sit
-    150 u under the scarp's foot, and every try's Tunnel, cliff opening or Mouth, runs past
-    the bar (396 u at best): the plan is refused, so the pipeline draws a fresh seed."""
-    spec = od.outdoor_dungeon_spec("odbar", 3, room_count=30, dungeon_race="dragon")
-    world = od.area_world(spec)
-    hill = next(s for s in world.sockets if s.kind == "hillside")
-    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
-    bar = hill.ground["landform"]["flank"] + 2 * world.terrain.res
-    assert e.kind == od.KIND_MOUTH
-    assert od.tunnel_run(od.socket_grid(hill, world.terrain), e) <= bar
-    with pytest.raises(od.EntranceError, match="within the bar"):
-        od.outdoor_dungeon_spec("odbar", 21, room_count=5, dungeon_race="giant")
+    best); its smallest try's Mouth runs 116 u, and stands. Giant 5 seed 21's every try's
+    Tunnel, cliff opening or Mouth, ran past the bar (396 u at best), and step 101 refused
+    it: another room, nearer the way in than its entrance room, held the layout back from
+    the flank. Step 107 lays it out again moved across the approach, the other way, before
+    refusing it: a cliff opening within the bar (363 u)."""
+    for seed, rooms, race, kind in ((3, 30, "dragon", od.KIND_MOUTH),
+                                    (21, 5, "giant", od.KIND_CLIFF)):
+        spec = od.outdoor_dungeon_spec("odbar", seed, room_count=rooms, dungeon_race=race)
+        world = od.area_world(spec)
+        hill = next(s for s in world.sockets if s.kind == "hillside")
+        e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+        bar = hill.ground["landform"]["flank"] + 2 * world.terrain.res
+        assert e.kind == kind
+        assert od.tunnel_run(od.socket_grid(hill, world.terrain), e) <= bar
+        assert len(spec.rooms) == rooms
 
 
 @pytest.mark.slow
