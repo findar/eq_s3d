@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Outdoor dungeon words
+- [x] 1. Outdoor dungeon words
   - Card: [cards/01-outdoor.md](cards/01-outdoor.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/rule_planner.py (zone-type scoring only), its tests
 
-- [ ] 2. Layout words
+- [x] 2. Layout words
   - Card: [cards/02-layout.md](cards/02-layout.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/rule_planner.py (layout and rule-set words only), its tests
