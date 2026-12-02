@@ -6,22 +6,22 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Real flights
+- [x] 1. Real flights
   - Card: [cards/01-flights.md](cards/01-flights.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (`stair_plan`, flight and landing layout only), its tests
 
-- [ ] 2. Waterfall column
+- [x] 2. Waterfall column
   - Card: [cards/02-waterfall.md](cards/02-waterfall.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/builder.py and generators/geometry.py (the `water_column` shape only), the water mesh it emits, their tests
 
-- [ ] 3. Smooth ceilings
+- [x] 3. Smooth ceilings
   - Card: [cards/03-ceiling.md](cards/03-ceiling.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/geometry.py (the spiral's and the Switchback's ceilings only), its tests
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: docs/acceptance/S-117-stair-shapes.md, its row in docs/acceptance/README.md
