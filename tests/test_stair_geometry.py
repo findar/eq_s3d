@@ -93,6 +93,8 @@ class Mesh:
         self.ok = ok
         self.floors = self.tris[ok & (self.normals[:, 2] > 0.5)]
         self.ceils = self.tris[ok & (self.normals[:, 2] < -0.5)]
+        # Every down-facing face: a tight spiral's lid is steep by its newel.
+        self.lids = self.tris[ok & (self.normals[:, 2] < -1e-6)]
         self.walls = self.tris[ok & (np.abs(self.normals[:, 2]) < 1e-6)]
         self.wall_n = self.normals[ok & (np.abs(self.normals[:, 2]) < 1e-6)]
 
@@ -247,25 +249,30 @@ HUMAN, GIANT = (18.0, 15.0), (66.0, 55.0)
     (-102.0, 60.0, HUMAN, dict(along_x=False, reverse=True), 10, "tower"),
     (72.0, 40.0, HUMAN, {}, 6, "tower"),
     (150.0, 40.0, HUMAN, dict(along_x=False), 14, "tower"),
-    (50.0, 60.0, HUMAN, {}, 6, "switchback"),
-    (-34.0, 40.0, HUMAN, dict(reverse=True), 4, "switchback"),
+    (50.0, 60.0, HUMAN, {}, 6, "short"),
+    (-34.0, 40.0, HUMAN, dict(reverse=True), 4, "short"),
+    (30.0, 40.0, HUMAN, {}, 4, "switchback"),
+    (-30.0, 40.0, HUMAN, dict(along_x=False, reverse=True), 4, "switchback"),
     (72.0, 60.0, HUMAN, dict(jog=220.0), 6, "straight"),
     (72.0, 40.0, HUMAN, dict(jog=-220.0, reverse=True), 6, "straight"),
     (72.0, 300.0, HUMAN, {}, 6, "straight"),
     (262.0, 140.0, GIANT, {}, 6, "tower"),
-], ids=["ten-up", "ten-down-y", "six-folded", "fourteen-150", "six-in-lanes",
-        "four-in-lanes-down", "six-straight-z", "six-straight-z-down", "six-straight",
-        "giant-six"])
+], ids=["ten-up", "ten-down-y", "six-folded", "fourteen-150", "six-short-tower",
+        "four-short-tower-down", "four-in-lanes", "four-in-lanes-down-y", "six-straight-z",
+        "six-straight-z-down", "six-straight", "giant-six"])
 def test_long_climb_rests_at_landings(rise, run, size, kw, flights, shape):
     """A long climb is built in real flights (step 117, S-117-Req-1): none
     taller than the cap (2 H), none under 1 H, a landing at least LANDING_H
     deep between each, and every gate check passes it. Folded, it is a stair
     tower (step 118, S-118-Req-1/2): every flight turns back at its landing, a
     lane deep at least, the stairwell one flight's run and its two turning
-    landings deep. Where two flights in a row can't clear a corridor's
-    headroom one over the other (a 50 u climb's flights of 8-10 u, a 34 u
-    climb's of 8-10 u), each lane holds its flights in a line as step 117
-    built them, the far landing as deep as the stair is wide."""
+    landings deep. Where two flights in a row clear a corridor's headroom
+    and the slab but not a riser more (a 50 u climb's flights of 8-10 u, a
+    34 u climb's of 8-10 u), it is a short tower (step 126, S-126-Req-1): its
+    storeys staggered a tread apart, its stairwell a tread deeper a storey.
+    Where they clear less (a 30 u climb's flights of 6-8 u), each lane holds
+    its flights in a line as step 117 built them, the far landing as deep as
+    the stair is wide."""
     from generators.geometry import FLIGHT_RISE_H, LANDING_H, corridor_body_h
     spec = stair_spec(rise, run, *size, **kw)
     lay = check_stair(spec)
@@ -276,12 +283,14 @@ def test_long_climb_rests_at_landings(rise, run, size, kw, flights, shape):
     lands = [b[0] - a[0] for a, b in zip(lay.profile[2:-1:2], lay.profile[3:-1:2])]
     assert len(lands) == flights - 1
     assert min(lands) >= LANDING_H * h - 1e-6
-    assert lay.tower == (shape == "tower")
-    if shape == "tower":
+    assert lay.tower == (shape in ("tower", "short"))
+    assert lay.stagger == pytest.approx((flights // 2 - 1) * TREAD_DEPTH if shape == "short"
+                                        else 0.0)
+    if lay.tower:
         assert lay.near == lay.far == max(lay.lane, plan.landing)
         x0, y0, x1, y1 = lay.stairwell
         deep = (y1 - y0) if lay.along_x else (x1 - x0)
-        assert deep == pytest.approx(lay.near + plan.flight_run + lay.far)
+        assert deep == pytest.approx(lay.near + plan.flight_run + lay.stagger + lay.far)
         assert len(lay.path) == 2 * flights + 2          # a turn at every landing
     elif shape == "switchback":
         assert lay.out == (flights + 1) // 2
@@ -292,10 +301,13 @@ def test_long_climb_rests_at_landings(rise, run, size, kw, flights, shape):
 @pytest.mark.parametrize("spec", [
     stair_spec(102.0, 60.0, *HUMAN),
     stair_spec(-72.0, 40.0, *HUMAN, along_x=False, reverse=True),
-    stair_spec(262.0, 140.0, *GIANT)], ids=["ten-up", "six-down-y", "giant-six"])
+    stair_spec(262.0, 140.0, *GIANT),
+    stair_spec(34.0, 40.0, *HUMAN),
+    stair_spec(-50.0, 40.0, *HUMAN, reverse=True)],
+    ids=["ten-up", "six-down-y", "giant-six", "short-four-up", "short-six-down"])
 def test_tower_has_headroom_over_every_floor(spec):
     """Step 118 (S-118-Req-1): a tower's flights and landings lie one over
-    another, a storey apart. Read directly over a grid on the stairwell (not
+    another, a storey apart (a short tower's staggered a tread, step 126). Read directly over a grid on the stairwell (not
     only along the walk): every floor has the corridor's height clear over it
     (walked down too, step 126), up to a ceiling under the next floor, and
     some points hold a floor for every second flight."""
@@ -735,63 +747,94 @@ def test_two_stairs_out_of_one_wall_keep_a_pier_apart():
 # Spiral stairs (step 38 task 3)
 # ---------------------------------------------------------------------------
 
-# Step 118: a spiral's square holds a stair tower's stairwell beside the same
-# end of the leg, so a spiral wins only where a Switchback's flights can't
-# stack (a kobold's 44 u climb, six flights of 7-8 u under its 12.5 u
-# corridor) and its lanes overlap the route's other legs.
+# A kobold's 44 u climb (six flights of 7-8 u under its 12.5 u corridor) on a
+# Z-route whose middle jog carries it, the rooms 100 u apart: its (short)
+# tower's stairwell would lie over a room, a spiral's square doesn't. Since
+# step 126 a spiral turns more than once where every turn clears the one under
+# it: this one twice; a human's 102 u climb four times.
 KOBOLD = (15.0, 12.5)
-SPIRALS = [stair_spec(44.0, 140.0, *KOBOLD, jog=90.0),
-           stair_spec(44.0, 140.0, *KOBOLD, along_x=False, reverse=True, jog=90.0),
-           stair_spec(44.0, 140.0, *KOBOLD, reverse=True, jog=-90.0),
-           stair_spec(44.0, 140.0, *KOBOLD, along_x=False, jog=-90.0)]
+SPIRALS = [stair_spec(44.0, 100.0, *KOBOLD, jog=60.0),
+           stair_spec(44.0, 100.0, *KOBOLD, along_x=False, reverse=True, jog=60.0),
+           stair_spec(44.0, 100.0, *KOBOLD, reverse=True, jog=-60.0),
+           stair_spec(44.0, 100.0, *KOBOLD, along_x=False, jog=-60.0)]
+TALL_SPIRALS = [stair_spec(102.0, 100.0, *HUMAN, jog=70.0),
+                stair_spec(-102.0, 100.0, *HUMAN, along_x=False, reverse=True, jog=-70.0)]
 
 
 @pytest.mark.parametrize("spec", SPIRALS, ids=["up", "down-y", "down-jog", "up-y-jog"])
 def test_spiral_built_as_planned_and_passes_the_gate(spec):
-    """A six-flight climb on a Z-route whose Switchback stairwell would lie
-    over the route's other legs turns round a newel instead: built
-    as planned (risers, treads, landings, headroom, walls: ``check_stair``),
-    and all three gate checks pass it."""
+    """A six-flight climb on a Z-route whose tower stairwell would lie over a
+    room turns round a newel instead, twice round (step 126): built as planned
+    (risers, treads, landings, headroom, walls: ``check_stair``), and all
+    three gate checks pass it."""
     lay = check_stair(spec)
     assert lay.spiral and lay.plan.flights == 6
+    assert lay.turns == 2 and lay.tower
     assert lay.plan.flight_rise <= 12.0 + EPS
     assert_gate_passes(spec)
 
 
-@pytest.mark.parametrize("spec", SPIRALS[:2], ids=["up", "down-y"])
-def test_spiral_has_headroom_and_no_floor_over_another(spec):
+@pytest.mark.slow
+@pytest.mark.parametrize("spec", TALL_SPIRALS, ids=["up", "down-y"])
+def test_a_tall_spiral_turns_four_times(spec):
+    """A human's 102 u climb as a spiral turns four times round in a 42 u
+    square (stock's spirals: 46 u at p50, 55 at p90), built as planned and
+    through the gate."""
+    lay = check_stair(spec)
+    assert lay.spiral and lay.turns == 4 and 2 * lay.half == pytest.approx(42.0)
+    assert_gate_passes(spec)
+
+
+@pytest.mark.parametrize("spec", [SPIRALS[0], SPIRALS[1], TALL_SPIRALS[0]],
+                         ids=["up", "down-y", "tall"])
+def test_spiral_has_headroom_over_every_floor(spec):
     """Headroom, read directly over a grid on the stairwell (not only along
     the walk): every point of the stair's floor has the corridor's height
-    clear over it, and there is one floor there, so the gate's crossing
-    check and the map's depth bands read the spiral as they do a
-    Switchback."""
+    clear over it, up to a ceiling under the floor a turn over it (step 126:
+    a spiral of more than one turn is a tower), and some points hold a floor
+    for every turn."""
     lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
     mesh = Mesh(spec)
     x0, y0, x1, y1 = lay.stairwell
     G = np.array([(x, y) for x in np.arange(x0 + 0.37, x1, 1.5)
                   for y in np.arange(y0 + 0.41, y1, 1.5)])
     fin, fz = mesh.heights(G, mesh.floors)
-    cin, cz = mesh.heights(G, mesh.ceils)
-    seen = 0
+    cin, cz = mesh.heights(G, mesh.lids)
+    seen = most = 0
     for i in range(len(G)):
         floors = np.unique(np.round(fz[i][fin[i]], 6))
         if not len(floors):
             continue                          # the newel
-        assert len(floors) == 1, (G[i], floors)
-        over = cz[i][cin[i] & (cz[i] > floors[0] + 1e-6)]
-        assert over.min() - floors[0] >= spec.corridors[0].height - EPS, G[i]
+        most = max(most, len(floors))
+        for lo, hi in zip(floors, list(floors[1:]) + [np.inf]):
+            over = cz[i][cin[i] & (cz[i] > lo + 1e-6)]
+            assert over.min() - lo >= spec.corridors[0].height - EPS, (G[i], lo)
+            assert over.min() < hi, (G[i], lo, hi)        # a lid under the next floor
         seen += 1
-    assert seen > 100
+    assert seen > 100 and most >= lay.turns
 
 
-def test_spiral_only_where_the_switchback_overlaps():
-    """A spiral is chosen only where every Switchback stairwell overlaps the
-    rooms or the route's other legs: on a straight route nothing lies beside
-    the leg, so a climb too long for it in a line stays a Switchback."""
-    for rise, run in ((72.0, 100.0), (100.0, 60.0), (-50.0, 60.0)):
+def test_spiral_where_the_switchback_overlaps_or_at_stock_share():
+    """A spiral is chosen where every Switchback stairwell overlaps the rooms
+    or the route's other legs, or where ``spiral_pick`` draws it (stock's
+    share of stairs, step 126) and its square overlaps nothing: on a straight
+    route nothing lies beside the leg, so a climb too long for it in a line
+    is a spiral just where the draw falls. Over many routes the draw falls at
+    stock's share."""
+    from generators.geometry import SPIRAL_SHARE, spiral_pick
+    from generators.routing import corridor_route
+    kinds = set()
+    for rise, run in ((72.0, 100.0), (100.0, 60.0), (-50.0, 60.0), (72.0, 82.0),
+                      (100.0, 95.0), (-50.0, 50.0)):
         spec = stair_spec(rise, run, *HUMAN)
-        lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
-        assert lay.plan.switchback and not lay.spiral, (rise, run)
+        rooms = {r.id: r for r in spec.rooms}
+        lay = stair_layout(spec.corridors[0], rooms)
+        pick = spiral_pick(corridor_route(spec.corridors[0], rooms).waypoints)
+        assert lay.plan.switchback and lay.spiral == pick, (rise, run)
+        kinds.add(lay.spiral)
+    assert kinds == {True, False}
+    draws = [spiral_pick([(0.0, 0.0), (x * 0.7, 3.0 * x)]) for x in range(4000)]
+    assert abs(sum(draws) / len(draws) - SPIRAL_SHARE) < 0.015
 
 
 @pytest.mark.slow
