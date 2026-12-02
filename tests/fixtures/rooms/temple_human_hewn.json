@@ -1749,7 +1749,16 @@
    },
    "id": "room_4",
    "kind": "lair",
-   "pois": [],
+   "pois": [
+    {
+     "feature": 1,
+     "name": "",
+     "purpose": "altar",
+     "x": 143.41,
+     "y": -137.46,
+     "z": 12.18
+    }
+   ],
    "race": "default",
    "room_type": "shrine",
    "scales": {

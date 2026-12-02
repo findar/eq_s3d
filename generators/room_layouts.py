@@ -485,6 +485,11 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
                 dais = out.features[dais_at[3]]
                 out.pois = [_before_solid(p, dais, plan) if p.feature == dais_at[3] else p
                             for p in out.pois]
+                if ask.poi:
+                    # Its own POI (a shrine's altar) stands there too: on the dais top, in
+                    # front of it (step 111).
+                    at = POI(ask.poi, dais_at[0], dais_at[1], grid.z0 + base, feature=len(out.features) - 1)
+                    out.pois.append(_before_solid(at, dais, plan))
                 continue
             # Nothing stands on a POI already placed, with a body's room round it (step 103).
             if _covers_poi(plan, out.pois):

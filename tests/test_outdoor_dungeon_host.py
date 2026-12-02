@@ -347,3 +347,19 @@ def test_a_built_unbacked_zone_keeps_its_open_ground(tmp_path, rooms, seed):
     result = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False)
     report = od.outdoor_dungeon_report(result.eqg_path, spec)
     assert report.passed, report.summary()
+
+
+def test_a_plan_past_the_bar_is_refused(monkeypatch):
+    """Step 111 (P-7-69): no plan stands with its Tunnel past the bar. No stock plan reaches
+    the refusal since step 107, so every Tunnel is made to run past it here: ``plan_dungeon``
+    raises ``EntranceError`` (the pipeline then draws a fresh seed) rather than keep the
+    shortest long plan."""
+    from generators.wilderness.build import build_wilderness_ter, wilderness_spec
+
+    host = wilderness_spec("hill", 0, None, landform=DEFAULT_HOST_HILL, zone_size=OUTDOOR_DUNGEON_ZONE_SIZE)
+    ter = build_wilderness_ter(host, "hill", 1)
+    envelope = od.host_envelope(host, ter)
+    od.plan_dungeon(host, ter, envelope, "d", 1)        # plans under the bar as it stands
+    monkeypatch.setattr(od, "tunnel_run", lambda grid, e: 1e6)
+    with pytest.raises(od.EntranceError, match="within the bar"):
+        od.plan_dungeon(host, ter, envelope, "d", 1)

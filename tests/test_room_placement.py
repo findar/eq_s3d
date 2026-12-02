@@ -156,6 +156,19 @@ def test_on_dais_stands_on_it():
     assert np.allclose(np.mean(plinth.plan, axis=0), np.mean(dais.plan, axis=0))
 
 
+def test_an_on_dais_plinth_gets_its_poi_on_the_dais_top():
+    placed = place(_room(120.0, 120.0), [("S", -9.0, 9.0)], [],
+                   [Ask(DAIS, "far_end"), Ask(PLINTH, "on_dais", height_h=0.7, poi="altar")], H, SQUARE,
+                   random.Random(1))
+    dais, plinth = placed.features
+    (altar,) = placed.pois
+    assert altar.purpose == "altar" and altar.feature == 1
+    assert altar.z == pytest.approx(dais.height)
+    top, solid = np.array(dais.plan), np.array(plinth.plan)
+    assert top[:, 0].min() <= altar.x <= top[:, 0].max() and top[:, 1].min() <= altar.y <= top[:, 1].max()
+    assert not (solid[:, 0].min() <= altar.x <= solid[:, 0].max() and solid[:, 1].min() <= altar.y <= solid[:, 1].max())
+
+
 def test_a_poi_stands_beside_a_solid_not_on_it():
     placed = place(_room(160.0, 160.0), [("S", -9.0, 9.0)], [], [Ask(PLINTH, "along_wall", poi="altar", count=(1, 1))],
                    H, SQUARE, random.Random(1))
