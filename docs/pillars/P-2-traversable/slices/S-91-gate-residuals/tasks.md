@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The named seeds
+- [x] 1. The named seeds
   - Card: [cards/01-seeds.md](cards/01-seeds.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the generator module each seed's cause lives in (name it in the commit; not `analyzer/traverse.py`), their tests
 
-- [ ] 2. Retire the drop seam gap
+- [x] 2. Retire the drop seam gap
   - Card: [cards/02-gap.md](cards/02-gap.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (`_drop_seams_clear` only), its tests
