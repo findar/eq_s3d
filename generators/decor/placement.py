@@ -2536,25 +2536,27 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
     one placement takes (``_floor_ok``: on free floor, clear of the room's other Props, keeping
     the room joined) with every other Prop of ``props`` standing where it is. ``props`` are
     the room's Props as placement placed them (each floor Prop's ``x, y`` the middle of its
-    plan). A POI's Dressing is tried round its POI (``_dress_spots``, as its line asks). Only
-    a floor Prop on its own is moved: a Group's member, a stacked, wall or ceiling Prop, or one
-    whose model the catalogue lacks, has none ([])."""
+    plan). A POI's Dressing is tried round its POI (``_dress_spots``, as its line asks). A wall
+    Prop is tried at the next wall faces its line takes (S-112-Req-2, :func:`_wall_moves`).
+    Only a floor or wall Prop on its own is moved: a Group's member, a stacked or ceiling Prop,
+    or one whose model the catalogue lacks, has none ([])."""
     n = MOVE_TRIES if n is None else n
     p = props[i]
     model = catalogue.models.get(p.key)
     dressing = p.step == "dressing"
     pois = context.pois
-    if p.mount != "floor" or p.group is not None or model is None or \
+    if p.mount not in ("floor", "wall") or p.group is not None or model is None or \
             (dressing and not (p.poi is not None and 0 <= p.poi < len(pois))):
         return []
     rng = random.Random(f"decor-move/{salt}/{context.source}/{context.id}/{i}/{p.key}")
-    mover = _Placer.__new__(_Placer)        # the room and its spots alone: no chooser, no draws
-    mover.ctx, mover.rng, mover.room, mover.groups = context, rng, Room(context), 0
+    mover = _Mover(context, rng, p)
     r = mover.room
     for k, q in enumerate(props):
         if k != i:
             _stand(r, q)
     sz = size_of(model)
+    if p.mount == "wall":
+        return _wall_moves(mover, props, i, model, sz, catalogue, n)
     if dressing:
         t = sum(1 for q in props[:i] if (q.step, q.line, q.poi) == (p.step, p.line, p.poi))
         spots, allow = mover._dress_spots(pois[p.poi], sz, p.at, t)
@@ -2574,6 +2576,66 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
         r.occupied[cells] = True                            # the next spot not on this one
         out.append(replace(p, x=float(x), y=float(y), z=float(z), yaw=float(yaw) % (2 * math.pi),
                            blocks=blocks))
+    return out
+
+
+class _Mover(_Placer):
+    """The room and its spots alone, for :func:`move_spots`: no chooser, no draws of its own;
+    a spot ``_put_wall`` takes is the Prop being moved (``moving``) moved there."""
+
+    def __init__(self, ctx: RoomContext, rng: random.Random, moving: Prop):
+        self.ctx, self.rng, self.room, self.groups = ctx, rng, Room(ctx), 0
+        self.moving = moving
+
+    def _prop(self, model, sz, x, y, z, yaw, mount, blocks, step, line, at, poi=None, group=None) -> Prop:
+        return replace(self.moving, x=float(x), y=float(y), z=float(z), yaw=float(yaw) % (2 * math.pi),
+                       blocks=blocks)
+
+
+def _wall_half(q: Prop, catalogue: Catalogue) -> float:
+    """A wall Prop's half-span along its wall, as ``_put_wall`` reads it."""
+    m = catalogue.models.get(q.key)
+    if m is None:
+        return max(q.w, q.d) / 2
+    sz = size_of(m)
+    return (sz.d if sz.side[1] == 0.0 else sz.w) / 2
+
+
+def _wall_moves(mover: _Mover, props: Sequence[Prop], i: int, model: Model, sz: Size,
+                catalogue: Catalogue, n: int) -> List[Prop]:
+    """:func:`move_spots` for a wall Prop (S-112-Req-2): the wall faces its line takes (a POI's
+    Dressing the faces nearest its POI, a ``by_door`` line the faces by a door, else every
+    wall face, in the mover's stream's order), each where ``_put_wall`` takes it with the
+    room's other wall Props standing (their spacing kept, a light at the room's light height)
+    and not on the spot it stood at."""
+    p = props[i]
+    r = mover.room
+    if not r.faces:
+        return []
+    others = [q for k, q in enumerate(props) if k != i and q.mount == "wall"]
+    for q in others:
+        r.wall_props.append((q.x, q.y, _wall_half(q, catalogue), q.light))
+    # Where it stood, as a Prop no other spot may overlap.
+    r.wall_props.append((p.x, p.y, _wall_half(p, catalogue), False))
+    if p.light:                             # the room's one wall-light height: its own
+        here = min(r.faces, key=lambda f: math.hypot(f.face.x - p.x, f.face.y - p.y))
+        r.light_over = p.z - here.floor
+        r.light_levels = list(dict.fromkeys(q.z - r.light_over for q in others + [p] if q.light))
+    if p.step == "dressing":
+        poi = mover.ctx.pois[p.poi]
+        px, py = float(poi["x"]), float(poi["y"])
+        faces = sorted((f for f in r.faces if not f.door),
+                       key=lambda f: math.hypot(f.face.x - px, f.face.y - py))[:TRIES * 2]
+    else:
+        faces = mover._faces("by_door" if p.at == "by_door" else "on_wall")
+    spacing = _spacing(mover.ctx) * ROOM_LIGHT_GAP
+    out: List[Prop] = []
+    for f in faces:
+        if len(out) >= n:
+            break
+        got = mover._put_wall(model, sz, [f], p.step, None, p.at, spacing, poi=p.poi)
+        if got is not None:                 # ``_put_wall`` keeps the next spot off this one
+            out.append(got)
     return out
 
 

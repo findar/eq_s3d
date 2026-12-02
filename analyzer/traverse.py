@@ -4491,9 +4491,12 @@ class Shell:
 
 def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = None,
                  check_corridors: bool = False, *, zone_name: str = "",
-                 bowl: Optional[BowlGateParams] = None) -> Shell:
+                 bowl: Optional[BowlGateParams] = None, floor_only: bool = False) -> Shell:
     """The room gate on ``ter`` without the placed models (:class:`Shell`): what
-    :func:`validate` computes before it judges the Props, in the same order."""
+    :func:`validate` computes before it judges the Props, in the same order. ``floor_only``:
+    only the walk surface, its seed face and the faces reached (what judging Props reads,
+    ``footprints.check_room_props``), without the rooms' and corridors' verdicts (S-112-Req-1:
+    the room view's floor-cut check)."""
     agent = agent or AgentModel()
     surf = build_walk_surface(ter, agent, spec=spec)
     shell = Shell(zone_name=zone_name, agent=agent, surface=surf,
@@ -4539,6 +4542,8 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
     links = merge_links(drops, swims)
     reachable, forward = directed_reach(surf, seed_face, links, flooded)
     shell.reachable = frozenset(reachable)
+    if floor_only:
+        return shell
 
     # First pass: determine reachability per room (needed before graph diagnosis,
     # which asks "is this unreachable room adjacent to a reachable one?").

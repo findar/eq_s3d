@@ -31,7 +31,7 @@ import threading
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import Any, Dict, List, Mapping, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
@@ -556,6 +556,7 @@ class Build:
     districts: List[Dict[str, Any]] = field(default_factory=list)
     dir: Optional[Path] = None              # the build folder (its sidecar, spec and .eqg)
     _check: Any = field(default=None, repr=False, compare=False)
+    _check_lock: Any = field(default_factory=threading.Lock, repr=False, compare=False)
 
     def side(self) -> Dict[str, Any]:
         """The build's sidecar (``<name>.zone.json``); ``{}`` when it has none."""
@@ -567,9 +568,12 @@ class Build:
 
     def cut_check(self) -> Optional["CutCheck"]:
         """The build's floor-cut check (:class:`CutCheck`), made on first use and kept with
-        the build; None when the build had no rooms or lacks its spec or ``.eqg``."""
+        the build; None when the build had no rooms or lacks its spec or ``.eqg``. Made once:
+        a second caller (the Server's floor warm and a reroll) waits for the first."""
         if self._check is None:
-            self._check = CutCheck.of(self) or False
+            with self._check_lock:
+                if self._check is None:
+                    self._check = CutCheck.of(self) or False
         return self._check or None
 
 
@@ -752,13 +756,23 @@ class CutCheck:
     the build tries it (``builder.moved_props``, S-109-Req-2). So a reroll never shows a Prop
     a build with that seed would drop, nor drops one it would move.
 
-    The walk surface is the gate's (``shell_report`` with the build's arguments, or the one
-    ``rebuild.SHELLS`` kept for the same TER), worked out once per build. A Prop of another
-    room that the build dropped stays out (the build's ZON doesn't hold it)."""
+    The walk surface is the gate's (``shell_report`` with the build's arguments, its floor
+    alone, or the one ``rebuild.SHELLS`` kept for the same TER), worked out once per build. A
+    Prop of another room that the build dropped stays out (the build's ZON doesn't hold it).
+
+    The room's new Props are judged first on the floor round them alone
+    (``footprints.cuts_nothing_new``, S-112-Req-1; ``LOCAL`` False skips it): when that shows
+    they cut nothing, the whole floor isn't read, and the verdict is the one it would give.
+    Else ``before_global`` (when set: the Server waits there for its floor warm) is called
+    before the whole floor is judged."""
+
+    #: Judge a room's new Props on the floor round them first (S-112-Req-1).
+    LOCAL = True
 
     def __init__(self, build: Build, spec, shell, decor: list):
         self.build, self.spec, self.shell, self.decor = build, spec, shell, decor
         self._packed: Dict[str, Any] = {}
+        self.before_global: Optional[Callable[[], None]] = None
 
     @classmethod
     def of(cls, build: Build) -> Optional["CutCheck"]:
@@ -787,7 +801,7 @@ class CutCheck:
         data = arc.get(name)
         shell = SHELLS.shell(SHELLS.key(data, spec, None))
         if shell is None:
-            shell = shell_report(TerFile.from_bytes(data, name=name), spec, None, True)
+            shell = shell_report(TerFile.from_bytes(data, name=name), spec, None, True, floor_only=True)
         decor = [q for q in placed_models(eqg, arc=arc) if q.name.startswith("decor_")]
         return cls(build, spec, shell, decor)
 
@@ -798,7 +812,7 @@ class CutCheck:
         return self._packed[f]
 
     def __call__(self, contexts: Sequence[RoomContext], k: int, d, files: List[str], imported: dict) -> int:
-        from analyzer.footprints import Placed, check_room_props
+        from analyzer.footprints import Placed, check_room_props, cuts_nothing_new
         from generators.builder import CUT_FLOOR, moved_props
         from generators.decor.placement import Drop
 
@@ -816,13 +830,25 @@ class CutCheck:
         def f32(v) -> float:                # as the ZON stores it
             return float(np.float32(v))
 
+        def placed_new() -> list:
+            return [Placed(f"view_{n:04d}", f, self._model(f, imported), f32(p.x), f32(p.y), f32(p.z),
+                           f32(p.yaw), 0.0, 0.0, f32(p.scale)) for n, (f, p) in enumerate(pairs)]
+
         def judge():
-            new = [Placed(f"view_{n:04d}", f, self._model(f, imported), f32(p.x), f32(p.y), f32(p.z),
-                          f32(p.yaw), 0.0, 0.0, f32(p.scale)) for n, (f, p) in enumerate(pairs)]
-            placed = others[:at] + new + others[at:]
+            placed = others[:at] + placed_new() + others[at:]
             sh = self.shell
             found = check_room_props(sh.surface, sh.reachable, self.spec, placed, sh.mesh, sh.seed_face, sh.agent)
             return placed, [x for x in found if x.kind == "footprint_cut" and x.subjects]
+
+        # The floor round the room alone first: the build's Props, the room's own among them,
+        # cut nothing (the build's verdict), so new ones shown to cut nothing there keep all.
+        sh = self.shell
+        if self.LOCAL and cuts_nothing_new(sh.surface, sh.reachable, self.spec, others,
+                                           [self.decor[i] for i in mine], placed_new(), sh.mesh,
+                                           sh.seed_face, sh.agent):
+            return 0
+        if self.before_global is not None:
+            self.before_global()
 
         def put(n, old, new):
             pairs[n] = (pairs[n][0], new)
@@ -832,7 +858,8 @@ class CutCheck:
             """The build's move (``builder.drop_cutting_props``): Prop ``n`` at the next spots
             its line allows, kept at the first where no cut names it."""
             p = pairs[n][1]
-            for new in moved_props(contexts[k], pairs, n, shipped_catalogue(), imported, str(self.build.seed)):
+            for new in moved_props(contexts[k], pairs, n, shipped_catalogue(), imported, str(self.build.seed),
+                                   self.build.mesh):
                 put(n, p, new)
                 got = judge()
                 if not any(f"view_{n:04d}" in c.subjects for c in got[1]):

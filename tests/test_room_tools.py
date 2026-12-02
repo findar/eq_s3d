@@ -355,3 +355,32 @@ def test_showing_a_build_warms_its_room_view(builds, client, monkeypatch):
     assert client.post("/api/room_warm", json={"zone": "../x", "version": 1}).status_code == 400
     assert client.post("/api/room_warm", json={"zone": name, "version": "1x"}).status_code == 400
     assert client.post("/api/room_warm", json={"zone": "nobuild", "version": 1}).status_code == 404
+
+
+def test_a_reroll_that_cuts_nothing_reads_only_its_rooms_floor(builds, monkeypatch):
+    """S-112-Req-1: a reroll judges its room's new Props on the floor round them first
+    (``footprints.cuts_nothing_new``); shown to cut nothing there, the whole floor isn't read.
+    Every room of both builds, rerolled, gives the same Props and drops with that first look as
+    without it (``CutCheck.LOCAL`` False), and most of them skip the whole floor."""
+    from analyzer import footprints
+    from generators.decor import room_view
+    _root, out = builds
+    calls = []
+    real = footprints.check_room_props
+    monkeypatch.setattr(footprints, "check_room_props", lambda *a, **k: calls.append(1) or real(*a, **k))
+    rerolls = skipped = 0
+    for name in (CUT[0], DISTRICTED[0]):
+        build_dir, side = out[name]
+        build = room_view.load_build(build_dir, name)
+        for rec in side["rooms"]:
+            seed = side["decor"]["seed"] + 7
+            got = []
+            for local in (True, False):
+                monkeypatch.setattr(room_view.CutCheck, "LOCAL", local)
+                calls.clear()
+                _glb, rep = room_view.view_room(build, rec["id"], eq_path=EQ, room_seed=seed)
+                got.append((rep["props"], rep["drops"], rep.get("cut"), len(calls)))
+            assert got[0][:3] == got[1][:3], (name, rec["id"])
+            rerolls += 1
+            skipped += got[0][3] == 0
+    assert skipped * 2 > rerolls, (skipped, rerolls)

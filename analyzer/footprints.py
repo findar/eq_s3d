@@ -1409,6 +1409,183 @@ def check_room_props(surf, reached, spec, placed: Sequence[Placed], mesh: np.nda
     return list(found)
 
 
+#: How wide a ring of floor round a change :func:`cuts_nothing_new` reads (u): its pieces of
+#: free floor stand for the floor beyond it (S-112-Req-1).
+LOCAL_RING = 12.0
+#: The most floor samples :func:`cuts_nothing_new` reads; a change touching more is left to
+#: the whole floor (False).
+LOCAL_MAX = 150_000
+
+
+def cuts_nothing_new(surf, reached, spec, common: Sequence[Placed], old: Sequence[Placed],
+                     new: Sequence[Placed], mesh: np.ndarray, seed_face: Optional[int],
+                     agent: Optional[AgentModel] = None) -> bool:
+    """True when :func:`check_room_props` on ``common + new`` finds no ``footprint_cut``,
+    given that on ``common + old`` it found none (the gate's verdict on a build), worked out
+    on the floor round the change alone (S-112-Req-1: a room view reroll judging a room's new
+    Props without the whole zone's floor). False is "not shown", never "cuts": the caller
+    judges the whole floor then. The arguments are :func:`check_room_props`'s.
+
+    The change touches the floor only inside a box W: the old and new models' cover, and
+    the cover of the mesh walls whose triangles only their windows pick. W and a ring
+    ``LOCAL_RING`` round it are sampled as the whole floor is (the same grid, the same
+    samples). Outside W, both floors are the same. The new floor cuts nothing when:
+
+    1. the entrance (the seed face, its nearest free sample and the reach round it) is
+       clear of the box with its ring, and a free sample joined to it is within reach;
+    2. the ring's samples join through the box (without the models) exactly as they did,
+       and every pair of them joined through it (with the models) before still is: so the
+       floor outside W is joined to the entrance as before;
+    3. every free sample in W joins, through the box, a piece of the ring's own free floor
+       at least ``WALLED_OFF`` big and not inside one model's plan: before, that piece was
+       joined to the entrance or not on reached floor at all (a piece that big, cut off,
+       would have failed), so the sample is too; else its piece is shut in the box and
+       smaller than ``WALLED_OFF``.
+
+    A piece cut off outside W was a piece cut off before, as big, so it passed then."""
+    from analyzer.traverse import WALLED_OFF
+
+    agent = agent or AgentModel()
+    if seed_face is None:
+        return True
+    low, high, r = agent.max_step_up, HEAD_HEIGHT, PLAYER_HALF_WIDTH
+    step = GATE_STEP
+    parts = [_in_room_graph(list(group), spec) for group in (common, old, new)]
+    if not len(parts[2][0]) and not len(parts[1][0]):
+        return True                         # neither touches the room graph: as before
+    mlo, mhi = mesh.min(axis=1), mesh.max(axis=1)
+
+    def windows(part) -> np.ndarray:
+        kept, props, own = part
+        out = []
+        for k in kept:
+            t = props[own == k]
+            a, b = t.min(axis=(0, 1)), t.max(axis=(0, 1))
+            out.append((a[0] - ROOM_WINDOW, a[1] - ROOM_WINDOW, a[2] - HEAD_HEIGHT,
+                        b[0] + ROOM_WINDOW, b[1] + ROOM_WINDOW, b[2] + HEAD_HEIGHT))
+        return np.array(out, dtype=np.float64).reshape(-1, 6)
+
+    picked = [_boxes_hit(mlo, mhi, windows(p)) for p in parts]
+    walls_a, walls_n = picked[0] | picked[1], picked[0] | picked[2]
+    diff = walls_a ^ walls_n
+    changed = [parts[1][1], parts[2][1], mesh[diff]]
+    tris = np.concatenate([t.reshape(-1, 3, 3) for t in changed])
+    if not len(tris):
+        return True
+    grow = r + step
+    lo, hi = tris.min(axis=(0, 1)), tris.max(axis=(0, 1))
+    box = (lo[0] - grow, lo[1] - grow, hi[0] + grow, hi[1] + grow)          # W
+    ring = (box[0] - LOCAL_RING, box[1] - LOCAL_RING, box[2] + LOCAL_RING, box[3] + LOCAL_RING)
+    if (ring[2] - ring[0]) * (ring[3] - ring[1]) / step ** 2 > LOCAL_MAX:
+        return False
+
+    faces = np.array(sorted(int(f) for f in reached), dtype=np.int64)
+    ftri = surf.verts[surf.faces[faces]]
+    flo, fhi = ftri.min(axis=1), ftri.max(axis=1)
+
+    def sample(b):
+        near = (flo[:, 0] <= b[2]) & (fhi[:, 0] >= b[0]) & (flo[:, 1] <= b[3]) & (fhi[:, 1] >= b[1])
+        return floor_samples(ftri[near], faces[near], step, b)
+
+    def covered(fs, t) -> np.ndarray:
+        out = np.zeros(len(fs), dtype=bool)
+        for _row, p in _cover_hits(fs, t, r, low, high):
+            out[p] = True
+        return out
+
+    def near(t, b) -> np.ndarray:
+        a, c = t.min(axis=1), t.max(axis=1)
+        return t[(a[:, 0] <= b[2] + r) & (c[:, 0] >= b[0] - r) & (a[:, 1] <= b[3] + r)
+                 & (c[:, 1] >= b[1] - r)]
+
+    # 1. The entrance, clear of the ring: its seed face's samples there, as the whole floor's.
+    seed = surf.verts[surf.faces[seed_face]]
+    reach = POI_REACH + 2 * step
+    sbox = (seed[:, 0].min() - reach, seed[:, 1].min() - reach, seed[:, 0].max() + reach, seed[:, 1].max() + reach)
+    if sbox[0] <= ring[2] and sbox[2] >= ring[0] and sbox[1] <= ring[3] and sbox[3] >= ring[1]:
+        return False
+    fs = sample(sbox)
+    if not len(fs):
+        return False
+    props_n = np.concatenate([parts[0][1], parts[2][1]])
+    walled = covered(fs, near(mesh[walls_n], sbox))
+    free = ~walled & ~covered(fs, near(props_n, sbox))
+    on_seed = (fs.face == seed_face) & ~walled
+    if not on_seed.any():
+        return False
+    safe = np.asarray(spec.safe_point, dtype=np.float64)
+    s0 = _nearest(fs, on_seed, safe[0], safe[1], float(np.median(fs.z[on_seed])))
+    edges = _sample_edges(fs, low)
+    before = _sample_labels(len(fs), edges, ~walled)
+    d = np.hypot(fs.x - fs.x[s0], fs.y - fs.y[s0])
+    if not (free & (before == before[s0]) & (d <= POI_REACH) & (np.abs(fs.z - fs.z[s0]) <= FLOOR_LEVEL_TOL)).any():
+        return False
+
+    # The box with its ring, sampled as the whole floor is, with both sets of models.
+    fs = sample(ring)
+    n = len(fs)
+    if n == 0:
+        return True
+    inner = (fs.x >= box[0]) & (fs.x <= box[2]) & (fs.y >= box[1]) & (fs.y <= box[3])
+    outer = ((fs.x - step < ring[0]) | (fs.x + step > ring[2]) | (fs.y - step < ring[1])
+             | (fs.y + step > ring[3]))
+    props_a = np.concatenate([parts[0][1], parts[1][1]])
+    walled_a = covered(fs, near(mesh[walls_a], ring))
+    walled_n = covered(fs, near(mesh[walls_n], ring))
+    free_a = ~walled_a & ~covered(fs, near(props_a, ring))
+    free_n = ~walled_n & ~covered(fs, near(props_n, ring))
+    if (walled_a != walled_n)[~inner].any() or (free_a != free_n)[~inner].any():
+        return False                        # W was drawn too small (it never is)
+    edges = _sample_edges(fs, low)
+
+    def same_parts(a: np.ndarray, b: np.ndarray, m: np.ndarray, both: bool) -> bool:
+        """Do the samples ``m`` fall in parts of ``b`` as they do in parts of ``a`` (``both``),
+        or at least as joined (each part of ``a`` within one of ``b``)?"""
+        pairs = np.unique(np.stack([a[m], b[m]], axis=1), axis=0)
+        if len(np.unique(pairs[:, 0])) != len(pairs):
+            return False
+        return not both or len(np.unique(pairs[:, 1])) == len(pairs)
+
+    # 2. The ring joins through the box as it did: without the models, the same; with them,
+    # at least as well.
+    ring_base = ~inner & ~walled_n
+    if not same_parts(_sample_labels(n, edges, ~walled_a), _sample_labels(n, edges, ~walled_n),
+                      ring_base, True):
+        return False
+    lab_n = _sample_labels(n, edges, free_n)
+    if not same_parts(_sample_labels(n, edges, free_a), lab_n, ~inner & free_n, False):
+        return False
+
+    # 3. Every free sample in W joins a big piece of the ring's own free floor.
+    own = _sample_labels(n, edges, free_n & ~inner)
+    big = int(math.ceil(WALLED_OFF / step ** 2 - 1e-9))
+    ids, counts = np.unique(own[own >= 0], return_counts=True)
+    hulls = []
+    for k in list(parts[0][0]):
+        hulls.append(parts[0][1][parts[0][2] == k])
+    for k in list(parts[1][0]):
+        hulls.append(parts[1][1][parts[1][2] == k])
+    hulls = [_hull(t[..., :2].reshape(-1, 2)) for t in hulls]
+    anchors = set()
+    for lab, c in zip(ids, counts):
+        if c < big:
+            continue
+        m = own == lab
+        if any(len(h) >= 3 and _in_hull(h, fs.x[m], fs.y[m]).all() for h in hulls):
+            continue
+        anchors.add(int(lab))
+    tied = np.zeros(n, dtype=bool)
+    if anchors:
+        tied_parts = np.unique(lab_n[np.isin(own, list(anchors))])
+        tied = np.isin(lab_n, tied_parts) & (lab_n >= 0)
+    loose = free_n & inner & ~tied
+    for lab in np.unique(lab_n[loose]):
+        m = lab_n == lab
+        if (m & outer).any() or m.sum() >= big:
+            return False
+    return True
+
+
 class _Verdicts:
     """:func:`check_room_props`'s last few verdicts (P-9-25). A verdict is a function of the
     floor (walk surface, reached faces, mesh triangles, seed face, agent), the spec and the
