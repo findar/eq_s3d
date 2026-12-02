@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Pause the warm
+- [x] 1. Pause the warm
   - Card: [cards/01-warm.md](cards/01-warm.md)
   - Type: agent · Size: S · Depends: —
   - Owns: server/app.py (the warm only), its tests
 
-- [ ] 2. Move, then drop
+- [x] 2. Move, then drop
   - Card: [cards/02-move.md](cards/02-move.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/builder.py (the floor-cut drop only), generators/decor/placement.py (a retry spot), their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-109-props-kept.md, its row in docs/acceptance/README.md
