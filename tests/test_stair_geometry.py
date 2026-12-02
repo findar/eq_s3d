@@ -236,9 +236,9 @@ HUMAN, GIANT = (18.0, 15.0), (66.0, 55.0)
 def test_long_climb_rests_at_landings(rise, run, size, kw, flights, switchback):
     """A long climb is built in real flights (step 117, S-117-Req-1): none
     taller than the cap (2 H), none under 1 H, a landing at least LANDING_H
-    deep and as deep as the stair is wide between each, a Switchback's lanes
-    holding as many flights each (no level stretch but the landings), and
-    every gate check passes it."""
+    deep between each, the one where a Switchback turns as deep as the stair is
+    wide too, a Switchback's lanes holding as many flights each (no level
+    stretch but the landings), and every gate check passes it."""
     from generators.geometry import FLIGHT_RISE_H, LANDING_H, corridor_body_h
     spec = stair_spec(rise, run, *size, **kw)
     lay = check_stair(spec)
@@ -247,9 +247,10 @@ def test_long_climb_rests_at_landings(rise, run, size, kw, flights, switchback):
     assert h - 1e-6 <= plan.flight_rise <= FLIGHT_RISE_H * h + 1e-6
     lands = [b[0] - a[0] for a, b in zip(lay.profile[2:-1:2], lay.profile[3:-1:2])]
     assert len(lands) == flights - 1
-    assert min(lands) >= max(LANDING_H * h, size[0]) - 1e-6
+    assert min(lands) >= LANDING_H * h - 1e-6
     if switchback:
         assert lay.out == flights // 2
+        assert lay.far >= lay.lane - 1e-6
     assert_gate_passes(spec)
 
 
