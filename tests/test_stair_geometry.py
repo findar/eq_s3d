@@ -297,9 +297,8 @@ def test_tower_has_headroom_over_every_floor(spec):
     """Step 118 (S-118-Req-1): a tower's flights and landings lie one over
     another, a storey apart. Read directly over a grid on the stairwell (not
     only along the walk): every floor has the corridor's height clear over it
-    (less a riser, as every stair's lid over a flight walked down), up to a
-    ceiling under the next floor, and some points hold a floor for every
-    second flight."""
+    (walked down too, step 126), up to a ceiling under the next floor, and
+    some points hold a floor for every second flight."""
     cor = spec.corridors[0]
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
     assert lay.tower
@@ -316,7 +315,7 @@ def test_tower_has_headroom_over_every_floor(spec):
         most = max(most, len(floors))
         for lo, hi in zip(floors, list(floors[1:]) + [np.inf]):
             over = cz[i][cin[i] & (cz[i] > lo + 1e-6)]
-            assert over.min() - lo >= cor.height - lay.plan.riser - EPS, (G[i], lo)
+            assert over.min() - lo >= cor.height - EPS, (G[i], lo)
             assert over.min() < hi, (G[i], lo, hi)        # a lid under the next floor
     assert most >= lay.plan.flights // 2
 
@@ -394,11 +393,12 @@ def check_stair(spec):
         ins, zz = mesh.heights(mid[None], mesh.floors)
         assert np.any(ins[0] & (np.abs(zz[0] - zl) < EPS)), f"landing {k} not flush"
 
-    # Headroom over every tread and landing: at least height less a riser.
+    # Headroom over every tread and landing: the corridor's height, walked up
+    # or down (step 126, S-126-Req-2; a riser less walked down before).
     ins, cz = mesh.heights(P, mesh.ceils)
     above = np.where(ins & (cz > fz[:, None] + 1e-6), cz - fz[:, None], np.inf)
     head = above.min(axis=1)
-    assert np.all(head >= cor.height - plan.riser - EPS), head.min()
+    assert np.all(head >= cor.height - EPS), head.min()
 
     # Walls wherever the stair's floor ends: from points on the floor, a step
     # out in each direction either lands on floor within the step-up or

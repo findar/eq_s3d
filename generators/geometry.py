@@ -2365,15 +2365,27 @@ class MeshBuilder:
         along the leg, "v" across it) and walking in direction ``d`` (+1/-1).
         The first tread is at ``z0``; each riser stands at a tread's far end,
         so the last climbs to z0 + n·r at s0 + d·n·TREAD_DEPTH. The other axis
-        spans l0..l1, walled both sides. The ceiling follows the pitch line,
-        z0 + height at s0 to z0 + n·r + height at the flight's end."""
+        spans l0..l1, walled both sides.
+
+        The ceiling slopes with the stair, ``height`` over the upper floor at
+        every riser (step 126, S-126-Req-2), so each tread has ``height`` clear
+        at its lower end and a riser more at its upper end, walked up or down.
+        Walked up that is the pitch line through each tread's start, z0 +
+        height at s0 to z0 + n·r + height at the flight's end. Walked down
+        (``r`` < 0) the line runs through each tread's end: level over the
+        first tread (flush with the floor it leaves), down to the last tread's
+        end at a riser over the floor below, where a lintel closes the step
+        down to the next floor's ceiling. Before step 126 a stair walked down
+        followed the first line too, a riser less headroom at each tread's end
+        (P-2-43)."""
         T = TREAD_DEPTH
         run = n * T
 
         def cz(u, v):
-            s = (u if axis == "u" else v) - s0
-            t = min(1.0, max(0.0, d * s / run))
-            return z0 + height + n * r * t
+            s = d * ((u if axis == "u" else v) - s0)
+            if r >= 0:
+                return z0 + height + r * min(float(n), max(0.0, s / T))
+            return z0 + height + r * min(n - 1.0, max(0.0, s / T - 1.0))
 
         lower_below = (r > 0) == (d > 0)
         for j in range(n):
@@ -2389,6 +2401,13 @@ class MeshBuilder:
             lo, hi = sorted((z0 + j * r, z0 + (j + 1) * r))
             self._stair_riser(along_x, axis, b, l0, l1, lo, hi, lower_below,
                               wall_mat)
+        if r < 0:
+            # The lintel at the foot of a flight walked down: from the next
+            # floor's ceiling up to the last tread's, facing the floor below.
+            end = s0 + d * run
+            top = z0 + (n - 1) * r + height
+            self._stair_riser(along_x, axis, end, l0, l1, top + r, top,
+                              lower_below, wall_mat)
 
     def _add_planned_stair(self, lay: StairLayout, hw, height, floor_mat,
                            wall_mat, ceiling_mat, shaft=None):
