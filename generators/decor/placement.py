@@ -87,7 +87,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from typing import Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
@@ -2379,6 +2379,14 @@ class _Placer:
             faces = sorted((f for f in r.faces if not f.door), key=lambda f: math.hypot(f.face.x - px, f.face.y - py))
             return self._put_wall(model, sz, faces[:TRIES * 2], "dressing", line, line.at,
                                   _spacing(self.ctx) * ROOM_LIGHT_GAP, poi=k), "no spot"
+        spots, allow = self._dress_spots(poi, sz, line.at, t)
+        return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k), "no spot"
+
+    def _dress_spots(self, poi: dict, sz: Size, at: str, t: int):
+        """The floor spots a POI's Dressing of size ``sz`` is tried at (rings round the POI, as
+        its ``at`` asks; ``t``: its count on its line), and the Feature cells it may stand on."""
+        r = self.room
+        px, py = float(poi["x"]), float(poi["y"])
         allow = None
         fi = poi.get("feature")
         if isinstance(fi, int) and 0 <= fi < len(self.ctx.features) and \
@@ -2392,21 +2400,21 @@ class _Placer:
             reach = reach0 + (ring % 6) * 2.0
             if ring >= 6:                                   # a wall where it asks: round it
                 angs = [self.rng.uniform(0, 2 * math.pi) for _ in range(6)]
-            elif line.at == "behind":
+            elif at == "behind":
                 angs = [away + self.rng.uniform(-0.5, 0.5) * (1 + ring * 0.3) for _ in range(3)]
-            elif line.at == "flank":
+            elif at == "flank":
                 side = math.pi / 2 if t % 2 == 0 else -math.pi / 2
                 angs = [away + side + self.rng.uniform(-0.4, 0.4) for _ in range(3)]
             else:                                           # beside, round
                 angs = [self.rng.uniform(0, 2 * math.pi) for _ in range(4)]
             for ang in angs:
                 x, y = px + math.cos(ang) * reach, py + math.sin(ang) * reach
-                if line.at == "flank":
+                if at == "flank":
                     yaw = away + math.pi            # facing the way in, as the POI does
                 else:
                     yaw = math.atan2(py - y, px - x)
                 spots.append((x, y, yaw))
-        return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k), "no spot"
+        return spots, allow
 
     # -- a corridor --------------------------------------------------------------------
 
@@ -2515,6 +2523,78 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
     return p.out
 
 
+#: How many other spots a Prop the build's floor-cut check finds cutting floor is tried at before
+#: it drops (S-109-Req-2, ``move_spots``): each costs the build one more cut check.
+MOVE_TRIES = 3
+
+
+def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: Catalogue,
+               salt: str = "", n: Optional[int] = None) -> List[Prop]:
+    """Up to ``n`` (default ``MOVE_TRIES``) other spots for ``props[i]`` that its line's arrangement allows, each the
+    Prop moved there (S-109-Req-2): the spots placement would try for it (``floor_spots`` on
+    its ``at``), in the order a stream keyed by ``salt``, the room and the Prop draws them, each
+    one placement takes (``_floor_ok``: on free floor, clear of the room's other Props, keeping
+    the room joined) with every other Prop of ``props`` standing where it is. ``props`` are
+    the room's Props as placement placed them (each floor Prop's ``x, y`` the middle of its
+    plan). A POI's Dressing is tried round its POI (``_dress_spots``, as its line asks). Only
+    a floor Prop on its own is moved: a Group's member, a stacked, wall or ceiling Prop, or one
+    whose model the catalogue lacks, has none ([])."""
+    n = MOVE_TRIES if n is None else n
+    p = props[i]
+    model = catalogue.models.get(p.key)
+    dressing = p.step == "dressing"
+    pois = context.pois
+    if p.mount != "floor" or p.group is not None or model is None or \
+            (dressing and not (p.poi is not None and 0 <= p.poi < len(pois))):
+        return []
+    rng = random.Random(f"decor-move/{salt}/{context.source}/{context.id}/{i}/{p.key}")
+    mover = _Placer.__new__(_Placer)        # the room and its spots alone: no chooser, no draws
+    mover.ctx, mover.rng, mover.room, mover.groups = context, rng, Room(context), 0
+    r = mover.room
+    for k, q in enumerate(props):
+        if k != i:
+            _stand(r, q)
+    sz = size_of(model)
+    if dressing:
+        t = sum(1 for q in props[:i] if (q.step, q.line, q.poi) == (p.step, p.line, p.poi))
+        spots, allow = mover._dress_spots(pois[p.poi], sz, p.at, t)
+    else:
+        allow = r.dais if p.at == "on_dais" else None
+        spots = mover.floor_spots(p.at, sz, allow)
+    out: List[Prop] = []
+    for x, y, yaw in spots:
+        if len(out) >= n:
+            break
+        if math.hypot(x - p.x, y - p.y) < r.cell:          # where it stood
+            continue
+        got = mover._floor_ok(model, sz, x, y, yaw, allow, dressing)
+        if got is None:
+            continue
+        cells, z, blocked, blocks = got
+        r.occupied[cells] = True                            # the next spot not on this one
+        out.append(replace(p, x=float(x), y=float(y), z=float(z), yaw=float(yaw) % (2 * math.pi),
+                           blocks=blocks))
+    return out
+
+
+def _stand(r: Room, q: Prop) -> None:
+    """Reserve a Prop placed elsewhere on ``r``, as placing it there reserves it."""
+    if q.mount == "floor":
+        cells = r.rect_cells(q.x, q.y, q.yaw, q.w, q.d, 0.25)
+        if cells is not None:
+            r.occupied[cells] = True
+        if r.site is not None:
+            r.site.add(q.x, q.y, q.yaw, q.w, q.d, q.group)
+    if not q.blocks or q.mount == "ceiling":
+        return
+    foot = r.footprint(q.x, q.y, q.yaw, q.w, q.d, q.outline if q.mount != "wall" else None)
+    if foot is None:
+        return
+    r.blocked, r.as_read = r.blocked | foot[1], r.as_read | foot[1]
+    if q.mount == "floor":
+        r.plans.append((r.plan_of(q.x, q.y, q.yaw, q.w, q.d, q.outline), q.group))
+
+
 def check(context: RoomContext, decorated: Decorated) -> List[str]:
     """Decor's own room check (Req 13.4) on a finished result: with every blocking Prop's
     footprint (grown by the player's half-width) taken out, reached floor stays joined to the
@@ -2532,5 +2612,5 @@ def check(context: RoomContext, decorated: Decorated) -> List[str]:
 
 
 __all__ = ["CORRIDOR", "Decorated", "Drop", "FRAME", "HEAD_HEIGHT", "LIGHT_SPACING", "PLAYER_HALF_WIDTH",
-           "POI_REACH", "Prop", "Room", "SITE_MARGIN", "SPILL_SHARE", "STEPS", "Size", "Spill", "check", "place",
-           "size_of", "spill_offset", "stream"]
+           "MOVE_TRIES", "POI_REACH", "Prop", "Room", "SITE_MARGIN", "SPILL_SHARE", "STEPS", "Size", "Spill", "check", "place",
+           "move_spots", "size_of", "spill_offset", "stream"]

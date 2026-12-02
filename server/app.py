@@ -24,9 +24,10 @@ import logging
 import mimetypes
 import re
 import subprocess
+import sys
 import threading
 from datetime import datetime, timezone
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
 from typing import Any, Callable, Optional
 
@@ -1762,11 +1763,73 @@ def _room_view_start() -> None:
 
 
 def _warm_build(zone: str, version: str, build_dir: Path, eq_path: Path) -> None:
-    """One build's room view warm: its inputs, every model it kept and its floor (joined)."""
-    from generators.decor.room_view import preload
+    """One build's room view warm: its inputs, every model it kept and its floor (joined).
+    It gives way to a room being drawn between one model and the next (S-109-Req-1)."""
+    from generators.decor.room_view import built_keys, meshes_for, preload
     build = _room_build(zone, version, build_dir)
-    preload(eq_path, build)
+    preload(eq_path)
+    meshes = meshes_for(eq_path)
+    if meshes.importer is not None:
+        for key in built_keys(build.side()):
+            _give_way()
+            meshes.get(key)
+    _give_way()
     _room_warm((zone, version), build).join()
+
+
+# A room being drawn goes ahead of the warms (S-109-Req-1): the warm and the draw share one
+# GIL, so a warm running alongside slowed a room opened just as its build was shown from 0.4 s
+# to 0.67 s. ``_drawing`` counts the draws in flight; a warm gives way to them, between one model
+# and the next as it reads the build's models, and at every Python call of its floor warm (a
+# trace on that thread alone, ``_warm_trace``), then goes on once no draw is left.
+
+#: The longest a warm waits for the draws in flight (s). A guard, not a timing: a draw waiting on
+#: something the paused warm holds (a lock, a module being imported) would otherwise wait for
+#: good. Once it has waited this long for one run of draws it doesn't wait for them again.
+WARM_YIELD_MAX = 2.0
+_DRAWS = 0
+_DRAWS_RUN = 0                              # counts each run of draws (0 draws to 1 or more)
+_DRAWS_DONE = threading.Condition()
+_WARM_GAVE_UP = threading.local()
+
+
+@contextmanager
+def _drawing():
+    """A room view draw in flight: the warms give way to it while it runs."""
+    global _DRAWS, _DRAWS_RUN
+    with _DRAWS_DONE:
+        if not _DRAWS:
+            _DRAWS_RUN += 1
+        _DRAWS += 1
+    try:
+        yield
+    finally:
+        with _DRAWS_DONE:
+            _DRAWS -= 1
+            if not _DRAWS:
+                _DRAWS_DONE.notify_all()
+
+
+def _give_way() -> None:
+    """Wait while a room is being drawn (at most ``WARM_YIELD_MAX`` per run of draws)."""
+    if not _DRAWS or getattr(_WARM_GAVE_UP, "run", None) == _DRAWS_RUN:
+        return
+    with _DRAWS_DONE:
+        run = _DRAWS_RUN
+        if not _DRAWS_DONE.wait_for(lambda: not _DRAWS, WARM_YIELD_MAX):
+            _WARM_GAVE_UP.run = run
+
+
+def _warm_trace(frame, event, arg):
+    """The floor warm's thread trace: at each Python call, give way to a draw in flight, unless
+    a module is being imported on this thread (a draw importing it would wait on it)."""
+    if _DRAWS:
+        f = frame
+        while f is not None and f.f_code.co_name != "<module>":
+            f = f.f_back
+        if f is None:
+            _give_way()
+    return None
 
 
 #: The warm a shown build starts (S-100-Req-1), by (zone, version): its thread, while it runs.
@@ -1835,6 +1898,7 @@ def _warm_floor(build) -> None:
     cover and its block components are kept for the first reroll. The verdict is the build's
     own and is not used. A failure is logged and left for the reroll to meet again."""
     from analyzer.footprints import check_room_props
+    sys.settrace(_warm_trace)               # it gives way to a room being drawn (S-109-Req-1)
     try:
         check = build.cut_check()
         if check is None or check.shell.seed_face is None:
@@ -1844,6 +1908,8 @@ def _warm_floor(build) -> None:
                          sh.seed_face, sh.agent)
     except Exception:  # noqa: BLE001 - a warm never fails a request
         logger.exception("warming the room view's floor of %s failed", build.name)
+    finally:
+        sys.settrace(None)
 
 
 def _room_warm(key: tuple[str, str], build) -> threading.Thread:
@@ -1926,9 +1992,10 @@ def room_decor(req: RoomDecorRequest):
     # with the build's floor-cut check (S-57-Req-1, S-59-Req-2): ``room_view.view_room``, the
     # one redraw ``scripts/decor_room.py`` uses too.
     try:
-        glb, report = view_room(build, req.room, eq_path=eq_path, control=req.control,
-                                extra_layers=extra, room_seed=req.decor_seed,
-                                rules_dir=rules_dir)
+        with _drawing():                    # the warms give way while it draws (S-109-Req-1)
+            glb, report = view_room(build, req.room, eq_path=eq_path, control=req.control,
+                                    extra_layers=extra, room_seed=req.decor_seed,
+                                    rules_dir=rules_dir)
     except NoRoom:
         raise HTTPException(404, f"build {zone}/{version} has no room {req.room!r}; it has "
                                  + ", ".join(c.id for c in build.contexts))

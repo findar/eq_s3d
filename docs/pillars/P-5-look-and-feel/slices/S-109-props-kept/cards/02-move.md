@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ 3f495e83 · seeds 1-40 of dungeon, cave, temple: 0 cut before and after, all 120 pass the gate, same Props; pinned outdoor dungeon cut 1 to moved 1 · quick ✔ 4042 passed; gate and full: lead batch

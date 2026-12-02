@@ -663,6 +663,30 @@ def _near(a: Mapping[str, Any], x: float, y: float, z: float) -> bool:
     return all(abs(float(a.get(k, 1e9)) - v) <= 0.01 for k, v in zip("xyz", (x, y, z)))
 
 
+def built_moves(props: list, record: Mapping[str, Any]) -> List[Tuple[int, dict]]:
+    """The report's ``props`` the build moved off a spot that cut floor (S-109-Req-2), as
+    (index, the Prop where the build kept it): each of the record's kept Props that no report
+    Prop stands at (same model, origin within 0.01 u) goes with the last report Prop of its
+    line (step, line, model, POI) that stands where the build kept none."""
+    kept = [q for q in record.get("props") or () if isinstance(q, dict)]
+
+    def same(p, q) -> bool:
+        return p["key"] == q.get("key") and _near(q, p["x"], p["y"], p["z"])
+
+    def line(p) -> tuple:
+        return p.get("step"), p.get("line"), p.get("key"), p.get("poi")
+    loose = [i for i, p in enumerate(props) if not any(same(p, q) for q in kept)]
+    out: List[Tuple[int, dict]] = []
+    for q in kept:
+        if any(same(p, q) for p in props):
+            continue
+        taken = {i for i, _q in out}
+        hits = [i for i in loose if i not in taken and line(props[i]) == line(q)]
+        if hits:
+            out.append((hits[-1], q))
+    return out
+
+
 def built_cuts(props: list, record: Mapping[str, Any]) -> List[Tuple[int, dict]]:
     """The report's ``props`` the build left out for cutting floor, as (index, the build's
     drop): for each of the record's cut drops (``builder.CUT_FLOOR``), the last Prop from its
@@ -724,7 +748,9 @@ class CutCheck:
     gate's own test (``footprints.check_room_props``) on the walk surface of the built TER as
     written. While a ``footprint_cut`` stands, the last placed of the Props it names drops (one
     of another room: left out of the judging, as the build would drop it), and the rest are
-    judged again. So a reroll never shows a Prop a build with that seed would drop.
+    judged again; one of the room's own is first tried at the next spots its line allows, as
+    the build tries it (``builder.moved_props``, S-109-Req-2). So a reroll never shows a Prop
+    a build with that seed would drop, nor drops one it would move.
 
     The walk surface is the gate's (``shell_report`` with the build's arguments, or the one
     ``rebuild.SHELLS`` kept for the same TER), worked out once per build. A Prop of another
@@ -773,7 +799,7 @@ class CutCheck:
 
     def __call__(self, contexts: Sequence[RoomContext], k: int, d, files: List[str], imported: dict) -> int:
         from analyzer.footprints import Placed, check_room_props
-        from generators.builder import CUT_FLOOR
+        from generators.builder import CUT_FLOOR, moved_props
         from generators.decor.placement import Drop
 
         if self.shell.seed_face is None:
@@ -789,20 +815,49 @@ class CutCheck:
 
         def f32(v) -> float:                # as the ZON stores it
             return float(np.float32(v))
-        dropped = 0
-        while pairs:
+
+        def judge():
             new = [Placed(f"view_{n:04d}", f, self._model(f, imported), f32(p.x), f32(p.y), f32(p.z),
                           f32(p.yaw), 0.0, 0.0, f32(p.scale)) for n, (f, p) in enumerate(pairs)]
             placed = others[:at] + new + others[at:]
             sh = self.shell
             found = check_room_props(sh.surface, sh.reachable, self.spec, placed, sh.mesh, sh.seed_face, sh.agent)
-            cuts = [x for x in found if x.kind == "footprint_cut" and x.subjects]
+            return placed, [x for x in found if x.kind == "footprint_cut" and x.subjects]
+
+        def put(n, old, new):
+            pairs[n] = (pairs[n][0], new)
+            d.props[next(j for j, q in enumerate(d.props) if q is old)] = new
+
+        def move(n):
+            """The build's move (``builder.drop_cutting_props``): Prop ``n`` at the next spots
+            its line allows, kept at the first where no cut names it."""
+            p = pairs[n][1]
+            for new in moved_props(contexts[k], pairs, n, shipped_catalogue(), imported, str(self.build.seed)):
+                put(n, p, new)
+                got = judge()
+                if not any(f"view_{n:04d}" in c.subjects for c in got[1]):
+                    moved.add(id(new))
+                    return got
+                put(n, new, p)
+            return None
+
+        dropped = 0
+        moved: set = set()                  # the Props moved (by id): each is moved once
+        verdict = None
+        while pairs:
+            placed, cuts = verdict if verdict is not None else judge()
+            verdict = None
             if not cuts:
                 break
             order = {q.name: i for i, q in enumerate(placed)}
             i = max(order[n] for n in cuts[0].subjects if n in order)
             if placed[i].name.startswith("view_"):
-                _f, p = pairs.pop(int(placed[i].name[5:]))
+                n = int(placed[i].name[5:])
+                if id(pairs[n][1]) not in moved:
+                    verdict = move(n)
+                    if verdict is not None:
+                        continue
+                _f, p = pairs.pop(n)
                 del d.props[next(j for j, q in enumerate(d.props) if q is p)]
                 d.drops.append(Drop(p.step, p.line, p.key, f"{CUT_FLOOR}: {cuts[0].detail}"[:200], p.poi))
                 dropped += 1
@@ -848,14 +903,21 @@ def view_room(build: Build, room_id: str, *, eq_path: Optional[Path], control: O
                                 room_seed=room_seed, room_seeds=build.room_seeds, districts=districts,
                                 judge=judge)
     ctx = next(c for c in build.contexts if c.id == room_id)
-    cut = built_cuts(report["props"], room_record(build.side(), room_id)) \
-        if as_built and eq_path is not None else []
-    if cut or ctx.source == "site":
+    record = room_record(build.side(), room_id) if as_built and eq_path is not None else None
+    # A Prop the build moved off a spot that cut floor stands where the build kept it (S-109-Req-2).
+    moves = built_moves(report["props"], record) if record is not None else []
+    if moves:
+        props = list(report["props"])
+        for i, q in moves:
+            props[i] = dict(props[i], **{k: q[k] for k in ("x", "y", "z", "yaw", "blocks") if k in q})
+        report = dict(report, props=props)
+    cut = built_cuts(report["props"], record) if record is not None else []
+    if cut or moves or ctx.source == "site":
         glb, report = redraw(ctx, report, cut, eq_path)
     return glb, report
 
 
-__all__ = ["Build", "CATEGORY_RGB", "CutCheck", "SITE_STRUCTURE_HEIGHT", "built_cuts", "built_keys", "preload",
+__all__ = ["Build", "CATEGORY_RGB", "CutCheck", "SITE_STRUCTURE_HEIGHT", "built_cuts", "built_keys", "built_moves", "preload",
            "redraw", "room_record",
            "view_room", "Meshes", "NoRoom", "any_use", "decorate_room", "district_rules", "district_spill", "eq_path_of", "glb_bytes",
            "load_build", "meshes_for", "prop_part", "prop_parts", "room_parts", "shipped_catalogue", "wall_mesh", "write_glb", "zone_theme_race"]
