@@ -13,3 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
+✔ a1f27079 · room-only check against the whole floor on 3950 judgings (Props drawn 3x, 8 rerolls a room of 5 builds, each with 4 Props pushed 6 u and drawn 1.5x bigger): 1030 real cuts, 0 shown "cuts nothing" wrongly, 1716 shown; reroll of the pinned throne (moves) at once after show and open, 3 fresh-server rounds: 0.74/0.74/0.71 s before, 0.64/0.65/0.67 s after, verdicts identical · quick ✔ 4076 passed; gate and full: lead batch
