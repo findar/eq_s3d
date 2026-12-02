@@ -117,7 +117,9 @@ def measure_rooms(mesh, agent: AgentModel, floors_up: bool = True, faces=None, s
     Feature top is not read as raised floor."""
     _needs_spec(floors_up, faces, spec)
     if faces is None:
-        surf = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
+        # Floor runs on under a solid in stock zones, and the survey finds a solid by its
+        # walls over that floor: read a generated zone's floor the same way (step 103).
+        surf = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec, cut_solids=False)
         all_tri = surf.verts[surf.faces]
         up = surf.normals[:, 2] > 0 if floors_up else surf.normals[:, 2] < 0
         floor_tris = all_tri[np.nonzero(surf.standable & up)[0]]

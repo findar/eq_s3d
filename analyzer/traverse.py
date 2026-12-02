@@ -1204,7 +1204,8 @@ def _add_pieces(verts: np.ndarray, faces: np.ndarray, pieces: np.ndarray,
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True,
-                       spec: Optional[ZoneSpec] = None) -> WalkSurface:
+                       spec: Optional[ZoneSpec] = None,
+                       cut_solids: bool = True) -> WalkSurface:
     """
     Classify standable triangles and build walkable adjacency between them.
 
@@ -1241,6 +1242,9 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     neither floor nor solid, so the gate sees the solid as it did before they drew
     (:func:`generators.geometry.feature_top_faces`), and the floor running on inside each of
     its solid Features is cut out as a low ceiling's is (step 103, :func:`_feature_solids`).
+    ``cut_solids=False`` leaves that floor in, as a stock zone's runs on under its solids:
+    the room surveys compare a generated zone with stock by finding a solid's walls over
+    the floor round it (``scripts/room_feature_survey.py``).
     """
     verts, faces, flags = _ter_arrays(ter)
 
@@ -1276,7 +1280,7 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
     # With ``spec``, floor running on inside a solid Feature drops out the same way (step 103).
     low, pieces, parent = _low_headroom(np.stack([a, b, c], axis=1), nz, standable, solid, agent,
-                                        _feature_solids(spec, agent))
+                                        _feature_solids(spec if cut_solids else None, agent))
     standable &= ~low
     # The pieces are walk floor, not mesh: never solid (the mesh's own face stays solid
     # under them), so the checks reading walls, seams and lids from the mesh never see them.
