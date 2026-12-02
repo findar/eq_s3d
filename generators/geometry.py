@@ -13,6 +13,7 @@ viewed from the visible side.
 
 from __future__ import annotations
 
+import bisect
 import math
 import random
 from dataclasses import dataclass, field, replace
@@ -127,15 +128,44 @@ def corridor_body_h(height: float) -> float:
 TOWER_SLAB_H = 1.0 / 6.0
 
 
-def tower_clears(plan: "StairPlan", height: float) -> bool:
+# A short tower (step 126, S-126-Req-1, P-2-42). A mid-size climb (a human's
+# 32-36 u and 48-54 u) rounds up to four or six flights climbing under 1.5 H
+# each: two in a row clear a corridor's height and the slab, not the riser
+# more that a sloped lid reaches over a tread's upper end. A short tower
+# staggers its storeys a tread apart: in each lane every flight starts a tread
+# before the flight under it (in walk order: each lane's later flights start a
+# tread sooner), so wherever a flight lies over another it has climbed a riser
+# more, and two flights in a row need climb only the corridor's height and the
+# slab. Its stairwell is a tread deeper for every storey past the first. A
+# stair whose flights clear without it (a long climb's tower) is not
+# staggered.
+def tower_clears(plan: "StairPlan", height: float, stagger: bool = False) -> bool:
     """Can ``plan`` (a Switchback of more than two flights) stack as a stair
     tower in a corridor ``height`` tall: do every two flights in a row climb
-    at least ``height``, a riser and the slab (``TOWER_SLAB_H``)?"""
+    at least ``height``, a riser and the slab (``TOWER_SLAB_H``)? With
+    ``stagger`` (a short tower), ``height`` and the slab."""
     if not plan.switchback or plan.flights <= 2:
         return False
-    need = height + plan.riser + TOWER_SLAB_H * corridor_body_h(height)
+    need = (height + (0.0 if stagger else plan.riser)
+            + TOWER_SLAB_H * corridor_body_h(height))
     c = plan.flight_counts
     return all((a + b) * plan.riser >= need - 1e-9 for a, b in zip(c, c[1:]))
+
+
+def tower_starts(lay: "StairLayout") -> List[float]:
+    """Each flight's first tread, as a depth into a tower's stairwell (from the
+    leg's edge): lane 1's flights climb away from the leg from there, lane 2's
+    back toward it. Unstaggered, every flight starts at its turning landing's
+    edge; a short tower's (``lay.stagger``) start a tread sooner per storey up
+    their lane, in walk order."""
+    plan, T = lay.plan, lay.plan.tread
+    near, run, stag = lay.near, plan.flight_run, lay.stagger
+    storeys = plan.flights // 2
+    out = []
+    for i in range(plan.flights):
+        o = (storeys - 1 - i // 2) * T if stag > 0 else 0.0
+        out.append(near + o if i % 2 == 0 else near + run + stag - o)
+    return out
 
 
 @dataclass(frozen=True)
@@ -296,16 +326,24 @@ class StairLayout:
     far: float = 0.0
     tower: bool = False
     near: float = 0.0
+    # A short tower's stagger (step 126, ``tower_starts``): how much deeper
+    # its stairwell is than one flight's run and its two turning landings.
+    stagger: float = 0.0
     # A spiral (step 38 task 3, ``_layout_spiral``): the stair turns round a
     # newel in a square stairwell ``2 × half`` on a side, its walk line
     # ``radius`` from the centre, the newel ``newel`` in radius, ``rest`` the
     # walk-line run of each landing. ``lane`` is then the leg's two squares'
-    # length (``half``).
+    # length (``half``). It turns ``turns`` times round (step 126): more than
+    # once, it is a ``tower`` too (its treads lie over each other, a storey a
+    # turn), and ``near`` and ``far`` are then twice the farthest any point of
+    # its floor lies from the walk line (the reach the walk gate's own-tube
+    # height reads a tower's storeys within).
     spiral: bool = False
     radius: float = 0.0
     newel: float = 0.0
     half: float = 0.0
     rest: float = 0.0
+    turns: int = 1
 
 
 def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
@@ -432,10 +470,13 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     # in a lane. Two flights: the far landing is a lane deep (as before step
     # 38); more: at least a landing.
     tower = bool(height) and tower_clears(plan, height)
+    stagger = 0.0
+    if bool(height) and not tower and tower_clears(plan, height, stagger=True):
+        tower, stagger = True, (f // 2 - 1) * plan.tread      # a short tower
     if tower:
         out, near = 1, max(lane, plan.landing)
         far = near
-        depth = near + plan.flight_run + far
+        depth = near + plan.flight_run + stagger + far
     else:
         out, near = (f + 1) // 2, 0.0
         far = lane if f == 2 else max(lane, plan.landing)
@@ -459,15 +500,17 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
             cost = sum(_overlap_area(rect, o) for o in others)
             if best is None or cost < best[0] - 1e-9:
                 best = (cost, placement, side, a1, rect)
-    if height and plan.flights >= 2 and best[0] > 1e-9:
+    if height and plan.flights >= 2 and (best[0] > 1e-9
+                                         or spiral_pick(waypoints)):
         spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
-                                corridor_body_h(height), others, best[0], legs)
+                                corridor_body_h(height), others, best[0], legs,
+                                height=height)
         if spiral is not None:
             return spiral
     _, placement, side, a1, rect = best
     lay = StairLayout(lane=lane, side=side, placement=placement,
                       stairwell=rect, out=out, far=far, tower=tower,
-                      near=near, **base)
+                      near=near, stagger=stagger, **base)
     path, profile = _fold_walk(lay, hw)
     return replace(lay, path=path, profile=profile)
 
@@ -499,22 +542,31 @@ def tower_pieces(lay: StairLayout):
     None), or ``("flight", lane, t, way, z, n)``: ``n`` risers from ``z``,
     starting at depth ``t`` and walking ``way`` (+1 away from the leg). Lane
     1's near stretch is the way in at from_z, lane 2's the way out at to_z;
-    a flight shorter than the longest runs on level to its landing."""
+    a flight shorter than the longest runs on level to its landing, and a
+    short tower's flight starting past its landing's edge (``tower_starts``)
+    is reached level from it."""
     plan, T = lay.plan, lay.plan.tread
-    near, run, far = lay.near, plan.flight_run, lay.far
+    near, far = lay.near, lay.far
+    back = near + plan.flight_run + lay.stagger     # the far landing's edge
     zk = flight_levels(plan, lay.from_z, lay.to_z)
     f = plan.flights
-    out = [("level", 1, 0.0, near, zk[0], None)]
+    starts = tower_starts(lay)
+    out = [("level", 1, 0.0, starts[0], zk[0], None)]
     for i, n in enumerate(plan.flight_counts):
+        a = starts[i]
         if i % 2 == 0:                 # out in lane 1, from the near landing
-            out.append(("flight", 1, near, 1, zk[i], n))
-            if n * T < run - 1e-9:
-                out.append(("level", 1, near + n * T, near + run, zk[i + 1], None))
-            out.append(("level", 3, near + run, near + run + far, zk[i + 1], "far"))
+            if i and a > near + 1e-9:
+                out.append(("level", 1, near, a, zk[i], None))
+            out.append(("flight", 1, a, 1, zk[i], n))
+            if a + n * T < back - 1e-9:
+                out.append(("level", 1, a + n * T, back, zk[i + 1], None))
+            out.append(("level", 3, back, back + far, zk[i + 1], "far"))
         else:                          # back in lane 2, from the far landing
-            out.append(("flight", 2, near + run, -1, zk[i], n))
-            if n * T < run - 1e-9:
-                out.append(("level", 2, near + run - n * T, near, zk[i + 1], None))
+            if a < back - 1e-9:
+                out.append(("level", 2, a, back, zk[i], None))
+            out.append(("flight", 2, a, -1, zk[i], n))
+            if a - n * T > near + 1e-9:
+                out.append(("level", 2, near, a - n * T, zk[i + 1], None))
             if i < f - 1:
                 out.append(("level", 3, 0.0, near, zk[i + 1], "near"))
     out.append(("level", 2, 0.0, near, zk[-1], None))
@@ -550,7 +602,8 @@ def _fold_walk(lay: StairLayout, hw: float):
     profile = [(0.0, z0)]
     if lay.tower:
         near, run = lay.near, plan.flight_run
-        tf, tn = near + run + lay.far / 2, near / 2     # across the landings
+        tf = near + run + lay.stagger + lay.far / 2     # across the landings
+        tn = near / 2
         pts = [lay.start, _uv_to_xy(along_x, u1, c)]
         starts = []          # (the path point a flight's stretch starts at, its t)
         for i in range(f):
@@ -564,8 +617,9 @@ def _fold_walk(lay: StairLayout, hw: float):
                 else:
                     pts += [_uv_to_xy(along_x, u2, c), lay.end]
         cum = arcs(pts)
+        first = tower_starts(lay)
         for i, (k, t) in enumerate(starts):
-            s = cum[k] + (near - t if i % 2 == 0 else t - (near + run))
+            s = cum[k] + (first[i] - t if i % 2 == 0 else t - first[i])
             profile += [(s, zk[i]), (s + counts[i] * T, zk[i + 1])]
         profile.append((cum[-1], z1))
         return tuple(pts), tuple(profile)
@@ -597,14 +651,43 @@ def _fold_walk(lay: StairLayout, hw: float):
 # walk line) and comes back into the leg's second square, a dividing wall
 # between the two from the newel across the leg. Only the two squares sit on
 # the leg; the stairwell's square may reach past the leg's ends beside the
-# bends. It turns less than once (round from one doorway to the other, about
-# 300 degrees; stock's spirals turn 284/434/933 degrees, p10/50/90): no tread
-# lies over another (a stair tower's do since step 118; a spiral's could turn
-# more than once the same way, P-2-39). A spiral is chosen only where every
-# Switchback (or tower) stairwell overlaps the rooms or the route's other legs
-# and a spiral's square overlaps them less: the room the stair has.
+# bends. Since step 126 (S-126-Req-1, P-2-39) it turns as many times round as
+# keeps its square smallest while every turn climbs a corridor's height, a
+# riser and the slab (``spiral_clears``, as a tower's two flights in a row): a
+# spiral of more than one turn is a tower, its treads over each other a storey
+# a turn (stock's spirals turn 284/434/933 degrees, p10/50/90). A spiral is
+# chosen where every Switchback (or tower) stairwell overlaps the rooms or the
+# route's other legs and a spiral's square overlaps them less (the room the
+# stair has), and at stock's share of stairs (``SPIRAL_SHARE``,
+# ``spiral_pick``) where its square overlaps nothing.
 #: The least newel radius, in H.
 NEWEL_H = 0.5
+#: The share of stock's big climbs built as spirals (step 38's survey).
+SPIRAL_SHARE = _stock(_VERTICAL, "big_climb", "shapes", "spiral", default=0.07)
+#: The most turns a spiral takes.
+MAX_TURNS = 8
+
+
+def spiral_pick(waypoints) -> bool:
+    """Is the stair on this route one of the ``SPIRAL_SHARE`` a builder makes a
+    spiral (where it fits)? A draw fixed by the route's plan (its waypoints), so
+    the layout, the builder and the gate read the same stair; the plan changes
+    with the seed (step 126)."""
+    import zlib
+    key = ";".join(f"{x:.1f},{y:.1f}" for x, y in waypoints)
+    return zlib.crc32(key.encode()) / 2.0 ** 32 < SPIRAL_SHARE
+
+
+def _spiral_axis(us: float, ue: float, lane: float, half: float,
+                 placement: str) -> float:
+    """Where a spiral's dividing wall crosses its leg (its along-leg
+    position): a lane in from the leg's ``"start"`` or ``"end"`` (its square
+    reaching past that end beside the bend), or ``"start_in"``/``"end_in"`` as
+    far in as keeps its square within the leg (step 126: where the leg ends
+    at a room's wall)."""
+    d = 1.0 if ue > us else -1.0
+    inset = half if placement.endswith("_in") else lane
+    return us + d * inset if placement.startswith("start") else ue - d * inset
 
 
 def _spiral_opening(lane: float, half: float) -> float:
@@ -613,40 +696,103 @@ def _spiral_opening(lane: float, half: float) -> float:
     return math.atan2(lane, half)
 
 
+def _spiral_radius(walk: float, lane: float, hw: float, least: float,
+                   turns: int) -> Tuple[float, float]:
+    """(walk-line radius, the radius the walk alone asks): a spiral of
+    ``turns`` turns whose walk line holds ``walk`` over the sweep between its
+    doorways, never under ``least`` (a longer walk line lengthens the
+    landings)."""
+    rho, want = least, least
+    for _ in range(50):              # the sweep shrinks as the square grows
+        sweep = 2 * math.pi * turns - 2 * _spiral_opening(lane, rho + hw)
+        want = walk / sweep
+        nxt = max(want, least)
+        if abs(nxt - rho) < 1e-9:
+            break
+        rho = nxt
+    return max(want, least), want
+
+
+def spiral_clears(lay: StairLayout, height: float) -> bool:
+    """Does every turn of spiral ``lay`` clear the one under it: is the floor a
+    turn on (or back, walked down) from any point at least the slab
+    (``TOWER_SLAB_H``) over the lid there (``spiral_lid``: ``height`` over the
+    stair, the entry doorway's level)? One turn stacks nothing."""
+    if lay.turns <= 1:
+        return True
+    raw, _ = spiral_steps(lay, raw_only=True)
+    lid = spiral_lid(lay, height)
+    first = _spiral_opening(lay.lane, lay.half)
+    lap = 2 * math.pi
+    starts = [a for a, _, _ in raw]
+    slab = TOWER_SLAB_H * corridor_body_h(height)
+
+    def floor(phi):
+        return raw[max(0, bisect.bisect_right(starts, phi) - 1)][2]
+
+    def ceiling(phi):
+        return lid(phi, exit_=True) if phi < first else lid(phi)
+
+    marks = {a for a, _, _ in raw} | {b for _, b, _ in raw}
+    marks |= {m - lap for m in marks}
+    top = lap * (lay.turns - 1)
+    up = lay.to_z >= lay.from_z
+    for m in marks:
+        for phi in (m - 1e-7, m, m + 1e-7):
+            if not 0.0 <= phi <= top:
+                continue
+            under, over = (phi, phi + lap) if up else (phi + lap, phi)
+            if floor(over) - ceiling(under) < slab - 1e-9:
+                return False
+    return True
+
+
 def _layout_spiral(plan: StairPlan, base: dict, along_x: bool, us: float,
                    ue: float, c: float, hw: float, length: float, h: float,
-                   others, beat: float, legs=()) -> Optional[StairLayout]:
+                   others, beat: float, legs=(),
+                   height: Optional[float] = None) -> Optional[StairLayout]:
     """A spiral for ``plan`` beside the leg us..ue (cross position ``c``),
-    when its two squares fit on the leg and its stairwell overlaps ``others``
-    less than ``beat`` (the Switchback's least overlap) and none of ``legs``
-    deeper than ``LEG_TOUCH`` (the route's own other legs: the layout clears a
-    stairwell of rooms only, so a square over its own leg would rise through
-    that leg's floor); else None. The walk
-    line is ``radius`` from the centre: the flights' and landings' run over
-    the sweep between the doorways (at least half the lane past a newel of
-    NEWEL_H × h); a longer walk line than the flights need lengthens the
-    landings. The treads are a lane wide."""
+    when its two squares fit on the leg, its stairwell overlaps ``others``
+    nowhere or less than ``beat`` (the Switchback's least overlap) and none of
+    ``legs`` deeper than ``LEG_TOUCH`` (the route's own other legs: the layout
+    clears a stairwell of rooms only, so a square over its own leg would rise
+    through that leg's floor); else None. The walk line is ``radius`` from the
+    centre: the flights' and landings' run over the sweep between the doorways
+    (at least half the lane past a newel of NEWEL_H × h); a longer walk line
+    than the flights need lengthens the landings. It turns as many times as
+    keeps the square smallest while every turn clears the one under it in a
+    corridor ``height`` tall (``spiral_clears``; once without a height). The
+    treads are a lane wide."""
     lane = 2 * hw
     if 2 * lane > length + 1e-9:
         return None
     f, T = plan.flights, plan.tread
     treads = plan.risers * T
     walk = treads + (f - 1) * plan.landing
-    rho = lane / 2 + NEWEL_H * h
-    for _ in range(50):              # the sweep shrinks as the square grows
-        sweep = 2 * math.pi - 2 * _spiral_opening(lane, rho + hw)
-        nxt = max(walk / sweep, lane / 2 + NEWEL_H * h)
-        if abs(nxt - rho) < 1e-9:
+    least = lane / 2 + NEWEL_H * h
+    rho, _ = _spiral_radius(walk, lane, hw, least, 1)
+    turns = 1
+    for k in range(2, MAX_TURNS + 1 if height else 2):
+        r_k, want = _spiral_radius(walk, lane, hw, least, k)
+        half_k = r_k + hw
+        sweep_k = 2 * math.pi * k - 2 * _spiral_opening(lane, half_k)
+        trial = StairLayout(lane=lane, spiral=True, radius=r_k, newel=r_k - lane / 2,
+                            half=half_k, rest=(r_k * sweep_k - treads) / (f - 1),
+                            turns=k, **base)
+        if not spiral_clears(trial, height):
             break
-        rho = nxt
-    rho = nxt
+        rho, turns = r_k, k
+        if want <= least + 1e-9:
+            break                     # more turns only lengthen the landings
     half = rho + hw
-    sweep = 2 * math.pi - 2 * _spiral_opening(lane, half)
+    sweep = 2 * math.pi * turns - 2 * _spiral_opening(lane, half)
     rest = (rho * sweep - treads) / (f - 1)
     d = 1.0 if ue > us else -1.0
     best = None
-    for placement in ("start", "end"):
-        a2 = us + d * lane if placement == "start" else ue - d * lane
+    for placement in ("start", "end", "start_in", "end_in"):
+        if placement.endswith("_in") and 2 * half > length + 1e-9:
+            continue
+        a2 = _spiral_axis(us, ue, lane, half, placement)
         for side in (1, -1):
             ve = c + side * hw
             rect = _uv_rect(along_x, a2 - d * half, a2 + d * half, ve,
@@ -659,11 +805,14 @@ def _layout_spiral(plan: StairPlan, base: dict, along_x: bool, us: float,
     if best is None:
         return None
     cost, placement, side, a2, rect = best
-    if cost >= beat - 1e-9:
+    if cost > 1e-9 and cost >= beat - 1e-9:
         return None
+    reach = 2 * max(lane / 2, half * math.sqrt(2.0) - rho)
     lay = StairLayout(lane=lane, side=side, placement=placement,
                       stairwell=rect, spiral=True, radius=rho,
-                      newel=rho - lane / 2, half=half, rest=rest, **base)
+                      newel=rho - lane / 2, half=half, rest=rest, turns=turns,
+                      tower=turns > 1, near=reach if turns > 1 else 0.0,
+                      far=reach if turns > 1 else 0.0, **base)
     wedges, flights = spiral_steps(lay)
     first = _spiral_opening(lane, half)
     arc = [w[0] for w in wedges if w[0] >= first - 1e-12]
@@ -689,7 +838,7 @@ def _spiral_frame(lay: StairLayout):
     us, ue = (sx, ex) if lay.along_x else (sy, ey)
     c = sy if lay.along_x else sx
     d = 1.0 if ue > us else -1.0
-    a2 = us + d * lay.lane if lay.placement == "start" else ue - d * lay.lane
+    a2 = _spiral_axis(us, ue, lay.lane, lay.half, lay.placement)
     return a2, c + lay.side * (lay.lane / 2 + lay.half), d
 
 
@@ -722,7 +871,7 @@ def spiral_lid(lay: StairLayout, height: float):
     raw, _ = spiral_steps(lay, raw_only=True)
     z0, z1 = lay.from_z, lay.to_z
     first = _spiral_opening(lay.lane, lay.half)
-    end = 2 * math.pi - first
+    end = 2 * math.pi * lay.turns - first
     runs = []                                   # (phi0, phi1, z) level stretches
     for a, b, z in raw:
         if a < first - 1e-9 or b > end + 1e-9:
@@ -742,13 +891,14 @@ def spiral_lid(lay: StairLayout, height: float):
             return (z0 if phi <= first + 1e-9 else z1) + height
         if phi <= phis[0]:
             return cs[0]
-        for i in range(1, len(phis)):
-            if phi <= phis[i] + 1e-12:
-                span = phis[i] - phis[i - 1]
-                t = (phi - phis[i - 1]) / span if span > 1e-12 else 1.0
-                return cs[i - 1] + (cs[i] - cs[i - 1]) * min(1.0, max(0.0, t))
-        return cs[-1]
+        i = bisect.bisect_left(ends, phi, 1)
+        if i >= len(phis):
+            return cs[-1]
+        span = phis[i] - phis[i - 1]
+        t = (phi - phis[i - 1]) / span if span > 1e-12 else 1.0
+        return cs[i - 1] + (cs[i] - cs[i - 1]) * min(1.0, max(0.0, t))
 
+    ends = [p + 1e-12 for p in phis]
     return lid
 
 
@@ -768,7 +918,7 @@ def spiral_steps(lay: StairLayout, raw_only: bool = False):
     q = max(1, int(math.ceil(lay.rest / plan.tread - 1e-9)))
     dl = lay.rest / lay.radius / q
     first = _spiral_opening(lay.lane, lay.half)
-    end = 2 * math.pi - first
+    end = 2 * math.pi * lay.turns - first
     raw = [(0.0, first, z0)]
     flights = []
     phi = first
@@ -785,12 +935,13 @@ def spiral_steps(lay: StairLayout, raw_only: bool = False):
             for _ in range(q):
                 raw.append((phi, phi + dl, zl))
                 phi += dl
-    raw.append((end, 2 * math.pi, z1))
+    raw.append((end, 2 * math.pi * lay.turns, z1))
     if raw_only:
         return raw, flights
+    corners = [(0.25 + 0.5 * m) * math.pi for m in range(4 * lay.turns)]
     out = []
     for a, b, z in raw:
-        for k in (0.25 * math.pi, 0.75 * math.pi, 1.25 * math.pi, 1.75 * math.pi):
+        for k in corners:
             if a + 1e-9 < k < b - 1e-9:
                 out.append((a, k, z))
                 a = k
@@ -2365,15 +2516,27 @@ class MeshBuilder:
         along the leg, "v" across it) and walking in direction ``d`` (+1/-1).
         The first tread is at ``z0``; each riser stands at a tread's far end,
         so the last climbs to z0 + n·r at s0 + d·n·TREAD_DEPTH. The other axis
-        spans l0..l1, walled both sides. The ceiling follows the pitch line,
-        z0 + height at s0 to z0 + n·r + height at the flight's end."""
+        spans l0..l1, walled both sides.
+
+        The ceiling slopes with the stair, ``height`` over the upper floor at
+        every riser (step 126, S-126-Req-2), so each tread has ``height`` clear
+        at its lower end and a riser more at its upper end, walked up or down.
+        Walked up that is the pitch line through each tread's start, z0 +
+        height at s0 to z0 + n·r + height at the flight's end. Walked down
+        (``r`` < 0) the line runs through each tread's end: level over the
+        first tread (flush with the floor it leaves), down to the last tread's
+        end at a riser over the floor below, where a lintel closes the step
+        down to the next floor's ceiling. Before step 126 a stair walked down
+        followed the first line too, a riser less headroom at each tread's end
+        (P-2-43)."""
         T = TREAD_DEPTH
         run = n * T
 
         def cz(u, v):
-            s = (u if axis == "u" else v) - s0
-            t = min(1.0, max(0.0, d * s / run))
-            return z0 + height + n * r * t
+            s = d * ((u if axis == "u" else v) - s0)
+            if r >= 0:
+                return z0 + height + r * min(float(n), max(0.0, s / T))
+            return z0 + height + r * min(n - 1.0, max(0.0, s / T - 1.0))
 
         lower_below = (r > 0) == (d > 0)
         for j in range(n):
@@ -2389,6 +2552,13 @@ class MeshBuilder:
             lo, hi = sorted((z0 + j * r, z0 + (j + 1) * r))
             self._stair_riser(along_x, axis, b, l0, l1, lo, hi, lower_below,
                               wall_mat)
+        if r < 0:
+            # The lintel at the foot of a flight walked down: from the next
+            # floor's ceiling up to the last tread's, facing the floor below.
+            end = s0 + d * run
+            top = z0 + (n - 1) * r + height
+            self._stair_riser(along_x, axis, end, l0, l1, top + r, top,
+                              lower_below, wall_mat)
 
     def _add_planned_stair(self, lay: StairLayout, hw, height, floor_mat,
                            wall_mat, ceiling_mat, shaft=None):
@@ -2583,7 +2753,7 @@ class MeshBuilder:
         mats = (floor_mat, wall_mat, ceiling_mat)
         d = 1.0 if ue > us else -1.0
         side, lane = lay.side, lay.lane
-        a2 = us + d * lane if lay.placement == "start" else ue - d * lane
+        a2 = _spiral_axis(us, ue, lane, lay.half, lay.placement)
         a1, a3 = a2 - d * lane, a2 + d * lane
         ve, vfar = c + side * hw, c - side * hw
         mid_u = "u1" if d > 0 else "u0"
@@ -2618,7 +2788,7 @@ class MeshBuilder:
 
         wedges, _ = spiral_steps(lay)
         first = _spiral_opening(lane, lay.half)
-        end = 2 * math.pi - first
+        end = 2 * math.pi * lay.turns - first
         lid = spiral_lid(lay, height)
         for k, (a, b, z) in enumerate(wedges):
             na, nb = spiral_point(lay, a, lay.newel), spiral_point(lay, b, lay.newel)

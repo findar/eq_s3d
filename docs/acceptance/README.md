@@ -99,6 +99,7 @@ The slice files keep their text as written.
 | [Step 117: Stair shapes](S-117-stair-shapes.md) | [step 117](../pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 118: Stair towers](S-118-stair-towers.md) | [step 118](../pillars/P-2-traversable/slices/S-118-stair-towers/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 125: Water feeds](S-125-water-feeds.md) | [step 125](../pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
+| [Step 126: Stair follow-ups](S-126-stair-followups.md) | [step 126](../pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
