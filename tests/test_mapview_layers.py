@@ -9,6 +9,7 @@ viewer's dialog shows and hides, and the EQ export view draws exactly what the i
 
 from __future__ import annotations
 
+import copy
 import functools
 import math
 import re
@@ -256,9 +257,14 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
 
 
 def test_a_zone_without_a_return_writes_no_flag(case_p):
-    assert not any(c.drop_return for c in case_p.corridors)
-    assert all("drop_return" not in c for c in case_p.to_dict()["corridors"])
-    assert "link-return" not in render_map_svg(case_p, outline=_outline(case_p))
+    """A zone with drops but no return writes no flag. The returns are cleared here rather
+    than hoped absent: since stair towers (step 118) case p lays a real return (corr_15)."""
+    spec = copy.deepcopy(case_p)
+    for c in spec.corridors:
+        c.drop_return = False
+    assert any(c.drop for c in spec.corridors)
+    assert all("drop_return" not in c for c in spec.to_dict()["corridors"])
+    assert "link-return" not in render_map_svg(spec, outline=_outline(spec))
 
 
 # Step 31's acceptance cases (docs/acceptance/S-31-district-races.md): Controls
