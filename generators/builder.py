@@ -180,7 +180,8 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
     ``risers``, ``flights`` and ``landings`` what the builder lays;
     ``switchback`` is True for a Switchback only (not a tower, a spiral or a
     water column, though all take a Switchback's plan). Anything else: ``stair``
-    None and 0 risers, flights and landings."""
+    None and 0 risers, flights and landings. A water column's ``feed`` says how its water
+    arrives (``water_feed``: a stream at its top or a seep, step 125)."""
     rooms = {r.id: r for r in spec.rooms}
     out: Dict[str, dict] = {}
     for c in spec.corridors:
@@ -200,7 +201,24 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
                      "switchback": name == "switchback"}
         if c.bridge:
             out[c.id]["over"] = c.bridge
+        if name == "water_column":
+            out[c.id]["feed"] = water_feed(c, rooms)
     return out
+
+
+def water_feed(c, rooms) -> dict:
+    """How water column ``c`` is fed (step 125, ``shafts.feed_of``): ``{"kind": "stream",
+    "width", "depth", "run"}`` for a stream down the level run at its top (its channel's
+    width, water depth and run past the pillar, u), or ``{"kind": "seep"}`` where no level
+    run carries one and the water runs down from the shaft's ceiling."""
+    from .geometry import stair_layout
+    from .shafts import feed_of
+
+    f = feed_of(stair_layout(c, rooms), c.width / 2, c.height)
+    if f.kind != "stream":
+        return {"kind": f.kind}
+    return {"kind": f.kind, "width": round(f.width, 2), "depth": round(f.depth, 2),
+            "run": round(f.run, 2)}
 
 
 def _union_area(rects: List[Tuple[float, float, float, float]]) -> float:
