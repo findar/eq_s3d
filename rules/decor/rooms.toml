@@ -93,11 +93,13 @@ other = 1.8
 # Cities: more furniture and lights, almost no debris (finding 1). Written as the city's own,
 # not blended with the dungeon default. Containers and plants a little up with fewer wall lights
 # (world-sockets task 14), so a city's rooms keep their Props per room; furniture only a touch, so
-# it stays under finding 1's 36%.
+# it stays under finding 1's 36%. Step 119's stock reading put the city light band at .24-.44, and
+# lit corridors held the Normal sweep's light at .45 (light 1.1, furniture 2.25); at 0.95 and 2.0
+# its medians are light .41, furniture .31, 6.75 Props a room.
 [weights.zone_types.city]
-light = { value = 1.1, override = true }
+light = { value = 0.95, override = true }
 container = { value = 3.0, override = true }
-furniture = { value = 2.25, override = true }
+furniture = { value = 2.0, override = true }
 debris = { value = 0.15, override = true }
 plant = { value = 1.25, override = true }
 bare = { value = 0.2, override = true }

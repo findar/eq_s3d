@@ -281,17 +281,18 @@ def test_clutter_moves_debris_and_structure_furniture(rules):
 
 
 def test_the_figures_sit_in_finding_1s_bands(rules):
-    """Design finding 1: dungeon rooms 2.9-6.8 Props (p25-p75 of zone means), cities 4.0-12.5; a
-    dungeon's lights and debris about a third each, a city's furniture over a quarter."""
+    """Design finding 1, as step 119 re-read it: dungeon rooms 3.60-7.04 Props (p25-p75 of zone
+    means), cities 4.32-12.78; a dungeon's lights and debris about a third each, a city's
+    furniture over a quarter."""
     for clutter in (3, 5):
         e = rules.expected("dungeon", scales={"clutter": clutter, "structure": 5})
         total = sum(e.values())
-        assert 2.9 <= total <= 6.8
-        assert 0.21 <= e["light"] / total <= 0.45 and 0.20 <= e["debris"] / total <= 0.56
-        assert 0.03 <= e["container"] / total <= 0.11 and 0.09 <= e["furniture"] / total <= 0.18
+        assert 3.60 <= total <= 7.04
+        assert 0.21 <= e["light"] / total <= 0.45 and 0.20 <= e["debris"] / total <= 0.57
+        assert 0.03 <= e["container"] / total <= 0.10 and 0.09 <= e["furniture"] / total <= 0.18
         c = rules.expected("city", scales={"clutter": clutter, "structure": 5})
         ctotal = sum(c.values())
-        assert 4.0 <= ctotal <= 12.5 and ctotal > total
+        assert 4.32 <= ctotal <= 12.78 and ctotal > total
         assert 0.23 <= c["furniture"] / ctotal <= 0.36 and c["debris"] / ctotal <= 0.07
     assert rules.weights_for("dungeon")[BARE] == pytest.approx(0.26)
     # The dead keep a dark, littered room (Befallen: 1% light, 68% debris).
