@@ -150,6 +150,10 @@ class Ground:
         nqx, nqy = self.eligible.shape
         i0, j0, _, _ = self.quad_of(x - r, y - r)
         i1, j1, _, _ = self.quad_of(x + r, y + r)
+        # Every quad it touches eligible: the loop below would pass each one.
+        if 0 <= i0 and 0 <= j0 and i1 < nqx and j1 < nqy \
+                and self.eligible[i0:i1 + 1, j0:j1 + 1].all():
+            return True
         for i in range(i0, i1 + 1):
             for j in range(j0, j1 + 1):
                 if 0 <= i < nqx and 0 <= j < nqy and self.eligible[i, j]:

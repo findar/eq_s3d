@@ -447,6 +447,44 @@ _PLAN_SLACK = 1e-6
 #: Pairs per numpy batch of the clip-and-measure step: small enough that its
 #: (pairs, 12, 3) temporaries stay in cache.
 _CLIP_BATCH = 4_000
+#: How far inside the radius :func:`_sure_hits` must find a point (u): far above the
+#: rounding of the clip and the distance (~1e-11 u at the zone's ~1e4 u coordinates),
+#: so a pair it calls a hit is one the clip calls a hit.
+_SURE_MARGIN = 1e-6
+
+
+def _sure_hits(tri: np.ndarray, px: np.ndarray, py: np.ndarray, g: np.ndarray,
+               low: float, high: float, reach: float) -> np.ndarray:
+    """Pairs the clip would surely call a hit, found without clipping (step 96): the
+    triangle's slice at the band's middle height ``g + (low + high) / 2`` is a segment
+    (or a point) inside the triangle's part in the band, so a pixel centre within
+    ``reach`` of it in plan is within the radius of that part. Clipping then measures
+    that part; ``reach`` is the radius less :data:`_SURE_MARGIN`, so rounding can't
+    take the answer back. False where the slice misses the triangle or is too far:
+    those pairs are clipped as before. Trunk sides span the band, so most are settled
+    here; at huge dense about half the clips go."""
+    zm = g + 0.5 * (low + high)
+    qs, valid = [], []
+    for k in range(3):
+        a, b = tri[:, k], tri[:, (k + 1) % 3]
+        da, db = a[:, 2] - zm, b[:, 2] - zm
+        ok = ((da <= 0) & (db >= 0) | (da >= 0) & (db <= 0)) & (da != db)
+        s = np.where(ok, da / np.where(ok, da - db, 1.0), 0.0)
+        qs.append(a[:, :2] + s[:, None] * (b[:, :2] - a[:, :2]))
+        valid.append(ok)
+    p = np.stack([px, py], axis=-1)
+    best = np.full(len(tri), np.inf)
+    for m, n in ((0, 1), (1, 2), (0, 2)):
+        both = valid[m] & valid[n]
+        if not both.any():
+            continue
+        a, ab = qs[m], qs[n] - qs[m]
+        ap = p - a
+        l2 = (ab * ab).sum(-1)
+        t = np.clip((ap * ab).sum(-1) / np.where(l2 > 0, l2, 1.0), 0.0, 1.0)
+        d = np.sqrt(((ap - t[:, None] * ab) ** 2).sum(-1))
+        best = np.where(both, np.minimum(best, d), best)
+    return best <= reach
 
 
 def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, covered,
@@ -485,17 +523,30 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
     first = np.r_[True, key[1:] != key[:-1]]
     group = np.cumsum(first) - 1
 
-    def hits(sel):
+    def hits(sel, pretest):
         out = np.zeros(len(sel), dtype=bool)
         for s in range(0, len(sel), _CLIP_BATCH):
             k = sel[s:s + _CLIP_BATCH]
-            out[s:s + len(k)] = _band_hits(ground, tris, radius, low, high,
-                                           row[k], ii[k], jj[k], g[k])
+            if not pretest:
+                out[s:s + len(k)] = _band_hits(ground, tris, radius, low, high,
+                                               row[k], ii[k], jj[k], g[k])
+                continue
+            # A pair the mid-band slice already settles needs no clip (step 96).
+            sure = _sure_hits(tris[row[k]], ground.xs[ii[k]], ground.ys[jj[k]], g[k],
+                              low, high, radius - _SURE_MARGIN)
+            res = sure.copy()
+            k = k[~sure]
+            if len(k):
+                res[~sure] = _band_hits(ground, tris, radius, low, high,
+                                        row[k], ii[k], jj[k], g[k])
+            out[s:s + len(res)] = res
         return out
 
-    hit = hits(order[first])                # one flag per (object, pixel)
+    # The nearest triangles mostly hit, so they are tried by the slice first; the
+    # rest mostly miss, which the slice can't tell, so they go straight to the clip.
+    hit = hits(order[first], True)          # one flag per (object, pixel)
     rest = ~first & ~hit[group]
-    hit[group[rest][hits(order[rest])]] = True
+    hit[group[rest][hits(order[rest], False)]] = True
     key = key[first][hit]                   # ascending: object, then pixel
     obj, pix = key // (nx * ny), key % (nx * ny)
     by_pix = np.lexsort((obj, pix))
