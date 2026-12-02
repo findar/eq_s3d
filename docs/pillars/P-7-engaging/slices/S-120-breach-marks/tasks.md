@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. A breach survives
+- [x] 1. A breach survives
   - Card: [cards/01-breach.md](cards/01-breach.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_add_breaches` and its call after `_resolve_conflicts` only), its tests
 
-- [ ] 2. Return marks
+- [x] 2. Return marks
   - Card: [cards/02-mark.md](cards/02-mark.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/eqmap.py and generators/mapview.py (the Threshold and return labels only), their tests
