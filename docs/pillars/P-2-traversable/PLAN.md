@@ -68,6 +68,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 102 | [`S-102-stair-labels`](slices/S-102-stair-labels/tasks.md) | in flight | — | One finder, every layer (P-2-29, P-2-30) |
 | 103 | [`S-103-cut-faces`](slices/S-103-cut-faces/tasks.md) | done 2026-12-02 | 6 | Cut at the ceiling's edge; dais probe; solid hollows (P-2-3, P-2-28, P-2-32) |
 | 108 | [`S-108-record-bearing`](slices/S-108-record-bearing/tasks.md) | done 2026-12-02 | 2 | Record bearing (P-2-26) |
+| 116 | [`S-116-elevation-bias`](slices/S-116-elevation-bias/tasks.md) | in flight | — | Keep the bias; a three-layer stair (P-2-12, P-2-33) |
+| 117 | [`S-117-stair-shapes`](slices/S-117-stair-shapes/tasks.md) | in flight | — | Real flights; waterfall column; smooth ceilings (P-2-34, P-2-35, P-2-36) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

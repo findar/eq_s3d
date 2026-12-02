@@ -78,6 +78,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 100 | [`S-100-shown-warm`](slices/S-100-shown-warm/tasks.md) | in flight | — | Warm on show; lids (P-5-41, P-5-58) |
 | 106 | [`S-106-decor-data`](slices/S-106-decor-data/tasks.md) | in flight | — | Tags and scale; sky or ceiling (P-5-19, P-5-22, P-5-25) |
 | 109 | [`S-109-props-kept`](slices/S-109-props-kept/tasks.md) | in flight | — | Pause the warm; move, then drop (P-5-42, P-5-59) |
+| 110 | [`S-110-decor-scale`](slices/S-110-decor-scale/tasks.md) | in flight | — | Tags and catalogue; bands at stock scale (P-5-60 to P-5-63, P-5-66) |
+| 112 | [`S-112-reroll-walls`](slices/S-112-reroll-walls/tasks.md) | in flight | — | Reroll first; wall Props (P-5-64, P-5-65) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
