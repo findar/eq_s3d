@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Trees: Footprint clips skip sure misses, cheaper darts, no GLB cache hashing, identical over 41 cases: coverage's added time 910 to 718 ms, placement 317 to 258 ms, tree GLB node 504 to 253 ms | `ea520ca8` |
+| 2 | Finger-shave floor samples 6.74 to 3.52 s over 1007 calls, a rough room 50.3 to 44.7 ms, 744 of 744 outlines identical | `989d7101` |
 
 ## Decisions
 
