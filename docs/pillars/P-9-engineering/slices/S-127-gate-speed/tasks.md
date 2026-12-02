@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Corridor continuity
+- [x] 1. Corridor continuity
   - Card: [cards/01-connector.md](cards/01-connector.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`check_connector` and its readers only), its tests
 
-- [ ] 2. Trees
+- [x] 2. Trees
   - Card: [cards/02-trees.md](cards/02-trees.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/footprints.py (clips and `_inside_solids` only), core/ter.py (`column` reads only), generators/vegetation/placement.py (`_place` only), their tests
