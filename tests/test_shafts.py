@@ -176,26 +176,52 @@ def test_shaft_field_round_trips_and_old_specs_load():
     assert not any(c.shaft for c in ZoneSpec.from_dict(d).corridors)
 
 
-def test_shaft_build_floods_its_stairwell():
-    """The shaft is built in its stair's own stairwell: one water surface over it (non
-    collidable) at the water line, ``LIP`` under the upper floor, and its water region from
-    under the lower floor to that line over the same rectangle."""
+def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
+    """Step 117 (S-117-Req-2): the shaft is a narrow pillar of falling water in its stair's
+    own dry stairwell, not the stairwell flooded. The water region is the pillar only
+    (``column_rect``: inside the stairwell, flush with the leg's edge before the upper
+    square, a small share of the stairwell's floor), from under the lower floor to the water
+    line, ``LIP`` under the upper floor; one water surface over the pillar at that line; the
+    pillar's falling faces reach the shaft's ceiling; and the rest of the stairwell's floor
+    has no water over it but the shallow pool round the pillar's foot."""
+    from core.ter import FLAG_PASSABLE
     spec = spec_copy()
     cor = the_shaft(spec)
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
     rg = next(r for r in spec.regions if r.id == f"shaft_{cor.id}")
     x0, y0, x1, y1 = lay.stairwell
-    assert (rg.center_x - rg.extent_x, rg.center_x + rg.extent_x) == pytest.approx((x0, x1))
-    assert (rg.center_y - rg.extent_y, rg.center_y + rg.extent_y) == pytest.approx((y0, y1))
-    top = max(cor.from_z, cor.to_z) - shafts.LIP
+    cx0, cy0, cx1, cy1 = shafts.column_rect(lay)
+    assert (rg.center_x - rg.extent_x, rg.center_x + rg.extent_x) == pytest.approx((cx0, cx1))
+    assert (rg.center_y - rg.extent_y, rg.center_y + rg.extent_y) == pytest.approx((cy0, cy1))
+    assert x0 - 1e-6 <= cx0 < cx1 <= x1 + 1e-6 and y0 - 1e-6 <= cy0 < cy1 <= y1 + 1e-6
+    assert (cx1 - cx0) * (cy1 - cy0) <= 0.15 * (x1 - x0) * (y1 - y0)
+    assert min(cx1 - cx0, cy1 - cy0) >= shafts.PILLAR_MIN - 1e-6
+    lo, hi = min(cor.from_z, cor.to_z), max(cor.from_z, cor.to_z)
+    top = hi - shafts.LIP
     assert rg.center_z + rg.extent_z == pytest.approx(top)
-    assert rg.center_z - rg.extent_z < min(cor.from_z, cor.to_z)
+    assert rg.center_z - rg.extent_z < lo
     ter = build_mesh(spec).to_ter(spec.name)
-    from core.ter import FLAG_PASSABLE
-    water = [p for p in ter.polygons if p.flags & FLAG_PASSABLE
-             and all(abs(ter.vertices[i].z - top) < 1e-6 for i in (p.v1, p.v2, p.v3))
-             and all(x0 - 1e-6 <= ter.vertices[i].x <= x1 + 1e-6 for i in (p.v1, p.v2, p.v3))]
-    assert len(water) == 2
+    V = [(v.x, v.y, v.z) for v in ter.vertices]
+
+    def tri(p):
+        return [V[i] for i in (p.v1, p.v2, p.v3)]
+
+    def within(pts, r):
+        return all(r[0] - 1e-6 <= x <= r[2] + 1e-6 and r[1] - 1e-6 <= y <= r[3] + 1e-6
+                   for x, y, _ in pts)
+
+    water = [tri(p) for p in ter.polygons if p.flags & FLAG_PASSABLE]
+    line = [t for t in water if all(abs(z - top) < 1e-6 for _, _, z in t)
+            and within(t, lay.stairwell)]
+    assert len(line) == 2 and all(within(t, (cx0, cy0, cx1, cy1)) for t in line)
+    falls = [t for t in water if within(t, (cx0, cy0, cx1, cy1))
+             and max(z for _, _, z in t) - min(z for _, _, z in t) > 1.0]
+    assert falls and max(z for t in falls for _, _, z in t) == pytest.approx(hi + cor.height)
+    assert min(z for t in falls for _, _, z in t) == pytest.approx(lo)
+    # Over the stairwell's floor, outside the pillar: only the pool, POOL_DEPTH deep.
+    flat = [t for t in water if within(t, lay.stairwell) and not within(t, (cx0, cy0, cx1, cy1))
+            and max(z for _, _, z in t) - min(z for _, _, z in t) < 1e-6]
+    assert flat and all(abs(z - (lo + shafts.POOL_DEPTH)) < 1e-6 for t in flat for _, _, z in t)
 
 
 @pytest.mark.slow
