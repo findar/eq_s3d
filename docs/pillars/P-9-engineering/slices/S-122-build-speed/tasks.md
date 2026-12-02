@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Trees
+- [x] 1. Trees
   - Card: [cards/01-trees.md](cards/01-trees.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`_band_pairs` and `_inside_solids` only), generators/vegetation/placement.py, their tests
 
-- [ ] 2. Rough 30 rooms
+- [x] 2. Rough 30 rooms
   - Card: [cards/02-rough.md](cards/02-rough.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (the seam test only), its tests
