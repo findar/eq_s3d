@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import math
 import struct
+import threading
 import time
 from dataclasses import dataclass, field, replace
 from pathlib import Path
@@ -169,6 +170,9 @@ class Meshes:
         self.failed: Dict[str, str] = {}
         self._cache: Dict[str, Optional[Part]] = {}
         self._rgb: Dict[str, Tuple[int, int, int]] = {}
+        # One reader at a time: a draw asking for a model the Server's start is reading waits
+        # for it rather than reading it alongside (S-92-Req-1).
+        self._lock = threading.RLock()
         if eq_path is not None:
             from generators.builder import _importer
             self.importer = _importer(eq_path)
@@ -176,6 +180,10 @@ class Meshes:
     def get(self, key: str) -> Optional[Part]:
         if self.importer is None:
             return None
+        with self._lock:
+            return self._get(key)
+
+    def _get(self, key: str) -> Optional[Part]:
         if key not in self._cache:
             try:
                 m = self.importer.get(key)
@@ -198,14 +206,40 @@ class Meshes:
 
 
 _MESHES: Dict[str, Meshes] = {}
+_LOADS_LOCK = threading.Lock()
 
 
 def meshes_for(eq_path: Optional[Path]) -> Meshes:
-    """One ``Meshes`` per install per process, so a room's models are read once."""
+    """One ``Meshes`` per install per process, so a room's models are read once, whichever
+    build asks for them."""
     key = str(eq_path)
-    if key not in _MESHES:
-        _MESHES[key] = Meshes(eq_path)
-    return _MESHES[key]
+    with _LOADS_LOCK:
+        if key not in _MESHES:
+            _MESHES[key] = Meshes(eq_path)
+        return _MESHES[key]
+
+
+def built_keys(side: Mapping[str, Any]) -> List[str]:
+    """Every model a build's sidecar says it kept (its rooms', corridors' and Sites' Props), each
+    once, in sidecar order."""
+    block = side.get("sites")
+    recs = (list(side.get("rooms") or ()) + list(side.get("corridors") or ())
+            + list((block.get("sites") or []) if isinstance(block, dict) else []))
+    return list(dict.fromkeys(str(p["key"]) for r in recs if isinstance(r, dict)
+                              for p in r.get("props") or () if isinstance(p, dict) and p.get("key")))
+
+
+def preload(eq_path: Optional[Path], build: Optional["Build"] = None) -> None:
+    """Make the room view's one-time loads now (S-92-Req-1), so a first draw doesn't pay
+    them: the GLB writer's import, the shipped catalogue, the install's model importer and its
+    stock catalogue and, with ``build``, every model the build kept. Each is kept per process,
+    shared by every build."""
+    glb_bytes({"room": _box(0.0, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, FLOOR_RGB)})
+    shipped_catalogue()
+    meshes = meshes_for(eq_path)
+    if build is not None and meshes.importer is not None:
+        for key in built_keys(build.side()):
+            meshes.get(key)
 
 
 def _diffuse(mat) -> Optional[str]:
@@ -304,10 +338,11 @@ def shipped_catalogue() -> Catalogue:
             return None
         return st.st_mtime_ns, st.st_size
     key = (stamp(DECOR_DIR / CATALOGUE_FILE), stamp(DECOR_DIR / TAGS_FILE))
-    if key not in _CATALOGUES:
-        _CATALOGUES.clear()
-        _CATALOGUES[key] = load()
-    return _CATALOGUES[key]
+    with _LOADS_LOCK:                       # read once, however many draws ask at once
+        if key not in _CATALOGUES:
+            _CATALOGUES.clear()
+            _CATALOGUES[key] = load()
+        return _CATALOGUES[key]
 
 
 def district_rules(rules, districts: Optional[Sequence[Mapping[str, Any]]], load):
@@ -820,6 +855,7 @@ def view_room(build: Build, room_id: str, *, eq_path: Optional[Path], control: O
     return glb, report
 
 
-__all__ = ["Build", "CATEGORY_RGB", "CutCheck", "SITE_STRUCTURE_HEIGHT", "built_cuts", "redraw", "room_record",
+__all__ = ["Build", "CATEGORY_RGB", "CutCheck", "SITE_STRUCTURE_HEIGHT", "built_cuts", "built_keys", "preload",
+           "redraw", "room_record",
            "view_room", "Meshes", "NoRoom", "any_use", "decorate_room", "district_rules", "district_spill", "eq_path_of", "glb_bytes",
            "load_build", "meshes_for", "prop_part", "prop_parts", "room_parts", "shipped_catalogue", "wall_mesh", "write_glb", "zone_theme_race"]

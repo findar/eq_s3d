@@ -279,3 +279,29 @@ def test_opening_the_view_warms_the_floor_for_the_first_reroll(builds, client):
     assert footprints._FLOORS.of(check.shell.surface, check.shell.reachable)._fs is not None
     rep = _view(client, name, CUT_ROOM, decor_seed=out[name][1]["decor"]["seed"])
     assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
+
+
+def test_the_servers_start_warms_the_newest_build(builds, client, monkeypatch):
+    """S-92-Req-1: the Server's start (``_room_view_start``, run here in the foreground) makes
+    the room view's one-time loads and warms the newest build: its inputs kept, every model it
+    kept read, its floor-cut check and floor made; a reroll then keeps the build's verdict."""
+    import os
+    from analyzer import footprints
+    from generators.decor import room_view
+    _root, out = builds
+    name = CUT[0]
+    build_dir, side = out[name]
+    rooms = build_dir / f"{name}.rooms.json"
+    newest = max(p.stat().st_mtime for p in _root.glob("*/v*/*.rooms.json"))
+    os.utime(rooms, (newest + 1, newest + 1))
+    monkeypatch.setattr(room_view, "_MESHES", {})
+    app_module._room_view_start()
+    assert (name, "v1") in app_module._ROOM_BUILDS
+    assert app_module._room_warmed(name, "v1", timeout=0)
+    build = app_module._ROOM_BUILDS[(name, "v1")][1]
+    assert build._check, "the start made the build's cut check"
+    assert footprints._FLOORS.of(build._check.shell.surface, build._check.shell.reachable)._fs is not None
+    meshes = room_view.meshes_for(EQ)
+    assert set(room_view.built_keys(side)) <= set(meshes._cache)
+    rep = _view(client, name, CUT_ROOM, decor_seed=side["decor"]["seed"])
+    assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
