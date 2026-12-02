@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Stacked sinks
+- [x] 1. Stacked sinks
   - Card: [cards/01-stacked.md](cards/01-stacked.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_assign_stacked_elevation` only), its tests
 
-- [ ] 2. Gate residuals
+- [x] 2. Gate residuals
   - Card: [cards/02-residuals.md](cards/02-residuals.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests (a regression for each named seed), the code a residual's root cause is in (name it in the commit)

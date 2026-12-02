@@ -133,8 +133,9 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
     res = apply_edits(doc, [{"op": "widen_room", "target": "room_4", "by": 0.25}], 7, 1)
     assert doc == before
     assert res.how == FULL and not res.rejected
-    assert res.notes == ["widened room_4 by 9% of the 25% asked; "
-                         "any more and corr_13's ramp would be too steep (grade 0.71)"]
+    # S-124 (stacked floors fold off their Level band's edge): 9% (grade 0.71) before.
+    assert res.notes == ["widened room_4 by 18% of the 25% asked; "
+                         "any more and corr_13's ramp would be too steep (grade 0.60)"]
     assert res.changed == ["width", "depth"]
     room = next(r for r in res.doc["rooms"] if r["id"] == "room_4")
     old = next(r for r in doc["rooms"] if r["id"] == "room_4")

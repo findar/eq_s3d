@@ -4615,11 +4615,25 @@ class LayoutGenerator:
             adj[i].append(j)
             adj[j].append(i)
         delta = [min(max(r.floor_z, -half), half) for r in rooms]
+
+        def fold(z: float, lo: float, hi: float) -> float:
+            # z reflected back into [lo, hi] at its ends, as often as it takes.
+            span = hi - lo
+            if span <= 0.0:
+                return (lo + hi) / 2
+            t = (z - lo) % (2 * span)
+            return lo + (t if t <= span else 2 * span - t)
+
         if elevation:
             # The sink/raise rides on the walk as a bias, as in
             # ``_assign_elevation`` (S-116): the walk carries the unbiased
             # variation, each ``any`` room adds its own bias within the cap.
+            # A stair edge's ``above`` / ``below`` is the Levels' to keep, so
+            # a room reached up or down a stair takes its bias too (S-124),
+            # unless a relation within its own Level ties its floor.
             bias = list(delta)
+            tied = {k for i, j in (relations or {}) if not self._is_stair(i, j)
+                    for k in (i, j)}
             walk = {entrance: 0.0}
             visited = {entrance}
             q = deque([entrance])
@@ -4630,7 +4644,8 @@ class LayoutGenerator:
                         continue
                     visited.add(nxt)
                     rel = self._relation(relations, cur, nxt)
-                    z = walk[cur] if rel == "any" else delta[cur]
+                    free = rel == "any" or (self._is_stair(cur, nxt) and nxt not in tied)
+                    z = walk[cur] if free else delta[cur]
                     if not self._is_stair(cur, nxt) and rel != "level" and (
                             rel != "any" or self.rng.random() < self.elevation_chance):
                         rise = self.rng.uniform(self.step_rise_min, self.step_rise_max)
@@ -4640,7 +4655,12 @@ class LayoutGenerator:
                                    * self.max_grade)
                         if rise >= 1.0:
                             z += rise * self.rng.choice([1, -1])
-                    if rel == "any":
+                    if free:
+                        # The unbiased floor folds back into the band at its
+                        # edges (S-124, P-2-37) rather than piling on them (a
+                        # 20-80 u rise overshoots a 28 u band), so a sink or
+                        # raise mostly has room inside the band.
+                        z = fold(z, -half, half)
                         walk[nxt] = z
                         z += bias[nxt]
                         if not self._is_stair(cur, nxt):
