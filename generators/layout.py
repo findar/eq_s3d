@@ -3254,6 +3254,7 @@ class LayoutGenerator:
                     c = None
                 else:
                     split.add(key)
+                    c = self._split_room(rooms, i, j, c, split)
             if c is None:
                 if key not in seen:
                     seen.add(key)
@@ -3285,6 +3286,27 @@ class LayoutGenerator:
         if changed:
             edges[:] = resolved
         return changed
+
+    def _split_room(self, rooms: List[RoomSpec], i: int, j: int, c: int,
+                    split: set) -> int:
+        """The room a stacked build splits edge i-j through: ``c``, the third room its
+        planned corridor meets, unless a half (i-c or c-j) is an edge already split, which
+        is then kept blocked and dropped or swapped (``_resolve_conflicts``). For a stair,
+        the third room another of its routes meets first, where neither half was split
+        (step 118: a stair tower's stairwell, narrower and shorter than the lanes in a line,
+        met room_1 first on one route of a dungeon's room_3 to room_4 stair, whose split
+        led back to room_1 to room_4, split already; its next route met room_0, as before).
+        Else ``c``."""
+        def fresh(k: int) -> bool:
+            return all((min(a, b), max(a, b)) not in split for a, b in ((i, k), (k, j)))
+
+        if fresh(c) or not self._is_stair(i, j):
+            return c
+        for cor in self._stair_candidates(rooms, i, j):
+            k = self._make_shape(rooms, i, j, cor).blocked
+            if k is not None and k not in (i, j) and fresh(k):
+                return k
+        return c
 
     def _joins_districts(self, i: int, j: int, c: int) -> bool:
         """Would splitting edge i–j through room c add a District pair the

@@ -42,6 +42,12 @@
 8. The winding check no longer asks that more corridors wind at 2 than at 1 (the lead, `9ebd3f30`): a leg winds wherever its
    clearance allows, so the share follows the layout; over cave seeds 0-39 it fell from 1 to 2 on master too (0.225 to
    0.213). The mean and p90 stray checks stay.
+9. **A stacked build splits a stair through a room that doesn't lead back** (task 1, the lead widening Owns to
+   `generators/layout.py`, `_split_room`). `test_edits_topology.py::test_more_then_fewer_loops_and_undo` failed on
+   this branch alone: in dungeon 12 seed 6's looped replan, room_3 to room_4's stair, as a tower, met room_1 first,
+   so its split led back to room_1 to room_4, split already, kept blocked and dropped, and no spare pass kept a third
+   loop. A split whose half was split already now takes the third room another of the stair's routes meets first
+   (room_0 here, as master's in-line lanes did); else as before. `outdoor_tomb_goblin`'s room contexts re-recorded.
 
 ## Follow-ups
 
