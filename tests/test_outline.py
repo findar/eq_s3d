@@ -11,7 +11,7 @@ import random
 
 import numpy as np
 import pytest
-from hypothesis import given, settings, strategies as st
+from hypothesis import example, given, settings, strategies as st
 
 from tests.pbt_helpers import scaled
 
@@ -39,13 +39,30 @@ def _doors(w, d, picks):
     return sorted(doors.values())
 
 
-# A literal budget, not scaled(60): at thorough's 300 a Voronoi blob draws a second wall loop
-# or a folded fan (w=70, d=61 or 50, fill 0.75, seed 0 or 1, picks N 0.846 and W 0.0), a
-# draw_outline fault left for the generator (test-speed task 2).
-@settings(max_examples=60, deadline=None)
+# At least 60 under any profile, 300 under thorough (step 95: test-speed task 2 held it at 60
+# while thorough's 300 drew the two pinned Voronoi blobs below; the second wall loop is gone
+# since 34597c4e and the folded fan since ab4f5cc3).
+@settings(max_examples=max(60, scaled(60)), deadline=None)
 @given(w=BOX_SIDE, d=BOX_SIDE, complex=st.sampled_from(COMPLEXES), shape=st.sampled_from(SHAPES),
        fill=st.floats(0.65, 0.98), seed=st.integers(0, 10 ** 6),
        picks=st.lists(st.tuples(st.sampled_from("NSEW"), st.floats(0.0, 1.0)), max_size=4))
+@example(w=70.0, d=61.0, complex="voronoi", shape="blob", fill=0.75, seed=0,
+         picks=[("N", 0.846), ("W", 0.0)]).via("P-2-8: two wall loops")
+@example(w=70.0, d=50.0, complex="voronoi", shape="blob", fill=0.75, seed=1,
+         picks=[("N", 0.846), ("W", 0.0)]).via("P-2-8: a folded fan")
+# Step 95's thorough runs: a small full room's wander took 15% of its floor; a corner cut
+# split a neighbour's edge, and the next round cut into the floor behind it (a Cell cut
+# off, then 17% of the floor gone); a weld kept a Cell's out-and-back spike, its fan folded;
+# a corner cut's sliver left a pinhole; a door 0.011 u in from the corner left a sliver Cell.
+@example(w=48.0, d=48.0, complex="voronoi", shape="blob", fill=0.84375, seed=33168, picks=[])
+@example(w=86.0, d=87.0, complex="voronoi", shape="cut", fill=0.6875, seed=256, picks=[])
+@example(w=162.0, d=134.0, complex="voronoi", shape="blob", fill=0.75, seed=169978,
+         picks=[("N", 0.4375), ("E", 0.6875)])
+@example(w=164.0, d=194.5, complex="voronoi", shape="blob", fill=0.75, seed=97712, picks=[])
+@example(w=104.5, d=104.5, complex="voronoi", shape="blob", fill=0.75, seed=1244,
+         picks=[("E", 0.8172089075768041)])
+@example(w=61.0, d=48.0, complex="grid", shape="long", fill=0.75, seed=0,
+         picks=[("N", 0.0002536451361307979)])
 def test_w1_outline_is_inside_connected_and_reaches_every_door(w, d, complex, shape, fill, seed, picks):
     box = (-w / 2, -d / 2, w / 2, d / 2)
     doors = _doors(w, d, picks)

@@ -153,6 +153,8 @@ def _seed_case(zone_type, n, seed, verticality):
 @example(case=_human_case(M0_HUMAN_PASS[0])).via("M0 human pass")
 @example(case=_human_case(M0_HUMAN_PASS[1])).via("M0 human pass")
 @example(case=_seed_case("dungeon", 26, 2985, "dramatic")).via("discovered failure")
+# P-2-8: an open seam in room_4's outline (step 20's thorough run); passes since 36a6e24d.
+@example(case=_seed_case("dungeon", 27, 8869712, "moderate")).via("discovered failure")
 @given(case=_raw_navigable_cases())
 def test_raw_navigable(case):
     """
