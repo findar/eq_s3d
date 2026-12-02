@@ -459,13 +459,11 @@ def _set_verticality(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Ran
                  how=FULL, op={"op": "set_verticality", "level": level}, plan=fields)
 
 
-#: The zone types a prompt's topology words set the plan's topology on (``ai.rule_planner``
-#: pins its own to these): an outdoor dungeon's words still pick a rule set.
-TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
-#: The zone types whose rooms a topology edit lays out again: those, and an outdoor dungeon,
-#: whose layout under its hill takes the plan's topology as a dungeon's does (step 93). A
-#: wilderness has no rooms.
-EDIT_TOPOLOGY_ZONE_TYPES = TOPOLOGY_ZONE_TYPES + ("outdoor_dungeon",)
+#: The zone types whose layout reads the plan's topology: the ones a topology edit lays out
+#: again and a prompt's topology words set it on (``ai.rule_planner`` pins its own to these;
+#: ``/api/controls`` sends them to the page). An outdoor dungeon's layout under its hill takes
+#: it as a dungeon's does (step 93). A wilderness has no rooms.
+TOPOLOGY_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 
 
 def _no_loop_fits(doc: Mapping[str, Any], plan: Mapping[str, Any]) -> Optional[str]:
@@ -512,7 +510,7 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
     kind = doc.get("zone_type")
     if kind == "wilderness":
         raise _Rejected("set_topology: a wilderness has no rooms to join another way")
-    if kind not in EDIT_TOPOLOGY_ZONE_TYPES:
+    if kind not in TOPOLOGY_ZONE_TYPES:
         raise _Rejected(f"set_topology: {_a(str(kind or 'zone').replace('_', ' '))}'s rooms "
                         f"can't be joined another way yet")
     now = plan.get("topology") or "branching"

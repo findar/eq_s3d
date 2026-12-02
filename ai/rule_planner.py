@@ -142,8 +142,9 @@ _FEWER_LOOPS = {
 }
 # The zone types whose layout reads the plan's topology (step 73): generators/edits.py
 # TOPOLOGY_ZONE_TYPES, which tests/test_planner.py pins this to. An outdoor dungeon's layout
-# runs under its hill, which doesn't take a topology yet; its words still pick the rule set.
-_TOPOLOGY_ZONE_TYPES = ("dungeon", "city")
+# under its hill takes it as a dungeon's does (step 93), so its words set it too (step 98),
+# and still pick its rule set.
+_TOPOLOGY_ZONE_TYPES = ("dungeon", "city", "outdoor_dungeon")
 
 # Rough room-count hints
 _MANY_WORDS = ["many", "lots", "numerous", "maze", "labyrinth", "sprawling", "warren"]
