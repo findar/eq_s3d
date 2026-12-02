@@ -159,7 +159,7 @@ def test_spiral_and_water_column_read_as_such():
     spiral.layout = {"engine": "graph"}
     rec = layout_sidecar(spiral)["connectors"][cid]
     assert (rec["stair"], rec["switchback"]) == ("spiral", False)
-    assert (rec["flights"], rec["landings"], rec["risers"]) == (3, 2, lay.plan.risers)
+    assert (rec["flights"], rec["landings"], rec["risers"]) == (6, 5, lay.plan.risers)
     assert _stair_labels(spiral)[cid] == "spiral"
 
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
