@@ -31,6 +31,7 @@
 6. **The landing fix moves the acceptance spiral** (task 1, after the lead's batch): with stock-deep landings the
    30-room seed 13 climb fits a Switchback, so test 117.3 is now seed 35's corr_15 room_1→room_4 (validated in one
    attempt), and the file's landing wording follows Decision 2 (task 4's file, edited under task 1).
+7. **Long stairs turn at each landing** (the user, 2026-12-02: "Turn at each landing", asked whether a long climb should turn at every landing like a real stairwell or go back to fewer, longer flights): step 118 folds them into stair towers.
 
 ## Follow-ups
 
