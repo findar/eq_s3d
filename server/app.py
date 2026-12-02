@@ -250,6 +250,9 @@ async def _lifespan(_app: FastAPI):
     """
     import tempfile
     tempfile.tempdir = str(OutputRoot(OUTPUT_DIR).mkdir(".tmp"))
+    # The room view's one-time loads and the newest build's floor, off the request path
+    # (S-92-Req-1).
+    threading.Thread(target=_room_view_start, daemon=True, name="room-view-start").start()
     yield
 
 
@@ -1700,14 +1703,59 @@ def _room_build(zone: str, version: str, build_dir: Path):
                                  "(built with Decor none, or without the install)")
     mtime = rooms.stat().st_mtime_ns
     key = (zone, version)
-    hit = _ROOM_BUILDS.get(key)
-    if hit is None or hit[0] != mtime:
-        build = load_build(build_dir, zone)
-        _ROOM_BUILDS.pop(key, None)
-        while len(_ROOM_BUILDS) >= ROOM_BUILDS_KEPT:
-            _ROOM_BUILDS.pop(next(iter(_ROOM_BUILDS)))
-        _ROOM_BUILDS[key] = hit = (mtime, build)
+    with _ROOM_BUILDS_LOCK:                 # the start's warm and a draw read it once between them
+        hit = _ROOM_BUILDS.get(key)
+        if hit is None or hit[0] != mtime:
+            build = load_build(build_dir, zone)
+            _ROOM_BUILDS.pop(key, None)
+            while len(_ROOM_BUILDS) >= ROOM_BUILDS_KEPT:
+                _ROOM_BUILDS.pop(next(iter(_ROOM_BUILDS)))
+            _ROOM_BUILDS[key] = hit = (mtime, build)
     return hit[1]
+
+
+_ROOM_BUILDS_LOCK = threading.Lock()
+
+
+def _newest_room_build() -> Optional[tuple[str, str, Path]]:
+    """The output root's newest build with RoomContexts, as (zone, version, folder); None
+    when it has none."""
+    best = None
+    for rooms in Path(OUTPUT_DIR).glob("*/v*/*.rooms.json"):
+        zone, version = rooms.parent.parent.name, rooms.parent.name
+        if (rooms.name.lower() != f"{zone.lower()}.rooms.json" or not re.fullmatch(r"v[0-9]{1,6}", version)
+                or not _safe_segment(zone)):
+            continue
+        try:
+            mtime = rooms.stat().st_mtime_ns
+        except OSError:
+            continue
+        if best is None or mtime > best[0]:
+            best = (mtime, zone, version, rooms.parent)
+    return None if best is None else best[1:]
+
+
+def _room_view_start() -> None:
+    """The room view's warm at Server start (S-92-Req-1), in the background: its one-time
+    loads (``room_view.preload``: the GLB writer, the shipped catalogue, the install's model
+    importer), then the newest build's inputs, every model it kept and its floor warm, so the
+    room view opens and rerolls at once once the Server has started. A failure is logged and
+    left for the draw to meet again."""
+    from generators.decor.room_view import preload
+    try:
+        eq_path = _room_eq_path()
+        preload(eq_path)
+        if eq_path is None:
+            return
+        newest = _newest_room_build()
+        if newest is None:
+            return
+        zone, version, build_dir = newest
+        build = _room_build(zone, version, build_dir)
+        preload(eq_path, build)
+        _room_warm((zone, version), build).join()
+    except Exception:  # noqa: BLE001 - a warm never fails the Server
+        logger.exception("warming the room view at start failed")
 
 
 #: Each kept build's floor warm (S-69-Req-2), by (zone, version): (the ``room_view.Build`` it
