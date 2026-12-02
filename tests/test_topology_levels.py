@@ -75,6 +75,8 @@ def _spec_hash(spec) -> str:
 # warren, ogre).
 # Recaptured by step 103 task 3: a throne room's boss stands in front of the throne, not
 # inside it at the dais's centre (ogre room_6, only its POI moves).
+# Recaptured by step 111 task 1: a shrine's on-dais plinth gets its altar POI on the dais
+# top in front of it (temple room_2 and room_3; nothing else moves).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
@@ -84,7 +86,7 @@ GOLDENS = {
                "44512bfa3de07a5fe1e3e5f42d7dc6989f916b43bb1224fa6e526c0c9629246d"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "94f84bd15140373679a69ebd05f377c7ab1729466e8bd70188700f26ef442628"),
+               "a9899507742ec4be4d56b47d7dd529ff8a8f470cb0aeb3426a3b7372c3b586be"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
