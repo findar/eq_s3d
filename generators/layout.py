@@ -4609,8 +4609,11 @@ class LayoutGenerator:
             # ``_assign_elevation`` (S-116): the walk carries the unbiased
             # variation, each ``any`` room adds its own bias within the cap.
             # A stair edge's ``above`` / ``below`` is the Levels' to keep, so
-            # a room reached up or down a stair takes its bias too (S-124).
+            # a room reached up or down a stair takes its bias too (S-124),
+            # unless a relation within its own Level ties its floor.
             bias = list(delta)
+            tied = {k for i, j in (relations or {}) if not self._is_stair(i, j)
+                    for k in (i, j)}
             walk = {entrance: 0.0}
             visited = {entrance}
             q = deque([entrance])
@@ -4621,7 +4624,7 @@ class LayoutGenerator:
                         continue
                     visited.add(nxt)
                     rel = self._relation(relations, cur, nxt)
-                    free = rel == "any" or self._is_stair(cur, nxt)
+                    free = rel == "any" or (self._is_stair(cur, nxt) and nxt not in tied)
                     z = walk[cur] if free else delta[cur]
                     if not self._is_stair(cur, nxt) and rel != "level" and (
                             rel != "any" or self.rng.random() < self.elevation_chance):
