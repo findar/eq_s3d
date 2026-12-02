@@ -27,7 +27,9 @@ How the request side works now. Checked against the code at master `c3d9b99` (20
 - **Planner** ([`ai/rule_planner.py`](../../../ai/rule_planner.py)): keyword scoring for zone type, room count, size,
   verticality, locks, theme (Purpose), race, tint, Districts, winding and hall-length words. "hill" with a dungeon word or a
   race makes a would-be dungeon an outdoor dungeon ([step 104](slices/S-104-hill-words/tasks.md)); landscape words (hilly,
-  plain, marsh, tundra and kin) plan a wilderness when no zone-type word is named ([step 115](slices/S-115-landscape-words/tasks.md)).
+  plain, marsh, tundra and kin) plan a wilderness when no zone-type word is named ([step 115](slices/S-115-landscape-words/tasks.md)). A dungeon
+  word beside a wilderness or landscape word plans an outdoor dungeon, and layout words (maze, linear, hub, loop and kin,
+  classic or graph layout) choose the layout ([step 123](slices/S-123-prompt-words/tasks.md)).
   [`ai/llm_planner.py`](../../../ai/llm_planner.py) asks a model for the same `ZonePlan` JSON (`ZONE_PLAN_JSON_SCHEMA`) and
   falls back to the rules without a key.
 - **ZonePlan** ([`ai/schema.py`](../../../ai/schema.py)): the contract. `validate` normalises aliases and legacy keys

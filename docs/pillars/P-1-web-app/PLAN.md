@@ -70,7 +70,7 @@ under another pillar that also served this one.
 | 98 | [`S-98-page-tidy`](slices/S-98-page-tidy/tasks.md) | in flight | — | Outdoor loop words; one list, plain names (P-1-21, P-1-36, P-1-37, P-1-38) |
 | 104 | [`S-104-hill-words`](slices/S-104-hill-words/tasks.md) | done 2026-12-02 | 2 | Hill words (P-1-39) |
 | 115 | [`S-115-landscape-words`](slices/S-115-landscape-words/tasks.md) | done 2026-12-02 | 2 | Landscape words (P-1-40) |
-| 123 | [`S-123-prompt-words`](slices/S-123-prompt-words/tasks.md) | in flight | — | Outdoor dungeon words; layout words (P-1-9, P-1-41) |
+| 123 | [`S-123-prompt-words`](slices/S-123-prompt-words/tasks.md) | done 2026-12-02 | 3 | Outdoor dungeon words; layout words (P-1-9, P-1-41) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

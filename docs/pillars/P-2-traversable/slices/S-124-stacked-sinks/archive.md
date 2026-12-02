@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stacked floors fold back off the Level band's edge and stair rooms keep their sink (graph builds 92 to 181 of 280 kept; classic unchanged); 8 room recordings recaptured | `e3e1898a`, `a352690a` |
+| 2 | P-2-4's three gate residuals pass on master, each pinned by a test | `981f9568` |
 
 ## Decisions
 

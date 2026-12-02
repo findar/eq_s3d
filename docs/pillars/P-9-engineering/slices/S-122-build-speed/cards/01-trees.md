@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 113's archive has the profile.
 
 ## Result
-✔ b4c96a6a · 41/41 identical; _band_pairs 244→125 ms, _inside_solids 287→170 ms (+52 ms shared heights), place_trees 259→223 ms · quick ✔ 4076 passed; gate and full: lead batch
+✔ b4c96a6a · 41/41 identical; _band_pairs 244→125 ms, _inside_solids 287→170 ms (+52 ms shared heights), place_trees 259→223 ms · quick ✔ 4076 passed; gate and full: lead batch; full ✔ 5806 passed (lead batch `352436d0`)

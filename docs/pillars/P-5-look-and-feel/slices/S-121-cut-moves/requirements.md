@@ -1,6 +1,6 @@
 # Requirements — S-121 Cut moves (roadmap step 121)
 
-> **STATUS: roadmap step 121, ready.** Drafted 2026-11-30 at master `29e7398a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 121, done 2026-12-02.** Drafted 2026-11-30 at master `29e7398a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

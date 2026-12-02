@@ -70,8 +70,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 108 | [`S-108-record-bearing`](slices/S-108-record-bearing/tasks.md) | done 2026-12-02 | 2 | Record bearing (P-2-26) |
 | 116 | [`S-116-elevation-bias`](slices/S-116-elevation-bias/tasks.md) | done 2026-12-02 | 4 | Keep the bias; a three-layer stair (P-2-12, P-2-33) |
 | 117 | [`S-117-stair-shapes`](slices/S-117-stair-shapes/tasks.md) | in flight | — | Real flights; waterfall column; smooth ceilings (P-2-34, P-2-35, P-2-36) |
-| 118 | [`S-118-stair-towers`](slices/S-118-stair-towers/tasks.md) | in flight | — | Stair towers (P-2-38, P-2-40, P-2-41) |
-| 124 | [`S-124-stacked-sinks`](slices/S-124-stacked-sinks/tasks.md) | in flight | — | Stacked sinks; gate residuals (P-2-4, P-2-37) |
+| 118 | [`S-118-stair-towers`](slices/S-118-stair-towers/tasks.md) | done 2026-12-02 | 4 | Stair towers (P-2-38, P-2-40, P-2-41) |
+| 124 | [`S-124-stacked-sinks`](slices/S-124-stacked-sinks/tasks.md) | done 2026-12-02 | 3 | Stacked sinks; gate residuals (P-2-4, P-2-37) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

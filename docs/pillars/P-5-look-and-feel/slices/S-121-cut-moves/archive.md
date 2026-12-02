@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A stacked Prop moves with its base and a Group moves whole when one cuts floor, before either drops; 160 dense builds unchanged | `101de7e8` |
+| 2 | A reroll judges a moving Prop on the room's own floor where the room-only check proves it (1030 real cuts, 0 wrong); the pinned throne reroll 0.74 to 0.65 s | `a1f27079` |
 
 ## Decisions
 

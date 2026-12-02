@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A dungeon word beside a wilderness or landscape word plans an outdoor dungeon ("a crypt in the jungle", "a crypt in a forest"); 8 corpus plans changed, 3 of them prompts | `e5f1f340`, `9b82e1b4` |
+| 2 | Layout words' kin (loop, circuit, hub, spokes, dead ends, one way through; classic or graph layout) choose the layout; 13 corpus plans changed, none a user prompt | `827b4ccc` |
 
 ## Decisions
 

@@ -23,7 +23,7 @@
 
 ## Follow-ups
 
-- 222 of 2356 intrusion pairs still have no breach (task 1 sweep): 162 never had a candidate within the breach bound,
+- 265 of 2356 intrusion pairs have no breach on master (222 with task 1's reverted rule; the split below is the branch's): 162 never had a candidate within the breach bound,
   grade and room clearance (mostly the bound; race-less intruders are never seated, `_seat_intruders` runs only in a
   raced zone), and 60 lost theirs to a clash with a tree edge or with their own Threshold.
 - A seat can count a host-intruder pair on a sliver of shared wall that `label_rooms` then reshapes away (prompt seed

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 116's archive has the measure.
 
 ## Result
-✔ a352690a · quick ✔ 4077 passed; gate and full: lead batch
+✔ a352690a · quick ✔ 4077 passed; gate and full: lead batch; full ✔ 5806 passed (lead batch `352436d0`)

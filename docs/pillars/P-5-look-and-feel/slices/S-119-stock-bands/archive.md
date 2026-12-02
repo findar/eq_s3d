@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Finding 1's bands re-derived with step 110's survey (dungeon per room 3.60-7.04, city 4.32-12.78); the city's light and furniture weights lowered so its sweep sits inside (light .45 to .41); the catalogue's observed fields re-read (under 761 models, types 465, mount 79), `near` ties by name | `1d5e2b5d`, `6f266871` |
 
 ## Decisions
 

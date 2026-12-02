@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 110's archive has the corrected survey's stock numbers.
 
 ## Result
-✔ 1d5e2b5d · test_decor_bands + test_decor_rules 263 passed; quick ✔ 4076 passed; gate and full: lead batch
+✔ 1d5e2b5d · test_decor_bands + test_decor_rules 263 passed; quick ✔ 4076 passed; gate and full: lead batch; full ✔ 5806 passed (lead batch `352436d0`)

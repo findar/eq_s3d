@@ -77,7 +77,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 95 | [`S-95-steady-tests`](slices/S-95-steady-tests/tasks.md) | done 2026-12-01 | 3 | Load-free timing; thorough failures (P-9-34, P-9-35, P-2-8) |
 | 96 | [`S-96-cheaper-trees`](slices/S-96-cheaper-trees/tasks.md) | done 2026-12-02 | 5 | Cheaper trees (P-9-35) |
 | 113 | [`S-113-draw-speed`](slices/S-113-draw-speed/tasks.md) | done 2026-12-02 | 3 | Trees; rough rooms (P-9-31, P-9-36) |
-| 122 | [`S-122-build-speed`](slices/S-122-build-speed/tasks.md) | in flight | — | Trees; rough 30 rooms (P-9-9, P-9-37) |
+| 122 | [`S-122-build-speed`](slices/S-122-build-speed/tasks.md) | done 2026-12-02 | 3 | Trees; rough 30 rooms (P-9-9, P-9-37) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

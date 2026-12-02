@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 25 | 0 | 4 | 2 | 31 | 13 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 15 | 0 | 3 | 1 | 19 | 24 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 15 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 15 | 0 | 3 | 1 | 19 | 28 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 27 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 46 | 0 | 4 | 5 | 55 | 32 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 18 | 0 | 0 | 1 | 19 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 32 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 41 | 1 | 2 | 6 | 50 | 32 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 8 | 0 | 2 | 0 | 10 | 28 |
-| **All** | **167** | **1** | **16** | **24** | **208** | **141** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 8 | 0 | 2 | 0 | 10 | 30 |
+| **All** | **165** | **1** | **16** | **24** | **206** | **154** |
 
 ## Waiting on the user
 
@@ -131,7 +131,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-6](docs/pillars/P-1-web-app/OPEN.md#p-1-6) | Control values set by script don't reach the page's state | open | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-1-7](docs/pillars/P-1-web-app/OPEN.md#p-1-7) | WASD while the Hall length slider has focus: unchecked | open | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-1-8](docs/pillars/P-1-web-app/OPEN.md#p-1-8) | CLI has no theme, race, tint, winding or hall-length flags | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md); found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
-| [P-1-9](docs/pillars/P-1-web-app/OPEN.md#p-1-9) | Prompt words don't choose a layout or rule set | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-10](docs/pillars/P-1-web-app/OPEN.md#p-1-10) | A race with no theme builds fortress rooms | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13) | `.js` served as `text/plain` via port 8000 on this machine | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
@@ -155,13 +154,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-36](docs/pillars/P-1-web-app/OPEN.md#p-1-36) | Stale "only an edit sets it" comments | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-37](docs/pillars/P-1-web-app/OPEN.md#p-1-37) | The topology zone-type list has a third copy | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38) | Outdoor loop words pick the rule set | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
-| [P-1-41](docs/pillars/P-1-web-app/OPEN.md#p-1-41) | Landscape words beside dungeon words plan inconsistently | open | [step 115 archive](docs/pillars/P-1-web-app/slices/S-115-landscape-words/archive.md#follow-ups) |
+| [P-1-42](docs/pillars/P-1-web-app/OPEN.md#p-1-42) | A city word beside a wilderness word plans a wilderness | open | [step 123 archive](docs/pillars/P-1-web-app/slices/S-123-prompt-words/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-2-4](docs/pillars/P-2-traversable/OPEN.md#p-2-4) | Three gate residuals (footprint cuts, seeds named) | open | steps [23](docs/pillars/P-5-look-and-feel/slices/S-23-winding-tunnels/archive.md) and [26](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) archives |
 | [P-5-38](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-38) | Decor cuts into a room floor (cave classic dramatic 21 s1866540615; moved from P-2-5: decor generation, not cave generation) | parked | steps [30](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) and [31](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) archives |
 | [P-2-9](docs/pillars/P-2-traversable/OPEN.md#p-2-9) | Check the plan before the mesh | parked | [step 30 archive](docs/pillars/P-7-engaging/slices/S-30-hall-length/archive.md) |
 | [P-2-10](docs/pillars/P-2-traversable/OPEN.md#p-2-10) | Intersecting corridors on the elevated path (seed 105770060) | parked | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) |
@@ -179,11 +177,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-34](docs/pillars/P-2-traversable/OPEN.md#p-2-34) | A water column should be a waterfall pillar, not a flooded room | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
 | [P-2-35](docs/pillars/P-2-traversable/OPEN.md#p-2-35) | Stair landings don't follow real-world flight lengths | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
 | [P-2-36](docs/pillars/P-2-traversable/OPEN.md#p-2-36) | A spiral stair's ceiling is stepped like its floor | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
-| [P-2-37](docs/pillars/P-2-traversable/OPEN.md#p-2-37) | Stacked builds keep fewer sinks | open | [step 116 archive](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/archive.md#follow-ups) |
-| [P-2-38](docs/pillars/P-2-traversable/OPEN.md#p-2-38) | A long stair turns only once | open | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |
 | [P-2-39](docs/pillars/P-2-traversable/OPEN.md#p-2-39) | Spirals are rarer | open | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |
-| [P-2-40](docs/pillars/P-2-traversable/OPEN.md#p-2-40) | A cave stair is dropped for its deeper stairwell; the winding test passes by chance | open | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |
 | [P-2-41](docs/pillars/P-2-traversable/OPEN.md#p-2-41) | Risers 1.7 u, not stock's 2 u | open | [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups) |
+| [P-2-42](docs/pillars/P-2-traversable/OPEN.md#p-2-42) | Mid-size climbs still run flights in a line | open | [step 118 archive](docs/pillars/P-2-traversable/slices/S-118-stair-towers/archive.md#follow-ups) |
+| [P-2-43](docs/pillars/P-2-traversable/OPEN.md#p-2-43) | A stair walked down has a riser less headroom | open | [step 118 archive](docs/pillars/P-2-traversable/slices/S-118-stair-towers/archive.md#follow-ups) |
+| [P-2-44](docs/pillars/P-2-traversable/OPEN.md#p-2-44) | Water columns need a level water feed, such as a river | open | [step 118 archive](docs/pillars/P-2-traversable/slices/S-118-stair-towers/archive.md#follow-ups) |
+| [P-2-45](docs/pillars/P-2-traversable/OPEN.md#p-2-45) | A stair room with a Level partner drops its sink | open | [step 124 archive](docs/pillars/P-2-traversable/slices/S-124-stacked-sinks/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -272,11 +271,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-64](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-64) | A reroll right after a show still waits | open | [step 109 archive](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/archive.md#follow-ups) |
 | [P-5-65](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-65) | Only floor Props move off a cut | open | [step 109 archive](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/archive.md#follow-ups) |
 | [P-5-66](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-66) | The decor survey loses a Prop by a cut floor | open | [step 106 archive](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/archive.md#follow-ups) |
-| [P-5-67](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-67) | Decor bands need re-deriving from the corrected survey | open | [step 110 archive](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/archive.md#follow-ups) |
-| [P-5-68](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-68) | Catalogue observed fields read under the old lid | open | [step 110 archive](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/archive.md#follow-ups) |
-| [P-5-69](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-69) | A cutting reroll still waits for the whole floor | open | [step 112 archive](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md#follow-ups) |
-| [P-5-70](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-70) | Stacked and Group Props still drop on a cut | open | [step 112 archive](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md#follow-ups) |
-| [P-5-71](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-71) | The room-only cut check has few real cuts behind it | open | [step 112 archive](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md#follow-ups) |
+| [P-5-72](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-72) | The auto-tagger's proposed suits read the old zone types | open | [step 119 archive](docs/pillars/P-5-look-and-feel/slices/S-119-stock-bands/archive.md#follow-ups) |
+| [P-5-73](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-73) | The Group move is checked on a forced cut only | open | [step 121 archive](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -356,6 +352,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-70](docs/pillars/P-7-engaging/OPEN.md#p-7-70) | A Threshold return shows only as a Threshold | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
+| [P-7-72](docs/pillars/P-7-engaging/OPEN.md#p-7-72) | Intrusion pairs with no breach | open | [step 120 archive](docs/pillars/P-7-engaging/slices/S-120-breach-marks/archive.md#follow-ups) |
+| [P-7-73](docs/pillars/P-7-engaging/OPEN.md#p-7-73) | The breach bound reads the Threshold and its own breaches | open | [step 120 archive](docs/pillars/P-7-engaging/slices/S-120-breach-marks/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -373,22 +371,35 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-2](docs/pillars/P-9-engineering/OPEN.md#p-9-2) | No failure dashboard | open | gap 2026-11-27 |
 | [P-9-4](docs/pillars/P-9-engineering/OPEN.md#p-9-4) | Build time outside the gate | open | [step 28 archive](docs/pillars/P-9-engineering/slices/S-28-test-speed/archive.md) |
 | [P-9-7](docs/pillars/P-9-engineering/OPEN.md#p-9-7) | Cave draw time outside [`embed.py`](generators/topology/embed.py) | open | steps [27](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) and [29](docs/pillars/P-5-look-and-feel/slices/S-29-cave-clumps/archive.md) archives |
-| [P-9-9](docs/pillars/P-9-engineering/OPEN.md#p-9-9) | Rough 30-room builds ~32 s: re-measure | open | [step 8 archive](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) |
 | [P-9-10](docs/pillars/P-9-engineering/OPEN.md#p-9-10) | A parallel run that once hung | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-11](docs/pillars/P-9-engineering/OPEN.md#p-9-11) | Shared Python env drifts from the pins | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-12](docs/pillars/P-9-engineering/OPEN.md#p-9-12) | PFS footer timestamp | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-13](docs/pillars/P-9-engineering/OPEN.md#p-9-13) | Inspector has no side-elevation view | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
-| [P-9-37](docs/pillars/P-9-engineering/OPEN.md#p-9-37) | Dense trees still add about 1.5 s | open | [step 113 archive](docs/pillars/P-9-engineering/slices/S-113-draw-speed/archive.md#follow-ups) |
+| [P-9-38](docs/pillars/P-9-engineering/OPEN.md#p-9-38) | What dense trees still add | open | [step 122 archive](docs/pillars/P-9-engineering/slices/S-122-build-speed/archive.md#follow-ups) |
+| [P-9-39](docs/pillars/P-9-engineering/OPEN.md#p-9-39) | The rough gate's corridor continuity is its slowest step | open | [step 122 archive](docs/pillars/P-9-engineering/slices/S-122-build-speed/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-133 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+146 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-40](docs/pillars/P-2-traversable/OPEN.md#p-2-40): A cave stair is dropped for its deeper stairwell; the winding test passes by chance | `3747dcfc` ([step 118](docs/pillars/P-2-traversable/slices/S-118-stair-towers/tasks.md) task 1: cave seed 2's stair kept; the wind-share check dropped in `9ebd3f30`; filed from the [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups)) | P-2 |
+| [P-2-38](docs/pillars/P-2-traversable/OPEN.md#p-2-38): A long stair turns only once | `3747dcfc` ([step 118](docs/pillars/P-2-traversable/slices/S-118-stair-towers/tasks.md) task 1: stair towers; filed from the [step 117 archive](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/archive.md#follow-ups)) | P-2 |
+| [P-2-4](docs/pillars/P-2-traversable/OPEN.md#p-2-4): Three gate residuals (footprint cuts, seeds named) | `981f9568` ([step 124](docs/pillars/P-2-traversable/slices/S-124-stacked-sinks/tasks.md) task 2: residuals pinned; filed from the steps [23](docs/pillars/P-5-look-and-feel/slices/S-23-winding-tunnels/archive.md), [26](docs/pillars/P-5-look-and-feel/slices/S-26-winding-control/archive.md) archives) | P-2 |
+| [P-2-37](docs/pillars/P-2-traversable/OPEN.md#p-2-37): Stacked builds keep fewer sinks | `e3e1898a` ([step 124](docs/pillars/P-2-traversable/slices/S-124-stacked-sinks/tasks.md) task 1: floors fold off the band edge; filed from the [step 116 archive](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/archive.md#follow-ups)) | P-2 |
+| [P-1-9](docs/pillars/P-1-web-app/OPEN.md#p-1-9): Prompt words don't choose a layout or rule set | `827b4ccc` ([step 123](docs/pillars/P-1-web-app/slices/S-123-prompt-words/tasks.md) task 2: layout words; filed from the [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) ([ZG-Req-22](docs/umbrella/requirements.md#requirement-22-topology-control))) | P-1 |
+| [P-1-41](docs/pillars/P-1-web-app/OPEN.md#p-1-41): Landscape words beside dungeon words plan inconsistently | `e5f1f340` ([step 123](docs/pillars/P-1-web-app/slices/S-123-prompt-words/tasks.md) task 1: outdoor dungeon words; filed from the [step 115 archive](docs/pillars/P-1-web-app/slices/S-115-landscape-words/archive.md#follow-ups)) | P-1 |
+| [P-9-9](docs/pillars/P-9-engineering/OPEN.md#p-9-9): Rough 30-room builds ~32 s: re-measure | `2a27eadb` ([step 122](docs/pillars/P-9-engineering/slices/S-122-build-speed/tasks.md) task 2: the seam test halved; filed from the [step 8 archive](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md)) | P-9 |
+| [P-9-37](docs/pillars/P-9-engineering/OPEN.md#p-9-37): Dense trees still add about 1.5 s | `b4c96a6a` ([step 122](docs/pillars/P-9-engineering/slices/S-122-build-speed/tasks.md) task 1: cheaper trees; filed from the [step 113 archive](docs/pillars/P-9-engineering/slices/S-113-draw-speed/archive.md#follow-ups)) | P-9 |
+| [P-5-71](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-71): The room-only cut check has few real cuts behind it | `a1f27079` ([step 121](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/tasks.md) task 2: 1030 real cuts, 0 wrong; filed from the [step 112 archive](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md#follow-ups)) | P-5 |
+| [P-5-69](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-69): A cutting reroll still waits for the whole floor | `a1f27079` ([step 121](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/tasks.md) task 2: local moves; filed from the [step 112 archive](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md#follow-ups)) | P-5 |
+| [P-5-70](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-70): Stacked and Group Props still drop on a cut | `101de7e8` ([step 121](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/tasks.md) task 1: stacked and Group moves; filed from the [step 112 archive](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md#follow-ups)) | P-5 |
+| [P-5-68](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-68): Catalogue observed fields read under the old lid | `6f266871` ([step 119](docs/pillars/P-5-look-and-feel/slices/S-119-stock-bands/tasks.md) task 1: catalogue fields re-read; filed from the [step 110 archive](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/archive.md#follow-ups)) | P-5 |
+| [P-5-67](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-67): Decor bands need re-deriving from the corrected survey | `1d5e2b5d` ([step 119](docs/pillars/P-5-look-and-feel/slices/S-119-stock-bands/tasks.md) task 1: bands re-derived; filed from the [step 110 archive](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/archive.md#follow-ups)) | P-5 |
 | [P-2-33](docs/pillars/P-2-traversable/OPEN.md#p-2-33): A three-layer stair seen only in a unit test | `3a401299` ([step 116](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md) task 2: a real three-layer stair; filed from the [step 102 archive](docs/pillars/P-2-traversable/slices/S-102-stair-labels/archive.md#follow-ups)) | P-2 |
 | [P-2-12](docs/pillars/P-2-traversable/OPEN.md#p-2-12): Elevation on drops the semantic sink/raise | `bbc1c728` ([step 116](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md) task 1: the bias kept; filed from the [ROADMAP "Known issues"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#known-issues--smaller-fixes)) | P-2 |
 | [P-1-40](docs/pillars/P-1-web-app/OPEN.md#p-1-40): "a hilly plain" plans a dungeon | `156d1d17` ([step 115](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md) task 1: landscape words; filed from the [step 104 archive](docs/pillars/P-1-web-app/slices/S-104-hill-words/archive.md#follow-ups)) | P-1 |

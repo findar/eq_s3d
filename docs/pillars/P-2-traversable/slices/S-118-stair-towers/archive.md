@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A long climb folds into a stair tower, its flights stacked and turning at each landing: stairwell median 160 to 54 u, 91 % of risers at 2 u, cave seed 2's stair kept; 240 of 240 stair-sweep builds pass the gate; the outdoor move aligns either way and a step back (seed 481985981 2 layouts); a split never leads back on itself | `3747dcfc`, `de074968`, `de7c88a3`, `a6924538` |
+| 2 | Acceptance section for stair towers | `a8f0ced7` |
+| 3 | The user: "stair towers look great" | `bc1d1975` |
 
 ## Decisions
 

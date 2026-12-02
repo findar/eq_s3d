@@ -79,7 +79,8 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   → theme → race → request ([`rules/decor/themes.toml`](../../../rules/decor/themes.toml)); a clash is refused unless the entry says `mode = "add"` or `"replace"`.
 - **Placement** ([`generators/decor/placement.py`](../../../generators/decor/placement.py)) reads each room through a RoomContext ([`generators/room_context.py`](../../../generators/room_context.py);
   rooms, corridors except stairs and Bridges, Sites), the same way the gate does, inside stock
-  bands of Props per room and Category shares. Its own `decor_seed`, and per-room seeds.
+  bands of Props per room and Category shares (read with step 110's survey since [step 119](slices/S-119-stock-bands/tasks.md)).
+  Its own `decor_seed`, and per-room seeds.
 - **Pack**: used models are copied unchanged into the `.eqg` with one ZON object each and a ZON
   light at each light Prop's flame. Needs `EQ_PATH`; without it Decor falls back to none with a
   warning.
@@ -89,7 +90,9 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   ([steps 59](slices/S-59-room-view/tasks.md) and [65](slices/S-65-reroll-speed/tasks.md)). Opening the view draws the room, then warms that
   floor in the background, so a later reroll finds it ready ([steps 69](slices/S-69-first-reroll/tasks.md) and [87](slices/S-87-spec-readers-warm/tasks.md)).
   The server loads the view's models and warms the newest build's floor at start, so a first open takes about 0.14 s
-  ([step 92](slices/S-92-room-view-speed/tasks.md)).
+  ([step 92](slices/S-92-room-view-speed/tasks.md)). A Prop that cuts floor moves before it drops, a stacked Prop with its base and
+  a Group whole; a reroll judges a moving Prop on the room's own floor where that check proves it
+  ([step 121](slices/S-121-cut-moves/tasks.md)).
 
 ## Wilderness and trees
 

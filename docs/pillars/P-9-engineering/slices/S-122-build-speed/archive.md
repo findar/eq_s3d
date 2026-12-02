@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Trees: `_band_pairs` 244 to 125 ms, `_inside_solids` 287 to 170 ms, `place_trees` 259 to 223 ms; 41/41 identical | `b4c96a6a` |
+| 2 | The rough gate's seam test 3.96 to 2.03 s (seeds 1-5), profiled gate 29.5 to 23.2 s; 40/40 reports identical | `2a27eadb` |
 
 ## Decisions
 
