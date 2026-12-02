@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Shallow under a scarp
+- [x] 1. Shallow under a scarp
   - Card: [cards/01-scarp.md](cards/01-scarp.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (the scarp layout fit only), its tests
