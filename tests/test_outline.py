@@ -235,6 +235,31 @@ def test_a_wandering_wall_stays_out_of_every_throat():
                     assert not _segment_enters(a, b, t, inset=0.5), (seed, a, b, t)
 
 
+def test_a_pinhole_never_pulls_a_throat_corner_in():
+    """Step 91: a cave+sunken_ruin pair zone (graph, moderate, 24 rooms, seed 11) welded away a
+    sliver at a Throat's corner; the pinhole it left collapsed onto its first vertex, 0.58 u
+    inside the Throat, and pulled the corner's wall in after it: "room_2: wall across throat".
+    The check is the gate's own, off the plan's Outlines."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from analyzer.traverse import THROAT_CLEAR, _segment_hits_rect
+    from generators.outline import _wall_edges
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 24, "verticality": "moderate",
+                                   "layout": "graph", "decor": "none", "districts": True,
+                                   "district_plan": ["cave", "sunken_ruin"]}, [])
+    plan.name = "t"
+    spec = plan_to_spec(plan, seed=11, warnings=[])
+    for room in spec.rooms:
+        o = room.outline
+        if o is None:
+            continue
+        for t in o.throats:
+            shrunk = (t[0] + THROAT_CLEAR, t[1] + THROAT_CLEAR, t[2] - THROAT_CLEAR, t[3] - THROAT_CLEAR)
+            for a, b in _wall_edges(o.cells):
+                p, q = np.array(o.verts[a], float), np.array(o.verts[b], float)
+                assert not _segment_hits_rect(p, q, shrunk), (room.id, t, o.verts[a], o.verts[b])
+
+
 # ---------------------------------------------------------------------------
 # Slivers (zone-generator-cave task 6): two gate failures in the cave sweep
 # ---------------------------------------------------------------------------
