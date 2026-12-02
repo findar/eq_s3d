@@ -58,8 +58,10 @@ STEP10 = {
     # (the wide, flaring Mouth), and by step 35 task 11 (Group starts, lean-to plank posts, the Group order uniform, whole Groups), and by step 35 task 13
     # (the layout toward the approach, the shortest Tunnel), and by step 36 task 4 (the ruin
     # wall's fallen block against its low end), and by step 42 task 2 (the zone grows to keep
-    # the entrance gap: the same dungeon, moved).
-    ("od", 1001, "dense"): "3b760d41fbac1da3cf0aaa87b3bdfa4f23638f91cf8b11a44e8dd4e01e56e020",
+    # the entrance gap: the same dungeon, moved), and by step 94 task 2 (the approach band is
+    # every Apron the planner can make: its points move; with step 86's band it builds the old
+    # bytes, and the same camp on site0 and hut on site1 stand).
+    ("od", 1001, "dense"): "f07c3432e82399702ef31f66c92e02d843914b3615dd31fbd39f9639a93126c9",
 }
 
 
