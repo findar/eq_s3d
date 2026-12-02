@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. City words
+- [x] 1. City words
   - Card: [cards/01-city.md](cards/01-city.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/rule_planner.py (zone-type scoring only), its tests
