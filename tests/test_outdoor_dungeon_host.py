@@ -153,6 +153,43 @@ def test_stairwells_dont_hold_the_move_back(monkeypatch, verticality, rooms, the
     assert len(calls) <= most
 
 
+def test_no_tunnel_crosses_a_stairwell():
+    """Step 94 task 1 (P-7-57): ``_plan_entrance_at`` held the Tunnel off rooms and corridor
+    legs, not a Switchback's stairwell, which stands beside its carry leg off the leg's
+    footprint. Over step 68's 600 outdoor graph Draws three Tunnels ran through one in plan,
+    this Draw's through corr_6's; the stairwells are blockers now, as every other clash
+    check reads them (the Slab rule for a stacked dungeon as for a room)."""
+    from generators.geometry import stair_layout
+
+    plan = ZonePlan.from_controls({"zone_type": "outdoor_dungeon", "room_count": 13,
+                                   "verticality": "dramatic", "layout": "graph",
+                                   "dungeon_theme": "war_city"}, [])
+    plan.name = "sweep"
+    spec = plan_to_spec(plan, seed=817127984, warnings=[])
+    world = od.area_world(spec)
+    socket = next(s for s in world.sockets if s.kind == "hillside")
+    grid = od.socket_grid(socket, world.terrain)
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    g = od.mouth_geometry(grid, e)
+    c0, c1 = grid.coord(1 - e.axis, e.cross), grid.coord(1 - e.axis, e.cross + 1)
+    strips = [od._strip_rect(e.axis, e.wall, g.portal, c0, c1)]
+    if e.mouth is not None:
+        strips.append(od._strip_rect(e.axis, g.throat, g.portal, *e.mouth))
+    low = min(e.room_floor, e.floor)
+    stacked = bool((spec.layout or {}).get("levels"))
+    rooms = {r.id: r for r in spec.rooms}
+    wells = 0
+    for c in spec.corridors:
+        lay = stair_layout(c, rooms)
+        if lay is None or lay.stairwell is None:
+            continue
+        wells += 1
+        top = max(c.from_z, c.to_z) + c.height
+        assert not (any(od._overlaps(s, tuple(lay.stairwell)) for s in strips)
+                    and (not stacked or top + od.SLAB > low + 1e-6)), c.id
+    assert wells
+
+
 def test_draws_missed_early_lay_out_as_before(monkeypatch):
     """Step 37 task 1: an Envelope draw whose rooms miss the Envelope is rejected before
     its corridors (``LayoutGenerator._rooms_fit_envelope``), and the engine keeps the

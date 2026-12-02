@@ -1974,6 +1974,14 @@ def _plan_entrance_at(socket: Socket, grid: _Grid, dungeon: ZoneSpec, rock_cover
                 for r in dungeon.rooms]
     blockers += [(None, rect, max(c.from_z, c.to_z) + c.height) for c in dungeon.corridors
                  for rect in route_footprint(corridor_route(c, rooms), c.width / 2)]
+    # A Switchback's (or spiral's) stairwell too (step 94 task 1, P-7-57): its flights and
+    # landings stand beside the carry leg, off the route's footprint, open from the lower
+    # floor to a corridor height over the upper one, as every other clash check reads it.
+    from generators.geometry import stair_layout
+    for c in dungeon.corridors:
+        lay = stair_layout(c, rooms)
+        if lay is not None and lay.stairwell is not None:
+            blockers.append((None, tuple(lay.stairwell), max(c.from_z, c.to_z) + c.height))
     # The Tunnel is one of the dungeon's corridors: its race's height, and (with a
     # Mouth to flare to) its width, at most the cell it runs down.
     cw, h = semantics.corridor_size(dungeon.dungeon_race)
