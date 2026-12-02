@@ -421,17 +421,24 @@ class StairMark:
     """One stair's map point: its shape (``builder.stair_shape``) at its
     stairwell's centre (a Switchback, spiral or water column), else its carry
     leg's middle (a straight stair), else the corridor's; at the height
-    halfway up it."""
+    halfway up it (``z``). ``z_lo`` / ``z_hi`` are its foot and head heights
+    (the layers it crosses, step 102); ``flights`` / ``landings`` are
+    ``stair_shape``'s."""
     corridor: str
     shape: str
     x: float
     y: float
     z: float
+    z_lo: float = 0.0
+    z_hi: float = 0.0
+    flights: int = 0
+    landings: int = 0
 
 
 def stair_marks(spec: "ZoneSpec") -> list[StairMark]:
-    """Every stair of ``spec`` in corridor order, placed where the layered
-    map's Stairs layer labels it (``mapview._stair_labels``)."""
+    """Every stair of ``spec`` in corridor order: the one stair finder both
+    maps use (the layered map's Stairs layer, ``mapview._stair_labels``, and
+    the client map, ``build_map_file``)."""
     from generators.builder import stair_shape
     from generators.geometry import stair_layout
 
@@ -441,7 +448,7 @@ def stair_marks(spec: "ZoneSpec") -> list[StairMark]:
         shape = stair_shape(c, rooms)
         if shape is None:
             continue
-        name = shape[0]
+        name, _risers, flights, landings = shape
         lay = stair_layout(c, rooms) if c.steps < 0 else None
         if lay is not None and lay.stairwell is not None and name != "straight":
             x0, y0, x1, y1 = lay.stairwell
@@ -450,7 +457,23 @@ def stair_marks(spec: "ZoneSpec") -> list[StairMark]:
             x, y = (lay.start[0] + lay.end[0]) / 2, (lay.start[1] + lay.end[1]) / 2
         else:
             x, y = (c.from_x + c.to_x) / 2, (c.from_y + c.to_y) / 2
-        out.append(StairMark(c.id, name, float(x), float(y), (c.from_z + c.to_z) / 2))
+        lo, hi = sorted((float(c.from_z), float(c.to_z)))
+        out.append(StairMark(c.id, name, float(x), float(y), (c.from_z + c.to_z) / 2,
+                             lo, hi, int(flights), int(landings)))
+    return out
+
+
+def stair_layers(mark: StairMark, bands) -> list[tuple[int, float]]:
+    """``(band index, label height)`` for every depth band ``mark``'s run
+    crosses (step 102, S-102-Req-1), in band order: a band crosses when some
+    height in ``[z_lo, z_hi]`` is in it (``DepthBand.contains``). The height
+    is the middle of the run's part in that band, so a stair inside one band
+    keeps its mid height. Empty when no band holds any of it."""
+    out = []
+    for b in bands:
+        if b.z_lo <= mark.z_hi and mark.z_lo < b.z_hi:
+            lo, hi = max(mark.z_lo, b.z_lo), min(mark.z_hi, b.z_hi)
+            out.append((b.index, (lo + hi) / 2))
     return out
 
 
@@ -474,9 +497,10 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
     closed loop of ``L`` lines in ``PROP_COLOUR``, in the band holding it.
 
     Every stair (step 90) gets a label naming its shape (``STAIR_TEXT``) in
-    ``STAIR_COLOUR``, size ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point
-    lifted ``LABEL_LIFT``, in the band holding its mid height (else the
-    Main_Band)."""
+    ``STAIR_COLOUR``, size ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point,
+    in every band its run crosses (step 102, ``stair_layers``), each lifted
+    ``LABEL_LIFT`` over the middle of the run's part in that band (else one
+    label at its mid height in the Main_Band)."""
     bands = sorted(outline.bands, key=lambda b: b.index)
     layers = {b.index: MapLayer(b.index) for b in bands}
     colour = {b.index: BAND_COLOURS[b.offset] for b in bands}
@@ -500,10 +524,10 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
 
     main = next((b.index for b in bands if b.offset == 0), bands[0].index)
     for st in stair_marks(spec):
-        layer = layers.get(_band_of(bands, st.z), layers[main])
-        x, y, mz = _map_point(st.x, st.y, st.z + LABEL_LIFT)
-        layer.labels.append(MapLabel(x, y, mz, *STAIR_COLOUR, STAIR_LABEL_SIZE,
-                                     STAIR_TEXT[st.shape]))
+        for index, z in stair_layers(st, bands) or [(main, st.z)]:
+            x, y, mz = _map_point(st.x, st.y, z + LABEL_LIFT)
+            layers[index].labels.append(MapLabel(x, y, mz, *STAIR_COLOUR, STAIR_LABEL_SIZE,
+                                                 STAIR_TEXT[st.shape]))
 
     if sites:
         main = next((b.index for b in bands if b.offset == 0), bands[0].index)
