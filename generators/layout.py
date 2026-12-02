@@ -345,6 +345,37 @@ def gate_adjacency(edges: List[Tuple[int, int]],
     return out
 
 
+def corridor_depths(rooms: Sequence[RoomSpec], corridors: Sequence[Any],
+                    entrance: int) -> None:
+    """Every room's ``graph_depth`` set to its corridor hops from room ``entrance`` as the
+    player walks them, breadth first: the corridors joining two rooms (``CorridorSpec`` or a
+    saved dict), a drop one way (``gate_oneway``, from the higher floor down). A room the
+    entrance can't reach keeps depth 0, as pacing gives it."""
+    from collections import deque
+    index = {r.id: i for i, r in enumerate(rooms)}
+
+    def get(c, key):
+        return c.get(key) if isinstance(c, Mapping) else getattr(c, key, None)
+    edges, drops = [], []
+    for c in corridors:
+        a, b = index.get(get(c, "from_room")), index.get(get(c, "to_room"))
+        if a is None or b is None or a == b:
+            continue
+        edges.append((a, b))
+        drops.append(corridor_drop(c))
+    adj = gate_adjacency(edges, gate_oneway(edges, drops, [r.floor_z for r in rooms]))
+    depth = {entrance: 0}
+    todo = deque([entrance])
+    while todo:
+        cur = todo.popleft()
+        for nxt, _k in adj[cur]:
+            if nxt not in depth:
+                depth[nxt] = depth[cur] + 1
+                todo.append(nxt)
+    for i, r in enumerate(rooms):
+        r.graph_depth = depth.get(i, 0)
+
+
 def gate_solvable(edges: List[Tuple[int, int]], entrance: int,
                   locks: Mapping[int, Set[str]], keys: Mapping[int, Set[str]],
                   oneway: Optional[Mapping[int, Tuple[int, int]]] = None) -> bool:
@@ -1600,6 +1631,10 @@ class LayoutGenerator:
         self._drop_links = links
         self.drop_returns: List[dict] = []
         self._build_corridors(spec, rooms, edges)
+        # Pacing counted depth on the graph before the passes above split, dropped, trimmed
+        # and added corridors and chose the drops: the saved depth is the corridors' as built
+        # (step 99: 10 of 30 unedited zones disagreed), so the keys below read it too.
+        corridor_depths(rooms, spec.corridors, entrance)
         if part is not None:
             self._check_link_caps(spec, rooms)
         threshold_ids: List[str] = []
