@@ -21,8 +21,8 @@ trees' never move. In five steps:
    random tries over the whole zone missed the last gaps). Off the hill, the first starts take
    one recipe need each, the biggest first: a uniform quad among the open ones where that
    need fits, while one is (step 60 task 2); given a hill, a start that took the biggest need
-   on the approach from the hill to the Spawn is followed by one more for it, off the approach
-   (step 72 task 2). Each further point a ``within``
+   where an Apron can lie (:func:`approach_band`) is followed by one more for it, off that
+   band (step 72 task 2; the band since step 94 task 2). Each further point a ``within``
    distance from a point of its Group, no nearer than ``within``'s low to any of them. Every
    point's smallest-outer disc keeps ``CLEAR_WIDTH`` from every other's. A further point not
    placed in ``TRIES`` tries ends its Group.
@@ -65,31 +65,123 @@ FREE_CAP = 160.0
 FREE_STEP = 0.25
 #: Points are rounded to this many decimals (u): their text stays short.
 XY_DIGITS = 2
-#: How far the approach's Kept_Clear reaches across its line on the default host (u, step 72
-#: task 2; step 86 task 1): the Apron's capsule for the widest default Mouth (128 u) plus the
-#: Entrance's offset across the hill's centre line, 100 u at most over outdoor-dungeon seeds
-#: 1-39 (seeds 3 and 11; step 72 read 80 u and took 208 u, which their Aprons, 228 u, passed).
-#: The Entrance and Apron are planned after the points, but the approach is axis-aligned and
-#: the Spawn stands at its far end (step 42), so it runs from the hill's centre straight out
-#: toward the Spawn. A bigger host widens it (:func:`approach_clear`).
-APPROACH_CLEAR = 228.0
+@dataclass(frozen=True)
+class ApproachBand:
+    """Where an outdoor dungeon's Apron Kept_Clear can lie (step 94 task 2, S-94-Req-2), in
+    the approach's frame: ``a`` along the approach from the hill footprint's centre toward
+    the Spawn, ``c`` across it. The Entrance and Apron are planned after the points, so the
+    band is every Apron the planner can make on this hill, read off the Apron's own measure
+    (``stages.entrance_keep_clear``: a capsule from the portal out over the rows the Apron
+    digs and one more, its radius the trench's half-span plus ``SITE_CLEAR``):
+
+    * its line lies across the approach where a Tunnel can leave a room: on a room's wall,
+      ``DOOR_MARGIN`` in from its corner, and every room stands on the footprint, so
+      ``c_lo <= c <= c_hi`` (the footprint's own extent across, less that margin and half a
+      cell);
+    * the room's wall it leaves is on the footprint (``reach`` its radius), its Tunnel runs
+      at most the planner's bar past it (``plan_dungeon``: the hill's flank plus two cells;
+      a longer one is taken only when no try plans under it), and the capsule runs at most
+      ``APRON_REACH + 1`` rows past the portal, so ``0 <= a <= sqrt(reach**2 - c**2) +
+      run``. Its portal can stand past the hill's foot (goblin 5 seed 18: 140 u past it),
+      so the hill's own reach doesn't bound it;
+    * its radius is at most ``radius``: the widest Mouth a race whose host this hill can be
+      draws (``MOUTH_WIDTH_RANGE``'s top at its ``mouth_scale``), on the grid as
+      ``mouth_geometry`` puts it.
+
+    The region is convex; a disc keeps off every such Apron when its centre is at least its
+    radius plus ``radius`` from the region (:meth:`distance`)."""
+    cx: float
+    cy: float
+    along_x: bool
+    sign: float
+    c_lo: float
+    c_hi: float
+    reach: float
+    run: float
+    radius: float
+
+    def frame(self, x: float, y: float) -> Tuple[float, float]:
+        """``(a, c)`` of world point ``(x, y)``."""
+        dx, dy = x - self.cx, y - self.cy
+        return ((dx, dy) if self.along_x else (dy, dx))[0] * self.sign, (dy if self.along_x else dx)
+
+    def end(self, c: float) -> float:
+        """How far along the region reaches at ``c`` (within ``c_lo..c_hi``)."""
+        return math.sqrt(max(self.reach * self.reach - c * c, 0.0)) + self.run
+
+    def distance(self, x: float, y: float) -> float:
+        """From world point ``(x, y)`` to the region (0 inside it)."""
+        a, c = self.frame(x, y)
+        if self.c_lo <= c <= self.c_hi and 0.0 <= a <= self.end(c):
+            return 0.0
+        best = math.inf
+        # Its straight sides: the base (a = 0) and the two edges across.
+        for p, q in (((0.0, self.c_lo), (0.0, self.c_hi)),
+                     ((0.0, self.c_lo), (self.end(self.c_lo), self.c_lo)),
+                     ((0.0, self.c_hi), (self.end(self.c_hi), self.c_hi))):
+            best = min(best, _segment_distance(a, c, p, q))
+        # Its far side: the arc of the circle of radius ``reach`` about (run, 0).
+        va, vc = a - self.run, c
+        r = math.hypot(va, vc)
+        if r > 0.0 and va > 0.0 and self.c_lo <= self.reach * vc / r <= self.c_hi:
+            best = min(best, abs(r - self.reach))
+        return best
 
 
-def approach_clear(hill: Sequence[Sequence[float]], along_x: bool) -> float:
-    """How far the approach's Kept_Clear reaches across its line for the host whose footprint
-    is ``hill``, the approach running along x (``along_x``) or y (step 86 task 1, P-7-60):
-    ``APPROACH_CLEAR`` plus what the footprint's half-width across the approach grew over the
-    default host's (``radius + flank / 2``, 400 u). The Entrance lies on a room's wall, and the
-    rooms spread across the hill as far as it is wide, so the Apron's offset from the centre
-    line grows with the host: human 30 seed 8's Apron reached 378 u, giant 30 seed 33's 1068 u.
-    The default host's is ``APPROACH_CLEAR`` exactly."""
+def _segment_distance(a: float, c: float, p: Tuple[float, float], q: Tuple[float, float]) -> float:
+    da, dc = q[0] - p[0], q[1] - p[1]
+    ll = da * da + dc * dc
+    t = 0.0 if ll <= 0.0 else min(max(((a - p[0]) * da + (c - p[1]) * dc) / ll, 0.0), 1.0)
+    return math.hypot(a - p[0] - t * da, c - p[1] - t * dc)
+
+
+def apron_radius(width: float, res: float) -> float:
+    """The Apron Kept_Clear's radius for a Mouth ``width`` wide on a grid of ``res``
+    (``stages.entrance_keep_clear``): the trench's half-span about the Tunnel's line (out to
+    the vertex column at or past the opening's edge, which ``_opening`` may put up to
+    ``MIN_CHEEK`` out; the line runs down a cell's middle) plus ``1.5 * res`` and
+    ``SITE_CLEAR``."""
+    from generators.outdoor_dungeon import MIN_CHEEK, SITE_CLEAR
+
+    edge = float(width) / 2.0 + MIN_CHEEK
+    k = max(0, math.ceil((edge - res / 2.0) / res - 1e-9))
+    return res / 2.0 + k * res + 1.5 * res + SITE_CLEAR
+
+
+def widest_mouth(radius: float) -> float:
+    """The widest Mouth on a host hill of ``radius``: ``MOUTH_WIDTH_RANGE``'s top at the
+    largest ``mouth_scale`` of the races whose host (``outdoor_dungeon.host_for``, at the
+    fewest rooms a plan asks for) is no bigger. The World knows the host, not the race."""
+    from ai.schema import VALID_DUNGEON_RACES
+    from generators.outdoor_dungeon import MOUTH_WIDTH_RANGE, host_for, mouth_scale
+
+    scale = max(mouth_scale(race) for race in [""] + list(VALID_DUNGEON_RACES)
+                if host_for(1, race)[0].radius <= radius + 1e-6)
+    return MOUTH_WIDTH_RANGE[1] * scale
+
+
+def approach_band(hill: Sequence[Sequence[float]], spawn: Tuple[float, float],
+                  res: float) -> ApproachBand:
+    """The :class:`ApproachBand` of the host whose footprint is ``hill`` (its disc out to
+    half relief, ``radius + flank / 2``), the Spawn at ``spawn``, on a grid of ``res``. The
+    approach is axis-aligned and the Spawn stands out along it (step 42): along whichever
+    axis the Spawn lies farther from the footprint's centre."""
+    from generators.outdoor_dungeon import APRON_REACH, DOOR_MARGIN
     from generators.wilderness.matrix import DEFAULT_HOST_HILL
 
-    across = [float(p[1] if along_x else p[0]) for p in hill]
-    half = (max(across) - min(across)) / 2.0
-    base = DEFAULT_HOST_HILL.radius + DEFAULT_HOST_HILL.flank / 2.0
-    grow = half - base
-    return APPROACH_CLEAR + (grow if grow > 1e-6 else 0.0)   # the default's exactly
+    cx = sum(float(p[0]) for p in hill) / len(hill)
+    cy = sum(float(p[1]) for p in hill) / len(hill)
+    sx, sy = spawn
+    along_x = abs(sx - cx) >= abs(sy - cy)
+    sign = 1.0 if ((sx - cx) if along_x else (sy - cy)) >= 0.0 else -1.0
+    across = [float(p[1]) - cy if along_x else float(p[0]) - cx for p in hill]
+    inset = DOOR_MARGIN + res / 2.0
+    reach = max(math.hypot(float(p[0]) - cx, float(p[1]) - cy) for p in hill)
+    flank = DEFAULT_HOST_HILL.flank      # every host's (``matrix.host_hill``)
+    bar = flank + 2.0 * res              # ``plan_dungeon``'s
+    return ApproachBand(cx, cy, along_x, sign, min(across) + inset, max(across) - inset,
+                        reach, bar + (APRON_REACH + 1) * res,
+                        apron_radius(widest_mouth(reach - flank / 2.0), res))
 
 
 @dataclass(frozen=True)
@@ -219,21 +311,14 @@ class _Free:
 
 
 def _off_approach(hill: Sequence[Sequence[float]], spawn: Tuple[float, float],
-                  outer: float):
-    """A test that a disc of radius ``outer`` round ``(x, y)`` keeps :func:`approach_clear`
-    from the approach's line: from the hill footprint's centre straight out, along whichever
-    axis the Spawn lies farther along, as far as the Spawn. Off where the Apron will lie."""
-    cx = sum(float(p[0]) for p in hill) / len(hill)
-    cy = sum(float(p[1]) for p in hill) / len(hill)
-    sx, sy = spawn
-    along_x = abs(sx - cx) >= abs(sy - cy)
-    ex, ey = (sx - cx, 0.0) if along_x else (0.0, sy - cy)
-    ll = ex * ex + ey * ey
-    keep = outer + approach_clear(hill, along_x)
+                  outer: float, res: float):
+    """A test that a disc of radius ``outer`` round ``(x, y)`` keeps off every Apron the
+    planner can make on this hill (:func:`approach_band`)."""
+    band = approach_band(hill, spawn, res)
+    keep = outer + band.radius
 
     def ok(x: float, y: float) -> bool:
-        u = 0.0 if ll <= 0.0 else min(max(((x - cx) * ex + (y - cy) * ey) / ll, 0.0), 1.0)
-        return math.hypot(x - cx - u * ex, y - cy - u * ey) >= keep
+        return band.distance(x, y) >= keep
 
     return ok
 
@@ -342,7 +427,7 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     # in front of the hill, and seed 29's only farmstead point stood there. A World whose
     # first start missed the approach draws as it did.
     biggest = first[0]
-    lane = None if hill is None else _off_approach(hill, spawn_xy, biggest[1])
+    lane = None if hill is None else _off_approach(hill, spawn_xy, biggest[1], res)
     clear = None    # the off-approach test the next start's need must pass, if any
     for on_hill, where in phases:
         clear = None if on_hill else clear
@@ -440,5 +525,5 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
     return out
 
 
-__all__ = ["APPROACH_CLEAR", "approach_clear", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
+__all__ = ["ApproachBand", "approach_band", "apron_radius", "widest_mouth", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
            "site_points", "slope_key"]
