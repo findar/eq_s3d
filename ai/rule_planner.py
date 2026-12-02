@@ -80,6 +80,12 @@ def _names_a_dungeon(text: str) -> bool:
     return re.search(rf"\b(?:{alts})(?:s|es)?\b", text) is not None
 
 
+def _names_a_city(text: str) -> bool:
+    """Whether *text* says a city word as a whole word (a plural counts): "undercity" doesn't."""
+    alts = "|".join(re.escape(w) for w in sorted(_ZONE_TYPE_WORDS["city"], key=len, reverse=True))
+    return re.search(rf"\b(?:{alts})(?:s|es)?\b", text) is not None
+
+
 def _names_a_dungeon_or_race(text: str) -> bool:
     """Whether *text* says a dungeon word or a race as a whole word (a plural counts)."""
     words = list(_ZONE_TYPE_WORDS["dungeon"]) + [w for ws in _RACE_WORDS.values() for w in ws]
@@ -451,9 +457,14 @@ class RulePlanner:
         # beside a wilderness or landscape word ("a crypt in the jungle", "a crypt in a forest")
         # is a dungeon under the land, an outdoor dungeon, as "hill" is (step 104). A race
         # alone doesn't count: "a forest with goblins" is a wilderness its Inhabitants build
-        # Sites in. A city word keeps the old scoring ("a forest town with a temple").
-        if (scores["city"] == 0 and _names_a_dungeon(text)
-                and (scores["wilderness"] > 0 or _LANDSCAPE.search(text))):
+        # Sites in.
+        open_country = scores["wilderness"] > 0 or _LANDSCAPE.search(text) is not None
+        # A city in open country (step 129, P-1-42): a city word, said as a whole word, beside a
+        # wilderness or landscape word ("a city in the forest", "a forest town with a temple")
+        # is a city out in that land, whatever else the prompt names; the land is its setting.
+        if open_country and _names_a_city(text):
+            return "city"
+        if scores["city"] == 0 and _names_a_dungeon(text) and open_country:
             return "outdoor_dungeon"
         if best_score == 0 and _LANDSCAPE.search(text):
             best = "wilderness"

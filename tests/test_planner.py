@@ -125,6 +125,18 @@ class TestRulePlanner:
     def test_a_dungeon_word_in_open_country_is_an_outdoor_dungeon(self, prompt, zone_type):
         assert self.rp.plan(prompt).zone_type == zone_type
 
+    @pytest.mark.parametrize("prompt, zone_type", [
+        # Step 129 (P-1-42): a city word in open country is a city, whatever else is named.
+        ("a forest town with a temple", "city"),
+        ("a city in the forest", "city"),
+        ("a town in the rolling hills", "city"),
+        ("a village in the marshes", "city"),
+        # ... but only as a whole word: "undercity" isn't a city word here.
+        ("an undercity in the forest", "wilderness"),
+    ])
+    def test_a_city_word_in_open_country_is_a_city(self, prompt, zone_type):
+        assert self.rp.plan(prompt).zone_type == zone_type
+
     def test_detects_wilderness(self):
         p = self.rp.plan("a sprawling forest with rolling hills")
         assert p.zone_type == "wilderness"
