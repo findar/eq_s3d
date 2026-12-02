@@ -24,6 +24,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-6-16"></a>P-6-16 | The saved `graph_depth` disagrees with the halls on 10 of 30 unedited zones, so `add_room` gives a new room its anchor's depth plus one from a stale base | [step 93 archive](slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-6-17"></a>P-6-17 | Rooms under a hill can't be resized | [step 93 archive](slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-6-18"></a>P-6-18 | Asking for more loops on a 5-room hill is refused on 4 of 6 seeds | [step 93 archive](slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
+| <a id="p-6-19"></a>P-6-19 | `more loops` adds a loop only within one floor; a loop between floors would need a second stair, and is what a 5-room hill needs (refused on 4 of 6 seeds) | [step 99 archive](slices/S-99-hill-edits/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 
 ## Fixed (dropped from the list)
 

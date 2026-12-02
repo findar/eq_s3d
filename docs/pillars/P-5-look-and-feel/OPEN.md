@@ -74,6 +74,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-48"></a>P-5-48 | A water column's lower doorway is a vertical water face the player walks into: not looked at in 3D or the client | [step 38 archive](../P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) | open | record |
 | <a id="p-5-55"></a>P-5-55 | Generated doorways are 5:6 (height:width) while nearly every stock door is square, so a door spanning the width is about 20% too tall for 9 of 12 themes and sinks below the floor; doorways as tall as wide would fit (`semantics.CORRIDOR_HEIGHT_H`) | [step 84 archive](../P-3-rof2-eqemu/slices/S-84-zone-row-doors/archive.md#follow-ups) | open | code: [`generators/semantics.py`](../../../generators/semantics.py) |
 | <a id="p-5-58"></a>P-5-58 | A build on disk that isn't the newest and that this server didn't build still makes its floor after its first open, so a reroll sent at once waits 2.1 s; warming a build when the page shows it would cover it | [step 92 archive](slices/S-92-room-view-speed/archive.md#follow-ups) | open | code: [`server/app.py`](../../../server/app.py) |
+| <a id="p-5-59"></a>P-5-59 | A room opened within a second or two of its build being shown opens slower (0.41 to 0.67 s) and its reroll still waits about 2 s for the warm; pausing the warm during an open would fix it | [step 100 archive](slices/S-100-shown-warm/archive.md#follow-ups) | open | code: [`server/app.py`](../../../server/app.py) |
 
 ## Fixed (dropped from the list)
 

@@ -23,7 +23,7 @@ floods it from the safe point.
 | Room reach | the flood | a room's floor footprint isn't reached from the safe point |
 | Way back | `find_drops` + a reverse flood | a room is reached only by a one-way drop with no way back (strong connectivity) |
 | Corridors | continuity and conflicts | a corridor's floor has a gap, or two corridors clash |
-| Outlines | `check_outline` | a shaped room's floor is walled off or a Throat (the floor a door needs) is narrow |
+| Outlines | `check_outline` | a shaped room's floor is walled off or a Throat (the floor a door needs) is narrow; two diagonal free cells join when the corner between them clears a body ([step 97](slices/S-97-gate-readings/tasks.md)) |
 | Features | `check_features` | a pillar, boulder or dais walls part of the room off |
 | Transitions | `check_transition` | a Seam, Frame or Breach leaves under 2 H of headroom or a narrow way |
 | Connectors | `check_connector` | a stair or Bridge isn't climbable or is walled through a room |

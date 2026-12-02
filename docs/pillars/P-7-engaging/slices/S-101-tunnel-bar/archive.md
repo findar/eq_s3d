@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | No plan stands past `plan_dungeon`'s bar: a long plan tries its nearer Entrance (a scarp host's Mouth), then the fallbacks, all held to the bar, else `EntranceError`; past the bar 2 to 0 of 1711 plans, 1709 byte-identical | `766f49c3` |
+| 2 | `record_worlds.py`'s spare-point comment matches step 94's points; `linear.toml` already listed (`9f9b535f`) | `7fe6351c` |
 
 ## Decisions
 

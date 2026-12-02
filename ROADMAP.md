@@ -144,13 +144,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 93 | [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | P-6 | waiting on the user's look |
 | 94 | [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md) | P-7 | done 2026-12-01 |
 | 95 | [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md) | P-9 | done 2026-12-01 |
-| 96 | [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md) | P-9 | in flight |
-| 97 | [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md) | P-2 | in flight |
-| 98 | [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | P-1 | in flight |
-| 99 | [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | P-6 | in flight |
-| 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | in flight |
-| 101 | [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md) | P-7 | in flight |
-| 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | in flight |
+| 96 | [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md) | P-9 | waiting on the user's decision |
+| 97 | [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md) | P-2 | done 2026-12-01 |
+| 98 | [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | P-1 | waiting on the user's look |
+| 99 | [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | P-6 | waiting on the user's look |
+| 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | waiting on the user's look |
+| 101 | [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md) | P-7 | done 2026-12-01 |
+| 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | waiting on the user's look |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -164,6 +164,8 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-101 tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/archive.md) | No outdoor plan's Tunnel stands past the bar (2 to 0 of 1711; one refused, one a Mouth) | `a205053b` batch (3 commits) |
+| [S-97 gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/archive.md) | The walled-off check joins a diagonal neck a body fits; headroom by area left open (per-face rules fail real floor) | `a205053b` batch (4 commits) |
 | [S-95 steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/archive.md) | Bridge count 13.4 to 4.4 s; thorough failures fixed at their cause (five outline faults); the trees timing stays open | `8d5d5847` batch (3 commits) |
 | [S-94 approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md) | Tunnels keep off stairwells (3 to 0 of 600); the approach band bounded by the planner's rules, every Apron inside | `8d5d5847` batch (4 commits) |
 | [S-92 room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/archive.md) | Room view warm at server start (open 1.9 to 0.14 s, reroll at once 2.1 to 0.34 s); the map writer passes its spec | `8d5d5847` batch (3 commits) |

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The walled-off reading joins two diagonal free cells when the corner between them clears a body; step 91's s313486578 pocket (6.1 u neck) joins, a 3.5 u neck stays walled off; 160/160 before and after, every verdict and standable count the same | `fe957442` |
+| 2 | Not landed: two per-face headroom rules failed real floor beside plinths (144/160, 153/160); P-2-28 stays open for cutting faces | — |
 
 ## Decisions
 

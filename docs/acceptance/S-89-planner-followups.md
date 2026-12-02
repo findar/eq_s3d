@@ -36,14 +36,13 @@ A linear zone has one way through; a maze has loops; a zone whose words name nei
 
 ## 89.2 No Topology line where the layout takes none
 
-A wilderness and an outdoor dungeon don't take a topology yet, so the readout shouldn't claim
-one.
+A wilderness doesn't take a topology, so the readout shouldn't claim one. (Since
+[step 98](S-98-page-tidy.md) an outdoor dungeon does take one, so it has a Topology line; step 98's
+acceptance checks it.)
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&seed=89&generate=1)
-  (then [an outdoor dungeon](http://localhost:5180/?mode=controls&zone_type=outdoor_dungeon&seed=89&generate=1))
 
 - [ ] **[MUST]** Is there no **Topology** line in the wilderness's plan readout?
-- [ ] **[MUST]** Is there no **Topology** line in the outdoor dungeon's?
 
 ## 89.3 The Theme and Decor labels say what they do
 
