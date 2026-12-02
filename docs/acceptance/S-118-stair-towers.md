@@ -7,7 +7,7 @@ each landing" ([P-2-38](../pillars/P-2-traversable/OPEN.md#p-2-38)), and with it
 ([P-2-41](../pillars/P-2-traversable/OPEN.md#p-2-41)), for
 [S-118-Req-1](../pillars/P-2-traversable/slices/S-118-stair-towers/requirements.md#s-118-req-1) and
 [S-118-Req-2](../pillars/P-2-traversable/slices/S-118-stair-towers/requirements.md#s-118-req-2).
-Waiting on your look ([task 3](../pillars/P-2-traversable/slices/S-118-stair-towers/cards/03-look.md)).
+Looked at by the user on 2026-12-02: "stair towers look great" ([task 3](../pillars/P-2-traversable/slices/S-118-stair-towers/cards/03-look.md)).
 
 ## What changed
 
