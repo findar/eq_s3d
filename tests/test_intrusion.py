@@ -119,18 +119,22 @@ def test_a_breach_may_climb_between_levels():
 
 def test_a_race_less_breach_may_climb_between_levels():
     """Step 114 (P-7-44): a zone with no District race takes stair breaches too. Dramatic
-    graph 12 seed 2000, fortress + warren intrusion with no race: no breach climbed before,
-    two do now."""
+    graph 12, fortress + warren intrusion with no race, seeds 2000-2009: before step 114 about
+    1 in 5 race-less zones had a stair breach (43 of 210); with step 116's floors 9 of these 10
+    do. A single pinned seed moved with every floor change, so the claim is held over ten."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "dramatic", "layout": "graph",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
-    spec = plan_to_spec(plan, seed=2000, warnings=[])
-    assert not any(d.race for d in spec.districts)
-    cors = {c.id: c for c in spec.corridors}
-    assert sum(1 for cid in breach_hosts(spec) if cors[cid].steps) >= 2
+    climbed = 0
+    for seed in range(2000, 2010):
+        spec = plan_to_spec(plan, seed=seed, warnings=[])
+        assert not any(d.race for d in spec.districts)
+        cors = {c.id: c for c in spec.corridors}
+        climbed += any(cors[cid].steps for cid in breach_hosts(spec))
+    assert climbed >= 8, climbed
 
 
 def test_breaches_keep_to_the_degree_band(monkeypatch):

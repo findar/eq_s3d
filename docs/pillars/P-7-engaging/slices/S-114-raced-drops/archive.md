@@ -16,6 +16,7 @@
 3. **Stair breaches in race-less zones** (task 1, `0fc79870`): the named change P-7-44 asked for. Race-less dramatic
    Graph intrusions with a stair breach 43 -> 185 of 210, breaches 275 -> 581; all 176 changed builds pass the gate.
    Returns still keep to one Level.
+4. **The race-less stair-breach test holds over ten seeds** (lead, batch 110-117): step 116's floors moved seed 2000 to one stair breach; dramatic graph 12 seeds 2000-2009 now need 8 or more zones with a stair breach (9 have one; about 2 in 10 before step 114).
 
 ## Follow-ups
 
