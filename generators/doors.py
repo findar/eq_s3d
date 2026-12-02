@@ -21,8 +21,9 @@ so a door fills its doorway jamb to jamb at one scale and its height follows. A 
 ``width`` x ``height`` takes one leaf, or two mirrored leaves meeting in the middle, scaled to
 span it; its top meets the doorway's top and whatever is taller sinks below the floor
 (placed, not cut), at most :data:`MAX_SINK` of the door's height. Of the zone's theme's models
-the one that fits with the least sunk is picked (then one leaf, then the one stock uses
-most); with none that fits, ``BBDOOR1`` (:data:`DOOR_KEY`, the fallback); with that not
+the one that fits with the least :func:`stretch` is picked (step 105: its scale away from 1
+either way plus its sunk share, so a giant's doorway takes the theme's widest door, not a
+10-wide one at ``size`` 660; then one leaf, then the one stock uses most); with none that fits, ``BBDOOR1`` (:data:`DOOR_KEY`, the fallback); with that not
 fitting either, the best of every theme.
 
 **No install** (``EQ_PATH`` unset or missing): the build skips the Door models with the
@@ -149,8 +150,16 @@ def _best(keys, width: float, height: float, catalogue) -> Optional[Pick]:
                 picks.append(p)
     if not picks:
         return None
-    return min(picks, key=lambda p: (round(p.fit, 6), p.leaves, -catalogue[p.key]["rows"],
-                                     p.key))
+    return min(picks, key=lambda p: (round(stretch(p), 6), p.leaves,
+                                     -catalogue[p.key]["rows"], p.key))
+
+
+def stretch(p: Pick) -> float:
+    """How far door ``p`` is from its model's own shape (step 105, S-105-Req-1): the
+    log of its scale either way (a leaf near the model's own width scores 0) plus the log
+    of its height over the doorway's (the sunk share; 0 floor to lintel). A 66-wide doorway
+    scores a 20-wide square model at ``size`` 330 1.38 and a 10-wide one at 660 2.07."""
+    return abs(math.log(p.scale)) + math.log(p.fit)
 
 
 def pick(width: float, height: float, theme: str = "",

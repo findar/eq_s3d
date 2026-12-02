@@ -121,9 +121,11 @@ _GOLDENS = {
 # are the temple's KATDOOR303A, packed in place of BBDOOR1 (every other entry identical);
 # outdoor_dungeon (no theme) keeps BBDOOR1 and its bytes. outdoor_dungeon recaptured by S-60
 # task 3, as its no-install entry above (Sites alone), and by step 66 task 2 (the zone), and by S-60's
-# fix (a farmstead's three fences).
+# fix (a farmstead's three fences). temple_locks recaptured by step 105 task 1: its troll's
+# 24 x 20 doorways take two KATDOOR301A leaves at size 100 for two KATDOOR303A at 38 (the
+# .mod, its texture and the ZON's model table; every other entry identical).
 WITH_INSTALL = {
-    "temple_locks": "b6d856a01f77ce49c3487a8cc0926e4af68544d16f4284ea86f56c24a3ee76d7",
+    "temple_locks": "46a8d1e1f534a01376af1125731774b2833f71083188dd9a346f8ea79e4f84db",
     "outdoor_dungeon": "df7345db9a85dccb9e956b3f69aca8faf2f8340f38aef4f62ec5fc407466bf81",
 }
 
