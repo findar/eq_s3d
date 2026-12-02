@@ -53,10 +53,12 @@ DECORATED = {
 #: room's Spine runs from each door to its Core's edge, so Features leave that way clear.
 #: Recaptured by vertical travel task 2: corr_1's 102 u climb rests at landings, 5 flights
 #: of 20.4 u where it was 2 of 51 u.
+#: Recaptured by step 106 task 1: models draw at stock's median scale, no longer held to 0.5-2
+#: (the room, walls and lights unchanged; its Props' sizes and the draws after them move).
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "39df84a13868a90b16ccc5548d9fab812e16effae7dadeacba9705ec50381b4f")
+        "52cb6a818527dd038137a97e36d99bfe11420a9013bfc4d5fc7ff651138a2ae8")
 
 
 def _spec(fields, seed, decor, name="dec"):

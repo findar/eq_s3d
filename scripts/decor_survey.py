@@ -93,7 +93,7 @@ SINK = 2.0          # a floor up to this far over an object's origin is still un
 FLOOR_TOL = 1.5     # floor Mount: the model's bottom within this of the floor (u)
 CEIL_GAP = 3.0      # ceiling Mount: the model's top within this of the ceiling (u)
 WALL_NEAR = 3.5     # wall Mount: the origin within this of a wall (u, in 3D)
-LID_TOL = 2.0       # ceilings this near the zone's top are a sky lid (u, as wall_survey)
+LID_TOL = 2.0       # a stock zone's ceilings this near its top are a sky lid (u, as wall_survey)
 SKY = 250.0         # and so are ceilings more than this over the floor (Crushbone's shell)
 HEAD = 4.0          # a ceiling counts from this far over the floor (u)
 COVERED = 0.5       # a city chamber under a ceiling on this share of its floor is a room
@@ -275,7 +275,12 @@ class Columns:
 
 class Surfaces:
     """A zone mesh's solid floors, ceilings and walls, for rays and wall distances.
-    ``floors_up``: generated floors wind up, WLD floors down."""
+    ``floors_up``: generated floors wind up, WLD floors down.
+
+    ``lid``: ceilings at or over it are sky, not a ceiling. A stock (WLD) zone may close its
+    open ground with a shell at its top, so its top ceilings (``LID_TOL``) are the lid. A built
+    zone has no sky in its mesh (the client draws the sky), so it has no lid: its top ceiling
+    is its tallest room's, and reading that as sky dropped a city's climax room (step 106)."""
 
     def __init__(self, mesh, floors_up: bool = False):
         v = np.array([(p.x, p.y, p.z) for p in mesh.vertices], dtype=np.float64)
@@ -290,7 +295,7 @@ class Surfaces:
         self.floor = Columns(tri[nz > FLAT_NZ])
         ceil = tri[nz < -FLAT_NZ]
         self.ceil = Columns(ceil)
-        self.lid = float(ceil[:, :, 2].max()) - LID_TOL if len(ceil) else np.inf
+        self.lid = float(ceil[:, :, 2].max()) - LID_TOL if len(ceil) and not floors_up else np.inf
         walls = tri[np.abs(n[:, 2]) < WALL_NZ]
         pts = _samples(walls, WALL_STEP) if len(walls) else np.zeros((1, 3)) + 1e9
         self.walls = cKDTree(pts)

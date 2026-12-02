@@ -57,11 +57,11 @@ import decor_survey as ds  # noqa: E402
 EQ = eq_path_from_env()
 needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
-#: Seeds 0-40 but 11 (re-pinned by random placement task 11: city 11's climax, 13 of its 21
-#: Props, is its tallest room, which the survey reads as open sky; dungeon 11 draws 2 Props
-#: in its deep room against master's 8, a random draw, with no drops).
-SEEDS = tuple(s for s in range(41) if s != 11)
-SEEDS_TEXT = "0-40 but 11"
+#: Seeds 0-40. Random placement task 11 left out 11: city 11's climax, 13 of its 21 Props, is
+#: its tallest room, which the survey read as open sky; step 106 reads no sky lid in a built
+#: zone (``decor_survey.Surfaces``), so 11 is back.
+SEEDS = tuple(range(41))
+SEEDS_TEXT = "0-40"
 
 #: Finding 1's bands by zone type: p25-p75 over the 15 stock zones of each.
 BANDS = {
@@ -157,6 +157,27 @@ def _make_zone(key: tuple) -> dict:
         ter, placed, sizes = _read_back(r.eqg_path, side)
     m = ds.measure_zone(ter, AgentModel(), placed, sizes, floors_up=True, city=zone_type == "city", spec=spec)
     return {"gate": gate, "m": m, "props": len(placed)}
+
+
+def test_a_built_zones_tallest_room_is_not_sky():
+    """Step 106 (P-5-25): city seed 11's climax is its tallest room; the survey read the zone's
+    top ceiling as a sky lid, so that room's floor read uncovered and the city lost the room.
+    A built zone has no lid: its climax floor reads under its ceiling, and the survey counts
+    the room. Geometry only (no install)."""
+    from generators.geometry import build_mesh
+    spec = plan_to_spec(ZonePlan(name="c11", zone_type="city").validate(), seed=11)
+    ter = build_mesh(spec).to_ter("c11")
+    surf = ds.Surfaces(ter, floors_up=True)
+    r = next(r for r in spec.rooms if r.role == "climax")
+    assert r.height == max(o.height for o in spec.rooms)
+    xs = np.linspace(r.center_x - r.width / 3, r.center_x + r.width / 3, 7)
+    ys = np.linspace(r.center_y - r.depth / 3, r.center_y + r.depth / 3, 7)
+    pts = np.array([(x, y, r.floor_z) for x in xs for y in ys])
+    assert surf.covered(pts).all()
+    top = float(surf.ceil.tris[:, :, 2].max())
+    assert not np.isfinite(surf.ceil.above(pts, ds.HEAD, top - ds.LID_TOL)).any()   # the old lid
+    m = ds.measure_zone(ter, AgentModel(), [], [], floors_up=True, city=True, spec=spec)
+    assert m["rooms"] == 3                  # 2 with the lid
 
 
 @needs_install
