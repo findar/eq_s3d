@@ -4632,10 +4632,39 @@ class LayoutGenerator:
             # variation, each ``any`` room adds its own bias within the cap.
             # A stair edge's ``above`` / ``below`` is the Levels' to keep, so
             # a room reached up or down a stair takes its bias too (S-124),
-            # unless a relation within its own Level ties its floor.
+            # unless an ``above`` / ``below`` within its own Level ties its
+            # floor. ``level`` partners share one floor, so they share one
+            # bias (S-128, P-2-45): the group's strongest sink or raise. The
+            # first partner reached carries it like any free room (within
+            # the band, and the grade cap off a ramp); the rest, however
+            # reached, take its floor and walk. The entrance's partners keep
+            # the entrance's floor, the Z reference.
             bias = list(delta)
-            tied = {k for i, j in (relations or {}) if not self._is_stair(i, j)
-                    for k in (i, j)}
+            own = list(delta)
+            group = list(range(len(rooms)))
+
+            def root(k: int) -> int:
+                while group[k] != k:
+                    group[k] = group[group[k]]
+                    k = group[k]
+                return k
+
+            for (i, j), rel in (relations or {}).items():
+                if rel == "level" and not self._is_stair(i, j):
+                    group[root(i)] = root(j)
+            members = defaultdict(list)
+            for k in range(len(rooms)):
+                members[root(k)].append(k)
+            for ks in members.values():
+                strongest = max((bias[k] for k in ks), key=abs)
+                for k in ks:
+                    bias[k] = strongest
+            # The rng draws are unchanged.
+            placed = {}
+            if len(members[root(entrance)]) > 1:
+                placed[root(entrance)] = (delta[entrance], 0.0)
+            tied = {k for (i, j), rel in (relations or {}).items()
+                    if rel != "level" and not self._is_stair(i, j) for k in (i, j)}
             walk = {entrance: 0.0}
             visited = {entrance}
             q = deque([entrance])
@@ -4669,8 +4698,13 @@ class LayoutGenerator:
                             cap = self._edge_cap(rooms, cur, nxt)
                             z = min(max(z, delta[cur] - cap), delta[cur] + cap)
                     else:
-                        walk[nxt] = z - bias[nxt]
+                        walk[nxt] = z - own[nxt]
+                    g = root(nxt)
+                    if g in placed:
+                        z, walk[nxt] = placed[g]
                     delta[nxt] = min(max(z, -half), half)
+                    if len(members[g]) > 1:
+                        placed.setdefault(g, (delta[nxt], walk[nxt]))
                     q.append(nxt)
         for k, r in enumerate(rooms):
             r.floor_z = st.base(k) + delta[k]
