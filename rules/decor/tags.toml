@@ -139,3 +139,7 @@ kinds = { crystal_cluster = "debris" }
 "CRYSTAL4" = { kind = "crystal_cluster", set = "neutral" }
 "VELIUMCRYSTALS201" = { kind = "crystal_cluster" }
 "VELIUMCRYSTALS202" = { kind = "crystal_cluster" }
+
+# --- decor data (step 106) -------------------------------------------------------------------
+# A square cut slab (6.6 x 6.7 x 0.9 u), not a rock: the auto-tagger's name pattern reads BLOCK as rock.
+"VSPBLOCK301" = { kind = "brick" }

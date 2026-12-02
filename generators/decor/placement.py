@@ -329,11 +329,15 @@ class Size:
 def size_of(model: Model) -> Size:
     """A model's measured size at the scale stock gives it. ``h`` and ``below`` are the mesh's
     own top and bottom about its origin, so a model drawn under its origin (GENMETCRATE700:
-    -22.8 to -4.6) keeps that and stands on its bottom, not its origin."""
+    -22.8 to -4.6) keeps that and stands on its bottom, not its origin.
+
+    The scale is stock's median (``observed.scale`` p50) as it is, the scale the auto-tagger
+    judges a model's size at (``prop_catalogue.HUGE``); a limit of 0.5-2 here once drew
+    GENMETCRATE700 (stock 0.25) at twice its stock size (step 106)."""
     m = model.measured or {}
     obs = model.observed or {}
     sc = obs.get("scale") or [1.0, 1.0, 1.0]
-    s = float(min(2.0, max(0.5, sc[1] if len(sc) > 1 else 1.0)))
+    s = float(sc[1] if len(sc) > 1 else 1.0)
     over = obs.get("over")
     wall = obs.get("wall")
     top = float(m.get("h", 2.0))

@@ -366,6 +366,17 @@ def test_a_model_drawn_under_its_origin_stands_on_its_bottom(rules, fixture):
         assert p.z > 0.0                    # its origin over its mesh, as stock draws it
 
 
+def test_a_model_is_drawn_at_stocks_scale():
+    """Step 106 (P-5-22): stock places GENMETCRATE700 at 0.25 (p50 over 182 placements); a
+    0.5-2 limit on the scale drew it at 0.5, twice its stock size. The shipped catalogue's
+    entry draws at stock's median, its size the measured one times that."""
+    from generators.decor.catalogue import load as load_catalogue
+    m = load_catalogue().models["GENMETCRATE700"]
+    sz = size_of(m)
+    assert sz.scale == m.observed["scale"][1] == 0.25
+    assert sz.w == pytest.approx(m.measured["w"] * 0.25) and sz.below == pytest.approx(m.measured["below"] * 0.25)
+
+
 def test_a_round_model_stands_on_the_floor_under_its_mesh(rules):
     """Task 23 (task 22's full run, dungeon seed 4): LROCK308 stood on the lowest floor under its
     rectangle, at a corner its round body doesn't cover, and sank 0.12 u into the floor under
