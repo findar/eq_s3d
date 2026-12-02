@@ -317,3 +317,27 @@ def test_thumbnail_renders(tmp_path, committed):
     assert rows[0][2] is None, rows
     img = np.asarray(Image.open(tmp_path / rows[0][1]))
     assert img.shape == (pc.THUMB, 2 * pc.THUMB + 6, 4) and (img[..., 3] > 0).mean() > 0.05
+
+
+def test_no_placeable_block_is_a_rock():
+    """Step 110 (P-5-60): the auto-tagger reads BLOCK as rock; every placeable BLOCK model is
+    tagged by what it is in tags.toml (a plinth, a chopping block, a beam, a slab)."""
+    models = dc.load().models
+    blocks = {k: m.tags for k, m in models.items() if "BLOCK" in k.upper() and m.tags.use == "yes"}
+    assert set(blocks) == {"CABLOCK103", "CABLOCK105", "CHOPBLOCK200", "ERUBLOCK", "MIRBLOCK701",
+                           "VSPBLOCK301"}
+    assert all(t.kind != "rock" for t in blocks.values()), blocks
+    assert (blocks["CHOPBLOCK200"].kind, blocks["CHOPBLOCK200"].category) == ("workbench", "furniture")
+    assert "collapsed_gallery" not in blocks["ERUBLOCK"].suits
+
+
+def test_the_screen_judges_a_model_whose_band_holds_nothing(committed):
+    """Step 110: GKTROUGH400 at stock's scale (1.0) has triangles near the screen's pixels in
+    plan, none in the band: the footprint coverage indexed an empty hit list and the screen
+    stopped (11 models)."""
+    eq = env_value("EQ_PATH")
+    if not eq or not (Path(eq) / "abysmal_obj.s3d").is_file():
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    from generators.decor.stock import Importer
+    ter = Importer(eq).get("GKTROUGH400").ter
+    assert pc.open_ground(ter, 1.0) is False

@@ -71,7 +71,7 @@ from core.wld import _decode_string_hash  # noqa: E402
 from dungeon_topology_survey import CELL, Floor, _samples, split  # noqa: E402
 from outdoor_dungeon_survey import load_mesh  # noqa: E402
 from room_feature_survey import MIN_ROOM  # noqa: E402
-from wall_survey import STYLES, WIDTH, _needs_spec, stock_faces  # noqa: E402
+from wall_survey import STYLES, WIDTH, _needs_spec, open_ceilings, sky_faces, stock_faces  # noqa: E402
 
 #: Finding 1's cities (Grobb has no ``.s3d`` in the install).
 CITIES = ("qeynos2", "qeynos", "freportw", "freportn", "neriaka", "neriakb", "halas",
@@ -277,12 +277,15 @@ class Surfaces:
     """A zone mesh's solid floors, ceilings and walls, for rays and wall distances.
     ``floors_up``: generated floors wind up, WLD floors down.
 
-    ``lid``: ceilings at or over it are sky, not a ceiling. A stock (WLD) zone may close its
-    open ground with a shell at its top, so its top ceilings (``LID_TOL``) are the lid. A built
-    zone has no sky in its mesh (the client draws the sky), so it has no lid: its top ceiling
-    is its tallest room's, and reading that as sky dropped a city's climax room (step 106)."""
+    ``lid``: ceilings at or over it are sky, not a ceiling (``wall_survey.open_ceilings``). A
+    built zone has no sky in its mesh (the client draws the sky), so it has no lid: its top
+    ceiling is its tallest room's, and reading that as sky dropped a city's climax room (step
+    106). A stock (WLD) zone closes its open ground with faces it doesn't draw (``sky``:
+    ``wall_survey.sky_faces``); without them those are no ceiling and there is no lid, so a
+    dungeon's tallest chamber keeps its drawn ceiling (step 110). Read without ``sky``, a stock
+    zone's top ceilings (``LID_TOL``) are the lid."""
 
-    def __init__(self, mesh, floors_up: bool = False):
+    def __init__(self, mesh, floors_up: bool = False, sky=None):
         v = np.array([(p.x, p.y, p.z) for p in mesh.vertices], dtype=np.float64)
         f = np.array([(p.v1, p.v2, p.v3) for p in mesh.polygons
                       if not p.flags & FLAG_PASSABLE], dtype=np.int64).reshape(-1, 3)
@@ -293,9 +296,9 @@ class Surfaces:
         tri, n = tri[ok], n[ok] / a[ok, None]
         nz = n[:, 2] if floors_up else -n[:, 2]
         self.floor = Columns(tri[nz > FLAT_NZ])
-        ceil = tri[nz < -FLAT_NZ]
+        ceil, has_lid = open_ceilings(tri[nz < -FLAT_NZ], floors_up, sky)
         self.ceil = Columns(ceil)
-        self.lid = float(ceil[:, :, 2].max()) - LID_TOL if len(ceil) and not floors_up else np.inf
+        self.lid = float(ceil[:, :, 2].max()) - LID_TOL if len(ceil) and has_lid else np.inf
         walls = tri[np.abs(n[:, 2]) < WALL_NZ]
         pts = _samples(walls, WALL_STEP) if len(walls) else np.zeros((1, 3)) + 1e9
         self.walls = cKDTree(pts)
@@ -475,15 +478,52 @@ def doors(floor: Floor, chamber: np.ndarray, rooms: set) -> list:
     return out
 
 
+def alcoves(floor: Floor, chamber: np.ndarray, rooms: set) -> np.ndarray:
+    """Per floor node, the room whose edge it is (else -1): a piece of the split's leftover
+    floor (in no chamber) that touches one room and no other chamber, and lies all within
+    ``WIDTH`` of that room's floor. The split leaves a room's corners out where its chambers don't reach them: a
+    climax's corners beside the Features whose floor step 103 cuts out (dungeon seed 11's
+    WALLTORCHARMSTUB200 hung on its climax's wall over such a corner, and read as a corridor's,
+    step 110). A piece touching two rooms or more is a way between them; a longer one is a
+    corridor of its own (a stock dead-end tunnel)."""
+    from dungeon_topology_survey import _sub_components
+    out = np.full(floor.n, -1)
+    if not rooms:
+        return out
+    lab = np.where(np.isin(chamber, list(rooms)), chamber, -1)
+    # Only the split's own leftovers: a chamber left out of the rooms (too small, or a city's
+    # open ground) is no room's edge, and a leftover piece that also meets one leads on.
+    plab = _sub_components(floor.graph, chamber < 0)
+    g = floor.graph.tocoo()
+    edge = (chamber[g.row] >= 0) & (plab[g.col] >= 0)
+    touch = defaultdict(set)
+    for c, q in zip(chamber[g.row][edge], plab[g.col][edge]):
+        touch[int(q)].add(int(c))
+    touch = {q: cs for q, cs in touch.items() if cs <= rooms}
+    pts = np.c_[floor.xy, floor.z]
+    trees = {}
+    for q, rs in touch.items():
+        if len(rs) != 1:
+            continue
+        (r,) = rs
+        if r not in trees:
+            trees[r] = cKDTree(pts[lab == r])
+        nodes = np.nonzero(plab == q)[0]
+        d, _ = trees[r].query(pts[nodes])
+        if float(d.max()) <= WIDTH:
+            out[nodes] = r
+    return out
+
+
 def measure_zone(mesh, agent: AgentModel, objs: list, sizes, floors_up: bool = False,
-                 faces=None, city: bool = False, spec=None) -> dict:
+                 faces=None, city: bool = False, spec=None, sky=None) -> dict:
     """Every measure of one zone: ``objs`` are ``Placed``, ``sizes`` each one's
     (h, below, w, d) in model units (or None). ``faces`` is (floor, ceiling) triangles when
     the caller already has the walk surface's. ``city``: rooms are the covered chambers.
     ``spec`` is a generated zone's ``ZoneSpec`` (required with ``floors_up``:
-    ``wall_survey._needs_spec``)."""
+    ``wall_survey._needs_spec``). ``sky`` is a stock zone's ``wall_survey.sky_faces``."""
     _needs_spec(floors_up, faces, spec)
-    surf = Surfaces(mesh, floors_up)
+    surf = Surfaces(mesh, floors_up, sky)
     if faces is None:
         from analyzer.traverse import build_walk_surface
         ws = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
@@ -514,7 +554,8 @@ def measure_zone(mesh, agent: AgentModel, objs: list, sizes, floors_up: bool = F
     node = np.asarray(node)
     on = np.isfinite(np.asarray(d, float))
     where = np.full(len(objs), -2)              # -2 off the walked floor, -1 corridor
-    where[on] = [chamber[k] if chamber[k] in rooms else -1 for k in node[on]]
+    edge = alcoves(floor, chamber, rooms) if on.any() else None
+    where[on] = [chamber[k] if chamber[k] in rooms else edge[k] for k in node[on]]
 
     room_list = sorted(rooms)
     per_room = np.array([np.sum(where == c) for c in room_list])
@@ -791,7 +832,7 @@ def observe_zone(eq_path: Path, zone: str, index: dict, models: dict):
         mesh = load_mesh(eq_path, zone)
     except Exception:  # noqa: BLE001 - no terrain: nothing to measure against
         return None, {}
-    surf = Surfaces(mesh, floors_up=False)
+    surf = Surfaces(mesh, floors_up=False, sky=sky_faces(eq_path, zone))
     ztype = zone_type(zone, surf)
     keys = [index.get((zone, o.name)) for o in objs]
     sizes = [size_of(models[k] if k else None) for k in keys]
@@ -891,7 +932,7 @@ def survey(eq_path: Path, zones, cat: dict, cache: Path | None, layout: bool = F
         sizes = [size_of(cat["models"][k] if k else None) for k in keys]
         faces = stock_faces(eq_path, zone, mesh, agent, cache)
         r = measure_zone(mesh, agent, objs, sizes, floors_up=False, faces=faces,
-                         city=zone in CITIES)
+                         city=zone in CITIES, sky=sky_faces(eq_path, zone))
         r["style"] = "city" if zone in CITIES else STYLES.get(zone, "-")
         r["unknown"] = sum(1 for k in keys if k is None)
         if layout:
