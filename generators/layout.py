@@ -2496,9 +2496,9 @@ class LayoutGenerator:
         before the rest, so the breaches spread along the boundary. A pair is
         taken only where its corridor could stand: a run within
         :meth:`_breach_bound` and :meth:`_hall_cap`, its rooms within the run's
-        grade (on two Levels of a stacked build with a District race, a planned
-        stair, as any edge across Levels: step 32 task 1; a race-less zone keeps
-        its breaches on one Level), and no third room in its way.
+        grade (on two Levels of a stacked build, a planned stair, as any edge
+        across Levels: step 32 task 1, and step 114 for a zone with no District
+        race), and no third room in its way.
         Appended to *edges* (loop edges: the passes after may still drop them,
         and the next round takes the next candidate; *tried* holds those already
         added once); True when any was. Draws nothing."""
@@ -2556,10 +2556,6 @@ class LayoutGenerator:
                     if tier == 1 and (h in used or t in used):
                         continue
                     if cap is not None and max(deg[h], deg[t]) + 1 > cap:
-                        continue
-                    # Across Levels only in a zone with a District race (step 32 task 1):
-                    # race-less zones keep their builds.
-                    if self._room_race is None and self._is_stair(h, t):
                         continue
                     if abs(rooms[h].floor_z - rooms[t].floor_z) > self._edge_cap(rooms, h, t) + 1e-6:
                         continue
@@ -4217,7 +4213,12 @@ class LayoutGenerator:
         entered only by drops, so it first gets a flush return (``_add_return``) from its room
         farthest from where the drops meet it, while the pair has fewer than its links; with
         no return the link stays flush. A drop sets ``CorridorSpec.drop`` and raises the
-        corridor's lower end by it (``geometry.drop_end``); room floors don't move."""
+        corridor's lower end by it (``geometry.drop_end``); room floors don't move.
+
+        A seated intruder keeps all its links (step 32), so every link of it dropping is rare
+        and no new link may join a full pair; there the one-way loop is the pair whose every
+        link drops into the intruder but one flush link that leaves it from a room past the
+        landings: that link is the return (``_mark_returns``, step 114)."""
         from .geometry import drop_end
         part = self._drop_part
         assign = part.assign
@@ -4292,6 +4293,68 @@ class LayoutGenerator:
                 cor.to_z = by_id[cor.to_room].floor_z + cor.drop
             else:
                 cor.from_z = by_id[cor.from_room].floor_z + cor.drop
+        self._mark_returns(cors, rooms, edges, assign, cross, returned, by_cor)
+
+    def _mark_returns(self, cors: List[CorridorSpec], rooms: List[RoomSpec],
+                      edges: List[Tuple[int, int]], assign, cross: List[int], returned: set,
+                      by_cor: Dict[str, CorridorSpec]) -> None:
+        """The returns a pair's own links make (district races Req 8, step 114): a pair
+        (not one ``_add_return`` already served) with two or more links, every one but one a
+        drop landing in the intruder (the pair's higher District id), whose one flush link
+        leaves the intruder from a room at least a hop (inside the intruder) from every
+        landing. The player drops in and crosses the District to get out, so that link is
+        flagged ``drop_return`` and recorded in ``drop_returns``. Labels only: nothing moves."""
+        from .geometry import drop_end
+        by_id = {r.id: r for r in rooms}
+        index = {r.id: k for k, r in enumerate(rooms)}
+        pairs: Dict[Tuple[int, int], List[int]] = {}
+        for k in cross:
+            i, j = edges[k]
+            pairs.setdefault(tuple(sorted((assign[i], assign[j]))), []).append(k)
+        for pair in sorted(pairs):
+            ks = pairs[pair]
+            flush = [m for m in ks if not cors[m].drop]
+            if pair in returned or len(ks) < 2 or len(flush) != 1:
+                continue
+            host, intruder = pair
+            landings = set()
+            for m in ks:
+                if m == flush[0]:
+                    continue
+                cor = cors[m]
+                lower = cor.to_room if drop_end(cor, by_id) == "to" else cor.from_room
+                landings.add(index[lower])
+            if any(assign[r] != intruder for r in landings):
+                continue
+            f = flush[0]
+            t, h = edges[f] if assign[edges[f][0]] == intruder else edges[f][::-1]
+            hops = self._hops_inside(edges, assign, intruder, landings)
+            if hops.get(t, 0) <= 0:
+                continue
+            by_cor[cors[f].id].drop_return = True
+            self.drop_returns.append({"edge": f, "from": rooms[t].id, "to": rooms[h].id,
+                                      "hops": hops[t]})
+
+    @staticmethod
+    def _hops_inside(edges: List[Tuple[int, int]], assign, district: int,
+                     landings: set) -> Dict[int, int]:
+        """Hops from the nearest of ``landings`` to each room of ``district`` that they
+        reach over the District's own edges."""
+        from collections import deque
+        inside: Dict[int, list] = {}
+        for i, j in edges:
+            if assign[i] == assign[j] == district:
+                inside.setdefault(i, []).append(j)
+                inside.setdefault(j, []).append(i)
+        hops = {r: 0 for r in landings}
+        q = deque(sorted(landings))
+        while q:
+            cur = q.popleft()
+            for nxt in inside.get(cur, ()):
+                if nxt not in hops:
+                    hops[nxt] = hops[cur] + 1
+                    q.append(nxt)
+        return hops
 
     @staticmethod
     def _reverse(cor: CorridorSpec) -> None:
@@ -4315,21 +4378,8 @@ class LayoutGenerator:
         corridor clashes with no other (``_resolve_conflicts`` on a copy keeps every edge).
         Appended to ``edges`` and ``spec.corridors`` (``corr_k`` stays edge ``k``) and to
         ``part.breaches``; returns ``{"edge", "from", "to", "hops"}``, or None."""
-        from collections import deque
         assign = part.assign
-        inside: Dict[int, list] = {}
-        for i, j in edges:
-            if assign[i] == assign[j] == intruder:
-                inside.setdefault(i, []).append(j)
-                inside.setdefault(j, []).append(i)
-        hops = {r: 0 for r in landings}
-        q = deque(sorted(landings))
-        while q:
-            cur = q.popleft()
-            for nxt in inside.get(cur, ()):
-                if nxt not in hops:
-                    hops[nxt] = hops[cur] + 1
-                    q.append(nxt)
+        hops = self._hops_inside(edges, assign, intruder, landings)
         far = sorted((r for r in hops if hops[r] > 0 or len(hops) == 1), key=lambda r: (-hops[r], r))
         hosts = [i for i in range(len(rooms)) if assign[i] == host]
         if self._stack is not None:

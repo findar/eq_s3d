@@ -94,6 +94,7 @@ The slice files keep their text as written.
 | [Step 106: Decor data](S-106-decor-data.md) | [step 106](../pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 109: Props kept](S-109-props-kept.md) | [step 109](../pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 117: Stair shapes](S-117-stair-shapes.md) | [step 117](../pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
+| [Step 114: Raced drops](S-114-raced-drops.md) | [step 114](../pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

@@ -156,10 +156,10 @@ _PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race":
 
 
 def test_a_return_is_marked_from_the_layout_record(monkeypatch):
-    """Classic 24 seed 2085 with every cross link drawn to drop: its goblins are entered by
-    drops alone, so ``_add_return`` lays ``corr_25`` back out. The map marks that one return
-    and no other; the old inference also took the flush ``corr_0`` (a pair whose one other
-    link drops) for one."""
+    """Classic 24 seed 2085 with every cross link drawn to drop: District 2 is entered by
+    drops alone, so ``_add_return`` lays ``corr_25`` back out. District 1's pair keeps one
+    flush link, ``corr_0``, from a room 3 hops past where ``corr_12`` and ``corr_24`` drop in:
+    its own return (step 114, ``_mark_returns``). The map marks those two and no other."""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -167,25 +167,26 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     recorded = {f"corr_{r['edge']}" for r in gen.drop_returns}
-    assert recorded == {"corr_25"}
+    assert recorded == {"corr_25", "corr_0"}
+    assert {r["edge"]: r["hops"] for r in gen.drop_returns}[0] == 3
     flagged = {c.id for c in spec.corridors if c.drop_return}
     assert flagged == recorded
     by = {r.id: r for r in spec.rooms}
-    (ret,) = [c for c in spec.corridors if c.drop_return]
-    assert not ret.drop and by[ret.from_room].district != by[ret.to_room].district
-    # Every other link of its pair drops: the intruder's only flush way out.
-    pair = {by[ret.from_room].district, by[ret.to_room].district}
-    assert all(c.drop for c in spec.corridors if c is not ret
-               and {by[c.from_room].district, by[c.to_room].district} == pair)
+    for ret in (c for c in spec.corridors if c.drop_return):
+        assert not ret.drop and by[ret.from_room].district != by[ret.to_room].district
+        # Every other link of its pair drops: the intruder's only flush way out.
+        pair = {by[ret.from_room].district, by[ret.to_room].district}
+        assert all(c.drop for c in spec.corridors if c is not ret
+                   and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()
-    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_25"]
+    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_0", "corr_25"]
     from generators.zone_spec import ZoneSpec
     assert {c.id for c in ZoneSpec.from_dict(doc).corridors if c.drop_return} == recorded
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marked = [p.find(_NS + "title").text for p in _layers(root)["links"].iter(_NS + "polyline")
               if p.get("class") == "link link-return"]
-    assert marked == ["return (corr_25)"]
+    assert sorted(marked) == ["return (corr_0)", "return (corr_25)"]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "return (way back)" in rows
@@ -194,7 +195,8 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
 def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     """The same zone with the drop that called for ``corr_25`` refused (the strong-connection
     test fails the one trial after it is laid): the corridor is still laid, now a plain flush
-    breach, so neither the record nor the spec nor the map calls it a return."""
+    breach, so neither the record nor the spec nor the map calls it a return (``corr_0``,
+    District 1's own return, stands as in the test above)."""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -222,10 +224,10 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     (cor,) = [c for c in spec.corridors if c.id == "corr_25"]
     by = {r.id: r for r in spec.rooms}
     assert not cor.drop and by[cor.from_room].district != by[cor.to_room].district
-    assert gen.drop_returns == [] and not any(c.drop_return for c in spec.corridors)
-    assert all("drop_return" not in c for c in spec.to_dict()["corridors"])
+    assert [r["edge"] for r in gen.drop_returns] == [0] and not cor.drop_return
+    assert [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c] == ["corr_0"]
     svg = render_map_svg(spec, outline=_outline(spec))
-    assert "link-return" not in svg and "return (way back)" not in svg
+    assert "return (corr_25)" not in svg and "return (corr_0)" in svg
 
 
 def test_a_zone_without_a_return_writes_no_flag(case_p):
