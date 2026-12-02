@@ -72,6 +72,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 117 | [`S-117-stair-shapes`](slices/S-117-stair-shapes/tasks.md) | in flight | — | Real flights; waterfall column; smooth ceilings (P-2-34, P-2-35, P-2-36) |
 | 118 | [`S-118-stair-towers`](slices/S-118-stair-towers/tasks.md) | done 2026-12-02 | 4 | Stair towers (P-2-38, P-2-40, P-2-41) |
 | 124 | [`S-124-stacked-sinks`](slices/S-124-stacked-sinks/tasks.md) | done 2026-12-02 | 3 | Stacked sinks; gate residuals (P-2-4, P-2-37) |
+| 125 | [`S-125-water-feeds`](slices/S-125-water-feeds/tasks.md) | in flight | — | A stream into a water column (P-2-44) |
+| 126 | [`S-126-stair-followups`](slices/S-126-stair-followups/tasks.md) | in flight | — | Spirals, mid-size climbs, headroom both ways (P-2-39, P-2-41, P-2-42, P-2-43) |
+| 128 | [`S-128-level-partners`](slices/S-128-level-partners/tasks.md) | in flight | — | Level partners keep their sink (P-2-45) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
