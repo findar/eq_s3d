@@ -523,16 +523,25 @@ def _reference_floors_only(ter, ref_agent, opt_surf):
     and centroids (the connector walk reads ceilings by them). Everything this
     property compares is still the speed-up against the fork point. A floor under
     a ceiling lower than a player's height (step 83's headroom) is hidden the
-    same way.
+    same way; the clear pieces step 103 cuts from such a floor are added to the mesh
+    the reference walks, as the live surface adds them.
     """
     from dataclasses import replace
-    hide = opt_surf.normals[:, 2] <= -ref_agent.min_up_normal
-    hide |= T._low_headroom(opt_surf.verts[opt_surf.faces], opt_surf.normals[:, 2],
-                            opt_surf.normals[:, 2] >= ref_agent.min_up_normal,
-                            T._solid(opt_surf), T.AgentModel())
+    from core.ter import Polygon, Vertex
+    n0 = len(ter.polygons)
+    nz = opt_surf.normals[:n0, 2]
+    hide = nz <= -ref_agent.min_up_normal
+    low, pieces, parent = T._low_headroom(opt_surf.verts[opt_surf.faces[:n0]], nz,
+                                          nz >= ref_agent.min_up_normal,
+                                          T._solid(opt_surf)[:n0], T.AgentModel())
+    assert len(opt_surf.faces) == n0 + len(pieces)
+    hide |= low
     polys = [replace(p, v2=p.v1, v3=p.v1) if hide[k] else p
              for k, p in enumerate(ter.polygons)]
-    ref = RT.build_walk_surface(replace(ter, polygons=polys), ref_agent)
+    polys += [Polygon(int(f[0]), int(f[1]), int(f[2]), 0, 0) for f in opt_surf.faces[n0:]]
+    verts = list(ter.vertices) + [Vertex(x=float(x), y=float(y), z=float(z))
+                                  for x, y, z in opt_surf.verts[len(ter.vertices):]]
+    ref = RT.build_walk_surface(replace(ter, vertices=verts, polygons=polys), ref_agent)
     return replace(ref, normals=opt_surf.normals, centroids=opt_surf.centroids)
 
 

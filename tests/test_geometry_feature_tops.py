@@ -130,15 +130,19 @@ def test_the_readers_see_the_room_as_they_did_before_the_tops(shaped, relief, mo
     tri, nz = _arrays(ter)
     tops = feature_top_faces(tri, nz > 0, spec)
     assert tops.any()
-    assert not surf.standable[tops].any() and not surf.solid[tops].any()
+    n = len(tops)                   # the mesh's faces; the floor pieces cut (step 103) follow
+    assert not surf.standable[:n][tops].any() and not surf.solid[:n][tops].any()
 
     monkeypatch.setattr(G, "_shows_top", lambda *_: False)
     old = _built(spec)
     old_surf = build_walk_surface(old, AGENT, spec=spec)
     # The same faces, the tops aside: the same floor, the same solids, the same verdict.
     keep = np.nonzero(~tops)[0]
-    assert len(keep) == len(old.polygons)
-    assert np.array_equal(surf.standable[keep], old_surf.standable)
-    assert np.array_equal(surf.solid[keep], old_surf.solid)
+    m = len(old.polygons)
+    assert len(keep) == m
+    assert np.array_equal(surf.standable[keep], old_surf.standable[:m])
+    assert np.array_equal(surf.solid[keep], old_surf.solid[:m])
+    assert np.array_equal(surf.verts[surf.faces[n:]], old_surf.verts[old_surf.faces[m:]])
+    assert np.array_equal(surf.standable[n:], old_surf.standable[m:])
     assert check_features(old_surf, spec.rooms[0], spec, AGENT) == verdict
     assert [c.to_dict() for c in contexts(spec, old)] == ctx

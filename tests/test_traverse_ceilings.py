@@ -17,6 +17,7 @@ Built by the box backend (``generators.geometry.build_mesh``).
 """
 
 import numpy as np
+import pytest
 
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface
@@ -164,15 +165,55 @@ def test_a_floor_under_a_low_slab_is_not_standable():
         assert surf.standable[floor].all() == clear, over
 
 
+def _standing(surf, x, y):
+    """Standable faces at height 0 over the XY point (x, y)."""
+    return [f for f in np.nonzero(surf.standable)[0]
+            if abs(surf.centroids[f, 2]) < 1e-9
+            and T._point_in_tri_xy(x, y, surf.verts[surf.faces[f]])]
+
+
+def _area(tris):
+    u, v = tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0]
+    return 0.5 * np.abs(u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]).sum()
+
+
 def test_a_floor_partly_under_a_low_slab_still_stands():
     """A room's big floor triangle running on under a plinth (its top 4.2 u up, over the
     triangle's centroid) still has floor beside it to stand on: the temple altar POI beside
-    a plinth (outdoor dungeon case c, dramatic, room_4) stood on such a face."""
+    a plinth (outdoor dungeon case c, dramatic, room_4) stood on such a face. Step 103: the
+    floor under the lid is cut out, the floor round it stands."""
     m = _Mesh()
     m._quad((0, 0, 0), (40, 0, 0), (40, 40, 0), (0, 40, 0))               # the floor
     m._quad((22, 18, 4.2), (32, 18, 4.2), (32, 8, 4.2), (22, 8, 4.2))       # a lid over part
     surf = build_walk_surface(m.ter(), AGENT)
-    floor = np.abs(surf.centroids[:, 2]) < 1e-9
-    under = floor & (surf.centroids[:, 0] > 22) & (surf.centroids[:, 0] < 32)
-    assert under.sum() == 1                       # the lid covers one triangle's centroid
-    assert surf.standable[floor].all()
+    assert _standing(surf, 20.0, 13.0) and _standing(surf, 35.0, 30.0)
+    assert not _standing(surf, 27.0, 13.0)
+    floor = np.nonzero(surf.standable)[0]
+    assert _area(surf.verts[surf.faces[floor]]) == pytest.approx(1600.0 - 100.0)
+
+
+def test_a_floor_face_half_under_a_plinth_drops_only_the_covered_half():
+    """Step 103 (S-103-Req-1): one big floor face, half under a plinth's top (4.2 u up):
+    the half under it is not standable, the clear half is, and it is one walk; a lid
+    resting on the floor and a slab at the player's height cut nothing."""
+    def surface(over):
+        m = _Mesh()
+        m.v += [Vertex(x=0, y=0, z=0), Vertex(x=80, y=0, z=0), Vertex(x=0, y=80, z=0)]
+        m.p.append(Polygon(0, 1, 2, 0, 0))                                   # the floor
+        m._quad((0, 40, over), (40, 40, over), (40, 0, over), (0, 0, over))  # the plinth top
+        return build_walk_surface(m.ter(), AGENT)
+
+    surf = surface(4.2)
+    assert not surf.standable[0]                  # the mesh's face is cut, not stood whole
+    floor = np.nonzero(surf.standable)[0]
+    assert (floor >= 3).all() and len(set(surf.component[floor])) == 1
+    assert (surf.normals[floor, 2] > 0).all()
+    # The triangle is 3200 u2; the plinth covers its corner square, 40 by 40.
+    assert _area(surf.verts[surf.faces[floor]]) == pytest.approx(3200.0 - 1600.0)
+    for x, y in ((5.0, 5.0), (35.0, 35.0), (20.0, 39.0)):
+        assert not _standing(surf, x, y), (x, y)
+    for x, y in ((45.0, 5.0), (5.0, 45.0), (41.0, 38.0), (38.0, 41.0)):
+        assert _standing(surf, x, y), (x, y)
+    for over in (0.5, AGENT.player_height):
+        clear = surface(over)
+        assert len(clear.faces) == 3 and clear.standable[0], over

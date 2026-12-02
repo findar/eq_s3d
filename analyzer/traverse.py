@@ -971,39 +971,184 @@ HEAD_LID = 1.0
 HEAD_TOL = 0.01
 
 
-#: Where :func:`_low_headroom` looks over a floor face: its centroid, and each corner this
-#: far in toward the centroid (a fraction of the way).
-HEAD_CORNER_IN = 0.1
+#: A piece of floor cut from under a low ceiling, or a ceiling's cover over a floor face,
+#: smaller than this is a float sliver, not floor (u^2).
+HEAD_CUT_AREA = 1e-4
+
+
+def _plane_xy(tri) -> Tuple[float, float, float]:
+    """The plane through ``tri`` (3, 3) as z = g0 + gx * x + gy * y."""
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri
+    ux, uy, uz = bx - ax, by - ay, bz - az
+    vx, vy, vz = cx - ax, cy - ay, cz - az
+    nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+    gx, gy = -nx / nz, -ny / nz
+    return az - gx * ax - gy * ay, gx, gy
+
+
+def _clip_poly(poly: list, a: float, b: float, c: float) -> list:
+    """The part of the convex polygon ``poly`` (a list of (x, y, z) points, all on one
+    plane) where a * x + b * y + c >= 0; z is carried along each cut edge."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        dp = a * p[0] + b * p[1] + c
+        dq = a * q[0] + b * q[1] + c
+        if dp >= 0.0:
+            out.append(p)
+        if (dp > 0.0 and dq < 0.0) or (dp < 0.0 and dq > 0.0):
+            t = dp / (dp - dq)
+            out.append((p[0] + t * (q[0] - p[0]), p[1] + t * (q[1] - p[1]),
+                        p[2] + t * (q[2] - p[2])))
+    return out
+
+
+def _poly_area(poly: list) -> float:
+    """The unsigned XY area of ``poly``."""
+    s = 0.0
+    for i in range(len(poly)):
+        p, q = poly[i], poly[(i + 1) % len(poly)]
+        s += p[0] * q[1] - q[0] * p[1]
+    return 0.5 * abs(s)
+
+
+def _ceiling_cover(floor, ceil, agent: AgentModel) -> list:
+    """The half-planes (a, b, c), a * x + b * y + c >= 0, whose meet is where the down-facing
+    ``ceil`` (3, 3) is a low ceiling over the floor face ``floor`` (3, 3): over it in XY, and
+    more than ``HEAD_LID`` and less than a player's height (less ``HEAD_TOL``) above the
+    floor's plane."""
+    g0, gx, gy = _plane_xy(ceil)
+    f0, fx, fy = _plane_xy(floor)
+    g0, gx, gy = g0 - f0, gx - fx, gy - fy          # the gap over the floor, a plane too
+    halves = [(gx, gy, g0 - HEAD_LID - 1e-9),
+              (-gx, -gy, agent.player_height - HEAD_TOL - g0 - 1e-9)]
+    (ax, ay, _), (bx, by, _), (cx, cy, _) = ceil
+    ccw = (bx - ax) * (cy - ay) - (by - ay) * (cx - ax) > 0.0
+    for (px, py), (qx, qy) in (((ax, ay), (bx, by)), ((bx, by), (cx, cy)), ((cx, cy), (ax, ay))):
+        a, b = -(qy - py), qx - px
+        if not ccw:
+            a, b = -a, -b
+        halves.append((a, b, -(a * px + b * py)))
+    return halves
 
 
 def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: np.ndarray,
-                  agent: AgentModel) -> np.ndarray:
-    """(F,) bool: the standable faces of ``T`` (F, 3, 3) with no player's height clear over
-    them (step 83): over the face's centroid and each of its corners (``HEAD_CORNER_IN`` in),
-    a solid face wound down (``nz``, the floor-wise normal Z, below -0.1) more than
-    ``HEAD_LID`` and less than ``agent.player_height`` above the floor, as
-    :func:`check_transition` reads a Transition's headroom. A face low at some of those
-    points and clear at others stays: the walk stands on a face or not, and one only partly
-    under a low ceiling (a room's big floor triangle running on under a plinth beside a POI)
-    still has floor to stand on."""
+                  agent: AgentModel) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """The standable faces of ``T`` (F, 3, 3) a low ceiling covers, and their clear pieces
+    (steps 83 and 103). A low ceiling over a floor is a solid face wound down (``nz``, the
+    floor-wise normal Z, below -0.1) more than ``HEAD_LID`` and less than
+    ``agent.player_height`` above it, as :func:`check_transition` reads a Transition's
+    headroom. Each floor face is cut along every low ceiling's outline over it (and where the
+    gap reaches those heights, for a sloped ceiling): ``low`` (F,) marks the faces any part
+    of which is covered, and ``pieces`` (P, 3, 3) are the parts of them clear of every low
+    ceiling, as triangles wound like their face, each cut from face ``parent`` (P,). A face
+    under a ceiling all over gives none; a room's big floor triangle running on under a
+    plinth keeps the floor beside it (the temple altar's spot, step 97 Decision 3). Covers
+    and pieces under ``HEAD_CUT_AREA`` are float slivers and dropped."""
     low = np.zeros(len(T), bool)
+    none = (low, np.zeros((0, 3, 3)), np.zeros(0, np.int64))
     std = np.nonzero(standable)[0]
     det = ((T[:, 1, 1] - T[:, 2, 1]) * (T[:, 0, 0] - T[:, 2, 0])
            + (T[:, 2, 0] - T[:, 1, 0]) * (T[:, 0, 1] - T[:, 2, 1]))
     over = np.nonzero(solid & (nz < -0.1) & (np.abs(det) >= 1e-6))[0]
     if not len(std) or not len(over):
-        return low
-    C = T[std].mean(axis=1)
-    every = np.ones(len(std), bool)
-    for P in (C, *((1.0 - HEAD_CORNER_IN) * T[std, i] + HEAD_CORNER_IN * C for i in range(3))):
-        k, t, inside, z = _point_pairs(T[over], P[:, :2])
-        gap = z - P[k, 2]
-        hit = inside & (gap > HEAD_LID) & (gap < agent.player_height - HEAD_TOL)
-        here = np.zeros(len(std), bool)
-        here[k[hit]] = True
-        every &= here
-    low[std[every]] = True
-    return low
+        return none
+    # Floor and ceiling pairs whose XY boxes share a grid cell, then whose boxes overlap and
+    # whose heights can put the ceiling in the low band over the floor.
+    cell = 16.0
+    keys = []
+    for idx in (std, over):
+        lo = np.floor(T[idx, :, :2].min(axis=1) / cell).astype(np.int64)
+        hi = np.floor(T[idx, :, :2].max(axis=1) / cell).astype(np.int64)
+        ny = hi[:, 1] - lo[:, 1] + 1
+        cnt = (hi[:, 0] - lo[:, 0] + 1) * ny
+        ent = np.repeat(np.arange(len(idx)), cnt)
+        k = np.arange(len(ent)) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        gx = lo[ent, 0] + k // ny[ent]
+        gy = lo[ent, 1] + k % ny[ent]
+        keys.append((gx * np.int64(1 << 31) + gy, ent))
+    (fk, fe), (ck, ce) = keys
+    order = np.argsort(ck, kind="stable")
+    ck, ce = ck[order], ce[order]
+    a0 = np.searchsorted(ck, fk, side="left")
+    n = np.searchsorted(ck, fk, side="right") - a0
+    pf = np.repeat(fe, n)
+    pc = ce[np.repeat(a0, n) + (np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n, n))]
+    pair = np.unique(pf * np.int64(len(over)) + pc)
+    pf, pc = std[pair // len(over)], over[pair % len(over)]
+    Tf, Tc = T[pf], T[pc]
+    ok = ((Tf[:, :, :2].min(axis=1) < Tc[:, :, :2].max(axis=1))
+          & (Tc[:, :, :2].min(axis=1) < Tf[:, :, :2].max(axis=1))).all(axis=1)
+    ok &= Tc[:, :, 2].max(axis=1) - Tf[:, :, 2].min(axis=1) > HEAD_LID
+    ok &= Tc[:, :, 2].min(axis=1) - Tf[:, :, 2].max(axis=1) < agent.player_height - HEAD_TOL
+    pf, pc = pf[ok], pc[ok]
+    if not len(pf):
+        return none
+
+    pieces, parent = [], []
+    starts = np.nonzero(np.r_[True, pf[1:] != pf[:-1]])[0]
+    for s, e in zip(starts.tolist(), np.r_[starts[1:], len(pf)].tolist()):
+        f = int(pf[s])
+        tri = T[f].tolist()
+        floor = [tuple(p) for p in tri]
+        clear = [floor]
+        cut = False
+        for c in pc[s:e].tolist():
+            halves = _ceiling_cover(tri, T[c].tolist(), agent)
+            kept = []
+            for piece in clear:
+                under = piece
+                for h in halves:
+                    under = _clip_poly(under, *h)
+                    if len(under) < 3:
+                        break
+                if len(under) < 3 or _poly_area(under) <= HEAD_CUT_AREA:
+                    kept.append(piece)          # this ceiling misses this piece
+                    continue
+                cut = True
+                rest = piece
+                for a, b, cc in halves:         # the piece less the cover: convex parts
+                    out = _clip_poly(rest, -a, -b, -cc)
+                    if len(out) >= 3 and _poly_area(out) > HEAD_CUT_AREA:
+                        kept.append(out)
+                    rest = _clip_poly(rest, a, b, cc)
+                    if len(rest) < 3:
+                        break
+            clear = kept
+            if not clear:
+                break
+        if not cut:
+            continue
+        low[f] = True
+        for piece in clear:
+            for i in range(1, len(piece) - 1):
+                t3 = (piece[0], piece[i], piece[i + 1])
+                if _poly_area(t3) > HEAD_CUT_AREA:
+                    pieces.append(t3)
+                    parent.append(f)
+    if not pieces:
+        return low, none[1], none[2]
+    return low, np.asarray(pieces, np.float64), np.asarray(parent, np.int64)
+
+
+def _add_pieces(verts: np.ndarray, faces: np.ndarray, pieces: np.ndarray,
+                parent: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """``verts`` and ``faces`` with the floor ``pieces`` (P, 3, 3) appended as faces (step
+    103). A piece's corner that is one of its parent face's corners is that mesh vertex, so
+    the piece welds to the floor round it; the corners a cut made are new vertices, one per
+    point (to 1e-6 u), so the pieces of one cut weld to each other."""
+    corner = verts[faces[parent]]                                      # (P, 3, 3)
+    same = (pieces[:, :, None, :] == corner[:, None, :, :]).all(axis=3)   # (P, 3, 3)
+    hit = same.any(axis=2)
+    vid = np.where(hit, faces[parent][np.arange(len(pieces))[:, None], same.argmax(axis=2)], -1)
+    new = pieces[~hit]
+    if len(new):
+        key = np.round(new / 1e-6).astype(np.int64)
+        _u, first, inv = np.unique(key, axis=0, return_index=True, return_inverse=True)
+        vid[~hit] = len(verts) + inv.ravel()
+        verts = np.concatenate([verts, new[first]])
+    return verts, np.concatenate([faces, vid.astype(faces.dtype)])
 
 
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
@@ -1021,7 +1166,9 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     same way), and so does the EQG we write. ``floors_up=False`` is for meshes
     wound the other way, as the WLD loaders of the step 6/7 surveys read stock
     zones (floor normals point down there). A floor under a ceiling lower than a
-    player's height is not standable either (:func:`_low_headroom`, step 83).
+    player's height is not standable either (:func:`_low_headroom`, step 83): a floor
+    face is cut where such a ceiling ends, and its clear pieces stand (step 103), appended
+    after the mesh's faces.
 
     Two standable faces are adjacent (the agent can walk between them) when
     their floors genuinely MEET: either they share a mesh vertex (an exact
@@ -1071,10 +1218,28 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     shown = (feature_top_faces(np.stack([a, b, c], axis=1), normals[:, 2] > 0, spec)
              if spec is not None else np.zeros(len(faces), bool))
     standable &= ~shown
-    # Headroom (step 83): a floor counts only where a player's height is clear over it.
-    standable &= ~_low_headroom(np.stack([a, b, c], axis=1), nz, standable,
-                                (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown,
-                                agent)
+    # Headroom (steps 83, 103): a floor counts only where a player's height is clear over
+    # it. A face a low ceiling covers drops out, and its clear pieces join the surface as
+    # faces of their own after the mesh's (vertices likewise), so a face index under the
+    # mesh's count is still its polygon.
+    solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
+    low, pieces, parent = _low_headroom(np.stack([a, b, c], axis=1), nz, standable, solid, agent)
+    standable &= ~low
+    # The pieces are walk floor, not mesh: never solid (the mesh's own face stays solid
+    # under them), so the checks reading walls, seams and lids from the mesh never see them.
+    if len(pieces):
+        n0 = len(faces)
+        solid = np.concatenate([solid, np.zeros(len(pieces), bool)])
+        verts, faces = _add_pieces(verts, faces, pieces, parent)
+        a, b, c = verts[faces[:, 0]], verts[faces[:, 1]], verts[faces[:, 2]]
+        raw_n = np.cross(b - a, c - a)
+        lens = np.linalg.norm(raw_n, axis=1)
+        safe = lens > 1e-9
+        normals = np.zeros_like(raw_n)
+        normals[safe] = raw_n[safe] / lens[safe, None]
+        centroids = (a + b + c) / 3.0
+        nz = normals[:, 2] if floors_up else -normals[:, 2]
+        standable = np.concatenate([standable, (safe & (nz >= agent.min_up_normal))[n0:]])
 
     std_idx = np.nonzero(standable)[0]
 
@@ -1269,7 +1434,6 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # earlier seam) changes nothing, so it is dropped here as the per-pair loop
     # dropped it before its contact test. Components, and the edges recorded,
     # are the per-pair loop's.
-    solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
     joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up,
                         _seam_walls(tris, solid, normals[:, 2]) if len(cand_i) else None)
     seam_keys: List[int] = []
@@ -1303,8 +1467,7 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
         component[std_idx] = std_idx[roots_pos]
 
     return WalkSurface(verts, faces, normals, centroids, standable,
-                       adjacency_lists, component,
-                       (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown)
+                       adjacency_lists, component, solid)
 
 
 # ---------------------------------------------------------------------------
@@ -1587,11 +1750,14 @@ def find_drops(surf: WalkSurface, agent: AgentModel,
 
     # 2) The column under the probe: the first solid face down from a player height over
     #    the edge must be that floor. Faces with no XY area (walls) can't cover a point.
+    #    The floor pieces cut from under a low ceiling (step 103) lie on their solid face.
     solid = np.nonzero(_solid(surf))[0]
     st = tris[solid]
-    det = ((st[:, 1, 1] - st[:, 2, 1]) * (st[:, 0, 0] - st[:, 2, 0])
-           + (st[:, 2, 0] - st[:, 1, 0]) * (st[:, 0, 1] - st[:, 2, 1]))
-    covering = solid[np.abs(det) >= 1e-6]
+    over = np.nonzero(_solid(surf) | surf.standable)[0]
+    ot = tris[over]
+    det = ((ot[:, 1, 1] - ot[:, 2, 1]) * (ot[:, 0, 0] - ot[:, 2, 0])
+           + (ot[:, 2, 0] - ot[:, 1, 0]) * (ot[:, 0, 1] - ot[:, 2, 1]))
+    covering = over[np.abs(det) >= 1e-6]
     k, t, inside, z = _point_pairs(tris[covering], P[idx])
     face = covering[t]
     top = M[idx[k], 2] + head + tol
@@ -2478,8 +2644,8 @@ def check_transition(surf: WalkSurface, cor: CorridorSpec, spec: ZoneSpec, agent
             & (hi[:, across] >= middle - half) & (lo[:, across] <= middle + half)
             & (hi[:, 2] >= t.z - reach) & (lo[:, 2] <= t.z + cor.height + reach))
     faces = np.nonzero(near & _solid(surf))[0]
+    walk = surf.verts[surf.faces[np.nonzero(near & surf.standable)[0]]]   # cut pieces too
     tri, nz = tri[faces], surf.normals[faces, 2]
-    standable = surf.standable[faces]
 
     def point(s: float) -> Tuple[float, float]:
         return (line + s, middle) if t.along_x else (middle, line + s)
@@ -2492,7 +2658,7 @@ def check_transition(surf: WalkSurface, cor: CorridorSpec, spec: ZoneSpec, agent
     z = t.z
     for s in samples:
         x, y = point(float(s))
-        heights = [_plane_z_at(f, x, y) for f, ok in zip(tri, standable) if ok and _point_in_tri_xy(x, y, f)]
+        heights = [_plane_z_at(f, x, y) for f in walk if _point_in_tri_xy(x, y, f)]
         under = [_plane_z_at(f, x, y) for f in tri[down] if _point_in_tri_xy(x, y, f)]
         heights = [v for v in heights if v <= z + cor.height / 2 and not any(abs(u - v) < 0.5 for u in under)]
         if not heights:
