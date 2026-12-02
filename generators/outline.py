@@ -1089,27 +1089,24 @@ def _raster(verts: list, cells: List[List[int]], res: float) -> Tuple[np.ndarray
     convex = np.logical_and.reduceat(e[:, 0] * e[nxt, 1] - e[:, 1] * e[nxt, 0] >= 0, first)
     a = np.clip(np.floor((np.minimum.reduceat(s, first) - lo) / res).astype(int), 0, n)
     b = np.clip(np.ceil((np.maximum.reduceat(s, first) - lo) / res).astype(int) + 1, 0, n)
-    # The pieces: (its sides' starts and runs, its Cell's box on the grid).
-    starts, runs_, boxes = [], [], []
-    for ci in np.nonzero((b[:, 0] > a[:, 0]) & (b[:, 1] > a[:, 1]))[0]:
-        k = slice(first[ci], first[ci] + sizes[ci])
-        if convex[ci]:
-            starts.append(s[k])
-            runs_.append(e[k])
-            boxes.append(ci)
-            continue
-        mid = np.broadcast_to(v[cells[ci]].mean(axis=0), s[k].shape)
-        nb = s[k][nxt[k] - first[ci]]       # each side's end corner
-        # The fan's triangle on each side: its corners a, b, then the middle.
-        starts.extend(np.stack([s[k], nb, mid], axis=1))
-        runs_.extend(np.stack([e[k], mid - nb, s[k] - mid], axis=1))
-        boxes.extend([ci] * sizes[ci])
-    if not boxes:
+    # The pieces: (its sides' starts and runs, its Cell's box on the grid), every Cell's at
+    # once (step 113): each convex Cell whole, then each side's fan triangle of the others,
+    # its corners a, b, then the middle (the corners' mean, the same sum in the same order
+    # as ``mean(axis=0)``). The mask is the pieces' union, so their order doesn't matter.
+    live = (b[:, 0] > a[:, 0]) & (b[:, 1] > a[:, 1])
+    cell_of = np.repeat(np.arange(len(cells)), sizes)
+    whole = np.nonzero((live & convex)[cell_of])[0]     # sides of convex Cells, in order
+    fan = np.nonzero((live & ~convex)[cell_of])[0]      # sides of the others
+    if not len(whole) and not len(fan):
         return lo, mask
-    m_of = np.array([len(x) for x in starts])
+    mid = (np.add.reduceat(s, first) / sizes[:, None])[cell_of[fan]]
+    nb = s[nxt[fan]]
+    S = np.concatenate([s[whole], np.stack([s[fan], nb, mid], axis=1).reshape(-1, 2)])
+    E = np.concatenate([e[whole], np.stack([e[fan], mid - nb, s[fan] - mid], axis=1).reshape(-1, 2)])
+    whole_cells = np.nonzero(live & convex)[0]
+    box = np.concatenate([whole_cells, cell_of[fan]])
+    m_of = np.concatenate([sizes[whole_cells], np.full(len(fan), 3)])
     side_first = np.cumsum(m_of) - m_of
-    S, E = np.concatenate(starts), np.concatenate(runs_)
-    box = np.array(boxes)
     # One entry per piece's row (rp its piece, iy the row), then per row's side.
     h = b[box, 1] - a[box, 1]
     rp = np.repeat(np.arange(len(box)), h)
@@ -1122,32 +1119,55 @@ def _raster(verts: list, cells: List[List[int]], res: float) -> Tuple[np.ndarray
     across = ex * ((lo[1] + res * iy[pr]) - sy)
     x0, x1 = a[box[rp], 0][pr], b[box[rp], 0][pr]
 
-    def left_of(ix):        # _in_fan's left_of at sample ix of each row, side by side
-        return (across - ey * ((lo[0] + res * ix) - sx)) >= -tol
+    def left_of(ix, k=slice(None)):  # _in_fan's left_of at sample ix of each row, side by side
+        return (across[k] - ey[k] * ((lo[0] + res * ix) - sx[k])) >= -tol
 
     # True then false along the row (ey > 0), false then true (ey < 0): the first sample
-    # past the turn, by halving. With ey == 0 the test is the same all along the row.
+    # past the turn (x1 if none). With ey == 0 the test is the same all along the row.
+    # The test is monotone along the row in floats too, so the turn is the sample past where
+    # the line crosses, checked on both sides by the test itself (step 113); the few the
+    # estimate misses by rounding are found by halving, as step 88 found them all.
     want = ey < 0
-    low, high = x0.copy(), x1.copy()
-    while True:
-        live = low < high
-        if not live.any():
-            break
-        half = (low + high) // 2
-        hit = left_of(half) == want
-        high = np.where(live & hit, half, high)
-        low = np.where(live & ~hit, half + 1, low)
-    level = left_of(x0)
-    start = np.where(ey > 0, x0, np.where(ey < 0, low, np.where(level, x0, x1)))
-    end = np.where(ey > 0, low, np.where(ey < 0, x1, np.where(level, x1, x0)))
+    tilted = ey != 0
+    est = ((across + tol) / np.where(tilted, ey, 1.0) + sx - lo[0]) / res
+    low = np.ceil(np.clip(np.where(tilted, est, x0), x0, x1)).astype(x0.dtype)
+    sure = (((low == x0) | (left_of(np.maximum(low - 1, x0)) != want))
+            & ((low == x1) | (left_of(low) == want)))
+    k = np.nonzero(tilted & ~sure)[0]
+    if len(k):
+        lo_k, hi_k = x0[k], x1[k]
+        while True:
+            live = lo_k < hi_k
+            if not live.any():
+                break
+            half = (lo_k + hi_k) // 2
+            hit = left_of(half, k) == want[k]
+            hi_k = np.where(live & hit, half, hi_k)
+            lo_k = np.where(live & ~hit, half + 1, lo_k)
+        low[k] = lo_k
+    start = np.where(want, low, x0)
+    end = np.where(ey > 0, low, x1)
+    flat = np.nonzero(~tilted)[0]
+    off = flat[~left_of(x0[flat], flat)]    # a level side the row lies wholly outside
+    start[off], end[off] = x1[off], x0[off]
     start = np.maximum.reduceat(start, row_first)
     end = np.minimum.reduceat(end, row_first)
     on = start < end
-    size = n[1] * (n[0] + 1)
-    row = iy[on] * (n[0] + 1)
-    count = (np.bincount(row + start[on], minlength=size)
-             - np.bincount(row + end[on], minlength=size)).reshape(n[1], n[0] + 1)
-    mask |= np.cumsum(count, axis=1)[:, :n[0]] > 0
+    if not on.any():
+        return lo, mask
+    # The union of each row's runs: merged where they overlap or touch, so their starts and
+    # ends fall on distinct samples and one running sum over the grid marks the floor.
+    width = n[0] + 1
+    ks = iy[on] * width + start[on]
+    ke = iy[on] * width + end[on]
+    order = np.argsort(ks, kind="stable")
+    ks, ke = ks[order], ke[order]
+    reach = np.maximum.accumulate(ke)
+    new = np.r_[True, ks[1:] > reach[:-1]]
+    edge = np.zeros(n[1] * width + 1, np.int8)
+    edge[ks[new]] = 1
+    edge[reach[np.r_[np.nonzero(new)[0][1:] - 1, len(ks) - 1]]] = -1
+    mask |= np.cumsum(edge, dtype=np.int8)[:-1].reshape(n[1], width)[:, :n[0]] > 0
     return lo, mask
 
 
@@ -1182,18 +1202,27 @@ def _by_disc(mask: np.ndarray, r: int, grow: bool) -> np.ndarray:
     (dx^2 + dy^2 <= r^2), for a ``mask`` with no floor within ``r`` of the grid's edge (the
     raster's pad): each of the disc's rows a run along a mask row, counted from the row's
     running total (step 88: the same samples as the distances step 79 thresholded, in a
-    fraction of the time)."""
+    fraction of the time). The runs are grown a sample a side at a time (step 113): the run
+    ``w`` either side of a sample is the runs ``w - 1`` either side of its two neighbours
+    (with the sample itself at ``w = 1``), off the grid counting as no floor, as the
+    running total counted it."""
     ny, nx = mask.shape
-    total = np.zeros((ny, nx + 2 * r + 1), np.int32)     # floor samples left of each, padded
-    np.cumsum(mask, axis=1, dtype=np.int32, out=total[:, r + 1:r + 1 + nx])
-    total[:, r + 1 + nx:] = total[:, r + nx:r + 1 + nx]
+    join = np.logical_or if grow else np.logical_and
+    widths = {math.isqrt(r * r - dy * dy) for dy in range(-r, r + 1)}
+    runs: Dict[int, np.ndarray] = {0: mask}
+    cur = mask
+    edged = np.zeros((ny, nx + 2), bool)    # a row with no floor either side of the grid
+    for w in range(1, max(widths) + 1):
+        edged[:, 1:-1] = cur
+        nxt = join(edged[:, :-2], edged[:, 2:])
+        if w == 1:  # [x - 1, x + 1] needs x itself; past it the two halves overlap
+            join(nxt, mask, out=nxt)
+        cur = nxt
+        if w in widths:
+            runs[w] = cur
     out = np.zeros_like(mask) if grow else np.ones_like(mask)
-    runs: Dict[int, np.ndarray] = {}
     for dy in range(-r, r + 1):
         w = math.isqrt(r * r - dy * dy)
-        if w not in runs:
-            count = total[:, r + 1 + w:r + 1 + w + nx] - total[:, r - w:r - w + nx]
-            runs[w] = count > 0 if grow else count == 2 * w + 1
         src = runs[w][dy:] if dy >= 0 else runs[w][:ny + dy]
         dst = out[:ny - dy] if dy >= 0 else out[-dy:]
         if grow:
@@ -1214,6 +1243,10 @@ def _floor_fingers(mask: np.ndarray, res: float, length: float = LINK_MIN
     lab, count = label(mask & ~opened, np.ones((3, 3)))
     out = []
     for k, sl in enumerate(find_objects(lab), 1):
+        # Its box's diagonal under ``length``: ``_spans`` says no from the same box (step 113).
+        h, w = ((s.stop - s.start - 1) * res for s in sl)
+        if math.sqrt(w * w + h * h) < length:
+            continue
         iy, ix = np.nonzero(lab[sl] == k)
         if len(iy) < 3 or not _spans(np.c_[ix, iy] * res, length):
             continue

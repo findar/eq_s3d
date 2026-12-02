@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Trees
+- [x] 1. Trees
   - Card: [cards/01-trees.md](cards/01-trees.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`coverage` only), generators/vegetation/ (placement draws only), core/eqg.py (the GLB node's hashing only), their tests
 
-- [ ] 2. Rough rooms
+- [x] 2. Rough rooms
   - Card: [cards/02-rough.md](cards/02-rough.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outline.py (the floor samples only), its tests
