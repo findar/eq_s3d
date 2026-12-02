@@ -28,6 +28,14 @@
 6. **Framed seeds drop seed 8** (task 1, widening `tests/test_winding_control.py` by one line): cave seed 8's one
    Transition is now on corr_3, room_2 to room_5, the stair that fits again as a tower (no path to hold a line),
    and seed 6's corr_1 is a Z frame again, the case seed 8 was added for; the cover test still sees every form.
+7. **The move toward the way in aligns across both ways and a step back** (task 1; the lead widened Owns to
+   `generators/outdoor_dungeon.py`). Outdoor seed 481985981 moved its layout in 6 layouts against a limit of 4: at
+   the farthest move room_0's wall held no whole terrain cell, and `align_to_grid`'s nearest shift across (19.7 u)
+   left the footprint, so no Tunnel planned and the move halved back four times. `align_to_grid` now tries the
+   nearest shift the other way, then both drawn back from the approach a quarter cell at a time up to a cell
+   (`ALIGN_BACK_STEPS`), before it gives up; a layout that aligned before aligns the same. Layouts to plan (moderate,
+   19 rooms, graph): seeds 1-12 a mean of 4.25 on master, 2.33 now (481985981: 2); every plan's Tunnel under the
+   bar and its build through the gate.
 
 ## Follow-ups
 
@@ -45,10 +53,3 @@
   (11.47 → 28.02) pass wide, but its wind share (0.237 at winding 1, 0.194 at 2, seeds 0-9) flips by chance: master
   fails it on seeds 10-29 (0.216 → 0.191), this branch passes there (0.216 → 0.225). It wants more seeds or a
   statistic that doesn't hang on one draw; no seed swapped, no band moved here.
-- **An outdoor dungeon's pinned seed moves back in 6 layouts, not 4** (left for the lead; quick tier,
-  `tests/test_outdoor_dungeon_host.py::test_stairwells_dont_hold_the_move_back[moderate-19-...-481985981-4]`, outside
-  task 1's Owns). The layout draws differently (towers fit where in-line flights didn't), and the one moved to the
-  far end now puts room_0's floor too high for a Tunnel under the terrain (`EntranceError`), so the move bisects: 4
-  more layouts, a Tunnel of 303 u (bar met). Not stairwells: over that seed and seeds 1-12 (moderate, 19 rooms,
-  graph) the calls are a coin flip of 2 or 5-6 both ways, a mean of 4.08 on master and 4.38 here, with seeds 1, 10
-  going 6 → 2 and seeds 3, 11 going 2 → 6. No seed swapped, no bound moved.
