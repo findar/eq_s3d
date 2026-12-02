@@ -2538,8 +2538,9 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
     the room's Props as placement placed them (each floor Prop's ``x, y`` the middle of its
     plan). A POI's Dressing is tried round its POI (``_dress_spots``, as its line asks). A wall
     Prop is tried at the next wall faces its line takes (S-112-Req-2, :func:`_wall_moves`).
-    Only a floor or wall Prop on its own is moved: a Group's member, a stacked or ceiling Prop,
-    or one whose model the catalogue lacks, has none ([])."""
+    Only a floor or wall Prop on its own is moved here: a Group's member and a stacked Prop
+    move with their Group (:func:`group_moves`); a ceiling Prop, or one whose model the
+    catalogue lacks, has none ([])."""
     n = MOVE_TRIES if n is None else n
     p = props[i]
     model = catalogue.models.get(p.key)
@@ -2639,6 +2640,124 @@ def _wall_moves(mover: _Mover, props: Sequence[Prop], i: int, model: Model, sz: 
     return out
 
 
+def group_moves(context: RoomContext, props: Sequence[Prop], i: int, catalogue: Catalogue,
+                salt: str = "", n: Optional[int] = None) -> List[List[Tuple[int, Prop]]]:
+    """Up to ``n`` (default ``MOVE_TRIES``) other spots for the whole Group ``props[i]`` is in
+    (S-121-Req-1), each the Group's members moved there as (index in ``props``, the member
+    moved): the anchor (its first member) at the spots its line's arrangement allows
+    (``floor_spots`` on its ``at``, every one, not ``group``'s first ``GROUP_TRIES``: a room
+    already full takes few, in the order a stream keyed by
+    ``salt``, the room and the Group draws them; not where it stood), every member carried with
+    it as one piece (turned by the anchor's turn), a floor member where ``_floor_ok`` takes it
+    and a stacked one on the anchor's top as ``_stack`` takes it, with every Prop of ``props``
+    outside the Group standing where it is. A spot any member can't take is left out. A Prop
+    in no Group, or a Group with a model the catalogue lacks, has none ([])."""
+    n = MOVE_TRIES if n is None else n
+    gid = props[i].group
+    if gid is None:
+        return []
+    members = [k for k, q in enumerate(props) if q.group == gid and q.mount in ("floor", "raised")]
+    if not members or props[members[0]].mount != "floor" or \
+            len(members) != sum(1 for q in props if q.group == gid):
+        return []
+    a = props[members[0]]
+    models = {k: catalogue.models.get(props[k].key) for k in members}
+    if any(m is None for m in models.values()):
+        return []
+    rng = random.Random(f"decor-move/{salt}/{context.source}/{context.id}/group{gid}/{a.key}")
+    mover = _Mover(context, rng, a)
+    r = mover.room
+    for k, q in enumerate(props):
+        if k not in members:
+            _stand(r, q)
+    dressing = a.step == "dressing"
+    asz = size_of(models[members[0]])
+    spots = mover.floor_spots(a.at, asz)
+    out: List[List[Tuple[int, Prop]]] = []
+    for x, y, yaw in spots:
+        if len(out) >= n:
+            break
+        if math.hypot(x - a.x, y - a.y) < r.cell:          # where it stood
+            continue
+        turn = yaw - a.yaw
+        c, s = math.cos(turn), math.sin(turn)
+        save = (r.occupied.copy(), r.blocked.copy(), r.as_read.copy(), len(r.plans),
+                len(r.site.props) if r.site is not None else 0)
+        moved: List[Tuple[int, Prop]] = []
+        for k in members:
+            q = props[k]
+            qx, qy = x + c * (q.x - a.x) - s * (q.y - a.y), y + s * (q.x - a.x) + c * (q.y - a.y)
+            qyaw = (q.yaw + turn) % (2 * math.pi)
+            sz = size_of(models[k])
+            if q.mount == "floor":
+                got = mover._floor_ok(models[k], sz, qx, qy, qyaw, None, dressing, gid)
+                if got is None:
+                    break
+                cells, z, blocked, blocks = got
+                r.occupied[cells] = True
+                if r.site is not None:
+                    r.site.add(qx, qy, qyaw, sz.w, sz.d, gid)
+                r.blocked, r.as_read = blocked
+                if blocks:
+                    r.plans.append((r.plan_of(qx, qy, qyaw, sz.w, sz.d, mover._outline(sz)), gid))
+            else:                                           # on the anchor's top, as it stood
+                base = moved[0][1]
+                z = base.z + (q.z - a.z)
+                got = _stacked_ok(mover, models[k], sz, base, qx, qy, qyaw, z, q.step)
+                if got is None:
+                    break
+                blocks = got
+            moved.append((k, replace(q, x=float(qx), y=float(qy), z=float(z), yaw=float(qyaw), blocks=blocks)))
+        ok = len(moved) == len(members)
+        r.occupied, r.blocked, r.as_read = save[0], save[1], save[2]
+        del r.plans[save[3]:]
+        if r.site is not None:
+            del r.site.props[save[4]:]
+        if ok:
+            out.append(moved)
+            first = moved[0][1]                             # the next spot not on this one
+            cells = r.rect_cells(first.x, first.y, first.yaw, first.w, first.d, 0.25)
+            if cells is not None:
+                r.occupied[cells] = True
+    return out
+
+
+def _stacked_ok(mover: _Mover, model: Model, sz: Size, a: Prop, x: float, y: float, yaw: float, z: float,
+                step: str) -> Optional[bool]:
+    """Whether a stacked Prop can stand at (x, y, z) on the anchor ``a`` (as ``_stack`` takes
+    it: under the ceiling, and where it stands in the gate's band, off a POI's spot and a lane,
+    keeping the room joined): None when it can't, else whether it blocks (the room's blocked
+    floor then takes its footprint)."""
+    r = mover.room
+    if r.ceiling is not None:
+        i = int(round((a.x - r.xs[0]) / r.cell))
+        j = int(round((a.y - r.ys[0]) / r.cell))
+        if not (0 <= i < r.ceiling.shape[0] and 0 <= j < r.ceiling.shape[1]):
+            return None
+        ce = r.ceiling[i, j]
+        if not np.isnan(ce) and ce < z + sz.h + 0.5:
+            return None
+    if not _blocking(model):
+        return False
+    foot = r.footprint(x, y, yaw, sz.w, sz.d, mover._outline(sz))
+    if foot is None:
+        return None
+    grown, mask = foot
+    ground = r.floor[grown]
+    ground = ground[~np.isnan(ground)]
+    lo = float(ground.min()) if len(ground) else a.z - a.below
+    hi = float(ground.max()) if len(ground) else lo
+    blocks = z - sz.below < hi + HEAD_HEIGHT and z + sz.h >= lo + STEP_UP - BAND_SLACK
+    if blocks:
+        if r.poi_spot[grown].any() or (step != "dressing" and (mask[0] & r.by_lane).any()):
+            return None
+        blocked, as_read = r.blocked | mask, r.as_read | mask
+        if r.problems(blocked) or r.problems(as_read):
+            return None
+        r.blocked, r.as_read = blocked, as_read
+    return blocks
+
+
 def _stand(r: Room, q: Prop) -> None:
     """Reserve a Prop placed elsewhere on ``r``, as placing it there reserves it."""
     if q.mount == "floor":
@@ -2675,4 +2794,4 @@ def check(context: RoomContext, decorated: Decorated) -> List[str]:
 
 __all__ = ["CORRIDOR", "Decorated", "Drop", "FRAME", "HEAD_HEIGHT", "LIGHT_SPACING", "PLAYER_HALF_WIDTH",
            "MOVE_TRIES", "POI_REACH", "Prop", "Room", "SITE_MARGIN", "SPILL_SHARE", "STEPS", "Size", "Spill", "check", "place",
-           "move_spots", "size_of", "spill_offset", "stream"]
+           "group_moves", "move_spots", "size_of", "spill_offset", "stream"]

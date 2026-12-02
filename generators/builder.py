@@ -975,8 +975,9 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
     (``placement.move_spots``, up to ``placement.MOVE_TRIES``, keyed by the build's decor seed):
     the first where no cut names it keeps it there, counted in ``out.moved``. With none it
     drops, recorded in its room's ``drops`` (``CUT_FLOOR``), and the rest are judged again. A
-    Prop is moved once at most; one ``move_spots`` doesn't move (a Group's, a stacked one) drops
-    as before. A wall Prop is tried at the next wall faces its line takes, set on the wall mesh
+    Prop is moved once at most. A Group's member or a stacked Prop is moved with its whole Group
+    (``placement.group_moves``, S-121-Req-1), kept where no cut names any member, each member
+    counted in ``out.moved``. A wall Prop is tried at the next wall faces its line takes, set on the wall mesh
     ``mesh`` (the build's ``room_context._Mesh``) as placing it there sets it (S-112-Req-2). A
     build none of whose Props cuts floor keeps every one, each where it was drawn.
     ``catalogue``: the build's (default the shipped one). Returns how many dropped.
@@ -1025,23 +1026,27 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
         d = out.rooms[k][1]
         d.props[next(j for j, q in enumerate(d.props) if q is old)] = new
 
-    def try_moves(i) -> bool:
-        """Prop ``i`` at the next spots its line allows; True when one keeps it (judged)."""
+    def try_moves(i) -> int:
+        """Prop ``i`` (with its Group) at the next spots its line allows; how many Props the
+        move that keeps it moved (judged: no cut names any of them), 0 when none does."""
         nonlocal verdict
-        k, p = owner[i]
+        k, _p = owner[i]
         ctx, d, _ = out.rooms[k]
         mine = [j for j, (kk, _q) in enumerate(owner) if kk == k]
         room = [(out.placed[j][0], owner[j][1]) for j in mine]
-        for new in moved_props(ctx, room, mine.index(i), cat, imported, str(out.seed), mesh):
-            put(i, k, p, new)
-            moved.add(id(new))
+        for move in moved_props(ctx, room, mine.index(i), cat, imported, str(out.seed), mesh):
+            was = [(mine[j], owner[mine[j]][1], new) for j, new in move]
+            for g, old, new in was:
+                put(g, k, old, new)
             now, found, cuts = judge()
-            if not any(f"decor_{i:04d}" in c.subjects for c in cuts):
+            names = {f"decor_{g:04d}" for g, _old, _new in was}
+            if not any(names & set(c.subjects) for c in cuts):
+                moved.update(id(new) for _g, _old, new in was)
                 verdict = (now, found, cuts)
-                return True
-            moved.discard(id(new))
-            put(i, k, new, p)
-        return False
+                return len(was)
+            for g, old, new in was:
+                put(g, k, new, old)
+        return 0
 
     cat = catalogue if catalogue is not None else _decor_data()[1]
     shell = None
@@ -1062,9 +1067,11 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
             break
         names = {f"decor_{i:04d}": i for i in range(len(out.placed))}
         i = max(names[n] for n in cuts[0].subjects if n in names)
-        if id(owner[i][1]) not in moved and try_moves(i):
-            out.moved += 1
-            continue
+        if id(owner[i][1]) not in moved:
+            n_moved = try_moves(i)
+            if n_moved:
+                out.moved += n_moved
+                continue
         k, p = owner.pop(i)
         out.placed.pop(i)
         d = out.rooms[k][1]
@@ -1076,14 +1083,16 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
 
 def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str, mesh=None) -> list:
     """The other spots for the ``i``-th of a room's kept Props (``room``: (model file, Prop) as
-    settled, in placement order) that its line allows (``placement.move_spots``, the stream
-    keyed by ``salt``), each settled as the build keeps it (``_at_origin``; a wall Prop on the
-    wall mesh ``mesh``, ``_on_wall``, a spot that leaves it off the wall left out): the build's
-    floor-cut check tries a Prop that cuts floor at them before it drops (S-109-Req-2,
-    S-112-Req-2)."""
+    settled, in placement order) that its line allows, each a move: a list of (index in
+    ``room``, that Prop moved), each settled as the build keeps it (``_at_origin``; a wall Prop
+    on the wall mesh ``mesh``, ``_on_wall``, a spot that leaves it off the wall left out). A
+    Prop on its own moves alone (``placement.move_spots``, S-109-Req-2, S-112-Req-2); a Group's
+    member or a stacked Prop moves with its whole Group (``placement.group_moves``,
+    S-121-Req-1). The streams are keyed by ``salt``. The build's floor-cut check tries a Prop
+    that cuts floor at them before it drops."""
     import math
     from dataclasses import replace
-    from generators.decor.placement import move_spots, size_of
+    from generators.decor.placement import group_moves, move_spots, size_of
 
     def as_placed(f, p):                    # ``_at_origin`` undone: (x, y) its plan's middle
         if p.mount == "wall":
@@ -1092,15 +1101,24 @@ def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str, m
         c, s = math.cos(p.yaw), math.sin(p.yaw)
         return replace(p, x=p.x + (c * cx - s * cy) * p.scale, y=p.y + (s * cx + c * cy) * p.scale)
 
-    f = room[i][0]
-    spots = move_spots(ctx, [as_placed(g, p) for g, p in room], i, catalogue, salt=salt)
+    props = [as_placed(g, p) for g, p in room]
+    if room[i][1].group is not None:
+        moves = group_moves(ctx, props, i, catalogue, salt=salt)
+    else:
+        moves = [[(i, q)] for q in move_spots(ctx, props, i, catalogue, salt=salt)]
     out = []
-    for q in spots:
-        q = _at_origin(q, imported[f].ter)
-        if q.mount == "wall" and mesh is not None:
-            q = _on_wall(q, imported[f].ter, size_of(catalogue.models[q.key]).side, mesh)
-        if q is not None:
-            out.append(q)
+    for move in moves:
+        settled = []
+        for j, q in move:
+            f = room[j][0]
+            q = _at_origin(q, imported[f].ter)
+            if q.mount == "wall" and mesh is not None:
+                q = _on_wall(q, imported[f].ter, size_of(catalogue.models[q.key]).side, mesh)
+            if q is None:
+                break
+            settled.append((j, q))
+        if len(settled) == len(move):
+            out.append(settled)
     return out
 
 

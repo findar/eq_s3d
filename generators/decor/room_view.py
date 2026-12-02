@@ -855,17 +855,20 @@ class CutCheck:
             d.props[next(j for j, q in enumerate(d.props) if q is old)] = new
 
         def move(n):
-            """The build's move (``builder.drop_cutting_props``): Prop ``n`` at the next spots
-            its line allows, kept at the first where no cut names it."""
-            p = pairs[n][1]
-            for new in moved_props(contexts[k], pairs, n, shipped_catalogue(), imported, str(self.build.seed),
-                                   self.build.mesh):
-                put(n, p, new)
+            """The build's move (``builder.drop_cutting_props``): Prop ``n`` (with its Group)
+            at the next spots its line allows, kept at the first where no cut names it."""
+            for mv in moved_props(contexts[k], pairs, n, shipped_catalogue(), imported, str(self.build.seed),
+                                  self.build.mesh):
+                was = [(j, pairs[j][1], new) for j, new in mv]
+                for j, old, new in was:
+                    put(j, old, new)
                 got = judge()
-                if not any(f"view_{n:04d}" in c.subjects for c in got[1]):
-                    moved.add(id(new))
+                names = {f"view_{j:04d}" for j, _old, _new in was}
+                if not any(names & set(c.subjects) for c in got[1]):
+                    moved.update(id(new) for _j, _old, new in was)
                     return got
-                put(n, new, p)
+                for j, old, new in was:
+                    put(j, new, old)
             return None
 
         dropped = 0

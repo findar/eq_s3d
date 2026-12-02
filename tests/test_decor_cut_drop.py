@@ -1,5 +1,6 @@
-"""Step 39 task 7, then S-109-Req-2: decor moves a Prop that cuts floor, and drops it only when
-no other spot its line allows keeps it (the user, 2026-11-29: "Drop the prop for now").
+"""Step 39 task 7, then S-109-Req-2: decor moves a Prop that cuts floor (S-121-Req-1: a stacked
+one or a Group's member with its whole Group), and drops it only when no other
+spot its line allows keeps it (the user, 2026-11-29: "Drop the prop for now").
 
 The pinned outdoor dungeon (5 rooms, Decor normal, seed 2) placed a Prop (the boss POI's
 throne) on a neck of room_4 that cut 136 u^2 of floor off from the entrance, and the gate
@@ -126,4 +127,58 @@ def test_a_wall_prop_that_cuts_floor_is_moved_along_the_wall(tmp_path, monkeypat
     report = validate(res.eqg_path, spec=spec)
     assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
     again, *_ = _wall_cut_build(tmp_path, monkeypatch, "b")       # same seed, same Props
+    assert [r.get("props") for r in again["rooms"]] == [r.get("props") for r in side["rooms"]]
+
+
+def _group_cut_build(tmp_path, monkeypatch, sub):
+    """A city whose cut check is told that a stacked Prop (one on its Group's anchor) cuts
+    floor where it was drawn (S-121-Req-1: the cut is said, as for the wall move). Returns (the
+    sidecar, the spec, the build, the Group's members as drawn)."""
+    from analyzer import footprints
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import builder
+
+    target = {}
+    real_drop, real_check = builder.drop_cutting_props, footprints.check_room_props
+
+    def drop(spec, ter, out, *a, **k):
+        i = next(i for i, (_f, p) in enumerate(out.placed) if p.mount == "raised")
+        p = out.placed[i][1]
+        d = next(d for _c, d, _ in out.rooms if any(q is p for q in d.props))
+        members = [q for q in d.props if q.group == p.group]
+        target.update(file=out.placed[i][0].lower(), xy=(float(np.float32(p.x)), float(np.float32(p.y))),
+                      members=[(q.key, q.x, q.y, q.z, q.yaw) for q in members])
+        return real_drop(spec, ter, out, *a, **k)
+
+    def check(surf, reached, spec, placed, *a, **k):
+        found = real_check(surf, reached, spec, placed, *a, **k)
+        if target:
+            for q in placed:
+                if q.model_name.lower() == target["file"] and (q.x, q.y) == target["xy"]:
+                    found = found + [footprints.GateFailure("footprint_cut", (q.name,), "cuts floor (said)")]
+        return found
+
+    monkeypatch.setattr(builder, "drop_cutting_props", drop)
+    monkeypatch.setattr(footprints, "check_room_props", check)
+    spec = _with_decor(plan_to_spec(ZonePlan(name="groupcut", zone_type="city", decor="dense").validate(),
+                                    seed=3))
+    res = ZoneBuilder(spec).build(output_dir=tmp_path / sub, write_glb=False)
+    monkeypatch.setattr(footprints, "check_room_props", real_check)
+    return json.loads(res.sidecar_path.read_text(encoding="utf-8")), spec, res, target
+
+
+def test_a_stacked_prop_that_cuts_floor_moves_with_its_group(tmp_path, monkeypatch):
+    side, spec, res, target = _group_cut_build(tmp_path, monkeypatch, "a")
+    members = target["members"]
+    assert len(members) >= 2
+    assert side["decor"].get("moved") == len(members) and "cut" not in side["decor"], side["decor"]
+    kept = [p for r in side["rooms"] for p in r.get("props", [])]
+    for key, x, y, z, _yaw in members:          # none where it was drawn
+        assert not any(p["key"] == key and abs(p["x"] - x) <= 0.01 and abs(p["y"] - y) <= 0.01 for p in kept)
+    raised = [p for p in kept if p["mount"] == "raised" and p["key"] in {m[0] for m in members}]
+    assert raised, "the stacked Prop is kept, on its anchor"
+    report = validate(res.eqg_path, spec=spec)
+    assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
+    again, *_ = _group_cut_build(tmp_path, monkeypatch, "b")      # same seed, same Props
     assert [r.get("props") for r in again["rooms"]] == [r.get("props") for r in side["rooms"]]
