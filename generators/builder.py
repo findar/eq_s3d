@@ -939,7 +939,7 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
         out.placed.extend(zip(used, d.props))
         out.rooms.append((ctx, d, problems))
     if rooms and out.placed:
-        out.cut = drop_cutting_props(spec, ter, out, imported, ter_bytes, catalogue)
+        out.cut = drop_cutting_props(spec, ter, out, imported, ter_bytes, catalogue, mesh)
         if out.cut:
             warnings.append(f"{CUT_WARNING}: {out.cut}")
     # The models (and their textures) of the Props kept, each once.
@@ -966,7 +966,7 @@ CUT_WARNING = "decor_dropped:cuts_floor (Props that cut floor off from the entra
 
 
 def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported: dict,
-                       ter_bytes: Optional[bytes] = None, catalogue=None) -> int:
+                       ter_bytes: Optional[bytes] = None, catalogue=None, mesh=None) -> int:
     """Move, else leave out, each placed Prop the gate would fail for cutting floor (step 39
     task 7, the user: "Drop the prop for now"; S-109-Req-2). The gate's own test judges them,
     on the built TER (``analyzer.traverse.shell_report`` then ``footprints.check_room_props``),
@@ -975,8 +975,10 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
     (``placement.move_spots``, up to ``placement.MOVE_TRIES``, keyed by the build's decor seed):
     the first where no cut names it keeps it there, counted in ``out.moved``. With none it
     drops, recorded in its room's ``drops`` (``CUT_FLOOR``), and the rest are judged again. A
-    Prop is moved once at most; one ``move_spots`` doesn't move (a wall Prop, a Group's) drops
-    as before. A build none of whose Props cuts floor keeps every one, each where it was drawn.
+    Prop is moved once at most; one ``move_spots`` doesn't move (a Group's, a stacked one) drops
+    as before. A wall Prop is tried at the next wall faces its line takes, set on the wall mesh
+    ``mesh`` (the build's ``room_context._Mesh``) as placing it there sets it (S-112-Req-2). A
+    build none of whose Props cuts floor keeps every one, each where it was drawn.
     ``catalogue``: the build's (default the shipped one). Returns how many dropped.
 
     The TER judged is the one the gate reads: ``ter`` as written (``ter_bytes``, else
@@ -1030,7 +1032,7 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
         ctx, d, _ = out.rooms[k]
         mine = [j for j, (kk, _q) in enumerate(owner) if kk == k]
         room = [(out.placed[j][0], owner[j][1]) for j in mine]
-        for new in moved_props(ctx, room, mine.index(i), cat, imported, str(out.seed)):
+        for new in moved_props(ctx, room, mine.index(i), cat, imported, str(out.seed), mesh):
             put(i, k, p, new)
             moved.add(id(new))
             now, found, cuts = judge()
@@ -1072,14 +1074,16 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
     return dropped
 
 
-def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str) -> list:
+def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str, mesh=None) -> list:
     """The other spots for the ``i``-th of a room's kept Props (``room``: (model file, Prop) as
     settled, in placement order) that its line allows (``placement.move_spots``, the stream
-    keyed by ``salt``), each settled as the build keeps it (``_at_origin``): the build's
-    floor-cut check tries a Prop that cuts floor at them before it drops (S-109-Req-2)."""
+    keyed by ``salt``), each settled as the build keeps it (``_at_origin``; a wall Prop on the
+    wall mesh ``mesh``, ``_on_wall``, a spot that leaves it off the wall left out): the build's
+    floor-cut check tries a Prop that cuts floor at them before it drops (S-109-Req-2,
+    S-112-Req-2)."""
     import math
     from dataclasses import replace
-    from generators.decor.placement import move_spots
+    from generators.decor.placement import move_spots, size_of
 
     def as_placed(f, p):                    # ``_at_origin`` undone: (x, y) its plan's middle
         if p.mount == "wall":
@@ -1090,7 +1094,14 @@ def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str) -
 
     f = room[i][0]
     spots = move_spots(ctx, [as_placed(g, p) for g, p in room], i, catalogue, salt=salt)
-    return [_at_origin(q, imported[f].ter) for q in spots]
+    out = []
+    for q in spots:
+        q = _at_origin(q, imported[f].ter)
+        if q.mount == "wall" and mesh is not None:
+            q = _on_wall(q, imported[f].ter, size_of(catalogue.models[q.key]).side, mesh)
+        if q is not None:
+            out.append(q)
+    return out
 
 
 def placed_key(placed) -> tuple:

@@ -18,6 +18,7 @@ import json
 import os
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from analyzer.traverse import validate
@@ -78,3 +79,51 @@ def test_with_no_spot_to_try_it_drops(tmp_path, monkeypatch):
     assert _cut_drops(next(r for r in side["rooms"] if r["id"] == ROOM))
     report = validate(res.eqg_path, spec=spec)
     assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
+
+
+def _wall_cut_build(tmp_path, monkeypatch, sub):
+    """A dungeon whose cut check is told that its first wall Prop cuts floor where it was drawn
+    (S-112-Req-2: no wall Prop cut floor in seeds 1-40 of dungeon, temple, city and outdoor
+    dungeon, so the cut is said, not met). Returns (the sidecar, the spec, the build, that
+    Prop's model file and spot)."""
+    from analyzer import footprints
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators import builder
+
+    target = {}
+    real_drop, real_check = builder.drop_cutting_props, footprints.check_room_props
+
+    def drop(spec, ter, out, *a, **k):
+        f, p = next((f, p) for f, p in out.placed if p.mount == "wall")
+        target.update(file=f.lower(), xy=(float(np.float32(p.x)), float(np.float32(p.y))), key=p.key)
+        return real_drop(spec, ter, out, *a, **k)
+
+    def check(surf, reached, spec, placed, *a, **k):
+        found = real_check(surf, reached, spec, placed, *a, **k)
+        if target:
+            for q in placed:
+                if q.model_name.lower() == target["file"] and (q.x, q.y) == target["xy"]:
+                    found = found + [footprints.GateFailure("footprint_cut", (q.name,), "cuts floor (said)")]
+        return found
+
+    monkeypatch.setattr(builder, "drop_cutting_props", drop)
+    monkeypatch.setattr(footprints, "check_room_props", check)
+    spec = _with_decor(plan_to_spec(ZonePlan(name="wallcut", zone_type="dungeon", decor="normal").validate(),
+                                    seed=3))
+    res = ZoneBuilder(spec).build(output_dir=tmp_path / sub, write_glb=False)
+    monkeypatch.setattr(footprints, "check_room_props", real_check)
+    return json.loads(res.sidecar_path.read_text(encoding="utf-8")), spec, res, target
+
+
+def test_a_wall_prop_that_cuts_floor_is_moved_along_the_wall(tmp_path, monkeypatch):
+    side, spec, res, target = _wall_cut_build(tmp_path, monkeypatch, "a")
+    assert side["decor"].get("moved") == 1 and "cut" not in side["decor"], side["decor"]
+    walls = [p for r in side["rooms"] + side.get("corridors", []) for p in r.get("props", [])
+             if p["mount"] == "wall" and p["key"] == target["key"]]
+    assert walls and not any(abs(p["x"] - target["xy"][0]) <= 0.01 and abs(p["y"] - target["xy"][1]) <= 0.01
+                             for p in walls), (target, walls)
+    report = validate(res.eqg_path, spec=spec)
+    assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]
+    again, *_ = _wall_cut_build(tmp_path, monkeypatch, "b")       # same seed, same Props
+    assert [r.get("props") for r in again["rooms"]] == [r.get("props") for r in side["rooms"]]
