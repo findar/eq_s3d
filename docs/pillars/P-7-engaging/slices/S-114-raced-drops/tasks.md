@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Returns and breaches
+- [x] 1. Returns and breaches
   - Card: [cards/01-returns.md](cards/01-returns.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (drop returns and stair breaches only), its tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-114-raced-drops.md, its row in docs/acceptance/README.md
