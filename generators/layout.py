@@ -2663,6 +2663,10 @@ class LayoutGenerator:
             # The placement jittered its edges and Job B ran facing pairs
             # straight across their shared span (winding control task 8).
             rec["jitter"] = True
+        if getattr(result, "bearing", False):
+            # The doors stand where the line between the rooms' centres
+            # crosses the wall (a cave's bearing placement, P-2-26).
+            rec["bearing"] = True
         return rec
 
     def _layout_context(self, room_count: int, theme: str,
