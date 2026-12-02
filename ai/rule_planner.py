@@ -54,6 +54,20 @@ _OUTDOOR_DUNGEON_PHRASES = [
     "cave in the hills", "hillside cave", "cave in a hillside", "barrow",
     "warren in the hills", "warren in a hill", "burrow in the hills",
 ]
+# "hill" on its own (step 104, P-1-39): a prompt that would plan a dungeon and says "hill" as a
+# whole word, with a dungeon word or a race ("a looping goblin hill", "a crypt under the hill"),
+# is a dungeon under a hill, an outdoor dungeon. Whole words only ("hills", "hilly",
+# "hillside" don't count), and only a dungeon becomes one: a landscape ("rolling hills", "a
+# hilly plain", "a forest hill with goblins") or a city ("a goblin town on a hill") keeps its
+# zone type.
+_HILL = re.compile(r"\bhill\b")
+
+
+def _names_a_dungeon_or_race(text: str) -> bool:
+    """Whether *text* says a dungeon word or a race as a whole word (a plural counts)."""
+    words = list(_ZONE_TYPE_WORDS["dungeon"]) + [w for ws in _RACE_WORDS.values() for w in ws]
+    alts = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
+    return re.search(rf"\b(?:{alts})(?:s|es)?\b", text) is not None
 
 # Keyword → region kind
 _REGION_WORDS = {
@@ -404,6 +418,8 @@ class RulePlanner:
             score = sum(text.count(w) for w in words)
             if score > best_score:
                 best, best_score = zone_type, score
+        if best == "dungeon" and _HILL.search(text) and _names_a_dungeon_or_race(text):
+            return "outdoor_dungeon"
         return best
 
     def _match_one(self, text: str, mapping: dict, default: str) -> str:

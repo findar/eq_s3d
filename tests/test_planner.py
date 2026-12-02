@@ -82,6 +82,21 @@ class TestRulePlanner:
     def test_cave_in_a_hill_stays_an_outdoor_dungeon(self):
         assert self.rp.plan("a cave in a hill").zone_type == "outdoor_dungeon"
 
+    @pytest.mark.parametrize("prompt, zone_type", [
+        # Step 104 (P-1-39): "hill" with a dungeon word or a race is a dungeon under a hill.
+        ("a looping goblin hill", "outdoor_dungeon"),
+        ("a crypt under the hill", "outdoor_dungeon"),
+        ("kobolds in a hill", "outdoor_dungeon"),
+        # ... but a landscape or a city keeps its type, and "hill" alone names no dungeon.
+        ("rolling hills", "wilderness"),
+        ("a forest hill with goblins", "wilderness"),
+        ("a goblin town on a hill", "city"),
+        ("a hill", "dungeon"),
+        ("a goblin camp on the hillside", "wilderness"),
+    ])
+    def test_hill_with_a_dungeon_word_or_race_is_an_outdoor_dungeon(self, prompt, zone_type):
+        assert self.rp.plan(prompt).zone_type == zone_type
+
     def test_detects_wilderness(self):
         p = self.rp.plan("a sprawling forest with rolling hills")
         assert p.zone_type == "wilderness"
@@ -204,6 +219,7 @@ class TestTopologyWords:
 
     @pytest.mark.parametrize("prompt, topology, rule_set", [
         ("a looping goblin barrow", "looped", "warren"),
+        ("a looping goblin hill", "looped", "warren"),
         ("a cave in a hill with many loops", "looped", "warren"),
         ("an outdoor dungeon with no loops", "linear", "linear"),
         ("a branching barrow", "branching", "classic_eq"),
