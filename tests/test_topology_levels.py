@@ -73,6 +73,8 @@ def _spec_hash(spec) -> str:
 # dead-end finger or sharp corner of floor no body fits in (classic_eq, warren). And by
 # step 39 task 3: the wall wander's draws follow the wall before those passes (classic_eq,
 # warren, ogre).
+# Recaptured by step 103 task 3: a throne room's boss stands in front of the throne, not
+# inside it at the dais's centre (ogre room_6, only its POI moves).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
@@ -88,7 +90,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "e32a704afe4a6fb8716f68357f20a19ecdf9a8eb709a4a8ca8e2c28147960f78"),
+             "7d9d4183452b78b6bbcfd7b5da6a336a88bd639ba21dd1289c1bc0e64eaef562"),
 }
 
 

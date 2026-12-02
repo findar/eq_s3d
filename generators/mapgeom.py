@@ -1015,6 +1015,14 @@ def extract_outline(ter: TerFile, safe_point: Tuple[float, float, float],
     V, F = _arrays(ter)
     floor = _floor_mask(ter, V, F)
     surf = surface if surface is not None else build_walk_surface(ter, agent, spec=spec)
+    # The walk surface appends the floor pieces it cuts from under a low ceiling or out of
+    # a solid after the mesh's faces (step 103): the reached floor is read on its faces.
+    cut = np.zeros(len(F), bool)
+    if len(surf.faces) > len(F):
+        n0 = len(F)
+        V, F = surf.verts, surf.faces
+        floor = np.concatenate([floor, np.full(len(F) - n0, reachable_only)])
+        cut = np.arange(len(F)) >= n0
     seed = seed_face_for(surf, safe_point)
     if seed is None:
         raise EmptyFloorRegion("the mesh has no standable face")
@@ -1030,7 +1038,7 @@ def extract_outline(ter: TerFile, safe_point: Tuple[float, float, float],
 
     pieces = _boundary_pieces(V, F, region, agent.max_step_up + _Z_TOL)
     pieces = _merge_collinear_pieces(pieces)
-    nonfloor = ~floor
+    nonfloor = ~floor & ~cut
     nonfloor &= np.linalg.norm(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]),
                                axis=1) > 1e-9
     pieces = _classify(pieces, V, F, nonfloor)

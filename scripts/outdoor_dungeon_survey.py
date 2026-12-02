@@ -184,6 +184,7 @@ def survey(eq_path: Path, zone: str, agent: AgentModel) -> dict:
     reached = std[surf.component[std] == main]
 
     solid = np.array([not (p.flags & FLAG_PASSABLE) for p in mesh.polygons])
+    solid = np.concatenate([solid, np.zeros(len(surf.faces) - len(solid), bool)])   # cut floor pieces (step 103)
     cells = overhead(tri[solid])
     cen = surf.centroids[reached]
     covered = np.zeros(len(reached), bool)
