@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Open and reroll
+- [x] 1. Open and reroll
   - Card: [cards/01-speed.md](cards/01-speed.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: server/app.py (the room view route only), the stock-model loader it uses (name it), their tests
+  - Owns: server/app.py (the room view route only), the stock-model loader it uses (`generators/decor/room_view.py`), their tests
 
-- [ ] 2. Map writer spec
+- [x] 2. Map writer spec
   - Card: [cards/02-map.md](cards/02-map.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/pipeline.py (`_write_map_artifacts` only), its tests
