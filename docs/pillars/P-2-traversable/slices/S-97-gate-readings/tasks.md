@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Diagonal necks
+- [x] 1. Diagonal necks
   - Card: [cards/01-necks.md](cards/01-necks.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`check_features`' walled-off reading only), its tests

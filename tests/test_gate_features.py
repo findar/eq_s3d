@@ -91,7 +91,49 @@ def test_floor_walled_off_from_the_doors_fails():
     assert not v.ok and v.reason.startswith("floor walled off"), v.reason
 
 
-DAIS = Feature("dais", [(-20.0, 10.0), (20.0, 10.0), (20.0, 26.0), (-20.0, 26.0)], height=8.0, steps_side="S")
+def _neck(gap):
+    """Two solids meeting corner to corner across a diagonal neck ``gap`` u wide, shutting the
+    room's north-east corner off from the doors but for it (step 97)."""
+    g = gap / 2 ** 0.5
+    return [(10.0, 20.0, 14.0, 30.0), (14.0 + g, 16.0 - g, 50.0, 20.0 - g)]
+
+
+def test_a_diagonal_neck_a_body_fits_through_joins():
+    """6.1 u, as on step 91's pocket: the cells either side of it meet only corner to corner."""
+    v = _verdict(_spec([PILLAR]), solids=_neck(6.1))
+    assert v.ok, v.reason
+
+
+def test_a_diagonal_neck_under_a_body_stays_walled_off():
+    v = _verdict(_spec([PILLAR]), solids=_neck(3.5))
+    assert not v.ok and v.reason.startswith("floor walled off"), v.reason
+
+
+def test_step_91s_pocket_joins_across_its_diagonal_neck():
+    """P-2-6's old s313486578 layout (cave_first:sunken_ruin graph moderate 24, from 151f63a1)
+    redressed with master's walls and Features read "room_10: floor walled off at (665.1, 11.1)":
+    the neck to that pocket is 6.1 u wide, diagonal to the 2 u grid. The fixture is room_10, its
+    corridors' rooms and the mesh in its Box."""
+    from pathlib import Path
+
+    import numpy as np
+    from scipy.ndimage import label
+
+    from core.ter import Polygon, TerFile, Vertex
+    d = json.loads((Path(__file__).parent / "fixtures" / "walled_off_neck.json").read_text())
+    spec = ZoneSpec.from_dict(d["spec"])
+    ter = TerFile(name="neck")
+    ter.vertices = [Vertex(*p) for p in d["verts"]]
+    ter.polygons = [Polygon(*f, flags=fl) for f, fl in zip(d["faces"], d["flags"])]
+    surf = build_walk_surface(ter, AGENT)
+    room = next(r for r in spec.rooms if r.id == "room_10")
+    _xs, _ys, free, _over, corner = T._free_cells(surf, room, AGENT)
+    assert label(free)[1] > int(T._label_free(free, corner).max()), "no diagonal neck left to read"
+    v = check_features(surf, room, spec, AGENT)
+    assert v.ok, v.reason
+
+
+DAIS =Feature("dais", [(-20.0, 10.0), (20.0, 10.0), (20.0, 26.0), (-20.0, 26.0)], height=8.0, steps_side="S")
 
 
 def test_a_dais_with_no_way_up_fails():

@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Depends on task 1 only for the shared file: run it after task 1.
 
 ## Result
+✘ not landed: no per-face reading keeps the 160 temple builds (archive decision 3); the face cut is a follow-up

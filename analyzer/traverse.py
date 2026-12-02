@@ -2246,18 +2246,30 @@ WALLED_OFF = 64.0     # a pocket of free floor this big, with no door, is walled
 
 
 def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel):
-    """The room's plan grid: (x positions, y positions, free mask)."""
+    """The room's plan grid: (x positions, y positions, free mask, over mask, corner mask).
+    ``corner[i, j]`` is the same clear test at the corner shared by cells (i, j) and
+    (i + 1, j + 1): a body steps diagonally between two free cells only through it."""
     (x0, y0, z0), (x1, y1, _z1) = room.bounds
     xs = np.arange(x0 + CLEAR_CELL / 2, x1, CLEAR_CELL)
     ys = np.arange(y0 + CLEAR_CELL / 2, y1, CLEAR_CELL)
-    gx, gy = np.meshgrid(xs, ys, indexing="ij")
-    free = (room.outline.contains(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
-            if room.outline is not None else np.ones(gx.shape, bool))
     faces = _room_mesh_faces(surf, room)
     tri = surf.verts[surf.faces[faces]]
     nz = np.abs(surf.normals[faces, 2])
     body = z0 + agent.player_height / 2
     tall = (nz < 0.7) & (tri[:, :, 2].min(axis=1) <= body) & (tri[:, :, 2].max(axis=1) >= body)
+    free, over = _clear_at(surf, room, faces, tri, nz, tall, xs, ys)
+    corner, _ = _clear_at(surf, room, faces, tri, nz, tall, xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2)
+    return xs, ys, free, over, corner
+
+
+def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys):
+    """(free, over) at the points of the grid ``xs`` by ``ys``: free where a body's middle
+    stands inside the outline, a body's radius from every wall and outside every solid;
+    over where a raised top (a dais) covers it."""
+    (_, _, z0), (_, _, z1) = room.bounds
+    gx, gy = np.meshgrid(xs, ys, indexing="ij")
+    free = (room.outline.contains(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
+            if room.outline is not None else np.ones(gx.shape, bool))
     def window(lo_x: float, lo_y: float, hi_x: float, hi_y: float):
         """The grid's index slices covering x in [lo_x, hi_x], y in [lo_y, hi_y]."""
         i0, i1 = np.searchsorted(xs, lo_x, side="left"), np.searchsorted(xs, hi_x, side="right")
@@ -2279,7 +2291,6 @@ def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel):
         free[wx, wy] &= np.hypot(sx - (a[0] + t * ab[0]), sy - (a[1] + t * ab[1])) >= BODY_RADIUS
     # The floor runs on under a solid, so inside one looks free. A solid shows by a cap: a
     # raised top inside the room, or an underside wound down at the floor's height.
-    (_, _, _), (_, _, z1) = room.bounds
     zs = tri[:, :, 2]
     flat = nz > 0.9
     lifted = max(room.outline.lift) if room.outline is not None and room.outline.lift else 0.0
@@ -2305,7 +2316,31 @@ def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel):
         free[wx, wy] &= ~inside
         if walkable:
             over[wx, wy] |= inside
-    return xs, ys, free, over
+    return free, over
+
+
+def _label_free(free: np.ndarray, corner: np.ndarray) -> np.ndarray:
+    """``scipy.ndimage.label(free)``'s labels (0 off the mask, 1.. numbered in scan order),
+    where two diagonal neighbours also join when ``corner``, the point between them, is
+    clear: a neck a body fits through runs diagonally as often as square to the grid
+    (step 97), and a 4-connected reading splits it."""
+    if not free.any():
+        return np.zeros(free.shape, np.int64)
+    idx = np.arange(free.size).reshape(free.shape)
+    pairs = [(free[:-1, :] & free[1:, :], idx[:-1, :], idx[1:, :]),
+             (free[:, :-1] & free[:, 1:], idx[:, :-1], idx[:, 1:]),
+             (free[:-1, :-1] & free[1:, 1:] & corner, idx[:-1, :-1], idx[1:, 1:]),
+             (free[1:, :-1] & free[:-1, 1:] & corner, idx[1:, :-1], idx[:-1, 1:])]
+    a = np.concatenate([i[m] for m, i, _ in pairs])
+    b = np.concatenate([j[m] for m, _, j in pairs])
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    _n, comp = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(free.size, free.size)),
+                                    directed=False)
+    labels = np.zeros(free.size, np.int64)
+    on = np.flatnonzero(free)
+    labels[on] = _first_seen_rank(comp[on]) + 1
+    return labels.reshape(free.shape)
 
 
 def _door_cell(xs, ys, free, room: RoomSpec, door) -> Optional[Tuple[int, int]]:
@@ -2336,8 +2371,8 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
 
     extra = list(room.outline.extra_doors) if room.outline is not None else []
     doors = _door_strips(room, spec) + extra
-    xs, ys, free, over = _free_cells(surf, room, agent)
-    labels, _n = label(free)
+    xs, ys, free, over, corner = _free_cells(surf, room, agent)
+    labels = _label_free(free, corner)
     door_labels = {}
     for door in doors:
         cell = _door_cell(xs, ys, free, room, door)
@@ -2361,13 +2396,16 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
         near = binary_dilation(outside, iterations=int(BODY_RADIUS / CLEAR_CELL) + 1)[1:-1, 1:-1]
         # Floor behind a dais isn't walled off: you can walk over the dais to it.
         reach = int(np.ceil(BODY_RADIUS / CLEAR_CELL)) + 1
-        whole, _m = label(free | (binary_dilation(over, iterations=reach) & room_cells)) if over.any() else (labels, 0)
+        # Both readings below join a diagonal neck where ``labels`` does, so neither splits
+        # what the doors' own reading joined.
+        whole = (_label_free(free | (binary_dilation(over, iterations=reach) & room_cells), corner)
+                 if over.any() else labels)
         open_to_doors = {int(whole[c]) for c in np.argwhere(labels == joined).tolist() and
                          [tuple(np.argwhere(labels == joined)[0])]}
         # A nook of the room's own walls, too narrow for a body, is no Feature's doing: stock
         # caves have them. Judge only floor that a body could reach were the solids gone.
         body = binary_erosion(room_cells, iterations=reach) | free
-        unsolid, _u = label(body)
+        unsolid = _label_free(body, corner)
         door_side = int(unsolid[tuple(np.argwhere(labels == joined)[0])])
         for k in range(1, int(labels.max()) + 1):
             if k == joined:
