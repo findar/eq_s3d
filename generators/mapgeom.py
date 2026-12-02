@@ -814,14 +814,24 @@ def _weighted_median(z: np.ndarray, w: np.ndarray) -> float:
 
 
 def depth_bands(floor: FloorSet, safe_z: float,
-                max_bands: int = MAX_BANDS) -> List[DepthBand]:
+                max_bands: int = MAX_BANDS, stairwells=()) -> List[DepthBand]:
     """Split the Floor_Region into at most ``max_bands`` height bands so the two
     floors of every stacked pair (XY overlap, more than STACK_GAP apart) fall in
-    different bands (Req 2, Decision 7)."""
+    different bands (Req 2, Decision 7). A stair tower's storeys (faces centred
+    in one of ``stairwells``, ``geometry.tower_stairwells``) stack one stair,
+    not floors to tell apart: they cut no band (step 118)."""
     tris = np.asarray(floor.tris, dtype=np.float64).reshape(-1, 3, 3)
     if len(tris) == 0:
         return [DepthBand(0, -math.inf, math.inf, float(safe_z), "main", 0)]
-    cuts = _stab(_stack_intervals(tris))
+    stack = tris
+    if len(stairwells):
+        cen = tris[:, :, :2].mean(axis=1)
+        inside = np.zeros(len(tris), bool)
+        for x0, y0, x1, y1 in stairwells:
+            inside |= ((cen[:, 0] >= x0) & (cen[:, 0] <= x1)
+                       & (cen[:, 1] >= y0) & (cen[:, 1] <= y1))
+        stack = tris[~inside]
+    cuts = _stab(_stack_intervals(stack)) if len(stack) else []
     bounds = [-math.inf] + cuts + [math.inf]
     slabs = list(zip(bounds[:-1], bounds[1:]))
     zr = np.stack([tris[:, :, 2].min(axis=1), tris[:, :, 2].max(axis=1)], axis=1)
@@ -1008,7 +1018,8 @@ def extract_outline(ter: TerFile, safe_point: Tuple[float, float, float],
     and agent; when ``None`` it is built here, with ``spec`` (the zone's
     ``ZoneSpec``) as the gate builds it, so a shown Feature top is not floor
     (step 87). A generated zone's caller passes its spec; ``None`` reads a mesh
-    with no Features. Raises ``EmptyFloorRegion`` when no Floor_Face is
+    with no Features, and no stair towers (whose storeys the spec's bands
+    don't split, step 118). Raises ``EmptyFloorRegion`` when no Floor_Face is
     reachable from the safe point.
     """
     agent = agent or AgentModel()
@@ -1045,7 +1056,12 @@ def extract_outline(ter: TerFile, safe_point: Tuple[float, float, float],
 
     tris = V[F[region]]
     safe_z = _plane_z(V[F[seed]], float(safe_point[0]), float(safe_point[1]))
-    bands = depth_bands(FloorSet(tris), safe_z)
+    if spec is not None:
+        from generators.geometry import tower_stairwells
+        stairwells = tower_stairwells(spec)
+    else:
+        stairwells = ()
+    bands = depth_bands(FloorSet(tris), safe_z, stairwells=stairwells)
     ordered = sorted(bands, key=lambda b: b.offset)
     cuts = [b.z_lo for b in ordered[1:]]
     pieces = _split_at_cuts(pieces, cuts)

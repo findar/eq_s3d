@@ -3299,13 +3299,18 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
 
 
 def _route_floor_z_at(route, cor: CorridorSpec, x: float, y: float,
-                      lay=None) -> float:
+                      lay=None, z: Optional[float] = None) -> float:
     """Expected floor height of ``cor``'s own tube at the XY point ``(x, y)``.
 
     For a planned stair, ``lay`` (its ``stair_layout``) gives the walk path
     and the pitch line: the height is the profile at the nearest point of the
     route walked through the stair (``_walk_path``), so a compact flight's
     level approaches and a switchback's stairwell read at their real heights.
+    A stair tower (step 118) walks over one point once a storey: of the walk's
+    points within half a lane and half a turning landing of ``(x, y)`` (every
+    point of a storey's floor is that near its own stretch of the walk), the
+    one whose height is nearest ``z`` (a face's own height); without ``z``,
+    the nearest.
 
     Mirrors the geometry builder's carry-leg rule (``MeshBuilder._emit_route``):
     the entire rise is confined to leg ``carry`` (defaulting to the longest leg),
@@ -3317,7 +3322,7 @@ def _route_floor_z_at(route, cor: CorridorSpec, x: float, y: float,
     """
     if lay is not None and not lay.cramped:
         pts, cum, s_off = _walk_path(route, lay)
-        best_d, best_s = float("inf"), 0.0
+        near = []                                   # (squared distance, arc length)
         for k in range(len(pts) - 1):
             (ax, ay), (bx, by) = pts[k], pts[k + 1]
             dx, dy = bx - ax, by - ay
@@ -3325,8 +3330,13 @@ def _route_floor_z_at(route, cor: CorridorSpec, x: float, y: float,
             t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, (
                 (x - ax) * dx + (y - ay) * dy) / seg2))
             d = (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2
-            if d < best_d:
-                best_d, best_s = d, cum[k] + t * (cum[k + 1] - cum[k])
+            near.append((d, cum[k] + t * (cum[k + 1] - cum[k])))
+        best_d = min(d for d, _ in near)
+        best_s = next(s for d, s in near if d <= best_d)
+        if z is not None and getattr(lay, "tower", False):
+            reach = math.hypot(lay.lane, max(lay.near, lay.far)) / 2
+            ties = [s for d, s in near if d <= max(best_d, reach * reach) + 1e-6]
+            best_s = min(ties, key=lambda s: abs(float(_profile_z(lay, s - s_off)) - z))
         return float(_profile_z(lay, best_s - s_off))
     wps = route.waypoints
     n_legs = len(wps) - 1
@@ -3465,7 +3475,7 @@ def _corridor_floor_z(surf: WalkSurface, cor: CorridorSpec,
             floor_z = _line_z_at(line, line_zs, float(c[0]), float(c[1]))
         else:
             floor_z = _route_floor_z_at(route, cor, float(c[0]), float(c[1]),
-                                        lay)
+                                        lay, float(c[2]))
         # Only this corridor's own tube: floor (minus a step) up through the
         # clearance (plus a step). Crossing corridors at a separated height fall
         # outside this band and are dropped.

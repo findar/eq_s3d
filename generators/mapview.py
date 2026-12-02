@@ -817,8 +817,8 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
 
 #: How each stair shape (``builder.stair_shape``) reads on the map.
-STAIR_LABEL = {"straight": "stair", "switchback": "switchback", "spiral": "spiral",
-               "water_column": "water column"}
+STAIR_LABEL = {"straight": "stair", "switchback": "switchback", "tower": "stair tower",
+               "spiral": "spiral", "water_column": "water column"}
 _STAIR_FILL = "#ffe082"
 
 
