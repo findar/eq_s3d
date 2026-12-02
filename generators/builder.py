@@ -651,6 +651,7 @@ class DecorBuild:
         self.textures: Dict[str, bytes] = {}
         self.placed: list = []
         self.cut = 0                    # Props left out for cutting floor (task 7)
+        self.moved = 0                  # Props moved off a spot that cut floor (S-109-Req-2)
         self.shell = None               # the cut check's gate shell (step 49 task 1)
         self.judged = None              # its last Prop verdict: (placed_key, findings)
         self.room_seeds: Dict[str, int] = {}   # rooms placed with their own decor seed
@@ -729,6 +730,7 @@ class DecorBuild:
                 "bare": sum(1 for _, d, _ in self.rooms if d.bare),
                 "drops": sum(len(d.drops) for _, d, _ in self.rooms),
                 **({"cut": self.cut} if self.cut else {}),
+                **({"moved": self.moved} if self.moved else {}),
                 "check": [f"{ctx.id}: {why}" for ctx, _, probs in self.rooms for why in probs]}
 
     def mesh(self) -> tuple:
@@ -937,7 +939,7 @@ def decor_for(spec: ZoneSpec, ter: TerFile, warnings: list,
         out.placed.extend(zip(used, d.props))
         out.rooms.append((ctx, d, problems))
     if rooms and out.placed:
-        out.cut = drop_cutting_props(spec, ter, out, imported, ter_bytes)
+        out.cut = drop_cutting_props(spec, ter, out, imported, ter_bytes, catalogue)
         if out.cut:
             warnings.append(f"{CUT_WARNING}: {out.cut}")
     # The models (and their textures) of the Props kept, each once.
@@ -964,14 +966,18 @@ CUT_WARNING = "decor_dropped:cuts_floor (Props that cut floor off from the entra
 
 
 def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported: dict,
-                       ter_bytes: Optional[bytes] = None) -> int:
-    """Leave out each placed Prop the gate would fail for cutting floor (step 39 task 7, the
-    user: "Drop the prop for now"). The gate's own test judges them, on the built TER
-    (``analyzer.traverse.shell_report`` then ``footprints.check_room_props``), every Prop as
-    the ZON will place it. While a ``footprint_cut`` stands, the last placed of the Props it
-    names drops, recorded in its room's ``drops`` (``CUT_FLOOR``), and the rest are judged
-    again. A build none of whose Props cuts floor keeps every one, each where it was drawn.
-    Returns how many dropped.
+                       ter_bytes: Optional[bytes] = None, catalogue=None) -> int:
+    """Move, else leave out, each placed Prop the gate would fail for cutting floor (step 39
+    task 7, the user: "Drop the prop for now"; S-109-Req-2). The gate's own test judges them,
+    on the built TER (``analyzer.traverse.shell_report`` then ``footprints.check_room_props``),
+    every Prop as the ZON will place it. While a ``footprint_cut`` stands, the last placed of
+    the Props it names is tried at the next spots its line's arrangement allows
+    (``placement.move_spots``, up to ``placement.MOVE_TRIES``, keyed by the build's decor seed):
+    the first where no cut names it keeps it there, counted in ``out.moved``. With none it
+    drops, recorded in its room's ``drops`` (``CUT_FLOOR``), and the rest are judged again. A
+    Prop is moved once at most; one ``move_spots`` doesn't move (a wall Prop, a Group's) drops
+    as before. A build none of whose Props cuts floor keeps every one, each where it was drawn.
+    ``catalogue``: the build's (default the shipped one). Returns how many dropped.
 
     The TER judged is the one the gate reads: ``ter`` as written (``ter_bytes``, else
     ``ter.to_bytes()``) read back, with the gate's own arguments, so the walk surface is
@@ -1004,8 +1010,42 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
                        0.0, 0.0, f32(p.scale))
                 for i, (f, p) in enumerate(out.placed)]
 
+    def judge():
+        now = placed_now()
+        found = check_room_props(shell.surface, shell.reachable, spec, now,
+                                 shell.mesh, shell.seed_face, shell.agent)
+        return now, found, [f for f in found if f.kind == "footprint_cut" and f.subjects]
+
+    def put(i, k, old, new):
+        f = out.placed[i][0]
+        out.placed[i] = (f, new)
+        owner[i] = (k, new)
+        d = out.rooms[k][1]
+        d.props[next(j for j, q in enumerate(d.props) if q is old)] = new
+
+    def try_moves(i) -> bool:
+        """Prop ``i`` at the next spots its line allows; True when one keeps it (judged)."""
+        nonlocal verdict
+        k, p = owner[i]
+        ctx, d, _ = out.rooms[k]
+        mine = [j for j, (kk, _q) in enumerate(owner) if kk == k]
+        room = [(out.placed[j][0], owner[j][1]) for j in mine]
+        for new in moved_props(ctx, room, mine.index(i), cat, imported, str(out.seed)):
+            put(i, k, p, new)
+            moved.add(id(new))
+            now, found, cuts = judge()
+            if not any(f"decor_{i:04d}" in c.subjects for c in cuts):
+                verdict = (now, found, cuts)
+                return True
+            moved.discard(id(new))
+            put(i, k, new, p)
+        return False
+
+    cat = catalogue if catalogue is not None else _decor_data()[1]
     shell = None
     dropped = 0
+    moved: set = set()                      # the Props moved (by id): each is moved once
+    verdict = None
     while out.placed:
         if shell is None:
             data = ter_bytes if ter_bytes is not None else ter.to_bytes()
@@ -1013,15 +1053,16 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
                                              None, True)
             if shell.seed_face is None:
                 return 0
-        now = placed_now()
-        found = check_room_props(shell.surface, shell.reachable, spec, now,
-                                 shell.mesh, shell.seed_face, shell.agent)
-        cuts = [f for f in found if f.kind == "footprint_cut" and f.subjects]
+        now, found, cuts = verdict if verdict is not None else judge()
+        verdict = None
         if not cuts:
             out.judged = (placed_key(now), found)
             break
         names = {f"decor_{i:04d}": i for i in range(len(out.placed))}
         i = max(names[n] for n in cuts[0].subjects if n in names)
+        if id(owner[i][1]) not in moved and try_moves(i):
+            out.moved += 1
+            continue
         k, p = owner.pop(i)
         out.placed.pop(i)
         d = out.rooms[k][1]
@@ -1029,6 +1070,27 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
         d.drops.append(Drop(p.step, p.line, p.key, f"{CUT_FLOOR}: {cuts[0].detail}"[:200], p.poi))
         dropped += 1
     return dropped
+
+
+def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str) -> list:
+    """The other spots for the ``i``-th of a room's kept Props (``room``: (model file, Prop) as
+    settled, in placement order) that its line allows (``placement.move_spots``, the stream
+    keyed by ``salt``), each settled as the build keeps it (``_at_origin``): the build's
+    floor-cut check tries a Prop that cuts floor at them before it drops (S-109-Req-2)."""
+    import math
+    from dataclasses import replace
+    from generators.decor.placement import move_spots
+
+    def as_placed(f, p):                    # ``_at_origin`` undone: (x, y) its plan's middle
+        if p.mount == "wall":
+            return p
+        cx, cy = _plan_centre(imported[f].ter)
+        c, s = math.cos(p.yaw), math.sin(p.yaw)
+        return replace(p, x=p.x + (c * cx - s * cy) * p.scale, y=p.y + (s * cx + c * cy) * p.scale)
+
+    f = room[i][0]
+    spots = move_spots(ctx, [as_placed(g, p) for g, p in room], i, catalogue, salt=salt)
+    return [_at_origin(q, imported[f].ter) for q in spots]
 
 
 def placed_key(placed) -> tuple:

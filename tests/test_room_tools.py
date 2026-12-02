@@ -83,6 +83,17 @@ def _build(root, name, zt, seed, pinned=False):
     return vb.build_dir, json.loads((vb.build_dir / f"{name}.zone.json").read_text(encoding="utf-8"))
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _drops_only():
+    """A Prop that cuts floor drops here, as step 39 left it: the builds, the staged chain and the
+    rerolls try no other spot (``placement.MOVE_TRIES`` 0), so the cut one stays the drop these
+    tests follow. S-109-Req-2 moves it first: ``test_decor_cut_drop.py`` checks that."""
+    from generators.decor import placement
+    with pytest.MonkeyPatch.context() as mp:
+        mp.setattr(placement, "MOVE_TRIES", 0)
+        yield
+
+
 @pytest.fixture(scope="module")
 def builds(tmp_path_factory):
     """Each build's (name, folder, sidecar) in an output root, as the Server keeps them."""
