@@ -35,7 +35,10 @@
    nearest shift the other way, then both drawn back from the approach a quarter cell at a time up to a cell
    (`ALIGN_BACK_STEPS`), before it gives up; a layout that aligned before aligns the same. Layouts to plan (moderate,
    19 rooms, graph): seeds 1-12 a mean of 4.25 on master, 2.33 now (481985981: 2); every plan's Tunnel under the
-   bar and its build through the gate.
+   bar and its build through the gate. On a scarp host whose farthest move aligned only those new ways and plans a
+   Mouth, the move still halves back for a cliff opening, as it did when the farthest didn't plan (cliff seed 32
+   keeps its 115 u cliff opening). `outdoor_dungeon_spec` seed 1001 plans its farthest move a step back now (one
+   layout, not four; a Mouth of 103 u for 86 u): `test_site_builds.py`'s od 1001 golden is recaptured.
 
 ## Follow-ups
 
@@ -48,8 +51,11 @@
   lanes; a tower with fewer, taller flights would break the 2 H cap.
 - **A stair walked down has a riser less headroom at each tread's end** than walked up (the lid follows the pitch
   line through each tread's walk-start), as every stair since step 7; never under the player's height.
-- **The winding test's wind share flips by chance** (left for the lead; `tests/test_winding_control.py` is outside
-  task 1's Owns for a statistic). `test_winding_two_strays_clearly_more_than_one`: its mean (3.57 → 6.96) and p90
-  (11.47 → 28.02) pass wide, but its wind share (0.237 at winding 1, 0.194 at 2, seeds 0-9) flips by chance: master
-  fails it on seeds 10-29 (0.216 → 0.191), this branch passes there (0.216 → 0.225). It wants more seeds or a
-  statistic that doesn't hang on one draw; no seed swapped, no band moved here.
+- **More corridors don't wind at Winding 2, on master either** (left for the lead; the check is unchanged).
+  `test_winding_control.py::test_winding_two_strays_clearly_more_than_one`'s third check (`wind2 > wind1`, cave seeds
+  0-9) fails here: 0.237 at 1, 0.194 at 2. Over seeds 0-39 the share falls from 1 to 2 on both: master 0.225 → 0.213
+  (151 → 141 rough square corridors), this branch 0.235 → 0.224 (149 → 143), the branch above master at each. The
+  mean (2.63 → 5.20) and p90 (7.44 → 22.86) still rise wide. Not the towers: a leg winds where its clearance lets
+  it (`transitions.measure_winds`), and Winding 2's longer cave run lays out other rooms, so the share is the
+  layout's, not the Winding's; master passed seeds 0-9 by chance (it fails 10-29). The check wants a statistic
+  Winding drives (the share of the same corridors winding further), or to go.
