@@ -1,0 +1,195 @@
+"""
+tests/test_edits_outdoor.py
+---------------------------
+Step 93's outdoor dungeon edits (S-93-Req-1, P-6-11, P-6-14): ``set_topology``, ``add_room``
+and ``remove_room`` apply to the rooms under an outdoor dungeon's hill. A new room stays inside
+the hill's Envelope and clear of the Tunnel and the Apron; the entrance room keeps the Tunnel's
+door when the walls are drawn again; the plan's topology reaches the layout under the hill. A
+wilderness has no rooms and refuses each with a reason. Through the edit route each op makes a
+version that passes the gate, and the parent's files are untouched (Undo opens them). Built
+``.eqg`` files hold the client's art: they live in ``tmp_path`` only.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+from fastapi.testclient import TestClient
+
+import server.app as app_mod
+from ai.edits import RuleEditInterpreter
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from generators.decor.stock import eq_path_from_env
+from generators.edits import (_hill, _hit, _spec, _walkable_both_ways, apply_edits, replay_edits,
+                              solvable)
+from generators.layout import LayoutGenerator, spec_cycle_rank
+from generators.outdoor_dungeon import tunnel_doors
+
+#: An 8-room outdoor dungeon (no loops as drawn; "more loops" fits one).
+CONTROLS = {"zone_type": "outdoor_dungeon", "room_count": 8, "decor": "none"}
+SEED = 2
+
+
+def _plan(**fields) -> ZonePlan:
+    return ZonePlan.from_controls({**CONTROLS, **fields}).validate()
+
+
+@pytest.fixture(scope="module")
+def outdoor():
+    plan = _plan()
+    return {**plan_to_spec(plan, seed=SEED).to_dict(), "decor_layers": []}, plan.to_dict()
+
+
+def _sound(doc: dict) -> None:
+    assert _walkable_both_ways(doc) == []
+    assert solvable(doc)
+
+
+# ---------------------------------------------------------------------------
+# On the spec
+# ---------------------------------------------------------------------------
+
+def test_a_wilderness_refuses_the_room_ops_with_a_reason():
+    doc = {"zone_type": "wilderness", "rooms": [{"id": "room_0"}], "corridors": []}
+    for op, why in [({"op": "add_room"}, "a wilderness has no rooms to add to or take out"),
+                    ({"op": "remove_room", "target": "room_0"},
+                     "a wilderness has no rooms to add to or take out"),
+                    ({"op": "set_topology", "shape": "looped"},
+                     "a wilderness has no rooms to join another way")]:
+        res = apply_edits(doc, [op], 7, 1, {})
+        assert res.how is None and why in res.rejected[0]["reason"], res.notes
+
+
+def test_drawing_the_walls_again_keeps_the_tunnel_door(outdoor):
+    doc, _plan_dict = outdoor
+    from generators.edits import _redress
+    spec = _spec(doc)
+    _redress(spec)
+    assert json.loads(json.dumps(spec.to_dict())) == json.loads(json.dumps(
+        {k: v for k, v in doc.items() if k != "decor_layers"}))
+
+
+def test_add_room_stays_under_the_hill(outdoor):
+    doc, _plan_dict = outdoor
+    hill = _hill(_spec(doc))
+    added = 0
+    for anchor in [r["id"] for r in doc["rooms"]]:
+        op = {"op": "add_room", "target": anchor}
+        res = apply_edits(doc, [op], 7, 1)
+        if res.how is None:
+            assert "no free space" in res.rejected[0]["reason"], res.notes
+            continue
+        added += 1
+        spec = _spec(res.doc)
+        assert LayoutGenerator.fits(spec, hill.envelope), anchor
+        new = spec.rooms[-1]
+        (x0, y0, _), (x1, y1, _) = new.bounds
+        assert not any(_hit((x0, y0, x1, y1), box) for _k, box in hill.keep_off)
+        _sound(res.doc)
+        assert tunnel_doors(spec) == tunnel_doors(_spec(doc))
+        assert replay_edits(doc, res.applied).doc == res.doc
+    assert added
+
+
+def test_every_removal_applies_soundly_or_is_refused(outdoor):
+    doc, _plan_dict = outdoor
+    removed = 0
+    for room in doc["rooms"]:
+        res = apply_edits(doc, [{"op": "remove_room", "target": room["id"]}], 7, 1)
+        if res.how is None:
+            reason = res.rejected[0]["reason"]
+            assert any(w in reason for w in ("is the entrance", "would cut off",
+                                              "a bridge crosses", "key can't be had")), reason
+            continue
+        removed += 1
+        assert room["id"] not in {r["id"] for r in res.doc["rooms"]}
+        _sound(res.doc)
+    assert removed
+
+
+def test_the_plans_topology_reaches_the_layout_under_the_hill():
+    plan = _plan(room_count=12)
+    drawn = spec_cycle_rank(plan_to_spec(plan, seed=1).to_dict())
+    assert drawn > 0
+    for shape, check in (("linear", lambda n: n == 0), ("looped", lambda n: n > drawn)):
+        p = ZonePlan.from_dict({**plan.to_dict(), "topology": shape})
+        assert check(spec_cycle_rank(plan_to_spec(p, seed=1).to_dict())), shape
+
+
+def test_more_loops_on_an_outdoor_dungeon(outdoor):
+    doc, plan_dict = outdoor
+    res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan_dict)
+    assert res.how == "full" and res.plan == {"topology": "looped"}, res.notes
+    # A hill with no room for one more loop is refused, and makes no version.
+    plan = _plan(room_count=5)
+    small = plan_to_spec(plan, seed=2).to_dict()
+    res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
+    assert res.how is None
+    assert "no more loops fit these rooms under the hill (0 now)" in res.rejected[0]["reason"]
+
+
+# ---------------------------------------------------------------------------
+# Through the edit route: the gate, and Undo
+# ---------------------------------------------------------------------------
+
+def _dir(root, zone, n):
+    return root / zone / f"v{n}"
+
+
+def _json(root, zone, n, ext):
+    return json.loads((_dir(root, zone, n) / f"{zone}.{ext}.json").read_text(encoding="utf-8"))
+
+
+def _hashes(folder):
+    return {p.relative_to(folder).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+            for p in sorted(folder.rglob("*")) if p.is_file()}
+
+
+@pytest.fixture(scope="module")
+def server(tmp_path_factory):
+    if eq_path_from_env() is None:
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    mp = pytest.MonkeyPatch()
+    root = tmp_path_factory.mktemp("edit_outdoor") / "web"
+    root.mkdir()
+    mp.setattr(app_mod, "OUTPUT_DIR", root)
+    mp.setattr(app_mod, "FAILURE_LOG", root.parent / "failures.jsonl")
+    mp.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
+    mp.setattr(app_mod, "EDIT_CANDIDATES", 1)      # the first placement must pass the gate
+    client = TestClient(app_mod.app)
+    r = client.post("/api/generate", json={"controls": CONTROLS, "seed": SEED})
+    assert r.status_code == 200, r.text
+    yield client, root, r.json()["id"]
+    mp.undo()
+
+
+def _removable(v1):
+    return next(r["id"] for r in v1["rooms"]
+                if apply_edits(v1, [{"op": "remove_room", "target": r["id"]}], 1, 1).how)
+
+
+@pytest.mark.parametrize("label", ["add a room", "remove a room", "more loops"])
+def test_each_op_builds_a_version_that_passes_the_gate_and_undo(server, label):
+    client, root, zone = server
+    v1 = _json(root, zone, 1, "spec")
+    parent = _hashes(_dir(root, zone, 1))
+    body = {"add a room": {"text": "add a room"},
+            "remove a room": {"ops": [{"op": "remove_room", "target": _removable(v1)}]},
+            "more loops": {"text": "more loops"}}[label]
+    r = client.post("/api/edit", json={"zone": zone, "version": 1, "seed": 11, **body})
+    assert r.status_code == 200, r.text
+    out = r.json()
+    assert out["applied"] and out["how"] == "full" and out["diagnostics"] == [], out
+    v2 = _json(root, zone, out["version"], "spec")
+    _sound(v2)
+    if label == "add a room":
+        assert len(v2["rooms"]) == len(v1["rooms"]) + 1
+    elif label == "remove a room":
+        assert len(v2["rooms"]) == len(v1["rooms"]) - 1
+    else:
+        assert spec_cycle_rank(v2) > spec_cycle_rank(v1)
+        assert _json(root, zone, out["version"], "request")["plan"]["topology"] == "looped"
+    assert _hashes(_dir(root, zone, 1)) == parent          # Undo opens these bytes
