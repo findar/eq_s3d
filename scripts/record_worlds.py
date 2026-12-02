@@ -61,7 +61,8 @@ RECORDINGS: List[Dict] = [
     {"name": "outdoor_w", "zone_type": "outdoor_dungeon", "seed": 2, "side": "W"},
     # A point under a Kept_Clear: seed 29's site0 lies on the approach, under the Apron once
     # the rooms attach. Since step 72 its points fill up off the hill (no spare over it);
-    # outdoor_river's two spares are the corpus's points over the hill.
+    # outdoor_river's site5 is the corpus's one point over the hill (its site4 too until
+    # step 94's approach band moved it off).
     {"name": "outdoor_hill", "zone_type": "outdoor_dungeon", "seed": 29, "side": "W"},
     # Wet, with a zone line: seed 1 with these edges approaches from S (the river's side).
     {"name": "outdoor_river", "zone_type": "outdoor_dungeon", "seed": 1, "side": "S",
