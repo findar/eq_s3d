@@ -256,8 +256,10 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: 55's layouts moved and no straight Breach held a path (over cave seeds 0-79 the held share
 #: is 97 of 133 against master's 89 of 124).
 #: Seed 8 added by hall-length task 8: seed 6's Z frame (corr_1) lost its angle, its line
-#: crossing corr_3's U-route stub at room_1.
-FRAMED_SEEDS = (3, 6, 8, 19)
+#: crossing corr_3's U-route stub at room_1. Seed 8 dropped by stair towers task 1: its one
+#: Transition is now corr_3's, room_2 to room_5, a stair tower (no path to hold a line), and
+#: seed 6's corr_1 is a Z frame again (4 waypoints), the case seed 8 was added for.
+FRAMED_SEEDS = (3, 6, 19)
 
 
 @functools.lru_cache(maxsize=None)

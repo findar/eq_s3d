@@ -8,5 +8,47 @@
 ## Decisions
 
 1. **Stair towers is step 118** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
+2. **A Switchback of more than two flights is a tower where its flights clear each other** (task 1,
+   `geometry.tower_clears`): every two flights in a row climb at least the corridor's height, a riser (the sloped
+   lid over a tread) and a 1/6 H slab (`TOWER_SLAB_H`). Both turning landings are `max(lane, LANDING_H × H)` deep, so
+   the stairwell is one flight's run and two landings deep. Where the flights climb too little to stack (a few
+   flights rounded up to an even count: a human's 24-36 u and 48-54 u climbs), the stair keeps step 117's lanes of
+   flights in a line. Straight stairs that fit their leg stay straight (no stairwell to clear).
+3. **Risers are shared out** (task 1, `share_risers`, P-2-41): the fewest risers under 2 u, more only where a flight
+   would climb over the flight cap; the longer flights spread among the shorter, so two in a row climb as much as
+   any two (a tower's headroom reads pairs). Flights differ by one riser at most; `StairPlan.flight_counts`.
+4. **Owns widened for the readers of a tread over another floor** (task 1): `analyzer/traverse.py`
+   (`_route_floor_z_at` takes a face's height and matches it to the nearest tower storey of the walk within half a
+   lane and half a landing; unchanged for every other stair), `generators/mapgeom.py` (`depth_bands` leaves a
+   tower's storeys, `geometry.tower_stairwells`, out of the stacked pairs that cut bands, when the outline is read
+   with its spec as the pipeline reads it), and one line each in `tests/test_corridor_clearance.py` (its band
+   helper passes the towers) and `tests/test_properties_pipeline.py` (it reads the outline with its spec).
+5. **Spiral fixtures move to a kobold's 44 u climb** (task 1): a spiral's square holds a tower's stairwell at the
+   same end of the leg, so a spiral now wins only where the flights can't stack.
+6. **Framed seeds drop seed 8** (task 1, widening `tests/test_winding_control.py` by one line): cave seed 8's one
+   Transition is now on corr_3, room_2 to room_5, the stair that fits again as a tower (no path to hold a line),
+   and seed 6's corr_1 is a Z frame again, the case seed 8 was added for; the cover test still sees every form.
 
 ## Follow-ups
+
+- **Spirals are rarer still.** A tower's stairwell (two lanes × one flight and two landings) fits inside a spiral's
+  square at the same end of the leg, so a spiral is built only where a stair's flights can't stack and its lanes
+  overlap. Stock builds 7 % of its stairs as spirals ([P-2-39](../../OPEN.md#p-2-39)): a spiral turning more than
+  once (treads over treads, as a tower's) would compete again.
+- **Mid-size climbs still run flights in a line.** A climb whose flights, rounded up to an even count, climb under
+  about 1.5 H each (a human's 24-36 u and 48-54 u) can't stack with a corridor's headroom, so it keeps step 117's
+  lanes; a tower with fewer, taller flights would break the 2 H cap.
+- **A stair walked down has a riser less headroom at each tread's end** than walked up (the lid follows the pitch
+  line through each tread's walk-start), as every stair since step 7; never under the player's height.
+- **The winding test's wind share flips by chance** (left for the lead; `tests/test_winding_control.py` is outside
+  task 1's Owns for a statistic). `test_winding_two_strays_clearly_more_than_one`: its mean (3.57 → 6.96) and p90
+  (11.47 → 28.02) pass wide, but its wind share (0.237 at winding 1, 0.194 at 2, seeds 0-9) flips by chance: master
+  fails it on seeds 10-29 (0.216 → 0.191), this branch passes there (0.216 → 0.225). It wants more seeds or a
+  statistic that doesn't hang on one draw; no seed swapped, no band moved here.
+- **An outdoor dungeon's pinned seed moves back in 6 layouts, not 4** (left for the lead; quick tier,
+  `tests/test_outdoor_dungeon_host.py::test_stairwells_dont_hold_the_move_back[moderate-19-...-481985981-4]`, outside
+  task 1's Owns). The layout draws differently (towers fit where in-line flights didn't), and the one moved to the
+  far end now puts room_0's floor too high for a Tunnel under the terrain (`EntranceError`), so the move bisects: 4
+  more layouts, a Tunnel of 303 u (bar met). Not stairwells: over that seed and seeds 1-12 (moderate, 19 rooms,
+  graph) the calls are a coin flip of 2 or 5-6 both ways, a mean of 4.08 on master and 4.38 here, with seeds 1, 10
+  going 6 → 2 and seeds 3, 11 going 2 → 6. No seed swapped, no bound moved.
