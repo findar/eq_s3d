@@ -34,7 +34,7 @@ from __future__ import annotations
 
 import copy
 import json
-from typing import Any, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
+from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 from generators import geometry as geo
 from generators.routing import corridor_route, route_footprint
@@ -222,19 +222,28 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
     return spec, ""
 
 
-def fit(doc: Mapping[str, Any], rid: str, op: str, want: float
+def fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
+        check: Optional[Callable[[ZoneSpec], str]] = None
         ) -> Tuple[Optional[ZoneSpec], float, str]:
     """``(spec, factor, why)``: the spec at the largest factor between 1 and ``want`` that passes
     every check (``factor == want`` and ``why == ""`` when ``want`` does), or ``(None, 1.0, why)``
-    when nothing does. ``why`` is the check ``want`` failed."""
+    when nothing does. ``why`` is the check ``want`` failed. ``check`` (the scaled spec -> why it
+    fails, "" when it passes) is one more, after the others: an outdoor dungeon's hill."""
     before = _before(ZoneSpec.from_dict(copy.deepcopy(dict(doc))), rid)
-    spec, why = _scaled(doc, rid, op, want, before)
+
+    def scaled(s: float) -> Tuple[ZoneSpec, str]:
+        spec, why = _scaled(doc, rid, op, s, before)
+        if not why and check is not None:
+            why = check(spec)
+        return spec, why
+
+    spec, why = scaled(want)
     if not why:
         return spec, want, ""
     lo, hi, best = 1.0, want, None
     for _ in range(_STEPS):
         mid = (lo + hi) / 2
-        cand, fails = _scaled(doc, rid, op, mid, before)
+        cand, fails = scaled(mid)
         if fails:
             hi = mid
         else:
@@ -294,19 +303,24 @@ def _pct(s: float) -> str:
     return f"{abs(s - 1.0) * 100:.0f}%"
 
 
-def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float) -> ResizeResult:
+def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
+                check: Optional[Callable[[ZoneSpec], str]] = None,
+                dress: Optional[Callable[[ZoneSpec], None]] = None) -> ResizeResult:
     """Resize ``room`` of the saved spec ``doc`` (``ZoneSpec.to_dict`` plus any extra keys, such
     as ``decor_layers``, which are kept). ``by`` is decision 7's fraction. Returns a
     ``ResizeResult``; when nothing fits, ``applied`` is False, ``doc`` is an unchanged copy and
-    the note says why."""
+    the note says why. ``check`` is one more check on each size tried (``fit``) and ``dress``
+    draws the walls and features again in place of ``redress``: an outdoor dungeon takes both
+    (``generators.edits``: its hill, and the Tunnel's door), and without a ``check`` it is
+    refused."""
     want = factor(op, by)
     nothing = {"rooms": [], "corridors": []}
     verb = OPS[op][0]
-    if doc.get("zone_type") == "outdoor_dungeon":
+    if doc.get("zone_type") == "outdoor_dungeon" and check is None:
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
-                            [f"{op}: rooms under a hill can't be resized yet"])
+                            [f"{op}: rooms under a hill can't be resized without the hill"])
     try:
-        spec, got, why = fit(doc, room, op, want)
+        spec, got, why = fit(doc, room, op, want, check)
     except ValueError as exc:
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
                             [f"{op}: can't {verb} {room}: {exc}"])
@@ -315,7 +329,7 @@ def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float) -> Resize
                             [f"{op}: can't {verb} {room} at all ({_pct(want)} asked): {why}"])
     old = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
     affected = _affected(old, spec, room)
-    redress(spec)
+    (dress or redress)(spec)
     out = copy.deepcopy(dict(doc))
     out.update(json.loads(json.dumps(spec.to_dict())))     # as saved: lists, not tuples
     note = _note(op, room, want, got)

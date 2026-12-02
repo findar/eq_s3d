@@ -43,11 +43,14 @@ def _spec_hash(spec) -> str:
 # task 17: rooms and corridors moved to stock scale for their race.
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
+# The dungeon, temple_locks and city Zone_Specs recaptured by step 99 task 1: each room's
+# graph_depth is its corridors' as built (dungeon 2 rooms, city 1, temple_locks 5, and its
+# second lock on corr_6 where the true depths put it); every .eqg unchanged.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "547ceb208d39eb3e7a947775307c4e21ca6fb0aa8b78bfd57badd8d9d2855ae9",
+        "e72ee0d30a67d0c0ce8c7654d3f11f2bb22825213051f33c5e8320bd9dfd8c1d",
         "eeecff13d1fdd0bcabd663e5fd7e99b8db5c6025f5bb2e5f77dae1c0e830405b"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
@@ -60,11 +63,11 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "1476e3cd5cd67f00878c235f1a7586b5d03656a6c80edfdf79fb1489cebaf2ad",
+        "705fa0170dd2f27896b0c8e30aff999f908bc973b7e31d21242455ebb3e98179",
         "b9f0bac795a4de6c5f054a54e11b084f0f8e4f7ae1f828af3ae6cc275e8d4acb"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
-        "ef1fb7f01756116367490ffad5c8e4f6c7194f2affbeab3b3ec5348d6a72f3fd",
+        "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
         "86d3146dc7b2089e2fcedff32394688ec0dbc0e10e2d200d34619719001d58ff"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
