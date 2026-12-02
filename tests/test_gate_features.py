@@ -154,6 +154,22 @@ def test_a_dais_with_steps_passes():
     assert v.ok, v.reason
 
 
+def test_a_dais_with_a_plinth_on_its_centre_passes():
+    """Step 103 (S-103-Req-2): a plinth stands on the dais's centre, its top 3 u over the dais
+    top, so no floor is there; the dais is still walked onto, round the plinth. Built as the
+    builder builds them: the dais's top a fan from its centre, the plinth's top a lid."""
+    plan = [(-20.0, 10.0), (20.0, 10.0), (20.0, 26.0), (-20.0, 26.0)]
+    plinth = [(-4.0, 14.0), (4.0, 14.0), (4.0, 22.0), (-4.0, 22.0)]
+
+    def dais(mb, mat):
+        mb._add_solid(plan, 0.0, 8.0, mat, mat, walkable=True)
+        mb._add_solid(plinth, 0.0, 11.0, mat, mat)
+        _steps(mb, mat)
+
+    v = _verdict(_spec([DAIS]), extra=dais)
+    assert v.ok, v.reason
+
+
 def test_a_poi_on_a_cut_off_dais_is_unreachable():
     poi = POI("boss", 0.0, 18.0, 8.0)
     v = _verdict(_spec([], [poi]), solids=[(-20.0, 10.0, 20.0, 26.0, 8.0)])

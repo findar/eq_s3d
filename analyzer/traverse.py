@@ -2523,6 +2523,17 @@ def _door_cell(xs, ys, free, room: RoomSpec, door) -> Optional[Tuple[int, int]]:
     return (int(cand[k, 0]), int(cand[k, 1])) if d[k] <= (c1 - c0) / 2 + 2 * BODY_RADIUS + CLEAR_CELL else None
 
 
+def _in_plan(P: np.ndarray, plan) -> np.ndarray:
+    """(N,) bool: which XY points ``P`` (N, 2) lie inside the polygon ``plan`` (even-odd)."""
+    inside = np.zeros(len(P), bool)
+    pts = [tuple(map(float, p)) for p in plan]
+    for (ax, ay), (bx, by) in zip(pts, pts[1:] + pts[:1]):
+        crosses = (ay > P[:, 1]) != (by > P[:, 1])
+        x = ax + (P[:, 1] - ay) * (bx - ax) / ((by - ay) or 1.0)
+        inside ^= crosses & (P[:, 0] < x)
+    return inside
+
+
 def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: AgentModel) -> OutlineResult:
     """Judge a room holding Features or POIs from the mesh. ``reason`` is "" when it passes, or:
 
@@ -2601,11 +2612,14 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
                 return True
         return False
 
+    # A dais is walked onto when any reached floor is on its top: inside its plan, at its
+    # height. Not at its plan's centre, which a plinth standing on it can cover (step 103).
+    on = np.fromiter(reached, np.int64, len(reached))
     for k, feat in enumerate(room.features):
         if feat.kind == "dais":
-            pts = np.array(feat.plan)
-            mx, my = pts.mean(axis=0)
-            if not stands_at(mx, my, z0 + feat.height):
+            c = surf.centroids[on]
+            at = on[np.abs(c[:, 2] - (z0 + feat.height)) <= agent.max_step_up]
+            if not _in_plan(surf.centroids[at, :2], feat.plan).any():
                 return fail(f"dais {k} can't be walked onto")
     for poi in room.pois:
         if not stands_at(poi.x, poi.y, poi.z):
