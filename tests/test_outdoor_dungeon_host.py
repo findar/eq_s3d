@@ -143,11 +143,8 @@ def test_retry_plans_the_nearer_tries_first(monkeypatch):
     assert len(calls) <= 8
 
 
-# S-124: 481985981 laid out 2 layouts, 6 since stacked floors fold off their band's edge (its
-# move toward the way in bisects once the farthest try's Tunnel misses); over seeds 1-20 at
-# moderate 19 rooms master lays out 5 (median) and 6 (most) too, 81 and 85 layouts in all.
 @pytest.mark.parametrize("verticality,rooms,theme,seed,most", [
-    ("moderate", 19, "", 481985981, 6),
+    ("moderate", 19, "", 481985981, 4),
     pytest.param("dramatic", 27, "lava_forge", 1019623287, 8, marks=pytest.mark.slow)])
 def test_stairwells_dont_hold_the_move_back(monkeypatch, verticality, rooms, theme, seed, most):
     """Step 68 task 1 (P-9-28): the move toward the way in keeps the rooms and corridor

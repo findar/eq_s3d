@@ -136,21 +136,19 @@ def test_cave_run_follows_winding_above_one():
 def test_winding_two_strays_clearly_more_than_one():
     """Over ten caves, the rough corridors at 2 stray clearly further than at 1: the mean and
     p90 of the largest stray per corridor (the median is 0 at both, most cave corridors being
-    Z diagonals with no room to wander), and more of them wind. Square ones only: an angled
+    Z diagonals with no room to wander). Square ones only: an angled
     corridor (random placement task 10) strays off its route by its entry angle at any
-    Winding."""
+    Winding. The share of corridors that wind is not checked: a leg winds wherever its
+    clearance allows, so the share follows the layout, not Winding (stair towers task 1: over
+    cave seeds 0-39 it fell from 1 to 2 on master too, 0.225 to 0.213)."""
     def stats(k):
-        cors = [(_stray(s)[c.id], bool(c.path) or any(c.wind))
-                for s in (_cave(seed, k) for seed in range(10)) for c in s.corridors
-                if c.rough > 0 and not angled(c)]
-        strays = sorted(x for x, _ in cors)
-        return (sum(strays) / len(strays), strays[int(0.9 * (len(strays) - 1))],
-                sum(w for _, w in cors) / len(cors))
-    mean1, p90_1, wind1 = stats(1.0)
-    mean2, p90_2, wind2 = stats(2.0)
+        strays = sorted(_stray(s)[c.id] for s in (_cave(seed, k) for seed in range(10))
+                        for c in s.corridors if c.rough > 0 and not angled(c))
+        return sum(strays) / len(strays), strays[int(0.9 * (len(strays) - 1))]
+    mean1, p90_1 = stats(1.0)
+    mean2, p90_2 = stats(2.0)
     assert mean2 > 1.5 * mean1, (mean1, mean2)
     assert p90_2 > 1.25 * p90_1, (p90_1, p90_2)
-    assert wind2 > wind1, (wind1, wind2)
 
 
 # --- The readers agree at 2 ----------------------------------------------------------------
