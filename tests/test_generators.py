@@ -647,6 +647,25 @@ class TestElevation:
         assert abs(rooms[1].floor_z) < half
         assert rooms[2].floor_z - 200.0 == pytest.approx(rooms[1].floor_z - 6.0)
 
+    def test_stacked_level_partners_share_their_sink(self):
+        """S-128-Req-1 (P-2-45): a room reached over a stair and tied by a
+        ``level`` relation in its Level takes the sink with its partner, and a
+        partner reached later by another edge takes the same floor."""
+        from generators.layout import LEVEL_VARIATION, _Stack, relations_broken
+        gen = LayoutGenerator(zone_type="dungeon", seed=7)
+        gen.elevation_chance = 0.0          # no random rises: the bias alone
+        rooms = [RoomSpec(f"r{i}", 300.0 * i, 0, width=100, depth=100)
+                 for i in range(4)]
+        rooms[3].floor_z = -6.0             # the sunk partner, not the stair room
+        gen._stack = _Stack([0, 1, 1, 1], 200.0, LEVEL_VARIATION)
+        rel = {(0, 1): "above", (0, 2): "above", (2, 3): "level"}
+        # BFS: 0 -> 1 and 2 over stairs, 1 -> 3 over an ``any`` ramp; 2 enters
+        # the {2, 3} group first and carries its sink.
+        gen._assign_stacked_elevation(rooms, [(0, 1), (0, 2), (1, 3), (2, 3)], 0, rel,
+                                      elevation=True, themed=True)
+        assert [r.floor_z - 200.0 for r in rooms[1:]] == pytest.approx([0.0, -6.0, -6.0])
+        assert relations_broken(rooms, rel) == 0
+
     def test_elevation_off_keeps_flat(self):
         gen = LayoutGenerator(zone_type="dungeon", seed=7)
         spec = gen.generate("flat", room_count=8, elevation=False)
