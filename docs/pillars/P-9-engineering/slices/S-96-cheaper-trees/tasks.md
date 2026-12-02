@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cheaper trees
+- [x] 1. Cheaper trees
   - Card: [cards/01-trees.md](cards/01-trees.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (the tree checks only), generators/vegetation/, the GLB writer's tree node (name it in the first commit), their tests

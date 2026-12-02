@@ -214,33 +214,53 @@ VEGETATION_BUDGET_S = 3.0
 
 
 def _timed_build_and_gate(tmp_path, spec, sub):
-    """Seconds for one build (EQG + GLB) plus the bowl gate the pipeline runs."""
+    """Process CPU seconds for one build (EQG + GLB) plus the bowl gate the pipeline runs."""
     import time
 
     from generators.pipeline import load_ter_from_eqg
 
     wbuild._vegetation.cache_clear()
-    t0 = time.perf_counter()
+    t0 = time.process_time()
     result = ZoneBuilder(spec).build(output_dir=tmp_path / sub)
     ter, _ = load_ter_from_eqg(result.eqg_path)
     report = bowl_report(spec, ter)
-    elapsed = time.perf_counter() - t0
+    elapsed = time.process_time() - t0
     assert report.passed, report.notes
     return elapsed
+
+
+TIMING_PAIRS = 5
+
+
+def _trees_added_s(tmp_path, spec_at):
+    """Median CPU seconds dense trees add, over alternating none/dense pairs.
+
+    P-9-35 (the user's call, 2026-12-01: "Alternate, CPU time"): a wall-clock best-of-two
+    swung with the load a parallel full run puts on the machine, which can land on one
+    side's builds more than the other's. Each pair builds the plain zone, then the dense
+    one, right after it, so a load change hits both halves; process CPU time leaves out
+    time spent waiting for a core; the median of the pairs drops one pair caught by a spike.
+    """
+    import statistics
+
+    # Warm the landscape cache both builds share, so the difference is only what
+    # vegetation costs: models, textures, placement, GLB node and the trunk check.
+    _timed_build_and_gate(tmp_path, spec_at("none"), "warm")
+    diffs = []
+    for i in range(TIMING_PAIRS):
+        none = _timed_build_and_gate(tmp_path, spec_at("none"), f"n{i}")
+        dense = _timed_build_and_gate(tmp_path, spec_at("dense"), f"d{i}")
+        diffs.append(dense - none)
+    return statistics.median(diffs), diffs
 
 
 @pytest.mark.slow
 def test_dense_trees_add_at_most_3s(tmp_path):
     seed = 1955208177
-    # Warm the landscape cache both builds share, so the difference is only
-    # what vegetation costs: models, textures, placement, GLB node and the
-    # trunk walkability check. Best of two each, against scheduler noise.
-    _timed_build_and_gate(tmp_path, _spec(seed, "none"), "warm")
-    none = min(_timed_build_and_gate(tmp_path, _spec(seed, "none"), f"n{i}") for i in range(2))
-    dense = min(_timed_build_and_gate(tmp_path, _spec(seed, "dense"), f"d{i}") for i in range(2))
-    assert dense - none <= VEGETATION_BUDGET_S, (
-        f"dense build {dense:.2f}s vs none {none:.2f}s: vegetation adds "
-        f"{dense - none:.2f}s (budget {VEGETATION_BUDGET_S:g}s)")
+    added, diffs = _trees_added_s(tmp_path, lambda level: _spec(seed, level))
+    assert added <= VEGETATION_BUDGET_S, (
+        f"vegetation adds {added:.2f} CPU s, median of {[round(d, 2) for d in diffs]} "
+        f"(budget {VEGETATION_BUDGET_S:g}s)")
 
 
 def _huge_spec(seed, level):
@@ -257,11 +277,7 @@ def test_dense_trees_add_at_most_3s_at_huge_with_sites(tmp_path):
     1-120, and its trees cost most where every Site's ground is judged with them."""
     seed = 31
     assert _huge_spec(seed, "none").wilderness["zone_size"] == [12450.0, 12900.0]
-    _timed_build_and_gate(tmp_path, _huge_spec(seed, "none"), "warm")
-    none = min(_timed_build_and_gate(tmp_path, _huge_spec(seed, "none"), f"n{i}")
-               for i in range(2))
-    dense = min(_timed_build_and_gate(tmp_path, _huge_spec(seed, "dense"), f"d{i}")
-                for i in range(2))
-    assert dense - none <= VEGETATION_BUDGET_S, (
-        f"huge dense build {dense:.2f}s vs none {none:.2f}s: vegetation adds "
-        f"{dense - none:.2f}s (budget {VEGETATION_BUDGET_S:g}s)")
+    added, diffs = _trees_added_s(tmp_path, lambda level: _huge_spec(seed, level))
+    assert added <= VEGETATION_BUDGET_S, (
+        f"huge: vegetation adds {added:.2f} CPU s, median of {[round(d, 2) for d in diffs]} "
+        f"(budget {VEGETATION_BUDGET_S:g}s)")

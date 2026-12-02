@@ -24,9 +24,11 @@
    1.30 to 2.66 s, since the quick tier slows every CPU-second by about 40%. No exact cut left in task 1's files
    brings either under 3 s with headroom. Not ticked.
 
+5. **The tree timing tests take the median of five alternating none/dense CPU-time pairs** (the user, 2026-12-01: "Alternate, CPU time"; P-9-35). Under a quick tier the huge median ran 1.84-2.55 s, 10 of 10 under the 3 s budget.
+
 ## Follow-ups
 
-- The huge-trees 3 s timing (P-9-35) still flakes beside a quick tier (task 1: 9 of 10). Its measure takes two
+- The huge-trees 3 s timing (P-9-35) flaked beside a quick tier (task 1: 9 of 10); settled by Decision 5. Its measure takes two
   none builds and then two dense, so load drift between them swings the difference by about ±3 s, on top of a
   cost that is 1.25 s alone but about 2.5 CPU s under a quick tier. Choices for the user: interleave none and
   dense builds and compare CPU time (median 1.3-2.7 s beside a quick tier), run the test alone (outside the full

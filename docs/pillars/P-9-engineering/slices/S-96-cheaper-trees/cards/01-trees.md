@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 95's archive Decision 3 and Follow-ups list the costs. No loosened budget.
 
 ## Result
-Not done (left unticked): `582c74e7`, `88114e1f` · placements and verdicts identical 41/41 · trees add 1.66 to 1.25 s alone · the huge-trees test passed 9 of 10 beside a quick tier · quick ✔ 4019 passed; gate and full: lead batch
+✔ `582c74e7`, `88114e1f`, `{H}` · placements and verdicts identical 41/41 · trees add 1.66 to 1.25 s alone · the huge-trees test now takes the median of 5 alternating none/dense CPU-time pairs (the user, 2026-12-01: "Alternate, CPU time"); 10 of 10 passed beside a quick tier, medians 1.84-2.55 s · quick ✔ 4019 passed; gate and full: lead batch
