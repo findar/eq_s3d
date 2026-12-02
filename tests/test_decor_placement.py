@@ -417,9 +417,12 @@ def test_a_round_model_leaves_no_pocket_by_a_wall(rules):
     from generators.decor.catalogue import load as load_catalogue
     from generators.decor.placement import Prop, _Placer
     cat = load_catalogue()
-    m = cat.models["GKROCKS401"]
+    # At the scale the case was found at (2, the old 0.5-2 limit; stock's p50 is 5 and step 106
+    # draws it so, 48 u across, more than this room's corner takes).
+    m = replace(cat.models["GKROCKS401"], observed={**cat.models["GKROCKS401"].observed, "scale": [2.0, 2.0, 2.0]})
+    cat.models["GKROCKS401"] = m
     sz = size_of(m)
-    assert sz.outline is not None
+    assert sz.scale == 2.0 and sz.outline is not None
     ctx = box_room(w=60.0, d=60.0)
     for gap in (0.5, 1.0, 2.0):
         x, y = sz.w / 2 + gap, 60.0 - sz.d / 2 - gap
