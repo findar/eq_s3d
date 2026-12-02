@@ -193,7 +193,8 @@ def test_plan_examples():
 def test_plan_rests_at_landings(rise, leg, cap, landing):
     """Step 38 task 2: the fewest flights each climbing at most ``cap``, in a
     line with ``landing`` between each when the leg holds them, else folded
-    into a Switchback of as many flights (two at least)."""
+    into a Switchback of as many flights rounded up to an even count (two at
+    least; step 117: as many in each lane, no lane starting level)."""
     p = stair_plan(rise, leg, flight_cap=cap, landing=landing)
     k = max(1, math.ceil(rise / cap - 1e-9))
     assert p.riser <= RISER_CAP + 1e-9
@@ -202,7 +203,7 @@ def test_plan_rests_at_landings(rise, leg, cap, landing):
     assert p.flight_rise <= cap + 1e-6
     straight_run = p.flights * p.flight_run + (p.flights - 1) * landing
     if p.switchback:
-        assert p.flights == max(2, k)
+        assert p.flights == max(2, k + k % 2) and p.flights % 2 == 0
         m = math.ceil(math.ceil(rise / RISER_CAP - 1e-9) / k)
         assert leg + 1e-6 < k * m * TREAD_DEPTH + (k - 1) * landing
     else:
@@ -222,28 +223,33 @@ HUMAN, GIANT = (18.0, 15.0), (66.0, 55.0)
 
 
 @pytest.mark.parametrize("rise,run,size,kw,flights,switchback", [
-    (102.0, 60.0, HUMAN, {}, 5, True),
-    (-102.0, 60.0, HUMAN, dict(along_x=False, reverse=True), 5, True),
-    (72.0, 40.0, HUMAN, {}, 3, True),
-    (150.0, 40.0, HUMAN, dict(along_x=False), 6, True),
-    (72.0, 40.0, HUMAN, dict(jog=-160.0), 3, False),
-    (72.0, 40.0, HUMAN, dict(jog=160.0, reverse=True), 3, False),
-    (72.0, 300.0, HUMAN, {}, 3, False),
-    (262.0, 140.0, GIANT, {}, 3, True),
-], ids=["five-up", "five-down-y", "three-folded", "six-150", "three-straight-z",
-        "three-straight-z-down", "three-straight", "giant-three"])
+    (102.0, 60.0, HUMAN, {}, 10, True),
+    (-102.0, 60.0, HUMAN, dict(along_x=False, reverse=True), 10, True),
+    (72.0, 40.0, HUMAN, {}, 6, True),
+    (150.0, 40.0, HUMAN, dict(along_x=False), 14, True),
+    (72.0, 60.0, HUMAN, dict(jog=220.0), 6, False),
+    (72.0, 40.0, HUMAN, dict(jog=-220.0, reverse=True), 6, False),
+    (72.0, 300.0, HUMAN, {}, 6, False),
+    (262.0, 140.0, GIANT, {}, 6, True),
+], ids=["ten-up", "ten-down-y", "six-folded", "fourteen-150", "six-straight-z",
+        "six-straight-z-down", "six-straight", "giant-six"])
 def test_long_climb_rests_at_landings(rise, run, size, kw, flights, switchback):
-    """A long climb is built in flights no taller than the cap, a landing at
-    least LANDING_H deep between each, and every gate check passes it."""
+    """A long climb is built in real flights (step 117, S-117-Req-1): none
+    taller than the cap (2 H), none under 1 H, a landing at least LANDING_H
+    deep and as deep as the stair is wide between each, a Switchback's lanes
+    holding as many flights each (no level stretch but the landings), and
+    every gate check passes it."""
     from generators.geometry import FLIGHT_RISE_H, LANDING_H, corridor_body_h
     spec = stair_spec(rise, run, *size, **kw)
     lay = check_stair(spec)
     plan, h = lay.plan, corridor_body_h(size[1])
     assert (plan.flights, plan.switchback) == (flights, switchback)
-    assert plan.flight_rise <= FLIGHT_RISE_H * h + 1e-6
+    assert h - 1e-6 <= plan.flight_rise <= FLIGHT_RISE_H * h + 1e-6
     lands = [b[0] - a[0] for a, b in zip(lay.profile[2:-1:2], lay.profile[3:-1:2])]
     assert len(lands) == flights - 1
-    assert min(lands) >= LANDING_H * h - 1e-6
+    assert min(lands) >= max(LANDING_H * h, size[0]) - 1e-6
+    if switchback:
+        assert lay.out == flights // 2
     assert_gate_passes(spec)
 
 
@@ -660,21 +666,21 @@ def test_two_stairs_out_of_one_wall_keep_a_pier_apart():
 # Spiral stairs (step 38 task 3)
 # ---------------------------------------------------------------------------
 
-SPIRALS = [stair_spec(72.0, 160.0, *HUMAN, jog=70.0),
-           stair_spec(72.0, 160.0, *HUMAN, along_x=False, reverse=True, jog=70.0),
-           stair_spec(72.0, 160.0, *HUMAN, reverse=True, jog=-90.0),
-           stair_spec(72.0, 160.0, *HUMAN, along_x=False, jog=-90.0)]
+SPIRALS = [stair_spec(72.0, 200.0, *HUMAN, jog=90.0),
+           stair_spec(72.0, 200.0, *HUMAN, along_x=False, reverse=True, jog=90.0),
+           stair_spec(72.0, 200.0, *HUMAN, reverse=True, jog=-90.0),
+           stair_spec(72.0, 200.0, *HUMAN, along_x=False, jog=-90.0)]
 
 
 @pytest.mark.parametrize("spec", SPIRALS, ids=["up", "down-y", "down-jog", "up-y-jog"])
 def test_spiral_built_as_planned_and_passes_the_gate(spec):
-    """A three-flight human climb on a Z-route whose Switchback stairwell
+    """A six-flight human climb on a Z-route whose Switchback stairwell
     would lie over the route's other legs turns round a newel instead: built
     as planned (risers, treads, landings, headroom, walls: ``check_stair``),
     and all three gate checks pass it."""
     lay = check_stair(spec)
-    assert lay.spiral and lay.plan.flights == 3
-    assert lay.plan.flight_rise <= 25.0 + EPS
+    assert lay.spiral and lay.plan.flights == 6
+    assert lay.plan.flight_rise <= 12.0 + EPS
     assert_gate_passes(spec)
 
 
@@ -719,7 +725,10 @@ def test_a_spiral_never_overlaps_its_own_legs():
     """The layout clears a stairwell of the rooms only, so a spiral's square over its own
     route's other legs rose through that leg's floor (warren, rough, 14 rooms, moderate,
     seed 8: corr_11's spiral under its first leg out of room_11, 0.2 u of headroom on the
-    gate). Every spiral keeps off its own legs (a touch under ``LEG_TOUCH`` aside)."""
+    gate). Every spiral keeps off its own legs (a touch under ``LEG_TOUCH`` aside). Since
+    step 117's real flights a spiral's walk is longer and its square bigger, so spirals are
+    rarer (30 rooms, seeds 1-40: 4 of 217 stairs -> 1 of 213); the Z-route ``SPIRALS``
+    join the sample."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from generators.geometry import LEG_TOUCH, _overlap_depth
@@ -732,6 +741,7 @@ def test_a_spiral_never_overlaps_its_own_legs():
         for seed in range(1, 21):
             plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 30}, [])
             yield plan_to_spec(plan, seed=seed, warnings=[])
+        yield from SPIRALS
 
     spirals = 0
     for spec in specs():

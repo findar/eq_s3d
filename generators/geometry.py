@@ -75,21 +75,31 @@ def _stock(block: dict, *keys, default: float) -> float:
     return float(block) if isinstance(block, (int, float)) else default
 
 
-# Rests on a long climb (step 38 task 2, S-38-Req-1), from the survey: over
-# stock's climbs of 24 u or more the longest flight is 25 u at the median, and
-# a landing is 13 u deep at the median, both for a 6 u human. A stair is built
-# in the race's own units, so both are kept in H (a race's body height) and
-# scaled by the corridor's H: a corridor is CORRIDOR_HEIGHT_H tall
-# (``semantics.corridor_size``), so its H is its height over that. A human's
-# flight climbs 25 u at most, a giant's (H 22) 92 u: the same 4.2 H, as the
-# climb between their rooms is the same in H.
+# Rests on a long climb (step 38 task 2, S-38-Req-1; real flights since step
+# 117, S-117-Req-1). A stair is built in the race's own units: its flights and
+# landings are kept in H (a race's body height) and scaled by the corridor's H
+# (a corridor is CORRIDOR_HEIGHT_H tall, ``semantics.corridor_size``, so its H
+# is its height over that). The risers and treads stay stock's 2 u and 3 u.
+#
+# A real flight runs 10-16 risers of about a tenth of a body height between
+# landings, and building codes stop it at about 12 ft: a flight climbs at most
+# about 2 body heights, so FLIGHT_RISE_H is 2 (a human's flight 12 u, six of
+# stock's 2 u risers; a giant's, H 22, 44 u). Step 38 took stock's big-climb
+# longest flight, 25 u (4.2 H), which the user read as stops that don't make
+# sense: a 100 u climb in five flights of 22 u, landings shallower than the
+# stair is wide, and a Switchback's second lane starting with a long level
+# stretch where it held a flight fewer. A real landing is at least as deep as
+# the stair is wide (``_layout_stair`` takes the larger of LANDING_H, stock's
+# landing p50, and the corridor's width), and a Switchback holds as many
+# flights in each lane (an even count), so every stop is a landing a real
+# flight needs and none is a level pause.
 from .semantics import CORRIDOR_HEIGHT_H, DEFAULT_RACE_HEIGHT   # noqa: E402
 
 _VERTICAL = _vertical_block()
-#: The most one flight climbs between landings, in H.
-FLIGHT_RISE_H = _stock(_VERTICAL, "big_climb", "longest_flight", "p50",
-                       default=25.0) / DEFAULT_RACE_HEIGHT
-#: The least depth of a landing between two flights, in H.
+#: The most one flight climbs between landings, in H (a real flight's).
+FLIGHT_RISE_H = 2.0
+#: The least depth of a landing between two flights, in H (stock's landing
+#: p50); never less than the stair's width either.
 LANDING_H = _stock(_VERTICAL, "landing_depth", "p50", default=13.0) / DEFAULT_RACE_HEIGHT
 
 
@@ -143,9 +153,10 @@ def stair_plan(rise: float, leg_length: float, *, riser_cap: float = RISER_CAP,
 
     ``k`` = the fewest flights each climbing at most ``flight_cap``. Straight
     (``k`` flights in a line, ``landing`` between each) when the leg holds
-    them; else a Switchback of ``k`` flights (two at least). With no cap (the
-    default) that is one straight flight when the leg holds risers × tread,
-    else a two-flight Switchback."""
+    them; else a Switchback of ``k`` flights rounded up to an even count (two
+    at least), as many in each of its two lanes. With no cap (the default)
+    that is one straight flight when the leg holds risers × tread, else a
+    two-flight Switchback."""
     rise = abs(rise)
     n = max(1, int(math.ceil(rise / riser_cap - 1e-9)))
     run = n * tread
@@ -159,7 +170,7 @@ def stair_plan(rise: float, leg_length: float, *, riser_cap: float = RISER_CAP,
         if leg_length + 1e-6 >= k * m * tread + (k - 1) * landing:
             return StairPlan(rise, k * m, rise / (k * m), tread, run, False,
                              k, landing)
-    f = max(2, k)
+    f = max(2, k + k % 2)
     m = int(math.ceil(n / f))
     return StairPlan(rise, f * m, rise / (f * m), tread, run, True, f, landing)
 
@@ -297,7 +308,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     if height:
         h = corridor_body_h(height)
         plan = stair_plan(z1 - z0, length, flight_cap=FLIGHT_RISE_H * h,
-                          landing=LANDING_H * h)
+                          landing=max(LANDING_H * h, 2 * hw))
     else:
         plan = stair_plan(z1 - z0, length)
     base = dict(plan=plan, carry=carry, along_x=along_x, start=ends[0],
@@ -504,12 +515,57 @@ def spiral_outer(lay: StairLayout, phi: float):
     return spiral_point(lay, phi, t)
 
 
-def spiral_steps(lay: StairLayout):
+def spiral_lid(lay: StairLayout, height: float):
+    """A spiral's ceiling (step 117, S-117-Req-3): ``lid(phi)`` is its height
+    at angle ``phi`` on the stair, ``lid(phi, exit_=True)`` on the level
+    doorways (the entry before the first tread, the exit after the last).
+    The lid is smooth over the stair, not stepped with its treads: at each
+    change of floor height it is ``height`` over the higher of the two floors,
+    and between those it slopes evenly, so it is never under ``height`` over
+    any tread (a landing and the tread after it are one level stretch). The
+    doorways' lids are level, ``height`` over their floors; where the stair's
+    lid meets a doorway's above it (the last riser of a stair walked down), a
+    lintel closes the gap."""
+    raw, _ = spiral_steps(lay, raw_only=True)
+    z0, z1 = lay.from_z, lay.to_z
+    first = _spiral_opening(lay.lane, lay.half)
+    end = 2 * math.pi - first
+    runs = []                                   # (phi0, phi1, z) level stretches
+    for a, b, z in raw:
+        if a < first - 1e-9 or b > end + 1e-9:
+            continue
+        if runs and abs(runs[-1][2] - z) < 1e-9:
+            runs[-1] = (runs[-1][0], b, z)
+        else:
+            runs.append((a, b, z))
+    knots = [(runs[0][0], max(z0, runs[0][2]) + height)]
+    for (a, b, z), nxt in zip(runs, runs[1:] + [(end, end, z1)]):
+        knots.append((b, max(z, nxt[2]) + height))
+    phis = [p for p, _ in knots]
+    cs = [c for _, c in knots]
+
+    def lid(phi: float, exit_: bool = False) -> float:
+        if exit_:
+            return (z0 if phi <= first + 1e-9 else z1) + height
+        if phi <= phis[0]:
+            return cs[0]
+        for i in range(1, len(phis)):
+            if phi <= phis[i] + 1e-12:
+                span = phis[i] - phis[i - 1]
+                t = (phi - phis[i - 1]) / span if span > 1e-12 else 1.0
+                return cs[i - 1] + (cs[i] - cs[i - 1]) * min(1.0, max(0.0, t))
+        return cs[-1]
+
+    return lid
+
+
+def spiral_steps(lay: StairLayout, raw_only: bool = False):
     """A spiral's floor wedges in walk order, ``(phi0, phi1, z)``, and its
     flights, ``(phi0, phi1, z0, z1)``. The first wedge (the dividing wall to
     the first doorway's far side) is the level entry from the leg's first
     square, the last (the second doorway) the level exit into its second; a
-    wedge never spans a corner of the square."""
+    wedge never spans a corner of the square (``raw_only``: the wedges before
+    that split, one a tread or landing piece)."""
     plan = lay.plan
     f, m = plan.flights, plan.flight_risers
     z0, z1 = lay.from_z, lay.to_z
@@ -536,6 +592,8 @@ def spiral_steps(lay: StairLayout):
                 raw.append((phi, phi + dl, zl))
                 phi += dl
     raw.append((end, 2 * math.pi, z1))
+    if raw_only:
+        return raw, flights
     out = []
     for a, b, z in raw:
         for k in (0.25 * math.pi, 0.75 * math.pi, 1.25 * math.pi, 1.75 * math.pi):
@@ -2277,6 +2335,17 @@ class MeshBuilder:
                       (q[0], q[1], lo), normal=(n[0], n[1], 0.0),
                       material=wall_mat)
 
+    def _vwall_sloped(self, p, q, lo, hi_p, hi_q, n, wall_mat):
+        """A vertical wall from XY ``p`` to ``q``, ``lo`` up to ``hi_p`` at p and
+        ``hi_q`` at q, facing the horizontal direction ``n``."""
+        if max(hi_p, hi_q) - lo < 1e-9:
+            return
+        if (q[0] - p[0]) * n[1] - (q[1] - p[1]) * n[0] < 0:
+            p, q, hi_p, hi_q = q, p, hi_q, hi_p
+        self.add_quad((p[0], p[1], lo), (p[0], p[1], hi_p), (q[0], q[1], hi_q),
+                      (q[0], q[1], lo), normal=(n[0], n[1], 0.0),
+                      material=wall_mat)
+
     def _add_spiral_stair(self, lay: StairLayout, hw, height, floor_mat,
                           wall_mat, ceiling_mat):
         """Build a spiral (``_layout_spiral``): the leg's two squares (a
@@ -2329,32 +2398,43 @@ class MeshBuilder:
         wedges, _ = spiral_steps(lay)
         first = _spiral_opening(lane, lay.half)
         end = 2 * math.pi - first
+        lid = spiral_lid(lay, height)
         for k, (a, b, z) in enumerate(wedges):
             na, nb = spiral_point(lay, a, lay.newel), spiral_point(lay, b, lay.newel)
             oa, ob = spiral_outer(lay, a), spiral_outer(lay, b)
-            ring = [na, oa, ob, nb]
-            area = sum(p[0] * q[1] - q[0] * p[1]
+            ring = [(na, a), (oa, a), (ob, b), (nb, b)]
+            area = sum(p[0][0] * q[0][1] - q[0][0] * p[0][1]
                        for p, q in zip(ring, ring[1:] + ring[:1]))
             if area < 0:
                 ring.reverse()
-            zc = z + height
-            self.add_quad(*[(x, y, z) for x, y in ring], normal=(0, 0, 1),
+            stair = first - 1e-9 <= a and b <= end + 1e-9
+            ca, cb = (lid(a), lid(b)) if stair else (lid(a, exit_=True), lid(b, exit_=True))
+            ceil = {a: ca, b: cb}
+            self.add_quad(*[(x, y, z) for (x, y), _ in ring], normal=(0, 0, 1),
                           material=floor_mat)
-            self.add_quad(*[(x, y, zc) for x, y in reversed(ring)],
+            self.add_quad(*[(x, y, ceil[p]) for (x, y), p in reversed(ring)],
                           normal=(0, 0, -1), material=ceiling_mat)
-            if first - 1e-9 <= a and b <= end + 1e-9:
-                self._vwall(oa, ob, z, zc, facing(oa, ob, centre), wall_mat)
+            if stair:
+                self._vwall_sloped(oa, ob, z, ca, cb, facing(oa, ob, centre), wall_mat)
             mid = spiral_point(lay, (a + b) / 2, lay.half)
-            self._vwall(na, nb, z, zc, facing(na, nb, mid), wall_mat)
-            if k + 1 < len(wedges) and abs(wedges[k + 1][2] - z) > 1e-9:
+            self._vwall_sloped(na, nb, z, ca, cb, facing(na, nb, mid), wall_mat)
+            if k + 1 < len(wedges):
                 zn = wedges[k + 1][2]
-                lo, hi = min(z, zn), max(z, zn)
                 t = tangent(b)
-                down = t if zn < z else (-t[0], -t[1])     # toward the lower
-                up = (-down[0], -down[1])
                 p, q = spiral_point(lay, b, lay.newel), spiral_outer(lay, b)
-                self._vwall(p, q, lo, hi, down, wall_mat)
-                self._vwall(p, q, lo + height, hi + height, up, wall_mat)
+                if abs(zn - z) > 1e-9:          # a riser, facing the lower tread
+                    lo, hi = min(z, zn), max(z, zn)
+                    down = t if zn < z else (-t[0], -t[1])
+                    self._vwall(p, q, lo, hi, down, wall_mat)
+                # The lid is smooth (``spiral_lid``) but where it meets a level
+                # doorway: a lintel down to the doorway's ceiling.
+                nxt = wedges[k + 1]
+                n_stair = first - 1e-9 <= nxt[0] and nxt[1] <= end + 1e-9
+                cn = lid(b) if n_stair else lid(b, exit_=True)
+                if abs(cn - cb) > 1e-9:
+                    lo, hi = min(cb, cn), max(cb, cn)
+                    away = t if cn > cb else (-t[0], -t[1])   # toward the lower lid
+                    self._vwall(p, q, lo, hi, away, wall_mat)
         # The dividing wall, newel to leg: the entry's face and the exit's.
         p, q = spiral_point(lay, 0.0, lay.newel), spiral_outer(lay, 0.0)
         t = tangent(0.0)
