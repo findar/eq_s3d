@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Shrine altars
+- [x] 1. Shrine altars
   - Card: [cards/01-altar.md](cards/01-altar.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/room_layouts.py (on-dais Features' POIs only), its tests
 
-- [ ] 2. Pin the refusal
+- [x] 2. Pin the refusal
   - Card: [cards/02-refusal.md](cards/02-refusal.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_outdoor_dungeon_host.py
