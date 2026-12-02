@@ -73,7 +73,8 @@ WIDTH = 40.0        # chamber split width, as step 6's survey
 MIN_ROOM = 30.0     # chambers under this side are left out (u)
 MIN_HEAD = 4.0      # a ceiling at least this over the floor (u)
 MIN_COVER = 0.5     # a chamber with a ceiling over at least this share of it
-LID_TOL = 2.0       # ceilings this near the zone's top are a sky lid (u)
+LID_TOL = 2.0       # ceilings this near the zone's top are a sky lid (u), read without the materials
+SKY_MATCH = 0.05    # a ceiling face whose middle is this near a sky face's is that face (u)
 
 #: Zone -> style, from the plots (design finding 1).
 STYLES = {
@@ -197,6 +198,63 @@ def _flat_share(tris) -> float:
     return float(a[ok][np.abs(n[ok, 2]) / a[ok] > FLAT_NZ].sum() / a[ok].sum())
 
 
+def sky_faces(eq_path: Path, zone: str) -> np.ndarray:
+    """The triangles of a stock zone's mesh drawn with an invisible material (render method
+    0): a sky lid (qeynos2's CLOUD_MDF, permafrost's SKY_MDF, Freeport's M0000_MDF) or a
+    shell the client doesn't draw. A drawn top ceiling is a room's own: a stock dungeon's
+    tallest chamber (kurn, chardok) and a cave city's roof (neriak) are textured (step 110)."""
+    import struct
+
+    from core.pfs import PfsArchive
+    from core.wld import _parse_mesh
+    from prop_catalogue import _Wld
+
+    w = _Wld(PfsArchive.from_file(Path(eq_path) / f"{zone}.s3d").get(f"{zone}.wld"))
+    out = []
+    for fid, b, size in w.frags[1:]:
+        if fid != 0x36:
+            continue
+        m = _parse_mesh(w.data, b, b + size, w.old)
+        if m is None or not m.polygons or not m.polygon_textures:
+            continue
+        (mat_list,) = w.i32(b + 8)
+        if mat_list <= 0:
+            continue
+        _f, lb, _s = w.frag(mat_list, 0x31)
+        (n,) = w.i32(lb + 8)
+        hidden = []
+        for ref in w.i32(lb + 12, n):
+            _f, mb, _s = w.frag(ref, 0x30)
+            (method,) = struct.unpack_from("<I", w.data, mb + 8)
+            hidden.append(method & 0x7FFFFFFF == 0)
+        v = np.array(m.vertices, dtype=np.float64)
+        for (a, b2, c, _flag), t in zip(m.polygons, m.polygon_textures):
+            if 0 <= t < len(hidden) and hidden[t]:
+                out.append(v[[a, b2, c]])
+    return np.array(out, dtype=np.float64).reshape(-1, 3, 3)
+
+
+def open_ceilings(ceil_tris: np.ndarray, floors_up: bool, sky=None):
+    """(the ceilings that are a ceiling, whether the zone's top ceilings are a lid).
+
+    A built zone (``floors_up``) has no sky in its mesh: the client draws it, so its top
+    ceiling is its tallest room's and every ceiling counts (no lid). A stock zone read with
+    its ``sky`` (``sky_faces``) loses those faces and has no lid either: sky is where stock
+    draws none. A stock mesh read without its materials falls back to the zone's top
+    ceilings (``LID_TOL``) as the lid, which also takes a dungeon's tallest chamber for sky."""
+    ceil_tris = np.asarray(ceil_tris, dtype=np.float64).reshape(-1, 3, 3)
+    if floors_up:
+        return ceil_tris, False
+    if sky is None:
+        return ceil_tris, True
+    sky = np.asarray(sky, dtype=np.float64).reshape(-1, 3, 3)
+    if len(sky) and len(ceil_tris):
+        from scipy.spatial import cKDTree
+        d, _ = cKDTree(sky.mean(1)).query(ceil_tris.mean(1), distance_upper_bound=SKY_MATCH)
+        ceil_tris = ceil_tris[~np.isfinite(d)]
+    return ceil_tris, False
+
+
 def _needs_spec(floors_up, faces, spec):
     """A generated zone's walk surface is built with its spec, so a shown Feature top (a
     plinth's, a boulder's) is not read as floor, as the gate reads it (S-76-Req-2). Stock
@@ -205,10 +263,12 @@ def _needs_spec(floors_up, faces, spec):
         raise ValueError("a generated zone's walk surface needs its spec: pass spec=")
 
 
-def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=None) -> dict:
+def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=None,
+            sky=None) -> dict:
     """Every measure of one mesh. ``faces`` is (floor triangles, ceiling triangles)
     when the caller already has them (``build_walk_surface`` is slow). ``spec`` is a
-    generated zone's ``ZoneSpec`` (required with ``floors_up``: :func:`_needs_spec`)."""
+    generated zone's ``ZoneSpec`` (required with ``floors_up``: :func:`_needs_spec`).
+    ``sky`` is a stock zone's ``sky_faces`` (:func:`open_ceilings`)."""
     _needs_spec(floors_up, faces, spec)
     if faces is None:
         surf = build_walk_surface(mesh, agent, floors_up=floors_up, spec=spec)
@@ -250,9 +310,10 @@ def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=No
 
     c, s = math.cos(math.radians(theta)), math.sin(math.radians(theta))
     rot = np.array([[c, s], [-s, c]])
+    ceil_tris, has_lid = open_ceilings(ceil_tris, floors_up, sky)
     cols = _column_heights(ceil_tris)
     tops = [z.max() for z in cols.values() if len(z)]
-    lid = max(tops) - LID_TOL if tops else np.inf
+    lid = max(tops) - LID_TOL if tops and has_lid else np.inf
     fills, floors, spreads, rooms = [], [], [], []
     for ch in range(nch):
         m = chamber == ch
@@ -289,6 +350,7 @@ def measure(mesh, agent: AgentModel, floors_up: bool = True, faces=None, spec=No
         "ceil_spread": med(spreads),
         "ceil_flat": _flat_share(ceil_tris),
         "rooms": len(rooms),
+        "covered": len(spreads),       # rooms with a ceiling over at least MIN_COVER of them
         # For the plots.
         "_floor": floor, "_chamber": chamber, "_wall_tris": wt, "_off": off, "_theta": theta,
     }
@@ -362,7 +424,7 @@ def main(argv=None) -> int:
     for zone in args.zones.split(","):
         mesh = load_mesh(args.eq_path, zone)
         faces = stock_faces(args.eq_path, zone, mesh, agent, args.cache)
-        r = measure(mesh, agent, floors_up=False, faces=faces)
+        r = measure(mesh, agent, floors_up=False, faces=faces, sky=sky_faces(args.eq_path, zone))
         rows[zone] = r
         print(f"{zone:12} {STYLES.get(zone, '-'):6} {r['axis']:.2f} {r['plumb']:.2f} {r['edge']:5.1f} "
               f"{r['run'][0]:5.1f}/{r['run'][1]:5.1f}/{r['run'][2]:5.1f}  {r['corners']:5.1f} "
