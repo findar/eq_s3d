@@ -18,6 +18,7 @@ or:
 
 from __future__ import annotations
 
+import functools
 import hashlib
 import json
 import logging
@@ -1810,6 +1811,27 @@ def _drawing():
                 _DRAWS_DONE.notify_all()
 
 
+@contextmanager
+def _not_drawing():
+    """A draw in flight that waits for a warm (S-112-Req-1): it stops counting while it waits,
+    so the warm doesn't give way to the draw waiting for it."""
+    global _DRAWS, _DRAWS_RUN
+    with _DRAWS_DONE:
+        counted = _DRAWS > 0
+        if counted:
+            _DRAWS -= 1
+            if not _DRAWS:
+                _DRAWS_DONE.notify_all()
+    try:
+        yield
+    finally:
+        if counted:
+            with _DRAWS_DONE:
+                if not _DRAWS:
+                    _DRAWS_RUN += 1
+                _DRAWS += 1
+
+
 def _give_way() -> None:
     """Wait while a room is being drawn (at most ``WARM_YIELD_MAX`` per run of draws)."""
     if not _DRAWS or getattr(_WARM_GAVE_UP, "run", None) == _DRAWS_RUN:
@@ -1926,6 +1948,14 @@ def _room_warm(key: tuple[str, str], build) -> threading.Thread:
         return hit[1]
 
 
+def _floor_wait(key: tuple[str, str], build) -> None:
+    """A reroll's wait for its build's whole floor (S-112-Req-1): the floor warm, started if
+    it isn't running, joined while the draw doesn't count (``_not_drawing``)."""
+    t = _room_warm(key, build)
+    with _not_drawing():
+        t.join()
+
+
 def _room_warmed(zone: str, version: str, timeout: Optional[float] = None) -> bool:
     """Wait for the floor warm of (zone, version) to end; True when none is running."""
     hit = _ROOM_WARM.get((zone, version))
@@ -1980,13 +2010,18 @@ def room_decor(req: RoomDecorRequest):
         raise HTTPException(404, f"no build {zone}/{version}")
     build = _room_build(zone, version, build_dir)
     eq_path = _room_eq_path()
-    # The floor-cut check's floor, made in the background so the first reroll finds it kept
-    # (S-69-Req-2). A draw that runs the check (a reroll, another Decor level or layers) starts
-    # it now and waits for it rather than making the same floor alongside; the room as built
-    # starts it after its own draw, so the open doesn't share the CPU with it (S-87-Req-2).
+    # The floor-cut check's floor, made in the background so a reroll finds it kept
+    # (S-69-Req-2), started after the draw so the draw doesn't share the CPU with it
+    # (S-87-Req-2). A draw that runs the check (a reroll, another Decor level or layers) judges
+    # its room's new Props on the floor round them first (S-112-Req-1); only when that can't
+    # show they cut nothing does it wait for the warm's whole floor (``_floor_wait``) rather
+    # than make the same floor alongside. The check itself (its walk surface) is made before
+    # the draw counts, so a warm making it isn't held up giving way to the draw waiting for it.
     redraw = req.decor_seed is not None or req.control is not None or req.decor_layers is not None
     if eq_path is not None and redraw:
-        _room_warm((zone, version), build).join()
+        check = build.cut_check()
+        if check is not None:
+            check.before_global = functools.partial(_floor_wait, (zone, version), build)
 
     # The room as the build dressed it, or drawn anew (a reroll, another Decor level or layers)
     # with the build's floor-cut check (S-57-Req-1, S-59-Req-2): ``room_view.view_room``, the
@@ -2002,7 +2037,7 @@ def room_decor(req: RoomDecorRequest):
     except RuleSetError as exc:
         raise HTTPException(400, {"message": "the decor rules fail their check",
                                   "errors": [str(e) for e in exc.errors]})
-    if eq_path is not None and not redraw:
+    if eq_path is not None:
         _room_warm((zone, version), build)
 
     fname = f"room_{req.room}_{hashlib.sha1(glb).hexdigest()[:10]}.glb"
