@@ -132,7 +132,7 @@ def room_levels(spec: ZoneSpec) -> Dict[str, int]:
 
 
 #: A stair's shapes (``stair_shape``), as the Sidecar and the map name them.
-STAIR_SHAPES = ("straight", "switchback", "spiral", "water_column")
+STAIR_SHAPES = ("straight", "switchback", "tower", "spiral", "water_column")
 
 
 def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
@@ -143,7 +143,8 @@ def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
     A planned stair reads ``geometry.stair_layout``, the builder's own plan:
     a ``water_column`` where the layout chose one (``CorridorSpec.shaft``)
     and its layout holds one (``shafts.shaft_fits``; no risers, flights or
-    landings: it is swum), else a ``spiral``, a ``switchback`` or a
+    landings: it is swum), else a ``spiral``, a stair ``tower`` (a
+    Switchback turning at every landing, step 118), a ``switchback`` or a
     ``straight`` stair (a cramped one is built straight, one flight), its
     ``plan.flights`` flights with a landing between each. A hand-picked
     count is one straight flight of ``steps`` risers."""
@@ -160,6 +161,8 @@ def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
     flights = 1 if lay.cramped else lay.plan.flights
     if lay.spiral:
         shape = "spiral"
+    elif lay.tower:
+        shape = "tower"
     elif lay.plan.switchback and not lay.cramped:
         shape = "switchback"
     else:
@@ -173,10 +176,10 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
     lower room it crosses), ``stair`` (``steps`` != 0 with a rise), ``ramp``
     (a rise, ``steps`` 0) or ``flat``; ``rise`` the floor-height difference
     |to_z - from_z|. A stair's ``stair`` is its shape (``stair_shape``:
-    ``straight``, ``switchback``, ``spiral`` or ``water_column``),
+    ``straight``, ``switchback``, ``tower``, ``spiral`` or ``water_column``),
     ``risers``, ``flights`` and ``landings`` what the builder lays;
-    ``switchback`` is True for a Switchback only (not a spiral or a water
-    column, though both take a Switchback's plan). Anything else: ``stair``
+    ``switchback`` is True for a Switchback only (not a tower, a spiral or a
+    water column, though all take a Switchback's plan). Anything else: ``stair``
     None and 0 risers, flights and landings."""
     rooms = {r.id: r for r in spec.rooms}
     out: Dict[str, dict] = {}

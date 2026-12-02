@@ -41,7 +41,7 @@ from generators.topology.embed import SLAB
 from ai.schema import ZonePlan
 from generators import mapgeom
 from generators.backends import backend_for
-from generators.geometry import build_mesh, _ensure_materials
+from generators.geometry import build_mesh, _ensure_materials, tower_stairwells
 from generators.layout import LayoutGenerator
 from generators.routing import corridor_route, route_footprint
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -166,7 +166,8 @@ def _bands(spec):
     ter = _ter(spec)
     V, F = mapgeom._arrays(ter)
     tris = V[F[mapgeom.floor_faces(ter)]]
-    return mapgeom.depth_bands(mapgeom.FloorSet(tris), spec.safe_point[2])
+    return mapgeom.depth_bands(mapgeom.FloorSet(tris), spec.safe_point[2],
+                               stairwells=tower_stairwells(spec))
 
 
 # The seeds the defects were found on (M2 tasks 4 and 5).

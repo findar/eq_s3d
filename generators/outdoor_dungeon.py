@@ -611,7 +611,8 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                 if (len(moved.rooms) < len(layout.rooms)
                         or any(w.startswith("crosses_room:") for w in said)):
                     return None
-                body = align_to_grid(socket, grid, envelope, moved, entrance)
+                body = align_to_grid(socket, grid, envelope, moved, entrance,
+                                     further if d == far and side_by is None else None)
                 e = entrance_for(body, entrance)
             except PLAN_ERRORS:
                 return None
@@ -625,6 +626,7 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
         # the centre line (``TOWARD_BISECTIONS`` halvings), else the layout where the fit
         # put it.
         across, far = toward_approach(socket, grid, envelope, layout, first)
+        further = []            # the farthest move aligned only the ways step 118 added
         planned = toward(far) if far > 0 else None
         lo, hi = 0.0, far
         moved = far
@@ -677,6 +679,25 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                         and tunnel_run(grid, got[2]) <= bar + 1e-6):
                     planned = got
                     break
+        if (planned is not None and scarp and planned[2].kind == KIND_MOUTH
+                and moved == far and further):
+            # Still a Mouth at the farthest move (step 118): the halvings between there and
+            # the centre line, as when the farthest doesn't plan, the nearest cliff opening
+            # within the bar standing, where the farthest aligned to the grid only by the
+            # other way or a step back (``align_to_grid``), so didn't plan before them: those
+            # moves are no reason to lose the face.
+            lo, hi, cliff = 0.0, far, None
+            for _ in range(TOWARD_BISECTIONS):
+                if hi - lo < grid.res:
+                    break
+                mid = (lo + hi) / 2
+                got = toward(mid)
+                if got is None or got[2].kind != KIND_CLIFF:
+                    hi = mid
+                else:
+                    cliff, lo = got, mid
+            if cliff is not None and tunnel_run(grid, cliff[2]) <= bar + 1e-6:
+                planned = cliff
         if (wide and scarp and planned is not None
                 and tunnel_run(grid, planned[2]) > bar + 1e-6):
             # Still past the bar, and the plan would be refused (step 107): another room
@@ -1285,6 +1306,9 @@ def _entrance_on_top_level(layout: ZoneSpec, room_id: str) -> None:
 #: needs it a little lower.
 ALIGN_DROP: float = 40.0
 ALIGN_DROP_STEP: float = 4.0
+#: How many steps back from the approach, a quarter cell each (a cell in all), the shift
+#: across tries when it doesn't fit where the layout stands (step 118, :func:`align_to_grid`).
+ALIGN_BACK_STEPS: int = 4
 
 
 def _translate(spec: ZoneSpec, axis: int, d: float, dz: float = 0.0) -> None:
@@ -1461,10 +1485,11 @@ def toward_envelope(envelope: Envelope, socket: Socket, d: float,
 
 
 def align_to_grid(host, terrain, envelope: Envelope, layout: ZoneSpec,
-                  room_id: str) -> ZoneSpec:
-    """``layout`` moved across the approach (by the least amount, under half
-    a terrain cell) so that room ``room_id``'s wall facing the approach holds
-    a whole cell between two vertex columns with ``DOOR_MARGIN`` either side,
+                  room_id: str, further: Optional[list] = None) -> ZoneSpec:
+    """``layout`` moved across the approach (by the least amount, else the least the
+    other way, under a terrain cell; drawn back from the approach by up to a cell where
+    neither fits) so that room ``room_id``'s wall facing the approach
+    holds a whole cell between two vertex columns with ``DOOR_MARGIN`` either side,
     which a Tunnel needs, and lowered as little as keeps it in the Envelope
     (at most ``ALIGN_DROP``); unchanged when the wall already holds a cell,
     is too short, or no such move fits.
@@ -1472,11 +1497,12 @@ def align_to_grid(host, terrain, envelope: Envelope, layout: ZoneSpec,
     Stock-scale rooms (step 7 task 17) are ~56-120 u across against a 40 u
     cell, so whether a wall holds a cell used to be down to where the grid
     happened to fall. ``host`` and ``terrain`` are as :func:`plan_dungeon`
-    takes them."""
+    takes them. ``further`` (a list) gets True appended when only the other way or a step
+    back fit, the moves step 118 added."""
     socket, grid = _hill(host, terrain)
     if socket is None:
         return layout
-    ax, _out = _RUN[socket.side]
+    ax, out = _RUN[socket.side]
     cross = 1 - ax
     room = next(r for r in layout.rooms if r.id == room_id)
     half = (room.depth if ax == 0 else room.width) / 2
@@ -1484,22 +1510,37 @@ def align_to_grid(host, terrain, envelope: Envelope, layout: ZoneSpec,
     lo, hi = mid - half + DOOR_MARGIN, mid + half - DOOR_MARGIN
     if hi - lo < grid.res:
         return layout
-    best = None
+    shifts = []
     for q in range(grid.size(cross) - 1):
         c0, c1 = grid.coord(cross, q), grid.coord(cross, q + 1)
         s0, s1 = c1 - hi, c0 - lo          # shifts that put cell q in the wall
-        s = min(max(0.0, s0), s1)
-        if s0 <= s1 + 1e-9 and (best is None or abs(s) < abs(best)):
-            best = s
-    if best is None or abs(best) < 1e-9 or abs(best) > grid.res / 2:
+        if s0 <= s1 + 1e-9:
+            shifts.append(min(max(0.0, s0), s1))
+    shifts.sort(key=abs)
+    if not shifts or abs(shifts[0]) < 1e-9:
         return layout
-    drop = 0.0
-    while drop <= ALIGN_DROP + 1e-9:
-        moved = copy.deepcopy(layout)
-        _translate(moved, cross, best, -drop)
-        if LayoutGenerator.fits(moved, envelope):
-            return moved
-        drop += ALIGN_DROP_STEP
+    # The nearest shift, then the nearest the other way, then both drawn back from the
+    # approach a step at a time (step 118): a layout moved as near the flank as the footprint
+    # holds may have no room to go across there, and a step back costs the Tunnel that run,
+    # where the move's halvings lay the layout out again for each.
+    tries = [shifts[0]] + [s for s in shifts[1:] if s * shifts[0] < 0][:1]
+    for k in range(ALIGN_BACK_STEPS + 1):
+        back = -out * k * grid.res / ALIGN_BACK_STEPS
+        for best in tries:
+            if abs(best) > grid.res:
+                continue
+            drop = 0.0
+            while drop <= ALIGN_DROP + 1e-9:
+                moved = copy.deepcopy(layout)
+                _translate(moved, cross, best, -drop)
+                if back:
+                    _translate(moved, ax, back)
+                if LayoutGenerator.fits(moved, envelope):
+                    if further is not None and (k or best != shifts[0]
+                                                or abs(best) > grid.res / 2):
+                        further.append(True)
+                    return moved
+                drop += ALIGN_DROP_STEP
     return layout
 
 

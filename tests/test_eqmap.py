@@ -638,11 +638,13 @@ def test_map_records_on_floor(world):
 
 def test_s116_a_real_stair_is_labelled_on_three_layers():
     """S-116-Req-2 (P-2-33): a real build whose stair crosses three map layers.
-    Seed 5, a 12-room moderate dungeon: corr_4 (a Switchback, about -215 to -11)
-    crosses all three depth bands, and the map has its label on each, 2 u over
-    the middle of its part there (``stair_layers``)."""
+    Seed 5, a 12-room moderate dungeon: corr_4 (a stair tower since step 118,
+    about -215 to -11) crosses all three depth bands, and the map has its label
+    on each, 2 u over the middle of its part there (``stair_layers``). The
+    outline is read with the spec, as the pipeline reads it: the tower's own
+    storeys cut no band."""
     world = BoxBuild("dungeon", 12, 5, "moderate")
-    outline = extract_outline(world.ter, world.safe_point)
+    outline = extract_outline(world.ter, world.safe_point, spec=world.spec)
     bands = sorted(outline.bands, key=lambda b: b.index)
     (mark,) = [m for m in stair_marks(world.spec) if m.corridor == "corr_4"]
     crossed = [b for b in bands if b.z_lo <= mark.z_hi and mark.z_lo < b.z_hi]

@@ -103,7 +103,8 @@ def test_stacked_sidecar_records_levels_connectors_and_share(stacked_build):
             assert rec["kind"] in kinds and rec["risers"] == 0
             assert rec["stair"] is None and rec["flights"] == rec["landings"] == 0
             assert rec["switchback"] is False
-    assert any(r["switchback"] for r in lay["connectors"].values())
+    # A folded stair: a Switchback, or a stair tower (step 118).
+    assert any(r["stair"] in ("switchback", "tower") for r in lay["connectors"].values())
     assert 0.0 < lay["stacked_share"] < 1.0
     assert lay["stacked_share"] == stacked_share(spec)
 
@@ -165,18 +166,21 @@ def test_spiral_and_water_column_read_as_such():
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "moderate", "dungeon_race": ""}, [])
     plan.name = "s71"
-    spec = plan_to_spec(plan, seed=13, warnings=[])        # one water column, two Switchbacks
+    spec = plan_to_spec(plan, seed=13, warnings=[])        # one water column, two towers
     rooms = {r.id: r for r in spec.rooms}
     recs = layout_sidecar(spec)["connectors"]
     labels = _stair_labels(spec)
     shafts = [c for c in spec.corridors if c.shaft]
     assert shafts and all(recs[c.id]["stair"] == "water_column" for c in shafts)
     assert all(not recs[c.id]["switchback"] and labels[c.id] == "water_column" for c in shafts)
-    switchbacks = [c for c in spec.corridors if recs[c.id]["stair"] == "switchback"]
-    assert switchbacks
-    for c in switchbacks:
-        p = stair_layout(c, rooms).plan
-        assert recs[c.id]["switchback"] and labels[c.id] == "switchback"
+    # Step 118: a Switchback of more than two flights is a stair tower, named so.
+    folded = [c for c in spec.corridors if recs[c.id]["stair"] in ("switchback", "tower")]
+    assert any(recs[c.id]["stair"] == "tower" for c in folded)
+    for c in folded:
+        lay = stair_layout(c, rooms)
+        shape, p = ("tower" if lay.tower else "switchback"), lay.plan
+        assert recs[c.id]["stair"] == shape and labels[c.id] == shape
+        assert recs[c.id]["switchback"] is (shape == "switchback")
         assert (recs[c.id]["flights"], recs[c.id]["landings"]) == (p.flights, p.flights - 1)
 
 
@@ -195,10 +199,10 @@ def test_s90_stairs_legend_row_and_map_file_labels(monkeypatch):
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "moderate", "dungeon_race": ""}, [])
     plan.name = "s90"
-    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and Switchbacks
+    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and towers
     rooms = {r.id: r for r in spec.rooms}
     shapes = [s[0] for s in (stair_shape(c, rooms) for c in spec.corridors) if s]
-    assert {"water_column", "switchback"} <= set(shapes)
+    assert {"water_column", "tower"} <= set(shapes)
 
     rows = _legend_rows(render_map_svg(spec, outline_missing=True))
     assert ("stairs", "stair (by its shape)") in rows
@@ -312,7 +316,7 @@ def test_s102_one_finder_serves_both_maps(monkeypatch):
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "moderate", "dungeon_race": ""}, [])
     plan.name = "s102"
-    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and Switchbacks
+    spec = plan_to_spec(plan, seed=13, warnings=[])     # a water column and towers
     marks = eqmap.stair_marks(spec)
     assert len(marks) >= 3
 

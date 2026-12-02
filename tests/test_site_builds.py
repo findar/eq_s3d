@@ -60,8 +60,9 @@ STEP10 = {
     # wall's fallen block against its low end), and by step 42 task 2 (the zone grows to keep
     # the entrance gap: the same dungeon, moved), and by step 94 task 2 (the approach band is
     # every Apron the planner can make: its points move; with step 86's band it builds the old
-    # bytes, and the same camp on site0 and hut on site1 stand).
-    ("od", 1001, "dense"): "f07c3432e82399702ef31f66c92e02d843914b3615dd31fbd39f9639a93126c9",
+    # bytes, and the same camp on site0 and hut on site1 stand), and by step 118 (the layout
+    # moved toward the approach aligns a step back there, in one layout, not four).
+    ("od", 1001, "dense"): "b5c0115245a2fe7beb4937aefb3ebdbc6bc4307ca774549bf654a9c764be2a66",
 }
 
 
