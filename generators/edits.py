@@ -1229,7 +1229,7 @@ def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random)
                 sides.setdefault(r.id, set()).add(side)
     lights = [lt for lt in spec.lights if not _in_box(lt.x, lt.y, lt.z, room)]
     regions = [x for x in spec.regions
-               if x.id not in {f"shaft_{c}" for c in gone_ids}
+               if x.id not in {f"{k}_{c}" for c in gone_ids for k in ("shaft", "feed")}
                and not _in_room(asdict(x), {"center_x": room.center_x, "center_y": room.center_y,
                                             "floor_z": room.floor_z, "width": room.width,
                                             "depth": room.depth, "height": room.height})]

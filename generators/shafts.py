@@ -20,11 +20,23 @@ one water ``RegionSpec`` (``shaft_region``) over the pillar. The layout chooses 
 (``layout.LayoutGenerator._choose_shafts``); the mesh builds them here
 (``geometry.MeshBuilder._add_planned_stair``); the gate judges one by its swim
 (``analyzer.traverse.corridor_continuity``), not by the stair walk.
+
+**Feeds** (step 125, S-125-Req-1/2). The water arrives at the column's top level the way a
+builder brings it (``feed_of``): where the leg runs on level past the upper square (the
+stairwell at the leg's lower end), a stream comes down that level run in a channel cut along
+the stairwell side, a player's walk kept beside it, and spills sideways over the lip into the
+pillar (the stream is waded: its floor a step under the walk); its water surface is the pillar's water line, its region (``feed_region``) the gate
+reads as any water, and the pillar then falls from that line, not from the ceiling. The
+channel rises at a spring a little short of the leg's end, so the threshold stays dry floor.
+Where the stairwell stands at the upper end (no level run past the square), or the corridor
+is too narrow to keep the walk, the column is fed by a seep: its water runs down from the
+shaft's ceiling, as before. The Sidecar says which (``builder.connector_record``).
 """
 
 from __future__ import annotations
 
-from typing import Optional
+from dataclasses import dataclass
+from typing import Optional, Tuple
 
 from .zone_spec import RegionSpec
 
@@ -55,6 +67,51 @@ SHAFT_LANES = 2.0
 #: The pillar's falling-water face toward the leg stands this far off the leg's edge, so it
 #: never lies in the plane of the leg's own wall.
 SHEET_GAP = 0.25
+
+# The stream (step 125). Stock's water that runs level into a drop (S-125 task 1's survey of 45
+# Classic-PoP zones, in its commit: ten streams in akanon, guktop, gukbottom, runnyeye,
+# blackburrow and unrest) is broad and deep: 23/44/58 u across (p10/50/90), the water 6/13/38 u
+# deep, falling 10-130 u. Wider than a whole corridor (3 H, 18 u for a human), so the
+# channel takes what the corridor leaves past the walk, up to stock's median width.
+#: The walk kept beside the channel: this many player heights (9 u for any race).
+FEED_WALK_H = 1.5
+#: The channel is at least this many H across (else the column keeps its seep) and at most
+#: stock's median, 44 u for a human's 6 u H.
+FEED_MIN_H = 1.0
+FEED_MAX_H = 44 / 6
+#: The channel's floor lies this far under the walk, so its water is ``FEED_FLOOR - LIP``
+#: (1.5 u) deep: waded, not swum. Stock's feeds are deeper (its shallowest stream 3.5 u), but
+#: a floor under the walk agent's 3 u step-up keeps the channel part of the walk (no pit) and
+#: its edge at the pillar a lip within the step-up of the water line, as the gate's swim rule
+#: reads one: the gate reads each water region as its own pool, so a swum channel beside the
+#: walk would leave the pillar's top with no lip a player reaches.
+FEED_FLOOR = 2.5
+#: The spring at the stream's head stands this many channel widths short of the leg's end
+#: (the threshold stays dry), and the stream runs at least this many widths past the
+#: pillar, or the column is left to its seep.
+FEED_HEAD = 0.5
+FEED_MIN_RUN = 1.0
+#: A player's height (``analyzer.traverse.AgentModel.player_height``).
+PLAYER_H = 6.0
+
+
+@dataclass(frozen=True)
+class Feed:
+    """How a water column is fed (``feed_of``): ``kind`` ``"stream"`` (a channel down the
+    level run at its top; ``rect`` its plan (x0, y0, x1, y1), ``floor`` its floor height,
+    ``width``/``depth``/``run`` its size: across, water depth, and length past the pillar)
+    or ``"seep"`` (no level run to carry one: the water runs down from the ceiling)."""
+    kind: str
+    rect: Optional[Tuple[float, float, float, float]] = None
+    floor: float = 0.0
+    width: float = 0.0
+    depth: float = 0.0
+    run: float = 0.0
+    # In the leg's frame: the channel's u-span (mouth end at the pillar, head end) and its
+    # inner edge v (the walk's side).
+    u_mouth: float = 0.0
+    u_head: float = 0.0
+    v_in: float = 0.0
 
 
 def shaft_fits(lay) -> bool:
@@ -123,6 +180,54 @@ def shaft_region(rid: str, lay) -> RegionSpec:
                       extent_z=(top - lo) / 2)
 
 
+def feed_of(lay, hw: float, height: float) -> Feed:
+    """How stair layout ``lay``'s water column (a corridor ``2 hw`` wide) is fed: a
+    ``"stream"`` down the level run past its upper square, or a ``"seep"`` (the module note).
+
+    The stream's channel lies along the stairwell side of the leg (a corridor ``2 hw`` wide
+    and ``height`` tall, its H ``geometry.corridor_body_h``), as wide as the corridor leaves
+    past ``FEED_WALK_H`` player heights of walk (``FEED_MAX_H`` H at most), its floor
+    ``FEED_FLOOR`` under the walk, from the pillar's far edge from the leg's upper end (its mouth:
+    the whole pillar side opens to it) to its head, ``FEED_HEAD`` widths short of that end.
+    A seep where the channel would be under ``FEED_MIN_H`` H across or run under
+    ``FEED_MIN_RUN`` widths past the pillar."""
+    from .geometry import _uv_rect, corridor_body_h
+    along_x, c, d, lane, side, a1, a2, a3, ve = _frame(lay)
+    (sx, sy), (ex, ey) = lay.start, lay.end
+    us, ue = (sx, ex) if along_x else (sy, ey)
+    up = lay.to_z > lay.from_z
+    u_end = ue if up else us                 # the leg's upper end
+    out = d if up else -d                    # walking from the pillar toward it
+    h = corridor_body_h(height)
+    w = min(2 * hw - FEED_WALK_H * PLAYER_H, FEED_MAX_H * h)
+    if w < FEED_MIN_H * h - 1e-9:
+        return Feed("seep")
+    x0, y0, x1, y1 = column_rect(lay)
+    p0, p1 = (x0, x1) if along_x else (y0, y1)
+    mouth, past = (p0, p1) if out > 0 else (p1, p0)
+    head = u_end - out * FEED_HEAD * w
+    run = (head - past) * out
+    if run < FEED_MIN_RUN * w - 1e-9:
+        return Feed("seep")
+    v_in = ve - side * w
+    floor = max(lay.from_z, lay.to_z) - FEED_FLOOR
+    return Feed("stream", _uv_rect(along_x, mouth, head, v_in, ve), floor, w,
+                water_line(lay) - floor, run, mouth, head, v_in)
+
+
+def feed_region(rid: str, lay, hw: float, height: float) -> Optional[RegionSpec]:
+    """The water region filling a stream feed's channel (``feed_of``) from ``FOOT`` under
+    its floor to the water line, or None for a seep."""
+    f = feed_of(lay, hw, height)
+    if f.kind != "stream":
+        return None
+    x0, y0, x1, y1 = f.rect
+    lo, top = f.floor - FOOT, water_line(lay)
+    return RegionSpec(id=rid, kind="water", center_x=(x0 + x1) / 2, center_y=(y0 + y1) / 2,
+                      center_z=(lo + top) / 2, extent_x=(x1 - x0) / 2, extent_y=(y1 - y0) / 2,
+                      extent_z=(top - lo) / 2)
+
+
 def _cells(outer, inner):
     """``outer`` (x0, y0, x1, y1) cut by ``inner``'s lines into up to nine rectangles, in
     order; ``inner``'s own cell is the one equal to it (clipped to ``outer``)."""
@@ -163,12 +268,21 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
     def level(z):
         return lambda u, v: z + height
 
-    # The leg, as a Switchback's.
-    mb._stair_piece(along_x, us, a1, c - hw, c + hw, z0, level(z0), ("v0", "v1"), *mats)
-    mb._stair_piece(along_x, a1, a2, c - hw, c + hw, z0, level(z0), (far_v, mid_u), *mats)
-    mb._stair_piece(along_x, a2, a3, c - hw, c + hw, z1, level(z1),
-                    (far_v, "u0" if mid_u == "u1" else "u1"), *mats)
-    mb._stair_piece(along_x, a3, ue, c - hw, c + hw, z1, level(z1), ("v0", "v1"), *mats)
+    feed = feed_of(lay, hw, height) if water_mat is not None else Feed("seep")
+    stream = feed.kind == "stream"
+    up = z1 > z0
+
+    # The leg, as a Switchback's; with a stream, its upper square and level run carry the
+    # channel (``_feed_run``).
+    if not (stream and not up):
+        mb._stair_piece(along_x, us, a1, c - hw, c + hw, z0, level(z0), ("v0", "v1"), *mats)
+        mb._stair_piece(along_x, a1, a2, c - hw, c + hw, z0, level(z0), (far_v, mid_u), *mats)
+    if not (stream and up):
+        mb._stair_piece(along_x, a2, a3, c - hw, c + hw, z1, level(z1),
+                        (far_v, "u0" if mid_u == "u1" else "u1"), *mats)
+        mb._stair_piece(along_x, a3, ue, c - hw, c + hw, z1, level(z1), ("v0", "v1"), *mats)
+    if stream:
+        _feed_run(mb, lay, feed, hw, height, mats)
 
     # The shaft: floor (the pillar's cell apart), ceiling, walls.
     well = shaft_rect(lay)
@@ -196,13 +310,84 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
     for p, q in zip(corners, corners[1:]):          # the three sides off the leg
         wall(p, q, lo, top)
     # The leg's side: each square opens on the shaft from its floor up a corridor height.
+    # With a stream the upper square's side drops to the channel's floor over the pillar
+    # (the stream's mouth) and holds the channel's water elsewhere along it.
+    p0, p1 = sorted((col[0], col[2]) if along_x else (col[1], col[3]))
+    to_leg = _uv_to_xy(along_x, 0.0, -side)
     for ua, ub, z in ((a1, a2, z0), (a2, a3, z1)):
         p, q = _uv_to_xy(along_x, ua, ve), _uv_to_xy(along_x, ub, ve)
-        wall(p, q, lo, z)
         wall(p, q, z + height, top)
+        if not (stream and z == hi):
+            wall(p, q, lo, z)
+            continue
+        wet = sorted((feed.u_mouth, feed.u_head))
+        cuts = sorted({ua, ub} | {u for u in (p0, p1, *wet) if min(ua, ub) < u < max(ua, ub)})
+        for sa, sb in zip(cuts, cuts[1:]):
+            m = (sa + sb) / 2
+            p, q = _uv_to_xy(along_x, sa, ve), _uv_to_xy(along_x, sb, ve)
+            mouth = p0 < m < p1
+            wall(p, q, lo, feed.floor if mouth else z)
+            if not mouth and wet[0] < m < wet[1]:
+                mb._vwall(p, q, feed.floor, z, to_leg, wall_mat)
     if water_mat is None:
         return
-    _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, FLAG_PASSABLE)
+    _waterfall(mb, lay, col, lo, water_line(lay) if stream else top, side, along_x, water_mat,
+               FLAG_PASSABLE)
+    if stream:
+        x0, y0, x1, y1 = feed.rect
+        w = water_line(lay)
+        mb.add_quad((x0, y0, w), (x1, y0, w), (x1, y1, w), (x0, y1, w), normal=(0, 0, 1),
+                    material=water_mat, flags=FLAG_PASSABLE)
+
+
+def _feed_run(mb, lay, f: Feed, hw: float, height: float, mats) -> None:
+    """The level run at a water column's top with its stream (``feed_of``): the walk strip
+    from the dividing wall to the leg's upper end at the upper floor, and beside it, along the
+    stairwell side, the channel down to its floor from its mouth at the pillar to its
+    head, dry floor either side of it; the channel's banks (the walk's step down, the spring's
+    head and the mouth's far end) walled from its floor to the walk. The upper square's side
+    stays open to the shaft; past it the corridor's wall runs down to the channel's floor."""
+    from .geometry import _uv_to_xy
+    along_x, c, d, lane, side, a1, a2, a3, ve = _frame(lay)
+    (sx, sy), (ex, ey) = lay.start, lay.end
+    us, ue = (sx, ex) if along_x else (sy, ey)
+    up = lay.to_z > lay.from_z
+    hz = max(lay.from_z, lay.to_z)
+    u_end, outer = (ue, a3) if up else (us, a1)
+    out = 1.0 if f.u_head > f.u_mouth else -1.0
+    vfar = c - side * hw
+    near_v = "v1" if ve > c else "v0"
+    far_v = "v0" if near_v == "v1" else "v1"
+
+    def level(u, v):
+        return hz + height
+
+    def at_a2(u0, u1):
+        """The edge name at the dividing wall of a piece over u0..u1, or None."""
+        if abs(u0 - a2) > 1e-6 and abs(u1 - a2) > 1e-6:
+            return None
+        return "u1" if abs(max(u0, u1) - a2) <= 1e-6 else "u0"
+
+    mb._stair_piece(along_x, a2, outer, vfar, f.v_in, hz, level, (far_v, at_a2(a2, outer)), *mats)
+    mb._stair_piece(along_x, outer, u_end, vfar, f.v_in, hz, level, (far_v,), *mats)
+    wet = sorted((f.u_mouth, f.u_head))
+    lo_u, hi_u = sorted((a2, u_end))
+    cuts = sorted({lo_u, hi_u} | {u for u in (f.u_mouth, f.u_head, outer) if lo_u < u < hi_u})
+    sq = sorted((a2, outer))
+    for sa, sb in zip(cuts, cuts[1:]):
+        m = (sa + sb) / 2
+        edges = tuple(e for e in (None if sq[0] < m < sq[1] else near_v, at_a2(sa, sb)) if e)
+        fz = f.floor if wet[0] < m < wet[1] else hz
+        mb._stair_piece(along_x, sa, sb, f.v_in, ve, fz, level, edges, mats[0], mats[1], mats[2])
+    # The banks: the walk's edge along the channel, the head, the mouth's far end.
+    into = _uv_to_xy(along_x, 0.0, side)
+    mb._vwall(_uv_to_xy(along_x, f.u_mouth, f.v_in), _uv_to_xy(along_x, f.u_head, f.v_in),
+              f.floor, hz, into, mats[1])
+    mb._vwall(_uv_to_xy(along_x, f.u_head, f.v_in), _uv_to_xy(along_x, f.u_head, ve),
+              f.floor, hz, _uv_to_xy(along_x, -out, 0.0), mats[1])
+    if abs(f.u_mouth - a2) > 1e-6:
+        mb._vwall(_uv_to_xy(along_x, f.u_mouth, f.v_in), _uv_to_xy(along_x, f.u_mouth, ve),
+                  f.floor, hz, _uv_to_xy(along_x, out, 0.0), mats[1])
 
 
 def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable) -> None:

@@ -5186,6 +5186,10 @@ class LayoutGenerator:
             picked.append(cor.id)
             cor.shaft = True
             spec.regions.append(shafts.shaft_region(f"shaft_{cor.id}", lay))
+            # Its feed (step 125): a stream down the level run at its top has its own water.
+            feed = shafts.feed_region(f"feed_{cor.id}", lay, cor.width / 2, cor.height)
+            if feed is not None:
+                spec.regions.append(feed)
         if picked and FLOOD_MATERIAL not in spec.materials:
             spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
                               color=FLOOD_COLOR, description="still dark cave water surface")
@@ -5458,7 +5462,9 @@ def move_shaft_regions(before: ZoneSpec, after: ZoneSpec) -> List[str]:
     stairwell gives the region it gave in ``before`` (the spec the edit started from) keeps its
     region as it is, so a spec nothing moved is unchanged. A stairwell that no longer holds a
     water column (``shafts.shaft_fits``) builds as a stair: the corridor loses ``shaft`` and
-    the region goes. Changes ``after`` in place; returns the region ids moved or taken out."""
+    the region goes. Its stream's channel (``feed_<corridor id>``, step 125) is moved with it,
+    added or taken out as the level run at its new top allows one. Changes ``after`` in place;
+    returns the shaft region ids moved or taken out."""
     from . import shafts
     rooms0 = {r.id: r for r in before.rooms}
     cors0 = {c.id: c for c in before.corridors}
@@ -5467,21 +5473,33 @@ def move_shaft_regions(before: ZoneSpec, after: ZoneSpec) -> List[str]:
     def region(rid: str, lay) -> Optional[RegionSpec]:
         return shafts.shaft_region(rid, lay) if shafts.shaft_fits(lay) else None
 
+    def feed(rid: str, cor, lay) -> Optional[RegionSpec]:
+        return shafts.feed_region(rid, lay, cor.width / 2, cor.height) if shafts.shaft_fits(lay) else None
+
     changed: List[str] = []
     for cor in after.corridors:
-        rid = f"shaft_{cor.id}"
+        rid, fid = f"shaft_{cor.id}", f"feed_{cor.id}"
         k = next((i for i, r in enumerate(after.regions) if r.id == rid), None)
         if not getattr(cor, "shaft", False) or k is None:
             continue
         old = cors0.get(cor.id)
-        was = region(rid, stair_layout(old, rooms0)) if old is not None else None
-        now = region(rid, stair_layout(cor, rooms1))
-        if now == was:
+        lay0 = stair_layout(old, rooms0) if old is not None else None
+        lay1 = stair_layout(cor, rooms1)
+        was = region(rid, lay0) if old is not None else None
+        now = region(rid, lay1)
+        # Its stream's channel (step 125) goes with it, or comes or goes as the run at its
+        # top allows one.
+        was_f = feed(fid, old, lay0) if old is not None else None
+        now_f = feed(fid, cor, lay1)
+        if now == was and now_f == was_f:
             continue
         if now is None:
             cor.shaft = False
             del after.regions[k]
         else:
             after.regions[k] = now
+        after.regions = [r for r in after.regions if r.id != fid]
+        if now is not None and now_f is not None:
+            after.regions.append(now_f)
         changed.append(rid)
     return changed

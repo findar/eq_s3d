@@ -14,7 +14,7 @@ import analyzer.traverse as T
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import shafts
-from generators.geometry import build_mesh, stair_layout
+from generators.geometry import build_mesh, corridor_body_h, stair_layout
 from generators.layout import corridor_drop, drop_arc
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
@@ -236,3 +236,71 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
     assert any(r.id == f"shaft_{cor.id}" and r.kind == "water" for r in spec.regions)
     v = corridor_verdict(spec, cor.id)
     assert v.connected, v.reason
+
+
+def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
+    """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, seed 9: corr_24 climbs 102 u with its
+    stairwell at the leg's lower end, so the leg runs on level past the upper square and a
+    stream comes down it (``feed_of``). Its channel lies along the stairwell side, its water
+    surface the pillar's water line and its region (``feed_<id>``) from under its floor to
+    that line, its mouth the pillar's whole side; its floor a step under the walk; the walk beside it at least ``FEED_WALK_H`` player heights. The pillar falls from the water
+    line, not the ceiling. The gate passes, and the Sidecar says ``stream``."""
+    from core.ter import FLAG_PASSABLE
+    from generators.builder import connector_record
+    spec = spec_copy(rooms=30, seed=9)
+    cor = next(c for c in spec.corridors if c.id == "corr_24")
+    assert cor.shaft
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    hw = cor.width / 2
+    f = shafts.feed_of(lay, hw, cor.height)
+    assert f.kind == "stream"
+    hi = max(cor.from_z, cor.to_z)
+    line = shafts.water_line(lay)
+    h = corridor_body_h(cor.height)
+    assert f.floor < line < hi and hi - f.floor < AGENT.max_step_up     # waded, no pit
+    assert 2 * hw - f.width >= shafts.FEED_WALK_H * AGENT.player_height - 1e-6
+    assert shafts.FEED_MIN_H * h - 1e-6 <= f.width <= shafts.FEED_MAX_H * h + 1e-6
+    assert f.run >= shafts.FEED_MIN_RUN * f.width - 1e-6
+    rg = next(r for r in spec.regions if r.id == f"feed_{cor.id}")
+    assert rg == shafts.feed_region(rg.id, lay, hw, cor.height)
+    assert rg.center_z + rg.extent_z == pytest.approx(line)
+    assert rg.center_z - rg.extent_z < f.floor
+    # The channel meets the pillar along the pillar's whole side.
+    cx0, cy0, cx1, cy1 = shafts.column_rect(lay)
+    x0, y0, x1, y1 = f.rect
+    if lay.along_x:
+        assert x0 <= cx0 + 1e-6 and cx1 <= x1 + 1e-6 and (abs(y1 - cy0) < 1e-6 or abs(y0 - cy1) < 1e-6)
+    else:
+        assert y0 <= cy0 + 1e-6 and cy1 <= y1 + 1e-6 and (abs(x1 - cx0) < 1e-6 or abs(x0 - cx1) < 1e-6)
+    ter = build_mesh(spec).to_ter(spec.name)
+    V = [(v.x, v.y, v.z) for v in ter.vertices]
+    water = [[V[i] for i in (p.v1, p.v2, p.v3)] for p in ter.polygons if p.flags & FLAG_PASSABLE]
+
+    def inside(t, r):
+        return all(r[0] - 1e-6 <= x <= r[2] + 1e-6 and r[1] - 1e-6 <= y <= r[3] + 1e-6
+                   for x, y, _ in t)
+
+    assert any(inside(t, f.rect) and all(abs(z - line) < 1e-6 for *_, z in t) for t in water)
+    falls = [t for t in water if inside(t, (cx0, cy0, cx1, cy1))
+             and max(z for *_, z in t) - min(z for *_, z in t) > 1.0]
+    assert falls and max(z for t in falls for *_, z in t) == pytest.approx(line)
+    shell = T.shell_report(ter, spec, AGENT, check_corridors=True)
+    assert shell.reachable_rooms == shell.total_rooms
+    assert all(c.connected for c in shell.corridors), [
+        (c.corridor_id, c.reason) for c in shell.corridors if not c.connected]
+    assert connector_record(spec)[cor.id]["feed"] == {
+        "kind": "stream", "width": round(f.width, 2), "depth": round(f.depth, 2),
+        "run": round(f.run, 2)}
+
+
+def test_a_column_with_no_level_run_at_its_top_is_fed_by_a_seep():
+    """Step 125: dungeon, 12 rooms, seed 13: corr_6 goes down with its stairwell at the
+    leg's upper end, so nothing level meets its top: a seep, no channel and no feed region;
+    the Sidecar says so, and the build is as before (the waterfall test above)."""
+    from generators.builder import connector_record
+    spec = spec_copy()
+    cor = the_shaft(spec)
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    assert shafts.feed_of(lay, cor.width / 2, cor.height).kind == "seep"
+    assert not any(r.id == f"feed_{cor.id}" for r in spec.regions)
+    assert connector_record(spec)[cor.id]["feed"] == {"kind": "seep"}

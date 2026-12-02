@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Water feeds
+- [x] 1. Water feeds
   - Card: [cards/01-feed.md](cards/01-feed.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the water column and its feed only), generators/layout.py (choosing the feed only), generators/builder.py (the feed's water surface only), their tests
