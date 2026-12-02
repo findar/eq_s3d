@@ -55,6 +55,7 @@ from __future__ import annotations
 
 import struct
 from collections.abc import MutableSequence
+from operator import attrgetter
 from dataclasses import dataclass, field
 from typing import Any, Callable, List, Optional, Sequence, Tuple
 
@@ -437,7 +438,9 @@ class TerFile:
                 return np.full(len(rec[:stop]), 0xFFFFFFFF, dtype=np.int64)
             return rec[name][:stop].astype(kind)
         items = seq[:stop] if stop is not None else seq
-        return np.fromiter((getattr(o, name) for o in items), dtype=kind, count=len(items))
+        # ``map`` of one ``attrgetter``: the same values, without a generator frame per
+        # object (step 127).
+        return np.fromiter(map(attrgetter(name), items), dtype=kind, count=len(items))
 
     @property
     def bounds(self) -> Tuple[Tuple[float, float, float], Tuple[float, float, float]]:
