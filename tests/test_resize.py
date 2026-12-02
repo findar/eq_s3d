@@ -175,10 +175,13 @@ def test_lower_stops_where_the_room_is_no_taller_than_its_corridors():
     assert spec is not None and 0.7 < got < 0.72 and why == "the room would be lower than corr_9"
 
 
-def test_rooms_under_a_hill_are_not_resized():
+def test_rooms_under_a_hill_need_the_hills_check():
+    # The edit passes the hill (``generators.edits._hill_check``, step 99); alone, resize
+    # knows no hill and refuses.
     doc = {**_doc("graph16_s2"), "zone_type": "outdoor_dungeon"}
-    res = apply_edits(doc, [{"op": "narrow_room", "target": "room_1"}], 7, 1)
-    assert res.how is None and res.notes == ["narrow_room: rooms under a hill can't be resized yet"]
+    res = resize_room(doc, "room_1", "narrow_room", 0.25)
+    assert not res.applied and res.notes == [
+        "narrow_room: rooms under a hill can't be resized without the hill"]
 
 
 @pytest.mark.slow

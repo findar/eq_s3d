@@ -5,7 +5,8 @@ Step 93's outdoor dungeon edits (S-93-Req-1, P-6-11, P-6-14): ``set_topology``, 
 and ``remove_room`` apply to the rooms under an outdoor dungeon's hill. A new room stays inside
 the hill's Envelope and clear of the Tunnel and the Apron; the entrance room keeps the Tunnel's
 door when the walls are drawn again; the plan's topology reaches the layout under the hill. A
-wilderness has no rooms and refuses each with a reason. Through the edit route each op makes a
+wilderness has no rooms and refuses each with a reason. A resized room keeps to the hill
+too (step 99, S-99-Req-2). Through the edit route each op makes a
 version that passes the gate, and the parent's files are untouched (Undo opens them). Built
 ``.eqg`` files hold the client's art: they live in ``tmp_path`` only.
 """
@@ -110,6 +111,29 @@ def test_every_removal_applies_soundly_or_is_refused(outdoor):
     assert removed
 
 
+def test_a_resize_under_the_hill_keeps_to_it(outdoor):
+    # Step 99 (S-99-Req-2, P-6-17): every room, every resize op, applies inside the hill or
+    # is refused with a reason; the entrance room keeps the Tunnel's wall.
+    doc, _plan_dict = outdoor
+    hill = _hill(_spec(doc))
+    entrance = next(r["id"] for r in doc["rooms"] if r["role"] == "entrance")
+    applied = 0
+    for room in doc["rooms"]:
+        for op in ("widen_room", "narrow_room", "taller_room", "lower_room"):
+            res = apply_edits(doc, [{"op": op, "target": room["id"], "by": 0.25}], 7, 1)
+            if res.how is None:
+                reason = res.rejected[0]["reason"]
+                assert room["id"] == entrance and op in ("widen_room", "narrow_room")                     and "the Tunnel meets its" in reason, reason
+                continue
+            applied += 1
+            spec = _spec(res.doc)
+            assert LayoutGenerator.fits(spec, hill.envelope), (room["id"], op)
+            _sound(res.doc)
+            assert tunnel_doors(spec) == tunnel_doors(_spec(doc))
+            assert replay_edits(doc, res.applied).doc == res.doc
+    assert applied
+
+
 def test_the_plans_topology_reaches_the_layout_under_the_hill():
     plan = _plan(room_count=12)
     drawn = spec_cycle_rank(plan_to_spec(plan, seed=1).to_dict())
@@ -171,14 +195,15 @@ def _removable(v1):
                 if apply_edits(v1, [{"op": "remove_room", "target": r["id"]}], 1, 1).how)
 
 
-@pytest.mark.parametrize("label", ["add a room", "remove a room", "more loops"])
+@pytest.mark.parametrize("label", ["add a room", "remove a room", "more loops", "a bigger room"])
 def test_each_op_builds_a_version_that_passes_the_gate_and_undo(server, label):
     client, root, zone = server
     v1 = _json(root, zone, 1, "spec")
     parent = _hashes(_dir(root, zone, 1))
     body = {"add a room": {"text": "add a room"},
             "remove a room": {"ops": [{"op": "remove_room", "target": _removable(v1)}]},
-            "more loops": {"text": "more loops"}}[label]
+            "more loops": {"text": "more loops"},
+            "a bigger room": {"ops": [{"op": "widen_room", "target": "room_1", "by": 0.25}]}}[label]
     r = client.post("/api/edit", json={"zone": zone, "version": 1, "seed": 11, **body})
     assert r.status_code == 200, r.text
     out = r.json()
@@ -189,6 +214,9 @@ def test_each_op_builds_a_version_that_passes_the_gate_and_undo(server, label):
         assert len(v2["rooms"]) == len(v1["rooms"]) + 1
     elif label == "remove a room":
         assert len(v2["rooms"]) == len(v1["rooms"]) - 1
+    elif label == "a bigger room":
+        w = {r["id"]: r["width"] for r in v1["rooms"]}
+        assert next(r["width"] for r in v2["rooms"] if r["id"] == "room_1") > w["room_1"]
     else:
         assert spec_cycle_rank(v2) > spec_cycle_rank(v1)
         assert _json(root, zone, out["version"], "request")["plan"]["topology"] == "looped"

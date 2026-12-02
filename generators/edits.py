@@ -22,7 +22,9 @@ the notes, and how the next version is built.
     set_topology     none: the same, with ``EditResult.plan``'s           full
                      topology (``layout.shape_topology``)
     resize ops       one room's box, its corridors' ends, the rooms'     full
-                     walls and features (``generators.resize``)
+                     walls and features (``generators.resize``); under
+                     an outdoor dungeon's hill, kept to it
+                     (``_hill_check``)
     add_room         new rooms beside the anchor, each by a straight     full
                      level corridor through free space (an outdoor
                      dungeon's: under its hill, ``_Hill``); the walls
@@ -407,9 +409,19 @@ def _regenerate(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) 
 def _resize(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """The resize ops (task 7, archive decision 6): ``generators.resize.resize_room`` changes
     the room's box and its corridors; the note gives the size asked for and applied. Nothing
-    fits: rejected."""
+    fits: rejected. Under a hill (an outdoor dungeon, step 99) each size tried also keeps to
+    the hill (``_hill_check``) and the walls are drawn again with the Tunnel's door
+    (``_redress``)."""
     from generators.resize import OPS, resize_room
-    res = resize_room(doc, op["target"], op["op"], op["by"])
+    check = dress = None
+    if doc.get("zone_type") == "outdoor_dungeon":
+        _room(doc, op["target"])
+        try:
+            check = _hill_check(doc, op["target"], OPS[op["op"]][2])
+        except _Rejected as exc:
+            raise _Rejected(f"{op['op']}: {exc}") from None
+        dress = _redress
+    res = resize_room(doc, op["target"], op["op"], op["by"], check=check, dress=dress)
     if not res.applied:
         raise _Rejected(res.notes[0])
     doc.clear()
@@ -759,6 +771,60 @@ def _hill(spec: ZoneSpec) -> Optional[_Hill]:
         keep_off.append(("T:entrance", (min(x0, x1) - r, min(y0, y1) - r,
                                         max(x0, x1) + r, max(y0, y1) + r)))
     return _Hill(envelope, keep_off)
+
+
+def _hill_pieces(spec: ZoneSpec, rid: str) -> List[Tuple[str, tuple]]:
+    """Room ``rid``'s box and each of its corridors' leg (and stairwell) boxes, as
+    ``LayoutGenerator.fits`` judges them: ``(R:<id> / C:<id>, (x0, y0, z0, x1, y1, z1))``."""
+    from generators import geometry as geo
+    from generators.routing import corridor_route, route_footprint
+    rooms = {r.id: r for r in spec.rooms}
+    (x0, y0, z0), (x1, y1, z1) = rooms[rid].bounds
+    out = [("R:" + rid, (x0, y0, z0, x1, y1, z1))]
+    for c in spec.corridors:
+        if rid not in (c.from_room, c.to_room):
+            continue
+        lo, hi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
+        rects = list(route_footprint(corridor_route(c, rooms), c.width / 2))
+        lay = geo.stair_layout(c, rooms)
+        if lay is not None and lay.stairwell is not None:
+            rects.append(tuple(lay.stairwell))
+        out += [("C:" + c.id, (a, b, lo, cc, d, hi)) for a, b, cc, d in rects]
+    return out
+
+
+def _hill_check(doc: Mapping[str, Any], rid: str, scales: str) -> Callable[[ZoneSpec], str]:
+    """The check a resize of room ``rid`` under a hill passes at each size it tries (S-99-Req-2,
+    P-6-17): the room and its corridors stay inside the hill's Envelope (``_Hill``: the
+    layout's ``fits``) and clear of the Tunnel and the Apron (no box meets them that didn't
+    before), and the entrance room stays as tall as the Tunnel at its wall. The entrance
+    room's footprint holds the Tunnel's wall, so it is refused a widen or narrow."""
+    from generators import outdoor_dungeon as od
+    spec = _spec(doc)
+    hill = _hill(spec)
+    e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
+    if e.room_id == rid and scales == "plan":
+        raise _Rejected(f"can't resize {rid} in plan: the Tunnel meets its {e.side} wall")
+    top = e.room_floor + e.height if e.room_id == rid else None
+
+    def met(pieces) -> Set[Tuple[str, str]]:
+        return {(key, name) for key, (x0, y0, _z0, x1, y1, _z1) in pieces
+                for name, box in hill.keep_off if _hit((x0, y0, x1, y1), box)}
+
+    was = met(_hill_pieces(spec, rid))
+
+    def check(trial: ZoneSpec) -> str:
+        pieces = _hill_pieces(trial, rid)
+        for key, box in pieces:
+            if not hill.holds(*box):
+                return f"{key[2:]} would come out of the hill"
+        if met(pieces) - was:
+            return f"{rid} would meet the Tunnel or the Apron"
+        room = next(r for r in trial.rooms if r.id == rid)
+        if top is not None and room.floor_z + room.height < top - 0.01:
+            return f"{rid} would be lower than the Tunnel"
+        return ""
+    return check
 
 
 # -- adding ------------------------------------------------------------------
