@@ -28,6 +28,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 82 to 88**, opened 2026-12-01: [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md), [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md), [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md), [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md), [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md), [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md), [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md).
 - **Steps 89 to 95**, opened 2026-12-01: [planner follow-ups](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md), [stair maps](docs/pillars/P-2-traversable/slices/S-90-stair-maps/tasks.md), [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md), [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md), [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md), [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md), [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md).
 - **Steps 96 to 102**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md), [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md), [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md), [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md).
+- **Steps 103 to 109**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md), [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md), [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md).
 
 ## Next
 
@@ -151,6 +152,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | waiting on the user's look |
 | 101 | [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md) | P-7 | done 2026-12-01 |
 | 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | waiting on the user's look |
+| 103 | [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md) | P-2 | in flight |
+| 104 | [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md) | P-1 | in flight |
+| 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | in flight |
+| 106 | [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | P-5 | in flight |
+| 107 | [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md) | P-7 | in flight |
+| 108 | [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md) | P-2 | in flight |
+| 109 | [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

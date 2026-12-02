@@ -76,6 +76,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 87 | [`S-87-spec-readers-warm`](slices/S-87-spec-readers-warm/tasks.md) | done 2026-12-01 | 3 | Generator readers take the spec; warm after the draw (P-5-52, P-5-54) |
 | 92 | [`S-92-room-view-speed`](slices/S-92-room-view-speed/tasks.md) | done 2026-12-01 | 3 | Open and reroll; the map writer's spec (P-5-53, P-5-56, P-5-57) |
 | 100 | [`S-100-shown-warm`](slices/S-100-shown-warm/tasks.md) | in flight | — | Warm on show; lids (P-5-41, P-5-58) |
+| 106 | [`S-106-decor-data`](slices/S-106-decor-data/tasks.md) | in flight | — | Tags and scale; sky or ceiling (P-5-19, P-5-22, P-5-25) |
+| 109 | [`S-109-props-kept`](slices/S-109-props-kept/tasks.md) | in flight | — | Pause the warm; move, then drop (P-5-42, P-5-59) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

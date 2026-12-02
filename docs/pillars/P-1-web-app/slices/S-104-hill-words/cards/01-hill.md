@@ -1,0 +1,15 @@
+# 1 — Hill words
+
+Index entry: [`tasks.md`](../tasks.md) task 1.
+
+## Goal
+[S-104-Req-1](../requirements.md#s-104-req-1). Make "hill" with a dungeon word or a race name an outdoor dungeon, without moving prompts that mean a landscape.
+
+## Done when
+- [ ] "a looping goblin hill" plans an outdoor dungeon with the loop topology; plans changed across the planner corpus counted and each named.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+
+## Result

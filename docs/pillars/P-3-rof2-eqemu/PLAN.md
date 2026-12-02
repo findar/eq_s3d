@@ -52,6 +52,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 47 | [`S-47-zone-row`](slices/S-47-zone-row/tasks.md) | in flight | — | The zone row's sky, fog, clip planes and `ztype` from stock, by zone type ([P-3-4](OPEN.md#p-3-4)) |
 | 55 | [`S-55-door-models`](slices/S-55-door-models/tasks.md) | in flight | — | Doors use stock models that fit ([P-3-11](OPEN.md#p-3-11)) |
 | 84 | [`S-84-zone-row-doors`](slices/S-84-zone-row-doors/tasks.md) | in flight | — | The zone row's type, sky and fog; door models (P-3-4, P-3-11) |
+| 105 | [`S-105-door-fit`](slices/S-105-door-fit/tasks.md) | in flight | — | Door choice by shape (P-3-14) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (round-trip properties; P-9), [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (Build_Name naming, the
 format gate, output confinement; P-2), [step 2](../P-5-look-and-feel/slices/S-2-wilderness-trees/tasks.md) (`.mod` trees and ZON objects in the archive; P-5),
