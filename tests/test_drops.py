@@ -244,14 +244,25 @@ def _alongside():
 
 def test_a_drop_alongside_its_lower_room_walks_one_way():
     """The gate's seam rule doesn't join the jog to ``b``'s floor through ``b``'s wall (step
-    83; before it the check read a way back the player hasn't, "drop walks both ways"). The
-    layout still never places such a drop (``_drop_seams_clear``)."""
+    83; before it the check read a way back the player hasn't, "drop walks both ways"), so
+    the layout places such a drop like any other (step 91 retired its 4 u gap): the jog's
+    floor and ``b``'s are apart, and the only link between them is the fall, down. (``b``'s
+    floor is read at its own height: the corridor's lip pokes 2 u into ``b``'s Box at the
+    drop.)"""
     spec = _alongside()
     got = _corridors(spec)
     assert got["corr_0"].connected, got["corr_0"].reason
-    assert not LayoutGenerator._drop_seams_clear(spec.rooms, spec.corridors[0], spec.rooms[1])
-    assert LayoutGenerator._drop_seams_clear(_pair(False).rooms, _pair(False).corridors[0],
-                                             _pair(False).rooms[1])
+    agent = AgentModel()
+    surf = build_walk_surface(build_mesh(spec).to_ter("along"), agent)
+    floors = _RoomFloors(surf, spec.rooms)
+    comp = surf.component
+    a, b = spec.rooms
+    ca = {int(comp[f]) for f in floors(a)}
+    cb = {int(comp[f]) for f in floors(b) if abs(surf.centroids[f][2] - b.floor_z) < 0.5}
+    assert ca and cb and not ca & cb          # no seam joins the jog to b through b's wall
+    links = {(int(comp[u]), int(comp[v])) for u, vs in find_drops(surf, agent).items() for v in vs}
+    assert any(u in ca and v in cb for u, v in links)
+    assert not any(u in cb and v in ca for u, v in links)
 
 
 def test_map_marks_a_drop():

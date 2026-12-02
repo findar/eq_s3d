@@ -524,17 +524,28 @@ def _pinhole_target(verts: list, cells: list, loop: List[int], rects: Sequence[R
     return loop[0]
 
 
-def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = ()) -> list:
+def _inside_any(p, rects: Sequence[Rect], inset: float = 0.05) -> bool:
+    """Is ``p`` inside one of ``rects``, past its very edge (``_segment_enters``'s inset)?"""
+    return any(r[0] + inset < p[0] < r[2] - inset and r[1] + inset < p[1] < r[3] - inset for r in rects)
+
+
+def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = (),
+                 keep_still: Sequence[Rect] = ()) -> list:
     """Only the outer wall stays. A dropped sliver can leave a pinhole in the floor:
     a loop with next to no area collapses to one vertex, and anything bigger becomes
     a Cell of its own. The pinhole collapses onto the vertex lying on the most sides of
     ``rects`` (the Bridge slots), its first on a tie: a slot's corner moved off it leaves
     the ceiling hole off the slot, an open seam to the gate (district-looks task 5). Only
-    the slots: any other room keeps its Outline exactly."""
+    the slots: any other room keeps its Outline exactly, unless the pinhole shares a vertex
+    with the outer wall and that target lies inside one of ``keep_still`` (the Core and
+    Throats), which would pull the outer wall in after it: then it collapses onto the
+    vertex on the most of their sides instead (step 91: a pair zone's Throat corner moved
+    0.58 u in, "wall across throat")."""
     loops = Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops()
     if len(loops) < 2:
         return cells
     outer = max(loops, key=lambda loop: _area([verts[i] for i in loop]))
+    on_outer = set(outer)
     merge: Dict[int, int] = {}
     extra = []
     for loop in loops:
@@ -542,6 +553,8 @@ def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = ()) -> list:
             continue
         if _area([verts[i] for i in loop]) < 0.5:
             onto = _pinhole_target(verts, cells, loop, rects)
+            if keep_still and _inside_any(verts[onto], keep_still) and (set(loop) - {onto}) & on_outer:
+                onto = _pinhole_target(verts, cells, [onto] + [i for i in loop if i != onto], keep_still)
             merge.update({i: onto for i in loop})
         else:
             extra.append(loop[::-1])
@@ -1527,7 +1540,8 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         keep = [cells[k] for k in np.nonzero(chosen)[0]]
         used = sorted({i for c in keep for i in c})
         remap = {old: new for new, old in enumerate(used)}
-        keep = _close_holes([verts[i] for i in used], [[remap[i] for i in c] for c in keep], slots)
+        keep = _close_holes([verts[i] for i in used], [[remap[i] for i in c] for c in keep], slots,
+                            forced_rects)
         return keep, used, remap
 
     chosen = holes_filled(chosen)
