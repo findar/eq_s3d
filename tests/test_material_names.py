@@ -50,12 +50,13 @@ CASES = {
 # Room-graph geometry recaptured once, deliberately, by verticality step 7
 # task 17 (stock room scale). The city and the plain dungeon now hash alike:
 # same seed, same classic layout, and both are sized at the human's bands.
+# The two temples recaptured by step 116 task 1: their sunk rooms keep their sink.
 GOLDEN = {
     "city": "1b51d9699253d99741071ddf",
-    "dungeon_gnoll_temple": "5ad464eab8df2ca6e3a3a09a",
+    "dungeon_gnoll_temple": "ddc34c37707ba95e8cd9a850",
     "dungeon_kobold_tomb_lava": "53bf6d9180b9c824404b67e7",
     "dungeon_plain": "1b51d9699253d99741071ddf",
-    "dungeon_temple_no_race": "74cea2de66ab813cc9af30be",
+    "dungeon_temple_no_race": "b178545971105235f9890435",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u
     "wilderness": "e20e4665f30e082156e09f49",
 }
