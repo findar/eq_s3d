@@ -36,6 +36,11 @@
    pillars); fresh builds with Decision 5, 320/320 with master's gate and with this one. Gate on a 30-room temple,
    seed 1, min of 3: 1.35 s master, 1.43 s task 1, 1.51 s tasks 1-3.
 
+7. **Lead batch fixes** (task 3): the room corpus is re-recorded for Decision 5 (three throne bosses move; one
+   sunken-ruin pillar within a body's radius of an altar is no longer placed), and `room_feature_survey` reads floor
+   under a solid as stock's (`build_walk_surface(..., cut_solids=False)`): it finds a solid by its walls over that
+   floor, so the cut hid every solid from it (f9 built 0.067 -> 0.333). Owns widened to both.
+
 ## Follow-ups
 
 - The shrine's `on_dais` plinth carries `poi = "altar"`, but `place()`'s `on_dais` branch never places a POI, so a
