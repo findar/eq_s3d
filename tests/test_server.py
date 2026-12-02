@@ -984,6 +984,15 @@ def test_controls_list_the_content_selects(client):
                                "zone_types": ["dungeon", "outdoor_dungeon"]}
 
 
+def test_controls_list_the_topology_zone_types(client):
+    """P-1-37: the page's Topology row reads the server's one list, which the planner pins."""
+    from ai import rule_planner
+    from generators.edits import TOPOLOGY_ZONE_TYPES
+    got = client.get("/api/controls").json()["topology_zone_types"]
+    assert got == list(TOPOLOGY_ZONE_TYPES) == list(rule_planner._TOPOLOGY_ZONE_TYPES)
+    assert "outdoor_dungeon" in got and "wilderness" not in got
+
+
 def test_a_new_rule_set_file_shows_in_the_list(client, tmp_path, monkeypatch):
     """The rule sets are read from the folder on every call: a dropped-in file
     shows up with no page edit and no restart (themes.toml is not a set)."""

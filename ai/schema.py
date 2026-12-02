@@ -160,7 +160,8 @@ def rooms_seed(value: Any) -> Optional[int]:
 
 # Topology (step 73, S-73-Req-1): how a room-graph zone's rooms join, fewest loops first.
 # "branching" is the engine's graph as drawn, as "" (unset) is; "linear" keeps no loop and
-# "looped" adds some (``generators.layout.shape_topology``). Only an edit sets it today.
+# "looped" adds some (``generators.layout.shape_topology``). A prompt's words set it (the rule
+# planner's ``match_topology``, step 82) and so does an edit (``set_topology``).
 VALID_TOPOLOGIES = ("", "linear", "branching", "looped")
 
 
@@ -381,7 +382,8 @@ class ZonePlan:
 
     # Lock-and-key gating: number of locked gates (0 = open dungeon).
     locks: int = 0
-    # How the rooms join (step 73, the ``set_topology`` edit): "" the engine's graph as drawn,
+    # How the rooms join (step 73; a prompt's words or the ``set_topology`` edit): "" the
+    # engine's graph as drawn,
     # or one of VALID_TOPOLOGIES (``layout.shape_topology``). ``to_dict`` leaves it out at "".
     topology: str = ""
 

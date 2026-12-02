@@ -197,11 +197,32 @@ class TestTopologyWords:
         assert (plan.topology, plan.rule_set) == (topology, rule_set)
         assert plan.to_dict()["topology"] == topology
 
-    @pytest.mark.parametrize("prompt", ["a cave in a hill with many loops", "a maze in the forest"])
-    def test_no_topology_where_the_layout_doesnt_read_it(self, prompt):
-        plan = RulePlanner().plan(prompt)
-        assert plan.zone_type in ("outdoor_dungeon", "wilderness")
+    def test_no_topology_where_the_layout_doesnt_read_it(self):
+        plan = RulePlanner().plan("a maze in the forest")
+        assert plan.zone_type == "wilderness"
         assert plan.topology == ""
+
+    @pytest.mark.parametrize("prompt, topology, rule_set", [
+        ("a looping goblin barrow", "looped", "warren"),
+        ("a cave in a hill with many loops", "looped", "warren"),
+        ("an outdoor dungeon with no loops", "linear", "linear"),
+        ("a branching barrow", "branching", "classic_eq"),
+        ("a goblin barrow", "", ""),
+    ])
+    def test_outdoor_words_set_the_topology_and_keep_the_rule_set(self, prompt, topology, rule_set):
+        """P-1-38: under a hill the loop words set the topology, as on a dungeon, and still
+        pick the rule set; it reaches the layout under the hill (step 93)."""
+        plan = RulePlanner().plan(prompt, name="t")
+        assert plan.zone_type == "outdoor_dungeon"
+        assert (plan.topology, plan.rule_set) == (topology, rule_set)
+        # "branching" is the graph as drawn, which the spec leaves out as it does "".
+        built = "" if topology == "branching" else topology
+        assert plan_to_spec(plan, seed=7).layout.get("topology", "") == built
+
+    def test_an_outdoor_linear_word_reaches_the_build(self):
+        from generators.layout import spec_cycle_rank
+        plan = RulePlanner().plan("an outdoor dungeon of 8 rooms with no loops", name="t")
+        assert spec_cycle_rank(plan_to_spec(plan, seed=4).to_dict()) == 0
 
     def test_the_topology_zone_types_are_the_edits(self):
         from ai import rule_planner

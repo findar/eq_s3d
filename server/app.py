@@ -792,9 +792,14 @@ def list_controls():
 
     ``words`` (step 48, P-1-23): every name those four lists and the District relationships
     hold, in plain words (``generators.mapview.plain_words``, the one rule the map's
-    District names use too), so the page shows each name the way the map prints it."""
+    District names use too), so the page shows each name the way the map prints it.
+
+    ``topology_zone_types`` (step 98, P-1-37): the zone types whose layout reads the plan's
+    topology (``generators.edits.TOPOLOGY_ZONE_TYPES``), where the page's plan readout shows
+    a Topology row. No control sets it: a prompt's words or an edit do."""
     from ai import schema
     from generators.decor.rules import layer_names
+    from generators.edits import TOPOLOGY_ZONE_TYPES
     from generators.mapview import plain_words
     rule_sets = available_rule_sets()
     named = (rule_sets + list(schema.VALID_DUNGEON_THEMES) + list(schema.VALID_DUNGEON_RACES)
@@ -813,6 +818,7 @@ def list_controls():
         "decor_layers": [{"name": name, "description": desc}
                          for name, desc in layer_names(schema.RULES_DECOR_DIR).items()],
         "words": {name: plain_words(name) for name in named},
+        "topology_zone_types": list(TOPOLOGY_ZONE_TYPES),
     }
 
 

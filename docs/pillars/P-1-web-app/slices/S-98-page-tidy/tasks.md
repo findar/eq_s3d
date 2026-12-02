@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Outdoor loop words
+- [x] 1. Outdoor loop words
   - Card: [cards/01-words.md](cards/01-words.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/rule_planner.py, its tests
 
-- [ ] 2. One list, plain names
+- [x] 2. One list, plain names
   - Card: [cards/02-page.md](cards/02-page.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/panel.ts, web/src/api.ts (comments only), the map's District label (name the file), web tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-98-page-tidy.md, its row in docs/acceptance/README.md
