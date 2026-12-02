@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_wilderness_trees.py, tests/test_bridges.py (the bridge count only)
 
-- [ ] 2. Thorough failures
+- [x] 2. Thorough failures
   - Card: [cards/02-thorough.md](cards/02-thorough.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the module each failure's cause lives in (name it), its tests
