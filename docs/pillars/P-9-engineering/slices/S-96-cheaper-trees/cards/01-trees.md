@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 95's archive Decision 3 and Follow-ups list the costs. No loosened budget.
 
 ## Result
+Not done (left unticked): `582c74e7`, `88114e1f` · placements and verdicts identical 41/41 · trees add 1.66 to 1.25 s alone · the huge-trees test passed 9 of 10 beside a quick tier · quick ✔ 4019 passed; gate and full: lead batch
