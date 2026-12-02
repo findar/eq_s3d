@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Tunnel blockers
+- [x] 1. Tunnel blockers
   - Card: [cards/01-tunnel.md](cards/01-tunnel.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (`_plan_entrance_at` only), its tests
 
-- [ ] 2. The approach band
+- [x] 2. The approach band
   - Card: [cards/02-band.md](cards/02-band.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/sites/points.py (the approach band only), its tests

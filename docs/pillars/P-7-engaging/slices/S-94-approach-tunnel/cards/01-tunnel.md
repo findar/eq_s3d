@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 93 edits the topology pass-through in `generators/outdoor_dungeon.py`: touch only `_plan_entrance_at`.
 
 ## Result
+✔ 3d3de177 · quick ✔ 3980 passed; gate and full: lead batch
