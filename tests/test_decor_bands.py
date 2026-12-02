@@ -63,27 +63,32 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 SEEDS = tuple(range(41))
 SEEDS_TEXT = "0-40"
 
-#: Finding 1's bands by zone type: p25-p75 over the 15 stock zones of each.
+#: Finding 1's bands by zone type: p25-p75 over the 15 stock zones of each, re-read by step
+#: 119 with step 110's survey (sky only the faces stock doesn't draw, a room's left-out corner
+#: its own), rounded to 0.01. Finding 1's old survey read dungeons per room 2.9-6.8 and cities
+#: 4.0-12.5.
 BANDS = {
     "dungeon": {
-        "per_room_mean": (2.9, 6.8),
-        "category": {"light": (.21, .45), "container": (.03, .11), "furniture": (.09, .15),
-                     "hanging": (0.0, .04), "debris": (.20, .56), "plant": (0.0, 0.0),
+        "per_room_mean": (3.60, 7.04),
+        "category": {"light": (.21, .45), "container": (.03, .10), "furniture": (.09, .15),
+                     "hanging": (0.0, .05), "debris": (.20, .57), "plant": (0.0, 0.0),
                      "other": (0.0, .03)},
-        "mount": {"floor": (.51, .66), "wall": (.26, .38), "ceiling": (0.0, .09),
-                  "raised": (.04, .07)},
+        "mount": {"floor": (.50, .65), "wall": (.26, .37), "ceiling": (0.0, .09),
+                  "raised": (.03, .07)},
     },
     "city": {
-        "per_room_mean": (4.0, 12.5),
-        "category": {"light": (.24, .45), "container": (.10, .15), "furniture": (.23, .34),
+        "per_room_mean": (4.32, 12.78),
+        "category": {"light": (.24, .44), "container": (.10, .15), "furniture": (.23, .34),
                      "hanging": (0.0, .02), "debris": (0.0, .07), "plant": (0.0, .08),
                      "other": (0.0, .02)},
         "mount": {"floor": (.65, .77), "wall": (.18, .31), "ceiling": (0.0, .02),
                   "raised": (.03, .05)},
     },
 }
-#: The hard edge: min-max over the stock zones (Props per room, mean).
-HARD_PER_ROOM = {"dungeon": (0.9, 11.5), "city": (1.9, 17.4)}
+#: The hard edge: min-max over the stock zones (Props per room, mean), step 119's reading
+#: (finding 1's: dungeons 0.9-11.5, cities 1.9-17.4). Qcat sets the dungeon floor, Runnyeye
+#: its top; Cabilis East and Rivervale the city's.
+HARD_PER_ROOM = {"dungeon": (0.89, 13.74), "city": (2.19, 18.20)}
 
 #: Timed builds: the pinned seeds of tests/test_decor_builds.py.
 TIMED = {"dungeon": 4, "city": 5}

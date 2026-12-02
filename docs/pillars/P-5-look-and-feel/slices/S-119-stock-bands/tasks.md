@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Re-derive the bands
+- [x] 1. Re-derive the bands
   - Card: [cards/01-bands.md](cards/01-bands.md)
   - Type: agent · Size: M · Depends: —
   - Owns: tests/test_decor_bands.py (`BANDS`, `HARD_PER_ROOM` and their source notes), rules/decor/catalogue.json (observed fields from `decor_survey.py --write` only), scripts/decor_survey.py (the `--write` path only), their tests
