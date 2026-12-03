@@ -31,7 +31,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 103 to 109**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md), [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md), [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md).
 - **Steps 110 to 117**, opened 2026-12-01: [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md), [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md), [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md).
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
-- **Steps 130 to 134**, opened 2026-12-02: [gate failures](docs/pillars/P-2-traversable/slices/S-130-gate-failures/tasks.md), [stair share](docs/pillars/P-2-traversable/slices/S-131-stair-share/tasks.md), [adjacency speed](docs/pillars/P-9-engineering/slices/S-132-adjacency-speed/tasks.md), [race-less seats](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md), [level groups](docs/pillars/P-2-traversable/slices/S-134-level-groups/tasks.md).
+- **Step 133, [race-less seats](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), opened 2026-12-02: seat race-less intruders ([P-7-72](docs/pillars/P-7-engaging/OPEN.md#p-7-72)).
 
 ## Next
 
@@ -182,11 +182,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 127 | [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md) | P-9 | done 2026-12-02 |
 | 128 | [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md) | P-2 | done 2026-12-02 |
 | 129 | [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md) | P-1 | done 2026-12-02 |
-| 130 | [gate failures](docs/pillars/P-2-traversable/slices/S-130-gate-failures/tasks.md) | P-2 | in flight |
-| 131 | [stair share](docs/pillars/P-2-traversable/slices/S-131-stair-share/tasks.md) | P-2 | in flight |
-| 132 | [adjacency speed](docs/pillars/P-9-engineering/slices/S-132-adjacency-speed/tasks.md) | P-9 | in flight |
+| 130 | [gate failures](docs/pillars/P-2-traversable/slices/S-130-gate-failures/tasks.md) | P-2 | done 2026-12-02 |
+| 131 | [stair share](docs/pillars/P-2-traversable/slices/S-131-stair-share/tasks.md) | P-2 | done 2026-12-02 |
+| 132 | [adjacency speed](docs/pillars/P-9-engineering/slices/S-132-adjacency-speed/tasks.md) | P-9 | done 2026-12-02 |
 | 133 | [race-less seats](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md) | P-7 | in flight |
-| 134 | [level groups](docs/pillars/P-2-traversable/slices/S-134-level-groups/tasks.md) | P-2 | in flight |
+| 134 | [level groups](docs/pillars/P-2-traversable/slices/S-134-level-groups/tasks.md) | P-2 | done 2026-12-02 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -200,6 +200,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-134 level groups](docs/pillars/P-2-traversable/slices/S-134-level-groups/archive.md) | Level groups enter over a stair first; the entrance's group sinks (358 of 566) | `12ebdf8e` batch (3 commits) |
+| [S-132 adjacency speed](docs/pillars/P-9-engineering/slices/S-132-adjacency-speed/archive.md) | Rough gate 15.2 to 9.5 s over five 30-room seeds, verdicts identical | `12ebdf8e` batch (3 commits) |
+| [S-131 stair share](docs/pillars/P-2-traversable/slices/S-131-stair-share/archive.md) | Spirals near stock's 7 %; the gate asks a planned stair for full headroom both ways | `12ebdf8e` batch (4 commits) |
+| [S-130 gate failures](docs/pillars/P-2-traversable/slices/S-130-gate-failures/archive.md) | A stacked stairwell keeps off its own legs and rooms; four failing builds pass | `12ebdf8e` batch (3 commits) |
 | [S-120 breach marks](docs/pillars/P-7-engaging/slices/S-120-breach-marks/archive.md) | One hall bound for seating and breaches, seated on final sizes: pairs with no breach 272 to 241; Threshold returns marked as both | `cbbec24e` batch |
 | [S-129 city words](docs/pillars/P-1-web-app/slices/S-129-city-words/archive.md) | "a city in the forest" plans a city | `cbbec24e` batch (2 commits) |
 | [S-128 level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/archive.md) | `level` partners keep their sink together (352 of 566) | `cbbec24e` batch (2 commits) |

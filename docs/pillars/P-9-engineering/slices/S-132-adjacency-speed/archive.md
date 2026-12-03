@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Local seam passes reuse the walk surface's answers, the way back walked only where blocked, headroom and grid pairs cut: profiled rough gate 15.2 to 9.5 s, seeds 1-40 110.5 to 67.3 s, every report identical | `a8f6801b`, `f0b3ab7d` |
 
 ## Decisions
 

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A stacked stair's stairwell keeps off its own legs (deeper than `LEG_TOUCH` blocks the route): P-2-46's three intrusion builds pass the gate | `c538b7f2` |
+| 2 | The stairwell keeps `_ROOM_TOUCH` off its own two rooms: cave dramatic 30 seed 17 passes | `4080ebed` |
 
 ## Decisions
 

@@ -58,14 +58,18 @@ outdoor Spawn.
   all its neighbours, loop edges included. A room's content sink or raise rides on top of its walked floor, within the
   cap ([step 116](slices/S-116-elevation-bias/tasks.md)); a stacked floor folds back off its Level band's edge so its sink has room
   ([step 124](slices/S-124-stacked-sinks/tasks.md)); rooms tied by a `level` relation share one bias
-  ([step 128](slices/S-128-level-partners/tasks.md)). A cave's layout record says `bearing` when its doors sit on the bearing line,
+  ([step 128](slices/S-128-level-partners/tasks.md)), entering over a stair before a ramp
+  ([step 134](slices/S-134-level-groups/tasks.md)). A cave's layout record says `bearing` when its doors sit on the bearing line,
   so the cap's test oracle reads it rather than re-deriving it ([step 108](slices/S-108-record-bearing/tasks.md)).
 - **Ramps** are split into segments rising at most 2.5 u (`MAX_SEG_RISE`), because the agent
   compares triangle heights; a single-quad ramp reads as a cliff.
 - **Stairs** (`StairPlan`): a straight flight or a Switchback (two half-rise flights and one
   landing), risers at most 2 u; the Sidecar's connector record names the stair's shape, flights and
   landings, and the map labels it ([step 71](slices/S-71-stair-records/tasks.md)). A long climb is a stair tower: its flights
-  stack and turn at every landing in a stairwell about one flight long ([step 118](slices/S-118-stair-towers/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
+  stack and turn at every landing in a stairwell about one flight long ([step 118](slices/S-118-stair-towers/tasks.md)); a stacked
+  stairwell keeps off its own legs and its own rooms' walls ([step 130](slices/S-130-gate-failures/tasks.md)). Spirals are drawn
+  to land near stock's 7 % with the overlap's own, and a planned stair has the corridor's full headroom walked up or
+  down, which the gate asks ([step 131](slices/S-131-stair-share/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
 - **Winding**: a rough corridor's centreline winds only into clearance measured from the
   finished spec (`CorridorSpec.path`), keeping a player's half-width from every room and corridor
   that overlaps it in Z; `corridor_conflicts` checks that same path ([step 74](slices/S-74-grade-cap/tasks.md)).

@@ -1,6 +1,6 @@
 # Requirements — S-134 Level groups (roadmap step 134)
 
-> **STATUS: roadmap step 134, ready.** Drafted 2026-12-02 at master `ee9b8e4` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 134, done 2026-12-02.** Drafted 2026-12-02 at master `ee9b8e4` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

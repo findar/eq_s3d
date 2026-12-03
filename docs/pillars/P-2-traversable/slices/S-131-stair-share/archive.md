@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The spiral draw counts the overlap's spirals (`SPIRAL_DRAW` 4.96 %): 7.7 % of dry stairs over step 118's 240 builds | `9a3e065e` |
+| 2 | The gate asks a planned stair for the corridor's full height over its flights, walked either way; a flight walked down is built as the flight walked up from its foot | `0f73ee5a`, `4ef36466` |
 
 ## Decisions
 

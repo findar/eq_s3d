@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 127's archive has the profile scripts.
 
 ## Result
-✔ a8f6801b, f0b3ab7d · quick ✔ 4113 passed; gate and full: lead batch
+✔ a8f6801b, f0b3ab7d · quick ✔ 4113 passed; gate and full: lead batch; full ✔ 5829 passed (lead batch `12ebdf8e`)

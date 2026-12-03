@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A level group enters over a stair before a ramp, and the entrance's group takes its sink: step 124's measure 352 to 358 of 566, members with a sink keeping it 22 of 24 | `46fc04ca`, `81642603` |
 
 ## Decisions
 

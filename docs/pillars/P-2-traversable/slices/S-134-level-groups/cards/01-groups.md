@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 128's archive has the measure scripts.
 
 ## Result
-✔ 46fc04ca, 81642603 · measure 352 → 358/566, gate 0 failures · quick ✔ 4114 passed; gate and full: lead batch
+✔ 46fc04ca, 81642603 · measure 352 → 358/566, gate 0 failures · quick ✔ 4114 passed; gate and full: lead batch; full ✔ 5829 passed (lead batch `12ebdf8e`)
