@@ -707,11 +707,13 @@ class _Shape(NamedTuple):
     (``id`` still blank), its route, its floor as ``(rect, zlo, zhi, pin)``
     pieces (``zhi`` is the tube's top; ``pin`` the room a Z-corridor's stub
     and bend stay level with), and the first room it passes through without
-    the Slab's clearance (None: clear)."""
+    the Slab's clearance (None: clear). ``narrow``: a stair whose leg folds
+    only lanes narrower than stock's (``StairLayout.narrow``, step 140)."""
     cor: CorridorSpec
     route: object
     pieces: List[Tuple[Tuple[float, float, float, float], float, float, Optional[int]]]
     blocked: Optional[int]
+    narrow: bool = False
 
 
 # Zone types that use the box backend and therefore support the semantic layer.
@@ -5195,10 +5197,12 @@ class LayoutGenerator:
             pieces.append(((cx - hw, cy - hw, cx + hw, cy + hw), zs[w], zs[w] + H, pin))
         stair = cor.steps < 0
         well = -1                                    # the stairwell's piece
+        narrow = False
         if stair:
             lay = stair_layout(cor, by_id)
             if lay is None or lay.cramped:
                 return _Shape(cor, route, pieces, i)
+            narrow = lay.narrow
             if lay.stairwell is not None:
                 # A stairwell over its own route's other legs (each fold of the stair's
                 # sides met a leg and no spiral fitted, ``stair_layout``): the leg runs
@@ -5208,7 +5212,7 @@ class LayoutGenerator:
                 # touch under ``LEG_TOUCH`` aside, as a spiral's square keeps off its legs.
                 if any(_overlap_depth(lay.stairwell, pieces[k][0]) > LEG_TOUCH
                        for k in range(n) if k != lay.carry):
-                    return _Shape(cor, route, pieces, i)
+                    return _Shape(cor, route, pieces, i, narrow)
                 well = len(pieces)
                 pieces.append((lay.stairwell, min(cor.from_z, cor.to_z),
                                max(cor.from_z, cor.to_z) + H, None))
@@ -5234,6 +5238,13 @@ class LayoutGenerator:
                 if ox > gap and oy > gap and not self._z_clear(zlo, zhi, r):
                     blocked = k
                     break
+                # Nor does a stairwell stand a hair off a room's wall line above or
+                # below it (step 140: cave dramatic 30 rooms seed 17, corr_17's 0.046 u
+                # under room_9's): it keeps ``_ROOM_TOUCH`` off or meets it outright.
+                if p == well and ((-_ROOM_TOUCH < ox <= 1e-6 and oy > 0)
+                                  or (-_ROOM_TOUCH < oy <= 1e-6 and ox > 0)):
+                    blocked = k
+                    break
             if (blocked is None and band[0] <= band[1] and not self._z_clear(*band, r)
                     and _centre_span(wps, r) > hw):
                 # Legs over and under a room the centreline cuts through, each clear alone:
@@ -5245,15 +5256,17 @@ class LayoutGenerator:
                 blocked = k
             if blocked is not None:
                 break
-        return _Shape(cor, route, pieces, blocked)
+        return _Shape(cor, route, pieces, blocked, narrow)
 
     def _shape(self, rooms: List[RoomSpec], i: int, j: int) -> _Shape:
         """Edge i-j's planned corridor on a stacked build (cached until the
         floors move). Within a Level it is step 6's facing-wall corridor; an
         edge across Levels is a planned stair on the first candidate route
         (``_stair_candidates``) that is clear of every room, its Switchback's
-        stairwell included, else the first one only a third room blocks (the
-        crossing split can route round that room), else the first."""
+        stairwell included, and lanes as wide as stock's where a route has them
+        (step 140: else a clear one of narrower lanes), else the first one only
+        a third room blocks (the crossing split can route round that room),
+        else the first."""
         key = (i, j)
         if key in self._shapes:
             return self._shapes[key]
@@ -5264,13 +5277,17 @@ class LayoutGenerator:
             shapes = [self._make_shape(rooms, i, j, c)
                       for c in self._stair_candidates(rooms, i, j)]
             pick = self._stair_route.get(key)
+            picked = None                   # a reroute's pick stands, narrow or not
             if pick is not None and pick < len(shapes) and shapes[pick].blocked is None:
-                shapes.insert(0, shapes.pop(pick))
+                picked = shapes.pop(pick)
+                shapes.insert(0, picked)
             # Routes inside the Envelope's footprint first (step 7 task 19).
             inside = [s for s in shapes if self._in_envelope(s)]
             shape = None
             for pool in (inside, shapes):
-                shape = (next((s for s in pool if s.blocked is None), None)
+                shape = (next((s for s in pool if s.blocked is None
+                                     and (not s.narrow or s is picked)), None)
+                         or next((s for s in pool if s.blocked is None), None)
                          or next((s for s in pool if s.blocked not in (i, j)), None))
                 if shape is not None:
                     break
@@ -5295,14 +5312,16 @@ class LayoutGenerator:
                        pair: Tuple[int, int]) -> bool:
         """Two corridors clash: move whichever of them is a stair to another
         of its routes that is clear of every room and clashes with no other
-        corridor. False when neither can move."""
+        corridor. False when neither can move. Routes of lanes as wide as
+        stock's first (step 140)."""
         for idx in pair:
             i, j = edges[idx]
             if not self._is_stair(i, j):
                 continue
             old = self._shapes.get((i, j))
-            for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
-                shape = self._make_shape(rooms, i, j, cor)
+            cands = [(n, self._make_shape(rooms, i, j, cor))
+                     for n, cor in enumerate(self._stair_candidates(rooms, i, j))]
+            for n, shape in sorted(cands, key=lambda t: t[1].narrow):
                 if shape.blocked is not None or not self._in_envelope(shape):
                     continue
                 self._shapes[(i, j)] = shape

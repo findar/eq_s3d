@@ -586,7 +586,15 @@ def _close_holes(verts: list, cells: list, rects: Sequence[Rect] = (),
         if _area([verts[i] for i in loop]) < 0.5:
             onto = _pinhole_target(verts, cells, loop, rects)
             if keep_still and _inside_any(verts[onto], keep_still) and (set(loop) - {onto}) & on_outer:
-                onto = _pinhole_target(verts, cells, [onto] + [i for i in loop if i != onto], keep_still)
+                still = _pinhole_target(verts, cells, [onto] + [i for i in loop if i != onto], keep_still)
+                if _on_rects(verts[still], rects) < _on_rects(verts[onto], rects):
+                    # Either way a wall moves: the slot's side off the slot (an open seam in
+                    # the ceiling) or the outer wall into a Throat. The pinhole stays, a Cell
+                    # of its own (step 140: M0 human pass seed 1949459644, room_3, a slot
+                    # 0.15 u off a Throat's side, its corner pulled onto the Throat's).
+                    extra.append(loop[::-1])
+                    continue
+                onto = still
             merge.update({i: onto for i in loop})
         else:
             extra.append(loop[::-1])
