@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Steady timing
+- [x] 1. Steady timing
   - Card: [cards/01-steady.md](cards/01-steady.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_texture_conformance.py (that test only)
