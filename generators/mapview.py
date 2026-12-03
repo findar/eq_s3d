@@ -22,7 +22,11 @@ output is byte-for-byte the plain schematic
 
 from __future__ import annotations
 
+import html
+import re
 from typing import TYPE_CHECKING, List, Optional, Sequence, Tuple
+
+import numpy as np
 
 from .routing import built_line, corridor_route, tunnel_for, winding_legs
 from .zone_spec import ZoneSpec
@@ -200,9 +204,85 @@ def _overlaps(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
 
+_TEXT_RE = re.compile(r"<text\b([^>]*)>(.*?)</text>", re.S)
+_ATTR_RE = re.compile(r'([\w-]+)="([^"]*)"')
+
+
+def text_box(attrs: dict, text: str) -> Tuple[float, float, float, float]:
+    """The box (x0, y0, x1, y1, pixels) any other map label covers, from its own attributes
+    (step 152): 0.6 em a character (0.62 bold), 0.8 em above its baseline and 0.25 below,
+    set from its ``text-anchor``."""
+    fs = float(attrs.get("font-size", 10))
+    width = fs * (0.62 if attrs.get("font-weight") == "bold" else 0.6) * len(text)
+    x, y = float(attrs["x"]), float(attrs["y"])
+    anchor = attrs.get("text-anchor", "start")
+    x0 = x - width / 2 if anchor == "middle" else x - width if anchor == "end" else x
+    return (x0, y - 0.8 * fs, x0 + width, y + 0.25 * fs)
+
+
+def label_boxes(markup: Sequence[str]) -> List[Tuple[float, float, float, float]]:
+    """The box of every label (``<text>``) in ``markup`` (``text_box``; a ``<title>`` in one
+    is its tooltip, not drawn)."""
+    out = []
+    for m in _TEXT_RE.finditer("".join(markup)):
+        body = re.sub(r"<title>.*?</title>", "", m.group(2), flags=re.S)
+        text = html.unescape(re.sub(r"<[^>]+>", "", body))
+        out.append(text_box(dict(_ATTR_RE.findall(m.group(1))), text))
+    return out
+
+
+# The spacing (pixels) of the spots a label tries inside its own region (``_in_region``).
+_REGION_STEP = 4.0
+
+
+def _in_region(x: float, y: float, text: str, obstacles, loops, w: float, h: float
+               ) -> Optional[Tuple[float, float]]:
+    """The spot nearest ``(x, y)``, on a grid ``_REGION_STEP`` apart through it, whose label
+    box's centre falls inside ``loops`` (the label's own region, pixels, even-odd), lies on
+    the ``w`` by ``h`` map and covers none of ``obstacles``; None when no such spot is
+    clear (step 152, S-152-Req-1)."""
+    pts = np.array([p for loop in loops for p in loop], dtype=float)
+    if len(pts) == 0:
+        return None
+    s = _REGION_STEP
+    x, y = round(x, 1), round(y, 1)                   # as the label is written, so it stays clear
+    up = (_LABEL_UP - _LABEL_DOWN) / 2              # a label box's centre is this far over its baseline
+    kx = np.arange(np.floor((pts[:, 0].min() - x) / s), np.ceil((pts[:, 0].max() - x) / s) + 1)
+    ky = np.arange(np.floor((pts[:, 1].min() + up - y) / s), np.ceil((pts[:, 1].max() + up - y) / s) + 1)
+    X, Y = np.meshgrid(x + kx * s, y + ky * s)
+    X, Y = X.ravel(), Y.ravel()
+    half = district_label_box(0.0, 0.0, text)[2]
+    ok = (X - half >= 0) & (X + half <= w) & (Y - _LABEL_UP >= 0) & (Y + _LABEL_DOWN <= h)
+    cy = Y - up
+    inside = np.zeros(len(X), dtype=bool)
+    for loop in loops:
+        a = np.asarray(loop, dtype=float)
+        b = np.roll(a, -1, axis=0)
+        x1, y1, x2, y2 = a[:, 0][None], a[:, 1][None], b[:, 0][None], b[:, 1][None]
+        cross = (y1 > cy[:, None]) != (y2 > cy[:, None])
+        with np.errstate(divide="ignore", invalid="ignore"):
+            xs = x1 + (cy[:, None] - y1) * (x2 - x1) / (y2 - y1)
+        inside ^= (np.count_nonzero(cross & (X[:, None] < xs), axis=1) % 2).astype(bool)
+    ok &= inside
+    if obstacles:
+        o = np.asarray(obstacles, dtype=float)
+        hit = ((X[:, None] - half < o[None, :, 2]) & (o[None, :, 0] < X[:, None] + half)
+               & (Y[:, None] - _LABEL_UP < o[None, :, 3]) & (o[None, :, 1] < Y[:, None] + _LABEL_DOWN))
+        ok &= ~hit.any(axis=1)
+    if not ok.any():
+        return None
+    i = np.flatnonzero(ok)
+    d = (X[i] - x) ** 2 + (Y[i] - y) ** 2
+    best = i[np.lexsort((X[i], Y[i], d))[0]]
+    return float(X[best]), float(Y[best])
+
+
 def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
                  avoid: Optional[Tuple[float, float, float, float]],
-                 taken: Sequence[Tuple[float, float, float, float]] = ()) -> Tuple[float, float]:
+                 taken: Sequence[Tuple[float, float, float, float]] = (),
+                 others: Sequence[Tuple[float, float, float, float]] = (),
+                 region: Optional[Sequence[Sequence[Tuple[float, float]]]] = None,
+                 h: float = float("inf")) -> Tuple[float, float]:
     """Where a District label goes (step 32 task 3, step 45): over its region's top edge,
     kept inside the map's width. Where that would cover the legend (``avoid``, its box): just
     under the legend while that is still above the region's bottom, else just left of the
@@ -212,16 +292,26 @@ def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
     ``taken`` (step 48, P-4-6): the boxes of the labels already placed. A label that would
     cover one of them, or the legend, moves to the nearest spot just beside one of those
     boxes (under, over, left or right of it, inside the map's width) that covers none
-    (``_clear_of``)."""
+    (``_clear_of``).
+
+    ``others`` (step 152, S-152-Req-1): the boxes of the map's other labels (room ids, stairs,
+    tags, drop heights...; ``label_boxes``), kept clear the same way. Given ``region`` (the
+    label's own region's loops, pixels) and the map's height ``h``, a label that would cover
+    any of these first takes the nearest clear spot inside its own region (``_in_region``),
+    and only where none fits one just beside a box."""
     half = district_label_box(0.0, 0.0, text)[2]
 
     def inside(x: float) -> float:
         return min(max(x, half + 2), w - half - 2)
 
     x, y = _legend_clear(inside(x), y, text, region_bottom, avoid, inside, half)
-    obstacles = ([avoid] if avoid is not None else []) + list(taken)
+    obstacles = ([avoid] if avoid is not None else []) + list(taken) + list(others)
     if not any(_overlaps(district_label_box(x, y, text), o) for o in obstacles):
         return x, y
+    if region is not None:
+        spot = _in_region(x, y, text, obstacles, region, w, h)
+        if spot is not None:
+            return spot
     return _clear_of(x, y, text, obstacles, inside, half)
 
 
@@ -289,13 +379,17 @@ def district_pieces(spec: ZoneSpec) -> dict:
 
 
 def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 0.0,
-                     avoid: Optional[Tuple[float, float, float, float]] = None) -> str:
+                     avoid: Optional[Tuple[float, float, float, float]] = None,
+                     others: Sequence[Tuple[float, float, float, float]] = (),
+                     h: float = float("inf")) -> str:
     """One region per District (``mapgeom.district_regions``: its rooms and its own
     corridors, grown a little, with the other Districts' rooms cut out, so it never covers
     them), a light fill per District id (districts spec Req 6.2). Only drawn for a zone of two
     or more Districts. ``labelled`` (the layered map) also names each District ("District 2 —
     tomb") over its region's top edge, kept clear of the legend's box ``avoid`` and of the
-    labels placed before it, in a map ``w`` wide (``_place_label``)."""
+    labels placed before it, in a map ``w`` wide (``_place_label``). ``others`` (step 152): the
+    boxes of the map's other labels, which the District labels keep off too, each moving
+    inside its own region where it fits, on a map ``h`` tall."""
     from .mapgeom import district_regions
     regions = district_regions(district_pieces(spec))
     parts = ['<g id="districts">']
@@ -316,7 +410,9 @@ def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 
             lx = px(region.top[0])
             ly = max(12.0, py(region.top[1]) - 6)
             bottom = max(py(y) for loop in region.loops for _x, y in loop)
-            lx, ly = _place_label(lx, ly, text, bottom, w, avoid, taken)
+            loops = [[(px(x), py(y)) for x, y in loop] for loop in region.loops]
+            lx, ly = _place_label(lx, ly, text, bottom, w, avoid, taken, others, loops, h)
+            lx, ly = round(lx, 1), round(ly, 1)
             taken.append(district_label_box(lx, ly, text))
             labels.append(f'<text class="district-label" data-district="{d.id}" x="{lx:.1f}" y="{ly:.1f}" '
                           f'fill="{colour}" font-size="13" font-weight="bold" font-family="sans-serif" '
@@ -798,8 +894,10 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]))
         if has_districts:
+            others = label_boxes([m for key, _label, _on in MAP_LAYERS if key != "districts"
+                                  for m in lay[key]])
             lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,
-                                                     avoid=legend_box))
+                                                     avoid=legend_box, others=others, h=h))
         # In MAP_LAYERS order, so the later ones read over the earlier.
         for key, label, on in MAP_LAYERS:
             if lay[key]:

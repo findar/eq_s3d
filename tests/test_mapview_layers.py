@@ -494,6 +494,56 @@ def test_a_label_moves_off_a_placed_one():
     assert (x, y) == (260.0, first[3] + 12.0 + 4.0)      # just under the first: the nearest
 
 
+def _other_label_boxes(root):
+    """The boxes (``mapview.text_box``) of every map label but the District labels: each
+    ``<text>`` in a map layer other than Districts and the EQ export view."""
+    from generators.mapview import text_box
+    return [(t.get("class") or g.get("data-layer"), text_box(t.attrib, t.text or ""))
+            for g in root.iter(_NS + "g") if g.get("class") == "map-layer"
+            and g.get("data-layer") not in ("districts", "eq")
+            for t in g.iter(_NS + "text")]
+
+
+def test_a_crowded_label_moves_inside_its_own_region():
+    """S-152-Req-1: a District label whose spot another map label holds moves to the nearest
+    clear spot inside its own region, not just beside the other label."""
+    from generators.mapview import _place_label, district_label_box
+    region = [[(100.0, 100.0), (500.0, 100.0), (500.0, 400.0), (100.0, 400.0)]]
+    other = (250.0, 80.0, 350.0, 101.0)                    # a room id over the region's top edge
+    text = "District 1 — fortress"
+    x, y = _place_label(300.0, 94.0, text, 400.0, 720.0, None, [], [other], region, 720.0)
+    b = district_label_box(x, y, text)
+    assert not (b[0] < other[2] and other[0] < b[2] and b[1] < other[3] and other[1] < b[3])
+    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
+    assert 100 <= cx <= 500 and 100 <= cy <= 400
+    # The nearest such spot: straight down, just clear of the other label.
+    assert x == 300.0 and y == 94.0 + 4 * math.ceil((other[3] + 12.0 - 94.0) / 4)
+
+
+# District builds of step 45's scan (graph and classic, 12 to 30 rooms, intrusion/factional/
+# rivals, 2 and 3 Districts, seeds 2000-2009) whose District labels covered another map
+# label before step 152 (room ids, stairs, mixed tags, drop heights).
+_COVERING = [("graph", 12, "factional", 2007, _PLAN), ("graph", 12, "intrusion", 2002, _PLAN)]
+
+
+@pytest.mark.parametrize("case", _COVERING, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
+@pytest.mark.parametrize("traced", [True, False])
+def test_district_labels_keep_off_every_other_label(case, traced):
+    """S-152-Req-1: no District label covers another map label, nor another District's."""
+    spec = _districts_spec(*case)
+    svg = render_map_svg(spec, outline=_outline(spec)) if traced else render_map_svg(spec, outline_missing=True)
+    root = ET.fromstring(svg)
+    labels = [b for _t, b in _label_boxes(root)]
+    others = _other_label_boxes(root)
+    assert len(labels) == len(spec.districts) and others
+    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+    for i, a in enumerate(labels):
+        for b in labels[i + 1:]:
+            assert not hit(a, b), (a, b)
+        for kind, b in others:
+            assert not hit(a, b), (kind, a, b)
+
+
 # Step 67 (S-67-Req-1, S-67-Req-2): districted seeds 1-40, each with a layout, a room count,
 # a relationship and a District plan drawn from its seed (two or three Districts, named or
 # left to the relationship).
@@ -540,11 +590,14 @@ def test_sweep_labels_keep_apart_and_name_districts_as_the_page(seed):
         labels = _label_boxes(root)
         assert sorted(t.text for t, _b in labels) == want
         boxes = [b for _t, b in labels]
+        others = _other_label_boxes(root)
         for i, a in enumerate(boxes):
             assert 0 <= a[0] and a[2] <= w and 0 <= a[1] and a[3] <= h, a
             assert not hit(a, legend), (a, legend)
             for b in boxes[i + 1:]:
                 assert not hit(a, b), (a, b)
+            for kind, b in others:                       # step 152: nor any other map label
+                assert not hit(a, b), (kind, a, b)
 
 
 @pytest.mark.parametrize("seed", range(1, 41))
