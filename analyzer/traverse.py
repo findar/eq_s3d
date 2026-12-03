@@ -3688,11 +3688,9 @@ def corridor_conflicts(surf: WalkSurface, spec: ZoneSpec,
 #   * a tread is the run between two risers; the oracle's is the built carry
 #     leg's length / ``steps`` (the builder pulls a leg back by half a width at
 #     a bend; ``_built_leg`` mirrors it).
-#   * headroom is the lowest ceiling over the floor; a planned stair's is the
-#     corridor height over every tread, walked up or down (step 131); a
-#     hand-count stair's ceiling follows the treads, so it is the corridor
-#     height, less one riser when the stair descends along the axis it is
-#     built on.
+#   * headroom is the lowest ceiling over the floor; a stair's is the
+#     corridor height over every tread, walked up or down (a planned stair
+#     since step 131, a hand-count one since step 137).
 #   * a landing is where the flight meets flat floor: a room's doorway or a
 #     bend. A break there that isn't the stair's own riser is a gap.
 #
@@ -3940,11 +3938,12 @@ def _stair_failures_spec(corr: CorridorSpec, agent: AgentModel,
             continue
         jump = off
         touches = (fl.carry == 0) if end == "from" else (fl.carry == fl.n_legs - 1)
-        # The builder's last riser stands at the flight's high-coordinate end.
+        # The builder's end riser stands at the flight's upper end, walked up
+        # or down (step 137): the tread there is a riser under that doorway.
         riser_here = (lay is None and touches
-                      and (fl.up_coord if end == "to" else not fl.up_coord))
+                      and (end == "to") == (corr.to_z > corr.from_z))
         if riser_here:
-            jump = off + (fl.b_z - fl.a_z) / corr.steps
+            jump = off + dz / corr.steps
         if abs(jump) > agent.max_step_up:
             out.append(("gap at landing",
                         f"{abs(jump):.1f}u step onto {room.id}'s floor exceeds "
@@ -3959,10 +3958,9 @@ def _stair_failures_spec(corr: CorridorSpec, agent: AgentModel,
         if tread < agent.min_tread:
             out.append(("tread too short",
                         f"tread {tread:.2f}u under {agent.min_tread:.1f}u"))
-    # A planned stair has the corridor's full height over every tread, walked
-    # up or down (step 131); a hand-count stair walked down a riser less.
-    descends = lay is None and fl.b_z < fl.a_z
-    headroom = corr.height - (r if descends else 0.0)
+    # A stair has the corridor's full height over every tread, walked up or
+    # down: a planned one since step 131, a hand-count one since step 137.
+    headroom = corr.height
     if headroom < agent.player_height:
         out.append(("no headroom",
                     f"{headroom:.1f}u over a tread under player height "
@@ -4527,10 +4525,9 @@ def classify_corridor(corr: CorridorSpec, agent: AgentModel,
     A Staircase (``steps > 0``) is judged as the builder will make it, the
     verdict ``check_connector`` reaches on the built mesh: "riser too tall"
     (riser over the step-up), "tread too short" (built flight / steps under
-    ``agent.min_tread``), "no headroom" (under the player's height: the
-    corridor's height, less a riser where a hand-count stair's ceiling
-    descends over a tread; a planned stair has its full height, walked either
-    way, step 131) and, given
+    ``agent.min_tread``), "no headroom" (the corridor's height, which every
+    stair has over each tread walked either way since step 137, under the
+    player's height) and, given
     ``rooms``, "gap at landing" (a doorway off its room's wall, or a floor step
     onto the room over the step-up). Each class is listed once, in
     ``STAIR_FAILURES`` order. Without ``rooms`` the route is planned from the

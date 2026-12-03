@@ -2440,48 +2440,64 @@ class MeshBuilder:
         Staircase from (a_pos, a_z) up/down to (b_pos, b_z): `steps` flat treads
         connected by vertical risers.
 
-        Tread i sits at height `a_z + i*rise` (so the FIRST tread is flush with
-        the lower floor and the LAST tread's far edge reaches b_z — no gap at
-        either landing). The riser is at the far edge of each tread and climbs
-        to the next tread's height. The riser normal faces back down the run so
-        it is visible to someone ascending.
+        The FIRST tread is flush with the lower floor and each riser stands at
+        a tread's far end walking up, the last climbing to the upper floor (no
+        gap at either landing). The ceiling follows the pitch line through
+        each tread's start walking up, the corridor's ``height`` over a tread's
+        upper end and a riser more over its lower end. A stair that descends
+        along its axis (``b_z`` < ``a_z``) is the same stair walked up from its
+        foot (step 137, as step 131's ``_stair_flight``): its first riser
+        stands at ``a_pos``, its last tread flush with ``b_z``. Before step
+        137 its first tread was flush with ``a_z`` under the same ceiling, a
+        riser less headroom over each tread's far end (P-2-57). A riser faces
+        the lower tread, so it is seen walking up.
         """
         total_run = b_pos - a_pos
         total_rise = b_z - a_z
         run_per_step = total_run / steps
         rise_per_step = total_rise / steps
+        down = total_rise < 0
+        # Walked up from the foot: a descending stair's tread i is a riser
+        # lower, and its riser stands at the tread's near end.
+        lead = 1 if down else 0
 
         for i in range(steps):
             p0 = a_pos + i * run_per_step
             p1 = a_pos + (i + 1) * run_per_step
-            z_tread = a_z + i * rise_per_step            # this tread's height
-            z_next = a_z + (i + 1) * rise_per_step        # next tread's height
-            # Ceiling follows the ascending treads so headroom stays constant.
-            zc0 = z_tread + height
-            zc1 = z_next + height
+            z_tread = a_z + (i + lead) * rise_per_step    # this tread's height
+            # The pitch line: the corridor's height over each tread's upper end.
+            zc0 = a_z + i * rise_per_step + height
+            zc1 = a_z + (i + 1) * rise_per_step + height
 
             # Flat tread (floor + ceiling + side walls) at constant z_tread.
             self._seg_quad(along_x, p0, p1, c0, c1,
                            z_tread, z_tread, zc0, zc1,
                            floor_mat, wall_mat, ceiling_mat)
 
-            # Vertical riser at the FAR edge of this tread, climbing to the
-            # next tread's height. The final riser (i == steps-1) climbs to b_z
-            # so the staircase lands flush with the upper floor — no gap at the
-            # top landing.
-            if abs(z_next - z_tread) > 1e-6:
-                lo, hi = (z_tread, z_next) if z_next > z_tread else (z_next, z_tread)
+            # The riser up to this tread's upper neighbour: at its far end
+            # walking up (the last lands flush with b_z), at its near end on a
+            # descending stair (the first climbs to a_z).
+            if abs(rise_per_step) > 1e-6:
+                p = p0 if down else p1
+                lo, hi = z_tread, z_tread + abs(rise_per_step)
                 if along_x:
-                    # Riser plane at x = p1, normal facing -X (back down an
-                    # ascending run toward the start).
-                    self.add_quad((p1, c0, lo), (p1, c0, hi),
-                                  (p1, c1, hi), (p1, c1, lo),
-                                  normal=(-1, 0, 0), material=wall_mat)
+                    if down:   # plane x = p0, facing +X (the lower tread)
+                        self.add_quad((p, c1, lo), (p, c1, hi),
+                                      (p, c0, hi), (p, c0, lo),
+                                      normal=(1, 0, 0), material=wall_mat)
+                    else:      # plane x = p1, facing -X (the lower tread)
+                        self.add_quad((p, c0, lo), (p, c0, hi),
+                                      (p, c1, hi), (p, c1, lo),
+                                      normal=(-1, 0, 0), material=wall_mat)
                 else:
-                    # Riser plane at y = p1, normal facing -Y.
-                    self.add_quad((c0, p1, lo), (c1, p1, lo),
-                                  (c1, p1, hi), (c0, p1, hi),
-                                  normal=(0, -1, 0), material=wall_mat)
+                    if down:   # plane y = p0, facing +Y
+                        self.add_quad((c1, p, lo), (c0, p, lo),
+                                      (c0, p, hi), (c1, p, hi),
+                                      normal=(0, 1, 0), material=wall_mat)
+                    else:      # plane y = p1, facing -Y
+                        self.add_quad((c0, p, lo), (c1, p, lo),
+                                      (c1, p, hi), (c0, p, hi),
+                                      normal=(0, -1, 0), material=wall_mat)
 
     # ------------------------------------------------------------------
     # Planned staircases (steps == AUTO_STAIRS)
