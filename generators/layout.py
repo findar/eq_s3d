@@ -39,7 +39,7 @@ from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
 from .geometry import (AUTO_STAIRS, LEG_TOUCH, MIN_LANE, MeshBuilder, _overlap_depth,
                        bridge_layout, stair_layout)
-from .routing import corridor_route, plan_route, exit_axis_x, route_footprint
+from .routing import corridor_route, exit_axis_x, plan_route, plan_u_route, route_footprint
 from .zone_types import STYLE_PROFILE
 
 # Overlap below this (u) is two faces touching, not one inside the other.
@@ -1097,6 +1097,9 @@ class LayoutGenerator:
         # A stair's route as the conflict pass re-routed it (an index into
         # its ``_stair_candidates``), kept while the floors move.
         self._stair_route: Dict[Tuple[int, int], int] = {}
+        # A breach routed round to another wall of its rooms (step 150): its U-route's
+        # ``(side, a_at, b_at)`` (``_u_cor``) by its two room ids, from-room first.
+        self._detours: Dict[Tuple[str, str], Tuple[str, float, float]] = {}
 
     def _apply_room_scale(self, room_count: int) -> None:
         """
@@ -1353,6 +1356,7 @@ class LayoutGenerator:
         self._envelope = envelope
         self._shapes = {}
         self._stair_route = {}
+        self._detours = {}
         # Room index -> District id while a districted pass runs Job B, else
         # None (the crossing and conflict passes keep Districts apart).
         self._district_assign = None
@@ -2243,9 +2247,7 @@ class LayoutGenerator:
         """The floor rects of the i-j corridor as :meth:`_crossed_room` plans it."""
         a, b = rooms[i], rooms[j]
         hw = self._cw(a, b) / 2
-        route = plan_route(self._wall_point(a, b), self._wall_point(b, a),
-                           self._exit_axis_x(a, b), self._exit_axis_x(b, a), hw, steps=0)
-        return route_footprint(route, hw)
+        return route_footprint(self._flat_route(a, b, hw), hw)
 
     def _seat_intruder(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
                        n: int, near: Dict[int, set], levels, heights: bool = False,
@@ -2718,7 +2720,94 @@ class LayoutGenerator:
                         near |= {h, t} | nbrs[h] | nbrs[t]
                     want -= 1
                     added = True
+            # A pair still with no breach takes one round to another wall of its rooms
+            # (step 150): most such pairs' every candidate met the pair's own link, the
+            # Threshold's door on the room the two share.
+            if top == min(2, links) and want > 0:
+                if not judged:
+                    kept, judged = self._judged_links(rooms, edges, part), True
+                now = kept and self._add_detour(rooms, edges, part, cands, have, tried, deg,
+                                                cap, blocked, key, kept)
+                if now:
+                    kept = now
+                    h, t = edges[-1]
+                    deg[h] += 1
+                    deg[t] += 1
+                    used |= {h, t}
+                    near |= {h, t} | nbrs[h] | nbrs[t]
+                    added = True
         return added
+
+    def _detour_ways(self, rooms: List[RoomSpec], h: int, t: int):
+        """The detours (step 150) a breach h-t may take, as ``_u_cor``'s ``(side, a_at,
+        b_at)``: U-routes out of the two walls across the pair's exit axis, the side
+        toward *t*'s offset first, each with its doors at the walls' ends
+        (``_stair_candidates``' order). Only for two rooms on one Level apart on that
+        axis, so neither stub runs by the other room."""
+        if self._is_stair(h, t):
+            return []
+        a, b = rooms[h], rooms[t]
+        ex = self._exit_axis_x(a, b)
+        sep = (abs(b.center_x - a.center_x) - (a.width + b.width) / 2 if ex
+               else abs(b.center_y - a.center_y) - (a.depth + b.depth) / 2)
+        if sep <= 0:
+            return []
+        if ex:
+            sides = ("N", "S") if b.center_y >= a.center_y else ("S", "N")
+        else:
+            sides = ("E", "W") if b.center_x >= a.center_x else ("W", "E")
+        return [(side, a_at, b_at) for a_at, b_at in ((1.0, -1.0), (-1.0, 1.0), (1.0, 1.0),
+                                                      (-1.0, -1.0))
+                for side in sides]
+
+    def _add_detour(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
+                    cands, have: set, tried: set, deg: List[int], cap, blocked,
+                    key: frozenset, kept: Dict[frozenset, int]
+                    ) -> Optional[Dict[frozenset, int]]:
+        """A breach for the pair *key* on a detour (step 150, :meth:`_detour_ways`): the
+        nearest of *cands* whose U-route runs within the pair's bound (its built length,
+        as :meth:`_check_link_caps` measures), crosses no third room, keeps its rooms
+        within the run's grade and gains its pair a link the conflict pass keeps
+        (:meth:`_judged_links`). Appended to *edges* with its detour kept, and the pairs'
+        links as judged with it returned; None when none is."""
+        assign = part.assign
+        bound = self._breach_bound(rooms, edges, assign, set(key))
+        for _span, h, t in cands:
+            e = frozenset((h, t))
+            if e in have or e in tried:
+                continue
+            if cap is not None and max(deg[h], deg[t]) + 1 > cap:
+                continue
+            a, b = rooms[h], rooms[t]
+            limit = bound
+            hall_cap = self._hall_cap(a, b)
+            if hall_cap is not None:
+                limit = min(limit, hall_cap)
+            for way in self._detour_ways(rooms, h, t):
+                self._detours[(a.id, b.id)] = way
+                self._shapes.pop((h, t), None)
+                self._shapes.pop((t, h), None)
+                cor = self._detour_cor(a, b)
+                ok = cor is not None
+                if ok:
+                    line = self._flat_route(a, b, cor.width / 2).waypoints
+                    ok = (sum(math.dist(p, q) for p, q in zip(line, line[1:])) <= limit
+                          and abs(a.floor_z - b.floor_z) <= self._edge_cap(rooms, h, t) + 1e-6
+                          and not blocked(h, t))
+                now = None
+                if ok:
+                    now = self._judged_links(rooms, edges + [(h, t)], part)
+                    ok = (now is not None and now[key] > kept[key]
+                          and self._links_hold(kept, now))
+                if ok:
+                    edges.append((h, t))
+                    have.add(e)
+                    tried.add(e)
+                    return now
+                del self._detours[(a.id, b.id)]
+                self._shapes.pop((h, t), None)
+                self._shapes.pop((t, h), None)
+        return None
 
     def _judged_links(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                       part) -> Optional[Dict[frozenset, int]]:
@@ -3660,12 +3749,7 @@ class LayoutGenerator:
             return span > hw
 
         a, b = rooms[i], rooms[j]
-        fx, fy = self._wall_point(a, b)
-        tx, ty = self._wall_point(b, a)
-        route = plan_route((fx, fy), (tx, ty),
-                           self._exit_axis_x(a, b), self._exit_axis_x(b, a),
-                           hw, steps=0)
-        wps = route.waypoints
+        wps = self._flat_route(a, b, hw).waypoints
         for k, r in enumerate(rooms):
             if k == i or k == j:
                 continue
@@ -3692,12 +3776,7 @@ class LayoutGenerator:
         """
         a, b = rooms[i], rooms[j]
         hw = self._cw(a, b) / 2
-        fx, fy = self._wall_point(a, b)
-        tx, ty = self._wall_point(b, a)
-        route = plan_route((fx, fy), (tx, ty),
-                           self._exit_axis_x(a, b), self._exit_axis_x(b, a),
-                           hw, steps=0)
-        rects = route_footprint(route, hw)
+        rects = route_footprint(self._flat_route(a, b, hw), hw)
         for k, r in enumerate(rooms):
             if k == i or k == j:
                 continue
@@ -3736,12 +3815,7 @@ class LayoutGenerator:
             return self._cw(rooms[i], rooms[j]) / 2
 
         def route_for(i: int, j: int):
-            a, b = rooms[i], rooms[j]
-            fx, fy = self._wall_point(a, b)
-            tx, ty = self._wall_point(b, a)
-            return plan_route((fx, fy), (tx, ty),
-                              self._exit_axis_x(a, b), self._exit_axis_x(b, a),
-                              hw_of(i, j), steps=0)
+            return self._flat_route(rooms[i], rooms[j], hw_of(i, j))
 
         def leg_rects(route, hw):
             wps = route.waypoints
@@ -4304,20 +4378,15 @@ class LayoutGenerator:
         a Z-corridor (parallel facing walls). Used to keep the elevation cap and
         the stair/ramp choice consistent with the geometry actually built.
         """
-        fx, fy = self._wall_point(a, b)
-        tx, ty = self._wall_point(b, a)
         # Route through the shared planner so the legs we measure match the
         # geometry actually built. The exit axes come from the footprint
         # separation, exactly as _wall_point cut the walls, computed per end so
         # a genuine cross-axis pair measures as an L. Corridors here always
         # record both rooms, so corridor_route resolves the same axes; planning
         # directly off the wall points keeps this independent of a CorridorSpec
-        # (the corridor is not built yet when this is called).
-        exit_from_x = self._exit_axis_x(a, b)
-        exit_to_x = self._exit_axis_x(b, a)
-        route = plan_route(
-            (fx, fy), (tx, ty), exit_from_x, exit_to_x,
-            self._cw(a, b) / 2, steps=0)
+        # (the corridor is not built yet when this is called). A detour
+        # (step 150) measures its U-route.
+        route = self._flat_route(a, b, self._cw(a, b) / 2)
         wps, axes = route.waypoints, route.axes
         # Each leg runs along a single axis; measure only that axis's delta (a
         # straight leg carries a sub-slack cross offset we must not count, to
@@ -4384,6 +4453,12 @@ class LayoutGenerator:
         # per-mesh step-up limit only with sub-player-height steps and exact
         # landings; the ramp is the robust choice and _assign_elevation has
         # already capped the grade to a walkable slope.
+        detour = self._detour_cor(a, b)
+        if detour is not None:
+            for r in (a, b):
+                if detour.side not in r.open_walls:
+                    r.open_walls.append(detour.side)
+            return dataclasses.replace(detour, id=f"corr_{k}")
         fx, fy = self._wall_point(a, b)
         tx, ty = self._wall_point(b, a)
         width, height = self._corridor_dims(a, b)
@@ -5057,6 +5132,8 @@ class LayoutGenerator:
         when the walls share too little, when it is the route already, or
         when the new route meets a room or another corridor (the planned
         pieces, with the Slab between)."""
+        if cor.side:
+            return None                  # a detour (step 150) keeps its U-route
         i, j = edges[k]
         a, b = rooms[i], rooms[j]
         hw = cor.width / 2
@@ -5401,7 +5478,8 @@ class LayoutGenerator:
             return self._shapes[key]
         a, b = rooms[i], rooms[j]
         if not self._is_stair(i, j):
-            shape = self._make_shape(rooms, i, j, self._facing_cor(a, b, 0))
+            shape = self._make_shape(rooms, i, j, self._detour_cor(a, b)
+                                     or self._facing_cor(a, b, 0))
         else:
             shapes = [self._make_shape(rooms, i, j, c)
                       for c in self._stair_candidates(rooms, i, j)]
@@ -5730,6 +5808,34 @@ class LayoutGenerator:
             r=r * intensity, g=g * intensity, b=b * intensity,
             radius=max(room.width, room.depth) * 0.9,
         ))
+
+    def _detour_cor(self, a: RoomSpec, b: RoomSpec) -> Optional[CorridorSpec]:
+        """The a-b corridor as a detour (step 150): a flat U-route out of another wall
+        of each room (:meth:`_u_cor`, ``steps`` 0), from *a* to *b*; None when the edge
+        has none."""
+        d = self._detours.get((a.id, b.id))
+        if d is not None:
+            cor = self._u_cor(a, b, *d)
+        else:
+            d = self._detours.get((b.id, a.id))
+            if d is None:
+                return None
+            cor = self._u_cor(b, a, *d)
+            if cor is not None:
+                cor = dataclasses.replace(
+                    cor, from_x=cor.to_x, from_y=cor.to_y, to_x=cor.from_x, to_y=cor.from_y,
+                    from_z=cor.to_z, to_z=cor.from_z, from_room=a.id, to_room=b.id)
+        return None if cor is None else dataclasses.replace(cor, steps=0)
+
+    def _flat_route(self, a: RoomSpec, b: RoomSpec, hw: float):
+        """The route a corridor within a Level from *a* to *b* is planned on: its
+        detour's U-route (:meth:`_detour_cor`), else between the facing walls."""
+        cor = self._detour_cor(a, b)
+        if cor is not None:
+            return plan_u_route((cor.from_x, cor.from_y), (cor.to_x, cor.to_y),
+                                cor.side, cor.width)
+        return plan_route(self._wall_point(a, b), self._wall_point(b, a),
+                          self._exit_axis_x(a, b), self._exit_axis_x(b, a), hw, steps=0)
 
     def _exit_axis_x(self, room: RoomSpec, toward: RoomSpec) -> bool:
         """True when *room*'s corridor to *toward* exits an E/W wall (runs X).

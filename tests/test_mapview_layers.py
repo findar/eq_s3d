@@ -265,8 +265,9 @@ def test_a_zone_without_a_return_writes_no_flag():
     """A zone with drops but no return writes no flag. The returns are cleared here rather
     than hoped absent: since stair towers (step 118) case p lays a real return (corr_15).
     Since step 140's stair walls case p (seed 2020) lays no drop, so this is its prompt at
-    seed 2023, the first after it with a drop (corr_15)."""
-    spec = plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2023)
+    seed 2033: 2023 until step 150, whose breach round another wall left it none; 2033 is
+    the first seed after it with a drop (corr_2)."""
+    spec = plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2033)
     for c in spec.corridors:
         c.drop_return = False
     assert any(c.drop for c in spec.corridors)
