@@ -34,6 +34,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Step 133, [race-less seats](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), opened 2026-12-02: seat race-less intruders ([P-7-72](docs/pillars/P-7-engaging/OPEN.md#p-7-72)).
 - **Steps 135 to 138**, opened 2026-12-02: [shared builds](docs/pillars/P-9-engineering/slices/S-135-shared-builds/tasks.md), [column count](docs/pillars/P-2-traversable/slices/S-136-column-count/tasks.md), [hand-count down](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md), [outline speed](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
+- **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
 
 ## Next
 
@@ -194,6 +195,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 137 | [hand-count down](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md) | P-2 | in flight |
 | 138 | [outline speed](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md) | P-9 | in flight |
 | 139 | [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | P-2 | in flight |
+| 140 | [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
