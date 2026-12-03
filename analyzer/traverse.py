@@ -3621,9 +3621,11 @@ def corridor_conflicts(surf: WalkSurface, spec: ZoneSpec,
 #   * a tread is the run between two risers; the oracle's is the built carry
 #     leg's length / ``steps`` (the builder pulls a leg back by half a width at
 #     a bend; ``_built_leg`` mirrors it).
-#   * headroom is the lowest ceiling over the floor; the builder's ceiling
-#     follows the treads, so it is the corridor height, less one riser when
-#     the stair descends along the axis it is built on.
+#   * headroom is the lowest ceiling over the floor; a planned stair's is the
+#     corridor height over every tread, walked up or down (step 131); a
+#     hand-count stair's ceiling follows the treads, so it is the corridor
+#     height, less one riser when the stair descends along the axis it is
+#     built on.
 #   * a landing is where the flight meets flat floor: a room's doorway or a
 #     bend. A break there that isn't the stair's own riser is a gap.
 #
@@ -3890,7 +3892,9 @@ def _stair_failures_spec(corr: CorridorSpec, agent: AgentModel,
         if tread < agent.min_tread:
             out.append(("tread too short",
                         f"tread {tread:.2f}u under {agent.min_tread:.1f}u"))
-    descends = (corr.to_z < corr.from_z) if lay is not None else fl.b_z < fl.a_z
+    # A planned stair has the corridor's full height over every tread, walked
+    # up or down (step 131); a hand-count stair walked down a riser less.
+    descends = lay is None and fl.b_z < fl.a_z
     headroom = corr.height - (r if descends else 0.0)
     if headroom < agent.player_height:
         out.append(("no headroom",
@@ -4083,7 +4087,8 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
       ``agent.min_tread`` is "tread too short".
     * the **headroom**: the lowest ceiling-wound face over the floor, along the
       corridor (not inside the rooms); under ``agent.player_height`` is "no
-      headroom".
+      headroom", and so is one under the corridor's height (less
+      ``HEAD_TOL``) over a planned stair, walked up or down (step 131).
 
     Winding is the floor/ceiling test: the box backend winds floors up and
     ceilings down (the walk surface's standable faces are the floors).
@@ -4417,6 +4422,13 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
                          f"{min_head:.1f}u over the floor at {head_at:.1f}u "
                          f"along, under player height "
                          f"{agent.player_height:.0f}u"))
+    elif lay is not None and min_head < cor.height - HEAD_TOL:
+        # A planned stair is built a corridor's height tall over every tread
+        # and landing, walked up or down (step 131, S-131-Req-2).
+        failures.append(("no headroom",
+                         f"{min_head:.1f}u over the floor at {head_at:.1f}u "
+                         f"along, under the corridor's height "
+                         f"{cor.height:.1f}u"))
 
     reason = _order(failures, classes)
     return ConnectorCheck(cor.id, kind, not failures, reason,
@@ -4439,8 +4451,10 @@ def classify_corridor(corr: CorridorSpec, agent: AgentModel,
     A Staircase (``steps > 0``) is judged as the builder will make it, the
     verdict ``check_connector`` reaches on the built mesh: "riser too tall"
     (riser over the step-up), "tread too short" (built flight / steps under
-    ``agent.min_tread``), "no headroom" (corridor height, less a riser where the
-    ceiling descends over a tread, under the player's height) and, given
+    ``agent.min_tread``), "no headroom" (under the player's height: the
+    corridor's height, less a riser where a hand-count stair's ceiling
+    descends over a tread; a planned stair has its full height, walked either
+    way, step 131) and, given
     ``rooms``, "gap at landing" (a doorway off its room's wall, or a floor step
     onto the room over the step-up). Each class is listed once, in
     ``STAIR_FAILURES`` order. Without ``rooms`` the route is planned from the

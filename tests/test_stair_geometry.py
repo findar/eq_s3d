@@ -641,6 +641,26 @@ def assert_gate_passes(spec):
     assert cont.connected, cont.reason
 
 
+@pytest.mark.parametrize("rise,reverse", [(50.0, False), (50.0, True)],
+                         ids=["up", "down"])
+def test_gate_asks_a_planned_stair_for_its_full_height(rise, reverse, monkeypatch):
+    """The gate asks a planned stair for the corridor's full height over every
+    tread, walked up or down, its edges too (step 131, S-131-Req-2; it asked
+    only the player's before, so a stair walked down passed with a riser less
+    at each flight's foot). The built stair has it to the float tolerance; a
+    demand half a unit over it fails "no headroom", and the spec's oracle,
+    which judges no mesh, still passes it."""
+    spec = stair_spec(rise, 60.0, *HUMAN, reverse=reverse)
+    cor = spec.corridors[0]
+    (ok, why), mesh, _ = gate_verdicts(spec)
+    assert ok and mesh.ok, (why, mesh.reason)
+    assert mesh.min_headroom >= cor.height - T.HEAD_TOL
+    monkeypatch.setattr(T, "HEAD_TOL", -0.5)
+    _, mesh, _ = gate_verdicts(spec)
+    assert not mesh.ok and mesh.reason.startswith("no headroom"), mesh.reason
+    assert "corridor's height" in mesh.reason
+
+
 @settings(max_examples=scaled(30), deadline=None)
 @given(
     rise=st.floats(1.0, 60.0).flatmap(lambda m: st.sampled_from([m, -m])),
