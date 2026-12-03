@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. One bound
+- [x] 1. One bound
   - Card: [cards/01-bound.md](cards/01-bound.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (`_breach_bound` and its callers only), its tests

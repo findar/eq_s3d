@@ -174,6 +174,45 @@ def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
     assert breach_hosts(spec)
 
 
+def test_the_breach_pass_reads_the_seats_bound(monkeypatch):
+    """Step 146 (P-7-76): the crossing passes split a District's longest hall (race-less
+    classic moderate 12 seed 2004: 386 u at the seat, 170 u at the breach rounds), so the
+    breach pass took a shorter bound than the seat counted reach on, and the warren kept
+    its Threshold alone. Every breach round now reads the seat's bound, and a breach is had."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    seen = []
+    seat, add = LayoutGenerator._seat_on_floors, LayoutGenerator._add_breaches
+
+    def bounds(self, rooms, edges, part):
+        return {frozenset((part.assign[p], part.assign[c])):
+                self._breach_bound(rooms, edges, part.assign, {part.assign[p], part.assign[c]})
+                for p, c in part.thresholds}
+
+    def spy_seat(self, rooms, edges, part, levels, entrance):
+        seat(self, rooms, edges, part, levels, entrance)
+        seen.append(("seat", bounds(self, rooms, edges, part)))
+
+    def spy_add(self, rooms, edges, part, links, tried):
+        seen.append(("round", bounds(self, rooms, edges, part)))
+        return add(self, rooms, edges, part, links, tried)
+
+    monkeypatch.setattr(LayoutGenerator, "_seat_on_floors", spy_seat)
+    monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy_add)
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                   "verticality": "moderate", "layout": "classic",
+                                   "districts": True, "district_relationship": "intrusion",
+                                   "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
+    spec = plan_to_spec(plan, seed=2004, warnings=[])
+    seats = [k for k, (tag, _) in enumerate(seen) if tag == "seat"]
+    assert seats
+    last = seats[-1]
+    rounds = [b for tag, b in seen[last + 1:] if tag == "round"]
+    assert len(rounds) > 1
+    assert all(b == seen[last][1] for b in rounds)
+    assert breach_hosts(spec)
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
