@@ -29,8 +29,10 @@ pillar (the stream is waded: its floor a step under the walk); its water surface
 reads as any water, and the pillar then falls from that line, not from the ceiling. The
 channel rises at a spring a little short of the leg's end, so the threshold stays dry floor.
 Where the stairwell stands at the upper end (no level run past the square), or the corridor
-is too narrow to keep the walk, the column is fed by a seep: its water runs down from the
-shaft's ceiling, as before. The Sidecar says which (``builder.connector_record``).
+is too narrow to keep the walk, the column is fed by a seep: its water comes out of a slot
+under the shaft's ceiling over a lip in the far wall and rounds over its edge onto the pillar
+(step 139, ``seep_source``); a stream's spring is the same lip, small (``spring_source``). The
+Sidecar says which (``builder.connector_record``).
 """
 
 from __future__ import annotations
