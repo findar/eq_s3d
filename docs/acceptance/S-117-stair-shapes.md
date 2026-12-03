@@ -61,12 +61,12 @@ The same zone. From room_2 down to room_1 there is no stair: a waterfall falls d
 
 ## 117.3 A spiral stair's smooth ceiling
 
-A human dungeon of 30 rooms. The drop from room_1 down to room_4 had no room beside its corridor for a stair that
+A human dungeon of 30 rooms. The drop from room_10 down to room_18 had no room beside its corridor for a stair that
 turns back, so it is a spiral stair round a post.
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=42&generate=1)
 
-- [ ] **[MUST]** Use **Map** to find room_1 and room_4. Walk down the spiral and back up it and look up as you go. Is the ceiling a
+- [ ] **[MUST]** Use **Map** to find room_10 and room_18. Walk down the spiral and back up it and look up as you go. Is the ceiling a
       smooth slope that climbs with the stairs, with no steps in it?
 - [ ] **[MUST]** Is there room over your head on every step and landing?
 - [ ] **[MUST]** Where the spiral meets each corridor, is the ceiling closed (no gap to the outside)?
@@ -90,7 +90,7 @@ Builds (validated in one attempt at the link's seed):
 | Test | Build | Climbs (corridor, rooms, shape) |
 |---|---|---|
 | 117.1, 117.2 | dungeon, 12 rooms, seed 13 | corr_3 room_7→room_6 switchback, 12 flights of 6 risers, 13 u landings; corr_11 room_5→room_3 switchback, 10 flights; corr_6 room_2→room_1 water column (102 u) |
-| 117.3 | dungeon, 30 rooms, seed 42 (seed 35 before step 140, which built a tower there by then) | corr_11 room_1→room_4 spiral, 10 flights turning 4 times; corr_25 room_10→room_18 spiral; corr_10, corr_18 stair towers |
+| 117.3 | dungeon, 30 rooms, seed 42 (seed 35 before step 140, which built a tower there by then) | corr_25 room_10→room_18 spiral, 10 flights turning 4 times; corr_10, corr_11, corr_18 stair towers |
 
 Measurements (seeds 1-40, dungeon, temple and fortress at moderate and dramatic, 10 rooms, 240 builds, before → after):
 risers a flight 11/11/13 → 5/6/6 (min/median/max); a flight's rise 3.4-4.2 H → 1.6-2.0 H; landings a stair 3/4/9 →
