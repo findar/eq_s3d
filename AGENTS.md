@@ -209,9 +209,10 @@ branches and running the gate and full suites once over all of them, since a ful
 - **A branch worked in parallel stops at the quick tier** (plus any sweep or measurement its card
   names, under the lock). It does NOT run `-m gate` or the full suite itself; its card Result
   says `quick ✔ <N> passed; gate and full: lead batch`.
-- **The lead merges the ready branches into master locally, unpushed**, then runs one gate and
-  one full run over the batch under the lock. Green: tick each task's full-run line with the
-  batch hash and push.
+- **The lead merges the ready branches into master and pushes each merge at once**, then runs
+  one gate and one full run over the batch under the lock. Green: tick each task's full-run line
+  with the batch hash. A failure is fixed forward on master. The user, 2026-12-03: "make sure as
+  we progress and merge we are pushing updates to github to save progress".
 - **A failure is bisected, not rerun whole:** take the failing test IDs, rerun only those with
   `-n 0` against subsets of the batch's branches (split in thirds or halves, built in a scratch
   worktree) until one branch or pair owns it, then fix it there (or take that branch back out).
