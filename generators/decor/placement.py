@@ -1886,8 +1886,27 @@ class _Placer:
     def _axis_yaw(self) -> float:
         return self.rng.choice((0.0, math.pi / 2, math.pi, 3 * math.pi / 2))
 
-    def _door_xy(self) -> Tuple[float, float]:
+    def _door_xy(self, near: Optional[Tuple[float, float]] = None) -> Tuple[float, float]:
+        """Where the way in is: the middle of the doors' reached floor. ``near`` (a POI): the
+        middle of ONE door's, the door nearest it (the first in the context's order on a tie),
+        since the mean of doors on opposite walls is the room's middle and gives no side
+        (S-148). The context doesn't say which door the entrance side comes in by, so the
+        nearest is the way a player reaches the POI first."""
         r = self.room
+        if near is not None:
+            best = None
+            for d in self.ctx.doors:
+                if not d.clear:
+                    continue
+                m = _in_rect(r.gx, r.gy, d.clear) & r.ok
+                if not m.any():
+                    continue
+                cx, cy = float(r.gx[m].mean()), float(r.gy[m].mean())
+                dist = math.hypot(cx - near[0], cy - near[1])
+                if best is None or dist < best[0]:
+                    best = (dist, cx, cy)
+            if best is not None:
+                return best[1], best[2]
         s = np.argwhere(r.entry)
         if not len(s):
             return float(r.gx[r.ok].mean()), float(r.gy[r.ok].mean())
@@ -2420,7 +2439,7 @@ class _Placer:
         if isinstance(fi, int) and 0 <= fi < len(self.ctx.features) and \
                 self.ctx.features[fi].get("kind") == "dais":
             allow = r.feature_masks[fi]
-        dx, dy = self._door_xy()
+        dx, dy = self._door_xy((px, py))
         away = math.atan2(py - dy, px - dx) if math.hypot(px - dx, py - dy) > 1e-6 else 0.0
         reach0 = max(sz.w, sz.d) / 2 + PLAYER_HALF_WIDTH + r.cell
         spots = []
@@ -2460,7 +2479,7 @@ class _Placer:
         dist = np.hypot(x - px, y - py)
         reach0 = max(sz.w, sz.d) / 2 + PLAYER_HALF_WIDTH + r.cell
         near = (dist >= reach0) & (dist <= reach0 + 10.0 + DRESS_FAR)
-        dx, dy = self._door_xy()
+        dx, dy = self._door_xy((px, py))
         away = math.atan2(py - dy, px - dx) if math.hypot(px - dx, py - dy) > 1e-6 else 0.0
         if at == "flank":
             side = away + (math.pi / 2 if t % 2 == 0 else -math.pi / 2)
