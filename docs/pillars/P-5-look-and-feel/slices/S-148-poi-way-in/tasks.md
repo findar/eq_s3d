@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Way in
+- [x] 1. Way in
   - Card: [cards/01-way.md](cards/01-way.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/decor/placement.py (`_door_xy` and its callers only), tests/test_decor_placement.py
