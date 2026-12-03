@@ -32,7 +32,7 @@ import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface
 from generators.geometry import (AUTO_STAIRS, MIN_LANE, RISER_CAP, TREAD_DEPTH,
                                  _overlap_area, _room_rects, build_mesh,
-                                 stair_layout, stair_plan)
+                                 lane_edges, stair_layout, stair_plan)
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -320,9 +320,20 @@ def test_tower_has_headroom_over_every_floor(spec):
                   for y in np.arange(y0 + 0.41, y1, 1.5)])
     fin, fz = mesh.heights(G, mesh.floors)
     cin, cz = mesh.heights(G, mesh.ceils)
+    # Step 140: the dividing wall between the lanes, from the near landing to
+    # the far one, is solid; no floor stands in it.
+    a1, a2, b2, a3 = lane_edges(lay)
+    assert abs(b2 - a2) == pytest.approx(lay.divider) and lay.divider > 0
+    ve = (lay.start[1] if lay.along_x else lay.start[0]) + lay.side * cor.width / 2
+    back = lay.near + lay.plan.flight_run + lay.stagger
     most = 0
     for i in range(len(G)):
         floors = np.unique(np.round(fz[i][fin[i]], 6))
+        u, v = (G[i][0], G[i][1]) if lay.along_x else (G[i][1], G[i][0])
+        t = (v - ve) * lay.side
+        if min(a2, b2) < u < max(a2, b2) and lay.near < t < back:
+            assert not len(floors), G[i]
+            continue
         assert len(floors), G[i]
         most = max(most, len(floors))
         for lo, hi in zip(floors, list(floors[1:]) + [np.inf]):
@@ -524,7 +535,9 @@ def test_planned_stairs_built_as_planned(rise, run, width, along_x, reverse,
 
 def test_both_shapes_and_both_routes_occur():
     """The pinned cases cover straight and switchback, straight and Z."""
-    cases = [stair_spec(10.0, 60.0), stair_spec(30.0, 20.0),
+    # Step 140: a Switchback's lanes are stock's width at least (``least_lane``), so
+    # the folded case is a human's (a 40 u corridor's 10 u lanes of a 20 u leg fold no more).
+    cases = [stair_spec(10.0, 60.0), stair_spec(30.0, 40.0, *HUMAN),
              stair_spec(40.0, 100.0, 30.0, jog=90.0),
              stair_spec(60.0, 100.0, 20.0, along_x=False, jog=-90.0)]
     kinds = set()
@@ -580,8 +593,8 @@ def test_cramped_leg_falls_back_to_stretched_stair():
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("spec", [
-    stair_spec(10.0, 60.0), stair_spec(-30.0, 20.0, 24.0, along_x=False),
-    stair_spec(30.0, 20.0, reverse=True),
+    stair_spec(10.0, 60.0), stair_spec(-30.0, 40.0, *HUMAN, along_x=False),
+    stair_spec(30.0, 40.0, *HUMAN, reverse=True),
     stair_spec(40.0, 100.0, 30.0, jog=90.0)],
     ids=["straight", "switchback-y-down", "switchback-reverse", "z-route"])
 def test_stair_uvs_follow_the_wall_convention(spec):
@@ -690,11 +703,12 @@ def test_gate_passes_planned_stairs(rise, run, width, along_x, reverse, jog):
 def test_gate_fails_a_switchback_with_no_landing():
     """The gate isn't vacuous: cut the landing out of a built switchback and
     the connector walk and continuity both report the gap."""
-    spec = stair_spec(30.0, 20.0)
+    spec = stair_spec(30.0, 40.0, *HUMAN)
     lay = stair_layout(spec.corridors[0], {r.id: r for r in spec.rooms})
-    assert lay.plan.switchback
-    zm = lay.profile[2][1]                      # the landing's height
-    (lx, ly), (mx, my) = lay.path[2], lay.path[3]
+    assert lay.plan.switchback and not lay.tower
+    (lx, ly), (mx, my) = lay.path[2], lay.path[3]   # across the far landing
+    s2 = sum(math.dist(p, q) for p, q in zip(lay.path[:2], lay.path[1:3]))
+    zm = profile_z(lay, s2 + math.dist(lay.path[2], lay.path[3]) / 2)   # its height
     ter = build_mesh(spec).to_ter(spec.name)
     keep = []
     for p in ter.polygons:
@@ -715,7 +729,7 @@ def test_gate_fails_a_switchback_with_no_landing():
 
 
 @pytest.mark.parametrize("spec", [
-    stair_spec(40.0, 200.0), stair_spec(30.0, 20.0),
+    stair_spec(40.0, 200.0), stair_spec(30.0, 40.0, *HUMAN),
     stair_spec(-60.0, 100.0, 20.0, along_x=False, jog=90.0),
     stair_spec(102.0, 60.0, *HUMAN), stair_spec(72.0, 300.0, *HUMAN)],
     ids=["compact-long-leg", "switchback", "switchback-z-down",

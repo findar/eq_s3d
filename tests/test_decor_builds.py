@@ -56,10 +56,11 @@ DECORATED = {
 #: Recaptured by step 106 task 1: models draw at stock's median scale, no longer held to 0.5-2
 #: (the room, walls and lights unchanged; its Props' sizes and the draws after them move).
 #: Recaptured by step 116 task 1: a sunk room keeps its sink with elevation on, so the floors move.
+#: Recaptured by step 140 task 1: corr_1's stair tower has a 5 u dividing wall between its lanes.
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "8347ec7af477dd41d09f3249909197024ea20e1ada45133f3cfbbe49c885a420")
+        "e1ba7f7201c5598e22c5a456b1c64d24374ff1e628cfbb0138fbb926cc56d020")
 
 
 def _spec(fields, seed, decor, name="dec"):
