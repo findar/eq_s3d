@@ -1517,7 +1517,8 @@ class LayoutGenerator:
         # scales its Districts, but the engine can still lay an intruder off one host room.
         raceless = (part is not None and links > 1 and self._room_race is None
                     and self._envelope is None)
-        if getattr(self, "_seat_pending", False) or raceless:
+        seated = getattr(self, "_seat_pending", False) or raceless
+        if seated:
             self._seat_pending = False
             if self._seat_intruders(rooms, edges, part, getattr(result, "levels", None)):
                 self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
@@ -1546,6 +1547,13 @@ class LayoutGenerator:
             # sink CHARACTER survives wherever the run can carry it while every
             # corridor stays within the grade cap.
             self._relax_semantic_floors(rooms, edges, entrance)
+        # Seated again on the floors (step 142): the seat above counted host rooms in
+        # reach before the floors were set, so a pair it counted could still rise past
+        # its ramp's grade, and the breach pass refused it. Where the floors leave the
+        # intruder short of its breaches it is seated once more on the breach pass's own
+        # test (:meth:`_seat_on_floors`).
+        if seated:
+            self._seat_on_floors(rooms, edges, part, getattr(result, "levels", None), entrance)
 
         for i, room in enumerate(rooms):
             spec.rooms.append(room)
@@ -2148,7 +2156,8 @@ class LayoutGenerator:
     # host rooms within the breach bound: its own halls keep their lengths exactly.
 
     def _seat_intruders(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                        part, levels: Optional[Sequence[int]] = None) -> bool:
+                        part, levels: Optional[Sequence[int]] = None,
+                        heights: bool = False) -> bool:
         """Each intrusion Threshold pair in turn (District order): when fewer than
         ``INTRUSION_LINKS`` of the intruder's rooms face a host room within
         :meth:`_breach_bound` (and :meth:`_hall_cap`), the intruder and the Districts
@@ -2159,20 +2168,60 @@ class LayoutGenerator:
         :meth:`_room_gap` of another room, no hall of either side runs through a room
         of the other, and a pair on one Level within the Threshold's reach is had (the
         Threshold's own, else the nearest becomes the Threshold). A room's corridors
-        stay under the breach degree cap. Draws nothing; with nothing better, nothing
-        moves. True when an intruder moved."""
+        stay under the breach degree cap. With *heights* (the floors set, step 142) a
+        pair is in reach only where the breach pass would lay it (:meth:`_add_breaches`:
+        its rise within the run's grade, nothing in its way), and the Threshold kept only
+        within its own grade. Draws nothing; with nothing better, nothing moves. True
+        when an intruder moved."""
+        near = self._district_near(rooms, edges)
+        moved = False
+        for n in range(len(part.thresholds)):
+            moved = self._seat_intruder(rooms, edges, part, n, near, levels, heights) or moved
+        if moved:
+            self._separate_districts(rooms)
+        return moved
+
+    @staticmethod
+    def _district_near(rooms: List[RoomSpec], edges: List[Tuple[int, int]]) -> Dict[int, set]:
+        """Each District's neighbours over the edges."""
         near: Dict[int, set] = {}
         for i, j in edges:
             di, dj = rooms[i].district, rooms[j].district
             if di != dj:
                 near.setdefault(di, set()).add(dj)
                 near.setdefault(dj, set()).add(di)
-        moved = False
-        for n in range(len(part.thresholds)):
-            moved = self._seat_intruder(rooms, edges, part, n, near, levels) or moved
-        if moved:
-            self._separate_districts(rooms)
-        return moved
+        return near
+
+    def _seat_on_floors(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
+                        levels, entrance: int) -> None:
+        """The intruders seated again once the floors are set (step 142): each pair's reach
+        counted on the breach pass's own test (:meth:`_seat_intruders` with *heights*), the
+        rooms separated and the floors relaxed over the runs a move changed. The relax and
+        the separation can undo what the seat counted, so the move stands only where every
+        pair then has at least the reach it had and one has more; else all goes back."""
+        def reach() -> list:
+            near = self._district_near(rooms, edges)
+            return [self._seat_intruder(rooms, edges, part, n, near, levels, True, measure=True)
+                    for n in range(len(part.thresholds))]
+
+        was = reach()
+        keep = ([(r.center_x, r.center_y, r.width, r.depth, r.floor_z) for r in rooms],
+                list(edges), list(part.thresholds), list(part.breaches))
+        if self._seat_intruders(rooms, edges, part, levels, heights=True):
+            self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
+            self._relax_semantic_floors(rooms, edges, entrance)
+            now = reach()
+            if not (len(now) == len(was)
+                    and all(a is None or (b is not None and b[0] >= a[0])
+                            for a, b in zip(was, now))
+                    and any(a is not None and b is not None and b[0] > a[0]
+                            for a, b in zip(was, now))):
+                for r, (x, y, w, d, z) in zip(rooms, keep[0]):
+                    r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
+                edges[:] = keep[1]
+                part.thresholds[:] = keep[2]
+                part.breaches[:] = keep[3]
+        self._shapes = {}
 
     def _route_rects(self, rooms: List[RoomSpec], i: int, j: int) -> list:
         """The floor rects of the i-j corridor as :meth:`_crossed_room` plans it."""
@@ -2183,8 +2232,10 @@ class LayoutGenerator:
         return route_footprint(route, hw)
 
     def _seat_intruder(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
-                       n: int, near: Dict[int, set], levels) -> bool:
-        """:meth:`_seat_intruders` for Threshold *n*; True when the intruder moved."""
+                       n: int, near: Dict[int, set], levels, heights: bool = False,
+                       measure: bool = False):
+        """:meth:`_seat_intruders` for Threshold *n*; True when the intruder moved. With
+        *measure*, nothing moves: the pair's reach as it stands (None with no bound)."""
         import numpy as np
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
@@ -2202,7 +2253,7 @@ class LayoutGenerator:
         ts = [k for k in blk if rooms[k].district == intr]
         bound = self._breach_bound(rooms, edges, part.assign, {host, intr})
         if bound <= 0.0 or not hs or not ts:
-            return False
+            return None if measure else False
         cap = self._hall_cap(rooms[p], rooms[c])
         reach = max(self._link_span(rooms[p], rooms[c]), bound)
         if cap is not None:
@@ -2219,19 +2270,35 @@ class LayoutGenerator:
                               for k in hs])
         same = np.array([[levels is None or levels[h] == levels[t] for h in hs] for t in ts])
         crossed = self._crossed_room if self.corridor_clearance else self._crossed_room_centreline
+        blocked = self._breach_blocked(rooms) if heights else None
+
+        def stands(h: int, t: int) -> bool:
+            # On the floors (step 142): the breach pass's own test past the span.
+            if not heights:
+                return levels is not None or crossed(rooms, h, t) is None
+            return (abs(rooms[h].floor_z - rooms[t].floor_z)
+                    <= self._edge_cap(rooms, h, t) + 1e-6 and not blocked(h, t))
 
         def exact() -> Tuple[int, int, int]:
             """(rooms of the intruder in reach, host rooms in reach, Threshold kept)."""
+            if heights:
+                self._shapes = {}
             ok = np.array([[bool(same[a][b]) and self._link_span(rooms[h], rooms[t]) <= bound
-                            and (levels is not None or crossed(rooms, h, t) is None)
+                            and stands(h, t)
                             for b, h in enumerate(hs)] for a, t in enumerate(ts)])
             got = min(int(ok.any(axis=1).sum()),
                       int(np.minimum(ok.sum(axis=0), room_left).sum()), want)
-            return got, min(int(ok.any(axis=0).sum()), want), int(
-                self._link_span(rooms[p], rooms[c]) <= reach)
+            kept = self._link_span(rooms[p], rooms[c]) <= reach and (
+                not heights or abs(rooms[p].floor_z - rooms[c].floor_z)
+                <= self._edge_cap(rooms, p, c) + 1e-6)
+            return got, min(int(ok.any(axis=0).sum()), want), int(kept)
 
         base = exact()
-        if base[0] >= want:
+        if measure:
+            return base
+        # On the floors an intruder moves only where no breach is left in reach (its
+        # Threshold's rooms alone): a move risks the breaches it has to the passes after.
+        if base[0] >= (2 if heights else want):
             return False
         # The block about the intruder's centroid; the host and the rest stay.
         px = sum(rooms[k].center_x for k in ts) / len(ts)
@@ -2249,6 +2316,7 @@ class LayoutGenerator:
         gap = np.array([[self._room_gap(rooms[k], rooms[m]) for m in rest] for k in blk])
         cw = np.array([[self._cw(rooms[h], rooms[t]) for h in hs] for t in ts])
         differ = np.array([[self._races_differ(rooms[h], rooms[t]) for h in hs] for t in ts])
+        rise = np.array([[abs(rooms[h].floor_z - rooms[t].floor_z) for h in hs] for t in ts])
         from .topology.embed import STRAIGHT_NEED
         step = max(SEAT_STEP * bound, 2.0 * self._cw(rooms[p], rooms[c]))
         gx = np.arange((Hm[:, 0] - Hm[:, 2] / 2).min() - bound,
@@ -2279,11 +2347,24 @@ class LayoutGenerator:
                             np.maximum(sy, 0) + np.where(flat_y, 0, dx))
             span = np.where(same[None], span, np.inf)
             ok = span <= bound
+            if heights:
+                # The floors stand, so a pair's rise is known: about what its ramp can
+                # carry here (:meth:`_elevation_run`: a near-collinear pair runs straight
+                # across the wall gap, else a Z route ramps on its jog less a width).
+                ex = sx >= sy
+                lat = np.where(ex, dy, dx)
+                straight = (lat <= np.maximum(2.0, cw[None] / 4)) | np.where(ex, flat_x, flat_y)
+                run = np.where(straight, np.maximum(np.where(ex, sx, sy), 0.0),
+                               np.maximum(lat - cw[None], 0.0))
+                fits = rise[None] <= run * self.max_grade + 1e-6
+                ok &= fits
             got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1),
                                         np.minimum(ok.sum(axis=1), room_left[None]).sum(axis=1)),
                              want)
             spread = np.minimum(ok.any(axis=1).sum(axis=1), want)
             keeps = span[:, ci, pi] <= reach
+            if heights:
+                keeps &= fits[:, ci, pi]
             bad = span.min(axis=(1, 2)) > reach
             # No moved room within the room gap of another, nor on a corridor of the rest.
             ax = GX[:, None, None] + off[:, 0][None, :, None]
@@ -2523,14 +2604,7 @@ class LayoutGenerator:
         and the next round takes the next candidate; *tried* holds those already
         added once); True when any was. Draws nothing."""
         assign = part.assign
-        if self._stack is not None:
-            def blocked(i, j):
-                return self._shape(rooms, i, j).blocked is not None
-        else:
-            crossed = self._crossed_room if self.corridor_clearance else self._crossed_room_centreline
-
-            def blocked(i, j):
-                return crossed(rooms, i, j) is not None
+        blocked = self._breach_blocked(rooms)
         have = {frozenset(e) for e in edges}
         nbrs: Dict[int, set] = {i: set() for i in range(len(rooms))}
         for i, j in edges:
@@ -2591,6 +2665,19 @@ class LayoutGenerator:
                     want -= 1
                     added = True
         return added
+
+    def _breach_blocked(self, rooms: List[RoomSpec]):
+        """The breach pass's test for a third room in a pair's way, ``blocked(i, j)``:
+        its planned shape's on a stacked build, else the room-crossing test."""
+        if self._stack is not None:
+            def blocked(i, j):
+                return self._shape(rooms, i, j).blocked is not None
+        else:
+            crossed = self._crossed_room if self.corridor_clearance else self._crossed_room_centreline
+
+            def blocked(i, j):
+                return crossed(rooms, i, j) is not None
+        return blocked
 
     def _breach_bound(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                       assign, pair: set) -> float:
