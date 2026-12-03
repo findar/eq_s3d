@@ -53,20 +53,34 @@ class Outline:
         """Which of the plan points ``pts`` (N, 2) lie on the room's floor. Each
         Cell is tested as the fan the mesh builds, since a wandering wall can bend
         a Cell a little off convex."""
-        pts = np.asarray(pts, dtype=np.float64)
+        pts = np.asarray(pts, dtype=np.float64).reshape(-1, 2)
         verts = np.asarray(self.verts, dtype=np.float64)
         out = np.zeros(len(pts), dtype=bool)
+        if not len(pts) or not self.cells:
+            return out
         # Each Cell tests only the points in its own bounding box (plus a margin far
         # wider than ``tol`` can reach): the same test, without every point against
-        # every Cell's edges (a giant's room grid times its Cells took seconds).
+        # every Cell's edges (a giant's room grid times its Cells took seconds). The
+        # Cells go in batches of one corner count, each (Cell, point) pair in the box
+        # tested at once, with ``_in_fan``'s arithmetic term for term (step 138).
+        by_size: Dict[int, List[List[int]]] = {}
         for cell in self.cells:
-            poly = verts[cell]
-            lo, hi = poly.min(axis=0) - 1e-3, poly.max(axis=0) + 1e-3
-            idx = np.nonzero(~out & (pts[:, 0] >= lo[0]) & (pts[:, 0] <= hi[0])
-                             & (pts[:, 1] >= lo[1]) & (pts[:, 1] <= hi[1]))[0]
-            if not len(idx):
-                continue
-            out[idx] = _in_fan(poly, pts[idx], tol)
+            by_size.setdefault(len(cell), []).append(cell)
+        px, py = pts[:, 0], pts[:, 1]
+        for m, cells in by_size.items():
+            poly = verts[np.asarray(cells, dtype=np.int64)]          # (K, M, 2)
+            lo, hi = poly.min(axis=1) - 1e-3, poly.max(axis=1) + 1e-3
+            cen = np.stack([_fan_centre(p) for p in poly])           # (K, 2)
+            step = max(1, 4_000_000 // len(pts))
+            for k0 in range(0, len(poly), step):
+                ks = slice(k0, k0 + step)
+                inb = ((px >= lo[ks, 0, None]) & (px <= hi[ks, 0, None])
+                       & (py >= lo[ks, 1, None]) & (py <= hi[ks, 1, None]))
+                kk, nn = np.nonzero(inb)
+                if not len(kk):
+                    continue
+                kk = kk + k0
+                out[nn[_in_fans(poly[kk], cen[kk], pts[nn], tol)]] = True
         return out
 
     def lift_at(self, i: int) -> float:
@@ -172,6 +186,24 @@ def _in_fan(poly: np.ndarray, p: np.ndarray, tol: float = 1e-6, quick: bool = Fa
         return left_of(a, b).all(axis=1)    # convex: the fan is the Cell itself
     c = np.broadcast_to(poly.mean(axis=0), poly.shape)
     return (left_of(a, b) & left_of(b, c) & left_of(c, a)).any(axis=1)
+
+
+def _fan_centre(poly: np.ndarray) -> np.ndarray:
+    """The fan's centre ``_in_fan`` takes: the mean of the Cell's corners."""
+    return poly.mean(axis=0)
+
+
+def _in_fans(a: np.ndarray, c: np.ndarray, p: np.ndarray, tol: float) -> np.ndarray:
+    """``_in_fan`` for pairs: does point ``p[i]`` (P, 2) lie on the Cell ``a[i]`` (P, M, 2),
+    whose fan centre is ``c[i]`` (P, 2)? Each term is ``_in_fan``'s, so the answers are."""
+    b = np.roll(a, -1, axis=1)
+    p0, p1 = p[:, 0, None], p[:, 1, None]
+    c0, c1 = c[:, 0, None], c[:, 1, None]
+    a0, a1, b0, b1 = a[:, :, 0], a[:, :, 1], b[:, :, 0], b[:, :, 1]
+    hit = ((b0 - a0) * (p1 - a1) - (b1 - a1) * (p0 - a0)) >= -tol
+    hit &= ((c0 - b0) * (p1 - b1) - (c1 - b1) * (p0 - b0)) >= -tol
+    hit &= ((a0 - c0) * (p1 - c1) - (a1 - c1) * (p0 - c0)) >= -tol
+    return hit.any(axis=1)
 
 
 def _wall_edges(cells: List[List[int]]) -> List[Tuple[int, int]]:
