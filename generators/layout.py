@@ -4703,44 +4703,77 @@ class LayoutGenerator:
             walk = {entrance: 0.0}
             visited = {entrance}
             q = deque([entrance])
-            while q:
-                cur = q.popleft()
-                for nxt in adj[cur]:
-                    if nxt in visited:
-                        continue
-                    visited.add(nxt)
-                    rel = self._relation(relations, cur, nxt)
-                    free = rel == "any" or (self._is_stair(cur, nxt) and nxt not in tied)
-                    z = walk[cur] if free else delta[cur]
-                    if not self._is_stair(cur, nxt) and rel != "level" and (
-                            rel != "any" or self.rng.random() < self.elevation_chance):
-                        rise = self.rng.uniform(self.step_rise_min, self.step_rise_max)
-                        if self._room_race is not None:
-                            rise *= self._rise_scale(rooms[cur], rooms[nxt])
-                        rise = min(rise, self._elevation_run(rooms[cur], rooms[nxt])
-                                   * self.max_grade)
-                        if rise >= 1.0:
-                            z += rise * self.rng.choice([1, -1])
-                    if free:
-                        # The unbiased floor folds back into the band at its
-                        # edges (S-124, P-2-37) rather than piling on them (a
-                        # 20-80 u rise overshoots a 28 u band), so a sink or
-                        # raise mostly has room inside the band.
-                        z = fold(z, -half, half)
-                        walk[nxt] = z
-                        z += bias[nxt]
-                        if not self._is_stair(cur, nxt):
-                            cap = self._edge_cap(rooms, cur, nxt)
-                            z = min(max(z, delta[cur] - cap), delta[cur] + cap)
-                    else:
-                        walk[nxt] = z - own[nxt]
-                    g = root(nxt)
-                    if g in placed:
-                        z, walk[nxt] = placed[g]
-                    delta[nxt] = min(max(z, -half), half)
-                    if len(members[g]) > 1:
-                        placed.setdefault(g, (delta[nxt], walk[nxt]))
-                    q.append(nxt)
+            # A group is entered where its reaching edges best allow its bias
+            # (S-134, P-2-54): a ramp ``any`` edge into it waits while another
+            # member is still unreached, so a stair into the group (its full
+            # bias) places it first, and a waiting member takes its floor.
+            # With only waiting edges left, the group enters over its longest
+            # ramp. The rule doesn't read the bias, so a build with its sinks
+            # zeroed walks the same tree and draws the same rises.
+            waiting = []
+
+            def waits(cur: int, nxt: int) -> bool:
+                g = root(nxt)
+                return (len(members[g]) > 1 and g not in placed
+                        and not self._is_stair(cur, nxt)
+                        and self._relation(relations, cur, nxt) == "any"
+                        and any(m != nxt and m not in visited for m in members[g]))
+
+            def reach(cur: int, nxt: int) -> None:
+                visited.add(nxt)
+                rel = self._relation(relations, cur, nxt)
+                free = rel == "any" or (self._is_stair(cur, nxt) and nxt not in tied)
+                z = walk[cur] if free else delta[cur]
+                if not self._is_stair(cur, nxt) and rel != "level" and (
+                        rel != "any" or self.rng.random() < self.elevation_chance):
+                    rise = self.rng.uniform(self.step_rise_min, self.step_rise_max)
+                    if self._room_race is not None:
+                        rise *= self._rise_scale(rooms[cur], rooms[nxt])
+                    rise = min(rise, self._elevation_run(rooms[cur], rooms[nxt])
+                               * self.max_grade)
+                    if rise >= 1.0:
+                        z += rise * self.rng.choice([1, -1])
+                if free:
+                    # The unbiased floor folds back into the band at its
+                    # edges (S-124, P-2-37) rather than piling on them (a
+                    # 20-80 u rise overshoots a 28 u band), so a sink or
+                    # raise mostly has room inside the band.
+                    z = fold(z, -half, half)
+                    walk[nxt] = z
+                    z += bias[nxt]
+                    if not self._is_stair(cur, nxt):
+                        cap = self._edge_cap(rooms, cur, nxt)
+                        z = min(max(z, delta[cur] - cap), delta[cur] + cap)
+                else:
+                    walk[nxt] = z - own[nxt]
+                g = root(nxt)
+                if g in placed:
+                    z, walk[nxt] = placed[g]
+                delta[nxt] = min(max(z, -half), half)
+                if len(members[g]) > 1:
+                    placed.setdefault(g, (delta[nxt], walk[nxt]))
+                q.append(nxt)
+
+            while True:
+                while q:
+                    cur = q.popleft()
+                    for nxt in adj[cur]:
+                        if nxt in visited:
+                            continue
+                        if waits(cur, nxt):
+                            waiting.append((cur, nxt))
+                            continue
+                        reach(cur, nxt)
+                waiting = [(c, n) for c, n in waiting if n not in visited]
+                if not waiting:
+                    break
+                # A member of a group placed meanwhile first, in order; else
+                # the longest waiting ramp.
+                ready = [e for e in waiting if root(e[1]) in placed]
+                e = ready[0] if ready else max(
+                    waiting, key=lambda e: self._edge_cap(rooms, *e))
+                waiting.remove(e)
+                reach(*e)
         for k, r in enumerate(rooms):
             r.floor_z = st.base(k) + delta[k]
         if elevation or themed:
