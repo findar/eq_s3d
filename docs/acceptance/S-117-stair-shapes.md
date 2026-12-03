@@ -29,6 +29,8 @@ the waterfall, fly up inside it.
 
 ## 117.1 A long stair with real flights
 
+> Since [step 140](../pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) widened the stairs, this long climb is the stair from **room_5** down to room_6; read room_5 wherever this test says room_7.
+
 A human dungeon of 12 rooms. The stair from room_7 down to room_6 drops about 22 human heights, as a real stair
 would over many floors of a building. It turns back once beside its corridor.
 

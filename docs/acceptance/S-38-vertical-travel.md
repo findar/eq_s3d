@@ -19,6 +19,8 @@ viewer flies, so to "swim" a water column, fly through it.
 
 ## 38.1 A long stair rests at landings
 
+> Since [step 140](../pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) widened the stairs, this long climb is the stair from **room_5** down to room_6; read room_5 wherever this test says room_7.
+
 A human dungeon of 12 rooms. The stair from room_7 down to room_6 drops a long way (about 21
 human heights). Before, it was two very tall flights. Now it is six short flights with a flat
 landing between each, turning back and forth beside its corridor.
