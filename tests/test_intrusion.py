@@ -256,6 +256,29 @@ def test_the_conflict_pass_keeps_the_breaches_laid(monkeypatch):
     assert len(links) == 2 and min(links.values()) >= 2, links
 
 
+def test_a_breach_takes_another_wall():
+    """Step 150 (P-7-78): raced graph flat 12 seed 2015. Every breach the warren-into-fortress
+    pair could take left room_1 by the wall its Threshold's door was on, so the conflict pass
+    took each back and the pair kept its Threshold alone. A pair still with no breach now
+    takes one round to another wall of its rooms: a flat U-route, both doors on its side."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                   "verticality": "flat", "layout": "graph",
+                                   "districts": True, "district_relationship": "intrusion",
+                                   "district_plan": PLAN}, [])
+    spec = plan_to_spec(plan, seed=2015, warnings=[])
+    by = {r.id: r for r in spec.rooms}
+    cors = {c.id: c for c in spec.corridors}
+    detours = [cors[cid] for cid in breach_hosts(spec) if cors[cid].side]
+    assert detours
+    for c in detours:
+        assert c.steps == 0
+        for rid in (c.from_room, c.to_room):
+            assert LayoutGenerator._door_on_wall(c, by[rid])[0] == c.side
+            assert c.side in by[rid].open_walls
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
