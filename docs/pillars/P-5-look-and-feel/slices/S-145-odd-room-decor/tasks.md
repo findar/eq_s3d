@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Odd rooms
+- [x] 1. Odd rooms
   - Card: [cards/01-odd.md](cards/01-odd.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py (the light set and POI dressing only), tests/test_decor_placement.py, a room fixture for each case
