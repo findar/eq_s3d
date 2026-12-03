@@ -117,28 +117,54 @@ def _reach(spec: ZoneSpec, start: str, skip: set, back: bool) -> set:
     return seen
 
 
+SWEEP = [(zt, rooms, locks) for zt in ("dungeon", "outdoor_dungeon")
+         for rooms in (12, 30) for locks in (0, 2)]
+SWEEP_SEEDS = range(1, 21)
+
+
+def _only_way(key: tuple) -> list:
+    """``("shaft_only_way", zone type, rooms, locks)`` -> per seed 1-20 that has a shaft:
+    ``(seed, shafts, needed rooms not reached from the entrance with every shaft taken
+    away, the same back to it, locked corridors that are shafts)``."""
+    _tag, zt, rooms, locks = key
+    out = []
+    for seed in SWEEP_SEEDS:
+        spec = _spec(zt, rooms, seed, "", locks)
+        skip = {c.id for c in spec.corridors if c.shaft}
+        if not skip:
+            continue
+        entrance = next(r.id for r in spec.rooms if r.role == "entrance")
+        need = _needs(spec) - {entrance}
+        gated = {g.corridor_id for g in spec.gates}
+        out.append((seed, len(skip),
+                    sorted(need - _reach(spec, entrance, skip, False)),
+                    sorted(need - _reach(spec, entrance, skip, True)),
+                    sorted(c.id for c in spec.corridors if c.shaft and c.id in gated)))
+    return out
+
+
 @pytest.mark.slow
-def test_a_shaft_is_never_the_only_way():
-    """Over dungeon and outdoor dungeon, 12 and 30 rooms, 0 and 2 locks, seeds 1-20: with
+@pytest.mark.spread
+@pytest.mark.parametrize("zt,rooms,locks", SWEEP)
+def test_a_shaft_is_never_the_only_way(shared_results, zt, rooms, locks):
+    """Over dungeon and outdoor dungeon, 12 and 30 rooms, 0 and 2 locks (a test each, so the
+    sweep spreads over the workers; ``spread``, ``conftest`` section 5), seeds 1-20: with
     every shaft taken away, each climax, each key's room and each locked corridor's rooms is
-    still reached from the entrance and back (drops one way). Some layouts have shafts."""
-    seen = 0
-    for zt in ("dungeon", "outdoor_dungeon"):
-        for rooms in (12, 30):
-            for locks in (0, 2):
-                for seed in range(1, 21):
-                    spec = _spec(zt, rooms, seed, "", locks)
-                    skip = {c.id for c in spec.corridors if c.shaft}
-                    if not skip:
-                        continue
-                    seen += len(skip)
-                    entrance = next(r.id for r in spec.rooms if r.role == "entrance")
-                    need = _needs(spec) - {entrance}
-                    assert need <= _reach(spec, entrance, skip, False), (zt, rooms, locks, seed)
-                    assert need <= _reach(spec, entrance, skip, True), (zt, rooms, locks, seed)
-                    assert not any(c.shaft for c in spec.corridors
-                                   if c.id in {g.corridor_id for g in spec.gates})
-    assert seen >= 10
+    still reached from the entrance and back (drops one way), and no locked corridor is a
+    shaft."""
+    for seed, _n, there, back, gated in shared_results.get(("shaft_only_way", zt, rooms, locks),
+                                                           _only_way):
+        assert not there, (zt, rooms, locks, seed, there)
+        assert not back, (zt, rooms, locks, seed, back)
+        assert not gated, (zt, rooms, locks, seed, gated)
+
+
+@pytest.mark.slow
+def test_some_sweep_layouts_have_shafts(shared_results):
+    """Over the whole sweep above (read from its pieces, or built here if they didn't run),
+    at least 10 shafts are drawn."""
+    runs = shared_results.get_many([("shaft_only_way", *k) for k in SWEEP], _only_way)
+    assert sum(n for run in runs for _s, n, *_ in run) >= 10
 
 
 def test_a_shaft_changes_only_its_corridor_and_its_water(monkeypatch):
