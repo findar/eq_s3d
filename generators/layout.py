@@ -1512,7 +1512,11 @@ class LayoutGenerator:
         # the sizes before them opened past the breach bound.
         # A seat pushes the Districts apart whole (``_separate_districts``), which knows no
         # storeys: the rooms are separated again as above.
-        if getattr(self, "_seat_pending", False):
+        # A race-less intrusion is seated too, on the same hall bound (step 133): nothing
+        # scales its Districts, but the engine can still lay an intruder off one host room.
+        raceless = (part is not None and links > 1 and self._room_race is None
+                    and self._envelope is None)
+        if getattr(self, "_seat_pending", False) or raceless:
             self._seat_pending = False
             if self._seat_intruders(rooms, edges, part, getattr(result, "levels", None)):
                 self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)

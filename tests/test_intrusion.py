@@ -138,11 +138,13 @@ def test_a_race_less_breach_may_climb_between_levels():
 
 
 def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
-    """Step 120 (P-7-7): classic dramatic 12, fortress + warren intrusion with no race,
-    seed 2005. ``_resolve_crossings`` rebuilds the edge list with the breach it was handed
+    """Step 120 (P-7-7): classic dramatic 12, fortress + warren intrusion with no race.
+    ``_resolve_crossings`` rebuilds the edge list with the breach it was handed
     last now first, and a clash drops the first loop edge of its pair, so the pair's one
     breach fell and the warren was joined by its Threshold alone. A clash now drops the
-    other loop edge when that one would leave its pair without a breach."""
+    other loop edge when that one would leave its pair without a breach. Seed 2005 until
+    step 133 seated race-less intruders (its warren no longer clashes); 2000 is the first
+    seed from 2000 with a clash that keeps a breach."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     kept = []
@@ -158,7 +160,7 @@ def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
                                    "verticality": "dramatic", "layout": "classic",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
-    spec = plan_to_spec(plan, seed=2005, warnings=[])
+    spec = plan_to_spec(plan, seed=2000, warnings=[])
     assert any(kept)
     by = {r.id: r for r in spec.rooms}
     links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
