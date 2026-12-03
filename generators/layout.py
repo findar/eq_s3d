@@ -1608,7 +1608,8 @@ class LayoutGenerator:
         # can't reach). Only loop edges fall, so the graph stays connected.
         graph_changed = self._resolve_conflicts(rooms, edges) or graph_changed
         # A breach those passes dropped gives way to the next candidate. A round stands
-        # only where no pair is left with fewer links than before it (step 146): with the
+        # only where no pair is left with fewer links than before it (step 146; but for a
+        # pair's second or third link where another pair gets its first: step 149): with the
         # bound fixed, a later round reaches breaches long enough to clash with the links
         # a pair already kept, and the conflict pass dropped those instead. Undone, its
         # breaches stay tried and the next round takes the next candidates.
@@ -1620,7 +1621,7 @@ class LayoutGenerator:
             self._resolve_crossings(rooms, edges)
             self._resolve_conflicts(rooms, edges)
             now = self._pair_links(edges, part)
-            if any(now[k] < was[k] for k in was):
+            if not self._links_hold(was, now):
                 edges[:] = keep
         if graph_changed and (elevation or themed):
             from collections import defaultdict
@@ -2614,7 +2615,8 @@ class LayoutGenerator:
         :meth:`_breach_bound` and :meth:`_hall_cap`, its rooms within the run's
         grade (on two Levels of a stacked build, a planned stair, as any edge
         across Levels: step 32 task 1, and step 114 for a zone with no District
-        race), and no third room in its way.
+        race), no third room in its way, and none the conflict pass would take back
+        (:meth:`_judged_links`, step 149).
         Appended to *edges* (loop edges: the passes after may still drop them,
         and the next round takes the next candidate; *tried* holds those already
         added once); True when any was. Draws nothing."""
@@ -2633,11 +2635,18 @@ class LayoutGenerator:
             for r in e:
                 deg[r] += 1
         added = False
-        for p, c in part.thresholds:
+        # The links each pair keeps once the conflict pass has judged the edges (step 149),
+        # judged at the first candidate; None where it rejects them as they stand, and then
+        # nothing is judged.
+        kept, judged = None, False
+        # Every pair its first breach before any its second (step 149): judged, a pair's
+        # second breach could take the room or the way another pair's first needed.
+        for p, c, top in [(p, c, top) for top in sorted({min(2, links), links})
+                          for p, c in part.thresholds]:
             host, intruder = assign[p], assign[c]
             pair = {host, intruder}
             cross = [e for e in edges if {assign[e[0]], assign[e[1]]} == pair]
-            want = links - len(cross)
+            want = top - len(cross)
             if want <= 0:
                 continue
             bound = self._breach_bound(rooms, edges, assign, pair)
@@ -2654,6 +2663,12 @@ class LayoutGenerator:
                         continue
                     cands.append((span, h, t))
             cands.sort()
+            key, spare = frozenset(pair), None
+
+            def gains(now) -> bool:
+                return (now is not None and now[key] > kept[key]
+                        and self._links_hold(kept, now))
+
             for tier in (0, 1, 2):
                 for span, h, t in cands:
                     if want <= 0:
@@ -2670,16 +2685,70 @@ class LayoutGenerator:
                         continue
                     if blocked(h, t):
                         continue
-                    edges.append((h, t))
-                    deg[h] += 1
-                    deg[t] += 1
-                    have.add(frozenset((h, t)))
-                    tried.add(frozenset((h, t)))
-                    used |= {h, t}
-                    near |= {h, t} | nbrs[h] | nbrs[t]
+                    lay = [(h, t)]
+                    if not judged:
+                        kept, judged = self._judged_links(rooms, edges, part), True
+                    if kept is not None:
+                        # Judged alone, then with a spare: a breach the pass would trade
+                        # for a link the pair has (its Threshold's door) gains nothing alone,
+                        # but two such may stand in for that link and leave the pair one up.
+                        now = self._judged_links(rooms, edges + lay, part)
+                        if not gains(now) and spare is not None and (
+                                cap is None or all(deg[q] + (q in (h, t)) + 1 <= cap
+                                                   for q in spare)):
+                            both = self._judged_links(rooms, edges + [spare] + lay, part)
+                            if gains(both):
+                                now, lay = both, [spare] + lay
+                        if not gains(now):
+                            if spare is None and now is not None and all(
+                                    now[k] >= kept[k] for k in kept):
+                                spare = (h, t)
+                            continue
+                        want -= now[key] - kept[key] - 1      # and 1 below: its gain
+                        kept = now
+                        if spare in lay:
+                            spare = None
+                    for h, t in lay:
+                        edges.append((h, t))
+                        deg[h] += 1
+                        deg[t] += 1
+                        have.add(frozenset((h, t)))
+                        tried.add(frozenset((h, t)))
+                        used |= {h, t}
+                        near |= {h, t} | nbrs[h] | nbrs[t]
                     want -= 1
                     added = True
         return added
+
+    def _judged_links(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                      part) -> Optional[Dict[frozenset, int]]:
+        """Each Threshold pair's links (:meth:`_pair_links`) once the passes after the
+        breach pass (:meth:`_resolve_crossings`, then :meth:`_resolve_conflicts`) have
+        judged a copy of *edges*, or None where they would reject the Draw (step 149). The
+        breach pass lays a breach only where this grows its pair and shrinks none: 58 of
+        step 146's 93 pairs left with no breach had theirs taken back by the conflict pass
+        (a breach over its own Threshold's door, or over a bridge), each a try spent. Both
+        passes are run, as the crossing pass reorders the edges and a clash drops the
+        first of its two. Their stair routes and warnings are put back after, and the
+        shapes they planned kept but for the stairs they moved."""
+        trial = list(edges)
+        shapes, routes, said = self._shapes, dict(self._stair_route), len(self.warnings)
+        self._shapes = dict(shapes)
+        try:
+            self._resolve_crossings(rooms, trial)
+            self._resolve_conflicts(rooms, trial)
+        except DistrictSplitError:
+            return None
+        finally:
+            for k in set(routes) | set(self._stair_route):
+                if routes.get(k) != self._stair_route.get(k):
+                    if k in shapes:
+                        self._shapes[k] = shapes[k]
+                    else:
+                        self._shapes.pop(k, None)
+            self._stair_route = routes
+            del self.warnings[said:]
+        return self._pair_links(trial, part)
 
     def _breach_blocked(self, rooms: List[RoomSpec]):
         """The breach pass's test for a third room in a pair's way, ``blocked(i, j)``:
@@ -2730,6 +2799,15 @@ class LayoutGenerator:
             frozenset((assign[p], assign[c])):
                 self._breach_bound(rooms, edges, assign, {assign[p], assign[c]})
             for p, c in part.thresholds}
+
+    @staticmethod
+    def _links_hold(was: Dict[frozenset, int], now: Dict[frozenset, int]) -> bool:
+        """Whether each pair's links *now* hold against *was* (step 149): no pair loses a
+        link, but where a pair gets its first breach another may give up a breach past
+        its own first: a pair's one way to a breach can clash with another pair's second,
+        and the pass after takes one of the two."""
+        first = any(was[k] < 2 <= now[k] for k in was)
+        return all(now[k] >= (min(was[k], 2) if first else was[k]) for k in was)
 
     @staticmethod
     def _pair_links(edges: List[Tuple[int, int]], part) -> Dict[frozenset, int]:
@@ -4503,6 +4581,11 @@ class LayoutGenerator:
         for k, h in accepted.items():
             cor = cors[k]
             cor.drop = round(h, 2)
+            # Rounded up, a drop fitted to its lintel's limit (``_drop_fit``) would pass it
+            # (graph 16 seed 2003 at step 149: 27.5477 u to 27.55 u, 0.002 u into the lintel).
+            lower = by_id[cor.to_room if drop_end(cor, by_id) == "to" else cor.from_room]
+            if cor.drop > lower.height - cor.height - DROP_LINTEL:
+                cor.drop = round(cor.drop - 0.01, 2)
             if drop_end(cor, by_id) == "to":
                 cor.to_z = by_id[cor.to_room].floor_z + cor.drop
             else:
