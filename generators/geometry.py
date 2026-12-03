@@ -113,6 +113,49 @@ def corridor_body_h(height: float) -> float:
     return height / CORRIDOR_HEIGHT_H
 
 
+# Stair walls (step 140, S-140-Req-1; the user, 2026-12-03, on step 117's
+# Switchback: "the stairs are a bit tight. i would expect some thickness in
+# the wall divider"). A Switchback's or tower's two lanes were side by side
+# with nothing between them but two walls back to back. Stock's turning
+# stairs (S-140 task 1's survey of the 42 Classic-PoP dungeons
+# ``scripts/stair_survey.py`` reads: 6 Switchbacks with their two lanes side by
+# side, in hole, mistmoore, unrest and highkeep) are 10-12.2 u a lane (12.2
+# u p50) and keep them 2, 2, 2, 8, 10 and 12 u apart (5 u p50), every one
+# walled on both lanes' sides of the gap (two of them not to full height): no
+# open well, so every Switchback here has its dividing wall.
+#: A turning stair's dividing wall, in H (stock's p50, 5 u, over a human's).
+DIVIDER_H = 5.0 / DEFAULT_RACE_HEIGHT
+#: The narrowest lane a dividing wall keeps, in H (stock's lane width): a leg
+#: too short for two such lanes and the wall folds its lanes with no wall.
+LANE_H = 12.2 / DEFAULT_RACE_HEIGHT
+
+
+def least_lane(hw: float, height: Optional[float]) -> float:
+    """The narrowest lane a Switchback folds (step 140): stock's (``LANE_H``),
+    or the corridor's own width where that is narrower; ``MIN_LANE`` at least,
+    and with no ``height``."""
+    if not height:
+        return MIN_LANE
+    return max(MIN_LANE, min(2 * hw, LANE_H * corridor_body_h(height)))
+
+
+def stair_walls(hw: float, length: float, height: Optional[float]) -> Tuple[float, float]:
+    """(lane, divider) of a Switchback on a carry leg ``length`` long, in a
+    corridor ``2 × hw`` wide and ``height`` tall (step 140): two lanes as wide
+    as the corridor (the leg's half less the wall at most), a ``DIVIDER_H``
+    wall between them. Where the wall would narrow the lanes under stock's
+    (``LANE_H``) and leaving it out keeps them wider, the lanes are side by
+    side with no wall (as before step 140); so too with no ``height``."""
+    if not height:
+        return min(2 * hw, length / 2), 0.0
+    h = corridor_body_h(height)
+    wall = DIVIDER_H * h
+    lane = min(2 * hw, (length - wall) / 2)
+    if lane < min(2 * hw, LANE_H * h) - 1e-9 and length / 2 > lane + 1e-9:
+        return min(2 * hw, length / 2), 0.0
+    return lane, wall
+
+
 # Stair towers (step 118, S-118-Req-1/2; the user, 2026-12-02: "Turn at each
 # landing"). A Switchback of more than two flights turns at every landing like
 # a real stairwell: flight 1 out in lane 1, flight 2 back in lane 2, flight 3
@@ -344,6 +387,23 @@ class StairLayout:
     half: float = 0.0
     rest: float = 0.0
     turns: int = 1
+    # A Switchback's or tower's dividing wall (step 140, ``DIVIDER_H``): its
+    # thickness between lane 1 and lane 2, along the leg (``lane_edges``).
+    divider: float = 0.0
+
+
+def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
+    """A Switchback's or tower's lanes along its leg, (a1, a2, b2, a3): lane 1
+    over a1..a2, the dividing wall over a2..b2 (``lay.divider`` thick), lane 2
+    over b2..a3, in walk order from the leg's start (step 140)."""
+    (sx, sy), (ex, ey) = lay.start, lay.end
+    us, ue = (sx, ex) if lay.along_x else (sy, ey)
+    d = 1.0 if ue > us else -1.0
+    span = 2 * lay.lane + lay.divider
+    a1 = us if lay.placement == "start" else ue - d * span
+    a2 = a1 + d * lay.lane
+    b2 = a2 + d * lay.divider
+    return a1, a2, b2, a1 + d * span
 
 
 def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
@@ -351,15 +411,17 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
     a planned stair (``steps`` >= 0, or no rise). ``rooms`` maps room id to
     RoomSpec, as for ``corridor_route``. A water column's (``cor.shaft``) stair
     is never a spiral: its column stands in a Switchback's stairwell (the layout
-    keeps it only where that stairwell is clear, ``_choose_shafts``)."""
+    keeps it only where that stairwell is clear, ``_choose_shafts``), two lanes
+    with no dividing wall (``generators.shafts`` frames its shaft on them)."""
     if not is_auto_stair(cor):
         return None
     route = corridor_route(cor, rooms)
     carry = None if route.carry < 0 else route.carry
+    shaft = bool(getattr(cor, "shaft", False))
     return _layout_stair(list(route.waypoints), list(route.axes), carry,
                          cor.from_z, cor.to_z, cor.width / 2,
                          avoid=_room_rects(rooms.values()), height=cor.height,
-                         spirals=not getattr(cor, "shaft", False))
+                         spirals=not shaft, divider=not shaft)
 
 
 def tower_stairwells(spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
@@ -415,7 +477,8 @@ def _overlap_area(a, b) -> float:
 
 
 def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
-                  height: Optional[float] = None, spirals: bool = True) -> Optional[StairLayout]:
+                  height: Optional[float] = None, spirals: bool = True,
+                  divider: bool = True) -> Optional[StairLayout]:
     """``stair_layout`` on a route's waypoints (``carry`` None = longest).
     ``height`` is the corridor's: its H (``corridor_body_h``) sets the flight
     cap (FLIGHT_RISE_H) and the landing depth (LANDING_H); None plans with no
@@ -423,7 +486,9 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     overlaps least of the route's other legs and the ``avoid`` rectangles
     (room footprints); the first of start/+, start/-, end/+, end/- on a tie.
     ``spirals`` False lays no spiral: a water column's stair, whose shaft
-    stands in a Switchback's stairwell."""
+    stands in a Switchback's stairwell. ``divider`` False lays a Switchback's
+    lanes with no dividing wall between them (``stair_walls``: a water column's
+    stair, and where no ``height`` is given)."""
     zs, carry = MeshBuilder._waypoint_zs(waypoints, carry, from_z, to_z)
     ends = MeshBuilder._leg_ends(waypoints, carry, hw, zs)
     if ends is None:
@@ -458,10 +523,12 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         prof.append((length, z1))
         return StairLayout(lane=2 * hw, path=(ends[0], ends[1]),
                            profile=tuple(prof), **base)
-    lane = min(2 * hw, length / 2)
-    if lane < MIN_LANE:
-        # No room for two lanes: the hand-count stair stretched over the leg,
-        # whatever its flights would have been (no landing fits either).
+    lane, wall = stair_walls(hw, length, height if divider else None)
+    if lane < least_lane(hw, height) - 1e-9:
+        # No room for two lanes (step 140: as wide as stock's, or the
+        # corridor where it is narrower): the hand-count stair stretched over
+        # the leg, whatever its flights would have been (no landing fits
+        # either). The layout keeps no such stair (``_make_shape``).
         base["plan"] = stair_plan(z1 - z0, length)
         return StairLayout(lane=lane, path=(ends[0], ends[1]), cramped=True,
                            profile=((0.0, z0), (length, z1)), **base)
@@ -497,11 +564,12 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                      max(ax, bx) + hw, max(ay, by) + hw))
     others = list(avoid) + legs
     best = None
+    span = 2 * lane + wall
     for placement in ("start", "end"):
-        a1 = us if placement == "start" else ue - 2 * d * lane
+        a1 = us if placement == "start" else ue - d * span
         for side in (1, -1):
             ve = c + side * hw
-            rect = _uv_rect(along_x, a1, a1 + 2 * d * lane, ve, ve + side * depth)
+            rect = _uv_rect(along_x, a1, a1 + d * span, ve, ve + side * depth)
             cost = sum(_overlap_area(rect, o) for o in others)
             if best is None or cost < best[0] - 1e-9:
                 best = (cost, placement, side, a1, rect)
@@ -515,7 +583,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     _, placement, side, a1, rect = best
     lay = StairLayout(lane=lane, side=side, placement=placement,
                       stairwell=rect, out=out, far=far, tower=tower,
-                      near=near, stagger=stagger, **base)
+                      near=near, stagger=stagger, divider=wall, **base)
     path, profile = _fold_walk(lay, hw)
     return replace(lay, path=path, profile=profile)
 
@@ -587,10 +655,10 @@ def _fold_walk(lay: StairLayout, hw: float):
     us, ue = (sx, ex) if along_x else (sy, ey)
     c = sy if along_x else sx
     d = 1.0 if ue > us else -1.0
-    a1 = us if lay.placement == "start" else ue - 2 * d * lane
+    a1, _a2, b2, _a3 = lane_edges(lay)
     ve = c + side * hw
     u1 = a1 + d * lane / 2           # lane 1's centre line
-    u2 = a1 + 1.5 * d * lane         # lane 2's
+    u2 = b2 + d * lane / 2           # lane 2's, past the dividing wall
     z0, z1 = lay.from_z, lay.to_z
     zk = flight_levels(plan, z0, z1)
     counts, T, f = plan.flight_counts, plan.tread, plan.flights
@@ -2682,10 +2750,10 @@ class MeshBuilder:
         # with more than two, a tower turning at every landing, or each lane
         # holding its flights in a line, a landing between each.
         f = plan.flights
-        lane, side = lay.lane, lay.side
-        a1 = us if lay.placement == "start" else ue - 2 * d * lane
-        a2 = a1 + d * lane                  # the dividing wall
-        a3 = a1 + 2 * d * lane
+        side = lay.side
+        # Lane 1 over a1..a2, the dividing wall over a2..b2 (step 140: as
+        # thick as stock's, ``DIVIDER_H``), lane 2 over b2..a3.
+        a1, a2, b2, a3 = lane_edges(lay)
         ve = c + side * hw                  # the leg's edge on the stairwell side
         vfar = c - side * hw                # its other edge
 
@@ -2702,7 +2770,7 @@ class MeshBuilder:
                               ("v0", "v1"), *mats)
         self._stair_piece(along_x, a1, a2, c - hw, c + hw, z0, level(z0),
                           (far_v, mid_u), *mats)
-        self._stair_piece(along_x, a2, a3, c - hw, c + hw, z1, level(z1),
+        self._stair_piece(along_x, b2, a3, c - hw, c + hw, z1, level(z1),
                           (far_v, "u0" if mid_u == "u1" else "u1"), *mats)
         if lay.placement == "start":
             self._stair_piece(along_x, a3, ue, c - hw, c + hw, z1, level(z1),
@@ -2711,13 +2779,24 @@ class MeshBuilder:
         def v_at(t):                        # depth t into the stairwell
             return ve + side * t
 
+        def cap(t, edge, z):
+            """The dividing wall's end, at depth ``t``, facing the landing
+            across both lanes whose ``edge`` it stands on (floor ``z``)."""
+            if lay.divider <= 1e-9:
+                return
+            ua, ub = min(a2, b2), max(a2, b2)
+            wside = self._EDGE_SIDE[along_x][edge]
+            self._stair_wall(wside, v_at(t), ua, ub, z, z + height, z + height,
+                             wall_mat)
+
         if lay.tower:
             # Every floor of ``tower_pieces``: each a corridor height tall,
             # walled on its lanes' outer edges (and the dividing wall where it
             # holds one lane), on the stairwell's near or far wall at a
             # turning landing. Two flights in a row clear each other
-            # (``tower_clears``), so each storey's lid is under the next.
-            lanes = {1: (a1, a2), 2: (a2, a3), 3: (a1, a3)}
+            # (``tower_clears``), so each storey's lid is under the next. A
+            # turning landing across both lanes meets the dividing wall's end.
+            lanes = {1: (a1, a2), 2: (b2, a3), 3: (a1, a3)}
             for piece in tower_pieces(lay):
                 if piece[0] == "flight":
                     _, ln, t, way, z, n = piece
@@ -2731,6 +2810,10 @@ class MeshBuilder:
                                         (near_end,) if end == "near" else ())
                 self._stair_piece(along_x, u0, u1, v_at(t0), v_at(t1), z,
                                   level(z), edges, *mats)
+                if end == "far":
+                    cap(t0, near_end, z)
+                elif end == "near":
+                    cap(t1, far_end, z)
             return
 
         # Lane 1: flights out across the leg, a landing between each (a
@@ -2757,16 +2840,17 @@ class MeshBuilder:
                               zk[out], level(zk[out]), ("u0", "u1"), *mats)
         self._stair_piece(along_x, a1, a3, v_at(depth), v_at(depth + lay.far),
                           zk[out], level(zk[out]), ("u0", "u1", far_end), *mats)
+        cap(depth, near_end, zk[out])
         if depth - run2 > 1e-9:
-            self._stair_piece(along_x, a2, a3, v_at(depth), v_at(run2),
+            self._stair_piece(along_x, b2, a3, v_at(depth), v_at(run2),
                               zk[out], level(zk[out]), ("u0", "u1"), *mats)
         t = run2
         for i in range(out, f):
             self._stair_flight(along_x, "v", v_at(t), -side, zk[i], counts[i],
-                               r, height, a2, a3, *mats)
+                               r, height, b2, a3, *mats)
             t -= counts[i] * T
             if i < f - 1:
-                self._stair_piece(along_x, a2, a3, v_at(t), v_at(t - gap),
+                self._stair_piece(along_x, b2, a3, v_at(t), v_at(t - gap),
                                   zk[i + 1], level(zk[i + 1]), ("u0", "u1"),
                                   *mats)
                 t -= gap
