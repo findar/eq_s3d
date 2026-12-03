@@ -6,10 +6,10 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Race-less seats
+- [x] 1. Race-less seats
   - Card: [cards/01-seats.md](cards/01-seats.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: generators/layout.py (`_seat_intruders` and its call only), its tests
+  - Owns: generators/layout.py (`_seat_intruders` and its call only), generators/routing.py (`split_path`, widened by the lead), its tests
 
 - [ ] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
