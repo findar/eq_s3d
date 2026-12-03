@@ -29,12 +29,15 @@ pillar (the stream is waded: its floor a step under the walk); its water surface
 reads as any water, and the pillar then falls from that line, not from the ceiling. The
 channel rises at a spring a little short of the leg's end, so the threshold stays dry floor.
 Where the stairwell stands at the upper end (no level run past the square), or the corridor
-is too narrow to keep the walk, the column is fed by a seep: its water runs down from the
-shaft's ceiling, as before. The Sidecar says which (``builder.connector_record``).
+is too narrow to keep the walk, the column is fed by a seep: its water comes out of a slot
+under the shaft's ceiling over a lip in the far wall and rounds over its edge onto the pillar
+(step 139, ``seep_source``); a stream's spring is the same lip, small (``spring_source``). The
+Sidecar says which (``builder.connector_record``).
 """
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
@@ -93,6 +96,56 @@ FEED_HEAD = 0.5
 FEED_MIN_RUN = 1.0
 #: A player's height (``analyzer.traverse.AgentModel.player_height``).
 PLAYER_H = 6.0
+
+# The sources (step 139, S-139-Req-1; the user on step 125's seep: "it's hard to see what the
+# seep is. if it's coming out of a wall or ledge i would expect some rounding of the water").
+# Stock (S-139 task 1's survey of 164 falls in 32 Classic-PoP zones, in its commit): most falls
+# start straight at a ledge or a slot, 13 u of lip to the wall behind (median); 18 leave a slot
+# under a ceiling (1.5 u over the top in kaladima, erudnint, paineel, citymist); 21 curve over
+# their top in 1 or 2 straight pieces, 20 u out and 14 u down (median). A seep here leaves a
+# slot under the shaft's ceiling on the ledge of a stone lip jutting from the shaft's far wall
+# (away from the leg) to just past the pillar, runs over the lip's top and rounds over its edge
+# in a quarter circle down onto the pillar's far face, the pillar then falling from there; a
+# stream's spring is the same lip, small, out of the corridor's wall at the channel's head.
+#: The lip's top stands this far under the ceiling: the slot the water comes out of.
+SOURCE_SLOT = 1.5
+#: The water rounds over the lip's edge in a quarter circle this share of the pillar's depth
+#: in radius (``SOURCE_ROUND_MAX`` at most), in this many straight pieces: more than stock's
+#: one or two, so the edge reads round (the user's "rounding").
+SOURCE_ROUND = 0.5
+SOURCE_ROUND_MAX = 6.0
+SOURCE_SEGMENTS = 3
+#: The lip juts at least this far from its wall past the round (else no lip: the seep falls
+#: from the ceiling as before step 139), and a round under ``SOURCE_ROUND_MIN`` is none.
+SOURCE_LIP_MIN = 2.0
+SOURCE_ROUND_MIN = 1.0
+#: The spring's lip juts this share of the channel's width out of the corridor's wall, across
+#: this share of the channel's width along it from the head.
+SPRING_JUT = 0.25
+SPRING_SPAN = 0.5
+
+
+@dataclass(frozen=True)
+class Source:
+    """A water source (step 139): a stone lip under a ceiling, in a leg's frame (``_frame``).
+    The lip spans ``u0``..``u1`` along the leg and juts from its wall at ``wall`` to its edge
+    at ``crest`` (cross coordinates); the water runs over its top at ``z`` and rounds over the
+    edge in a quarter circle of radius ``r`` toward ``toward`` (+1 or -1 across the leg),
+    leaving the round upright at ``crest + toward * r``, ``z - r``, and falling on to
+    ``fall_to``."""
+    along_x: bool
+    u0: float
+    u1: float
+    wall: float
+    crest: float
+    z: float
+    r: float
+    toward: float
+    fall_to: float
+
+    def asdict(self) -> dict:
+        return {"lip": abs(self.crest - self.wall), "round": self.r, "span": self.u1 - self.u0,
+                "z": self.z, "drop": self.z - self.fall_to}
 
 
 @dataclass(frozen=True)
@@ -228,6 +281,99 @@ def feed_region(rid: str, lay, hw: float, height: float) -> Optional[RegionSpec]
                       extent_z=(top - lo) / 2)
 
 
+def seep_source(lay, height: float) -> Optional[Source]:
+    """A seep's source (step 139): a lip across the pillar's span along the leg, jutting from
+    the shaft's far wall (away from the leg) to ``r`` past the pillar's far face, its top
+    ``SOURCE_SLOT`` under the shaft's ceiling (a corridor ``height`` over the upper floor),
+    the water rounding off it onto that face (``SOURCE_ROUND`` of the pillar's depth, at most
+    ``SOURCE_ROUND_MAX``). None where the shaft leaves too little room past the pillar."""
+    along_x, c, d, lane, side, a1, a2, a3, ve = _frame(lay)
+    x0, y0, x1, y1 = shaft_rect(lay)
+    vend = ve + side * (abs(y1 - y0) if along_x else abs(x1 - x0))
+    cx0, cy0, cx1, cy1 = column_rect(lay)
+    pu0, pu1 = (cx0, cx1) if along_x else (cy0, cy1)
+    pv0, pv1 = (cy0, cy1) if along_x else (cx0, cx1)
+    face = pv1 if side > 0 else pv0                  # the pillar's face away from the leg
+    r = min(SOURCE_ROUND * abs(face - ve), SOURCE_ROUND_MAX,
+            abs(vend - face) - SOURCE_LIP_MIN)
+    if r < SOURCE_ROUND_MIN - 1e-9:
+        return None
+    z = max(lay.from_z, lay.to_z) + height - SOURCE_SLOT
+    return Source(along_x, pu0, pu1, vend, face + side * r, z, r, -side, z - r)
+
+
+def spring_source(lay, hw: float, height: float) -> Optional[Source]:
+    """A stream's spring (step 139): a small lip out of the corridor's wall over the
+    channel's head (``feed_of``), ``SPRING_JUT`` of the channel's width out and
+    ``SPRING_SPAN`` of it along from the head, its top ``SOURCE_SLOT`` under the corridor's
+    ceiling, the water rounding off it (radius half its jut) and falling into the channel at
+    the water line. None for a seep, or where its underside would leave the channel's floor
+    under a player's height (or the corridor's body height, if more) of headroom."""
+    from .geometry import corridor_body_h
+    f = feed_of(lay, hw, height)
+    if f.kind != "stream":
+        return None
+    along_x, c, d, lane, side, a1, a2, a3, ve = _frame(lay)
+    out = 1.0 if f.u_head > f.u_mouth else -1.0
+    jut = SPRING_JUT * f.width
+    r = jut / 2
+    z = max(lay.from_z, lay.to_z) + height - SOURCE_SLOT
+    if z - r - f.floor < max(PLAYER_H, corridor_body_h(height)) - 1e-9:
+        return None
+    ua, ub = sorted((f.u_head - out * SPRING_SPAN * f.width, f.u_head))
+    return Source(along_x, ua, ub, ve, ve - side * (jut - r), z, r, -side, water_line(lay))
+
+
+def _source(mb, s: Source, wall_mat: int, water_mat: int, passable: int) -> None:
+    """Source ``s`` into MeshBuilder ``mb``: the lip (its edge face from ``z - r`` up to the
+    water, its underside and its two ends; no top, so no floor) and its water (non-collidable):
+    a sheet over the lip's top from the wall to the edge, the quarter circle over the edge in
+    ``SOURCE_SEGMENTS`` pieces, seen from either side, and the straight fall below it on to
+    ``fall_to`` (none where the pillar takes over)."""
+    from .geometry import _uv_to_xy
+    ax = s.along_x
+
+    def xy(u, v):
+        return _uv_to_xy(ax, u, v)
+
+    def quad(pts, n, mat, flags=0, both=False):
+        """The quad through ``pts`` ((u, v, z) corners in order round it), facing ``n`` (a
+        (u, v, z) direction); with ``both``, seen from either side."""
+        corners = [(*xy(u, v), z) for u, v, z in pts]
+        nw = (*xy(n[0], n[1]), n[2])
+        e1 = [corners[1][i] - corners[0][i] for i in range(3)]
+        e2 = [corners[2][i] - corners[0][i] for i in range(3)]
+        cr = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2],
+              e1[0] * e2[1] - e1[1] * e2[0])
+        if sum(cr[i] * nw[i] for i in range(3)) < 0:       # CCW seen from the normal's side
+            corners = corners[::-1]
+        mb.add_quad(*corners, normal=nw, material=mat, flags=flags)
+        if both:
+            mb.add_quad(*corners[::-1], normal=tuple(-k for k in nw), material=mat, flags=flags)
+
+    u0, u1, t, c, w = s.u0, s.u1, s.toward, s.crest, s.wall
+    zb = s.z - s.r
+    # The lip: its edge, its underside, its two ends.
+    quad([(u0, c, zb), (u1, c, zb), (u1, c, s.z), (u0, c, s.z)], (0, t, 0), wall_mat)
+    quad([(u0, c, zb), (u1, c, zb), (u1, w, zb), (u0, w, zb)], (0, 0, -1), wall_mat)
+    for u, nu in ((u0, -1.0), (u1, 1.0)):
+        quad([(u, c, zb), (u, w, zb), (u, w, s.z), (u, c, s.z)], (nu, 0, 0), wall_mat)
+    # The water: over the lip's top, round its edge, then down.
+    quad([(u0, w, s.z), (u1, w, s.z), (u1, c, s.z), (u0, c, s.z)], (0, 0, 1), water_mat,
+         passable)
+    step = math.pi / 2 / SOURCE_SEGMENTS
+    arc = [(c + t * s.r * math.sin(i * step), zb + s.r * math.cos(i * step))
+           for i in range(SOURCE_SEGMENTS + 1)]
+    for i, ((va, za), (vb, zc)) in enumerate(zip(arc, arc[1:])):
+        mid = (i + 0.5) * step                       # outward from the round's centre
+        quad([(u0, va, za), (u1, va, za), (u1, vb, zc), (u0, vb, zc)],
+             (0, t * math.sin(mid), math.cos(mid)), water_mat, passable, both=True)
+    v = arc[-1][0]
+    if s.fall_to < zb - 1e-9:
+        quad([(u0, v, s.fall_to), (u1, v, s.fall_to), (u1, v, zb), (u0, v, zb)], (0, t, 0),
+             water_mat, passable, both=True)
+
+
 def _cells(outer, inner):
     """``outer`` (x0, y0, x1, y1) cut by ``inner``'s lines into up to nine rectangles, in
     order; ``inner``'s own cell is the one equal to it (clipped to ``outer``)."""
@@ -331,8 +477,21 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
                 mb._vwall(p, q, feed.floor, z, to_leg, wall_mat)
     if water_mat is None:
         return
-    _waterfall(mb, lay, col, lo, water_line(lay) if stream else top, side, along_x, water_mat,
-               FLAG_PASSABLE)
+    # A seep falls from its lip's round (step 139), or the ceiling where the shaft has no room
+    # for one; a stream's pillar from the water line.
+    seep = None if stream else seep_source(lay, height)
+    fall = water_line(lay) if stream else (top if seep is None else seep.fall_to)
+    _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE)
+    if seep is not None:
+        _source(mb, seep, wall_mat, water_mat, FLAG_PASSABLE)
+        cx0, cy0, cx1, cy1 = col                    # the pillar's top under the round
+        mb.add_quad((cx0, cy0, fall), (cx1, cy0, fall), (cx1, cy1, fall), (cx0, cy1, fall),
+                    normal=(0, 0, 1), material=water_mat, flags=FLAG_PASSABLE)
+        mb.add_quad((cx0, cy1, fall), (cx1, cy1, fall), (cx1, cy0, fall), (cx0, cy0, fall),
+                    normal=(0, 0, -1), material=water_mat, flags=FLAG_PASSABLE)
+    spring = spring_source(lay, hw, height) if stream else None
+    if spring is not None:
+        _source(mb, spring, wall_mat, water_mat, FLAG_PASSABLE)
     if stream:
         x0, y0, x1, y1 = feed.rect
         w = water_line(lay)

@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seep source
+- [x] 1. Seep source
   - Card: [cards/01-seep.md](cards/01-seep.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/shafts.py (the seep, `_waterfall`'s top and the spring head only), generators/geometry.py (the water column's call only, if needed), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-139-water-sources.md, its row in docs/acceptance/README.md
