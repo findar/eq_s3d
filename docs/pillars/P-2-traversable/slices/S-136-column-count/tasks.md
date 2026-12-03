@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: generators/shafts.py (`shaft_fits` and the share only), generators/geometry.py (the water column's pick only), their tests
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

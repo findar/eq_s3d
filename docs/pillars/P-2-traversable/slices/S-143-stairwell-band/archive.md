@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A water column's stairwell meets its own legs at its own band (`_stairwell_clear`); columns 78 to 78 | `cf6d3a77` |
 
 ## Decisions
 

@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 125's archive has the 160-plan sweep.
 
 ## Result
-✔ 5858d74e, f3437b08 · columns 77 -> 78 (81 at step 125; step 139's 54 a method slip), spirals unchanged, gate 160/160, no golden moved · quick ✔ 4125 passed; gate and full: lead batch
+✔ 5858d74e, f3437b08 · columns 77 -> 78 (81 at step 125; step 139's 54 a method slip), spirals unchanged, gate 160/160, no golden moved · quick ✔ 4125 passed; gate and full: lead batch; full ✔ 5835 passed (lead batch `4f5448a0`)

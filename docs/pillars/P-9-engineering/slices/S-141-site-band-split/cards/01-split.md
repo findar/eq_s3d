@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 28's archive has the per-case split; step 135's build log (`EQ_S3D_BUILD_LOG`) shows the builds.
 
 ## Result
-✔ b3a6b90d · band test 1077.6 s -> under 72.5 s (builds 63 -> 0 zones), full 1749.6 -> 1784.9 s, 5842 collected both · quick ✔ 4124 passed; gate and full: lead batch
+✔ b3a6b90d · band test 1077.6 s -> under 72.5 s (builds 63 -> 0 zones), full 1749.6 -> 1784.9 s, 5842 collected both · quick ✔ 4124 passed; gate and full: lead batch; full ✔ 5835 passed (lead batch `4f5448a0`)

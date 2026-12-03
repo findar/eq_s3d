@@ -78,11 +78,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 130 | [`S-130-gate-failures`](slices/S-130-gate-failures/tasks.md) | done 2026-12-02 | 3 | Four builds that fail the gate on master (P-2-46, P-2-49) |
 | 131 | [`S-131-stair-share`](slices/S-131-stair-share/tasks.md) | done 2026-12-02 | 3 | Spiral share; stair headroom in the gate (P-2-51, P-2-53) |
 | 134 | [`S-134-level-groups`](slices/S-134-level-groups/tasks.md) | done 2026-12-02 | 2 | Level groups keep their sink (P-2-54) |
-| 136 | [`S-136-column-count`](slices/S-136-column-count/tasks.md) | in flight | — | Water columns back to their share (P-2-58) |
+| 136 | [`S-136-column-count`](slices/S-136-column-count/tasks.md) | done 2026-12-03 | 2 | Water columns back to their share (P-2-58) |
 | 137 | [`S-137-handcount-down`](slices/S-137-handcount-down/tasks.md) | done 2026-12-03 | 2 | A hand-count stair's full headroom walked down (P-2-57) |
 | 139 | [`S-139-water-sources`](slices/S-139-water-sources/tasks.md) | in flight | — | A seep and a spring with a visible source (the user's look at step 125, P-5-74) |
 | 140 | [`S-140-stair-walls`](slices/S-140-stair-walls/tasks.md) | in flight | — | A turning stair's divider wall and lane width; 117.3's spiral link (the user's look at step 117) |
-| 143 | [`S-143-stairwell-band`](slices/S-143-stairwell-band/tasks.md) | in flight | — | A water column checked at its own height band (step 136's follow-up) |
+| 143 | [`S-143-stairwell-band`](slices/S-143-stairwell-band/tasks.md) | done 2026-12-03 | 2 | A water column checked at its own height band (step 136's follow-up) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

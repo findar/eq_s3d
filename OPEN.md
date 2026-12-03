@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 24 | 0 | 3 | 1 | 28 | 35 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 27 | 0 | 3 | 1 | 31 | 36 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 47 | 0 | 4 | 5 | 56 | 32 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 32 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 18 | 0 | 0 | 1 | 19 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 38 | 1 | 2 | 6 | 47 | 36 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 37 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 9 | 0 | 2 | 0 | 11 | 34 |
-| **All** | **173** | **1** | **16** | **24** | **214** | **170** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 9 | 0 | 2 | 0 | 11 | 35 |
+| **All** | **179** | **1** | **16** | **24** | **220** | **173** |
 
 ## Waiting on the user
 
@@ -43,6 +43,8 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-140 task 4](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | Look at step 140's stair walls: a tower with its divider and one without (re-asks 117.1) ([acceptance](docs/acceptance/S-140-stair-walls.md)) | P-2 |
+| [S-139 task 3](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | Look at step 139's water sources: a seep from a lip (re-asks 125.2) and a stream's spring ([acceptance](docs/acceptance/S-139-water-sources.md)) | P-2 |
 | [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Step 126's stairs passed the look (2026-12-03); the walk checks up and down (126.1 to 126.3) wait on an in-game test ([acceptance](docs/acceptance/S-126-stair-followups.md)) | P-2 |
 | [S-125 task 3](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | Step 125's seep (125.2) failed the look; 125.1 passed. Waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s look ([acceptance](docs/acceptance/S-125-water-feeds.md)) | P-2 |
 | [S-117 task 5](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | Step 117's stair shapes: 117.1 tight, no divider thickness, and 117.3's link builds no spiral (both [step 140](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md)); 117.2 fine but for its source ([step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)) ([acceptance](docs/acceptance/S-117-stair-shapes.md)) | P-2 |
@@ -190,10 +192,13 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-52](docs/pillars/P-2-traversable/OPEN.md#p-2-52) | Tight spirals' long landings | open | [step 126 archive](docs/pillars/P-2-traversable/slices/S-126-stair-followups/archive.md#follow-ups) |
 | [P-2-55](docs/pillars/P-2-traversable/OPEN.md#p-2-55) | Only stacked builds keep a stairwell off its own legs | open | [step 130 archive](docs/pillars/P-2-traversable/slices/S-130-gate-failures/archive.md#follow-ups) |
 | [P-2-56](docs/pillars/P-2-traversable/OPEN.md#p-2-56) | Spiral draw measured on dungeon graph builds only | open | [step 131 archive](docs/pillars/P-2-traversable/slices/S-131-stair-share/archive.md#follow-ups) |
-| [P-2-58](docs/pillars/P-2-traversable/OPEN.md#p-2-58) | Fewer water columns since step 126 | open | [step 131 archive](docs/pillars/P-2-traversable/slices/S-131-stair-share/archive.md#follow-ups) |
 | [P-2-59](docs/pillars/P-2-traversable/OPEN.md#p-2-59) | A sink at its band's floor has no room | open | [step 134 archive](docs/pillars/P-2-traversable/slices/S-134-level-groups/archive.md#follow-ups) |
 | [P-2-60](docs/pillars/P-2-traversable/OPEN.md#p-2-60) | A level group behind a throat keeps its floor | open | [step 134 archive](docs/pillars/P-2-traversable/slices/S-134-level-groups/archive.md#follow-ups) |
 | [P-2-61](docs/pillars/P-2-traversable/OPEN.md#p-2-61) | Hand-count stairs only in hand-written plans | open | [step 137 archive](docs/pillars/P-2-traversable/slices/S-137-handcount-down/archive.md#follow-ups) |
+| [P-2-62](docs/pillars/P-2-traversable/OPEN.md#p-2-62) | Water columns lost to plan changes | open | [step 136 archive](docs/pillars/P-2-traversable/slices/S-136-column-count/archive.md#follow-ups) |
+| [P-2-63](docs/pillars/P-2-traversable/OPEN.md#p-2-63) | Two seeps have no lip | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
+| [P-2-64](docs/pillars/P-2-traversable/OPEN.md#p-2-64) | Old stair tests name a moved climb | open | [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups) |
+| [P-2-65](docs/pillars/P-2-traversable/OPEN.md#p-2-65) | Open stair wells unmeasured | open | [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -285,6 +290,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-72](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-72) | The auto-tagger's proposed suits read the old zone types | open | [step 119 archive](docs/pillars/P-5-look-and-feel/slices/S-119-stock-bands/archive.md#follow-ups) |
 | [P-5-73](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-73) | The Group move is checked on a forced cut only | open | [step 121 archive](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/archive.md#follow-ups) |
 | [P-5-74](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-74) | A stream channel is a box cut | open | [step 125 archive](docs/pillars/P-2-traversable/slices/S-125-water-feeds/archive.md#follow-ups) |
+| [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
+| [P-5-76](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-76) | Torch sets and altar dressing on odd rooms | open | [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -362,7 +369,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-62](docs/pillars/P-7-engaging/OPEN.md#p-7-62) | No linear build looked at in 3D | open | [step 75 archive](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/archive.md#follow-ups) |
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
-| [P-7-74](docs/pillars/P-7-engaging/OPEN.md#p-7-74) | A seat is chosen before floor heights | open | [step 133 archive](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/archive.md#follow-ups) |
+| [P-7-75](docs/pillars/P-7-engaging/OPEN.md#p-7-75) | 111 intrusion pairs still have no breach | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
+| [P-7-76](docs/pillars/P-7-engaging/OPEN.md#p-7-76) | The breach bound shrinks after the seat | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -387,16 +395,19 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-41](docs/pillars/P-9-engineering/OPEN.md#p-9-41) | What dense trees still cost | open | [step 127 archive](docs/pillars/P-9-engineering/slices/S-127-gate-speed/archive.md#follow-ups) |
-| [P-9-43](docs/pillars/P-9-engineering/OPEN.md#p-9-43) | One site-band test sets the full run's length | open | [step 135 archive](docs/pillars/P-9-engineering/slices/S-135-shared-builds/archive.md#follow-ups) |
 | [P-9-44](docs/pillars/P-9-engineering/OPEN.md#p-9-44) | The rough gate's corridor continuity is its slowest step again | open | [step 138 archive](docs/pillars/P-9-engineering/slices/S-138-outline-speed/archive.md#follow-ups) |
+| [P-9-45](docs/pillars/P-9-engineering/OPEN.md#p-9-45) | The full run is bound by total build work | open | [step 141 archive](docs/pillars/P-9-engineering/slices/S-141-site-band-split/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-162 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+165 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-74](docs/pillars/P-7-engaging/OPEN.md#p-7-74): A seat is chosen before floor heights | `095429a9` ([step 142](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md) task 1: seat on floors; filed from the [step 133 archive](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/archive.md#follow-ups)) | P-7 |
+| [P-9-43](docs/pillars/P-9-engineering/OPEN.md#p-9-43): One site-band test sets the full run's length | `b3a6b90d` ([step 141](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md) task 1: sweep pieces spread; filed from the [step 135 archive](docs/pillars/P-9-engineering/slices/S-135-shared-builds/archive.md#follow-ups)) | P-9 |
+| [P-2-58](docs/pillars/P-2-traversable/OPEN.md#p-2-58): Fewer water columns since step 126 | `5858d74e` ([step 136](docs/pillars/P-2-traversable/slices/S-136-column-count/tasks.md) task 1: a column's own shaft footprint; filed from the [step 131 archive](docs/pillars/P-2-traversable/slices/S-131-stair-share/archive.md#follow-ups)) | P-2 |
 | [P-9-42](docs/pillars/P-9-engineering/OPEN.md#p-9-42): The rough gate's outline checks are its slowest step | `eff2e42c` ([step 138](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md) task 1: outline checks batched; filed from the [step 132 archive](docs/pillars/P-9-engineering/slices/S-132-adjacency-speed/archive.md#follow-ups)) | P-9 |
 | [P-2-57](docs/pillars/P-2-traversable/OPEN.md#p-2-57): A hand-count stair walked down is a riser short | `b2bd4ca4` ([step 137](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md) task 1: built from its foot, asked in the gate; filed from the [step 131 archive](docs/pillars/P-2-traversable/slices/S-131-stair-share/archive.md#follow-ups)) | P-2 |
 | [P-7-72](docs/pillars/P-7-engaging/OPEN.md#p-7-72): Intrusion pairs with no breach | `c01df99c` ([step 133](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md) task 1: race-less seats; filed from the [step 120 archive](docs/pillars/P-7-engaging/slices/S-120-breach-marks/archive.md#follow-ups)) | P-7 |

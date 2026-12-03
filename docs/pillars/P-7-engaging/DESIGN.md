@@ -49,7 +49,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 - **Intrusion**: a younger District breaks into its host by up to 3 breaches, best effort; its
   decor spills into the host rooms. Seating and breaches read one bound from the Districts' own halls, seats are
   counted on the rooms' final sizes, and a clash keeps an intrusion's last breach ([step 120](slices/S-120-breach-marks/tasks.md)).
-  A race-less intruder is seated the same way ([step 133](slices/S-133-raceless-seats/tasks.md)).
+  A race-less intruder is seated the same way ([step 133](slices/S-133-raceless-seats/tasks.md)); one left with no
+  breach in reach is seated again once floors are set ([step 142](slices/S-142-seat-heights/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 

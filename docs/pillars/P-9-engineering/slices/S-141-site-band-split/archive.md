@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The site-band sweep's pieces are dealt to every worker first (`spread` marker): the band test 1077.6 s to under 72.5 s, full run 1750 to 1785 s (noise) | `b3a6b90d` |
 
 ## Decisions
 

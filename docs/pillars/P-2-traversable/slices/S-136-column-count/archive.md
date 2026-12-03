@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Where the layout planned a spiral, a water column's stairwell is just its dry shaft's footprint: columns 77 to 78 over step 125's 160 plans, 160/160 gate; step 139's 54 was a sweep that built the dungeon half twice | `5858d74e`, `f3437b08` |
 
 ## Decisions
 

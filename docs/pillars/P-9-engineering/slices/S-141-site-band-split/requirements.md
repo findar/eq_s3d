@@ -1,6 +1,6 @@
 # Requirements — S-141 Site band split (roadmap step 141)
 
-> **STATUS: roadmap step 141, ready.** Drafted 2026-12-03 at master `fae5c28` by the lead, on the user, 2026-12-03: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 141, done 2026-12-03.** Drafted 2026-12-03 at master `fae5c28` by the lead, on the user, 2026-12-03: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

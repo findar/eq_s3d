@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 133's archive has the sweep scripts; step 140 edits the stairwell box's size in `generators/layout.py`: stay out of it.
 
 ## Result
-✔ `095429a9` · quick ✔ 4124 passed; gate and full: lead batch
+✔ `095429a9` · quick ✔ 4124 passed; gate and full: lead batch; full ✔ 5835 passed (lead batch `4f5448a0`)

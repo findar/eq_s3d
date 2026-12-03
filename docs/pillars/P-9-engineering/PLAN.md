@@ -82,7 +82,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 132 | [`S-132-adjacency-speed`](slices/S-132-adjacency-speed/tasks.md) | done 2026-12-02 | 2 | The rough gate's adjacency and walk surface (P-9-40) |
 | 135 | [`S-135-shared-builds`](slices/S-135-shared-builds/tasks.md) | done 2026-12-03 | 3 | Tests build a shared zone once (the user's question) |
 | 138 | [`S-138-outline-speed`](slices/S-138-outline-speed/tasks.md) | done 2026-12-03 | 2 | The rough gate's outline checks (P-9-42) |
-| 141 | [`S-141-site-band-split`](slices/S-141-site-band-split/tasks.md) | in flight | — | Split the full run's longest test (P-9-43) |
+| 141 | [`S-141-site-band-split`](slices/S-141-site-band-split/tasks.md) | done 2026-12-03 | 2 | Split the full run's longest test (P-9-43) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An intruder with no breach in reach is seated again on the floors, with the breach pass's own reach test (`_seat_on_floors`, `_breach_blocked`): pairs with no breach 153 to 111 of 2354, 146 changed builds pass the gate | `095429a9` |
 
 ## Decisions
 
