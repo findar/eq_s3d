@@ -225,6 +225,19 @@ class TestStairFailureClasses:
         assert mesh.min_headroom == pytest.approx(7.5)
         assert len(mesh.risers) == 5
 
+    @pytest.mark.parametrize("rise", [10.0, -10.0], ids=["up", "down"])
+    def test_gate_asks_the_full_height(self, rise, monkeypatch):
+        # The gate asks a hand-count stair for the corridor's height over its
+        # flight (step 137, as step 131 a planned stair's): the built stair
+        # has it; a demand half a unit over it fails "no headroom".
+        spec = stair_spec(rise, 5, 100.0, height=7.5)
+        _, mesh, _ = verdicts(spec)
+        assert mesh.ok, mesh.reason
+        monkeypatch.setattr(T, "HEAD_TOL", -0.5)
+        _, mesh, _ = verdicts(spec)
+        assert not mesh.ok and mesh.reason.startswith("no headroom"), mesh.reason
+        assert "corridor's height" in mesh.reason
+
     @pytest.mark.parametrize("reverse", [False, True])
     def test_gap_at_landing_floor_step(self, reverse):
         # Room b's floor sits 5 u above where the stair lands.
