@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Own band
+- [x] 1. Own band
   - Card: [cards/01-band.md](cards/01-band.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (`_stairwell_clear` only), its tests
