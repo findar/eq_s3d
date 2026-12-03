@@ -88,6 +88,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 120 | [`S-120-breach-marks`](slices/S-120-breach-marks/tasks.md) | done 2026-12-02 | 3 | A breach survives; return marks (P-7-7, P-7-70) |
 | 133 | [`S-133-raceless-seats`](slices/S-133-raceless-seats/tasks.md) | done 2026-12-03 | 2 | Seat race-less intruders (P-7-72) |
 | 142 | [`S-142-seat-heights`](slices/S-142-seat-heights/tasks.md) | done 2026-12-03 | 2 | Seat intruders where breaches survive the heights (P-7-74) |
+| 146 | [`S-146-breach-bound`](slices/S-146-breach-bound/tasks.md) | in flight | — | One breach bound for the seat and the breach pass (P-7-76) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

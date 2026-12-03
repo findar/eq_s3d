@@ -82,6 +82,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 112 | [`S-112-reroll-walls`](slices/S-112-reroll-walls/tasks.md) | in flight | — | Reroll first; wall Props (P-5-64, P-5-65) |
 | 119 | [`S-119-stock-bands`](slices/S-119-stock-bands/tasks.md) | done 2026-12-02 | 2 | Re-derive the bands (P-5-67, P-5-68) |
 | 121 | [`S-121-cut-moves`](slices/S-121-cut-moves/tasks.md) | done 2026-12-02 | 3 | Stacked and Group moves; local moves (P-5-69, P-5-70, P-5-71) |
+| 145 | [`S-145-odd-room-decor`](slices/S-145-odd-room-decor/tasks.md) | in flight | — | Torch sets and altar dressing in odd rooms (P-5-76) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
