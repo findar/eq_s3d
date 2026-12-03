@@ -349,14 +349,17 @@ class StairLayout:
 def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
     """The planned stair of ``cor`` on its route, or None when ``cor`` isn't
     a planned stair (``steps`` >= 0, or no rise). ``rooms`` maps room id to
-    RoomSpec, as for ``corridor_route``."""
+    RoomSpec, as for ``corridor_route``. A water column's (``cor.shaft``) stair
+    is never a spiral: its column stands in a Switchback's stairwell (the layout
+    keeps it only where that stairwell is clear, ``_choose_shafts``)."""
     if not is_auto_stair(cor):
         return None
     route = corridor_route(cor, rooms)
     carry = None if route.carry < 0 else route.carry
     return _layout_stair(list(route.waypoints), list(route.axes), carry,
                          cor.from_z, cor.to_z, cor.width / 2,
-                         avoid=_room_rects(rooms.values()), height=cor.height)
+                         avoid=_room_rects(rooms.values()), height=cor.height,
+                         spirals=not getattr(cor, "shaft", False))
 
 
 def tower_stairwells(spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
@@ -412,13 +415,15 @@ def _overlap_area(a, b) -> float:
 
 
 def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
-                  height: Optional[float] = None) -> Optional[StairLayout]:
+                  height: Optional[float] = None, spirals: bool = True) -> Optional[StairLayout]:
     """``stair_layout`` on a route's waypoints (``carry`` None = longest).
     ``height`` is the corridor's: its H (``corridor_body_h``) sets the flight
     cap (FLIGHT_RISE_H) and the landing depth (LANDING_H); None plans with no
     cap. A Switchback's stairwell goes at the end and side of the leg that
     overlaps least of the route's other legs and the ``avoid`` rectangles
-    (room footprints); the first of start/+, start/-, end/+, end/- on a tie."""
+    (room footprints); the first of start/+, start/-, end/+, end/- on a tie.
+    ``spirals`` False lays no spiral: a water column's stair, whose shaft
+    stands in a Switchback's stairwell."""
     zs, carry = MeshBuilder._waypoint_zs(waypoints, carry, from_z, to_z)
     ends = MeshBuilder._leg_ends(waypoints, carry, hw, zs)
     if ends is None:
@@ -500,8 +505,8 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
             cost = sum(_overlap_area(rect, o) for o in others)
             if best is None or cost < best[0] - 1e-9:
                 best = (cost, placement, side, a1, rect)
-    if height and plan.flights >= 2 and (best[0] > 1e-9
-                                         or spiral_pick(waypoints)):
+    if spirals and height and plan.flights >= 2 and (best[0] > 1e-9
+                                                     or spiral_pick(waypoints)):
         spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
                                 corridor_body_h(height), others, best[0], legs,
                                 height=height)
@@ -672,9 +677,12 @@ def spiral_pick(waypoints) -> bool:
     """Is the stair on this route one of the ``SPIRAL_SHARE`` a builder makes a
     spiral (where it fits)? A draw fixed by the route's plan (its waypoints), so
     the layout, the builder and the gate read the same stair; the plan changes
-    with the seed (step 126)."""
+    with the seed (step 126). Read from the route's first point, so a stair
+    keeps its draw where a build moves the rooms it planned (an outdoor
+    dungeon places its levels after laying them out)."""
     import zlib
-    key = ";".join(f"{x:.1f},{y:.1f}" for x, y in waypoints)
+    x0, y0 = waypoints[0]
+    key = ";".join(f"{x - x0:.1f},{y - y0:.1f}" for x, y in waypoints)
     return zlib.crc32(key.encode()) / 2.0 ** 32 < SPIRAL_SHARE
 
 
@@ -1788,7 +1796,7 @@ class MeshBuilder:
                     and abs(zs[k + 1] - zs[k]) > 0.01):
                 # A planned stair (steps == AUTO_STAIRS) on the carry leg.
                 lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
-                                    avoid, height=height)
+                                    avoid, height=height, spirals=shaft is None)
                 if lay is not None:
                     self._add_planned_stair(lay, hw, height, floor_mat,
                                             wall_mat, ceiling_mat, shaft=shaft)
