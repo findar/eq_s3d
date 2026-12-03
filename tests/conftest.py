@@ -332,14 +332,26 @@ def _install_build_log(folder: Path) -> None:
     def digest(text: str) -> str:
         return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
 
+    def plain(value):
+        # Every field, never a repr (``ZoneSpec.__repr__`` is a summary, and a
+        # numpy repr elides).
+        if hasattr(value, "tolist"):
+            return value.tolist()
+        if isinstance(value, (set, frozenset)):
+            return sorted(map(repr, value))
+        return repr(value)
+
+    def spec_text(spec, opts) -> str:
+        return json.dumps([dataclasses.asdict(spec), opts], sort_keys=True, default=plain)
+
     real_build = builder.ZoneBuilder.build
 
     def build(self, output_dir="output", write_glb=True, ter_version=2, saved=None):
         opts = (write_glb, ter_version, saved is not None)
-        key = digest(repr((self.spec, opts)))
+        key = digest(spec_text(self.spec, opts))
         # The same zone under another name (the name only names files, unless
         # the spec has no seed).
-        alias = (digest(repr((dataclasses.replace(self.spec, name=""), opts)))
+        alias = (digest(spec_text(dataclasses.replace(self.spec, name=""), opts))
                  if self.spec.seed is not None else key)
         start = time.perf_counter()
         try:
