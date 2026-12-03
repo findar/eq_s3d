@@ -17,6 +17,11 @@ Two responsibilities (M0 design, "tests/conftest.py"):
 
 3. ``shared_results``: results the gate sweeps share across xdist workers
    (world-sockets task 13), on disk under the session's temp root.
+
+4. The build log (``EQ_S3D_BUILD_LOG``, shared-builds task 1).
+
+5. ``@pytest.mark.spread``: sweep pieces dealt to the head of every xdist
+   worker's first batch (site-band-split task 1).
 """
 
 from __future__ import annotations
@@ -392,6 +397,8 @@ def _install_build_log(folder: Path) -> None:
 
 
 def pytest_configure(config):
+    config.addinivalue_line(
+        "markers", "spread: a sweep piece run first on every xdist worker (section 5)")
     folder = os.environ.get("EQ_S3D_BUILD_LOG")
     if folder:
         _install_build_log(Path(folder))
@@ -441,3 +448,53 @@ def gated_attempts(key: tuple) -> object:
             return None
     assert vb.validated
     return vb.attempts
+
+
+# ---------------------------------------------------------------------------
+# 5. Sweep pieces first on every worker (site-band-split task 1)
+# ---------------------------------------------------------------------------
+
+def _worker_blocks(n: int, workers: int) -> List[int]:
+    """The sizes of the first batches ``--dist worksteal`` sends: each worker in
+    turn takes ``len(pending) // workers_left`` of the collection, in order."""
+    sizes, left = [], n
+    for i in range(workers):
+        sizes.append(left // (workers - i))
+        left -= sizes[-1]
+    return sizes
+
+
+@pytest.hookimpl(trylast=True)
+def pytest_collection_modifyitems(config, items):
+    """Put ``@pytest.mark.spread`` tests at the head of every worker's first
+    batch, dealt round-robin; nothing else moves relative to anything else.
+
+    A sweep split into piece tests (each builds a few zones on
+    ``shared_results``) and a collector that reads them all only spreads if the
+    pieces run early on many workers. In collection order a file's pieces sit
+    in one worker's batch, and worksteal hands the batch's TAIL (the collector)
+    to the first idle worker: the collector then builds most of the sweep
+    serially while the pieces wait their turn (step 141). Each head goes in at
+    the first module boundary at or after its batch's start, so no module is
+    split and no module or class fixture is set up twice. Runs after ``-m`` and
+    ``-k`` deselect, on every worker the same; a no-op without xdist."""
+    workers = int(getattr(config, "workerinput", {}).get("workercount", 0))
+    spread = [it for it in items if it.get_closest_marker("spread")]
+    if workers < 2 or not spread:
+        return
+    rest = [it for it in items if not it.get_closest_marker("spread")]
+    heads = [spread[i::workers] for i in range(workers)]
+    starts, at = [], 0
+    for size in _worker_blocks(len(items), workers):
+        starts.append(at)
+        at += size
+    out, block = [], 0
+    for k, it in enumerate(rest):
+        boundary = k == 0 or it.module is not rest[k - 1].module
+        while boundary and block < workers and len(out) >= starts[block]:
+            out += heads[block]
+            block += 1
+        out.append(it)
+    for h in heads[block:]:
+        out += h
+    items[:] = out
