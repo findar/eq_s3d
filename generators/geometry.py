@@ -125,18 +125,30 @@ def corridor_body_h(height: float) -> float:
 # open well, so every Switchback here has its dividing wall.
 #: A turning stair's dividing wall, in H (stock's p50, 5 u, over a human's).
 DIVIDER_H = 5.0 / DEFAULT_RACE_HEIGHT
-#: The narrowest lane a dividing wall keeps, in H (stock's lane width): a leg
-#: too short for two such lanes and the wall folds its lanes with no wall.
+#: The narrowest lane a dividing wall keeps, in H (stock's lane width, p50): a
+#: leg too short for two such lanes and the wall folds its lanes with no wall.
 LANE_H = 12.2 / DEFAULT_RACE_HEIGHT
+#: The narrowest lane a Switchback folds at all, in H (stock's narrowest, 10 u):
+#: a leg too short for two is cramped. Lanes between the two are ``narrow``.
+LANE_MIN_H = 10.0 / DEFAULT_RACE_HEIGHT
 
 
 def least_lane(hw: float, height: Optional[float]) -> float:
-    """The narrowest lane a Switchback folds (step 140): stock's (``LANE_H``),
-    or the corridor's own width where that is narrower; ``MIN_LANE`` at least,
-    and with no ``height``."""
+    """The narrowest lane a Switchback folds (step 140): stock's narrowest
+    (``LANE_MIN_H``), or the corridor's own width where that is narrower;
+    ``MIN_LANE`` at least, and with no ``height``."""
     if not height:
         return MIN_LANE
-    return max(MIN_LANE, min(2 * hw, LANE_H * corridor_body_h(height)))
+    return max(MIN_LANE, min(2 * hw, LANE_MIN_H * corridor_body_h(height)))
+
+
+def wide_lane(hw: float, height: Optional[float]) -> float:
+    """The lane a Switchback is laid at where its leg holds it (step 140):
+    stock's p50 (``LANE_H``), or the corridor's width where that is narrower.
+    A leg holding only lanes between ``least_lane`` and this is ``narrow``."""
+    if not height:
+        return MIN_LANE
+    return max(least_lane(hw, height), min(2 * hw, LANE_H * corridor_body_h(height)))
 
 
 def stair_walls(hw: float, length: float, height: Optional[float]) -> Tuple[float, float]:
@@ -390,6 +402,8 @@ class StairLayout:
     # A Switchback's or tower's dividing wall (step 140, ``DIVIDER_H``): its
     # thickness between lane 1 and lane 2, along the leg (``lane_edges``).
     divider: float = 0.0
+    # Lanes under ``wide_lane`` (step 140): the leg folds no wider two.
+    narrow: bool = False
 
 
 def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
@@ -527,11 +541,15 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         return StairLayout(lane=2 * hw, path=(ends[0], ends[1]),
                            profile=tuple(prof), **base)
     lane, wall = stair_walls(hw, length, height if divider else None)
+    # Step 140: lanes under stock's p50 but no narrower than its narrowest fold,
+    # with no wall (``narrow``): the layout takes such a stair only where no
+    # route holds wider lanes (``_shape``), rather than drop it.
+    narrow = lane < wide_lane(hw, height) - 1e-9
     if lane < least_lane(hw, height) - 1e-9:
-        # No room for two lanes (step 140: as wide as stock's, or the
-        # corridor where it is narrower): the hand-count stair stretched over
-        # the leg, whatever its flights would have been (no landing fits
-        # either). The layout keeps no such stair (``_make_shape``).
+        # No room for two lanes as wide as stock's narrowest: the hand-count
+        # stair stretched over the leg, whatever its flights would have been
+        # (no landing fits either). The layout keeps no such stair
+        # (``_make_shape``).
         base["plan"] = stair_plan(z1 - z0, length)
         return StairLayout(lane=lane, path=(ends[0], ends[1]), cramped=True,
                            profile=((0.0, z0), (length, z1)), **base)
@@ -548,14 +566,6 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     stagger = 0.0
     if bool(height) and not tower and tower_clears(plan, height, stagger=True):
         tower, stagger = True, (f // 2 - 1) * plan.tread      # a short tower
-    if tower:
-        out, near = 1, max(lane, plan.landing)
-        far = near
-        depth = near + plan.flight_run + stagger + far
-    else:
-        out, near = (f + 1) // 2, 0.0
-        far = lane if f == 2 else max(lane, plan.landing)
-        depth = max(_lane_runs(plan, out)) + far
     # The route's other legs (bend squares included) and the rooms: the
     # stairwell keeps off them where it can.
     legs = []
@@ -566,16 +576,43 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         legs.append((min(ax, bx) - hw, min(ay, by) - hw,
                      max(ax, bx) + hw, max(ay, by) + hw))
     others = list(avoid) + legs
-    best = None
-    span = 2 * lane + wall
-    for placement in ("start", "end"):
-        a1 = us if placement == "start" else ue - d * span
-        for side in (1, -1):
-            ve = c + side * hw
-            rect = _uv_rect(along_x, a1, a1 + d * span, ve, ve + side * depth)
-            cost = sum(_overlap_area(rect, o) for o in others)
-            if best is None or cost < best[0] - 1e-9:
-                best = (cost, placement, side, a1, rect)
+
+    def place(lane, wall):
+        """(out, near, far, depth, best) of the stairwell for lanes ``lane`` wide
+        split by a ``wall``: ``best`` the (overlap, placement, side, a1, rect)
+        overlapping ``others`` least."""
+        if tower:
+            out, near = 1, max(lane, plan.landing)
+            far = near
+            depth = near + plan.flight_run + stagger + far
+        else:
+            out, near = (f + 1) // 2, 0.0
+            far = lane if f == 2 else max(lane, plan.landing)
+            depth = max(_lane_runs(plan, out)) + far
+        best = None
+        span = 2 * lane + wall
+        for placement in ("start", "end"):
+            a1 = us if placement == "start" else ue - d * span
+            for side in (1, -1):
+                ve = c + side * hw
+                rect = _uv_rect(along_x, a1, a1 + d * span, ve, ve + side * depth)
+                cost = sum(_overlap_area(rect, o) for o in others)
+                if best is None or cost < best[0] - 1e-9:
+                    best = (cost, placement, side, a1, rect)
+        return out, near, far, depth, best
+
+    out, near, far, depth, best = place(lane, wall)
+    if wall > 0 and best[0] > 1e-9:
+        # Step 140: where the dividing wall's longer stairwell overlaps a room or
+        # the route's other legs, a stairwell of lanes side by side with no wall
+        # (the user's "go without") is laid where it overlaps less, lanes no
+        # narrower than stock's still.
+        bare = min(2 * hw, length / 2)
+        if bare >= wide_lane(hw, height) - 1e-9:
+            alt = place(bare, 0.0)
+            if alt[4][0] < best[0] - 1e-9:
+                lane, wall = bare, 0.0
+                out, near, far, depth, best = alt
     spiral = None
     if height and plan.flights >= 2 and (best[0] > 1e-9 or spiral_pick(waypoints)):
         spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
@@ -603,7 +640,8 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     _, placement, side, a1, rect = best
     lay = StairLayout(lane=lane, side=side, placement=placement,
                       stairwell=rect, out=out, far=far, tower=tower,
-                      near=near, stagger=stagger, divider=wall, **base)
+                      near=near, stagger=stagger, divider=wall, narrow=narrow,
+                      **base)
     path, profile = _fold_walk(lay, hw)
     return replace(lay, path=path, profile=profile)
 

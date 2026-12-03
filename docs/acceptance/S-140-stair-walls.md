@@ -13,8 +13,8 @@ Waiting on your look ([task 4](../pillars/P-2-traversable/slices/S-140-stair-wal
 A stair that turns back has two lanes side by side: you climb up one and come back up the other. They used to touch,
 with only a paper-thin wall between them, and on a short corridor a lane could be as narrow as one person. Now a thick
 wall stands between the two lanes, about as thick as the ones in the old dungeons (a human's arm span), and a lane is
-never narrower than the old dungeons' stairs. Where a corridor is too short for the thick wall and two wide lanes, the
-lanes stay side by side with no thick wall, as the old dungeons sometimes do. The stair you looked at in step 117 had
+never narrower than the old dungeons' narrowest stair. Where a corridor is too short for the thick wall and two wide
+lanes, the lanes stay side by side with no thick wall, as the old dungeons sometimes do. The stair you looked at in step 117 had
 lanes half as wide as its corridor; it now gets full-width lanes.
 
 ## How to test
@@ -66,8 +66,8 @@ dungeons build them. The stair from room_8 up to room_9 in the same zone has the
 <details>
 <summary>Reference</summary>
 
-Code: `generators/geometry.py` (`DIVIDER_H`, `LANE_H`, `least_lane`, `stair_walls`, `lane_edges`,
-`StairLayout.divider`; the dividing wall in `_add_planned_stair`, its end capped at each landing across both lanes).
+Code: `generators/geometry.py` (`DIVIDER_H`, `LANE_H`, `LANE_MIN_H`, `least_lane`, `wide_lane`, `stair_walls`,
+`lane_edges`, `StairLayout.divider`, `StairLayout.narrow`; the dividing wall in `_add_planned_stair`, its end capped at each landing across both lanes).
 
 Builds (each validated in one attempt at the link's seed, through the page's own generate route):
 
@@ -86,15 +86,15 @@ The stair sweep (dungeon, temple and fortress, seeds 1-40, moderate and dramatic
 | | Before | After |
 |---|---|---|
 | Builds through the gate | 240 / 240 | 240 / 240 |
-| Stairs | 534 (479 towers, 40 spirals, 15 water columns) | 519 (450 towers, 56 spirals, 12 water columns, 1 straight) |
-| Lane width (min / median / max) | 6.0 / 18 / 18 u | 12.2 / 18 / 18 u |
-| Lanes under stock's 12.2 u | 91 | 0 |
-| Dividing wall | none | 5 u in 417 of 450 towers; none in 33 |
-| Stairwell along the leg | 12 / 36 / 36 u | 24.5 / 41 / 41 u |
+| Stairs | 534 (479 towers, 40 spirals, 15 water columns) | 526 (469 towers, 44 spirals, 12 water columns, 1 straight) |
+| Lane width (min / median / max) | 6.0 / 18 / 18 u | 10.3 / 18 / 18 u |
+| Lanes under stock's 12.2 u | 91 (54 under 10 u) | 32 (none under 10 u), where no route held wider |
+| Dividing wall | none | 5 u in 384 of 469 towers; none in 85 |
+| Stairwell along the leg | 12 / 36 / 36 u | 20.6 / 41 / 41 u |
 
-20 stairs no longer laid in 16 builds, 16 of them with lanes of 6-12.1 u (too narrow now), 4 (one layout in four
-builds) whose stairwell, 5 u longer, no longer fits; 5 laid in their place; 12 loops fewer over the sweep. Every room
-is still reached in every build.
+8 stairs fewer over the sweep: a leg too short for two 10 u lanes no longer folds. Every room is still reached in
+every build. (The first cut, before the batch fix, kept every lane at 12.2 u at least: 519 stairs, 20 no longer laid,
+12 loops fewer, and the big races fell under their loop band.)
 
 Tests: `tests/test_stair_geometry.py` (`test_tower_has_headroom_over_every_floor` reads the wall).
 
