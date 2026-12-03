@@ -17,8 +17,8 @@ What a room's context holds, all in world units, Z up:
   and drop, so only the mesh says where a wall's foot and head are. Each is a point, the
   face's normal (level, pointing off the wall into the room), and the wall's bottom and top
   there. A wall over a doorway (a lintel) has its bottom at the door's top;
-- doors: side, span, top, Throats (the strips of floor from the door to the Core) and clear
-  zone (the door's own strip going in);
+- doors: side, span, top, Throats (the strips of floor from the door to the Core), clear
+  zone (the door's own strip going in) and the graph depth of the room it leads to;
 - the Spine (step 9), Features with their footprints, POIs;
 - what the room is: type, kind, wall style, race, theme, zone type, Scales, the zone seed.
 
@@ -97,15 +97,23 @@ class Door:
     top: float                          # the opening's top (a lintel above it)
     throats: List[Rect] = field(default_factory=list)
     clear: Optional[Rect] = None        # the door's own strip going in
+    #: The graph depth (hops from the entrance, ``RoomSpec.graph_depth``) of the room this door
+    #: leads to, the shallowest of its corridors'; -1 for the way in from outside (an outdoor
+    #: dungeon's Tunnel). None where it isn't known: a corridor's doors (S-151). Written to JSON
+    #: only when known.
+    depth: Optional[int] = None
 
     def to_dict(self) -> dict:
-        return {"side": self.side, "c0": _r(self.c0), "c1": _r(self.c1), "top": _r(self.top),
-                "throats": [_rr(t) for t in self.throats], "clear": _rr(self.clear) if self.clear else None}
+        out = {"side": self.side, "c0": _r(self.c0), "c1": _r(self.c1), "top": _r(self.top),
+               "throats": [_rr(t) for t in self.throats], "clear": _rr(self.clear) if self.clear else None}
+        if self.depth is not None:
+            out["depth"] = int(self.depth)
+        return out
 
     @classmethod
     def from_dict(cls, d: Mapping[str, Any]) -> "Door":
         return cls(d["side"], d["c0"], d["c1"], d["top"], [tuple(t) for t in d["throats"]],
-                   tuple(d["clear"]) if d.get("clear") else None)
+                   tuple(d["clear"]) if d.get("clear") else None, d.get("depth"))
 
 
 @dataclass(eq=False)
@@ -516,6 +524,22 @@ def _under_drop(w: WallFace, sills: Mapping[str, Sequence[Tuple[float, float, fl
     return False
 
 
+def _door_leads(room, spec, extra: Mapping[str, list]) -> List[Tuple[str, float, float, int]]:
+    """Each opening on ``room``'s walls with the graph depth of where it leads (S-151):
+    ``(side, c0, c1, depth)``, a corridor's other room's ``graph_depth``, or -1 for an outdoor
+    dungeon's Tunnel (``extra``), the way in from outside."""
+    from generators.geometry import _corridor_openings
+    rooms = {r.id: r for r in spec.rooms}
+    out = []
+    for cor, end, side, c0, c1, _top, _floor in _corridor_openings(room, spec):
+        other = rooms.get(cor.to_room if end == "from" else cor.from_room)
+        if other is not None:
+            out.append((side, c0, c1, int(other.graph_depth)))
+    for side, cuts in extra.items():
+        out.extend((side, c0, c1, -1) for c0, c1, _top in cuts)
+    return out
+
+
 def contexts(spec, mesh) -> List[RoomContext]:
     """Every room of a built dungeon, city or outdoor dungeon, then every corridor
     (``corridor_contexts``), from its spec and its built TER (``mesh``). Reads them; changes
@@ -567,14 +591,16 @@ def contexts(spec, mesh) -> List[RoomContext]:
 
         ctx_doors = []
         sills = door_sills(room, spec)
+        leads = _door_leads(room, spec, extra.get(room.id) or {})
         for side, c0, c1, top in merged:
             throats = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1))
                        for t in _door_throats(box, (side, c0, c1), core)]
             clear = grid.door_clear((side, c0, c1))
             if any(s0 < c1 and s1 > c0 for s0, s1, _sill in sills.get(side, ())):
                 clear = _landing_clear(clear, side, box, h)
+            depth = min((d for s, a, b, d in leads if s == side and a < c1 and b > c0), default=None)
             ctx_doors.append(Door(side, _r(c0), _r(c1), _r(top), [tuple(_rr(t)) for t in throats],
-                                  tuple(_rr(clear))))
+                                  tuple(_rr(clear)), depth))
         walls = _walls(m, room, level)
         if sills:
             walls = [w for w in walls if not _under_drop(w, sills, box)]

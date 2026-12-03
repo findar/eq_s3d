@@ -1888,10 +1888,11 @@ class _Placer:
 
     def _door_xy(self, near: Optional[Tuple[float, float]] = None) -> Tuple[float, float]:
         """Where the way in is: the middle of the doors' reached floor. ``near`` (a POI): the
-        middle of ONE door's, the door nearest it (the first in the context's order on a tie),
-        since the mean of doors on opposite walls is the room's middle and gives no side
-        (S-148). The context doesn't say which door the entrance side comes in by, so the
-        nearest is the way a player reaches the POI first."""
+        middle of ONE door's, since the mean of doors on opposite walls is the room's middle and
+        gives no side (S-148): the door a player enters the room by, the one whose room is
+        shallowest toward the entrance (``Door.depth``, S-151), the nearest the POI among those
+        (the first in the context's order on a tie). A door of unknown depth comes after every
+        known one, so a context with none known takes the nearest."""
         r = self.room
         if near is not None:
             best = None
@@ -1902,9 +1903,9 @@ class _Placer:
                 if not m.any():
                     continue
                 cx, cy = float(r.gx[m].mean()), float(r.gy[m].mean())
-                dist = math.hypot(cx - near[0], cy - near[1])
-                if best is None or dist < best[0]:
-                    best = (dist, cx, cy)
+                key = (math.inf if d.depth is None else d.depth, math.hypot(cx - near[0], cy - near[1]))
+                if best is None or key < best[0]:
+                    best = (key, cx, cy)
             if best is not None:
                 return best[1], best[2]
         s = np.argwhere(r.entry)
