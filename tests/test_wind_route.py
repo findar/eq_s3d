@@ -273,3 +273,20 @@ def test_strip_corners_fold():
     """A turn too sharp for the width folds the strip, as ``_add_winding_leg`` refuses it."""
     assert strip_corners([(0.0, 0.0), (20.0, 0.0), (40.0, 0.0)], 5.0) is not None
     assert strip_corners([(0.0, 0.0), (20.0, 0.0), (22.0, 2.0), (22.0, 20.0)], 8.0) is None
+
+
+def test_split_path_cuts_at_a_straight_vertex_a_sliver_off():
+    """Step 133: a seam drawn 0.003 u short of a run-out's end (race-less graph dramatic 24
+    seed 2010, corr_12) cut a 0.003 u sliver leg up to that vertex, an open seam to the gate.
+    A cut that near a vertex the line runs straight through is cut at the vertex; elsewhere,
+    and beside a bend, the cut is where it was asked."""
+    from generators.routing import split_path
+    line = [(0.0, 0.0), (0.0, -20.0), (0.0, -40.0), (-20.0, -60.0)]
+    zs = [0.0, 0.0, -1.0, -2.0]
+    a, za, b, zb = split_path(line, zs, (0.0, -19.997))
+    assert a == [(0.0, 0.0), (0.0, -20.0)] and b == [(0.0, -20.0), (0.0, -40.0), (-20.0, -60.0)]
+    assert za == [0.0, 0.0] and zb == [0.0, -1.0, -2.0]
+    a, _, b, _ = split_path(line, zs, (0.0, -10.0))
+    assert a[-1] == b[0] == (0.0, -10.0)
+    a, _, b, _ = split_path(line, zs, (0.0, -39.97))
+    assert a[-1] == b[0] == (0.0, -39.97)

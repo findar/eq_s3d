@@ -2428,15 +2428,57 @@ def _segment_hits_rect(p: np.ndarray, q: np.ndarray, r: Rect) -> bool:
     return True
 
 
-def _room_mesh_faces(surf: WalkSurface, room: RoomSpec) -> np.ndarray:
-    """The faces wholly inside the room's Box."""
+class _FaceBoxes:
+    """Every solid face's box, worked out once for a gate run's outline checks: (lo, hi),
+    each (S, 3), and the faces they belong to (step 138)."""
+
+    def __init__(self, surf: WalkSurface):
+        self.faces = np.nonzero(_solid(surf))[0]
+        tri = surf.verts[surf.faces[self.faces]]
+        self.lo, self.hi = tri.min(axis=1), tri.max(axis=1)
+
+
+def _room_mesh_faces(surf: WalkSurface, room: RoomSpec, boxes: Optional[_FaceBoxes] = None) -> np.ndarray:
+    """The faces wholly inside the room's Box. ``boxes``: the run's face boxes, when it has
+    them (every corner inside is the box inside: the same faces)."""
     (x0, y0, z0), (x1, y1, z1) = room.bounds
     tol = OUTLINE_TOL
-    tri = surf.verts[surf.faces]
-    inside = ((tri[:, :, 0] >= x0 - tol) & (tri[:, :, 0] <= x1 + tol)
-              & (tri[:, :, 1] >= y0 - tol) & (tri[:, :, 1] <= y1 + tol)
-              & (tri[:, :, 2] >= z0 - tol) & (tri[:, :, 2] <= z1 + tol))
-    return np.nonzero(inside.all(axis=1) & _solid(surf))[0]
+    boxes = boxes if boxes is not None else _FaceBoxes(surf)
+    lo, hi = boxes.lo, boxes.hi
+    inside = ((lo[:, 0] >= x0 - tol) & (hi[:, 0] <= x1 + tol)
+              & (lo[:, 1] >= y0 - tol) & (hi[:, 1] <= y1 + tol)
+              & (lo[:, 2] >= z0 - tol) & (hi[:, 2] <= z1 + tol))
+    return boxes.faces[inside]
+
+
+def _wall_ends(walls: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Each wall face's farthest pair of corners in plan: (a, b), each (W, 2), from
+    ``walls`` (W, 3, 3). The first farthest pair in the 3 by 3 distance table, as
+    ``np.linalg.norm`` and ``argmax`` find it one face at a time."""
+    pts = walls[:, :, :2]
+    d = np.linalg.norm(pts[:, :, None] - pts[:, None], axis=3).reshape(len(pts), 9)
+    k = d.argmax(axis=1)
+    rows = np.arange(len(pts))
+    return pts[rows, k // 3], pts[rows, k % 3]
+
+
+def _segments_hit_rect(p: np.ndarray, q: np.ndarray, r: Rect) -> np.ndarray:
+    """``_segment_hits_rect`` for many segments: (N,) bool for ``p``, ``q`` (N, 2), each
+    row the scalar test's arithmetic."""
+    n = len(p)
+    t0, t1 = np.zeros(n), np.ones(n)
+    ok = np.ones(n, bool)
+    d = q - p
+    with np.errstate(divide="ignore", invalid="ignore"):
+        for axis, lo, hi in ((0, r[0], r[2]), (1, r[1], r[3])):
+            pa, da = p[:, axis], d[:, axis]
+            flat = np.abs(da) < 1e-12
+            ok &= ~(flat & ((pa <= lo) | (pa >= hi)))
+            a, b = (lo - pa) / da, (hi - pa) / da
+            t0 = np.where(flat, t0, np.maximum(t0, np.minimum(a, b)))
+            t1 = np.where(flat, t1, np.minimum(t1, np.maximum(a, b)))
+            ok &= flat | (t0 < t1)
+    return ok
 
 
 def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slots):
@@ -2472,7 +2514,12 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
     lt = ((ka[:, 0] < kb[:, 0]) | ((ka[:, 0] == kb[:, 0]) & (
         (ka[:, 1] < kb[:, 1]) | ((ka[:, 1] == kb[:, 1]) & (ka[:, 2] < kb[:, 2])))))
     key = np.where(lt[:, None], np.hstack([ka, kb]), np.hstack([kb, ka]))
-    _, first, count = np.unique(key, axis=0, return_index=True, return_counts=True)
+    # ``np.unique(key, axis=0, return_index=True, return_counts=True)``'s first and count,
+    # by a stable sort on the columns (the same key order, each key's first edge).
+    order = np.lexsort(key.T[::-1])
+    sk = key[order]
+    starts = np.flatnonzero(np.r_[True, (sk[1:] != sk[:-1]).any(axis=1)])
+    first, count = order[starts], np.diff(np.r_[starts, len(sk)])
     for e in first[count == 1].tolist():
         if not allowed(a_raw[e], b_raw[e]):
             mid = (a_raw[e] + b_raw[e]) / 2
@@ -2481,9 +2528,10 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
 
 
 def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
-                  agent: AgentModel, *, floors: Optional[_RoomFloors] = None) -> OutlineResult:
-    """Judge one shaped room from the mesh (see ``OutlineResult``). ``floors`` is the
-    gate run's room floors when it has them."""
+                  agent: AgentModel, *, floors: Optional[_RoomFloors] = None,
+                  boxes: Optional[_FaceBoxes] = None) -> OutlineResult:
+    """Judge one shaped room from the mesh (see ``OutlineResult``). ``floors`` and
+    ``boxes`` are the gate run's room floors and face boxes when it has them."""
     outline = room.outline
     (x0, y0, z0), (x1, y1, z1) = room.bounds
     planes = {"S": y0, "N": y1, "W": x0, "E": x1}
@@ -2517,21 +2565,20 @@ def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
         return fail(f"throat {tuple(round(v, 1) for v in waiting[0])} does not reach the core")
 
     # A wall across a Throat stands in it at body height. Any near-vertical face counts.
-    faces = _room_mesh_faces(surf, room)
+    faces = _room_mesh_faces(surf, room, boxes)
     body = z0 + agent.player_height / 2
     tri = surf.verts[surf.faces[faces]]
     nz = np.abs(surf.normals[faces, 2])
     tall = (nz < 0.7) & (tri[:, :, 2].min(axis=1) <= body) & (tri[:, :, 2].max(axis=1) >= body)
     # A room holding solids may have one in a Throat with a way round it; check_features
     # judges that, door to door.
-    for t in () if room.features else outline.throats:
+    throats = () if room.features else outline.throats
+    if throats:
+        wa, wb = _wall_ends(tri[tall])
+    for t in throats:
         shrunk = (t[0] + THROAT_CLEAR, t[1] + THROAT_CLEAR, t[2] - THROAT_CLEAR, t[3] - THROAT_CLEAR)
-        for w in tri[tall]:
-            pts = w[:, :2]
-            d = np.linalg.norm(pts[:, None] - pts[None], axis=2)
-            i, j = np.unravel_index(d.argmax(), d.shape)
-            if _segment_hits_rect(pts[i], pts[j], shrunk):
-                return fail(f"wall across throat {tuple(round(v, 1) for v in t)}")
+        if _segments_hit_rect(wa, wb, shrunk).any():
+            return fail(f"wall across throat {tuple(round(v, 1) for v in t)}")
 
     # The floor joins the Core to every Throat, on the room's own floor faces.
     own = floors(room) if floors is not None else _faces_in_room(surf, room, spec.rooms)
@@ -2574,50 +2621,87 @@ TRANSITION_MARGIN = 3.0     # the gate walks this far past a Transition each way
 WALLED_OFF = 64.0     # a pocket of free floor this big, with no door, is walled off (u^2)
 
 
-def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel):
+def _room_grid(room: RoomSpec):
+    """The room's plan grid: (x positions, y positions)."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    return np.arange(x0 + CLEAR_CELL / 2, x1, CLEAR_CELL), np.arange(y0 + CLEAR_CELL / 2, y1, CLEAR_CELL)
+
+
+def _in_room(room: RoomSpec, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+    """(len(xs), len(ys)) bool: which points of the grid ``xs`` by ``ys`` lie on the room's
+    floor (all of them for a room without an outline)."""
+    if room.outline is None:
+        return np.ones((len(xs), len(ys)), bool)
+    return (room.outline.contains(np.c_[np.repeat(xs, len(ys)), np.tile(ys, len(xs))])
+            .reshape(len(xs), len(ys)))
+
+
+def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel, *,
+                boxes: Optional[_FaceBoxes] = None, inside: Optional[np.ndarray] = None):
     """The room's plan grid: (x positions, y positions, free mask, over mask, corner mask).
     ``corner[i, j]`` is the same clear test at the corner shared by cells (i, j) and
-    (i + 1, j + 1): a body steps diagonally between two free cells only through it."""
+    (i + 1, j + 1): a body steps diagonally between two free cells only through it.
+    ``boxes``: the run's face boxes; ``inside``: ``_in_room`` on the grid, when the caller
+    has them."""
     (x0, y0, z0), (x1, y1, _z1) = room.bounds
-    xs = np.arange(x0 + CLEAR_CELL / 2, x1, CLEAR_CELL)
-    ys = np.arange(y0 + CLEAR_CELL / 2, y1, CLEAR_CELL)
-    faces = _room_mesh_faces(surf, room)
+    xs, ys = _room_grid(room)
+    faces = _room_mesh_faces(surf, room, boxes)
     tri = surf.verts[surf.faces[faces]]
     nz = np.abs(surf.normals[faces, 2])
     body = z0 + agent.player_height / 2
     tall = (nz < 0.7) & (tri[:, :, 2].min(axis=1) <= body) & (tri[:, :, 2].max(axis=1) >= body)
-    free, over = _clear_at(surf, room, faces, tri, nz, tall, xs, ys)
-    corner, _ = _clear_at(surf, room, faces, tri, nz, tall, xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2)
+    ends = _wall_ends(tri[tall])
+    free, over = _clear_at(surf, room, faces, tri, nz, tall, xs, ys, ends=ends,
+                           inside=None if inside is None else inside.copy())
+    corner, _ = _clear_at(surf, room, faces, tri, nz, tall, xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2,
+                          ends=ends)
     return xs, ys, free, over, corner
 
 
-def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys):
+def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *, ends=None, inside=None):
     """(free, over) at the points of the grid ``xs`` by ``ys``: free where a body's middle
     stands inside the outline, a body's radius from every wall and outside every solid;
-    over where a raised top (a dais) covers it."""
+    over where a raised top (a dais) covers it. ``ends``: ``_wall_ends(tri[tall])``, and
+    ``inside``: ``_in_room`` on this grid (taken over as ``free``), when the caller has them."""
     (_, _, z0), (_, _, z1) = room.bounds
     gx, gy = np.meshgrid(xs, ys, indexing="ij")
-    free = (room.outline.contains(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
-            if room.outline is not None else np.ones(gx.shape, bool))
+    free = inside if inside is not None else _in_room(room, xs, ys)
     def window(lo_x: float, lo_y: float, hi_x: float, hi_y: float):
         """The grid's index slices covering x in [lo_x, hi_x], y in [lo_y, hi_y]."""
         i0, i1 = np.searchsorted(xs, lo_x, side="left"), np.searchsorted(xs, hi_x, side="right")
         j0, j1 = np.searchsorted(ys, lo_y, side="left"), np.searchsorted(ys, hi_y, side="right")
         return slice(int(i0), int(i1)), slice(int(j0), int(j1))
 
-    for w in tri[tall]:
-        pts = w[:, :2]
-        d = np.linalg.norm(pts[:, None] - pts[None], axis=2)
-        i, j = np.unravel_index(d.argmax(), d.shape)
-        a, b = pts[i], pts[j]
-        ab = b - a
-        # Only cells within a body's radius of the wall's box can be within it of the
-        # wall; the rest keep what they had (each cell's test is the whole grid's).
-        r = BODY_RADIUS + 1.0
-        wx, wy = window(min(a[0], b[0]) - r, min(a[1], b[1]) - r, max(a[0], b[0]) + r, max(a[1], b[1]) + r)
-        sx, sy = gx[wx, wy], gy[wx, wy]
-        t = np.clip(((sx - a[0]) * ab[0] + (sy - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9), 0.0, 1.0)
-        free[wx, wy] &= np.hypot(sx - (a[0] + t * ab[0]), sy - (a[1] + t * ab[1])) >= BODY_RADIUS
+    # Only cells within a body's radius of the wall's box can be within it of the wall;
+    # the rest keep what they had (each cell's test is the whole grid's). The windows are
+    # found for every wall at once, and a wall whose window holds no cell is passed by.
+    wa, wb = ends if ends is not None else _wall_ends(tri[tall])
+    r = BODY_RADIUS + 1.0
+    lo, hi = np.minimum(wa, wb) - r, np.maximum(wa, wb) + r
+    i0, i1 = np.searchsorted(xs, lo[:, 0], side="left"), np.searchsorted(xs, hi[:, 0], side="right")
+    j0, j1 = np.searchsorted(ys, lo[:, 1], side="left"), np.searchsorted(ys, hi[:, 1], side="right")
+    # Every (wall, cell in its window) pair is judged at once, with the one-wall-at-a-time
+    # arithmetic term for term (each wall's squared length still its own ``ab @ ab``).
+    ni, nj = np.maximum(i1 - i0, 0), np.maximum(j1 - j0, 0)
+    per = ni * nj
+    ab_w = wb - wa
+    den = np.array([max(float(v @ v), 1e-9) for v in ab_w])
+    ends_at = np.cumsum(per)
+    w0 = 0
+    while w0 < len(per):     # walls in runs of about a million pairs, to bound memory
+        w1 = max(w0 + 1, int(np.searchsorted(ends_at, ends_at[w0] - per[w0] + 1_000_000, side="right")))
+        run = per[w0:w1]
+        k = np.repeat(np.arange(w0, w1), run)
+        o = np.arange(len(k)) - np.repeat(np.cumsum(run) - run, run)
+        w0 = w1
+        if not len(k):
+            continue
+        ci, cj = i0[k] + o // nj[k], j0[k] + o % nj[k]
+        a, ab = wa[k], ab_w[k]
+        sx, sy = xs[ci], ys[cj]
+        t = np.clip(((sx - a[:, 0]) * ab[:, 0] + (sy - a[:, 1]) * ab[:, 1]) / den[k], 0.0, 1.0)
+        near = np.hypot(sx - (a[:, 0] + t * ab[:, 0]), sy - (a[:, 1] + t * ab[:, 1])) < BODY_RADIUS
+        free[ci[near], cj[near]] = False
     # The floor runs on under a solid, so inside one looks free. A solid shows by a cap: a
     # raised top inside the room, or an underside wound down at the floor's height.
     zs = tri[:, :, 2]
@@ -2697,8 +2781,10 @@ def _in_plan(P: np.ndarray, plan) -> np.ndarray:
     return inside
 
 
-def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: AgentModel) -> OutlineResult:
-    """Judge a room holding Features or POIs from the mesh. ``reason`` is "" when it passes, or:
+def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: AgentModel, *,
+                   boxes: Optional[_FaceBoxes] = None) -> OutlineResult:
+    """Judge a room holding Features or POIs from the mesh (``boxes``: the run's face boxes,
+    when it has them). ``reason`` is "" when it passes, or:
 
       * ``"door <side> <c0>..<c1> is blocked"``: no free floor at a door
       * ``"doors <a> and <b> are cut off from each other"``
@@ -2711,7 +2797,9 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
 
     extra = list(room.outline.extra_doors) if room.outline is not None else []
     doors = _door_strips(room, spec) + extra
-    xs, ys, free, over, corner = _free_cells(surf, room, agent)
+    xs, ys = _room_grid(room)
+    room_cells = _in_room(room, xs, ys)
+    xs, ys, free, over, corner = _free_cells(surf, room, agent, boxes=boxes, inside=room_cells)
     labels = _label_free(free, corner)
     door_labels = {}
     for door in doors:
@@ -2729,9 +2817,6 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
         joined = door_labels[names[0]]
         # Inside a solid is a free pocket too, since the floor runs on under it. A pocket
         # counts as walled-off floor only if it reaches the room's own edge.
-        room_cells = (room.outline.contains(np.c_[np.repeat(xs, len(ys)), np.tile(ys, len(xs))])
-                      .reshape(len(xs), len(ys)) if room.outline is not None
-                      else np.ones((len(xs), len(ys)), bool))
         outside = np.pad(~room_cells, 1, constant_values=True)
         near = binary_dilation(outside, iterations=int(BODY_RADIUS / CLEAR_CELL) + 1)[1:-1, 1:-1]
         # Floor behind a dais isn't walled off: you can walk over the dais to it.
@@ -2906,9 +2991,11 @@ def outline_checks(surf: WalkSurface, spec: ZoneSpec, agent: AgentModel, *,
     """Every shaped room's verdict, every room holding Features or POIs, and every corridor
     with a Transition; none for a build of plain empty Boxes."""
     floors = floors or _RoomFloors(surf, spec.rooms)
-    out = [check_outline(surf, r, spec, agent, floors=floors)
+    boxes = (_FaceBoxes(surf) if any(r.outline is not None or r.features or r.pois for r in spec.rooms)
+             else None)
+    out = [check_outline(surf, r, spec, agent, floors=floors, boxes=boxes)
            for r in spec.rooms if r.outline is not None]
-    out += [check_features(surf, r, spec, agent) for r in spec.rooms if r.features or r.pois]
+    out += [check_features(surf, r, spec, agent, boxes=boxes) for r in spec.rooms if r.features or r.pois]
     out += [check_transition(surf, c, spec, agent) for c in spec.corridors if c.transition is not None]
     return out
 
@@ -3688,11 +3775,9 @@ def corridor_conflicts(surf: WalkSurface, spec: ZoneSpec,
 #   * a tread is the run between two risers; the oracle's is the built carry
 #     leg's length / ``steps`` (the builder pulls a leg back by half a width at
 #     a bend; ``_built_leg`` mirrors it).
-#   * headroom is the lowest ceiling over the floor; a planned stair's is the
-#     corridor height over every tread, walked up or down (step 131); a
-#     hand-count stair's ceiling follows the treads, so it is the corridor
-#     height, less one riser when the stair descends along the axis it is
-#     built on.
+#   * headroom is the lowest ceiling over the floor; a stair's is the
+#     corridor height over every tread, walked up or down (a planned stair
+#     since step 131, a hand-count one since step 137).
 #   * a landing is where the flight meets flat floor: a room's doorway or a
 #     bend. A break there that isn't the stair's own riser is a gap.
 #
@@ -3940,11 +4025,12 @@ def _stair_failures_spec(corr: CorridorSpec, agent: AgentModel,
             continue
         jump = off
         touches = (fl.carry == 0) if end == "from" else (fl.carry == fl.n_legs - 1)
-        # The builder's last riser stands at the flight's high-coordinate end.
+        # The builder's end riser stands at the flight's upper end, walked up
+        # or down (step 137): the tread there is a riser under that doorway.
         riser_here = (lay is None and touches
-                      and (fl.up_coord if end == "to" else not fl.up_coord))
+                      and (end == "to") == (corr.to_z > corr.from_z))
         if riser_here:
-            jump = off + (fl.b_z - fl.a_z) / corr.steps
+            jump = off + dz / corr.steps
         if abs(jump) > agent.max_step_up:
             out.append(("gap at landing",
                         f"{abs(jump):.1f}u step onto {room.id}'s floor exceeds "
@@ -3959,10 +4045,9 @@ def _stair_failures_spec(corr: CorridorSpec, agent: AgentModel,
         if tread < agent.min_tread:
             out.append(("tread too short",
                         f"tread {tread:.2f}u under {agent.min_tread:.1f}u"))
-    # A planned stair has the corridor's full height over every tread, walked
-    # up or down (step 131); a hand-count stair walked down a riser less.
-    descends = lay is None and fl.b_z < fl.a_z
-    headroom = corr.height - (r if descends else 0.0)
+    # A stair has the corridor's full height over every tread, walked up or
+    # down: a planned one since step 131, a hand-count one since step 137.
+    headroom = corr.height
     if headroom < agent.player_height:
         out.append(("no headroom",
                     f"{headroom:.1f}u over a tread under player height "
@@ -4155,8 +4240,9 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     * the **headroom**: the lowest ceiling-wound face over the floor, along the
       corridor (not inside the rooms); under ``agent.player_height`` is "no
       headroom", and so is one under the corridor's height (less
-      ``HEAD_TOL``) over a planned stair's flights and the landings between
-      them, walked up or down (step 131).
+      ``HEAD_TOL``) over a stair's flights and the landings between them,
+      walked up or down (a planned stair since step 131, a hand-count one
+      since step 137).
 
     Winding is the floor/ceiling test: the box backend winds floors up and
     ceilings down (the walk surface's standable faces are the floors).
@@ -4417,11 +4503,15 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
         if room[k] < min_head:
             min_head = float(room[k])
             head_at = float(hs[k])
-        # A planned stair's flights and the landings between them: the corridor's
-        # full height (step 131). The level ways in and out keep the player's
-        # (a doorway's frame carries its lintel under the corridor's ceiling).
-        on = (hs >= f0 - 1e-3) & (hs <= f1 + 1e-3)
-        if lay is not None and on.any():
+        # A stair's flights and the landings between them: the corridor's full
+        # height (a planned stair since step 131, a hand-count one since step
+        # 137). The level ways in and out keep the player's (a doorway's frame
+        # carries its lintel under the corridor's ceiling). A hand-count
+        # stair's end risers stand at its leg's ends, where a room's floor or
+        # a bend's begins: only its treads are asked, not the floor past them.
+        e = 1e-3 if lay is not None else -1e-3
+        on = (hs >= f0 - e) & (hs <= f1 + e)
+        if stair and on.any():
             j = int(np.flatnonzero(on)[np.argmin(room[on])])
             flight_head, flight_at = float(room[j]), float(hs[j])
 
@@ -4499,8 +4589,8 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
                          f"along, under player height "
                          f"{agent.player_height:.0f}u"))
     elif flight_head < cor.height - HEAD_TOL:
-        # A planned stair is built a corridor's height tall over every tread
-        # and landing, walked up or down (step 131, S-131-Req-2).
+        # A stair is built a corridor's height tall over every tread and
+        # landing, walked up or down (S-131-Req-2, S-137-Req-1).
         failures.append(("no headroom",
                          f"{flight_head:.1f}u over the stair at {flight_at:.1f}u "
                          f"along, under the corridor's height "
@@ -4527,10 +4617,9 @@ def classify_corridor(corr: CorridorSpec, agent: AgentModel,
     A Staircase (``steps > 0``) is judged as the builder will make it, the
     verdict ``check_connector`` reaches on the built mesh: "riser too tall"
     (riser over the step-up), "tread too short" (built flight / steps under
-    ``agent.min_tread``), "no headroom" (under the player's height: the
-    corridor's height, less a riser where a hand-count stair's ceiling
-    descends over a tread; a planned stair has its full height, walked either
-    way, step 131) and, given
+    ``agent.min_tread``), "no headroom" (the corridor's height, which every
+    stair has over each tread walked either way since step 137, under the
+    player's height) and, given
     ``rooms``, "gap at landing" (a doorway off its room's wall, or a floor step
     onto the room over the step-up). Each class is listed once, in
     ``STAIR_FAILURES`` order. Without ``rooms`` the route is planned from the

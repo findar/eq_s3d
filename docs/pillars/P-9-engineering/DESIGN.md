@@ -18,7 +18,9 @@ much past 25 s ([steps 81](slices/S-81-split-sweeps/tasks.md) and [88](slices/S-
 | Gate | `python -m pytest tests/ -q -m gate` | after geometry, layout or gate changes | ~770 s, 702 tests |
 
 `EQ_PATH` must point at the RoF2 install for decor and stock-survey tests. One heavy suite at a
-time per machine, enforced by `scripts/heavy.py run --` (see "Agents and trackers"). Byte checks compare `.eqg` bytes without the 4-byte footer.
+time per machine, enforced by `scripts/heavy.py run --` (see "Agents and trackers"). Byte checks compare `.eqg` bytes without the 4-byte footer. `EQ_S3D_BUILD_LOG=<folder>` logs every test build and
+`scripts/build_log_report.py` counts the repeats (2.6 % of worker time, [step 135](slices/S-135-shared-builds/tasks.md)); a new test
+reuses a shared build where one fits.
 
 ## Reproducibility
 
@@ -79,7 +81,8 @@ or after others in one process.
   ([step 113](slices/S-113-draw-speed/tasks.md)). Coverage's pair building and inside-solids test are vectorised, and the rough
   gate's seam test takes about half its old time ([step 122](slices/S-122-build-speed/tasks.md)). Corridor continuity reads its floors
   in batches, the rough gate about 14 s over five 30-room seeds ([step 127](slices/S-127-gate-speed/tasks.md)); local adjacency
-  reuses the walk surface's seam answers, about 9.5 s ([step 132](slices/S-132-adjacency-speed/tasks.md)).
+  reuses the walk surface's seam answers, about 9.5 s ([step 132](slices/S-132-adjacency-speed/tasks.md)); the outline checks
+  read face boxes once and test containment in batches ([step 138](slices/S-138-outline-speed/tasks.md)).
 - A parsed TER keeps its vertex and polygon blocks as numpy record arrays; its `vertices` and
   `polygons` build Python objects only when read, and array readers (`TerFile.column`, the walk
   gate's `build_walk_surface`) never build them ([step 52](slices/S-52-tidy/tasks.md)).

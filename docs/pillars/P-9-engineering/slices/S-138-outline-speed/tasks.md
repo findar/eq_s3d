@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Outline checks
+- [x] 1. Outline checks
   - Card: [cards/01-outline.md](cards/01-outline.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`outline_checks`, `check_features`, `check_outline` only), generators/outline.py (`contains` only), their tests
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
