@@ -201,11 +201,15 @@ def _make_zone(key: tuple) -> dict:
 
 @pytest.mark.gate
 @pytest.mark.slow
+@pytest.mark.spread
 @pytest.mark.parametrize("sites", ("none", "normal", "dense"))
 @pytest.mark.parametrize("first", range(SEEDS.start, SEEDS.stop, 5))
 def test_built_zones(shared_results, first, sites):
     """Five seeds of the built sweep at ``sites`` (a test each, so the drawn-Size builds spread
-    over the workers; the band and first-try tests below read them): each builds and gates."""
+    over the workers; the band and first-try tests below read them): each builds and gates.
+    ``spread`` deals them to the head of every worker's first batch (``conftest`` section 5):
+    left in this file's place they all sat in one worker's batch, and the band test, handed
+    early to an idle worker, built most of the sweep serially (step 141)."""
     zones = _zones(shared_results, sites, range(first, first + 5))
     assert all("gate" in z for z in zones)
 
