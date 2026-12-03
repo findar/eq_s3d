@@ -691,6 +691,17 @@ class TestElevation:
         cap = gen._edge_cap(rooms, 1, 2)
         assert abs(rooms[1].floor_z - rooms[2].floor_z) <= cap + 0.01
 
+        # The entrance's group takes its sink at the entrance (P-2-54); the
+        # rooms beyond still walk from the unbiased 0.
+        rooms = [RoomSpec(f"r{i}", 300.0 * i, 0, width=100, depth=100)
+                 for i in range(3)]
+        rooms[1].floor_z = -6.0
+        gen._stack = _Stack([0, 0, 0], 200.0, LEVEL_VARIATION)
+        rel = {(0, 1): "level"}
+        gen._assign_stacked_elevation(rooms, [(0, 1), (1, 2)], 0, rel,
+                                      elevation=True, themed=True)
+        assert [r.floor_z for r in rooms] == pytest.approx([-6.0, -6.0, 0.0])
+
     def test_elevation_off_keeps_flat(self):
         gen = LayoutGenerator(zone_type="dungeon", seed=7)
         spec = gen.generate("flat", room_count=8, elevation=False)

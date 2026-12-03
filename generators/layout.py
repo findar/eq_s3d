@@ -4672,8 +4672,9 @@ class LayoutGenerator:
             # bias (S-128, P-2-45): the group's strongest sink or raise. The
             # first partner reached carries it like any free room (within
             # the band, and the grade cap off a ramp); the rest, however
-            # reached, take its floor and walk. The entrance's partners keep
-            # the entrance's floor, the Z reference.
+            # reached, take its floor and walk. The entrance's group takes
+            # its bias at the entrance (S-134, P-2-54), which stays the Z
+            # reference wherever its floor sits: the walk starts from 0.
             bias = list(delta)
             own = list(delta)
             group = list(range(len(rooms)))
@@ -4697,6 +4698,7 @@ class LayoutGenerator:
             # The rng draws are unchanged.
             placed = {}
             if len(members[root(entrance)]) > 1:
+                delta[entrance] = bias[entrance]
                 placed[root(entrance)] = (delta[entrance], 0.0)
             tied = {k for (i, j), rel in (relations or {}).items()
                     if rel != "level" and not self._is_stair(i, j) for k in (i, j)}
