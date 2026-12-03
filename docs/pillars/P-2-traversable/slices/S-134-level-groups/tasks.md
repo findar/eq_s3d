@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Level groups
+- [x] 1. Level groups
   - Card: [cards/01-groups.md](cards/01-groups.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (`_assign_stacked_elevation` only), its tests

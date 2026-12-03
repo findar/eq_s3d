@@ -666,6 +666,42 @@ class TestElevation:
         assert [r.floor_z - 200.0 for r in rooms[1:]] == pytest.approx([0.0, -6.0, -6.0])
         assert relations_broken(rooms, rel) == 0
 
+    def test_stacked_level_group_enters_where_its_sink_fits(self):
+        """S-134-Req-1 (P-2-54): a ``level`` group first met over a ramp too
+        short for its sink is entered over a later member's stair instead, so
+        the group keeps the sink and the short ramp's room follows it."""
+        from generators.layout import LEVEL_VARIATION, _Stack, relations_broken
+        gen = LayoutGenerator(zone_type="dungeon", seed=7)
+        gen.elevation_chance = 0.0          # no random rises: the bias alone
+        rooms = [RoomSpec("r0", 0, 0, width=100, depth=100),
+                 RoomSpec("r1", 300, 0, width=100, depth=100),
+                 RoomSpec("r2", 410, 0, width=100, depth=100),   # 10 u from r1
+                 RoomSpec("r3", 410, 300, width=100, depth=100),
+                 RoomSpec("r4", 0, 300, width=100, depth=100)]
+        rooms[3].floor_z = -10.0            # the sunk partner, up r4's stair
+        gen._stack = _Stack([0, 1, 1, 1, 0], 200.0, LEVEL_VARIATION)
+        edges = [(0, 1), (0, 4), (1, 2), (2, 3), (4, 3)]
+        rel = {(0, 1): "above", (4, 3): "above", (2, 3): "level"}
+        assert gen._edge_cap(rooms, 1, 2) < 10.0
+        # BFS: 0 -> 1 and 4; 1 -> 2 over the short ramp meets the group first.
+        gen._assign_stacked_elevation(rooms, edges, 0, rel, elevation=True, themed=True)
+        assert rooms[2].floor_z - 200.0 == pytest.approx(-10.0)
+        assert rooms[3].floor_z - 200.0 == pytest.approx(-10.0)
+        assert relations_broken(rooms, rel) == 0
+        cap = gen._edge_cap(rooms, 1, 2)
+        assert abs(rooms[1].floor_z - rooms[2].floor_z) <= cap + 0.01
+
+        # The entrance's group takes its sink at the entrance (P-2-54); the
+        # rooms beyond still walk from the unbiased 0.
+        rooms = [RoomSpec(f"r{i}", 300.0 * i, 0, width=100, depth=100)
+                 for i in range(3)]
+        rooms[1].floor_z = -6.0
+        gen._stack = _Stack([0, 0, 0], 200.0, LEVEL_VARIATION)
+        rel = {(0, 1): "level"}
+        gen._assign_stacked_elevation(rooms, [(0, 1), (1, 2)], 0, rel,
+                                      elevation=True, themed=True)
+        assert [r.floor_z for r in rooms] == pytest.approx([-6.0, -6.0, 0.0])
+
     def test_elevation_off_keeps_flat(self):
         gen = LayoutGenerator(zone_type="dungeon", seed=7)
         spec = gen.generate("flat", room_count=8, elevation=False)

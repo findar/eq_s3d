@@ -663,27 +663,43 @@ def _fold_walk(lay: StairLayout, hw: float):
 # a turn (stock's spirals turn 284/434/933 degrees, p10/50/90). A spiral is
 # chosen where every Switchback (or tower) stairwell overlaps the rooms or the
 # route's other legs and a spiral's square overlaps them less (the room the
-# stair has), and at stock's share of stairs (``SPIRAL_SHARE``,
-# ``spiral_pick``) where its square overlaps nothing.
+# stair has), and by a draw (``spiral_pick``) where its square overlaps
+# nothing. The draw counts the spirals the overlap already makes (step 131,
+# S-131-Req-1, P-2-51): of every stair, ``SPIRAL_OVERLAP`` are spirals for
+# the room they have, and of the stairs the draw falls on, ``SPIRAL_FITS``
+# have room for a spiral's square, so the draw takes ``SPIRAL_DRAW`` of the
+# rest and the two together come out at stock's share (``SPIRAL_SHARE``).
+# Before step 131 the draw took stock's share of the rest: 9.8 % in all.
 #: The least newel radius, in H.
 NEWEL_H = 0.5
 #: The share of stock's big climbs built as spirals (step 38's survey).
 SPIRAL_SHARE = _stock(_VERTICAL, "big_climb", "shapes", "spiral", default=0.07)
+#: The share of planned stairs (water columns aside) that are spirals because every
+#: Switchback stairwell overlaps the rooms or the route's other legs, and the share of
+#: the rest whose draw falls where a spiral's square overlaps nothing (step 131's
+#: sweep of step 118's 240 builds: 20 of 519 stairs; 31 of 47 draws).
+SPIRAL_OVERLAP = 20 / 519
+SPIRAL_FITS = 31 / 47
+#: The draw's share of the stairs the overlap leaves: with the overlap's spirals,
+#: stock's share in all (5.0 %).
+SPIRAL_DRAW = (SPIRAL_SHARE - SPIRAL_OVERLAP) / ((1.0 - SPIRAL_OVERLAP) * SPIRAL_FITS)
 #: The most turns a spiral takes.
 MAX_TURNS = 8
 
 
 def spiral_pick(waypoints) -> bool:
-    """Is the stair on this route one of the ``SPIRAL_SHARE`` a builder makes a
-    spiral (where it fits)? A draw fixed by the route's plan (its waypoints), so
-    the layout, the builder and the gate read the same stair; the plan changes
+    """Is the stair on this route one of the ``SPIRAL_DRAW`` a builder makes a
+    spiral where its square fits and no Switchback's stairwell overlaps (step
+    131: with the overlap's spirals, stock's share)? A draw fixed by the
+    route's plan (its waypoints), so the layout, the builder and the gate read
+    the same stair; the plan changes
     with the seed (step 126). Read from the route's first point, so a stair
     keeps its draw where a build moves the rooms it planned (an outdoor
     dungeon places its levels after laying them out)."""
     import zlib
     x0, y0 = waypoints[0]
     key = ";".join(f"{x - x0:.1f},{y - y0:.1f}" for x, y in waypoints)
-    return zlib.crc32(key.encode()) / 2.0 ** 32 < SPIRAL_SHARE
+    return zlib.crc32(key.encode()) / 2.0 ** 32 < SPIRAL_DRAW
 
 
 def _spiral_axis(us: float, ue: float, lane: float, half: float,
@@ -873,9 +889,9 @@ def spiral_lid(lay: StairLayout, height: float):
     change of floor height it is ``height`` over the higher of the two floors,
     and between those it slopes evenly, so it is never under ``height`` over
     any tread (a landing and the tread after it are one level stretch). The
-    doorways' lids are level, ``height`` over their floors; where the stair's
-    lid meets a doorway's above it (the last riser of a stair walked down), a
-    lintel closes the gap."""
+    doorways' lids are level, ``height`` over their floors, and meet the
+    stair's flush (walked down, the last tread is flush with the exit: step
+    131); where one stands under the stair's, a lintel closes the gap."""
     raw, _ = spiral_steps(lay, raw_only=True)
     z0, z1 = lay.from_z, lay.to_z
     first = _spiral_opening(lay.lane, lay.half)
@@ -916,11 +932,15 @@ def spiral_steps(lay: StairLayout, raw_only: bool = False):
     the first doorway's far side) is the level entry from the leg's first
     square, the last (the second doorway) the level exit into its second; a
     wedge never spans a corner of the square (``raw_only``: the wedges before
-    that split, one a tread or landing piece)."""
+    that split, one a tread or landing piece). Walked down, a riser stands at
+    each tread's start (step 131, as ``MeshBuilder._stair_flight``): a flight's
+    last tread is flush with the floor after it, so the level exit's lid meets
+    the stair's with no lintel over the last riser."""
     plan = lay.plan
     f = plan.flights
     z0, z1 = lay.from_z, lay.to_z
     r = (z1 - z0) / plan.risers
+    lead = 1 if r < 0 else 0                    # walked down: a riser first
     zk = flight_levels(plan, z0, z1)
     dt = plan.tread / lay.radius
     q = max(1, int(math.ceil(lay.rest / plan.tread - 1e-9)))
@@ -935,7 +955,7 @@ def spiral_steps(lay: StairLayout, raw_only: bool = False):
         start = phi
         for j in range(m):
             b = end if (i == f - 1 and j == m - 1) else phi + dt
-            raw.append((phi, b, zi + j * r))
+            raw.append((phi, b, zi + (j + lead) * r))
             phi = b
         flights.append((start, phi, zi, zk[i + 1]))
         if i < f - 1:
@@ -2538,31 +2558,35 @@ class MeshBuilder:
         """A flight of ``n`` treads of TREAD_DEPTH and ``n`` risers of ``r``
         (signed), starting at position ``s0`` on ``axis`` ("u" runs the flight
         along the leg, "v" across it) and walking in direction ``d`` (+1/-1).
-        The first tread is at ``z0``; each riser stands at a tread's far end,
-        so the last climbs to z0 + n·r at s0 + d·n·TREAD_DEPTH. The other axis
-        spans l0..l1, walled both sides.
+        It leaves the floor at ``z0`` and reaches z0 + n·r at s0 +
+        d·n·TREAD_DEPTH. Walked up, the first tread is at ``z0`` and each
+        riser stands at a tread's far end. The other axis spans l0..l1, walled
+        both sides.
 
         The ceiling slopes with the stair, ``height`` over the upper floor at
-        every riser (step 126, S-126-Req-2), so each tread has ``height`` clear
-        at its lower end and a riser more at its upper end, walked up or down.
-        Walked up that is the pitch line through each tread's start, z0 +
-        height at s0 to z0 + n·r + height at the flight's end. Walked down
-        (``r`` < 0) the line runs through each tread's end: level over the
-        first tread (flush with the floor it leaves), down to the last tread's
-        end at a riser over the floor below, where a lintel closes the step
-        down to the next floor's ceiling. Before step 126 a stair walked down
-        followed the first line too, a riser less headroom at each tread's end
-        (P-2-43)."""
+        every riser (step 126, S-126-Req-2): the pitch line through each
+        tread's start, z0 + height at s0 to z0 + n·r + height at the flight's
+        end, so each tread has ``height`` clear at its upper end and a riser
+        more at its lower end. A flight walked down (``r`` < 0) is the same
+        stair as the flight walked up from its foot (step 131, S-131-Req-2):
+        a riser at each tread's start, the last tread flush with the floor
+        below, so its lid meets both floors' ceilings with no step and every
+        tread, its edges too, has ``height`` clear. Step 126 kept the first
+        tread flush with the floor above instead, and a lintel at the foot
+        closed the lid down to the floor below's ceiling right over the last
+        riser: a riser less headroom at the last tread's edge (P-2-53)."""
+        if r < 0:
+            self._stair_flight(along_x, axis, s0 + d * n * TREAD_DEPTH, -d,
+                               z0 + n * r, n, -r, height, l0, l1, floor_mat,
+                               wall_mat, ceiling_mat)
+            return
         T = TREAD_DEPTH
-        run = n * T
 
         def cz(u, v):
             s = d * ((u if axis == "u" else v) - s0)
-            if r >= 0:
-                return z0 + height + r * min(float(n), max(0.0, s / T))
-            return z0 + height + r * min(n - 1.0, max(0.0, s / T - 1.0))
+            return z0 + height + r * min(float(n), max(0.0, s / T))
 
-        lower_below = (r > 0) == (d > 0)
+        lower_below = d > 0
         for j in range(n):
             a, b = s0 + d * j * T, s0 + d * (j + 1) * T
             if axis == "u":
@@ -2573,16 +2597,8 @@ class MeshBuilder:
                 self._stair_piece(along_x, l0, l1, a, b, z0 + j * r, cz,
                                   ("u0", "u1"), floor_mat, wall_mat,
                                   ceiling_mat)
-            lo, hi = sorted((z0 + j * r, z0 + (j + 1) * r))
-            self._stair_riser(along_x, axis, b, l0, l1, lo, hi, lower_below,
-                              wall_mat)
-        if r < 0:
-            # The lintel at the foot of a flight walked down: from the next
-            # floor's ceiling up to the last tread's, facing the floor below.
-            end = s0 + d * run
-            top = z0 + (n - 1) * r + height
-            self._stair_riser(along_x, axis, end, l0, l1, top + r, top,
-                              lower_below, wall_mat)
+            self._stair_riser(along_x, axis, b, l0, l1, z0 + j * r,
+                              z0 + (j + 1) * r, lower_below, wall_mat)
 
     def _add_planned_stair(self, lay: StairLayout, hw, height, floor_mat,
                            wall_mat, ceiling_mat, shaft=None):
