@@ -375,3 +375,31 @@ def test_a_column_with_no_level_run_at_its_top_is_fed_by_a_seep():
     assert shafts.feed_of(lay, cor.width / 2, cor.height).kind == "seep"
     assert not any(r.id == f"feed_{cor.id}" for r in spec.regions)
     assert connector_record(spec)[cor.id]["feed"] == {"kind": "seep"}
+
+
+def test_a_stairwell_meets_its_own_legs_at_its_own_band(monkeypatch):
+    """``_stairwell_clear`` judges a water column's stairwell against its own other legs
+    at the column's own height band, not the band of the corridor checked before it
+    (step 143: the loop's ``zlo``/``zhi`` were reused)."""
+    from generators.layout import LayoutGenerator
+    spec = spec_copy()
+    by_id = {r.id: r for r in spec.rooms}
+    band = lambda c: (min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height)
+    k, cor = next((k, c) for k, c in enumerate(spec.corridors)
+                  if k and stair_layout(c, by_id) is not None
+                  and stair_layout(c, by_id).stairwell is not None)
+    before = spec.corridors[k - 1]
+    before.from_z, before.to_z = before.from_z + 500.0, before.to_z + 500.0
+    assert band(before) != band(cor)
+    seen = []
+
+    def clash(mine, pieces, ends):
+        seen.append({(p[1], p[2]) for p in pieces})
+        return False
+
+    gen = LayoutGenerator.__new__(LayoutGenerator)
+    gen._envelope = None
+    monkeypatch.setattr(gen, "_pieces_clash", clash)
+    assert gen._stairwell_clear(spec, cor, stair_layout(cor, by_id))
+    own = seen[k] if len(seen) > k else None
+    assert own == {band(cor)}

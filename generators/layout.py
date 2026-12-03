@@ -5358,12 +5358,12 @@ class LayoutGenerator:
                 if self._pieces_clash(mine, [(tuple(r), zlo, zhi, None) for r in legs], ends):
                     return False
                 continue
-            zlo, zhi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
-            pieces = [(tuple(r), zlo, zhi, None)
+            clo, chi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
+            pieces = [(tuple(r), clo, chi, None)
                       for r in route_footprint(corridor_route(c, by_id), c.width / 2)]
             other = stair_layout(c, by_id)
             if other is not None and other.stairwell is not None:
-                pieces.append((tuple(other.stairwell), zlo, zhi, None))
+                pieces.append((tuple(other.stairwell), clo, chi, None))
             shared = {cor.from_room, cor.to_room} & {c.from_room, c.to_room}
             if self._pieces_clash(mine, pieces, shared):
                 return False
