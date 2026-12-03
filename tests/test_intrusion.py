@@ -213,6 +213,49 @@ def test_the_breach_pass_reads_the_seats_bound(monkeypatch):
     assert breach_hosts(spec)
 
 
+def test_the_conflict_pass_keeps_the_breaches_laid(monkeypatch):
+    """Step 149 (P-7-77): raced classic flat 16 seed 2026. The warren-into-fortress pair's
+    breaches each clashed with a corridor the conflict pass kept over them, so it took
+    them back and the pair kept its Threshold alone. A breach is now laid only where the
+    crossing and conflict passes, judged first on a copy, leave its pair a link up: every
+    breach a pass lays stands through the passes after it, and the pair has its breach."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    add, conflicts = LayoutGenerator._add_breaches, LayoutGenerator._resolve_conflicts
+    inside, laid, after = [], [], []
+
+    def spy_add(self, rooms, edges, part, links, tried):
+        was = {frozenset(e) for e in edges}
+        inside.append(1)
+        try:
+            out = add(self, rooms, edges, part, links, tried)
+        finally:
+            inside.pop()
+        laid.append({frozenset(e) for e in edges} - was)
+        return out
+
+    def spy_conflicts(self, rooms, edges):
+        out = conflicts(self, rooms, edges)
+        if not inside and len(after) < len(laid):
+            after.append({frozenset(e) for e in edges})
+        return out
+
+    monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy_add)
+    monkeypatch.setattr(LayoutGenerator, "_resolve_conflicts", spy_conflicts)
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16,
+                                   "verticality": "flat", "layout": "classic",
+                                   "districts": True, "district_relationship": "intrusion",
+                                   "district_plan": PLAN}, [])
+    spec = plan_to_spec(plan, seed=2026, warnings=[])
+    assert laid and any(laid)
+    for new, kept in zip(laid, after):
+        assert new <= kept
+    by = {r.id: r for r in spec.rooms}
+    links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
+                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+    assert len(links) == 2 and min(links.values()) >= 2, links
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
