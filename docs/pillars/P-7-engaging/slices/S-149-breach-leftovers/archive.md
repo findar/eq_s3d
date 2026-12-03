@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The breach pass lays only breaches the crossing and conflict passes keep (judged on a copy), every pair's first before any second: pairs with no breach 93 to 66 of 2354, 789 changed builds pass the gate; a drop rounded to its lintel's limit stays under it | `36f08b7d`, `f500776d`, `b8ff906e` |
 
 ## Decisions
 

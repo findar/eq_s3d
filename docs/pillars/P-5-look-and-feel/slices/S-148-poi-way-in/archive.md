@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A POI's way in is the door nearest it, not the doors' mean (`_door_xy`) | `93a0d59d` |
 
 ## Decisions
 

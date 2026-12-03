@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The Y7 recipe-texture test reads interleaved CPU time, best of 3, against the same 2 s budget | `6db073d2` |
 
 ## Decisions
 

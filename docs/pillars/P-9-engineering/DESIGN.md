@@ -22,7 +22,8 @@ time per machine, enforced by `scripts/heavy.py run --` (see "Agents and tracker
 `scripts/build_log_report.py` counts the repeats (2.6 % of worker time, [step 135](slices/S-135-shared-builds/tasks.md)); a new test
 reuses a shared build where one fits. A `spread` test is dealt to every worker's first block
 ([step 141](slices/S-141-site-band-split/tasks.md)); the shaft sweep is spread the same way
-([step 144](slices/S-144-shaft-test-split/tasks.md)).
+([step 144](slices/S-144-shaft-test-split/tasks.md)). A cost test reads interleaved CPU time, not wall time
+([step 147](slices/S-147-timing-flake/tasks.md)).
 
 ## Reproducibility
 

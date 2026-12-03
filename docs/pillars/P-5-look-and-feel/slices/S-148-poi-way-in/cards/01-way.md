@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 145's archive has the fixture.
 
 ## Result
-✔ 93a0d59d · quick ✔ 4127 passed; gate and full: lead batch (TOMB golden recaptured)
+✔ 93a0d59d · quick ✔ 4127 passed; gate and full: lead batch (TOMB golden recaptured); full ✔ 5845 passed (lead batch `943f9eea`)

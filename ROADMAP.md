@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 147 to 149**, opened 2026-12-03: [timing flake](docs/pillars/P-9-engineering/slices/S-147-timing-flake/tasks.md), [POI way in](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/tasks.md), [breach leftovers](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/tasks.md).
 
 ## Next
 
@@ -201,9 +200,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 144 | [shaft test split](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/tasks.md) | P-9 | done 2026-12-03 |
 | 145 | [odd room decor](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/tasks.md) | P-5 | done 2026-12-03 |
 | 146 | [breach bound](docs/pillars/P-7-engaging/slices/S-146-breach-bound/tasks.md) | P-7 | done 2026-12-03 |
-| 147 | [timing flake](docs/pillars/P-9-engineering/slices/S-147-timing-flake/tasks.md) | P-9 | in flight |
-| 148 | [POI way in](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/tasks.md) | P-5 | in flight |
-| 149 | [breach leftovers](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/tasks.md) | P-7 | in flight |
+| 147 | [timing flake](docs/pillars/P-9-engineering/slices/S-147-timing-flake/tasks.md) | P-9 | done 2026-12-03 |
+| 148 | [POI way in](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/tasks.md) | P-5 | done 2026-12-03 |
+| 149 | [breach leftovers](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/tasks.md) | P-7 | done 2026-12-03 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -217,6 +216,9 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-149 breach leftovers](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md) | Breaches judged against the passes after: no-breach pairs 93 to 66 | `943f9eea` batch (4 commits) |
+| [S-148 POI way in](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/archive.md) | A POI faces the door nearest it | `943f9eea` batch (2 commits) |
+| [S-147 timing flake](docs/pillars/P-9-engineering/slices/S-147-timing-flake/archive.md) | The Y7 texture cost test measures CPU time, not load | `943f9eea` batch (2 commits) |
 | [S-146 breach bound](docs/pillars/P-7-engaging/slices/S-146-breach-bound/archive.md) | One breach bound: no-breach pairs 110 to 93 | `3cd69202` batch (2 commits) |
 | [S-145 odd room decor](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/archive.md) | Light sets mirror in octagons; an altar on a walkway is dressed | `3cd69202` batch (3 commits) |
 | [S-144 shaft test split](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md) | The shaft sweep's longest piece 577 to 178 s | `3cd69202` batch (2 commits) |

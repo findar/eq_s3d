@@ -1,6 +1,6 @@
 # Requirements — S-147 Timing flake (roadmap step 147)
 
-> **STATUS: roadmap step 147, ready.** Drafted 2026-12-03 at master `be723c2` by the lead, on the user, 2026-12-03: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 147, done 2026-12-03.** Drafted 2026-12-03 at master `be723c2` by the lead, on the user, 2026-12-03: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

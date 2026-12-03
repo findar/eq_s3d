@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 95's archive (steady tests) has the pattern.
 
 ## Result
-✔ 6db073d2 · quick ✔ 4127 passed; gate and full: lead batch. Added cost alone 0.43-0.45 s wall to 0.42-0.44 s CPU; beside a quick tier 0.85-1.32 s wall to 0.70-0.77 s CPU; budget 2 s
+✔ 6db073d2 · quick ✔ 4127 passed; gate and full: lead batch. Added cost alone 0.43-0.45 s wall to 0.42-0.44 s CPU; beside a quick tier 0.85-1.32 s wall to 0.70-0.77 s CPU; budget 2 s; full ✔ 5845 passed (lead batch `943f9eea`)

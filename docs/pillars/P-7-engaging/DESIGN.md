@@ -51,7 +51,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   counted on the rooms' final sizes, and a clash keeps an intrusion's last breach ([step 120](slices/S-120-breach-marks/tasks.md)).
   A race-less intruder is seated the same way ([step 133](slices/S-133-raceless-seats/tasks.md)); one left with no
   breach in reach is seated again once floors are set ([step 142](slices/S-142-seat-heights/tasks.md)); the breach
-  pass reads the bound the seat counted ([step 146](slices/S-146-breach-bound/tasks.md)).
+  pass reads the bound the seat counted ([step 146](slices/S-146-breach-bound/tasks.md)); a breach is laid only where the crossing and conflict
+  passes, run on a copy, keep it, every pair's first before any second ([step 149](slices/S-149-breach-leftovers/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 
