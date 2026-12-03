@@ -80,7 +80,8 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
 - **Placement** ([`generators/decor/placement.py`](../../../generators/decor/placement.py)) reads each room through a RoomContext ([`generators/room_context.py`](../../../generators/room_context.py);
   rooms, corridors except stairs and Bridges, Sites), the same way the gate does, inside stock
   bands of Props per room and Category shares (read with step 110's survey since [step 119](slices/S-119-stock-bands/tasks.md)).
-  Its own `decor_seed`, and per-room seeds.
+  Its own `decor_seed`, and per-room seeds. A room's frame follows its dominant wall direction, and a POI
+  whose near ring is all walkway is dressed off it ([step 145](slices/S-145-odd-room-decor/tasks.md)).
 - **Pack**: used models are copied unchanged into the `.eqg` with one ZON object each and a ZON
   light at each light Prop's flame. Needs `EQ_PATH`; without it Decor falls back to none with a
   warning.

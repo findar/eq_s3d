@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 140's archive Follow-ups and decision 8 describe both rooms.
 
 ## Result
-✔ 70559759, 3cc97e34 · quick ✔ 4126 passed; gate and full: lead batch (TOMB golden recaptured)
+✔ 70559759, 3cc97e34 · quick ✔ 4126 passed; gate and full: lead batch (TOMB golden recaptured); full ✔ 5844 passed (lead batch `3cd69202`)

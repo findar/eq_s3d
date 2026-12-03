@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The shaft sweep is 8 spread pieces and a summary: the test 576.7 s to its longest piece 177.7 s, full run 1912 to 1805 s | `5fc67bdb` |
 
 ## Decisions
 

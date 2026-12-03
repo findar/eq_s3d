@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 26 | 0 | 3 | 1 | 30 | 37 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 32 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 33 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 18 | 0 | 0 | 1 | 19 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 37 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 38 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 9 | 0 | 2 | 0 | 11 | 35 |
-| **All** | **178** | **1** | **16** | **24** | **219** | **174** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 36 |
+| **All** | **179** | **1** | **16** | **24** | **220** | **177** |
 
 ## Waiting on the user
 
@@ -290,7 +290,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-73](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-73) | The Group move is checked on a forced cut only | open | [step 121 archive](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/archive.md#follow-ups) |
 | [P-5-74](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-74) | A stream channel is a box cut | open | [step 125 archive](docs/pillars/P-2-traversable/slices/S-125-water-feeds/archive.md#follow-ups) |
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
-| [P-5-76](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-76) | Torch sets and altar dressing on odd rooms | open | [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups) |
+| [P-5-77](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-77) | A POI's way in is the doors' mean | open | [step 145 archive](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -369,7 +369,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
 | [P-7-75](docs/pillars/P-7-engaging/OPEN.md#p-7-75) | 111 intrusion pairs still have no breach | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
-| [P-7-76](docs/pillars/P-7-engaging/OPEN.md#p-7-76) | The breach bound shrinks after the seat | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
+| [P-7-77](docs/pillars/P-7-engaging/OPEN.md#p-7-77) | 93 intrusion pairs still have no breach | open | [step 146 archive](docs/pillars/P-7-engaging/slices/S-146-breach-bound/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -395,15 +395,19 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-41](docs/pillars/P-9-engineering/OPEN.md#p-9-41) | What dense trees still cost | open | [step 127 archive](docs/pillars/P-9-engineering/slices/S-127-gate-speed/archive.md#follow-ups) |
 | [P-9-44](docs/pillars/P-9-engineering/OPEN.md#p-9-44) | The rough gate's corridor continuity is its slowest step again | open | [step 138 archive](docs/pillars/P-9-engineering/slices/S-138-outline-speed/archive.md#follow-ups) |
-| [P-9-45](docs/pillars/P-9-engineering/OPEN.md#p-9-45) | The full run is bound by total build work | open | [step 141 archive](docs/pillars/P-9-engineering/slices/S-141-site-band-split/archive.md#follow-ups) |
+| [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46) | A texture timing test flakes under load | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
+| [P-9-47](docs/pillars/P-9-engineering/OPEN.md#p-9-47) | The shaft file alone builds its summary serially | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-166 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+169 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-76](docs/pillars/P-7-engaging/OPEN.md#p-7-76): The breach bound shrinks after the seat | `e747e7de` ([step 146](docs/pillars/P-7-engaging/slices/S-146-breach-bound/tasks.md) task 1: one bound; filed from the [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups)) | P-7 |
+| [P-5-76](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-76): Torch sets and altar dressing on odd rooms | `70559759` ([step 145](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/tasks.md) task 1: frame and off-way dressing; filed from the [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups)) | P-5 |
+| [P-9-45](docs/pillars/P-9-engineering/OPEN.md#p-9-45): The full run is bound by total build work | `5fc67bdb` ([step 144](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/tasks.md) task 1: shaft sweep spread; filed from the [step 141 archive](docs/pillars/P-9-engineering/slices/S-141-site-band-split/archive.md#follow-ups)) | P-9 |
 | [P-2-64](docs/pillars/P-2-traversable/OPEN.md#p-2-64): Old stair tests name a moved climb | `84d14a45` ([step 140](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) acceptance notes; filed from the [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups)) | P-2 |
 | [P-7-74](docs/pillars/P-7-engaging/OPEN.md#p-7-74): A seat is chosen before floor heights | `095429a9` ([step 142](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md) task 1: seat on floors; filed from the [step 133 archive](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/archive.md#follow-ups)) | P-7 |
 | [P-9-43](docs/pillars/P-9-engineering/OPEN.md#p-9-43): One site-band test sets the full run's length | `b3a6b90d` ([step 141](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md) task 1: sweep pieces spread; filed from the [step 135 archive](docs/pillars/P-9-engineering/slices/S-135-shared-builds/archive.md#follow-ups)) | P-9 |

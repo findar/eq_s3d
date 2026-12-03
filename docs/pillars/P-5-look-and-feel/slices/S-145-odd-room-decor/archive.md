@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A room's frame follows its dominant wall direction, so a light set mirrors (`_frame_angle`); an altar whose near ring is all walkway is dressed off it (`_dress_off_way`); two odd-room fixtures | `70559759`, `3cc97e34` |
 
 ## Decisions
 

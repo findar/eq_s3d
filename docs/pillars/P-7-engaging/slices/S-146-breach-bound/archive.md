@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The breach pass reads the bound the seat counted (`_fix_breach_bounds`), and a breach round stands only if no pair loses a link: pairs with no breach 110 to 93 of 2354, 144 changed builds pass the gate | `e747e7de` |
 
 ## Decisions
 

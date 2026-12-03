@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 141's archive has the `spread` marker; step 135's build log shows the builds.
 
 ## Result
-✔ 5fc67bdb · quick ✔ 4126 passed; full alone 576.7 s test → 177.7 s longest piece, 1912 → 1805 s, 5844 → 5852 collected; gate and full: lead batch
+✔ 5fc67bdb · quick ✔ 4126 passed; full alone 576.7 s test → 177.7 s longest piece, 1912 → 1805 s, 5844 → 5852 collected; gate and full: lead batch; full ✔ 5844 passed (lead batch `3cd69202`)
