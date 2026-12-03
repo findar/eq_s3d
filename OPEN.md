@@ -27,7 +27,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 27 | 0 | 3 | 1 | 31 | 36 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 26 | 0 | 3 | 1 | 30 | 37 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 4 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 32 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 37 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 9 | 0 | 2 | 0 | 11 | 35 |
-| **All** | **179** | **1** | **16** | **24** | **220** | **173** |
+| **All** | **178** | **1** | **16** | **24** | **219** | **174** |
 
 ## Waiting on the user
 
@@ -197,7 +197,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-61](docs/pillars/P-2-traversable/OPEN.md#p-2-61) | Hand-count stairs only in hand-written plans | open | [step 137 archive](docs/pillars/P-2-traversable/slices/S-137-handcount-down/archive.md#follow-ups) |
 | [P-2-62](docs/pillars/P-2-traversable/OPEN.md#p-2-62) | Water columns lost to plan changes | open | [step 136 archive](docs/pillars/P-2-traversable/slices/S-136-column-count/archive.md#follow-ups) |
 | [P-2-63](docs/pillars/P-2-traversable/OPEN.md#p-2-63) | Two seeps have no lip | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
-| [P-2-64](docs/pillars/P-2-traversable/OPEN.md#p-2-64) | Old stair tests name a moved climb | open | [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups) |
 | [P-2-65](docs/pillars/P-2-traversable/OPEN.md#p-2-65) | Open stair wells unmeasured | open | [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
@@ -400,11 +399,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-165 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+166 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-64](docs/pillars/P-2-traversable/OPEN.md#p-2-64): Old stair tests name a moved climb | `84d14a45` ([step 140](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) acceptance notes; filed from the [step 140 archive](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md#follow-ups)) | P-2 |
 | [P-7-74](docs/pillars/P-7-engaging/OPEN.md#p-7-74): A seat is chosen before floor heights | `095429a9` ([step 142](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md) task 1: seat on floors; filed from the [step 133 archive](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/archive.md#follow-ups)) | P-7 |
 | [P-9-43](docs/pillars/P-9-engineering/OPEN.md#p-9-43): One site-band test sets the full run's length | `b3a6b90d` ([step 141](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md) task 1: sweep pieces spread; filed from the [step 135 archive](docs/pillars/P-9-engineering/slices/S-135-shared-builds/archive.md#follow-ups)) | P-9 |
 | [P-2-58](docs/pillars/P-2-traversable/OPEN.md#p-2-58): Fewer water columns since step 126 | `5858d74e` ([step 136](docs/pillars/P-2-traversable/slices/S-136-column-count/tasks.md) task 1: a column's own shaft footprint; filed from the [step 131 archive](docs/pillars/P-2-traversable/slices/S-131-stair-share/archive.md#follow-ups)) | P-2 |
