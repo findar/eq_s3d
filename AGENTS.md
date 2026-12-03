@@ -199,6 +199,12 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
   its turn while another worktree's heavy run finishes, and logs who holds it
   (`python scripts/heavy.py status`, `python scripts/heavy.py log`). The quick tier doesn't need it.
 - Build the frontend when web files change: `cd web; npx vite build`.
+- **Reuse a shared build.** A new test that needs a built zone takes one that already exists when
+  it fits: a module or session fixture in its own file, or `shared_results` in
+  [`tests/conftest.py`](tests/conftest.py) (`gated_attempts` for sweeps) for a zone other files
+  build too. Keep the test's own seed and assertions; a test that changes a build takes a copy.
+  A card that adds a build of its own says why none fits. To count the repeats, set
+  `EQ_S3D_BUILD_LOG=<folder>` for a run, then `python scripts/build_log_report.py <folder>`.
 
 ### Batched gate and full runs (parallel steps)
 

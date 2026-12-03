@@ -300,6 +300,103 @@ def shared_results(tmp_path_factory) -> SharedResults:
     return SharedResults(root / "shared-results")
 
 
+# ---------------------------------------------------------------------------
+# 4. The build log (shared-builds task 1): EQ_S3D_BUILD_LOG=<folder>
+# ---------------------------------------------------------------------------
+
+def _install_build_log(folder: Path) -> None:
+    """Log every ``ZoneBuilder.build`` and ``generate_validated`` call this
+    process makes, one JSON line each, to ``<folder>/<worker>.jsonl``: the test
+    running, a key for what decides the output, and the wall time.
+    ``scripts/build_log_report.py`` counts the repeats. A build's key is the
+    spec's repr (taken before the build, which writes texel densities into it)
+    with its options; a ``generate_validated`` call's key is the keys of the
+    builds it made with its options, so two calls with one key built one zone.
+    Builds in a subprocess (the CLI run as a script) are not seen."""
+    import dataclasses
+    import json
+    import threading
+
+    import generators.builder as builder
+    import generators.pipeline as pipeline
+
+    folder.mkdir(parents=True, exist_ok=True)
+    out = folder / f"{os.environ.get('PYTEST_XDIST_WORKER', 'main')}-{os.getpid()}.jsonl"
+    local = threading.local()
+
+    def write(row: dict) -> None:
+        row["test"] = os.environ.get("PYTEST_CURRENT_TEST", "").rsplit(" (", 1)[0]
+        with out.open("a", encoding="utf-8") as f:
+            f.write(json.dumps(row) + "\n")
+
+    def digest(text: str) -> str:
+        return hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+
+    def plain(value):
+        # Every field, never a repr (``ZoneSpec.__repr__`` is a summary, and a
+        # numpy repr elides).
+        if hasattr(value, "tolist"):
+            return value.tolist()
+        if isinstance(value, (set, frozenset)):
+            return sorted(map(repr, value))
+        return repr(value)
+
+    def spec_text(spec, opts) -> str:
+        return json.dumps([dataclasses.asdict(spec), opts], sort_keys=True, default=plain)
+
+    real_build = builder.ZoneBuilder.build
+
+    def build(self, output_dir="output", write_glb=True, ter_version=2, saved=None):
+        opts = (write_glb, ter_version, saved is not None)
+        key = digest(spec_text(self.spec, opts))
+        # The same zone under another name (the name only names files, unless
+        # the spec has no seed).
+        alias = (digest(spec_text(dataclasses.replace(self.spec, name=""), opts))
+                 if self.spec.seed is not None else key)
+        start = time.perf_counter()
+        try:
+            return real_build(self, output_dir, write_glb, ter_version, saved)
+        finally:
+            seconds = time.perf_counter() - start
+            stack = getattr(local, "calls", None)
+            if stack:
+                stack[-1].append(alias)
+            write({"kind": "build", "key": key, "alias": alias, "s": round(seconds, 3),
+                   "nested": bool(stack)})
+
+    real_gv = pipeline.generate_validated
+
+    def generate_validated(spec_factory, **kw):
+        stack = local.__dict__.setdefault("calls", [])
+        stack.append([])
+        start = time.perf_counter()
+        try:
+            return real_gv(spec_factory, **kw)
+        finally:
+            seconds = time.perf_counter() - start
+            keys = stack.pop()
+            opts = {k: kw.get(k) for k in ("write_glb", "ter_version", "max_attempts",
+                                            "gated_zone_types", "validate_enabled",
+                                            "verticality", "quality_bands", "mode")}
+            write({"kind": "validated", "key": digest(repr((keys, sorted(opts.items(), key=str)))),
+                   "s": round(seconds, 3), "builds": len(keys)})
+
+    builder.ZoneBuilder.build = build
+    pipeline.generate_validated = generate_validated
+    # Modules that imported the name before this ran keep the real one; point
+    # them at the logged one too.
+    import sys
+    for mod in list(sys.modules.values()):
+        if mod is not pipeline and getattr(mod, "generate_validated", None) is real_gv:
+            mod.generate_validated = generate_validated
+
+
+def pytest_configure(config):
+    folder = os.environ.get("EQ_S3D_BUILD_LOG")
+    if folder:
+        _install_build_log(Path(folder))
+
+
 def gated_key(fields: dict, seed: int, max_attempts: int, timeout_s: float) -> tuple:
     """The :func:`gated_attempts` key for a plan of ``fields`` (``ZonePlan``
     keywords, no name) on sweep seed ``seed``. The plan is every field of the

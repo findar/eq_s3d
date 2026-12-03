@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure and share
+- [x] 1. Measure and share
   - Card: [cards/01-share.md](cards/01-share.md)
   - Type: agent · Size: M · Depends: —
   - Owns: tests/conftest.py (a build log and the shared cache only), the test files whose builds move onto it, scripts/ (one build-log report script), their tests
 
-- [ ] 2. The rule
+- [x] 2. The rule
   - Card: [cards/02-rule.md](cards/02-rule.md)
   - Type: agent · Size: S · Depends: —
   - Owns: AGENTS.md (the Tests section only)
