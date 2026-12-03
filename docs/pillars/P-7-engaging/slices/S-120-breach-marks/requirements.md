@@ -1,6 +1,6 @@
 # Requirements — S-120 Breach marks (roadmap step 120)
 
-> **STATUS: roadmap step 120, ready.** Drafted 2026-11-30 at master `29e7398a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 120, done 2026-12-02.** Drafted 2026-11-30 at master `29e7398a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

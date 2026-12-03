@@ -47,7 +47,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 - **Race per District**: sizes its rooms, corridors and decor; a giant District's halls run 3×;
   a link between Districts is sized in the smaller race (capped at 164 H).
 - **Intrusion**: a younger District breaks into its host by up to 3 breaches, best effort; its
-  decor spills into the host rooms.
+  decor spills into the host rooms. Seating and breaches read one bound from the Districts' own halls, seats are
+  counted on the rooms' final sizes, and a clash keeps an intrusion's last breach ([step 120](slices/S-120-breach-marks/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 

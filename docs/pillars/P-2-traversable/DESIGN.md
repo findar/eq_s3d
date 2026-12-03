@@ -57,7 +57,8 @@ outdoor Spawn.
   `run × 0.5` (about 26.6°); `_relax_elevation` then pulls every room into the walkable band of
   all its neighbours, loop edges included. A room's content sink or raise rides on top of its walked floor, within the
   cap ([step 116](slices/S-116-elevation-bias/tasks.md)); a stacked floor folds back off its Level band's edge so its sink has room
-  ([step 124](slices/S-124-stacked-sinks/tasks.md)). A cave's layout record says `bearing` when its doors sit on the bearing line,
+  ([step 124](slices/S-124-stacked-sinks/tasks.md)); rooms tied by a `level` relation share one bias
+  ([step 128](slices/S-128-level-partners/tasks.md)). A cave's layout record says `bearing` when its doors sit on the bearing line,
   so the cap's test oracle reads it rather than re-deriving it ([step 108](slices/S-108-record-bearing/tasks.md)).
 - **Ramps** are split into segments rising at most 2.5 u (`MAX_SEG_RISE`), because the agent
   compares triangle heights; a single-quad ramp reads as a cliff.

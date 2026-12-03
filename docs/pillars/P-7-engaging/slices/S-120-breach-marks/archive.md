@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Seating and breaches read one bound from the Districts' own halls, seats are counted on the rooms' final sizes, and a clash keeps an intrusion's last breach; rough walls keep within an opening's jambs; pairs with no breach 272 to 241 of 2354, 1437 of 1440 zones pass the gate (3 fail on master too) | `dced18d7`, `d38be2eb`, `78b6c5bd` |
+| 2 | A Threshold that is also a return is marked as both on the map and map view (8 of 14 raced returns) | `93be15e2` |
 
 ## Decisions
 

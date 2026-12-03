@@ -30,7 +30,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 96 to 102**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md), [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md), [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md), [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md).
 - **Steps 103 to 109**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md), [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md), [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md).
 - **Steps 110 to 117**, opened 2026-12-01: [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md), [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md), [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md).
-- **Step 120**, opened 2026-12-02: [breach marks](docs/pillars/P-7-engaging/slices/S-120-breach-marks/tasks.md) (task 1 reopened: its kept breach left batch 118-124).
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 
 ## Next
@@ -172,16 +171,16 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 117 | [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | P-2 | waiting on the user's look |
 | 118 | [stair towers](docs/pillars/P-2-traversable/slices/S-118-stair-towers/tasks.md) | P-2 | done 2026-12-02 |
 | 119 | [stock bands](docs/pillars/P-5-look-and-feel/slices/S-119-stock-bands/tasks.md) | P-5 | done 2026-12-02 |
-| 120 | [breach marks](docs/pillars/P-7-engaging/slices/S-120-breach-marks/tasks.md) | P-7 | in flight |
+| 120 | [breach marks](docs/pillars/P-7-engaging/slices/S-120-breach-marks/tasks.md) | P-7 | done 2026-12-02 |
 | 121 | [cut moves](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/tasks.md) | P-5 | done 2026-12-02 |
 | 122 | [build speed](docs/pillars/P-9-engineering/slices/S-122-build-speed/tasks.md) | P-9 | done 2026-12-02 |
 | 123 | [prompt words](docs/pillars/P-1-web-app/slices/S-123-prompt-words/tasks.md) | P-1 | done 2026-12-02 |
 | 124 | [stacked sinks](docs/pillars/P-2-traversable/slices/S-124-stacked-sinks/tasks.md) | P-2 | done 2026-12-02 |
-| 125 | [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | P-2 | in flight |
-| 126 | [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | P-2 | in flight |
-| 127 | [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md) | P-9 | in flight |
-| 128 | [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md) | P-2 | in flight |
-| 129 | [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md) | P-1 | in flight |
+| 125 | [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | P-2 | waiting on the user's look |
+| 126 | [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | P-2 | waiting on the user's look |
+| 127 | [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md) | P-9 | done 2026-12-02 |
+| 128 | [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md) | P-2 | done 2026-12-02 |
+| 129 | [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md) | P-1 | done 2026-12-02 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -195,6 +194,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-120 breach marks](docs/pillars/P-7-engaging/slices/S-120-breach-marks/archive.md) | One hall bound for seating and breaches, seated on final sizes: pairs with no breach 272 to 241; Threshold returns marked as both | `cbbec24e` batch |
+| [S-129 city words](docs/pillars/P-1-web-app/slices/S-129-city-words/archive.md) | "a city in the forest" plans a city | `cbbec24e` batch (2 commits) |
+| [S-128 level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/archive.md) | `level` partners keep their sink together (352 of 566) | `cbbec24e` batch (2 commits) |
+| [S-127 gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/archive.md) | Corridor continuity about seven times faster; trees a little cheaper; output identical | `cbbec24e` batch (4 commits) |
 | [S-118 stair towers](docs/pillars/P-2-traversable/slices/S-118-stair-towers/archive.md) | Long climbs are stair towers turning at each landing; the user: "stair towers look great" | `352436d0` batch (12 commits) |
 | [S-124 stacked sinks](docs/pillars/P-2-traversable/slices/S-124-stacked-sinks/archive.md) | Graph builds keep a room's sink about as often as classic ones; P-2-4's residuals pinned | `352436d0` batch (5 commits) |
 | [S-123 prompt words](docs/pillars/P-1-web-app/slices/S-123-prompt-words/archive.md) | "a crypt in the jungle" plans an outdoor dungeon; hub, loop and kin choose the layout | `352436d0` batch (4 commits) |

@@ -77,7 +77,8 @@ or after others in one process.
   alternating none/dense CPU-time pairs, so machine load lands on both halves ([step 96](slices/S-96-cheaper-trees/tasks.md)). Footprint
   clips skip pairs provably apart and the GLB's extra meshes skip trimesh's hashing; a rough room draws in about 45 ms
   ([step 113](slices/S-113-draw-speed/tasks.md)). Coverage's pair building and inside-solids test are vectorised, and the rough
-  gate's seam test takes about half its old time ([step 122](slices/S-122-build-speed/tasks.md)).
+  gate's seam test takes about half its old time ([step 122](slices/S-122-build-speed/tasks.md)). Corridor continuity reads its floors
+  in batches, the rough gate about 14 s over five 30-room seeds ([step 127](slices/S-127-gate-speed/tasks.md)).
 - A parsed TER keeps its vertex and polygon blocks as numpy record arrays; its `vertices` and
   `polygons` build Python objects only when read, and array readers (`TerFile.column`, the walk
   gate's `build_walk_surface`) never build them ([step 52](slices/S-52-tidy/tasks.md)).

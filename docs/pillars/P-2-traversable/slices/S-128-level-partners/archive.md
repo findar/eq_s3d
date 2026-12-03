@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Rooms tied by an in-Level `level` relation share one sink or raise in a stacked build, the first reached carrying it; step 124's measure 342 to 352 of 566 kept, graph only, none lost | `9f122e11` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 122's archive has the profile.
 
 ## Result
-✔ 2ac6a4ea · 24/24 ConnectorChecks and 40/40 reports identical; check_connector 4.90→0.68 s (seeds 1-5), profiled gate 23.0→14.0 s · quick ✔ 4099 passed; gate and full: lead batch
+✔ 2ac6a4ea · 24/24 ConnectorChecks and 40/40 reports identical; check_connector 4.90→0.68 s (seeds 1-5), profiled gate 23.0→14.0 s · quick ✔ 4099 passed; gate and full: lead batch; full ✔ 5822 passed (lead batch `cbbec24e`)

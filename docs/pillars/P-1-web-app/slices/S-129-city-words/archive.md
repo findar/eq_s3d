@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A city word beside a wilderness or landscape word plans a city ("a city in the forest", "a forest town with a temple"); 0 of 2894 corpus plans changed | `1f6dad42` |
 
 ## Decisions
 

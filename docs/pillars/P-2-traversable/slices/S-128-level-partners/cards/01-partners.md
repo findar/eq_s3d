@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 124's archive has the measure script.
 
 ## Result
-✔ 9f122e11 · quick ✔ 4100 passed; gate and full: lead batch (measure 342/566 -> 352/566, 160 builds pass the gate, no goldens moved)
+✔ 9f122e11 · quick ✔ 4100 passed; gate and full: lead batch (measure 342/566 -> 352/566, 160 builds pass the gate, no goldens moved); full ✔ 5822 passed (lead batch `cbbec24e`)

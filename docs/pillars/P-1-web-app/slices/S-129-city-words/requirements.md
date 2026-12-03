@@ -1,6 +1,6 @@
 # Requirements — S-129 City words (roadmap step 129)
 
-> **STATUS: roadmap step 129, ready.** Drafted 2026-12-02 at master `0bdcc51` by the lead, on the user, 2026-12-02: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 129, done 2026-12-02.** Drafted 2026-12-02 at master `0bdcc51` by the lead, on the user, 2026-12-02: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

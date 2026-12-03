@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Corridor continuity reads its floors in batches: `check_connector` 4.90 to 0.68 s over seeds 1-5, the profiled rough gate 23.0 to 14.0 s; 40 of 40 gate reports identical | `2ac6a4ea` |
+| 2 | Trees: footprint clips 157 to 73 ms, coverage 826 to 738 ms; step 96's 41 cases identical | `2477680d` |
 
 ## Decisions
 

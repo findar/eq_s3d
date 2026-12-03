@@ -84,6 +84,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-66"></a>P-5-66 | The decor survey loses a wall Prop whose floor was cut at a low ceiling's edge (step 103): dungeon seed 11's WALLTORCHARMSTUB200 maps to no room's floor node in `decor_survey.measure_zone` | [step 106 archive](slices/S-106-decor-data/archive.md#follow-ups) | open | code: [`scripts/decor_survey.py`](../../../scripts/decor_survey.py) |
 | <a id="p-5-72"></a>P-5-72 | With the re-read zone types, `prop_catalogue.auto_tags` would propose different `suits` on 335 models (`mount` on 14); the stored tags were kept, and re-tagging needs a review of what it moves | [step 119 archive](slices/S-119-stock-bands/archive.md#follow-ups) | open | code: [`rules/decor/catalogue.json`](../../../rules/decor/catalogue.json) |
 | <a id="p-5-73"></a>P-5-73 | No Prop cut floor at dense decor in 160 builds (seeds 1-40 of dungeon, temple, city, outdoor dungeon), so the stacked and Group moves are checked on a forced cut only | [step 121 archive](slices/S-121-cut-moves/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
+| <a id="p-5-74"></a>P-5-74 | A water column's stream channel is a square-edged box cut, even in a cave, and nothing is drawn at its spring head | [step 125 archive](../P-2-traversable/slices/S-125-water-feeds/archive.md#follow-ups) | open | code: [`generators/shafts.py`](../../../generators/shafts.py) |
 
 ## Fixed (dropped from the list)
 

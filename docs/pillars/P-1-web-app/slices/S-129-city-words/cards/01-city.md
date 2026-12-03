@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 104's corpus script: `s104/corpus.py` in the lead's scratchpad.
 
 ## Result
-✔ 1f6dad4 · quick ✔ 4104 passed; gate and full: lead batch; corpus 0 of 2894 plans changed
+✔ 1f6dad4 · quick ✔ 4104 passed; gate and full: lead batch; corpus 0 of 2894 plans changed; full ✔ 5822 passed (lead batch `cbbec24e`)

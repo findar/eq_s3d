@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ `d38be2eb` · no breach 272 -> 241 of 2354 pairs; gate on 1440 zones, no failure master lacks; quick ✔ 4100 passed; gate and full: lead batch
+✔ `d38be2eb` · no breach 272 -> 241 of 2354 pairs; gate on 1440 zones, no failure master lacks; quick ✔ 4100 passed; gate and full: lead batch; full ✔ 5822 passed (lead batch `cbbec24e`)
