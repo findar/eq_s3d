@@ -663,27 +663,43 @@ def _fold_walk(lay: StairLayout, hw: float):
 # a turn (stock's spirals turn 284/434/933 degrees, p10/50/90). A spiral is
 # chosen where every Switchback (or tower) stairwell overlaps the rooms or the
 # route's other legs and a spiral's square overlaps them less (the room the
-# stair has), and at stock's share of stairs (``SPIRAL_SHARE``,
-# ``spiral_pick``) where its square overlaps nothing.
+# stair has), and by a draw (``spiral_pick``) where its square overlaps
+# nothing. The draw counts the spirals the overlap already makes (step 131,
+# S-131-Req-1, P-2-51): of every stair, ``SPIRAL_OVERLAP`` are spirals for
+# the room they have, and of the stairs the draw falls on, ``SPIRAL_FITS``
+# have room for a spiral's square, so the draw takes ``SPIRAL_DRAW`` of the
+# rest and the two together come out at stock's share (``SPIRAL_SHARE``).
+# Before step 131 the draw took stock's share of the rest: 9.8 % in all.
 #: The least newel radius, in H.
 NEWEL_H = 0.5
 #: The share of stock's big climbs built as spirals (step 38's survey).
 SPIRAL_SHARE = _stock(_VERTICAL, "big_climb", "shapes", "spiral", default=0.07)
+#: The share of planned stairs (water columns aside) that are spirals because every
+#: Switchback stairwell overlaps the rooms or the route's other legs, and the share of
+#: the rest whose draw falls where a spiral's square overlaps nothing (step 131's
+#: sweep of step 118's 240 builds: 20 of 519 stairs; 31 of 47 draws).
+SPIRAL_OVERLAP = 20 / 519
+SPIRAL_FITS = 31 / 47
+#: The draw's share of the stairs the overlap leaves: with the overlap's spirals,
+#: stock's share in all (5.0 %).
+SPIRAL_DRAW = (SPIRAL_SHARE - SPIRAL_OVERLAP) / ((1.0 - SPIRAL_OVERLAP) * SPIRAL_FITS)
 #: The most turns a spiral takes.
 MAX_TURNS = 8
 
 
 def spiral_pick(waypoints) -> bool:
-    """Is the stair on this route one of the ``SPIRAL_SHARE`` a builder makes a
-    spiral (where it fits)? A draw fixed by the route's plan (its waypoints), so
-    the layout, the builder and the gate read the same stair; the plan changes
+    """Is the stair on this route one of the ``SPIRAL_DRAW`` a builder makes a
+    spiral where its square fits and no Switchback's stairwell overlaps (step
+    131: with the overlap's spirals, stock's share)? A draw fixed by the
+    route's plan (its waypoints), so the layout, the builder and the gate read
+    the same stair; the plan changes
     with the seed (step 126). Read from the route's first point, so a stair
     keeps its draw where a build moves the rooms it planned (an outdoor
     dungeon places its levels after laying them out)."""
     import zlib
     x0, y0 = waypoints[0]
     key = ";".join(f"{x - x0:.1f},{y - y0:.1f}" for x, y in waypoints)
-    return zlib.crc32(key.encode()) / 2.0 ** 32 < SPIRAL_SHARE
+    return zlib.crc32(key.encode()) / 2.0 ** 32 < SPIRAL_DRAW
 
 
 def _spiral_axis(us: float, ue: float, lane: float, half: float,

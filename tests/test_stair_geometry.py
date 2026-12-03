@@ -840,8 +840,10 @@ def test_spiral_where_the_switchback_overlaps_or_at_stock_share():
     share of stairs, step 126) and its square overlaps nothing: on a straight
     route nothing lies beside the leg, so a climb too long for it in a line
     is a spiral just where the draw falls. Over many routes the draw falls at
-    stock's share."""
-    from generators.geometry import SPIRAL_SHARE, spiral_pick
+    its share, which with the overlap's spirals makes stock's (step 131: it
+    took stock's share of the rest before, 9.8 % in all)."""
+    from generators.geometry import (SPIRAL_DRAW, SPIRAL_FITS, SPIRAL_OVERLAP,
+                                     SPIRAL_SHARE, spiral_pick)
     from generators.routing import corridor_route
     kinds = set()
     for rise, run in ((72.0, 100.0), (100.0, 60.0), (-50.0, 60.0), (72.0, 82.0),
@@ -854,7 +856,10 @@ def test_spiral_where_the_switchback_overlaps_or_at_stock_share():
         kinds.add(lay.spiral)
     assert kinds == {True, False}
     draws = [spiral_pick([(0.0, 0.0), (x * 0.7, 3.0 * x)]) for x in range(4000)]
-    assert abs(sum(draws) / len(draws) - SPIRAL_SHARE) < 0.015
+    assert abs(sum(draws) / len(draws) - SPIRAL_DRAW) < 0.015
+    assert SPIRAL_DRAW < SPIRAL_SHARE
+    total = SPIRAL_OVERLAP + (1 - SPIRAL_OVERLAP) * SPIRAL_FITS * SPIRAL_DRAW
+    assert total == pytest.approx(SPIRAL_SHARE)
 
 
 @pytest.mark.slow
