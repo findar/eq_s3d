@@ -881,7 +881,13 @@ def _through_wall(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float, walls
     W, grid = walls
     if not len(TI) or not len(W):
         return np.zeros(len(TI), bool)
-    return _probe_blocked(TI, TJ, eps, step, W, grid) & _probe_blocked(TJ, TI, eps, step, W, grid)
+    # Each row stands alone, so the way back is walked only where the way over is blocked
+    # (step 132: most seams are clear, and the second walk was half this test's time).
+    out = _probe_blocked(TI, TJ, eps, step, W, grid)
+    k = np.nonzero(out)[0]
+    if len(k):
+        out[k] = _probe_blocked(TJ[k], TI[k], eps, step, W, grid)
+    return out
 
 
 def _probe_blocked(TI, TJ, eps, step, W, grid) -> np.ndarray:
@@ -977,6 +983,17 @@ def _sorted_unique(a: np.ndarray) -> np.ndarray:
     slower one here)."""
     s = np.sort(a)
     return s[np.r_[True, s[1:] != s[:-1]]] if len(s) else s
+
+
+def _min3(a: np.ndarray) -> np.ndarray:
+    """``a.min(axis=1)`` for ``a`` (N, 3, ...): a triangle's three corners, met pairwise
+    (step 132: the same values; numpy's reduce over a length-3 middle axis was the slow one)."""
+    return np.minimum(np.minimum(a[:, 0], a[:, 1]), a[:, 2])
+
+
+def _max3(a: np.ndarray) -> np.ndarray:
+    """``a.max(axis=1)`` for ``a`` (N, 3, ...), as :func:`_min3`."""
+    return np.maximum(np.maximum(a[:, 0], a[:, 1]), a[:, 2])
 
 
 def _first_index(a: np.ndarray) -> np.ndarray:
@@ -1164,8 +1181,8 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     cell = 16.0
     keys = []
     for box in (T[std, :, :2], cxy):
-        lo = np.floor(box.min(axis=1) / cell).astype(np.int64)
-        hi = np.floor(box.max(axis=1) / cell).astype(np.int64)
+        lo = np.floor(_min3(box) / cell).astype(np.int64)
+        hi = np.floor(_max3(box) / cell).astype(np.int64)
         ny = hi[:, 1] - lo[:, 1] + 1
         cnt = (hi[:, 0] - lo[:, 0] + 1) * ny
         ent = np.repeat(np.arange(len(box)), cnt)
@@ -1180,18 +1197,24 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     n = np.searchsorted(ck, fk, side="right") - a0
     pf = np.repeat(fe, n)
     pc = ce[np.repeat(a0, n) + (np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n, n))]
-    pair = np.unique(pf * np.int64(m) + pc)
+    pair = _sorted_unique(pf * np.int64(m) + pc)
     pf, pc = std[pair // m], pair % m
-    Tf, Cxy = T[pf], cxy[pc]
-    ok = ((Tf[:, :, :2].min(axis=1) < Cxy.max(axis=1))
-          & (Cxy.min(axis=1) < Tf[:, :, :2].max(axis=1))).all(axis=1)
-    fz_lo, fz_hi = Tf[:, :, 2].min(axis=1), Tf[:, :, 2].max(axis=1)
+    # Each face's and cover's box and height range once, then gathered per pair (step 132).
+    f_lo, f_hi = _min3(T[:, :, :2]), _max3(T[:, :, :2])
+    f_zlo, f_zhi = _min3(T[:, :, 2]), _max3(T[:, :, 2])
+    c_lo, c_hi = _min3(cxy), _max3(cxy)
+    ok = ((f_lo[pf] < c_hi[pc]) & (c_lo[pc] < f_hi[pf])).all(axis=1)
+    fz_lo, fz_hi = f_zlo[pf], f_zhi[pf]
     ceil = pc < len(over)
-    cz = T[over[np.minimum(pc, max(len(over) - 1, 0))], :, 2] if len(over) else np.zeros((len(pc), 3))
+    if len(over):
+        oc = np.minimum(pc, len(over) - 1)
+        cz_hi, cz_lo = f_zhi[over][oc], f_zlo[over][oc]
+    else:
+        cz_hi = cz_lo = np.zeros(len(pc))
     bd = band[np.maximum(pc - len(over), 0)] if len(band) else np.zeros((len(pc), 2))
     ok &= np.where(ceil,
-                   (cz.max(axis=1) - fz_lo > HEAD_LID)
-                   & (cz.min(axis=1) - fz_hi < agent.player_height - HEAD_TOL),
+                   (cz_hi - fz_lo > HEAD_LID)
+                   & (cz_lo - fz_hi < agent.player_height - HEAD_TOL),
                    (fz_hi >= bd[:, 0]) & (fz_lo < bd[:, 1] - HEAD_LID))
     pf, pc = pf[ok], pc[ok]
     if not len(pf):
@@ -1378,8 +1401,21 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # the parent/rank arrays stay small and dense.
     S = len(std_idx)
     pos_of = {int(fi): k for k, fi in enumerate(std_idx)}
-    parent = np.arange(S, dtype=np.int64)
-    rank = np.zeros(S, dtype=np.int64)
+    # Python lists, not arrays (step 132): the loops below touch one entry at a time.
+    parent = list(range(S))
+    rank = [0] * S
+
+    def _roots() -> np.ndarray:
+        # Every position's root at once, by pointer jumping: the roots ``_find`` gives
+        # (compression never moves a root), and the tree left compressed as it leaves it.
+        p = np.asarray(parent, dtype=np.int64)
+        while True:
+            q = p[p]
+            if np.array_equal(q, p):
+                break
+            p = q
+        parent[:] = p.tolist()
+        return p
 
     def _find(x: int) -> int:
         root = x
@@ -1463,7 +1499,7 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # candidates. A terrain is a single weld component, so EVERY face is
     # isolated and the seam pass is empty (design: "a terrain is one weld
     # component, so its seam pass is empty").
-    weld_root = np.array([_find(k) for k in range(S)], dtype=np.int64)
+    weld_root = _roots()
     roots, inv = np.unique(weld_root, return_inverse=True)
     if len(roots) <= 1:
         # One weld component (e.g. terrain): nothing can merge. Seam pass empty.
@@ -1553,8 +1589,8 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # earlier seam) changes nothing, so it is dropped here as the per-pair loop
     # dropped it before its contact test. Components, and the edges recorded,
     # are the per-pair loop's.
-    joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up,
-                        _seam_walls(tris, solid, normals[:, 2]) if len(cand_i) else None)
+    walls = _seam_walls(tris, solid, normals[:, 2]) if len(cand_i) else None
+    joins = _seam_joins(tris[cand_i], tris[cand_j], eps, agent.max_step_up, walls)
     seam_keys: List[int] = []
     for fi, fj, ok in zip(cand_i, cand_j, joins.tolist()):
         if not ok:
@@ -1582,11 +1618,19 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # re-flooding.
     component = np.full(len(faces), -1, dtype=np.int64)
     if S:
-        roots_pos = np.array([_find(k) for k in range(S)], dtype=np.int64)
+        roots_pos = _roots()
         component[std_idx] = std_idx[roots_pos]
 
-    return WalkSurface(verts, faces, normals, centroids, standable,
+    surf = WalkSurface(verts, faces, normals, centroids, standable,
                        adjacency_lists, component, solid)
+    # Kept for the local seam passes (step 132): nearly every pair ``_local_adjacency``
+    # tests was tested here, with the same faces, walls and limits, so its answer is reused.
+    if walls is not None:
+        surf.__dict__["_seam_walls"] = walls
+        code = np.asarray(cand_i, np.int64) * n_faces + np.asarray(cand_j, np.int64)
+        order = np.argsort(code, kind="stable")
+        surf.__dict__["_seam_known"] = (eps, agent.max_step_up, code[order], joins[order])
+    return surf
 
 
 # ---------------------------------------------------------------------------
@@ -3016,8 +3060,7 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
             & (zlo[cj] <= zhi[ci] + step) & (zhi[cj] >= zlo[ci] - step)
             & (comp[ci] != comp[cj]))
     ci, cj = ci[keep], cj[keep]
-    joins = _seam_joins(tris[ci], tris[cj], eps, step,
-                        _surface_walls(surf) if len(ci) else None)
+    joins = _known_seam_joins(surf, ids[ci], ids[cj], eps, step)
     # Replayed in the scan's order (by i, then j): a pair is skipped once an
     # earlier seam has joined its faces, as the scan skipped it.
     seam_a: List[int] = []
@@ -3035,12 +3078,37 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
     pa = np.concatenate([weld_a, weld_b, np.asarray(seam_a, np.int64), np.asarray(seam_b, np.int64)])
     pb = np.concatenate([weld_b, weld_a, np.asarray(seam_b, np.int64), np.asarray(seam_a, np.int64)])
     span = int(ids.max()) + 1
-    edge = np.unique(ids[pa] * span + ids[pb])
+    edge = _sorted_unique(ids[pa] * span + ids[pb])
     src, dst = edge // span, edge % span
-    out: Dict[int, List[int]] = {}
-    for f in ids.tolist():
-        k0, k1 = np.searchsorted(src, [f, f + 1])
-        out[f] = dst[k0:k1].tolist()
+    # Every face's slice of the sorted edges at once (step 132: one search per face was
+    # most of this function's own time).
+    k0 = np.searchsorted(src, ids, side="left").tolist()
+    k1 = np.searchsorted(src, ids, side="right").tolist()
+    dst = dst.tolist()
+    return {f: dst[a:b] for f, a, b in zip(ids.tolist(), k0, k1)}
+
+
+def _known_seam_joins(surf: WalkSurface, fi: np.ndarray, fj: np.ndarray,
+                      eps: float, step: float) -> np.ndarray:
+    """:func:`_seam_joins` of ``surf``'s faces ``fi`` to ``fj`` (step 132): a pair
+    :func:`build_walk_surface` already tested, in that order and with the same limits, takes
+    its answer from there (each pair stands alone in the test, so it is the same answer);
+    the rest are tested now."""
+    out = np.zeros(len(fi), bool)
+    if not len(fi):
+        return out
+    todo = np.arange(len(fi))
+    known = surf.__dict__.get("_seam_known")
+    if known is not None and known[0] == eps and known[1] == step and len(known[2]):
+        codes, res = known[2], known[3]
+        want = fi * np.int64(len(surf.faces)) + fj
+        at = np.minimum(np.searchsorted(codes, want), len(codes) - 1)
+        hit = codes[at] == want
+        out[hit] = res[at[hit]]
+        todo = np.nonzero(~hit)[0]
+    if len(todo):
+        tris = surf.verts[surf.faces[np.concatenate([fi[todo], fj[todo]])]]
+        out[todo] = _seam_joins(tris[:len(todo)], tris[len(todo):], eps, step, _surface_walls(surf))
     return out
 
 
@@ -3066,18 +3134,17 @@ def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float):
     key = cx * (int(cy.max()) + 1) + cy
     order = np.lexsort((box, key))
     key, box = key[order], box[order]
-    pi, pj = [], []
-    for d in range(1, len(key)):
-        same = key[d:] == key[:-d]
-        if not same.any():
-            break
-        pi.append(box[:-d][same])
-        pj.append(box[d:][same])
-    if not pi:
+    # Every pair within each cell's run, drawn at once (step 132: a pass per offset ran as
+    # many times as the fullest cell holds boxes).
+    starts = np.nonzero(np.r_[True, key[1:] != key[:-1]])[0]
+    size = np.diff(np.r_[starts, len(key)])
+    later = np.repeat(starts + size, size) - np.arange(len(key)) - 1
+    if not later.sum():
         return np.zeros(0, np.int64), np.zeros(0, np.int64)
-    pi = np.concatenate(pi)
-    pj = np.concatenate(pj)
-    pair = np.unique(np.minimum(pi, pj) * n + np.maximum(pi, pj))
+    src = np.repeat(np.arange(len(key)), later)
+    dst = src + 1 + (np.arange(int(later.sum())) - np.repeat(np.cumsum(later) - later, later))
+    pi, pj = box[src], box[dst]
+    pair = _sorted_unique(np.minimum(pi, pj) * n + np.maximum(pi, pj))
     return pair // n, pair % n
 
 

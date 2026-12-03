@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Adjacency and walk surface
+- [x] 1. Adjacency and walk surface
   - Card: [cards/01-adjacency.md](cards/01-adjacency.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`_local_adjacency`, `build_walk_surface` and the seam test only), their tests
