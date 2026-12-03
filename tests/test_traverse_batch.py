@@ -52,6 +52,30 @@ def test_seam_joins_is_the_scalar_seam_test():
             assert bool(got[k]) == want, (seed, k)
 
 
+def test_seam_joins_bounds_reject_only_what_the_scalar_test_rejects():
+    """Step 157: ``_seam_apart``'s height and XY bounds drop rows before the contact test;
+    on slivers, sloped faces and faces just inside or past each limit the answer is still
+    the scalar one."""
+    agent = T.AgentModel()
+    eps, step = agent.adjacency_eps, agent.max_step_up
+    for seed in RNG_SEEDS:
+        rng = np.random.default_rng(157 + seed)
+        TI = np.r_[_tris(rng, 400), _slivers(rng, 200)]
+        TJ = TI.copy()
+        TJ[:, :, :2] += rng.choice([0.0, eps, eps + 1e-6, eps + 2e-3, 3.0], (len(TI), 1, 2))
+        TJ[:, :, 2] += rng.choice([0.0, step, step + 1e-6, step + 2e-3, 6.0], (len(TI), 1))
+        TJ[:, :, 2] += rng.random((len(TI), 3)) * rng.choice([0.0, 0.5, 4.0], (len(TI), 1))
+        other = rng.random(len(TI)) < 0.3
+        TJ[other] = _tris(rng, int(other.sum()))
+        got = T._seam_joins(TI, TJ, eps, step)
+        for k in range(len(TI)):
+            d, p = T._tri_tri_xy_contact(TI[k], TJ[k])
+            want = (d <= eps + T.CONTACT_TOL and abs(T._plane_z_at(TI[k], p[0], p[1])
+                                                     - T._plane_z_at(TJ[k], p[0], p[1]))
+                    <= step + T.CONTACT_TOL)
+            assert bool(got[k]) == want, (seed, k)
+
+
 def test_grid_pairs_holds_every_overlapping_pair_once_in_order():
     rng = np.random.default_rng(7)
     lo = rng.random((300, 2)) * 200
