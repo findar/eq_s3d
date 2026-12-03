@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Keep labels apart
+- [x] 1. Keep labels apart
   - Card: [cards/01-apart.md](cards/01-apart.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/mapview.py (label placement only), tests/test_mapview_layers.py or its own test file
