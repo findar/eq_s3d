@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Door depth
+- [x] 1. Door depth
   - Card: [cards/01-depth.md](cards/01-depth.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/decor/ (the RoomContext's doors and `_door_xy` only), the place the RoomContext is built, tests/test_decor_placement.py
