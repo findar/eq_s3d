@@ -79,6 +79,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 113 | [`S-113-draw-speed`](slices/S-113-draw-speed/tasks.md) | done 2026-12-02 | 3 | Trees; rough rooms (P-9-31, P-9-36) |
 | 122 | [`S-122-build-speed`](slices/S-122-build-speed/tasks.md) | done 2026-12-02 | 3 | Trees; rough 30 rooms (P-9-9, P-9-37) |
 | 127 | [`S-127-gate-speed`](slices/S-127-gate-speed/tasks.md) | done 2026-12-02 | 3 | Corridor continuity; trees (P-9-38, P-9-39) |
+| 132 | [`S-132-adjacency-speed`](slices/S-132-adjacency-speed/tasks.md) | in flight | — | The rough gate's adjacency and walk surface (P-9-40) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

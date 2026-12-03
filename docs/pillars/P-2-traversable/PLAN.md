@@ -75,6 +75,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 125 | [`S-125-water-feeds`](slices/S-125-water-feeds/tasks.md) | in flight | — | A stream into a water column (P-2-44) |
 | 126 | [`S-126-stair-followups`](slices/S-126-stair-followups/tasks.md) | in flight | — | Spirals, mid-size climbs, headroom both ways (P-2-39, P-2-41, P-2-42, P-2-43) |
 | 128 | [`S-128-level-partners`](slices/S-128-level-partners/tasks.md) | done 2026-12-02 | 2 | Level partners keep their sink (P-2-45) |
+| 130 | [`S-130-gate-failures`](slices/S-130-gate-failures/tasks.md) | in flight | — | Four builds that fail the gate on master (P-2-46, P-2-49) |
+| 131 | [`S-131-stair-share`](slices/S-131-stair-share/tasks.md) | in flight | — | Spiral share; stair headroom in the gate (P-2-51, P-2-53) |
+| 134 | [`S-134-level-groups`](slices/S-134-level-groups/tasks.md) | in flight | — | Level groups keep their sink (P-2-54) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
