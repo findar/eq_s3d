@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 131's archive has the planned-stair change.
 
 ## Result
-✔ b2bd4ca4, f8296fde, 66d4bfcf · quick ✔ 4123 passed; gate and full: lead batch
+✔ b2bd4ca4, f8296fde, 66d4bfcf · quick ✔ 4123 passed; gate and full: lead batch; full ✔ 5832 passed (lead batch `b4342a7c`)

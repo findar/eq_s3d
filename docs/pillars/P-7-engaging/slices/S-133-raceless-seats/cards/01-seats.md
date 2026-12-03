@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 120's archive has the sweep scripts.
 
 ## Result
-✔ `c01df99c`, `768cbbb4` · quick 4121 passed; gate and full: lead batch
+✔ `c01df99c`, `768cbbb4` · quick 4121 passed; gate and full: lead batch; full ✔ 5832 passed (lead batch `b4342a7c`)

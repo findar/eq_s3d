@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Race-less intruders seated on the same hall bound as raced ones: pairs with no breach 242 to 153 of 2354, 1440 of 1440 sweep zones pass the gate; a path cut a sliver off a straight vertex is cut at the vertex | `c01df99c`, `768cbbb4` |
 
 ## Decisions
 

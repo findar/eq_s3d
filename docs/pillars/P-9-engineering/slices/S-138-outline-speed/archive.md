@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Outline checks read face boxes once, test `contains` in batches and walls at once: `outline_checks` 4.92 to 1.79 s, profiled gate 14.9 to 10.3 s; 40 of 40 reports identical | `eff2e42c` |
 
 ## Decisions
 

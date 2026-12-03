@@ -79,7 +79,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 131 | [`S-131-stair-share`](slices/S-131-stair-share/tasks.md) | done 2026-12-02 | 3 | Spiral share; stair headroom in the gate (P-2-51, P-2-53) |
 | 134 | [`S-134-level-groups`](slices/S-134-level-groups/tasks.md) | done 2026-12-02 | 2 | Level groups keep their sink (P-2-54) |
 | 136 | [`S-136-column-count`](slices/S-136-column-count/tasks.md) | in flight | — | Water columns back to their share (P-2-58) |
-| 137 | [`S-137-handcount-down`](slices/S-137-handcount-down/tasks.md) | in flight | — | A hand-count stair's full headroom walked down (P-2-57) |
+| 137 | [`S-137-handcount-down`](slices/S-137-handcount-down/tasks.md) | done 2026-12-03 | 2 | A hand-count stair's full headroom walked down (P-2-57) |
 | 139 | [`S-139-water-sources`](slices/S-139-water-sources/tasks.md) | in flight | — | A seep and a spring with a visible source (the user's look at step 125, P-5-74) |
 | 140 | [`S-140-stair-walls`](slices/S-140-stair-walls/tasks.md) | in flight | — | A turning stair's divider wall and lane width; 117.3's spiral link (the user's look at step 117) |
 

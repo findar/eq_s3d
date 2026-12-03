@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A build log (`EQ_S3D_BUILD_LOG`, `scripts/build_log_report.py`): 360 of 2510 builds repeat, 701 of 7485 build s (2.6 % of worker time), 58 s across files; nothing worth moving | `c31e08a6`, `f6849cc5` |
+| 2 | AGENTS.md: a new test reuses a shared build where one fits | `0f0db701` |
 
 ## Decisions
 

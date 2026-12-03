@@ -69,7 +69,8 @@ outdoor Spawn.
   stack and turn at every landing in a stairwell about one flight long ([step 118](slices/S-118-stair-towers/tasks.md)); a stacked
   stairwell keeps off its own legs and its own rooms' walls ([step 130](slices/S-130-gate-failures/tasks.md)). Spirals are drawn
   to land near stock's 7 % with the overlap's own, and a planned stair has the corridor's full headroom walked up or
-  down, which the gate asks ([step 131](slices/S-131-stair-share/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
+  down, which the gate asks ([step 131](slices/S-131-stair-share/tasks.md)); a hand-count stair too
+  ([step 137](slices/S-137-handcount-down/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
 - **Winding**: a rough corridor's centreline winds only into clearance measured from the
   finished spec (`CorridorSpec.path`), keeping a player's half-width from every room and corridor
   that overlaps it in Z; `corridor_conflicts` checks that same path ([step 74](slices/S-74-grade-cap/tasks.md)).

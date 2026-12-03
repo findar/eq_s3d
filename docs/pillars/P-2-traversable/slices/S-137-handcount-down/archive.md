@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A hand-count stair walked down is the stair walked up from its foot, and the gate asks every stair the corridor's full height: least headroom walked down 10.2 to 15.0 over 64 fixtures | `b2bd4ca4`, `f8296fde`, `66d4bfcf` |
 
 ## Decisions
 
