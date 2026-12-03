@@ -351,7 +351,10 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
     a planned stair (``steps`` >= 0, or no rise). ``rooms`` maps room id to
     RoomSpec, as for ``corridor_route``. A water column's (``cor.shaft``) stair
     is never a spiral: its column stands in a Switchback's stairwell (the layout
-    keeps it only where that stairwell is clear, ``_choose_shafts``)."""
+    keeps it only where that stairwell is clear, ``_choose_shafts``); where no
+    Switchback's stairwell is clear of the rooms and its own legs and the layout
+    planned a spiral, its stairwell is just the dry shaft it builds
+    (``shafts.shaft_rect``, step 136)."""
     if not is_auto_stair(cor):
         return None
     route = corridor_route(cor, rooms)
@@ -505,13 +508,30 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
             cost = sum(_overlap_area(rect, o) for o in others)
             if best is None or cost < best[0] - 1e-9:
                 best = (cost, placement, side, a1, rect)
-    if spirals and height and plan.flights >= 2 and (best[0] > 1e-9
-                                                     or spiral_pick(waypoints)):
+    spiral = None
+    if height and plan.flights >= 2 and (best[0] > 1e-9 or spiral_pick(waypoints)):
         spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
                                 corridor_body_h(height), others, best[0], legs,
                                 height=height)
-        if spiral is not None:
+        if spirals and spiral is not None:
             return spiral
+    if not spirals and spiral is not None and best[0] > 1e-9:
+        # A water column where no Switchback's stairwell stands clear, so the layout planned
+        # a spiral for the room it has (step 136): the column builds only its dry shaft, the
+        # two lanes ``shafts.SHAFT_LANES`` deep (``shafts.shaft_rect``), so its stairwell is
+        # that, at the end and side that overlap least (``_choose_shafts`` then asks it
+        # clear). Where no spiral fitted, the layout planned this Switchback: it stays.
+        from .shafts import SHAFT_LANES
+        sdepth = min(depth, SHAFT_LANES * lane)
+        best = None
+        for placement in ("start", "end"):
+            a1 = us if placement == "start" else ue - 2 * d * lane
+            for side in (1, -1):
+                ve = c + side * hw
+                rect = _uv_rect(along_x, a1, a1 + 2 * d * lane, ve, ve + side * sdepth)
+                cost = sum(_overlap_area(rect, o) for o in others)
+                if best is None or cost < best[0] - 1e-9:
+                    best = (cost, placement, side, a1, rect)
     _, placement, side, a1, rect = best
     lay = StairLayout(lane=lane, side=side, placement=placement,
                       stairwell=rect, out=out, far=far, tower=tower,
