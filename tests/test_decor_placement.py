@@ -719,6 +719,22 @@ def test_dressing_at_every_poi_that_asks(decorated, hand, rules):
     assert asked > 100
 
 
+def test_a_pois_way_in_is_the_door_from_the_entrance_side(rules, fixture):
+    """S-151: a POI's way in is the door whose room is shallowest toward the entrance
+    (``Door.depth``), not the door nearest the POI; with no depths known, the nearest (S-148).
+    A room with doors S and N, an altar near the S door; the N door leads toward the entrance."""
+    import random
+    from generators.decor.placement import _Placer
+    c = box_room(w=60.0, d=80.0, room_type="shrine", pois=[{"purpose": "altar", "name": "", "x": 30.0, "y": 20.0,
+                                                          "z": 0.0, "feature": None}])
+    c.doors.append(Door("N", 24.0, 36.0, 14.0, [(24.0, 40.0, 36.0, 80.0)], (24.0, 72.0, 36.0, 80.0)))
+    near = (30.0, 20.0)
+    assert _Placer(c, rules, fixture, random.Random(1))._door_xy(near)[1] < 10.0        # S, the nearest
+    c.doors[0].depth, c.doors[1].depth = 3, 1
+    assert _Placer(c, rules, fixture, random.Random(1))._door_xy(near)[1] > 70.0        # N, toward the entrance
+    assert RoomContext.from_json(c.to_json()).doors[1].depth == 1
+
+
 def test_a_middle_island_no_door_reaches_doesnt_shut_every_way():
     """Random placement task 11: the ice-keep corpus room_3 (dragon ossuary) had an island of
     wide floor on the dais steps by its middle, which no door reaches with nothing placed. The
