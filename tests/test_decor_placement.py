@@ -23,7 +23,12 @@ from generators.room_context import Door, RoomContext, WallFace, load
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = ROOT / "tests" / "fixtures" / "rooms"
-CORPUS = [c for path in sorted(FIXTURES.glob("*.json")) for c in load(path)[1]]
+#: Rooms kept apart from the recordings (``odd/``, no recipe of ``scripts/record_rooms.py``): rooms a
+#: recording laid once and no longer does, which placement got wrong (S-145, from step 140's
+#: temple_human_hewn at 72179c30: room_1, a hall of main walls and chamfers with five doors;
+#: room_2, an altar on the walkway through a room with only its E and W doors).
+ODD = FIXTURES / "odd"
+CORPUS = [c for path in sorted(FIXTURES.glob("*.json")) + sorted(ODD.glob("*.json")) for c in load(path)[1]]
 
 #: Plan (w along the model's X, d along Y), height, depth below the origin, collision, and for
 #: wall models stock's height over the floor and distance off the wall. Stock-like figures.

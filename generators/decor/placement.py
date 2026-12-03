@@ -210,6 +210,12 @@ LIGHT_LEVEL = 4.0
 #: facing straight along one of the room's axes (its normal within about 25°: not a chamfer).
 SET_TOL = 3.0
 SIDE_ALIGN = 0.9
+#: A wall face follows the room's frame when its normal is within this of one of its axes (°).
+#: The frame keeps the mean of the walls' normals (modulo a quarter turn) unless a wall's own
+#: direction has more than twice as many faces following it: an octagon's main walls and
+#: chamfers pull the mean half-way between them, where neither follows it (S-145: a temple
+#: hall's torches stood as a set mirrored about neither).
+FRAME_ALIGN = 8.0
 #: A corner light's partner stands this near the mirror image of it (u).
 CORNER_TOL = 8.0
 #: A light set's shifts along its walls, tried after the centred set (u).
@@ -219,6 +225,9 @@ CORNERS = 4
 CORNER_TRIES = 12
 #: Light lines placed as a set (task 22), by arrangement.
 SET_AT = ("on_wall", "corners")
+#: A POI's dressing whose ring spots all fall on the walkway takes free floor off it up to this
+#: past the rings' farthest reach (u).
+DRESS_FAR = 12.0
 #: Steps, in the order a room takes them.
 STEPS: Tuple[str, ...] = ("dressing", "group", "prop", "debris")
 CORRIDOR = "corridor"
@@ -423,6 +432,20 @@ def _polygon_distance(gx, gy, plan) -> np.ndarray:
 def _polygon_depth(gx, gy, plan) -> np.ndarray:
     """Each point's plan distance in from a polygon's edge (0 outside it)."""
     return np.where(_in_polygon(gx, gy, plan), _polygon_edge_distance(gx, gy, plan), 0.0)
+
+
+def _frame_angle(phi: np.ndarray, mean: float) -> float:
+    """The room frame's angle from its walls' normals ``phi`` (radians): ``mean``, theirs modulo
+    a quarter turn, unless a wall's own direction has more than twice as many faces within
+    ``FRAME_ALIGN`` of it (modulo a quarter turn); then the mean of the faces following that one."""
+    cut = math.cos(4 * math.radians(FRAME_ALIGN))
+    follow = np.cos(4 * (phi[:, None] - phi[None, :])) >= cut         # [i, j]: j follows face i
+    counts = follow.sum(axis=1)
+    best = int(np.argmax(counts))
+    if counts[best] <= 2 * int((np.cos(4 * (phi - mean)) >= cut).sum()):
+        return mean
+    own = phi[follow[best]]
+    return 0.25 * math.atan2(float(np.sin(4 * own).sum()), float(np.cos(4 * own).sum()))
 
 
 def _hull(points: np.ndarray) -> np.ndarray:
@@ -1591,6 +1614,7 @@ class Room:
             p = np.array([(w.x, w.y) for w in walls])
             phi = np.arctan2(n[:, 1], n[:, 0])
             th = 0.25 * math.atan2(float(np.sin(4 * phi).sum()), float(np.cos(4 * phi).sum()))
+            th = _frame_angle(phi, th)
             axes = np.array([[math.cos(th), math.sin(th)], [-math.sin(th), math.cos(th)]])
             loc = (p - p.mean(axis=0)) @ axes.T
             lo, hi = loc.min(axis=0), loc.max(axis=0)
@@ -2380,7 +2404,11 @@ class _Placer:
             return self._put_wall(model, sz, faces[:TRIES * 2], "dressing", line, line.at,
                                   _spacing(self.ctx) * ROOM_LIGHT_GAP, poi=k), "no spot"
         spots, allow = self._dress_spots(poi, sz, line.at, t)
-        return self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k), "no spot"
+        got = self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
+        if got is None:     # every ring spot on the walkway: the nearest floor off it
+            got = self._put_floor(model, sz, self._dress_off_way(poi, sz, line.at, t, allow), "dressing", line,
+                                  line.at, allow, poi=k)
+        return got, "no spot"
 
     def _dress_spots(self, poi: dict, sz: Size, at: str, t: int):
         """The floor spots a POI's Dressing of size ``sz`` is tried at (rings round the POI, as
@@ -2415,6 +2443,34 @@ class _Placer:
                     yaw = math.atan2(py - y, px - x)
                 spots.append((x, y, yaw))
         return spots, allow
+
+    def _dress_off_way(self, poi: dict, sz: Size, at: str, t: int, allow) -> List[Tuple[float, float, float]]:
+        """Where every ring spot of ``_dress_spots`` failed: free floor off the walkway, nearest
+        the POI first, from the rings' nearest reach out to ``DRESS_FAR`` past their farthest.
+        A Flank takes its own side of the way in where that side has any. No draws from the
+        room's stream, so a room whose rings serve is placed as it was (S-145: an altar on the
+        walkway through a room with only its E and W doors got none, every ring spot on it)."""
+        r = self.room
+        px, py = float(poi["x"]), float(poi["y"])
+        cells = self._free(allow)
+        cells = cells[~r.keep_dressing[cells[:, 0], cells[:, 1]]] if len(cells) else cells
+        if not len(cells):
+            return []
+        x, y = r.xs[cells[:, 0]], r.ys[cells[:, 1]]
+        dist = np.hypot(x - px, y - py)
+        reach0 = max(sz.w, sz.d) / 2 + PLAYER_HALF_WIDTH + r.cell
+        near = (dist >= reach0) & (dist <= reach0 + 10.0 + DRESS_FAR)
+        dx, dy = self._door_xy()
+        away = math.atan2(py - dy, px - dx) if math.hypot(px - dx, py - dy) > 1e-6 else 0.0
+        if at == "flank":
+            side = away + (math.pi / 2 if t % 2 == 0 else -math.pi / 2)
+            own = near & ((x - px) * math.cos(side) + (y - py) * math.sin(side) > 0.0)
+            if own.any():
+                near = own
+        order = np.nonzero(near)[0]
+        order = order[np.argsort(dist[order], kind="stable")][:TRIES]
+        return [(float(x[i]), float(y[i]), away + math.pi if at == "flank" else math.atan2(py - y[i], px - x[i]))
+                for i in order]
 
     # -- a corridor --------------------------------------------------------------------
 
