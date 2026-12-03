@@ -641,6 +641,26 @@ def assert_gate_passes(spec):
     assert cont.connected, cont.reason
 
 
+@pytest.mark.parametrize("rise,reverse", [(50.0, False), (50.0, True)],
+                         ids=["up", "down"])
+def test_gate_asks_a_planned_stair_for_its_full_height(rise, reverse, monkeypatch):
+    """The gate asks a planned stair for the corridor's full height over every
+    tread, walked up or down, its edges too (step 131, S-131-Req-2; it asked
+    only the player's before, so a stair walked down passed with a riser less
+    at each flight's foot). The built stair has it to the float tolerance; a
+    demand half a unit over it fails "no headroom", and the spec's oracle,
+    which judges no mesh, still passes it."""
+    spec = stair_spec(rise, 60.0, *HUMAN, reverse=reverse)
+    cor = spec.corridors[0]
+    (ok, why), mesh, _ = gate_verdicts(spec)
+    assert ok and mesh.ok, (why, mesh.reason)
+    assert mesh.min_headroom >= cor.height - T.HEAD_TOL
+    monkeypatch.setattr(T, "HEAD_TOL", -0.5)
+    _, mesh, _ = gate_verdicts(spec)
+    assert not mesh.ok and mesh.reason.startswith("no headroom"), mesh.reason
+    assert "corridor's height" in mesh.reason
+
+
 @settings(max_examples=scaled(30), deadline=None)
 @given(
     rise=st.floats(1.0, 60.0).flatmap(lambda m: st.sampled_from([m, -m])),
@@ -820,8 +840,10 @@ def test_spiral_where_the_switchback_overlaps_or_at_stock_share():
     share of stairs, step 126) and its square overlaps nothing: on a straight
     route nothing lies beside the leg, so a climb too long for it in a line
     is a spiral just where the draw falls. Over many routes the draw falls at
-    stock's share."""
-    from generators.geometry import SPIRAL_SHARE, spiral_pick
+    its share, which with the overlap's spirals makes stock's (step 131: it
+    took stock's share of the rest before, 9.8 % in all)."""
+    from generators.geometry import (SPIRAL_DRAW, SPIRAL_FITS, SPIRAL_OVERLAP,
+                                     SPIRAL_SHARE, spiral_pick)
     from generators.routing import corridor_route
     kinds = set()
     for rise, run in ((72.0, 100.0), (100.0, 60.0), (-50.0, 60.0), (72.0, 82.0),
@@ -834,7 +856,10 @@ def test_spiral_where_the_switchback_overlaps_or_at_stock_share():
         kinds.add(lay.spiral)
     assert kinds == {True, False}
     draws = [spiral_pick([(0.0, 0.0), (x * 0.7, 3.0 * x)]) for x in range(4000)]
-    assert abs(sum(draws) / len(draws) - SPIRAL_SHARE) < 0.015
+    assert abs(sum(draws) / len(draws) - SPIRAL_DRAW) < 0.015
+    assert SPIRAL_DRAW < SPIRAL_SHARE
+    total = SPIRAL_OVERLAP + (1 - SPIRAL_OVERLAP) * SPIRAL_FITS * SPIRAL_DRAW
+    assert total == pytest.approx(SPIRAL_SHARE)
 
 
 @pytest.mark.slow

@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Spiral share
+- [x] 1. Spiral share
   - Card: [cards/01-share.md](cards/01-share.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/geometry.py (`spiral_pick` and the share draw only), its tests
 
-- [ ] 2. Stair headroom in the gate
+- [x] 2. Stair headroom in the gate
   - Card: [cards/02-headroom.md](cards/02-headroom.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`classify_corridor`'s headroom only), its tests
