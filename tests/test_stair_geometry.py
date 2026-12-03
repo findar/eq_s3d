@@ -825,7 +825,7 @@ def test_spiral_where_the_switchback_overlaps_or_at_stock_share():
     from generators.routing import corridor_route
     kinds = set()
     for rise, run in ((72.0, 100.0), (100.0, 60.0), (-50.0, 60.0), (72.0, 82.0),
-                      (100.0, 95.0), (-50.0, 50.0)):
+                      (100.0, 95.0), (-50.0, 50.0), (72.0, 110.0), (-50.0, 66.0)):
         spec = stair_spec(rise, run, *HUMAN)
         rooms = {r.id: r for r in spec.rooms}
         lay = stair_layout(spec.corridors[0], rooms)

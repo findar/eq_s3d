@@ -5214,11 +5214,19 @@ class LayoutGenerator:
                 continue
             if corridor_drop(cor) > 0 or cor.bridge or cor.id in locked:
                 continue
+            # A water column comes before a spiral (step 126): its stair is the Switchback
+            # ``stair_layout`` lays for a shaft, where the layout planned a spiral only
+            # if that stairwell keeps clear of the rooms and corridors laid round the
+            # spiral's square.
+            planned = stair_layout(cor, by_id)
+            cor.shaft = True
             lay = stair_layout(cor, by_id)
-            if not shafts.shaft_fits(lay) or not ways(set(picked) | {cor.id}):
+            if (not shafts.shaft_fits(lay) or not ways(set(picked) | {cor.id})
+                    or (lay.stairwell != planned.stairwell
+                        and not self._stairwell_clear(spec, cor, lay))):
+                cor.shaft = False
                 continue
             picked.append(cor.id)
-            cor.shaft = True
             spec.regions.append(shafts.shaft_region(f"shaft_{cor.id}", lay))
             # Its feed (step 125): a stream down the level run at its top has its own water.
             feed = shafts.feed_region(f"feed_{cor.id}", lay, cor.width / 2, cor.height)
@@ -5228,6 +5236,49 @@ class LayoutGenerator:
             spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
                               color=FLOOD_COLOR, description="still dark cave water surface")
         return picked
+
+    def _stairwell_clear(self, spec: ZoneSpec, cor: CorridorSpec, lay) -> bool:
+        """Is ``lay``'s stairwell (``cor``'s) inside the Envelope and clear of every
+        room (the Slab over or under it, ``_z_clear``) and of every corridor's legs
+        and stairwell, its own other legs included (``_pieces_clash``)? For a water
+        column's Switchback where the layout planned a spiral's square (step 126)."""
+        well = tuple(lay.stairwell)
+        if self._envelope is not None and not self._envelope.covers(*well):
+            return False
+        by_id = {r.id: r for r in spec.rooms}
+        zlo, zhi = min(cor.from_z, cor.to_z), max(cor.from_z, cor.to_z) + cor.height
+        for r in spec.rooms:
+            (x0, y0, _), (x1, y1, _) = r.bounds
+            if (min(x1, well[2]) - max(x0, well[0]) > _TOUCH
+                    and min(y1, well[3]) - max(y0, well[1]) > _TOUCH
+                    and not self._z_clear(zlo, zhi, r)):
+                return False
+        mine = [(well, zlo, zhi, None)]
+        ends = {cor.from_room, cor.to_room}
+        for c in spec.corridors:
+            if c.from_room not in by_id or c.to_room not in by_id:
+                continue
+            if c is cor:
+                # Its own legs but the carry leg the stairwell stands beside.
+                route = corridor_route(c, by_id)
+                carry = (route.carry if route.carry >= 0 else
+                         max(range(len(route.waypoints) - 1),
+                             key=lambda k: MeshBuilder._seg_len(route.waypoints, k)))
+                legs = [r for k, r in enumerate(route_footprint(route, c.width / 2))
+                        if k != carry]
+                if self._pieces_clash(mine, [(tuple(r), zlo, zhi, None) for r in legs], ends):
+                    return False
+                continue
+            zlo, zhi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
+            pieces = [(tuple(r), zlo, zhi, None)
+                      for r in route_footprint(corridor_route(c, by_id), c.width / 2)]
+            other = stair_layout(c, by_id)
+            if other is not None and other.stairwell is not None:
+                pieces.append((tuple(other.stairwell), zlo, zhi, None))
+            shared = {cor.from_room, cor.to_room} & {c.from_room, c.to_room}
+            if self._pieces_clash(mine, pieces, shared):
+                return False
+        return True
 
     def _clash_3d(self, rooms: List[RoomSpec], ea: Tuple[int, int],
                   eb: Tuple[int, int]) -> bool:

@@ -32,6 +32,12 @@
 7. **Spiral fixtures move to 100 u runs, jog 60** (task 1): the kobold's 44 u climb now stacks as a short tower beside
    step 118's jog 90 runs, so the fixtures put a room where its tower would stand; a test now reads a spiral's down-facing
    faces of any slope (its lid is steep by a tight newel).
+8. **A water column comes before a spiral** (task 1, the batch 125-129 full run): a water column's stair
+   (`cor.shaft`) is never a spiral, so its column keeps a Switchback's stairwell; where the layout planned a spiral,
+   `_choose_shafts` keeps the shaft only if that stairwell clears the rooms (Slab over or under), the corridors and its
+   own other legs (`_stairwell_clear`), an Owns widening into `generators/layout.py`. The share's draw reads the route
+   from its first point, so an outdoor dungeon's layout (laid out, then moved into place) plans the stair it builds.
+   Oddragon seed 15's shaft draw falls on a climb whose tower would cut 165 u² into room_3 at its height: a spiral.
 
 ## Follow-ups
 
