@@ -44,12 +44,12 @@ The water column on corr_6, from room_2 down to room_1, has nothing flat at its 
 ## 139.2 A stream's spring
 
 The same build as [125.1](S-125-water-feeds.md#1251-a-water-column-fed-by-a-stream): a human dungeon of 30 rooms.
-The water column on corr_24 is fed by a stream in a channel along the corridor's wall. The spring is at the end of
+The water column on corr_15 is fed by a stream in a channel along the corridor's wall. The spring is at the end of
 the channel away from the column.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=9&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&room_count=30&seed=17&generate=1)
 
-- [ ] **[MUST]** Use **Map** to find corr_24, labelled "water column". Walk along the stream away from the column to
+- [ ] **[MUST]** Use **Map** to find corr_15, labelled "water column". Walk along the stream away from the column to
       where the channel ends. Is there a small stone lip in the wall over the end of the channel, high up under the
       ceiling, with water curling off it and falling into the stream?
 - [ ] **[MUST]** Does the falling water land in the stream, with no gap between them?
@@ -75,7 +75,7 @@ Builds:
 | Test | Build | Source |
 |---|---|---|
 | 139.1 | dungeon, 12 rooms, seed 13 | corr_6's seep: lip 18 u out of the far wall, 12 u across, its top 1.5 u under the ceiling; the water rounds 6 u in 3 pieces onto the pillar, which falls from 7.5 u under the ceiling |
-| 139.2 | dungeon, 30 rooms, seed 9 | corr_24's spring: lip 2.25 u out of the wall, 4.5 u along from the channel's head; the water rounds 1.1 u and falls 14.4 u into the channel |
+| 139.2 | dungeon, 30 rooms, seed 17 | corr_15's spring: lip 2.25 u out of the wall, 4.5 u along from the channel's head; the water rounds 1.1 u and falls 14.4 u into the channel |
 
 The sweep: [step 125's](S-125-water-feeds.md) 160 plans (dungeon and cave, 30 rooms, seeds 1-40, moderate and
 dramatic), each through the gate at its pinned seed, before (master 665dcae9) and after this step.
