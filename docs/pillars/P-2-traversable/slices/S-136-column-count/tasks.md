@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Column count
+- [x] 1. Column count
   - Card: [cards/01-count.md](cards/01-count.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/shafts.py (`shaft_fits` and the share only), generators/geometry.py (the water column's pick only), their tests

@@ -15,6 +15,11 @@
    the column keeps the planned Switchback. Cause of the loss: since step 126 a multi-turn spiral fits a 100 u climb,
    so the layout keeps routes whose tower would cut into a room (before, the stair blocked the route and the layout
    took a clear one), and the column asked for the tower's whole 51-54 u stairwell.
+3. **The count is step 125's sweep** (task 1): dungeon and `dungeon_theme` cave, 30 rooms, seeds 1-40, moderate and
+   dramatic, each built through `generate_validated` at its pinned seed (`max_attempts` 1), columns read from the
+   built spec. Step 139's 54 is the same plans' dungeon half twice: its sweep asked `zone_type` "cave", which
+   `ZonePlan.from_controls` folds to a plain dungeon (all 80 column lists identical to the dungeon's), so 54 = 2 x 27;
+   by step 125's method master `f82fc277` has 77 (27 dungeon, 50 cave). Not a loss.
 
 ## Follow-ups
 
