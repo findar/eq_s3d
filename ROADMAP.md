@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 150 to 153**, opened 2026-12-03: [breach walls](docs/pillars/P-7-engaging/slices/S-150-breach-walls/tasks.md), [entrance door](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/tasks.md), [labels apart](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/tasks.md), [continuity speed](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/tasks.md).
 
 ## Next
 
@@ -203,6 +204,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 147 | [timing flake](docs/pillars/P-9-engineering/slices/S-147-timing-flake/tasks.md) | P-9 | done 2026-12-03 |
 | 148 | [POI way in](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/tasks.md) | P-5 | done 2026-12-03 |
 | 149 | [breach leftovers](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/tasks.md) | P-7 | done 2026-12-03 |
+| 150 | [breach walls](docs/pillars/P-7-engaging/slices/S-150-breach-walls/tasks.md) | P-7 | in flight |
+| 151 | [entrance door](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/tasks.md) | P-5 | in flight |
+| 152 | [labels apart](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/tasks.md) | P-4 | in flight |
+| 153 | [continuity speed](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
