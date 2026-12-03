@@ -35,6 +35,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
 - **Steps 141 and 142**, opened 2026-12-03: [site band split](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md), [seat heights](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md).
+- **Step 143**, opened 2026-12-03: [stairwell band](docs/pillars/P-2-traversable/slices/S-143-stairwell-band/tasks.md).
 
 ## Next
 
@@ -198,6 +199,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 140 | [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | P-2 | in flight |
 | 141 | [site band split](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md) | P-9 | in flight |
 | 142 | [seat heights](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md) | P-7 | in flight |
+| 143 | [stairwell band](docs/pillars/P-2-traversable/slices/S-143-stairwell-band/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
