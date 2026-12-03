@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 45's archive has the label rules.
 
 ## Result
-✔ ddc31558 · quick ✔ 4137 passed; gate and full: lead batch. Step 45's scan (480 District builds) + 30 dungeon/city/wilderness: District-other label pairs 4540 → 0, District-District 0 → 0; no goldens hold the layered map, none recaptured
+✔ ddc31558 · quick ✔ 4137 passed; gate and full: lead batch. Step 45's scan (480 District builds) + 30 dungeon/city/wilderness: District-other label pairs 4540 → 0, District-District 0 → 0; no goldens hold the layered map, none recaptured; full ✔ 5859 passed (lead batch `a5b57c39`)

@@ -84,7 +84,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 121 | [`S-121-cut-moves`](slices/S-121-cut-moves/tasks.md) | done 2026-12-02 | 3 | Stacked and Group moves; local moves (P-5-69, P-5-70, P-5-71) |
 | 145 | [`S-145-odd-room-decor`](slices/S-145-odd-room-decor/tasks.md) | done 2026-12-03 | 2 | Torch sets and altar dressing in odd rooms (P-5-76) |
 | 148 | [`S-148-poi-way-in`](slices/S-148-poi-way-in/tasks.md) | done 2026-12-03 | 2 | A POI's Flank faces the way in (P-5-77) |
-| 151 | [`S-151-entrance-door`](slices/S-151-entrance-door/tasks.md) | in flight | — | A POI faces the entrance-side door (P-5-78) |
+| 151 | [`S-151-entrance-door`](slices/S-151-entrance-door/tasks.md) | done 2026-12-03 | 2 | A POI faces the entrance-side door (P-5-78) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

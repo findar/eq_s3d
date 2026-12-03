@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 138's archive has the profile scripts.
 
 ## Result
-✔ f0935d19 · `corridor_continuity` 1.39 to 0.93 s (seeds 1-5, unprofiled); 40 of 40 reports identical · quick ✔ 4131 passed; gate and full: lead batch
+✔ f0935d19 · `corridor_continuity` 1.39 to 0.93 s (seeds 1-5, unprofiled); 40 of 40 reports identical · quick ✔ 4131 passed; gate and full: lead batch; full ✔ 5859 passed (lead batch `a5b57c39`)

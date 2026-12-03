@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 148's archive has the fixture and its decision.
 
 ## Result
-✔ a938b821 · quick ✔ 4129 passed; gate and full: lead batch
+✔ a938b821 · quick ✔ 4129 passed; gate and full: lead batch; full ✔ 5859 passed (lead batch `a5b57c39`)

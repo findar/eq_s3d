@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `corridor_continuity` floods in array steps, the seam search skips pairs that already share a vertex, the stair walk drops floors out of band first: 1.39 to 0.93 s on seeds 1-5, the same verdicts on 40 of 40 seeds | `f0935d19` |
 
 ## Decisions
 

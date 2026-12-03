@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 149's archive has the sweep scripts and the cause sort.
 
 ## Result
-✔ 6d36859b, cfee0310 · no breach 66 -> 41 of 2354 (raced 43 -> 34, race-less 23 -> 7), 25 fixed, 0 worse, 42 changed builds pass the gate, no golden moved · quick ✔ 4129 passed; gate and full: lead batch
+✔ 6d36859b, cfee0310 · no breach 66 -> 41 of 2354 (raced 43 -> 34, race-less 23 -> 7), 25 fixed, 0 worse, 42 changed builds pass the gate, no golden moved · quick ✔ 4129 passed; gate and full: lead batch; full ✔ 5859 passed (lead batch `a5b57c39`)

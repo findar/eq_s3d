@@ -1,6 +1,6 @@
 # Requirements — S-153 Continuity speed (roadmap step 153)
 
-> **STATUS: roadmap step 153, ready.** Drafted 2026-12-03 at master `42a39864` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 153, done 2026-12-03.** Drafted 2026-12-03 at master `42a39864` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

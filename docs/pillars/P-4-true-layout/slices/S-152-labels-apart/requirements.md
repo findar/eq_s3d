@@ -1,6 +1,6 @@
 # Requirements — S-152 Labels apart (roadmap step 152)
 
-> **STATUS: roadmap step 152, ready.** Drafted 2026-12-03 at master `42a39864` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 152, done 2026-12-03.** Drafted 2026-12-03 at master `42a39864` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-4 True layout](../../PLAN.md).
 
 ## Introduction

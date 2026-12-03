@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Each RoomContext door carries the depth of the room it leads to; a POI's way in is the shallowest door, nearest breaking ties | `a938b821` |
 
 ## Decisions
 

@@ -23,7 +23,8 @@ time per machine, enforced by `scripts/heavy.py run --` (see "Agents and tracker
 reuses a shared build where one fits. A `spread` test is dealt to every worker's first block
 ([step 141](slices/S-141-site-band-split/tasks.md)); the shaft sweep is spread the same way
 ([step 144](slices/S-144-shaft-test-split/tasks.md)). A cost test reads interleaved CPU time, not wall time
-([step 147](slices/S-147-timing-flake/tasks.md)).
+([step 147](slices/S-147-timing-flake/tasks.md)). The rough gate's corridor continuity floods in array steps
+([step 153](slices/S-153-continuity-speed/tasks.md)).
 
 ## Reproducibility
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A pair with no breach left tries a flat U-shaped detour out of other walls of both rooms, checked like any breach: pairs with no breach 66 to 41 of 2354, none made worse, 42 changed builds pass the gate | `6d36859b`, `cfee0310` |
 
 ## Decisions
 

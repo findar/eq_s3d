@@ -29,13 +29,13 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 26 | 0 | 3 | 1 | 30 | 37 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 4 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 34 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 6 | 0 | 0 | 1 | 7 | 5 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 35 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 18 | 0 | 0 | 1 | 19 | 5 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 40 | 1 | 2 | 6 | 49 | 39 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 41 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 37 |
-| **All** | **180** | **1** | **16** | **24** | **221** | **180** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 38 |
+| **All** | **180** | **1** | **16** | **24** | **221** | **185** |
 
 ## Waiting on the user
 
@@ -226,8 +226,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-3](docs/pillars/P-4-true-layout/OPEN.md#p-4-3) | A failed outline trace gets no layers | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4) | Extra depth band at seed 403 | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
-| [P-4-6](docs/pillars/P-4-true-layout/OPEN.md#p-4-6) | Two District labels can overlap | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 | [P-4-7](docs/pillars/P-4-true-layout/OPEN.md#p-4-7) | Stacked Districts: the map's shared spot goes to the lower id | open | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
+| [P-4-8](docs/pillars/P-4-true-layout/OPEN.md#p-4-8) | District labels pushed off small regions | open | [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups) |
+| [P-4-9](docs/pillars/P-4-true-layout/OPEN.md#p-4-9) | Room labels overlap each other | open | [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -290,7 +291,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-73](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-73) | The Group move is checked on a forced cut only | open | [step 121 archive](docs/pillars/P-5-look-and-feel/slices/S-121-cut-moves/archive.md#follow-ups) |
 | [P-5-74](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-74) | A stream channel is a box cut | open | [step 125 archive](docs/pillars/P-2-traversable/slices/S-125-water-feeds/archive.md#follow-ups) |
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
-| [P-5-78](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-78) | Decor doesn't know the entrance-side door | open | [step 148 archive](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/archive.md#follow-ups) |
+| [P-5-79](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-79) | Door-depth ties and `far_end` still use nearest or mean | open | [step 151 archive](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -369,8 +370,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
 | [P-7-75](docs/pillars/P-7-engaging/OPEN.md#p-7-75) | 111 intrusion pairs still have no breach | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
-| [P-7-78](docs/pillars/P-7-engaging/OPEN.md#p-7-78) | 66 intrusion pairs still have no breach | open | [step 149 archive](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md#follow-ups) |
-| [P-7-79](docs/pillars/P-7-engaging/OPEN.md#p-7-79) | A second breach can block another pair's only one | open | [step 149 archive](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md#follow-ups) |
+| [P-7-80](docs/pillars/P-7-engaging/OPEN.md#p-7-80) | 41 intrusion pairs still have no breach | open | [step 150 archive](docs/pillars/P-7-engaging/slices/S-150-breach-walls/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -395,17 +395,22 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-41](docs/pillars/P-9-engineering/OPEN.md#p-9-41) | What dense trees still cost | open | [step 127 archive](docs/pillars/P-9-engineering/slices/S-127-gate-speed/archive.md#follow-ups) |
-| [P-9-44](docs/pillars/P-9-engineering/OPEN.md#p-9-44) | The rough gate's corridor continuity is its slowest step again | open | [step 138 archive](docs/pillars/P-9-engineering/slices/S-138-outline-speed/archive.md#follow-ups) |
 | [P-9-47](docs/pillars/P-9-engineering/OPEN.md#p-9-47) | The shaft file alone builds its summary serially | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
 | [P-9-48](docs/pillars/P-9-engineering/OPEN.md#p-9-48) | The breach judge re-plans stairs uncached | open | [step 149 archive](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md#follow-ups) |
+| [P-9-49](docs/pillars/P-9-engineering/OPEN.md#p-9-49) | The rough gate's walk surface is its slowest step | open | [step 153 archive](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-172 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+177 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-44](docs/pillars/P-9-engineering/OPEN.md#p-9-44): The rough gate's corridor continuity is its slowest step again | `f0935d19` ([step 153](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/tasks.md) task 1: continuity; filed from the [step 138 archive](docs/pillars/P-9-engineering/slices/S-138-outline-speed/archive.md#follow-ups)) | P-9 |
+| [P-4-6](docs/pillars/P-4-true-layout/OPEN.md#p-4-6): Two District labels can overlap | `a2eeceaf` ([step 152](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/tasks.md) task 1: labels apart; District on District already 0 since step 48 `a7656613`; filed from the [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups)) | P-4 |
+| [P-5-78](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-78): Decor doesn't know the entrance-side door | `a938b821` ([step 151](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/tasks.md) task 1: door depth; filed from the [step 148 archive](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/archive.md#follow-ups)) | P-5 |
+| [P-7-79](docs/pillars/P-7-engaging/OPEN.md#p-7-79): A second breach can block another pair's only one | `6d36859b` ([step 150](docs/pillars/P-7-engaging/slices/S-150-breach-walls/tasks.md) task 1: another wall; filed from the [step 149 archive](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md#follow-ups)) | P-7 |
+| [P-7-78](docs/pillars/P-7-engaging/OPEN.md#p-7-78): 66 intrusion pairs still have no breach | `6d36859b` ([step 150](docs/pillars/P-7-engaging/slices/S-150-breach-walls/tasks.md) task 1: another wall; filed from the [step 149 archive](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/archive.md#follow-ups)) | P-7 |
 | [P-7-77](docs/pillars/P-7-engaging/OPEN.md#p-7-77): 93 intrusion pairs still have no breach | `36f08b7d` ([step 149](docs/pillars/P-7-engaging/slices/S-149-breach-leftovers/tasks.md) task 1: leftovers; filed from the [step 146 archive](docs/pillars/P-7-engaging/slices/S-146-breach-bound/archive.md#follow-ups)) | P-7 |
 | [P-5-77](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-77): A POI's way in is the doors' mean | `93a0d59d` ([step 148](docs/pillars/P-5-look-and-feel/slices/S-148-poi-way-in/tasks.md) task 1: way in; filed from the [step 145 archive](docs/pillars/P-5-look-and-feel/slices/S-145-odd-room-decor/archive.md#follow-ups)) | P-5 |
 | [P-9-46](docs/pillars/P-9-engineering/OPEN.md#p-9-46): A texture timing test flakes under load | `6db073d2` ([step 147](docs/pillars/P-9-engineering/slices/S-147-timing-flake/tasks.md) task 1: steady timing; filed from the [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups)) | P-9 |

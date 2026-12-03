@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A District label keeps clear of every other map label, moving to the nearest clear spot in (or nearest) its region: District label on another label 4540 pairs to 0 over 480 builds | `a2eeceaf`, `ddc31558` |
 
 ## Decisions
 
