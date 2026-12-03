@@ -1892,9 +1892,25 @@ class _Placer:
         gives no side (S-148): the door a player enters the room by, the one whose room is
         shallowest toward the entrance (``Door.depth``, S-151), the nearest the POI among those
         (the first in the context's order on a tie). A door of unknown depth comes after every
-        known one, so a context with none known takes the nearest."""
+        known one, so a context with none known takes the nearest. With no ``near`` (``far_end``):
+        the middle of the shallowest doors' reached floor (S-156), every door's where no door has
+        a depth."""
         r = self.room
-        if near is not None:
+        if near is None:
+            shallow, low = None, math.inf
+            for d in self.ctx.doors:
+                if not d.clear or d.depth is None or d.depth > low:
+                    continue
+                m = _in_rect(r.gx, r.gy, d.clear) & r.ok
+                if not m.any():
+                    continue
+                if d.depth < low:
+                    shallow, low = m, d.depth
+                else:
+                    shallow = shallow | m
+            if shallow is not None:
+                return float(r.gx[shallow].mean()), float(r.gy[shallow].mean())
+        else:
             best = None
             for d in self.ctx.doors:
                 if not d.clear:

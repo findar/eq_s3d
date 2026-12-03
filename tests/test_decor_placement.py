@@ -735,6 +735,20 @@ def test_a_pois_way_in_is_the_door_from_the_entrance_side(rules, fixture):
     assert RoomContext.from_json(c.to_json()).doors[1].depth == 1
 
 
+def test_the_far_end_is_away_from_the_shallowest_doors(rules, fixture):
+    """S-156: ``far_end``'s way in is the middle of the shallowest doors' reached floor, not
+    every door's; with no depths known, every door's (a room with doors S and N: its middle)."""
+    import random
+    from generators.decor.placement import _Placer
+    c = box_room(w=60.0, d=80.0, room_type="forge")
+    c.doors.append(Door("N", 24.0, 36.0, 14.0, [(24.0, 40.0, 36.0, 80.0)], (24.0, 72.0, 36.0, 80.0)))
+    assert 30.0 < _Placer(c, rules, fixture, random.Random(1))._door_xy()[1] < 50.0     # the mean of both
+    c.doors[0].depth, c.doors[1].depth = 3, 1
+    assert _Placer(c, rules, fixture, random.Random(1))._door_xy()[1] > 70.0           # N, toward the entrance
+    c.doors[0].depth = 1
+    assert 30.0 < _Placer(c, rules, fixture, random.Random(1))._door_xy()[1] < 50.0     # a tie: both
+
+
 def test_a_middle_island_no_door_reaches_doesnt_shut_every_way():
     """Random placement task 11: the ice-keep corpus room_3 (dragon ossuary) had an island of
     wide floor on the dais steps by its middle, which no door reaches with nothing placed. The
