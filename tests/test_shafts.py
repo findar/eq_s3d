@@ -216,12 +216,70 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
     assert len(line) == 2 and all(within(t, (cx0, cy0, cx1, cy1)) for t in line)
     falls = [t for t in water if within(t, (cx0, cy0, cx1, cy1))
              and max(z for _, _, z in t) - min(z for _, _, z in t) > 1.0]
-    assert falls and max(z for t in falls for _, _, z in t) == pytest.approx(hi + cor.height)
+    # A seep: the pillar falls from its source's round under the ceiling (step 139).
+    seep = shafts.seep_source(lay, cor.height)
+    assert seep is not None and hi < seep.fall_to < hi + cor.height
+    assert falls and max(z for t in falls for _, _, z in t) == pytest.approx(seep.fall_to)
     assert min(z for t in falls for _, _, z in t) == pytest.approx(lo)
-    # Over the stairwell's floor, outside the pillar: only the pool, POOL_DEPTH deep.
+    # Over the stairwell's floor, outside the pillar: only the pool, POOL_DEPTH deep (the
+    # source's water runs over its lip under the ceiling).
     flat = [t for t in water if within(t, lay.stairwell) and not within(t, (cx0, cy0, cx1, cy1))
-            and max(z for _, _, z in t) - min(z for _, _, z in t) < 1e-6]
+            and max(z for _, _, z in t) - min(z for _, _, z in t) < 1e-6
+            and max(z for _, _, z in t) < hi]
     assert flat and all(abs(z - (lo + shafts.POOL_DEPTH)) < 1e-6 for t in flat for _, _, z in t)
+
+
+def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():
+    """Step 139 (S-139-Req-1): dungeon, 12 rooms, seed 13: corr_6's seep leaves a slot under
+    the shaft's ceiling on a stone lip jutting from the shaft's far wall (away from the leg)
+    to just past the pillar, runs over the lip and rounds over its edge in
+    ``SOURCE_SEGMENTS`` pieces down onto the pillar's far face, upright where it meets it.
+    The lip draws no floor (no face of it faces up); its water is non-collidable."""
+    from core.ter import FLAG_PASSABLE
+    spec = spec_copy()
+    cor = the_shaft(spec)
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    s = shafts.seep_source(lay, cor.height)
+    hi = max(cor.from_z, cor.to_z)
+    assert s.z == pytest.approx(hi + cor.height - shafts.SOURCE_SLOT)
+    x0, y0, x1, y1 = shafts.shaft_rect(lay)
+    cx0, cy0, cx1, cy1 = shafts.column_rect(lay)
+    # The leg is on the pillar's -toward side; the lip's wall is the shaft's far side.
+    pv = (cy0, cy1) if lay.along_x else (cx0, cx1)
+    far_face = pv[0] if s.toward > 0 else pv[1]
+    assert s.wall == pytest.approx((y0, y1)[s.toward < 0] if lay.along_x else (x0, x1)[s.toward < 0])
+    assert s.crest + s.toward * s.r == pytest.approx(far_face)
+    assert abs(s.wall - s.crest) >= shafts.SOURCE_LIP_MIN - 1e-6
+    assert (s.u0, s.u1) == pytest.approx((cx0, cx1) if lay.along_x else (cy0, cy1))
+    ter = build_mesh(spec).to_ter(spec.name)
+    V = [(v.x, v.y, v.z) for v in ter.vertices]
+    u = 0 if lay.along_x else 1
+
+    def tri(p):
+        return [V[i] for i in (p.v1, p.v2, p.v3)]
+
+    def at_source(t):
+        vs = sorted((s.crest + s.toward * s.r, s.wall))
+        return all(s.u0 - 1e-6 <= q[u] <= s.u1 + 1e-6 and vs[0] - 1e-6 <= q[1 - u] <= vs[1] + 1e-6
+                   and s.fall_to - 1e-6 <= q[2] <= s.z + 1e-6 for q in t)
+
+    near = [(p, tri(p)) for p in ter.polygons if at_source(tri(p))]
+    water = [t for p, t in near if p.flags & FLAG_PASSABLE]
+    lip = [t for p, t in near if not p.flags & FLAG_PASSABLE]
+
+    def nz(t):
+        a, b, c = t
+        e1 = [b[i] - a[i] for i in range(3)]
+        e2 = [c[i] - a[i] for i in range(3)]
+        n = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+        return n[2] / sum(k * k for k in n) ** 0.5
+
+    assert lip and all(nz(t) < 0.1 for t in lip)          # no floor on the lip
+    # The round: tilted water pieces from the crest down to the pillar's top, both ways round.
+    tilted = {round(abs(nz(t)), 3) for t in water if 0.05 < abs(nz(t)) < 0.99}
+    assert len(tilted) == shafts.SOURCE_SEGMENTS
+    assert max(q[2] for t in water for q in t) == pytest.approx(s.z)
+    assert any(abs(nz(t)) > 0.99 and all(abs(q[2] - s.z) < 1e-6 for q in t) for t in water)
 
 
 @pytest.mark.slow
@@ -293,6 +351,16 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
     falls = [t for t in water if inside(t, (cx0, cy0, cx1, cy1))
              and max(z for *_, z in t) - min(z for *_, z in t) > 1.0]
     assert falls and max(z for t in falls for *_, z in t) == pytest.approx(line)
+    # Step 139: the spring at its head, a small lip out of the corridor's wall over the
+    # channel, its water rounding off and falling into the channel at the water line.
+    sp = shafts.spring_source(lay, hw, cor.height)
+    assert sp is not None and sp.fall_to == pytest.approx(line)
+    assert min(abs(sp.u0 - f.u_head), abs(sp.u1 - f.u_head)) < 1e-6
+    assert sp.z - sp.r - f.floor >= AGENT.player_height        # no low ceiling over the channel
+    u = 0 if lay.along_x else 1
+    spill = [t for t in water if all(sp.u0 - 1e-6 <= q[u] <= sp.u1 + 1e-6 for q in t)
+             and min(q[2] for q in t) >= line - 1e-6 and max(q[2] for q in t) > line + 1.0]
+    assert spill and max(q[2] for t in spill for q in t) == pytest.approx(sp.z)
     shell = T.shell_report(ter, spec, AGENT, check_corridors=True)
     assert shell.reachable_rooms == shell.total_rooms
     assert all(c.connected for c in shell.corridors), [
