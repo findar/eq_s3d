@@ -522,8 +522,10 @@ def test_a_crowded_label_moves_inside_its_own_region():
 
 # District builds of step 45's scan (graph and classic, 12 to 30 rooms, intrusion/factional/
 # rivals, 2 and 3 Districts, seeds 2000-2009) whose District labels covered another map
-# label before step 152 (room ids, stairs, mixed tags, drop heights).
-_COVERING = [("graph", 12, "factional", 2007, _PLAN), ("graph", 12, "intrusion", 2002, _PLAN)]
+# label before step 152 (4540 pairs in 475 of 480 builds: over the depth and role labels,
+# race tags, room types, room ids, stairs, mixed tags and drop heights); the worst two too.
+_COVERING = [("graph", 12, "factional", 2007, _PLAN), ("graph", 12, "intrusion", 2002, _PLAN),
+             ("classic", 16, "intrusion", 2000, _PLAN), ("classic", 24, "factional", 2008, _PLAN)]
 
 
 @pytest.mark.parametrize("case", _COVERING, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")

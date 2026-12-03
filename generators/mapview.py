@@ -231,49 +231,61 @@ def label_boxes(markup: Sequence[str]) -> List[Tuple[float, float, float, float]
     return out
 
 
-# The spacing (pixels) of the spots a label tries inside its own region (``_in_region``).
-_REGION_STEP = 4.0
+# The spacing (pixels) of the spots a crowded label tries (``_free_spot``).
+_SPOT_STEP = 4.0
 
 
-def _in_region(x: float, y: float, text: str, obstacles, loops, w: float, h: float
-               ) -> Optional[Tuple[float, float]]:
-    """The spot nearest ``(x, y)``, on a grid ``_REGION_STEP`` apart through it, whose label
-    box's centre falls inside ``loops`` (the label's own region, pixels, even-odd), lies on
-    the ``w`` by ``h`` map and covers none of ``obstacles``; None when no such spot is
-    clear (step 152, S-152-Req-1)."""
-    pts = np.array([p for loop in loops for p in loop], dtype=float)
-    if len(pts) == 0:
-        return None
-    s = _REGION_STEP
-    x, y = round(x, 1), round(y, 1)                   # as the label is written, so it stays clear
-    up = (_LABEL_UP - _LABEL_DOWN) / 2              # a label box's centre is this far over its baseline
-    kx = np.arange(np.floor((pts[:, 0].min() - x) / s), np.ceil((pts[:, 0].max() - x) / s) + 1)
-    ky = np.arange(np.floor((pts[:, 1].min() + up - y) / s), np.ceil((pts[:, 1].max() + up - y) / s) + 1)
-    X, Y = np.meshgrid(x + kx * s, y + ky * s)
-    X, Y = X.ravel(), Y.ravel()
-    half = district_label_box(0.0, 0.0, text)[2]
-    ok = (X - half >= 0) & (X + half <= w) & (Y - _LABEL_UP >= 0) & (Y + _LABEL_DOWN <= h)
-    cy = Y - up
+def _region_distance(X, Y, loops) -> np.ndarray:
+    """How far (pixels) each point ``(X[i], Y[i])`` is from the region ``loops`` (pixels,
+    even-odd): 0 inside it, else the distance to its nearest edge."""
     inside = np.zeros(len(X), dtype=bool)
+    near = np.full(len(X), np.inf)
     for loop in loops:
         a = np.asarray(loop, dtype=float)
         b = np.roll(a, -1, axis=0)
         x1, y1, x2, y2 = a[:, 0][None], a[:, 1][None], b[:, 0][None], b[:, 1][None]
-        cross = (y1 > cy[:, None]) != (y2 > cy[:, None])
+        px, py = X[:, None], Y[:, None]
+        cross = (y1 > py) != (y2 > py)
         with np.errstate(divide="ignore", invalid="ignore"):
-            xs = x1 + (cy[:, None] - y1) * (x2 - x1) / (y2 - y1)
-        inside ^= (np.count_nonzero(cross & (X[:, None] < xs), axis=1) % 2).astype(bool)
-    ok &= inside
+            xs = x1 + (py - y1) * (x2 - x1) / (y2 - y1)
+        inside ^= (np.count_nonzero(cross & (px < xs), axis=1) % 2).astype(bool)
+        dx, dy = x2 - x1, y2 - y1
+        t = np.clip(((px - x1) * dx + (py - y1) * dy) / np.maximum(dx * dx + dy * dy, 1e-12), 0.0, 1.0)
+        near = np.minimum(near, np.hypot(px - (x1 + t * dx), py - (y1 + t * dy)).min(axis=1))
+    return np.where(inside, 0.0, near)
+
+
+def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: float
+               ) -> Optional[Tuple[float, float]]:
+    """Where a crowded District label goes (step 152, S-152-Req-1): of the spots on a grid
+    ``_SPOT_STEP`` apart through ``(x, y)`` whose label box lies on the ``w`` by ``h`` map and
+    covers none of ``obstacles``, one on its own region (``loops``, pixels: the box's centre,
+    or the point just under its baseline that a label over the region's top edge has, inside
+    it) nearest ``(x, y)``; where none is, the one nearest the region. None when no spot on
+    the map is clear."""
+    s = _SPOT_STEP
+    x, y = round(x, 1), round(y, 1)                   # as the label is written, so it stays clear
+    half = district_label_box(0.0, 0.0, text)[2]
+    kx = np.arange(np.ceil((half - x) / s), np.floor((w - half - x) / s) + 1)
+    ky = np.arange(np.ceil((_LABEL_UP - y) / s), np.floor((h - _LABEL_DOWN - y) / s) + 1)
+    if not len(kx) or not len(ky):
+        return None
+    X, Y = np.meshgrid(x + kx * s, y + ky * s)
+    X, Y = X.ravel(), Y.ravel()
     if obstacles:
         o = np.asarray(obstacles, dtype=float)
-        hit = ((X[:, None] - half < o[None, :, 2]) & (o[None, :, 0] < X[:, None] + half)
-               & (Y[:, None] - _LABEL_UP < o[None, :, 3]) & (o[None, :, 1] < Y[:, None] + _LABEL_DOWN))
-        ok &= ~hit.any(axis=1)
-    if not ok.any():
+        clear = np.ones(len(X), dtype=bool)
+        for k in range(0, len(o), 64):                # in chunks, to bound the memory
+            c = o[k:k + 64]
+            clear &= ~((X[:, None] - half < c[None, :, 2]) & (c[None, :, 0] < X[:, None] + half)
+                       & (Y[:, None] - _LABEL_UP < c[None, :, 3])
+                       & (c[None, :, 1] < Y[:, None] + _LABEL_DOWN)).any(axis=1)
+        X, Y = X[clear], Y[clear]
+    if not len(X):
         return None
-    i = np.flatnonzero(ok)
-    d = (X[i] - x) ** 2 + (Y[i] - y) ** 2
-    best = i[np.lexsort((X[i], Y[i], d))[0]]
+    centre = (_LABEL_UP - _LABEL_DOWN) / 2              # a label box's centre is this far over its baseline
+    off = np.minimum(_region_distance(X, Y - centre, loops), _region_distance(X, Y + 8.0, loops))
+    best = np.lexsort((X, Y, (X - x) ** 2 + (Y - y) ** 2, off))[0]
     return float(X[best]), float(Y[best])
 
 
@@ -297,8 +309,9 @@ def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
     ``others`` (step 152, S-152-Req-1): the boxes of the map's other labels (room ids, stairs,
     tags, drop heights...; ``label_boxes``), kept clear the same way. Given ``region`` (the
     label's own region's loops, pixels) and the map's height ``h``, a label that would cover
-    any of these first takes the nearest clear spot inside its own region (``_in_region``),
-    and only where none fits one just beside a box."""
+    any of these takes the nearest clear spot on its own region, where none fits the clear
+    spot nearest its region (``_free_spot``), and only where the map has no clear spot one
+    just beside a box."""
     half = district_label_box(0.0, 0.0, text)[2]
 
     def inside(x: float) -> float:
@@ -309,7 +322,7 @@ def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
     if not any(_overlaps(district_label_box(x, y, text), o) for o in obstacles):
         return x, y
     if region is not None:
-        spot = _in_region(x, y, text, obstacles, region, w, h)
+        spot = _free_spot(x, y, text, obstacles, region, w, h)
         if spot is not None:
             return spot
     return _clear_of(x, y, text, obstacles, inside, half)
@@ -886,6 +899,10 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
     has_doors = any(c.transition is not None and c.transition.form == "frame" for c in spec.corridors)
     districts = ([(_district_fill(d.id), district_label(d.id, d.purpose)) for d in spec.districts]
                  if has_districts else [])
+    scale_bar = _scale_bar(scale, padding, h)
+    note = (f'<text class="outline-missing" x="{w - 8:.0f}" y="{h - padding * 0.5:.0f}" '
+            f'fill="#ffb74d" font-size="11" font-family="sans-serif" text-anchor="end">'
+            f'{OUTLINE_MISSING}</text>') if outline is None and layered else ""
     if layered:
         legend, legend_box = _layered_legend(
             w, has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
@@ -894,8 +911,9 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]))
         if has_districts:
+            # Every other label on the map (step 152): the layers', the scale bar's, the note's.
             others = label_boxes([m for key, _label, _on in MAP_LAYERS if key != "districts"
-                                  for m in lay[key]])
+                                  for m in lay[key]] + [scale_bar, note])
             lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,
                                                      avoid=legend_box, others=others, h=h))
         # In MAP_LAYERS order, so the later ones read over the earlier.
@@ -908,13 +926,11 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                              bool(props), districts, has_drops=bool(drops)))
 
     # ---- Scale bar (world units) ----
-    parts.append(_scale_bar(scale, padding, h))
+    parts.append(scale_bar)
     if outline is not None:
         parts.append(_eq_group(outline, spec, sites, props, px, py, w, h))
     elif layered:
-        parts.append(f'<text class="outline-missing" x="{w - 8:.0f}" y="{h - padding * 0.5:.0f}" '
-                     f'fill="#ffb74d" font-size="11" font-family="sans-serif" text-anchor="end">'
-                     f'{OUTLINE_MISSING}</text>')
+        parts.append(note)
 
     parts.append("</svg>")
     return "".join(parts)
