@@ -4581,6 +4581,11 @@ class LayoutGenerator:
         for k, h in accepted.items():
             cor = cors[k]
             cor.drop = round(h, 2)
+            # Rounded up, a drop fitted to its lintel's limit (``_drop_fit``) would pass it
+            # (graph 16 seed 2003 at step 149: 27.5477 u to 27.55 u, 0.002 u into the lintel).
+            lower = by_id[cor.to_room if drop_end(cor, by_id) == "to" else cor.from_room]
+            if cor.drop > lower.height - cor.height - DROP_LINTEL:
+                cor.drop = round(cor.drop - 0.01, 2)
             if drop_end(cor, by_id) == "to":
                 cor.to_z = by_id[cor.to_room].floor_z + cor.drop
             else:
