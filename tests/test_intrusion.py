@@ -65,11 +65,14 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
     """Step 32 task 1 (bare Graph seed 2001: both pairs joined by their Threshold
     alone): the intruder District is moved by a rigid motion to where its rooms face
     host rooms within the breach bound. The host stays where it was, the intruder's own
-    halls keep their spans, and more of its rooms are in reach than before."""
+    halls keep their spans, and more of its rooms are in reach than before (on the floors,
+    step 142: within their ramps' grade too)."""
     seen = []
     seat = LayoutGenerator._seat_intruder
 
-    def spy(self, rooms, edges, part, n, near, levels):
+    def spy(self, rooms, edges, part, n, near, levels, heights=False, measure=False):
+        if measure:
+            return seat(self, rooms, edges, part, n, near, levels, heights, measure=True)
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
 
@@ -80,11 +83,13 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
             reach = {r for r in range(len(rooms)) if rooms[r].district == intr
                      and any(rooms[h].district == host
                              and self._link_span(rooms[h], rooms[r]) <= bound
+                             and (not heights or abs(rooms[h].floor_z - rooms[r].floor_z)
+                                  <= self._edge_cap(rooms, h, r) + 1e-6)
                              for h in range(len(rooms)))}
             return ({r.id: (r.center_x, r.center_y) for r in rooms if r.district == host},
                     inner, len(reach))
         before = snap()
-        moved = seat(self, rooms, edges, part, n, near, levels)
+        moved = seat(self, rooms, edges, part, n, near, levels, heights)
         seen.append((moved, before, snap()))
         return moved
 
