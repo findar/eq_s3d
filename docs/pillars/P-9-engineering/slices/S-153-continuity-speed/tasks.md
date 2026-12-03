@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Continuity
+- [x] 1. Continuity
   - Card: [cards/01-continuity.md](cards/01-continuity.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`corridor_continuity` and what only it calls), its tests
