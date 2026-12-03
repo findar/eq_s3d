@@ -460,18 +460,20 @@ def test_a_spring_layouts_slot_keeps_off_a_door_too():
     seed 1773177717): breach corr_24 bridged room_13 with a slot reaching its east wall,
     where corr_11's door runs 2 u into the room; that piece's side wall stood in the slot
     ("wall across throat"). The rule held only for a jittered build; it holds for every
-    layout now. Re-pinned at task 17 to seed 7, and at step 32 task 1 (the intruder seat) to
-    seed 10: without ``_slot_meets_door`` breach corr_27 bridges room_12 with a slot over
-    corr_26's east door."""
+    layout now. Re-pinned at task 17 to seed 7, at step 32 task 1 (the intruder seat) to
+    seed 10, and at step 120 task 1 (seats on the rooms' final sizes) to seed 62, the first
+    seed from 0 where a slot meets a door without the rule: without ``_slot_meets_door``
+    corr_3 bridges room_2 with a slot over corr_6's west door. (Seed 10 had no Bridge left
+    on master, so it had stopped testing the rule.)"""
     plan = ZonePlan.from_controls({
         "zone_type": "dungeon", "room_count": 24, "verticality": "moderate", "layout": "graph",
         "districts": True, "district_relationship": "intrusion",
         "district_plan": [{"purpose": "fortress", "race": "giant"},
                           {"purpose": "warren", "race": "goblin"}]}, [])
     plan.name = "slots"
-    spec = plan_to_spec(plan, seed=10, warnings=[])
+    spec = plan_to_spec(plan, seed=62, warnings=[])
     rooms = {r.id: r for r in spec.rooms}
-    assert any(c.id == "corr_26" and (LayoutGenerator._door_on_wall(c, rooms["room_12"]) or ("",))[0] == "E"
+    assert any(c.id == "corr_6" and (LayoutGenerator._door_on_wall(c, rooms["room_2"]) or ("",))[0] == "W"
                for c in spec.corridors), "the layout moved: re-pin"
     for cor in spec.corridors:
         bl = bridge_layout(cor, rooms) if cor.bridge else None

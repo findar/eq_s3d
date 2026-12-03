@@ -20,11 +20,21 @@
   401.5 u goblin breach (67.6 H; the goblin test's median 63.1 > 60). Two bounds were tried and dropped: a breach no
   longer than its Threshold (1198 pairs with no breach) and the Districts' own halls in `_add_breaches` only (337,
   seating still reaching for the old bound). Master's 265 stands; the fix needs seating and the breach bound read alike.
+4. **Seating and breaches read one hall bound, seated on the rooms' final sizes** (task 1, reopened). `_breach_bound`
+   reads only the halls inside the two Districts (sized by the smaller race), never their links, so neither the
+   Threshold nor a laid breach raises it; seating, breaches, `_drop_far_breaches` and returns all read it.
+   `_seat_intruders` runs after the room types and `_separate_rooms` (a giant dead end shrinking opened gaps past the
+   bound: classic flat 12 seed 2019, 67 u at the seat, 224 u after), and a seat that moved separates the rooms again
+   (its `_separate_districts` knows no storeys). Decision 2's kept breach is back. Pairs with no breach 272 -> 241 of
+   2354 at master `2b2ec505` (1440 zones); classic 16 seed 2097's goblin median holds.
+5. **A rough corridor's walls come in no further than a frame's or breach's jambs across it** (task 1; Owns widened by
+   the lead to `generators/geometry.py`'s opening: `add_corridor` and `_add_rough_leg`). The jambs leave the clear
+   width; a rough wall bending in past them narrowed raced graph flat 24 seed 2006's Threshold to 11.9 u for 12 u.
 
 ## Follow-ups
 
-- 265 of 2356 intrusion pairs have no breach on master (222 with task 1's reverted rule; the split below is the branch's): 162 never had a candidate within the breach bound,
-  grade and room clearance (mostly the bound; race-less intruders are never seated, `_seat_intruders` runs only in a
-  raced zone), and 60 lost theirs to a clash with a tree edge or with their own Threshold.
-- A seat can count a host-intruder pair on a sliver of shared wall that `label_rooms` then reshapes away (prompt seed
-  2024: 116.5 u -> 297 u against a 158 u bound); seating after the room types are drawn would hold it.
+- 241 of 2354 intrusion pairs have no breach after task 1 (272 on master `2b2ec505`): race-less intruders are never seated
+  (`_seat_intruders` runs only in a raced zone), and the hall bound gives fewer second breaches (pairs with two 1620 ->
+  1472).
+- Three sweep builds fail the gate on master and on the branch alike, at one attempt: raced graph dramatic 16 seed 2035,
+  race-less graph moderate 16 seed 2022 and race-less graph moderate 24 seed 2035 (`corridor_continuity`).

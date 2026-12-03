@@ -1354,6 +1354,7 @@ class LayoutGenerator:
         # None (the crossing and conflict passes keep Districts apart).
         self._district_assign = None
         self._room_race = None
+        self._seat_pending = False
 
         # --- Job A: the rooms and their graph, from the Layout_Engine ----
         # (classic: scatter in an ellipse, separate, Delaunay, MST + a few
@@ -1506,6 +1507,15 @@ class LayoutGenerator:
         # re-separate to resolve any overlaps the new sizes introduced. Keep
         # the graph edges — only positions shift slightly.
         self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
+        # Each intruder is seated against its host on the rooms' final sizes (step 120):
+        # the room types resize rooms (a giant dead end shrinks), and a seat counted on
+        # the sizes before them opened past the breach bound.
+        # A seat pushes the Districts apart whole (``_separate_districts``), which knows no
+        # storeys: the rooms are separated again as above.
+        if getattr(self, "_seat_pending", False):
+            self._seat_pending = False
+            if self._seat_intruders(rooms, edges, part, getattr(result, "levels", None)):
+                self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
 
         # A throat's rooms keep one floor where the graph asks nothing else of
         # them (its 12 u run carries little rise; cave clumps task 3).
@@ -1567,6 +1577,8 @@ class LayoutGenerator:
         # breaches on the final rooms (district races Req 6), as loop edges the
         # crossing and conflict passes below judge like any other.
         breach = part is not None and links > 1
+        # The conflict passes below keep a pair's last breach over another loop (step 120).
+        self._breach_part = part if breach else None
         tried: set = set()
         added = breach and self._add_breaches(rooms, edges, part, links, tried)
         graph_changed = self._resolve_crossings(rooms, edges)
@@ -1694,8 +1706,9 @@ class LayoutGenerator:
         smaller race of its two rooms (:meth:`_corridor_dims`). *part* (the
         partition) names the Thresholds and an intrusion's breaches; with *links*
         over 1 (an intrusion) each intruder is seated against its host
-        (:meth:`_seat_intruders`). No District with a race: nothing changes, and
-        nothing is drawn."""
+        (:meth:`_seat_intruders`, run by ``_generate_once`` once the room types have
+        sized the rooms). No District with a race: nothing changes, and nothing is
+        drawn."""
         if not any(d.race for d in districts):
             return
         race_of = {d.id: (d.race or self.race) for d in districts}
@@ -1722,8 +1735,9 @@ class LayoutGenerator:
             self._fit_thresholds(rooms, edges, halls or {}, drawn, race_of, part)
             self._cap_district_halls(rooms, edges, race_of,
                                      {d.id for d in districts if d.race}, part)
-            if links > 1 and part is not None:
-                self._seat_intruders(rooms, edges, part, getattr(result, "levels", None))
+            # Each intruder is seated once the rooms have their final sizes (step 120):
+            # ``_generate_once`` runs :meth:`_seat_intruders` after the room types.
+            self._seat_pending = links > 1 and part is not None
 
     def _cap_district_halls(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                             race_of: Dict[int, str], raced: set, part=None) -> None:
@@ -2129,7 +2143,7 @@ class LayoutGenerator:
     # host rooms within the breach bound: its own halls keep their lengths exactly.
 
     def _seat_intruders(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                        part, levels: Optional[Sequence[int]] = None) -> None:
+                        part, levels: Optional[Sequence[int]] = None) -> bool:
         """Each intrusion Threshold pair in turn (District order): when fewer than
         ``INTRUSION_LINKS`` of the intruder's rooms face a host room within
         :meth:`_breach_bound` (and :meth:`_hall_cap`), the intruder and the Districts
@@ -2141,7 +2155,7 @@ class LayoutGenerator:
         of the other, and a pair on one Level within the Threshold's reach is had (the
         Threshold's own, else the nearest becomes the Threshold). A room's corridors
         stay under the breach degree cap. Draws nothing; with nothing better, nothing
-        moves."""
+        moves. True when an intruder moved."""
         near: Dict[int, set] = {}
         for i, j in edges:
             di, dj = rooms[i].district, rooms[j].district
@@ -2153,6 +2167,7 @@ class LayoutGenerator:
             moved = self._seat_intruder(rooms, edges, part, n, near, levels) or moved
         if moved:
             self._separate_districts(rooms)
+        return moved
 
     def _route_rects(self, rooms: List[RoomSpec], i: int, j: int) -> list:
         """The floor rects of the i-j corridor as :meth:`_crossed_room` plans it."""
@@ -2575,14 +2590,16 @@ class LayoutGenerator:
     def _breach_bound(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                       assign, pair: set) -> float:
         """The longest :meth:`_hall_span` a new breach between the two Districts of
-        *pair* may run: ``BREACH_SPAN`` times the longest hall of the two Districts or
-        their links sized by the breach's race (the smaller, :meth:`_pair_race`), so a
-        goblin breach into giants is measured against goblin halls, not giant ones
-        (task 17, archive decision 21). 0 when there is none."""
+        *pair* may run: ``BREACH_SPAN`` times the longest hall inside the two Districts
+        sized by the breach's race (the smaller, :meth:`_pair_race`), so a goblin breach
+        into giants is measured against goblin halls, not giant ones (task 17, archive
+        decision 21). Their links don't count (step 120): the Threshold is laid where the
+        engine drew it, and a breach would raise the bound of the next. Seating, breaches
+        and returns all read this one bound. 0 when there is none."""
         mine = [k for k in range(len(rooms)) if assign[k] in pair]
         h = min(semantics.body_height(self._race_of(rooms[k])) for k in mine) if mine else 0.0
         spans = [self._link_span(rooms[i], rooms[j]) for i, j in edges
-                 if assign[i] in pair and assign[j] in pair
+                 if assign[i] == assign[j] and assign[i] in pair
                  and semantics.body_height(self._pair_race(rooms[i], rooms[j])) == h]
         return BREACH_SPAN * max(spans) if spans else 0.0
 
@@ -3716,7 +3733,9 @@ class LayoutGenerator:
                 # every room and corridor; the graph is unchanged.
                 safety -= 1
                 continue
-            if is_removable(a, edges):
+            if is_removable(a, edges) and not (self._sole_breach(edges[a], edges)
+                                               and not self._sole_breach(edges[b], edges)
+                                               and is_removable(b, edges)):
                 del edges[a]
             elif is_removable(b, edges):
                 del edges[b]
@@ -3743,6 +3762,22 @@ class LayoutGenerator:
         if self._stack is not None:
             restore_dropped(before)
         return removed_any
+
+    def _sole_breach(self, e: Tuple[int, int], edges: List[Tuple[int, int]]) -> bool:
+        """Whether dropping *e* would leave its intrusion Threshold pair with no breach
+        (step 120): *e* joins a Threshold's two Districts and the pair has two links or
+        fewer in *edges* (its Threshold and one breach: whichever goes, one link is
+        left). A clash between two loop edges drops the other one first, so an intrusion
+        keeps a breach (``_resolve_crossings`` puts the breaches it re-adds first, where
+        the clash rule would drop them). False outside the breach passes."""
+        part = getattr(self, "_breach_part", None)
+        if part is None:
+            return False
+        assign = part.assign
+        pair = {assign[e[0]], assign[e[1]]}
+        if len(pair) < 2 or not any({assign[p], assign[c]} == pair for p, c in part.thresholds):
+            return False
+        return sum({assign[o[0]], assign[o[1]]} == pair for o in edges) <= 2
 
     def _assign_elevation(self, rooms: List[RoomSpec],
                           edges: List[Tuple[int, int]],

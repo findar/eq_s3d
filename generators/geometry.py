@@ -1630,6 +1630,11 @@ class MeshBuilder:
         route = corridor_route(cor, rooms)
         z_carry = None if route.carry < 0 else route.carry
 
+        # A frame's or breach's jambs leave the clear width the gate asks for; a rough leg's
+        # walls stay within them across the opening (``_add_rough_leg``; step 120).
+        t = cor.transition
+        self._opening = (t.along_x, t.x if t.along_x else t.y, t.y if t.along_x else t.x,
+                         t.depth + OPENING_INTO_WALL, t.jamb)             if t is not None and t.form in ("frame", "breach") and t.jamb > 0 else None
         self._emit_route(
             list(route.waypoints), list(route.axes), carry=z_carry,
             from_z=cor.from_z, to_z=cor.to_z,
@@ -1640,6 +1645,7 @@ class MeshBuilder:
             seam=self._seam(cor, spec), winds=winding_legs(cor, rooms, tunnel_for(cor, spec)),
             path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
             shaft=self._shaft_water(cor, spec))
+        self._opening = None
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
 
@@ -2028,6 +2034,16 @@ class MeshBuilder:
         s0.append(0.0)
         s1.append(0.0)
         fall.append(0.0)
+        opening = getattr(self, "_opening", None)
+        if opening is not None and opening[0] == along_x and abs(opening[2] - cross) < 0.01:
+            # Across a frame or breach the walls come in no further than its jambs, at each
+            # bend whose wall pieces reach the opening (the walls run straight between), or
+            # the two narrow it past the width the jambs leave (step 120: 11.9 u for 12 u).
+            line, _, reach, jamb = opening[1:]
+            for i in range(n + 1):
+                p_lo, p_hi = a_pos + run * max(i - 1, 0) / n, a_pos + run * min(i + 1, n) / n
+                if p_lo <= line + reach and p_hi >= line - reach:
+                    s0[i], s1[i] = min(s0[i], jamb), min(s1[i], jamb)
         scale = self._uv_scale[wall_mat]
 
         def point(pos, cross, z):

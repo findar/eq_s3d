@@ -18,8 +18,9 @@ from tests.conftest import gated_attempts, gated_key
 # Recaptured by step 39 task 1 (rough, built): an outline fills a wall slit, a
 # Cell left out between floors that no body fits in. Step 39 task 2 (rough): no
 # dead-end finger or sharp corner of floor no body fits in. Task 3 (rough): the wall
-# wander's draws follow the wall before those passes.
-NAMED = {"rough": "9efa53c77f818a7d04ea2014d2e580cf234627f305f8b1fc4ed21f0b4a3cd015", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "c7ff4728fd1452396964ccae0a5bb99a04916eb387ea692be9df210350ba87c2"}
+# wander's draws follow the wall before those passes. Step 120 task 1 (rough): a rough
+# corridor's walls come in no further than a frame's or breach's jambs across it.
+NAMED = {"rough": "6c96c6041c0ff6e9f95eda128fe8f6c1c24661d446fe330f70ad7f7c75219b9b", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "c7ff4728fd1452396964ccae0a5bb99a04916eb387ea692be9df210350ba87c2"}
 
 
 def _plan(**fields):
