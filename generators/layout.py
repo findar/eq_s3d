@@ -1358,6 +1358,7 @@ class LayoutGenerator:
         self._district_assign = None
         self._room_race = None
         self._seat_pending = False
+        self._fixed_bounds = None
 
         # --- Job A: the rooms and their graph, from the Layout_Engine ----
         # (classic: scatter in an ellipse, separate, Delaunay, MST + a few
@@ -1595,6 +1596,10 @@ class LayoutGenerator:
         # The conflict passes below keep a pair's last breach over another loop (step 120).
         self._breach_part = part if breach else None
         tried: set = set()
+        # The breach bound the seats read, fixed before the passes below split or drop
+        # a District's longest hall (step 146).
+        if breach:
+            self._fix_breach_bounds(rooms, edges, part)
         added = breach and self._add_breaches(rooms, edges, part, links, tried)
         graph_changed = self._resolve_crossings(rooms, edges)
         graph_changed = graph_changed or added
@@ -1602,13 +1607,21 @@ class LayoutGenerator:
         # in Z (the residual open-space conflict class the through-room split
         # can't reach). Only loop edges fall, so the graph stays connected.
         graph_changed = self._resolve_conflicts(rooms, edges) or graph_changed
-        # A breach those passes dropped gives way to the next candidate.
+        # A breach those passes dropped gives way to the next candidate. A round stands
+        # only where no pair is left with fewer links than before it (step 146): with the
+        # bound fixed, a later round reaches breaches long enough to clash with the links
+        # a pair already kept, and the conflict pass dropped those instead. Undone, its
+        # breaches stay tried and the next round takes the next candidates.
         for _ in range(BREACH_ROUNDS if breach else 0):
             self._shapes = {}
+            keep, was = list(edges), self._pair_links(edges, part)
             if not self._add_breaches(rooms, edges, part, links, tried):
                 break
             self._resolve_crossings(rooms, edges)
             self._resolve_conflicts(rooms, edges)
+            now = self._pair_links(edges, part)
+            if any(now[k] < was[k] for k in was):
+                edges[:] = keep
         if graph_changed and (elevation or themed):
             from collections import defaultdict
 
@@ -2689,13 +2702,46 @@ class LayoutGenerator:
         into giants is measured against goblin halls, not giant ones (task 17, archive
         decision 21). Their links don't count (step 120): the Threshold is laid where the
         engine drew it, and a breach would raise the bound of the next. Seating, breaches
-        and returns all read this one bound. 0 when there is none."""
+        and returns all read this one bound: once the seats stand it is fixed
+        (:meth:`_fix_breach_bounds`, step 146), so the crossing and conflict passes, which
+        split a District's longest hall or drop it, don't shrink the reach a seat counted.
+        0 when there is none."""
+        fixed = getattr(self, "_fixed_bounds", None)
+        if fixed is not None and frozenset(pair) in fixed:
+            return fixed[frozenset(pair)]
         mine = [k for k in range(len(rooms)) if assign[k] in pair]
         h = min(semantics.body_height(self._race_of(rooms[k])) for k in mine) if mine else 0.0
         spans = [self._link_span(rooms[i], rooms[j]) for i, j in edges
                  if assign[i] == assign[j] and assign[i] in pair
                  and semantics.body_height(self._pair_race(rooms[i], rooms[j])) == h]
         return BREACH_SPAN * max(spans) if spans else 0.0
+
+    def _fix_breach_bounds(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                           part) -> None:
+        """Each Threshold pair's :meth:`_breach_bound` fixed on the rooms and edges as the
+        seats left them (step 146): the bound the last seat counted reach on. The breach
+        pass, its rounds and the returns read it after the crossing passes split a hall
+        (A-C-B: two shorter spans) or the conflict pass drops one; measured again there
+        it fell (race-less classic moderate 12 seed 2004: 386 u at the seat, 170 u at the
+        breach pass), so a pair the seat put in reach was out of it."""
+        self._fixed_bounds = None
+        assign = part.assign
+        self._fixed_bounds = {
+            frozenset((assign[p], assign[c])):
+                self._breach_bound(rooms, edges, assign, {assign[p], assign[c]})
+            for p, c in part.thresholds}
+
+    @staticmethod
+    def _pair_links(edges: List[Tuple[int, int]], part) -> Dict[frozenset, int]:
+        """Each Threshold pair's links in *edges* (its Threshold and breaches), by the
+        pair of District ids."""
+        assign = part.assign
+        out = {frozenset((assign[p], assign[c])): 0 for p, c in part.thresholds}
+        for i, j in edges:
+            k = frozenset((assign[i], assign[j]))
+            if k in out:
+                out[k] += 1
+        return out
 
     def _breach_degree_cap(self, n_rooms: int, n_districts: int) -> Optional[float]:
         """The most corridors a breach may leave on a room: the quality bands' max_degree
