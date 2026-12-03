@@ -117,9 +117,8 @@ def expected_classes(rise, steps, run, height, agent=AGENT):
         out.add("riser too tall")
     if steps >= 2 and run / steps < agent.min_tread:
         out.add("tread too short")
-    # Built from the low-coordinate end: the ceiling descends over a tread
-    # when the stair goes down along the axis (rise < 0 here).
-    if height - (r if rise < 0 else 0.0) < agent.player_height:
+    # The corridor's height over every tread, up or down the axis (step 137).
+    if height < agent.player_height:
         out.add("no headroom")
     return out
 
@@ -149,12 +148,14 @@ def expected_classes(rise, steps, run, height, agent=AGENT):
 @example(rise=10.0, steps=5, run=100.0, width=40.0, height=5.0,
          along_x=True, reverse=True)                   # no headroom
 @example(rise=-10.0, steps=5, run=100.0, width=40.0, height=7.5,
-         along_x=True, reverse=False)                  # no headroom (descending)
+         along_x=True, reverse=False)                  # walkable (descending)
+@example(rise=-10.0, steps=5, run=100.0, width=40.0, height=5.0,
+         along_x=False, reverse=True)                  # no headroom (descending)
 def test_generated_stairs_gate_agrees_with_numbers(rise, steps, run, width,
                                                    height, along_x, reverse):
     r = abs(rise) / steps
     tread = run / steps
-    head = height - (r if rise < 0 else 0.0)
+    head = height
     # Stay off the thresholds by more than measurement noise.
     assume(abs(r - AGENT.max_step_up) > 0.02)
     assume(steps < 2 or abs(tread - AGENT.min_tread) > 0.02)
@@ -214,10 +215,28 @@ class TestStairFailureClasses:
     def test_no_headroom(self):
         assert_agree(stair_spec(10.0, 5, 100.0, height=5.0), {"no headroom"})
 
-    def test_no_headroom_descending_ceiling(self):
-        # Height 7.5 clears the player on flat floor, but the ceiling over a
-        # descending tread drops a riser (2 u) before the next one: 5.5 u.
-        assert_agree(stair_spec(-10.0, 5, 100.0, height=7.5), {"no headroom"})
+    @pytest.mark.parametrize("along_x", [True, False])
+    def test_descending_stair_has_full_height(self, along_x):
+        # A stair going down its axis is the stair walked up from its foot
+        # (step 137): 7.5 u over every tread, its edges too. Before, the
+        # ceiling over each tread's far end was a riser (2 u) short: 5.5 u.
+        mesh = assert_agree(stair_spec(-10.0, 5, 100.0, height=7.5,
+                                       along_x=along_x), set())
+        assert mesh.min_headroom == pytest.approx(7.5)
+        assert len(mesh.risers) == 5
+
+    @pytest.mark.parametrize("rise", [10.0, -10.0], ids=["up", "down"])
+    def test_gate_asks_the_full_height(self, rise, monkeypatch):
+        # The gate asks a hand-count stair for the corridor's height over its
+        # flight (step 137, as step 131 a planned stair's): the built stair
+        # has it; a demand half a unit over it fails "no headroom".
+        spec = stair_spec(rise, 5, 100.0, height=7.5)
+        _, mesh, _ = verdicts(spec)
+        assert mesh.ok, mesh.reason
+        monkeypatch.setattr(T, "HEAD_TOL", -0.5)
+        _, mesh, _ = verdicts(spec)
+        assert not mesh.ok and mesh.reason.startswith("no headroom"), mesh.reason
+        assert "corridor's height" in mesh.reason
 
     @pytest.mark.parametrize("reverse", [False, True])
     def test_gap_at_landing_floor_step(self, reverse):

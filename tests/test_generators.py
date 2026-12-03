@@ -840,7 +840,16 @@ class TestCorridorRouting:
             if v.nz > 0.9 and abs(v.x - 496) <= 1.0
         ]
         assert dest_floor_z, "no corridor floor reaches the destination opening"
-        assert min(dest_floor_z) == pytest.approx(-6.7, abs=0.5)
+        # The stair's top riser stands there (step 137: a stair descending
+        # along its axis, as this X leg does, is built up from its foot, as
+        # one rising along it lands): its top tread one riser under the
+        # destination floor, its riser climbing to it. Never a height partway.
+        riser = (45.0 - 6.7) / 5
+        assert min(dest_floor_z) == pytest.approx(-6.7 - riser, abs=0.5)
+        assert max(dest_floor_z) == pytest.approx(-6.7 - riser, abs=0.5)
+        riser_top = [v.z for v in mb.vertices
+                     if abs(v.nx) > 0.9 and abs(v.x - 496) <= 1e-6]
+        assert max(riser_top) == pytest.approx(-6.7, abs=1e-6)
         # And floor at the source opening (y≈-596) must sit at the source floor.
         src_floor_z = [
             v.z for v in mb.vertices
