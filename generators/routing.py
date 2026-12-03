@@ -868,11 +868,29 @@ def path_zs(line: Sequence[Point], from_z: float, to_z: float) -> List[float]:
     return out
 
 
+#: How near a vertex a cut is that vertex (u): the gate's ``OUTLINE_TOL`` for a seam off its line.
+SPLIT_SLIVER = 0.05
+
+
 def split_path(line: Sequence[Point], zs: Sequence[float], point: Point, reach: float = 0.0):
     """``line`` (``zs`` its vertex heights, ``path_zs``) cut in two at ``point``: (first line,
     its zs, second line, its zs), the first ending and the second starting at ``point``. None
     unless ``point`` lies inside one run of the line, at least ``reach`` from that run's ends
-    (a held stretch, ``hold_route``), so both parts end square on one section there."""
+    (a held stretch, ``hold_route``), so both parts end square on one section there.
+    A point within ``SPLIT_SLIVER`` of a vertex the line runs straight through is cut at that
+    vertex: cut beside it, the part between would be a sliver leg the mesh can't close
+    (step 133: a seam drawn 0.003 u short of a run-out's end, which ``hold_route`` keeps)."""
+    for i in range(1, len(line) - 1):
+        (ax, ay), (vx, vy), (bx, by) = line[i - 1], line[i], line[i + 1]
+        if math.hypot(point[0] - vx, point[1] - vy) >= SPLIT_SLIVER:
+            continue
+        la, lb = math.hypot(vx - ax, vy - ay), math.hypot(bx - vx, by - vy)
+        if min(la, lb) < max(reach, SPLIT_SLIVER):
+            continue
+        ua, ub = ((vx - ax) / la, (vy - ay) / la), ((bx - vx) / lb, (by - vy) / lb)
+        if abs(ua[0] * ub[1] - ua[1] * ub[0]) < 1e-9 and ua[0] * ub[0] + ua[1] * ub[1] > 0:
+            v = (float(vx), float(vy))
+            return (list(line[:i]) + [v], list(zs[:i + 1]), [v] + list(line[i + 1:]), list(zs[i:]))
     for j in range(len(line) - 1):
         (ax, ay), (bx, by) = line[j], line[j + 1]
         length = math.hypot(bx - ax, by - ay)
