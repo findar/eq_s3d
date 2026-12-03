@@ -924,3 +924,26 @@ def test_a_stacked_stairwell_keeps_off_its_own_legs(kind, vert, n, seed):
             leg = (min(ax, bx) - hw, min(ay, by) - hw, max(ax, bx) + hw, max(ay, by) + hw)
             assert _overlap_depth(lay.stairwell, leg) <= LEG_TOUCH, (cor.id, k)
     assert stairs
+
+
+def test_a_stairwell_keeps_off_its_own_rooms_walls():
+    """Step 130 (P-2-49): cave dramatic 30 rooms seed 17 failed the gate with an open seam in
+    room_10: corr_20's stair tower stood 0.007 u off room_10's west wall, and the gate reads
+    faces within ``OUTLINE_TOL`` of a room's wall as the room's own, so the stairwell's side
+    walls were seams in it. A stacked build's stairwell now keeps ``_ROOM_TOUCH`` off its own
+    rooms' walls as every piece keeps off a third room's (``LayoutGenerator._make_shape``)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.layout import _ROOM_TOUCH
+
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 30,
+                                   "verticality": "dramatic", "dungeon_theme": "cave"}, [])
+    plan.name = "feeds"
+    spec = plan_to_spec(plan, seed=17, warnings=[])
+    for cor, lay, _route in _stairs(spec):
+        x0, y0, x1, y1 = lay.stairwell
+        for r in spec.rooms:
+            (a, b, _), (c, d, _) = r.bounds
+            ox, oy = min(x1, c) - max(x0, a), min(y1, d) - max(y0, b)
+            for gap, lateral in ((-ox, oy), (-oy, ox)):
+                assert not (lateral > 0 and -1e-6 <= gap < _ROOM_TOUCH), (cor.id, r.id, gap)
