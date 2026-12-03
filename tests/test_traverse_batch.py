@@ -85,3 +85,63 @@ def test_tri_buckets_find_what_bary_z_finds():
     assert {(a, b) for a, b in zip(k[gins].tolist(), t[gins].tolist())} == set(map(tuple, np.argwhere(ins).tolist()))
     assert (gz[gins] == z[k[gins], t[gins]]).all()
     assert np.all(np.diff(k) >= 0) and all(np.all(np.diff(t[k == i]) > 0) for i in range(len(P)))
+
+
+def test_grid_pairs_with_labels_is_the_unlabelled_pairs_of_different_labels():
+    """Step 153: with ``comp`` the same-label pairs are never drawn; the rest are the
+    unlabelled answer's, in its order."""
+    rng = np.random.default_rng(153)
+    for _ in range(40):
+        n = int(rng.integers(2, 300))
+        lo = rng.random((n, 2)) * 200
+        hi = lo + rng.random((n, 2)) * 40
+        comp = rng.integers(0, int(rng.integers(1, 20)), n)
+        ci, cj = T._grid_pairs(lo, hi, 16.0)
+        keep = comp[ci] != comp[cj]
+        li, lj = T._grid_pairs(lo, hi, 16.0, comp)
+        assert np.array_equal(ci[keep], li) and np.array_equal(cj[keep], lj)
+
+
+def test_tri_buckets_height_window_keeps_every_floor_in_it():
+    """Step 153: ``pairs`` given a height window leaves out only pairs whose height is
+    out of it, at any point inside."""
+    rng = np.random.default_rng(12)
+    tris = np.r_[_tris(rng, 400, lattice=8.0, spread=12), _slivers(rng, 200)]
+    P = np.r_[rng.random((500, 2)) * 96, tris[:50, 0, :2], tris[400:, 2, :2]]
+    grid = T._TriBuckets(tris)
+    k, t, ins, z = grid.pairs(P)
+    zc = rng.integers(0, 4, len(P)) * 3.0 + rng.choice([0.0, 1e-9, -1e-9, 0.5], len(P))
+    wk, wt, wins, wz = grid.pairs(P, zc - 3.0, zc + 3.0)
+    want = ins & (np.abs(z - zc[k]) <= 3.0)
+    got = wins & (np.abs(wz - zc[wk]) <= 3.0)
+    assert set(zip(k[want].tolist(), t[want].tolist(), z[want].tolist())) == \
+        set(zip(wk[got].tolist(), wt[got].tolist(), wz[got].tolist()))
+
+
+def test_local_reach_is_the_local_flood():
+    """Step 153: the faces ``_local_reach`` finds are the local adjacency's flood, over
+    tiles at mixed heights (seams that join, steps too tall, gaps) and walls between."""
+    from tests.test_traverse_seams import _Mesh
+    rng = np.random.default_rng(5)
+    agent = T.AgentModel()
+    m = _Mesh()
+    for i in range(12):
+        for j in range(12):
+            if rng.random() < 0.15:
+                continue
+            x, y = i * 10 + rng.choice([0.0, 0.5, 2.0]), j * 10.0
+            z = float(rng.choice([0.0, 1.0, 2.5, 4.0, 9.0]))
+            m._quad((x, y, z), (x + 10, y, z), (x + 10, y + 10, z), (x, y + 10, z))
+            if rng.random() < 0.1:      # a wall on the tile's east edge
+                m._quad((x + 10, y, z), (x + 10, y, z + 20), (x + 10, y + 10, z + 20),
+                        (x + 10, y + 10, z))
+    surf = T.build_walk_surface(m.ter(), agent)
+    region = np.nonzero(surf.standable)[0]
+    adj = T._local_adjacency(surf, agent, region)
+    sizes = set()
+    for _ in range(40):
+        start = set(rng.choice(region, int(rng.integers(0, 6)), replace=False).tolist())
+        got = T._local_reach(surf, agent, region, start)
+        assert got == T._flood_subset(adj, start)
+        sizes.add(len(got))
+    assert len(sizes) > 5          # floods of many sizes: joins and breaks both met
