@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✗ `52fcdf65` reverted by the lead: kept breaches built a 67.6 H goblin link (classic 16, seed 2097), failing `test_goblin_links_keep_goblin_lengths`; reopened.
+✔ `d38be2eb` · no breach 272 -> 241 of 2354 pairs; gate on 1440 zones, no failure master lacks; quick ✔ 4100 passed; gate and full: lead batch
