@@ -37,7 +37,8 @@ from . import semantics
 from .envelope import Envelope, EnvelopeFitError
 from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
-from .geometry import AUTO_STAIRS, MIN_LANE, MeshBuilder, bridge_layout, stair_layout
+from .geometry import (AUTO_STAIRS, LEG_TOUCH, MIN_LANE, MeshBuilder, _overlap_depth,
+                       bridge_layout, stair_layout)
 from .routing import corridor_route, plan_route, exit_axis_x, route_footprint
 from .zone_types import STYLE_PROFILE
 
@@ -5102,11 +5103,22 @@ class LayoutGenerator:
             pin = (i if w == 1 else j if w == n - 1 else None) if z_kind else None
             pieces.append(((cx - hw, cy - hw, cx + hw, cy + hw), zs[w], zs[w] + H, pin))
         stair = cor.steps < 0
+        well = -1                                    # the stairwell's piece
         if stair:
             lay = stair_layout(cor, by_id)
             if lay is None or lay.cramped:
                 return _Shape(cor, route, pieces, i)
             if lay.stairwell is not None:
+                # A stairwell over its own route's other legs (each fold of the stair's
+                # sides met a leg and no spiral fitted, ``stair_layout``): the leg runs
+                # over or under the flights, no headroom on the gate. Blocked by its own
+                # first room, as a cramped stair (step 130: three intrusion builds' Z
+                # routes, a jog too short to fold beside clear of the legs either end). A
+                # touch under ``LEG_TOUCH`` aside, as a spiral's square keeps off its legs.
+                if any(_overlap_depth(lay.stairwell, pieces[k][0]) > LEG_TOUCH
+                       for k in range(n) if k != lay.carry):
+                    return _Shape(cor, route, pieces, i)
+                well = len(pieces)
                 pieces.append((lay.stairwell, min(cor.from_z, cor.to_z),
                                max(cor.from_z, cor.to_z) + H, None))
         blocked = None
@@ -5124,7 +5136,10 @@ class LayoutGenerator:
                 ox, oy = min(x1, rx1) - max(x0, rx0), min(y1, ry1) - max(y0, ry0)
                 if not own and p < n and ox > _TOUCH and oy > _TOUCH:
                     band = [min(band[0], zlo), max(band[1], zhi)]
-                gap = _TOUCH if own else -_ROOM_TOUCH
+                # A stairwell keeps ``_ROOM_TOUCH`` off its own rooms' walls too: one
+                # 0.007 u off its room's wall left its side walls an open seam in that
+                # room (step 130: cave dramatic 30 rooms seed 17, corr_20 by room_10).
+                gap = _TOUCH if own and p != well else -_ROOM_TOUCH
                 if ox > gap and oy > gap and not self._z_clear(zlo, zhi, r):
                     blocked = k
                     break

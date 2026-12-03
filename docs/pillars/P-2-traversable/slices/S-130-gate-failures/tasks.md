@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Intrusion continuity
+- [x] 1. Intrusion continuity
   - Card: [cards/01-continuity.md](cards/01-continuity.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the code each failure's root cause is in (name it in the commit), a regression test per seed
 
-- [ ] 2. Cave seam
+- [x] 2. Cave seam
   - Card: [cards/02-seam.md](cards/02-seam.md)
   - Type: agent · Size: S · Depends: —
   - Owns: the code the failure's root cause is in (name it in the commit), a regression test
