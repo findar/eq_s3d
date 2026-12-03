@@ -881,7 +881,13 @@ def _through_wall(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float, walls
     W, grid = walls
     if not len(TI) or not len(W):
         return np.zeros(len(TI), bool)
-    return _probe_blocked(TI, TJ, eps, step, W, grid) & _probe_blocked(TJ, TI, eps, step, W, grid)
+    # Each row stands alone, so the way back is walked only where the way over is blocked
+    # (step 132: most seams are clear, and the second walk was half this test's time).
+    out = _probe_blocked(TI, TJ, eps, step, W, grid)
+    k = np.nonzero(out)[0]
+    if len(k):
+        out[k] = _probe_blocked(TJ[k], TI[k], eps, step, W, grid)
+    return out
 
 
 def _probe_blocked(TI, TJ, eps, step, W, grid) -> np.ndarray:
@@ -3035,13 +3041,14 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
     pa = np.concatenate([weld_a, weld_b, np.asarray(seam_a, np.int64), np.asarray(seam_b, np.int64)])
     pb = np.concatenate([weld_b, weld_a, np.asarray(seam_b, np.int64), np.asarray(seam_a, np.int64)])
     span = int(ids.max()) + 1
-    edge = np.unique(ids[pa] * span + ids[pb])
+    edge = _sorted_unique(ids[pa] * span + ids[pb])
     src, dst = edge // span, edge % span
-    out: Dict[int, List[int]] = {}
-    for f in ids.tolist():
-        k0, k1 = np.searchsorted(src, [f, f + 1])
-        out[f] = dst[k0:k1].tolist()
-    return out
+    # Every face's slice of the sorted edges at once (step 132: one search per face was
+    # most of this function's own time).
+    k0 = np.searchsorted(src, ids, side="left").tolist()
+    k1 = np.searchsorted(src, ids, side="right").tolist()
+    dst = dst.tolist()
+    return {f: dst[a:b] for f, a, b in zip(ids.tolist(), k0, k1)}
 
 
 def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float):
@@ -3077,7 +3084,7 @@ def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float):
         return np.zeros(0, np.int64), np.zeros(0, np.int64)
     pi = np.concatenate(pi)
     pj = np.concatenate(pj)
-    pair = np.unique(np.minimum(pi, pj) * n + np.maximum(pi, pj))
+    pair = _sorted_unique(np.minimum(pi, pj) * n + np.maximum(pi, pj))
     return pair // n, pair % n
 
 
