@@ -43,8 +43,8 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Look at step 126's stairs: a spiral turning more than once, an offset tower and a stair walked down ([acceptance](docs/acceptance/S-126-stair-followups.md)) | P-2 |
-| [S-125 task 3](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | Look at step 125's water feeds: a stream into a water column and a seep ([acceptance](docs/acceptance/S-125-water-feeds.md)) | P-2 |
+| [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Step 126's stairs passed the look (2026-12-03); the walk checks up and down (126.1 to 126.3) wait on an in-game test ([acceptance](docs/acceptance/S-126-stair-followups.md)) | P-2 |
+| [S-125 task 3](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | Step 125's seep (125.2) failed the look; 125.1 passed. Waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s look ([acceptance](docs/acceptance/S-125-water-feeds.md)) | P-2 |
 | [S-117 task 5](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | Look at step 117's stair shapes: real flights, a waterfall column and a spiral's smooth ceiling ([acceptance](docs/acceptance/S-117-stair-shapes.md)) | P-2 |
 | [S-114 task 3](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | Look at step 114's raced drops: a raced return and a race-less stair breach ([acceptance](docs/acceptance/S-114-raced-drops.md)) | P-7 |
 | [S-112 task 4](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md) | Look at step 112's quick reroll and wall Props ([acceptance](docs/acceptance/S-112-reroll-walls.md)) | P-5 |
