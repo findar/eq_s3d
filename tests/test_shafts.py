@@ -228,23 +228,17 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
 def test_an_outdoor_dungeons_shaft_keeps_its_water():
     """An outdoor dungeon's spec is the host's with the layout's rooms and corridors moved
     in; its shafts' water regions come too (dragon, 30 rooms, moderate, seed 15: corr_32's
-    region was left behind and the gate failed the shaft). The case is the first seed from
-    15 whose spec has a water column: since step 126 seed 15 has none, its shaft draw
-    falling on room_7 -> room_13, whose tower would cut into room_3 at that room's height,
-    so it is a spiral (and a spiral holds no column)."""
+    region was left behind and the gate failed the shaft). Step 126 lost seed 15's column:
+    its shaft draw falls on room_7 -> room_13, whose tower would cut into room_3 at that
+    room's height, so the layout planned a spiral there; since step 136 the column builds
+    only its shaft, which clears room_3, so the stair is a column again."""
     plan = ZonePlan(name="oddragon", zone_type="outdoor_dungeon", dungeon_race="dragon",
                     room_count=30, verticality="moderate").validate()
-    for seed in range(15, 41):
-        spec = plan_to_spec(plan, seed=seed)
-        found = [c for c in spec.corridors if c.shaft]
-        if found:
-            break
-    else:
-        pytest.fail("no dragon, 30-room, moderate outdoor dungeon of seeds 15-40 has a water column")
-    for cor in found:
-        assert any(r.id == f"shaft_{cor.id}" and r.kind == "water" for r in spec.regions),             (seed, cor.id)
-        v = corridor_verdict(spec, cor.id)
-        assert v.connected, (seed, cor.id, v.reason)
+    spec = plan_to_spec(plan, seed=15)
+    cor = the_shaft(spec)
+    assert any(r.id == f"shaft_{cor.id}" and r.kind == "water" for r in spec.regions)
+    v = corridor_verdict(spec, cor.id)
+    assert v.connected, v.reason
 
 
 def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
