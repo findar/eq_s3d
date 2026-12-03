@@ -1510,9 +1510,12 @@ class LayoutGenerator:
         # Each intruder is seated against its host on the rooms' final sizes (step 120):
         # the room types resize rooms (a giant dead end shrinks), and a seat counted on
         # the sizes before them opened past the breach bound.
+        # A seat pushes the Districts apart whole (``_separate_districts``), which knows no
+        # storeys: the rooms are separated again as above.
         if getattr(self, "_seat_pending", False):
             self._seat_pending = False
-            self._seat_intruders(rooms, edges, part, getattr(result, "levels", None))
+            if self._seat_intruders(rooms, edges, part, getattr(result, "levels", None)):
+                self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
 
         # A throat's rooms keep one floor where the graph asks nothing else of
         # them (its 12 u run carries little rise; cave clumps task 3).
@@ -2140,7 +2143,7 @@ class LayoutGenerator:
     # host rooms within the breach bound: its own halls keep their lengths exactly.
 
     def _seat_intruders(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                        part, levels: Optional[Sequence[int]] = None) -> None:
+                        part, levels: Optional[Sequence[int]] = None) -> bool:
         """Each intrusion Threshold pair in turn (District order): when fewer than
         ``INTRUSION_LINKS`` of the intruder's rooms face a host room within
         :meth:`_breach_bound` (and :meth:`_hall_cap`), the intruder and the Districts
@@ -2152,7 +2155,7 @@ class LayoutGenerator:
         of the other, and a pair on one Level within the Threshold's reach is had (the
         Threshold's own, else the nearest becomes the Threshold). A room's corridors
         stay under the breach degree cap. Draws nothing; with nothing better, nothing
-        moves."""
+        moves. True when an intruder moved."""
         near: Dict[int, set] = {}
         for i, j in edges:
             di, dj = rooms[i].district, rooms[j].district
@@ -2164,6 +2167,7 @@ class LayoutGenerator:
             moved = self._seat_intruder(rooms, edges, part, n, near, levels) or moved
         if moved:
             self._separate_districts(rooms)
+        return moved
 
     def _route_rects(self, rooms: List[RoomSpec], i: int, j: int) -> list:
         """The floor rects of the i-j corridor as :meth:`_crossed_room` plans it."""
