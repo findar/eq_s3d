@@ -260,10 +260,12 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     assert "return (corr_27)" not in svg and "return (corr_0)" in svg
 
 
-def test_a_zone_without_a_return_writes_no_flag(case_p):
+def test_a_zone_without_a_return_writes_no_flag():
     """A zone with drops but no return writes no flag. The returns are cleared here rather
-    than hoped absent: since stair towers (step 118) case p lays a real return (corr_15)."""
-    spec = copy.deepcopy(case_p)
+    than hoped absent: since stair towers (step 118) case p lays a real return (corr_15).
+    Since step 140's stair walls case p (seed 2020) lays no drop, so this is its prompt at
+    seed 2023, the first after it with a drop (corr_15)."""
+    spec = plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2023)
     for c in spec.corridors:
         c.drop_return = False
     assert any(c.drop for c in spec.corridors)

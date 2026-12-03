@@ -248,7 +248,8 @@ def test_an_outdoor_dungeons_shaft_keeps_its_water():
 
 
 def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
-    """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, seed 9: corr_24 climbs 102 u with its
+    """Step 125 (S-125-Req-1/2): dungeon, 30 rooms, seed 17 (seed 9's corr_24 until step 140's
+    stair walls moved its layout; seed 17 is the first of seeds 1-19 with a stream): corr_15 climbs 102 u with its
     stairwell at the leg's lower end, so the leg runs on level past the upper square and a
     stream comes down it (``feed_of``). Its channel lies along the stairwell side, its water
     surface the pillar's water line and its region (``feed_<id>``) from under its floor to
@@ -256,8 +257,8 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
     line, not the ceiling. The gate passes, and the Sidecar says ``stream``."""
     from core.ter import FLAG_PASSABLE
     from generators.builder import connector_record
-    spec = spec_copy(rooms=30, seed=9)
-    cor = next(c for c in spec.corridors if c.id == "corr_24")
+    spec = spec_copy(rooms=30, seed=17)
+    cor = next(c for c in spec.corridors if c.id == "corr_15")
     assert cor.shaft
     lay = stair_layout(cor, {r.id: r for r in spec.rooms})
     hw = cor.width / 2
