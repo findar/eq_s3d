@@ -32,6 +32,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 110 to 117**, opened 2026-12-01: [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md), [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md), [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md).
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 133, [race-less seats](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md)** ([P-7](docs/pillars/P-7-engaging/PLAN.md)), opened 2026-12-02: seat race-less intruders ([P-7-72](docs/pillars/P-7-engaging/OPEN.md#p-7-72)).
+- **Steps 135 to 138**, opened 2026-12-02: [shared builds](docs/pillars/P-9-engineering/slices/S-135-shared-builds/tasks.md), [column count](docs/pillars/P-2-traversable/slices/S-136-column-count/tasks.md), [hand-count down](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md), [outline speed](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md).
 
 ## Next
 
@@ -187,6 +188,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 132 | [adjacency speed](docs/pillars/P-9-engineering/slices/S-132-adjacency-speed/tasks.md) | P-9 | done 2026-12-02 |
 | 133 | [race-less seats](docs/pillars/P-7-engaging/slices/S-133-raceless-seats/tasks.md) | P-7 | in flight |
 | 134 | [level groups](docs/pillars/P-2-traversable/slices/S-134-level-groups/tasks.md) | P-2 | done 2026-12-02 |
+| 135 | [shared builds](docs/pillars/P-9-engineering/slices/S-135-shared-builds/tasks.md) | P-9 | in flight |
+| 136 | [column count](docs/pillars/P-2-traversable/slices/S-136-column-count/tasks.md) | P-2 | in flight |
+| 137 | [hand-count down](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md) | P-2 | in flight |
+| 138 | [outline speed](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

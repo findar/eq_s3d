@@ -1,0 +1,17 @@
+# 1 — Hand-count down
+
+Index entry: [`tasks.md`](../tasks.md) task 1.
+
+## Goal
+[S-137-Req-1](../requirements.md#s-137-req-1). Lay the hand-count stair's lid as step 131 laid the planned stair's, then ask the full height of it in the gate.
+
+## Done when
+- [ ] Least headroom over a hand-count tread, up and down, before and after over step 118's 240 builds; every build passes the gate.
+- [ ] Goldens recaptured and listed.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+- Step 131's archive has the planned-stair change.
+
+## Result
