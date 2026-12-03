@@ -3130,30 +3130,13 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
             c = parent[c]
         return c
 
-    # 2) Footprint-contact adjacency across seams (true XY overlap / gap within
-    #    adjacency_eps, floors agreeing in Z at the contact within max_step_up).
-    #    The pairs near enough to test are every (i < j) with XY boxes within eps
-    #    and heights within a step: two faces whose heights never come within a
-    #    step can't meet, wherever they touch. A grid finds the candidates; the
-    #    exact box test below then keeps the same pairs the all-pairs scan kept.
-    eps = agent.adjacency_eps
-    step = agent.max_step_up
-    lo = tris[:, :, :2].min(axis=1)
-    hi = tris[:, :, :2].max(axis=1)
-    zlo = tris[:, :, 2].min(axis=1)
-    zhi = tris[:, :, 2].max(axis=1)
-    ci, cj = _grid_pairs(lo - eps, hi + eps, max(eps * 4.0, 16.0))
-    keep = (((lo[cj] - eps <= hi[ci]) & (hi[cj] + eps >= lo[ci])).all(axis=1)
-            & (zlo[cj] <= zhi[ci] + step) & (zhi[cj] >= zlo[ci] - step)
-            & (comp[ci] != comp[cj]))
-    ci, cj = ci[keep], cj[keep]
-    joins = _known_seam_joins(surf, ids[ci], ids[cj], eps, step)
+    # 2) Footprint-contact adjacency across seams (``_seam_pairs``).
+    ci, cj = _seam_pairs(surf, agent, ids, tris, comp)
     # Replayed in the scan's order (by i, then j): a pair is skipped once an
     # earlier seam has joined its faces, as the scan skipped it.
     seam_a: List[int] = []
     seam_b: List[int] = []
-    for i, j, li, lj in zip(ci[joins].tolist(), cj[joins].tolist(),
-                            comp[ci[joins]].tolist(), comp[cj[joins]].tolist()):
+    for i, j, li, lj in zip(ci.tolist(), cj.tolist(), comp[ci].tolist(), comp[cj].tolist()):
         ri, rj = find(li), find(lj)
         if ri == rj:
             continue
@@ -3173,6 +3156,73 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
     k1 = np.searchsorted(src, ids, side="right").tolist()
     dst = dst.tolist()
     return {f: dst[a:b] for f, a, b in zip(ids.tolist(), k0, k1)}
+
+
+def _seam_pairs(surf: WalkSurface, agent: AgentModel, ids: np.ndarray, tris: np.ndarray,
+                comp: np.ndarray):
+    """The seams :func:`_local_adjacency` joins between faces ``ids`` (``tris`` their
+    corners) of different weld components ``comp``: positions ``(i, j)``, ``i < j``, in
+    the scan's order (by i, then j).
+
+    Footprint contact across a seam is a true XY overlap or a gap within adjacency_eps,
+    floors agreeing in Z at the contact within max_step_up. The pairs near enough to
+    test are every (i < j) with XY boxes within eps and heights within a step: two faces
+    whose heights never come within a step can't meet, wherever they touch. A grid finds
+    the candidates; the exact box test then keeps the same pairs the all-pairs scan kept."""
+    eps = agent.adjacency_eps
+    step = agent.max_step_up
+    lo = tris[:, :, :2].min(axis=1)
+    hi = tris[:, :, :2].max(axis=1)
+    zlo = tris[:, :, 2].min(axis=1)
+    zhi = tris[:, :, 2].max(axis=1)
+    # Most candidates share a weld component: dropped first (step 153), then the box test.
+    ci, cj = _grid_pairs(lo - eps, hi + eps, max(eps * 4.0, 16.0), comp)
+    keep = ((lo[cj, 0] - eps <= hi[ci, 0]) & (hi[cj, 0] + eps >= lo[ci, 0])
+            & (lo[cj, 1] - eps <= hi[ci, 1]) & (hi[cj, 1] + eps >= lo[ci, 1])
+            & (zlo[cj] <= zhi[ci] + step) & (zhi[cj] >= zlo[ci] - step))
+    ci, cj = ci[keep], cj[keep]
+    joins = _known_seam_joins(surf, ids[ci], ids[cj], eps, step)
+    return ci[joins], cj[joins]
+
+
+def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
+                 start) -> set:
+    """``_flood_subset(_local_adjacency(surf, agent, face_subset), start)`` as components
+    (step 153): the flood reaches every face joined to a start face by welds and seams, so
+    the faces it reaches are the start faces' components. A face's welds are its run of
+    one vertex (each joined to the run's first face, the same components as the clique),
+    and the seams are :func:`_seam_pairs`' (the same pairs, each tested alone)."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    ids = np.asarray(face_subset, dtype=np.int64).ravel()
+    if not len(ids):
+        return set()
+    ids, first = np.unique(ids, return_index=True)
+    ids = ids[np.argsort(first)]
+    n = len(ids)
+    tri_v = surf.faces[ids]
+    ent_v = tri_v.ravel()
+    ent_p = np.repeat(np.arange(n), 3)
+    order = np.argsort(ent_v, kind="stable")
+    ent_v, ent_p = ent_v[order], ent_p[order]
+    run = np.r_[True, ent_v[1:] != ent_v[:-1]]
+    head = ent_p[np.nonzero(run)[0][np.cumsum(run) - 1]]
+    weld = ~run
+    g = coo_matrix((np.ones(int(weld.sum()), np.int8), (head[weld], ent_p[weld])), shape=(n, n))
+    _nc, comp = connected_components(g, directed=False)
+    si, sj = _seam_pairs(surf, agent, ids, surf.verts[tri_v], comp)
+    if len(si):
+        g = coo_matrix((np.ones(len(si), np.int8), (comp[si], comp[sj])), shape=(_nc, _nc))
+        comp = connected_components(g, directed=False)[1][comp]
+    pos = np.full(int(ids.max()) + 1, -1, np.int64)
+    pos[ids] = np.arange(n)
+    st = np.fromiter((f for f in start if 0 <= f < len(pos)), np.int64)
+    st = pos[st]
+    st = st[st >= 0]
+    if not len(st):
+        return set()
+    return set(ids[np.isin(comp, comp[st])].tolist())
 
 
 def _known_seam_joins(surf: WalkSurface, fi: np.ndarray, fj: np.ndarray,
@@ -3199,10 +3249,12 @@ def _known_seam_joins(surf: WalkSurface, fi: np.ndarray, fj: np.ndarray,
     return out
 
 
-def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float):
+def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float,
+                 comp: Optional[np.ndarray] = None):
     """Every pair ``(i, j)``, ``i < j``, of the XY boxes ``lo``..``hi`` (each (n, 2))
     that share a grid cell of side ``cell`` (a superset of the boxes that overlap),
-    unique and sorted by ``i`` then ``j``."""
+    unique and sorted by ``i`` then ``j``. With ``comp`` (a label per box), only the
+    pairs of different labels (step 153: dropped before the sort)."""
     n = len(lo)
     if n < 2:
         return np.zeros(0, np.int64), np.zeros(0, np.int64)
@@ -3219,17 +3271,29 @@ def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float):
     cx -= cx.min()
     cy -= cy.min()
     key = cx * (int(cy.max()) + 1) + cy
-    order = np.lexsort((box, key))
-    key, box = key[order], box[order]
     # Every pair within each cell's run, drawn at once (step 132: a pass per offset ran as
-    # many times as the fullest cell holds boxes).
-    starts = np.nonzero(np.r_[True, key[1:] != key[:-1]])[0]
+    # many times as the fullest cell holds boxes). Each box pairs with the boxes after it
+    # in its cell; with ``comp``, the run is sorted by label too and a box pairs only with
+    # the boxes after its label's run (step 153), so no same-label pair is drawn.
+    lab = np.zeros(len(box), np.int64) if comp is None else np.asarray(comp)[box]
+    order = np.lexsort((box, lab, key))
+    key, box, lab = key[order], box[order], lab[order]
+    cell_new = np.r_[True, key[1:] != key[:-1]]
+    starts = np.nonzero(cell_new)[0]
     size = np.diff(np.r_[starts, len(key)])
-    later = np.repeat(starts + size, size) - np.arange(len(key)) - 1
+    cell_end = np.repeat(starts + size, size)
+    if comp is None:
+        after = np.arange(1, len(key) + 1)
+    else:
+        sub = np.nonzero(cell_new | np.r_[True, lab[1:] != lab[:-1]])[0]
+        sub_size = np.diff(np.r_[sub, len(key)])
+        after = np.repeat(sub + sub_size, sub_size)
+    later = cell_end - after
     if not later.sum():
         return np.zeros(0, np.int64), np.zeros(0, np.int64)
     src = np.repeat(np.arange(len(key)), later)
-    dst = src + 1 + (np.arange(int(later.sum())) - np.repeat(np.cumsum(later) - later, later))
+    dst = np.repeat(after, later) + (np.arange(int(later.sum()))
+                                     - np.repeat(np.cumsum(later) - later, later))
     pi, pj = box[src], box[dst]
     pair = _sorted_unique(np.minimum(pi, pj) * n + np.maximum(pi, pj))
     return pair // n, pair % n
@@ -3441,8 +3505,7 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
             elif not goal:
                 reason = f"no floor in {'to_room' if end == 'to' else 'from_room'}"
             else:
-                adj = _local_adjacency(surf, agent, region_faces)
-                reached = _flood_subset(adj, start)
+                reached = _local_reach(surf, agent, region_faces, start)
                 if reached & goal:
                     reason = "drop walks both ways"
                 else:
@@ -3474,8 +3537,7 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
             else:
                 reason = "shaft: no swim joins its floors"
         else:
-            adj = _local_adjacency(surf, agent, region_faces)
-            reached = _flood_subset(adj, start)
+            reached = _local_reach(surf, agent, region_faces, start)
             if reached & goal:
                 connected = True
             else:
@@ -4166,6 +4228,13 @@ class _TriBuckets:
         self.coef = np.stack([by - cy, cx - bx, cy - ay, ax - cx, cx, cy,
                               np.where(ok, det, 1.0), T[:, 0, 2], T[:, 1, 2], T[:, 2, 2]])
         self.ok = ok
+        # Each triangle's height range, grown past what ``_bary_z`` can find at a point
+        # inside it (step 153): the barycentrics each at least -TOL and summing to 1, the
+        # plane height is off the corners' range by at most 3 TOL of the span, plus rounding.
+        tz = T[:, :, 2]
+        zmin, zmax = tz.min(axis=1), tz.max(axis=1)
+        zs = 1e-6 * (1.0 + (zmax - zmin) + np.maximum(np.abs(zmin), np.abs(zmax)))
+        self.zlo, self.zhi = zmin - zs, zmax + zs
         if not len(box):
             starts = ends = np.zeros(0, np.int64)
         if len(self.always) and len(starts):
@@ -4184,10 +4253,12 @@ class _TriBuckets:
         self.w = int(cgy.max()) - self.gy0 + 1 if len(starts) else 1
         self.codes = (cgx - self.gx0) * self.w + (cgy - self.gy0)
 
-    def pairs(self, P: np.ndarray):
+    def pairs(self, P: np.ndarray, zlo: Optional[np.ndarray] = None,
+              zhi: Optional[np.ndarray] = None):
         """``_bary_z`` of points ``P`` (N, 2) against their cells' triangles, as pairs:
         (point, triangle, inside, z), each (K,), by point then triangle. A pair left
-        out is one ``_bary_z`` finds outside."""
+        out is one ``_bary_z`` finds outside, or (given ``zlo``/``zhi`` per point, step
+        153) one whose height can't be in ``[zlo, zhi]`` at any point inside it."""
         if not len(P) or not (self.n_cells or len(self.always)):
             e = np.zeros(0, np.int64)
             return e, e, np.zeros(0, bool), np.zeros(0)
@@ -4203,6 +4274,9 @@ class _TriBuckets:
         n = self.size[cid]
         k = np.repeat(np.arange(len(P)), n)
         t = self.flat[np.arange(len(k)) - np.repeat(np.cumsum(n) - n - self.start[cid], n)]
+        if zlo is not None:
+            m = (self.zhi[t] >= zlo[k]) & (self.zlo[t] <= zhi[k])
+            k, t = k[m], t[m]
         a1, b1, a2, b2, cx, cy, det, az, bz, cz = self.coef[:, t]
         dx = P[k, 0] - cx
         dy = P[k, 1] - cy
@@ -4321,6 +4395,9 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
         return cor.from_z + (cor.to_z - cor.from_z) * t
 
     band = rise + agent.max_step_up + 1e-6
+    # The window ``pairs`` may drop floors outside of: past the band by more than the
+    # rounding of ``|z - zexp|`` (step 153).
+    wide = band + 1e-6 * (1.0 + band)
     slope_rate = math.tan(math.radians(agent.walkable_slope_deg))
 
     # ---- the faces near the path -------------------------------------------
@@ -4370,8 +4447,9 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
             m = (lo + hi) / 2
             on = np.zeros(len(m), bool)
             if len(T_floor):
-                k, _t, ins, z = floor_grid.pairs(point_at(m))
-                ok = ins & (np.abs(z - expected_z(m)[k]) <= band)
+                ez = expected_z(m)
+                k, _t, ins, z = floor_grid.pairs(point_at(m), ez - wide, ez + wide)
+                ok = ins & (np.abs(z - ez[k]) <= band)
                 ok &= np.abs(z - z_ref[k]) <= slope_rate * np.abs(m - s_in)[k] + 1e-3
                 on[k[ok]] = True
             lo = np.where(on, m, lo)
@@ -4393,15 +4471,17 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     # faces it can be inside), as (sample, face) pairs in face order: each
     # sample's floors in the band, and whether a too-steep face is underfoot.
     P_all = point_at(S)
-    k, _t, ins, z = floor_grid.pairs(P_all)
+    k, _t, ins, z = floor_grid.pairs(P_all, zexp - wide, zexp + wide)
     m = ins & (np.abs(z - zexp[k]) <= band)
     k, z = k[m], z[m]
     cut = np.searchsorted(k, np.arange(len(S) + 1)).tolist()
     cand_z = z.tolist()
     steep_at = np.zeros(len(S), bool)
     if len(T_steep):
-        k, _t, ins, z = _TriBuckets(T_steep).pairs(P_all)
-        steep_at[k[ins & (np.abs(z - zexp[k]) <= band + agent.player_height)]] = True
+        reach = band + agent.player_height
+        reach_w = reach + 1e-6 * (1.0 + reach)
+        k, _t, ins, z = _TriBuckets(T_steep).pairs(P_all, zexp - reach_w, zexp + reach_w)
+        steep_at[k[ins & (np.abs(z - zexp[k]) <= reach)]] = True
     steep_l = steep_at.tolist()
     S_l, zexp_l = S.tolist(), zexp.tolist()
 
