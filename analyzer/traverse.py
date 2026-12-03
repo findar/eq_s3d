@@ -4088,7 +4088,8 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     * the **headroom**: the lowest ceiling-wound face over the floor, along the
       corridor (not inside the rooms); under ``agent.player_height`` is "no
       headroom", and so is one under the corridor's height (less
-      ``HEAD_TOL``) over a planned stair, walked up or down (step 131).
+      ``HEAD_TOL``) over a planned stair's flights and the landings between
+      them, walked up or down (step 131).
 
     Winding is the floor/ceiling test: the box backend winds floors up and
     ceilings down (the walk surface's standable faces are the floors).
@@ -4335,6 +4336,7 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
     head_pts = [(s, z) for s, z in head_pts
                 if PROFILE_INSET - 1e-9 <= s <= total - PROFILE_INSET + 1e-9]
     head_at = 0.0
+    flight_head, flight_at = math.inf, 0.0
     if head_pts and len(T_ceil):
         hs = np.array([p[0] for p in head_pts])
         hz = np.array([p[1] for p in head_pts])
@@ -4348,6 +4350,13 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
         if room[k] < min_head:
             min_head = float(room[k])
             head_at = float(hs[k])
+        # A planned stair's flights and the landings between them: the corridor's
+        # full height (step 131). The level ways in and out keep the player's
+        # (a doorway's frame carries its lintel under the corridor's ceiling).
+        on = (hs >= f0 - 1e-3) & (hs <= f1 + 1e-3)
+        if lay is not None and on.any():
+            j = int(np.flatnonzero(on)[np.argmin(room[on])])
+            flight_head, flight_at = float(room[j]), float(hs[j])
 
     # ---- verdict -------------------------------------------------------------
     failures: List[Tuple[str, str]] = []
@@ -4422,11 +4431,11 @@ def check_connector(surf: WalkSurface, cor: CorridorSpec,
                          f"{min_head:.1f}u over the floor at {head_at:.1f}u "
                          f"along, under player height "
                          f"{agent.player_height:.0f}u"))
-    elif lay is not None and min_head < cor.height - HEAD_TOL:
+    elif flight_head < cor.height - HEAD_TOL:
         # A planned stair is built a corridor's height tall over every tread
         # and landing, walked up or down (step 131, S-131-Req-2).
         failures.append(("no headroom",
-                         f"{min_head:.1f}u over the floor at {head_at:.1f}u "
+                         f"{flight_head:.1f}u over the stair at {flight_at:.1f}u "
                          f"along, under the corridor's height "
                          f"{cor.height:.1f}u"))
 
