@@ -877,3 +877,50 @@ def test_a_spiral_never_overlaps_its_own_legs():
                 leg = (min(ax, bx) - hw, min(ay, by) - hw, max(ax, bx) + hw, max(ay, by) + hw)
                 assert _overlap_depth(lay.stairwell, leg) <= LEG_TOUCH, (spec.seed, cor.id, k)
     assert spirals >= 3
+
+
+def _stairs(spec):
+    """Every planned stair of ``spec`` with a stairwell: (corridor, layout, route)."""
+    from generators.routing import corridor_route
+    rooms = {r.id: r for r in spec.rooms}
+    for cor in spec.corridors:
+        lay = stair_layout(cor, rooms)
+        if lay is not None and lay.stairwell is not None:
+            yield cor, lay, corridor_route(cor, rooms)
+
+
+@pytest.mark.parametrize("kind,vert,n,seed", [
+    ("raced", "dramatic", 16, 2035), ("raceless", "moderate", 16, 2022),
+    ("raceless", "moderate", 24, 2035)])
+def test_a_stacked_stairwell_keeps_off_its_own_legs(kind, vert, n, seed):
+    """Step 130 (P-2-46): three intrusion Graph builds failed the gate's corridor continuity,
+    each on a stair tower whose Z-route jog was too short to fold beside clear of the legs
+    either end (raced dramatic 16 seed 2035 corr_16, race-less moderate 16 seed 2022 corr_14,
+    race-less moderate 24 seed 2035 corr_27): the leg out of the jog ran beside the flights
+    9 u into the stairwell, 3-5 u of headroom over them. A stacked build's stair route
+    (``LayoutGenerator._make_shape``) is now blocked where its stairwell overlaps its own
+    route's other legs, so another route is taken. Every stair keeps off its legs (a touch
+    under ``LEG_TOUCH`` aside, as a spiral's square)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.geometry import LEG_TOUCH, _overlap_depth
+
+    races = {"raced": [{"purpose": "fortress", "race": "giant"},
+                       {"purpose": "warren", "race": "goblin"}],
+             "raceless": [{"purpose": "fortress"}, {"purpose": "warren"}]}
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": n, "verticality": vert,
+                                   "layout": "graph", "districts": True,
+                                   "district_relationship": "intrusion",
+                                   "district_plan": races[kind]}, [])
+    spec = plan_to_spec(plan, seed=seed, warnings=[])
+    stairs = 0
+    for cor, lay, route in _stairs(spec):
+        stairs += 1
+        wps, hw = route.waypoints, cor.width / 2
+        for k in range(len(wps) - 1):
+            if k == lay.carry:
+                continue
+            (ax, ay), (bx, by) = wps[k], wps[k + 1]
+            leg = (min(ax, bx) - hw, min(ay, by) - hw, max(ax, bx) + hw, max(ay, by) + hw)
+            assert _overlap_depth(lay.stairwell, leg) <= LEG_TOUCH, (cor.id, k)
+    assert stairs

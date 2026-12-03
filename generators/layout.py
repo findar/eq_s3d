@@ -37,7 +37,8 @@ from . import semantics
 from .envelope import Envelope, EnvelopeFitError
 from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
-from .geometry import AUTO_STAIRS, MIN_LANE, MeshBuilder, bridge_layout, stair_layout
+from .geometry import (AUTO_STAIRS, LEG_TOUCH, MIN_LANE, MeshBuilder, _overlap_depth,
+                       bridge_layout, stair_layout)
 from .routing import corridor_route, plan_route, exit_axis_x, route_footprint
 from .zone_types import STYLE_PROFILE
 
@@ -5072,6 +5073,15 @@ class LayoutGenerator:
             if lay is None or lay.cramped:
                 return _Shape(cor, route, pieces, i)
             if lay.stairwell is not None:
+                # A stairwell over its own route's other legs (each fold of the stair's
+                # sides met a leg and no spiral fitted, ``stair_layout``): the leg runs
+                # over or under the flights, no headroom on the gate. Blocked by its own
+                # first room, as a cramped stair (step 130: three intrusion builds' Z
+                # routes, a jog too short to fold beside clear of the legs either end). A
+                # touch under ``LEG_TOUCH`` aside, as a spiral's square keeps off its legs.
+                if any(_overlap_depth(lay.stairwell, pieces[k][0]) > LEG_TOUCH
+                       for k in range(n) if k != lay.carry):
+                    return _Shape(cor, route, pieces, i)
                 pieces.append((lay.stairwell, min(cor.from_z, cor.to_z),
                                max(cor.from_z, cor.to_z) + H, None))
         blocked = None
