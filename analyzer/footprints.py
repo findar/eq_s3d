@@ -467,7 +467,12 @@ class _Heights:
     ``j0:j1``) by :func:`_ground_z`, so a pair's ground height is a read, not a plane per
     pair or a sort to find each pixel once. A pixel's height is its own, so the floats
     are :meth:`GroundRaster.z_at`'s. ``at(rows, ii, jj)`` reads triangle
-    ``rows``' pixels, each inside its box."""
+    ``rows``' pixels, each inside its box; ``cell`` gives their indices into the table.
+
+    Step 188 keeps each cell's pixel (``pix``, its flat index in the ground raster) and
+    each triangle's owner box's lowest and highest ground (``g_lo``, ``g_hi``, NaNs left
+    out): a triangle's pixels lie in that box, so a triangle wholly under
+    ``g_lo + low`` or over ``g_hi + high`` meets no pixel's band."""
 
     def __init__(self, ground: GroundRaster, owners: np.ndarray, i0, i1, j0, j1) -> None:
         n_own = int(owners.max()) + 1 if len(owners) else 0
@@ -486,30 +491,44 @@ class _Heights:
         area = np.maximum(oi1 - oi0, 0) * onj
         _, ii, jj = _span_pairs(oi0, oi1, oj0, oj1)
         self.z = _ground_z(ground, ii, jj)
-        base = np.cumsum(area) - area - oi0 * onj - oj0   # flat index of pixel (0, 0)
+        self.pix = ii * len(ground.ys) + jj
+        start = np.cumsum(area) - area
+        base = start - oi0 * onj - oj0   # flat index of pixel (0, 0)
         self._base = base[owners]
         self._nj = onj[owners]
+        # Each owner's cells are one run of ``z``: its lowest and highest ground.
+        g_lo, g_hi = np.full(n_own, np.nan), np.full(n_own, np.nan)
+        some = np.flatnonzero(area > 0)
+        if len(some):
+            g_lo[some] = np.fmin.reduceat(self.z, start[some])
+            g_hi[some] = np.fmax.reduceat(self.z, start[some])
+        self.g_lo, self.g_hi = g_lo[owners], g_hi[owners]
+
+    def cell(self, rows: np.ndarray, ii: np.ndarray, jj: np.ndarray) -> np.ndarray:
+        return self._base[rows] + ii * self._nj[rows] + jj
 
     def at(self, rows: np.ndarray, ii: np.ndarray, jj: np.ndarray) -> np.ndarray:
-        return self.z[self._base[rows] + ii * self._nj[rows] + jj]
+        return self.z[self.cell(rows, ii, jj)]
 
 
 def _band_pairs(ground: GroundRaster, lo: np.ndarray, hi: np.ndarray, low: float,
                 high: float, spans, a: int, b: int, skip: Optional[np.ndarray] = None):
     """Rule 1's (triangle, pixel) pairs for triangles ``a:b``: each pixel in the
     triangle's grown box whose band meets the triangle's z span (the quick reject:
-    a triangle wholly under or over the band can't touch it), leaving out pixels
-    ``skip`` marks. Returns the rows, the pixels and their ground heights (read from
-    ``spans``' :class:`_Heights`, built on these same grown boxes)."""
+    a triangle wholly under or over the band can't touch it), leaving out the
+    :class:`_Heights` cells ``skip`` marks (step 188: a flag per cell, not a raster).
+    Returns the rows, the pixels, their ground heights (read from ``spans``'
+    :class:`_Heights`, built on these same grown boxes) and their cells."""
     i0, i1, j0, j1, _, heights = spans
     row, ii, jj = _span_pairs(i0[a:b], i1[a:b], j0[a:b], j1[a:b])
     row = row + a
+    cell = heights.cell(row, ii, jj)
     if skip is not None:
-        keep = ~skip[ii, jj]
-        row, ii, jj = row[keep], ii[keep], jj[keep]
-    g = heights.at(row, ii, jj)
+        keep = ~skip[cell]
+        row, ii, jj, cell = row[keep], ii[keep], jj[keep], cell[keep]
+    g = heights.z[cell]
     keep = (hi[row, 2] >= g + low) & (lo[row, 2] <= g + high)
-    return row[keep], ii[keep], jj[keep], g[keep]
+    return row[keep], ii[keep], jj[keep], g[keep], cell[keep]
 
 
 def _plan_near(tri: np.ndarray, px: np.ndarray, py: np.ndarray, reach: float) -> np.ndarray:
@@ -538,12 +557,17 @@ def _band_hits(ground: GroundRaster, tris: np.ndarray, radius: float, low: float
                high: float, row, ii, jj, g) -> np.ndarray:
     """For each pair, whether the triangle clipped to the pixel's band comes within
     ``radius`` of the pixel's centre in plan."""
-    t = tris[row]
+    return _clip_hits(tris[row], ground.xs[ii], ground.ys[jj], g, radius, low, high)
+
+
+def _clip_hits(t: np.ndarray, px: np.ndarray, py: np.ndarray, g: np.ndarray, radius: float,
+               low: float, high: float) -> np.ndarray:
+    """:func:`_band_hits` on the pairs' triangles ``t`` and pixel centres, already read."""
     cols, ok1 = _clip_cols([t[:, :, 0], t[:, :, 1], t[:, :, 2]], 1.0, g + low)
     (x, y, _z), ok2 = _clip_cols(cols, -1.0, g + high)
     ok = ok1 & ok2
-    hit = np.zeros(len(row), dtype=bool)
-    hit[ok] = _dist_cols(x[ok], y[ok], ground.xs[ii[ok]], ground.ys[jj[ok]]) <= radius
+    hit = np.zeros(len(t), dtype=bool)
+    hit[ok] = _dist_cols(x[ok], y[ok], px[ok], py[ok]) <= radius
     return hit
 
 
@@ -551,7 +575,7 @@ def _near_each(ground, tris, owners, radius, low, high, lo, hi, spans, covered, 
     """Rule 1, every pair clipped and measured, in triangle order (a later
     triangle's object takes the pixel)."""
     for a, b in _batches(spans[4]):
-        row, ii, jj, g = _band_pairs(ground, lo, hi, low, high, spans, a, b)
+        row, ii, jj, g, _ = _band_pairs(ground, lo, hi, low, high, spans, a, b)
         if len(row) == 0:
             continue
         hit = _band_hits(ground, tris, radius, low, high, row, ii, jj, g)
@@ -634,7 +658,8 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, skip
     matters, not which. So each (object, pixel) is settled by its triangles nearest in
     plan first, and the rest are clipped only where that one misses; a pair whose whole
     triangle is beyond the radius in plan is never clipped (its band part can't be
-    nearer), nor one on a pixel ``skip`` marks (Rule 2 takes it, whatever Rule 1 says).
+    nearer), nor one in a cell ``skip`` marks (Rule 2 takes its pixel, whatever Rule 1
+    says).
     The pairs clipped are clipped by the same arithmetic, so the pixels covered and
     their owners are :func:`_near_each`'s.
 
@@ -642,28 +667,36 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, skip
     object's grown box, pixel by pixel, objects in order), so the pairs are grouped by
     that cell's index, not sorted (step 176): the nearest triangle of each cell is found
     by a least-per-cell pass, ties to the earliest pair as the old stable sort took them.
-    Returns the covered pixels' flat indices and their objects, one per pixel."""
+    Returns the covered pixels' flat indices and their objects, one per pixel.
+
+    A triangle wholly under or over every band of its owner's box (its
+    :class:`_Heights` ``g_lo`` and ``g_hi``) has no pair the band keeps, so its pixels
+    are never listed (step 188): at huge dense, the canopies, about half the pairs."""
     ny = len(ground.ys)
     heights = spans[5]
-    hbase, hnj = heights._base, heights._nj
     n_cell = len(heights.z)
+    live = (hi[:, 2] >= heights.g_lo + low) & (lo[:, 2] <= heights.g_hi + high)
+    i0, i1, j0, j1, counts, _ = spans
+    spans = (i0, np.where(live, i1, i0), j0, j1, np.where(live, counts, 0), heights)
+    # Each triangle's box centre in plan, as ``(lo + hi) * 0.5`` per pair made it.
+    cx, cy = ((lo[:, :2] + hi[:, :2]) * 0.5).T.copy()
     rows, iis, jjs, gs, pres, cells = [], [], [], [], [], []
     for a, b in _runs_of(spans[4]):
-        row, ii, jj, g = _band_pairs(ground, lo, hi, low, high, spans, a, b, skip)
+        row, ii, jj, g, cell = _band_pairs(ground, lo, hi, low, high, spans, a, b, skip)
         if len(row) == 0:
             continue
         px, py = ground.xs[ii], ground.ys[jj]
         keep = _plan_near(tris[row], px, py, radius + _PLAN_SLACK)
-        row, ii, jj, g, px, py = row[keep], ii[keep], jj[keep], g[keep], px[keep], py[keep]
+        row, ii, jj, g, px, py, cell = (row[keep], ii[keep], jj[keep], g[keep], px[keep],
+                                        py[keep], cell[keep])
         # Plan distance to the triangle's box centre: which of an object's triangles
         # to clip first (any order gives the same answer; the nearest usually hits).
-        c = (lo[row, :2] + hi[row, :2]) * 0.5
         rows.append(row)
         iis.append(ii)
         jjs.append(jj)
         gs.append(g)
-        pres.append((c[:, 0] - px) ** 2 + (c[:, 1] - py) ** 2)
-        cells.append(hbase[row] + ii * hnj[row] + jj)
+        pres.append((cx[row] - px) ** 2 + (cy[row] - py) ** 2)
+        cells.append(cell)
     if not rows:
         return _EMPTY_HITS
     row, ii, jj, g, pre, cell = (np.concatenate(p) if len(p) > 1 else p[0]
@@ -683,21 +716,22 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, skip
         out = np.zeros(len(sel), dtype=bool)
         for s in range(0, len(sel), _CLIP_BATCH):
             k = sel[s:s + _CLIP_BATCH]
+            # Each pair's triangle and pixel read once for all three tests (step 188).
+            t, px, py, gk = tris[row[k]], ground.xs[ii[k]], ground.ys[jj[k]], g[k]
             res = np.zeros(len(k), dtype=bool)
             todo = np.ones(len(k), dtype=bool)
             if pretest:
                 # A pair the mid-band slice already settles needs no clip (step 96).
-                res = _sure_hits(tris[row[k]], ground.xs[ii[k]], ground.ys[jj[k]], g[k],
-                                 low, high, radius - _SURE_MARGIN)
+                res = _sure_hits(t, px, py, gk, low, high, radius - _SURE_MARGIN)
                 todo = ~res
+                t, px, py, gk = t[todo], px[todo], py[todo], gk[todo]
             # Nor one the triangle's band strip keeps out of reach (step 113).
-            todo[todo] = ~_sure_misses(tris[row[k[todo]]], ground.xs[ii[k[todo]]],
-                                       ground.ys[jj[k[todo]]], g[k[todo]], low, high,
-                                       radius + _SURE_MARGIN)
-            k = k[todo]
-            if len(k):
-                res[todo] = _band_hits(ground, tris, radius, low, high,
-                                       row[k], ii[k], jj[k], g[k])
+            far = _sure_misses(t, px, py, gk, low, high, radius + _SURE_MARGIN)
+            todo[todo] = ~far
+            if not far.all():
+                near = ~far
+                res[todo] = _clip_hits(t[near], px[near], py[near], gk[near],
+                                       radius, low, high)
             out[s:s + len(res)] = res
         return out
 
@@ -762,9 +796,13 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
     if by_object and (len(owners) < 2 or bool((np.diff(owners) >= 0).all())):
         # Rule 1 leaves Rule 2's pixels out, so the two pixel sets are apart and the
         # rasters need only be filled when read (step 176).
-        skip = np.zeros((nx, ny), dtype=bool)
-        if inside is not None:
-            skip[inside[0], inside[1]] = True
+        # Rule 2's pixels as flags on the height table's cells, not a full-size raster
+        # (step 188): each cell is one pixel of one object's box.
+        skip = None
+        if inside is not None and len(inside[0]):
+            keys = inside[0] * ny + inside[1]           # ascending, each once
+            at = np.minimum(np.searchsorted(keys, heights.pix), len(keys) - 1)
+            skip = keys[at] == heights.pix
         pix, obj = _near_by_object(ground, tris, owners, radius, low, high, lo, hi,
                                    spans, skip)
         if inside is not None:
@@ -807,20 +845,28 @@ def _inside_solids(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
     plane, never the corner fallback); ground heights come from ``heights``."""
     nx, ny = len(ground.xs), len(ground.ys)
     x0, y0 = float(ground.xs[0]), float(ground.ys[0])
-    n = np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])
-    flat = np.abs(n[:, 2]) > 1e-9
+    # The corners as columns, and ``np.cross``'s normal written out term by term (the
+    # same products and differences, step 188), without its stacked copies.
+    vx = [np.ascontiguousarray(tris[:, k, 0]) for k in range(3)]
+    vy = [np.ascontiguousarray(tris[:, k, 1]) for k in range(3)]
+    vz = [np.ascontiguousarray(tris[:, k, 2]) for k in range(3)]
+    u0, u1, u2 = vx[1] - vx[0], vy[1] - vy[0], vz[1] - vz[0]
+    w0, w1, w2 = vx[2] - vx[0], vy[2] - vy[0], vz[2] - vz[0]
+    n2 = u0 * w1 - u1 * w0
+    flat = np.abs(n2) > 1e-9
     idx = np.nonzero(flat)[0]
     if len(idx):
+        n0, n1 = u1 * w2 - u2 * w1, u2 * w0 - u0 * w2
+        if len(idx) < len(tris):
+            vx, vy = [v[idx] for v in vx], [v[idx] for v in vy]
+            n0, n1, n2, az = n0[idx], n1[idx], n2[idx], vz[0][idx]
+        else:
+            az = vz[0]
         i0, i1 = span(lo[idx, 0], hi[idx, 0], x0, nx)
         j0, j1 = span(lo[idx, 1], hi[idx, 1], y0, ny)
         counts = np.maximum(i1 - i0, 0) * np.maximum(j1 - j0, 0)
-        T = tris[idx]
-        vx = [np.ascontiguousarray(T[:, k, 0]) for k in range(3)]
-        vy = [np.ascontiguousarray(T[:, k, 1]) for k in range(3)]
-        ex = [T[:, (k + 1) % 3, 0] - T[:, k, 0] for k in range(3)]
-        ey = [T[:, (k + 1) % 3, 1] - T[:, k, 1] for k in range(3)]
-        az = np.ascontiguousarray(T[:, 0, 2])
-        n0, n1, n2 = (np.ascontiguousarray(n[idx, c]) for c in range(3))
+        ex = [vx[(k + 1) % 3] - vx[k] for k in range(3)]
+        ey = [vy[(k + 1) % 3] - vy[k] for k in range(3)]
         up, own = n2 > 0, owners[idx]
         keys, zs, ups, objs = [], [], [], []
         for a, b in _runs_of(counts):

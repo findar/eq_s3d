@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Trees 2
+- [x] 1. Trees 2
   - Card: [cards/01-trees.md](cards/01-trees.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`_near_by_object`, `_band_pairs`, `_plan_near`, `_inside_solids`, the `skip` raster) and what only they call, its tests
