@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Water against the server
+- [x] 1. Water against the server
   - Card: [cards/01-water.md](cards/01-water.md)
   - Type: agent · Size: S · Depends: —
   - Owns: core/terrain_dat.py (`EqtzZone.regions` only), its tests

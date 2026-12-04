@@ -52,9 +52,9 @@ def _tile(lng, lat, heights, flags, placeables=(), areas=(), togs=()) -> bytes:
         out += _s(model) + _s("") + struct.pack("<ii", lng, lat)
         out += struct.pack("<9f", *xyz, *rot, 1.0, 1.0, 1.0) + b"\x00"
     out += struct.pack("<I", len(areas))
-    for name, xyz, size in areas:
+    for name, xyz, size, *rot in areas:
         out += _s(name) + struct.pack("<i", 1) + _s("") + struct.pack("<ii", lng, lat)
-        out += struct.pack("<12f", *xyz, 0, 0, 0, 1, 1, 1, *size)
+        out += struct.pack("<12f", *xyz, *(rot[0] if rot else (0, 0, 0)), 1, 1, 1, *size)
     out += struct.pack("<I", 1) + _s("torch") + _s("campfire") + struct.pack("<bii", 0, lng, lat)
     out += struct.pack("<10f", *([0.0] * 9), 25.0)
     out += struct.pack("<I", len(togs))
@@ -128,6 +128,53 @@ def test_placements_sit_where_the_server_puts_them():
     (r,) = z.regions()
     assert (r.center_x, r.center_y, r.center_z) == pytest.approx((6.0, -16.0, -1.0 + 6.0))
     assert (r.extend_x, r.extend_y, r.extend_z) == (1.0, 4.0, 2.0)
+
+
+
+def _server_obb_contains(rec, p):
+    """EQEmu's ``OrientedBoundingBox::ContainsPoint`` for a ``.wtr`` v2 record
+    (type, pos[3], rot[3] deg, scale[3], extents[3]): inverse(T * S * Rz Ry Rx) * p."""
+    k = 3.14159 / 180
+    rz = rec[6] * k                                   # this record turns about z only
+    m = np.diag(rec[7:10]) @ np.array([[math.cos(rz), -math.sin(rz), 0],
+                                       [math.sin(rz), math.cos(rz), 0], [0, 0, 1]])
+    local = np.linalg.solve(m, np.asarray(p, float) - rec[1:4])
+    return bool((np.abs(local) <= np.asarray(rec[10:13]) + 1e-3).all())
+
+
+def _in_region(r, p):
+    c, s = math.cos(r.rotation), math.sin(r.rotation)
+    dx, dy, dz = p[0] - r.center_x, p[1] - r.center_y, p[2] - r.center_z
+    lx, ly = c * dx + s * dy, -s * dx + c * dy
+    return bool(abs(lx) <= r.extend_x + 1e-3 and abs(ly) <= r.extend_y + 1e-3 and
+                abs(dz) <= r.extend_z + 1e-3)
+
+
+def test_water_is_the_servers_box_mirrored_into_the_terrain_frame():
+    """Commonlands' lake (S-206): its ``.dat`` area and the box the local server's
+    ``maps/water/commonlands.wtr`` holds for it. The ``.wtr`` frame has x and y
+    swapped against the terrain's, so the region is that box mirrored across x = y,
+    its turn about z reversed; every point agrees, the lake's far corners included."""
+    header = HEADER.replace(b"*UNITSPERVERT 10.00", b"*UNITSPERVERT 8.00") \
+        .replace(b"*QUADSPERTILE 2", b"*QUADSPERTILE 16")
+    q = 16
+    t = _tile(100002, 100019, [-132.68498] * (q + 1) ** 2, [0] * q * q,
+              areas=[("AWT_lake", (29.064096, 5.004360, 41.871208), (370.0, 640.0, 100.0),
+                      (0.0, 0.0, -15.0))])
+    files = {"tiny.dat": _dat([t])}
+    z = EqtzZone.from_archive(header, lambda n: files.get(n.lower()))
+    wtr = np.array([1, 285.06409, 2437.00439, -90.81378, 0, 0, -15, 1, 1, 1, 185, 320, 50])
+    (r,) = z.regions()
+    assert (r.center_x, r.center_y, r.center_z) == pytest.approx((2437.0044, 285.0641, -90.8138),
+                                                                abs=1e-3)
+    assert (r.extend_x, r.extend_y, r.extend_z) == pytest.approx((320.0, 185.0, 50.0))
+    assert r.rotation == pytest.approx(math.radians(15.0))
+    k = math.radians(-15.0)
+    for lx, ly, lz, inside in [(0, 0, 0, True), (180, 310, 45, True), (-180, 310, -45, True),
+                               (180, -310, 0, True), (195, 310, 0, False), (0, 330, 0, False)]:
+        p = wtr[1:4] + [lx * math.cos(k) - ly * math.sin(k), lx * math.sin(k) + ly * math.cos(k), lz]
+        assert _server_obb_contains(wtr, p) is inside
+        assert _in_region(r, (p[1], p[0], p[2])) is inside        # mirrored into the terrain frame
 
 
 def test_ground_is_the_mesh_and_none_over_a_hole_or_off_the_tiles():
