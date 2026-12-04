@@ -43,7 +43,7 @@ room. A pinned decor seed that fails the gate is reported, never rerolled.
 | `set_purpose`, `add_lock`, `remove_lock` | yes (locks through the layout's own gating rule, so the result stays solvable) |
 | `reroll_room`, `reroll_decor`, `set_decor_level`, `regenerate` | yes |
 | `widen_room`, `narrow_room`, `taller_room`, `lower_room` | yes ([`generators/resize.py`](../../../generators/resize.py), clamped, the share applied named); under a hill a room keeps inside it, and the entrance room resizes from the Tunnel's wall ([step 175](slices/S-175-outdoor-room-edits/tasks.md)) |
-| `add_room`, `remove_room`, `add_region`, `remove_region`, `set_verticality`, `set_topology` | yes (room edits since [step 85](slices/S-85-room-edits/tasks.md); `add_room` takes a Z or ramped hall where a straight one is blocked, [step 165](slices/S-165-add-room-reach/tasks.md)); wilderness zones refuse the room and topology ops |
+| `add_room`, `remove_room`, `add_region`, `remove_region`, `set_verticality`, `set_topology` | yes (room edits since [step 85](slices/S-85-room-edits/tasks.md); `add_room` takes a Z or ramped hall where a straight one is blocked, [step 165](slices/S-165-add-room-reach/tasks.md)); wilderness zones refuse the room and topology ops; under a hill `more loops` cuts a hall or stair between two rooms where a replan adds none ([step 180](slices/S-180-hill-loops/tasks.md)) |
 
 An edit that can be built from the parent's stages is built that way (a partial rebuild); otherwise it builds in full.
 The answer is `applied: false` (with HTTP status 200) when nothing was built: no ops (with help text), invalid ops, every

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_seat_intruder` works its seat grid in x and y parts and packs its clash tests (`_seat_hits`): 165 to 51 ms a 24-room dramatic build, step 120's sweep 166.9 to 145.8 s, 1440 of 1440 layouts identical | `77f8f109` |
 
 ## Decisions
 

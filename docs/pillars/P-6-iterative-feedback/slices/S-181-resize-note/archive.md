@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `resize._note` compares the shares as it prints them, so a resize a hair under the ask reads as full: 3 short notes at the full share to 0 over 312 resizes | `27a2dc67` |
 
 ## Decisions
 

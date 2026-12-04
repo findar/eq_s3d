@@ -59,8 +59,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 161 | [`S-161-district-sync`](slices/S-161-district-sync/tasks.md) | done 2026-12-03 | 2 | District and depth records after room edits (P-6-5, P-6-12, P-6-15) |
 | 165 | [`S-165-add-room-reach`](slices/S-165-add-room-reach/tasks.md) | done 2026-12-03 | 2 | Rooms added beside crowded or stacked anchors (P-6-13, P-6-1) |
 | 175 | [`S-175-outdoor-room-edits`](slices/S-175-outdoor-room-edits/tasks.md) | done 2026-12-03 | 2 | Room edits under a hill (P-6-14, P-6-17) |
-| 180 | [`S-180-hill-loops`](slices/S-180-hill-loops/tasks.md) | in flight | — | More loops under a hill (P-6-18, P-6-19) |
-| 181 | [`S-181-resize-note`](slices/S-181-resize-note/tasks.md) | in flight | — | A resize note that reads right (P-6-21) |
+| 180 | [`S-180-hill-loops`](slices/S-180-hill-loops/tasks.md) | done 2026-12-04 | 2 | More loops under a hill (P-6-18, P-6-19) |
+| 181 | [`S-181-resize-note`](slices/S-181-resize-note/tasks.md) | done 2026-12-04 | 2 | A resize note that reads right (P-6-21) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built

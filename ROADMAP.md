@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 178 to 183**, opened 2026-12-03: [built wells](docs/pillars/P-2-traversable/slices/S-178-built-wells/tasks.md), [seat speed 2](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/tasks.md), [hill loops](docs/pillars/P-6-iterative-feedback/slices/S-180-hill-loops/tasks.md), [resize note](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/tasks.md), [flat steps](docs/pillars/P-2-traversable/slices/S-182-flat-steps/tasks.md), [shaft sweep](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/tasks.md).
 
 ## Next
 
@@ -232,12 +231,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 175 | [outdoor room edits](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/tasks.md) | P-6 | done 2026-12-03 |
 | 176 | [tree cost](docs/pillars/P-9-engineering/slices/S-176-tree-cost/tasks.md) | P-9 | done 2026-12-03 |
 | 177 | [open wells](docs/pillars/P-2-traversable/slices/S-177-open-wells/tasks.md) | P-2 | done 2026-12-03 |
-| 178 | [built wells](docs/pillars/P-2-traversable/slices/S-178-built-wells/tasks.md) | P-2 | in flight |
-| 179 | [seat speed 2](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/tasks.md) | P-9 | in flight |
-| 180 | [hill loops](docs/pillars/P-6-iterative-feedback/slices/S-180-hill-loops/tasks.md) | P-6 | in flight |
-| 181 | [resize note](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/tasks.md) | P-6 | in flight |
-| 182 | [flat steps](docs/pillars/P-2-traversable/slices/S-182-flat-steps/tasks.md) | P-2 | in flight |
-| 183 | [shaft sweep](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/tasks.md) | P-9 | in flight |
+| 178 | [built wells](docs/pillars/P-2-traversable/slices/S-178-built-wells/tasks.md) | P-2 | done 2026-12-04 |
+| 179 | [seat speed 2](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/tasks.md) | P-9 | done 2026-12-04 |
+| 180 | [hill loops](docs/pillars/P-6-iterative-feedback/slices/S-180-hill-loops/tasks.md) | P-6 | done 2026-12-04 |
+| 181 | [resize note](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/tasks.md) | P-6 | done 2026-12-04 |
+| 182 | [flat steps](docs/pillars/P-2-traversable/slices/S-182-flat-steps/tasks.md) | P-2 | done 2026-12-04 |
+| 183 | [shaft sweep](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/tasks.md) | P-9 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -251,6 +250,12 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-183 shaft sweep](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/archive.md) | Shaft tests alone 139 to 106 s | `b33cb97f` batch (2 commits) |
+| [S-182 flat steps](docs/pillars/P-2-traversable/slices/S-182-flat-steps/archive.md) | The stair survey finishes on thenest | `b33cb97f` batch (2 commits) |
+| [S-181 resize note](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/archive.md) | A resize a hair under the ask reads as full | `b33cb97f` batch (2 commits) |
+| [S-180 hill loops](docs/pillars/P-6-iterative-feedback/slices/S-180-hill-loops/archive.md) | More loops under a hill: refusals 5 to 0 | `b33cb97f` batch (2 commits) |
+| [S-179 seat speed 2](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/archive.md) | Seating intruders 165 to 51 ms a build, identical | `b33cb97f` batch (2 commits) |
+| [S-178 built wells](docs/pillars/P-2-traversable/slices/S-178-built-wells/archive.md) | Stair wells walled, railed or open at stock's share | `b33cb97f` batch (2 commits) |
 | [S-177 open wells](docs/pillars/P-2-traversable/slices/S-177-open-wells/archive.md) | Stock stair wells: 66% walled, 9% railed, 26% open | `08ba3824` batch (2 commits) |
 | [S-176 tree cost](docs/pillars/P-9-engineering/slices/S-176-tree-cost/archive.md) | Dense trees' coverage 2.24 to 1.69 s, identical | `08ba3824` batch (2 commits) |
 | [S-175 outdoor room edits](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/archive.md) | Room edits under a hill: refusals 94 to 71, each named | `08ba3824` batch (2 commits) |

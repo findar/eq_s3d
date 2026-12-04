@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 177's archive names the filter.
 
 ## Result
-✔ 700c606f · quick ✔ 4181 passed; gate and full: lead batch
+✔ 700c606f · quick ✔ 4181 passed; gate and full: lead batch; full ✔ 5912 passed (lead batch `b33cb97f`)

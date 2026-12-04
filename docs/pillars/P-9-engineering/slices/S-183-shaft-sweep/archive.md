@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The shaft sweep shares each seed as its own result, so the summary never builds a config alone: the file alone with `-n auto` 139 to 106 s | `a653c8ca` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 162 and 172's archives have the timing and sweep scripts.
 
 ## Result
-✔ 77f8f109 · `_seat_intruder` 165 -> 51 ms a 24-room dramatic build, sweep 166.9 -> 145.8 s, 1440 of 1440 identical · quick ✔ 4180 passed; gate and full: lead batch
+✔ 77f8f109 · `_seat_intruder` 165 -> 51 ms a 24-room dramatic build, sweep 166.9 -> 145.8 s, 1440 of 1440 identical · quick ✔ 4180 passed; gate and full: lead batch; full ✔ 5912 passed (lead batch `b33cb97f`)

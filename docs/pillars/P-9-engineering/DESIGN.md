@@ -22,7 +22,7 @@ time per machine, enforced by `scripts/heavy.py run --` (see "Agents and tracker
 `scripts/build_log_report.py` counts the repeats (2.6 % of worker time, [step 135](slices/S-135-shared-builds/tasks.md)); a new test
 reuses a shared build where one fits. A `spread` test is dealt to every worker's first block
 ([step 141](slices/S-141-site-band-split/tasks.md)); the shaft sweep is spread the same way
-([step 144](slices/S-144-shaft-test-split/tasks.md)). A cost test reads interleaved CPU time, not wall time
+([step 144](slices/S-144-shaft-test-split/tasks.md)), and shared seed by seed ([step 183](slices/S-183-shaft-sweep/tasks.md)). A cost test reads interleaved CPU time, not wall time
 ([step 147](slices/S-147-timing-flake/tasks.md)). The rough gate's corridor continuity floods in array steps
 ([step 153](slices/S-153-continuity-speed/tasks.md)), and its walk surface drops pairs it can bound first
 ([step 157](slices/S-157-walk-surface-speed/tasks.md)). A layout's stair plans are cached per draw
@@ -32,7 +32,8 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 163](slices/S-163-outline-speed-2/tasks.md)). An intruder's seat is clash-checked only where it would seat more
 rooms ([step 162](slices/S-162-seat-speed/tasks.md)), and a room grid's wall bands and paths check only nearby cells
 ([step 168](slices/S-168-room-layout-speed/tasks.md)); separating rooms works out each pair's spacing once a call
-([step 172](slices/S-172-separate-speed/tasks.md)).
+([step 172](slices/S-172-separate-speed/tasks.md)); an intruder's seat grid is worked in x and y parts, its clash tests packed
+([step 179](slices/S-179-seat-speed-2/tasks.md)).
 
 ## Reproducibility
 

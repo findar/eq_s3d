@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Where a replan adds no loop under a hill, `_join_loop` cuts a level hall, a ramp or a stair between the nearest two unjoined rooms inside the hill: refusals on 5 and 8 rooms, seeds 1-6, 5 to 0; every edited zone passes the gate | `74ee8b24` |
 
 ## Decisions
 

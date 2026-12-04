@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `geometry.well_pick` draws each Switchback and tower's well walled, railed (a 4.25 u rail) or open from its own route hash at stock's share; the gate reads an open well's falls: 240 of 240 sweep builds pass, wider plans 65.5/8.1/26.3% against stock's 66/9/26 | `b1dcb45d` |
 
 ## Decisions
 

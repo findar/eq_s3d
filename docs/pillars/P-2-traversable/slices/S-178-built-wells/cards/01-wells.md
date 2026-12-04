@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 140 and 177's archives have the divider and the survey.
 
 ## Result
-✔ b1dcb45d · quick ✔ 4193 passed; gate and full: lead batch
+✔ b1dcb45d · quick ✔ 4193 passed; gate and full: lead batch; full ✔ 5912 passed (lead batch `b33cb97f`)

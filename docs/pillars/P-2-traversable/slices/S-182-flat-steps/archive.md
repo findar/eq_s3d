@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `stair_survey.stairs` drops steps that don't rise and stops its chain walk on a cycle: thenest finishes (2 stairs), the other 47 zones unchanged | `700c606f` |
 
 ## Decisions
 
