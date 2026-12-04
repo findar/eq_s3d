@@ -2324,24 +2324,27 @@ class LayoutGenerator:
         crossed = self._crossed_room if self.corridor_clearance else self._crossed_room_centreline
         blocked = self._breach_blocked(rooms) if heights else None
 
-        def stands(h: int, t: int) -> bool:
-            # On the floors (step 142): the breach pass's own test past the span.
+        def stands(h: int, t: int, built: bool = True) -> bool:
+            # On the floors (step 142): the breach pass's own test past the span; *built*,
+            # a stair's route within the bound as well (step 187).
             if not heights:
                 return levels is not None or crossed(rooms, h, t) is None
             return (abs(rooms[h].floor_z - rooms[t].floor_z)
-                    <= self._edge_cap(rooms, h, t) + 1e-6 and not blocked(h, t))
+                    <= self._edge_cap(rooms, h, t) + 1e-6 and not blocked(h, t)
+                    and not (built and self._stair_over(rooms, h, t, bound)))
 
         def counted(wide: bool):
             """The pairs a seat counts: on one Level; *wide*, on two as well (a planned
-            stair, as the breach pass lays one: step 187)."""
+            stair, as the breach pass lays one, within its bound as built: step 187)."""
             if wide or levels is None:
                 return np.ones((len(ts), len(hs)), dtype=bool)
             return np.array([[levels[h] == levels[t] for h in hs] for t in ts])
 
         level = counted(False)
 
-        def exact(wide: bool) -> Tuple[int, int, int]:
-            """(rooms of the intruder in reach, host rooms in reach, Threshold kept)."""
+        def exact(wide: bool, built: bool = True) -> Tuple[int, int, int]:
+            """(rooms of the intruder in reach, host rooms in reach, Threshold kept);
+            *built* False, a stair counted as the breach pass lays it, however long."""
             if heights:
                 self._shapes = {}
             same = counted(wide)
@@ -2355,7 +2358,7 @@ class LayoutGenerator:
                 if (ok.any(axis=1).sum() >= want and ok.any(axis=0).sum() >= want
                         and np.minimum(ok.sum(axis=0), room_left).sum() >= want):
                     break
-                ok[a, b] = stands(hs[b], ts[a])
+                ok[a, b] = stands(hs[b], ts[a], built)
             got = min(int(ok.any(axis=1).sum()),
                       int(np.minimum(ok.sum(axis=0), room_left).sum()), want)
             kept = self._link_span(rooms[p], rooms[c]) <= reach and (
@@ -2420,12 +2423,17 @@ class LayoutGenerator:
         # A seat is looked for on one Level, on the grid; where none is found and the pair
         # has no breach in reach even by stair, again (step 187) with pairs across Levels
         # counted (stairs) and the places that set a pair just past its room gap tried too.
+        # That second look is taken on the floors only, where a move stands only if the
+        # breach pass's own test then counts more (:meth:`_seat_on_floors`): before them a
+        # stair's flight, and so its length as built, isn't known.
         best = None
-        for wide in (False, True):
+        for wide in (False, True) if heights else (False,):
             if wide:
-                base = exact(True)
-                if base[0] >= 2:
+                # A pair with a breach the breach pass would lay, by a stair of any
+                # length, keeps its seat; the rest count a stair only within the bound.
+                if exact(True, built=False)[0] >= 2:
                     break
+                base = exact(True)
             same = counted(wide)
             stair = ~level if wide else np.zeros_like(same)
             cands = []
@@ -3165,6 +3173,21 @@ class LayoutGenerator:
             self._stair_route = routes
             del self.warnings[said:]
         return self._pair_links(trial, part)
+
+    def _stair_over(self, rooms: List[RoomSpec], i: int, j: int, bound: float) -> bool:
+        """Whether a link across Levels (a planned stair) runs past *bound* (and
+        :meth:`_hall_cap`) as built, its route's length door to door (step 187): the span
+        a breach is bounded on is the plan's, and a stair folds its flight's run into the
+        route (a goblin stair counted across two Levels ran 632 u on a 72 u bound, 105 H).
+        False for a link on one Level, whose route is its span. Only the seat's count of
+        stairs (its wide pass on the floors) is bounded by it; the breach pass lays the
+        stairs it always has."""
+        if not self._is_stair(i, j):
+            return False
+        cap = self._hall_cap(rooms[i], rooms[j])
+        limit = bound if cap is None else min(bound, cap)
+        line = self._shape(rooms, i, j).route.waypoints
+        return sum(math.dist(p, q) for p, q in zip(line, line[1:])) > limit + 1e-6
 
     def _breach_blocked(self, rooms: List[RoomSpec]):
         """The breach pass's test for a third room in a pair's way, ``blocked(i, j)``:
