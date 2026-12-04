@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Slide inward
+- [x] 1. Slide inward
   - Card: [cards/01-slide.md](cards/01-slide.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/resize.py (the door move only), tests/test_resize.py
