@@ -96,11 +96,22 @@ class RoomGrid:
             return near
         from .outline import _wall_edges
         v = np.asarray(o.verts, float)
+        # Each edge reaches only the cells in its own box grown by a body's radius (and a cell
+        # more, so no rounding drops one), not the whole grid: the same sums on those cells, so
+        # the same answer (step 168).
+        pad = BODY_RADIUS + CELL
         for i, j in _wall_edges(o.cells):
             a, ab = v[i], v[j] - v[i]
-            t = np.clip(((self.gx - a[0]) * ab[0] + (self.gy - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9),
+            ix = slice(int(np.searchsorted(self.xs, min(a[0], v[j][0]) - pad)),
+                       int(np.searchsorted(self.xs, max(a[0], v[j][0]) + pad, "right")))
+            iy = slice(int(np.searchsorted(self.ys, min(a[1], v[j][1]) - pad)),
+                       int(np.searchsorted(self.ys, max(a[1], v[j][1]) + pad, "right")))
+            gx, gy = self.gx[ix, iy], self.gy[ix, iy]
+            if gx.size == 0:
+                continue
+            t = np.clip(((gx - a[0]) * ab[0] + (gy - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9),
                         0.0, 1.0)
-            near |= np.hypot(self.gx - (a[0] + t * ab[0]), self.gy - (a[1] + t * ab[1])) < BODY_RADIUS
+            near[ix, iy] |= np.hypot(gx - (a[0] + t * ab[0]), gy - (a[1] + t * ab[1])) < BODY_RADIUS
         return near
 
     def rect(self, r) -> np.ndarray:
@@ -119,27 +130,47 @@ class RoomGrid:
         """A shortest way over the floor from cell a to cell b."""
         # The breadth-first search over flat cell numbers and plain lists, not tuples, a dict
         # and numpy indexing per step (seconds on a giant zone's rooms, step 35 task 14): the
-        # same neighbour order, so the same path.
+        # same neighbour order, so the same path. The floor is padded with a ring of wall, and
+        # a cell leaves ``open_`` once seen, so each neighbour is one look-up (step 168).
         nx, ny = self.floor.shape
-        floor = self.floor.ravel().tolist()
-        came = [-2] * (nx * ny)                  # -2 unseen, -1 the start
-        start, goal = a[0] * ny + a[1], b[0] * ny + b[1]
-        came[start] = -1
+        w = ny + 2
+        open_ = np.pad(self.floor, 1).ravel().tolist()
+        came = [-2] * ((nx + 2) * w)            # -2 unseen, -1 the start
+        start, goal = (a[0] + 1) * w + a[1] + 1, (b[0] + 1) * w + b[1] + 1
+        open_[start], came[start] = False, -1
         queue = deque([start])
+        pop, push = queue.popleft, queue.append
         while queue:
-            cur = queue.popleft()
+            cur = pop()
             if cur == goal:
                 break
-            i, j = divmod(cur, ny)
-            for nb, ok in ((cur + ny, i + 1 < nx), (cur - ny, i > 0),
-                           (cur + 1, j + 1 < ny), (cur - 1, j > 0)):
-                if ok and floor[nb] and came[nb] == -2:
-                    came[nb] = cur
-                    queue.append(nb)
+            nb = cur + w
+            if open_[nb]:
+                open_[nb] = False
+                came[nb] = cur
+                push(nb)
+            nb = cur - w
+            if open_[nb]:
+                open_[nb] = False
+                came[nb] = cur
+                push(nb)
+            nb = cur + 1
+            if open_[nb]:
+                open_[nb] = False
+                came[nb] = cur
+                push(nb)
+            nb = cur - 1
+            if open_[nb]:
+                open_[nb] = False
+                came[nb] = cur
+                push(nb)
         out = []
-        cur = goal if came[goal] != -2 else -1
+        if came[goal] == -2:
+            return out
+        cur = goal
         while cur != -1:
-            out.append(divmod(cur, ny))
+            i, j = divmod(cur, w)
+            out.append((i - 1, j - 1))
             cur = came[cur]
         return out
 
