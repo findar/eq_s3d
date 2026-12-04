@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Safe drops
+- [x] 1. Safe drops
   - Card: [cards/01-safe.md](cards/01-safe.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (`well_pick` and what only it calls), the gate's drop check if it needs a damage limit, their tests
