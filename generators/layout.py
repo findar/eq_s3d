@@ -78,6 +78,8 @@ BREACH_SPAN = 2.0
 SEAT_TURNS = tuple((k, m) for m in (False, True) for k in range(4))
 SEAT_STEP = 1.0 / 3.0
 SEAT_VERIFY = 16
+# How far past the room gap a seat may set an intruder room off a host room (step 187).
+SEAT_CONTACT = 0.5
 
 # Drops (district races step 31, Req 7, 8; archive decisions 2, 3). A link between two
 # Districts of an intrusion zone is flush unless a salted draw under DROP_SHARE (1 - the
@@ -1383,6 +1385,7 @@ class LayoutGenerator:
         self._room_race = None
         self._seat_pending = False
         self._fixed_bounds = None
+        self._hung = None
 
         # --- Job A: the rooms and their graph, from the Layout_Engine ----
         # (classic: scatter in an ellipse, separate, Delaunay, MST + a few
@@ -2242,24 +2245,31 @@ class LayoutGenerator:
         counted on the breach pass's own test (:meth:`_seat_intruders` with *heights*), the
         rooms separated and the floors relaxed over the runs a move changed. The relax and
         the separation can undo what the seat counted, so the move stands only where every
-        pair then has at least the reach it had and one has more; else all goes back."""
-        def reach() -> list:
+        pair then has at least the reach it had and one has more, on one Level or across
+        Levels too (stairs, step 187); else all goes back."""
+        def reach(wide: bool = False) -> list:
             near = self._district_near(rooms, edges)
-            return [self._seat_intruder(rooms, edges, part, n, near, levels, True, measure=True)
+            return [self._seat_intruder(rooms, edges, part, n, near, levels, True,
+                                        measure="wide" if wide else True)
                     for n in range(len(part.thresholds))]
 
+        def gains(was: list, now: list) -> bool:
+            return (len(now) == len(was)
+                    and all(a is None or (b is not None and b[0] >= a[0])
+                            for a, b in zip(was, now))
+                    and any(a is not None and b is not None and b[0] > a[0]
+                            for a, b in zip(was, now)))
+
+        # Off a stacked build every pair is on one Level: the two counts are one.
         was = reach()
+        was_wide = reach(True) if levels is not None else None
         keep = ([(r.center_x, r.center_y, r.width, r.depth, r.floor_z) for r in rooms],
                 list(edges), list(part.thresholds), list(part.breaches))
         if self._seat_intruders(rooms, edges, part, levels, heights=True):
             self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
             self._relax_semantic_floors(rooms, edges, entrance)
             now = reach()
-            if not (len(now) == len(was)
-                    and all(a is None or (b is not None and b[0] >= a[0])
-                            for a, b in zip(was, now))
-                    and any(a is not None and b is not None and b[0] > a[0]
-                            for a, b in zip(was, now))):
+            if not (gains(was, now) or (was_wide is not None and gains(was_wide, reach(True)))):
                 for r, (x, y, w, d, z) in zip(rooms, keep[0]):
                     r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
                 edges[:] = keep[1]
@@ -2275,9 +2285,10 @@ class LayoutGenerator:
 
     def _seat_intruder(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
                        n: int, near: Dict[int, set], levels, heights: bool = False,
-                       measure: bool = False):
+                       measure=False):
         """:meth:`_seat_intruders` for Threshold *n*; True when the intruder moved. With
-        *measure*, nothing moves: the pair's reach as it stands (None with no bound)."""
+        *measure*, nothing moves: the pair's reach as it stands (None with no bound), on one
+        Level, or with ``"wide"`` across Levels too."""
         import numpy as np
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
@@ -2310,7 +2321,6 @@ class LayoutGenerator:
                         deg[q] += 1
         room_left = np.array([want if deg_cap is None else max(0, int(deg_cap) - deg[k])
                               for k in hs])
-        same = np.array([[levels is None or levels[h] == levels[t] for h in hs] for t in ts])
         crossed = self._crossed_room if self.corridor_clearance else self._crossed_room_centreline
         blocked = self._breach_blocked(rooms) if heights else None
 
@@ -2321,13 +2331,31 @@ class LayoutGenerator:
             return (abs(rooms[h].floor_z - rooms[t].floor_z)
                     <= self._edge_cap(rooms, h, t) + 1e-6 and not blocked(h, t))
 
-        def exact() -> Tuple[int, int, int]:
+        def counted(wide: bool):
+            """The pairs a seat counts: on one Level; *wide*, on two as well (a planned
+            stair, as the breach pass lays one: step 187)."""
+            if wide or levels is None:
+                return np.ones((len(ts), len(hs)), dtype=bool)
+            return np.array([[levels[h] == levels[t] for h in hs] for t in ts])
+
+        level = counted(False)
+
+        def exact(wide: bool) -> Tuple[int, int, int]:
             """(rooms of the intruder in reach, host rooms in reach, Threshold kept)."""
             if heights:
                 self._shapes = {}
-            ok = np.array([[bool(same[a][b]) and self._link_span(rooms[h], rooms[t]) <= bound
-                            and stands(h, t)
-                            for b, h in enumerate(hs)] for a, t in enumerate(ts)])
+            same = counted(wide)
+            ok = np.zeros((len(ts), len(hs)), dtype=bool)
+            # Each sum is capped at *want*, so the pairs are judged (a stair's shape is
+            # planned) only until all three reach it, one Level first.
+            pend = sorted((not level[a][b], a, b) for a, t in enumerate(ts)
+                          for b, h in enumerate(hs)
+                          if same[a][b] and self._link_span(rooms[h], rooms[t]) <= bound)
+            for _st, a, b in pend:
+                if (ok.any(axis=1).sum() >= want and ok.any(axis=0).sum() >= want
+                        and np.minimum(ok.sum(axis=0), room_left).sum() >= want):
+                    break
+                ok[a, b] = stands(hs[b], ts[a])
             got = min(int(ok.any(axis=1).sum()),
                       int(np.minimum(ok.sum(axis=0), room_left).sum()), want)
             kept = self._link_span(rooms[p], rooms[c]) <= reach and (
@@ -2335,12 +2363,14 @@ class LayoutGenerator:
                 <= self._edge_cap(rooms, p, c) + 1e-6)
             return got, min(int(ok.any(axis=0).sum()), want), int(kept)
 
-        base = exact()
+        # Reach on one Level; ``measure="wide"``, across Levels too (stairs, step 187).
         if measure:
-            return base
+            return exact(measure == "wide")
         # On the floors an intruder moves only where no breach is left in reach (its
         # Threshold's rooms alone): a move risks the breaches it has to the passes after.
-        if base[0] >= (2 if heights else want):
+        need = 2 if heights else want
+        base = exact(False)
+        if base[0] >= need:
             return False
         # The block about the intruder's centroid; the host and the rest stay.
         px = sum(rooms[k].center_x for k in ts) / len(ts)
@@ -2363,104 +2393,20 @@ class LayoutGenerator:
         rise = np.array([[abs(rooms[h].floor_z - rooms[t].floor_z) for h in hs] for t in ts])
         from .topology.embed import STRAIGHT_NEED
         step = max(SEAT_STEP * bound, 2.0 * self._cw(rooms[p], rooms[c]))
-        gx = np.arange((Hm[:, 0] - Hm[:, 2] / 2).min() - bound,
-                       (Hm[:, 0] + Hm[:, 2] / 2).max() + bound + step, step)
-        gy = np.arange((Hm[:, 1] - Hm[:, 3] / 2).min() - bound,
-                       (Hm[:, 1] + Hm[:, 3] / 2).max() + bound + step, step)
-        GX, GY = (g.ravel() for g in np.meshgrid(gx, gy))
+        grid_x = np.arange((Hm[:, 0] - Hm[:, 2] / 2).min() - bound,
+                           (Hm[:, 0] + Hm[:, 2] / 2).max() + bound + step, step)
+        grid_y = np.arange((Hm[:, 1] - Hm[:, 3] / 2).min() - bound,
+                           (Hm[:, 1] + Hm[:, 3] / 2).max() + bound + step, step)
         trow = [blk.index(t) for t in ts]
+        hrow = [rest.index(h) for h in hs]
         ci, pi = ts.index(c), hs.index(p)
-        cands = []
-        for turn, (k, mirror) in enumerate(SEAT_TURNS):
-            off = np.array([_turn(rooms[q].center_x - px, rooms[q].center_y - py, k, mirror)
-                            for q in blk])
-            wd = np.array([(rooms[q].depth, rooms[q].width) if k % 2 else
-                           (rooms[q].width, rooms[q].depth) for q in blk])
-            # Every intruder room to every host room: its link span at each place. A place's
-            # x and y parts are worked out once per grid column and row and taken up by the
-            # places that need them, so every value is the one the whole grid would give.
-            tw, td = wd[trow, 0][None, :, None], wd[trow, 1][None, :, None]
-            hx, hy, hw, hd = (Hm[:, z][None, None, :] for z in range(4))
-            dx = np.abs(gx[:, None, None] + off[trow, 0][None, :, None] - hx)
-            dy = np.abs(gy[:, None, None] + off[trow, 1][None, :, None] - hy)
-            sx, sy = dx - (tw + hw) / 2, dy - (td + hd) / 2
-            # A pair's span is at least its larger wall gap, so a place seats more than now
-            # only where more intruder rooms than now have a host room with both gaps
-            # within the bound: the rest are passed over before their spans are worked out.
-            fx = np.packbits(same[None] & (sx <= bound), axis=2)
-            fy = np.packbits(sy <= bound, axis=2)
-            pl = np.flatnonzero(((fy[:, None] & fx[None]).any(axis=3).sum(axis=2) > base[0]).ravel())
-            if not len(pl):
-                continue
-            iy, ix = pl // len(gx), pl % len(gx)
-            share_y = np.minimum((td + hd) / 2 - dy, np.minimum(td, hd))
-            share_x = np.minimum((tw + hw) / 2 - dx, np.minimum(tw, hw))
-            dfx = (differ[None] & (sx > 0))[ix]
-            dfy = (differ[None] & (sy > 0))[iy]
-            nsy = (share_y >= STRAIGHT_NEED * cw[None])[iy]
-            nsx = (share_x >= STRAIGHT_NEED * cw[None])[ix]
-            dx, dy, sx, sy = dx[ix], dy[iy], sx[ix], sy[iy]
-            flat_x = dfx & nsy
-            flat_y = dfy & nsx
-            span = np.where(sx >= sy, np.maximum(sx, 0) + np.where(flat_x, 0, dy),
-                            np.maximum(sy, 0) + np.where(flat_y, 0, dx))
-            span = np.where(same[None], span, np.inf)
-            ok = span <= bound
-            if heights:
-                # The floors stand, so a pair's rise is known: about what its ramp can
-                # carry here (:meth:`_elevation_run`: a near-collinear pair runs straight
-                # across the wall gap, else a Z route ramps on its jog less a width).
-                ex = sx >= sy
-                lat = np.where(ex, dy, dx)
-                straight = (lat <= np.maximum(2.0, cw[None] / 4)) | np.where(ex, flat_x, flat_y)
-                run = np.where(straight, np.maximum(np.where(ex, sx, sy), 0.0),
-                               np.maximum(lat - cw[None], 0.0))
-                fits = rise[None] <= run * self.max_grade + 1e-6
-                ok &= fits
-            got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1),
-                                        np.minimum(ok.sum(axis=1), room_left[None]).sum(axis=1)),
-                             want)
-            spread = np.minimum(ok.any(axis=1).sum(axis=1), want)
-            keeps = span[:, ci, pi] <= reach
-            if heights:
-                keeps &= fits[:, ci, pi]
-            # Only the places that would seat more than now are tested for room and
-            # corridor clashes, each with the same sums as the grid's.
-            sel = np.flatnonzero(~(span.min(axis=(1, 2)) > reach) & (got > base[0]))
-            if not len(sel):
-                continue
-            live, ix, iy = pl[sel], ix[sel], iy[sel]
-            got, spread, keeps = got[sel], spread[sel], keeps[sel]
-            LX, LY = GX[live], GY[live]
-            # No moved room within the room gap of another, nor on a corridor of the rest:
-            # each test is an x part and a y part, met together where some pair meets both.
-            ax = gx[:, None, None] + off[:, 0][None, :, None]
-            ay = gy[:, None, None] + off[:, 1][None, :, None]
-            bw, bd = wd[:, 0][None, :, None], wd[:, 1][None, :, None]
-            bad = _seat_hits(np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None],
-                             np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
-            if len(rest_rects):
-                rr = rest_rects[None, None]
-                bad |= _seat_hits(
-                    np.minimum(rr[..., 2], ax + bw / 2) - np.maximum(rr[..., 0], ax - bw / 2) > _TOUCH,
-                    np.minimum(rr[..., 3], ay + bd / 2) - np.maximum(rr[..., 1], ay - bd / 2) > _TOUCH)
-            if blk_rects:
-                br = np.array([_turn_rect(r, k, mirror) for r in blk_rects])
-                x0 = gx[:, None, None] + br[:, 0][None, :, None]
-                x1 = gx[:, None, None] + br[:, 2][None, :, None]
-                y0 = gy[:, None, None] + br[:, 1][None, :, None]
-                y1 = gy[:, None, None] + br[:, 3][None, :, None]
-                rx0, rx1 = (R[:, 0] - R[:, 2] / 2)[None, None], (R[:, 0] + R[:, 2] / 2)[None, None]
-                ry0, ry1 = (R[:, 1] - R[:, 3] / 2)[None, None], (R[:, 1] + R[:, 3] / 2)[None, None]
-                bad |= _seat_hits(np.minimum(x1, rx1) - np.maximum(x0, rx0) > _TOUCH,
-                                  np.minimum(y1, ry1) - np.maximum(y0, ry0) > _TOUCH)
-            bad = bad[iy, ix]
-            move = np.hypot(LX - px, LY - py)
-            for m in np.flatnonzero(~bad):
-                g = live[m]
-                cands.append(((int(got[m]), int(spread[m]), int(keeps[m]), -float(move[m]),
-                               -turn), turn, float(GX[g]), float(GY[g])))
-        cands.sort(reverse=True)
+        # Each intruder room's gap to each host room (step 187): a raced pair's gap is the
+        # wider race's corridor plus 1 (giants 67 u) and its bound may be the goblin halls'
+        # (72 u), a window the grid's step (a third of a bound, at least two corridor
+        # widths) steps over: for each pair whose window is narrower than the step, the
+        # places that set it just past that gap, or centred on one another, are tried too.
+        g_th = gap[np.ix_(trow, hrow)] + SEAT_CONTACT
+        narrow = bound - g_th < step
 
         def place(turn: int, nx: float, ny: float) -> None:
             k, mirror = SEAT_TURNS[turn]
@@ -2471,17 +2417,133 @@ class LayoutGenerator:
                 r.center_x, r.center_y = nx + ox, ny + oy
                 r.width, r.depth = (d, w) if k % 2 else (w, d)
 
-        # The grid's spans read a corridor as the layout will plan it but for a
-        # bearing door's margin: each pick is checked again exactly.
+        # A seat is looked for on one Level, on the grid; where none is found and the pair
+        # has no breach in reach even by stair, again (step 187) with pairs across Levels
+        # counted (stairs) and the places that set a pair just past its room gap tried too.
         best = None
-        for key, turn, nx, ny in cands[:SEAT_VERIFY]:
-            place(turn, nx, ny)
-            got = exact()
-            if got[0] > base[0] and self._seat_clear(rooms, edges, inb, fixed) and (
-                    best is None or (got, key[3:]) > best[0]):
-                best = ((got, key[3:]), turn, nx, ny)
-        if best is None:
+        for wide in (False, True):
+            if wide:
+                base = exact(True)
+                if base[0] >= 2:
+                    break
+            same = counted(wide)
+            stair = ~level if wide else np.zeros_like(same)
+            cands = []
+            for turn, (k, mirror) in enumerate(SEAT_TURNS):
+                off = np.array([_turn(rooms[q].center_x - px, rooms[q].center_y - py, k, mirror)
+                                for q in blk])
+                wd = np.array([(rooms[q].depth, rooms[q].width) if k % 2 else
+                               (rooms[q].width, rooms[q].depth) for q in blk])
+                touch = []
+                for z, g in ((0, grid_x), (1, grid_y)):
+                    o_t, s_t = off[trow, z][:, None], wd[trow, z][:, None]
+                    h_c, h_s = Hm[:, z][None, :], Hm[:, 2 + z][None, :]
+                    reach_ = (s_t + h_s) / 2 + g_th
+                    at = [g]
+                    if wide:
+                        pick = same & narrow
+                        at += [(h_c - o_t)[pick], (h_c + reach_ - o_t)[pick],
+                               (h_c - reach_ - o_t)[pick]]
+                    touch.append(np.unique(np.round(np.concatenate(at), 3)) if wide else g)
+                gx, gy = touch
+                GX, GY = (g.ravel() for g in np.meshgrid(gx, gy))
+                # Every intruder room to every host room: its link span at each place. A place's
+                # x and y parts are worked out once per grid column and row and taken up by the
+                # places that need them, so every value is the one the whole grid would give.
+                tw, td = wd[trow, 0][None, :, None], wd[trow, 1][None, :, None]
+                hx, hy, hw, hd = (Hm[:, z][None, None, :] for z in range(4))
+                dx = np.abs(gx[:, None, None] + off[trow, 0][None, :, None] - hx)
+                dy = np.abs(gy[:, None, None] + off[trow, 1][None, :, None] - hy)
+                sx, sy = dx - (tw + hw) / 2, dy - (td + hd) / 2
+                # A pair's span is at least its larger wall gap, so a place seats more than now
+                # only where more intruder rooms than now have a host room with both gaps
+                # within the bound: the rest are passed over before their spans are worked out.
+                fx = np.packbits(same[None] & (sx <= bound), axis=2)
+                fy = np.packbits(sy <= bound, axis=2)
+                pl = np.flatnonzero(((fy[:, None] & fx[None]).any(axis=3).sum(axis=2) > base[0]).ravel())
+                if not len(pl):
+                    continue
+                iy, ix = pl // len(gx), pl % len(gx)
+                share_y = np.minimum((td + hd) / 2 - dy, np.minimum(td, hd))
+                share_x = np.minimum((tw + hw) / 2 - dx, np.minimum(tw, hw))
+                dfx = (differ[None] & (sx > 0))[ix]
+                dfy = (differ[None] & (sy > 0))[iy]
+                nsy = (share_y >= STRAIGHT_NEED * cw[None])[iy]
+                nsx = (share_x >= STRAIGHT_NEED * cw[None])[ix]
+                dx, dy, sx, sy = dx[ix], dy[iy], sx[ix], sy[iy]
+                flat_x = dfx & nsy
+                flat_y = dfy & nsx
+                span = np.where(sx >= sy, np.maximum(sx, 0) + np.where(flat_x, 0, dy),
+                                np.maximum(sy, 0) + np.where(flat_y, 0, dx))
+                span = np.where(same[None], span, np.inf)
+                ok = span <= bound
+                if heights:
+                    # The floors stand, so a pair's rise is known: about what its ramp can
+                    # carry here (:meth:`_elevation_run`: a near-collinear pair runs straight
+                    # across the wall gap, else a Z route ramps on its jog less a width).
+                    ex = sx >= sy
+                    lat = np.where(ex, dy, dx)
+                    straight = (lat <= np.maximum(2.0, cw[None] / 4)) | np.where(ex, flat_x, flat_y)
+                    run = np.where(straight, np.maximum(np.where(ex, sx, sy), 0.0),
+                                   np.maximum(lat - cw[None], 0.0))
+                    fits = (rise[None] <= run * self.max_grade + 1e-6) | stair[None]
+                    ok &= fits
+                got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1),
+                                            np.minimum(ok.sum(axis=1), room_left[None]).sum(axis=1)),
+                                 want)
+                spread = np.minimum(ok.any(axis=1).sum(axis=1), want)
+                keeps = span[:, ci, pi] <= reach
+                if heights:
+                    keeps &= fits[:, ci, pi]
+                # Only the places that would seat more than now are tested for room and
+                # corridor clashes, each with the same sums as the grid's.
+                sel = np.flatnonzero(~(span.min(axis=(1, 2)) > reach) & (got > base[0]))
+                if not len(sel):
+                    continue
+                live, ix, iy = pl[sel], ix[sel], iy[sel]
+                got, spread, keeps = got[sel], spread[sel], keeps[sel]
+                LX, LY = GX[live], GY[live]
+                # No moved room within the room gap of another, nor on a corridor of the rest:
+                # each test is an x part and a y part, met together where some pair meets both.
+                ax = gx[:, None, None] + off[:, 0][None, :, None]
+                ay = gy[:, None, None] + off[:, 1][None, :, None]
+                bw, bd = wd[:, 0][None, :, None], wd[:, 1][None, :, None]
+                bad = _seat_hits(np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None],
+                                 np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
+                if len(rest_rects):
+                    rr = rest_rects[None, None]
+                    bad |= _seat_hits(
+                        np.minimum(rr[..., 2], ax + bw / 2) - np.maximum(rr[..., 0], ax - bw / 2) > _TOUCH,
+                        np.minimum(rr[..., 3], ay + bd / 2) - np.maximum(rr[..., 1], ay - bd / 2) > _TOUCH)
+                if blk_rects:
+                    br = np.array([_turn_rect(r, k, mirror) for r in blk_rects])
+                    x0 = gx[:, None, None] + br[:, 0][None, :, None]
+                    x1 = gx[:, None, None] + br[:, 2][None, :, None]
+                    y0 = gy[:, None, None] + br[:, 1][None, :, None]
+                    y1 = gy[:, None, None] + br[:, 3][None, :, None]
+                    rx0, rx1 = (R[:, 0] - R[:, 2] / 2)[None, None], (R[:, 0] + R[:, 2] / 2)[None, None]
+                    ry0, ry1 = (R[:, 1] - R[:, 3] / 2)[None, None], (R[:, 1] + R[:, 3] / 2)[None, None]
+                    bad |= _seat_hits(np.minimum(x1, rx1) - np.maximum(x0, rx0) > _TOUCH,
+                                      np.minimum(y1, ry1) - np.maximum(y0, ry0) > _TOUCH)
+                bad = bad[iy, ix]
+                move = np.hypot(LX - px, LY - py)
+                for m in np.flatnonzero(~bad):
+                    g = live[m]
+                    cands.append(((int(got[m]), int(spread[m]), int(keeps[m]), -float(move[m]),
+                                   -turn), turn, float(GX[g]), float(GY[g])))
+            cands.sort(reverse=True)
+            # The grid's spans read a corridor as the layout will plan it but for a
+            # bearing door's margin: each pick is checked again exactly.
+            for key, turn, nx, ny in cands[:SEAT_VERIFY]:
+                place(turn, nx, ny)
+                got = exact(wide)
+                if got[0] > base[0] and self._seat_clear(rooms, edges, inb, fixed) and (
+                        best is None or (got, key[3:]) > best[0]):
+                    best = ((got, key[3:]), turn, nx, ny)
             place(0, px, py)
+            if best is not None:
+                break
+        if best is None:
             return False
         place(best[1], best[2], best[3])
         self._seat_links(rooms, edges, part, n, inb, hs, ts, bound, reach, levels, deg_cap)
@@ -2520,8 +2582,8 @@ class LayoutGenerator:
                     inb: List[bool], hs: List[int], ts: List[int], bound: float,
                     reach: float, levels, deg_cap) -> None:
         """After a seat: the Threshold stays where its two rooms are still in *reach*,
-        else the nearest pair on one Level (with room under the degree cap, if any has)
-        becomes it; the graph's own breaches the move carried past *bound* go."""
+        else the nearest pair on one Level (across two where none is; with room under the
+        degree cap, if any has) becomes it; the graph's own breaches the move carried past *bound* go."""
         p, c = part.thresholds[n]
         have = {frozenset(e) for e in edges}
         if self._link_span(rooms[p], rooms[c]) > reach:
@@ -2531,11 +2593,13 @@ class LayoutGenerator:
                     deg[q] += 1
             deg[p] -= 1
             deg[c] -= 1
-            pairs = sorted((deg_cap is not None and max(deg[h], deg[t]) + 1 > deg_cap,
+            # A pair across Levels (a stair) only where none shares one (step 187: a seat
+            # may count stairs alone).
+            pairs = sorted((levels is not None and levels[h] != levels[t],
+                            deg_cap is not None and max(deg[h], deg[t]) + 1 > deg_cap,
                             self._link_span(rooms[h], rooms[t]), h, t)
-                           for h in hs for t in ts
-                           if levels is None or levels[h] == levels[t])
-            _, _, h, t = pairs[0]
+                           for h in hs for t in ts)
+            _, _, _, h, t = pairs[0]
             k = next(x for x, e in enumerate(edges) if frozenset(e) == frozenset((p, c)))
             if frozenset((h, t)) in have:
                 del edges[k]
@@ -2945,7 +3009,8 @@ class LayoutGenerator:
         a room at the degree cap gives up a loop it doesn't need inside its District
         (:meth:`_spare_loops`) for the breach, laid straight or on a detour; or one of the
         pair's own links (most often its Threshold, on the room the two share) moves its
-        door to another wall (:meth:`_detour_ways`) so a straight breach clears it. Each is
+        door to another wall (:meth:`_detour_ways`) so a straight breach clears it; or a hall
+        in its way its District can't lose hangs from another room (step 187). Each is
         judged as any breach (:meth:`_judged_links`): it gains its pair a link and every
         pair keeps its own. The breach is appended to *edges* last, a loop it took the
         place of dropped, and the pairs' links as judged returned; None when none is."""
@@ -3032,10 +3097,43 @@ class LayoutGenerator:
                             return now
                     del self._detours[ids]
                     forget(u, v)
+            # A hall in the breach's way that its District can't lose (a bridge) hangs from
+            # another room (step 187), as the conflict pass swaps two tree halls: where the
+            # breach (or the Threshold it makes a loop) would else be dropped for it.
+            self._hung = []
+            try:
+                now = self._judged_links(rooms, edges + [(h, t)], part)
+                hung = self._hung
+            finally:
+                self._hung = None
+            if not (hung and holds(now)):
+                continue
+            # A hall the crossing pass makes (a split's half) hangs from the edges as that
+            # pass leaves them, as the passes after the breach pass would see them.
+            base = list(edges)
+            if not all(old in base for old, _new in hung):
+                self._judged_links(rooms, edges, part, split=base)
+                if not all(old in base for old, _new in hung):
+                    continue
+            dd = [0] * len(rooms)
+            for u, v in base:
+                dd[u] += 1
+                dd[v] += 1
+            rest, dd = self._swapped(base, dd, hung)
+            now = self._judged_links(rooms, rest + [(h, t)], part)
+            if not holds(now):
+                continue
+            have.clear()
+            have.update(frozenset(x) for x in rest)
+            edges[:], deg[:] = rest, dd
+            edges.append((h, t))
+            have.add(e)
+            tried.add(e)
+            return now
         return None
 
     def _judged_links(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                      part) -> Optional[Dict[frozenset, int]]:
+                      part, split: Optional[list] = None) -> Optional[Dict[frozenset, int]]:
         """Each Threshold pair's links (:meth:`_pair_links`) once the passes after the
         breach pass (:meth:`_resolve_crossings`, then :meth:`_resolve_conflicts`) have
         judged a copy of *edges*, or None where they would reject the Draw (step 149). The
@@ -3044,13 +3142,17 @@ class LayoutGenerator:
         (a breach over its own Threshold's door, or over a bridge), each a try spent. Both
         passes are run, as the crossing pass reorders the edges and a clash drops the
         first of its two. Their stair routes and warnings are put back after, and the
-        shapes they planned kept but for the stairs they moved."""
+        shapes they planned kept but for the stairs they moved. With *split* (a list), only
+        the crossing pass is run, and *split* takes the edges it leaves."""
         trial = list(edges)
         shapes, routes, said = self._shapes, dict(self._stair_route), len(self.warnings)
         self._shapes = dict(shapes)
         try:
             self._resolve_crossings(rooms, trial)
-            self._resolve_conflicts(rooms, trial)
+            if split is not None:
+                split[:] = trial
+            else:
+                self._resolve_conflicts(rooms, trial)
         except DistrictSplitError:
             return None
         finally:
@@ -4266,6 +4368,20 @@ class LayoutGenerator:
                 # every room and corridor; the graph is unchanged.
                 safety -= 1
                 continue
+            k = (self._hall_over_link(edges, a, b, is_removable)
+                 if self.corridor_clearance and getattr(self, "_hung", None) is not None
+                 else None)
+            if k is not None:
+                # Judging a pair's first breach (:meth:`_last_breach`, step 187): the breach
+                # (or the Threshold it makes a loop) over a hall its District can't lose
+                # keeps, and the hall is hung from another room.
+                e = substitute(k, edges)
+                if e is not None:
+                    self._hung.append((edges[k], e))
+                    edges[k] = e
+                    safety -= 1
+                    removed_any = True
+                    continue
             if is_removable(a, edges) and not (self._sole_breach(edges[a], edges)
                                                and not self._sole_breach(edges[b], edges)
                                                and is_removable(b, edges)):
@@ -4295,6 +4411,24 @@ class LayoutGenerator:
         if self._stack is not None:
             restore_dropped(before)
         return removed_any
+
+    def _hall_over_link(self, edges: List[Tuple[int, int]], a: int, b: int,
+                        is_removable) -> Optional[int]:
+        """Of two clashing edges ``edges[a]`` and ``edges[b]``, the index of a hall inside
+        one District that is a bridge (*is_removable* false) where the other is one of a
+        Threshold pair's last two links (:meth:`_sole_breach`), a loop: dropping it would
+        cost the pair its breach, where hanging the hall from another room costs nothing
+        (step 187; ``_resolve_conflicts`` tries a stand-in first). None otherwise."""
+        part = getattr(self, "_breach_part", None)
+        if part is None:
+            return None
+        assign = part.assign
+        for link, hall in ((a, b), (b, a)):
+            i, j = edges[hall]
+            if (assign[i] == assign[j] and self._sole_breach(edges[link], edges)
+                    and not is_removable(hall, edges) and is_removable(link, edges)):
+                return hall
+        return None
 
     def _sole_breach(self, e: Tuple[int, int], edges: List[Tuple[int, int]]) -> bool:
         """Whether dropping *e* would leave its intrusion Threshold pair with no breach
