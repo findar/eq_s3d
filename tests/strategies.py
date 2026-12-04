@@ -20,7 +20,11 @@ import random
 
 from hypothesis import strategies as st
 
+from dataclasses import fields as _dataclass_fields
+
 from ai.schema import (
+    CONTROL_ALIASES,
+    ZonePlan,
     VALID_DUNGEON_RACES,
     VALID_DUNGEON_THEMES,
     VALID_ELEMENTAL_TINTS,
@@ -141,30 +145,12 @@ def _vocab_field(vocab) -> st.SearchStrategy:
     return st.one_of(st.text(), st.sampled_from(list(vocab)))
 
 
-# Keys outside the ZonePlan schema that `from_dict` must ignore. ``rooms`` is
-# excluded too: it is a control ALIAS (of ``room_count``) emitted on purpose
-# below, so it must not also surface as a random junk key that `from_dict`
-# silently drops.
-_unknown_keys = st.text(min_size=1, max_size=12).filter(
-    lambda k: k
-    not in {
-        "name",
-        "zone_type",
-        "theme",
-        "room_count",
-        "rooms",
-        "size",
-        "elevation",
-        "verticality",
-        "regions",
-        "locks",
-        "dungeon_theme",
-        "dungeon_race",
-        "elemental_tint",
-        "mood",
-        "prompt",
-    }
-)
+# Keys outside the ZonePlan schema that `from_dict` must ignore: every field of
+# the dataclass (read from it, so a field added later, such as the Scale control
+# ``structure``, is never drawn as junk with an out-of-range value) and the
+# control ALIASES (``rooms``, ``theme``), which are emitted on purpose below.
+_PLAN_KEYS = frozenset(f.name for f in _dataclass_fields(ZonePlan)) | frozenset(CONTROL_ALIASES)
+_unknown_keys = st.text(min_size=1, max_size=12).filter(lambda k: k not in _PLAN_KEYS)
 
 #: Loosely-typed dicts covering every ``ZonePlan`` field (plus junk keys), used
 #: to prove normalisation lands every field in its valid domain (Property 12)
