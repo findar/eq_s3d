@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cheaper wide seat
+- [x] 1. Cheaper wide seat
   - Card: [cards/01-cost.md](cards/01-cost.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the seat's second look and the stair shapes it judges only), its tests
