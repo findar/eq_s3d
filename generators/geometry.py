@@ -867,34 +867,59 @@ def spiral_clears(lay: StairLayout, height: float) -> bool:
     """Does every turn of spiral ``lay`` clear the one under it: is the floor a
     turn on (or back, walked down) from any point at least the slab
     (``TOWER_SLAB_H``) over the lid there (``spiral_lid``: ``height`` over the
-    stair, the entry doorway's level)? One turn stacks nothing."""
+    stair, the entry doorway's level)? One turn stacks nothing. Every point
+    is tested at once (step 158, S-158-Req-1): the same sums as ``spiral_lid``
+    and a bisect over the wedges, so the answers are the same."""
     if lay.turns <= 1:
         return True
+    import numpy as np
     raw, _ = spiral_steps(lay, raw_only=True)
-    lid = spiral_lid(lay, height)
+    phis, cs = _lid_knots(lay, height, raw)
     first = _spiral_opening(lay.lane, lay.half)
     lap = 2 * math.pi
-    starts = [a for a, _, _ in raw]
     slab = TOWER_SLAB_H * corridor_body_h(height)
-
-    def floor(phi):
-        return raw[max(0, bisect.bisect_right(starts, phi) - 1)][2]
-
-    def ceiling(phi):
-        return lid(phi, exit_=True) if phi < first else lid(phi)
-
     marks = {a for a, _, _ in raw} | {b for _, b, _ in raw}
     marks |= {m - lap for m in marks}
     top = lap * (lay.turns - 1)
+    m = np.fromiter(marks, float, len(marks))
+    phi = np.concatenate((m - 1e-7, m, m + 1e-7))
+    phi = phi[(0.0 <= phi) & (phi <= top)]
+    if not phi.size:
+        return True
     up = lay.to_z >= lay.from_z
-    for m in marks:
-        for phi in (m - 1e-7, m, m + 1e-7):
-            if not 0.0 <= phi <= top:
-                continue
-            under, over = (phi, phi + lap) if up else (phi + lap, phi)
-            if floor(over) - ceiling(under) < slab - 1e-9:
-                return False
-    return True
+    under, over = (phi, phi + lap) if up else (phi + lap, phi)
+    starts = np.array([a for a, _, _ in raw])
+    zs = np.array([z for _, _, z in raw])
+    floor = zs[np.maximum(0, _sorted_index(starts, over, "right") - 1)]
+    ceiling = np.where(under < first, lay.from_z + height, _lid_at(phis, cs, under))
+    return not bool(np.any(floor - ceiling < slab - 1e-9))
+
+
+def _sorted_index(a, x, side: str):
+    """``bisect`` (``side`` ``"left"`` or ``"right"``) of each of ``x`` in
+    ``a``: numpy's search where ``a`` is in order, else the bisect itself."""
+    import numpy as np
+    if a.size < 2 or bool(np.all(a[1:] >= a[:-1])):
+        return np.searchsorted(a, x, side)
+    find = bisect.bisect_left if side == "left" else bisect.bisect_right
+    al = a.tolist()
+    return np.array([find(al, v) for v in x.tolist()], dtype=np.intp)
+
+
+def _lid_at(phis, cs, x):
+    """``spiral_lid``'s ``lid`` over the stair at each of ``x`` (an array),
+    from its knots (``_lid_knots``), with the same sums."""
+    import numpy as np
+    P, C = np.array(phis), np.array(cs)
+    n = len(P)
+    i = np.maximum(_sorted_index(P + 1e-12, x, "left"), 1)
+    j = np.minimum(i, n - 1)
+    span = P[j] - P[j - 1]
+    wide = span > 1e-12
+    t = np.where(wide, (x - P[j - 1]) / np.where(wide, span, 1.0), 1.0)
+    v = C[j - 1] + (C[j] - C[j - 1]) * np.minimum(1.0, np.maximum(0.0, t))
+    v = np.where(i >= n, C[-1], v)
+    return np.where(x <= P[0], C[0], v)
 
 
 def _layout_spiral(plan: StairPlan, base: dict, along_x: bool, us: float,
@@ -1019,22 +1044,9 @@ def spiral_lid(lay: StairLayout, height: float):
     stair's flush (walked down, the last tread is flush with the exit: step
     131); where one stands under the stair's, a lintel closes the gap."""
     raw, _ = spiral_steps(lay, raw_only=True)
+    phis, cs = _lid_knots(lay, height, raw)
     z0, z1 = lay.from_z, lay.to_z
     first = _spiral_opening(lay.lane, lay.half)
-    end = 2 * math.pi * lay.turns - first
-    runs = []                                   # (phi0, phi1, z) level stretches
-    for a, b, z in raw:
-        if a < first - 1e-9 or b > end + 1e-9:
-            continue
-        if runs and abs(runs[-1][2] - z) < 1e-9:
-            runs[-1] = (runs[-1][0], b, z)
-        else:
-            runs.append((a, b, z))
-    knots = [(runs[0][0], max(z0, runs[0][2]) + height)]
-    for (a, b, z), nxt in zip(runs, runs[1:] + [(end, end, z1)]):
-        knots.append((b, max(z, nxt[2]) + height))
-    phis = [p for p, _ in knots]
-    cs = [c for _, c in knots]
 
     def lid(phi: float, exit_: bool = False) -> float:
         if exit_:
@@ -1050,6 +1062,26 @@ def spiral_lid(lay: StairLayout, height: float):
 
     ends = [p + 1e-12 for p in phis]
     return lid
+
+
+def _lid_knots(lay: StairLayout, height: float, raw):
+    """``spiral_lid``'s knots, (angles, heights), from the spiral's raw wedges
+    (``spiral_steps``): the lid between two knots slopes evenly."""
+    z0, z1 = lay.from_z, lay.to_z
+    first = _spiral_opening(lay.lane, lay.half)
+    end = 2 * math.pi * lay.turns - first
+    runs = []                                   # (phi0, phi1, z) level stretches
+    for a, b, z in raw:
+        if a < first - 1e-9 or b > end + 1e-9:
+            continue
+        if runs and abs(runs[-1][2] - z) < 1e-9:
+            runs[-1] = (runs[-1][0], b, z)
+        else:
+            runs.append((a, b, z))
+    knots = [(runs[0][0], max(z0, runs[0][2]) + height)]
+    for (a, b, z), nxt in zip(runs, runs[1:] + [(end, end, z1)]):
+        knots.append((b, max(z, nxt[2]) + height))
+    return [p for p, _ in knots], [c for _, c in knots]
 
 
 def spiral_steps(lay: StairLayout, raw_only: bool = False):
