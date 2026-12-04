@@ -1,0 +1,16 @@
+# 1 — Say it
+
+Index entry: [`tasks.md`](../tasks.md) task 1.
+
+## Goal
+[S-192-Req-1](../requirements.md#s-192-req-1). When a replan re-cuts a loop on another pair, add a version warning naming both pairs, shown as other edit warnings are.
+
+## Done when
+- [ ] Step 184's five zones under a `rooms_seed` rebuild: the warnings before and after; a test that fails on master.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+- Step 184's archive has the sweep.
+
+## Result

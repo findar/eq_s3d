@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 190 to 195**, opened 2026-12-04: [wide seat cost](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/tasks.md), [door slide](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/tasks.md), [moved loop note](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/tasks.md), [safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/tasks.md), [roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md), [shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md).
 
 ## Next
 
@@ -243,6 +244,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 187 | [breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/tasks.md) | P-7 | done 2026-12-04 |
 | 188 | [tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/tasks.md) | P-9 | done 2026-12-04 |
 | 189 | [narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/tasks.md) | P-6 | done 2026-12-04 |
+| 190 | [wide seat cost](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/tasks.md) | P-7 | in flight |
+| 191 | [door slide](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/tasks.md) | P-6 | in flight |
+| 192 | [moved loop note](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/tasks.md) | P-6 | in flight |
+| 193 | [safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/tasks.md) | P-2 | in flight |
+| 194 | [roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md) | P-2 | in flight |
+| 195 | [shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
