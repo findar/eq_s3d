@@ -2571,6 +2571,39 @@ def _segments_hit_rect(p: np.ndarray, q: np.ndarray, r: Rect) -> np.ndarray:
     return ok
 
 
+def _seam_edges(keys: np.ndarray) -> np.ndarray:
+    """The edges one face uses, of the faces whose corners rounded are ``keys`` (n, 3, 3),
+    in key order. Edge ``i * n + f`` runs from face f's corner i to its corner i + 1; its key
+    is its two ends, the lesser (by x, then y, then z) first. The rounded points are ranked
+    once (step 186), so a key is one integer in the same order as the six coordinates."""
+    n = len(keys)
+    pts = np.concatenate([keys[:, i] for i in range(3)])         # corner i of face f at i * n + f
+    q = np.rint(pts * 100.0)        # the rounding's own integers: k / 100 * 100 rounds to k
+    packs = len(q) > 0 and bool(np.isfinite(q).all())
+    if packs:
+        lo = q.min(axis=0)
+        span = q.max(axis=0) - lo + 1.0
+        packs = float(span[0]) * float(span[1]) * float(span[2]) < 2.0 ** 62
+    if packs:
+        c = (q - lo).astype(np.int64)
+        code = (c[:, 0] * np.int64(span[1]) + c[:, 1]) * np.int64(span[2]) + c[:, 2]
+        _u, rank = np.unique(code, return_inverse=True)
+    else:
+        order = np.lexsort((pts[:, 2], pts[:, 1], pts[:, 0]))
+        sp = pts[order]
+        new = np.r_[True, (sp[1:] != sp[:-1]).any(axis=1)] if len(sp) else np.zeros(0, bool)
+        rank = np.empty(len(pts), np.int64)
+        rank[order] = np.cumsum(new) - 1
+    rank = rank.astype(np.int64).ravel()
+    ra, rb = rank, np.concatenate([rank[n:], rank[:n]])
+    key = np.minimum(ra, rb) * np.int64(max(len(rank), 1)) + np.maximum(ra, rb)
+    order = np.argsort(key, kind="stable")
+    sk = key[order]
+    starts = np.flatnonzero(np.r_[True, sk[1:] != sk[:-1]])
+    count = np.diff(np.r_[starts, len(sk)])
+    return order[starts[count == 1]]
+
+
 def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slots):
     """A point on an edge only one face uses, away from every door and slot."""
     (x0, y0, _), (x1, y1, z1) = room.bounds
@@ -2582,21 +2615,12 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
     # Each edge keyed by its two ends rounded to 0.01 u (+0.0 folds -0.0 into 0.0, as
     # a tuple key did), the lesser end first; an edge one face uses is a seam, and
     # the seams are judged in key order.
-    keys = np.round(tri, 2) + 0.0
     a_raw = np.concatenate([tri[:, i] for i in range(3)])
     b_raw = np.concatenate([tri[:, (i + 1) % 3] for i in range(3)])
-    ka = np.concatenate([keys[:, i] for i in range(3)])
-    kb = np.concatenate([keys[:, (i + 1) % 3] for i in range(3)])
-    lt = ((ka[:, 0] < kb[:, 0]) | ((ka[:, 0] == kb[:, 0]) & (
-        (ka[:, 1] < kb[:, 1]) | ((ka[:, 1] == kb[:, 1]) & (ka[:, 2] < kb[:, 2])))))
-    key = np.where(lt[:, None], np.hstack([ka, kb]), np.hstack([kb, ka]))
-    # ``np.unique(key, axis=0, return_index=True, return_counts=True)``'s first and count,
-    # by a stable sort on the columns (the same key order, each key's first edge).
-    order = np.lexsort(key.T[::-1])
-    sk = key[order]
-    starts = np.flatnonzero(np.r_[True, (sk[1:] != sk[:-1]).any(axis=1)])
-    first, count = order[starts], np.diff(np.r_[starts, len(sk)])
-    e = first[count == 1]
+    # Step 186: each corner's rounded point gets its rank among the distinct points in
+    # (x, y, z) order, so an edge's key is one integer, (lesser rank, greater rank): the
+    # same order as the six rounded coordinates, and a seam is a key one edge has.
+    e = _seam_edges(np.round(tri, 2) + 0.0)
     a, b = a_raw[e], b_raw[e]
     # ``allowed`` for every seam at once (step 163): the first seam no door or slot
     # holds, with the one-seam test's comparisons.
@@ -3329,16 +3353,42 @@ def _seam_pairs(surf: WalkSurface, agent: AgentModel, ids: np.ndarray, tris: np.
     return ci[joins], cj[joins]
 
 
+def _components(n: int, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """scipy's ``connected_components(directed=False)`` labels of the graph on ``n`` nodes
+    with edges ``a[k]``-``b[k]``: the components numbered by their least node, in order.
+    Each round hooks every edge's two roots to the lesser and flattens the trees, so the
+    roots of a component at least halve each round."""
+    lab = np.arange(n, dtype=np.int64)
+    a = np.asarray(a, np.int64)
+    b = np.asarray(b, np.int64)
+    while len(a):
+        la, lb = lab[a], lab[b]
+        diff = la != lb
+        if not diff.any():
+            break
+        la, lb = la[diff], lb[diff]
+        a, b = a[diff], b[diff]
+        lo = np.minimum(la, lb)
+        np.minimum.at(lab, la, lo)
+        np.minimum.at(lab, lb, lo)
+        while True:
+            up = lab[lab]
+            if (up == lab).all():
+                break
+            lab = up
+    # Every root is its component's least node; number them in that order.
+    return np.unique(lab, return_inverse=True)[1].astype(np.int64).ravel()
+
+
 def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
                  start) -> set:
     """``_flood_subset(_local_adjacency(surf, agent, face_subset), start)`` as components
     (step 153): the flood reaches every face joined to a start face by welds and seams, so
     the faces it reaches are the start faces' components. A face's welds are its run of
     one vertex (each joined to the run's first face, the same components as the clique),
-    and the seams are :func:`_seam_pairs`' (the same pairs, each tested alone)."""
-    from scipy.sparse import coo_matrix
-    from scipy.sparse.csgraph import connected_components
-
+    and the seams are :func:`_seam_pairs`' (the same pairs, each tested alone). The
+    components are :func:`_components`' (step 186: scipy's set-up cost more than the
+    joining on these few hundred faces)."""
     ids = np.asarray(face_subset, dtype=np.int64).ravel()
     if not len(ids):
         return set()
@@ -3353,16 +3403,14 @@ def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
     run = np.r_[True, ent_v[1:] != ent_v[:-1]]
     head = ent_p[np.nonzero(run)[0][np.cumsum(run) - 1]]
     weld = ~run
-    g = coo_matrix((np.ones(int(weld.sum()), np.int8), (head[weld], ent_p[weld])), shape=(n, n))
-    _nc, comp = connected_components(g, directed=False)
+    comp = _components(n, head[weld], ent_p[weld])
     si, sj = _seam_pairs(surf, agent, ids, surf.verts[tri_v], comp)
     if len(si):
-        g = coo_matrix((np.ones(len(si), np.int8), (comp[si], comp[sj])), shape=(_nc, _nc))
-        comp = connected_components(g, directed=False)[1][comp]
+        comp = _components(int(comp.max()) + 1, comp[si], comp[sj])[comp]
     pos = np.full(int(ids.max()) + 1, -1, np.int64)
     pos[ids] = np.arange(n)
-    st = np.fromiter((f for f in start if 0 <= f < len(pos)), np.int64)
-    st = pos[st]
+    st = np.fromiter(start, np.int64, len(start))
+    st = pos[st[(st >= 0) & (st < len(pos))]]
     st = st[st >= 0]
     if not len(st):
         return set()

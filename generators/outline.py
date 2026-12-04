@@ -67,20 +67,47 @@ class Outline:
         for cell in self.cells:
             by_size.setdefault(len(cell), []).append(cell)
         px, py = pts[:, 0], pts[:, 1]
+        # A Cell's points in its box (step 186): the points sorted by x once, each Cell's x
+        # range found by search (the same ``>=`` and ``<=``), then its y test on those
+        # alone, not every Cell against every point; every Cell's range at once, each
+        # corner count's pairs then tested together.
+        polys, cens = [], []
         for m, cells in by_size.items():
             poly = verts[np.asarray(cells, dtype=np.int64)]          # (K, M, 2)
-            lo, hi = poly.min(axis=1) - 1e-3, poly.max(axis=1) + 1e-3
-            cen = np.stack([_fan_centre(p) for p in poly])           # (K, 2)
-            step = max(1, 4_000_000 // len(pts))
-            for k0 in range(0, len(poly), step):
-                ks = slice(k0, k0 + step)
-                inb = ((px >= lo[ks, 0, None]) & (px <= hi[ks, 0, None])
-                       & (py >= lo[ks, 1, None]) & (py <= hi[ks, 1, None]))
-                kk, nn = np.nonzero(inb)
-                if not len(kk):
-                    continue
-                kk = kk + k0
-                out[nn[_in_fans(poly[kk], cen[kk], pts[nn], tol)]] = True
+            # The fan centre, the mean of the corners: summed in corner order, then over M,
+            # as each Cell's own ``poly.mean(axis=0)`` is.
+            tot = poly[:, 0].copy()
+            for j in range(1, m):
+                tot += poly[:, j]
+            polys.append(poly)
+            cens.append(tot / m)                                     # (K, 2)
+        lo = np.concatenate([p.min(axis=1) for p in polys]) - 1e-3
+        hi = np.concatenate([p.max(axis=1) for p in polys]) + 1e-3
+        group = np.repeat(np.arange(len(polys)), [len(p) for p in polys])
+        local = np.concatenate([np.arange(len(p)) for p in polys])
+        order = np.argsort(px, kind="stable")
+        sx = px[order]
+        s0 = np.searchsorted(sx, lo[:, 0], side="left")
+        s1 = np.searchsorted(sx, hi[:, 0], side="right")
+        cnt = np.maximum(s1 - s0, 0)
+        ends = np.cumsum(cnt)
+        k0 = 0
+        while k0 < len(lo):              # Cells in runs of up to ~4M (Cell, point) pairs
+            k1 = max(k0 + 1, int(np.searchsorted(ends, (ends[k0 - 1] if k0 else 0) + 4_000_000,
+                                                 side="right")))
+            c = cnt[k0:k1]
+            total = int(c.sum())
+            if total:
+                kk = np.repeat(np.arange(k0, k1), c)
+                nn = order[np.repeat(s0[k0:k1], c) + np.arange(total) - np.repeat(np.cumsum(c) - c, c)]
+                inb = (py[nn] >= lo[kk, 1]) & (py[nn] <= hi[kk, 1])
+                kk, nn = kk[inb], nn[inb]
+                g = group[kk]
+                for gi in np.unique(g).tolist():
+                    sel = g == gi
+                    q, nq = local[kk[sel]], nn[sel]
+                    out[nq[_in_fans(polys[gi][q], cens[gi][q], pts[nq], tol)]] = True
+            k0 = k1
         return out
 
     def lift_at(self, i: int) -> float:
@@ -186,11 +213,6 @@ def _in_fan(poly: np.ndarray, p: np.ndarray, tol: float = 1e-6, quick: bool = Fa
         return left_of(a, b).all(axis=1)    # convex: the fan is the Cell itself
     c = np.broadcast_to(poly.mean(axis=0), poly.shape)
     return (left_of(a, b) & left_of(b, c) & left_of(c, a)).any(axis=1)
-
-
-def _fan_centre(poly: np.ndarray) -> np.ndarray:
-    """The fan's centre ``_in_fan`` takes: the mean of the Cell's corners."""
-    return poly.mean(axis=0)
 
 
 def _in_fans(a: np.ndarray, c: np.ndarray, p: np.ndarray, tol: float) -> np.ndarray:
