@@ -8,6 +8,9 @@
 # doors rows use it. A zone may stand for more than one theme. Classic to PoP zones (the
 # default look), chosen by what each zone is in the game; a zone with no swinging door the
 # survey keeps adds nothing.
+#
+# A theme's optional `kin` (step 173) names the themes whose doors suit it next best: a doorway
+# none of the theme's own doors fits takes the best fit of its kin before any other theme's.
 
 [themes]
 fortress = { zones = ["highkeep", "mistmoore", "chardok", "chardokb", "karnor", "kurn",
@@ -20,13 +23,25 @@ warren = { zones = ["warrens", "stonebrunt", "blackburrow", "paw", "kerraridge",
                     "runnyeye"] }
 temple = { zones = ["templeveeshan", "skyshrine", "cazicthule", "erudnint", "veeshan",
                     "katta"] }
-tomb = { zones = ["befallen", "unrest", "kaesora", "trakanon", "sleeper"] }
+tomb = { zones = ["befallen", "unrest", "kaesora", "trakanon", "sleeper", "necropolis"] }
 wizard_lair = { zones = ["najena", "frozenshadow", "mischiefplane", "akanon"] }
-corrupted_sanctum = { zones = ["charasis", "citymist", "cazicthule", "unrest", "griegsend"] }
-mine_delve = { zones = ["droga", "kaladimb", "runnyeye", "torgiran", "steamfont"] }
+corrupted_sanctum = { zones = ["charasis", "citymist", "cazicthule", "unrest", "griegsend",
+                               "hateplaneb"] }
+mine_delve = { zones = ["droga", "kaladimb", "runnyeye", "torgiran", "steamfont"], kin = ["cave"] }
 sunken_ruin = { zones = ["sebilis", "gukbottom", "guktop", "kedge", "dulak", "abysmal"] }
-lava_forge = { zones = ["soldunga", "soldungb", "lavastorm"] }
+lava_forge = { zones = ["soldunga", "soldungb", "lavastorm", "soltemple"] }
 ice_keep = { zones = ["permafrost", "velketor", "halas", "thurgadina", "frozenshadow", "kael",
                       "skyshrine"] }
 cave = { zones = ["blackburrow", "crushbone", "runnyeye", "kerraridge", "warrens", "paw",
                   "droga", "grobb", "fungusgrove", "gukbottom"] }
+
+# Wide doors (step 173, S-173-Req-1): stock models a giant's or dragon's doorway in these themes
+# can take, which the survey's door test would miss because stock opens them with another
+# opentype than the 90-degree swing, or their name doesn't say door. Each is still measured as an
+# upright slab hinged at its origin; its foot may sit off z 0 (the export hangs a door by its
+# top). Surveyed over every door-like stock model the client files and stock doors rows hold:
+# DNDOOR202 (necropolis, tomb), HPCDRIN400 (hateplaneb, corrupted_sanctum), SOLTEMPDOOR101
+# (soltemple, lava_forge) and DKTEMPLEDRB400 (dulak, sunken_ruin). No mine_delve zone has a door
+# wider than 14; that theme takes its kin's.
+[wide]
+models = ["DKTEMPLEDRB400", "DNDOOR202", "HPCDRIN400", "SOLTEMPDOOR101"]
