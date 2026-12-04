@@ -3231,9 +3231,10 @@ class LayoutGenerator:
                         ) -> List[Tuple[int, int]]:
         """The links between two Districts in *edges* whose planned route (:meth:`_shape`,
         door to door, as :meth:`_check_link_caps` measures the built one) runs past
-        :meth:`_hall_cap`: on a stacked build only, where a stair's route folds its
-        flights and a clash reroutes it (step 208). None without a raced District."""
-        if not self._hall_cap_h or self._stack is None:
+        :meth:`_hall_cap`, on every build: a stair's route folds its flights and a clash
+        reroutes it (step 208), and on one Level a detour or a link across two races' H
+        runs past the span it was bounded on (step 214). None without a raced District."""
+        if not self._hall_cap_h:
             return []
         out = []
         for i, j in edges:
