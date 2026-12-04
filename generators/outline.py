@@ -13,6 +13,7 @@ is always floor (the spawn and labels stand there).
 
 from __future__ import annotations
 
+import itertools
 import math
 import random
 from dataclasses import dataclass, field
@@ -60,54 +61,50 @@ class Outline:
             return out
         # Each Cell tests only the points in its own bounding box (plus a margin far
         # wider than ``tol`` can reach): the same test, without every point against
-        # every Cell's edges (a giant's room grid times its Cells took seconds). The
-        # Cells go in batches of one corner count, each (Cell, point) pair in the box
-        # tested at once, with ``_in_fan``'s arithmetic term for term (step 138).
-        by_size: Dict[int, List[List[int]]] = {}
-        for cell in self.cells:
-            by_size.setdefault(len(cell), []).append(cell)
-        px, py = pts[:, 0], pts[:, 1]
-        # A Cell's points in its box (step 186): the points sorted by x once, each Cell's x
-        # range found by search (the same ``>=`` and ``<=``), then its y test on those
-        # alone, not every Cell against every point; every Cell's range at once, each
-        # corner count's pairs then tested together.
-        polys, cens = [], []
-        for m, cells in by_size.items():
-            poly = verts[np.asarray(cells, dtype=np.int64)]          # (K, M, 2)
-            # The fan centre, the mean of the corners: summed in corner order, then over M,
-            # as each Cell's own ``poly.mean(axis=0)`` is.
-            tot = poly[:, 0].copy()
-            for j in range(1, m):
-                tot += poly[:, j]
-            polys.append(poly)
-            cens.append(tot / m)                                     # (K, 2)
-        lo = np.concatenate([p.min(axis=1) for p in polys]) - 1e-3
-        hi = np.concatenate([p.max(axis=1) for p in polys]) + 1e-3
-        group = np.repeat(np.arange(len(polys)), [len(p) for p in polys])
-        local = np.concatenate([np.arange(len(p)) for p in polys])
-        order = np.argsort(px, kind="stable")
-        sx = px[order]
-        s0 = np.searchsorted(sx, lo[:, 0], side="left")
-        s1 = np.searchsorted(sx, hi[:, 0], side="right")
-        cnt = np.maximum(s1 - s0, 0)
-        ends = np.cumsum(cnt)
-        k0 = 0
-        while k0 < len(lo):              # Cells in runs of up to ~4M (Cell, point) pairs
-            k1 = max(k0 + 1, int(np.searchsorted(ends, (ends[k0 - 1] if k0 else 0) + 4_000_000,
-                                                 side="right")))
-            c = cnt[k0:k1]
-            total = int(c.sum())
-            if total:
-                kk = np.repeat(np.arange(k0, k1), c)
-                nn = order[np.repeat(s0[k0:k1], c) + np.arange(total) - np.repeat(np.cumsum(c) - c, c)]
-                inb = (py[nn] >= lo[kk, 1]) & (py[nn] <= hi[kk, 1])
-                kk, nn = kk[inb], nn[inb]
-                g = group[kk]
-                for gi in np.unique(g).tolist():
-                    sel = g == gi
-                    q, nq = local[kk[sel]], nn[sel]
-                    out[nq[_in_fans(polys[gi][q], cens[gi][q], pts[nq], tol)]] = True
-            k0 = k1
+        # every Cell's edges (a giant's room grid times its Cells took seconds). Each
+        # (Cell, point) pair in the box is tested with ``_in_fan``'s arithmetic term for
+        # term (step 138).
+        # Step 204: every Cell's corners once, in a cycle as long as the most corners
+        # (corner j is the Cell's corner j mod its count, so each slot's fan triangle is
+        # one of its own and a Cell with fewer corners repeats triangles: the same
+        # answer); the pairs found by ``_box_pairs``; a small call's pairs tested
+        # together, a big one's by corner count, so no slot is a repeat.
+        k = len(self.cells)
+        m = np.fromiter(map(len, self.cells), np.int64, k)
+        mx = int(m.max())
+        flat = np.fromiter(itertools.chain.from_iterable(self.cells), np.int64, int(m.sum()))
+        j = np.arange(mx + 1)
+        cyc = verts[flat[(np.cumsum(m) - m)[:, None] + j % m[:, None]]]     # (K, mx + 1, 2)
+        # The fan centre, the mean of the corners: summed in corner order, as each Cell's
+        # own ``poly.mean(axis=0)`` is (a slot past its last corner adds nothing).
+        tot = cyc[:, 0].copy()
+        for jj in range(1, mx):
+            np.add(tot, cyc[:, jj], out=tot, where=(jj < m)[:, None])
+        cen = tot / m[:, None]                                               # (K, 2)
+        lo = cyc.min(axis=1) - 1e-3
+        hi = cyc.max(axis=1) + 1e-3
+        # A point with a NaN in it lies in no box, as the comparisons had it.
+        fin = np.isfinite(pts).all(axis=1)
+        idx = None if fin.all() else np.flatnonzero(fin)
+        p = pts if idx is None else pts[idx]
+        if not len(p):
+            return out
+        px, py = p[:, 0], p[:, 1]
+        kk, nn = _box_pairs(px, py, lo, hi)
+        run = max(1, 4_000_000 // (mx + 1))         # pairs in runs of ~4M corner slots
+        for s in range(0, len(kk), run):
+            ks, ns = kk[s:s + run], nn[s:s + run]
+            if len(ks) * (mx + 1) <= _FUSE_SLOTS:
+                got = ns[_in_cycles(cyc[ks], cen[ks], px[ns, None], py[ns, None], tol)]
+            else:
+                mk = m[ks]
+                parts = []
+                for mv in np.unique(mk).tolist():
+                    sel = mk == mv
+                    k2, n2 = ks[sel], ns[sel]
+                    parts.append(n2[_in_cycles(cyc[k2, :mv + 1], cen[k2], px[n2, None], py[n2, None], tol)])
+                got = np.concatenate(parts)
+            out[got if idx is None else idx[got]] = True
         return out
 
     def lift_at(self, i: int) -> float:
@@ -215,17 +212,66 @@ def _in_fan(poly: np.ndarray, p: np.ndarray, tol: float = 1e-6, quick: bool = Fa
     return (left_of(a, b) & left_of(b, c) & left_of(c, a)).any(axis=1)
 
 
-def _in_fans(a: np.ndarray, c: np.ndarray, p: np.ndarray, tol: float) -> np.ndarray:
-    """``_in_fan`` for pairs: does point ``p[i]`` (P, 2) lie on the Cell ``a[i]`` (P, M, 2),
-    whose fan centre is ``c[i]`` (P, 2)? Each term is ``_in_fan``'s, so the answers are."""
-    b = np.roll(a, -1, axis=1)
-    p0, p1 = p[:, 0, None], p[:, 1, None]
+#: A ``contains`` run with at most this many (pair, corner slot)s tests all its pairs at once;
+#: a bigger one goes by corner count, so no slot repeats a triangle (step 204).
+_FUSE_SLOTS = 20_000
+#: Under this many points, ``_box_pairs`` reads one strip by y; over it, columns of it.
+_STRIP_POINTS = 1500
+
+
+def _in_cycles(g: np.ndarray, c: np.ndarray, q0: np.ndarray, q1: np.ndarray, tol: float) -> np.ndarray:
+    """``_in_fan`` for pairs: does point (``q0[i]``, ``q1[i]``) ((P, 1) each) lie on the Cell
+    whose corners are ``g[i]`` ((P, M + 1, 2), the first again at the end), with fan centre
+    ``c[i]`` ((P, 2))? Each term is ``_in_fan``'s (a corner's offset to the point is worked
+    out once for the two edges that share it, the same subtraction), so the answers are."""
+    g0, g1 = g[:, :, 0], g[:, :, 1]
+    a0, a1, b0, b1 = g0[:, :-1], g1[:, :-1], g0[:, 1:], g1[:, 1:]
     c0, c1 = c[:, 0, None], c[:, 1, None]
-    a0, a1, b0, b1 = a[:, :, 0], a[:, :, 1], b[:, :, 0], b[:, :, 1]
-    hit = ((b0 - a0) * (p1 - a1) - (b1 - a1) * (p0 - a0)) >= -tol
-    hit &= ((c0 - b0) * (p1 - b1) - (c1 - b1) * (p0 - b0)) >= -tol
-    hit &= ((a0 - c0) * (p1 - c1) - (a1 - c1) * (p0 - c0)) >= -tol
+    d0, d1 = q0 - g0, q1 - g1
+    hit = ((b0 - a0) * d1[:, :-1] - (b1 - a1) * d0[:, :-1]) >= -tol
+    hit &= ((c0 - b0) * d1[:, 1:] - (c1 - b1) * d0[:, 1:]) >= -tol
+    hit &= ((a0 - c0) * (q1 - c1) - (a1 - c1) * (q0 - c0)) >= -tol
     return hit.any(axis=1)
+
+
+def _box_pairs(px: np.ndarray, py: np.ndarray, lo: np.ndarray, hi: np.ndarray):
+    """Every pair (box ``k``, point ``i``) with ``lo[k] <= (px[i], py[i]) <= hi[k]`` (finite
+    points), in no set order. A few points are read in one strip by y; more go in columns
+    by x, each column's points in y order, so a box reads the points of its own columns
+    and y range, not a whole strip (step 204). A point's column only grows with its x, so
+    a box's columns hold every point in its x range."""
+    n = len(px)
+    oy = np.argsort(py, kind="stable")
+    sy = py[oy]
+    y0 = np.searchsorted(sy, lo[:, 1], side="left")
+    y1 = np.searchsorted(sy, hi[:, 1], side="right")
+    if n < _STRIP_POINTS:
+        cnt = np.maximum(y1 - y0, 0)
+        box = np.repeat(np.arange(len(lo)), cnt)
+        at = np.repeat(y0, cnt) + np.arange(int(cnt.sum())) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        pt = oy[at]
+    else:
+        x0 = px.min()
+        ncol = max(1, int(math.sqrt(n) / 2))
+        w = float(px.max() - x0) / ncol or 1.0
+        col = np.minimum(np.floor((px - x0) / w).astype(np.int64), ncol - 1)
+        ry = np.empty(n, np.int64)
+        ry[oy] = np.arange(n)
+        ok = np.argsort(col * n + ry)
+        sk = (col * n + ry)[ok]                     # (column, y rank), sorted
+        c0 = np.clip(np.floor((lo[:, 0] - x0) / w), 0, ncol - 1).astype(np.int64)
+        c1 = np.clip(np.floor((hi[:, 0] - x0) / w), 0, ncol - 1).astype(np.int64)
+        nc = np.where(y1 > y0, np.maximum(c1 - c0 + 1, 0), 0)
+        b = np.repeat(np.arange(len(lo)), nc)
+        cc = c0[b] + np.arange(len(b)) - np.repeat(np.cumsum(nc) - nc, nc)
+        s0 = np.searchsorted(sk, cc * n + y0[b], side="left")
+        s1 = np.searchsorted(sk, cc * n + y1[b], side="left")
+        cnt = s1 - s0
+        box = np.repeat(b, cnt)
+        pt = ok[np.repeat(s0, cnt) + np.arange(int(cnt.sum())) - np.repeat(np.cumsum(cnt) - cnt, cnt)]
+    qx = px[pt]
+    keep = (qx >= lo[box, 0]) & (qx <= hi[box, 0])
+    return box[keep], pt[keep]
 
 
 def _wall_edges(cells: List[List[int]]) -> List[Tuple[int, int]]:
