@@ -26,7 +26,9 @@ redraw what hangs off it, built in full.
    the wall, that door slides in turn (step 197). A Z or U hall slides whole too, keeping its
    legs and so its stair's fit (step 207). Where the far room's wall has no room for the far
    door to go as far, the far door slides as far as it can, a straight hall bending into a Z
-   (step 209). The note names the check failed just past the clamp.
+   (step 209). The note names the check failed just past the clamp. Each try copies only what
+   the size moves and reuses each hall's doors and layouts already worked out at that size and
+   slide (step 213), so a deep search stays quick.
 4. Re-dresses the rooms (``wall_styles.apply_walls`` / ``apply_walls_by_finish``, then
    ``room_layouts.apply_features``, at ``rooms_seed or seed``), keeping each corridor's saved
    Transition look where its form is the same. Every room draws from its own stream, so a room
@@ -44,6 +46,7 @@ from __future__ import annotations
 import copy
 import json
 import re
+from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
 from generators import geometry as geo
@@ -152,11 +155,11 @@ def _clashes(spec: ZoneSpec, ids: Sequence[str]) -> set:
     return out
 
 
-def _layouts(spec: ZoneSpec) -> Dict[str, Tuple[Any, Any]]:
-    """Each corridor's (stair_layout, bridge_layout)."""
+def _layouts(spec: ZoneSpec, cids=None) -> Dict[str, Tuple[Any, Any]]:
+    """Each corridor's (stair_layout, bridge_layout), or only those of ``cids``."""
     rooms = {r.id: r for r in spec.rooms}
     return {c.id: (geo.stair_layout(c, rooms), geo.bridge_layout(c, rooms) if c.bridge else None)
-            for c in spec.corridors}
+            for c in spec.corridors if cids is None or c.id in cids}
 
 
 class _Before(NamedTuple):
@@ -173,11 +176,14 @@ def _doors(spec: ZoneSpec, cids: Sequence[str]) -> Dict[Tuple[str, str], Tuple[s
     ``(corridor id, "from"/"to") -> (room id, side, c0, c1)``."""
     rooms = {r.id: r for r in spec.rooms}
     out = {}
+    openings: Dict[str, list] = {}     # each room's, read once
     for c in spec.corridors:
         if c.id in cids:
             for end in ("from", "to"):
                 room = rooms[getattr(c, f"{end}_room")]
-                for c2, end2, side, c0, c1, *_ in geo._corridor_openings(room, spec):
+                if room.id not in openings:
+                    openings[room.id] = geo._corridor_openings(room, spec)
+                for c2, end2, side, c0, c1, *_ in openings[room.id]:
                     if (c2.id, end2) == (c.id, end):
                         out[(c.id, end)] = (room.id, side, c0, c1)
     return out
@@ -219,8 +225,20 @@ def _form(slide: Slide) -> int:
     return 2 if _bent(off, far) else 1 if abs(far) > _EPS else 0
 
 
+def _trial(base: ZoneSpec, rid: str, cids) -> ZoneSpec:
+    """A copy of ``base`` to try one size on (step 213): room ``rid`` and corridors ``cids``, the
+    only ones ``_scaled`` changes, are copies of their own; everything else is shared with
+    ``base``, read and never changed. A full copy of the saved spec per try was nine tenths of a
+    slide search's time."""
+    spec = copy.copy(base)
+    spec.rooms = [copy.copy(r) if r.id == rid else r for r in base.rooms]
+    spec.corridors = [copy.copy(c) if c.id in cids else c for c in base.corridors]
+    return spec
+
+
 def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before,
-            anchor: Optional[str] = None, slides: Sequence[Slide] = ()
+            anchor: Optional[str] = None, slides: Sequence[Slide] = (),
+            base: Optional[ZoneSpec] = None, rest: Optional[Dict[tuple, Any]] = None
             ) -> Tuple[ZoneSpec, str]:
     """The spec with room ``rid`` scaled by ``s`` and its corridor ends moved, and the first
     check it fails ("" when it passes). A plan scale grows or shrinks about the room's middle,
@@ -229,8 +247,13 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
     ends along their walls as well (step 189), each on a hall of its own, the far end along the
     same axis by the slide's own ``far`` (steps 197 and 209). A straight hall whose far end
     slides only part of the way may bend into a Z, its two stubs running as its one leg did
-    (step 209)."""
-    spec = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
+    (step 209). With ``base`` (``doc`` as a spec, never changed) the spec is a ``_trial`` of it,
+    sharing what the size doesn't change; else a copy of ``doc`` of its own. ``rest`` keeps each
+    hall's doors and its stair and Bridge layouts by the size and that hall's own slide, all they
+    hang on: each reads the hall's own ends and the rooms, and a slide moves only the hall it
+    names."""
+    spec = (_trial(base, rid, before.routes) if base is not None
+            else ZoneSpec.from_dict(copy.deepcopy(dict(doc))))
     rooms = {r.id: r for r in spec.rooms}
     room = rooms[rid]
     old_top = room.floor_z + room.height
@@ -264,7 +287,18 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
     # Each door as built (step 191), on its end leg's line: a straight route's one leg runs on
     # its from end's line, so a to end slid within the route's slack leaves the door in place,
     # and a from end slid moves the door on the far room too (judged only where it moved).
-    for (cid, end), (r, side, c0, c1) in _doors(spec, list(before.routes)).items():
+    if rest is None:
+        doors = _doors(spec, list(before.routes))
+    else:
+        doors = {}
+        for c in spec.corridors:
+            if c.id in before.routes:
+                key = ("doors", s, c.id, moves.get((c.id, "from")), moves.get((c.id, "to")))
+                if key not in rest:
+                    # A door reads its own hall and the rooms only.
+                    rest[key] = _doors(SimpleNamespace(rooms=spec.rooms, corridors=[c]), [c.id])
+                doors.update(rest[key])
+    for (cid, end), (r, side, c0, c1) in doors.items():
         if r != rid and before.doors.get((cid, end)) == (r, side, c0, c1):
             continue
         (x0, y0, _), (x1, y1, _) = rooms[r].bounds
@@ -291,7 +325,15 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
             new = dz / max(_carry_run(c, r1), _EPS)
             if new > max(MAX_GRADE, old) + 1e-6:
                 return spec, f"{cid}'s ramp would be too steep (grade {new:.2f})"
-    after = _layouts(spec)
+    if rest is None:
+        after = _layouts(spec)
+    else:
+        after = {}
+        for c in spec.corridors:
+            key = (s, c.id, moves.get((c.id, "from")), moves.get((c.id, "to")))
+            if key not in rest:
+                rest[key] = _layouts(spec, (c.id,))[c.id]
+            after[c.id] = rest[key]
     for cid, (st0, br0) in before.layouts.items():
         st1, br1 = after[cid]
         if st0 is not None and (st1 is None or st1.cramped != st0.cramped):
@@ -377,12 +419,17 @@ def _fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
     """``fit``, and the doors slid to pass, in turn (none when none was)."""
     base = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
     before = _before(base, rid)
+    rest: Dict[tuple, Any] = {}
 
     def scaled(s: float, slides: Tuple[Slide, ...] = ()) -> Tuple[ZoneSpec, str]:
-        spec, why = _scaled(doc, rid, op, s, before, anchor, slides)
+        spec, why = _scaled(doc, rid, op, s, before, anchor, slides, base, rest)
         if not why and check is not None:
             why = check(spec)
         return spec, why
+
+    def own(s: float, slides: Tuple[Slide, ...]) -> ZoneSpec:
+        # The size kept, as a spec of its own (a try shares most of ``base``).
+        return _scaled(doc, rid, op, s, before, anchor, slides)[0]
 
     def turn(s: float, done: Tuple[Slide, ...], why: str
              ) -> Optional[Tuple[ZoneSpec, Tuple[Slide, ...]]]:
@@ -416,7 +463,7 @@ def _fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
 
     spec, why, slides = slid(want)
     if not why:
-        return spec, want, "", slides
+        return own(want, slides), want, "", slides
     lo, hi, best, best_slide, stop = 1.0, want, None, (), why
     for _ in range(_STEPS):
         mid = (lo + hi) / 2
@@ -432,7 +479,7 @@ def _fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
         stop = why
     if best is None or abs(lo - 1.0) < _NO_CHANGE:
         return None, 1.0, stop, ()
-    return best, lo, stop, best_slide
+    return own(lo, best_slide), lo, stop, best_slide
 
 
 def fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
