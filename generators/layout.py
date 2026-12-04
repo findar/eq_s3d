@@ -3231,9 +3231,10 @@ class LayoutGenerator:
                         ) -> List[Tuple[int, int]]:
         """The links between two Districts in *edges* whose planned route (:meth:`_shape`,
         door to door, as :meth:`_check_link_caps` measures the built one) runs past
-        :meth:`_hall_cap`: on a stacked build only, where a stair's route folds its
-        flights and a clash reroutes it (step 208). None without a raced District."""
-        if not self._hall_cap_h or self._stack is None:
+        :meth:`_hall_cap`, on every build: a stair's route folds its flights and a clash
+        reroutes it (step 208), and on one Level a detour or a link across two races' H
+        runs past the span it was bounded on (step 214). None without a raced District."""
+        if not self._hall_cap_h:
             return []
         out = []
         for i, j in edges:
@@ -3247,6 +3248,20 @@ class LayoutGenerator:
             if sum(math.dist(p, q) for p, q in zip(line, line[1:])) > cap:
                 out.append((i, j))
         return out
+
+    def _route_fits(self, rooms: List[RoomSpec], i: int, j: int):
+        """``fits(shape)``: whether a planned route of edge i-j runs within
+        :meth:`_hall_cap` door to door, as :meth:`_check_link_caps` measures it built;
+        always True for an edge within one District or with no cap (step 214)."""
+        a, b = rooms[i], rooms[j]
+        cap = None if a.district == b.district else self._hall_cap(a, b)
+        if cap is None:
+            return lambda shape: True
+
+        def fits(shape) -> bool:
+            line = shape.route.waypoints
+            return sum(math.dist(p, q) for p, q in zip(line, line[1:])) <= cap
+        return fits
 
     def _stair_over(self, rooms: List[RoomSpec], i: int, j: int, bound: float) -> bool:
         """Whether a link across Levels (a planned stair) runs past *bound* (and
@@ -5976,6 +5991,7 @@ class LayoutGenerator:
         else:
             cands = self._stair_candidates(rooms, i, j)
             order = list(range(len(cands)))
+            fits = self._route_fits(rooms, i, j)
             pick = self._stair_route.get(key)
             picked = None                   # a reroute's pick stands, narrow or not
             if pick is not None and pick < len(cands):
@@ -5993,14 +6009,21 @@ class LayoutGenerator:
                     rooms, i, j, cands[n])
                 shapes.append(s)
                 if (s.blocked is None and (not s.narrow or s is picked)
-                        and self._in_envelope(s)):
+                        and self._in_envelope(s) and (s is picked or fits(s))):
                     self._shapes[key] = s
                     return s
             # Routes inside the Envelope's footprint first (step 7 task 19).
             inside = [s for s in shapes if self._in_envelope(s)]
             shape = None
+            # A link between two Districts takes a clear route within its hall cap first
+            # (step 214): the corridors refuse a Draw with one past it
+            # (:meth:`_check_link_caps`), and the first clear route of a stair's 19 ran
+            # past it where a later one ran half as long.
             for pool in (inside, shapes):
-                shape = (next((s for s in pool if s.blocked is None
+                shape = (next((s for s in pool if s.blocked is None and not s.narrow
+                               and fits(s)), None)
+                         or next((s for s in pool if s.blocked is None and fits(s)), None)
+                         or next((s for s in pool if s.blocked is None
                                      and (not s.narrow or s is picked)), None)
                          or next((s for s in pool if s.blocked is None), None)
                          or next((s for s in pool if s.blocked not in (i, j)), None))
@@ -6047,15 +6070,21 @@ class LayoutGenerator:
 
             # Routes of stock's lanes in order, then the narrow ones in order, planned
             # only as far as the pick (step 196): a route of stock's lanes is tried as
-            # soon as it is planned, a narrow one waits for all of those to fail.
-            narrow = []
+            # soon as it is planned, a narrow one waits for all of those to fail. A link
+            # between two Districts tries those within its hall cap before any past it
+            # (step 214), as :meth:`_shape` picks.
+            fits = self._route_fits(rooms, i, j)
+            narrow, over = [], []
             for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
                 shape = self._make_shape(rooms, i, j, cor)
-                if shape.narrow:
+                if not fits(shape):
+                    over.append((n, shape))
+                elif shape.narrow:
                     narrow.append((n, shape))
                 elif takes(n, shape):
                     return True
-            if any(takes(n, shape) for n, shape in narrow):
+            over.sort(key=lambda x: x[1].narrow)
+            if any(takes(n, shape) for n, shape in narrow + over):
                 return True
             if old is not None:
                 self._shapes[(i, j)] = old
