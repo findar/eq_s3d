@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Trees
+- [x] 1. Trees
   - Card: [cards/01-trees.md](cards/01-trees.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (the parts named) and what only they call, its tests
