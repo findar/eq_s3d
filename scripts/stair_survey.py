@@ -52,6 +52,11 @@ clusters at heights at least half a shaft apart; **dry top** when dry floor
 meets its top. ``--eqg`` zones read the ZON's ``AWT`` boxes instead (a box taller than
 wide is a shaft; 53 of 88 stock ZONs are the text format, which isn't read).
 
+**Text zones.** An ``EQTZ`` zone (no ``.ter``; its ``.dat`` terrain and the models it
+places) is mostly open sky, so its stairs are judged one by one: a stair is kept only
+with at least ``stair_well_survey.ROOFED`` of its tread area under a solid roof
+(``stair_well_survey.roof_share``, step 194; step 200 here).
+
 What it misses: placed objects (bridges, stair models) aren't in the zone
 mesh; a stair whose treads are tilted more than ``TREAD_DEG`` reads as a slope;
 a tread split by an unwelded seam over ``TOUCH`` u is two treads; a stair
@@ -108,11 +113,17 @@ EXTRA = ("cazicthule", "hole", "mistmoore", "velketor", "unrest", "dulak", "kedg
          "frozenshadow", "highkeep", "ssratemple", "akheva", "griegsend", "veeshan",
          "necropolis", "vexthal", "mmca", "warrens")
 ZONES = tuple(dict.fromkeys(KINDS["built"] + KINDS["cave"] + EXTRA))
-#: GoD-on dungeons shipped as .eqg (``--eqg``), then the ``EQTZ`` zones whose stairs are
-#: indoor: at least ``stair_well_survey.ROOFED`` of them (of any shape) under a solid
-#: roof (step 194; cryptofshade's 7 are terrain bumps under open sky, so it isn't one).
+#: GoD-on dungeons shipped as .eqg (``--eqg``), then every ``EQTZ`` zone with an indoor
+#: stair: each of its stairs is kept only under a solid roof (:func:`roofed_stairs`,
+#: step 200), so a house in an outdoor zone counts and the open sky around it doesn't. The
+#: 26 of the 53 stock ``EQTZ`` zones that have one (the other 27 keep none; cryptofshade's
+#: 7 are terrain bumps under open sky).
 EQG_ZONES = ("anguish", "dranikcatacombsa", "draniksewersa", "frostcrypt", "dragoncrypt",
-             "arcstone", "arthicrex", "elddar", "pellucid", "thalassius", "valdeholm")
+             "arcstone", "arthicrex", "buriedsea", "dragonscale", "elddar", "feerrott2",
+             "icefall", "jardelshook", "lopingplains", "monkeyrock", "moors", "oceangreenhills",
+             "oceangreenvillage", "oldbloodfield", "olddranik", "oldfieldofbone",
+             "oldfieldofboneb", "pellucid", "redfeather", "shardslanding", "steamfontmts",
+             "steppes", "sunderock", "thalassius", "toxxulia", "valdeholm")
 
 PLAYER_W = 2 * PLAYER_HALF_WIDTH      # 3 u
 TREAD_DEG = 5.0       # a tread face is within this of level
@@ -153,6 +164,7 @@ class Zone:
     floors_up: bool              # EQG: floors wind up
     water: object = None         # callable (P, 3) -> bool, or None
     water_boxes: list = field(default_factory=list)   # EQG AWT boxes
+    eqtz: bool = False           # an EQTZ text zone: its stairs judged one by one, by roof
 
 
 def _wld_materials(data: bytes) -> list:
@@ -319,7 +331,8 @@ def load_eqtz(eq_path: Path, zone: str, stats: dict = None) -> Zone:
                      underground=_underground(ez, allv, objf, objp))
     verts, faces = _weld(allv, np.concatenate(fs))
     boxes = [r for r in ez.regions() if r.name.upper().startswith("AWT")]
-    return Zone(zone, verts, faces, np.concatenate(ps), np.concatenate(ms), True, None, boxes)
+    return Zone(zone, verts, faces, np.concatenate(ps), np.concatenate(ms), True, None, boxes,
+                eqtz=True)
 
 
 def load_eqg(eq_path: Path, zone: str) -> Zone:
@@ -763,15 +776,38 @@ def water_shafts(z: Zone, floor) -> list:
 # Survey
 # ---------------------------------------------------------------------------
 
+def roofed_stairs(z: Zone, tr: list, steps: dict) -> tuple:
+    """An ``EQTZ`` zone's indoor stairs: those with at least
+    ``stair_well_survey.ROOFED`` of their tread area under a solid roof
+    (``stair_well_survey.roof_share``, step 194), and how many stairs it has
+    in all. Its terrain is open sky, so no zone-wide share can say which of
+    its stairs are inside (a house, a cave, a crypt under the hills)."""
+    import stair_well_survey as sws          # it imports this module: imported late
+    every = sws.stair_chains(tr, steps)
+    kept = []
+    for s in every:
+        chain = s.pop("chain")
+        if sws.roof_share(z, tr, chain) >= sws.ROOFED:
+            kept.append(s)
+    return kept, len(every)
+
+
 def survey(eq_path: Path, zone: str, eqg: bool = False) -> dict:
+    """One zone's stairs, ramps and shafts; an ``EQTZ`` zone keeps only its roofed
+    stairs (:func:`roofed_stairs`), with ``stairs_all`` its count before."""
     z = load_zone(eq_path, zone, eqg)
     floor, slope, area = floor_info(z)
     tr, steps = treads(z, floor, slope, area)
-    st = stairs(tr, steps)
+    out = {"zone": zone, "eqg": eqg}
+    if z.eqtz:
+        st, n = roofed_stairs(z, tr, steps)
+        out |= {"eqtz": True, "stairs_all": n}
+    else:
+        st = stairs(tr, steps)
     ramps = stepped_ramps(z, floor, slope, tr)
     shafts = water_shafts(z, floor)
-    return {"zone": zone, "eqg": eqg, "stairs": st, "ramps": ramps, "shafts": shafts,
-            "has_water": z.water is not None or bool(z.water_boxes)}
+    return out | {"stairs": st, "ramps": ramps, "shafts": shafts,
+                  "has_water": z.water is not None or bool(z.water_boxes)}
 
 
 def _q(v, qs=(10, 50, 90), fmt="{:.1f}") -> str:
@@ -926,6 +962,7 @@ def main(argv=None) -> int:
         for s in st:
             sh[s["shape"]] += 1
         rs = [s["rise"] for s in st]
+        roof = f"  (EQTZ: {len(st)} of {r['stairs_all']} stairs roofed)" if r.get("eqtz") else ""
         print(f"{zone + (' (eqg)' if eqg else ''):14s} {len(st):3d} "
               f"{_q(rs, (50, 90, 100), '{:.0f}'):>17s} "
               f"{_q([x for s in st for x in s['risers']]):>15s} "
@@ -934,7 +971,8 @@ def main(argv=None) -> int:
               f"{sum(len(s['landings']) for s in st):4d} "
               f"{sh['straight']:>3d}/{sh['turning']}/{sh['switchback']}/{sh['spiral']:<6d} "
               f"{len(r['ramps']['ramps']):5d} {len(r['shafts']):6d}"
-              f"{'' if r['has_water'] else '  (no water)'}")
+              f"{'' if r['has_water'] else '  (no water)'}"
+              f"{roof}")
         for s in sorted(st, key=lambda s: -s["rise"])[:args.list]:
             x, y, zz = s["at"]
             print(f"    rise {s['rise']:6.1f} risers {len(s['risers']):3d} "
