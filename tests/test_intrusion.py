@@ -373,12 +373,8 @@ def test_a_breach_stair_is_bounded_as_built(monkeypatch):
     assert links and min(links.values()) == INTRUSION_LINKS, links
 
 
-def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
-    """Step 208 (P-7-88): the breach judge didn't see the hall cap, so in raced graph
-    moderate 16 seed 2002 a breach rerouted the Threshold's stair round itself past it and
-    the Draw was refused at the corridors (``link_over_cap``); the next Draw built 2+2
-    links. A link past the cap now counts as none, the pass takes the pair's next breach,
-    and the first Draw builds with both pairs at their three links."""
+def _raced_links(monkeypatch, verticality: str, rooms: int, seed: int):
+    """A raced graph intrusion zone's links per pair and the reasons its Draws were refused."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     refused = []
@@ -388,23 +384,45 @@ def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
         try:
             return once(self, *a, **k)
         except DistrictSplitError as e:
-            refused.append(str(e))
+            refused.append(e.reason)
             raise
 
     monkeypatch.setattr(LayoutGenerator, "_generate_once", spy)
-    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16,
-                                 "verticality": "moderate", "layout": "graph",
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": rooms,
+                                 "verticality": verticality, "layout": "graph",
                                  "districts": True, "district_relationship": "intrusion",
                                  "district_plan": PLAN}, [])
-    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    spec = plan_to_spec(zp, seed=seed, warnings=[])
     by = {r.id: r for r in spec.rooms}
     links = Counter()
     for c in spec.corridors:
         pair = frozenset((by[c.from_room].district, by[c.to_room].district))
         if len(pair) == 2:
             links[pair] += 1
+    return links, refused
+
+
+def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
+    """Step 208 (P-7-88): the breach judge didn't see the hall cap, so in raced graph
+    moderate 16 seed 2002 a breach rerouted the Threshold's stair round itself past it and
+    the Draw was refused at the corridors (``link_over_cap``); the next Draw built 2+2
+    links. A link past the cap now counts as none, the pass takes the pair's next breach,
+    and the first Draw builds with both pairs at their three links."""
+    links, refused = _raced_links(monkeypatch, "moderate", 16, 2002)
     assert "link_over_cap" not in refused, refused
     assert len(links) == 2 and min(links.values()) == INTRUSION_LINKS, links
+
+
+def test_a_stair_link_takes_a_route_within_the_hall_cap(monkeypatch):
+    """Step 214 (P-7-90): a stair between two Districts took its first clear route, and
+    the conflict pass rerouted one to its next clear one, past the hall cap where later
+    routes ran within it. In raced graph dramatic 12 seed 2033 the pair's only breach, a
+    stair planned at 976 u on a 984 u cap, was rerouted to one past it and the Draw was
+    refused (``link_over_cap``). Routes within the cap now come first, and the first Draw
+    builds with its three links."""
+    links, refused = _raced_links(monkeypatch, "dramatic", 12, 2033)
+    assert "link_over_cap" not in refused, refused
+    assert links and min(links.values()) == INTRUSION_LINKS, links
 
 
 def test_breaches_keep_to_the_degree_band(monkeypatch):
