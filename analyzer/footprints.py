@@ -386,13 +386,39 @@ def _batches(counts: np.ndarray, limit: int = _BATCH):
         yield start, len(counts)
 
 
-@dataclass
 class Coverage:
     """Which pixels the triangles cover, and which object (index into the
-    owners passed in) last covered each (-1 for none)."""
+    owners passed in) last covered each (-1 for none).
 
-    covered: np.ndarray
-    owner: np.ndarray
+    Made from the two rasters, or (:meth:`of_pixels`, step 176) from the covered
+    pixels' flat indices and objects alone: each raster is then filled the first time
+    it is read, so a caller reading only ``covered`` never fills the int32 ``owner``
+    raster (~180 MB at huge)."""
+
+    def __init__(self, covered: np.ndarray, owner: np.ndarray) -> None:
+        self.__dict__.update(covered=covered, owner=owner)
+
+    @classmethod
+    def of_pixels(cls, shape: Tuple[int, int], pix: np.ndarray, obj: np.ndarray) -> "Coverage":
+        """Coverage of the pixels at flat indices ``pix`` (each once), owned by ``obj``."""
+        cov = cls.__new__(cls)
+        cov._shape, cov._pix, cov._obj = shape, pix, obj
+        return cov
+
+    @cached_property
+    def covered(self) -> np.ndarray:
+        out = np.zeros(self._shape, dtype=bool)
+        out.flat[self._pix] = True
+        return out
+
+    @cached_property
+    def owner(self) -> np.ndarray:
+        out = np.full(self._shape, -1, dtype=np.int32)
+        out.flat[self._pix] = self._obj
+        return out
+
+    def __repr__(self) -> str:
+        return f"Coverage(covered={self.covered!r}, owner={self.owner!r})"
 
 
 def _span_pairs(lo_i, hi_i, lo_j, hi_j):
@@ -601,8 +627,7 @@ def _sure_misses(tri: np.ndarray, px: np.ndarray, py: np.ndarray, g: np.ndarray,
     return ok & (off * nz > reach * np.where(ok, nh, 1.0))
 
 
-def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, covered,
-                    owner, skip):
+def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, skip):
     """Rule 1 as :func:`_near_each` decides it, for owners in triangle order (each
     object's triangles one run, as ``check_footprints`` passes them): a pixel is the
     last covering object's, so only whether ANY of an object's triangles covers a pixel
@@ -611,10 +636,19 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
     triangle is beyond the radius in plan is never clipped (its band part can't be
     nearer), nor one on a pixel ``skip`` marks (Rule 2 takes it, whatever Rule 1 says).
     The pairs clipped are clipped by the same arithmetic, so the pixels covered and
-    their owners are :func:`_near_each`'s."""
-    nx, ny = covered.shape
-    parts = []
-    for a, b in _batches(spans[4]):
+    their owners are :func:`_near_each`'s.
+
+    Each (object, pixel) is one cell of ``spans``' :class:`_Heights` table (each
+    object's grown box, pixel by pixel, objects in order), so the pairs are grouped by
+    that cell's index, not sorted (step 176): the nearest triangle of each cell is found
+    by a least-per-cell pass, ties to the earliest pair as the old stable sort took them.
+    Returns the covered pixels' flat indices and their objects, one per pixel."""
+    ny = len(ground.ys)
+    heights = spans[5]
+    hbase, hnj = heights._base, heights._nj
+    n_cell = len(heights.z)
+    rows, iis, jjs, gs, pres, cells = [], [], [], [], [], []
+    for a, b in _runs_of(spans[4]):
         row, ii, jj, g = _band_pairs(ground, lo, hi, low, high, spans, a, b, skip)
         if len(row) == 0:
             continue
@@ -624,18 +658,26 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
         # Plan distance to the triangle's box centre: which of an object's triangles
         # to clip first (any order gives the same answer; the nearest usually hits).
         c = (lo[row, :2] + hi[row, :2]) * 0.5
-        pre = (c[:, 0] - px) ** 2 + (c[:, 1] - py) ** 2
-        parts.append((row, ii, jj, g, pre))
-    if not parts:
-        return
-    row, ii, jj, g, pre = (np.concatenate(p) for p in zip(*parts))
-    if len(row) == 0:
-        return
-    key = owners[row].astype(np.int64) * (nx * ny) + ii * ny + jj
-    order = np.lexsort((pre, key))          # by (object, pixel), nearest triangle first
-    key = key[order]
-    first = np.r_[True, key[1:] != key[:-1]]
-    group = np.cumsum(first) - 1
+        rows.append(row)
+        iis.append(ii)
+        jjs.append(jj)
+        gs.append(g)
+        pres.append((c[:, 0] - px) ** 2 + (c[:, 1] - py) ** 2)
+        cells.append(hbase[row] + ii * hnj[row] + jj)
+    if not rows:
+        return _EMPTY_HITS
+    row, ii, jj, g, pre, cell = (np.concatenate(p) if len(p) > 1 else p[0]
+                                 for p in (rows, iis, jjs, gs, pres, cells))
+    n = len(row)
+    if n == 0:
+        return _EMPTY_HITS
+    # Each cell's nearest pair (the earliest of equals): the old (cell, pre) sort's first.
+    best = np.full(n_cell, np.inf)
+    np.minimum.at(best, cell, pre)
+    tie = np.flatnonzero(pre == best[cell])
+    pick = np.full(n_cell, n, dtype=np.int64)
+    np.minimum.at(pick, cell[tie], tie)
+    first = pick[pick < n]                  # one pair per cell, by cell
 
     def hits(sel, pretest):
         out = np.zeros(len(sel), dtype=bool)
@@ -661,18 +703,24 @@ def _near_by_object(ground, tris, owners, radius, low, high, lo, hi, spans, cove
 
     # The nearest triangles mostly hit, so they are tried by the slice first; the
     # rest mostly miss, which the slice can't tell, so they go straight to the clip.
-    hit = hits(order[first], True)          # one flag per (object, pixel)
-    rest = ~first & ~hit[group]
-    hit[group[rest][hits(order[rest], False)]] = True
-    key = key[first][hit]                   # ascending: object, then pixel
-    if not len(key):                        # pairs near in plan, none in the band
-        return
-    obj, pix = key // (nx * ny), key % (nx * ny)
-    by_pix = np.lexsort((obj, pix))
+    hit = np.zeros(n_cell, dtype=bool)      # one flag per (object, pixel)
+    hit[cell[first]] = hits(first, True)
+    rest = np.ones(n, dtype=bool)
+    rest[first] = False
+    rest = np.flatnonzero(rest & ~hit[cell])
+    hit[cell[rest[hits(rest, False)]]] = True
+    sel = first[hit[cell[first]]]           # ascending: object, then pixel
+    if not len(sel):                        # pairs near in plan, none in the band
+        return _EMPTY_HITS
+    obj = owners[row[sel]].astype(np.int64)
+    pix = ii[sel] * ny + jj[sel]
+    by_pix = np.argsort(pix, kind="stable")  # objects stay ascending within a pixel
     pix, obj = pix[by_pix], obj[by_pix]
     last = np.r_[pix[1:] != pix[:-1], True]  # the last object covering each pixel
-    covered.flat[pix[last]] = True
-    owner.flat[pix[last]] = obj[last]
+    return pix[last], obj[last]
+
+
+_EMPTY_HITS = (np.zeros(0, np.int64), np.zeros(0, np.int64))
 
 
 def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
@@ -685,13 +733,13 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
     reference :func:`_near_by_object` must equal; owners out of triangle order
     always take that path."""
     nx, ny = len(ground.xs), len(ground.ys)
-    covered = np.zeros((nx, ny), dtype=bool)
-    owner = np.full((nx, ny), -1, dtype=np.int32)
     if len(tris) == 0:
-        return Coverage(covered, owner)
+        return Coverage.of_pixels((nx, ny), *_EMPTY_HITS)
     x0, y0, s = float(ground.xs[0]), float(ground.ys[0]), ground.step
-    lo = tris.min(axis=1)
-    hi = tris.max(axis=1)
+    # ``tris.min(axis=1)`` and ``max``, corner by corner in the same order (the same
+    # floats), without the reduction's slow stride over three corners (step 176).
+    lo = np.minimum(np.minimum(tris[:, 0], tris[:, 1]), tris[:, 2])
+    hi = np.maximum(np.maximum(tris[:, 0], tris[:, 1]), tris[:, 2])
 
     def span(a, b, x00, n):
         i0 = np.clip(np.ceil((a - x00) / s).astype(np.int64), 0, n)
@@ -712,14 +760,22 @@ def coverage(ground: GroundRaster, tris: np.ndarray, owners: np.ndarray,
     counts = np.maximum(i1 - i0, 0) * np.maximum(j1 - j0, 0)
     spans = (i0, i1, j0, j1, counts, heights)
     if by_object and (len(owners) < 2 or bool((np.diff(owners) >= 0).all())):
+        # Rule 1 leaves Rule 2's pixels out, so the two pixel sets are apart and the
+        # rasters need only be filled when read (step 176).
         skip = np.zeros((nx, ny), dtype=bool)
         if inside is not None:
             skip[inside[0], inside[1]] = True
-        _near_by_object(ground, tris, owners, radius, low, high, lo, hi,
-                        spans, covered, owner, skip)
-    else:
-        _near_each(ground, tris, owners, radius, low, high, lo, hi,
-                   spans, covered, owner)
+        pix, obj = _near_by_object(ground, tris, owners, radius, low, high, lo, hi,
+                                   spans, skip)
+        if inside is not None:
+            fi, fj, o = inside
+            pix = np.concatenate([pix, fi * ny + fj])
+            obj = np.concatenate([obj, o.astype(np.int64)])
+        return Coverage.of_pixels((nx, ny), pix, obj)
+    covered = np.zeros((nx, ny), dtype=bool)
+    owner = np.full((nx, ny), -1, dtype=np.int32)
+    _near_each(ground, tris, owners, radius, low, high, lo, hi,
+               spans, covered, owner)
     if inside is not None:
         fi, fj, o = inside
         covered[fi, fj] = True

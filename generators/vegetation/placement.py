@@ -498,31 +498,21 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
         return ground.disc_on_eligible(x, y, r)
 
     spacing = _Spacing()
-    placed: List[TreeInstance] = []
+    # Each placed tree as columns (step 176): its z and its TreeInstance are made for all
+    # trees at once after the draws, which never read them.
+    p_species: List[str] = []
+    p_x: List[float] = []
+    p_y: List[float] = []
+    p_yaw: List[float] = []
+    p_scale: List[float] = []
+    p_r: List[float] = []
     counts = {k: 0 for k in weights}
     names = sorted(weights)
 
     def neediest() -> str:
         """The Species furthest below its share of what's placed so far."""
-        n = len(placed) + 1
+        n = len(p_x) + 1
         return max(names, key=lambda k: weights[k] / wsum * n - counts[k])
-
-    # The tree's z read as Python floats (step 122): float64 arithmetic either way, so
-    # Ground.surface_z's float; heights of another dtype keep surface_z.
-    h = ground.heights
-    item = h.item if h.dtype == np.float64 else None
-
-    def surface_z(x: float, y: float) -> float:
-        if item is None:
-            return ground.surface_z(x, y)
-        gx = (x - ox) / res - 0.5               # Ground.quad_of and surface_z
-        gy = (y - oy) / res - 0.5
-        i, j = math.floor(gx), math.floor(gy)
-        fx, fy = gx - i, gy - j
-        ha, hb, hc, hd = item(i, j), item(i + 1, j), item(i + 1, j + 1), item(i, j + 1)
-        if fx >= fy:
-            return float(ha + fx * (hb - ha) + fy * (hc - hb))
-        return float(ha + fy * (hd - ha) + fx * (hc - hd))
 
     sizing = {k: (sp.trunk_radius, sp.scale[0], sp.scale[1]) for k, sp in kit.species.items()}
 
@@ -535,9 +525,12 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
         if not spacing.fits(x, y, r):
             return False
         spacing.add(x, y, r)
-        placed.append(TreeInstance(
-            species=species_name, x=float(x), y=float(y), z=surface_z(x, y),
-            yaw=-math.pi + (math.pi - -math.pi) * rand(), scale=scale, radius=r))
+        p_species.append(species_name)
+        p_x.append(float(x))
+        p_y.append(float(y))
+        p_yaw.append(-math.pi + (math.pi - -math.pi) * rand())
+        p_scale.append(scale)
+        p_r.append(r)
         counts[species_name] += 1
         return True
 
@@ -550,7 +543,7 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
                 if try_place(name, x, y):
                     break
 
-    lone_target = target - len(placed)
+    lone_target = target - len(p_x)
     for _ in range(max(lone_target, 0)):
         name = neediest()
         for _ in range(ATTEMPTS_PER_TREE):
@@ -558,9 +551,32 @@ def _place(ground: Ground, area: float, target: int, kit: VegetationKit, level: 
             if try_place(name, x, y):
                 break
 
+    placed = list(map(TreeInstance, p_species, p_x, p_y, _surface_zs(ground, p_x, p_y),
+                      p_yaw, p_scale, p_r))
     return Placement(instances=placed, target=target, eligible_area=area,
                      grove_count=len(centres),
                      capped=len(placed) < CAP_SHARE * target, counts=counts)
+
+
+def _surface_zs(ground: Ground, xs: List[float], ys: List[float]) -> List[float]:
+    """:meth:`Ground.surface_z` at every point, as Python floats. Float64 heights are
+    read for all points at once (step 176): the same float64 operations in the same
+    order, so the same floats; heights of another dtype keep ``surface_z``."""
+    h = ground.heights
+    if h.dtype != np.float64:
+        return [ground.surface_z(x, y) for x, y in zip(xs, ys)]
+    if not xs:
+        return []
+    ox, oy, res = ground.origin[0], ground.origin[1], ground.res
+    gx = (np.asarray(xs, dtype=np.float64) - ox) / res - 0.5    # Ground.quad_of
+    gy = (np.asarray(ys, dtype=np.float64) - oy) / res - 0.5
+    fi, fj = np.floor(gx), np.floor(gy)
+    fx, fy = gx - fi, gy - fj
+    i, j = fi.astype(np.int64), fj.astype(np.int64)
+    ha, hb, hc, hd = h[i, j], h[i + 1, j], h[i + 1, j + 1], h[i, j + 1]
+    z = np.where(fx >= fy, ha + fx * (hb - ha) + fy * (hc - hb),
+                 ha + fy * (hd - ha) + fx * (hc - hd))
+    return z.tolist()
 
 
 def grove_ratio(instances: List[TreeInstance], eligible_area: float) -> Optional[float]:
