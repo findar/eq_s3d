@@ -101,6 +101,25 @@ def test_spiral_round_an_open_core_is_open():
     assert st[0]["well"].get("class") == "open", st[0]["well"]
 
 
+@pytest.mark.parametrize("roof, share", [(None, 0.0), ("solid", 1.0), ("passable", 0.0),
+                                         ("half", 0.5)],
+                         ids=["open-sky", "solid", "passable", "half"])
+def test_roof_over_the_treads(roof, share):
+    # Step 194: an EQTZ stair is indoor by a solid roof over its treads. A slab 60 u
+    # up covers the switchback (x 0-36, y 0-20); a passable one (leaves) is no roof,
+    # and one over x < 18 roofs about half the tread area.
+    z = _switchback("wall")                               # walls are no roof
+    if roof is not None:
+        v, f = [tuple(p) for p in z.verts], [tuple(t) for t in z.faces]
+        _quad(v, f, _rect(-4, -4, 18 if roof == "half" else 40, 24), 60.0)
+        verts, faces = ss._weld(np.array(v, float), np.array(f))
+        z = ss.Zone("t", verts, faces, np.r_[z.passable, [roof == "passable"] * 2],
+                    np.full(len(faces), "", object), False)
+    st = sws.survey_zone(z, roof=True)
+    assert [s["shape"] for s in st] == ["switchback"]
+    assert st[0]["roof"] == pytest.approx(share, abs=0.1)
+
+
 def test_style_block_shares():
     rows = [{"zone": "a", "format": "eqg", "stairs": sws.survey_zone(_switchback(None))},
             {"zone": "b", "format": "eqg", "stairs": sws.survey_zone(_switchback("wall"))}]

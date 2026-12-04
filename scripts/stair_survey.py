@@ -108,8 +108,11 @@ EXTRA = ("cazicthule", "hole", "mistmoore", "velketor", "unrest", "dulak", "kedg
          "frozenshadow", "highkeep", "ssratemple", "akheva", "griegsend", "veeshan",
          "necropolis", "vexthal", "mmca", "warrens")
 ZONES = tuple(dict.fromkeys(KINDS["built"] + KINDS["cave"] + EXTRA))
-#: GoD-on dungeons shipped as .eqg (``--eqg``); an ``EQTZ`` zone (cryptofshade) loads too.
-EQG_ZONES = ("anguish", "dranikcatacombsa", "draniksewersa", "frostcrypt", "dragoncrypt")
+#: GoD-on dungeons shipped as .eqg (``--eqg``), then the ``EQTZ`` zones whose stairs are
+#: indoor: at least ``stair_well_survey.ROOFED`` of them (of any shape) under a solid
+#: roof (step 194; cryptofshade's 7 are terrain bumps under open sky, so it isn't one).
+EQG_ZONES = ("anguish", "dranikcatacombsa", "draniksewersa", "frostcrypt", "dragoncrypt",
+             "arcstone", "arthicrex", "elddar", "pellucid", "thalassius", "valdeholm")
 
 PLAYER_W = 2 * PLAYER_HALF_WIDTH      # 3 u
 TREAD_DEG = 5.0       # a tread face is within this of level

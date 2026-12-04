@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Per-stair roof
+- [x] 1. Per-stair roof
   - Card: [cards/01-roof.md](cards/01-roof.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/stair_well_survey.py, scripts/stair_survey.py (zone choice only), the stair profile they write under styles/, their tests
