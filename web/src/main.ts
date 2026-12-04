@@ -200,6 +200,36 @@ function warningToWords(w: string): string {
       ? `Geometry backend fell back — ${detail}.`
       : "Geometry backend fell back to the box builder.";
   }
+  // An edit a rebuild couldn't replay on its new rooms (rebuild.replay): "edit_not_replayed:
+  // <op>: <why>", or "edit_not_replayed:<why>" for a reason that names no op. A joined hill
+  // loop cut on another pair names both pairs (S-192-Req-1, S-198-Req-1).
+  const replay = w.match(/^edit_not_replayed:\s*(?:([a-z]+(?:_[a-z]+)+):\s*)?([\s\S]*)$/);
+  if (replay) {
+    const [, op, why] = replay;
+    const end = (s: string) => {
+      const t = s.trim().replace(/[\s;,:]+$/, "");
+      return /[.!?]$/.test(t) ? t : `${t}.`;
+    };
+    const moved = why.match(
+      /^the loop joining (\S+) and (\S+) is cut between (\S+) and (\S+) instead(?::\s*([\s\S]*))?$/);
+    if (op === "set_topology" && moved) {
+      const [, a, b, c, d, because] = moved;
+      return end(`Your joined loop between ${a} and ${b} couldn't be cut again in this ` +
+        `rebuild, so it joins ${c} and ${d} instead` + (because ? `: ${because}` : ""));
+    }
+    const edits: Record<string, string> = {
+      set_purpose: "Your room purpose change", add_lock: "Your lock",
+      remove_lock: "Your lock removal", add_region: "Your added region",
+      remove_region: "Your region removal", add_room: "Your added room",
+      remove_room: "Your room removal", widen_room: "Your room widening",
+      narrow_room: "Your room narrowing", taller_room: "Your taller ceiling",
+      lower_room: "Your lower ceiling", set_topology: "Your joined loop",
+      set_verticality: "Your verticality change", set_decor_level: "Your decor level change",
+    };
+    const what = !op ? "An earlier edit"
+      : edits[op] ?? `Your ${op.replace(/_/g, " ")} edit`;
+    return end(`${what} wasn't kept in this rebuild` + (why.trim() ? `: ${why.trim()}` : ""));
+  }
   // A degraded build's quality reason (the banner says it too; quality.ts).
   if (QUALITY_REASONS.has(w)) return `Outside quality targets: ${reasonWords(w)}.`;
   const district = districtWords(w);

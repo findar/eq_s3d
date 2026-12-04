@@ -664,6 +664,9 @@ def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
             or lay.divider > 1e-9):
         return 0.0
     mb = MeshBuilder()
+    # Only the lanes' record is read: the well's own walls (``_well_walls``,
+    # most of a build's cost) are left unbuilt.
+    mb._well_measure = True
     mb._add_planned_stair(replace(lay, well="open"), hw, height, 0, 0, 0)
     last = getattr(mb, "_well_last", None)
     if last is None:
@@ -3141,6 +3144,8 @@ class MeshBuilder:
             rec, self._well_rec = getattr(self, "_well_rec", None), None
         if bare:
             self._well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
+            if getattr(self, "_well_measure", False):
+                return
             rail = RAIL_H * corridor_body_h(height) if lay.well == "railed" else 0.0
             self._well_walls(rec, a2, along_x, rail, wall_mat)
 

@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 195's archive has the profile.
 
 ## Result
+✔ a2e9659f · no change: every lay-out's answer is only known by laying it out (traced: 0 repeats over 40 outdoor, 8 giant, 4 dragon builds); the remaining cut needs generators/layout.py and changes zones (Follow-up 1)
