@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Reach in stair_survey
+- [x] 1. Reach in stair_survey
   - Card: [cards/01-reach.md](cards/01-reach.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stair_survey.py (its EQTZ stair choice only), its test
