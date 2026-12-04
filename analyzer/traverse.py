@@ -912,6 +912,13 @@ def _probe_blocked(TI, TJ, eps, step, W, grid) -> np.ndarray:
         return out
     pk = np.repeat(walk, n)
     pt = ids[np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n - lo, n)]
+    # A wall whose heights miss the walk's (by more than the crossing test's own tolerance)
+    # can't be crossed (step 157: most pairs from the grid are walls of another storey).
+    zlo, zhi = _wall_heights(grid, W)
+    wz_lo = np.minimum(S[:, 2], E[:, 2]) - _APART_MARGIN
+    wz_hi = np.maximum(S[:, 2], E[:, 2]) + _APART_MARGIN
+    near = (zlo[pt] <= wz_hi[pk]) & (zhi[pt] >= wz_lo[pk])
+    pk, pt = pk[near], pt[near]
     code = _sorted_unique(pk * len(W) + pt)
     pk, pt = code // len(W), code % len(W)
     crossed = _seg_tri(S[pk], E[pk], W[pt], edge_tol=1e-9)
@@ -928,6 +935,17 @@ class _WallGrid(dict):
     as sorted arrays for :func:`_grid_lookup` (built on first use)."""
 
     csr = None
+    heights = None
+
+
+def _wall_heights(grid, W: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Each wall's lowest and highest Z (W,), kept on a :class:`_WallGrid` (step 157)."""
+    got = getattr(grid, "heights", None)
+    if got is None or len(got[0]) != len(W):
+        got = (_min3(W[:, :, 2]), _max3(W[:, :, 2]))
+        if isinstance(grid, _WallGrid):
+            grid.heights = got
+    return got
 
 
 def _grid_lookup(grid, cells: np.ndarray):
@@ -968,14 +986,74 @@ def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float,
     mesh's ``walls`` (:func:`_seam_walls`), no wall standing between them (step 83)."""
     if not len(TI):
         return np.zeros(0, bool)
+    # Rows surely apart are rejected before the contact test (step 157): only the rest are
+    # tested, each row alone, so their answers are the ones the whole batch gave.
+    joins = np.zeros(len(TI), bool)
+    rest = np.nonzero(~_seam_apart(TI, TJ, eps, step))[0]
+    if not len(rest):
+        return joins
+    TI, TJ = TI[rest], TJ[rest]
     dist, pt = _tri_tri_xy_contact_batch(TI, TJ)
     zi = _plane_z_at_batch(TI, pt[:, 0], pt[:, 1])
     zj = _plane_z_at_batch(TJ, pt[:, 0], pt[:, 1])
-    joins = (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
+    joins[rest] = (dist <= eps + CONTACT_TOL) & (np.abs(zi - zj) <= step + CONTACT_TOL)
     if walls is not None and joins.any():
-        k = np.nonzero(joins)[0]
-        joins[k[_through_wall(TI[k], TJ[k], eps, step, walls)]] = False
+        k = np.nonzero(joins[rest])[0]
+        joins[rest[k[_through_wall(TI[k], TJ[k], eps, step, walls)]]] = False
     return joins
+
+
+#: How far past a limit :func:`_seam_apart` keeps a row it bounds (u): the contact test's
+#: own tolerances (a corner 1e-9 of a barycentre outside counts as inside) and rounding.
+_APART_MARGIN = 1e-3
+#: A face's XY determinant (twice its plan area) under this is too thin for
+#: :func:`_seam_apart`'s height bound: its plane, read by barycentres, rounds too far.
+_APART_MIN_DET = 1e-2
+
+
+def _seam_apart(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float) -> np.ndarray:
+    """(N,) bool: rows of ``TI``, ``TJ`` (N, 3, 3) :func:`_seam_joins` surely rejects, by two
+    bounds cheaper than the contact test (step 157). Apart in height: the contact point lies
+    in the box of the six corners, and over that box the two faces' planes stay more than
+    ``step`` apart (only for faces with a plan, ``_APART_MIN_DET``). Apart in XY (the rows
+    left): an edge of either face whose line has the two faces on its two sides more than
+    ``eps`` apart, a lower bound on their XY distance. Each bound keeps ``_APART_MARGIN``."""
+    A, B = TI[:, :, :2], TJ[:, :, :2]
+    # Each face's plane z = z0 + gx * x + gy * y, over the six corners' box.
+    lo = np.minimum(_min3(A), _min3(B))
+    hi = np.maximum(_max3(A), _max3(B))
+    zr = []
+    planar = np.ones(len(TI), bool)
+    for T in (TI, TJ):
+        u, v = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+        nz = u[:, 0] * v[:, 1] - u[:, 1] * v[:, 0]
+        planar &= np.abs(nz) >= _APART_MIN_DET
+        nzs = np.where(planar, nz, 1.0)
+        gx = -(u[:, 1] * v[:, 2] - u[:, 2] * v[:, 1]) / nzs
+        gy = -(u[:, 2] * v[:, 0] - u[:, 0] * v[:, 2]) / nzs
+        z0 = T[:, 0, 2] - gx * T[:, 0, 0] - gy * T[:, 0, 1]
+        up_x, up_y = gx >= 0.0, gy >= 0.0
+        zmax = (z0 + gx * np.where(up_x, hi[:, 0], lo[:, 0])
+                + gy * np.where(up_y, hi[:, 1], lo[:, 1]))
+        zmin = (z0 + gx * np.where(up_x, lo[:, 0], hi[:, 0])
+                + gy * np.where(up_y, lo[:, 1], hi[:, 1]))
+        zr.append((zmin, zmax))
+    (li, hi_i), (lj, hi_j) = zr
+    apart = planar & (np.maximum(lj - hi_i, li - hi_j) > step + CONTACT_TOL + _APART_MARGIN)
+    rest = np.nonzero(~apart)[0]
+    A, B = A[rest], B[rest]
+    gap = np.full(len(rest), -np.inf)
+    for P in (A, B):
+        for k in range(3):
+            e = P[:, (k + 1) % 3] - P[:, k]
+            nx, ny = -e[:, 1], e[:, 0]
+            ln = np.hypot(nx, ny)
+            pa = A[:, :, 0] * nx[:, None] + A[:, :, 1] * ny[:, None]
+            pb = B[:, :, 0] * nx[:, None] + B[:, :, 1] * ny[:, None]
+            g = np.maximum(_min3(pb) - _max3(pa), _min3(pa) - _max3(pb))
+            gap = np.where(ln > 0.0, np.maximum(gap, g / np.where(ln > 0.0, ln, 1.0)), gap)
+    apart[rest] = gap > eps + CONTACT_TOL + _APART_MARGIN
+    return apart
 
 
 def _sorted_unique(a: np.ndarray) -> np.ndarray:
@@ -1147,6 +1225,10 @@ def _feature_solids(spec: Optional[ZoneSpec], agent: AgentModel):
     return np.asarray(tris, np.float64).reshape(-1, 3, 2), np.asarray(band, np.float64).reshape(-1, 2)
 
 
+#: The height of :func:`_low_headroom`'s grid cells (u).
+_HEAD_ZCELL = 8.0
+
+
 def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: np.ndarray,
                   agent: AgentModel, solids=None) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
     """The standable faces of ``T`` (F, 3, 3) a low ceiling covers, and their clear pieces
@@ -1176,20 +1258,29 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     m = len(cxy)
     if not len(std) or not m:
         return none
-    # Floor and cover pairs whose XY boxes share a grid cell, then whose boxes overlap and
-    # whose heights can put the cover's band over the floor.
-    cell = 16.0
+    # Floor and cover pairs whose boxes share a grid cell, then whose XY boxes overlap and
+    # whose heights can put the cover's band over the floor. The grid has heights too (step
+    # 157): a floor stands in the cells from its foot to a player's height over its top, a
+    # ceiling in those of its own heights, a solid in those of its band, so every pair the
+    # height test can pass shares a cell, and a storey's floor meets few of another's covers.
+    cell, zcell = 16.0, _HEAD_ZCELL
+    f_zlo, f_zhi = _min3(T[:, :, 2]), _max3(T[:, :, 2])
+    zband = (np.column_stack([f_zlo[std], f_zhi[std] + agent.player_height]),
+             np.concatenate([np.column_stack([f_zlo[over], f_zhi[over]]), band]))
     keys = []
-    for box in (T[std, :, :2], cxy):
-        lo = np.floor(_min3(box) / cell).astype(np.int64)
-        hi = np.floor(_max3(box) / cell).astype(np.int64)
+    for box, zb in zip((T[std, :, :2], cxy), zband):
+        lo = np.floor(np.column_stack([_min3(box), zb[:, 0]]) / [cell, cell, zcell]).astype(np.int64)
+        hi = np.floor(np.column_stack([_max3(box), zb[:, 1]]) / [cell, cell, zcell]).astype(np.int64)
         ny = hi[:, 1] - lo[:, 1] + 1
-        cnt = (hi[:, 0] - lo[:, 0] + 1) * ny
+        nz = hi[:, 2] - lo[:, 2] + 1
+        cnt = (hi[:, 0] - lo[:, 0] + 1) * ny * nz
         ent = np.repeat(np.arange(len(box)), cnt)
         k = np.arange(len(ent)) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        gz = lo[ent, 2] + k % nz[ent]
+        k = k // nz[ent]
         gx = lo[ent, 0] + k // ny[ent]
         gy = lo[ent, 1] + k % ny[ent]
-        keys.append((gx * np.int64(1 << 31) + gy, ent))
+        keys.append((((gx + (1 << 20)) << 42) + ((gy + (1 << 20)) << 21) + (gz + (1 << 20)), ent))
     (fk, fe), (ck, ce) = keys
     order = np.argsort(ck, kind="stable")
     ck, ce = ck[order], ce[order]
@@ -1201,7 +1292,6 @@ def _low_headroom(T: np.ndarray, nz: np.ndarray, standable: np.ndarray, solid: n
     pf, pc = std[pair // m], pair % m
     # Each face's and cover's box and height range once, then gathered per pair (step 132).
     f_lo, f_hi = _min3(T[:, :, :2]), _max3(T[:, :, :2])
-    f_zlo, f_zhi = _min3(T[:, :, 2]), _max3(T[:, :, 2])
     c_lo, c_hi = _min3(cxy), _max3(cxy)
     ok = ((f_lo[pf] < c_hi[pc]) & (c_lo[pc] < f_hi[pf])).all(axis=1)
     fz_lo, fz_hi = f_zlo[pf], f_zhi[pf]
@@ -1510,14 +1600,15 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
         np.minimum.at(rmin, inv, fxy_min[std_idx])
         np.maximum.at(rmax, inv, fxy_max[std_idx])
         touches = np.zeros(len(roots), bool)
-        for ri in range(len(roots)):
-            # bbox(r) within eps of bbox(other) on both axes, for any other.
-            near = (
-                (rmin[:, 0] - eps <= rmax[ri, 0]) & (rmax[:, 0] + eps >= rmin[ri, 0]) &
-                (rmin[:, 1] - eps <= rmax[ri, 1]) & (rmax[:, 1] + eps >= rmin[ri, 1])
-            )
-            near[ri] = False
-            touches[ri] = bool(near.any())
+        lo_e, hi_e = rmin - eps, rmax + eps
+        for r0 in range(0, len(roots), 256):
+            # bbox(r) within eps of bbox(other) on both axes, for any other: a block of
+            # components against all at once (step 157).
+            blk = slice(r0, min(r0 + 256, len(roots)))
+            near = ((lo_e[None, :, 0] <= rmax[blk, None, 0]) & (hi_e[None, :, 0] >= rmin[blk, None, 0])
+                    & (lo_e[None, :, 1] <= rmax[blk, None, 1]) & (hi_e[None, :, 1] >= rmin[blk, None, 1]))
+            near[np.arange(near.shape[0]), np.arange(blk.start, blk.stop)] = False
+            touches[blk] = near.any(axis=1)
         # Only faces in a component that touches another component feed the grid.
         seam_pos = np.nonzero(touches[inv])[0].astype(np.int64)
     seam_faces = std_idx[seam_pos] if len(seam_pos) else np.zeros(0, np.int64)
@@ -1567,12 +1658,11 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
         dst = src + 1 + (np.arange(int(later.sum()), dtype=np.int64)
                          - np.repeat(np.cumsum(later) - later, later))
         fi_a, fj_a = face_s[src], face_s[dst]
-        ok = root_s[src] != root_s[dst]
-        vk = fi_a * n_faces + fj_a
-        at = np.minimum(np.searchsorted(vkeys, vk), max(len(vkeys) - 1, 0))
+        sel = np.nonzero(root_s[src] != root_s[dst])[0]
         if len(vkeys):
-            ok &= vkeys[at] != vk
-        sel = np.nonzero(ok)[0]
+            vk = fi_a[sel] * n_faces + fj_a[sel]
+            at = np.minimum(np.searchsorted(vkeys, vk), len(vkeys) - 1)
+            sel = sel[vkeys[at] != vk]
         pk = np.minimum(fi_a[sel], fj_a[sel]) * n_faces + np.maximum(fi_a[sel], fj_a[sel])
         sel = sel[np.sort(_first_index(pk))]
         fi_a, fj_a = fi_a[sel], fj_a[sel]

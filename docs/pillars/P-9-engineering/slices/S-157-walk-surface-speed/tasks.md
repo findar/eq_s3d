@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Walk surface
+- [x] 1. Walk surface
   - Card: [cards/01-surface.md](cards/01-surface.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`build_walk_surface` and what only it calls), its tests
