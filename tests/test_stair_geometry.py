@@ -1102,6 +1102,41 @@ def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
     assert blocked and over
 
 
+@pytest.mark.parametrize("args,kw", WELL_SPECS + [
+    pytest.param((110.0, 150.0, *GIANT), {}, id="giant-switchback"),
+    pytest.param((380.0, 200.0, *GIANT), {}, id="giant-tower"),
+])
+def test_an_open_well_falls_no_further_than_a_safe_fall(args, kw, monkeypatch):
+    """Step 193 (S-193-Req-1): an open well is kept only where its deepest fall
+    (``well_drop``) is within ``SAFE_FALL``, the deepest fall the client charges
+    nothing for whatever the load; else it is walled or railed
+    (``closed_well_pick``). The gate's falls across the open plane are never
+    deeper than ``well_drop``: a human's open well stays open, a giant's (up to
+    48 u) is closed and its built mesh lets no one fall between the lanes."""
+    import generators.geometry as geo
+    from generators.geometry import SAFE_FALL, closed_well_pick, corridor_route, well_drop
+    monkeypatch.setattr(geo, "well_pick", lambda waypoints: "open")
+    spec = stair_spec(*args, **kw)
+    cor = spec.corridors[0]
+    rooms = {r.id: r for r in spec.rooms}
+    with monkeypatch.context() as m:                 # the same stair left open
+        m.setattr(geo, "SAFE_FALL", float("inf"))
+        open_lay = stair_layout(cor, rooms)
+        assert open_lay.well == "open"
+        drop = well_drop(open_lay, cor.width / 2, cor.height)
+        falls = [f for _, _, f in _cross_lane_drops(spec, open_lay)]
+        assert falls and max(falls) <= drop + 1e-6
+    giant = cor.height > 2 * HUMAN[1]
+    assert (drop > SAFE_FALL) == giant == (max(falls) > SAFE_FALL)
+    lay = stair_layout(cor, rooms)
+    closed = closed_well_pick(corridor_route(cor, rooms).waypoints)
+    assert lay.well == (closed if giant else "open")
+    assert_gate_passes(spec)
+    falls = [f for _, _, f in _cross_lane_drops(spec, lay)]
+    assert max(falls, default=0.0) <= SAFE_FALL
+    assert bool(falls) == (not giant)
+
+
 def _uv(lay, u, v):
     return (u, v) if lay.along_x else (v, u)
 

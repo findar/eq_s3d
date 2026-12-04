@@ -190,13 +190,27 @@ def well_pick(waypoints) -> str:
     gate read the same stair, and it changes with the seed), on a hash of its
     own: a CRC of the same key is linear in it, so a CRC draw would follow the
     spiral draw (every route the spiral draw took drew walled)."""
-    import hashlib
-    x0, y0 = waypoints[0]
-    key = ";".join(f"{x - x0:.1f},{y - y0:.1f}" for x, y in waypoints)
-    u = int.from_bytes(hashlib.blake2b(key.encode(), digest_size=8).digest(), "big") / 2.0 ** 64
+    u = _route_draw(waypoints)
     if u < WELL_SHARE["walled"]:
         return "walled"
     return "railed" if u < WELL_SHARE["walled"] + WELL_SHARE["railed"] else "open"
+
+
+def closed_well_pick(waypoints) -> str:
+    """The well a stair draws where its open well's fall would hurt (step 193,
+    ``SAFE_FALL``): ``"walled"`` or ``"railed"`` at stock's share between the
+    two (66 to 9), on its own key, so railed stays near stock's share."""
+    u = _route_draw(waypoints, salt="closed")
+    walled = WELL_SHARE["walled"] / (WELL_SHARE["walled"] + WELL_SHARE["railed"])
+    return "walled" if u < walled else "railed"
+
+
+def _route_draw(waypoints, salt: str = "") -> float:
+    """A draw in [0, 1) fixed by a route's waypoints (relative to its start)."""
+    import hashlib
+    x0, y0 = waypoints[0]
+    key = salt + ";".join(f"{x - x0:.1f},{y - y0:.1f}" for x, y in waypoints)
+    return int.from_bytes(hashlib.blake2b(key.encode(), digest_size=8).digest(), "big") / 2.0 ** 64
 
 
 def stair_walls(hw: float, length: float, height: Optional[float],
@@ -593,6 +607,104 @@ def _span_less(spans, holes, eps: float = 1e-6):
     return out
 
 
+def _well_spans(rec, um, eps: float = 1e-6):
+    """A railed or open well's lane spaces at each depth (step 178): for each
+    stretch ``p..q`` of the plane ``u = um`` between a Switchback's or tower's
+    lanes, ``(p, q, spans)``, ``spans[-1]`` (the low-u lane) and ``spans[1]``
+    (the high-u lane) each a list of ((floor, floor), (ceiling at p, at q)),
+    from the lanes' pieces (``rec``, as ``_stair_piece`` records them). A piece
+    across both lanes (a turning landing) counts on both."""
+    sides = {-1: [], 1: []}
+    for ua, ub, va, vb, fz, cz in rec:
+        if ua < um - eps and ub > um + eps:
+            both = (va, vb, fz, cz)
+            sides[-1].append(both)
+            sides[1].append(both)
+        elif abs(ub - um) <= eps:
+            sides[-1].append((va, vb, fz, cz))
+        elif abs(ua - um) <= eps:
+            sides[1].append((va, vb, fz, cz))
+    cuts = sorted({round(v, 9) for s in sides.values() for p in s for v in p[:2]})
+    for p, q in zip(cuts, cuts[1:]):
+        if q - p < 1e-6:
+            continue
+        yield p, q, {k: [((fz, fz), (cz(um, p), cz(um, q)))
+                         for va, vb, fz, cz in ps if va <= p + eps and vb >= q - eps]
+                     for k, ps in sides.items()}
+
+
+# Safe wells (step 193, S-193-Req-1, P-2-70). EQEmu's server takes a fall's
+# damage from the client as it reports it (``Client::Handle_OP_EnvDamage``,
+# zone/client_packet.cpp: the server only scales it, ``Character:
+# EnvironmentDamageMulipliter``, and takes off Safe Fall's spell bonus), so
+# the height is the client's. Its landing rule, read from the Titanium and
+# Mac-era programs (eq-p99-tools/eq-client ``crates/eq-client-assets/src/
+# falls.rs``, TITANIUM and EQMAC): a landing costs nothing at a fall speed of
+# 2.5 u a step (50 ms) or less, whatever the load; past it T = carried
+# weight / 100 + speed - 4 and the damage is trunc(10 T²) (a Live drop of
+# 30.2 u cost 2 HP unladen). Gravity 0.4 u a step², the air slowing each
+# frame by 0.99: at 60 frames a second a body reaches 2.5 u a step after a
+# 9.5 u fall (10-11 u at 20-40 frames, more when faster), the first hurt
+# unladen near 30 u. The rule has no size term, so the bar is the same for
+# every race: a corridor's race scales its well's drop, not the bar. An open
+# well (lanes abutting, step 178) whose deepest drop is over it is walled or
+# railed instead (``closed_well_pick``). RoF2's own program is not read: its
+# rule is taken as Titanium's.
+#: The deepest fall that costs nothing, whatever the player carries (u).
+SAFE_FALL = 9.5
+
+
+def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
+    """The deepest fall a Switchback's or tower's well would let the player take
+    were it open: off one lane's floor onto the other's, wherever the two lanes'
+    spaces meet over a gap a player can step through (the walk agent's 6 u tall
+    and ``analyzer.traverse.BODY_RADIUS`` round). 0 where its lanes don't abut
+    (a dividing wall, a spiral, a straight stair)."""
+    if (not height or lay.spiral or lay.cramped or not lay.plan.switchback
+            or lay.divider > 1e-9):
+        return 0.0
+    mb = MeshBuilder()
+    mb._add_planned_stair(replace(lay, well="open"), hw, height, 0, 0, 0)
+    last = getattr(mb, "_well_last", None)
+    if last is None:
+        return 0.0
+    from analyzer.traverse import BODY_RADIUS
+    rec, um = last
+    head = DEFAULT_RACE_HEIGHT
+    gaps: Dict[Tuple[float, float], List[List[float]]] = {}
+    for p, q, spans in _well_spans(rec, um):
+        for a in spans[-1]:
+            for b in spans[1]:
+                fa, fb = a[0][0], b[0][0]
+                if abs(fa - fb) < 1e-6:
+                    continue
+                top = max(fa, fb)
+                # The room over the higher floor, linear over p..q: where it is
+                # a player's height or more.
+                r0 = min(a[1][0], b[1][0]) - top - head
+                r1 = min(a[1][1], b[1][1]) - top - head
+                if r0 < -1e-6 and r1 < -1e-6:
+                    continue
+                if r0 >= -1e-6 and r1 >= -1e-6:
+                    w0, w1 = p, q
+                else:
+                    s = r0 / (r0 - r1)
+                    w0, w1 = (p, p + (q - p) * s) if r0 > r1 else (p + (q - p) * s, q)
+                key = (round(fa, 6), round(fb, 6))
+                runs = gaps.setdefault(key, [])
+                if runs and w0 <= runs[-1][1] + 1e-6:
+                    runs[-1][1] = max(runs[-1][1], w1)
+                else:
+                    runs.append([w0, w1])
+    # A gap counts where it is a body's radius (``BODY_RADIUS``) long or more: a
+    # sliver under a flight's sloped lid (half a tread) lets no player through.
+    deepest = 0.0
+    for (fa, fb), runs in gaps.items():
+        if any(w1 - w0 >= BODY_RADIUS - 1e-6 for w0, w1 in runs):
+            deepest = max(deepest, abs(fa - fb))
+    return deepest
+
+
 def _overlap_area(a, b) -> float:
     w = min(a[2], b[2]) - max(a[0], b[0])
     h = min(a[3], b[3]) - max(a[1], b[1])
@@ -752,7 +864,14 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                       near=near, stagger=stagger, divider=wall, narrow=narrow,
                       well=well, **base)
     path, profile = _fold_walk(lay, hw)
-    return replace(lay, path=path, profile=profile)
+    lay = replace(lay, path=path, profile=profile)
+    if well == "open" and well_drop(lay, hw, height) > SAFE_FALL + 1e-9:
+        # Step 193: an open well whose fall would hurt is closed, walled or
+        # railed at stock's share between the two (``closed_well_pick``).
+        return _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid,
+                             height=height, spirals=spirals, divider=divider,
+                             well=closed_well_pick(waypoints))
+    return lay
 
 
 def flight_levels(plan: StairPlan, z0: float, z1: float) -> List[float]:
@@ -3021,6 +3140,7 @@ class MeshBuilder:
         finally:
             rec, self._well_rec = getattr(self, "_well_rec", None), None
         if bare:
+            self._well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
             rail = RAIL_H * corridor_body_h(height) if lay.well == "railed" else 0.0
             self._well_walls(rec, a2, along_x, rail, wall_mat)
 
@@ -3109,27 +3229,7 @@ class MeshBuilder:
         lane's span faces a wall: the other lane's slab, its floor's edge or a
         rail (zero thick, a face to each lane). A piece across both lanes (a
         turning landing) is open on the plane, so it counts on both."""
-        eps = 1e-6
-        sides = {-1: [], 1: []}                 # the low-u lane, the high-u lane
-        for ua, ub, va, vb, fz, cz in rec:
-            if ua < um - eps and ub > um + eps:
-                both = (va, vb, fz, cz)
-                sides[-1].append(both)
-                sides[1].append(both)
-            elif abs(ub - um) <= eps:
-                sides[-1].append((va, vb, fz, cz))
-            elif abs(ua - um) <= eps:
-                sides[1].append((va, vb, fz, cz))
-        cuts = sorted({round(v, 9) for s in sides.values() for p in s
-                       for v in p[:2]})
-        for p, q in zip(cuts, cuts[1:]):
-            if q - p < 1e-6:
-                continue
-            spans = {}
-            for k, ps in sides.items():
-                spans[k] = [((fz, fz), (cz(um, p), cz(um, q)))
-                            for va, vb, fz, cz in ps
-                            if va <= p + eps and vb >= q - eps]
+        for p, q, spans in _well_spans(rec, um):
             meet = [((max(a[0][0], b[0][0]) + rail,) * 2,
                      (min(a[1][0], b[1][0]), min(a[1][1], b[1][1])))
                     for a in spans[-1] for b in spans[1]]
