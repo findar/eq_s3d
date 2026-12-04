@@ -2800,7 +2800,13 @@ class LayoutGenerator:
                 return (now is not None and now[key] > kept[key]
                         and self._links_hold(kept, now))
 
-            for tier in (0, 1, 2):
+            # A stair is bounded as built (step 203): the span above is the plan's, and a
+            # stair's route folds round its rooms to its flights (a goblin stair 58-70 H on
+            # a 12 H bound). Every tier is tried first with only the stairs whose route fits
+            # the bound (:meth:`_stair_over`); a longer stair only where none of those gives
+            # the pair its link, so no pair loses a breach to the bound.
+            over: Dict[Tuple[int, int], bool] = {}
+            for late, tier in [(late, tier) for late in (False, True) for tier in (0, 1, 2)]:
                 for span, h, t in cands:
                     if want <= 0:
                         break
@@ -2815,6 +2821,10 @@ class LayoutGenerator:
                     if abs(rooms[h].floor_z - rooms[t].floor_z) > self._edge_cap(rooms, h, t) + 1e-6:
                         continue
                     if blocked(h, t):
+                        continue
+                    if (h, t) not in over:
+                        over[(h, t)] = self._stair_over(rooms, h, t, bound)
+                    if over[(h, t)] != late:
                         continue
                     lay = [(h, t)]
                     if not judged:
@@ -3179,9 +3189,10 @@ class LayoutGenerator:
         :meth:`_hall_cap`) as built, its route's length door to door (step 187): the span
         a breach is bounded on is the plan's, and a stair folds its flight's run into the
         route (a goblin stair counted across two Levels ran 632 u on a 72 u bound, 105 H).
-        False for a link on one Level, whose route is its span. Only the seat's count of
-        stairs (its wide pass on the floors) is bounded by it; the breach pass lays the
-        stairs it always has."""
+        False for a link on one Level, whose route is its span. The seat's count of stairs
+        (its wide pass on the floors) is bounded by it; the breach pass lays such a stair
+        only where no stair within it, nor a link on one Level, gives the pair its link
+        (step 203)."""
         if not self._is_stair(i, j):
             return False
         cap = self._hall_cap(rooms[i], rooms[j])
