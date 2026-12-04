@@ -213,6 +213,17 @@ def _turn_rect(rect, k: int, mirror: bool) -> Tuple[float, float, float, float]:
     return min(ax, bx), min(ay, by), max(ax, bx), max(ay, by)
 
 
+def _seat_hits(xs, ys):
+    """Per seat grid place, ``(row, column)`` as ``np.meshgrid(gx, gy)`` lays them out,
+    whether some pair meets both its x part *xs* (one row per grid column) and its y part
+    *ys* (one row per grid row). The pairs are packed eight to a byte, so a place costs a
+    few byte ANDs (no BLAS: its threads cost more than these small products)."""
+    import numpy as np
+    xs = np.packbits(xs.reshape(xs.shape[0], -1), axis=1)
+    ys = np.packbits(ys.reshape(ys.shape[0], -1), axis=1)
+    return (ys[:, None, :] & xs[None, :, :]).any(axis=2)
+
+
 class _DrawMissed(Exception):
     """An Envelope draw whose rooms miss the Envelope once their floors are fitted, found
     before the crossing, conflict and corridor passes (``_rooms_fit_envelope``): the
@@ -2336,8 +2347,10 @@ class LayoutGenerator:
         py = sum(rooms[k].center_y for k in ts) / len(ts)
         start = {k: (rooms[k].center_x, rooms[k].center_y, rooms[k].width, rooms[k].depth)
                  for k in blk}
-        rest_rects = np.array([r for i, j in edges if not inb[i] and not inb[j]
-                               for r in self._route_rects(rooms, i, j)] or np.zeros((0, 4)))
+        # The rest's corridors stay put while the intruder moves: planned once.
+        fixed = {(i, j): self._route_rects(rooms, i, j) for i, j in edges
+                 if not inb[i] and not inb[j]}
+        rest_rects = np.array([r for rs in fixed.values() for r in rs] or np.zeros((0, 4)))
         blk_rects = [(r[0] - px, r[1] - py, r[2] - px, r[3] - py) for i, j in edges
                      if inb[i] and inb[j] for r in self._route_rects(rooms, i, j)]
         R = np.array([[rooms[k].center_x, rooms[k].center_y, rooms[k].width, rooms[k].depth]
@@ -2363,17 +2376,32 @@ class LayoutGenerator:
                             for q in blk])
             wd = np.array([(rooms[q].depth, rooms[q].width) if k % 2 else
                            (rooms[q].width, rooms[q].depth) for q in blk])
-            # Every intruder room to every host room: its link span at each place.
-            tx = GX[:, None, None] + off[trow, 0][None, :, None]
-            ty = GY[:, None, None] + off[trow, 1][None, :, None]
+            # Every intruder room to every host room: its link span at each place. A place's
+            # x and y parts are worked out once per grid column and row and taken up by the
+            # places that need them, so every value is the one the whole grid would give.
             tw, td = wd[trow, 0][None, :, None], wd[trow, 1][None, :, None]
             hx, hy, hw, hd = (Hm[:, z][None, None, :] for z in range(4))
-            dx, dy = np.abs(tx - hx), np.abs(ty - hy)
+            dx = np.abs(gx[:, None, None] + off[trow, 0][None, :, None] - hx)
+            dy = np.abs(gy[:, None, None] + off[trow, 1][None, :, None] - hy)
             sx, sy = dx - (tw + hw) / 2, dy - (td + hd) / 2
+            # A pair's span is at least its larger wall gap, so a place seats more than now
+            # only where more intruder rooms than now have a host room with both gaps
+            # within the bound: the rest are passed over before their spans are worked out.
+            fx = np.packbits(same[None] & (sx <= bound), axis=2)
+            fy = np.packbits(sy <= bound, axis=2)
+            pl = np.flatnonzero(((fy[:, None] & fx[None]).any(axis=3).sum(axis=2) > base[0]).ravel())
+            if not len(pl):
+                continue
+            iy, ix = pl // len(gx), pl % len(gx)
             share_y = np.minimum((td + hd) / 2 - dy, np.minimum(td, hd))
             share_x = np.minimum((tw + hw) / 2 - dx, np.minimum(tw, hw))
-            flat_x = differ[None] & (sx > 0) & (share_y >= STRAIGHT_NEED * cw[None])
-            flat_y = differ[None] & (sy > 0) & (share_x >= STRAIGHT_NEED * cw[None])
+            dfx = (differ[None] & (sx > 0))[ix]
+            dfy = (differ[None] & (sy > 0))[iy]
+            nsy = (share_y >= STRAIGHT_NEED * cw[None])[iy]
+            nsx = (share_x >= STRAIGHT_NEED * cw[None])[ix]
+            dx, dy, sx, sy = dx[ix], dy[iy], sx[ix], sy[iy]
+            flat_x = dfx & nsy
+            flat_y = dfy & nsx
             span = np.where(sx >= sy, np.maximum(sx, 0) + np.where(flat_x, 0, dy),
                             np.maximum(sy, 0) + np.where(flat_y, 0, dx))
             span = np.where(same[None], span, np.inf)
@@ -2397,37 +2425,40 @@ class LayoutGenerator:
             if heights:
                 keeps &= fits[:, ci, pi]
             # Only the places that would seat more than now are tested for room and
-            # corridor clashes (the costly part), each with the same sums as the grid's.
-            live = np.flatnonzero(~(span.min(axis=(1, 2)) > reach) & (got > base[0]))
-            if not len(live):
+            # corridor clashes, each with the same sums as the grid's.
+            sel = np.flatnonzero(~(span.min(axis=(1, 2)) > reach) & (got > base[0]))
+            if not len(sel):
                 continue
+            live, ix, iy = pl[sel], ix[sel], iy[sel]
+            got, spread, keeps = got[sel], spread[sel], keeps[sel]
             LX, LY = GX[live], GY[live]
-            # No moved room within the room gap of another, nor on a corridor of the rest.
-            ax = LX[:, None, None] + off[:, 0][None, :, None]
-            ay = LY[:, None, None] + off[:, 1][None, :, None]
+            # No moved room within the room gap of another, nor on a corridor of the rest:
+            # each test is an x part and a y part, met together where some pair meets both.
+            ax = gx[:, None, None] + off[:, 0][None, :, None]
+            ay = gy[:, None, None] + off[:, 1][None, :, None]
             bw, bd = wd[:, 0][None, :, None], wd[:, 1][None, :, None]
-            bad = ((np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None])
-                   & (np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
-                   ).any(axis=(1, 2))
+            bad = _seat_hits(np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None],
+                             np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
             if len(rest_rects):
                 rr = rest_rects[None, None]
-                bad |= ((np.minimum(rr[..., 2], ax + bw / 2) - np.maximum(rr[..., 0], ax - bw / 2) > _TOUCH)
-                        & (np.minimum(rr[..., 3], ay + bd / 2) - np.maximum(rr[..., 1], ay - bd / 2) > _TOUCH)
-                        ).any(axis=(1, 2))
+                bad |= _seat_hits(
+                    np.minimum(rr[..., 2], ax + bw / 2) - np.maximum(rr[..., 0], ax - bw / 2) > _TOUCH,
+                    np.minimum(rr[..., 3], ay + bd / 2) - np.maximum(rr[..., 1], ay - bd / 2) > _TOUCH)
             if blk_rects:
                 br = np.array([_turn_rect(r, k, mirror) for r in blk_rects])
-                x0 = LX[:, None, None] + br[:, 0][None, :, None]
-                x1 = LX[:, None, None] + br[:, 2][None, :, None]
-                y0 = LY[:, None, None] + br[:, 1][None, :, None]
-                y1 = LY[:, None, None] + br[:, 3][None, :, None]
+                x0 = gx[:, None, None] + br[:, 0][None, :, None]
+                x1 = gx[:, None, None] + br[:, 2][None, :, None]
+                y0 = gy[:, None, None] + br[:, 1][None, :, None]
+                y1 = gy[:, None, None] + br[:, 3][None, :, None]
                 rx0, rx1 = (R[:, 0] - R[:, 2] / 2)[None, None], (R[:, 0] + R[:, 2] / 2)[None, None]
                 ry0, ry1 = (R[:, 1] - R[:, 3] / 2)[None, None], (R[:, 1] + R[:, 3] / 2)[None, None]
-                bad |= ((np.minimum(x1, rx1) - np.maximum(x0, rx0) > _TOUCH)
-                        & (np.minimum(y1, ry1) - np.maximum(y0, ry0) > _TOUCH)).any(axis=(1, 2))
+                bad |= _seat_hits(np.minimum(x1, rx1) - np.maximum(x0, rx0) > _TOUCH,
+                                  np.minimum(y1, ry1) - np.maximum(y0, ry0) > _TOUCH)
+            bad = bad[iy, ix]
             move = np.hypot(LX - px, LY - py)
             for m in np.flatnonzero(~bad):
                 g = live[m]
-                cands.append(((int(got[g]), int(spread[g]), int(keeps[g]), -float(move[m]),
+                cands.append(((int(got[m]), int(spread[m]), int(keeps[m]), -float(move[m]),
                                -turn), turn, float(GX[g]), float(GY[g])))
         cands.sort(reverse=True)
 
@@ -2446,7 +2477,7 @@ class LayoutGenerator:
         for key, turn, nx, ny in cands[:SEAT_VERIFY]:
             place(turn, nx, ny)
             got = exact()
-            if got[0] > base[0] and self._seat_clear(rooms, edges, inb) and (
+            if got[0] > base[0] and self._seat_clear(rooms, edges, inb, fixed) and (
                     best is None or (got, key[3:]) > best[0]):
                 best = ((got, key[3:]), turn, nx, ny)
         if best is None:
@@ -2457,9 +2488,10 @@ class LayoutGenerator:
         return True
 
     def _seat_clear(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                    inb: List[bool]) -> bool:
+                    inb: List[bool], fixed: Optional[dict] = None) -> bool:
         """No moved room (*inb*) within :meth:`_room_gap` of another room, and no
-        corridor of either side over a room of the other."""
+        corridor of either side over a room of the other. *fixed* holds the unmoved
+        side's corridor rects by edge, as :meth:`_route_rects` plans them."""
         for k, rk in enumerate(rooms):
             if not inb[k]:
                 continue
@@ -2473,7 +2505,8 @@ class LayoutGenerator:
         for i, j in edges:
             if inb[i] != inb[j]:
                 continue
-            for x0, y0, x1, y1 in self._route_rects(rooms, i, j):
+            rects = fixed.get((i, j)) if fixed is not None else None
+            for x0, y0, x1, y1 in (self._route_rects(rooms, i, j) if rects is None else rects):
                 for m, r in enumerate(rooms):
                     if inb[m] == inb[i]:
                         continue
