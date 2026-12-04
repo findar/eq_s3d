@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Under the hill
+- [x] 1. Under the hill
   - Card: [cards/01-hill.md](cards/01-hill.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py and generators/resize.py (the outdoor-dungeon room edits only), tests/test_edits_rooms.py
