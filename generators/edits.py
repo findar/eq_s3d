@@ -517,7 +517,17 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
     engine draws it) or ``looped`` (more loops, ``layout.shape_topology``); ``delta`` steps
     one along them ("more loops", "fewer loops"). As ``set_verticality``, the caller replans
     (``EditResult.plan``) and the version's lasting edits replay on the new rooms. A zone with
-    no loop takes no fewer; the applied op names the shape."""
+    no loop takes no fewer; the applied op names the shape. One with a ``join`` pair (the
+    rooms a hall under a hill joined, ``_join_loop``) cuts that hall again as the rooms stand,
+    or another pair's where it can't be, needing no plan: how a replan replays it
+    (S-184-Req-1, ``_rejoin``)."""
+    if op.get("join"):
+        if doc.get("zone_type") != "outdoor_dungeon":
+            raise _Rejected("set_topology: only a hill's rooms are joined by a hall cut "
+                            "between them")
+        if op.get("shape") != "looped":
+            raise _Rejected("set_topology: a joined pair adds a loop; its shape is looped")
+        return _rejoin(doc, tuple(op["join"]))
     if not isinstance(plan, Mapping):
         raise _Rejected("set_topology: this version has no saved plan to plan again")
     kind = doc.get("zone_type")
@@ -1365,13 +1375,14 @@ def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
                     yield hall(side, ca, side, cb, side), side, side
 
 
-def _join_loop(doc: Dict[str, Any], why: str) -> _Done:
+def _join_loop(doc: Dict[str, Any], why: str, pair: Optional[Tuple[str, str]] = None) -> _Done:
     """More loops under a hill where no replan adds one (S-180-Req-1, P-6-18, P-6-19): a hall
     between two rooms not yet joined, as a builder would cut it, closing a loop. Each pair is
     tried nearest first (the gap between their footprints): first by a level hall or a ramp no
     steeper than the layout's between their facing walls, then by a stair, as the layout
     joins two Levels (``_join_halls``, ``_join_fits``). A hall that lets the player round a
-    lock is not cut. None fits: rejected, naming each pair's nearest miss."""
+    lock is not cut. None fits: rejected, naming each pair's nearest miss. ``pair``: only
+    those two rooms are tried (``_rejoin``)."""
     spec = _spec(doc)
     old = _spec(doc)
     hill = _hill(spec)
@@ -1385,7 +1396,11 @@ def _join_loop(doc: Dict[str, Any], why: str) -> _Done:
                    abs(b.center_y - a.center_y) - (a.depth + b.depth) / 2)
 
     pairs = sorted(((a, b) for i, a in enumerate(spec.rooms) for b in spec.rooms[i + 1:]
-                    if frozenset((a.id, b.id)) not in joined), key=gap)
+                    if frozenset((a.id, b.id)) not in joined
+                    and (pair is None or {a.id, b.id} == set(pair))), key=gap)
+    if pair is not None and not pairs:
+        raise _Rejected("a corridor joins them already" if frozenset(pair) in joined
+                        else "a room of the two is gone")
     cid = _next_id("corr", [c.id for c in spec.corridors])
     best = {(a.id, b.id): ("stacked", "one lies over the other") for a, b in pairs}
     for stairs in (False, True):
@@ -1402,8 +1417,25 @@ def _join_loop(doc: Dict[str, Any], why: str) -> _Done:
                 if _JOIN_STAGES.index(stage) > _JOIN_STAGES.index(best[a.id, b.id][0]):
                     best[a.id, b.id] = (stage, note)
     misses = "; ".join(f"{x}-{y}: {note}" for (x, y), (_s, note) in best.items())
+    if pair is not None:
+        raise _Rejected(f"no hall fits ({misses})")
     raise _Rejected(f"set_topology: {why}, and no hall joins two of them "
                     f"({misses or 'every pair is joined'}); the zone is unchanged")
+
+
+def _rejoin(doc: Dict[str, Any], pair: Tuple[str, str]) -> _Done:
+    """A joined loop cut again (S-184-Req-1): the hall between ``pair``'s two rooms as they
+    stand now; where it can't be (a room gone, a corridor joining them already, no hall fits
+    the rooms a replan drew), the nearest other pair's, as "more loops" cuts one, so the zone
+    keeps the loop; none fits: rejected, naming why."""
+    a, b = pair
+    try:
+        return _join_loop(doc, "", pair=pair)
+    except _Rejected as exc:
+        miss = f"not {a}-{b}: {exc}"
+    done = _join_loop(doc, f"the loop joining {a} and {b} can't be cut again ({miss})")
+    done.note = f"{done.note}; {miss}"
+    return done
 
 
 def _copy_with(spec: ZoneSpec, cor, a, b, side_a: str, side_b: str) -> ZoneSpec:
@@ -1434,7 +1466,7 @@ def _joined(doc: Dict[str, Any], old: ZoneSpec, trial: ZoneSpec, cor, a: str, b:
     return _Done(["corridors"], f"more loops: joined {a} and {b} by {cor.id}{how} "
                                 f"(no replan under the hill adds one)",
                  rooms=list(dict.fromkeys([a, b] + rooms)), corridors=corridors, how=FULL,
-                 op={"op": "set_topology", "shape": "looped"})
+                 op={"op": "set_topology", "shape": "looped", "join": [a, b]})
 
 
 # -- removing ----------------------------------------------------------------
@@ -1721,14 +1753,24 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
 #: rebuild) replays them on the new rooms: the purposes, the locks, the regions, the
 #: resizes and the rooms added (at their recorded draw) or taken out (step 85). The decor ops and the verticality ride in the request already (``decor_seed``,
 #: ``decor``, ``room_decor_seeds``, the plan's ``verticality``), and ``regenerate`` is a new
-#: zone.
+#: zone. A ``set_topology`` lasts too when it names a ``join`` (a hall under a hill, cut again:
+#: S-184-Req-1) or takes loops away (``linear``, ``branching``: it drops the joins before it).
 REPLAYED = ("set_purpose", "add_lock", "remove_lock", "add_region", "remove_region", "add_room",
             "remove_room") + RESIZE_OPS
 
 
+def _lasting(op: Any) -> bool:
+    if not isinstance(op, Mapping):
+        return False
+    if op.get("op") == "set_topology":
+        return bool(op.get("join")) or op.get("shape") in ("linear", "branching")
+    return op.get("op") in REPLAYED
+
+
 def lasting_ops(ops: Sequence[Any]) -> List[Dict[str, Any]]:
-    """The ops of ``ops`` a replan replays (``REPLAYED``), in order."""
-    return [dict(op) for op in ops or () if isinstance(op, Mapping) and op.get("op") in REPLAYED]
+    """The ops of ``ops`` a replan replays (``REPLAYED``, and a ``set_topology`` that joins two
+    rooms or takes loops away), in order."""
+    return [dict(op) for op in ops or () if _lasting(op)]
 
 
 def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
@@ -1736,9 +1778,19 @@ def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
     of the same request planned again. None of them draws, so the result is the same each time.
     A purpose or a region the room already has is no change, not a rejection; an op that no
     longer fits the new rooms (a room that is gone, a lock the new graph can't take) is in
-    ``rejected`` with its note, and the rest still apply."""
+    ``rejected`` with its note, and the rest still apply. A joined pair (``set_topology`` with a
+    ``join``) is cut again unless a later ``set_topology``
+    took the loops away (its plan says so; it is not applied again); where the two can't be
+    joined again, another pair is (``_rejoin``)."""
+    lasting = lasting_ops(ops)
+    cut = max((i for i, op in enumerate(lasting)
+               if op["op"] == "set_topology" and not op.get("join")), default=-1)
     keep = []
-    for op in lasting_ops(ops):
+    for i, op in enumerate(lasting):
+        if op["op"] == "set_topology":
+            pair = op.get("join")
+            if not pair or i < cut:
+                continue
         if op["op"] == "set_purpose":
             room = next((r for r in _rooms(doc) if r.get("id") == op.get("target")), None)
             if room is not None and room.get("semantic_type") == op.get("type"):

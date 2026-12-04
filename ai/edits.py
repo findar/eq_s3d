@@ -43,9 +43,9 @@ REGION_KINDS = ("water", "lava", "ice")
 
 @dataclass(frozen=True)
 class Param:
-    """One op parameter: ``room`` (a target, resolved to a room id), ``float`` / ``int`` (an
-    inclusive range ``lo``..``hi``; a value outside is clamped) or ``choice`` (one of
-    ``choices``). An optional parameter with a ``default`` is filled in when left out."""
+    """One op parameter: ``room`` (a target, resolved to a room id), ``pair`` (two targets,
+    resolved to two different room ids), ``float`` / ``int`` (an inclusive range ``lo``..``hi``;
+    a value outside is clamped) or ``choice`` (one of ``choices``). An optional parameter with a ``default`` is filled in when left out."""
     kind: str
     required: bool = True
     lo: float = 0.0
@@ -86,7 +86,10 @@ OPS: Dict[str, Dict[str, Param]] = {
     "remove_lock": {"target": _room(False)},
     "reroll_room": {"target": _room()},
     "set_topology": {"shape": Param("choice", False, choices=TOPOLOGY),
-                     "delta": Param("int", False, -1, 1)},
+                     "delta": Param("int", False, -1, 1),
+                     # The two rooms a hall under a hill joined (``generators.edits._join_loop``):
+                     # set on the op applied, so a replan cuts the same loop again (S-184-Req-1).
+                     "join": Param("pair", False)},
     "regenerate": {"seed": Param("int", False, 0, SEED_MAX)},
     "reroll_decor": {},
     "set_decor_level": {"level": Param("choice", choices=tuple(VALID_DECOR))},
@@ -281,6 +284,21 @@ def validate_op(op: Any, spec_doc: Mapping[str, Any]) -> Tuple[Optional[Dict[str
                 return None, (f"{name}: {value!r} is ambiguous, it matches "
                               f"{len(ids)} rooms: {', '.join(ids)}"), "target"
             out[key] = ids[0]
+        elif p.kind == "pair":
+            if (not isinstance(value, (list, tuple)) or len(value) != 2
+                    or not all(isinstance(v, str) and v.strip() for v in value)):
+                return None, f"{name}: {key} must name two rooms", "schema"
+            pair = []
+            for v in value:
+                ids = resolve_target(v, spec_doc)
+                if len(ids) != 1:
+                    return None, (f"{name}: no room matches {v!r}" if not ids else
+                                  f"{name}: {v!r} is ambiguous, it matches {len(ids)} rooms: "
+                                  f"{', '.join(ids)}"), "target"
+                pair.append(ids[0])
+            if pair[0] == pair[1]:
+                return None, f"{name}: {key} must name two different rooms", "schema"
+            out[key] = pair
         elif p.kind in ("float", "int"):
             v, why = _number(key, value, p)
             if v is None:

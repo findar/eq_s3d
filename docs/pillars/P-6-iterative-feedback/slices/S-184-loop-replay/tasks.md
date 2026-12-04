@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Replay the join
+- [x] 1. Replay the join
   - Card: [cards/01-replay.md](cards/01-replay.md)
   - Type: agent · Size: M · Depends: —
   - Owns: ai/edits.py (the `set_topology` op's parameters only), generators/edits.py (`_set_topology`, `_join_loop` and the replay only), tests/test_edits_outdoor.py

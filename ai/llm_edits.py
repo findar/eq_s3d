@@ -65,6 +65,8 @@ def _describe_ops() -> str:
         for key, p in params.items():
             if p.kind == "room":
                 kind = "room"
+            elif p.kind == "pair":
+                kind = "two rooms"
             elif p.kind in ("float", "int"):
                 kind = f"{p.kind} {p.lo:g}..{p.hi:g}"
             else:
