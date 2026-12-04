@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The summary
+- [x] 1. The summary
   - Card: [cards/01-sum.md](cards/01-sum.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_shafts.py, tests/conftest.py (its shared builds only)
