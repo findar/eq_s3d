@@ -85,3 +85,21 @@ def test_spiral_is_seen():
     s = max(st, key=lambda s: s["rise"])
     assert s["shape"] == "spiral"
     assert abs(s["winding"]) >= 270
+
+
+def test_step_that_does_not_rise_ends():
+    # Two treads that each step onto the other (thenest, step 182): A is a floor at 0
+    # with a strip of 0.25 u rises to 2; B is level at 1.1 beside it, touching A's
+    # foot (A up to B) and A's top end (B up to A), and notched away between. A's
+    # area-weighted height (~0.7) is under B's, so B -> A doesn't rise: the chain
+    # walk looped through it until memory ran out.
+    q = [(_rect(0, 0, 10, 8), 0.0)]
+    q += [(_rect(10 + 2 * k, 0, 12 + 2 * k, 8), 0.25 * (k + 1)) for k in range(8)]
+    q += [(_rect(0, 8, 10, 16), 1.1), (_rect(10, 14, 22, 16), 1.1),
+          (_rect(22, 8, 26, 16), 1.1)]
+    z = _zone(q)
+    floor, slope, area = stair_survey.floor_info(z)
+    tr, steps = stair_survey.treads(z, floor, slope, area)
+    assert len(tr) == 2
+    assert set(steps) == {(0, 1), (1, 0)}, "the fixture no longer steps both ways"
+    assert stair_survey.stairs(tr, steps) == []
