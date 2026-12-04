@@ -23,6 +23,7 @@ output is byte-for-byte the plain schematic
 from __future__ import annotations
 
 import html
+import math
 import re
 from typing import TYPE_CHECKING, List, Optional, Sequence, Tuple
 
@@ -525,6 +526,248 @@ def _room_ring(r, px, py, scale, attrs: str) -> List[str]:
             f'width="{rw:.1f}" height="{rh:.1f}" rx="4" fill="none" {attrs}/>']
 
 
+# A room's labels on the layered map (step 155, S-155-Req-1). Each is (layer, font size,
+# attributes, its text at each tier); a tier's text None drops it. Tier 0 is every
+# label in full; tier 1 shortens the minor tags (a room type to its last word, a mixed tag
+# to "+race"); tier 2 drops them; tier 3 also drops the role; tier 4 also the race tag (its
+# room's ring still shows the race). The room id always stays.
+_TIERS = 5
+_LINE_GAP = 1.0           # pixels between two stacked labels' boxes
+_BLOCK_GAP = 2.0          # pixels between a room's edge and a block set beside it
+
+
+def _short_type(sem: str) -> str:
+    return sem.rsplit("_", 1)[-1]
+
+
+def _label_spot_boxes(lines, x: float, top: float):
+    """``lines`` ((font size, attrs, text), top to bottom) stacked centred on ``x`` from
+    ``top`` down: each line's x, baseline and box (``text_box``, as the drawn label's)."""
+    out = []
+    y, x = top, round(x, 1)
+    for fs, attrs, text in lines:
+        base = round(y + 0.8 * fs, 1)
+        box = text_box({**attrs, "x": f"{x:.1f}", "y": f"{base:.1f}", "text-anchor": "middle"}, text)
+        out.append((x, base, box))
+        y = box[3] + _LINE_GAP
+    return out
+
+
+def _block_height(lines) -> float:
+    return sum(1.05 * fs for fs, _a, _t in lines) + _LINE_GAP * max(0, len(lines) - 1)
+
+
+def _block_width(lines) -> float:
+    return max((text_box({**a, "x": "0", "y": "0", "text-anchor": "middle"}, t)[2] * 2
+                for _fs, a, t in lines), default=0.0)
+
+
+def _area(a, b) -> float:
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+# How far (pixels) from its room a block of labels may go: first near, then far.
+_NEAR, _FAR = 10.0, 70.0
+# The passes (reach, first tier, last tier + 1): every tier but the last near; then far, its
+# minor tags dropped (a block that far is drawn with a leader line to its room); only then
+# does a race tag drop (its room's ring still shows the race), near, then far, then anywhere
+# on the map (a room id goes a long way off, with its leader, rather than on another label).
+_PASSES = ((_NEAR, 0, _TIERS - 1), (_FAR, 2, _TIERS - 1), (_NEAR, _TIERS - 1, _TIERS), (_FAR, _TIERS - 1, _TIERS),
+           (math.inf, _TIERS - 1, _TIERS))
+_LEADER = "#9fb2bd"
+_GRID = 3.0
+
+
+def _cover(spot, taken, w: float, h: float) -> float:
+    """How much of ``spot``'s boxes covers ``taken`` (square pixels; off the map counts 1e6)."""
+    cover = 0.0
+    for _x, _base, b in spot:
+        if b[0] < 0 or b[1] < 0 or b[2] > w or b[3] > h:
+            cover += 1e6
+        cover += sum(_area(b, o) for o in taken if _overlaps(b, o))
+    return cover
+
+
+def _grid_spot(seq, box, taken, reach: float, w: float, h: float):
+    """The clear spot for the block ``seq`` (stacked, ``_label_spot_boxes``) nearest the room
+    ``box``: of the spots ``_GRID`` apart whose block lies on the map, at most ``reach`` from
+    the room and covering none of ``taken``, the one nearest the room, then nearest its
+    centre. None when none is clear."""
+    x0, y0, x1, y1 = box
+    reach = min(reach, w + h)                   # anywhere on the map, at most
+    rel = np.asarray([b for _x, _b, b in _label_spot_boxes(seq, 0.0, 0.0)], dtype=float)
+    bx0, by0, bx1, by1 = rel[:, 0].min(), rel[:, 1].min(), rel[:, 2].max(), rel[:, 3].max()
+    gx = np.arange(x0 - reach - bx1, x1 + reach - bx0 + 1e-9, _GRID)
+    gy = np.arange(y0 - reach - by1, y1 + reach - by0 + 1e-9, _GRID)
+    X, Y = np.meshgrid(np.round(gx, 1), np.round(gy, 1))
+    X, Y = X.ravel(), Y.ravel()
+    # On the map, and within reach of the room (the block's box to the room's box).
+    dx = np.maximum(0.0, np.maximum(x0 - (X + bx1), (X + bx0) - x1))
+    dy = np.maximum(0.0, np.maximum(y0 - (Y + by1), (Y + by0) - y1))
+    ok = ((X + bx0 >= 0) & (Y + by0 >= 0) & (X + bx1 <= w) & (Y + by1 <= h)
+          & (np.hypot(dx, dy) <= reach))
+    window = (x0 - reach - (bx1 - bx0), y0 - reach - (by1 - by0), x1 + reach + (bx1 - bx0),
+              y1 + reach + (by1 - by0))
+    near = np.asarray([o for o in taken if _overlaps(o, window)], dtype=float).reshape(-1, 4)
+    for r in rel:
+        if not len(near):
+            break
+        ok &= ~(((X + r[0])[:, None] < near[None, :, 2]) & (near[None, :, 0] < (X + r[2])[:, None])
+                & ((Y + r[1])[:, None] < near[None, :, 3]) & (near[None, :, 1] < (Y + r[3])[:, None])
+                ).any(axis=1)
+    idx = np.flatnonzero(ok)
+    if not len(idx):
+        return None
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    ccx, ccy = X[idx] + (bx0 + bx1) / 2, Y[idx] + (by0 + by1) / 2
+    for i in idx[np.lexsort((X[idx], Y[idx], (ccx - cx) ** 2 + (ccy - cy) ** 2, np.hypot(dx, dy)[idx]))]:
+        spot = _label_spot_boxes(seq, float(X[i]), float(Y[i]))      # as drawn, checked again
+        if _cover(spot, taken, w, h) == 0.0:
+            return spot
+    return None
+
+
+def _place_room_labels(rooms, obstacles, w: float, h: float):
+    """Where each room's labels go on the layered map (step 155, S-155-Req-1). ``rooms``:
+    (room box (x0, y0, x1, y1, pixels), its depth label's box, its labels (``_TIERS`` texts
+    each, see above) over and under the depth label), the smallest room first (it has the
+    fewest spots; a big room holds its own labels). A room's
+    labels stack as one block, one line each, so none covers another. A spot is clear when
+    its boxes stay on the map and cover no box already placed (``obstacles``: every depth
+    label, the map's other labels, the legend; then each room's placed labels). The first
+    clear of: around its depth label (which stays at the room's centre), else the block's
+    clear spot within ``_NEAR`` of the room nearest it (``_grid_spot``), tier by tier (so a
+    tiny room's minor tags shorten, then drop, before its labels go far), as ``_PASSES``
+    orders the reaches and tiers; else, of the spots around the depth label and just over, under, right and left
+    of the room at every tier, the one covering least. Returns, per room, [(its label, x,
+    baseline, box)]."""
+    taken = list(obstacles)
+    placed = []
+    for box, depth_box, above, below in rooms:
+        x0, y0, x1, y1 = box
+        cx = (depth_box[0] + depth_box[2]) / 2
+        tiers = []
+        for tier in range(_TIERS):
+            up = [(ln, ln[3][tier]) for ln in above if ln[3][tier] is not None]
+            down = [(ln, ln[3][tier]) for ln in below if ln[3][tier] is not None]
+            ups = [(ln[1], ln[2], t) for ln, t in up]
+            downs = [(ln[1], ln[2], t) for ln, t in down]
+            # Around the depth label: the upper ones over it, the lower under it.
+            stack = (_label_spot_boxes(ups, cx, depth_box[1] - _LINE_GAP - _block_height(ups))
+                     + _label_spot_boxes(downs, cx, depth_box[3] + _LINE_GAP))
+            tiers.append((up + down, ups + downs, stack))
+        found = None
+        for reach, first, last in _PASSES:
+            for lines, seq, stack in tiers[first:last]:
+                if not lines or (reach == _NEAR and _cover(stack, taken, w, h) == 0.0):
+                    found = (lines, stack)
+                    break
+                spot = _grid_spot(seq, box, taken, reach, w, h)
+                if spot is not None:
+                    found = (lines, spot)
+                    break
+            if found:
+                break
+        if found is None:
+            best = None
+            for lines, seq, stack in tiers:
+                bh, bw = _block_height(seq), _block_width(seq)
+                mid = (y0 + y1) / 2 - bh / 2
+                for spot in (stack,
+                             _label_spot_boxes(seq, (x0 + x1) / 2, y0 - _BLOCK_GAP - bh),     # over
+                             _label_spot_boxes(seq, (x0 + x1) / 2, y1 + _BLOCK_GAP),          # under
+                             _label_spot_boxes(seq, x1 + _BLOCK_GAP + bw / 2, mid),           # right
+                             _label_spot_boxes(seq, x0 - _BLOCK_GAP - bw / 2, mid)):          # left
+                    cover = _cover(spot, taken, w, h)
+                    if best is None or cover < best[0]:
+                        best = (cover, (lines, spot))
+            found = best[1]
+        lines, spot = found
+        out = []
+        for (ln, t), (x, base, b) in zip(lines, spot):
+            taken.append(b)
+            out.append((ln, t, x, base, b))
+        placed.append(out)
+    return placed
+
+
+def _room_label_lines(r, cx: float, cy: float, box, stroke: str, role: bool) -> dict:
+    """A room's labels on the layered map (step 155): its depth number at its centre (and a
+    boss's star just right of it), the role and room id to stack over it, the room type
+    under it (the race and mixed tags join it, ``render_map_svg``)."""
+    depth = {"data-room": r.id, "fill": "#e8eef2", "font-size": "12", "font-family": "monospace"}
+    x, y = round(cx, 1), round(cy + 4, 1)
+    text = str(r.graph_depth)
+    dbox = text_box({**depth, "x": f"{x:.1f}", "y": f"{y:.1f}", "text-anchor": "middle"}, text)
+    fixed = [("gates", depth, text, x, y, "middle", dbox)]
+    if getattr(r, "boss", False):
+        star = {"data-room": r.id, "fill": "#ffd24a", "font-size": "13", "font-family": "sans-serif"}
+        sx = round(dbox[2] + 1, 1)
+        fixed.append(("gates", star, "\u2605", sx, y, "start",
+                      text_box({**star, "x": f"{sx:.1f}", "y": f"{y:.1f}"}, "\u2605")))
+    above = []
+    if role:
+        above.append(("gates", 11.0, {"data-room": r.id, "fill": stroke, "font-size": "11",
+                                      "font-family": "sans-serif"}, (r.role,) * 3 + (None, None)))
+    above.append(("ids", 9.0, {"data-room": r.id, "fill": "#9fb2bd", "font-size": "9",
+                               "font-family": "monospace"}, (r.id,) * _TIERS))
+    below = []
+    sem = getattr(r, "semantic_type", "")
+    if sem:
+        below.append(("types", 9.0, {"data-room": r.id, "fill": "#b0bec5", "font-size": "9",
+                                     "font-family": "sans-serif"}, (sem, _short_type(sem), None, None, None)))
+    return {"box": box, "depth": dbox, "fixed": fixed, "above": above, "below": below}
+
+
+def _text_el(attrs: dict, text: str, x: float, y: float, anchor: str) -> str:
+    head = [k for k in ("class", "data-room") if k in attrs]
+    rest = " ".join(f'{k}="{_esc(v)}"' for k, v in attrs.items() if k not in head)
+    pre = "".join(f' {k}="{_esc(attrs[k])}"' for k in head)
+    body = _esc(text).encode("ascii", "xmlcharrefreplace").decode("ascii")   # the star as &#9733;
+    return f'<text{pre} x="{x:.1f}" y="{y:.1f}" {rest} text-anchor="{anchor}">{body}</text>'
+
+
+def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, extra: Sequence[str],
+                      w: float, h: float) -> None:
+    """Place every room's labels (``_place_room_labels``, the smallest room first, kept off
+    the map's other labels, the District labels, the legend and every depth label) and add
+    them to their layers, in the rooms' order, with a leader line to a block set far off."""
+    order = sorted((r for r in spec.rooms if r.id in room_labels),
+                   key=lambda r: (r.width * r.depth))
+    obstacles = label_boxes([m for key in lay if key != "districts" for m in lay[key]] + list(extra))
+    for m in _TEXT_RE.finditer("".join(lay["districts"])):      # a District label: its own box
+        a = dict(_ATTR_RE.findall(m.group(1)))
+        if a.get("class") == "district-label":
+            obstacles.append(district_label_box(float(a["x"]), float(a["y"]), html.unescape(m.group(2))))
+    if legend_box is not None:
+        obstacles.append(legend_box)
+    for r in spec.rooms:
+        obstacles += [f[-1] for f in room_labels.get(r.id, {"fixed": []})["fixed"]]
+    rooms = [(room_labels[r.id]["box"], room_labels[r.id]["depth"], room_labels[r.id]["above"],
+              room_labels[r.id]["below"]) for r in order]
+    spots = dict(zip((r.id for r in order), _place_room_labels(rooms, obstacles, w, h)))
+    for r in spec.rooms:
+        if r.id not in room_labels:
+            continue
+        for layer, attrs, text, x, y, anchor, _b in room_labels[r.id]["fixed"]:
+            lay[layer].append(_text_el(attrs, text, x, y, anchor))
+        for (layer, _fs, attrs, _texts), text, x, y, _b in spots[r.id]:
+            lay[layer].append(_text_el(attrs, text, x, y, "middle"))
+        boxes = [b for *_rest, b in spots[r.id]]
+        if not boxes:
+            continue
+        # A block set far from its room: a thin leader line from the room to it.
+        x0, y0, x1, y1 = room_labels[r.id]["box"]
+        bx0, by0 = min(b[0] for b in boxes), min(b[1] for b in boxes)
+        bx1, by1 = max(b[2] for b in boxes), max(b[3] for b in boxes)
+        ax, ay = min(max((bx0 + bx1) / 2, x0), x1), min(max((by0 + by1) / 2, y0), y1)
+        ex, ey = min(max(ax, bx0), bx1), min(max(ay, by0), by1)
+        if ((ex - ax) ** 2 + (ey - ay) ** 2) ** 0.5 > _NEAR:
+            lay["ids"].append(f'<line class="label-leader" data-room="{_esc(r.id)}" x1="{ax:.1f}" y1="{ay:.1f}" '
+                              f'x2="{ex:.1f}" y2="{ey:.1f}" stroke="{_LEADER}" stroke-opacity="0.6" '
+                              f'stroke-width="0.8"/>')
+
+
 def _layer_group(key: str, label: str, on: bool, body: str, hidden: bool = False) -> str:
     return (f'<g id="layer-{key}" class="map-layer" data-layer="{key}" data-label="{_esc(label)}" '
             f'data-default="{int(on)}"' + (' display="none"' if hidden else "") + f'>{body}</g>')
@@ -706,6 +949,7 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
     # ---- Rooms ----
     label_rooms = {"entrance", "hub", "climax", "deadend"}
+    room_labels: dict = {}
     for r in spec.rooms:
         rw = r.width * scale
         rh = r.depth * scale
@@ -738,6 +982,11 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                          f'stroke="#0f0f16"><title>{_esc(poi.purpose)}</title></circle>')
         # Depth number in the room centre
         cx, cy = px(r.center_x), py(r.center_y)
+        if layered:
+            # One block per room, stacked so none covers another (step 155): placed below.
+            room_labels[r.id] = _room_label_lines(r, cx, cy, (x, y, x + rw, y + rh), stroke,
+                                                  r.role in label_rooms)
+            continue
         put("gates",
             f'<text x="{cx:.1f}" y="{cy + 4:.1f}" fill="#e8eef2" font-size="12" '
             f'font-family="monospace" text-anchor="middle">{r.graph_depth}</text>'
@@ -784,11 +1033,9 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                 lay["races"] += _room_ring(r, px, py, scale,
                                            f'class="race-ring" data-race="{_esc(race)}" stroke="{colour}" '
                                            f'stroke-width="2.5" stroke-opacity="0.9"')
-                lay["races"].append(
-                    f'<text class="race-tag" data-room="{_esc(r.id)}" '
-                    f'x="{px(r.center_x) - r.width * scale / 2 + 3:.1f}" '
-                    f'y="{py(r.center_y) + r.depth * scale / 2 - 4:.1f}" fill="{colour}" font-size="10" '
-                    f'font-family="sans-serif" font-weight="bold" text-anchor="start">{_esc(race)}</text>')
+                room_labels[r.id]["below"].insert(0, (
+                    "races", 10.0, {"class": "race-tag", "data-room": r.id, "fill": colour, "font-size": "10",
+                                    "font-family": "sans-serif", "font-weight": "bold"}, (race,) * (_TIERS - 1) + (None,)))
             for c in spec.corridors:
                 race = corridor_race(spec, c, rooms_by_id) or "default"
                 races.append(race)
@@ -825,11 +1072,11 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                 lay["mixed"] += _room_ring(r, px, py, scale,
                                            f'class="mixed-ring" stroke="{_MIXED_STROKE}" '
                                            f'stroke-width="2" stroke-dasharray="5 4"')
-                lay["mixed"].append(
-                    f'<text class="mixed-tag" data-room="{_esc(r.id)}" '
-                    f'x="{px(r.center_x) + r.width * scale / 2 - 3:.1f}" '
-                    f'y="{py(r.center_y) + r.depth * scale / 2 - 4:.1f}" fill="{_MIXED_STROKE}" font-size="9" '
-                    f'font-family="sans-serif" text-anchor="end">mixed: {_esc(race)}</text>')
+                below = room_labels[r.id]["below"]
+                below.insert(1 if below and below[0][0] == "races" else 0, (
+                    "mixed", 9.0, {"class": "mixed-tag", "data-room": r.id, "fill": _MIXED_STROKE,
+                                   "font-size": "9", "font-family": "sans-serif"},
+                    (f"mixed: {race}", f"+{race}", None, None, None)))
 
     # ---- Drops (district races step 31): a down-pointing mark at each drop's lower end ----
     drops = [c for c in spec.corridors if getattr(c, "drop", 0)]
@@ -911,11 +1158,15 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]))
         if has_districts:
-            # Every other label on the map (step 152): the layers', the scale bar's, the note's.
+            # Every other label on the map (step 152): the layers', the scale bar's, the note's,
+            # and the rooms' depth numbers, which stay at their rooms' centres. The rooms' other
+            # labels are placed after, round the District labels (step 155).
             others = label_boxes([m for key, _label, _on in MAP_LAYERS if key != "districts"
                                   for m in lay[key]] + [scale_bar, note])
+            others += [f[-1] for labels in room_labels.values() for f in labels["fixed"]]
             lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,
                                                      avoid=legend_box, others=others, h=h))
+        _emit_room_labels(spec, room_labels, lay, legend_box, [scale_bar, note], w, h)
         # In MAP_LAYERS order, so the later ones read over the earlier.
         for key, label, on in MAP_LAYERS:
             if lay[key]:
