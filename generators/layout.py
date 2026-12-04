@@ -920,6 +920,11 @@ def trim_topology(topology: str, n: int, edges: List[Tuple[int, int]], target: i
 # Layout generator
 # ---------------------------------------------------------------------------
 
+#: :meth:`LayoutGenerator._room_gap` by its two rooms' races (S-172): the gap
+#: is fixed by the races alone (``semantics.corridor_size``).
+_GAP_BY_RACES: Dict[Tuple[str, str], float] = {}
+
+
 class LayoutGenerator:
     """
     Generates a ZoneSpec procedurally.
@@ -2572,10 +2577,15 @@ class LayoutGenerator:
         """The separation gap between *a* and *b*: a full corridor width plus 1
         (:meth:`_separate_rooms`), the wider of their two races' corridors when
         Districts carry races, so a corridor of either fits between them."""
-        if self._room_race is None:
+        rr = self._room_race
+        if rr is None:
             return self.corridor_width + 1.0
-        return max(semantics.corridor_size(self._race_of(a))[0],
-                   semantics.corridor_size(self._race_of(b))[0]) + 1.0
+        key = (rr.get(a.id, self.race), rr.get(b.id, self.race))    # _race_of each
+        g = _GAP_BY_RACES.get(key)
+        if g is None:
+            g = _GAP_BY_RACES[key] = max(semantics.corridor_size(key[0])[0],
+                                         semantics.corridor_size(key[1])[0]) + 1.0
+        return g
 
     def _rise_scale(self, a: RoomSpec, b: RoomSpec) -> float:
         """The elevation rise's scale on the edge *a*-*b*: the corridor's race's H
@@ -3497,34 +3507,50 @@ class LayoutGenerator:
         else:
             gap = max(self.corridor_width * 0.5, 30.0)
             iterations = iterations or 60
+        n = len(rooms)
+        # The pair loop below runs a few hundred sweeps of n(n-1)/2 pairs, so
+        # everything fixed for the call is worked out once (S-172): the pairs
+        # to test (stacked ones dropped), each pair's gap (:meth:`_room_gap`)
+        # and its required half-separation on each axis (AABB + gap). The
+        # centres sit in plain lists while it runs and go back to the rooms
+        # after, with the same arithmetic in the same order, so every layout
+        # is unchanged.
+        pairs = []
+        for a in range(n):
+            ra = rooms[a]
+            for b in range(a + 1, n):
+                if stacked and (a, b) in stacked:
+                    continue
+                rb = rooms[b]
+                g = gap if self._room_race is None else self._room_gap(ra, rb)
+                pairs.append((a, b, (ra.width + rb.width) / 2 + g, (ra.depth + rb.depth) / 2 + g))
+        cx = [r.center_x for r in rooms]
+        cy = [r.center_y for r in rooms]
         for _ in range(iterations):
             moved = False
-            for a in range(len(rooms)):
-                for b in range(a + 1, len(rooms)):
-                    if stacked and (a, b) in stacked:
-                        continue
-                    ra, rb = rooms[a], rooms[b]
-                    g = gap if self._room_race is None else self._room_gap(ra, rb)
-                    # Required half-separation on each axis (AABB + gap)
-                    min_dx = (ra.width + rb.width) / 2 + g
-                    min_dy = (ra.depth + rb.depth) / 2 + g
-                    dx = rb.center_x - ra.center_x
-                    dy = rb.center_y - ra.center_y
-                    ox = min_dx - abs(dx)   # overlap on X
-                    oy = min_dy - abs(dy)   # overlap on Y
-                    if ox > 0 and oy > 0:
-                        # Resolve along the axis of least penetration
-                        if ox < oy:
-                            push = ox / 2 * (1 if dx >= 0 else -1)
-                            ra.center_x -= push
-                            rb.center_x += push
-                        else:
-                            push = oy / 2 * (1 if dy >= 0 else -1)
-                            ra.center_y -= push
-                            rb.center_y += push
-                        moved = True
+            for a, b, min_dx, min_dy in pairs:
+                dx = cx[b] - cx[a]
+                ox = min_dx - abs(dx)   # overlap on X
+                if not ox > 0:
+                    continue
+                dy = cy[b] - cy[a]
+                oy = min_dy - abs(dy)   # overlap on Y
+                if not oy > 0:
+                    continue
+                # Resolve along the axis of least penetration
+                if ox < oy:
+                    push = ox / 2 * (1 if dx >= 0 else -1)
+                    cx[a] -= push
+                    cx[b] += push
+                else:
+                    push = oy / 2 * (1 if dy >= 0 else -1)
+                    cy[a] -= push
+                    cy[b] += push
+                moved = True
             if not moved:
                 break
+        for r, x, y in zip(rooms, cx, cy):
+            r.center_x, r.center_y = x, y
 
     def _pair_gap(self, a: RoomSpec, b: RoomSpec, gap: float) -> float:
         """*gap* (the zone's corridor width plus 1), or with District races the
