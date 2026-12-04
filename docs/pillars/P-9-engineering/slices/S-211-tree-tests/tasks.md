@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fewer triangles
+- [x] 1. Fewer triangles
   - Card: [cards/01-fewer.md](cards/01-fewer.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`check_footprints` and what only it calls), its tests
