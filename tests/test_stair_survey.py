@@ -103,3 +103,22 @@ def test_step_that_does_not_rise_ends():
     assert len(tr) == 2
     assert set(steps) == {(0, 1), (1, 0)}, "the fixture no longer steps both ways"
     assert stair_survey.stairs(tr, steps) == []
+
+
+def test_eqtz_keeps_only_roofed_stairs():
+    # Step 200: an EQTZ zone's stairs are judged one by one by step 194's roof test.
+    # Two straight flights 200 u apart; a solid slab 60 u up covers only the first.
+    q = []
+    for x0 in (0.0, 200.0):
+        q += [(_rect(x0 - 60, 0, x0, 60), 0.0)]
+        q += _flight(x0, 0, 8, 0.0)
+        q += [(_rect(x0 + 24, 0, x0 + 84, 60), 18.0)]
+    q += [(_rect(-4, -4, 28, 64), 60.0)]
+    z = _zone(q)
+    floor, slope, area = stair_survey.floor_info(z)
+    tr, steps = stair_survey.treads(z, floor, slope, area)
+    assert len(stair_survey.stairs(tr, steps)) == 2
+    kept, n = stair_survey.roofed_stairs(z, tr, steps)
+    assert n == 2
+    assert [s["at"][0] for s in kept] == [pytest.approx(-30.0, abs=1.0)]
+    assert "chain" not in kept[0]
