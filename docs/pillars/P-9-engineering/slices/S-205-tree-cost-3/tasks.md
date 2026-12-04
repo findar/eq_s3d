@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Row spans
+- [x] 1. Row spans
   - Card: [cards/01-rows.md](cards/01-rows.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`_near_by_object`, `_inside_solids` and what only they call), its tests
