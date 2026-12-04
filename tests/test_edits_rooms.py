@@ -145,6 +145,99 @@ def test_add_room_hangs_new_rooms_off_the_anchor(docs, label, count):
     assert apply_edits(doc, [op], 7, 1).doc == res.doc
 
 
+def _as_before(old: dict, new: dict, anchor: str) -> None:
+    """P-6-Req-2: an add moves no room and no corridor that was there; only the anchor opens a
+    wall and may stop being a dead end."""
+    keep = ("center_x", "center_y", "width", "depth", "height", "floor_z", "district")
+    rooms = {r["id"]: r for r in new["rooms"]}
+    for r in old["rooms"]:
+        assert {k: r.get(k) for k in keep} == {k: rooms[r["id"]].get(k) for k in keep}, r["id"]
+        if r["id"] != anchor:
+            assert r["open_walls"] == rooms[r["id"]]["open_walls"], r["id"]
+    ends = ("from_x", "from_y", "to_x", "to_y", "from_z", "to_z", "from_room", "to_room", "side")
+    cors = {c["id"]: c for c in new["corridors"]}
+    for c in old["corridors"]:
+        assert {k: c.get(k) for k in ends} == {k: cors[c["id"]].get(k) for k in ends}, c["id"]
+
+
+def _clear_in_plan(doc: dict, rid: str) -> None:
+    """The new room ``rid`` meets no other room or corridor in plan, and its corridor no room
+    but its own two (the walk gate reads floors in plan)."""
+    from generators.routing import route_footprint
+    spec = ZoneSpec.from_dict({k: v for k, v in doc.items() if k != "decor_layers"})
+    rooms = {r.id: r for r in spec.rooms}
+
+    def rect(r):
+        (x0, y0, _), (x1, y1, _) = r.bounds
+        return x0, y0, x1, y1
+
+    def meet(a, b):
+        return all(min(a[i + 2], b[i + 2]) - max(a[i], b[i]) > 0.01 for i in range(2))
+
+    mine = next(c for c in spec.corridors if c.to_room == rid)
+    for r in spec.rooms:
+        if r.id != rid:
+            assert not meet(rect(rooms[rid]), rect(r)), r.id
+    for c in spec.corridors:
+        legs = route_footprint(corridor_route(c, rooms), c.width / 2)
+        if c is not mine:
+            assert not any(meet(rect(rooms[rid]), leg) for leg in legs), c.id
+    for r in spec.rooms:
+        if r.id not in (mine.from_room, mine.to_room):
+            legs = route_footprint(corridor_route(mine, rooms), mine.width / 2)
+            assert not any(meet(rect(r), leg) for leg in legs), r.id
+
+
+def test_a_crowded_anchor_takes_a_bent_hall(docs, monkeypatch):
+    """S-165-Req-1 (P-6-13): room_4 of the graph dungeon has no clear straight run off any
+    wall, so step 85's search refused it. The new room now stands shifted along the wall and
+    its hall bends round what lies across as a Z (the layout's route for parallel walls), level
+    at both doors and clear in plan. Nothing that was there moves (P-6-Req-2)."""
+    import generators.edits as edits_mod
+    doc = docs["graph"]
+    op = {"op": "add_room", "target": "room_4"}
+    with monkeypatch.context() as m:
+        m.setattr(edits_mod, "_reach_room", lambda *a, **k: None)
+        res = apply_edits(doc, [op], 7, 1)
+        assert res.how is None and "no free space beside room_4" in res.rejected[0]["reason"]
+    res = apply_edits(doc, [op], 7, 1)
+    assert res.how == "full", res.notes
+    spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
+    rooms = {r.id: r for r in spec.rooms}
+    cor = spec.corridors[-1]
+    assert cor.from_room == "room_4" and corridor_route(cor, rooms).kind == "z"
+    assert cor.from_z == cor.to_z == rooms["room_4"].floor_z == rooms[cor.to_room].floor_z
+    _clear_in_plan(res.doc, cor.to_room)
+    _as_before(doc, res.doc, "room_4")
+    _sound(res.doc)
+    _depths_and_returns_true(res.doc)
+    assert replay_edits(doc, res.applied).doc == res.doc
+
+
+def test_under_a_hill_a_new_room_can_ramp_to_its_place():
+    """S-165-Req-1: beside an outdoor dungeon's entrance room (5 rooms, seed 1) no room fits
+    level inside the hill; one 10 lower does, its hall ramping on the Z's jog no steeper than
+    the layout's grade (``max_grade``), the room and hall inside the hill's Envelope."""
+    from generators.edits import _MAX_GRADE, _hill, _hill_pieces, _ramp_run
+    plan = ZonePlan(name="rm_hill", zone_type="outdoor_dungeon", room_count=5).validate()
+    doc = {**plan_to_spec(plan, seed=1).to_dict(), "decor_layers": []}
+    res = apply_edits(doc, [{"op": "add_room", "target": "room_0"}], 7, 1)
+    assert res.how == "full", res.notes
+    spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
+    rooms = {r.id: r for r in spec.rooms}
+    cor = spec.corridors[-1]
+    new = rooms[cor.to_room]
+    rise = cor.to_z - cor.from_z
+    assert rise != 0 and (cor.from_z, cor.to_z) == (rooms["room_0"].floor_z, new.floor_z)
+    route = corridor_route(cor, rooms)
+    assert abs(rise) <= _ramp_run(route, cor.width) * _MAX_GRADE + 1e-6
+    hill = _hill(spec)
+    assert all(hill.holds(*box) for _key, box in _hill_pieces(spec, new.id))
+    _clear_in_plan(res.doc, new.id)
+    _as_before(doc, res.doc, "room_0")
+    _sound(res.doc)
+
+
 def test_add_room_with_no_anchor_draws_one_and_takes_a_purpose(docs):
     doc = docs["graph"]
     res = apply_edits(doc, [{"op": "add_room", "type": "forge"}], 7, 1)

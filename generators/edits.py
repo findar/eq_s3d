@@ -865,27 +865,35 @@ def _door_cuts(room, spec: ZoneSpec, side: str) -> List[Tuple[float, float]]:
 
 
 def _new_room_at(spec: ZoneSpec, anchor, side: str, cross: float, gap: float, size,
-                 cor_tmpl, rid: str, cid: str):
-    """The room ``size`` (w, d, h) ``gap`` past ``anchor``'s ``side`` wall, centred on
-    ``cross`` along it, and the straight, level corridor joining them."""
+                 cor_tmpl, rid: str, cid: str, shift: float = 0.0, dz: float = 0.0):
+    """The room ``size`` (w, d, h) ``gap`` past ``anchor``'s ``side`` wall and the corridor
+    joining them, from a door at ``cross`` along the anchor's wall. The room is centred
+    ``shift`` along the wall from ``cross`` (0: straight across) with its door as near
+    ``cross`` as its wall allows (``_DOOR_GAP`` to its ends), so a shifted room's corridor
+    jogs (a Z route, ``routing.plan_route``); its floor lies ``dz`` above the anchor's, the
+    corridor ramping between them."""
     from dataclasses import replace
     from generators.zone_spec import CorridorSpec
     w, d, h = size
     (ax0, ay0, _), (ax1, ay1, _) = anchor.bounds
+    along = cross + shift
+    half = (d if side in "EW" else w) / 2 - cor_tmpl.width / 2 - _DOOR_GAP
+    door = min(max(cross, along - half), along + half)
     if side == "E":
-        cx, cy, fx, fy, tx, ty = ax1 + gap + w / 2, cross, ax1 - _INSET, cross, ax1 + gap + _INSET, cross
+        cx, cy, fx, fy, tx, ty = ax1 + gap + w / 2, along, ax1 - _INSET, cross, ax1 + gap + _INSET, door
     elif side == "W":
-        cx, cy, fx, fy, tx, ty = ax0 - gap - w / 2, cross, ax0 + _INSET, cross, ax0 - gap - _INSET, cross
+        cx, cy, fx, fy, tx, ty = ax0 - gap - w / 2, along, ax0 + _INSET, cross, ax0 - gap - _INSET, door
     elif side == "N":
-        cx, cy, fx, fy, tx, ty = cross, ay1 + gap + d / 2, cross, ay1 - _INSET, cross, ay1 + gap + _INSET
+        cx, cy, fx, fy, tx, ty = along, ay1 + gap + d / 2, cross, ay1 - _INSET, door, ay1 + gap + _INSET
     else:
-        cx, cy, fx, fy, tx, ty = cross, ay0 - gap - d / 2, cross, ay0 + _INSET, cross, ay0 - gap - _INSET
+        cx, cy, fx, fy, tx, ty = along, ay0 - gap - d / 2, cross, ay0 + _INSET, door, ay0 - gap - _INSET
     back = {"E": "W", "W": "E", "N": "S", "S": "N"}[side]
     room = replace(anchor, id=rid, center_x=cx, center_y=cy, width=w, depth=d, height=h,
+                   floor_z=anchor.floor_z + dz,
                    open_walls=[back], outline=None, features=[], pois=[], boss=False,
                    prop_hints=[], encounter_intent="")
     cor = CorridorSpec(id=cid, from_x=fx, from_y=fy, to_x=tx, to_y=ty,
-                       from_z=anchor.floor_z, to_z=anchor.floor_z,
+                       from_z=anchor.floor_z, to_z=anchor.floor_z + dz,
                        width=cor_tmpl.width, height=cor_tmpl.height,
                        floor_material=cor_tmpl.floor_material,
                        wall_material=cor_tmpl.wall_material,
@@ -894,29 +902,51 @@ def _new_room_at(spec: ZoneSpec, anchor, side: str, cross: float, gap: float, si
     return room, cor
 
 
-def _fits(spec: ZoneSpec, taken, anchor, room, cor, hill: Optional[_Hill] = None) -> bool:
+#: The steepest a new room's hall may ramp (rise / run): the layout's ``max_grade``.
+_MAX_GRADE = 0.5
+
+
+def _ramp_run(route, width: float) -> float:
+    """The run a route's rise is carried on, as the layout caps it
+    (``LayoutGenerator._elevation_run``): a straight route's one leg, a Z route's jog less the
+    two flat bend squares (a corridor width)."""
+    wps = route.waypoints
+    legs = [abs(wps[k + 1][0] - wps[k][0]) if route.axes[k] else abs(wps[k + 1][1] - wps[k][1])
+            for k in range(len(wps) - 1)]
+    return max(0.0, legs[1] - width) if len(legs) >= 3 else legs[0]
+
+
+def _fits(spec: ZoneSpec, taken, anchor, room, cor, hill: Optional[_Hill] = None,
+          kinds: Tuple[str, ...] = ("straight",), side: str = "") -> bool:
     """The new room clears everything in plan by a corridor width, its corridor everything but
-    its two rooms by ``_CORRIDOR_CLEAR``, and the corridor routes straight. In plan, whatever
-    the heights: the walk gate reads a corridor's floor in plan, less every other room's
-    footprint (``analyzer.traverse.corridor_continuity``), so a new room over or under a
-    corridor, or a new corridor under a room, would cut it. Under a ``hill`` (an outdoor
-    dungeon) the room and its corridor also lie inside its Envelope, as the layout's
-    (``LayoutGenerator.fits``), and clear of the Tunnel and the Apron."""
+    its two rooms by ``_CORRIDOR_CLEAR``, and the corridor routes as one of ``kinds`` (the
+    layout's own routes, ``routing.corridor_route``: straight, or a Z through the gap), leaving
+    the anchor through the wall it was cut in, and ramps no steeper than ``_MAX_GRADE`` over
+    the run that carries its rise. In plan, whatever the heights: the walk gate reads a
+    corridor's floor in plan, less every other room's footprint
+    (``analyzer.traverse.corridor_continuity``), so a new room over or under a corridor, or a
+    new corridor under a room, would cut it. Under a ``hill`` (an outdoor dungeon) the room
+    and its corridor also lie inside its Envelope, as the layout's (``LayoutGenerator.fits``),
+    and clear of the Tunnel and the Apron."""
     from generators.routing import corridor_route, route_footprint
-    rooms = {r.id: r for r in spec.rooms}
-    rooms[room.id] = room
-    route = corridor_route(cor, rooms)
-    if route.kind != "straight":
-        return False
     (x0, y0, _), (x1, y1, _) = room.bounds
     pad = _ROOM_CLEAR * cor.width
     mine = (x0 - pad, y0 - pad, x1 + pad, y1 + pad)
+    if any(_hit(mine, box) for _key, box in taken):
+        return False
+    rooms = {r.id: r for r in spec.rooms}
+    rooms[room.id] = room
+    route = corridor_route(cor, rooms)
+    if route.kind not in kinds:
+        return False
+    if side and route.axes[0] != (side in "EW"):
+        return False
+    if abs(cor.to_z - cor.from_z) > _ramp_run(route, cor.width) * _MAX_GRADE + 1e-6:
+        return False
     pieces = list(route_footprint(route, cor.width / 2))
     legs = [(a - _CORRIDOR_CLEAR, b - _CORRIDOR_CLEAR, c + _CORRIDOR_CLEAR, d + _CORRIDOR_CLEAR)
             for a, b, c, d in pieces]
     for key, box in taken:
-        if _hit(mine, box):
-            return False
         if key != "R:" + anchor.id and any(_hit(leg, box) for leg in legs):
             return False
     if hill is not None:
@@ -931,11 +961,53 @@ def _fits(spec: ZoneSpec, taken, anchor, room, cor, hill: Optional[_Hill] = None
     return True
 
 
-def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str,
+#: A reaching search's room shifts along the anchor's wall, in the new room's own widths
+#: across it (``_reach_room``): nearest first, each way.
+_SHIFTS = (0.0, 0.5, -0.5, 1.0, -1.0, 1.5, -1.5, 2.0, -2.0)
+#: A reaching search's ramps under a hill: the new room's floor this far above (or below) the
+#: anchor's (u), nearest first; ``_fits`` holds each to ``_MAX_GRADE`` over its run.
+_RISES = (10.0, -10.0, 20.0, -20.0, 30.0, -30.0, 40.0, -40.0)
+
+
+def _reach_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str,
                 hill: Optional[_Hill] = None):
-    """A new room beside ``anchor``, joined to it by a straight level corridor: a ring search
-    over its four walls (in a drawn order), a door along each, the gap and a size drawn from the
-    zone's own rooms. ``None`` when nothing fits (under ``hill``, nothing in its Envelope)."""
+    """``_place_room``'s second search, for an anchor with no clear straight, level run beside
+    it (S-165-Req-1, P-6-13): the same ring of walls, doors, gaps (and twice the gap) and sizes,
+    but the room may stand shifted along the wall, its corridor bending round what lies straight
+    across as a Z (the layout's route for parallel walls, ``routing.plan_route``). Under a
+    ``hill`` the room may also stand higher or lower than its anchor, its corridor ramping
+    (``_RISES``): there the Envelope's roof and floor bound a room, not only the plan. In a
+    dungeon or city a ramp frees no room, as clearance is judged in plan whatever the heights."""
+    got = _ring(spec, anchor, rng)
+    if got is None:
+        return None
+    tmpl, w, gaps, sizes, sides = got
+    gaps = gaps + [gaps[0] * 2.0]
+    taken = _taken(spec)
+    rises = (0.0,) + (_RISES if hill is not None else ())
+    for dz in rises:
+        for side in sides:
+            for cross in _doors(spec, anchor, side, w):
+                for g in gaps:
+                    for k in _SHIFTS:
+                        for size in sizes:
+                            if min(size[0], size[1]) < w + 2 * _DOOR_GAP:
+                                continue
+                            if not k and not dz and g in gaps[:3]:
+                                continue        # the straight search's own try
+                            shift = k * (size[1] if side in "EW" else size[0])
+                            room, cor = _new_room_at(spec, anchor, side, cross, g, size, tmpl,
+                                                     rid, cid, shift=shift, dz=dz)
+                            if _fits(spec, taken, anchor, room, cor, hill,
+                                     kinds=("straight", "z"), side=side):
+                                return room, cor, side
+    return None
+
+
+def _ring(spec: ZoneSpec, anchor, rng: random.Random):
+    """What a search round ``anchor`` tries: its corridor template, width, gaps, the sizes drawn
+    from its District's rooms and the walls in a drawn order (``None``: the zone has no
+    corridor to copy)."""
     cors = [c for c in spec.corridors if anchor.id in (c.from_room, c.to_room)]
     if not cors and not spec.corridors:
         return None
@@ -952,20 +1024,39 @@ def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str,
     sizes += [(sw * 0.7, sd * 0.7, sh) for sw, sd, sh in sizes]
     sides = ["N", "E", "S", "W"]
     rng.shuffle(sides)
-    taken = _taken(spec)
+    return tmpl, w, gaps, sizes, sides
+
+
+def _doors(spec: ZoneSpec, anchor, side: str, w: float) -> List[float]:
+    """Where along ``anchor``'s ``side`` wall a new door may go: the middle, then out each way,
+    each keeping ``_DOOR_GAP`` of wall to the wall's ends and to the doors already cut."""
     (ax0, ay0, _), (ax1, ay1, _) = anchor.bounds
-    for side in sides:
-        lo, hi = (ay0, ay1) if side in "EW" else (ax0, ax1)
-        mid, room_for = (lo + hi) / 2, (hi - lo) / 2 - w / 2 - _DOOR_GAP
-        if room_for < 0:
-            continue
-        cuts = _door_cuts(anchor, spec, side) if side in anchor.open_walls else []
-        offs = [0.0, 0.5, -0.5, 1.0, -1.0]
-        for off in offs:
-            cross = mid + off * room_for
-            if any(cross + w / 2 + _DOOR_GAP > c0 and cross - w / 2 - _DOOR_GAP < c1
+    lo, hi = (ay0, ay1) if side in "EW" else (ax0, ax1)
+    mid, room_for = (lo + hi) / 2, (hi - lo) / 2 - w / 2 - _DOOR_GAP
+    if room_for < 0:
+        return []
+    cuts = _door_cuts(anchor, spec, side) if side in anchor.open_walls else []
+    out = []
+    for off in (0.0, 0.5, -0.5, 1.0, -1.0):
+        cross = mid + off * room_for
+        if not any(cross + w / 2 + _DOOR_GAP > c0 and cross - w / 2 - _DOOR_GAP < c1
                    for c0, c1 in cuts):
-                continue
+            out.append(cross)
+    return out
+
+
+def _place_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str,
+                hill: Optional[_Hill] = None):
+    """A new room beside ``anchor``, joined to it by a straight level corridor: a ring search
+    over its four walls (in a drawn order), a door along each, the gap and a size drawn from the
+    zone's own rooms. ``None`` when nothing fits (under ``hill``, nothing in its Envelope)."""
+    got = _ring(spec, anchor, rng)
+    if got is None:
+        return None
+    tmpl, w, gaps, sizes, sides = got
+    taken = _taken(spec)
+    for side in sides:
+        for cross in _doors(spec, anchor, side, w):
             for g in gaps:
                 for size in sizes:
                     if min(size[0], size[1]) < w + 2 * _DOOR_GAP:
@@ -1008,14 +1099,72 @@ def _new_semantics(spec: ZoneSpec, anchor, room, kind: Optional[str], rng: rando
             room.room_theme = like.room_theme if like.district == room.district else room.room_theme
 
 
+def _add_at(spec: ZoneSpec, anchor_name: str, count: int, searches, draw: random.Random,
+            hill: Optional[_Hill], uses_deadends: bool, op: Mapping[str, Any]):
+    """``count`` new rooms off ``anchor_name`` (each beside it or a room added before it), each
+    placed by the first of ``searches`` that finds one a place, on a copy of ``spec``:
+    ``(copy, [(room, corridor), ...])``, or ``None`` when one of them finds no place."""
+    import copy as _copy
+    trial = _copy.deepcopy(spec)
+    made: List[Tuple[Any, Any]] = []
+    near = [anchor_name]
+    for _k in range(count):
+        rid = _next_id("room", [r.id for r in trial.rooms])
+        cid = _next_id("corr", [c.id for c in trial.corridors])
+        got = None
+        for search in searches:
+            for name in near:
+                anchor = next(r for r in trial.rooms if r.id == name)
+                got = search(trial, anchor, draw, rid, cid, hill)
+                if got is not None:
+                    break
+            if got is not None:
+                break
+        if got is None:
+            return None
+        room, cor, _side = got
+        side = {"W": "E", "E": "W", "N": "S", "S": "N"}[room.open_walls[0]]
+        if side not in anchor.open_walls:
+            anchor.open_walls.append(side)
+        room.graph_depth = anchor.graph_depth + 1
+        room.role = "deadend" if uses_deadends else "standard"
+        if anchor.role == "deadend":
+            anchor.role = "standard"
+        if room.kind:
+            room.kind = "chamber"
+        _new_semantics(trial, anchor, room, op.get("type"), draw)
+        trial.rooms.append(room)
+        trial.corridors.append(cor)
+        trial.lights.append(_light_for(trial, anchor, room, room.semantic_type or room.role))
+        if trial.layout is not None:
+            recs = trial.layout.get("rooms")
+            if isinstance(recs, dict):
+                rec = copy.deepcopy(recs.get(anchor.id) or {})
+                for key in ("outline", "features", "dropped", "pois", "room_layout", "style",
+                            "complex", "fill", "shape", "node"):
+                    rec.pop(key, None)
+                rec["rule_shape"] = "auto"
+                if room.kind:
+                    rec["kind"] = room.kind
+                recs[room.id] = rec
+            if isinstance(trial.layout.get("levels"), dict) and anchor.id in trial.layout["levels"]:
+                trial.layout["levels"][room.id] = trial.layout["levels"][anchor.id]
+            if isinstance(trial.layout.get("edges"), list):
+                trial.layout["edges"].append([anchor.id, room.id, "any"])
+        made.append((room, cor))
+        near = [anchor_name] + [r.id for r, _c in made]
+    return trial, made
+
+
 def _add_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """``count`` new rooms beside the anchor (``target``; none named: one drawn), each joined to
-    it, or to a room added before it, by a straight level corridor through free space
-    (umbrella design "add_room": a ring search round the anchor). Each takes the anchor's floor,
-    materials and District, a size from its District's rooms and the purpose asked for (or one
-    of its District's), is a dead end of the pacing, and is drawn into the zone's wall style.
-    The applied op names the anchor and the draw's seed, so a replan replays it the same."""
-    import copy as _copy
+    it, or to a room added before it, by a corridor through free space (umbrella design
+    "add_room": a ring search round the anchor): a straight level one where one fits, else one
+    that bends round what lies across as a Z, or under a hill ramps (``_reach_room``). Each
+    takes the anchor's floor (or one a ramp's rise from it), materials and District, a size
+    from its District's rooms and the purpose asked for (or one of its District's), is a dead
+    end of the pacing, and is drawn into the zone's wall style. The applied op names the anchor
+    and the draw's seed, so a replan replays it the same."""
     _room_kind_check(doc, "add_room")
     seed = op.get("seed")
     if seed is None:
@@ -1035,58 +1184,20 @@ def _add_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) ->
     uses_deadends = any(r.role == "deadend" for r in spec.rooms)
     added: List[Tuple[Any, Any]] = []
     anchor_id = None
-    for anchor_name in anchors:
-        trial = _copy.deepcopy(spec)
-        made: List[Tuple[Any, Any]] = []
-        near = [anchor_name]
-        for _k in range(count):
-            rid = _next_id("room", [r.id for r in trial.rooms])
-            cid = _next_id("corr", [c.id for c in trial.corridors])
-            got = None
-            for name in near:
-                anchor = next(r for r in trial.rooms if r.id == name)
-                got = _place_room(trial, anchor, draw, rid, cid, hill)
-                if got is not None:
-                    break
-            if got is None:
+    # Every anchor by straight, level halls first (step 85's search, so an add that fitted then
+    # draws the same rooms now), then by bent or ramped ones (``_reach_room``, S-165-Req-1).
+    for searches in ((_place_room,), (_place_room, _reach_room)):
+        for anchor_name in anchors:
+            got = _add_at(spec, anchor_name, count, searches, draw, hill, uses_deadends, op)
+            if got is not None:
+                spec, added, anchor_id = got[0], got[1], anchor_name
                 break
-            room, cor, _side = got
-            side = {"W": "E", "E": "W", "N": "S", "S": "N"}[room.open_walls[0]]
-            if side not in anchor.open_walls:
-                anchor.open_walls.append(side)
-            room.graph_depth = anchor.graph_depth + 1
-            room.role = "deadend" if uses_deadends else "standard"
-            if anchor.role == "deadend":
-                anchor.role = "standard"
-            if room.kind:
-                room.kind = "chamber"
-            _new_semantics(trial, anchor, room, op.get("type"), draw)
-            trial.rooms.append(room)
-            trial.corridors.append(cor)
-            trial.lights.append(_light_for(trial, anchor, room, room.semantic_type or room.role))
-            if trial.layout is not None:
-                recs = trial.layout.get("rooms")
-                if isinstance(recs, dict):
-                    rec = copy.deepcopy(recs.get(anchor.id) or {})
-                    for key in ("outline", "features", "dropped", "pois", "room_layout", "style",
-                                "complex", "fill", "shape", "node"):
-                        rec.pop(key, None)
-                    rec["rule_shape"] = "auto"
-                    if room.kind:
-                        rec["kind"] = room.kind
-                    recs[room.id] = rec
-                if isinstance(trial.layout.get("levels"), dict) and anchor.id in trial.layout["levels"]:
-                    trial.layout["levels"][room.id] = trial.layout["levels"][anchor.id]
-                if isinstance(trial.layout.get("edges"), list):
-                    trial.layout["edges"].append([anchor.id, room.id, "any"])
-            made.append((room, cor))
-            near = [anchor_name] + [r.id for r, _c in made]
-        if len(made) == count:
-            spec, added, anchor_id = trial, made, anchor_name
+        if added:
             break
     if not added:
         where = f"beside {target}" if target is not None else "beside any room"
-        raise _Rejected(f"add_room: no free space {where} for a new room")
+        raise _Rejected(f"add_room: no free space {where} for a new room, by a straight, "
+                        f"bent or ramped hall")
     _redress(spec)
     rooms, corridors = _changed_ids(old, spec)
     rooms = list(dict.fromkeys([anchor_id] + rooms))
