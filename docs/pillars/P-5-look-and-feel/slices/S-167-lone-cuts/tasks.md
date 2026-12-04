@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Move, not drop
+- [x] 1. Move, not drop
   - Card: [cards/01-move.md](cards/01-move.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py (the cut move only), rules/decor/rooms.toml (that altar line only), tests/test_decor_placement.py, a room fixture per case

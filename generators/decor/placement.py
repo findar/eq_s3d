@@ -2628,7 +2628,9 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
     one placement takes (``_floor_ok``: on free floor, clear of the room's other Props, keeping
     the room joined) with every other Prop of ``props`` standing where it is. ``props`` are
     the room's Props as placement placed them (each floor Prop's ``x, y`` the middle of its
-    plan). A POI's Dressing is tried round its POI (``_dress_spots``, as its line asks). A wall
+    plan). A POI's Dressing is tried round its POI (``_dress_spots``, as its line asks), then off
+    the walkway as placement tries it (``_dress_off_way``); a scattered Prop at the spots
+    ``floor_spots`` draws, then every other free cell (:func:`_rest_of_floor`, S-167-Req-1). A wall
     Prop is tried at the next wall faces its line takes (S-112-Req-2, :func:`_wall_moves`).
     Only a floor or wall Prop on its own is moved here: a Group's member and a stacked Prop
     move with their Group (:func:`group_moves`); a ceiling Prop, or one whose model the
@@ -2653,9 +2655,13 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
     if dressing:
         t = sum(1 for q in props[:i] if (q.step, q.line, q.poi) == (p.step, p.line, p.poi))
         spots, allow = mover._dress_spots(pois[p.poi], sz, p.at, t)
+        # Then off the walkway, as placing it does when its rings fail (S-167-Req-1).
+        spots = spots + mover._dress_off_way(pois[p.poi], sz, p.at, t, allow)
     else:
         allow = r.dais if p.at == "on_dais" else None
         spots = mover.floor_spots(p.at, sz, allow)
+        if p.at not in ("along_wall", "corners", "by_door", "rows", "on_dais", "centre", "far_end"):
+            spots = spots + _rest_of_floor(mover, spots, allow)
     out: List[Prop] = []
     for x, y, yaw in spots:
         if len(out) >= n:
@@ -2670,6 +2676,21 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
         out.append(replace(p, x=float(x), y=float(y), z=float(z), yaw=float(yaw) % (2 * math.pi),
                            blocks=blocks))
     return out
+
+
+def _rest_of_floor(mover: "_Mover", spots: Sequence[Tuple[float, float, float]], allow=None
+                   ) -> List[Tuple[float, float, float]]:
+    """A scattered Prop's every other free cell, after the ``floor_spots`` drew (S-167-Req-1:
+    a full room's first draws can all be taken), in the mover's stream's order, each at a drawn
+    turn. Drawn after the first, so a move those serve is as it was."""
+    r = mover.room
+    cells = mover._free(allow)
+    if not len(cells):
+        return []
+    took = {(float(x), float(y)) for x, y, _ in spots}
+    rest = [k for k in range(len(cells)) if (float(r.xs[cells[k, 0]]), float(r.ys[cells[k, 1]])) not in took]
+    order = mover.rng.sample(rest, len(rest))
+    return [(r.xs[cells[k, 0]], r.ys[cells[k, 1]], mover.rng.uniform(0, 2 * math.pi)) for k in order]
 
 
 class _Mover(_Placer):
