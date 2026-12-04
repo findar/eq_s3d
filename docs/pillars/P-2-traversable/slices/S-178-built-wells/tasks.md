@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Rails and open wells
+- [x] 1. Rails and open wells
   - Card: [cards/01-wells.md](cards/01-wells.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (`stair_walls`, `DIVIDER_H`, `stair_layout` and what only they call), the gate's fall check across abutting lanes if it needs one, their tests
