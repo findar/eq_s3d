@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Loops under the hill
+- [x] 1. Loops under the hill
   - Card: [cards/01-loops.md](cards/01-loops.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py (the `more loops` path for outdoor dungeons only), tests/test_edits_outdoor.py
