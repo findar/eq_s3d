@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seat intruders
+- [x] 1. Seat intruders
   - Card: [cards/01-seat.md](cards/01-seat.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_seat_intruder`, `_seat_intruders` and what only they call), its tests
