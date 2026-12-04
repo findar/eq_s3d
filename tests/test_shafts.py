@@ -122,25 +122,28 @@ SWEEP = [(zt, rooms, locks) for zt in ("dungeon", "outdoor_dungeon")
 SWEEP_SEEDS = range(1, 21)
 
 
-def _only_way(key: tuple) -> list:
-    """``("shaft_only_way", zone type, rooms, locks)`` -> per seed 1-20 that has a shaft:
-    ``(seed, shafts, needed rooms not reached from the entrance with every shaft taken
-    away, the same back to it, locked corridors that are shafts)``."""
-    _tag, zt, rooms, locks = key
-    out = []
-    for seed in SWEEP_SEEDS:
-        spec = _spec(zt, rooms, seed, "", locks)
-        skip = {c.id for c in spec.corridors if c.shaft}
-        if not skip:
-            continue
-        entrance = next(r.id for r in spec.rooms if r.role == "entrance")
-        need = _needs(spec) - {entrance}
-        gated = {g.corridor_id for g in spec.gates}
-        out.append((seed, len(skip),
-                    sorted(need - _reach(spec, entrance, skip, False)),
-                    sorted(need - _reach(spec, entrance, skip, True)),
-                    sorted(c.id for c in spec.corridors if c.shaft and c.id in gated)))
-    return out
+def _only_way(key: tuple):
+    """``("shaft_only_way", zone type, rooms, locks, seed)`` -> None when the seed's
+    layout has no shaft, else ``(seed, shafts, needed rooms not reached from the entrance
+    with every shaft taken away, the same back to it, locked corridors that are shafts)``.
+    One key per seed, so every test reading a config's keys shares its seeds: a piece
+    and the summary running at once each take the next seed nobody has started."""
+    _tag, zt, rooms, locks, seed = key
+    spec = _spec(zt, rooms, seed, "", locks)
+    skip = {c.id for c in spec.corridors if c.shaft}
+    if not skip:
+        return None
+    entrance = next(r.id for r in spec.rooms if r.role == "entrance")
+    need = _needs(spec) - {entrance}
+    gated = {g.corridor_id for g in spec.gates}
+    return (seed, len(skip),
+            sorted(need - _reach(spec, entrance, skip, False)),
+            sorted(need - _reach(spec, entrance, skip, True)),
+            sorted(c.id for c in spec.corridors if c.shaft and c.id in gated))
+
+
+def _only_way_keys(zt: str, rooms: int, locks: int) -> list:
+    return [("shaft_only_way", zt, rooms, locks, seed) for seed in SWEEP_SEEDS]
 
 
 @pytest.mark.slow
@@ -152,8 +155,8 @@ def test_a_shaft_is_never_the_only_way(shared_results, zt, rooms, locks):
     every shaft taken away, each climax, each key's room and each locked corridor's rooms is
     still reached from the entrance and back (drops one way), and no locked corridor is a
     shaft."""
-    for seed, _n, there, back, gated in shared_results.get(("shaft_only_way", zt, rooms, locks),
-                                                           _only_way):
+    runs = shared_results.get_many(_only_way_keys(zt, rooms, locks), _only_way)
+    for seed, _n, there, back, gated in filter(None, runs):
         assert not there, (zt, rooms, locks, seed, there)
         assert not back, (zt, rooms, locks, seed, back)
         assert not gated, (zt, rooms, locks, seed, gated)
@@ -162,9 +165,15 @@ def test_a_shaft_is_never_the_only_way(shared_results, zt, rooms, locks):
 @pytest.mark.slow
 def test_some_sweep_layouts_have_shafts(shared_results):
     """Over the whole sweep above (read from its pieces, or built here if they didn't run),
-    at least 10 shafts are drawn."""
-    runs = shared_results.get_many([("shaft_only_way", *k) for k in SWEEP], _only_way)
-    assert sum(n for run in runs for _s, n, *_ in run) >= 10
+    at least 10 shafts are drawn. Its keys go seed by seed across the configs, last config
+    first: run before the pieces (a file alone hands it to an idle worker early), it takes
+    one seed at a time beside the pieces running, starting with the configs whose pieces
+    the collection deals last (``conftest`` section 5), so it never builds a config alone
+    while its piece waits."""
+    keys = [k for seed in SWEEP_SEEDS for cfg in reversed(SWEEP)
+            for k in [("shaft_only_way", *cfg, seed)]]
+    runs = shared_results.get_many(keys, _only_way)
+    assert sum(run[1] for run in runs if run) >= 10
 
 
 def test_a_shaft_changes_only_its_corridor_and_its_water(monkeypatch):
