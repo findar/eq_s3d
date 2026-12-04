@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 177 and 185's archives have the surveys.
 
 ## Result
-✔ 2f1d7e85, 4be872fc · quick ✔ 4213 passed; gate and full: lead batch
+✔ 2f1d7e85, 4be872fc · quick ✔ 4213 passed; gate and full: lead batch; full ✔ 5961 passed (lead batch `749ff71e`)

@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 190 to 195**, opened 2026-12-04: [wide seat cost](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/tasks.md), [door slide](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/tasks.md), [moved loop note](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/tasks.md), [safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/tasks.md), [roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md), [shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md).
 
 ## Next
 
@@ -244,12 +243,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 187 | [breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/tasks.md) | P-7 | done 2026-12-04 |
 | 188 | [tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/tasks.md) | P-9 | done 2026-12-04 |
 | 189 | [narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/tasks.md) | P-6 | done 2026-12-04 |
-| 190 | [wide seat cost](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/tasks.md) | P-7 | in flight |
-| 191 | [door slide](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/tasks.md) | P-6 | in flight |
-| 192 | [moved loop note](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/tasks.md) | P-6 | in flight |
-| 193 | [safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/tasks.md) | P-2 | in flight |
-| 194 | [roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md) | P-2 | in flight |
-| 195 | [shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md) | P-9 | in flight |
+| 190 | [wide seat cost](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/tasks.md) | P-7 | done 2026-12-04 |
+| 191 | [door slide](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/tasks.md) | P-6 | done 2026-12-04 |
+| 192 | [moved loop note](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/tasks.md) | P-6 | done 2026-12-04 |
+| 193 | [safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/tasks.md) | P-2 | done 2026-12-04 |
+| 194 | [roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md) | P-2 | done 2026-12-04 |
+| 195 | [shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md) | P-9 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -263,6 +262,12 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-195 shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/archive.md) | Shaft tests alone 101 to 60 s | `749ff71e` batch (2 commits) |
+| [S-194 roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md) | Stock stairs judged one by one by their roof | `749ff71e` batch (3 commits) |
+| [S-193 safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/archive.md) | Open wells within a safe fall (9.5 u) | `749ff71e` batch (3 commits) |
+| [S-192 moved loop note](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/archive.md) | A moved hill loop is a version warning | `749ff71e` batch (2 commits) |
+| [S-191 door slide](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/archive.md) | Narrows slide a door back onto its wall: clamped 42 to 25 | `749ff71e` batch (2 commits) |
+| [S-190 wide seat cost](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/archive.md) | Zones short of a breach 3.81 to 1.47 s a build, identical | `749ff71e` batch (2 commits) |
 | [S-189 narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/archive.md) | A narrow slides a door clear of another hall | `d4904798` batch (2 commits) |
 | [S-188 tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/archive.md) | Dense trees' coverage 1.69 to 1.49 s, identical | `d4904798` batch (2 commits) |
 | [S-187 breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md) | Intrusion pairs with no breach 35 to 26 | `d4904798` batch (3 commits) |

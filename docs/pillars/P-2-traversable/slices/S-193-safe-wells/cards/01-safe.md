@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 178's archive has the sweep.
 
 ## Result
-✔ fc5cb5ac · quick ✔ 4214 passed; gate and full: lead batch
+✔ fc5cb5ac · quick ✔ 4214 passed; gate and full: lead batch; full ✔ 5961 passed (lead batch `749ff71e`)

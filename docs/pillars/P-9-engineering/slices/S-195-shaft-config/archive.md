@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The shaft sweep's pieces are five seeds of a config (32 pieces for 8): the file alone with `-n auto` 101 to 60 s, the same assertions | `d2c07459` |
 
 ## Decisions
 

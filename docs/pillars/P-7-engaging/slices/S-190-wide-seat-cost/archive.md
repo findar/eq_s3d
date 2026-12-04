@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_shape` plans a stair's routes in order and stops at the first usable one, the pools' own pick: zones short of a breach 3.81 to 1.47 s a build, dramatic 24 set 1.48 to 0.99 s, 1440 of 1440 layouts identical | `9b41af7f` |
 
 ## Decisions
 

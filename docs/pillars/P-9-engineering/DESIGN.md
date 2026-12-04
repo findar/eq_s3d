@@ -22,7 +22,7 @@ time per machine, enforced by `scripts/heavy.py run --` (see "Agents and tracker
 `scripts/build_log_report.py` counts the repeats (2.6 % of worker time, [step 135](slices/S-135-shared-builds/tasks.md)); a new test
 reuses a shared build where one fits. A `spread` test is dealt to every worker's first block
 ([step 141](slices/S-141-site-band-split/tasks.md)); the shaft sweep is spread the same way
-([step 144](slices/S-144-shaft-test-split/tasks.md)), and shared seed by seed ([step 183](slices/S-183-shaft-sweep/tasks.md)). A cost test reads interleaved CPU time, not wall time
+([step 144](slices/S-144-shaft-test-split/tasks.md)), and shared seed by seed ([step 183](slices/S-183-shaft-sweep/tasks.md)) in pieces of five seeds ([step 195](slices/S-195-shaft-config/tasks.md)). A cost test reads interleaved CPU time, not wall time
 ([step 147](slices/S-147-timing-flake/tasks.md)). The rough gate's corridor continuity floods in array steps
 ([step 153](slices/S-153-continuity-speed/tasks.md)), and its walk surface drops pairs it can bound first
 ([step 157](slices/S-157-walk-surface-speed/tasks.md)). A layout's stair plans are cached per draw

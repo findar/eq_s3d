@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow that would leave a door off its shortened wall slides it along the wall (step 189's slide), doors judged as built: narrows stopped by a door 42 to 25 of 78, 29 changed, 19 now the full 20%, each passing the gate | `71be75b7` |
 | 1 | A narrow that would leave a door off its shortened wall slides that door along the wall (step 189's slide), and doors are judged as built: narrows clamped by a door 42 to 25 of 78, 29 changed (19 now the full 20%), each passing the gate | `71be75b7` |
 
 ## Decisions

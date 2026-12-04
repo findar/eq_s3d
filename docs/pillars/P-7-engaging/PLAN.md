@@ -93,7 +93,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 150 | [`S-150-breach-walls`](slices/S-150-breach-walls/tasks.md) | done 2026-12-03 | 2 | A breach through another wall (P-7-78, P-7-79) |
 | 169 | [`S-169-threshold-door`](slices/S-169-threshold-door/tasks.md) | done 2026-12-03 | 2 | The last pairs with no breach, by cause (P-7-80) |
 | 187 | [`S-187-breach-leftovers-4`](slices/S-187-breach-leftovers-4/tasks.md) | done 2026-12-04 | 2 | Breaches out of reach (P-7-81) |
-| 190 | [`S-190-wide-seat-cost`](slices/S-190-wide-seat-cost/tasks.md) | in flight | — | The wide seat cheaper (P-7-84) |
+| 190 | [`S-190-wide-seat-cost`](slices/S-190-wide-seat-cost/tasks.md) | done 2026-12-04 | 2 | The wide seat cheaper (P-7-84) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An open stair well is kept only where `well_drop` stays within `SAFE_FALL` 9.5 u (the client's free-landing limit), else walled or railed at stock's 66:9: human wells unchanged; troll, ogre, sarnak, giant and dragon wells close; 240/240 and 120/120 builds pass | `fc5cb5ac` |
 
 ## Decisions
 

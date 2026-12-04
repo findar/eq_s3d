@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 183's archive has the split.
 
 ## Result
-✔ d2c07459 · quick ✔ 4209 passed; gate and full: lead batch
+✔ d2c07459 · quick ✔ 4209 passed; gate and full: lead batch; full ✔ 5961 passed (lead batch `749ff71e`)

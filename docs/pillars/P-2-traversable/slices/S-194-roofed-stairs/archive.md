@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The well survey keeps an EQTZ zone's stairs one by one under a solid roof (`roof_share`): EQTZ dungeons 17 to 26, their stairs 36 to 77, the well shares unchanged; `stair_survey`'s defaults add 6 indoor EQTZ zones | `2f1d7e85` |
 
 ## Decisions
 

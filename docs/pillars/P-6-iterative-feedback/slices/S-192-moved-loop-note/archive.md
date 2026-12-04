@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A `rooms_seed` rebuild that re-cuts a hill loop on another pair warns `edit_not_replayed`, naming both pairs: 3 of step 184's 5 zones warn | `70cf4b41` |
 
 ## Decisions
 
