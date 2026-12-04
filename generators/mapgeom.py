@@ -1271,14 +1271,14 @@ def _trace_mask(mask: np.ndarray, x0: float, y0: float, cell: float) -> List[Loo
 def _split_shared(masks: Dict[int, np.ndarray], cores: Dict[int, np.ndarray],
                   tops: Optional[Dict[int, np.ndarray]] = None) -> None:
     """Give each cell two or more Districts' shapes claim to one of them, in place, so no
-    two shapes overlap (step 67, P-4-2): where a District's own room is (``cores``, its
-    rooms' centre-in cells) it keeps the cell, and the rest of a shared patch (two margins,
+    two shapes overlap (step 67, P-4-2): where a District's own room is (``cores``, the
+    cells its rooms touch) it keeps the cell, and the rest of a shared patch (two margins,
     a margin and a corridor, two corridors) goes to whichever claimant reaches it first,
     growing a cell at a time from what it holds alone: each side takes its half of a gap.
     Where two Districts' rooms stack on different Levels the upper room's District keeps the
-    cell (``tops``, each District's highest room floor over each cell; step 78, P-4-7), as a
-    top-down map shows it. A cell two claimants reach at once, or rooms of two Districts at
-    one height, goes to the lower District id."""
+    cell (``tops``, each District's highest room floor over each cell; step 78, P-4-7), its
+    rooms' edge cells too (step 164), as a top-down map shows it. A cell two claimants reach
+    at once, or rooms of two Districts at one height, goes to the lower District id."""
     ids = sorted(masks)
     if len(ids) < 2:
         return
@@ -1350,26 +1350,27 @@ def district_regions(pieces: Dict[int, DistrictPiece],
     grid = (x0, y0, cell)
     # A room's cells: those whose centre is on it, and (``touch``) those it touches at all
     # (its walls' cells too), so the region's one-cell steps never leave out its own floor
-    # nor take another's.
+    # nor take another's. ``tops``: each District's highest room floor over each cell it
+    # touches, so a room stacked over another District's lower room keeps its edge cells
+    # too (step 164).
     rooms: Dict[int, np.ndarray] = {}
-    tops: Dict[int, np.ndarray] = {}              # each District's highest floor per cell
+    touch: Dict[int, np.ndarray] = {}
+    tops: Dict[int, np.ndarray] = {}
     for did, piece in pieces.items():
         m = np.zeros((ny, nx), dtype=bool)
+        t = np.zeros((ny, nx), dtype=bool)
         top = np.full((ny, nx), -np.inf)
         for k, room in enumerate(piece.rooms):
             r = np.zeros((ny, nx), dtype=bool)
             _fill_loops(r, grid, room)
+            m |= r
+            _fill_edges(r, grid, room)
+            t |= r
             z = piece.floors[k] if k < len(piece.floors) else 0.0
             top[r] = np.maximum(top[r], z)
-            m |= r
         rooms[did] = m
-        tops[did] = top
-    touch = {}
-    for did, piece in pieces.items():
-        t = rooms[did].copy()
-        for room in piece.rooms:
-            _fill_edges(t, grid, room)
         touch[did] = t
+        tops[did] = top
     grow = max(int(math.ceil(margin / cell)), 1)
     masks: Dict[int, np.ndarray] = {}
     for did, piece in pieces.items():
@@ -1377,10 +1378,10 @@ def district_regions(pieces: Dict[int, DistrictPiece],
         for line, w in piece.corridors:
             _fill_capsules(m, grid, line, w / 2)
         for other in rooms:
-            if other != did:
-                m &= ~touch[other] | rooms[did]   # a room stacked over its own stays its own
+            if other != did:                      # a room stacked over another's stays its own
+                m &= ~touch[other] | rooms[did] | (tops[did] > tops[other])
         masks[did] = m
-    _split_shared(masks, rooms, tops)             # no two shapes overlap (step 67)
+    _split_shared(masks, touch, tops)             # no two shapes overlap (step 67)
     out: Dict[int, DistrictRegion] = {}
     for did, m in masks.items():
         if not m.any():

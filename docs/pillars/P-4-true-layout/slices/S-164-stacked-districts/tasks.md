@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Upper owner
+- [x] 1. Upper owner
   - Card: [cards/01-upper.md](cards/01-upper.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/mapgeom.py (`DistrictPiece` and region ownership only), its tests
