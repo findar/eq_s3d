@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Bent and sloped halls
+- [x] 1. Bent and sloped halls
   - Card: [cards/01-reach.md](cards/01-reach.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py (`add_room` only), tests/test_edits_rooms.py
