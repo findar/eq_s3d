@@ -151,14 +151,64 @@ def wide_lane(hw: float, height: Optional[float]) -> float:
     return max(least_lane(hw, height), min(2 * hw, LANE_H * corridor_body_h(height)))
 
 
-def stair_walls(hw: float, length: float, height: Optional[float]) -> Tuple[float, float]:
+# Built wells (step 178, S-178-Req-1, P-2-66; the user on step 117: "i would
+# expect some thickness in the wall divider unless we opted to go without
+# which would also look acceptable in some cases"). Step 177's survey of 153
+# stock dungeons (``styles/dungeon.json`` ``stair_wells``): of 35 turning
+# stairs with a well, 66% are walled (step 140's divider), 9% railed (a 4-4.5
+# u divider over the upper lane, highkeep) and 26% open (the lanes abut with
+# nothing between them). A Switchback or tower draws its well's kind
+# (``well_pick``) at that share: walled keeps step 140's ``DIVIDER_H`` wall;
+# railed and open lay their lanes side by side (no wall's thickness) and open
+# the plane between them wherever both lanes' spaces meet, a ``RAIL_H`` panel
+# over the higher floor where railed (``MeshBuilder._well_walls``).
+def _well_share() -> Dict[str, float]:
+    """Stock's share of walled, railed and open wells (step 177's survey)."""
+    import json
+    from pathlib import Path
+    out = {"walled": 0.66, "railed": 0.09, "open": 0.26}
+    try:
+        path = Path(__file__).resolve().parent.parent / "styles" / "dungeon.json"
+        share = json.loads(path.read_text(encoding="utf-8"))["stair_wells"]["all"]["share"]
+        out = {k: float(share[k]) for k in out}
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    total = sum(out.values())
+    return {k: v / total for k, v in out.items()}
+
+
+#: Stock's well shares (walled, railed, open), summing to 1.
+WELL_SHARE = _well_share()
+#: A railed well's panel over the higher lane's floor, in H (stock's 4-4.5 u).
+RAIL_H = 4.25 / DEFAULT_RACE_HEIGHT
+
+
+def well_pick(waypoints) -> str:
+    """The well a Switchback or tower on this route draws, ``"walled"``,
+    ``"railed"`` or ``"open"``, at stock's share (``WELL_SHARE``): a draw fixed
+    by the route's plan as ``spiral_pick``'s (so the layout, the builder and the
+    gate read the same stair, and it changes with the seed), on a hash of its
+    own: a CRC of the same key is linear in it, so a CRC draw would follow the
+    spiral draw (every route the spiral draw took drew walled)."""
+    import hashlib
+    x0, y0 = waypoints[0]
+    key = ";".join(f"{x - x0:.1f},{y - y0:.1f}" for x, y in waypoints)
+    u = int.from_bytes(hashlib.blake2b(key.encode(), digest_size=8).digest(), "big") / 2.0 ** 64
+    if u < WELL_SHARE["walled"]:
+        return "walled"
+    return "railed" if u < WELL_SHARE["walled"] + WELL_SHARE["railed"] else "open"
+
+
+def stair_walls(hw: float, length: float, height: Optional[float],
+                well: str = "walled") -> Tuple[float, float]:
     """(lane, divider) of a Switchback on a carry leg ``length`` long, in a
     corridor ``2 × hw`` wide and ``height`` tall (step 140): two lanes as wide
     as the corridor (the leg's half less the wall at most), a ``DIVIDER_H``
     wall between them. Where the wall would narrow the lanes under stock's
     (``LANE_H``) and leaving it out keeps them wider, the lanes are side by
-    side with no wall (as before step 140); so too with no ``height``."""
-    if not height:
+    side with no wall (as before step 140); so too with no ``height``, and in
+    a railed or open ``well`` (step 178), whose lanes abut."""
+    if not height or well != "walled":
         return min(2 * hw, length / 2), 0.0
     h = corridor_body_h(height)
     wall = DIVIDER_H * h
@@ -404,6 +454,11 @@ class StairLayout:
     divider: float = 0.0
     # Lanes under ``wide_lane`` (step 140): the leg folds no wider two.
     narrow: bool = False
+    # The well between the lanes (step 178, ``well_pick``): ``"walled"`` (the
+    # dividing wall, full height, ``divider`` thick or none where the leg holds
+    # no room for one), ``"railed"`` (a ``RAIL_H`` panel over the higher floor)
+    # or ``"open"`` (the lanes abut). A spiral or a water column's is walled.
+    well: str = "walled"
 
 
 def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
@@ -435,10 +490,13 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
     route = corridor_route(cor, rooms)
     carry = None if route.carry < 0 else route.carry
     shaft = bool(getattr(cor, "shaft", False))
+    # Step 178: a Switchback's or tower's well, at stock's share (a water
+    # column frames its shaft on bare lanes, walled).
+    well = "walled" if shaft else well_pick(route.waypoints)
     return _layout_stair(list(route.waypoints), list(route.axes), carry,
                          cor.from_z, cor.to_z, cor.width / 2,
                          avoid=_room_rects(rooms.values()), height=cor.height,
-                         spirals=not shaft, divider=not shaft)
+                         spirals=not shaft, divider=not shaft, well=well)
 
 
 def tower_stairwells(spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
@@ -487,6 +545,54 @@ def _overlap_depth(a, b) -> float:
     return max(0.0, min(min(a[2], b[2]) - max(a[0], b[0]), min(a[3], b[3]) - max(a[1], b[1])))
 
 
+def _span_less(spans, holes, eps: float = 1e-6):
+    """A well's spans less the holes where its lanes meet (step 178,
+    ``MeshBuilder._well_walls``), over one stretch of the well whose ends are
+    0 and 1. Each span and hole is (lo, hi), each bound linear over the
+    stretch as its (at 0, at 1) heights. The stretch is cut wherever two bounds
+    cross, so in each piece the bounds keep their order; each result is (lo,
+    hi, s0, s1): a piece of a span no hole covers, its bounds at s0 and s1."""
+    bounds = [b for sp in list(spans) + list(holes) for b in sp]
+    cuts = {0.0, 1.0}
+    for i, (a0, a1) in enumerate(bounds):
+        for b0, b1 in bounds[i + 1:]:
+            d0, d1 = a0 - b0, a1 - b1
+            if d0 * d1 < 0:
+                cuts.add(d0 / (d0 - d1))
+    cuts = sorted(cuts)
+    out = []
+    for s0, s1 in zip(cuts, cuts[1:]):
+        if s1 - s0 < 1e-9:
+            continue
+        sm = (s0 + s1) / 2
+
+        def at(b, s):
+            return b[0] + (b[1] - b[0]) * s
+
+        def mid(b):
+            return at(b, sm)
+
+        pieces = [sp for sp in spans if mid(sp[1]) - mid(sp[0]) > eps]
+        for olo, ohi in holes:
+            if mid(ohi) - mid(olo) <= eps:
+                continue
+            kept = []
+            for lo, hi in pieces:
+                if mid(ohi) <= mid(lo) + eps or mid(olo) >= mid(hi) - eps:
+                    kept.append((lo, hi))
+                    continue
+                if mid(olo) - mid(lo) > eps:
+                    kept.append((lo, olo))
+                if mid(hi) - mid(ohi) > eps:
+                    kept.append((ohi, hi))
+            pieces = kept
+        for lo, hi in pieces:
+            lo2 = (at(lo, s0), at(lo, s1))
+            hi2 = (at(hi, s0), at(hi, s1))
+            out.append((lo2, (max(hi2[0], lo2[0]), max(hi2[1], lo2[1])), s0, s1))
+    return out
+
+
 def _overlap_area(a, b) -> float:
     w = min(a[2], b[2]) - max(a[0], b[0])
     h = min(a[3], b[3]) - max(a[1], b[1])
@@ -495,7 +601,7 @@ def _overlap_area(a, b) -> float:
 
 def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                   height: Optional[float] = None, spirals: bool = True,
-                  divider: bool = True) -> Optional[StairLayout]:
+                  divider: bool = True, well: str = "walled") -> Optional[StairLayout]:
     """``stair_layout`` on a route's waypoints (``carry`` None = longest).
     ``height`` is the corridor's: its H (``corridor_body_h``) sets the flight
     cap (FLIGHT_RISE_H) and the landing depth (LANDING_H); None plans with no
@@ -505,7 +611,8 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     ``spirals`` False lays no spiral: a water column's stair, whose shaft
     stands in a Switchback's stairwell. ``divider`` False lays a Switchback's
     lanes with no dividing wall between them (``stair_walls``: a water column's
-    stair, and where no ``height`` is given)."""
+    stair, and where no ``height`` is given). ``well`` is the Switchback's
+    or tower's well (``well_pick``, step 178): railed or open, its lanes abut."""
     zs, carry = MeshBuilder._waypoint_zs(waypoints, carry, from_z, to_z)
     ends = MeshBuilder._leg_ends(waypoints, carry, hw, zs)
     if ends is None:
@@ -540,7 +647,9 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         prof.append((length, z1))
         return StairLayout(lane=2 * hw, path=(ends[0], ends[1]),
                            profile=tuple(prof), **base)
-    lane, wall = stair_walls(hw, length, height if divider else None)
+    if not (height and divider):
+        well = "walled"
+    lane, wall = stair_walls(hw, length, height if divider else None, well)
     # Step 140: lanes under stock's p50 but no narrower than its narrowest fold,
     # with no wall (``narrow``): the layout takes such a stair only where no
     # route holds wider lanes (``_shape``), rather than drop it.
@@ -641,7 +750,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     lay = StairLayout(lane=lane, side=side, placement=placement,
                       stairwell=rect, out=out, far=far, tower=tower,
                       near=near, stagger=stagger, divider=wall, narrow=narrow,
-                      **base)
+                      well=well, **base)
     path, profile = _fold_walk(lay, hw)
     return replace(lay, path=path, profile=profile)
 
@@ -1974,7 +2083,9 @@ class MeshBuilder:
                     and abs(zs[k + 1] - zs[k]) > 0.01):
                 # A planned stair (steps == AUTO_STAIRS) on the carry leg.
                 lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
-                                    avoid, height=height, spirals=shaft is None)
+                                    avoid, height=height, spirals=shaft is None,
+                                    well="walled" if shaft is not None
+                                    else well_pick(waypoints))
                 if lay is not None:
                     self._add_planned_stair(lay, hw, height, floor_mat,
                                             wall_mat, ceiling_mat, shaft=shaft)
@@ -2680,6 +2791,9 @@ class MeshBuilder:
         if ub - ua < 1e-6 or vb - va < 1e-6:
             return
         x0, y0, x1, y1 = _uv_rect(along_x, ua, ub, va, vb)
+        rec = getattr(self, "_well_rec", None)
+        if rec is not None:             # a railed or open well's pieces (step 178)
+            rec.append((ua, ub, va, vb, fz, cz))
 
         def ceil_at(x, y):
             return cz(x, y) if along_x else cz(y, x)
@@ -2728,7 +2842,7 @@ class MeshBuilder:
         self._add_bend_wall(side, p, min(a, b), max(a, b), lo, hi, wall_mat)
 
     def _stair_flight(self, along_x, axis, s0, d, z0, n, r, height, l0, l1,
-                      floor_mat, wall_mat, ceiling_mat):
+                      floor_mat, wall_mat, ceiling_mat, walls=None):
         """A flight of ``n`` treads of TREAD_DEPTH and ``n`` risers of ``r``
         (signed), starting at position ``s0`` on ``axis`` ("u" runs the flight
         along the leg, "v" across it) and walking in direction ``d`` (+1/-1).
@@ -2741,7 +2855,9 @@ class MeshBuilder:
         every riser (step 126, S-126-Req-2): the pitch line through each
         tread's start, z0 + height at s0 to z0 + n·r + height at the flight's
         end, so each tread has ``height`` clear at its upper end and a riser
-        more at its lower end. A flight walked down (``r`` < 0) is the same
+        more at its lower end. ``walls`` (default both) names the side edges
+        walled ("v0"/"v1" along u, "u0"/"u1" across): a railed or open well's
+        lane leaves its well edge open (step 178). A flight walked down (``r`` < 0) is the same
         stair as the flight walked up from its foot (step 131, S-131-Req-2):
         a riser at each tread's start, the last tread flush with the floor
         below, so its lid meets both floors' ceilings with no step and every
@@ -2752,7 +2868,7 @@ class MeshBuilder:
         if r < 0:
             self._stair_flight(along_x, axis, s0 + d * n * TREAD_DEPTH, -d,
                                z0 + n * r, n, -r, height, l0, l1, floor_mat,
-                               wall_mat, ceiling_mat)
+                               wall_mat, ceiling_mat, walls)
             return
         T = TREAD_DEPTH
 
@@ -2765,11 +2881,11 @@ class MeshBuilder:
             a, b = s0 + d * j * T, s0 + d * (j + 1) * T
             if axis == "u":
                 self._stair_piece(along_x, a, b, l0, l1, z0 + j * r, cz,
-                                  ("v0", "v1"), floor_mat, wall_mat,
+                                  walls or ("v0", "v1"), floor_mat, wall_mat,
                                   ceiling_mat)
             else:
                 self._stair_piece(along_x, l0, l1, a, b, z0 + j * r, cz,
-                                  ("u0", "u1"), floor_mat, wall_mat,
+                                  walls or ("u0", "u1"), floor_mat, wall_mat,
                                   ceiling_mat)
             self._stair_riser(along_x, axis, b, l0, l1, z0 + j * r,
                               z0 + (j + 1) * r, lower_below, wall_mat)
@@ -2879,33 +2995,71 @@ class MeshBuilder:
             self._stair_wall(wside, v_at(t), ua, ub, z, z + height, z + height,
                              wall_mat)
 
-        if lay.tower:
-            # Every floor of ``tower_pieces``: each a corridor height tall,
-            # walled on its lanes' outer edges (and the dividing wall where it
-            # holds one lane), on the stairwell's near or far wall at a
-            # turning landing. Two flights in a row clear each other
-            # (``tower_clears``), so each storey's lid is under the next. A
-            # turning landing across both lanes meets the dividing wall's end.
-            lanes = {1: (a1, a2), 2: (b2, a3), 3: (a1, a3)}
-            for piece in tower_pieces(lay):
-                if piece[0] == "flight":
-                    _, ln, t, way, z, n = piece
-                    u0, u1 = lanes[ln]
-                    self._stair_flight(along_x, "v", v_at(t), side * way, z, n,
-                                       r, height, u0, u1, *mats)
-                    continue
-                _, ln, t0, t1, z, end = piece
-                u0, u1 = lanes[ln]
-                edges = ("u0", "u1") + ((far_end,) if end == "far" else
-                                        (near_end,) if end == "near" else ())
-                self._stair_piece(along_x, u0, u1, v_at(t0), v_at(t1), z,
-                                  level(z), edges, *mats)
-                if end == "far":
-                    cap(t0, near_end, z)
-                elif end == "near":
-                    cap(t1, far_end, z)
-            return
+        # Step 178: a railed or open well (``StairLayout.well``) leaves each
+        # lane's well edge unwalled; its pieces are recorded, and the plane
+        # between the lanes is closed after (``_well_walls``) wherever the two
+        # lanes' spaces don't meet, a rail high over the higher floor where railed.
+        bare = lay.well != "walled" and lay.divider <= 1e-9
+        lane_out = {1: mid_u, 2: "u0" if mid_u == "u1" else "u1"}
 
+        def walls(ln, extra=()):
+            """Lane ``ln``'s walled edges: both sides, but a bare well's."""
+            keep = tuple(e for e in ("u0", "u1")
+                         if not (bare and ln in lane_out and e == lane_out[ln]))
+            return keep + tuple(extra)
+
+        if bare:
+            self._well_rec = []
+        try:
+            if lay.tower:
+                self._tower_lanes(lay, a1, a2, b2, a3, v_at, r, height, level,
+                                  walls, cap, far_end, near_end, mats)
+            else:
+                self._switchback_lanes(lay, a1, a2, b2, a3, v_at, r, height,
+                                       level, walls, cap, far_end, near_end,
+                                       mats)
+        finally:
+            rec, self._well_rec = getattr(self, "_well_rec", None), None
+        if bare:
+            rail = RAIL_H * corridor_body_h(height) if lay.well == "railed" else 0.0
+            self._well_walls(rec, a2, along_x, rail, wall_mat)
+
+    def _tower_lanes(self, lay, a1, a2, b2, a3, v_at, r, height, level, walls,
+                     cap, far_end, near_end, mats):
+        """A tower's lanes (``_add_planned_stair``)."""
+        along_x = lay.along_x
+        side = lay.side
+        # Every floor of ``tower_pieces``: each a corridor height tall,
+        # walled on its lanes' outer edges (and the dividing wall where it
+        # holds one lane), on the stairwell's near or far wall at a
+        # turning landing. Two flights in a row clear each other
+        # (``tower_clears``), so each storey's lid is under the next. A
+        # turning landing across both lanes meets the dividing wall's end.
+        lanes = {1: (a1, a2), 2: (b2, a3), 3: (a1, a3)}
+        for piece in tower_pieces(lay):
+            if piece[0] == "flight":
+                _, ln, t, way, z, n = piece
+                u0, u1 = lanes[ln]
+                self._stair_flight(along_x, "v", v_at(t), side * way, z, n,
+                                   r, height, u0, u1, *mats, walls=walls(ln))
+                continue
+            _, ln, t0, t1, z, end = piece
+            u0, u1 = lanes[ln]
+            edges = walls(ln, (far_end,) if end == "far" else
+                          (near_end,) if end == "near" else ())
+            self._stair_piece(along_x, u0, u1, v_at(t0), v_at(t1), z,
+                              level(z), edges, *mats)
+            if end == "far":
+                cap(t0, near_end, z)
+            elif end == "near":
+                cap(t1, far_end, z)
+
+    def _switchback_lanes(self, lay, a1, a2, b2, a3, v_at, r, height, level,
+                          walls, cap, far_end, near_end, mats):
+        """A Switchback's (not a tower's) lanes (``_add_planned_stair``)."""
+        along_x, side, plan = lay.along_x, lay.side, lay.plan
+        f, counts, T = plan.flights, plan.flight_counts, plan.tread
+        zk = flight_levels(plan, lay.from_z, lay.to_z)
         # Lane 1: flights out across the leg, a landing between each (a
         # shorter lane runs on level to the far landing); the far landing
         # across both lanes; lane 2: (a level start when it is shorter)
@@ -2918,32 +3072,89 @@ class MeshBuilder:
         t = 0.0
         for i in range(out):
             self._stair_flight(along_x, "v", v_at(t), side, zk[i], counts[i],
-                               r, height, a1, a2, *mats)
+                               r, height, a1, a2, *mats, walls=walls(1))
             t += counts[i] * T
             if i < out - 1:
                 self._stair_piece(along_x, a1, a2, v_at(t), v_at(t + gap),
-                                  zk[i + 1], level(zk[i + 1]), ("u0", "u1"),
+                                  zk[i + 1], level(zk[i + 1]), walls(1),
                                   *mats)
                 t += gap
         if depth - run1 > 1e-9:
             self._stair_piece(along_x, a1, a2, v_at(run1), v_at(depth),
-                              zk[out], level(zk[out]), ("u0", "u1"), *mats)
+                              zk[out], level(zk[out]), walls(1), *mats)
         self._stair_piece(along_x, a1, a3, v_at(depth), v_at(depth + lay.far),
                           zk[out], level(zk[out]), ("u0", "u1", far_end), *mats)
         cap(depth, near_end, zk[out])
         if depth - run2 > 1e-9:
             self._stair_piece(along_x, b2, a3, v_at(depth), v_at(run2),
-                              zk[out], level(zk[out]), ("u0", "u1"), *mats)
+                              zk[out], level(zk[out]), walls(2), *mats)
         t = run2
         for i in range(out, f):
             self._stair_flight(along_x, "v", v_at(t), -side, zk[i], counts[i],
-                               r, height, b2, a3, *mats)
+                               r, height, b2, a3, *mats, walls=walls(2))
             t -= counts[i] * T
             if i < f - 1:
                 self._stair_piece(along_x, b2, a3, v_at(t), v_at(t - gap),
-                                  zk[i + 1], level(zk[i + 1]), ("u0", "u1"),
+                                  zk[i + 1], level(zk[i + 1]), walls(2),
                                   *mats)
                 t -= gap
+
+    def _well_walls(self, rec, um, along_x, rail, wall_mat):
+        """Close a railed or open well (step 178): the plane ``u = um`` between
+        a Switchback's or tower's two lanes, which their pieces (``rec``, as
+        ``_stair_piece`` records them) leave unwalled. At each depth, each
+        lane's spaces are its floors' spans up to their ceilings; the two lanes
+        meet where a span of one overlaps a span of the other, from ``rail``
+        over the higher of the two floors up to the lower ceiling. Elsewhere a
+        lane's span faces a wall: the other lane's slab, its floor's edge or a
+        rail (zero thick, a face to each lane). A piece across both lanes (a
+        turning landing) is open on the plane, so it counts on both."""
+        eps = 1e-6
+        sides = {-1: [], 1: []}                 # the low-u lane, the high-u lane
+        for ua, ub, va, vb, fz, cz in rec:
+            if ua < um - eps and ub > um + eps:
+                both = (va, vb, fz, cz)
+                sides[-1].append(both)
+                sides[1].append(both)
+            elif abs(ub - um) <= eps:
+                sides[-1].append((va, vb, fz, cz))
+            elif abs(ua - um) <= eps:
+                sides[1].append((va, vb, fz, cz))
+        cuts = sorted({round(v, 9) for s in sides.values() for p in s
+                       for v in p[:2]})
+        for p, q in zip(cuts, cuts[1:]):
+            if q - p < 1e-6:
+                continue
+            spans = {}
+            for k, ps in sides.items():
+                spans[k] = [((fz, fz), (cz(um, p), cz(um, q)))
+                            for va, vb, fz, cz in ps
+                            if va <= p + eps and vb >= q - eps]
+            meet = [((max(a[0][0], b[0][0]) + rail,) * 2,
+                     (min(a[1][0], b[1][0]), min(a[1][1], b[1][1])))
+                    for a in spans[-1] for b in spans[1]]
+            for k in (-1, 1):
+                for lo, hi, s0, s1 in _span_less(spans[k], meet):
+                    w0, w1 = p + (q - p) * s0, p + (q - p) * s1
+                    self._well_face(along_x, um, w0, w1, lo, hi, k, wall_mat)
+
+    def _well_face(self, along_x, um, w0, w1, lo, hi, k, wall_mat):
+        """A wall on the plane ``u = um`` over ``w0..w1`` (v), from ``lo`` to
+        ``hi`` (each its (at w0, at w1) heights), facing the lane on the ``k``
+        side of it (-1: low u)."""
+        p, q = _uv_to_xy(along_x, um, w0), _uv_to_xy(along_x, um, w1)
+        n = _uv_to_xy(along_x, float(k), 0.0)
+        (lp, lq), (hp, hq) = lo, hi
+        if (q[0] - p[0]) * n[1] - (q[1] - p[1]) * n[0] < 0:
+            p, q, lp, lq, hp, hq = q, p, lq, lp, hq, hp
+        base = len(self.polygons)
+        self.add_quad((p[0], p[1], lp), (p[0], p[1], hp), (q[0], q[1], hq),
+                      (q[0], q[1], lq), normal=(n[0], n[1], 0.0), material=wall_mat)
+        # A face pinched to a point at one end is one triangle, not two.
+        if hq - lq < 1e-6:
+            del self.polygons[base + 1]
+        elif hp - lp < 1e-6:
+            del self.polygons[base]
 
     def _vwall(self, p, q, lo, hi, n, wall_mat):
         """A vertical wall from XY ``p`` to ``q``, ``lo`` to ``hi`` in Z,

@@ -323,7 +323,8 @@ def test_tower_has_headroom_over_every_floor(spec):
     # Step 140: the dividing wall between the lanes, from the near landing to
     # the far one, is solid; no floor stands in it.
     a1, a2, b2, a3 = lane_edges(lay)
-    assert abs(b2 - a2) == pytest.approx(lay.divider) and lay.divider > 0
+    assert abs(b2 - a2) == pytest.approx(lay.divider)
+    assert (lay.divider > 0) == (lay.well == "walled")
     ve = (lay.start[1] if lay.along_x else lay.start[0]) + lay.side * cor.width / 2
     back = lay.near + lay.plan.flight_run + lay.stagger
     most = 0
@@ -440,8 +441,15 @@ def check_stair(spec):
 def check_walls(mesh, spec, lay, step=0.75, grid=1.5):
     """No drop off the stair's floor without a wall: sample the corridor and
     stairwell floor, step ``step`` out along ±X/±Y; where no floor is within
-    the step-up there, a wall triangle must cross the step at knee height."""
+    the step-up there, a wall triangle must cross the step at knee height. An
+    open well (step 178) is the one drop allowed: a step across the plane
+    between its lanes, in the stairwell; returns how many such steps fell."""
     cor = spec.corridors[0]
+    well_u = None
+    if lay.well == "open" and lay.stairwell is not None:
+        well_u = lane_edges(lay)[1]
+        sx0, sy0, sx1, sy1 = lay.stairwell
+    fell = 0
     hw = cor.width / 2
     xs = [p[0] for p in lay.path] + ([lay.stairwell[0], lay.stairwell[2]]
                                      if lay.stairwell else [])
@@ -474,8 +482,15 @@ def check_walls(mesh, spec, lay, step=0.75, grid=1.5):
                 near = qin[i] & (np.abs(qz[i] - z0) <= AGENT.max_step_up)
                 if near.any():
                     continue
+                if well_u is not None and sx0 < G[i][0] < sx1 and sy0 < G[i][1] < sy1:
+                    a, b = (G[i][0], Q[i][0]) if lay.along_x else (G[i][1], Q[i][1])
+                    if min(a, b) < well_u < max(a, b) and not crosses_wall(
+                            mesh, G[i], Q[i], z0 + 1.0):
+                        fell += 1
+                        continue
                 assert crosses_wall(mesh, G[i], Q[i], z0 + 1.0), \
                     f"drop without a wall at {G[i]} z={z0:.2f} toward {d}"
+    return fell
 
 
 def crosses_wall(mesh, p, q, z):
@@ -986,3 +1001,123 @@ def test_a_stairwell_keeps_off_its_own_rooms_walls():
             ox, oy = min(x1, c) - max(x0, a), min(y1, d) - max(y0, b)
             for gap, lateral in ((-ox, oy), (-oy, ox)):
                 assert not (lateral > 0 and -1e-6 <= gap < _ROOM_TOUCH), (cor.id, r.id, gap)
+
+
+# ---------------------------------------------------------------------------
+# Built wells (step 178, S-178-Req-1)
+# ---------------------------------------------------------------------------
+
+WELL_SPECS = [
+    pytest.param((30.0, 40.0, *HUMAN), {}, id="switchback"),
+    pytest.param((102.0, 60.0, *HUMAN), {}, id="tower"),
+    pytest.param((-72.0, 40.0, *HUMAN), dict(along_x=False, reverse=True), id="tower-down-y"),
+]
+
+
+def _cross_lane_drops(spec, lay):
+    """The gate's drops (``find_drops``, every face its own component, so no walk
+    hides one) that fall across the plane between the stair's lanes, in its
+    stairwell: (upper face, lower face, fall)."""
+    mesh = Mesh(spec)
+    surf = build_walk_surface(mesh.ter, AGENT)
+    drops = T.find_drops(surf, AGENT, np.arange(len(surf.faces)))
+    um = lane_edges(lay)[1]
+    ax = 0 if lay.along_x else 1
+    c = surf.centroids
+    x0, y0, x1, y1 = lay.stairwell
+
+    def inside(f):
+        return x0 < c[f, 0] < x1 and y0 < c[f, 1] < y1
+
+    return [(u, low, float(c[u, 2] - c[low, 2])) for u, lows in drops.items() for low in lows
+            if inside(u) and inside(low) and (c[u, ax] - um) * (c[low, ax] - um) < 0]
+
+
+@pytest.mark.parametrize("well", ["walled", "railed", "open"])
+@pytest.mark.parametrize("args,kw", WELL_SPECS)
+def test_each_well_builds_and_passes_the_gate(well, args, kw, monkeypatch):
+    """Step 178 (S-178-Req-1): a Switchback or tower draws its well walled (step
+    140's divider), railed or open. Each builds as planned (floors, risers,
+    headroom, every drop walled but the open well's) and passes all three gate
+    checks. Walled keeps the divider's thickness; railed and open lay the lanes
+    side by side. Only the open well lets the player step off the upper lane
+    onto the lower, and the gate's drop pass reads every such fall (each a
+    corridor's height at most, the lanes one walk, so nothing is stranded)."""
+    import generators.geometry as geo
+    monkeypatch.setattr(geo, "well_pick", lambda waypoints: well)
+    spec = stair_spec(*args, **kw)
+    cor = spec.corridors[0]
+    lay = check_stair(spec)
+    assert lay.well == well and lay.plan.switchback and not lay.spiral
+    assert (lay.divider > 0) == (well == "walled")
+    assert_gate_passes(spec)
+    fell = check_walls(Mesh(spec), spec, lay)
+    drops = _cross_lane_drops(spec, lay)
+    if well == "open":
+        assert fell and drops
+        assert max(f for _, _, f in drops) < cor.height
+    else:
+        assert not fell and not drops
+
+
+@pytest.mark.parametrize("args,kw", WELL_SPECS)
+def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
+    """A railed well's rail stands ``RAIL_H`` (4.25 u for a human, stock's 4-4.5
+    u) over the higher of the two floors it parts, no higher: across the plane
+    between the lanes, a step at knee height over the higher floor meets it
+    everywhere, and where the lanes' spaces meet, a step just over the rail
+    crosses no wall."""
+    import generators.geometry as geo
+    from generators.geometry import RAIL_H, corridor_body_h
+    monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
+    spec = stair_spec(*args, **kw)
+    cor = spec.corridors[0]
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    rail = RAIL_H * corridor_body_h(cor.height)
+    assert 4.0 <= rail <= 4.5                   # a human's corridor
+    mesh = Mesh(spec)
+    um = lane_edges(lay)[1]
+    x0, y0, x1, y1 = lay.stairwell
+    lo_v, hi_v = (y0, y1) if lay.along_x else (x0, x1)
+    over = blocked = 0
+    for v in np.arange(lo_v + 0.37, hi_v, 0.9):
+        a = np.array(_uv(lay, um - 0.4, v))
+        b = np.array(_uv(lay, um + 0.4, v))
+        fa = mesh.heights(a[None], mesh.floors)
+        fb = mesh.heights(b[None], mesh.floors)
+        ca = mesh.heights(a[None], mesh.ceils)
+        cb = mesh.heights(b[None], mesh.ceils)
+        for za in fa[1][0][fa[0][0]]:
+            for zb in fb[1][0][fb[0][0]]:
+                top = max(za, zb)
+                lid_a = ca[1][0][ca[0][0] & (ca[1][0] > za + 1e-6)].min()
+                lid_b = cb[1][0][cb[0][0] & (cb[1][0] > zb + 1e-6)].min()
+                if top + 1.0 >= min(lid_a, lid_b):
+                    continue                # the lanes' spaces don't meet here
+                assert crosses_wall(mesh, a, b, top + 1.0), (v, za, zb)
+                blocked += 1
+                if top + rail + 1.0 < min(lid_a, lid_b) - 1e-6:
+                    assert not crosses_wall(mesh, a, b, top + rail + 1.0), (v, za, zb)
+                    over += 1
+    assert blocked and over
+
+
+def _uv(lay, u, v):
+    return (u, v) if lay.along_x else (v, u)
+
+
+def test_wells_drawn_at_stock_share():
+    """The draw (``well_pick``) falls at stock's share of walled, railed and open
+    wells (step 177's survey, ``styles/dungeon.json`` ``stair_wells``), on its own
+    key: it doesn't follow the spiral draw."""
+    from generators.geometry import WELL_SHARE, spiral_pick, well_pick
+    assert sum(WELL_SHARE.values()) == pytest.approx(1.0)
+    assert WELL_SHARE["walled"] == pytest.approx(0.66, abs=0.02)
+    assert WELL_SHARE["railed"] == pytest.approx(0.09, abs=0.02)
+    assert WELL_SHARE["open"] == pytest.approx(0.26, abs=0.02)
+    routes = [[(0.0, 0.0), (x * 0.7, 3.0 * x)] for x in range(6000)]
+    draws = [well_pick(r) for r in routes]
+    for kind, share in WELL_SHARE.items():
+        assert abs(draws.count(kind) / len(draws) - share) < 0.015, kind
+    spirals = [d for d, r in zip(draws, routes) if spiral_pick(r)]
+    assert abs(spirals.count("walled") / len(spirals) - WELL_SHARE["walled"]) < 0.1
