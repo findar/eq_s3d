@@ -99,6 +99,24 @@ class DatArea:
     rot: Tuple[float, float, float]       # degrees
     scale: Tuple[float, float, float]
     size: Tuple[float, float, float]      # full extents
+    type: int = 0                         # the area's type number (:attr:`region_name`)
+
+    #: The name prefixes zone-utilities' ``awater`` reads an area's kind from
+    #: (``core.zon``'s ``REGION_*``, and ``AVW``), compared case and all.
+    PREFIXES = ("AWT", "ALV", "AVW", "APK", "ATP", "ASL", "APV")
+
+    @property
+    def region_name(self) -> str:
+        """The name with the prefix the server reads it by. zone-utilities'
+        ``awater`` (``BuildAndWriteEQG4``) takes the kind from the name's first
+        three letters when they are a known prefix; otherwise from the type:
+        7 lava, 0 a zone line, any other (1, 5, 9, 10 in stock) water. A name
+        under three letters is no area to it. So atiiki's ``pondbottom`` (type 5)
+        is ``AWT_pondbottom`` and direwind's ``lava`` (type 7) ``ALV_lava``."""
+        if len(self.name) < 3 or self.name[:3] in self.PREFIXES:
+            return self.name
+        kind = "ALV" if self.type == 7 else "ATP" if self.type == 0 else "AWT"
+        return f"{kind}_{self.name}"
 
 
 @dataclass
@@ -173,12 +191,12 @@ class TerrainDat:
             (n,) = read("I")
             for _ in range(n):
                 name = string()
-                read("i")
+                (kind,) = read("i")
                 string()
                 read("ii")
                 x, y, z, rx, ry, rz, sx, sy, sz, wx, wy, wz = read("12f")
                 tile.areas.append(DatArea(name, x, y, z, (rx, ry, rz), (sx, sy, sz),
-                                          (wx, wy, wz)))
+                                          (wx, wy, wz), kind))
             (n,) = read("I")
             for _ in range(n):                           # light effects
                 string()
@@ -396,13 +414,16 @@ class EqtzZone:
         +x). Mirrored, the stock lakes sit in the terrain's basins; unmirrored
         they sit on hills (S-206). The scale multiplies the swapped extents
         (exact when its x and y agree, as in every stock area); turns about x
-        and y (icefall's ``ASL`` ice only) are not kept."""
+        and y (icefall's ``ASL`` ice only) are not kept. Each is named by its
+        kind as the server reads it (:attr:`DatArea.region_name`): stock water
+        named without ``AWT`` (14 areas in atiiki, direwind, elddar, mesa,
+        southro and steppes) gains the prefix (S-210)."""
         out = []
         for t in self.dat.tiles:
             sx, sy = self.tile_origin(t)
             for a in t.areas:
                 h = self.height_at(t, a.x, a.y)
-                out.append(ZonRegion(a.name, center_x=a.y + sx, center_y=a.x + sy,
+                out.append(ZonRegion(a.region_name, center_x=a.y + sx, center_y=a.x + sy,
                                      center_z=a.z + h, rotation=-math.radians(a.rot[2]),
                                      extend_x=abs(a.size[1] * a.scale[1]) / 2,
                                      extend_y=abs(a.size[0] * a.scale[0]) / 2,

@@ -52,9 +52,10 @@ def _tile(lng, lat, heights, flags, placeables=(), areas=(), togs=()) -> bytes:
         out += _s(model) + _s("") + struct.pack("<ii", lng, lat)
         out += struct.pack("<9f", *xyz, *rot, 1.0, 1.0, 1.0) + b"\x00"
     out += struct.pack("<I", len(areas))
-    for name, xyz, size, *rot in areas:
-        out += _s(name) + struct.pack("<i", 1) + _s("") + struct.pack("<ii", lng, lat)
-        out += struct.pack("<12f", *xyz, *(rot[0] if rot else (0, 0, 0)), 1, 1, 1, *size)
+    for name, xyz, size, *more in areas:                 # more: rot, then the type
+        rot, kind = (more + [(0, 0, 0), 1][len(more):])[:2]
+        out += _s(name) + struct.pack("<i", kind) + _s("") + struct.pack("<ii", lng, lat)
+        out += struct.pack("<12f", *xyz, *rot, 1, 1, 1, *size)
     out += struct.pack("<I", 1) + _s("torch") + _s("campfire") + struct.pack("<bii", 0, lng, lat)
     out += struct.pack("<10f", *([0.0] * 9), 25.0)
     out += struct.pack("<I", len(togs))
@@ -175,6 +176,31 @@ def test_water_is_the_servers_box_mirrored_into_the_terrain_frame():
         p = wtr[1:4] + [lx * math.cos(k) - ly * math.sin(k), lx * math.sin(k) + ly * math.cos(k), lz]
         assert _server_obb_contains(wtr, p) is inside
         assert _in_region(r, (p[1], p[0], p[2])) is inside        # mirrored into the terrain frame
+
+
+def test_an_area_is_water_or_lava_by_its_type_where_its_name_says_neither():
+    """Direwind's areas (S-210) and the types the local server's
+    ``maps/water/direwind.wtr`` gives them: ``water_a`` (type 9) is water and
+    ``lava`` (type 7) lava, as zone-utilities' ``awater`` reads a name without a
+    known prefix; ``ATP_1`` keeps its name; a nameless area is none."""
+    header = HEADER.replace(b"*UNITSPERVERT 10.00", b"*UNITSPERVERT 8.00") \
+        .replace(b"*QUADSPERTILE 2", b"*QUADSPERTILE 16")
+    nv, nq = 17 * 17, 16 * 16
+    tiles = [_tile(99993, 99993, [200.0] * nv, [0] * nq,
+                   areas=[("water_a", (5.0, 90.0, 3.7697606), (249.0, 290.0, 20.0), (0, 0, 0), 9)]),
+             _tile(100022, 99995, [375.0] * nv, [0] * nq,
+                   areas=[("lava", (65.359489, 79.737122, -18.0), (375.0, 375.0, 20.0), (0, 0, 0), 7),
+                          ("ATP_1", (4.5, 73.4, 0.0), (100.0, 20.0, 250.0), (0, 0, 0), 0),
+                          ("", (1.0, 1.0, 0.0), (10.0, 10.0, 10.0), (0, 0, 0), 10)])]
+    files = {"tiny.dat": _dat(tiles)}
+    z = EqtzZone.from_archive(header, lambda n: files.get(n.lower()))
+    assert [a.type for t in z.dat.tiles for a in t.areas] == [9, 7, 0, 10]
+    water, lava, line, nameless = z.regions()
+    assert (water.name, lava.name, line.name, nameless.name) == \
+        ("AWT_water_a", "ALV_lava", "ATP_1", "")
+    # where the server's boxes are (type 1 water, 2 lava; centre y, x, z)
+    for r, wtr in [(water, (-891.0, -806.0, 203.76976)), (lava, (2881.35938, -560.26288, 357.0))]:
+        assert (r.center_y, r.center_x, r.center_z) == pytest.approx(wtr, abs=1e-3)
 
 
 def test_ground_is_the_mesh_and_none_over_a_hole_or_off_the_tiles():
