@@ -144,6 +144,16 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
     assert res.affected_rooms[0] == "room_4" and "room_10" in res.affected_rooms
 
 
+def test_a_resize_a_hair_under_the_ask_reads_as_full():
+    # S-181: the bisection stopped just under 20%, and the note read "by 20% of the 20% asked;
+    # any more and corr_3's door would come off the wall" (step 175's sweep, 3 of 303 resizes).
+    spec = plan_to_spec(ZonePlan(name="od", zone_type="outdoor_dungeon", room_count=5).validate(),
+                        seed=2)
+    doc = {**spec.to_dict(), "decor_layers": []}
+    res = apply_edits(doc, [{"op": "narrow_room", "target": "room_4", "by": 0.2}], 7, 1)
+    assert res.how == FULL and res.notes == ["narrowed room_4 by 20%"]
+
+
 def test_a_full_resize_scales_about_the_centre():
     doc = _doc("graph16_s2")
     res = apply_edits(doc, [{"op": "taller_room", "target": "room_0", "by": 0.3}], 7, 1)
