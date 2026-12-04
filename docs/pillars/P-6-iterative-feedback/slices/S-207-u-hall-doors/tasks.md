@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Bent halls
+- [x] 1. Bent halls
   - Card: [cards/01-bent.md](cards/01-bent.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/resize.py (the door slide only), tests/test_resize.py
