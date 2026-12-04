@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An EQTZ area is water by its type as the server reads it (`DatArea.region_name`: a known name prefix first, else type 7 lava, 0 a zone line, any other water): the server's water boxes read as water 105 to 119 of 119; elddar and steppes gain water in `stair_survey`, no stair or shaft moves | `17d9bdc0` |
 
 ## Decisions
 

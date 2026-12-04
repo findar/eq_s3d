@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The breach judge counts a link whose planned route runs past the hall cap as no link and takes the pair's next breach; a Draw short of a link only such a breach would give is refused in the breach pass: `link_over_cap` refusals 5 to 3, links 6489 to 6491, breaches 4135 to 4137, no-breach pairs 25; only raced graph moderate 16 seed 2002 changes (2+2 to 3+3, passing the gate) | `9de42db1` |
 
 ## Decisions
 

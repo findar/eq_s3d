@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `check_footprints` labels the free ground once (the cut found by a sparse graph over covered walk pixels, `_cut_labels`): 0.725 to 0.487 s a call at huge dense seeds 1-5, 46 of 46 cases identical; fewer triangles doesn't pay (no pair off the walk) | `0a57a333` |
 
 ## Decisions
 

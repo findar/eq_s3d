@@ -68,7 +68,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 197 | [`S-197-both-doors`](slices/S-197-both-doors/tasks.md) | done 2026-12-04 | 2 | Narrows slide both ends and every door (P-6-26, P-6-27) |
 | 198 | [`S-198-replay-words`](slices/S-198-replay-words/tasks.md) | done 2026-12-04 | 2 | Replay warnings in plain words (P-6-28) |
 | 207 | [`S-207-u-hall-doors`](slices/S-207-u-hall-doors/tasks.md) | done 2026-12-04 | 2 | Narrows slide a bent hall's door (P-6-29) |
-| 209 | [`S-209-far-doors`](slices/S-209-far-doors/tasks.md) | in flight | — | Narrows slide a far door too (P-6-30, P-6-31) |
+| 209 | [`S-209-far-doors`](slices/S-209-far-doors/tasks.md) | done 2026-12-04 | 2 | Narrows slide a far door too (P-6-30, P-6-31) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built

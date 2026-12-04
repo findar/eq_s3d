@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 205's archive has the profile and what was tried.
 
 ## Result
-✔ 0a57a333 · quick ✔ 4257 passed; test_gate_footprints.py 35 passed; 46 of 46 identical; gate and full: lead batch
+✔ 0a57a333 · quick ✔ 4257 passed; test_gate_footprints.py 35 passed; 46 of 46 identical; gate and full: lead batch; full ✔ 6006 passed (lead batch `da24eab6`)

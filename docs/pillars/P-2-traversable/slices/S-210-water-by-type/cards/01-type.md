@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 206's archive has the comparison.
 
 ## Result
-✔ 17d9bdc0 · water 105/119 -> 119/119 vs .wtr; elddar, steppes gain water, no shaft · quick ✔ 4246 passed; gate and full: lead batch
+✔ 17d9bdc0 · water 105/119 -> 119/119 vs .wtr; elddar, steppes gain water, no shaft · quick ✔ 4246 passed; gate and full: lead batch; full ✔ 6006 passed (lead batch `da24eab6`)

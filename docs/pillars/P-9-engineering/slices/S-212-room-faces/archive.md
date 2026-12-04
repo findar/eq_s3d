@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_faces_in_room` reads its box's x strip from standable centroids sorted once a run (`_StandCentroids`): room pass 96.9 to 79.6 ms over rough seeds 1-5, 1200 rooms and 40 of 40 verdicts identical; step 204's 0.11 s was mostly its bench redoing rooms a real gate reuses | `e1f4e3b1` |
 
 ## Decisions
 

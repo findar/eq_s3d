@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow slides a hall's far door part of the way (a straight hall bending into a Z), searches each kind of slide nearest first, and its note names the check that stopped it: narrows stopped by a door 10 to 4 of 78, at the full 20% 68 to 73, 8 changed, each passing the gate | `5f6013a8` |
 
 ## Decisions
 
@@ -16,3 +17,5 @@
 
 1. 4 narrows still stop at a door off the wall: 5 3 room_4 (15%, corr_3 a straight ramp: bent into a Z its jog is too short for the rise), 8 1 room_1 and room_3 (10%, 14%: corr_4's U stair tower, whose far door has 2 u of wall, and whose middle leg can't shrink and keep its lanes), 8 6 room_1 (13%: every slide that frees corr_5 and corr_6 leaves corr_2's Bridge no longer fitting or its door off the wall).
 2. A narrow's slide search can take ~45 s (8 6 room_1); a cap or a smarter order would keep the web loop snappy.
+- **The bent Z halls weren't looked at in 3D** (the lead, at merge): corr_0 in 5 rooms seed 2 room_0 and room_1, corr_5 in
+  8 rooms seed 6 room_3, each an 18-wide hall with a ~5 u jog, passed the gate only.

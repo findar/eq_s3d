@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 208 to 212**, opened 2026-12-04: [judge hall cap](docs/pillars/P-7-engaging/slices/S-208-judge-hall-cap/tasks.md), [far doors](docs/pillars/P-6-iterative-feedback/slices/S-209-far-doors/tasks.md), [water by type](docs/pillars/P-2-traversable/slices/S-210-water-by-type/tasks.md), [tree tests](docs/pillars/P-9-engineering/slices/S-211-tree-tests/tasks.md), [room faces](docs/pillars/P-9-engineering/slices/S-212-room-faces/tasks.md).
 
 ## Next
 
@@ -262,11 +261,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 205 | [tree cost 3](docs/pillars/P-9-engineering/slices/S-205-tree-cost-3/tasks.md) | P-9 | done 2026-12-04 |
 | 206 | [EQTZ water](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/tasks.md) | P-2 | done 2026-12-04 |
 | 207 | [U hall doors](docs/pillars/P-6-iterative-feedback/slices/S-207-u-hall-doors/tasks.md) | P-6 | done 2026-12-04 |
-| 208 | [judge hall cap](docs/pillars/P-7-engaging/slices/S-208-judge-hall-cap/tasks.md) | P-7 | in flight |
-| 209 | [far doors](docs/pillars/P-6-iterative-feedback/slices/S-209-far-doors/tasks.md) | P-6 | in flight |
-| 210 | [water by type](docs/pillars/P-2-traversable/slices/S-210-water-by-type/tasks.md) | P-2 | in flight |
-| 211 | [tree tests](docs/pillars/P-9-engineering/slices/S-211-tree-tests/tasks.md) | P-9 | in flight |
-| 212 | [room faces](docs/pillars/P-9-engineering/slices/S-212-room-faces/tasks.md) | P-9 | in flight |
+| 208 | [judge hall cap](docs/pillars/P-7-engaging/slices/S-208-judge-hall-cap/tasks.md) | P-7 | done 2026-12-04 |
+| 209 | [far doors](docs/pillars/P-6-iterative-feedback/slices/S-209-far-doors/tasks.md) | P-6 | done 2026-12-04 |
+| 210 | [water by type](docs/pillars/P-2-traversable/slices/S-210-water-by-type/tasks.md) | P-2 | done 2026-12-04 |
+| 211 | [tree tests](docs/pillars/P-9-engineering/slices/S-211-tree-tests/tasks.md) | P-9 | done 2026-12-04 |
+| 212 | [room faces](docs/pillars/P-9-engineering/slices/S-212-room-faces/tasks.md) | P-9 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -280,6 +279,11 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-212 room faces](docs/pillars/P-9-engineering/slices/S-212-room-faces/archive.md) | Room faces from centroids sorted once: room pass 97 to 80 ms | `da24eab6` batch (2 commits) |
+| [S-211 tree tests](docs/pillars/P-9-engineering/slices/S-211-tree-tests/archive.md) | Footprint check labels the ground once: 0.73 to 0.49 s a call | `da24eab6` batch (2 commits) |
+| [S-210 water by type](docs/pillars/P-2-traversable/slices/S-210-water-by-type/archive.md) | EQTZ water by its type: 119 of 119 server boxes | `da24eab6` batch (2 commits) |
+| [S-209 far doors](docs/pillars/P-6-iterative-feedback/slices/S-209-far-doors/archive.md) | Narrows slide a far door part way: clamped 10 to 4 | `da24eab6` batch (2 commits) |
+| [S-208 judge hall cap](docs/pillars/P-7-engaging/slices/S-208-judge-hall-cap/archive.md) | The breach judge sees the hall cap: seed 2002 keeps 3+3 links | `da24eab6` batch (2 commits) |
 | [S-207 U hall doors](docs/pillars/P-6-iterative-feedback/slices/S-207-u-hall-doors/archive.md) | Narrows slide a U or Z hall whole: clamped 12 to 10 | `00cbfaa3` batch (2 commits) |
 | [S-206 EQTZ water](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/archive.md) | EQTZ water matches the server's maps: 119 of 119 boxes | `00cbfaa3` batch (2 commits) |
 | [S-205 tree cost 3](docs/pillars/P-9-engineering/slices/S-205-tree-cost-3/archive.md) | A finding: row spans don't pay for dense trees | `00cbfaa3` batch (1 commit) |

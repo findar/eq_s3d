@@ -93,7 +93,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 201 | [`S-201-reachable-stairs`](slices/S-201-reachable-stairs/tasks.md) | done 2026-12-04 | 2 | Surveys count reachable stairs (P-2-79) |
 | 202 | [`S-202-survey-reach`](slices/S-202-survey-reach/tasks.md) | done 2026-12-04 | 2 | stair_survey counts reached stairs (P-2-83) |
 | 206 | [`S-206-eqtz-water`](slices/S-206-eqtz-water/tasks.md) | done 2026-12-04 | 2 | EQTZ water against the server (P-2-73) |
-| 210 | [`S-210-water-by-type`](slices/S-210-water-by-type/tasks.md) | in flight | — | EQTZ water by its type (P-2-85) |
+| 210 | [`S-210-water-by-type`](slices/S-210-water-by-type/tasks.md) | done 2026-12-04 | 2 | EQTZ water by its type (P-2-85) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
