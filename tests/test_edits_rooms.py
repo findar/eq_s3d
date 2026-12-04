@@ -137,6 +137,7 @@ def test_add_room_hangs_new_rooms_off_the_anchor(docs, label, count):
     assert anchor in res.affected_rooms
     assert all(r["id"] in res.affected_rooms for r in new)
     _sound(res.doc)
+    _depths_and_returns_true(res.doc)
     # The applied op names its draw: replaying it (a replan) adds the same rooms.
     applied = res.applied[0]
     assert applied["target"] == anchor and isinstance(applied["seed"], int)
@@ -186,6 +187,38 @@ def test_every_removal_applies_soundly_or_is_refused_with_a_reason(docs, label):
         _sound(res.doc)
         _depths_and_returns_true(res.doc)
     assert applied
+
+
+def test_each_district_record_removed_in_turn_is_picked_again(docs):
+    """S-161-Req-1: an intrusion zone of three Districts whose breaches let a removal take a
+    District's entrance, its climax or the far end of its Threshold. After each, every record
+    names what is there, every depth is true, and a District whose records all stayed is as it
+    was (P-6-Req-2)."""
+    fields = dict(zone_type="dungeon", room_count=18, layout="graph", districts=True,
+                  district_relationship="intrusion")
+    doc = {**plan_to_spec(ZonePlan(name="rm_rec", **fields).validate(), seed=4).to_dict(),
+           "decor_layers": []}
+    cors = {c["id"]: c for c in doc["corridors"]}
+    taken = set()
+    for d in doc["districts"]:
+        targets = {"entrance": d["entrance_room"], "climax": d["climax_room"]}
+        if d["threshold_corridor"]:
+            c = cors[d["threshold_corridor"]]
+            targets["threshold"] = c["from_room"] if c["to_room"] == d["entrance_room"] \
+                else c["to_room"]
+        for record, rid in targets.items():
+            res = apply_edits(doc, [{"op": "remove_room", "target": rid}], 7, 1)
+            if res.how is None:
+                continue
+            taken.add(record)
+            _links_true(res.doc)
+            _depths_and_returns_true(res.doc)
+            kept = {c["id"] for c in res.doc["corridors"]}
+            for old, new in zip(doc["districts"], res.doc["districts"]):
+                if rid not in (old["entrance_room"], old["climax_room"]) \
+                        and old["threshold_corridor"] in kept | {None}:
+                    assert {**old, "room_ids": []} == {**new, "room_ids": []}, (rid, old["id"])
+    assert taken == {"entrance", "climax", "threshold"}
 
 
 def test_removing_a_cut_room_or_the_entrance_is_refused(docs):
