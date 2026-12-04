@@ -1088,6 +1088,9 @@ class LayoutGenerator:
         # step 6, byte for byte. Set per layout pass by ``_generate_once``.
         self._stack: Optional[_Stack] = None
         self._shapes: Dict[Tuple[int, int], _Shape] = {}
+        # Every planned shape by what ``_make_shape`` reads (step 154): the breach judge
+        # and the conflict pass re-plan the same stair routes many times over.
+        self._shape_memo: Dict[tuple, _Shape] = {}
         # The Envelope the layout pass fits (outdoor dungeons), or None: a
         # stair route leaving its footprint is the last one tried.
         self._envelope: Optional[Envelope] = None
@@ -1355,6 +1358,7 @@ class LayoutGenerator:
         self._stack = None
         self._envelope = envelope
         self._shapes = {}
+        self._shape_memo = {}
         self._stair_route = {}
         self._detours = {}
         # Room index -> District id while a districted pass runs Job B, else
@@ -5381,7 +5385,27 @@ class LayoutGenerator:
         own two rooms too (only its end stubs may enter them, through their
         doors); a corridor within a Level only against third rooms, as
         ``_crossed_room``. A stair the builder can't fold (``cramped``) is
-        blocked by its own first room."""
+        blocked by its own first room.
+
+        Memoised on everything it reads (step 154): the rooms' boxes in order, the two
+        indices and the corridor's route fields. The breach judge (:meth:`_judged_links`)
+        runs the conflict pass once per candidate, and each run's :meth:`_reroute_stair`
+        re-planned every route of the same stairs on the same rooms."""
+        key = (i, j, cor.from_x, cor.from_y, cor.to_x, cor.to_y, cor.from_z, cor.to_z,
+               cor.width, cor.height, cor.steps, cor.from_room, cor.to_room, cor.side,
+               tuple(cor.entry), cor.shaft,
+               tuple((r.id, r.center_x, r.center_y, r.floor_z, r.width, r.depth, r.height)
+                     for r in rooms))
+        hit = self._shape_memo.get(key)
+        if hit is not None:
+            return hit._replace(cor=cor)
+        shape = self._plan_shape(rooms, i, j, cor)
+        self._shape_memo[key] = shape
+        return shape
+
+    def _plan_shape(self, rooms: List[RoomSpec], i: int, j: int,
+                    cor: CorridorSpec) -> _Shape:
+        """:meth:`_make_shape`, unmemoised."""
         by_id = {r.id: r for r in rooms}
         route = corridor_route(cor, by_id)
         wps = list(route.waypoints)
