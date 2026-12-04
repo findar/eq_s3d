@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 162 to 166**, opened 2026-12-03: [seat speed](docs/pillars/P-9-engineering/slices/S-162-seat-speed/tasks.md), [outline speed 2](docs/pillars/P-9-engineering/slices/S-163-outline-speed-2/tasks.md), [stacked Districts](docs/pillars/P-4-true-layout/slices/S-164-stacked-districts/tasks.md), [add room reach](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/tasks.md), [real cuts](docs/pillars/P-5-look-and-feel/slices/S-166-real-cuts/tasks.md).
 
 ## Next
 
@@ -215,6 +216,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 159 | [conflicts speed](docs/pillars/P-9-engineering/slices/S-159-conflicts-speed/tasks.md) | P-9 | done 2026-12-03 |
 | 160 | [depth numbers](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/tasks.md) | P-4 | done 2026-12-03 |
 | 161 | [District sync](docs/pillars/P-6-iterative-feedback/slices/S-161-district-sync/tasks.md) | P-6 | done 2026-12-03 |
+| 162 | [seat speed](docs/pillars/P-9-engineering/slices/S-162-seat-speed/tasks.md) | P-9 | in flight |
+| 163 | [outline speed 2](docs/pillars/P-9-engineering/slices/S-163-outline-speed-2/tasks.md) | P-9 | in flight |
+| 164 | [stacked Districts](docs/pillars/P-4-true-layout/slices/S-164-stacked-districts/tasks.md) | P-4 | in flight |
+| 165 | [add room reach](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/tasks.md) | P-6 | in flight |
+| 166 | [real cuts](docs/pillars/P-5-look-and-feel/slices/S-166-real-cuts/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
