@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Layers without a trace
+- [x] 1. Layers without a trace
   - Card: [cards/01-trace.md](cards/01-trace.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/mapview.py (the failed-trace path only), tests/test_mapview_layers.py
