@@ -383,19 +383,30 @@ class EqtzZone:
         return out
 
     def regions(self) -> List[ZonRegion]:
-        """Every area as a ``ZonRegion`` in the server frame: centred where
-        zone-utilities puts it (the tile corner plus its spot, lifted by the
-        terrain height under it), half its size each way; its turn kept, in
-        radians, its scale not applied. Not checked against a server map."""
+        """Every area as a ``ZonRegion`` in the terrain's (the server map's) frame.
+
+        The server's water map (``maps/water/<zone>.wtr``, written by
+        zone-utilities' ``awater``) holds each area as an oriented box: centre
+        ``(a.x + start_y, a.y + start_x, a.z + ground)``, turns ``a.rot`` (deg),
+        scale ``a.scale``, half-extents ``a.size / 2``; a point is in it when
+        ``inverse(T * S * R) * p`` is within the half-extents. That frame has x
+        and y swapped against the server's own terrain map, so here the box is
+        mirrored across x = y: centre and extents swap x and y, and the turn
+        about z changes sign (``rotation`` turns the box counter-clockwise from
+        +x). Mirrored, the stock lakes sit in the terrain's basins; unmirrored
+        they sit on hills (S-206). The scale multiplies the swapped extents
+        (exact when its x and y agree, as in every stock area); turns about x
+        and y (icefall's ``ASL`` ice only) are not kept."""
         out = []
         for t in self.dat.tiles:
             sx, sy = self.tile_origin(t)
             for a in t.areas:
                 h = self.height_at(t, a.x, a.y)
                 out.append(ZonRegion(a.name, center_x=a.y + sx, center_y=a.x + sy,
-                                     center_z=a.z + h, rotation=math.radians(a.rot[2]),
-                                     extend_x=a.size[1] / 2, extend_y=a.size[0] / 2,
-                                     extend_z=a.size[2] / 2))
+                                     center_z=a.z + h, rotation=-math.radians(a.rot[2]),
+                                     extend_x=abs(a.size[1] * a.scale[1]) / 2,
+                                     extend_y=abs(a.size[0] * a.scale[0]) / 2,
+                                     extend_z=abs(a.size[2] * a.scale[2]) / 2))
         return out
 
     def ground_at(self, x: np.ndarray, y: np.ndarray) -> np.ndarray:
