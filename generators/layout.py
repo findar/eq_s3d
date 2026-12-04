@@ -2387,14 +2387,19 @@ class LayoutGenerator:
             keeps = span[:, ci, pi] <= reach
             if heights:
                 keeps &= fits[:, ci, pi]
-            bad = span.min(axis=(1, 2)) > reach
+            # Only the places that would seat more than now are tested for room and
+            # corridor clashes (the costly part), each with the same sums as the grid's.
+            live = np.flatnonzero(~(span.min(axis=(1, 2)) > reach) & (got > base[0]))
+            if not len(live):
+                continue
+            LX, LY = GX[live], GY[live]
             # No moved room within the room gap of another, nor on a corridor of the rest.
-            ax = GX[:, None, None] + off[:, 0][None, :, None]
-            ay = GY[:, None, None] + off[:, 1][None, :, None]
+            ax = LX[:, None, None] + off[:, 0][None, :, None]
+            ay = LY[:, None, None] + off[:, 1][None, :, None]
             bw, bd = wd[:, 0][None, :, None], wd[:, 1][None, :, None]
-            bad |= ((np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None])
-                    & (np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
-                    ).any(axis=(1, 2))
+            bad = ((np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None])
+                   & (np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
+                   ).any(axis=(1, 2))
             if len(rest_rects):
                 rr = rest_rects[None, None]
                 bad |= ((np.minimum(rr[..., 2], ax + bw / 2) - np.maximum(rr[..., 0], ax - bw / 2) > _TOUCH)
@@ -2402,17 +2407,18 @@ class LayoutGenerator:
                         ).any(axis=(1, 2))
             if blk_rects:
                 br = np.array([_turn_rect(r, k, mirror) for r in blk_rects])
-                x0 = GX[:, None, None] + br[:, 0][None, :, None]
-                x1 = GX[:, None, None] + br[:, 2][None, :, None]
-                y0 = GY[:, None, None] + br[:, 1][None, :, None]
-                y1 = GY[:, None, None] + br[:, 3][None, :, None]
+                x0 = LX[:, None, None] + br[:, 0][None, :, None]
+                x1 = LX[:, None, None] + br[:, 2][None, :, None]
+                y0 = LY[:, None, None] + br[:, 1][None, :, None]
+                y1 = LY[:, None, None] + br[:, 3][None, :, None]
                 rx0, rx1 = (R[:, 0] - R[:, 2] / 2)[None, None], (R[:, 0] + R[:, 2] / 2)[None, None]
                 ry0, ry1 = (R[:, 1] - R[:, 3] / 2)[None, None], (R[:, 1] + R[:, 3] / 2)[None, None]
                 bad |= ((np.minimum(x1, rx1) - np.maximum(x0, rx0) > _TOUCH)
                         & (np.minimum(y1, ry1) - np.maximum(y0, ry0) > _TOUCH)).any(axis=(1, 2))
-            move = np.hypot(GX - px, GY - py)
-            for g in np.flatnonzero(~bad & (got > base[0])):
-                cands.append(((int(got[g]), int(spread[g]), int(keeps[g]), -float(move[g]),
+            move = np.hypot(LX - px, LY - py)
+            for m in np.flatnonzero(~bad):
+                g = live[m]
+                cands.append(((int(got[g]), int(spread[g]), int(keeps[g]), -float(move[m]),
                                -turn), turn, float(GX[g]), float(GY[g])))
         cands.sort(reverse=True)
 
