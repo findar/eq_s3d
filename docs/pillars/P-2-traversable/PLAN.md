@@ -84,6 +84,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 140 | [`S-140-stair-walls`](slices/S-140-stair-walls/tasks.md) | in flight | — | A turning stair's divider wall and lane width; 117.3's spiral link (the user's look at step 117) |
 | 143 | [`S-143-stairwell-band`](slices/S-143-stairwell-band/tasks.md) | done 2026-12-03 | 2 | A water column checked at its own height band (step 136's follow-up) |
 | 177 | [`S-177-open-wells`](slices/S-177-open-wells/tasks.md) | done 2026-12-03 | 2 | Stock stair wells surveyed (P-2-65) |
+| 178 | [`S-178-built-wells`](slices/S-178-built-wells/tasks.md) | in flight | — | Railed and open stair wells (P-2-66) |
+| 182 | [`S-182-flat-steps`](slices/S-182-flat-steps/tasks.md) | in flight | — | The stair survey finishes (P-2-67) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
