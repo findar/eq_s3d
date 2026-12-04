@@ -113,18 +113,15 @@ def test_every_removal_applies_soundly_or_is_refused(outdoor):
 
 def test_a_resize_under_the_hill_keeps_to_it(outdoor):
     # Step 99 (S-99-Req-2, P-6-17): every room, every resize op, applies inside the hill or
-    # is refused with a reason; the entrance room keeps the Tunnel's wall.
+    # is refused with a reason; the entrance room keeps the Tunnel's wall (since step 175 it
+    # grows and shrinks in plan from it, S-175-Req-1). Here every one applies.
     doc, _plan_dict = outdoor
     hill = _hill(_spec(doc))
-    entrance = next(r["id"] for r in doc["rooms"] if r["role"] == "entrance")
     applied = 0
     for room in doc["rooms"]:
         for op in ("widen_room", "narrow_room", "taller_room", "lower_room"):
             res = apply_edits(doc, [{"op": op, "target": room["id"], "by": 0.25}], 7, 1)
-            if res.how is None:
-                reason = res.rejected[0]["reason"]
-                assert room["id"] == entrance and op in ("widen_room", "narrow_room")                     and "the Tunnel meets its" in reason, reason
-                continue
+            assert res.how is not None, (room["id"], op, res.rejected)
             applied += 1
             spec = _spec(res.doc)
             assert LayoutGenerator.fits(spec, hill.envelope), (room["id"], op)
