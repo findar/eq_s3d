@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hulls and legend
+- [x] 1. Hulls and legend
   - Card: [cards/01-hulls.md](cards/01-hulls.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/mapgeom.py and generators/mapview.py (District regions and the legend's clear zone only), tests/test_mapview_layers.py
