@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Reach
+- [x] 1. Reach
   - Card: [cards/01-reach.md](cards/01-reach.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/stair_well_survey.py (a reachability test), styles/dungeon.json (`stair_wells` only), their test
