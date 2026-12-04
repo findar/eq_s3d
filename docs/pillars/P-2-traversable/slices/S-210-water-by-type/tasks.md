@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Water by type
+- [x] 1. Water by type
   - Card: [cards/01-type.md](cards/01-type.md)
   - Type: agent · Size: S · Depends: —
   - Owns: core/terrain_dat.py (`DatArea` and `EqtzZone.regions` only), scripts/stair_survey.py (`water_shafts` only), their tests
