@@ -182,8 +182,36 @@ def test_a_joined_loop_survives_a_replan():
     other = replay_edits(small, [taken])
     assert spec_cycle_rank(other.doc) == spec_cycle_rank(small) + 1, other.notes
     assert "a corridor joins them already" in other.notes[0]
+    a, b = taken["join"]
+    c, d = other.applied[0]["join"]
+    assert [r["reason"] for r in other.rejected] == [
+        f"set_topology: the loop joining {a} and {b} is cut between {c} and {d} instead: "
+        "a corridor joins them already"], other.rejected
     linear = {"op": "set_topology", "shape": "linear"}
     assert replay_edits(small, res.applied + [linear]).doc == small
+
+
+def test_a_moved_loop_is_a_rebuild_warning():
+    # Step 192 (S-192-Req-1, P-6-24): a rooms_seed rebuild that re-cuts the loop on another
+    # pair (step 184's 5/5: room_2-room_3 would cross room_1 on the new rooms) says so in the
+    # version's warnings, naming both pairs; one that cuts the same pair (5/2) says nothing.
+    import dataclasses
+    from generators.rebuild import replay
+    for seed, moved in ((5, True), (2, False)):
+        plan = _plan(room_count=5)
+        doc = plan_to_spec(plan, seed=seed).to_dict()
+        res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
+        a, b = res.applied[0]["join"]
+        again = plan_to_spec(dataclasses.replace(plan, rooms_seed=7), seed=seed)
+        c, d = replay_edits(again.to_dict(), res.applied).applied[0]["join"]
+        out = replay(again, res.applied)
+        said = [w for w in out.notes if w.startswith("edit_not_replayed:")]
+        assert ({a, b} != {c, d}) == moved, (a, b, c, d)
+        if moved:
+            assert len(said) == 1 and (f"the loop joining {a} and {b} is cut between {c} and "
+                                       f"{d} instead: no hall fits") in said[0], said
+        else:
+            assert said == [], said
 
 
 # ---------------------------------------------------------------------------
