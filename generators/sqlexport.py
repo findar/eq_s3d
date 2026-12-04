@@ -24,7 +24,9 @@ script, inside one transaction:
 * ``DELETE FROM doors`` for the short name's version 0, then the ``INSERT`` rows
   of each Gate's door: the stock door model that fits the corridor's doorway
   nearest the lock (:func:`generators.doors.pick`, step 55), one leaf or two,
-  sized to span it and turned across it (archive decisions 8, 9 and 11).
+  sized to span it and turned across it (archive decisions 8, 9 and 11). A doorway
+  no stock door fits within ``doors.MAX_SCALE`` (step 171) gets no row: it is
+  left open, and the header names its Gate.
 * With spawn cleanup, deletes of the short name's ``spawn2``, ``grid``,
   ``grid_entries`` and ``ground_spawns`` rows (version 0 where the table has
   one). ``grid`` and ``grid_entries`` key on the zone id, which the script reads
@@ -326,7 +328,8 @@ def door_leaves(op: Opening, width: float, height: float,
 
 
 def _door_rows(spec: ZoneSpec, short: str, door_model: Optional[str],
-               door_width: float) -> List[Dict[str, object]]:
+               door_width: float,
+               open_gates: Optional[List[str]] = None) -> List[Dict[str, object]]:
     corridors = {c.id: c for c in spec.corridors}
     rooms = {r.id: r for r in spec.rooms}
     gates: List[GateSpec] = sorted(spec.gates, key=lambda g: (g.tier, g.id))
@@ -351,6 +354,10 @@ def _door_rows(spec: ZoneSpec, short: str, door_model: Optional[str],
         op = _sealing_opening(cor, rooms, lx, ly)
         if door_model is None:
             p = pick(width, height, spec.dungeon_theme)
+            if p is None:                              # no stock door fits: left open
+                if open_gates is not None:
+                    open_gates.append(g.id)
+                continue
         else:                                          # one leaf of door_width, on the floor
             size = min(max(int(round(100.0 * width / door_width)), 1), 65535)   # uint16_t
             p = Pick("", door_model, 1, size, top=height * 100.0 / size)
@@ -406,7 +413,8 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
         sz += SPAWN_LIFT
     underworld = _num("bounds_min_z", bounds_min_z) - UNDERWORLD_MARGIN
     row = zone_row_values(spec.zone_type)
-    doors = _door_rows(spec, short, door_model, door_width)
+    open_gates: List[str] = []
+    doors = _door_rows(spec, short, door_model, door_width, open_gates)
 
     q = _lit(short)
     tiers = sorted({int(g.tier) for g in spec.gates})
@@ -431,6 +439,9 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
         + (", and deletes its spawns." if clear_spawns else "; spawns are left alone."),
         "-- The rest of the zone row (names, rules, weather) stays as it is.",
     ]
+    if open_gates:
+        head += ["-- No stock door fits these Gates' doorways, so they are left open: "
+                 + ", ".join(open_gates) + "."]
     if doors:
         head += ["-- KEY ITEMS: each door's keyitem is a PLACEHOLDER; set real key item ids:"]
         head += [f"--   tier {t}: keyitem {KEYITEM_PLACEHOLDER_BASE + t}" for t in tiers]

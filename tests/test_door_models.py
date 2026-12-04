@@ -83,7 +83,7 @@ def test_a_doorway_takes_its_themes_closest_fit():
             q = doors._fit(key, m, 18.0, 15.0, n, cat)
             if q is not None and "tomb" in m["themes"]:
                 assert round(doors.stretch(q), 6) >= round(doors.stretch(p), 6)
-    assert doors.pick(50.0, 50.0).key == doors.DOOR_KEY          # no theme: the fallback
+    assert doors.pick(30.0, 25.0).key == doors.DOOR_KEY          # no theme: the fallback
     tall = doors.pick(70.0, 50.0)                                 # BBDOOR1 is too squat
     assert tall.key != doors.DOOR_KEY and tall.fit >= 1.0 and tall.leaves == 2
     assert doors.pick(70.0, 50.0, "no_such_theme") == tall
@@ -100,7 +100,31 @@ def test_a_giants_doorway_takes_a_wide_door_not_a_small_one_scaled_up():
     assert p.fit <= 1 / (1 - doors.MAX_SINK)
     small = doors._fit("KNDOOR102", doors.load_catalogue()["KNDOOR102"], w, h, 1,
                        doors.load_catalogue())
-    assert small is not None and small.size == 660 and doors.stretch(small) > doors.stretch(p)
+    assert small is None                       # size 660: past doors.MAX_SCALE (step 171)
+
+
+def test_no_door_is_scaled_far_past_its_own_width():
+    """Step 171 (S-171-Req-1): at every doorway the layout cuts, in every theme, the door's
+    ``size`` is at most ``MAX_SCALE`` times its model's own. Before, a lava_forge giant's
+    66-wide doorway took the theme's 10-wide ``SOLDOOR1`` at ``size`` 660 (and tomb,
+    corrupted_sanctum, mine_delve and sunken_ruin 14-wide doors at 471 to 549); the theme
+    having no wide enough model, it now takes the nearest wide one of another theme, two
+    leaves of the 32-wide ``KATDOOR303A`` at 103."""
+    for theme in sorted(VALID_DUNGEON_THEMES):
+        for w, h in DOORWAYS:
+            p = doors.pick(w, h, theme)
+            assert p is not None and p.size <= 100 * doors.MAX_SCALE, (theme, w, h, p)
+    p = doors.pick(66.0, 55.0, "lava_forge")
+    assert (p.key, p.leaves, p.size) == ("KATDOOR303A", 2, 103)
+    assert "lava_forge" not in doors.load_catalogue()[p.key]["themes"]
+    assert doors.pick(18.0, 15.0, "lava_forge").key == "SOLDOOR1"      # its own where it fits
+
+
+def test_a_doorway_no_stock_door_fits_is_left_open():
+    """Step 171: a doorway too wide for every stock door within ``MAX_SCALE`` gets no door
+    (``pick`` is ``None``), where it took ``BBDOOR1`` scaled to span it."""
+    assert doors.pick(400.0, 330.0, "lava_forge") is None
+    assert doors.pick(400.0, 330.0) is None
 
 
 #: Every doorway the layout cuts: a corridor is its race's ``semantics.corridor_size``.
