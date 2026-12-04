@@ -279,11 +279,12 @@ def test_a_breach_takes_another_wall():
             assert c.side in by[rid].open_walls
 
 
-@pytest.mark.parametrize("seed,how", [(2037, "rehang"), (2005, "door")])
+@pytest.mark.parametrize("seed,how", [(2016, "rehang"), (2005, "door")])
 def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, how):
-    """Step 169 (P-7-80): raced graph moderate 16. Seed 2037's fortress hub (room_2) sat at
-    the degree cap on four tree halls, so its only breach in reach was refused; it now hangs
-    one hall of its District from another room and takes the breach. Seed 2005's every
+    """Step 169 (P-7-80): raced graph moderate 16. Seed 2037's fortress hub sat at the degree
+    cap on four tree halls, so its only breach in reach was refused; it now hangs one hall of
+    its District from another room and takes the breach (since step 187 seed 2037's warren is
+    seated by a stair instead, and seed 2016 shows the hang). Seed 2005's every
     candidate met its own pair's link; that link's door now moves to another wall. Each pair
     has its breach, and the build keeps to the degree cap."""
     from ai.expand import plan_to_spec
@@ -314,6 +315,29 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, how):
         len(spec.rooms), len(spec.districts))
     deg = Counter(r for c in spec.corridors for r in (c.from_room, c.to_room))
     assert max(deg.values()) <= cap, deg
+
+
+@pytest.mark.parametrize("plan,layout,vert,n,seed", [
+    (PLAN, "graph", "flat", 16, 2010), (PLAN, "graph", "moderate", 12, 2009),
+    ([{"purpose": "fortress"}, {"purpose": "warren"}], "graph", "dramatic", 24, 2018)])
+def test_a_pair_out_of_reach_gets_its_breach(plan, layout, vert, n, seed):
+    """Step 187 (P-7-81). Raced graph flat 16 seed 2010: a giant room keeps 67 u off a goblin
+    one and the goblin bound was 72 u, a window the seat's grid stepped over; the seat now
+    tries the places just past each pair's room gap. Moderate 12 seed 2009: every warren room
+    sat on another Level from the fortress; the seat now counts a stair, as the breach pass
+    lays one. Race-less dramatic 24 seed 2018: the pair's breach made its Threshold a loop that
+    clashed with a stair hall, so the conflict pass dropped it; judging the pair's first
+    breach, the hall now hangs from another room. Every pair has a breach."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": n, "verticality": vert,
+                                 "layout": layout, "districts": True,
+                                 "district_relationship": "intrusion", "district_plan": plan}, [])
+    spec = plan_to_spec(zp, seed=seed, warnings=[])
+    by = {r.id: r for r in spec.rooms}
+    links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
+                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+    assert links and min(links.values()) >= 2, links
 
 
 def test_breaches_keep_to_the_degree_band(monkeypatch):
