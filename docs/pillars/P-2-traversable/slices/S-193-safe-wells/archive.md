@@ -19,6 +19,6 @@
 ## Follow-ups
 
 - **The safe fall is read from Titanium, not RoF2.** A walk off a 9 u and a 12 u ledge in the local test client
-  (`F:\emuof2_client`) would confirm it; not done.
+  (`F:\emu\rof2_client`) would confirm it; not done.
 - **Big races lose open wells.** Over the race set the open share is 2.5 % (stock 26 %); only kobold and human
   wells drop under 9.5 u. Not checked in 3D.
