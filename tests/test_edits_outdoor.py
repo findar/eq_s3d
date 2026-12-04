@@ -163,6 +163,29 @@ def test_more_loops_on_an_outdoor_dungeon(outdoor):
     assert [r["id"] for r in res.doc["rooms"]] == [r["id"] for r in small["rooms"]]
 
 
+def test_a_joined_loop_survives_a_replan():
+    # Step 184 (S-184-Req-1, P-6-23): the applied op names the pair it joined, so a replan
+    # (the same plan again, or "flatter") cuts the hall again; "no loops" drops it.
+    plan = _plan(room_count=5)
+    small = plan_to_spec(plan, seed=2).to_dict()
+    res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
+    op = res.applied[0]
+    assert sorted(op["join"]) == ["room_1", "room_4"], op
+    assert replay_edits(small, res.applied).doc == res.doc
+    flat = plan_to_spec(_plan(room_count=5, verticality="flat"), seed=2).to_dict()
+    again = replay_edits(flat, res.applied)
+    assert again.rejected == [] and spec_cycle_rank(again.doc) == spec_cycle_rank(flat) + 1
+    _sound(again.doc)
+    # A pair a replan joins already (or draws apart) gives its loop to the nearest other pair.
+    c0 = small["corridors"][0]
+    taken = {**op, "join": [c0["from_room"], c0["to_room"]]}
+    other = replay_edits(small, [taken])
+    assert spec_cycle_rank(other.doc) == spec_cycle_rank(small) + 1, other.notes
+    assert "a corridor joins them already" in other.notes[0]
+    linear = {"op": "set_topology", "shape": "linear"}
+    assert replay_edits(small, res.applied + [linear]).doc == small
+
+
 # ---------------------------------------------------------------------------
 # Through the edit route: the gate, and Undo
 # ---------------------------------------------------------------------------
