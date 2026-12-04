@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Stack room labels
+- [x] 1. Stack room labels
   - Card: [cards/01-stack.md](cards/01-stack.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapview.py (room label placement only), tests/test_mapview_layers.py
