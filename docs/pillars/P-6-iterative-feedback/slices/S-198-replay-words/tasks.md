@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Plain words
+- [x] 1. Plain words
   - Card: [cards/01-words.md](cards/01-words.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/main.ts (`warningToWords` only), its web tests
