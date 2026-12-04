@@ -61,6 +61,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 175 | [`S-175-outdoor-room-edits`](slices/S-175-outdoor-room-edits/tasks.md) | done 2026-12-03 | 2 | Room edits under a hill (P-6-14, P-6-17) |
 | 180 | [`S-180-hill-loops`](slices/S-180-hill-loops/tasks.md) | done 2026-12-04 | 2 | More loops under a hill (P-6-18, P-6-19) |
 | 181 | [`S-181-resize-note`](slices/S-181-resize-note/tasks.md) | done 2026-12-04 | 2 | A resize note that reads right (P-6-21) |
+| 184 | [`S-184-loop-replay`](slices/S-184-loop-replay/tasks.md) | in flight | — | A hill loop kept on a replan (P-6-23) |
+| 189 | [`S-189-narrow-clash`](slices/S-189-narrow-clash/tasks.md) | in flight | — | A narrow that slides a door (P-6-22) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built

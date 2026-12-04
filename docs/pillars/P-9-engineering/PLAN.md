@@ -97,6 +97,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 176 | [`S-176-tree-cost`](slices/S-176-tree-cost/tasks.md) | done 2026-12-03 | 2 | Dense trees cheaper (P-9-41) |
 | 179 | [`S-179-seat-speed-2`](slices/S-179-seat-speed-2/tasks.md) | done 2026-12-04 | 2 | Seating intruders faster (P-9-57) |
 | 183 | [`S-183-shaft-sweep`](slices/S-183-shaft-sweep/tasks.md) | done 2026-12-04 | 2 | Shaft tests alone (P-9-47) |
+| 186 | [`S-186-outline-speed-3`](slices/S-186-outline-speed-3/tasks.md) | in flight | — | Outline checks faster (P-9-55) |
+| 188 | [`S-188-tree-cost-2`](slices/S-188-tree-cost-2/tasks.md) | in flight | — | Dense trees cheaper again (P-9-58) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.
