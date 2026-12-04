@@ -61,6 +61,27 @@ Region name prefixes (determines client behaviour):
     APV_   generic volume
 
 Reference: EQEmu/zone-utilities src/common/eqg_structs.h + eqg_loader.cpp
+
+The EQTZ text format
+--------------------
+53 stock zones (cryptofshade, pellucid, commonlands...) ship their ``.zon`` as text
+instead: ``EQTZP`` then ``*KEY value`` tokens naming the terrain grid::
+
+    EQTZP
+    *NAME hillsofshade
+    *MINLNG -7 *MAXLNG 8
+    *MINLAT -12 *MAXLAT 13
+    *MIN_EXTENTS -1344.000 -2304.000 -650.000
+    *MAX_EXTENTS 1728.000 2688.000 340.368
+    *UNITSPERVERT 12.00
+    *QUADSPERTILE 16
+    ...
+    *VERSION 4
+
+It places nothing itself: the terrain and every object are in the archive's
+``<NAME>.dat`` (``core.terrain_dat``). :class:`ZonText` reads the header;
+:func:`read_zon` takes either format. Reference: EQEmu/zone-utilities
+``src/common/eqg_v4_loader.cpp`` (``ParseZon``).
 """
 
 from __future__ import annotations
@@ -68,13 +89,14 @@ from __future__ import annotations
 import math
 import struct
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Union
 
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
 
 ZON_MAGIC   = b"EQGZ"
+ZON_TEXT_MAGIC = b"EQTZ"
 ZON_VERSION = 1   # what we write; see the module docstring
 
 # Region type name prefixes
@@ -359,3 +381,80 @@ class ZonFile:
             f"regions={len(self.regions)}, "
             f"lights={len(self.lights)})"
         )
+
+
+# ---------------------------------------------------------------------------
+# The EQTZ text format
+# ---------------------------------------------------------------------------
+
+@dataclass
+class ZonText:
+    """An ``EQTZ`` text ZON: the terrain grid of a zone whose terrain and objects
+    are in ``<name>.dat`` (``core.terrain_dat.EqtzZone`` reads them).
+
+    Tiles are ``quads_per_tile`` quads of ``units_per_vert`` u a side; longitude
+    tiles run ``min_lng..max_lng``, latitude ``min_lat..max_lat``."""
+
+    name: str = ""
+    min_lng: int = 0
+    max_lng: int = 0
+    min_lat: int = 0
+    max_lat: int = 0
+    min_extents: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    max_extents: Tuple[float, float, float] = (0.0, 0.0, 0.0)
+    units_per_vert: float = 12.0
+    quads_per_tile: int = 16
+    cover_map_input_size: int = 0
+    layering_map_input_size: int = 0
+    version: int = 0
+
+    @property
+    def dat_name(self) -> str:
+        """The terrain file the header names (``<name>.dat``)."""
+        return f"{self.name}.dat"
+
+    @property
+    def tile_size(self) -> float:
+        return self.units_per_vert * self.quads_per_tile
+
+    @classmethod
+    def from_bytes(cls, data: bytes) -> "ZonText":
+        if data[:4] != ZON_TEXT_MAGIC:
+            raise ValueError(f"Not an EQTZ file (magic={data[:4]!r})")
+        tok = data.decode("latin-1").split()
+        if not tok or tok[0] != "EQTZP":
+            raise ValueError(f"Not an EQTZP header ({tok[:1]!r})")
+        z = cls()
+        ints = {"*MINLNG": "min_lng", "*MAXLNG": "max_lng", "*MINLAT": "min_lat",
+                "*MAXLAT": "max_lat", "*QUADSPERTILE": "quads_per_tile",
+                "*COVERMAPINPUTSIZE": "cover_map_input_size",
+                "*LAYERINGMAPINPUTSIZE": "layering_map_input_size", "*VERSION": "version"}
+        i = 1
+        while i < len(tok):
+            t = tok[i].upper()
+            if t == "*NAME" and i + 1 < len(tok):
+                z.name = tok[i + 1]
+                i += 2
+            elif t in ints and i + 1 < len(tok):
+                setattr(z, ints[t], int(float(tok[i + 1])))
+                i += 2
+            elif t == "*UNITSPERVERT" and i + 1 < len(tok):
+                z.units_per_vert = float(tok[i + 1])
+                i += 2
+            elif t in ("*MIN_EXTENTS", "*MAX_EXTENTS") and i + 3 < len(tok):
+                v = tuple(float(x) for x in tok[i + 1:i + 4])
+                setattr(z, "min_extents" if t == "*MIN_EXTENTS" else "max_extents", v)
+                i += 4
+            else:                  # a key this reader doesn't use
+                i += 1
+        if not z.name:
+            raise ValueError("EQTZ file has no *NAME")
+        return z
+
+
+def read_zon(data: bytes) -> Union[ZonFile, ZonText]:
+    """A ``.zon`` in either format: :class:`ZonFile` (binary ``EQGZ``) or
+    :class:`ZonText` (text ``EQTZ``)."""
+    if data[:4] == ZON_TEXT_MAGIC:
+        return ZonText.from_bytes(data)
+    return ZonFile.from_bytes(data)
