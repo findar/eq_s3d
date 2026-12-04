@@ -1,0 +1,18 @@
+# Tasks — S-205 Tree cost 3 (roadmap step 205)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards". Trailer
+`Task: S-205-tree-cost-3/<n>`. A `Type: human` task is a validation: it waits on the user and blocks only what lists it in
+`Depends`.
+
+## Tasks
+
+- [ ] 1. Row spans
+  - Card: [cards/01-rows.md](cards/01-rows.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: analyzer/footprints.py (`_near_by_object`, `_inside_solids` and what only they call), its tests
+
+- [ ] 2. Close
+  - Card: [cards/02-close.md](cards/02-close.md)
+  - Type: agent · Size: S · Depends: 1
+  - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
+  - Where: MAIN checkout

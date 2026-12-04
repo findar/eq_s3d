@@ -1,0 +1,18 @@
+# Tasks — S-204 Outline speed 4 (roadmap step 204)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards". Trailer
+`Task: S-204-outline-speed-4/<n>`. A `Type: human` task is a validation: it waits on the user and blocks only what lists it in
+`Depends`.
+
+## Tasks
+
+- [ ] 1. Cheaper checks
+  - Card: [cards/01-checks.md](cards/01-checks.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: analyzer/traverse.py (`outline_checks` and what only it calls), its tests
+
+- [ ] 2. Close
+  - Card: [cards/02-close.md](cards/02-close.md)
+  - Type: agent · Size: S · Depends: 1
+  - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
+  - Where: MAIN checkout
