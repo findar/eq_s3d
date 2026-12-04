@@ -442,3 +442,30 @@ def test_coverage_by_object_is_every_pair(seed):
     assert fast.covered.any()
     assert np.array_equal(fast.covered, every.covered)
     assert np.array_equal(fast.owner, every.owner)
+
+
+# ---------------------------------------------------------------------------
+# Step 211: the cut found with one labelling is the two-labelling one
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("seed", range(12))
+def test_cut_labels_are_the_two_label_cut(seed):
+    from scipy.ndimage import label
+
+    from analyzer.footprints import _cut_labels, _spawn_component, _spawn_label
+
+    rng = np.random.default_rng(seed)
+    nx, ny = rng.integers(8, 40, 2)
+    walk = rng.random((nx, ny)) < rng.uniform(0.55, 0.95)
+    covered = rng.random((nx, ny)) < rng.uniform(0.05, 0.4)
+    si, sj = (int(v) for v in rng.integers(0, (nx, ny)))
+    walk[si, sj] = True
+    free = walk & ~covered
+    labels, n = label(free)
+    lab = _spawn_label(labels, free, si, sj)
+    after = labels == lab if lab else np.zeros_like(free)
+    want = _spawn_component(walk, si, sj) & ~covered & ~after
+    taken = _cut_labels(walk, labels, n, np.flatnonzero(covered), lab, si, sj)
+    assert np.array_equal(np.isin(labels, taken) & (labels > 0), want)
+    walk[si, sj] = False
+    assert _cut_labels(walk, labels, n, np.flatnonzero(covered), lab, si, sj) is None

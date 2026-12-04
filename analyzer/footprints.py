@@ -1063,16 +1063,69 @@ class POI:
     y: float
 
 
-def _spawn_component(mask: np.ndarray, si: int, sj: int) -> np.ndarray:
-    labels, _ = label(mask)
+def _spawn_label(labels: np.ndarray, mask: np.ndarray, si: int, sj: int) -> int:
+    """The label of Spawn's component of ``mask`` (``labels`` its :func:`label`), or 0
+    when ``mask`` is empty."""
     lab = labels[si, sj]
     if lab == 0:  # Spawn's own pixel isn't in the mask: use the nearest one
         ii, jj = np.nonzero(mask)
         if len(ii) == 0:
-            return np.zeros_like(mask)
+            return 0
         k = int(np.argmin((ii - si) ** 2 + (jj - sj) ** 2))
         lab = labels[ii[k], jj[k]]
-    return labels == lab
+    return int(lab)
+
+
+def _spawn_component(mask: np.ndarray, si: int, sj: int) -> np.ndarray:
+    labels, _ = label(mask)
+    lab = _spawn_label(labels, mask, si, sj)
+    return labels == lab if lab else np.zeros_like(mask)
+
+
+def _cut_labels(walk: np.ndarray, labels: np.ndarray, n: int, pix: np.ndarray,
+                lab_after: int, si: int, sj: int) -> Optional[np.ndarray]:
+    """The components of the free ground (``labels``, ``n`` of them: ``walk`` less the
+    covered pixels at flat indices ``pix``) that the Footprints cut off: those joined to
+    Spawn through ``walk`` but not Spawn's own free one (``lab_after``). None when it
+    can't tell without labelling ``walk`` (Spawn's pixel off ``walk``).
+
+    Step 211: ``check_footprints``' ``before & ~covered & ~after`` without labelling
+    ``walk`` a second time (~0.15 s at huge). Each free component lies in one component
+    of ``walk``, and two free components join in ``walk`` only through covered walk
+    pixels, so ``walk``'s components are the free ones joined by a graph over the covered
+    walk pixels and their 4-neighbours (the 4-connected :func:`label` both use)."""
+    nx, ny = walk.shape
+    if not walk[si, sj]:
+        return None
+    if n == 1 and lab_after == 1:   # the one free component is Spawn's
+        return np.zeros(0, np.int64)
+    flat_walk = walk.ravel()
+    cw = np.unique(pix)
+    cw = cw[flat_walk[cw]]          # covered walk pixels, ascending
+
+    def node(p):
+        """Each pixel's node: its free label, or ``n + 1 +`` its place in ``cw``."""
+        at = np.minimum(np.searchsorted(cw, p), max(len(cw) - 1, 0))
+        hit = (cw[at] == p) if len(cw) else np.zeros(len(p), bool)
+        return np.where(hit, n + 1 + at, labels.ravel()[p])
+
+    ci, cj = cw // ny, cw % ny
+    src, dst = [], []
+    for ok, q in ((ci > 0, cw - ny), (ci < nx - 1, cw + ny),
+                  (cj > 0, cw - 1), (cj < ny - 1, cw + 1)):
+        q = np.where(ok, q, cw)
+        ok = ok & flat_walk[q]
+        src.append(cw[ok])
+        dst.append(q[ok])
+    src, dst = np.concatenate(src), np.concatenate(dst)
+    m = n + 1 + len(cw)
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    g = coo_matrix((np.ones(len(src), np.int8), (node(src), node(dst))), shape=(m, m))
+    _, comp = connected_components(g, directed=False)
+    home = comp[node(np.array([si * ny + sj]))[0]]
+    labs = np.arange(1, n + 1)
+    return labs[(comp[1:n + 1] == home) & (labs != lab_after)]
 
 
 def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
@@ -1088,12 +1141,29 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
 
     si, sj = ground.spawn
     walk = ground.walk
-    before = _spawn_component(walk, si, sj)
-    after = _spawn_component(walk & ~covered, si, sj) if covered.any() else before
     failures: List[GateFailure] = []
+    pix = getattr(cov, "_pix", None)
+    if pix is None:
+        pix = np.flatnonzero(covered)
+    if len(pix):
+        # Labelled once (step 211): Spawn's free component, then which free components
+        # the cut took from Spawn's ground, without labelling ``walk`` as well.
+        free = walk.copy()
+        free.flat[pix] = False                          # walk & ~covered
+        labels, n = label(free)
+        lab = _spawn_label(labels, free, si, sj)
+        after = (free if n == 1 else labels == lab) if lab else np.zeros_like(free)
+        taken = _cut_labels(walk, labels, n, pix, lab, si, sj)
+        if taken is None or len(taken):
+            before = _spawn_component(walk, si, sj)
+            cut = before & ~covered & ~after
+        else:
+            cut = None
+    else:
+        after = _spawn_component(walk, si, sj)
+        cut = None                  # nothing covered: before is after
 
-    cut = before & ~covered & ~after
-    if cut.any():
+    if cut is not None and cut.any():
         labels, n = label(cut)
         for lab in range(1, n + 1):
             piece = labels == lab
