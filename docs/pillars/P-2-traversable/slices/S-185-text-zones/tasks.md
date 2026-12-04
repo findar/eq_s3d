@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Read EQTZ
+- [x] 1. Read EQTZ
   - Card: [cards/01-eqtz.md](cards/01-eqtz.md)
   - Type: agent · Size: M · Depends: —
   - Owns: core/zon.py (the `EQTZ` text format), a `.dat` terrain reader if one is needed under core/, scripts/stair_well_survey.py and scripts/stair_survey.py (zone loading only), their tests

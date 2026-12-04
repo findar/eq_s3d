@@ -130,6 +130,15 @@ def test_placements_sit_where_the_server_puts_them():
     assert (r.extend_x, r.extend_y, r.extend_z) == (1.0, 4.0, 2.0)
 
 
+def test_ground_is_the_mesh_and_none_over_a_hole_or_off_the_tiles():
+    z = _zone()
+    v, f = z.terrain_mesh()
+    c = v[f].mean(axis=1)
+    assert np.allclose(z.ground_at(c[:, 0], c[:, 1]), c[:, 2])
+    # quad (row 0, col 1) is the hole: x 0..10, y -10..0; (50, 50) is off the tile
+    assert np.isnan(z.ground_at(np.array([5.0, 50.0]), np.array([-5.0, 50.0]))).all()
+
+
 def test_a_dat_read_short_of_its_end_is_an_error():
     with pytest.raises(ValueError):
         TerrainDat.from_bytes(_dat([]) + b"\x00", 2)
