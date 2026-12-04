@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Faces once
+- [x] 1. Faces once
   - Card: [cards/01-faces.md](cards/01-faces.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/traverse.py (`_faces_in_room` and its callers in `outline_checks` only), its tests
