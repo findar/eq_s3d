@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Find real cuts
+- [x] 1. Find real cuts
   - Card: [cards/01-cuts.md](cards/01-cuts.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_decor_placement.py or its own test file, a room fixture if one is found
