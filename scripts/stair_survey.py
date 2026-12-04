@@ -108,7 +108,7 @@ EXTRA = ("cazicthule", "hole", "mistmoore", "velketor", "unrest", "dulak", "kedg
          "frozenshadow", "highkeep", "ssratemple", "akheva", "griegsend", "veeshan",
          "necropolis", "vexthal", "mmca", "warrens")
 ZONES = tuple(dict.fromkeys(KINDS["built"] + KINDS["cave"] + EXTRA))
-#: GoD-on dungeons shipped as .eqg (``--eqg``); cryptofshade has no .ter.
+#: GoD-on dungeons shipped as .eqg (``--eqg``); an ``EQTZ`` zone (cryptofshade) loads too.
 EQG_ZONES = ("anguish", "dranikcatacombsa", "draniksewersa", "frostcrypt", "dragoncrypt")
 
 PLAYER_W = 2 * PLAYER_HALF_WIDTH      # 3 u
@@ -227,13 +227,109 @@ def load_s3d(eq_path: Path, zone: str) -> Zone:
                 water if len(wet) else None)
 
 
+def eqtz_zon(arc: PfsArchive):
+    """The archive's ``EQTZ`` text ZON (its bytes), or None."""
+    for f in arc.files:
+        if f.name.lower().endswith(".zon"):
+            data = arc.get(f.name)
+            if data[:4] == b"EQTZ":
+                return data
+    return None
+
+
+UNDERGROUND = 8.0     # a floor this far under the terrain above it is underground (u)
+
+
+def _underground(ez, verts: np.ndarray, faces: np.ndarray, passable: np.ndarray) -> float:
+    """The share of the placed models' floor (level-up faces within 50 deg, not
+    passable; their area) that lies at least ``UNDERGROUND`` u under the terrain
+    over it. An ``EQTZ`` zone's terrain is open sky, so its dungeon is the part
+    below ground (cryptofshade's crypt, under the hills)."""
+    if not len(faces):
+        return 0.0
+    n = _normals(verts, faces)
+    area = np.linalg.norm(n, axis=1)
+    nz = n[:, 2] / np.maximum(area, 1e-12)
+    floor = (nz > 0.64) & ~passable
+    if not floor.any():
+        return 0.0
+    c = verts[faces[floor]].mean(axis=1)
+    g = ez.ground_at(c[:, 0], c[:, 1])
+    under = c[:, 2] < g - UNDERGROUND            # NaN ground (no tile, a hole): not under
+    return float(area[floor][under].sum() / area[floor].sum())
+
+
+def load_eqtz(eq_path: Path, zone: str, stats: dict = None) -> Zone:
+    """An ``EQTZ`` zone (no ``.ter``): its ``.dat`` terrain and every model it
+    places (``core.terrain_dat``), each face passable by its own flag, in the
+    server's frame; ``AWT`` areas are the water boxes. ``stats`` (when given)
+    gets ``placed`` (objects placed), ``missing`` (objects whose model the
+    archive lacks) and ``underground`` (:func:`_underground`)."""
+    from core.ter import TerFile
+    from core.terrain_dat import EqtzZone
+    arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
+    names = {f.name.lower(): f.name for f in arc.files}
+
+    def get(n):
+        return arc.get(names[n.lower()]) if n.lower() in names else None
+
+    zon = eqtz_zon(arc)
+    if zon is None:
+        raise FileNotFoundError(f"{zone}.eqg has no .ter and no EQTZ .zon")
+    ez = EqtzZone.from_archive(zon, get)
+    tv, tf = ez.terrain_mesh()
+    vs, fs, ps, ms = [tv], [tf], [np.zeros(len(tf), bool)], [np.full(len(tf), "", object)]
+    base, models, placed, missing = len(tv), {}, 0, 0
+    for p in ez.placements():
+        if p.model not in models:
+            raw = get(p.model + ".mod") or get(p.model)
+            m = None
+            if raw is not None:
+                try:
+                    t = TerFile.from_bytes(raw, p.model)
+                    mname = {q.index: q.name for q in t.materials}
+                    m = (np.array([(q.x, q.y, q.z) for q in t.vertices], np.float64).reshape(-1, 3),
+                         np.array([(q.v1, q.v2, q.v3) for q in t.polygons],
+                                  np.int64).reshape(-1, 3),
+                         np.array([bool(q.flags & FLAG_PASSABLE) for q in t.polygons], bool),
+                         np.array([mname.get(q.material, "") for q in t.polygons], object))
+                except ValueError:
+                    m = None
+            models[p.model] = m
+        m = models[p.model]
+        if m is None:
+            missing += 1
+            continue
+        placed += 1
+        if not len(m[1]):
+            continue
+        vs.append(p.transform(m[0]))
+        fs.append(m[1] + base)
+        ps.append(m[2])
+        ms.append(m[3])
+        base += len(m[0])
+    allv = np.concatenate(vs)
+    objf = np.concatenate(fs[1:] or [tf[:0]])
+    objp = np.concatenate(ps[1:] or [ps[0][:0]])
+    if stats is not None:
+        stats.update(placed=placed, missing=missing,
+                     underground=_underground(ez, allv, objf, objp))
+    verts, faces = _weld(allv, np.concatenate(fs))
+    boxes = [r for r in ez.regions() if r.name.upper().startswith("AWT")]
+    return Zone(zone, verts, faces, np.concatenate(ps), np.concatenate(ms), True, None, boxes)
+
+
 def load_eqg(eq_path: Path, zone: str) -> Zone:
+    """A ``.eqg`` zone's ``.ter`` mesh; a zone with none and an ``EQTZ`` ZON is
+    :func:`load_eqtz`'s."""
     from core.ter import TerFile
     from core.zon import ZonFile
     arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
     names = [f.name for f in arc.files]
     ter = [n for n in names if n.endswith(".ter")]
     if not ter:
+        if eqtz_zon(arc) is not None:
+            return load_eqtz(eq_path, zone)
         raise FileNotFoundError(f"{zone}.eqg has no .ter")
     t = TerFile.from_bytes(arc.get(ter[0]))
     v = np.array([(q.x, q.y, q.z) for q in t.vertices], np.float64)
