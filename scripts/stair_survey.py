@@ -426,6 +426,13 @@ def _ang(a, b) -> float:
 
 
 def stairs(tr: list, steps: dict) -> list:
+    """The stairs through ``treads``' steps.
+
+    A step whose upper tread's height isn't above its lower one's (its contact
+    edge stands higher than the tread's area-weighted middle) is dropped, as
+    ``stair_well_survey.stair_chains`` does: kept, two treads can each step onto
+    the other, and the chain walk looped until memory ran out (thenest)."""
+    steps = {k: m for k, m in steps.items() if tr[k[1]].z > tr[k[0]].z}
     room = np.array([t.width > ROOM_W for t in tr])
     inner = [k for k in steps if not (room[k[0]] and room[k[1]])]
     if not inner:
@@ -462,7 +469,7 @@ def stairs(tr: list, steps: dict) -> list:
                         best[u] = (best[t][0] + 1, t)
         top = max(order, key=lambda t: (best[t][0], tr[t].z))
         chain = [top]
-        while best[chain[-1]][1] is not None:
+        while best[chain[-1]][1] is not None and best[chain[-1]][1] not in chain:
             chain.append(best[chain[-1]][1])
         chain = chain[::-1]
         if len(chain) - 1 < MIN_RISERS:

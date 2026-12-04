@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Drop flat steps
+- [x] 1. Drop flat steps
   - Card: [cards/01-flat.md](cards/01-flat.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/stair_survey.py, its test
