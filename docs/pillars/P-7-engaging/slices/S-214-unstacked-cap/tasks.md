@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cap everywhere
+- [x] 1. Cap everywhere
   - Card: [cards/01-cap.md](cards/01-cap.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_judged_links`, `_links_over_cap` and the breach pass's choice only), its tests
