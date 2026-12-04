@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Built bound
+- [x] 1. Built bound
   - Card: [cards/01-bound.md](cards/01-bound.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the breach pass's stair bound only), its tests
