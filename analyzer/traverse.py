@@ -3688,28 +3688,55 @@ def _route_floor_z_at(route, cor: CorridorSpec, x: float, y: float,
     :func:`_corridor_floor_z` tell this corridor's own floor apart from a second
     corridor crossing its footprint at a different height.
     """
+    zz = None if z is None else np.array([float(z)])
+    return float(_route_floor_z_many(route, cor, np.array([float(x)]),
+                                     np.array([float(y)]), lay, zz)[0])
+
+
+def _seg_params(pts, x: np.ndarray, y: np.ndarray):
+    """Each point's projection on every segment of the polyline ``pts``:
+    ``(t, ax, dx, ay, dy)``, each (points, segments), ``t`` clamped to [0, 1]
+    (0 on a degenerate segment), as the scalar walks computed it."""
+    P = np.asarray(pts, dtype=float).reshape(-1, 2)
+    ax, ay = P[:-1, 0], P[:-1, 1]
+    dx, dy = P[1:, 0] - ax, P[1:, 1] - ay
+    seg2 = dx * dx + dy * dy
+    deg = seg2 <= 1e-12
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = np.clip(((x[:, None] - ax) * dx + (y[:, None] - ay) * dy)
+                    / np.where(deg, 1.0, seg2), 0.0, 1.0)
+    t[:, deg] = 0.0
+    return t, ax, dx, ay, dy
+
+
+def _route_floor_z_many(route, cor: CorridorSpec, x: np.ndarray, y: np.ndarray,
+                        lay=None, z: Optional[np.ndarray] = None) -> np.ndarray:
+    """:func:`_route_floor_z_at` for many points at once (arrays ``x``, ``y``
+    and, for a tower, ``z``): the same nearest segment (the first of equals)
+    and the same arithmetic, so each height is the scalar walk's."""
+    n = len(x)
+    rows = np.arange(n)
     if lay is not None and not lay.cramped:
         pts, cum, s_off = _walk_path(route, lay)
-        near = []                                   # (squared distance, arc length)
-        for k in range(len(pts) - 1):
-            (ax, ay), (bx, by) = pts[k], pts[k + 1]
-            dx, dy = bx - ax, by - ay
-            seg2 = dx * dx + dy * dy
-            t = 0.0 if seg2 <= 1e-12 else max(0.0, min(1.0, (
-                (x - ax) * dx + (y - ay) * dy) / seg2))
-            d = (x - ax - t * dx) ** 2 + (y - ay - t * dy) ** 2
-            near.append((d, cum[k] + t * (cum[k + 1] - cum[k])))
-        best_d = min(d for d, _ in near)
-        best_s = next(s for d, s in near if d <= best_d)
+        if len(pts) < 2:
+            raise ValueError("min() arg is an empty sequence")
+        t, ax, dx, ay, dy = _seg_params(pts, x, y)
+        d = (x[:, None] - ax - t * dx) ** 2 + (y[:, None] - ay - t * dy) ** 2
+        cum = np.asarray(cum, dtype=float)
+        S = cum[:-1] + t * (cum[1:] - cum[:-1])
+        k = np.argmin(d, axis=1)
+        best_s = S[rows, k]
         if z is not None and getattr(lay, "tower", False):
             reach = math.hypot(lay.lane, max(lay.near, lay.far)) / 2
-            ties = [s for d, s in near if d <= max(best_d, reach * reach) + 1e-6]
-            best_s = min(ties, key=lambda s: abs(float(_profile_z(lay, s - s_off)) - z))
-        return float(_profile_z(lay, best_s - s_off))
+            best_d = d[rows, k]
+            tie = d <= (np.maximum(best_d, reach * reach) + 1e-6)[:, None]
+            cost = np.where(tie, np.abs(_profile_z(lay, S - s_off) - z[:, None]), np.inf)
+            best_s = S[rows, np.argmin(cost, axis=1)]
+        return np.asarray(_profile_z(lay, best_s - s_off), dtype=float)
     wps = route.waypoints
     n_legs = len(wps) - 1
     if n_legs <= 0:
-        return float(cor.from_z)
+        return np.full(n, float(cor.from_z))
     carry = route.carry
     if carry is None or carry < 0:
         # Builder default: the longest leg carries the rise.
@@ -3719,26 +3746,16 @@ def _route_floor_z_at(route, cor: CorridorSpec, x: float, y: float,
         carry = max(range(n_legs), key=_leg_len)
 
     # Per-waypoint floor heights: from_z up to the carry leg, to_z after it.
-    zs = [cor.from_z if i <= carry else cor.to_z for i in range(len(wps))]
+    zs = np.array([cor.from_z if i <= carry else cor.to_z for i in range(len(wps))],
+                  dtype=float)
 
-    # Nearest leg to (x, y); interpolate within that leg by arc fraction.
-    best_d = float("inf")
-    best_z = float(cor.from_z)
-    for k in range(n_legs):
-        ax, ay = wps[k]
-        bx, by = wps[k + 1]
-        dx, dy = bx - ax, by - ay
-        seg2 = dx * dx + dy * dy
-        if seg2 <= 1e-12:
-            t = 0.0
-        else:
-            t = max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / seg2))
-        px, py = ax + t * dx, ay + t * dy
-        d = (x - px) ** 2 + (y - py) ** 2
-        if d < best_d:
-            best_d = d
-            best_z = zs[k] + t * (zs[k + 1] - zs[k])
-    return float(best_z)
+    # Nearest leg to (x, y) (the first of equals); interpolate within it by arc fraction.
+    t, ax, dx, ay, dy = _seg_params(wps, x, y)
+    px, py = ax + t * dx, ay + t * dy
+    d = (x[:, None] - px) ** 2 + (y[:, None] - py) ** 2
+    k = np.argmin(d, axis=1)
+    tk = t[rows, k]
+    return zs[k] + tk * (zs[k + 1] - zs[k])
 
 
 def _near_line(line, x: np.ndarray, y: np.ndarray, reach: float) -> np.ndarray:
@@ -3767,6 +3784,19 @@ def _line_z_at(line, zs, x: float, y: float) -> float:
         if d < best_d:
             best_d, best_z = d, zs[k] + t * (zs[k + 1] - zs[k])
     return float(best_z)
+
+
+def _line_z_many(line, zs, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """:func:`_line_z_at` for many points at once: the same nearest run (the
+    first of equals) and the same arithmetic."""
+    zs = np.asarray(zs, dtype=float)
+    if len(line) < 2:
+        return np.full(len(x), float(zs[0]))
+    t, ax, dx, ay, dy = _seg_params(line, x, y)
+    d = (x[:, None] - ax - t * dx) ** 2 + (y[:, None] - ay - t * dy) ** 2
+    k = np.argmin(d, axis=1)
+    tk = t[np.arange(len(x)), k]
+    return zs[k] + tk * (zs[k + 1] - zs[k])
 
 
 def _corridor_floor_z(surf: WalkSurface, cor: CorridorSpec,
@@ -3837,20 +3867,30 @@ def _corridor_floor_z(surf: WalkSurface, cor: CorridorSpec,
     cell = max(agent.adjacency_eps * 4.0, 16.0)
     slack = agent.max_step_up
     buckets: Dict[Tuple[int, int], List[float]] = {}
-    for f in faces:
-        c = surf.centroids[f]
-        if line:
-            floor_z = _line_z_at(line, line_zs, float(c[0]), float(c[1]))
-        else:
-            floor_z = _route_floor_z_at(route, cor, float(c[0]), float(c[1]),
-                                        lay, float(c[2]))
-        # Only this corridor's own tube: floor (minus a step) up through the
-        # clearance (plus a step). Crossing corridors at a separated height fall
-        # outside this band and are dropped.
-        if not (floor_z - slack <= c[2] <= floor_z + cor.height + slack):
-            continue
-        key = (int(math.floor(c[0] / cell)), int(math.floor(c[1] / cell)))
-        buckets.setdefault(key, []).append(float(c[2]))
+    if len(faces) == 0:
+        return buckets
+    c = surf.centroids[faces].astype(float)
+    cx, cy, cz = c[:, 0], c[:, 1], c[:, 2]
+    if line:
+        floor_z = _line_z_many(line, line_zs, cx, cy)
+    else:
+        floor_z = _route_floor_z_many(route, cor, cx, cy, lay, cz)
+    # Only this corridor's own tube: floor (minus a step) up through the
+    # clearance (plus a step). Crossing corridors at a separated height fall
+    # outside this band and are dropped.
+    keep = (floor_z - slack <= cz) & (cz <= floor_z + cor.height + slack)
+    if not keep.any():
+        return buckets
+    kx = np.floor(cx[keep] / cell).astype(np.int64)
+    ky = np.floor(cy[keep] / cell).astype(np.int64)
+    kz = cz[keep]
+    # One list per cell, its heights in face order (a stable sort by cell).
+    order = np.lexsort((ky, kx))
+    kx, ky, kz = kx[order], ky[order], kz[order]
+    cut = np.flatnonzero((np.diff(kx) != 0) | (np.diff(ky) != 0)) + 1
+    starts = np.concatenate(([0], cut))
+    for a, b, zrun in zip(kx[starts].tolist(), ky[starts].tolist(), np.split(kz, cut)):
+        buckets[(a, b)] = zrun.tolist()
     return buckets
 
 
