@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Wide stock doors of their own for tomb, corrupted_sanctum, lava_forge and sunken_ruin (`rules/doors/themes.toml` [wide]); mine_delve takes its kin cave's; giant and dragon doorways no longer borrow `KATDOOR303A` | `ace6599a` |
 
 ## Decisions
 
