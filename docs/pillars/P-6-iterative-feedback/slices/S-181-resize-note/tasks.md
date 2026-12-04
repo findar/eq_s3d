@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The note
+- [x] 1. The note
   - Card: [cards/01-note.md](cards/01-note.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/resize.py (`_note`, `_pct` only), its tests
