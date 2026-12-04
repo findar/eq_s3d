@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow slides a U or Z hall whole (both doors, its legs and stair fit kept): narrows clamped by a door 12 to 10 of 78, at the full 20% 66 to 68, 4 changed (none smaller), each passing the gate | `21f5933b` |
 
 ## Decisions
 

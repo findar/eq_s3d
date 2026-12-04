@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 185's archive has the reader.
 
 ## Result
-✔ 54f21864 · quick ✔ 4230 passed; gate and full: lead batch
+✔ 54f21864 · quick ✔ 4230 passed; gate and full: lead batch; full ✔ 5986 passed (lead batch `00cbfaa3`)

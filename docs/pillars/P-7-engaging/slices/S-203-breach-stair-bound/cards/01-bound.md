@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 187's archive has the sweep and Decision 6.
 
 ## Result
-✔ cae13158 · stair breaches over bound 514 -> 351, no breach 26 -> 25 of 2354, 230 changed builds pass the gate; test_district_races + test_intrusion 45 passed; quick ✔ 4230 passed; gate and full: lead batch
+✔ cae13158 · stair breaches over bound 514 -> 351, no breach 26 -> 25 of 2354, 230 changed builds pass the gate; test_district_races + test_intrusion 45 passed; quick ✔ 4230 passed; gate and full: lead batch; full ✔ 5986 passed (lead batch `00cbfaa3`)

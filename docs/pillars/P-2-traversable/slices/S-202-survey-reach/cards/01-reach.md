@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 200 and 201's archives have both surveys' figures.
 
 ## Result
-✔ e5f21a15 · valdeholm 225 → 51, EQTZ stairs 569 → 180, pooled 73 → 67 zones, 1236 → 847 stairs; quick ✔ 4230 passed; gate and full: lead batch
+✔ e5f21a15 · valdeholm 225 → 51, EQTZ stairs 569 → 180, pooled 73 → 67 zones, 1236 → 847 stairs; quick ✔ 4230 passed; gate and full: lead batch; full ✔ 5986 passed (lead batch `00cbfaa3`)

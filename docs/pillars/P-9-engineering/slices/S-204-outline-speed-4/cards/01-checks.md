@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 186's archive has the profile and the sweep.
 
 ## Result
-✔ 9728c726 · quick ✔ 4238 passed; gate and full: lead batch
+✔ 9728c726 · quick ✔ 4238 passed; gate and full: lead batch; full ✔ 5986 passed (lead batch `00cbfaa3`)

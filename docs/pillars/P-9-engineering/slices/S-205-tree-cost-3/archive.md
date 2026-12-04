@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A finding: row spans per triangle in `_near_by_object` and `_inside_solids` are exact but slower (coverage 0.285 to 0.300 s a seed at huge dense; triangles span 1-3 grid rows), so not landed | `69c19b78` |
 
 ## Decisions
 

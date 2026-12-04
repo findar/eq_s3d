@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `Outline.contains` finds its pairs by box columns and tests each Cell's fan in one go; `_local_reach` and the seam set-up cut: `outline_checks` 0.70 to 0.59 s over rough seeds 1-5, 40 of 40 verdicts identical | `9728c726` |
 
 ## Decisions
 

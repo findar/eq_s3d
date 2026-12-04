@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 188's archive has the profile.
 
 ## Result
-✔ measured, not landed: row spans cost more than they save (coverage 0.285 to 0.300 s a seed, identical hashes at huge dense seeds 1-5, the 41 smaller sweep cases not rerun as nothing landed; footprint tests 23 passed on the spans); no code change, so quick, gate and full are master's
+✔ measured, not landed: row spans cost more than they save (coverage 0.285 to 0.300 s a seed, identical hashes at huge dense seeds 1-5, the 41 smaller sweep cases not rerun as nothing landed; footprint tests 23 passed on the spans); no code change, so quick, gate and full are master's; full ✔ 5986 passed (lead batch `00cbfaa3`)

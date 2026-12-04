@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `EqtzZone.regions` is the server's `.wtr` box mirrored across x = y (its turn about z reversed, its scale applied): water agrees in 119 of 119 boxes (was 93), moving in buriedsea, commonlands, icefall, lopingplains, moors, oldcommons, suncrest and toxxulia; no survey figure moves | `54f21864` |
 
 ## Decisions
 

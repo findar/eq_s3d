@@ -20,6 +20,7 @@ IDs are `P-3-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-3-12"></a>P-3-12 | **Client performance** not measured: frame rate, draw calls and triangle count of a decorated zone in the client | gap 2026-11-27 | open | — |
 | <a id="p-3-17"></a>P-3-17 | Step 173's four wide doors (`DNDOOR202`, `HPCDRIN400`, `SOLTEMPDOOR101`, `DKTEMPLEDRB400`) swing as opentype 0 where stock opens them other ways (1, 0, 26, 2), and `DKTEMPLEDRB400` hangs 17 u below the floor at a giant's doorway (it pivots at mid-height); not checked in 3D or the client | [step 173 archive](slices/S-173-theme-doors/archive.md#follow-ups) | open | code: [`generators/doors.py`](../../../generators/doors.py) |
 | <a id="p-3-18"></a>P-3-18 | mine_delve has no wide door of its own (it takes cave's `DOOR620X20` through `kin`); no Classic-PoP mine zone holds a stock door wider than 14 | [step 173 archive](slices/S-173-theme-doors/archive.md#follow-ups) | open | code: [`generators/doors.py`](../../../generators/doors.py) |
+| <a id="p-3-19"></a>P-3-19 | The EQEmu server's `.wtr` water for EQTZ zones is mirrored across x = y against its own terrain map (commonlands' lake lands off its basin), so a mob in that water likely reads dry; the fix is upstream in zone-utilities (`eqg_v4_loader` or `awater`), not checked in the test client | [step 206 archive](../P-2-traversable/slices/S-206-eqtz-water/archive.md#follow-ups) | open | code: [`core/terrain_dat.py`](../../../core/terrain_dat.py) |
 
 ## Fixed (dropped from the list)
 

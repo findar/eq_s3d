@@ -76,9 +76,10 @@ outdoor Spawn.
   66% walled, 9% railed and 26% open (`styles/dungeon.json` `stair_wells`, [step 177](slices/S-177-open-wells/tasks.md)), and ours are drawn at that share: a railed well
   has a 4.25 u rail, an open one's lanes abut and the gate reads the falls between them ([step 178](slices/S-178-built-wells/tasks.md)); a well stays open only where its fall is within
   a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)). The survey reads the `EQTZ` text zones too
-  ([step 185](slices/S-185-text-zones/tasks.md)), keeping a stair there only under a solid roof
+  ([step 185](slices/S-185-text-zones/tasks.md)), their water as the server's maps lay it ([step 206](slices/S-206-eqtz-water/tasks.md)), keeping a stair there only under a solid roof
   ([step 194](slices/S-194-roofed-stairs/tasks.md)), as `stair_survey` does too ([step 200](slices/S-200-survey-roofs/tasks.md)),
-  and the well survey only where a player walks to it from open sky ([step 201](slices/S-201-reachable-stairs/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
+  and both surveys only where a player walks to it from open sky ([step 201](slices/S-201-reachable-stairs/tasks.md),
+  [step 202](slices/S-202-survey-reach/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
 - **Winding**: a rough corridor's centreline winds only into clearance measured from the
   finished spec (`CorridorSpec.path`), keeping a player's half-width from every room and corridor
   that overlaps it in Z; `corridor_conflicts` checks that same path ([step 74](slices/S-74-grade-cap/tasks.md)).

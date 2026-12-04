@@ -101,8 +101,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 188 | [`S-188-tree-cost-2`](slices/S-188-tree-cost-2/tasks.md) | done 2026-12-04 | 2 | Dense trees cheaper again (P-9-58) |
 | 195 | [`S-195-shaft-config`](slices/S-195-shaft-config/tasks.md) | done 2026-12-04 | 2 | The slow shaft config (P-9-60) |
 | 199 | [`S-199-outdoor-layouts`](slices/S-199-outdoor-layouts/tasks.md) | done 2026-12-04 | 2 | Outdoor dungeons lay out once (P-9-63) |
-| 204 | [`S-204-outline-speed-4`](slices/S-204-outline-speed-4/tasks.md) | in flight | — | Rough gate checks cheaper (P-9-61) |
-| 205 | [`S-205-tree-cost-3`](slices/S-205-tree-cost-3/tasks.md) | in flight | — | Dense trees by row spans (P-9-62) |
+| 204 | [`S-204-outline-speed-4`](slices/S-204-outline-speed-4/tasks.md) | done 2026-12-04 | 2 | Rough gate checks cheaper (P-9-61) |
+| 205 | [`S-205-tree-cost-3`](slices/S-205-tree-cost-3/tasks.md) | done 2026-12-04 | 2 | Dense trees by row spans (P-9-62) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

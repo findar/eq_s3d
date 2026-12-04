@@ -30,7 +30,7 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 158](slices/S-158-spiral-speed/tasks.md)). The rough gate's corridor conflicts read floor heights in array steps
 ([step 159](slices/S-159-conflicts-speed/tasks.md)), and its outline checks flood and test transitions in array steps
 ([step 163](slices/S-163-outline-speed-2/tasks.md)), numbering components and testing containment cheaply
-([step 186](slices/S-186-outline-speed-3/tasks.md)). An intruder's seat is clash-checked only where it would seat more
+([step 186](slices/S-186-outline-speed-3/tasks.md)), by box columns ([step 204](slices/S-204-outline-speed-4/tasks.md)). An intruder's seat is clash-checked only where it would seat more
 rooms ([step 162](slices/S-162-seat-speed/tasks.md)), and a room grid's wall bands and paths check only nearby cells
 ([step 168](slices/S-168-room-layout-speed/tasks.md)); separating rooms works out each pair's spacing once a call
 ([step 172](slices/S-172-separate-speed/tasks.md)); an intruder's seat grid is worked in x and y parts, its clash tests packed

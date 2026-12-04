@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 202 to 207**, opened 2026-12-04: [survey reach](docs/pillars/P-2-traversable/slices/S-202-survey-reach/tasks.md), [breach stair bound](docs/pillars/P-7-engaging/slices/S-203-breach-stair-bound/tasks.md), [outline speed 4](docs/pillars/P-9-engineering/slices/S-204-outline-speed-4/tasks.md), [tree cost 3](docs/pillars/P-9-engineering/slices/S-205-tree-cost-3/tasks.md), [EQTZ water](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/tasks.md), [U hall doors](docs/pillars/P-6-iterative-feedback/slices/S-207-u-hall-doors/tasks.md).
 
 ## Next
 
@@ -256,12 +255,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 199 | [outdoor layouts](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/tasks.md) | P-9 | done 2026-12-04 |
 | 200 | [survey roofs](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/tasks.md) | P-2 | done 2026-12-04 |
 | 201 | [reachable stairs](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/tasks.md) | P-2 | done 2026-12-04 |
-| 202 | [survey reach](docs/pillars/P-2-traversable/slices/S-202-survey-reach/tasks.md) | P-2 | in flight |
-| 203 | [breach stair bound](docs/pillars/P-7-engaging/slices/S-203-breach-stair-bound/tasks.md) | P-7 | in flight |
-| 204 | [outline speed 4](docs/pillars/P-9-engineering/slices/S-204-outline-speed-4/tasks.md) | P-9 | in flight |
-| 205 | [tree cost 3](docs/pillars/P-9-engineering/slices/S-205-tree-cost-3/tasks.md) | P-9 | in flight |
-| 206 | [EQTZ water](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/tasks.md) | P-2 | in flight |
-| 207 | [U hall doors](docs/pillars/P-6-iterative-feedback/slices/S-207-u-hall-doors/tasks.md) | P-6 | in flight |
+| 202 | [survey reach](docs/pillars/P-2-traversable/slices/S-202-survey-reach/tasks.md) | P-2 | done 2026-12-04 |
+| 203 | [breach stair bound](docs/pillars/P-7-engaging/slices/S-203-breach-stair-bound/tasks.md) | P-7 | done 2026-12-04 |
+| 204 | [outline speed 4](docs/pillars/P-9-engineering/slices/S-204-outline-speed-4/tasks.md) | P-9 | done 2026-12-04 |
+| 205 | [tree cost 3](docs/pillars/P-9-engineering/slices/S-205-tree-cost-3/tasks.md) | P-9 | done 2026-12-04 |
+| 206 | [EQTZ water](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/tasks.md) | P-2 | done 2026-12-04 |
+| 207 | [U hall doors](docs/pillars/P-6-iterative-feedback/slices/S-207-u-hall-doors/tasks.md) | P-6 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -275,6 +274,12 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-207 U hall doors](docs/pillars/P-6-iterative-feedback/slices/S-207-u-hall-doors/archive.md) | Narrows slide a U or Z hall whole: clamped 12 to 10 | `00cbfaa3` batch (2 commits) |
+| [S-206 EQTZ water](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/archive.md) | EQTZ water matches the server's maps: 119 of 119 boxes | `00cbfaa3` batch (2 commits) |
+| [S-205 tree cost 3](docs/pillars/P-9-engineering/slices/S-205-tree-cost-3/archive.md) | A finding: row spans don't pay for dense trees | `00cbfaa3` batch (1 commit) |
+| [S-204 outline speed 4](docs/pillars/P-9-engineering/slices/S-204-outline-speed-4/archive.md) | Rough gate checks 0.70 to 0.59 s, identical | `00cbfaa3` batch (2 commits) |
+| [S-203 breach stair bound](docs/pillars/P-7-engaging/slices/S-203-breach-stair-bound/archive.md) | Breach stairs laid within their bound as built first: over-bound 514 to 351 | `00cbfaa3` batch (2 commits) |
+| [S-202 survey reach](docs/pillars/P-2-traversable/slices/S-202-survey-reach/archive.md) | stair_survey counts only reached stairs: 1236 to 847 | `00cbfaa3` batch (2 commits) |
 | [S-201 reachable stairs](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/archive.md) | The well survey counts only stairs a player reaches: EQTZ stairs 77 to 29 | `41bfb667` batch (2 commits) |
 | [S-200 survey roofs](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/archive.md) | stair_survey judges each EQTZ stair by its roof: 1016 to 1236 stairs | `41bfb667` batch (2 commits) |
 | [S-199 outdoor layouts](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/archive.md) | A finding: outdoor lay-outs have no answer to reuse; P-9-63 stays open | `41bfb667` batch (2 commits) |

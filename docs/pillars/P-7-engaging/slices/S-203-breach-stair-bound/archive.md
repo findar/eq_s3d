@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The breach pass tries every tier first with only stairs whose built route fits the bound (`_stair_over`), a longer stair only where nothing else gives the pair its link: over-bound breach stairs 514 to 351, breaches 4135 and links 6489 unchanged, pairs with no breach 26 to 25 of 2354, 230 changed builds each passing the gate | `cae13158` |
 
 ## Decisions
 

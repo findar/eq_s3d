@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `stair_survey` keeps a roofed EQTZ stair only where a player reaches it (step 201's `Reach`, shared): valdeholm 225 to 51, EQTZ stairs 569 to 180, EQTZ zones 26 to 20; pooled 1236 to 847 stairs, the `vertical` block unchanged | `e5f21a15` |
 
 ## Decisions
 
