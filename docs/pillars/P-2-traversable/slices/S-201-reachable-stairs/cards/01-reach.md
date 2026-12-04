@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 194's archive has the spot checks.
 
 ## Result
-✔ 2e58f73e · quick ✔ 4224 passed; gate and full: lead batch
+✔ 2e58f73e · quick ✔ 4224 passed; gate and full: lead batch; full ✔ 5970 passed (lead batch `41bfb667`)

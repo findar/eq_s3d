@@ -57,7 +57,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   the degree cap moves a hall away, or its own link's door moves wall ([step 169](slices/S-169-threshold-door/tasks.md)). An intruder
   with no seat tries again counting stair pairs and the giant-goblin gap window, and a hall in a first breach's way
   hangs from another room ([step 187](slices/S-187-breach-leftovers-4/tasks.md)); a stair's routes are planned only as far
-  as its pick ([step 190](slices/S-190-wide-seat-cost/tasks.md)).
+  as its pick ([step 190](slices/S-190-wide-seat-cost/tasks.md)), as are a reroute's
+  ([step 196](slices/S-196-reroute-cost/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 

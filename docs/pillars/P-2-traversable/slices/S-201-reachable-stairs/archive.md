@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The well survey keeps a roofed EQTZ stair only where a player walks to it from open sky (`Reach`): valdeholm 2 to 0, EQTZ stairs 77 to 29, EQTZ zones 26 to 20, the well shares unchanged | `2e58f73e` |
 
 ## Decisions
 
@@ -19,3 +20,5 @@
   interiors (floors 154-182 u over 150 u ground) are joined to no outside floor and may be sealed or need a step over 3 u.
 - **The reach takes no drop and reads the sky at a floor face's middle only**: a stair reached only by falling, or
   under a terrain hole narrower than the floor face below it, is left out.
+- **`stair_survey` has no reach** (the lead, at merge): step 200 gave it the roof test beside this step, so valdeholm's
+  225 buried slabs still count in its figures, none in the well survey's.

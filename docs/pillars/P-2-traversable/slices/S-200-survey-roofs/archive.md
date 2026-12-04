@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `stair_survey` keeps an EQTZ zone's stairs one by one under a solid roof (step 194's `roof_share`, shared); its defaults take the 26 EQTZ zones with a roofed stair: 53 to 73 zones, 1016 to 1236 stairs | `9d926727` |
 
 ## Decisions
 

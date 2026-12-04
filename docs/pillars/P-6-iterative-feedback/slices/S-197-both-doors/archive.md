@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow slides a straight hall whole (its far room's door with it) and each door that would come off the wall in turn, naming each slide: narrows clamped by a door 25 to 12 of 78, 27 changed (20 larger, 66 now the full 20%), each passing the gate | `2ebfefdb` |
 
 ## Decisions
 

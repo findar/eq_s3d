@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A finding: `plan_dungeon`'s repeat lay-outs have no known answer to reuse (0 repeat layouts over seeds 1-20 at 12 and 30 rooms); fewer need `generators/layout.py` and change zones, a design call left on P-9-63 | `a2e9659f` |
 
 ## Decisions
 

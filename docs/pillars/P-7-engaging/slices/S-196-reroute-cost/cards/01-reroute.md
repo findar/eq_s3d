@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 190's archive has the timing and the sweep.
 
 ## Result
-✔ 6e50b1d4 · quick ✔ 4222 passed, test_district_races 20 passed, 1440 of 1440 identical; gate and full: lead batch
+✔ 6e50b1d4 · quick ✔ 4222 passed, test_district_races 20 passed, 1440 of 1440 identical; gate and full: lead batch; full ✔ 5970 passed (lead batch `41bfb667`)

@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 33 | 0 | 3 | 1 | 37 | 44 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 35 | 0 | 3 | 1 | 39 | 46 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 50 | 0 | 4 | 5 | 59 | 37 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 12 | 0 | 0 | 1 | 13 | 20 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 42 | 1 | 2 | 6 | 51 | 44 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 10 | 0 | 0 | 1 | 11 | 23 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 41 | 1 | 2 | 6 | 50 | 45 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 52 |
-| **All** | **183** | **1** | **16** | **24** | **224** | **234** |
+| **All** | **182** | **1** | **16** | **24** | **223** | **240** |
 
 ## Waiting on the user
 
@@ -203,8 +203,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-75](docs/pillars/P-2-traversable/OPEN.md#p-2-75) | Safe fall height unconfirmed in RoF2 | open | [step 193 archive](docs/pillars/P-2-traversable/slices/S-193-safe-wells/archive.md#follow-ups) |
 | [P-2-76](docs/pillars/P-2-traversable/OPEN.md#p-2-76) | Big races' wells almost never open | open | [step 193 archive](docs/pillars/P-2-traversable/slices/S-193-safe-wells/archive.md#follow-ups) |
 | [P-2-77](docs/pillars/P-2-traversable/OPEN.md#p-2-77) | Roofed stairs unchecked in 3D | open | [step 194 archive](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md#follow-ups) |
-| [P-2-78](docs/pillars/P-2-traversable/OPEN.md#p-2-78) | stair_survey judges a zone whole | open | [step 194 archive](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md#follow-ups) |
-| [P-2-79](docs/pillars/P-2-traversable/OPEN.md#p-2-79) | Valdeholm's buried stairs | open | [step 194 archive](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md#follow-ups) |
+| [P-2-80](docs/pillars/P-2-traversable/OPEN.md#p-2-80) | stair_survey's roofed stairs unchecked | open | [step 200 archive](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/archive.md#follow-ups) |
+| [P-2-81](docs/pillars/P-2-traversable/OPEN.md#p-2-81) | Dropped stairs unchecked in 3D | open | [step 201 archive](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/archive.md#follow-ups) |
+| [P-2-82](docs/pillars/P-2-traversable/OPEN.md#p-2-82) | Reach takes no drop | open | [step 201 archive](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/archive.md#follow-ups) |
+| [P-2-83](docs/pillars/P-2-traversable/OPEN.md#p-2-83) | stair_survey lacks the reach rule | open | [step 201 archive](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -313,9 +315,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-11](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-11) | Outdoor dungeons refuse `set_topology` | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
 | [P-6-16](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-16) | Saved room depths disagree with the halls | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-6-20](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-20) | 7 room adds still refused | open | [step 165 archive](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/archive.md#follow-ups) |
-| [P-6-26](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-26) | A straight hall's door can't slide | open | [step 191 archive](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/archive.md#follow-ups) |
-| [P-6-27](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-27) | A resize slides only one door | open | [step 191 archive](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/archive.md#follow-ups) |
-| [P-6-28](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-28) | Replay warnings shown raw | open | [step 192 archive](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/archive.md#follow-ups) |
+| [P-6-29](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-29) | Narrows still stopped by a U hall's door | open | [step 197 archive](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -373,7 +373,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-82](docs/pillars/P-7-engaging/OPEN.md#p-7-82) | 26 intrusion pairs still have no breach | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
 | [P-7-83](docs/pillars/P-7-engaging/OPEN.md#p-7-83) | A breach stair's bound | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
 | [P-7-85](docs/pillars/P-7-engaging/OPEN.md#p-7-85) | Stair seats unchecked in 3D | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
-| [P-7-86](docs/pillars/P-7-engaging/OPEN.md#p-7-86) | Rerouting a stair plans every route | open | [step 190 archive](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -400,15 +399,21 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-59](docs/pillars/P-9-engineering/OPEN.md#p-9-59) | Seating intruders' last 51 ms | open | [step 179 archive](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/archive.md#follow-ups) |
 | [P-9-61](docs/pillars/P-9-engineering/OPEN.md#p-9-61) | Outline checks' last 0.70 s | open | [step 186 archive](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/archive.md#follow-ups) |
 | [P-9-62](docs/pillars/P-9-engineering/OPEN.md#p-9-62) | Dense trees' last cost | open | [step 188 archive](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/archive.md#follow-ups) |
-| [P-9-63](docs/pillars/P-9-engineering/OPEN.md#p-9-63) | Outdoor dungeons lay out several times | open | [step 195 archive](docs/pillars/P-9-engineering/slices/S-195-shaft-config/archive.md#follow-ups) |
+| [P-9-63](docs/pillars/P-9-engineering/OPEN.md#p-9-63) | Outdoor dungeons lay out several times | open | [step 195 archive](docs/pillars/P-9-engineering/slices/S-195-shaft-config/archive.md#follow-ups), [step 199 archive](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-226 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+232 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-79](docs/pillars/P-2-traversable/OPEN.md#p-2-79): Valdeholm's buried stairs | `2e58f73e` ([step 201](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/tasks.md) task 1: reach; filed from the [step 194 archive](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md#follow-ups)) | P-2 |
+| [P-2-78](docs/pillars/P-2-traversable/OPEN.md#p-2-78): stair_survey judges a zone whole | `9d926727` ([step 200](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/tasks.md) task 1: per-stair roof; filed from the [step 194 archive](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md#follow-ups)) | P-2 |
+| [P-6-28](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-28): Replay warnings shown raw | `83e08314` ([step 198](docs/pillars/P-6-iterative-feedback/slices/S-198-replay-words/tasks.md) task 1: plain words; filed from the [step 192 archive](docs/pillars/P-6-iterative-feedback/slices/S-192-moved-loop-note/archive.md#follow-ups)) | P-6 |
+| [P-6-27](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-27): A resize slides only one door | `2ebfefdb` ([step 197](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/tasks.md) task 1: each door in turn; filed from the [step 191 archive](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/archive.md#follow-ups)) | P-6 |
+| [P-6-26](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-26): A straight hall's door can't slide | `2ebfefdb` ([step 197](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/tasks.md) task 1: the whole hall; filed from the [step 191 archive](docs/pillars/P-6-iterative-feedback/slices/S-191-door-slide/archive.md#follow-ups)) | P-6 |
+| [P-7-86](docs/pillars/P-7-engaging/OPEN.md#p-7-86): Rerouting a stair plans every route | `6e50b1d4` ([step 196](docs/pillars/P-7-engaging/slices/S-196-reroute-cost/tasks.md) task 1: routes planned to the pick; filed from the [step 190 archive](docs/pillars/P-7-engaging/slices/S-190-wide-seat-cost/archive.md#follow-ups)) | P-7 |
 | [P-9-60](docs/pillars/P-9-engineering/OPEN.md#p-9-60): The shaft file's slowest config | `d2c07459` ([step 195](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md) task 1: five seeds a piece; filed from the [step 183 archive](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/archive.md#follow-ups)) | P-9 |
 | [P-2-74](docs/pillars/P-2-traversable/OPEN.md#p-2-74): Stair profile skips EQTZ zones | `4be872fc` ([step 194](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md) task 1: stair_survey's defaults; filed from the [step 185 archive](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md#follow-ups)) | P-2 |
 | [P-2-71](docs/pillars/P-2-traversable/OPEN.md#p-2-71): Outdoor EQTZ zones read as dungeons | `2f1d7e85` ([step 194](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md) task 1: per-stair roof; filed from the [step 185 archive](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md#follow-ups)) | P-2 |

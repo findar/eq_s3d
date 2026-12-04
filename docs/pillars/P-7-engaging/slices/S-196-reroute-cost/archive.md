@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_reroute_stair` plans a stair's routes one by one in its old sort order, stock-width lanes first, and stops at its pick: zones short of a breach 1.95 to 1.67 s a build, dramatic 24 set 1.16 to 1.05 s, 1440 of 1440 layouts identical (after the lead's `838d2943`, step 193's `well_drop` leaving the walls unbuilt: 14.2 to 1.95 s) | `6e50b1d4` |
 
 ## Decisions
 

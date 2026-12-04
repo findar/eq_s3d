@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 196 to 201**, opened 2026-12-04: [reroute cost](docs/pillars/P-7-engaging/slices/S-196-reroute-cost/tasks.md), [both doors](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/tasks.md), [replay words](docs/pillars/P-6-iterative-feedback/slices/S-198-replay-words/tasks.md), [outdoor layouts](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/tasks.md), [survey roofs](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/tasks.md), [reachable stairs](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/tasks.md).
 
 ## Next
 
@@ -250,12 +249,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 193 | [safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/tasks.md) | P-2 | done 2026-12-04 |
 | 194 | [roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/tasks.md) | P-2 | done 2026-12-04 |
 | 195 | [shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/tasks.md) | P-9 | done 2026-12-04 |
-| 196 | [reroute cost](docs/pillars/P-7-engaging/slices/S-196-reroute-cost/tasks.md) | P-7 | in flight |
-| 197 | [both doors](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/tasks.md) | P-6 | in flight |
-| 198 | [replay words](docs/pillars/P-6-iterative-feedback/slices/S-198-replay-words/tasks.md) | P-6 | in flight |
-| 199 | [outdoor layouts](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/tasks.md) | P-9 | in flight |
-| 200 | [survey roofs](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/tasks.md) | P-2 | in flight |
-| 201 | [reachable stairs](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/tasks.md) | P-2 | in flight |
+| 196 | [reroute cost](docs/pillars/P-7-engaging/slices/S-196-reroute-cost/tasks.md) | P-7 | done 2026-12-04 |
+| 197 | [both doors](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/tasks.md) | P-6 | done 2026-12-04 |
+| 198 | [replay words](docs/pillars/P-6-iterative-feedback/slices/S-198-replay-words/tasks.md) | P-6 | done 2026-12-04 |
+| 199 | [outdoor layouts](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/tasks.md) | P-9 | done 2026-12-04 |
+| 200 | [survey roofs](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/tasks.md) | P-2 | done 2026-12-04 |
+| 201 | [reachable stairs](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/tasks.md) | P-2 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -269,6 +268,12 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-201 reachable stairs](docs/pillars/P-2-traversable/slices/S-201-reachable-stairs/archive.md) | The well survey counts only stairs a player reaches: EQTZ stairs 77 to 29 | `41bfb667` batch (2 commits) |
+| [S-200 survey roofs](docs/pillars/P-2-traversable/slices/S-200-survey-roofs/archive.md) | stair_survey judges each EQTZ stair by its roof: 1016 to 1236 stairs | `41bfb667` batch (2 commits) |
+| [S-199 outdoor layouts](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/archive.md) | A finding: outdoor lay-outs have no answer to reuse; P-9-63 stays open | `41bfb667` batch (2 commits) |
+| [S-198 replay words](docs/pillars/P-6-iterative-feedback/slices/S-198-replay-words/archive.md) | Replay warnings read as plain words | `41bfb667` batch (2 commits) |
+| [S-197 both doors](docs/pillars/P-6-iterative-feedback/slices/S-197-both-doors/archive.md) | Narrows slide a straight hall whole and each door in turn: clamped 25 to 12 | `41bfb667` batch (2 commits) |
+| [S-196 reroute cost](docs/pillars/P-7-engaging/slices/S-196-reroute-cost/archive.md) | Rerouting plans routes to its pick; `well_drop` slowdown fixed: short zones 14.2 to 1.67 s a build, identical | `41bfb667` batch (3 commits) |
 | [S-195 shaft config](docs/pillars/P-9-engineering/slices/S-195-shaft-config/archive.md) | Shaft tests alone 101 to 60 s | `749ff71e` batch (2 commits) |
 | [S-194 roofed stairs](docs/pillars/P-2-traversable/slices/S-194-roofed-stairs/archive.md) | Stock stairs judged one by one by their roof | `749ff71e` batch (3 commits) |
 | [S-193 safe wells](docs/pillars/P-2-traversable/slices/S-193-safe-wells/archive.md) | Open wells within a safe fall (9.5 u) | `749ff71e` batch (3 commits) |

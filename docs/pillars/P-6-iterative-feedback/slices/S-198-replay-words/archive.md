@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `warningToWords` turns each `edit_not_replayed` warning into a plain sentence naming the edit and why, the moved loop's two pairs included | `83e08314` |
 
 ## Decisions
 
