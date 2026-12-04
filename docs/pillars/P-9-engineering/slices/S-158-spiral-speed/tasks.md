@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Spiral clears
+- [x] 1. Spiral clears
   - Card: [cards/01-spiral.md](cards/01-spiral.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (`spiral_clears` and what only it calls), its tests
