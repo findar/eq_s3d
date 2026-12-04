@@ -1077,3 +1077,30 @@ def test_a_poi_keeps_a_gate_sample_between_a_prop_and_a_wall():
     cells_only[4] = False
     assert lost not in room.problems(cells_only)
     assert lost in room.problems(blocked)
+
+
+#: Step 166's 4 real cuts by a lone floor Prop (S-167), each its room as the build's floor-cut check
+#: moved it on master at 39f414da: the room's context and its Props as placed (``recipe["move"]``).
+#: Apart from the corpus: they're for the move, not placement.
+CUTS = sorted((FIXTURES / "cuts").glob("*.json"))
+
+
+@pytest.mark.parametrize("path", CUTS, ids=lambda p: p.stem)
+def test_a_lone_prop_that_cuts_floor_has_a_spot_to_move_to(path):
+    """S-167-Req-1: two altar candelabras placed off the walkway (their rings all on it) and a
+    scattered rock in a full room were offered no spot on master, so each dropped. The move now
+    tries a Dressing off the walkway as placing it does, and a scattered Prop at every free cell
+    past its first draws; each finds one. (The build keeps each there: step 167's archive.)"""
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import Prop, move_spots
+
+    recipe, (ctx,) = load(path)
+    mv = recipe["move"]
+    props = [Prop(**{**d, "outline": tuple(map(tuple, d["outline"])) if d.get("outline") else None})
+             for d in mv["props"]]
+    p = props[mv["i"]]
+    spots = move_spots(ctx, props, mv["i"], load_catalogue(), salt=mv["salt"])
+    assert spots
+    for q in spots:
+        assert (q.key, q.line, q.mount) == (p.key, p.line, p.mount)
+        assert math.hypot(q.x - p.x, q.y - p.y) >= 1.0
