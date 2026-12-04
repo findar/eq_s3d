@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 85's archive has the room edits; step 80's the District tint.
 
 ## Result
-✔ e11b6082 · quick ✔ 4153 passed; gate and full: lead batch (code already right: test only)
+✔ e11b6082 · quick ✔ 4153 passed; gate and full: lead batch (code already right: test only); full ✔ 5874 passed (lead batch `095e9248`)

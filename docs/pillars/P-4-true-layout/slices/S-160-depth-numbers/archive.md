@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A depth number takes the nearest clear spot inside its room, or joins its room's label block; the frame property says inside its room: depth-number overlaps 806 to 0, room labels over other labels 622 to 0 | `68193298` |
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Requirements — S-160 Depth numbers (roadmap step 160)
 
-> **STATUS: roadmap step 160, ready.** Drafted 2026-11-30 at master `06ae82c8` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 160, done 2026-12-03.** Drafted 2026-11-30 at master `06ae82c8` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-4 True layout](../../PLAN.md).
 
 ## Introduction

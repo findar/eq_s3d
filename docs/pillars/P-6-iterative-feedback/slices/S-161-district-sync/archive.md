@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Already right on master (steps 80, 85, 93): a test on an 18-room intrusion zone removes each District record in turn and checks every record and depth after | `e11b6082` |
 
 ## Decisions
 

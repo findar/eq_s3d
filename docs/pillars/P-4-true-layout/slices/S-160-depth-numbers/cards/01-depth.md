@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 155's archive has the sweep scripts.
 
 ## Result
-✔ 68193298 · quick ✔ 4156 passed; gate and full: lead batch. Depth-number overlaps 806 to 0 (over stairs 581 to 0, drops 41 to 0); no goldens changed.
+✔ 68193298 · quick ✔ 4156 passed; gate and full: lead batch. Depth-number overlaps 806 to 0 (over stairs 581 to 0, drops 41 to 0); no goldens changed.; full ✔ 5874 passed (lead batch `095e9248`)

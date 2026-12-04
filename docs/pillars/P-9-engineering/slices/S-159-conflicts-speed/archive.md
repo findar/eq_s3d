@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `corridor_conflicts` reads every footprint face's floor height in array steps (`_route_floor_z_many`, `_line_z_many`): 0.663 to 0.085 s on seeds 1-5, gate reports 40 of 40 identical | `7f711278` |
 
 ## Decisions
 

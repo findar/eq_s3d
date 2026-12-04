@@ -26,7 +26,9 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 147](slices/S-147-timing-flake/tasks.md)). The rough gate's corridor continuity floods in array steps
 ([step 153](slices/S-153-continuity-speed/tasks.md)), and its walk surface drops pairs it can bound first
 ([step 157](slices/S-157-walk-surface-speed/tasks.md)). A layout's stair plans are cached per draw
-([step 154](slices/S-154-judge-cost/tasks.md)).
+([step 154](slices/S-154-judge-cost/tasks.md)), and a spiral's clearance is tested in one array pass
+([step 158](slices/S-158-spiral-speed/tasks.md)). The rough gate's corridor conflicts read floor heights in array steps
+([step 159](slices/S-159-conflicts-speed/tasks.md)).
 
 ## Reproducibility
 

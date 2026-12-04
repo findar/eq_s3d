@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `spiral_clears` builds its wedges once and tests every point in one numpy pass: 11.4 to 2.7 s over 12 profiled builds, step 120's sweep 270 to 230 s, 1440 of 1440 layouts identical | `52e578c8` |
 
 ## Decisions
 

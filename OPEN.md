@@ -29,13 +29,13 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 26 | 0 | 3 | 1 | 30 | 37 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 6 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 7 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 49 | 0 | 4 | 5 | 58 | 36 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 18 | 0 | 0 | 1 | 19 | 5 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 8 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 41 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 40 |
-| **All** | **181** | **1** | **16** | **24** | **222** | **189** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 42 |
+| **All** | **178** | **1** | **16** | **24** | **219** | **195** |
 
 ## Waiting on the user
 
@@ -228,8 +228,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
 | [P-4-7](docs/pillars/P-4-true-layout/OPEN.md#p-4-7) | Stacked Districts: the map's shared spot goes to the lower id | open | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-8](docs/pillars/P-4-true-layout/OPEN.md#p-4-8) | District labels pushed off small regions | open | [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups) |
-| [P-4-10](docs/pillars/P-4-true-layout/OPEN.md#p-4-10) | Depth numbers pinned to room centres overlap | open | [step 155 archive](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md#follow-ups) |
 | [P-4-11](docs/pillars/P-4-true-layout/OPEN.md#p-4-11) | Room label blocks moved off their rooms | open | [step 155 archive](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md#follow-ups) |
+| [P-4-12](docs/pillars/P-4-true-layout/OPEN.md#p-4-12) | Moved depth numbers crowd District labels and tags | open | [step 160 archive](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -302,17 +302,14 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-2](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-2) | A `rooms_seed` rebuild drops an edited version's edits | open | [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) |
 | [P-6-3](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-3) | Edit tint a disc on classic/city; corridors untinted | open | [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) |
 | [P-6-4](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-4) | Look: [step 18](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/tasks.md)'s resizes, tint, "the boss room" | waiting | [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) |
-| [P-6-5](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-5) | Stale District `room_ids` after removing rooms (latent) | open | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-6-6](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-6) | A contents seed for Structure and Clutter | open | steps [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md), [11](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) and [12](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) archives |
 | [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page or a prompt | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
 | [P-6-9](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-9) | `set_topology` is not yet supported | open | [step 61 archive](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/archive.md#follow-ups) |
 | [P-6-10](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-10) | `more loops` on a small zone makes an unchanged version | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
 | [P-6-11](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-11) | Outdoor dungeons refuse `set_topology` | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
-| [P-6-12](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-12) | District links go stale when rooms come and go | open | [step 80 archive](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/archive.md#follow-ups) |
 | [P-6-13](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-13) | `add_room` refuses crowded or stacked anchors | open | [step 85 archive](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/archive.md#follow-ups) |
 | [P-6-14](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-14) | Outdoor zones refuse room edits | open | [step 85 archive](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/archive.md#follow-ups) |
-| [P-6-15](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-15) | Depths and drop labels go stale after a removal | open | [step 85 archive](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/archive.md#follow-ups) |
 | [P-6-16](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-16) | Saved room depths disagree with the halls | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-6-17](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-17) | Rooms under a hill can't be resized | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-6-18](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-18) | More loops on a small hill is mostly refused | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
@@ -397,16 +394,22 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-41](docs/pillars/P-9-engineering/OPEN.md#p-9-41) | What dense trees still cost | open | [step 127 archive](docs/pillars/P-9-engineering/slices/S-127-gate-speed/archive.md#follow-ups) |
 | [P-9-47](docs/pillars/P-9-engineering/OPEN.md#p-9-47) | The shaft file alone builds its summary serially | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
-| [P-9-50](docs/pillars/P-9-engineering/OPEN.md#p-9-50) | Spiral clearance checks loop per point | open | [step 154 archive](docs/pillars/P-9-engineering/slices/S-154-judge-cost/archive.md#follow-ups) |
-| [P-9-51](docs/pillars/P-9-engineering/OPEN.md#p-9-51) | The rough gate's corridor conflicts and continuity lead again | open | [step 157 archive](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/archive.md#follow-ups) |
+| [P-9-52](docs/pillars/P-9-engineering/OPEN.md#p-9-52) | Seating intruders leads a stacked layout's time | open | [step 158 archive](docs/pillars/P-9-engineering/slices/S-158-spiral-speed/archive.md#follow-ups) |
+| [P-9-53](docs/pillars/P-9-engineering/OPEN.md#p-9-53) | The rough gate's continuity and outline checks lead | open | [step 159 archive](docs/pillars/P-9-engineering/slices/S-159-conflicts-speed/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-181 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+187 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-6-15](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-15): Depths and drop labels go stale after a removal | `e11b6082` ([step 161](docs/pillars/P-6-iterative-feedback/slices/S-161-district-sync/tasks.md) task 1: already right since step 93's `_true_depths`; proven; filed from the [step 85 archive](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/archive.md#follow-ups)) | P-6 |
+| [P-6-12](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-12): District links go stale when rooms come and go | `e11b6082` ([step 161](docs/pillars/P-6-iterative-feedback/slices/S-161-district-sync/tasks.md) task 1: already right since step 85's `_relink`; proven; filed from the [step 80 archive](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/archive.md#follow-ups)) | P-6 |
+| [P-6-5](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-5): Stale District `room_ids` after removing rooms (latent) | `e11b6082` ([step 161](docs/pillars/P-6-iterative-feedback/slices/S-161-district-sync/tasks.md) task 1: already right since step 80's `_sync_districts`; proven; filed from the [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md)) | P-6 |
+| [P-4-10](docs/pillars/P-4-true-layout/OPEN.md#p-4-10): Depth numbers pinned to room centres overlap | `68193298` ([step 160](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/tasks.md) task 1: depth numbers apart; filed from the [step 155 archive](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md#follow-ups)) | P-4 |
+| [P-9-51](docs/pillars/P-9-engineering/OPEN.md#p-9-51): The rough gate's corridor conflicts and continuity lead again | `7f711278` ([step 159](docs/pillars/P-9-engineering/slices/S-159-conflicts-speed/tasks.md) task 1: conflicts; filed from the [step 157 archive](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/archive.md#follow-ups)) | P-9 |
+| [P-9-50](docs/pillars/P-9-engineering/OPEN.md#p-9-50): Spiral clearance checks loop per point | `52e578c8` ([step 158](docs/pillars/P-9-engineering/slices/S-158-spiral-speed/tasks.md) task 1: spiral clears; filed from the [step 154 archive](docs/pillars/P-9-engineering/slices/S-154-judge-cost/archive.md#follow-ups)) | P-9 |
 | [P-5-79](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-79): Door-depth ties and `far_end` still use nearest or mean | `33af2f1e` ([step 156](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/tasks.md) task 1: far end; the depth-tie half stays nearest-door by design; filed from the [step 151 archive](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/archive.md#follow-ups)) | P-5 |
 | [P-4-9](docs/pillars/P-4-true-layout/OPEN.md#p-4-9): Room labels overlap each other | `6514d439` ([step 155](docs/pillars/P-4-true-layout/slices/S-155-room-labels/tasks.md) task 1: stack room labels; filed from the [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups)) | P-4 |
 | [P-9-49](docs/pillars/P-9-engineering/OPEN.md#p-9-49): The rough gate's walk surface is its slowest step | `32910cce` ([step 157](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/tasks.md) task 1: walk surface; filed from the [step 153 archive](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/archive.md#follow-ups)) | P-9 |

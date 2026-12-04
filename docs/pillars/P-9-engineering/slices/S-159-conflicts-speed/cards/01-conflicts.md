@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 153 and 157's archives have the profile and equivalence scripts.
 
 ## Result
-✔ 7f711278 · quick ✔ 4152 passed; gate and full: lead batch
+✔ 7f711278 · quick ✔ 4152 passed; gate and full: lead batch; full ✔ 5874 passed (lead batch `095e9248`)
