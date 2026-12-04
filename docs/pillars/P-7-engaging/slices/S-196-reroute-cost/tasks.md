@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Reroute
+- [x] 1. Reroute
   - Card: [cards/01-reroute.md](cards/01-reroute.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_reroute_stair` and what only it calls), its tests
