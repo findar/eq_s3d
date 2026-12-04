@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Say it
+- [x] 1. Say it
   - Card: [cards/01-note.md](cards/01-note.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/edits.py (the replay's note and warnings only), its tests

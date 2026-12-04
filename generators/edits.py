@@ -85,7 +85,9 @@ class EditResult:
     applied (validated, with any drawn seed filled in). ``rejected``: ``{op, reason}`` for each
     op that didn't apply. ``seed``: ``regenerate``'s new zone seed, else ``None``. ``plan``:
     the plan fields a replan sets in the parent's request (``set_verticality``,
-    ``set_topology``), else empty."""
+    ``set_topology``), else empty. ``moved``: ``{op, reason}`` for each op applied otherwise
+    than it asks (a joined pair's loop cut on another pair, ``_rejoin``), the reason naming
+    both pairs; ``replay_edits`` says so in ``rejected`` (S-192-Req-1)."""
     doc: Dict[str, Any]
     affected_rooms: List[str] = field(default_factory=list)
     affected_corridors: List[str] = field(default_factory=list)
@@ -96,6 +98,7 @@ class EditResult:
     rejected: List[Dict[str, Any]] = field(default_factory=list)
     seed: Optional[int] = None
     plan: Dict[str, Any] = field(default_factory=dict)
+    moved: List[Dict[str, Any]] = field(default_factory=list)
 
     @property
     def affected(self) -> Dict[str, List[str]]:
@@ -117,6 +120,7 @@ class _Done:
     how: str = PARTIAL
     op: Optional[Dict[str, Any]] = None     # the op as applied, when it differs from the input
     plan: Optional[Dict[str, Any]] = None   # plan fields a replan sets (verticality, topology)
+    moved: Optional[str] = None             # why it applied otherwise than asked (``_rejoin``)
 
 
 # ---------------------------------------------------------------------------
@@ -1432,9 +1436,13 @@ def _rejoin(doc: Dict[str, Any], pair: Tuple[str, str]) -> _Done:
     try:
         return _join_loop(doc, "", pair=pair)
     except _Rejected as exc:
-        miss = f"not {a}-{b}: {exc}"
+        exc_note = str(exc)
+        miss = f"not {a}-{b}: {exc_note}"
     done = _join_loop(doc, f"the loop joining {a} and {b} can't be cut again ({miss})")
     done.note = f"{done.note}; {miss}"
+    c, d = done.op["join"]
+    done.moved = (f"set_topology: the loop joining {a} and {b} is cut between {c} and {d} "
+                  f"instead: {exc_note}")
     return done
 
 
@@ -1728,6 +1736,8 @@ def apply_edits(doc: Mapping[str, Any], ops: Sequence[Any], seed: int, version: 
         out.update(work)
         result.applied.append(done.op or good)
         result.notes.append(done.note)
+        if done.moved:
+            result.moved.append({"op": good, "reason": done.moved})
         for name in done.changed:
             if name not in result.changed:
                 result.changed.append(name)
@@ -1781,7 +1791,8 @@ def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
     ``rejected`` with its note, and the rest still apply. A joined pair (``set_topology`` with a
     ``join``) is cut again unless a later ``set_topology``
     took the loops away (its plan says so; it is not applied again); where the two can't be
-    joined again, another pair is (``_rejoin``)."""
+    joined again, another pair is (``_rejoin``), and the op is in ``rejected`` too, its reason
+    naming both pairs, so the rebuild's warnings say the loop moved (S-192-Req-1)."""
     lasting = lasting_ops(ops)
     cut = max((i for i, op in enumerate(lasting)
                if op["op"] == "set_topology" and not op.get("join")), default=-1)
@@ -1801,4 +1812,6 @@ def replay_edits(doc: Mapping[str, Any], ops: Sequence[Any]) -> EditResult:
                                         for x in doc.get("regions") or ()):
                 continue
         keep.append(op)
-    return apply_edits(doc, keep, 0, 0)
+    res = apply_edits(doc, keep, 0, 0)
+    res.rejected += res.moved
+    return res
