@@ -373,6 +373,40 @@ def test_a_breach_stair_is_bounded_as_built(monkeypatch):
     assert links and min(links.values()) == INTRUSION_LINKS, links
 
 
+def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
+    """Step 208 (P-7-88): the breach judge didn't see the hall cap, so in raced graph
+    moderate 16 seed 2002 a breach rerouted the Threshold's stair round itself past it and
+    the Draw was refused at the corridors (``link_over_cap``); the next Draw built 2+2
+    links. A link past the cap now counts as none, the pass takes the pair's next breach,
+    and the first Draw builds with both pairs at their three links."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    refused = []
+    once = LayoutGenerator._generate_once
+
+    def spy(self, *a, **k):
+        try:
+            return once(self, *a, **k)
+        except DistrictSplitError as e:
+            refused.append(str(e))
+            raise
+
+    monkeypatch.setattr(LayoutGenerator, "_generate_once", spy)
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16,
+                                 "verticality": "moderate", "layout": "graph",
+                                 "districts": True, "district_relationship": "intrusion",
+                                 "district_plan": PLAN}, [])
+    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    by = {r.id: r for r in spec.rooms}
+    links = Counter()
+    for c in spec.corridors:
+        pair = frozenset((by[c.from_room].district, by[c.to_room].district))
+        if len(pair) == 2:
+            links[pair] += 1
+    assert "link_over_cap" not in refused, refused
+    assert len(links) == 2 and min(links.values()) == INTRUSION_LINKS, links
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""

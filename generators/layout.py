@@ -1386,6 +1386,8 @@ class LayoutGenerator:
         self._seat_pending = False
         self._fixed_bounds = None
         self._hung = None
+        self._judged_over: List[Tuple[int, int]] = []
+        self._capped: set = set()
 
         # --- Job A: the rooms and their graph, from the Layout_Engine ----
         # (classic: scatter in an ellipse, separate, Delaunay, MST + a few
@@ -2770,6 +2772,8 @@ class LayoutGenerator:
         # judged at the first candidate; None where it rejects them as they stand, and then
         # nothing is judged.
         kept, judged = None, False
+        # The pairs a breach would have gained but for a link it takes past the hall cap.
+        self._capped = set()
         # Every pair its first breach before any its second (step 149): judged, a pair's
         # second breach could take the room or the way another pair's first needed.
         for p, c, top in [(p, c, top) for top in sorted({min(2, links), links})
@@ -2795,6 +2799,7 @@ class LayoutGenerator:
                     cands.append((span, h, t))
             cands.sort()
             key, spare = frozenset(pair), None
+            self._capped.discard(key)
 
             def gains(now) -> bool:
                 return (now is not None and now[key] > kept[key]
@@ -2834,6 +2839,7 @@ class LayoutGenerator:
                         # for a link the pair has (its Threshold's door) gains nothing alone,
                         # but two such may stand in for that link and leave the pair one up.
                         now = self._judged_links(rooms, edges + lay, part)
+                        self._note_capped(now, kept, key, part)
                         if not gains(now) and spare is not None and (
                                 cap is None or all(deg[q] + (q in (h, t)) + 1 <= cap
                                                    for q in spare)):
@@ -2870,6 +2876,7 @@ class LayoutGenerator:
                                 or self._last_breach(rooms, edges, part, cands, have, tried,
                                                      deg, cap, blocked, key, kept))
                 if now:
+                    want -= now[key] - kept[key]
                     kept = now
                     h, t = edges[-1]
                     deg[h] += 1
@@ -2877,6 +2884,12 @@ class LayoutGenerator:
                     used |= {h, t}
                     near |= {h, t} | nbrs[h] | nbrs[t]
                     added = True
+            if want > 0 and key in self._capped:
+                # A breach that would give the pair this link runs a link past the hall
+                # cap (step 208), and none else does: the corridors would refuse the Draw
+                # for it (:meth:`_check_link_caps`), so it is refused here, as before the
+                # judge saw the cap, and the next Draw tries the pair again.
+                raise DistrictSplitError("link_over_cap")
         return added
 
     def _detour_ways(self, rooms: List[RoomSpec], h: int, t: int):
@@ -2938,6 +2951,7 @@ class LayoutGenerator:
                 now = None
                 if ok:
                     now = self._judged_links(rooms, edges + [(h, t)], part)
+                    self._note_capped(now, kept, key, part)
                     ok = (now is not None and now[key] > kept[key]
                           and self._links_hold(kept, now))
                 if ok:
@@ -3037,6 +3051,7 @@ class LayoutGenerator:
         own = [e for e in edges if frozenset((assign[e[0]], assign[e[1]])) == key]
 
         def holds(now) -> bool:
+            self._note_capped(now, kept, key, part)
             return (bool(now) and now[key] > kept[key]
                     and self._links_hold(kept, now))
 
@@ -3161,17 +3176,26 @@ class LayoutGenerator:
         passes are run, as the crossing pass reorders the edges and a clash drops the
         first of its two. Their stair routes and warnings are put back after, and the
         shapes they planned kept but for the stairs they moved. With *split* (a list), only
-        the crossing pass is run, and *split* takes the edges it leaves."""
+        the crossing pass is run, and *split* takes the edges it leaves.
+
+        A link whose planned route the passes leave past :meth:`_hall_cap` counts as no
+        link (step 208): :meth:`_check_link_caps` refuses the Draw for it, so a breach
+        that reroutes a Threshold's stair round itself past the cap gains its pair
+        nothing, and the pass tries the pair's next. Counted, not refused, so a link
+        already past the cap without the breach doesn't stop every breach being judged."""
         trial = list(edges)
         shapes, routes, said = self._shapes, dict(self._stair_route), len(self.warnings)
         self._shapes = dict(shapes)
+        over = []
         try:
             self._resolve_crossings(rooms, trial)
             if split is not None:
                 split[:] = trial
             else:
                 self._resolve_conflicts(rooms, trial)
+                over = self._links_over_cap(rooms, trial)
         except DistrictSplitError:
+            self._judged_over = []
             return None
         finally:
             for k in set(routes) | set(self._stair_route):
@@ -3182,7 +3206,47 @@ class LayoutGenerator:
                         self._shapes.pop(k, None)
             self._stair_route = routes
             del self.warnings[said:]
-        return self._pair_links(trial, part)
+        self._judged_over = over
+        return self._pair_links([e for e in trial if e not in over], part)
+
+    def _note_capped(self, now, kept: Dict[frozenset, int], key: frozenset, part) -> None:
+        """Notes the pair *key* in ``self._capped`` where the breach :meth:`_judged_links`
+        just judged (to *now*) would have gained it a link but for a link it took past the
+        hall cap (step 208): :meth:`_add_breaches` refuses a Draw that leaves such a pair
+        short of that link."""
+        if not now or not self._judged_over:
+            return
+        raw = dict(now)
+        for u, v in self._judged_over:
+            k = frozenset((part.assign[u], part.assign[v]))
+            if k in raw:
+                raw[k] += 1
+
+        def gains(links) -> bool:
+            return links[key] > kept[key] and self._links_hold(kept, links)
+        if gains(raw) and not gains(now):
+            self._capped.add(key)
+
+    def _links_over_cap(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]]
+                        ) -> List[Tuple[int, int]]:
+        """The links between two Districts in *edges* whose planned route (:meth:`_shape`,
+        door to door, as :meth:`_check_link_caps` measures the built one) runs past
+        :meth:`_hall_cap`: on a stacked build only, where a stair's route folds its
+        flights and a clash reroutes it (step 208). None without a raced District."""
+        if not self._hall_cap_h or self._stack is None:
+            return []
+        out = []
+        for i, j in edges:
+            a, b = rooms[i], rooms[j]
+            if a.district == b.district:
+                continue
+            cap = self._hall_cap(a, b)
+            if cap is None:
+                continue
+            line = self._shape(rooms, i, j).route.waypoints
+            if sum(math.dist(p, q) for p, q in zip(line, line[1:])) > cap:
+                out.append((i, j))
+        return out
 
     def _stair_over(self, rooms: List[RoomSpec], i: int, j: int, bound: float) -> bool:
         """Whether a link across Levels (a planned stair) runs past *bound* (and
