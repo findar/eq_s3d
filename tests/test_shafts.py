@@ -142,20 +142,29 @@ def _only_way(key: tuple):
             sorted(c.id for c in spec.corridors if c.shaft and c.id in gated))
 
 
-def _only_way_keys(zt: str, rooms: int, locks: int) -> list:
-    return [("shaft_only_way", zt, rooms, locks, seed) for seed in SWEEP_SEEDS]
+def _only_way_keys(zt: str, rooms: int, locks: int, seeds) -> list:
+    return [("shaft_only_way", zt, rooms, locks, seed) for seed in seeds]
+
+
+# Each config's seeds go in pieces of five (step 195): an outdoor dungeon of 30 rooms
+# takes about 85 s for its 20 seeds on one worker (2-10 s a seed, none an outlier), which
+# floored the file alone; a five-seed piece takes about 20 s.
+SWEEP_CHUNK = 5
+SWEEP_PIECES = [(*cfg, SWEEP_SEEDS[k:k + SWEEP_CHUNK]) for cfg in SWEEP
+                for k in range(0, len(SWEEP_SEEDS), SWEEP_CHUNK)]
 
 
 @pytest.mark.slow
 @pytest.mark.spread
-@pytest.mark.parametrize("zt,rooms,locks", SWEEP)
-def test_a_shaft_is_never_the_only_way(shared_results, zt, rooms, locks):
-    """Over dungeon and outdoor dungeon, 12 and 30 rooms, 0 and 2 locks (a test each, so the
-    sweep spreads over the workers; ``spread``, ``conftest`` section 5), seeds 1-20: with
-    every shaft taken away, each climax, each key's room and each locked corridor's rooms is
-    still reached from the entrance and back (drops one way), and no locked corridor is a
-    shaft."""
-    runs = shared_results.get_many(_only_way_keys(zt, rooms, locks), _only_way)
+@pytest.mark.parametrize("zt,rooms,locks,seeds", SWEEP_PIECES,
+                         ids=[f"{zt}-{rooms}-{locks}-{s[0]}" for zt, rooms, locks, s in SWEEP_PIECES])
+def test_a_shaft_is_never_the_only_way(shared_results, zt, rooms, locks, seeds):
+    """Over dungeon and outdoor dungeon, 12 and 30 rooms, 0 and 2 locks, seeds 1-20 (a test
+    for each config's five seeds, so the sweep spreads over the workers; ``spread``,
+    ``conftest`` section 5): with every shaft taken away, each climax, each key's room and
+    each locked corridor's rooms is still reached from the entrance and back (drops one
+    way), and no locked corridor is a shaft."""
+    runs = shared_results.get_many(_only_way_keys(zt, rooms, locks, seeds), _only_way)
     for seed, _n, there, back, gated in filter(None, runs):
         assert not there, (zt, rooms, locks, seed, there)
         assert not back, (zt, rooms, locks, seed, back)

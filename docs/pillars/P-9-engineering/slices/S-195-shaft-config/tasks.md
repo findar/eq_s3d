@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. The slow config
+- [x] 1. The slow config
   - Card: [cards/01-slow.md](cards/01-slow.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_shafts.py (that config's builds only); report any cause in generators/ as a follow-up
