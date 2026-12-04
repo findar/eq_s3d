@@ -651,18 +651,21 @@ def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
 
 @pytest.mark.parametrize("upper", [0, 1])
 def test_a_stacked_spot_goes_to_the_upper_district(upper):
-    """S-78-Req-1: two Districts' rooms stacked on different Levels: the spot both cover goes
-    to the upper room's District (what a top-down map shows), whichever id it has; the lower
-    District keeps the rest of its room."""
+    """S-78-Req-1, S-164-Req-1: two Districts' rooms stacked on different Levels: the spot both
+    cover goes to the upper room's District (what a top-down map shows), whichever id it has,
+    right to its room's edge: the grid cells its edge crosses too, whose centre is outside it
+    (before step 164 the lower District kept those, a gap round its edge here: its sides are
+    off the 0.5 u cell lines); the lower District keeps the rest of its room."""
     from generators.mapgeom import DistrictPiece, district_regions
     sq = lambda h: ((((-h, -h), (h, -h), (h, h), (-h, h)),),)
-    big, small = sq(60.0), sq(30.0)
+    big, small = sq(60.0), sq(30.2)
     lower = 1 - upper
     pieces = {upper: DistrictPiece(small, (), (40.0,)), lower: DistrictPiece(big, (), (0.0,))}
     regions = district_regions(pieces)
-    for p in [(0.0, 0.0), (20.0, -20.0), (-25.0, 25.0)]:
+    rim = [q for t in (-30.1, 0.0, 30.1) for q in [(t, 30.1), (t, -30.1), (30.1, t), (-30.1, t)]]
+    for p in [(0.0, 0.0), (20.0, -20.0), (-25.0, 25.0)] + rim:
         assert _inside(p, regions[upper].loops) and not _inside(p, regions[lower].loops), p
-    for p in [(50.0, 0.0), (0.0, -50.0)]:
+    for p in [(50.0, 0.0), (0.0, -50.0), (30.6, 0.0), (0.0, -30.6)]:
         assert _inside(p, regions[lower].loops) and not _inside(p, regions[upper].loops), p
 
 
