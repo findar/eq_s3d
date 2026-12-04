@@ -120,6 +120,36 @@ def test_roof_over_the_treads(roof, share):
     assert st[0]["roof"] == pytest.approx(share, abs=0.1)
 
 
+@pytest.mark.parametrize("case, reached", [("buried", False), ("hole", True), ("house", True),
+                                            ("ledge", False)],
+                         ids=["buried", "terrain-hole", "house-on-terrain", "out-of-step"])
+def test_reach_to_open_sky(case, reached):
+    # Step 201: a roofed stair counts only when a player reaches it, its walk joining
+    # a floor under open sky. The walled switchback (its own floors x -60..36) sits
+    # under a terrain sheet 60 u up: buried, it is joined to nothing; a hole in the
+    # terrain over its lower floor opens it to the sky; or, as a house, the terrain
+    # runs on at its lower floor's height (z 0) outside, its free edge beside it.
+    # Out of step, that outside terrain lies 10 u lower, past a step (no stair to it).
+    z = _switchback("wall")
+    v, f = [tuple(p) for p in z.verts], [tuple(t) for t in z.faces]
+    if case == "hole":                                    # the sheet, less x -80..-30
+        _quad(v, f, _rect(-30, -10, 50, 90), 60.0)
+        _quad(v, f, _rect(-80, 60, -30, 90), 60.0)
+    else:
+        _quad(v, f, _rect(-80, -10, 50, 90), 60.0)
+    if case in ("house", "ledge"):                       # the terrain outside, west
+        _quad(v, f, _rect(-200, -100, -60, 100), 0.0 if case == "house" else -10.0)
+    verts, faces = ss._weld(np.array(v, float), np.array(f))
+    z = ss.Zone("t", verts, faces, np.zeros(len(faces), bool),
+                np.full(len(faces), "", object), False)
+    n = {}
+    st = sws.survey_zone(z, roof=True, counts=n)
+    assert [s["shape"] for s in st] == ["switchback"]
+    assert st[0]["roof"] >= sws.ROOFED
+    assert st[0]["reached"] is reached
+    assert (n["roofed"], n["reached"]) == (1, int(reached))
+
+
 def test_style_block_shares():
     rows = [{"zone": "a", "format": "eqg", "stairs": sws.survey_zone(_switchback(None))},
             {"zone": "b", "format": "eqg", "stairs": sws.survey_zone(_switchback("wall"))}]
