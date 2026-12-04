@@ -297,11 +297,14 @@ def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
     return {"rooms": rooms, "corridors": corridors}
 
 
-def _note(op: str, rid: str, want: float, got: float) -> str:
+def _note(op: str, rid: str, want: float, got: float, why: str = "") -> str:
+    """The applied resize's note. It reads as cut short only when the share applied prints
+    differently from the share asked: a bisection stopping a hair under the ask is a full resize."""
     verb = OPS[op][1]
-    if abs(got - want) < 1e-9:
+    if _pct(got) == _pct(want):
         return f"{verb} {rid} by {_pct(want)}"
-    return f"{verb} {rid} by {_pct(got)} of the {_pct(want)} asked"
+    note = f"{verb} {rid} by {_pct(got)} of the {_pct(want)} asked"
+    return f"{note}; any more and {why}" if why else note
 
 
 def _pct(s: float) -> str:
@@ -340,7 +343,4 @@ def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
     (dress or redress)(spec)
     out = copy.deepcopy(dict(doc))
     out.update(json.loads(json.dumps(spec.to_dict())))     # as saved: lists, not tuples
-    note = _note(op, room, want, got)
-    if why:
-        note += f"; any more and {why}"
-    return ResizeResult(out, True, affected, [note])
+    return ResizeResult(out, True, affected, [_note(op, room, want, got, why)])
