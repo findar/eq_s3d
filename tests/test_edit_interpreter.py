@@ -58,7 +58,7 @@ def test_every_op_has_a_schema():
     assert set(OPS) == UMBRELLA_18_2 | {"reroll_decor", "set_decor_level"}
     for name, params in OPS.items():
         for key, p in params.items():
-            assert p.kind in ("room", "float", "int", "choice"), (name, key)
+            assert p.kind in ("room", "pair", "float", "int", "choice"), (name, key)
             if p.kind in ("float", "int"):
                 assert p.lo <= p.hi
                 assert p.default is None or p.lo <= p.default <= p.hi
