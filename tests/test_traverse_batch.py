@@ -169,3 +169,33 @@ def test_local_reach_is_the_local_flood():
         assert got == T._flood_subset(adj, start)
         sizes.add(len(got))
     assert len(sizes) > 5          # floods of many sizes: joins and breaks both met
+
+
+def test_components_are_scipys():
+    """Step 186: ``_components`` numbers the components as scipy's undirected
+    ``connected_components`` does, on sparse and dense random graphs, loops and repeats."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    rng = np.random.default_rng(186)
+    for _ in range(300):
+        n = int(rng.integers(1, 300))
+        m = int(rng.integers(0, 2 * n))
+        a, b = rng.integers(0, n, m), rng.integers(0, n, m)
+        want = connected_components(coo_matrix((np.ones(m, np.int8), (a, b)), shape=(n, n)),
+                                    directed=False)[1]
+        assert np.array_equal(T._components(n, a, b), want)
+
+
+def test_seam_edges_are_the_unique_rows_used_once():
+    """Step 186: ``_seam_edges`` finds the edges one face uses, in the order of
+    ``np.unique``'s rows of their keys (the two rounded ends, the lesser first)."""
+    rng = np.random.default_rng(1863)
+    for _ in range(40):
+        keys = np.round(_tris(rng, int(rng.integers(1, 60)), spread=4) - 8.0, 2) + 0.0
+        n = len(keys)
+        ka = np.concatenate([keys[:, i] for i in range(3)])
+        kb = np.concatenate([keys[:, (i + 1) % 3] for i in range(3)])
+        lt = [tuple(p) < tuple(q) for p, q in zip(ka.tolist(), kb.tolist())]
+        key = np.where(np.asarray(lt)[:, None], np.hstack([ka, kb]), np.hstack([kb, ka]))
+        _u, first, count = np.unique(key, axis=0, return_index=True, return_counts=True)
+        assert np.array_equal(T._seam_edges(keys), first[count == 1]), n
