@@ -72,7 +72,8 @@ outdoor Spawn.
   down, which the gate asks ([step 131](slices/S-131-stair-share/tasks.md)); a hand-count stair too
   ([step 137](slices/S-137-handcount-down/tasks.md)). A **water column** stands in a Switchback's stairwell; where
   the layout planned a spiral, its stairwell is just its dry shaft's footprint ([step 136](slices/S-136-column-count/tasks.md)),
-  checked against its own legs at its own height band ([step 143](slices/S-143-stairwell-band/tasks.md)). **Bridges** cross a lower room through a shaft in its ceiling.
+  checked against its own legs at its own height band ([step 143](slices/S-143-stairwell-band/tasks.md)). Stock's turning stairs' wells are
+  66% walled, 9% railed and 26% open (`styles/dungeon.json` `stair_wells`, [step 177](slices/S-177-open-wells/tasks.md)); ours are all walled. **Bridges** cross a lower room through a shaft in its ceiling.
 - **Winding**: a rough corridor's centreline winds only into clearance measured from the
   finished spec (`CorridorSpec.path`), keeping a player's half-width from every room and corridor
   that overlaps it in Z; `corridor_conflicts` checks that same path ([step 74](slices/S-74-grade-cap/tasks.md)).

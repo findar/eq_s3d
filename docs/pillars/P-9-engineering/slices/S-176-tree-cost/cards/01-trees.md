@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 127's archive has the profile.
 
 ## Result
-✔ 23d01e50 · coverage 2.24 to 1.69 s, `_place` 0.364 to 0.328 s (huge dense seeds 1-5); 46 of 46 cases identical; quick ✔ 4168 passed; gate and full: lead batch
+✔ 23d01e50 · coverage 2.24 to 1.69 s, `_place` 0.364 to 0.328 s (huge dense seeds 1-5); 46 of 46 cases identical; quick ✔ 4168 passed; gate and full: lead batch; full ✔ 5897 passed (lead batch `08ba3824`)

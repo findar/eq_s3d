@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_separate_rooms` works out each pair's gap and spacing once per call and loops over them in plain Python; `_room_gap` remembers by race pair: 73.0 to 13.9 ms a 24-room dramatic build, 1440 of 1440 layouts identical, 4000 of 4000 random room sets matched | `ea258c3d` |
 
 ## Decisions
 

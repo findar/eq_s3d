@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 67, 152 and 164's archives have the region and label sweeps.
 
 ## Result
-✔ already fixed (`44b63554`, `a8efa1e8`), no code change · quick ✔ 4168 passed; gate and full: lead batch
+✔ already fixed (`44b63554`, `a8efa1e8`), no code change · quick ✔ 4168 passed; gate and full: lead batch; full ✔ 5897 passed (lead batch `08ba3824`)

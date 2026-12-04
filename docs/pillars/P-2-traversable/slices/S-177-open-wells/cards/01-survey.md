@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 140's archive names the six stairs measured.
 
 ## Result
-✔ 37083b8b · quick ✔ 4173 passed; gate and full: lead batch
+✔ 37083b8b · quick ✔ 4173 passed; gate and full: lead batch; full ✔ 5897 passed (lead batch `08ba3824`)

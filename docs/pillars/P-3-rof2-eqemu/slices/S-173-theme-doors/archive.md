@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A hand-picked `[wide]` list in `rules/doors/themes.toml` and a theme's `kin`: giant and dragon doorways take `DNDOOR202` (tomb), `HPCDRIN400` (corrupted_sanctum), `SOLTEMPDOOR101` (lava_forge), `DKTEMPLEDRB400` (sunken_ruin) and cave's `DOOR620X20` (mine_delve) for the temple door | `ace6599a` |
 | 1 | Wide stock doors of their own for tomb, corrupted_sanctum, lava_forge and sunken_ruin (`rules/doors/themes.toml` [wide]); mine_delve takes its kin cave's; giant and dragon doorways no longer borrow `KATDOOR303A` | `ace6599a` |
 
 ## Decisions

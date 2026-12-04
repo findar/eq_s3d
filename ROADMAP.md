@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 172 to 177**, opened 2026-12-03: [separate speed](docs/pillars/P-9-engineering/slices/S-172-separate-speed/tasks.md), [theme doors](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/tasks.md), [District hulls](docs/pillars/P-4-true-layout/slices/S-174-district-hulls/tasks.md), [outdoor room edits](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/tasks.md), [tree cost](docs/pillars/P-9-engineering/slices/S-176-tree-cost/tasks.md), [open wells](docs/pillars/P-2-traversable/slices/S-177-open-wells/tasks.md).
 
 ## Next
 
@@ -226,12 +225,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 169 | [Threshold door](docs/pillars/P-7-engaging/slices/S-169-threshold-door/tasks.md) | P-7 | done 2026-12-03 |
 | 170 | [failed trace](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/tasks.md) | P-4 | done 2026-12-03 |
 | 171 | [door width](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/tasks.md) | P-3 | done 2026-12-03 |
-| 172 | [separate speed](docs/pillars/P-9-engineering/slices/S-172-separate-speed/tasks.md) | P-9 | in flight |
-| 173 | [theme doors](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/tasks.md) | P-3 | in flight |
-| 174 | [District hulls](docs/pillars/P-4-true-layout/slices/S-174-district-hulls/tasks.md) | P-4 | in flight |
-| 175 | [outdoor room edits](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/tasks.md) | P-6 | in flight |
-| 176 | [tree cost](docs/pillars/P-9-engineering/slices/S-176-tree-cost/tasks.md) | P-9 | in flight |
-| 177 | [open wells](docs/pillars/P-2-traversable/slices/S-177-open-wells/tasks.md) | P-2 | in flight |
+| 172 | [separate speed](docs/pillars/P-9-engineering/slices/S-172-separate-speed/tasks.md) | P-9 | done 2026-12-03 |
+| 173 | [theme doors](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/tasks.md) | P-3 | done 2026-12-03 |
+| 174 | [District hulls](docs/pillars/P-4-true-layout/slices/S-174-district-hulls/tasks.md) | P-4 | done 2026-12-03 |
+| 175 | [outdoor room edits](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/tasks.md) | P-6 | done 2026-12-03 |
+| 176 | [tree cost](docs/pillars/P-9-engineering/slices/S-176-tree-cost/tasks.md) | P-9 | done 2026-12-03 |
+| 177 | [open wells](docs/pillars/P-2-traversable/slices/S-177-open-wells/tasks.md) | P-2 | done 2026-12-03 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -245,6 +244,12 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-177 open wells](docs/pillars/P-2-traversable/slices/S-177-open-wells/archive.md) | Stock stair wells: 66% walled, 9% railed, 26% open | `08ba3824` batch (2 commits) |
+| [S-176 tree cost](docs/pillars/P-9-engineering/slices/S-176-tree-cost/archive.md) | Dense trees' coverage 2.24 to 1.69 s, identical | `08ba3824` batch (2 commits) |
+| [S-175 outdoor room edits](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/archive.md) | Room edits under a hill: refusals 94 to 71, each named | `08ba3824` batch (2 commits) |
+| [S-174 District hulls](docs/pillars/P-4-true-layout/slices/S-174-district-hulls/archive.md) | District regions apart and labels off the legend (fixed by steps 31 and 67) | `08ba3824` batch (1 commit) |
+| [S-173 theme doors](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/archive.md) | Wide doorways take a door of their own theme | `08ba3824` batch (2 commits) |
+| [S-172 separate speed](docs/pillars/P-9-engineering/slices/S-172-separate-speed/archive.md) | Separating rooms 73 to 14 ms a build, identical | `08ba3824` batch (2 commits) |
 | [S-171 door width](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/archive.md) | No door scaled past 4x its model: widest 660 to 330 | `2f9e8aea` batch (2 commits) |
 | [S-170 failed trace](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/archive.md) | A failed trace keeps its layers (fixed by step 45) | `2f9e8aea` batch (1 commit) |
 | [S-169 Threshold door](docs/pillars/P-7-engaging/slices/S-169-threshold-door/archive.md) | Halls and Threshold doors moved for a breach: 41 to 35 | `2f9e8aea` batch (2 commits) |

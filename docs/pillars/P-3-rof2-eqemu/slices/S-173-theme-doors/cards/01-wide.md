@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 55, 84, 105 and 171's archives have the catalogue and fit rules.
 
 ## Result
-✔ ace6599a · quick ✔ 4173 passed; gate and full: lead batch
+✔ ace6599a · quick ✔ 4173 passed; gate and full: lead batch; full ✔ 5897 passed (lead batch `08ba3824`)

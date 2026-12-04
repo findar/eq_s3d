@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Coverage returns pixel lists (rasters filled on first read), `_near_by_object` groups by cell not sort, `_place` builds heights and instances at once: coverage 2.24 to 1.69 s at huge dense seeds 1-5, 46 of 46 cases identical | `23d01e50` |
 
 ## Decisions
 

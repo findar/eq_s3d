@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Under a hill the entrance room widens and narrows from the Tunnel's wall, its door kept in it; the other room ops already worked (steps 93, 99, 165): refused 94 to 71 of 468 ops, all 397 applied pass the gate, each refusal named | `3356716b` |
 
 ## Decisions
 

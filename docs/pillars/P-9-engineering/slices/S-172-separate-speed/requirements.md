@@ -1,6 +1,6 @@
 # Requirements — S-172 Separate speed (roadmap step 172)
 
-> **STATUS: roadmap step 172, ready.** Drafted 2026-11-30 at master `67e3f79a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 172, done 2026-12-03.** Drafted 2026-11-30 at master `67e3f79a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 85, 93, 99 and 165's archives have the sweeps.
 
 ## Result
-✔ 3356716b · quick ✔ 4170 passed; gate and full: lead batch
+✔ 3356716b · quick ✔ 4170 passed; gate and full: lead batch; full ✔ 5897 passed (lead batch `08ba3824`)

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stale: over step 45's District scan no two regions share a cell (step 67, `44b63554`) and no District label meets the legend (step 31, `a8efa1e8`); both pinned by existing sweeps | `c1e0044d` |
 
 ## Decisions
 

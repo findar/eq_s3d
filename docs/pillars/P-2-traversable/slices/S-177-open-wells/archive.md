@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `scripts/stair_well_survey.py` over 153 stock dungeons: 784 turning stairs, 35 with a well: 66% walled, 9% railed, 26% open, as `styles/dungeon.json` `stair_wells`; no geometry changed | `37083b8b` |
 
 ## Decisions
 

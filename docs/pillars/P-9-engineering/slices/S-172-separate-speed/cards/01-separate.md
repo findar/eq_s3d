@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 154, 158, 162 and 168's archives have the sweep and timing scripts.
 
 ## Result
-✔ ea258c3d · 24-room dramatic 1.35 → 1.27 s per build (`_separate_rooms` 73.0 → 13.9 ms); 1440 of 1440 layouts identical · quick ✔ 4168 passed; gate and full: lead batch
+✔ ea258c3d · 24-room dramatic 1.35 → 1.27 s per build (`_separate_rooms` 73.0 → 13.9 ms); 1440 of 1440 layouts identical · quick ✔ 4168 passed; gate and full: lead batch; full ✔ 5897 passed (lead batch `08ba3824`)
