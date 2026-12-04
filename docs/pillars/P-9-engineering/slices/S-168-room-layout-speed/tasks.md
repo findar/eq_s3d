@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Room layouts
+- [x] 1. Room layouts
   - Card: [cards/01-rooms.md](cards/01-rooms.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/room_layouts.py (`_by_wall`, `_path` and what only they call), its tests
