@@ -24,7 +24,9 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 141](slices/S-141-site-band-split/tasks.md)); the shaft sweep is spread the same way
 ([step 144](slices/S-144-shaft-test-split/tasks.md)). A cost test reads interleaved CPU time, not wall time
 ([step 147](slices/S-147-timing-flake/tasks.md)). The rough gate's corridor continuity floods in array steps
-([step 153](slices/S-153-continuity-speed/tasks.md)).
+([step 153](slices/S-153-continuity-speed/tasks.md)), and its walk surface drops pairs it can bound first
+([step 157](slices/S-157-walk-surface-speed/tasks.md)). A layout's stair plans are cached per draw
+([step 154](slices/S-154-judge-cost/tasks.md)).
 
 ## Reproducibility
 

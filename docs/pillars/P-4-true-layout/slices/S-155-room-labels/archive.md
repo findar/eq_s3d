@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A room's labels stack as one block clear of every other label, shortening or dropping minor tags before moving off with a leader line: room-label overlaps 97444 to 806 (all depth numbers), District labels off their region 820 to 418 | `6514d439` |
 
 ## Decisions
 

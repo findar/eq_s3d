@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 151's archive has the door depths.
 
 ## Result
-✔ 33af2f1e · quick ✔ 4143 passed; gate and full: lead batch
+✔ 33af2f1e · quick ✔ 4143 passed; gate and full: lead batch; full ✔ 5869 passed (lead batch `d3cb5b54`)

@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`build_walk_surface` and what only it calls), its tests
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

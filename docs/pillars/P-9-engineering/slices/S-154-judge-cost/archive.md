@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_make_shape` keeps a per-draw cache keyed on what it reads, so the breach judge stops re-planning the same stairs: 24-room dramatic 3.65 to 1.83 s per build, step 120's sweep 602 to 259 s, 1440 of 1440 layouts identical | `1f55e5a8` |
 
 ## Decisions
 

@@ -86,8 +86,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 144 | [`S-144-shaft-test-split`](slices/S-144-shaft-test-split/tasks.md) | done 2026-12-03 | 2 | Split the full run's longest test (P-9-45) |
 | 147 | [`S-147-timing-flake`](slices/S-147-timing-flake/tasks.md) | done 2026-12-03 | 2 | A texture cost test steady under load (P-9-46) |
 | 153 | [`S-153-continuity-speed`](slices/S-153-continuity-speed/tasks.md) | done 2026-12-03 | 2 | The rough gate's corridor continuity faster (P-9-44) |
-| 154 | [`S-154-judge-cost`](slices/S-154-judge-cost/tasks.md) | in flight | — | The breach judge cached (P-9-48) |
-| 157 | [`S-157-walk-surface-speed`](slices/S-157-walk-surface-speed/tasks.md) | in flight | — | The rough gate's walk surface faster (P-9-49) |
+| 154 | [`S-154-judge-cost`](slices/S-154-judge-cost/tasks.md) | done 2026-12-03 | 2 | The breach judge cached (P-9-48) |
+| 157 | [`S-157-walk-surface-speed`](slices/S-157-walk-surface-speed/tasks.md) | done 2026-12-03 | 2 | The rough gate's walk surface faster (P-9-49) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

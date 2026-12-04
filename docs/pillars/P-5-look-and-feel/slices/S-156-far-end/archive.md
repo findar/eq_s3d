@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `far_end` takes its way in from the shallowest doors, the mean of every door only where none has a depth | `33af2f1e` |
 
 ## Decisions
 

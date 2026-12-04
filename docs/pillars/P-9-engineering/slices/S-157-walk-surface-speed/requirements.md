@@ -1,6 +1,6 @@
 # Requirements — S-157 Walk surface speed (roadmap step 157)
 
-> **STATUS: roadmap step 157, ready.** Drafted 2026-12-03 at master `8723793c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 157, done 2026-12-03.** Drafted 2026-12-03 at master `8723793c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

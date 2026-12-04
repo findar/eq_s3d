@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 152's archive has the sweep scripts.
 
 ## Result
-✔ 6514d439 · quick ✔ 4150 passed; gate and full: lead batch. Step 45's scan (480 District builds) + 30 dungeon/city/wilderness: room-label pairs 97444 → 806 (all two depth numbers at their rooms' centres), room label over another label 3965 → 622 (all depth numbers), District over any label 0 → 0, District off its region 820 → 418 of 1308; no goldens hold the layered map, none recaptured
+✔ 6514d439 · quick ✔ 4150 passed; gate and full: lead batch. Step 45's scan (480 District builds) + 30 dungeon/city/wilderness: room-label pairs 97444 → 806 (all two depth numbers at their rooms' centres), room label over another label 3965 → 622 (all depth numbers), District over any label 0 → 0, District off its region 820 → 418 of 1308; no goldens hold the layered map, none recaptured; full ✔ 5869 passed (lead batch `d3cb5b54`)

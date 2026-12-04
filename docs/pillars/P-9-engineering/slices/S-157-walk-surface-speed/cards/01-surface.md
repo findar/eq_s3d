@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 153's archive has the profile scripts.
 
 ## Result
-✔ 32910cce · build_walk_surface 1.56 to 0.74 s, 80/80 surfaces and 40/40 reports identical · quick ✔ 4143 passed; gate and full: lead batch
+✔ 32910cce · build_walk_surface 1.56 to 0.74 s, 80/80 surfaces and 40/40 reports identical · quick ✔ 4143 passed; gate and full: lead batch; full ✔ 5869 passed (lead batch `d3cb5b54`)

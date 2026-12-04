@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `build_walk_surface` drops seam and wall pairs it can bound before the exact test, and its ceiling grid has height cells: 1.56 to 0.74 s on seeds 1-5, surfaces 80 of 80 and gate reports 40 of 40 identical | `32910cce` |
 
 ## Decisions
 

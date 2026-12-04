@@ -1,6 +1,6 @@
 # Requirements — S-154 Judge cost (roadmap step 154)
 
-> **STATUS: roadmap step 154, ready.** Drafted 2026-12-03 at master `8723793c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 154, done 2026-12-03.** Drafted 2026-12-03 at master `8723793c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

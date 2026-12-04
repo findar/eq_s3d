@@ -83,7 +83,8 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   Its own `decor_seed`, and per-room seeds. A room's frame follows its dominant wall direction, and a POI
   whose near ring is all walkway is dressed off it ([step 145](slices/S-145-odd-room-decor/tasks.md)). A POI's way in is the door
   toward the entrance, nearest breaking ties ([step 148](slices/S-148-poi-way-in/tasks.md),
-  [step 151](slices/S-151-entrance-door/tasks.md)).
+  [step 151](slices/S-151-entrance-door/tasks.md)); a far end is away from the shallowest doors
+  ([step 156](slices/S-156-far-end/tasks.md)).
 - **Pack**: used models are copied unchanged into the `.eqg` with one ZON object each and a ZON
   light at each light Prop's flame. Needs `EQ_PATH`; without it Decor falls back to none with a
   warning.

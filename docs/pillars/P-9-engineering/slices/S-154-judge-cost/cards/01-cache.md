@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 149's archive names the cost; step 150's sweep scripts time it.
 
 ## Result
-✔ 1f55e5a8 · 24-room dramatic 3.6 -> 1.84 s, sweep 3.78 -> 1.71 s a zone, 1440 of 1440 identical · quick ✔ 4142 passed; gate and full: lead batch
+✔ 1f55e5a8 · 24-room dramatic 3.6 -> 1.84 s, sweep 3.78 -> 1.71 s a zone, 1440 of 1440 identical · quick ✔ 4142 passed; gate and full: lead batch; full ✔ 5869 passed (lead batch `d3cb5b54`)

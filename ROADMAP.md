@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 154 to 157**, opened 2026-12-03: [judge cost](docs/pillars/P-9-engineering/slices/S-154-judge-cost/tasks.md), [room labels](docs/pillars/P-4-true-layout/slices/S-155-room-labels/tasks.md), [far end](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/tasks.md), [walk surface speed](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/tasks.md).
 
 ## Next
 
@@ -208,10 +207,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 151 | [entrance door](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/tasks.md) | P-5 | done 2026-12-03 |
 | 152 | [labels apart](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/tasks.md) | P-4 | done 2026-12-03 |
 | 153 | [continuity speed](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/tasks.md) | P-9 | done 2026-12-03 |
-| 154 | [judge cost](docs/pillars/P-9-engineering/slices/S-154-judge-cost/tasks.md) | P-9 | in flight |
-| 155 | [room labels](docs/pillars/P-4-true-layout/slices/S-155-room-labels/tasks.md) | P-4 | in flight |
-| 156 | [far end](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/tasks.md) | P-5 | in flight |
-| 157 | [walk surface speed](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/tasks.md) | P-9 | in flight |
+| 154 | [judge cost](docs/pillars/P-9-engineering/slices/S-154-judge-cost/tasks.md) | P-9 | done 2026-12-03 |
+| 155 | [room labels](docs/pillars/P-4-true-layout/slices/S-155-room-labels/tasks.md) | P-4 | done 2026-12-03 |
+| 156 | [far end](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/tasks.md) | P-5 | done 2026-12-03 |
+| 157 | [walk surface speed](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/tasks.md) | P-9 | done 2026-12-03 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -225,6 +224,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-156 far end](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/archive.md) | A far end away from the doors toward the entrance | `d3cb5b54` batch (2 commits) |
+| [S-155 room labels](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md) | A room's labels stack apart: overlaps 97444 to 806 | `d3cb5b54` batch (2 commits) |
+| [S-157 walk surface speed](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/archive.md) | The rough gate's walk surface 1.56 to 0.74 s | `d3cb5b54` batch (2 commits) |
+| [S-154 judge cost](docs/pillars/P-9-engineering/slices/S-154-judge-cost/archive.md) | Stair plans cached per draw: layouts about twice as fast, identical | `d3cb5b54` batch (2 commits) |
 | [S-153 continuity speed](docs/pillars/P-9-engineering/slices/S-153-continuity-speed/archive.md) | The rough gate's corridor continuity 1.39 to 0.93 s | `a5b57c39` batch (2 commits) |
 | [S-152 labels apart](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md) | District labels keep off every other map label | `a5b57c39` batch (3 commits) |
 | [S-151 entrance door](docs/pillars/P-5-look-and-feel/slices/S-151-entrance-door/archive.md) | A POI faces the door toward the entrance | `a5b57c39` batch (2 commits) |

@@ -44,7 +44,8 @@ and ids, corridors along their real path, pacing roles, Gates and keys, District
 Thresholds, Sites, POIs, Props). The root carries `data-frame-a/-b/-s` (the world-to-pixel
 frame) so the page can place Socket markers. Annotations sit in named groups (`outline`, `sites`, `props`, `districts`, ...) that, since [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md),
 the page shows and hides as layers; the page can also draw the EQ-map view. A District label keeps clear of every
-other label, at the nearest clear spot in or near its region ([step 152](slices/S-152-labels-apart/tasks.md)).
+other label, at the nearest clear spot in or near its region ([step 152](slices/S-152-labels-apart/tasks.md)); a room's
+labels stack as one block clear of the rest, dropping minor tags in tiny rooms ([step 155](slices/S-155-room-labels/tasks.md)).
 
 ## On the page
 
