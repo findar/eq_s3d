@@ -23,7 +23,8 @@ redraw what hangs off it, built in full.
    the nearest place that passes every check, every other hall kept where it is (``_slides``);
    the note says how far it went. A straight hall may slide both its ends together, its far
    room's door with it, so it stays straight, and when a slide leaves another hall's door off
-   the wall, that door slides in turn (step 197).
+   the wall, that door slides in turn (step 197). A Z or U hall slides whole too, keeping its
+   legs and so its stair's fit (step 207).
 4. Re-dresses the rooms (``wall_styles.apply_walls`` / ``apply_walls_by_finish``, then
    ``room_layouts.apply_features``, at ``rooms_seed or seed``), keeping each corridor's saved
    Transition look where its form is the same. Every room draws from its own stream, so a room
@@ -71,6 +72,10 @@ _SLIDE_STEP = 1.0
 _OVERLAP = re.compile(r"(\S+) would overlap (\S+)")
 #: The check a door left off its shortened wall fails (``_scaled``, step 191).
 _OFF_WALL = re.compile(r"(\S+)'s door would come off the wall")
+#: The route kinds whose two doors are on walls along one axis, so the hall may slide whole
+#: (``_slides``): straight (step 197), Z and U (step 207). An L's far door is on a wall square
+#: to its near one, so it slides its near end only, the bend going with it.
+_WHOLE = ("straight", "z", "u")
 #: What a corridor's Transition keeps from the saved spec when re-dressing leaves its form.
 _LOOK = ("floor_material", "wall_material", "ceiling_material", "rough", "material")
 _EPS = 1e-6
@@ -193,7 +198,7 @@ def _before(spec: ZoneSpec, rid: str) -> _Before:
 
 
 #: A door slid along its wall: ((corridor id, "from"/"to"), how far, + is east or north, and
-#: whether the hall's far end slides with it, a straight hall kept straight: step 197).
+#: whether the hall's far end slides with it, the hall kept to its shape: steps 197 and 207).
 Slide = Tuple[Tuple[str, str], float, bool]
 
 
@@ -285,7 +290,10 @@ def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: s
     far as the wall at that size has room for the door. A straight hall also slides both its
     ends together at each place, after its one end (step 197): its built door runs on its
     ``from`` end's line, so a ``to`` end slid alone leaves that door where it was, and past the
-    route's slack it turns into a Z. Halls in ``taken`` have slid already and slide no more."""
+    route's slack it turns into a Z. A Z or U hall does too (step 207): its doors are on walls
+    along one axis, so both slid together keep every leg as it was, where one end alone
+    lengthens or shortens its middle leg, which carries its stair (a stair tower's two lanes
+    fill that leg exactly). Halls in ``taken`` have slid already and slide no more."""
     ids = {c.id for c in spec.corridors}
     m = _OVERLAP.fullmatch(why)
     if m is not None and m[1] in ids and m[2] in ids:
@@ -311,7 +319,7 @@ def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: s
             cross, centre, half = getattr(c, f"{end}_x"), room.center_x + sx, w / 2
         room_for = half - c.width / 2 - _DOOR_MARGIN
         lo, hi = centre - room_for - cross, centre + room_for - cross
-        kinds = (False, True) if before.routes[cid].kind == "straight" else (False,)
+        kinds = (False, True) if before.routes[cid].kind in _WHOLE else (False,)
         k = 1
         while k * _SLIDE_STEP <= max(-lo, hi):
             out += [((cid, end), o, both) for both in kinds
@@ -430,7 +438,7 @@ def _note(op: str, rid: str, want: float, got: float, why: str = "",
     """The applied resize's note. It reads as cut short only when the share applied prints
     differently from the share asked: a bisection stopping a hair under the ask is a full resize.
     Each door slid along its wall (``sides``, step 189) is named in turn, with how far and which
-    way, and a straight hall slid whole says its far door went with it (step 197)."""
+    way, and a hall slid whole says its far door went with it (steps 197 and 207)."""
     verb = OPS[op][1]
     moved = ""
     for (key, off, both), side in zip(slides, sides):

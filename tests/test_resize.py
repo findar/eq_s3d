@@ -27,6 +27,7 @@ from generators.builder import ZoneBuilder, assign_texel_densities
 from generators.decor.stock import eq_path_from_env
 from generators.edits import FULL, apply_edits
 from generators.resize import _note, fit, redress, resize_room
+from generators.routing import corridor_route
 from generators.zone_spec import ZoneSpec
 
 #: Task 2's specs: label -> (ZonePlan fields, seed).
@@ -219,6 +220,42 @@ def test_a_narrow_slides_each_door_in_turn():
     assert new["corr_0"]["from_y"] == pytest.approx(old["corr_0"]["from_y"] + 2.0)
     assert new["corr_1"]["from_x"] == pytest.approx(old["corr_1"]["from_x"] - 6.0)
     assert new["corr_2"]["from_x"] == old["corr_2"]["from_x"]
+
+
+@pytest.mark.parametrize("rooms, seed, room, hall, note", [
+    # S-207: a U hall's door came off the wall past the share step 197 reached; slid alone, its
+    # middle leg shortened and its stair no longer fit, or the hall turned round. Both its ends
+    # slide together, its legs and stair as they were.
+    (5, 5, "room_2", "corr_1", "narrowed room_2 by 20%, corr_1's door slid 18 u south along the E "
+                               "wall with its far door"),
+    (8, 5, "room_3", "corr_4", "narrowed room_3 by 20%, corr_4's door slid 6 u north along the W "
+                               "wall with its far door"),
+    # corr_4 is a stair tower whose two lanes fill its middle leg; its far door has 2 u of wall to
+    # slide along, so the narrow goes that far (5% and 7% before).
+    (8, 1, "room_1", "corr_4", "narrowed room_1 by 10% of the 20% asked, corr_4's door slid 2 u "
+                               "west along the N wall with its far door; any more and corr_4's "
+                               "door would come off the wall"),
+    (8, 1, "room_3", "corr_4", "narrowed room_3 by 14% of the 20% asked, corr_4's door slid 2 u "
+                               "east along the N wall with its far door; any more and corr_4's "
+                               "door would come off the wall"),
+])
+def test_a_narrow_slides_a_u_hall_whole(rooms, seed, room, hall, note):
+    doc, res, old, new = _od_narrow(rooms, seed, room)
+    assert res.notes == [note]
+    routes = []
+    for d in (doc, res.doc):
+        spec = _spec(d)
+        rooms_by = {r.id: r for r in spec.rooms}
+        routes.append(corridor_route(next(c for c in spec.corridors if c.id == hall), rooms_by))
+    r0, r1 = routes
+    assert r0.kind == r1.kind == "u" and r0.axes == r1.axes
+    # Both doors slid as far along their walls, so the middle leg (the stair's) is as it was.
+    along = 1 if r0.axes[0] else 0
+    assert new[hall][f"from_{'xy'[along]}"] - old[hall][f"from_{'xy'[along]}"] == pytest.approx(
+        new[hall][f"to_{'xy'[along]}"] - old[hall][f"to_{'xy'[along]}"])
+    assert new[hall][f"from_{'xy'[along]}"] != pytest.approx(old[hall][f"from_{'xy'[along]}"])
+    mid = [abs(r.waypoints[2][along] - r.waypoints[1][along]) for r in routes]
+    assert mid[1] == pytest.approx(mid[0])
 
 
 def test_a_full_resize_scales_about_the_centre():
