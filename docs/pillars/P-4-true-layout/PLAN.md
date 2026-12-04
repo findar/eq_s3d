@@ -51,6 +51,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 78 | [`S-78-district-map`](slices/S-78-district-map/tasks.md) | in flight | — | Stacked and wrapping Districts; seed 403's band (P-4-2, P-4-4, P-4-7) |
 | 152 | [`S-152-labels-apart`](slices/S-152-labels-apart/tasks.md) | done 2026-12-03 | 2 | No two map labels overlap (P-4-6) |
 | 155 | [`S-155-room-labels`](slices/S-155-room-labels/tasks.md) | done 2026-12-03 | 2 | A room's labels don't overlap (P-4-9) |
+| 160 | [`S-160-depth-numbers`](slices/S-160-depth-numbers/tasks.md) | in flight | — | Depth numbers keep apart (P-4-10) |
 
 Also served by: [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (a map band per stacked Level; P-7), [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) (the SVG carries its frame
 for Socket markers; P-7), [step 18](../P-6-iterative-feedback/slices/S-18-edits/tasks.md) (edit tint overlay; P-6), [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md) (map layers, EQ-map view;

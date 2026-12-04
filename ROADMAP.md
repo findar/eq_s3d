@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 158 to 161**, opened 2026-12-03: [spiral speed](docs/pillars/P-9-engineering/slices/S-158-spiral-speed/tasks.md), [conflicts speed](docs/pillars/P-9-engineering/slices/S-159-conflicts-speed/tasks.md), [depth numbers](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/tasks.md), [District sync](docs/pillars/P-6-iterative-feedback/slices/S-161-district-sync/tasks.md).
 
 ## Next
 
@@ -211,6 +212,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 155 | [room labels](docs/pillars/P-4-true-layout/slices/S-155-room-labels/tasks.md) | P-4 | done 2026-12-03 |
 | 156 | [far end](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/tasks.md) | P-5 | done 2026-12-03 |
 | 157 | [walk surface speed](docs/pillars/P-9-engineering/slices/S-157-walk-surface-speed/tasks.md) | P-9 | done 2026-12-03 |
+| 158 | [spiral speed](docs/pillars/P-9-engineering/slices/S-158-spiral-speed/tasks.md) | P-9 | in flight |
+| 159 | [conflicts speed](docs/pillars/P-9-engineering/slices/S-159-conflicts-speed/tasks.md) | P-9 | in flight |
+| 160 | [depth numbers](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/tasks.md) | P-4 | in flight |
+| 161 | [District sync](docs/pillars/P-6-iterative-feedback/slices/S-161-district-sync/tasks.md) | P-6 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
