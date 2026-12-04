@@ -141,12 +141,17 @@ def _unframed(svg: str) -> str:
 @given(data=st.data(), spec=zone_specs(), size=sizes, padding=paddings)
 def test_frame_maps_rooms_to_their_labels(data, spec, size, padding):
     """
-    The map SVG records its world-to-pixel frame (site-sockets Req 9.2).
+    The map SVG records its world-to-pixel frame (site-sockets Req 9.2), and each room's
+    depth number sits in its own room (S-160-Req-1).
 
     For any Zone_Spec, with or without an outline, the root ``<svg>`` carries
-    ``data-frame-a``, ``-b`` and ``-s``, and ``u = a + s·x``, ``v = b − s·y``
-    puts each room's centre where its depth number is drawn (``x``, ``y − 4``).
+    ``data-frame-a``, ``-b`` and ``-s``, and ``u = a + s·x``, ``v = b − s·y`` takes each
+    room's depth number's middle (``x``, ``y − 4``) back to its room: to its centre on the
+    plain schematic; inside its own room (its Box) on the layered map, where a number whose
+    centre is taken moves (step 160), or, a room too small to hold it clear, in its room's
+    label block, centred just under its room id.
     """
+    from generators.mapview import _LINE_GAP, text_box
     outline = data.draw(st.one_of(st.none(), synthetic_outlines(spec)))
     svg = render_map_svg(spec, size, padding, outline=outline)
     root = ET.fromstring(svg)
@@ -158,10 +163,23 @@ def test_frame_maps_rooms_to_their_labels(data, spec, size, padding):
     labels = [t for t in root.iter(_NS + "text")
               if t.get("font-size") == "12" and t.get("text-anchor") == "middle"]
     assert len(labels) == len(spec.rooms)
+    ids = {t.get("data-room"): t for t in root.iter(_NS + "text")
+           if t.get("font-size") == "9" and t.get("font-family") == "monospace" and t.get("data-room")}
+    tol = 0.051 / s
     for r, t in zip(spec.rooms, labels):
         assert t.text == str(r.graph_depth)
-        assert abs(a + s * r.center_x - float(t.get("x"))) <= 0.051
-        assert abs(b - s * r.center_y - (float(t.get("y")) - 4)) <= 0.051
+        x, y = (float(t.get("x")) - a) / s, (b - (float(t.get("y")) - 4)) / s
+        if outline is None:
+            assert abs(x - r.center_x) <= tol and abs(y - r.center_y) <= tol
+            continue
+        assert t.get("data-room") == r.id
+        if abs(x - r.center_x) <= r.width / 2 + tol and abs(y - r.center_y) <= r.depth / 2 + tol:
+            continue
+        # Outside its room: in its room's label block, just under its room id.
+        head = ids[r.id]
+        hb, nb = text_box(head.attrib, head.text), text_box(t.attrib, t.text)
+        assert head.text == r.id and head.get("x") == t.get("x"), (r.id, t.get("x"))
+        assert abs(nb[1] - (hb[3] + _LINE_GAP)) <= 0.15, (r.id, hb, nb)
 
 
 def _path_points(d: str):

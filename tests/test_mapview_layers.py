@@ -670,18 +670,21 @@ def test_a_stacked_spot_goes_to_the_upper_district(upper):
 # type, mixed tag) covered each other most before step 155 (97444 pairs in 489 of 510 builds
 # with 30 dungeon, city and wilderness builds; the first two the worst at 675 and 695 pairs).
 _ROOMS_CROWDED = [("classic", 30, "intrusion", 2009, _PLAN), ("classic", 30, "factional", 2009, _PLAN),
-                  ("graph", 30, "intrusion", 2001, _PLAN), ("graph", 12, "factional", 2007, _PLAN)]
+                  ("graph", 30, "intrusion", 2001, _PLAN), ("graph", 12, "factional", 2007, _PLAN),
+                  # Step 160: before it, 14 depth numbers met each other here, the most of the scan;
+                  # and 5 met each other and 7 met a stair label here.
+                  ("classic", 30, "factional", 2008, _PLAN), ("graph", 30, "factional", 2005, _PLAN)]
 _ROOM_LAYERS = ("gates", "ids", "types", "races", "mixed")
 
 
 @pytest.mark.parametrize("case", _ROOMS_CROWDED, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}")
 @pytest.mark.parametrize("traced", [True, False])
 def test_a_rooms_labels_stack_apart(case, traced):
-    """S-155-Req-1: no room label (depth, role, boss star, id, type, race tag, mixed tag)
-    covers another, its own room's or any other's, but where two depth numbers (which stay at
-    their rooms' centres, a boss's star just right of its) meet. Every one carries its room's
-    id, every room keeps its id label, and a label a tiny room shortens reads as the full
-    one's last word ("+race" for a mixed tag)."""
+    """S-155-Req-1, S-160-Req-1: no room label (depth, role, boss star, id, type, race tag,
+    mixed tag) covers another, its own room's or any other's, two depth numbers of
+    neighbouring tiny rooms included (step 160). Every one carries its room's id, every room
+    keeps its id label and its depth number, and a label a tiny room shortens reads as the
+    full one's last word ("+race" for a mixed tag)."""
     from generators.mapview import text_box
     spec = _districts_spec(*case)
     svg = render_map_svg(spec, outline=_outline(spec)) if traced else render_map_svg(spec, outline_missing=True)
@@ -689,14 +692,21 @@ def test_a_rooms_labels_stack_apart(case, traced):
     labels = []
     for key in _ROOM_LAYERS:
         for t in layers[key].iter(_NS + "text") if key in layers else ():
-            fixed = key == "gates" and t.get("font-size") in ("12", "13")    # a depth number, a boss's star
-            labels.append((t.get("data-room"), key, t.text, fixed, text_box(t.attrib, t.text)))
+            depth = key == "gates" and t.get("font-size") == "12"     # a depth number
+            labels.append((t.get("data-room"), key, t.text, depth, text_box(t.attrib, t.text)))
     hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-    for i, (ra, ka, ta, fa, a) in enumerate(labels):
-        for rb, kb, tb, fb, b in labels[i + 1:]:
-            assert (fa and fb) or not hit(a, b), (ra, ka, ta, rb, kb, tb)
+    for i, (ra, ka, ta, _da, a) in enumerate(labels):
+        for rb, kb, tb, _db, b in labels[i + 1:]:
+            assert not hit(a, b), (ra, ka, ta, rb, kb, tb)
+    # Nor a stair label or a drop height (step 160: a depth number moves off one too).
+    others = [(t.text, text_box(t.attrib, t.text)) for key in ("stairs", "links") if key in layers
+              for t in layers[key].iter(_NS + "text")]
+    for rid, key, text, _d, a in labels:
+        for other, b in others:
+            assert not hit(a, b), (rid, key, text, other)
     rooms = {r.id: r for r in spec.rooms}
     assert sorted(rid for rid, key, *_ in labels if key == "ids") == sorted(rooms)
+    assert sorted((rid, text) for rid, _k, text, depth, _b in labels if depth) ==         sorted((r.id, str(r.graph_depth)) for r in spec.rooms)
     for rid, key, text, *_ in labels:
         assert rid in rooms, (key, text)
         if key == "ids":
