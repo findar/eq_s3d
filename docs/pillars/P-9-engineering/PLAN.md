@@ -93,6 +93,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 162 | [`S-162-seat-speed`](slices/S-162-seat-speed/tasks.md) | done 2026-12-03 | 2 | Seating intruders faster (P-9-52) |
 | 163 | [`S-163-outline-speed-2`](slices/S-163-outline-speed-2/tasks.md) | done 2026-12-03 | 2 | The rough gate's outline checks faster (P-9-53) |
 | 168 | [`S-168-room-layout-speed`](slices/S-168-room-layout-speed/tasks.md) | done 2026-12-03 | 2 | Room layouts faster (P-9-54) |
+| 172 | [`S-172-separate-speed`](slices/S-172-separate-speed/tasks.md) | in flight | — | Separating rooms faster (P-9-56) |
+| 176 | [`S-176-tree-cost`](slices/S-176-tree-cost/tasks.md) | in flight | — | Dense trees cheaper (P-9-41) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.
