@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Leftovers 4
+- [x] 1. Leftovers 4
   - Card: [cards/01-left.md](cards/01-left.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the seat, breach and conflict passes only), its tests
