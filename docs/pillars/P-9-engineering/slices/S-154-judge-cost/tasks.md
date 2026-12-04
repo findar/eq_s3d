@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cache the judge
+- [x] 1. Cache the judge
   - Card: [cards/01-cache.md](cards/01-cache.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the breach judge and `_reroute_stair`'s callers only), its tests
