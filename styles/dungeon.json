@@ -272,14 +272,14 @@
     }
   },
   "stair_wells": {
-    "source": "scripts/stair_well_survey.py (step 177 task 1; EQTZ zones step 185): switchback and spiral stairs in stock dungeons; a stair's well is walled, railed or open by the barrier across most of its well edge (wall >= 6 u, rail >= 1 u over the higher lane); percentiles p10/p50/p90",
+    "source": "scripts/stair_well_survey.py (step 177 task 1; EQTZ zones step 185, their stairs kept under a solid roof step 194): switchback and spiral stairs in stock dungeons; a stair's well is walled, railed or open by the barrier across most of its well edge (wall >= 6 u, rail >= 1 u over the higher lane); percentiles p10/p50/p90",
     "eqg": {
-      "zones": 128,
-      "zones_with_stairs": 61,
-      "stairs": 667,
+      "zones": 137,
+      "zones_with_stairs": 64,
+      "stairs": 708,
       "shapes": {
         "spiral": 33,
-        "switchback": 634
+        "switchback": 675
       },
       "with_well": 14,
       "counts": {
@@ -836,12 +836,12 @@
       ]
     },
     "all": {
-      "zones": 170,
-      "zones_with_stairs": 89,
-      "stairs": 820,
+      "zones": 179,
+      "zones_with_stairs": 92,
+      "stairs": 861,
       "shapes": {
         "spiral": 40,
-        "switchback": 780
+        "switchback": 821
       },
       "with_well": 35,
       "counts": {

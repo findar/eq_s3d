@@ -15,9 +15,12 @@ out. The objects the zone's ZON places (the archive's own ``.zon`` or the loose
 ``analyzer.footprints.world_triangles`` places them (their collidable faces):
 in the later zones much of the stonework, stairs included, is placed models.
 An ``EQTZ`` zone's terrain is open sky and its trees read as ceiling (elddar
-0.97), so it is indoor by its placed models' floor instead: at least ``INDOOR``
-of it ``stair_survey.UNDERGROUND`` u or more under the terrain above
-(cryptofshade's crypt 0.97, elddar 0.003).
+0.97), and its models sink into the terrain (northro's buttes read 0.78 of their
+floor underground), so no zone-wide share judges it: every ``EQTZ`` zone is
+surveyed and each stair is kept only under a solid roof (step 194): at least
+``ROOFED`` of its tread area under a face, not passable, not upright and not a
+tread of its own, ``ROOF_CLEAR`` u or more over it (``roof_share``). The zone
+counts as a dungeon when at least one of its stairs, of any shape, is roofed.
 
 **Stairs.** ``stair_survey``'s treads, steps and stairs; the ``switchback`` and
 ``spiral`` ones are kept (their lanes or turns pass each other across a well)
@@ -102,6 +105,11 @@ PROBE_TOP = 12.0      # up to (u)
 WALL_H = 0.75 * HEAD_HEIGHT   # 6 u: a barrier this tall is a wall
 RAIL_H = 1.0          # this tall, a rail; under it, open
 CLASSES = ("walled", "railed", "open")
+ROOF_CLEAR = WALL_H   # 6 u: a roof stands at least this far over the tread
+ROOF_NZ = 0.17        # a roof face is more than 80 deg off upright (a wall is no roof)
+ROOFED = 0.9          # an EQTZ stair is indoor with this share of its treads roofed
+ROOF_PTS = 400        # tread faces sampled per stair, at most
+ROOF_CHUNK = 20000    # candidate roof faces per pass
 
 
 # ---------------------------------------------------------------------------
@@ -157,19 +165,20 @@ def _zon(eq_path: Path, zone: str, arc: PfsArchive):
 def load_eqg_placed(eq_path: Path, zone: str):
     """``stair_survey.load_eqg``'s zone with the ZON's placed objects added (their
     collidable faces, so never passable). Returns (zone, indoor share, objects
-    placed, objects whose model the archive lacks). An ``EQTZ`` zone is
-    ``stair_survey.load_eqtz``'s, its indoor share the underground share of its
-    models' floor."""
+    placed, objects whose model the archive lacks, is it ``EQTZ``). An ``EQTZ``
+    zone is ``stair_survey.load_eqtz``'s, its indoor share the underground share
+    of its models' floor (reported only: its stairs are judged one by one, by
+    :func:`roof_share`)."""
     arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
     if not any(n.lower().endswith(".ter") for n in _names(arc)) and ss.eqtz_zon(arc) is not None:
         st = {}
         z = ss.load_eqtz(eq_path, zone, st)       # the terrain and its placed models
-        return z, st["underground"], st["placed"], st["missing"]
+        return z, st["underground"], st["placed"], st["missing"], True
     z = ss.load_eqg(eq_path, zone)
     share = indoor_share(z.verts, z.faces)
     zon = _zon(eq_path, zone, arc)
     if zon is None:
-        return z, share, 0, 0
+        return z, share, 0, 0, False
     models, missing, placed = {}, 0, []
     names = {n.lower(): n for n in _names(arc)}
     for obj in zon.objects:
@@ -191,7 +200,7 @@ def load_eqg_placed(eq_path: Path, zone: str):
     tris = [world_triangles(p) for p in placed]
     tris = [t for t in tris if len(t)]
     if not tris:
-        return z, share, len(placed), missing
+        return z, share, len(placed), missing, False
     t = np.concatenate(tris)
     base = len(z.verts)
     verts, faces = ss._weld(np.concatenate([z.verts, t.reshape(-1, 3)]),
@@ -199,7 +208,7 @@ def load_eqg_placed(eq_path: Path, zone: str):
     z = ss.Zone(z.name, verts, faces, np.concatenate([z.passable, np.zeros(len(t), bool)]),
                 np.concatenate([z.material, np.full(len(t), "", object)]), z.floors_up,
                 z.water, z.water_boxes)
-    return z, share, len(placed), missing
+    return z, share, len(placed), missing, False
 
 
 # ---------------------------------------------------------------------------
@@ -223,6 +232,49 @@ def stair_chains(tr: list, steps: dict) -> list:
         return ss.stairs(tr, steps)
     finally:
         ss._measure = measure
+
+
+# ---------------------------------------------------------------------------
+# The roof
+# ---------------------------------------------------------------------------
+
+def roof_share(z, tr: list, chain: list) -> float:
+    """The share of the stair's tread area under a solid roof: its inner treads'
+    faces (the end floors when it has none), each by its area, roofed when a face
+    neither passable nor within ``ROOF_NZ`` of upright, nor a tread of the stair
+    itself (a switchback's upper flight is no roof over its lower one), lies over
+    its middle ``ROOF_CLEAR`` u or more above it (the terrain over a crypt, a
+    vault, a house's roof), at any height."""
+    ts = chain[1:-1] or chain
+    fi = np.concatenate([tr[t].faces for t in ts])
+    own = np.zeros(len(z.faces), bool)
+    own[np.concatenate([tr[t].faces for t in chain])] = True
+    tri = z.verts[z.faces[fi]]
+    pts = tri.mean(1)
+    w = 0.5 * np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1)
+    if len(pts) > ROOF_PTS:                                # a big tread: an even subsample
+        k = np.linspace(0, len(pts) - 1, ROOF_PTS).astype(np.int64)
+        pts, w = pts[k], w[k]
+    T = z.verts[z.faces]
+    n = ss._normals(z.verts, z.faces)
+    flat = np.abs(n[:, 2]) > ROOF_NZ * np.maximum(np.linalg.norm(n, axis=1), 1e-12)
+    lo, hi = pts[:, :2].min(0), pts[:, :2].max(0)
+    keep = np.nonzero(~z.passable & ~own & flat & (T[:, :, :2].max(1) >= lo).all(1) &
+                      (T[:, :, :2].min(1) <= hi).all(1) &
+                      (T[:, :, 2].max(1) >= pts[:, 2].min() + ROOF_CLEAR))[0]
+    roofed = np.zeros(len(pts), bool)
+    for s in range(0, len(keep), ROOF_CHUNK):
+        t = T[keep[s:s + ROOF_CHUNK]]
+        ins = _inside(pts, t)                              # (P, T)
+        p, j = np.nonzero(ins & ~roofed[:, None])
+        if not len(p):
+            continue
+        # The face's height over each point it covers (its plane).
+        a, b, c = t[j, 0], t[j, 1], t[j, 2]
+        nn = np.cross(b - a, c - a)
+        zf = a[:, 2] - (nn[:, 0] * (pts[p, 0] - a[:, 0]) + nn[:, 1] * (pts[p, 1] - a[:, 1])) / nn[:, 2]
+        roofed[p[zf >= pts[p, 2] + ROOF_CLEAR]] = True
+    return float(w[roofed].sum() / max(w.sum(), 1e-12))
 
 
 # ---------------------------------------------------------------------------
@@ -407,12 +459,19 @@ def well(z, tr: list, contacts: dict, chain: list) -> dict:
 # Survey
 # ---------------------------------------------------------------------------
 
-def survey_zone(z) -> list:
-    """Every switchback and spiral stair in zone ``z``, with its well."""
+def survey_zone(z, roof: bool = False, counts: dict = None) -> list:
+    """Every switchback and spiral stair in zone ``z``, with its well; with ``roof``,
+    each with its :func:`roof_share` too (``roof``), and ``counts`` (when given)
+    gets ``stairs`` and ``roofed``: every stair the zone has, of any shape, and
+    those with at least ``ROOFED`` of their treads roofed."""
     floor, slope, area = ss.floor_info(z)
     tr, steps = ss.treads(z, floor, slope, area)
     out = []
-    for s in stair_chains(tr, steps):
+    every = stair_chains(tr, steps)
+    if roof and counts is not None:
+        counts["stairs"] = len(every)
+        counts["roofed"] = sum(roof_share(z, tr, s["chain"]) >= ROOFED for s in every)
+    for s in every:
         # Shelves and beams stacked a hand apart read as treads; a stair is a climb
         # the walker makes, every riser within its step-up.
         if s["shape"] not in SHAPES or max(s["risers"]) > STEP_UP:
@@ -422,6 +481,8 @@ def survey_zone(z) -> list:
                     "at": [round(float(v), 1) for v in s["at"]],
                     "footprint": [round(float(v), 1) for v in s["footprint"]],
                     "risers": len(s["risers"]), "well": w})
+        if roof:
+            out[-1]["roof"] = round(roof_share(z, tr, s["chain"]), 3)
     return out
 
 
@@ -431,7 +492,8 @@ def _pcts(v):
 
 def wells_block(rows: list) -> dict:
     """The ``stair_wells`` block of ``styles/dungeon.json``."""
-    out = {"source": "scripts/stair_well_survey.py (step 177 task 1; EQTZ zones step 185): "
+    out = {"source": "scripts/stair_well_survey.py (step 177 task 1; EQTZ zones step 185, their stairs "
+                     "kept under a solid roof step 194): "
                      "switchback and spiral stairs in stock dungeons; a stair's well is walled, "
                      "railed or open by the "
                      f"barrier across most of its well edge (wall >= {WALL_H:g} u, rail >= "
@@ -490,10 +552,28 @@ def main(argv=None) -> int:
         eqg = eqg_zones(a.eq_path) if a.eqg is None else [x for x in a.eqg.split(",") if x]
         for zone in eqg:
             try:
-                z, share, nobj, miss = load_eqg_placed(a.eq_path, zone)
+                z, share, nobj, miss, eqtz = load_eqg_placed(a.eq_path, zone)
             except Exception as e:  # noqa: BLE001  a zone this reader can't open
                 print(f"{zone:18s} eqg error: {type(e).__name__}: {e}")
                 rows.append({"zone": zone, "format": "eqg", "error": str(e), "stairs": []})
+                continue
+            if eqtz:
+                # A text zone's terrain is open sky: its stairs are judged one by one,
+                # indoor under a solid roof; it is a dungeon when one of any shape is.
+                n = {}
+                st = survey_zone(z, roof=True, counts=n)
+                kept = [s for s in st if s["roof"] >= ROOFED]
+                note = (f"EQTZ, underground {share:.2f}; {n['roofed']} of {n['stairs']} stairs "
+                        f"roofed; {len(kept)} of {len(st)} switchback or spiral roofed")
+                if not n["roofed"]:
+                    print(f"{zone:18s} eqg no roofed stair ({note}), skipped")
+                    continue
+                rows.append({"zone": zone, "format": "eqg", "eqtz": True,
+                             "underground": round(share, 2), "objects": nobj,
+                             "objects_missing": miss, "stairs_all": n["stairs"],
+                             "roofed_all": n["roofed"], "unroofed": len(st) - len(kept),
+                             "stairs": kept})
+                _print(zone, "eqg", kept, note)
                 continue
             if share < INDOOR:
                 print(f"{zone:18s} eqg outdoor (indoor share {share:.2f}), skipped")
