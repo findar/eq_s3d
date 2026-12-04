@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Far door and note
+- [x] 1. Far door and note
   - Card: [cards/01-far.md](cards/01-far.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/resize.py (the door slide and the clamp note only), tests/test_resize.py
