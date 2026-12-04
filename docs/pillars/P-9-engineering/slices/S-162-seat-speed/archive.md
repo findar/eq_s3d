@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_seat_intruder` runs its clash checks only on places that would seat more rooms: 5.0 to 1.9 s own time over 12 profiled builds, step 120's sweep 232 to 189 s, 1440 of 1440 layouts identical | `6d59bc27` |
 
 ## Decisions
 

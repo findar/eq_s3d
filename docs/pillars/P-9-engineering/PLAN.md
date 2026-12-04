@@ -90,8 +90,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 157 | [`S-157-walk-surface-speed`](slices/S-157-walk-surface-speed/tasks.md) | done 2026-12-03 | 2 | The rough gate's walk surface faster (P-9-49) |
 | 158 | [`S-158-spiral-speed`](slices/S-158-spiral-speed/tasks.md) | done 2026-12-03 | 2 | Stair clearance checks vectorised (P-9-50) |
 | 159 | [`S-159-conflicts-speed`](slices/S-159-conflicts-speed/tasks.md) | done 2026-12-03 | 2 | The rough gate's corridor conflicts faster (P-9-51) |
-| 162 | [`S-162-seat-speed`](slices/S-162-seat-speed/tasks.md) | in flight | — | Seating intruders faster (P-9-52) |
-| 163 | [`S-163-outline-speed-2`](slices/S-163-outline-speed-2/tasks.md) | in flight | — | The rough gate's outline checks faster (P-9-53) |
+| 162 | [`S-162-seat-speed`](slices/S-162-seat-speed/tasks.md) | done 2026-12-03 | 2 | Seating intruders faster (P-9-52) |
+| 163 | [`S-163-outline-speed-2`](slices/S-163-outline-speed-2/tasks.md) | done 2026-12-03 | 2 | The rough gate's outline checks faster (P-9-53) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

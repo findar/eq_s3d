@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `outline_checks` flood with `_local_reach`, `check_transition` takes every (sample, face) pair at once, `_open_seam` and `_clear_at` in array steps: 0.827 to 0.609 s on seeds 1-5, gate reports 40 of 40 identical | `13a878db` |
 
 ## Decisions
 

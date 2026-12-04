@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 121's archive has the cut checks.
 
 ## Result
-✔ 78ff6798 · 1362 builds, 4 real cuts (all lone floor Props), no stacked or Group cut, no fixture · quick ✔ 4157 passed; gate and full: lead batch
+✔ 78ff6798 · 1362 builds, 4 real cuts (all lone floor Props), no stacked or Group cut, no fixture · quick ✔ 4157 passed; gate and full: lead batch; full ✔ 5876 passed (lead batch `751c3811`)

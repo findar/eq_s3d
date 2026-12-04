@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 154 and 158's archives have the sweep and timing scripts.
 
 ## Result
-✔ 6d59bc27 · 1440 of 1440 identical; sweep 232 -> 189 s · quick ✔ 4157 passed; gate and full: lead batch
+✔ 6d59bc27 · 1440 of 1440 identical; sweep 232 -> 189 s · quick ✔ 4157 passed; gate and full: lead batch; full ✔ 5876 passed (lead batch `751c3811`)

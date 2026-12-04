@@ -1,6 +1,6 @@
 # Requirements — S-166 Real cuts (roadmap step 166)
 
-> **STATUS: roadmap step 166, ready.** Drafted 2026-11-30 at master `017dec9d` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 166, done 2026-12-03.** Drafted 2026-11-30 at master `017dec9d` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

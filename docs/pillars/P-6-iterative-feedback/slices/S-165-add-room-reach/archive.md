@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `add_room` tries a Z hall (the layout's own route) where the straight flat one is blocked, and a ramped hall under a hill: refused adds 9 to 7 of 36, all 34 applied adds pass the gate; every op of P-6-1 is supported | `7629821f` |
 
 ## Decisions
 

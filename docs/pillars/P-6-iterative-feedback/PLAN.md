@@ -57,7 +57,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 93 | [`S-93-outdoor-edits`](slices/S-93-outdoor-edits/tasks.md) | in flight | — | Outdoor dungeon edits; depths and drop labels (P-6-11, P-6-14, P-6-15) |
 | 99 | [`S-99-hill-edits`](slices/S-99-hill-edits/tasks.md) | in flight | — | Depths; resize and loops under a hill (P-6-16, P-6-17, P-6-18) |
 | 161 | [`S-161-district-sync`](slices/S-161-district-sync/tasks.md) | done 2026-12-03 | 2 | District and depth records after room edits (P-6-5, P-6-12, P-6-15) |
-| 165 | [`S-165-add-room-reach`](slices/S-165-add-room-reach/tasks.md) | in flight | — | Rooms added beside crowded or stacked anchors (P-6-13, P-6-1) |
+| 165 | [`S-165-add-room-reach`](slices/S-165-add-room-reach/tasks.md) | done 2026-12-03 | 2 | Rooms added beside crowded or stacked anchors (P-6-13, P-6-1) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built

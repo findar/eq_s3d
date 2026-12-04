@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 67's archive names the stacked builds.
 
 ## Result
-✔ 616adf5d · quick ✔ 4157 passed; gate and full: lead batch
+✔ 616adf5d · quick ✔ 4157 passed; gate and full: lead batch; full ✔ 5876 passed (lead batch `751c3811`)

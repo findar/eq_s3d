@@ -28,7 +28,9 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 157](slices/S-157-walk-surface-speed/tasks.md)). A layout's stair plans are cached per draw
 ([step 154](slices/S-154-judge-cost/tasks.md)), and a spiral's clearance is tested in one array pass
 ([step 158](slices/S-158-spiral-speed/tasks.md)). The rough gate's corridor conflicts read floor heights in array steps
-([step 159](slices/S-159-conflicts-speed/tasks.md)).
+([step 159](slices/S-159-conflicts-speed/tasks.md)), and its outline checks flood and test transitions in array steps
+([step 163](slices/S-163-outline-speed-2/tasks.md)). An intruder's seat is clash-checked only where it would seat more
+rooms ([step 162](slices/S-162-seat-speed/tasks.md)).
 
 ## Reproducibility
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An upper District keeps its stacked room's edge cells where its floor is higher (step 78 had given it the cells whose centre is inside): edge-cell gaps 273 to 0 over the districted seeds 1-40 | `616adf5d` |
 
 ## Decisions
 
