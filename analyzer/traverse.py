@@ -2372,8 +2372,27 @@ def merge_links(*links: Mapping[int, Sequence[int]]) -> Dict[int, List[int]]:
     return {u: sorted(v) for u, v in sorted(out.items())}
 
 
+class _StandCentroids:
+    """The standable faces (``std``) and their centroids (``cen``), with the centroids'
+    x sorted once (step 212): a room's Box reads only its x strip, not every face."""
+
+    def __init__(self, surf: WalkSurface):
+        self.std = np.nonzero(surf.standable)[0]
+        self.cen = surf.centroids[self.std]
+        self.order = np.argsort(self.cen[:, 0], kind="stable")
+        self.xs = self.cen[self.order, 0]
+
+    def x_strip(self, xmin: float, xmax: float) -> np.ndarray:
+        """Positions into ``std`` whose centroid has ``xmin <= x <= xmax``, ascending
+        (a NaN x sorts last and is never in)."""
+        a = np.searchsorted(self.xs, xmin, "left")
+        b = np.searchsorted(self.xs, xmax, "right")
+        return np.sort(self.order[a:b])
+
+
 def _faces_in_room(surf: WalkSurface, room: RoomSpec,
-                   rooms: Optional[List[RoomSpec]] = None) -> np.ndarray:
+                   rooms: Optional[List[RoomSpec]] = None,
+                   cents: Optional[_StandCentroids] = None) -> np.ndarray:
     """
     Indices of standable faces whose floor lies within the room footprint.
 
@@ -2392,21 +2411,21 @@ def _faces_in_room(surf: WalkSurface, room: RoomSpec,
     picks a room's own floor when it was built; without the bound a room
     with no floor of its own would be "found" on the storey above or below.
     A layout without stacked rooms (no plan overlap) is unchanged.
+
+    ``cents``: the run's sorted standable centroids, when it has them (the same faces).
     """
     (xmin, ymin, zmin), (xmax, ymax, zmax) = room.bounds
-    std_idx = np.nonzero(surf.standable)[0]
-    cen = surf.centroids[std_idx]
-
-    in_xy = (
-        (cen[:, 0] >= xmin) & (cen[:, 0] <= xmax) &
-        (cen[:, 1] >= ymin) & (cen[:, 1] <= ymax)
-    )
+    cents = cents if cents is not None else _StandCentroids(surf)
+    # The faces in the Box's x strip, in face order; then the Box's y.
+    pos = cents.x_strip(xmin, xmax)
+    cen = cents.cen[pos]
+    in_xy = (cen[:, 1] >= ymin) & (cen[:, 1] <= ymax)
     if room.outline is not None:
         # A shaped room is only its Cells: floor in a corner of its Box is
         # something else's (step 8).
         hits = np.nonzero(in_xy)[0]
         in_xy[hits] = room.outline.contains(cen[hits, :2])
-    xy_idx = std_idx[in_xy]
+    xy_idx = cents.std[pos[in_xy]]
     if len(xy_idx) == 0:
         return xy_idx
 
@@ -2462,11 +2481,14 @@ class _RoomFloors:
         self.surf = surf
         self.rooms = rooms
         self.memo: Dict[int, Tuple[RoomSpec, np.ndarray]] = {}
+        self.cents: Optional[_StandCentroids] = None
 
     def __call__(self, room: RoomSpec) -> np.ndarray:
         hit = self.memo.get(id(room))
         if hit is None or hit[0] is not room:
-            hit = (room, _faces_in_room(self.surf, room, self.rooms))
+            if self.cents is None:     # the centroids, sorted once a run
+                self.cents = _StandCentroids(self.surf)
+            hit = (room, _faces_in_room(self.surf, room, self.rooms, self.cents))
             self.memo[id(room)] = hit
         return hit[1]
 
