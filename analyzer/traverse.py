@@ -2576,20 +2576,6 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
     (x0, y0, _), (x1, y1, z1) = room.bounds
     planes = {"S": y0, "N": y1, "W": x0, "E": x1}
     tol = OUTLINE_TOL
-
-    def allowed(a: np.ndarray, b: np.ndarray) -> bool:
-        for side, c0, c1 in doors:
-            axis, along = (1, 0) if side in ("N", "S") else (0, 1)
-            if (abs(a[axis] - planes[side]) <= DOOR_STUB and abs(b[axis] - planes[side]) <= DOOR_STUB
-                    and min(a[along], b[along]) >= c0 - tol and max(a[along], b[along]) <= c1 + tol):
-                return True
-        for s in slots:
-            if (abs(a[2] - z1) <= tol and abs(b[2] - z1) <= tol
-                    and min(a[0], b[0]) >= s[0] - tol and max(a[0], b[0]) <= s[2] + tol
-                    and min(a[1], b[1]) >= s[1] - tol and max(a[1], b[1]) <= s[3] + tol):
-                return True
-        return False
-
     tri = surf.verts[surf.faces[faces]]
     if not len(tri):
         return None
@@ -2610,11 +2596,25 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
     sk = key[order]
     starts = np.flatnonzero(np.r_[True, (sk[1:] != sk[:-1]).any(axis=1)])
     first, count = order[starts], np.diff(np.r_[starts, len(sk)])
-    for e in first[count == 1].tolist():
-        if not allowed(a_raw[e], b_raw[e]):
-            mid = (a_raw[e] + b_raw[e]) / 2
-            return f"({mid[0]:.1f}, {mid[1]:.1f}, {mid[2]:.1f})"
-    return None
+    e = first[count == 1]
+    a, b = a_raw[e], b_raw[e]
+    # ``allowed`` for every seam at once (step 163): the first seam no door or slot
+    # holds, with the one-seam test's comparisons.
+    held = np.zeros(len(e), bool)
+    for side, c0, c1 in doors:
+        axis, along = (1, 0) if side in ("N", "S") else (0, 1)
+        held |= ((np.abs(a[:, axis] - planes[side]) <= DOOR_STUB) & (np.abs(b[:, axis] - planes[side]) <= DOOR_STUB)
+                 & (np.minimum(a[:, along], b[:, along]) >= c0 - tol)
+                 & (np.maximum(a[:, along], b[:, along]) <= c1 + tol))
+    for s in slots:
+        held |= ((np.abs(a[:, 2] - z1) <= tol) & (np.abs(b[:, 2] - z1) <= tol)
+                 & (np.minimum(a[:, 0], b[:, 0]) >= s[0] - tol) & (np.maximum(a[:, 0], b[:, 0]) <= s[2] + tol)
+                 & (np.minimum(a[:, 1], b[:, 1]) >= s[1] - tol) & (np.maximum(a[:, 1], b[:, 1]) <= s[3] + tol))
+    if held.all():
+        return None
+    k = int((~held).argmax())
+    mid = (a[k] + b[k]) / 2
+    return f"({mid[0]:.1f}, {mid[1]:.1f}, {mid[2]:.1f})"
 
 
 def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
@@ -2685,7 +2685,7 @@ def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
     start = faces_in(outline.core)
     if not start:
         return fail("no walkable floor in the core")
-    reached = _flood_subset(_local_adjacency(surf, agent, own), start)
+    reached = _local_reach(surf, agent, own, start)
     for t in outline.throats:
         if not faces_in(t) & reached:
             return fail(f"no walkable path from the core to throat {tuple(round(v, 1) for v in t)}")
@@ -2720,21 +2720,34 @@ def _room_grid(room: RoomSpec):
 def _in_room(room: RoomSpec, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
     """(len(xs), len(ys)) bool: which points of the grid ``xs`` by ``ys`` lie on the room's
     floor (all of them for a room without an outline)."""
+    return _in_room_grids(room, (xs, ys))[0]
+
+
+def _in_room_grids(room: RoomSpec, *grids) -> List[np.ndarray]:
+    """``_in_room`` on each grid ``(xs, ys)``, the points of them all asked of the outline
+    in one call (step 163): each point's answer is its own, so they are the same."""
+    shapes = [(len(xs), len(ys)) for xs, ys in grids]
     if room.outline is None:
-        return np.ones((len(xs), len(ys)), bool)
-    return (room.outline.contains(np.c_[np.repeat(xs, len(ys)), np.tile(ys, len(xs))])
-            .reshape(len(xs), len(ys)))
+        return [np.ones(sh, bool) for sh in shapes]
+    pts = np.concatenate([np.c_[np.repeat(xs, len(ys)), np.tile(ys, len(xs))] for xs, ys in grids])
+    got = room.outline.contains(pts)
+    cut = np.cumsum([0] + [a * b for a, b in shapes])
+    return [got[cut[k]:cut[k + 1]].reshape(sh) for k, sh in enumerate(shapes)]
 
 
 def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel, *,
-                boxes: Optional[_FaceBoxes] = None, inside: Optional[np.ndarray] = None):
+                boxes: Optional[_FaceBoxes] = None, inside: Optional[np.ndarray] = None,
+                corner_inside: Optional[np.ndarray] = None):
     """The room's plan grid: (x positions, y positions, free mask, over mask, corner mask).
     ``corner[i, j]`` is the same clear test at the corner shared by cells (i, j) and
     (i + 1, j + 1): a body steps diagonally between two free cells only through it.
-    ``boxes``: the run's face boxes; ``inside``: ``_in_room`` on the grid, when the caller
-    has them."""
+    ``boxes``: the run's face boxes; ``inside`` and ``corner_inside``: ``_in_room`` on the
+    grid and on its corners, when the caller has them."""
     (x0, y0, z0), (x1, y1, _z1) = room.bounds
     xs, ys = _room_grid(room)
+    cx, cy = xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2
+    if inside is None and corner_inside is None:
+        inside, corner_inside = _in_room_grids(room, (xs, ys), (cx, cy))
     faces = _room_mesh_faces(surf, room, boxes)
     tri = surf.verts[surf.faces[faces]]
     nz = np.abs(surf.normals[faces, 2])
@@ -2743,8 +2756,8 @@ def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel, *,
     ends = _wall_ends(tri[tall])
     free, over = _clear_at(surf, room, faces, tri, nz, tall, xs, ys, ends=ends,
                            inside=None if inside is None else inside.copy())
-    corner, _ = _clear_at(surf, room, faces, tri, nz, tall, xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2,
-                          ends=ends)
+    corner, _ = _clear_at(surf, room, faces, tri, nz, tall, cx, cy, ends=ends,
+                          inside=None if corner_inside is None else corner_inside.copy())
     return xs, ys, free, over, corner
 
 
@@ -2754,14 +2767,7 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     over where a raised top (a dais) covers it. ``ends``: ``_wall_ends(tri[tall])``, and
     ``inside``: ``_in_room`` on this grid (taken over as ``free``), when the caller has them."""
     (_, _, z0), (_, _, z1) = room.bounds
-    gx, gy = np.meshgrid(xs, ys, indexing="ij")
     free = inside if inside is not None else _in_room(room, xs, ys)
-    def window(lo_x: float, lo_y: float, hi_x: float, hi_y: float):
-        """The grid's index slices covering x in [lo_x, hi_x], y in [lo_y, hi_y]."""
-        i0, i1 = np.searchsorted(xs, lo_x, side="left"), np.searchsorted(xs, hi_x, side="right")
-        j0, j1 = np.searchsorted(ys, lo_y, side="left"), np.searchsorted(ys, hi_y, side="right")
-        return slice(int(i0), int(i1)), slice(int(j0), int(j1))
-
     # Only cells within a body's radius of the wall's box can be within it of the wall;
     # the rest keep what they had (each cell's test is the whole grid's). The windows are
     # found for every wall at once, and a wall whose window holds no cell is passed by.
@@ -2799,26 +2805,43 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     lifted = max(room.outline.lift) if room.outline is not None and room.outline.lift else 0.0
     raised = flat & (zs.min(axis=1) > z0 + lifted + 0.5) & (zs.max(axis=1) < z1 - 0.5) & (surf.normals[faces, 2] > 0)
     under = flat & (zs.max(axis=1) < z0 + 0.5) & (surf.normals[faces, 2] < 0)
-    over = np.zeros(gx.shape, bool)     # raised floor: you can walk over it
-    for cap, walkable in zip(tri[raised | under], raised[raised | under]):
-        a, b, c = cap[:, :2]
-        d0 = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
-        if abs(d0) < 1e-9:
+    over = np.zeros((len(xs), len(ys)), bool)     # raised floor: you can walk over it
+    capped = raised | under
+    cap, walkable = tri[capped][:, :, :2], raised[capped]
+    a, b, c = cap[:, 0], cap[:, 1], cap[:, 2]
+    d0 = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
+    keep = np.abs(d0) >= 1e-9
+    cap, walkable, a, b, c, d0 = cap[keep], walkable[keep], a[keep], b[keep], c[keep], d0[keep]
+    # A cell outside the cap's box (grown by 1 u) is outside the cap; a sliver cap
+    # (|d0| < 1), whose rounding no box bounds, is judged on the whole grid. Every
+    # (cap, cell in its window) pair at once (step 163), with the one-cap arithmetic.
+    boxed = np.abs(d0) >= 1.0
+    lo, hi = cap.min(axis=1) - 1.0, cap.max(axis=1) + 1.0
+    i0 = np.where(boxed, np.searchsorted(xs, lo[:, 0], side="left"), 0)
+    i1 = np.where(boxed, np.searchsorted(xs, hi[:, 0], side="right"), len(xs))
+    j0 = np.where(boxed, np.searchsorted(ys, lo[:, 1], side="left"), 0)
+    j1 = np.where(boxed, np.searchsorted(ys, hi[:, 1], side="right"), len(ys))
+    ni, nj = np.maximum(i1 - i0, 0), np.maximum(j1 - j0, 0)
+    per = ni * nj
+    ends_at = np.cumsum(per)
+    w0 = 0
+    while w0 < len(per):     # caps in runs of about a million pairs, to bound memory
+        w1 = max(w0 + 1, int(np.searchsorted(ends_at, ends_at[w0] - per[w0] + 1_000_000, side="right")))
+        run = per[w0:w1]
+        k = np.repeat(np.arange(w0, w1), run)
+        o = np.arange(len(k)) - np.repeat(np.cumsum(run) - run, run)
+        w0 = w1
+        if not len(k):
             continue
-        # A cell outside the cap's box (grown by 1 u) is outside the cap; a sliver cap
-        # (|d0| < 1), whose rounding no box bounds, is judged on the whole grid.
-        if abs(d0) >= 1.0:
-            lo, hi = cap[:, :2].min(axis=0) - 1.0, cap[:, :2].max(axis=0) + 1.0
-            wx, wy = window(lo[0], lo[1], hi[0], hi[1])
-        else:
-            wx, wy = slice(None), slice(None)
-        sx, sy = gx[wx, wy], gy[wx, wy]
-        l0 = ((b[1] - c[1]) * (sx - c[0]) + (c[0] - b[0]) * (sy - c[1])) / d0
-        l1 = ((c[1] - a[1]) * (sx - c[0]) + (a[0] - c[0]) * (sy - c[1])) / d0
+        ci, cj = i0[k] + o // nj[k], j0[k] + o % nj[k]
+        sx, sy = xs[ci], ys[cj]
+        ak, bk, ck, dk = a[k], b[k], c[k], d0[k]
+        l0 = ((bk[:, 1] - ck[:, 1]) * (sx - ck[:, 0]) + (ck[:, 0] - bk[:, 0]) * (sy - ck[:, 1])) / dk
+        l1 = ((ck[:, 1] - ak[:, 1]) * (sx - ck[:, 0]) + (ak[:, 0] - ck[:, 0]) * (sy - ck[:, 1])) / dk
         inside = (l0 >= 0) & (l1 >= 0) & (l0 + l1 <= 1)
-        free[wx, wy] &= ~inside
-        if walkable:
-            over[wx, wy] |= inside
+        free[ci[inside], cj[inside]] = False
+        up = inside & walkable[k]
+        over[ci[up], cj[up]] = True
     return free, over
 
 
@@ -2888,8 +2911,9 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
     extra = list(room.outline.extra_doors) if room.outline is not None else []
     doors = _door_strips(room, spec) + extra
     xs, ys = _room_grid(room)
-    room_cells = _in_room(room, xs, ys)
-    xs, ys, free, over, corner = _free_cells(surf, room, agent, boxes=boxes, inside=room_cells)
+    room_cells, corner_cells = _in_room_grids(room, (xs, ys), (xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2))
+    xs, ys, free, over, corner = _free_cells(surf, room, agent, boxes=boxes, inside=room_cells,
+                                             corner_inside=corner_cells)
     labels = _label_free(free, corner)
     door_labels = {}
     for door in doors:
@@ -2941,18 +2965,18 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
     if len(own) == 0:
         return fail("POI can't be reached") if room.pois else OutlineResult(room.id, True)
     low = own[surf.centroids[own, 2] <= z0 + agent.max_step_up / 2]
-    reached = _flood_subset(_local_adjacency(surf, agent, own), {int(f) for f in low})
+    reached = _local_reach(surf, agent, own, {int(f) for f in low})
+
+    on = np.fromiter(reached, np.int64, len(reached))
+    on_tri = surf.verts[surf.faces[on]]
 
     def stands_at(x, y, z) -> bool:
-        for f in reached:
-            tri = surf.verts[surf.faces[f]]
-            if _point_in_tri_xy(x, y, tri) and abs(_plane_z_at(tri, x, y) - z) <= agent.max_step_up:
-                return True
-        return False
+        """Any reached face under (x, y) within a step of z: every face at once (step 163)."""
+        return bool((_in_tri_xy_batch(x, y, on_tri)
+                     & (np.abs(_plane_z_at_batch(on_tri, x, y) - z) <= agent.max_step_up)).any())
 
     # A dais is walked onto when any reached floor is on its top: inside its plan, at its
     # height. Not at its plan's centre, which a plinth standing on it can cover (step 103).
-    on = np.fromiter(reached, np.int64, len(reached))
     for k, feat in enumerate(room.features):
         if feat.kind == "dais":
             c = surf.centroids[on]
@@ -2965,9 +2989,10 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
     return OutlineResult(room.id, True)
 
 
-def check_transition(surf: WalkSurface, cor: CorridorSpec, spec: ZoneSpec, agent: AgentModel) -> OutlineResult:
-    """Judge a corridor's Transition from the mesh: walk through it. ``reason`` is "" when
-    it passes, or:
+def check_transition(surf: WalkSurface, cor: CorridorSpec, spec: ZoneSpec, agent: AgentModel, *,
+                     bounds: Optional[Tuple[np.ndarray, np.ndarray]] = None) -> OutlineResult:
+    """Judge a corridor's Transition from the mesh: walk through it. ``bounds``: every
+    face's (lo, hi) corners, when the caller has them. ``reason`` is "" when it passes, or:
 
       * ``"no floor through the <form>"``
       * ``"a step of <n> u through the <form>"``
@@ -2990,88 +3015,113 @@ def check_transition(surf: WalkSurface, cor: CorridorSpec, spec: ZoneSpec, agent
     reach = t.depth + TRANSITION_MARGIN
     half = cor.width / 2 + 1.0
 
-    tri = surf.verts[surf.faces]
-    lo, hi = tri.min(axis=1), tri.max(axis=1)
+    if bounds is None:
+        every = surf.verts[surf.faces]
+        bounds = every.min(axis=1), every.max(axis=1)
+    lo, hi = bounds
     near = ((hi[:, axis] >= line - reach - 1) & (lo[:, axis] <= line + reach + 1)
             & (hi[:, across] >= middle - half) & (lo[:, across] <= middle + half)
             & (hi[:, 2] >= t.z - reach) & (lo[:, 2] <= t.z + cor.height + reach))
     faces = np.nonzero(near & _solid(surf))[0]
     walk = surf.verts[surf.faces[np.nonzero(near & surf.standable)[0]]]   # cut pieces too
-    tri, nz = tri[faces], surf.normals[faces, 2]
-
-    def point(s: float) -> Tuple[float, float]:
-        return (line + s, middle) if t.along_x else (middle, line + s)
+    tri, nz = surf.verts[surf.faces[faces]], surf.normals[faces, 2]
 
     # Through it, down the middle: the floor, a step at a time. Floor with a solid's underside
     # resting on it is inside that solid, so the walker has to climb the solid's top instead.
+    # Every (sample, face) pair is read at once (step 163) with the one-face helpers'
+    # arithmetic, each sample's faces in face order.
     down = nz < -0.1
     samples = np.arange(-reach, reach + 0.5, 1.0)
+    along = (line + samples)[:, None]
+    px, py = (along, middle) if t.along_x else (middle, along)
+    lid = tri[down]
+    in_walk, z_walk = _in_tri_xy_batch(px, py, walk), _plane_z_at_batch(walk, px, py)
+    in_lid, z_lid = _in_tri_xy_batch(px, py, lid), _plane_z_at_batch(lid, px, py)
     floor_z = []
     z = t.z
-    for s in samples:
-        x, y = point(float(s))
-        heights = [_plane_z_at(f, x, y) for f in walk if _point_in_tri_xy(x, y, f)]
-        under = [_plane_z_at(f, x, y) for f in tri[down] if _point_in_tri_xy(x, y, f)]
-        heights = [v for v in heights if v <= z + cor.height / 2 and not any(abs(u - v) < 0.5 for u in under)]
-        if not heights:
+    for k, s in enumerate(samples):
+        heights = z_walk[k][in_walk[k]]
+        under = z_lid[k][in_lid[k]]
+        keep = heights <= z + cor.height / 2
+        if len(under):
+            keep &= ~(np.abs(under[None, :] - heights[:, None]) < 0.5).any(axis=1)
+        heights = heights[keep]
+        if not len(heights):
             return fail(f"no floor through the {t.form}")
-        best = min(heights, key=lambda v: abs(v - z))
+        best = float(heights[int(np.abs(heights - z).argmin())])
         if abs(best - z) > agent.max_step_up and s > samples[0]:
             return fail(f"a step of {abs(best - z):.1f} u through the {t.form}")
         z = best
         floor_z.append(z)
 
     # Width and head are the Transition's own, within its depth: past it is the corridor's.
-    own = [(s, z) for s, z in zip(samples, floor_z) if abs(s) <= t.depth + 1e-6] or         [min(zip(samples, floor_z), key=lambda sz: abs(sz[0]))]
+    walked = list(zip(range(len(samples)), samples, floor_z))
+    own = ([(k, s, z) for k, s, z in walked if abs(s) <= t.depth + 1e-6]
+           or [min(walked, key=lambda ksz: abs(ksz[1]))])
 
     # At body height: how far a line across reaches each way from the middle before a wall.
+    # A wall face's ends are its first two edges (in edge order) that cross body height.
     tall = np.abs(nz) < 0.7
+    zlo, zhi = tri[:, :, 2].min(axis=1), tri[:, :, 2].max(axis=1)
     crossing = []
-    for s, z in own:
+    for _k, s, z in own:
         body = z + agent.player_height / 2
-        ends = []
-        for f in tri[tall & (tri[:, :, 2].min(axis=1) <= body) & (tri[:, :, 2].max(axis=1) >= body)]:
-            pts = []
-            for i in range(3):
-                a, b = f[i], f[(i + 1) % 3]
-                if (a[2] - body) * (b[2] - body) < 0 or a[2] == body:
-                    pts.append(a + (b - a) * ((body - a[2]) / ((b[2] - a[2]) or 1.0)))
-            if len(pts) >= 2:
-                ends.append((pts[0][axis], pts[0][across], pts[1][axis], pts[1][across]))
+        a = tri[tall & (zlo <= body) & (zhi >= body)]
+        b = np.roll(a, -1, axis=1)
+        az, bz = a[:, :, 2], b[:, :, 2]
+        cut = ((az - body) * (bz - body) < 0) | (az == body)
+        dz = bz - az
+        p = a + (b - a) * ((body - az) / np.where(dz == 0, 1.0, dz))[:, :, None]
+        nth = np.cumsum(cut, axis=1)
+        two = nth[:, 2] >= 2
+        rows = np.nonzero(two)[0]
+        p0 = p[rows, (cut & (nth == 1))[two].argmax(axis=1)]
+        p1 = p[rows, (cut & (nth == 2))[two].argmax(axis=1)]
+        a0, c0, a1, c1 = p0[:, axis], p0[:, across], p1[:, axis], p1[:, across]
         run = line + float(s)
-        hits = []
-        for a0, c0, a1, c1 in ends:
-            if min(a0, a1) - 1e-6 <= run <= max(a0, a1) + 1e-6:
-                hits.append(c0 if abs(a1 - a0) < 1e-9 else c0 + (c1 - c0) * (run - a0) / (a1 - a0))
-                if abs(a1 - a0) < 1e-9:
-                    hits.append(c1)
-        left = max((c for c in hits if c <= middle + 1e-6), default=middle - half)
-        right = min((c for c in hits if c >= middle - 1e-6), default=middle + half)
+        on = (np.minimum(a0, a1) - 1e-6 <= run) & (run <= np.maximum(a0, a1) + 1e-6)
+        level = np.abs(a1 - a0) < 1e-9
+        with np.errstate(divide="ignore", invalid="ignore"):
+            at = np.where(level, c0, c0 + (c1 - c0) * (run - a0) / (a1 - a0))
+        hits = np.concatenate([at[on], c1[on & level]])
+        below, above = hits[hits <= middle + 1e-6], hits[hits >= middle - 1e-6]
+        left = float(below.max()) if len(below) else middle - half
+        right = float(above.min()) if len(above) else middle + half
         crossing.append(right - left)
     clear = min(crossing)
     if clear < least_clear - 0.01:
         return fail(f"{t.form} leaves {clear:.1f} u clear, under {least_clear:.1f} u")
 
     # Overhead: the lowest surface over the floor.
-    for s, z in own:
-        x, y = point(float(s))
-        over = [_plane_z_at(f, x, y) for f in tri[down] if _point_in_tri_xy(x, y, f)]
-        over = [v for v in over if v > z + 1.0]
-        if over and min(over) - z < least_head - 0.01:
-            return fail(f"{t.form} leaves {min(over) - z:.1f} u of headroom, under {least_head:.1f} u")
+    for k, s, z in own:
+        over = z_lid[k][in_lid[k]]
+        over = over[over > z + 1.0]
+        if len(over) and float(over.min()) - z < least_head - 0.01:
+            return fail(f"{t.form} leaves {float(over.min()) - z:.1f} u of headroom, under {least_head:.1f} u")
 
     # Nothing open where the sections meet: an edge lying in the line itself has a face each
     # side of it. Off the line one-faced edges are normal, as a broken wall's foot on a floor.
-    keys = np.round(tri, 2)
-    count: Dict[tuple, int] = {}
-    for k in keys:
-        for i in range(3):
-            a, b = tuple(k[i]), tuple(k[(i + 1) % 3])
-            key = (a, b) if a < b else (b, a)
-            count[key] = count.get(key, 0) + 1
-    for (a, b), n in sorted(count.items()):
-        if n == 1 and all(abs(p[axis] - line) <= OUTLINE_TOL and abs(p[across] - middle) <= cor.width / 2 + 0.5
-                          for p in (a, b)):
+    # Each edge keyed by its two ends rounded to 0.01 u, the lesser end first, the keys
+    # judged in order; a key shows its first edge's lesser end, as a tuple key kept it
+    # (-0.0 and 0.0 are one key).
+    if len(tri):
+        keys = np.round(tri, 2)
+        ka, kb = keys.reshape(-1, 3), np.roll(keys, -1, axis=1).reshape(-1, 3)   # face by face
+        fa, fb = ka + 0.0, kb + 0.0
+        lt = ((fa[:, 0] < fb[:, 0]) | ((fa[:, 0] == fb[:, 0]) & (
+            (fa[:, 1] < fb[:, 1]) | ((fa[:, 1] == fb[:, 1]) & (fa[:, 2] < fb[:, 2])))))
+        key = np.where(lt[:, None], np.hstack([fa, fb]), np.hstack([fb, fa]))
+        shown = np.where(lt[:, None], ka, kb)
+        order = np.lexsort(key.T[::-1])
+        sk = key[order]
+        starts = np.flatnonzero(np.r_[True, (sk[1:] != sk[:-1]).any(axis=1)])
+        first, count = order[starts], np.diff(np.r_[starts, len(sk)])
+        e = first[count == 1]
+        ends = key[e].reshape(-1, 2, 3)
+        lying = ((np.abs(ends[:, :, axis] - line) <= OUTLINE_TOL)
+                 & (np.abs(ends[:, :, across] - middle) <= cor.width / 2 + 0.5)).all(axis=1)
+        if lying.any():
+            a = shown[e[int(lying.argmax())]]
             return fail(f"open seam at the {t.form} at ({a[0]:.1f}, {a[1]:.1f}, {a[2]:.1f})")
     return OutlineResult(cor.id, True)
 
@@ -3086,7 +3136,11 @@ def outline_checks(surf: WalkSurface, spec: ZoneSpec, agent: AgentModel, *,
     out = [check_outline(surf, r, spec, agent, floors=floors, boxes=boxes)
            for r in spec.rooms if r.outline is not None]
     out += [check_features(surf, r, spec, agent, boxes=boxes) for r in spec.rooms if r.features or r.pois]
-    out += [check_transition(surf, c, spec, agent) for c in spec.corridors if c.transition is not None]
+    shifts = [c for c in spec.corridors if c.transition is not None]
+    if shifts:     # every face's box, once for all of them
+        every = surf.verts[surf.faces]
+        bounds = every.min(axis=1), every.max(axis=1)
+        out += [check_transition(surf, c, spec, agent, bounds=bounds) for c in shifts]
     return out
 
 
