@@ -156,19 +156,15 @@ def test_a_resize_a_hair_under_the_ask_reads_as_full():
 
 def test_a_narrow_slides_a_door_clear_of_another_hall():
     # S-189: any narrow moved corr_1's door on room_2's N wall onto corr_3 and was refused
-    # (step 175's sweep). Its door slides west along the wall; past 5 u corr_1's stair no longer
-    # fits, so the narrow stops there and names the hall. Every other hall stays put.
-    spec = plan_to_spec(ZonePlan(name="od", zone_type="outdoor_dungeon", room_count=5).validate(),
-                        seed=3)
-    doc = {**spec.to_dict(), "decor_layers": []}
-    res = apply_edits(doc, [{"op": "narrow_room", "target": "room_2", "by": 0.2}], 7, 1)
-    assert res.how == FULL and not res.rejected
-    assert res.notes == ["narrowed room_2 by 13% of the 20% asked, corr_1's door slid 5 u west "
-                         "along the N wall; any more and corr_1 would overlap corr_3"]
-    old = {c["id"]: c for c in doc["corridors"]}
-    new = {c["id"]: c for c in res.doc["corridors"]}
-    assert new["corr_1"]["to_x"] == pytest.approx(old["corr_1"]["to_x"] - 5.0)
-    assert new["corr_3"]["to_y"] == old["corr_3"]["to_y"]
+    # (step 175's sweep). S-189 slid corr_1's door west, and past 5 u (13%) corr_1's stair no
+    # longer fit. Since S-197 the straight corr_3 slides whole (both ends, its far door with it)
+    # 6 u south instead, clear of corr_1, and the whole 20% applies. Every other hall stays put.
+    doc, res, old, new = _od_narrow(5, 3, "room_2")
+    assert res.notes == ["narrowed room_2 by 20%, corr_3's door slid 6 u south along the E wall "
+                         "with its far door"]
+    for end in ("from", "to"):
+        assert new["corr_3"][f"{end}_y"] == pytest.approx(old["corr_3"][f"{end}_y"] - 6.0)
+    assert new["corr_1"]["to_x"] == old["corr_1"]["to_x"]
     assert {k: new[k] for k in ("corr_0", "corr_2")} == {k: old[k] for k in ("corr_0", "corr_2")}
 
 
@@ -189,6 +185,40 @@ def test_a_narrow_slides_a_door_back_onto_its_shortened_wall():
     assert {k: v for k, v in new.items() if k != "corr_4" and "room_7" not in
             (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_4"
                                                 and "room_7" not in (v["from_room"], v["to_room"])}
+
+
+def _od_narrow(rooms: int, seed: int, room: str):
+    spec = plan_to_spec(ZonePlan(name="od", zone_type="outdoor_dungeon", room_count=rooms
+                                 ).validate(), seed=seed)
+    doc = {**spec.to_dict(), "decor_layers": []}
+    res = apply_edits(doc, [{"op": "narrow_room", "target": room, "by": 0.2}], 7, 1)
+    assert res.how == FULL and not res.rejected
+    return doc, res, {c["id"]: c for c in doc["corridors"]}, {c["id"]: c for c in res.doc["corridors"]}
+
+
+def test_a_narrow_slides_a_straight_hall_whole():
+    # S-197: corr_0's door on room_0's W wall came off the wall past a 14% narrow (step 191's
+    # sweep): its to end slid alone left the built door on the from end's line, and past the
+    # slack the hall turned into a Z. Both ends slide 3 u south together, the hall stays
+    # straight, and the whole 20% applies.
+    doc, res, old, new = _od_narrow(5, 1, "room_0")
+    assert res.notes == ["narrowed room_0 by 20%, corr_0's door slid 3 u south along the W wall "
+                         "with its far door"]
+    for end in ("from", "to"):
+        assert new["corr_0"][f"{end}_y"] == pytest.approx(old["corr_0"][f"{end}_y"] - 3.0)
+    assert new["corr_0"]["from_y"] == pytest.approx(new["corr_0"]["to_y"])
+
+
+def test_a_narrow_slides_each_door_in_turn():
+    # S-197: room_1 narrowed by 17%, sliding corr_1's door, and then corr_0's door came off the
+    # wall (step 191's sweep: a resize slid one door). corr_0's door slides 2 u north (its far
+    # door with it, a straight hall's from end), then corr_1's 6 u west, and the whole 20% applies.
+    doc, res, old, new = _od_narrow(5, 1, "room_1")
+    assert res.notes == ["narrowed room_1 by 20%, corr_0's door slid 2 u north along the E wall "
+                         "with its far door, corr_1's door slid 6 u west along the N wall"]
+    assert new["corr_0"]["from_y"] == pytest.approx(old["corr_0"]["from_y"] + 2.0)
+    assert new["corr_1"]["from_x"] == pytest.approx(old["corr_1"]["from_x"] - 6.0)
+    assert new["corr_2"]["from_x"] == old["corr_2"]["from_x"]
 
 
 def test_a_full_resize_scales_about_the_centre():
