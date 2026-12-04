@@ -411,17 +411,16 @@ def _resize(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _
     the room's box and its corridors; the note gives the size asked for and applied. Nothing
     fits: rejected. Under a hill (an outdoor dungeon, step 99) each size tried also keeps to
     the hill (``_hill_check``) and the walls are drawn again with the Tunnel's door
-    (``_redress``)."""
+    (``_redress``); the entrance room grows or shrinks in plan from the wall the Tunnel meets
+    (step 175)."""
     from generators.resize import OPS, resize_room
-    check = dress = None
+    check = dress = anchor = None
     if doc.get("zone_type") == "outdoor_dungeon":
         _room(doc, op["target"])
-        try:
-            check = _hill_check(doc, op["target"], OPS[op["op"]][2])
-        except _Rejected as exc:
-            raise _Rejected(f"{op['op']}: {exc}") from None
+        check, anchor = _hill_check(doc, op["target"], OPS[op["op"]][2])
         dress = _redress
-    res = resize_room(doc, op["target"], op["op"], op["by"], check=check, dress=dress)
+    res = resize_room(doc, op["target"], op["op"], op["by"], check=check, dress=dress,
+                      anchor=anchor)
     if not res.applied:
         raise _Rejected(res.notes[0])
     doc.clear()
@@ -791,19 +790,26 @@ def _hill_pieces(spec: ZoneSpec, rid: str) -> List[Tuple[str, tuple]]:
     return out
 
 
-def _hill_check(doc: Mapping[str, Any], rid: str, scales: str) -> Callable[[ZoneSpec], str]:
+def _hill_check(doc: Mapping[str, Any], rid: str, scales: str
+                ) -> Tuple[Callable[[ZoneSpec], str], Optional[str]]:
     """The check a resize of room ``rid`` under a hill passes at each size it tries (S-99-Req-2,
-    P-6-17): the room and its corridors stay inside the hill's Envelope (``_Hill``: the
-    layout's ``fits``) and clear of the Tunnel and the Apron (no box meets them that didn't
-    before), and the entrance room stays as tall as the Tunnel at its wall. The entrance
-    room's footprint holds the Tunnel's wall, so it is refused a widen or narrow."""
+    P-6-17), and the wall a plan resize keeps in place (``resize._scaled``'s ``anchor``): the
+    room and its corridors stay inside the hill's Envelope (``_Hill``: the layout's ``fits``)
+    and clear of the Tunnel and the Apron (no box meets them that didn't before), and the
+    entrance room stays as tall as the Tunnel at its wall. The entrance room grows or shrinks
+    in plan from the wall the Tunnel meets (S-175-Req-1): that wall stays on the Tunnel's
+    plane, and the Tunnel's door stays inside it."""
     from generators import outdoor_dungeon as od
+    from generators.resize import _DOOR_MARGIN
     spec = _spec(doc)
     hill = _hill(spec)
     e = od.Entrance.from_dict(spec.wilderness[od.DUNGEON_KEY]["entrance"])
-    if e.room_id == rid and scales == "plan":
-        raise _Rejected(f"can't resize {rid} in plan: the Tunnel meets its {e.side} wall")
     top = e.room_floor + e.height if e.room_id == rid else None
+    anchor = e.side if e.room_id == rid and scales == "plan" else None
+    door = None
+    if anchor is not None:
+        (c0, c1, _top), = od.tunnel_doors(spec)[rid][e.side]
+        door = (min(c0, c1), max(c0, c1))
 
     def met(pieces) -> Set[Tuple[str, str]]:
         return {(key, name) for key, (x0, y0, _z0, x1, y1, _z1) in pieces
@@ -821,8 +827,16 @@ def _hill_check(doc: Mapping[str, Any], rid: str, scales: str) -> Callable[[Zone
         room = next(r for r in trial.rooms if r.id == rid)
         if top is not None and room.floor_z + room.height < top - 0.01:
             return f"{rid} would be lower than the Tunnel"
+        if door is not None:
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            plane = {"W": x0, "E": x1, "S": y0, "N": y1}[e.side]
+            lo, hi = (y0, y1) if e.side in "EW" else (x0, x1)
+            if abs(plane - e.wall) > 0.01:
+                return f"{rid}'s {e.side} wall would leave the Tunnel"
+            if door[0] - _DOOR_MARGIN < lo or door[1] + _DOOR_MARGIN > hi:
+                return f"the Tunnel's door would come off {rid}'s {e.side} wall"
         return ""
-    return check
+    return check, anchor
 
 
 # -- adding ------------------------------------------------------------------

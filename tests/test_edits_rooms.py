@@ -238,6 +238,34 @@ def test_under_a_hill_a_new_room_can_ramp_to_its_place():
     _sound(res.doc)
 
 
+@pytest.mark.parametrize("op, by", [("widen_room", 0.25), ("narrow_room", 0.2)])
+def test_under_a_hill_the_entrance_room_resizes_from_the_tunnels_wall(op, by):
+    """S-175-Req-1 (P-6-17): the entrance room of an outdoor dungeon (5 rooms, seed 3: the
+    Tunnel meets its W wall) widens and narrows, refused before step 175. The wall the Tunnel
+    meets stays on its plane and the Tunnel's door stays in it; the room keeps to the hill and
+    no other room moves."""
+    from generators.edits import _hill, _hill_pieces
+    from generators.outdoor_dungeon import DUNGEON_KEY, Entrance, tunnel_doors
+    plan = ZonePlan(name="rm_hill", zone_type="outdoor_dungeon", room_count=5).validate()
+    doc = {**plan_to_spec(plan, seed=3).to_dict(), "decor_layers": []}
+    old = ZoneSpec.from_dict({k: v for k, v in doc.items() if k != "decor_layers"})
+    e = Entrance.from_dict(old.wilderness[DUNGEON_KEY]["entrance"])
+    res = apply_edits(doc, [{"op": op, "target": e.room_id, "by": by}], 7, 1)
+    assert res.how == "full", res.rejected
+    spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
+    before = {r.id: r for r in old.rooms}
+    room = next(r for r in spec.rooms if r.id == e.room_id)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    assert {"W": x0, "E": x1, "S": y0, "N": y1}[e.side] == pytest.approx(e.wall)
+    grew = room.width * room.depth > before[e.room_id].width * before[e.room_id].depth
+    assert grew == (op == "widen_room")
+    assert tunnel_doors(spec) == tunnel_doors(old)
+    hill = _hill(old)
+    assert all(hill.holds(*box) for _key, box in _hill_pieces(spec, e.room_id))
+    assert all(r.bounds == before[r.id].bounds for r in spec.rooms if r.id != e.room_id)
+    _sound(res.doc)
+
+
 def test_add_room_with_no_anchor_draws_one_and_takes_a_purpose(docs):
     doc = docs["graph"]
     res = apply_edits(doc, [{"op": "add_room", "type": "forge"}], 7, 1)

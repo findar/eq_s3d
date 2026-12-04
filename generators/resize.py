@@ -163,10 +163,12 @@ def _before(spec: ZoneSpec, rid: str) -> _Before:
                    _clashes(spec, ids), _layouts(spec), ids)
 
 
-def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
-            ) -> Tuple[ZoneSpec, str]:
+def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before,
+            anchor: Optional[str] = None) -> Tuple[ZoneSpec, str]:
     """The spec with room ``rid`` scaled by ``s`` and its corridor ends moved, and the first
-    check it fails ("" when it passes)."""
+    check it fails ("" when it passes). A plan scale grows or shrinks about the room's middle,
+    or with ``anchor`` (a side, "N"/"E"/"S"/"W") keeps that wall where it stands: an outdoor
+    dungeon's entrance room keeps the wall the Tunnel meets (step 175)."""
     spec = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
     rooms = {r.id: r for r in spec.rooms}
     room = rooms[rid]
@@ -177,14 +179,17 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
     else:
         room.height = room.height * s
     dw, dd = room.width / 2 - hw0, room.depth / 2 - hd0
+    sx = {"W": dw, "E": -dw}.get(anchor, 0.0) if OPS[op][2] == "plan" else 0.0
+    sy = {"S": dd, "N": -dd}.get(anchor, 0.0) if OPS[op][2] == "plan" else 0.0
+    room.center_x, room.center_y = room.center_x + sx, room.center_y + sy
     by_id = {c.id: c for c in spec.corridors}
     for (cid, end), side in before.ends.items():
         c = by_id[cid]
         if side in "EW":
-            setattr(c, f"{end}_x", getattr(c, f"{end}_x") + (dw if side == "E" else -dw))
+            setattr(c, f"{end}_x", getattr(c, f"{end}_x") + (dw if side == "E" else -dw) + sx)
             cross, centre, half = getattr(c, f"{end}_y"), room.center_y, room.depth / 2
         else:
-            setattr(c, f"{end}_y", getattr(c, f"{end}_y") + (dd if side == "N" else -dd))
+            setattr(c, f"{end}_y", getattr(c, f"{end}_y") + (dd if side == "N" else -dd) + sy)
             cross, centre, half = getattr(c, f"{end}_x"), room.center_x, room.width / 2
         if abs(cross - centre) + c.width / 2 + _DOOR_MARGIN > half:
             return spec, f"{cid}'s door would come off the wall"
@@ -223,16 +228,17 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
 
 
 def fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
-        check: Optional[Callable[[ZoneSpec], str]] = None
+        check: Optional[Callable[[ZoneSpec], str]] = None, anchor: Optional[str] = None
         ) -> Tuple[Optional[ZoneSpec], float, str]:
     """``(spec, factor, why)``: the spec at the largest factor between 1 and ``want`` that passes
     every check (``factor == want`` and ``why == ""`` when ``want`` does), or ``(None, 1.0, why)``
     when nothing does. ``why`` is the check ``want`` failed. ``check`` (the scaled spec -> why it
-    fails, "" when it passes) is one more, after the others: an outdoor dungeon's hill."""
+    fails, "" when it passes) is one more, after the others: an outdoor dungeon's hill.
+    ``anchor``: the wall a plan scale keeps in place (``_scaled``)."""
     before = _before(ZoneSpec.from_dict(copy.deepcopy(dict(doc))), rid)
 
     def scaled(s: float) -> Tuple[ZoneSpec, str]:
-        spec, why = _scaled(doc, rid, op, s, before)
+        spec, why = _scaled(doc, rid, op, s, before, anchor)
         if not why and check is not None:
             why = check(spec)
         return spec, why
@@ -305,14 +311,16 @@ def _pct(s: float) -> str:
 
 def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
                 check: Optional[Callable[[ZoneSpec], str]] = None,
-                dress: Optional[Callable[[ZoneSpec], None]] = None) -> ResizeResult:
+                dress: Optional[Callable[[ZoneSpec], None]] = None,
+                anchor: Optional[str] = None) -> ResizeResult:
     """Resize ``room`` of the saved spec ``doc`` (``ZoneSpec.to_dict`` plus any extra keys, such
     as ``decor_layers``, which are kept). ``by`` is decision 7's fraction. Returns a
     ``ResizeResult``; when nothing fits, ``applied`` is False, ``doc`` is an unchanged copy and
     the note says why. ``check`` is one more check on each size tried (``fit``) and ``dress``
     draws the walls and features again in place of ``redress``: an outdoor dungeon takes both
     (``generators.edits``: its hill, and the Tunnel's door), and without a ``check`` it is
-    refused."""
+    refused. ``anchor`` keeps one wall in place in a plan resize (``_scaled``): the entrance
+    room's, where the Tunnel meets it."""
     want = factor(op, by)
     nothing = {"rooms": [], "corridors": []}
     verb = OPS[op][0]
@@ -320,7 +328,7 @@ def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
                             [f"{op}: rooms under a hill can't be resized without the hill"])
     try:
-        spec, got, why = fit(doc, room, op, want, check)
+        spec, got, why = fit(doc, room, op, want, check, anchor)
     except ValueError as exc:
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
                             [f"{op}: can't {verb} {room}: {exc}"])
