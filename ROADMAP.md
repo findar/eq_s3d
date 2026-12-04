@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 167 to 171**, opened 2026-12-03: [lone cuts](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/tasks.md), [room layout speed](docs/pillars/P-9-engineering/slices/S-168-room-layout-speed/tasks.md), [Threshold door](docs/pillars/P-7-engaging/slices/S-169-threshold-door/tasks.md), [failed trace](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/tasks.md), [door width](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/tasks.md).
 
 ## Next
 
@@ -221,11 +220,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 164 | [stacked Districts](docs/pillars/P-4-true-layout/slices/S-164-stacked-districts/tasks.md) | P-4 | done 2026-12-03 |
 | 165 | [add room reach](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/tasks.md) | P-6 | done 2026-12-03 |
 | 166 | [real cuts](docs/pillars/P-5-look-and-feel/slices/S-166-real-cuts/tasks.md) | P-5 | done 2026-12-03 |
-| 167 | [lone cuts](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/tasks.md) | P-5 | in flight |
-| 168 | [room layout speed](docs/pillars/P-9-engineering/slices/S-168-room-layout-speed/tasks.md) | P-9 | in flight |
-| 169 | [Threshold door](docs/pillars/P-7-engaging/slices/S-169-threshold-door/tasks.md) | P-7 | in flight |
-| 170 | [failed trace](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/tasks.md) | P-4 | in flight |
-| 171 | [door width](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/tasks.md) | P-3 | in flight |
+| 167 | [lone cuts](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/tasks.md) | P-5 | done 2026-12-03 |
+| 168 | [room layout speed](docs/pillars/P-9-engineering/slices/S-168-room-layout-speed/tasks.md) | P-9 | done 2026-12-03 |
+| 169 | [Threshold door](docs/pillars/P-7-engaging/slices/S-169-threshold-door/tasks.md) | P-7 | done 2026-12-03 |
+| 170 | [failed trace](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/tasks.md) | P-4 | done 2026-12-03 |
+| 171 | [door width](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/tasks.md) | P-3 | done 2026-12-03 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -239,6 +238,11 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-171 door width](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/archive.md) | No door scaled past 4x its model: widest 660 to 330 | `2f9e8aea` batch (2 commits) |
+| [S-170 failed trace](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/archive.md) | A failed trace keeps its layers (fixed by step 45) | `2f9e8aea` batch (1 commit) |
+| [S-169 Threshold door](docs/pillars/P-7-engaging/slices/S-169-threshold-door/archive.md) | Halls and Threshold doors moved for a breach: 41 to 35 | `2f9e8aea` batch (2 commits) |
+| [S-168 room layout speed](docs/pillars/P-9-engineering/slices/S-168-room-layout-speed/archive.md) | Room layouts' wall bands and paths faster, identical | `2f9e8aea` batch (2 commits) |
+| [S-167 lone cuts](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/archive.md) | A Prop that cuts floor moves, not drops: 4 of 4 | `2f9e8aea` batch (2 commits) |
 | [S-166 real cuts](docs/pillars/P-5-look-and-feel/slices/S-166-real-cuts/archive.md) | No real cut by a stacked or Group Prop in 1362 builds | `751c3811` batch (2 commits) |
 | [S-165 add room reach](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/archive.md) | Rooms added by Z and ramped halls: refused 9 to 7 of 36 | `751c3811` batch (2 commits) |
 | [S-164 stacked Districts](docs/pillars/P-4-true-layout/slices/S-164-stacked-districts/archive.md) | An upper District keeps its stacked room's edge | `751c3811` batch (2 commits) |

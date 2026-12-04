@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 31's archive has the item; step 152's tests force a failed trace.
 
 ## Result
-✔ stale, fixed by step 45 `6c88f33f` + `59e5c997` (failed trace: no layers before; every layer but `eq` after, with the note), pinned by `test_a_failed_trace_keeps_the_layers_and_says_so` · quick ✔ 4159 passed; gate and full: lead batch
+✔ stale, fixed by step 45 `6c88f33f` + `59e5c997` (failed trace: no layers before; every layer but `eq` after, with the note), pinned by `test_a_failed_trace_keeps_the_layers_and_says_so` · quick ✔ 4159 passed; gate and full: lead batch; full ✔ 5885 passed (lead batch `2f9e8aea`)

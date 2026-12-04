@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The cut move offers an altar candle the off-walkway spots and a scattered Prop the rest of the floor after its first picks: step 166's 4 dropped Props all moved and kept; 4 room fixtures in `tests/fixtures/rooms/cuts/` | `8217e1df` |
 
 ## Decisions
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `RoomGrid._by_wall` checks only the cells near each wall edge, `_path` searches a walled grid marking cells when found: own time 2.11 to 0.34 s and 1.66 to 0.76 s over 12 profiled builds, step 120's sweep 190 to 177 s, 1440 of 1440 layouts identical | `f6862692` |
 
 ## Decisions
 

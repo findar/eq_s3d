@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 166's archive names the builds; step 121's has the move.
 
 ## Result
-✔ 8217e1df · quick ✔ 4163 passed; gate and full: lead batch
+✔ 8217e1df · quick ✔ 4163 passed; gate and full: lead batch; full ✔ 5885 passed (lead batch `2f9e8aea`)

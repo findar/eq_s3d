@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stale: step 45 already draws every layer but `eq` and an "Outline missing" note on a failed trace (`6c88f33f`, `59e5c997`), pinned by two tests | `d46b70cf` |
 
 ## Decisions
 

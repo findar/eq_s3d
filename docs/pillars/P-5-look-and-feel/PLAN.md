@@ -87,7 +87,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 151 | [`S-151-entrance-door`](slices/S-151-entrance-door/tasks.md) | done 2026-12-03 | 2 | A POI faces the entrance-side door (P-5-78) |
 | 156 | [`S-156-far-end`](slices/S-156-far-end/tasks.md) | done 2026-12-03 | 2 | A far end away from the way in (P-5-79) |
 | 166 | [`S-166-real-cuts`](slices/S-166-real-cuts/tasks.md) | done 2026-12-03 | 2 | Cut moves checked on real cuts (P-5-73) |
-| 167 | [`S-167-lone-cuts`](slices/S-167-lone-cuts/tasks.md) | in flight | — | A Prop that cuts floor moved, not dropped (P-5-81) |
+| 167 | [`S-167-lone-cuts`](slices/S-167-lone-cuts/tasks.md) | done 2026-12-03 | 2 | A Prop that cuts floor moved, not dropped (P-5-81) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

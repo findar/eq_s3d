@@ -1,6 +1,6 @@
 # Requirements — S-171 Door width (roadmap step 171)
 
-> **STATUS: roadmap step 171, ready.** Drafted 2026-11-30 at master `0ec217bc` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 171, done 2026-12-03.** Drafted 2026-11-30 at master `0ec217bc` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 Usable in RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction

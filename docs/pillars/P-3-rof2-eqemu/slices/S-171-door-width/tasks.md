@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: —
   - Owns: generators/sqlexport.py and generators/doors.py (the door choice only), their tests
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

@@ -96,7 +96,8 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   The server loads the view's models and warms the newest build's floor at start, so a first open takes about 0.14 s
   ([step 92](slices/S-92-room-view-speed/tasks.md)). A Prop that cuts floor moves before it drops, a stacked Prop with its base and
   a Group whole; a reroll judges a moving Prop on the room's own floor where that check proves it
-  ([step 121](slices/S-121-cut-moves/tasks.md)).
+  ([step 121](slices/S-121-cut-moves/tasks.md)); a lone Prop's move also tries the off-walkway spots and the rest of the
+  floor ([step 167](slices/S-167-lone-cuts/tasks.md)).
 
 ## Wilderness and trees
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A pair still without a breach gets one last try: a hub at the degree cap moves one of its District's halls to another room, an own-link clash moves its link's door to another wall; pairs with no breach 41 to 35, none worse, 11 changed builds pass the gate | `9be5b209` |
 | 1 | A pair with no breach left makes room for one as a builder would: a room at the degree cap hangs a District hall from another room (or gives up a spare loop), or the pair's own link moves its door to another wall: pairs with no breach 41 to 35 of 2354, none made worse, 11 changed builds pass the gate | `9be5b209` |
 
 ## Decisions

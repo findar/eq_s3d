@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `doors.MAX_SCALE` 4.0: a model past it isn't a fit; a theme with none takes another theme's nearest wide door, and a doorway no stock door fits is left open (no doors row): widest scale 660 to 330 | `9b477549` |
 
 ## Decisions
 

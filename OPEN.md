@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 26 | 0 | 3 | 1 | 30 | 37 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 6 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 6 | 0 | 0 | 1 | 7 | 8 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 50 | 0 | 4 | 5 | 59 | 36 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 5 | 0 | 1 | 7 | 13 | 8 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 5 | 0 | 0 | 1 | 6 | 9 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 50 | 0 | 4 | 5 | 59 | 37 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 13 | 0 | 0 | 1 | 14 | 11 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 41 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 42 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 44 |
-| **All** | **176** | **1** | **16** | **24** | **217** | **201** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 45 |
+| **All** | **174** | **1** | **16** | **24** | **215** | **207** |
 
 ## Waiting on the user
 
@@ -215,15 +215,13 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | Hand-renamed export: does it load? | waiting | [umbrella decision 15](docs/umbrella/design.md#decisions-made-in-this-revision) |
 | [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11) | Door model catalogue (every door is `BBDOOR1`) | open | [ROADMAP "Design work captured"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) |
 | [P-3-12](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-12) | Client performance not measured | open | gap 2026-11-27 |
-| [P-3-14](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-14) | A door model can be scaled far past its own width | open | [step 84 archive](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/archive.md#follow-ups) |
-| [P-3-15](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-15) | lava_forge has only narrow doors | open | [step 105 archive](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/archive.md#follow-ups) |
+| [P-3-16](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-16) | Wide doorways borrow the temple door | open | [step 171 archive](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
 | ID | Item | Status | Source |
 |---|---|---|---|
 | [P-4-2](docs/pillars/P-4-true-layout/OPEN.md#p-4-2) | District hulls overlap; a label under the legend | open | steps [20](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) and [31](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) archives |
-| [P-4-3](docs/pillars/P-4-true-layout/OPEN.md#p-4-3) | A failed outline trace gets no layers | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4) | Extra depth band at seed 403 | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
 | [P-4-8](docs/pillars/P-4-true-layout/OPEN.md#p-4-8) | District labels pushed off small regions | open | [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups) |
@@ -292,7 +290,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-74](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-74) | A stream channel is a box cut | open | [step 125 archive](docs/pillars/P-2-traversable/slices/S-125-water-feeds/archive.md#follow-ups) |
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
 | [P-5-80](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-80) | No recorded room exercises `far_end` | open | [step 156 archive](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/archive.md#follow-ups) |
-| [P-5-81](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-81) | A lone Prop that cuts floor is dropped, not moved | open | [step 166 archive](docs/pillars/P-5-look-and-feel/slices/S-166-real-cuts/archive.md#follow-ups) |
+| [P-5-82](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-82) | Moved cut Props unchecked in 3D | open | [step 167 archive](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -366,7 +364,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
 | [P-7-75](docs/pillars/P-7-engaging/OPEN.md#p-7-75) | 111 intrusion pairs still have no breach | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
-| [P-7-80](docs/pillars/P-7-engaging/OPEN.md#p-7-80) | 41 intrusion pairs still have no breach | open | [step 150 archive](docs/pillars/P-7-engaging/slices/S-150-breach-walls/archive.md#follow-ups) |
+| [P-7-81](docs/pillars/P-7-engaging/OPEN.md#p-7-81) | 35 intrusion pairs still have no breach | open | [step 169 archive](docs/pillars/P-7-engaging/slices/S-169-threshold-door/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -392,16 +390,22 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
 | [P-9-41](docs/pillars/P-9-engineering/OPEN.md#p-9-41) | What dense trees still cost | open | [step 127 archive](docs/pillars/P-9-engineering/slices/S-127-gate-speed/archive.md#follow-ups) |
 | [P-9-47](docs/pillars/P-9-engineering/OPEN.md#p-9-47) | The shaft file alone builds its summary serially | open | [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups) |
-| [P-9-54](docs/pillars/P-9-engineering/OPEN.md#p-9-54) | Room layouts lead a stacked layout's time | open | [step 162 archive](docs/pillars/P-9-engineering/slices/S-162-seat-speed/archive.md#follow-ups) |
 | [P-9-55](docs/pillars/P-9-engineering/OPEN.md#p-9-55) | What is left in the outline checks | open | [step 163 archive](docs/pillars/P-9-engineering/slices/S-163-outline-speed-2/archive.md#follow-ups) |
+| [P-9-56](docs/pillars/P-9-engineering/OPEN.md#p-9-56) | Room grids and room separation lead a layout's time | open | [step 168 archive](docs/pillars/P-9-engineering/slices/S-168-room-layout-speed/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-193 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+199 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-3-15](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-15): lava_forge has only narrow doors | `9b477549` ([step 171](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/tasks.md) task 1: lava_forge borrows a wide door; filed from the [step 105 archive](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/archive.md#follow-ups)) | P-3 |
+| [P-3-14](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-14): A door model can be scaled far past its own width | `9b477549` ([step 171](docs/pillars/P-3-rof2-eqemu/slices/S-171-door-width/tasks.md) task 1: rank by width, cap the scale; filed from the [step 84 archive](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/archive.md#follow-ups)) | P-3 |
+| [P-4-3](docs/pillars/P-4-true-layout/OPEN.md#p-4-3): A failed outline trace gets no layers | `6c88f33f` ([step 170](docs/pillars/P-4-true-layout/slices/S-170-failed-trace/tasks.md) step 45; confirmed stale by step 170; filed from the [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md)) | P-4 |
+| [P-7-80](docs/pillars/P-7-engaging/OPEN.md#p-7-80): 41 intrusion pairs still have no breach | `9be5b209` ([step 169](docs/pillars/P-7-engaging/slices/S-169-threshold-door/tasks.md) task 1: leftovers 3; filed from the [step 150 archive](docs/pillars/P-7-engaging/slices/S-150-breach-walls/archive.md#follow-ups)) | P-7 |
+| [P-9-54](docs/pillars/P-9-engineering/OPEN.md#p-9-54): Room layouts lead a stacked layout's time | `f6862692` ([step 168](docs/pillars/P-9-engineering/slices/S-168-room-layout-speed/tasks.md) task 1: room layouts; filed from the [step 162 archive](docs/pillars/P-9-engineering/slices/S-162-seat-speed/archive.md#follow-ups)) | P-9 |
+| [P-5-81](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-81): A lone Prop that cuts floor is dropped, not moved | `8217e1df` ([step 167](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/tasks.md) task 1: move, not drop; filed from the [step 166 archive](docs/pillars/P-5-look-and-feel/slices/S-166-real-cuts/archive.md#follow-ups)) | P-5 |
 | [P-6-9](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-9): `set_topology` is not yet supported | `7629821f` ([step 165](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/tasks.md) task 1: set_topology supported; checked; filed from the [step 61 archive](docs/pillars/P-6-iterative-feedback/slices/S-61-edit-ops/archive.md#follow-ups)) | P-6 |
 | [P-6-1](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-1): Six edit ops answer "not yet supported" | `7629821f` ([step 165](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/tasks.md) task 1: every op supported since step 85; checked; filed from the [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) ([umbrella decision 37](docs/umbrella/design.md#decisions-made-in-this-revision), part A3)) | P-6 |
 | [P-6-13](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-13): `add_room` refuses crowded or stacked anchors | `7629821f` ([step 165](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/tasks.md) task 1: bent and sloped halls; filed from the [step 85 archive](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/archive.md#follow-ups)) | P-6 |

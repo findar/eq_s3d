@@ -52,7 +52,9 @@ to the EQEmu columns as of 2026-11-16:
   stock.
 - `DELETE` then `INSERT` the target's `doors`: one door per Gate, standing across the doorway of
   its corridor nearest the lock (model `OBJ_BBDOOR1`, a stock door packed into builds with
-  Gates; `lockpick` 32767, unpickable; key items are placeholders `990000 + tier`).
+  Gates; `lockpick` 32767, unpickable; key items are placeholders `990000 + tier`). A door model is never scaled past 4x
+  its own size: a theme with none wide enough borrows another theme's, and a doorway no stock door fits is left open
+  ([step 171](slices/S-171-door-width/tasks.md)).
 - With `clear_spawns`: deletes of that zone's `spawn2`, `grid` and ground-spawn rows, so stock
   NPCs don't stand in the new geometry.
 - Never inserts a `zone` row. The script is text to review; the tool never runs it.

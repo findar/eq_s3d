@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 84 and 105's archives have the door catalogue.
 
 ## Result
-✔ 9b477549 · quick ✔ 4162 passed; gate and full: lead batch
+✔ 9b477549 · quick ✔ 4162 passed; gate and full: lead batch; full ✔ 5885 passed (lead batch `2f9e8aea`)
