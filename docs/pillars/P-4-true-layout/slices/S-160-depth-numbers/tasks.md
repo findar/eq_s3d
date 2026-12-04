@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Depth numbers apart
+- [x] 1. Depth numbers apart
   - Card: [cards/01-depth.md](cards/01-depth.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapview.py (label placement only), tests/test_properties_mapview.py (the depth-number frame property only), tests/test_mapview_layers.py

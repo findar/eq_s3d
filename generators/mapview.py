@@ -635,7 +635,7 @@ def _place_room_labels(rooms, obstacles, w: float, h: float):
     labels stack as one block, one line each, so none covers another. A spot is clear when
     its boxes stay on the map and cover no box already placed (``obstacles``: every depth
     label, the map's other labels, the legend; then each room's placed labels). The first
-    clear of: around its depth label (which stays at the room's centre), else the block's
+    clear of: around its depth label (at the room's centre, or moved inside the room: step 160), else the block's
     clear spot within ``_NEAR`` of the room nearest it (``_grid_spot``), tier by tier (so a
     tiny room's minor tags shorten, then drop, before its labels go far), as ``_PASSES``
     orders the reaches and tiers; else, of the spots around the depth label and just over, under, right and left
@@ -691,9 +691,81 @@ def _place_room_labels(rooms, obstacles, w: float, h: float):
     return placed
 
 
+# How far apart (pixels) the spots a depth number tries inside its room are (step 160).
+_DEPTH_STEP = 1.0
+
+
+def _place_depth_numbers(order, room_labels: dict, obstacles, w: float, h: float) -> None:
+    """Move each room's depth number (and a boss's star with it) where its centre is taken
+    (step 160, S-160-Req-1). Smallest room first (it has the fewest spots), each takes, of
+    the spots ``_DEPTH_STEP`` apart whose point (``x``, baseline less 4, where the number's
+    middle is) lies inside its own room (its walls' loops, else its box), the one nearest its
+    room's centre whose boxes stay on the map and cover none of ``obstacles`` (the map's other
+    labels, the legend) or of the depth numbers placed before it. Where none is clear (a tiny
+    room among others), it joins its room's label block instead (``joined``), which
+    ``_place_room_labels`` sets clear of every label. ``room_labels`` (``_room_label_lines``)
+    is updated in place."""
+    taken = list(obstacles)
+    for rid in order:
+        lab = room_labels[rid]
+        fixed = lab["fixed"]
+        x0, y0, x1, y1 = lab["box"]
+        ax, ay = fixed[0][3], fixed[0][4] - 4.0          # the number's middle, at the centre
+        boxes = [f[-1] for f in fixed]
+        if not any(_overlaps(b, o) for b in boxes for o in taken) and \
+                all(b[0] >= 0 and b[1] >= 0 and b[2] <= w and b[3] <= h for b in boxes):
+            taken += boxes
+            continue
+        # Candidate middles inside the room, kept 0.1 px in so the written (rounded) one is too.
+        gx = np.arange(np.ceil((x0 + 0.1) / _DEPTH_STEP), np.floor((x1 - 0.1) / _DEPTH_STEP) + 1) * _DEPTH_STEP
+        gy = np.arange(np.ceil((y0 + 0.1) / _DEPTH_STEP), np.floor((y1 - 0.1) / _DEPTH_STEP) + 1) * _DEPTH_STEP
+        X, Y = np.meshgrid(np.round(gx, 1), np.round(gy, 1))
+        X, Y = np.append(X.ravel(), ax), np.append(Y.ravel(), ay)
+        if lab.get("loops"):
+            inside = _region_distance(X, Y, lab["loops"]) == 0.0
+            inside[-1] = True                             # its centre stays a choice
+            X, Y = X[inside], Y[inside]
+        rel = np.asarray([(b[0] - ax, b[1] - ay, b[2] - ax, b[3] - ay) for b in boxes], dtype=float)
+        window = (x0 + rel[:, 0].min(), y0 + rel[:, 1].min(), x1 + rel[:, 2].max(), y1 + rel[:, 3].max())
+        near = np.asarray([o for o in taken if _overlaps(o, window)], dtype=float).reshape(-1, 4)
+        ranked = np.lexsort((X, Y, (X - ax) ** 2 + (Y - ay) ** 2))
+        moved = None
+        for k in range(0, len(ranked), 2048):          # nearest first, in chunks to bound the memory
+            idx = ranked[k:k + 2048]
+            ok = np.ones(len(idx), dtype=bool)
+            for r in rel:
+                bx0, by0, bx1, by1 = X[idx] + r[0], Y[idx] + r[1], X[idx] + r[2], Y[idx] + r[3]
+                ok &= (bx0 >= 0) & (by0 >= 0) & (bx1 <= w) & (by1 <= h)
+                if len(near):
+                    ok &= ~((bx0[:, None] < near[None, :, 2]) & (near[None, :, 0] < bx1[:, None])
+                            & (by0[:, None] < near[None, :, 3]) & (near[None, :, 1] < by1[:, None])).any(axis=1)
+            for i in idx[ok]:
+                dx, dy = round(float(X[i]) - ax, 1), round(float(Y[i]) - ay, 1)
+                spot = []
+                for layer, attrs, text, fx, fy, anchor, _b in fixed:
+                    nx, ny = round(fx + dx, 1), round(fy + dy, 1)
+                    nb = text_box({**attrs, "x": f"{nx:.1f}", "y": f"{ny:.1f}", "text-anchor": anchor}, text)
+                    spot.append((layer, attrs, text, nx, ny, anchor, nb))
+                if not any(_overlaps(m[-1], o) for m in spot for o in near) and                         all(b[0] >= 0 and b[1] >= 0 and b[2] <= w and b[3] <= h for *_m, b in spot):
+                    moved = spot      # as drawn, checked again
+                    break
+            if moved is not None:
+                break
+        if moved is None:
+            # A room too small to hold it clear: it joins its room's label block (between the
+            # labels over it and those under it, as it reads at the room's centre), which
+            # ``_place_room_labels`` sets clear, with a leader line when far.
+            lab["joined"] = True
+            continue
+        lab["fixed"] = moved
+        lab["depth"] = moved[0][-1]
+        taken += [m[-1] for m in moved]
+
+
 def _room_label_lines(r, cx: float, cy: float, box, stroke: str, role: bool) -> dict:
     """A room's labels on the layered map (step 155): its depth number at its centre (and a
-    boss's star just right of it), the role and room id to stack over it, the room type
+    boss's star just right of it; step 160 moves both inside the room where the centre is
+    taken, ``_place_depth_numbers``), the role and room id to stack over it, the room type
     under it (the race and mixed tags join it, ``render_map_svg``)."""
     depth = {"data-room": r.id, "fill": "#e8eef2", "font-size": "12", "font-family": "monospace"}
     x, y = round(cx, 1), round(cy + 4, 1)
@@ -727,11 +799,27 @@ def _text_el(attrs: dict, text: str, x: float, y: float, anchor: str) -> str:
     return f'<text{pre} x="{x:.1f}" y="{y:.1f}" {rest} text-anchor="{anchor}">{body}</text>'
 
 
+def _label_block(lab: dict):
+    """A room's labels as ``_place_room_labels`` takes them: (room box, its depth label's box,
+    the labels over it, those under it). A depth number that joined its block (step 160,
+    ``_place_depth_numbers``) is one of its lines, between those over and under it (a boss's
+    star the line under it), never dropped; the block's spots round it then centre on the
+    room's centre."""
+    if not lab.get("joined"):
+        return lab["box"], lab["depth"], lab["above"], lab["below"]
+    x0, y0, x1, y1 = lab["box"]
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    mid = [(layer, float(attrs["font-size"]), attrs, (text,) * _TIERS)
+           for layer, attrs, text, _x, _y, _anchor, _b in lab["fixed"]]
+    return lab["box"], (cx, cy, cx, cy), lab["above"] + mid, lab["below"]
+
+
 def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, extra: Sequence[str],
                       w: float, h: float) -> None:
     """Place every room's labels (``_place_room_labels``, the smallest room first, kept off
     the map's other labels, the District labels, the legend and every depth label) and add
-    them to their layers, in the rooms' order, with a leader line to a block set far off."""
+    them to their layers, in the rooms' order, with a leader line to a block set far off. A
+    depth number that joined its block (step 160) is placed with it (``_label_block``)."""
     order = sorted((r for r in spec.rooms if r.id in room_labels),
                    key=lambda r: (r.width * r.depth))
     obstacles = label_boxes([m for key in lay if key != "districts" for m in lay[key]] + list(extra))
@@ -742,14 +830,15 @@ def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, 
     if legend_box is not None:
         obstacles.append(legend_box)
     for r in spec.rooms:
-        obstacles += [f[-1] for f in room_labels.get(r.id, {"fixed": []})["fixed"]]
-    rooms = [(room_labels[r.id]["box"], room_labels[r.id]["depth"], room_labels[r.id]["above"],
-              room_labels[r.id]["below"]) for r in order]
+        if r.id in room_labels and not room_labels[r.id].get("joined"):
+            obstacles += [f[-1] for f in room_labels[r.id]["fixed"]]
+    rooms = [_label_block(room_labels[r.id]) for r in order]
     spots = dict(zip((r.id for r in order), _place_room_labels(rooms, obstacles, w, h)))
     for r in spec.rooms:
         if r.id not in room_labels:
             continue
-        for layer, attrs, text, x, y, anchor, _b in room_labels[r.id]["fixed"]:
+        for layer, attrs, text, x, y, anchor, _b in ([] if room_labels[r.id].get("joined")
+                                                     else room_labels[r.id]["fixed"]):
             lay[layer].append(_text_el(attrs, text, x, y, anchor))
         for (layer, _fs, attrs, _texts), text, x, y, _b in spots[r.id]:
             lay[layer].append(_text_el(attrs, text, x, y, "middle"))
@@ -986,6 +1075,9 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             # One block per room, stacked so none covers another (step 155): placed below.
             room_labels[r.id] = _room_label_lines(r, cx, cy, (x, y, x + rw, y + rh), stroke,
                                                   r.role in label_rooms)
+            if r.outline is not None:
+                room_labels[r.id]["loops"] = [[(px(r.outline.verts[i][0]), py(r.outline.verts[i][1])) for i in loop]
+                                              for loop in r.outline.wall_loops()]
             continue
         put("gates",
             f'<text x="{cx:.1f}" y="{cy + 4:.1f}" fill="#e8eef2" font-size="12" '
@@ -1157,13 +1249,19 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]))
+        # The rooms' depth numbers first (step 160), each inside its own room, clear of the
+        # map's other labels, the legend and each other.
+        _place_depth_numbers([r.id for r in sorted(spec.rooms, key=lambda r: r.width * r.depth)],
+                             room_labels, label_boxes([m for key in lay if key != "districts" for m in lay[key]]
+                                                      + [scale_bar, note]) + [b for b in (legend_box,) if b is not None], w, h)
         if has_districts:
             # Every other label on the map (step 152): the layers', the scale bar's, the note's,
-            # and the rooms' depth numbers, which stay at their rooms' centres. The rooms' other
+            # and the rooms' depth numbers (step 160: placed above). The rooms' other
             # labels are placed after, round the District labels (step 155).
             others = label_boxes([m for key, _label, _on in MAP_LAYERS if key != "districts"
                                   for m in lay[key]] + [scale_bar, note])
-            others += [f[-1] for labels in room_labels.values() for f in labels["fixed"]]
+            others += [f[-1] for labels in room_labels.values() if not labels.get("joined")
+                       for f in labels["fixed"]]
             lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,
                                                      avoid=legend_box, others=others, h=h))
         _emit_room_labels(spec, room_labels, lay, legend_box, [scale_bar, note], w, h)
