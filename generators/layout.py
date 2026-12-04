@@ -5899,13 +5899,28 @@ class LayoutGenerator:
             shape = self._make_shape(rooms, i, j, self._detour_cor(a, b)
                                      or self._facing_cor(a, b, 0))
         else:
-            shapes = [self._make_shape(rooms, i, j, c)
-                      for c in self._stair_candidates(rooms, i, j)]
+            cands = self._stair_candidates(rooms, i, j)
+            order = list(range(len(cands)))
             pick = self._stair_route.get(key)
             picked = None                   # a reroute's pick stands, narrow or not
-            if pick is not None and pick < len(shapes) and shapes[pick].blocked is None:
-                picked = shapes.pop(pick)
-                shapes.insert(0, picked)
+            if pick is not None and pick < len(cands):
+                first = self._make_shape(rooms, i, j, cands[pick])
+                if first.blocked is None:
+                    picked = first
+                    order.insert(0, order.pop(pick))
+            # Planned in order and only as far as the first pick (step 190): the first
+            # route inside the Envelope, clear and of stock's lanes (or the reroute's
+            # pick) is the one the pools below would take, so the rest go unplanned.
+            # A stair's routes are judged by the wide seat at every place it tries.
+            shapes = []
+            for n in order:
+                s = picked if picked is not None and n == pick else self._make_shape(
+                    rooms, i, j, cands[n])
+                shapes.append(s)
+                if (s.blocked is None and (not s.narrow or s is picked)
+                        and self._in_envelope(s)):
+                    self._shapes[key] = s
+                    return s
             # Routes inside the Envelope's footprint first (step 7 task 19).
             inside = [s for s in shapes if self._in_envelope(s)]
             shape = None
