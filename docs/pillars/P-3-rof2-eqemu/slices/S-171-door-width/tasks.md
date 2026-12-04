@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Rank by width
+- [x] 1. Rank by width
   - Card: [cards/01-width.md](cards/01-width.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/sqlexport.py and generators/doors.py (the door choice only), their tests

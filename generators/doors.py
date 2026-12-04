@@ -24,7 +24,11 @@ span it; its top meets the doorway's top and whatever is taller sinks below the 
 the one that fits with the least :func:`stretch` is picked (step 105: its scale away from 1
 either way plus its sunk share, so a giant's doorway takes the theme's widest door, not a
 10-wide one at ``size`` 660; then one leaf, then the one stock uses most); with none that fits, ``BBDOOR1`` (:data:`DOOR_KEY`, the fallback); with that not
-fitting either, the best of every theme.
+fitting either, the best of every theme. No door is scaled past :data:`MAX_SCALE` (step 171,
+S-171-Req-1): a model that would have to grow more than that to span its doorway doesn't fit,
+so a theme with no wide enough model (lava_forge, whose widest is 10) takes the nearest wide
+model of another theme, and a doorway no stock door fits within the cap is left open (no
+door, :func:`pick` returns ``None``).
 
 **No install** (``EQ_PATH`` unset or missing): the build skips the Door models with the
 warning :data:`NO_INSTALL`, as Decor does, and is otherwise the same build. Its bytes are
@@ -69,6 +73,10 @@ MAX_SINK = 0.25
 LEAVES = (1, 2)
 #: A half-turn in EQ heading units (512 a circle).
 HALF_TURN = 256
+#: A door's ``size`` is at most this many times its model's own (step 171, S-171-Req-1). The
+#: themes' 20-wide doors span a giant's 66-wide doorway at 3.3 (step 105); a 10- or 14-wide
+#: one would take 4.7 to 6.6, its handle and bands blown up past what the model was made as.
+MAX_SCALE = 4.0
 
 #: The warning a build with Gates gives when it has no install to copy the Door models from.
 NO_INSTALL = "doors_none:no_install (EQ_PATH unset or missing), built with no Door model"
@@ -125,9 +133,10 @@ class Pick:
 def _fit(key: str, m: Mapping, width: float, height: float, leaves: int,
          catalogue: Mapping[str, dict]) -> Optional[Pick]:
     """Model ``m`` as ``leaves`` leaves spanning a ``width`` x ``height`` doorway, or None
-    when it doesn't fit (shorter than the doorway, or more than :data:`MAX_SINK` sunk)."""
+    when it doesn't fit (shorter than the doorway, more than :data:`MAX_SINK` sunk, or
+    scaled past :data:`MAX_SCALE`)."""
     size = int(round(100.0 * width / leaves / m["width"]))
-    if size < 1 or size > 65535:                   # doors.size is a uint16_t
+    if size < 1 or size > 100.0 * MAX_SCALE:       # the cap; doors.size (uint16_t) is above it
         return None
     s = size / 100.0
     tall = (m["height"] - m["z0"]) * s
@@ -163,32 +172,23 @@ def stretch(p: Pick) -> float:
 
 
 def pick(width: float, height: float, theme: str = "",
-         catalogue: Optional[Mapping[str, dict]] = None) -> Pick:
+         catalogue: Optional[Mapping[str, dict]] = None) -> Optional[Pick]:
     """The door for a ``width`` x ``height`` doorway in a zone of dungeon theme ``theme``:
-    the theme's best fit, else ``BBDOOR1`` if it fits, else the best fit of any theme, else
-    ``BBDOOR1`` (one leaf, unfitted: only for a doorway no stock door fits)."""
+    the theme's best fit, else ``BBDOOR1`` if it fits, else the best fit of any theme (the
+    nearest wide model, when the theme's are all too narrow to span it within
+    :data:`MAX_SCALE`), else ``None``: no stock door fits, and the doorway is left open."""
     cat = catalogue if catalogue is not None else load_catalogue()
     themed = sorted(k for k, m in cat.items() if theme and theme in m["themes"])
     return (_best(themed, width, height, cat)
             or _best([DOOR_KEY], width, height, cat)
-            or _best(sorted(cat), width, height, cat)
-            or _unfitted(width, height, cat))
-
-
-def _unfitted(width: float, height: float, cat: Mapping[str, dict]) -> Pick:
-    m = cat[DOOR_KEY]
-    size = min(max(int(round(100.0 * width / m["width"])), 1), 65535)
-    tall = (m["height"] - m["z0"]) * size / 100.0
-    return Pick(DOOR_KEY, model_name(DOOR_KEY, cat), 1, size, int(m["turn"]),
-                (float(m["thickness"][0]), float(m["thickness"][1])),
-                float(m["height"]), float(m["z0"]), max(0.0, tall - height),
-                tall / height if height > 0 else math.inf)
+            or _best(sorted(cat), width, height, cat))
 
 
 def picks_for(spec, catalogue: Optional[Mapping[str, dict]] = None) -> Dict[str, Pick]:
     """Each Gate's door, by Gate id: its corridor's doorway (the corridor's width and
     height) in the zone's dungeon theme. Gates naming a corridor the spec lacks, or one
-    with no finite positive size, get none (the SQL export refuses them by name)."""
+    with no finite positive size, get none (the SQL export refuses them by name), and so
+    does a Gate whose doorway no stock door fits (left open)."""
     cors = {c.id: c for c in spec.corridors}
     out: Dict[str, Pick] = {}
     for g in spec.gates:
@@ -201,7 +201,9 @@ def picks_for(spec, catalogue: Optional[Mapping[str, dict]] = None) -> Dict[str,
             continue
         if not (math.isfinite(w) and math.isfinite(h)) or w <= 0 or h <= 0:
             continue
-        out[g.id] = pick(w, h, spec.dungeon_theme, catalogue)
+        p = pick(w, h, spec.dungeon_theme, catalogue)
+        if p is not None:
+            out[g.id] = p
     return out
 
 

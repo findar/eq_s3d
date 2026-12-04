@@ -162,11 +162,12 @@ def test_apply_once_and_twice_without_spawn_cleanup(times):
     assert con.execute("SELECT COUNT(*) FROM zone").fetchone()[0] == 6
 
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
-    # Only ours, by tier: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf, corr_1's 70 x 50
-    # (too wide for BBDOOR1 to stand in, no theme) a door of two KATDOOR303A leaves.
+    # Only ours, by tier: corr_0's 50 x 50 doorway (no theme; BBDOOR1 would be past
+    # doors.MAX_SCALE, step 171) takes one POMDOOR203 leaf, corr_1's 70 x 50 a door of two
+    # KATDOOR303A leaves.
     assert len(doors) == 3
     assert [d["doorid"] for d in doors] == [1, 2, 3]
-    assert [d["name"] for d in doors] == ["OBJ_BBDOOR1", "OBJ_KATDOOR303A", "OBJ_KATDOOR303A"]
+    assert [d["name"] for d in doors] == ["OBJ_POMDOOR203", "OBJ_KATDOOR303A", "OBJ_KATDOOR303A"]
     assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE,
                                              KEYITEM_PLACEHOLDER_BASE + 1,
                                              KEYITEM_PLACEHOLDER_BASE + 1]
@@ -308,7 +309,8 @@ def _fills(leaves, along_x, plane, c0, c1, floor, height):
 
 
 def test_picked_doors_fill_their_doorways():
-    """Step 55: corr_0's 50 x 50 doorway takes one BBDOOR1 leaf; corr_1's 70 x 50 one, no
+    """Step 55: corr_0's 50 x 50 doorway takes one POMDOOR203 leaf (step 171: BBDOOR1 would
+    be past ``doors.MAX_SCALE``); corr_1's 70 x 50 one, no
     theme, a door of two KATDOOR303A leaves meeting in the middle (step 105: the stock door
     least stretched from its own shape)."""
     con = _db()
@@ -318,6 +320,19 @@ def test_picked_doors_fill_their_doorways():
     assert _fills(doors[:1], True, 100, -25, 25, 0.0, 50.0) == ""
     assert _fills(doors[1:], False, 100, 365, 435, 0.0, 50.0) == ""
     assert [d["heading"] for d in doors] == [0.0, 128 + 0, (128 + 0 + 256) % 512]  # KATDOOR303A turn 0
+
+
+def test_a_doorway_no_stock_door_fits_is_left_open():
+    """Step 171 (S-171-Req-1): a doorway too wide for every stock door within
+    ``doors.MAX_SCALE`` gets no row, and the header names its Gate; the others keep theirs."""
+    spec = _spec()
+    spec.corridors[1].width = 400.0
+    con = _db()
+    sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
+    _apply(con, sql)
+    doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
+    assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE]
+    assert "so they are left open: gate_1." in sql
 
 
 def test_no_gates_gets_the_delete_and_no_inserts():
@@ -465,7 +480,7 @@ SWEEP_RACES = ("", "goblin", "troll", "giant", "ogre")
 def test_doors_fill_their_corridors_doorways_on_40_dungeons():
     """Amendment A3 and step 55 (S-55-Req-1): each Gate's door rows stand in the doorway the
     geometry cut for its corridor and fill it (:func:`_fills`) with a catalogue model, of
-    the zone's theme wherever one fits it."""
+    the zone's theme wherever one fits it (within ``doors.MAX_SCALE``, step 171)."""
     from generators.layout import LayoutGenerator
 
     placed, themed = 0, 0
@@ -494,6 +509,10 @@ def test_doors_fill_their_corridors_doorways_on_40_dungeons():
             fails = {w: _fills(leaves, *w[1:], cor.height) for w in doorways
                      if w[0] in (cor.from_room, cor.to_room) and w[1] == along_x}
             assert "" in fails.values(), (seed, g.id, leaves, fails)
+            own = doors_mod._best(sorted(k for k, v in CATALOGUE.items()
+                                         if theme in v["themes"]),
+                                  cor.width, cor.height, CATALOGUE)
+            assert (theme in m["themes"]) == (own is not None), (seed, g.id, theme, m["name"])
             themed += theme in m["themes"]
             placed += 1
         assert {d["name"] for d in doors} == {doors_mod.model_name(p.key)
@@ -504,4 +523,4 @@ def test_doors_fill_their_corridors_doorways_on_40_dungeons():
             assert (g.lock_x, g.lock_y) == ((cor.from_x + cor.to_x) / 2,
                                             (cor.from_y + cor.to_y) / 2)
     assert placed == 3 * len(SWEEP_SEEDS)
-    assert themed == placed                       # every theme has a stock door that fits
+    assert 0 < themed < placed      # giant doorways in the 10- and 14-wide themes go elsewhere
