@@ -18,9 +18,10 @@ redraw what hangs off it, built in full.
    directions the same; a ramp's grade at most max(0.5, its old grade); every stair's
    ``stair_layout`` and every Bridge's ``bridge_layout`` still there, ``cramped`` unchanged;
    the room as tall as each touching corridor at its door. When nothing fits, it is refused.
-   Where a size meets another hall with one of the room's own (step 189), that hall's door on
-   the room slides along its wall instead, to the nearest place that passes every check, every
-   other hall kept where it is (``_slides``); the note says how far it went.
+   Where a size meets another hall with one of the room's own (step 189), or leaves a door off
+   its shortened wall (step 191), that hall's door on the room slides along its wall instead, to
+   the nearest place that passes every check, every other hall kept where it is (``_slides``);
+   the note says how far it went.
 4. Re-dresses the rooms (``wall_styles.apply_walls`` / ``apply_walls_by_finish``, then
    ``room_layouts.apply_features``, at ``rooms_seed or seed``), keeping each corridor's saved
    Transition look where its form is the same. Every room draws from its own stream, so a room
@@ -66,6 +67,8 @@ _NO_CHANGE = 0.01
 _SLIDE_STEP = 1.0
 #: The check a moved hall that meets another hall fails (``_scaled``).
 _OVERLAP = re.compile(r"(\S+) would overlap (\S+)")
+#: The check a door left off its shortened wall fails (``_scaled``, step 191).
+_OFF_WALL = re.compile(r"(\S+)'s door would come off the wall")
 #: What a corridor's Transition keeps from the saved spec when re-dressing leaves its form.
 _LOOK = ("floor_material", "wall_material", "ceiling_material", "rough", "material")
 _EPS = 1e-6
@@ -151,6 +154,22 @@ class _Before(NamedTuple):
     clashes: set
     layouts: Dict[str, Tuple[Any, Any]]
     ids: List[str]
+    doors: Dict[Tuple[str, str], Tuple[str, str, float, float]]     # ``_doors``
+
+
+def _doors(spec: ZoneSpec, cids: Sequence[str]) -> Dict[Tuple[str, str], Tuple[str, str, float, float]]:
+    """The doors of corridors ``cids`` as built, on both their rooms (step 191):
+    ``(corridor id, "from"/"to") -> (room id, side, c0, c1)``."""
+    rooms = {r.id: r for r in spec.rooms}
+    out = {}
+    for c in spec.corridors:
+        if c.id in cids:
+            for end in ("from", "to"):
+                room = rooms[getattr(c, f"{end}_room")]
+                for c2, end2, side, c0, c1, *_ in geo._corridor_openings(room, spec):
+                    if (c2.id, end2) == (c.id, end):
+                        out[(c.id, end)] = (room.id, side, c0, c1)
+    return out
 
 
 def _before(spec: ZoneSpec, rid: str) -> _Before:
@@ -168,7 +187,7 @@ def _before(spec: ZoneSpec, rid: str) -> _Before:
                 ends[(c.id, end)] = side
     ids = ["R:" + rid] + ["C:" + c.id for c in touching]
     return _Before(ends, {c.id: corridor_route(c, rooms) for c in touching},
-                   _clashes(spec, ids), _layouts(spec), ids)
+                   _clashes(spec, ids), _layouts(spec), ids, _doors(spec, [c.id for c in touching]))
 
 
 #: A door slid along its wall: ((corridor id, "from"/"to"), how far, + is east or north).
@@ -203,16 +222,22 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
         if side in "EW":
             setattr(c, f"{end}_x", getattr(c, f"{end}_x") + (dw if side == "E" else -dw) + sx)
             setattr(c, f"{end}_y", getattr(c, f"{end}_y") + off)
-            cross, centre, half = getattr(c, f"{end}_y"), room.center_y, room.depth / 2
         else:
             setattr(c, f"{end}_y", getattr(c, f"{end}_y") + (dd if side == "N" else -dd) + sy)
             setattr(c, f"{end}_x", getattr(c, f"{end}_x") + off)
-            cross, centre, half = getattr(c, f"{end}_x"), room.center_x, room.width / 2
-        if abs(cross - centre) + c.width / 2 + _DOOR_MARGIN > half:
-            return spec, f"{cid}'s door would come off the wall"
         need = getattr(c, f"{end}_z") + c.height
         if room.floor_z + room.height < min(need, old_top) - 0.01:
             return spec, f"the room would be lower than {cid}"
+    # Each door as built (step 191), on its end leg's line: a straight route's one leg runs on
+    # its from end's line, so a to end slid within the route's slack leaves the door in place,
+    # and a from end slid moves the door on the far room too (judged only where it moved).
+    for (cid, end), (r, side, c0, c1) in _doors(spec, list(before.routes)).items():
+        if r != rid and before.doors.get((cid, end)) == (r, side, c0, c1):
+            continue
+        (x0, y0, _), (x1, y1, _) = rooms[r].bounds
+        lo, hi = (y0, y1) if side in "EW" else (x0, x1)
+        if c0 - _DOOR_MARGIN < lo or c1 + _DOOR_MARGIN > hi:
+            return spec, f"{cid}'s door would come off the wall"
     for cid, r0 in before.routes.items():
         c = by_id[cid]
         r1 = corridor_route(c, rooms)
@@ -246,12 +271,18 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
 
 def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: str,
             anchor: Optional[str]) -> List[Slide]:
-    """The slides to try when size ``s`` fails ``why`` (step 189): only where one of the room's
-    own halls would meet another hall, that hall's door on the room moved along its wall by whole
-    ``_SLIDE_STEP`` s, nearest first, as far as the wall at that size has room for the door."""
-    m = _OVERLAP.fullmatch(why)
+    """The slides to try when size ``s`` fails ``why``: where one of the room's own halls would
+    meet another hall (step 189), or its door would come off the shortened wall (step 191), that
+    hall's door on the room moved along its wall by whole ``_SLIDE_STEP`` s, nearest first, as
+    far as the wall at that size has room for the door (a door off the wall: only the places back
+    on it)."""
     ids = {c.id for c in spec.corridors}
-    if m is None or m[1] not in ids or m[2] not in ids:
+    m = _OVERLAP.fullmatch(why)
+    if m is not None and m[1] in ids and m[2] in ids:
+        halls = (m[1], m[2])
+    elif (m := _OFF_WALL.fullmatch(why)) is not None and m[1] in ids:
+        halls = (m[1],)
+    else:
         return []
     room = {r.id: r for r in spec.rooms}[rid]
     by_id = {c.id: c for c in spec.corridors}
@@ -261,7 +292,7 @@ def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: s
     sy = {"S": (d - room.depth) / 2, "N": -(d - room.depth) / 2}.get(anchor, 0.0) if plan else 0.0
     out = []
     for (cid, end), side in before.ends.items():
-        if cid not in (m[1], m[2]):
+        if cid not in halls:
             continue
         c = by_id[cid]
         if side in "EW":
@@ -323,7 +354,8 @@ def fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
     when nothing does. ``why`` is the check ``want`` failed. ``check`` (the scaled spec -> why it
     fails, "" when it passes) is one more, after the others: an outdoor dungeon's hill.
     ``anchor``: the wall a plan scale keeps in place (``_scaled``). A size whose moved hall
-    would meet another slides that hall's door along its wall (``_slides``, step 189)."""
+    would meet another, or whose door would come off the wall, slides that hall's door along its
+    wall (``_slides``, steps 189 and 191)."""
     return _fit(doc, rid, op, want, check, anchor)[:3]
 
 

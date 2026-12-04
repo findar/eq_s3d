@@ -26,7 +26,7 @@ from generators import geometry as geo
 from generators.builder import ZoneBuilder, assign_texel_densities
 from generators.decor.stock import eq_path_from_env
 from generators.edits import FULL, apply_edits
-from generators.resize import fit, redress, resize_room
+from generators.resize import _note, fit, redress, resize_room
 from generators.zone_spec import ZoneSpec
 
 #: Task 2's specs: label -> (ZonePlan fields, seed).
@@ -146,12 +146,12 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
 
 def test_a_resize_a_hair_under_the_ask_reads_as_full():
     # S-181: the bisection stopped just under 20%, and the note read "by 20% of the 20% asked;
-    # any more and corr_3's door would come off the wall" (step 175's sweep, 3 of 303 resizes).
-    spec = plan_to_spec(ZonePlan(name="od", zone_type="outdoor_dungeon", room_count=5).validate(),
-                        seed=2)
-    doc = {**spec.to_dict(), "decor_layers": []}
-    res = apply_edits(doc, [{"op": "narrow_room", "target": "room_4", "by": 0.2}], 7, 1)
-    assert res.how == FULL and res.notes == ["narrowed room_4 by 20%"]
+    # any more and corr_3's door would come off the wall" (step 175's sweep, 3 of 303 resizes:
+    # 5 rooms seed 2 room_4 narrowed by 20%, which since S-191 slides that door 1 u instead).
+    why = "corr_3's door would come off the wall"
+    assert _note("narrow_room", "room_4", 0.8, 0.80006, why) == "narrowed room_4 by 20%"
+    assert _note("narrow_room", "room_4", 0.8, 0.86, why) == \
+        f"narrowed room_4 by 14% of the 20% asked; any more and {why}"
 
 
 def test_a_narrow_slides_a_door_clear_of_another_hall():
@@ -170,6 +170,25 @@ def test_a_narrow_slides_a_door_clear_of_another_hall():
     assert new["corr_1"]["to_x"] == pytest.approx(old["corr_1"]["to_x"] - 5.0)
     assert new["corr_3"]["to_y"] == old["corr_3"]["to_y"]
     assert {k: new[k] for k in ("corr_0", "corr_2")} == {k: old[k] for k in ("corr_0", "corr_2")}
+
+
+def test_a_narrow_slides_a_door_back_onto_its_shortened_wall():
+    # S-191: corr_4's door on room_7's N wall came off the wall past a 3% narrow (step 175's
+    # sweep). It slides east along the wall instead, and the whole 20% applies. Every other hall
+    # stays put.
+    spec = plan_to_spec(ZonePlan(name="od", zone_type="outdoor_dungeon", room_count=8).validate(),
+                        seed=6)
+    doc = {**spec.to_dict(), "decor_layers": []}
+    res = apply_edits(doc, [{"op": "narrow_room", "target": "room_7", "by": 0.2}], 7, 1)
+    assert res.how == FULL and not res.rejected
+    assert res.notes == ["narrowed room_7 by 20%, corr_4's door slid 12 u east along the N wall"]
+    old = {c["id"]: c for c in doc["corridors"]}
+    new = {c["id"]: c for c in res.doc["corridors"]}
+    end = "from" if old["corr_4"]["from_room"] == "room_7" else "to"
+    assert new["corr_4"][f"{end}_x"] == pytest.approx(old["corr_4"][f"{end}_x"] + 12.0)
+    assert {k: v for k, v in new.items() if k != "corr_4" and "room_7" not in
+            (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_4"
+                                                and "room_7" not in (v["from_room"], v["to_room"])}
 
 
 def test_a_full_resize_scales_about_the_centre():
