@@ -17,6 +17,11 @@ A model goes into the door catalogue when it is one the export can hang as a swi
   of its height), is at most :data:`MAX_THICKNESS` of its width thick with the hinge inside
   that thickness, and is at least :data:`MIN_UPRIGHT` of its width tall (not a hatch).
 
+A model ``rules/doors/themes.toml`` lists under ``[wide]`` (step 173: a wide door for a giant's
+or dragon's doorway) skips the first test, opentype and name, and the floor rule: it must still
+import and be an upright slab hinged at its origin, but its foot may sit anywhere (the export
+hangs a door by its top, so a door that stock pivots at mid-height stands the same).
+
 Each entry keeps what the prop importer needs (``name``, ``source``, ``mesh_hash``,
 ``animation``), the measured canonical size (``width``, ``height``, ``thickness`` as the
 ``x`` interval after the turn, ``turn`` in EQ heading units of 512 a circle), its stock rows
@@ -120,9 +125,9 @@ def _turned(xs, ys, turn: int):
     return [-y for y in ys], [x for x in xs]      # 384: latch on -x -> -y
 
 
-def measure(ter) -> Optional[dict]:
+def measure(ter, standing: bool = True) -> Optional[dict]:
     """The canonical door frame of a model, or None when it is not an upright slab hinged
-    at its origin."""
+    at its origin (``standing``: its foot on z 0, within :data:`FLOOR_SLACK`)."""
     xs = [v.x for v in ter.vertices]
     ys = [v.y for v in ter.vertices]
     zs = [v.z for v in ter.vertices]
@@ -140,7 +145,7 @@ def measure(ter) -> Optional[dict]:
             continue
         if not (t0 - HINGE_SLACK * width <= 0.0 <= t1 + HINGE_SLACK * width):
             continue
-        if abs(z0) > FLOOR_SLACK * height or height < MIN_UPRIGHT * width:
+        if (standing and abs(z0) > FLOOR_SLACK * height) or height < MIN_UPRIGHT * width:
             continue
         return {"turn": turn, "width": round(width, 3), "height": round(z1, 3),
                 "thickness": [round(t0, 3), round(t1, 3)], "z0": round(z0, 3)}
@@ -152,8 +157,14 @@ def load_themes(path: Path = THEMES) -> Dict[str, List[str]]:
         return {k: [z.lower() for z in v["zones"]] for k, v in tomllib.load(f)["themes"].items()}
 
 
+def load_wide(path: Path = THEMES) -> List[str]:
+    """The ``[wide]`` models: wide doors the door test would miss (step 173)."""
+    with open(path, "rb") as f:
+        return list(tomllib.load(f).get("wide", {}).get("models", []))
+
+
 def survey(rows: Iterable[dict], eq_path: Path, props: Dict[str, dict],
-           themes: Dict[str, List[str]]) -> dict:
+           themes: Dict[str, List[str]], wide: Sequence[str] = ()) -> dict:
     by_name: Dict[str, List[str]] = collections.defaultdict(list)
     for key, e in props.items():
         by_name[e["name"].upper()].append(key)
@@ -179,9 +190,11 @@ def survey(rows: Iterable[dict], eq_path: Path, props: Dict[str, dict],
     for key in sorted(used):
         e = props[key]
         zones = used[key]
-        if not any(c[SWING] for c in zones.values()):
+        listed = key in wide
+        if not listed and not any(c[SWING] for c in zones.values()):
             continue
-        if not (_DOORISH.search(e["name"].upper()) or e.get("tags", {}).get("kind") == "door"):
+        if not listed and not (_DOORISH.search(e["name"].upper())
+                               or e.get("tags", {}).get("kind") == "door"):
             rejected["not_a_door"] += 1
             continue
         try:
@@ -189,7 +202,7 @@ def survey(rows: Iterable[dict], eq_path: Path, props: Dict[str, dict],
         except NotImportable:
             rejected["not_importable"] += 1
             continue
-        frame = measure(stock.ter)
+        frame = measure(stock.ter, standing=not listed)
         if frame is None:
             rejected["not_a_hinged_slab"] += 1
             continue
@@ -236,7 +249,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, default=OUT)
     a = ap.parse_args(argv)
     rows = file_rows(a.rows) if a.rows else db_rows()
-    cat = survey(rows, a.eq_path, load_catalogue(), load_themes())
+    cat = survey(rows, a.eq_path, load_catalogue(), load_themes(), load_wide())
     write(cat, a.out)
     print(json.dumps(cat["counts"]))
     by_theme = collections.Counter(t for m in cat["models"].values() for t in m["themes"])

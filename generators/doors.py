@@ -23,11 +23,13 @@ span it; its top meets the doorway's top and whatever is taller sinks below the 
 (placed, not cut), at most :data:`MAX_SINK` of the door's height. Of the zone's theme's models
 the one that fits with the least :func:`stretch` is picked (step 105: its scale away from 1
 either way plus its sunk share, so a giant's doorway takes the theme's widest door, not a
-10-wide one at ``size`` 660; then one leaf, then the one stock uses most); with none that fits, ``BBDOOR1`` (:data:`DOOR_KEY`, the fallback); with that not
-fitting either, the best of every theme. No door is scaled past :data:`MAX_SCALE` (step 171,
+10-wide one at ``size`` 660; then one leaf, then the one stock uses most); with none that
+fits, the best of the theme's ``kin`` (``rules/doors/themes.toml``, step 173: mine_delve,
+whose zones have no door wider than 14, takes cave's); then ``BBDOOR1`` (:data:`DOOR_KEY`,
+the fallback); with that not fitting either, the best of every theme. No door is scaled past :data:`MAX_SCALE` (step 171,
 S-171-Req-1): a model that would have to grow more than that to span its doorway doesn't fit,
-so a theme with no wide enough model (lava_forge, whose widest is 10) takes the nearest wide
-model of another theme, and a doorway no stock door fits within the cap is left open (no
+so a theme with no wide enough model of its own or its kin's takes the nearest wide model of
+another theme (since step 173's wide doors, no theme at the doorways the layout cuts), and a doorway no stock door fits within the cap is left open (no
 door, :func:`pick` returns ``None``).
 
 **No install** (``EQ_PATH`` unset or missing): the build skips the Door models with the
@@ -39,6 +41,7 @@ from __future__ import annotations
 
 import json
 import math
+import tomllib
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -49,6 +52,8 @@ from core.ter import TerFile
 ROOT = Path(__file__).resolve().parents[1]
 #: The stock door catalogue (step 55 task 1).
 CATALOGUE = ROOT / "rules" / "doors" / "catalogue.json"
+#: Which stock zones stand for each theme, and each theme's ``kin`` (step 173).
+THEMES = ROOT / "rules" / "doors" / "themes.toml"
 
 #: The fallback Door model's catalogue key (S-17 archive decision 8).
 DOOR_KEY = "BBDOOR1"
@@ -92,6 +97,18 @@ def _catalogue_file(path: str) -> Mapping[str, dict]:
 def load_catalogue(path: Path = CATALOGUE) -> Mapping[str, dict]:
     """The stock door catalogue's models, by key (read once)."""
     return _catalogue_file(str(path))
+
+
+@lru_cache(maxsize=None)
+def _kin_file(path: str) -> Mapping[str, Tuple[str, ...]]:
+    with open(path, "rb") as f:
+        themes = tomllib.load(f)["themes"]
+    return {k: tuple(v.get("kin", ())) for k, v in themes.items()}
+
+
+def kin(theme: str, path: Path = THEMES) -> Tuple[str, ...]:
+    """The themes whose doors suit ``theme`` next best (``rules/doors/themes.toml``)."""
+    return _kin_file(str(path)).get(theme, ())
 
 
 def model_file(key: str, catalogue: Optional[Mapping[str, dict]] = None) -> str:
@@ -174,12 +191,15 @@ def stretch(p: Pick) -> float:
 def pick(width: float, height: float, theme: str = "",
          catalogue: Optional[Mapping[str, dict]] = None) -> Optional[Pick]:
     """The door for a ``width`` x ``height`` doorway in a zone of dungeon theme ``theme``:
-    the theme's best fit, else ``BBDOOR1`` if it fits, else the best fit of any theme (the
-    nearest wide model, when the theme's are all too narrow to span it within
-    :data:`MAX_SCALE`), else ``None``: no stock door fits, and the doorway is left open."""
+    the theme's best fit, else its :func:`kin`'s best fit, else ``BBDOOR1`` if it fits, else
+    the best fit of any theme (the nearest wide model, when the theme's are all too narrow to
+    span it within :data:`MAX_SCALE`), else ``None``: no stock door fits, and the doorway is
+    left open."""
     cat = catalogue if catalogue is not None else load_catalogue()
     themed = sorted(k for k, m in cat.items() if theme and theme in m["themes"])
+    kindred = sorted(k for k, m in cat.items() if any(t in m["themes"] for t in kin(theme)))
     return (_best(themed, width, height, cat)
+            or _best(kindred, width, height, cat)
             or _best([DOOR_KEY], width, height, cat)
             or _best(sorted(cat), width, height, cat))
 

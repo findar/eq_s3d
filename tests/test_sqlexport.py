@@ -163,14 +163,14 @@ def test_apply_once_and_twice_without_spawn_cleanup(times):
 
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
     # Only ours, by tier: corr_0's 50 x 50 doorway (no theme; BBDOOR1 would be past
-    # doors.MAX_SCALE, step 171) takes one POMDOOR203 leaf, corr_1's 70 x 50 a door of two
-    # KATDOOR303A leaves.
-    assert len(doors) == 3
-    assert [d["doorid"] for d in doors] == [1, 2, 3]
-    assert [d["name"] for d in doors] == ["OBJ_POMDOOR203", "OBJ_KATDOOR303A", "OBJ_KATDOOR303A"]
-    assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE,
-                                             KEYITEM_PLACEHOLDER_BASE + 1,
-                                             KEYITEM_PLACEHOLDER_BASE + 1]
+    # doors.MAX_SCALE, step 171) takes two HPCDRIN400 leaves (step 173's wide doors; one
+    # POMDOOR203 leaf before), corr_1's 70 x 50 a door of two KATDOOR303A leaves.
+    assert len(doors) == 4
+    assert [d["doorid"] for d in doors] == [1, 2, 3, 4]
+    assert [d["name"] for d in doors] == ["OBJ_HPCDRIN400", "OBJ_HPCDRIN400",
+                                          "OBJ_KATDOOR303A", "OBJ_KATDOOR303A"]
+    assert [d["keyitem"] for d in doors] == ([KEYITEM_PLACEHOLDER_BASE] * 2
+                                             + [KEYITEM_PLACEHOLDER_BASE + 1] * 2)
     assert all(d["lockpick"] == LOCKPICK_UNPICKABLE for d in doors)
     # Each door's top meets its doorway's top (both floors 0, both doorways 50 tall).
     for d in doors:
@@ -200,7 +200,7 @@ def test_spawn_cleanup_empties_only_the_targets_spawns(times):
     assert _dump(con, "grid", "zoneid=77") == []
     assert _dump(con, "grid_entries", "zoneid=77") == []
     assert _others(con) == before_others
-    assert len(_dump(con, "doors", "zone=? AND version=0", (SHORT,))) == 3
+    assert len(_dump(con, "doors", "zone=? AND version=0", (SHORT,))) == 4
 
 
 def _slab(d, door_width=None):
@@ -309,17 +309,20 @@ def _fills(leaves, along_x, plane, c0, c1, floor, height):
 
 
 def test_picked_doors_fill_their_doorways():
-    """Step 55: corr_0's 50 x 50 doorway takes one POMDOOR203 leaf (step 171: BBDOOR1 would
-    be past ``doors.MAX_SCALE``); corr_1's 70 x 50 one, no
+    """Step 55: corr_0's 50 x 50 doorway takes two HPCDRIN400 leaves (step 171: BBDOOR1 would
+    be past ``doors.MAX_SCALE``; step 173 added the wide door); corr_1's 70 x 50 one, no
     theme, a door of two KATDOOR303A leaves meeting in the middle (step 105: the stock door
     least stretched from its own shape)."""
     con = _db()
     _apply(con, export_sql(_spec(), SHORT, bounds_min_z=MIN_Z))
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
-    assert [len(g) for g in (doors[:1], doors[1:])] == [1, 2]
-    assert _fills(doors[:1], True, 100, -25, 25, 0.0, 50.0) == ""
-    assert _fills(doors[1:], False, 100, 365, 435, 0.0, 50.0) == ""
-    assert [d["heading"] for d in doors] == [0.0, 128 + 0, (128 + 0 + 256) % 512]  # KATDOOR303A turn 0
+    assert [len(g) for g in (doors[:2], doors[2:])] == [2, 2]
+    assert _fills(doors[:2], True, 100, -25, 25, 0.0, 50.0) == ""
+    assert _fills(doors[2:], False, 100, 365, 435, 0.0, 50.0) == ""
+    # HPCDRIN400 (turn 128) on corr_0's wall, KATDOOR303A (turn 0) on corr_1's turned 128; the
+    # second leaf of each a half-turn more.
+    assert [d["heading"] for d in doors] == [0 + 128, (0 + 128 + 256) % 512,
+                                             128 + 0, (128 + 0 + 256) % 512]
 
 
 def test_a_doorway_no_stock_door_fits_is_left_open():
@@ -331,7 +334,7 @@ def test_a_doorway_no_stock_door_fits_is_left_open():
     sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
     _apply(con, sql)
     doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
-    assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE]
+    assert [d["keyitem"] for d in doors] == [KEYITEM_PLACEHOLDER_BASE] * 2
     assert "so they are left open: gate_1." in sql
 
 
@@ -513,6 +516,11 @@ def test_doors_fill_their_corridors_doorways_on_40_dungeons():
                                          if theme in v["themes"]),
                                   cor.width, cor.height, CATALOGUE)
             assert (theme in m["themes"]) == (own is not None), (seed, g.id, theme, m["name"])
+            if own is None and doors_mod.kin(theme):      # step 173: its kin's, if one fits
+                kin = doors_mod._best(sorted(k for k, v in CATALOGUE.items()
+                                             if set(doors_mod.kin(theme)) & set(v["themes"])),
+                                      cor.width, cor.height, CATALOGUE)
+                assert kin is None or kin.key == m["name"], (seed, g.id, theme, m["name"])
             themed += theme in m["themes"]
             placed += 1
         assert {d["name"] for d in doors} == {doors_mod.model_name(p.key)
@@ -523,4 +531,6 @@ def test_doors_fill_their_corridors_doorways_on_40_dungeons():
             assert (g.lock_x, g.lock_y) == ((cor.from_x + cor.to_x) / 2,
                                             (cor.from_y + cor.to_y) / 2)
     assert placed == 3 * len(SWEEP_SEEDS)
-    assert 0 < themed < placed      # giant doorways in the 10- and 14-wide themes go elsewhere
+    # Step 171: giant doorways in the 10- and 14-wide themes went to the temple's door; step
+    # 173 gave those themes wide doors of their own (mine_delve its kin cave's, not sampled).
+    assert themed == placed

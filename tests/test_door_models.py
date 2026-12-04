@@ -109,15 +109,43 @@ def test_no_door_is_scaled_far_past_its_own_width():
     66-wide doorway took the theme's 10-wide ``SOLDOOR1`` at ``size`` 660 (and tomb,
     corrupted_sanctum, mine_delve and sunken_ruin 14-wide doors at 471 to 549); the theme
     having no wide enough model, it now takes the nearest wide one of another theme, two
-    leaves of the 32-wide ``KATDOOR303A`` at 103."""
+    leaves of the 32-wide ``KATDOOR303A`` at 103 (step 173 gave those themes wide doors of
+    their own: ``test_a_giants_doorway_takes_its_themes_own_wide_door``)."""
     for theme in sorted(VALID_DUNGEON_THEMES):
         for w, h in DOORWAYS:
             p = doors.pick(w, h, theme)
             assert p is not None and p.size <= 100 * doors.MAX_SCALE, (theme, w, h, p)
-    p = doors.pick(66.0, 55.0, "lava_forge")
+    p = doors.pick(66.0, 55.0, "temple")
     assert (p.key, p.leaves, p.size) == ("KATDOOR303A", 2, 103)
-    assert "lava_forge" not in doors.load_catalogue()[p.key]["themes"]
-    assert doors.pick(18.0, 15.0, "lava_forge").key == "SOLDOOR1"      # its own where it fits
+    assert doors.pick(66.0, 55.0, "no_such_theme") == p          # the nearest wide model
+
+
+#: Step 173: the wide door each theme's giant and dragon doorways take, where step 171 gave
+#: them all the temple's ``KATDOOR303A``, and the stock zone it comes from.
+OWN_WIDE = {
+    "corrupted_sanctum": ("HPCDRIN400", 2),      # hateplaneb, the Plane of Hate's cathedral
+    "lava_forge": ("SOLTEMPDOOR101", 1),         # soltemple, the Temple of Solusek Ro
+    "sunken_ruin": ("DKTEMPLEDRB400", 1),        # dulak, Dulak's Harbor's temple
+    "tomb": ("DNDOOR202", 2),                    # necropolis, the Dragon Necropolis
+    "mine_delve": ("DOOR620X20", 1),             # its kin cave's (no mine door is wide)
+}
+
+
+@pytest.mark.parametrize("theme", sorted(OWN_WIDE))
+def test_a_giants_doorway_takes_its_themes_own_wide_door(theme):
+    """Step 173 (S-173-Req-1): a giant's 66 x 55 and a dragon's 63 x 52.5 doorway in
+    corrupted_sanctum, lava_forge, sunken_ruin and tomb take a wide stock door of the theme's
+    own (``rules/doors/themes.toml`` [wide]), and in mine_delve, whose zones have no door
+    wider than 14, its kin cave's; not the temple's ``KATDOOR303A`` all five took."""
+    cat = doors.load_catalogue()
+    key, leaves = OWN_WIDE[theme]
+    own = doors.kin(theme) or (theme,)
+    for race in ("giant", "dragon"):
+        w, h = semantics.corridor_size(race)
+        p = doors.pick(w, h, theme)
+        assert (p.key, p.leaves) == (key, leaves), (theme, race, p)
+        assert any(t in cat[p.key]["themes"] for t in own), (theme, race, p.key)
+        assert p.size <= 100 * doors.MAX_SCALE and p.fit <= 1 / (1 - doors.MAX_SINK)
 
 
 def test_a_doorway_no_stock_door_fits_is_left_open():

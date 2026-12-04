@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. A wide door per theme
+- [x] 1. A wide door per theme
   - Card: [cards/01-wide.md](cards/01-wide.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/doors.py (the door catalogue and choice only), rules data for doors if any, their tests
