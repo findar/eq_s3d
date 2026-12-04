@@ -1624,13 +1624,17 @@ class LayoutGenerator:
         for _ in range(BREACH_ROUNDS if breach else 0):
             self._shapes = {}
             keep, was = list(edges), self._pair_links(edges, part)
+            ways = dict(self._detours)
             if not self._add_breaches(rooms, edges, part, links, tried):
                 break
             self._resolve_crossings(rooms, edges)
             self._resolve_conflicts(rooms, edges)
             now = self._pair_links(edges, part)
             if not self._links_hold(was, now):
+                # A link the round moved to another wall (step 169) goes back with it.
                 edges[:] = keep
+                if self._detours != ways:
+                    self._detours, self._shapes = ways, {}
         if graph_changed and (elevation or themed):
             from collections import defaultdict
 
@@ -2736,8 +2740,10 @@ class LayoutGenerator:
             if top == min(2, links) and want > 0:
                 if not judged:
                     kept, judged = self._judged_links(rooms, edges, part), True
-                now = kept and self._add_detour(rooms, edges, part, cands, have, tried, deg,
-                                                cap, blocked, key, kept)
+                now = kept and (self._add_detour(rooms, edges, part, cands, have, tried, deg,
+                                                 cap, blocked, key, kept)
+                                or self._last_breach(rooms, edges, part, cands, have, tried,
+                                                     deg, cap, blocked, key, kept))
                 if now:
                     kept = now
                     h, t = edges[-1]
@@ -2817,6 +2823,172 @@ class LayoutGenerator:
                 del self._detours[(a.id, b.id)]
                 self._shapes.pop((h, t), None)
                 self._shapes.pop((t, h), None)
+        return None
+
+    def _room_for_breach(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], assign,
+                         q: int, deg: List[int], cap: float, blocked
+                         ) -> List[Tuple[Tuple[int, int], Optional[Tuple[int, int]]]]:
+        """How room *q*, at the degree cap, could free a door for a breach (step 169), as
+        ``(edge it gives up, edge in its place or None)``: first a loop inside its own
+        District it doesn't need (its two rooms stay joined without it; a breach is itself
+        a loop, so the zone keeps its loops), the longest first; then a hall inside its
+        District hung from another room instead (``_resolve_conflicts``' stand-in, kept
+        inside the District): the nearest edge that rejoins the two halves, from a room
+        under the cap other than *q*, no longer than the District's longest hall, within
+        grade and with no room in its way. A throat stays."""
+        n = len(rooms)
+        loops, hangs = [], []
+        d = assign[q]
+        longest = max((self._link_span(rooms[i], rooms[j]) for i, j in edges
+                       if assign[i] == assign[j] == d), default=0.0)
+        have = {frozenset(e) for e in edges}
+        for i, j in edges:
+            if q not in (i, j) or assign[i] != assign[j]:
+                continue
+            if self._throats and frozenset((rooms[i].id, rooms[j].id)) in self._throats:
+                continue
+            rest = [e for e in edges if e != (i, j)]
+            roots = self._components(n, rest)
+            if roots[i] == roots[j]:
+                loops.append((i, j))
+                continue
+            near = roots[q]
+            sub = []
+            for u in range(n):
+                if assign[u] != d or roots[u] == near:
+                    continue
+                for v in range(n):
+                    if (assign[v] != d or roots[v] != near or v == q
+                            or frozenset((u, v)) in have
+                            or max(deg[u] - (u in (i, j)), deg[v]) + 1 > cap):
+                        continue
+                    span = self._link_span(rooms[u], rooms[v])
+                    hall_cap = self._hall_cap(rooms[u], rooms[v])
+                    if span > longest or (hall_cap is not None and span > hall_cap):
+                        continue
+                    sub.append((span, u, v))
+            for span, u, v in sorted(sub):
+                if (abs(rooms[u].floor_z - rooms[v].floor_z)
+                        <= self._edge_cap(rooms, u, v) + 1e-6 and not blocked(u, v)):
+                    hangs.append(((i, j), (u, v)))
+                    break
+        loops.sort(key=lambda e: -self._link_span(rooms[e[0]], rooms[e[1]]))
+        return [(e, None) for e in loops] + hangs
+
+    @staticmethod
+    def _swapped(edges: List[Tuple[int, int]], deg: List[int], swaps
+                 ) -> Tuple[List[Tuple[int, int]], List[int]]:
+        """*edges* and the rooms' degrees with each ``(old, new)`` of *swaps* made: *old*
+        given up, *new* (or nothing) in its place."""
+        es, dg = list(edges), list(deg)
+        for old, new in swaps:
+            k = es.index(old)
+            dg[old[0]] -= 1
+            dg[old[1]] -= 1
+            if new is None:
+                del es[k]
+            else:
+                es[k] = new
+                dg[new[0]] += 1
+                dg[new[1]] += 1
+        return es, dg
+
+    def _last_breach(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
+                     cands, have: set, tried: set, deg: List[int], cap, blocked,
+                     key: frozenset, kept: Dict[frozenset, int]
+                     ) -> Optional[Dict[frozenset, int]]:
+        """A first breach for the pair *key* where neither its tiers nor a detour
+        (:meth:`_add_detour`) found one, as a builder would make room for it (step 169):
+        a room at the degree cap gives up a loop it doesn't need inside its District
+        (:meth:`_spare_loops`) for the breach, laid straight or on a detour; or one of the
+        pair's own links (most often its Threshold, on the room the two share) moves its
+        door to another wall (:meth:`_detour_ways`) so a straight breach clears it. Each is
+        judged as any breach (:meth:`_judged_links`): it gains its pair a link and every
+        pair keeps its own. The breach is appended to *edges* last, a loop it took the
+        place of dropped, and the pairs' links as judged returned; None when none is."""
+        assign = part.assign
+        bound = self._breach_bound(rooms, edges, assign, set(key))
+        own = [e for e in edges if frozenset((assign[e[0]], assign[e[1]])) == key]
+
+        def holds(now) -> bool:
+            return (bool(now) and now[key] > kept[key]
+                    and self._links_hold(kept, now))
+
+        def forget(i: int, j: int) -> None:
+            self._shapes.pop((i, j), None)
+            self._shapes.pop((j, i), None)
+
+        for _span, h, t in cands:
+            e = frozenset((h, t))
+            if e in have or e in tried:
+                continue
+            a, b = rooms[h], rooms[t]
+            straight = (abs(a.floor_z - b.floor_z) <= self._edge_cap(rooms, h, t) + 1e-6
+                        and not blocked(h, t))
+            over = [q for q in (h, t) if cap is not None and deg[q] + 1 > cap]
+            if over:
+                # One loop off each room at the cap, the two rooms' together.
+                if any(deg[q] > cap for q in over):
+                    continue
+                # Each room at the cap frees a door (the two rooms' choices together).
+                plans: List[list] = [[]]
+                for q in over:
+                    nxt = []
+                    for d in plans:
+                        es, dg = self._swapped(edges, deg, d)
+                        nxt += [d + [x] for x in self._room_for_breach(rooms, es, assign, q,
+                                                                       dg, cap, blocked)]
+                    plans = nxt
+                for d in plans:
+                    rest, dd = self._swapped(edges, deg, d)
+                    now = straight and self._judged_links(rooms, rest + [(h, t)], part)
+                    if not holds(now):
+                        # (Laid on a detour, the detour is kept: _add_detour's.)
+                        now = self._add_detour(rooms, rest, part, [(_span, h, t)], set(have),
+                                               set(tried), dd, cap, blocked, key, kept)
+                        if not now:
+                            continue
+                    for old, new in d:
+                        have.discard(frozenset(old))
+                        if new is not None:
+                            have.add(frozenset(new))
+                    edges[:], deg[:] = self._swapped(edges, deg, d)
+                    edges.append((h, t))
+                    have.add(e)
+                    tried.add(e)
+                    return now
+                continue
+            if not straight:
+                continue
+            # The pair's own link moved off the breach's way: a detour of its own.
+            for u, v in own:
+                ids = (rooms[u].id, rooms[v].id)
+                if ids in self._detours or ids[::-1] in self._detours:
+                    continue
+                limit = bound
+                hall_cap = self._hall_cap(rooms[u], rooms[v])
+                if hall_cap is not None:
+                    limit = min(limit, hall_cap)
+                for way in self._detour_ways(rooms, u, v):
+                    self._detours[ids] = way
+                    forget(u, v)
+                    cor = self._detour_cor(rooms[u], rooms[v])
+                    ok = cor is not None
+                    if ok:
+                        line = self._flat_route(rooms[u], rooms[v], cor.width / 2).waypoints
+                        ok = (sum(math.dist(p, q) for p, q in zip(line, line[1:])) <= limit
+                              and abs(rooms[u].floor_z - rooms[v].floor_z)
+                              <= self._edge_cap(rooms, u, v) + 1e-6
+                              and not blocked(u, v))
+                    if ok:
+                        now = self._judged_links(rooms, edges + [(h, t)], part)
+                        if holds(now):
+                            edges.append((h, t))
+                            have.add(e)
+                            tried.add(e)
+                            return now
+                    del self._detours[ids]
+                    forget(u, v)
         return None
 
     def _judged_links(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],

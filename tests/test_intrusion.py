@@ -279,6 +279,43 @@ def test_a_breach_takes_another_wall():
             assert c.side in by[rid].open_walls
 
 
+@pytest.mark.parametrize("seed,how", [(2037, "rehang"), (2005, "door")])
+def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, how):
+    """Step 169 (P-7-80): raced graph moderate 16. Seed 2037's fortress hub (room_2) sat at
+    the degree cap on four tree halls, so its only breach in reach was refused; it now hangs
+    one hall of its District from another room and takes the breach. Seed 2005's every
+    candidate met its own pair's link; that link's door now moves to another wall. Each pair
+    has its breach, and the build keeps to the degree cap."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    last, used = LayoutGenerator._last_breach, []
+
+    def spy(self, rooms, edges, part, *a):
+        before = {frozenset(e) for e in edges}
+        ways = dict(self._detours)
+        out = last(self, rooms, edges, part, *a)
+        if out:
+            lost = before - {frozenset(e) for e in edges}
+            used.append("rehang" if lost else "door" if self._detours != ways else "?")
+        return out
+
+    monkeypatch.setattr(LayoutGenerator, "_last_breach", spy)
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16,
+                                   "verticality": "moderate", "layout": "graph",
+                                   "districts": True, "district_relationship": "intrusion",
+                                   "district_plan": PLAN}, [])
+    spec = plan_to_spec(plan, seed=seed, warnings=[])
+    assert how in used, used
+    by = {r.id: r for r in spec.rooms}
+    links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
+                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+    assert len(links) == 2 and min(links.values()) >= 2, links
+    cap = LayoutGenerator("dungeon", seed=seed, engine="graph")._breach_degree_cap(
+        len(spec.rooms), len(spec.districts))
+    deg = Counter(r for c in spec.corridors for r in (c.from_room, c.to_room))
+    assert max(deg.values()) <= cap, deg
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
