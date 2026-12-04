@@ -1060,7 +1060,12 @@ def _sorted_unique(a: np.ndarray) -> np.ndarray:
     """``np.unique(a)`` for a 1-D int array, by a sort (numpy 2's hashed unique was the
     slower one here)."""
     s = np.sort(a)
-    return s[np.r_[True, s[1:] != s[:-1]]] if len(s) else s
+    if len(s) < 2:
+        return s
+    keep = np.empty(len(s), bool)
+    keep[0] = True
+    np.not_equal(s[1:], s[:-1], out=keep[1:])
+    return s[keep]
 
 
 def _min3(a: np.ndarray) -> np.ndarray:
@@ -2579,29 +2584,44 @@ def _seam_edges(keys: np.ndarray) -> np.ndarray:
     n = len(keys)
     pts = np.concatenate([keys[:, i] for i in range(3)])         # corner i of face f at i * n + f
     q = np.rint(pts * 100.0)        # the rounding's own integers: k / 100 * 100 rounds to k
-    packs = len(q) > 0 and bool(np.isfinite(q).all())
+    packs = len(q) > 0
     if packs:
-        lo = q.min(axis=0)
-        span = q.max(axis=0) - lo + 1.0
-        packs = float(span[0]) * float(span[1]) * float(span[2]) < 2.0 ** 62
+        # Every point finite iff each axis' least and greatest are (a NaN carries through both).
+        lo, top = q.min(axis=0), q.max(axis=0)
+        span = top - lo + 1.0
+        packs = (bool(np.isfinite(lo).all() and np.isfinite(top).all())
+                 and float(span[0]) * float(span[1]) * float(span[2]) < 2.0 ** 62)
     if packs:
         c = (q - lo).astype(np.int64)
         code = (c[:, 0] * np.int64(span[1]) + c[:, 1]) * np.int64(span[2]) + c[:, 2]
-        _u, rank = np.unique(code, return_inverse=True)
+        # Ranked by one sort (step 204: ``np.unique``'s inverse, without its set-up).
+        order = np.argsort(code)
+        sc = code[order]
+        new = np.empty(len(sc), bool)
+        new[0] = True
+        np.not_equal(sc[1:], sc[:-1], out=new[1:])
+        rank = np.empty(len(sc), np.int64)
+        rank[order] = np.cumsum(new) - 1
     else:
         order = np.lexsort((pts[:, 2], pts[:, 1], pts[:, 0]))
         sp = pts[order]
         new = np.r_[True, (sp[1:] != sp[:-1]).any(axis=1)] if len(sp) else np.zeros(0, bool)
         rank = np.empty(len(pts), np.int64)
         rank[order] = np.cumsum(new) - 1
-    rank = rank.astype(np.int64).ravel()
+    rank = rank.astype(np.int64, copy=False).ravel()
     ra, rb = rank, np.concatenate([rank[n:], rank[:n]])
     key = np.minimum(ra, rb) * np.int64(max(len(rank), 1)) + np.maximum(ra, rb)
-    order = np.argsort(key, kind="stable")
+    # A key one edge has keeps its place whatever the sort (step 204: not a stable one).
+    order = np.argsort(key)
     sk = key[order]
-    starts = np.flatnonzero(np.r_[True, sk[1:] != sk[:-1]])
-    count = np.diff(np.r_[starts, len(sk)])
-    return order[starts[count == 1]]
+    if len(sk) < 2:
+        return order
+    # A key alone: unlike the key before it and the key after it.
+    differ = sk[1:] != sk[:-1]
+    alone = np.ones(len(sk), bool)
+    alone[1:] &= differ
+    alone[:-1] &= differ
+    return order[alone]
 
 
 def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slots):
@@ -2615,13 +2635,12 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
     # Each edge keyed by its two ends rounded to 0.01 u (+0.0 folds -0.0 into 0.0, as
     # a tuple key did), the lesser end first; an edge one face uses is a seam, and
     # the seams are judged in key order.
-    a_raw = np.concatenate([tri[:, i] for i in range(3)])
-    b_raw = np.concatenate([tri[:, (i + 1) % 3] for i in range(3)])
     # Step 186: each corner's rounded point gets its rank among the distinct points in
     # (x, y, z) order, so an edge's key is one integer, (lesser rank, greater rank): the
     # same order as the six rounded coordinates, and a seam is a key one edge has.
     e = _seam_edges(np.round(tri, 2) + 0.0)
-    a, b = a_raw[e], b_raw[e]
+    f, i = e % len(tri), e // len(tri)          # edge i * n + f: face f's corner i to i + 1
+    a, b = tri[f, i], tri[f, (i + 1) % 3]
     # ``allowed`` for every seam at once (step 163): the first seam no door or slot
     # holds, with the one-seam test's comparisons.
     held = np.zeros(len(e), bool)
@@ -3339,10 +3358,9 @@ def _seam_pairs(surf: WalkSurface, agent: AgentModel, ids: np.ndarray, tris: np.
     the candidates; the exact box test then keeps the same pairs the all-pairs scan kept."""
     eps = agent.adjacency_eps
     step = agent.max_step_up
-    lo = tris[:, :, :2].min(axis=1)
-    hi = tris[:, :, :2].max(axis=1)
-    zlo = tris[:, :, 2].min(axis=1)
-    zhi = tris[:, :, 2].max(axis=1)
+    lo3, hi3 = _min3(tris), _max3(tris)       # step 204: the corners met pairwise, the same values
+    lo, hi = lo3[:, :2], hi3[:, :2]
+    zlo, zhi = lo3[:, 2], hi3[:, 2]
     # Most candidates share a weld component: dropped first (step 153), then the box test.
     ci, cj = _grid_pairs(lo - eps, hi + eps, max(eps * 4.0, 16.0), comp)
     keep = ((lo[cj, 0] - eps <= hi[ci, 0]) & (hi[cj, 0] + eps >= lo[ci, 0])
@@ -3376,8 +3394,10 @@ def _components(n: int, a: np.ndarray, b: np.ndarray) -> np.ndarray:
             if (up == lab).all():
                 break
             lab = up
-    # Every root is its component's least node; number them in that order.
-    return np.unique(lab, return_inverse=True)[1].astype(np.int64).ravel()
+    # Every root is its component's least node (the one node its own root); number them
+    # in that order, as a sort of the labels would (step 204: counted, not sorted).
+    root = lab == np.arange(n)
+    return (np.cumsum(root) - 1)[lab]
 
 
 def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
@@ -3392,15 +3412,18 @@ def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
     ids = np.asarray(face_subset, dtype=np.int64).ravel()
     if not len(ids):
         return set()
-    ids, first = np.unique(ids, return_index=True)
-    ids = ids[np.argsort(first)]
+    if not (ids[1:] > ids[:-1]).all():      # a room's floor comes sorted and once each
+        ids, first = np.unique(ids, return_index=True)
+        ids = ids[np.argsort(first)]
     n = len(ids)
     tri_v = surf.faces[ids]
     ent_v = tri_v.ravel()
     ent_p = np.repeat(np.arange(n), 3)
     order = np.argsort(ent_v, kind="stable")
     ent_v, ent_p = ent_v[order], ent_p[order]
-    run = np.r_[True, ent_v[1:] != ent_v[:-1]]
+    run = np.empty(len(ent_v), bool)
+    run[0] = True
+    np.not_equal(ent_v[1:], ent_v[:-1], out=run[1:])
     head = ent_p[np.nonzero(run)[0][np.cumsum(run) - 1]]
     weld = ~run
     comp = _components(n, head[weld], ent_p[weld])
@@ -3414,7 +3437,9 @@ def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
     st = st[st >= 0]
     if not len(st):
         return set()
-    return set(ids[np.isin(comp, comp[st])].tolist())
+    hit = np.zeros(int(comp.max()) + 1, bool)
+    hit[comp[st]] = True
+    return set(ids[hit[comp]].tolist())
 
 
 def _known_seam_joins(surf: WalkSurface, fi: np.ndarray, fj: np.ndarray,
@@ -3467,19 +3492,30 @@ def _grid_pairs(lo: np.ndarray, hi: np.ndarray, cell: float,
     # many times as the fullest cell holds boxes). Each box pairs with the boxes after it
     # in its cell; with ``comp``, the run is sorted by label too and a box pairs only with
     # the boxes after its label's run (step 153), so no same-label pair is drawn.
-    lab = np.zeros(len(box), np.int64) if comp is None else np.asarray(comp)[box]
-    order = np.lexsort((box, lab, key))
-    key, box, lab = key[order], box[order], lab[order]
-    cell_new = np.r_[True, key[1:] != key[:-1]]
-    starts = np.nonzero(cell_new)[0]
-    size = np.diff(np.r_[starts, len(key)])
-    cell_end = np.repeat(starts + size, size)
-    if comp is None:
-        after = np.arange(1, len(key) + 1)
+    lab = np.zeros(len(box), np.int64) if comp is None else np.asarray(comp, np.int64)[box]
+    # Sorted by cell, then label, then box: one packed key when it fits (step 204), each
+    # (cell, label, box) once, so any sort gives lexsort's order.
+    nl = int(lab.max()) + 1 if len(lab) else 1
+    if (float(key.max()) + 1.0) * nl * n < 2.0 ** 62:
+        order = np.argsort((key * nl + lab) * n + box)
     else:
-        sub = np.nonzero(cell_new | np.r_[True, lab[1:] != lab[:-1]])[0]
-        sub_size = np.diff(np.r_[sub, len(key)])
-        after = np.repeat(sub + sub_size, sub_size)
+        order = np.lexsort((box, lab, key))
+    key, box, lab = key[order], box[order], lab[order]
+    m = len(key)
+    cell_new = np.empty(m, bool)
+    cell_new[0] = True
+    np.not_equal(key[1:], key[:-1], out=cell_new[1:])
+    starts = np.flatnonzero(cell_new)
+    ends = np.append(starts[1:], m)              # each run's end
+    cell_end = np.repeat(ends, ends - starts)
+    if comp is None:
+        after = np.arange(1, m + 1)
+    else:
+        sub_new = cell_new.copy()
+        sub_new[1:] |= lab[1:] != lab[:-1]
+        sub = np.flatnonzero(sub_new)
+        sub_end = np.append(sub[1:], m)
+        after = np.repeat(sub_end, sub_end - sub)
     later = cell_end - after
     if not later.sum():
         return np.zeros(0, np.int64), np.zeros(0, np.int64)

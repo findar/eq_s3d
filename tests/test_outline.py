@@ -18,7 +18,7 @@ from tests.pbt_helpers import scaled
 from analyzer.traverse import AgentModel, build_walk_surface, check_outline
 from generators.geometry import _ensure_materials, build_mesh, room_doors
 from generators.outline import (COMPLEXES, EDGE_MAX, SHAPES, _blunt_spikes, _drop_final_fingers,
-                                _fans_sound, _shave_fingers, draw_outline)
+                                _fans_sound, _in_fan, _shave_fingers, draw_outline)
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -399,3 +399,25 @@ def test_no_zero_area_cell_adds_a_depth_band(n, verticality, seed):
     spec = _plan_spec("dungeon", n, verticality, seed)
     bands = _bands(spec)
     assert _bands_ok(spec, bands), f"{len(bands)} depth bands, {_level_count(spec)} Levels"
+
+
+@pytest.mark.parametrize("complex", COMPLEXES)
+@pytest.mark.parametrize("npts", [40, 900, 6000])
+def test_contains_is_each_cells_fan(complex, npts):
+    """Step 204: ``Outline.contains`` (Cells in a corner cycle, pairs by box columns, small
+    and big runs tested two ways) is each Cell's own ``_in_fan`` over the point, any of them,
+    for points on and a hair off the corners and a NaN point (on no floor)."""
+    rng = np.random.default_rng(204 + npts)
+    o = draw_outline((-80.0, -60.0, 80.0, 60.0), [("N", -9.0, 9.0)], [], complex=complex,
+                     cell_size=CELL[complex], fill=0.8, shape="blob", rng=random.Random(npts),
+                     wobble=WOBBLE[complex])
+    v = np.asarray(o.verts)
+    pts = rng.uniform((-84.0, -64.0), (84.0, 64.0), (npts, 2))
+    k = npts // 4
+    pts[:k] = v[rng.integers(0, len(v), k)] + rng.choice([0.0, 1e-7, -1e-7, 2e-6], (k, 2))
+    pts[k] = np.nan
+    want = np.zeros(npts, bool)
+    for cell in o.cells:
+        want |= _in_fan(v[cell], pts)
+    want[k] = False
+    assert np.array_equal(o.contains(pts), want)
