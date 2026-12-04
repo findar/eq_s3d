@@ -19,8 +19,12 @@ An ``EQTZ`` zone's terrain is open sky and its trees read as ceiling (elddar
 floor underground), so no zone-wide share judges it: every ``EQTZ`` zone is
 surveyed and each stair is kept only under a solid roof (step 194): at least
 ``ROOFED`` of its tread area under a face, not passable, not upright and not a
-tread of its own, ``ROOF_CLEAR`` u or more over it (``roof_share``). The zone
-counts as a dungeon when at least one of its stairs, of any shape, is roofed.
+tread of its own, ``ROOF_CLEAR`` u or more over it (``roof_share``), and only
+where a player reaches it (step 201, ``Reach``): its walk, floor to floor within
+the step-up, joins a floor under open sky (the terrain outside, a hole in it).
+Valdeholm's stone slabs buried under unbroken terrain are roofed but reached by
+nothing. The zone counts as a dungeon when at least one of its stairs, of any
+shape, is roofed and reached.
 
 **Stairs.** ``stair_survey``'s treads, steps and stairs; the ``switchback`` and
 ``spiral`` ones are kept (their lanes or turns pass each other across a well)
@@ -50,7 +54,11 @@ takes.
 
 What it misses: a placed model another archive holds; a stair
 ``stair_survey`` can't see (its own notes); a barrier of separate posts
-narrower than ``PROBE_DZ`` reads by where the probe lands.
+narrower than ``PROBE_DZ`` reads by where the probe lands. The reach walks
+through walls and ignores headroom (it can only keep too much), but takes no
+drop and no slope over 40 deg (a stair reached only by falling to it is out),
+reads the sky at each floor face's middle only, and doesn't use the zone's safe
+point (the server's, not the archive's).
 
 Usage::
 
@@ -74,6 +82,8 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+from scipy.sparse import coo_matrix
+from scipy.sparse.csgraph import connected_components
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -110,6 +120,10 @@ ROOF_NZ = 0.17        # a roof face is more than 80 deg off upright (a wall is n
 ROOFED = 0.9          # an EQTZ stair is indoor with this share of its treads roofed
 ROOF_PTS = 400        # tread faces sampled per stair, at most
 ROOF_CHUNK = 20000    # candidate roof faces per pass
+CELL = 8.0            # the reach's plan buckets (u)
+PUSH = 0.5            # a floor's free edge looks this far out for the next floor (u)
+REACH_CHUNK = 200000  # free-edge samples per pass
+SKY_CHUNK = 4096      # floor faces tested for open sky per pass
 
 
 # ---------------------------------------------------------------------------
@@ -275,6 +289,140 @@ def roof_share(z, tr: list, chain: list) -> float:
         zf = a[:, 2] - (nn[:, 0] * (pts[p, 0] - a[:, 0]) + nn[:, 1] * (pts[p, 1] - a[:, 1])) / nn[:, 2]
         roofed[p[zf >= pts[p, 2] + ROOF_CLEAR]] = True
     return float(w[roofed].sum() / max(w.sum(), 1e-12))
+
+
+# ---------------------------------------------------------------------------
+# The reach
+# ---------------------------------------------------------------------------
+
+def _cell_keys(cx: np.ndarray, cy: np.ndarray) -> np.ndarray:
+    return (cx.astype(np.int64) + (1 << 30)) * (1 << 31) + (cy.astype(np.int64) + (1 << 30))
+
+
+class _Grid:
+    """Faces bucketed by the ``CELL`` u plan cells their bounding boxes cover."""
+
+    def __init__(self, T: np.ndarray, ids: np.ndarray):
+        lo = np.floor(T[ids, :, :2].min(1) / CELL).astype(np.int64)
+        hi = np.floor(T[ids, :, :2].max(1) / CELL).astype(np.int64)
+        nx, ny = hi[:, 0] - lo[:, 0] + 1, hi[:, 1] - lo[:, 1] + 1
+        cnt = nx * ny
+        rep = np.repeat(np.arange(len(ids)), cnt)
+        k = np.arange(int(cnt.sum())) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        key = _cell_keys(lo[rep, 0] + k % nx[rep], lo[rep, 1] + k // nx[rep])
+        o = np.argsort(key, kind="stable")
+        self.key, self.face = key[o], ids[rep[o]]
+
+    def pairs(self, p: np.ndarray):
+        """Every (point, face) whose cell the point lies in: two index arrays."""
+        c = np.floor(p[:, :2] / CELL).astype(np.int64)
+        key = _cell_keys(c[:, 0], c[:, 1])
+        lo = np.searchsorted(self.key, key, "left")
+        n = np.searchsorted(self.key, key, "right") - lo
+        pi = np.repeat(np.arange(len(p)), n)
+        off = np.arange(int(n.sum())) - np.repeat(np.cumsum(n) - n, n)
+        return pi, self.face[np.repeat(lo, n) + off]
+
+
+def _over(T: np.ndarray, p: np.ndarray, pi: np.ndarray, fi: np.ndarray):
+    """Per pair: is point ``p[pi]`` inside face ``fi`` in plan (edges included), and
+    the face's plane height there."""
+    a, b, c = T[fi, 0], T[fi, 1], T[fi, 2]
+    q = p[pi]
+
+    def side(u, v):
+        return (v[:, 0] - u[:, 0]) * (q[:, 1] - u[:, 1]) - (v[:, 1] - u[:, 1]) * (q[:, 0] - u[:, 0])
+    s1, s2, s3 = side(a, b), side(b, c), side(c, a)
+    eps = 1e-9
+    ins = ~(((s1 < -eps) | (s2 < -eps) | (s3 < -eps)) & ((s1 > eps) | (s2 > eps) | (s3 > eps)))
+    nn = np.cross(b - a, c - a)
+    nz = np.where(np.abs(nn[:, 2]) < 1e-12, 1e-12, nn[:, 2])
+    zf = a[:, 2] - (nn[:, 0] * (q[:, 0] - a[:, 0]) + nn[:, 1] * (q[:, 1] - a[:, 1])) / nz
+    return ins, zf
+
+
+class Reach:
+    """Can a player reach a stair: its walk joins a floor under open sky.
+
+    The walk is the zone's floor faces (``stair_survey.floor_info``: within 40 deg
+    of level, not passable), joined where they share an edge, and where a floor's
+    free edge, looked ``PUSH`` u out, lies over or under another floor within the
+    walker's step-up (``STEP_UP``): a house's floor on the terrain, a stair's
+    slabs on each other. A floor is under open sky when no solid roof
+    (:func:`roof_share`'s faces) stands ``ROOF_CLEAR`` u or more over its middle:
+    the terrain outside, a terrain hole over a crypt, a courtyard. A stair is
+    reached when one of its treads' walks holds such a floor; a slab buried under
+    unbroken terrain, joined to nothing, is not."""
+
+    def __init__(self, z, floor: np.ndarray):
+        self.T = T = z.verts[z.faces]
+        n = ss._normals(z.verts, z.faces)
+        flat = np.abs(n[:, 2]) > ROOF_NZ * np.maximum(np.linalg.norm(n, axis=1), 1e-12)
+        self.roofs = _Grid(T, np.nonzero(flat & ~z.passable)[0])
+        self.walkable = floor
+        w = np.nonzero(floor)[0]
+        F = z.faces[w]
+        e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
+        own = np.tile(w, 3)
+        key = np.sort(e, 1)
+        _u, inv, cnt = np.unique(key, axis=0, return_inverse=True, return_counts=True)
+        inv = inv.reshape(-1)
+        o = np.argsort(inv, kind="stable")
+        same = inv[o][1:] == inv[o][:-1]                  # edge-sharing floor faces
+        ai, bi = [own[o][:-1][same]], [own[o][1:][same]]
+        free = cnt[inv] == 1                              # the walk's free edges
+        e, own = e[free], own[free]
+        p0, p1 = z.verts[e[:, 0]], z.verts[e[:, 1]]
+        d = p1[:, :2] - p0[:, :2]
+        ln = np.linalg.norm(d, axis=1)
+        ok = ln > 1e-6
+        p0, p1, d, ln, own = p0[ok], p1[ok], d[ok], ln[ok], own[ok]
+        nrm = np.stack([d[:, 1], -d[:, 0]], 1) / ln[:, None]
+        cen = T[own].mean(1)[:, :2]
+        nrm[((cen - p0[:, :2]) * nrm).sum(1) > 0] *= -1   # away from the face
+        k = np.maximum(1, np.round(ln / EDGE_STEP).astype(np.int64))
+        rep = np.repeat(np.arange(len(p0)), k)
+        t = np.concatenate([(np.arange(m) + 0.5) / m for m in k]) if len(k) else np.zeros(0)
+        pts = p0[rep] + (p1[rep] - p0[rep]) * t[:, None]
+        pts[:, :2] += nrm[rep] * PUSH
+        src = own[rep]
+        walk = _Grid(T, w)
+        for s in range(0, len(pts), REACH_CHUNK):
+            p = pts[s:s + REACH_CHUNK]
+            pi, fi = walk.pairs(p)
+            ins, zf = _over(T, p, pi, fi)
+            hit = ins & (fi != src[s + pi]) & (np.abs(zf - p[pi, 2]) <= STEP_UP)
+            ai.append(src[s + pi[hit]])
+            bi.append(fi[hit])
+        a, b = np.concatenate(ai), np.concatenate(bi)
+        g = coo_matrix((np.ones(len(a)), (a, b)), shape=(len(z.faces),) * 2)
+        _nc, self.comp = connected_components(g, directed=False)
+        self._sky = {}
+
+    def open_sky(self, faces: np.ndarray) -> np.ndarray:
+        """Per face: no solid roof ``ROOF_CLEAR`` u or more over its middle."""
+        p = self.T[faces].mean(1)
+        pi, fi = self.roofs.pairs(p)
+        keep = fi != faces[pi]
+        pi, fi = pi[keep], fi[keep]
+        ins, zf = _over(self.T, p, pi, fi)
+        roofed = np.zeros(len(p), bool)
+        roofed[pi[ins & (zf >= p[pi, 2] + ROOF_CLEAR)]] = True
+        return ~roofed
+
+    def _comp_sky(self, c: int) -> bool:
+        if c not in self._sky:
+            faces = np.nonzero((self.comp == c) & self.walkable)[0]
+            # An even spread first: a big walk (the terrain) shows the sky at once.
+            order = np.argsort(np.arange(len(faces)) * 0.6180339887 % 1.0)
+            self._sky[c] = any(self.open_sky(faces[order[s:s + SKY_CHUNK]]).any()
+                               for s in range(0, len(faces), SKY_CHUNK))
+        return self._sky[c]
+
+    def reached(self, tr: list, chain: list) -> bool:
+        """Does the stair's walk (any tread of ``chain``) hold a floor under open sky."""
+        comps = np.unique(self.comp[np.concatenate([tr[t].faces for t in chain])])
+        return any(self._comp_sky(int(c)) for c in comps)
 
 
 # ---------------------------------------------------------------------------
@@ -461,17 +609,23 @@ def well(z, tr: list, contacts: dict, chain: list) -> dict:
 
 def survey_zone(z, roof: bool = False, counts: dict = None) -> list:
     """Every switchback and spiral stair in zone ``z``, with its well; with ``roof``,
-    each with its :func:`roof_share` too (``roof``), and ``counts`` (when given)
-    gets ``stairs`` and ``roofed``: every stair the zone has, of any shape, and
-    those with at least ``ROOFED`` of their treads roofed."""
+    each with its :func:`roof_share` too (``roof``) and, when roofed (at least
+    ``ROOFED``), whether a player reaches it (``reached``, :class:`Reach`; an
+    unroofed stair stands under open sky). ``counts`` (when given) gets
+    ``stairs``, ``roofed`` and ``reached``: every stair the zone has, of any shape,
+    those roofed, and those roofed and reached."""
     floor, slope, area = ss.floor_info(z)
     tr, steps = ss.treads(z, floor, slope, area)
     out = []
     every = stair_chains(tr, steps)
+    shares = [roof_share(z, tr, s["chain"]) for s in every] if roof else []
+    reach = Reach(z, floor) if any(r >= ROOFED for r in shares) else None
+    reached = [r < ROOFED or reach.reached(tr, s["chain"]) for s, r in zip(every, shares)]
     if roof and counts is not None:
         counts["stairs"] = len(every)
-        counts["roofed"] = sum(roof_share(z, tr, s["chain"]) >= ROOFED for s in every)
-    for s in every:
+        counts["roofed"] = sum(r >= ROOFED for r in shares)
+        counts["reached"] = sum(r >= ROOFED and h for r, h in zip(shares, reached))
+    for i, s in enumerate(every):
         # Shelves and beams stacked a hand apart read as treads; a stair is a climb
         # the walker makes, every riser within its step-up.
         if s["shape"] not in SHAPES or max(s["risers"]) > STEP_UP:
@@ -482,7 +636,8 @@ def survey_zone(z, roof: bool = False, counts: dict = None) -> list:
                     "footprint": [round(float(v), 1) for v in s["footprint"]],
                     "risers": len(s["risers"]), "well": w})
         if roof:
-            out[-1]["roof"] = round(roof_share(z, tr, s["chain"]), 3)
+            out[-1]["roof"] = round(shares[i], 3)
+            out[-1]["reached"] = bool(reached[i])
     return out
 
 
@@ -493,7 +648,7 @@ def _pcts(v):
 def wells_block(rows: list) -> dict:
     """The ``stair_wells`` block of ``styles/dungeon.json``."""
     out = {"source": "scripts/stair_well_survey.py (step 177 task 1; EQTZ zones step 185, their stairs "
-                     "kept under a solid roof step 194): "
+                     "kept under a solid roof step 194, where a player reaches them step 201): "
                      "switchback and spiral stairs in stock dungeons; a stair's well is walled, "
                      "railed or open by the "
                      f"barrier across most of its well edge (wall >= {WALL_H:g} u, rail >= "
@@ -562,17 +717,20 @@ def main(argv=None) -> int:
                 # indoor under a solid roof; it is a dungeon when one of any shape is.
                 n = {}
                 st = survey_zone(z, roof=True, counts=n)
-                kept = [s for s in st if s["roof"] >= ROOFED]
+                roofed = [s for s in st if s["roof"] >= ROOFED]
+                kept = [s for s in roofed if s["reached"]]
                 note = (f"EQTZ, underground {share:.2f}; {n['roofed']} of {n['stairs']} stairs "
-                        f"roofed; {len(kept)} of {len(st)} switchback or spiral roofed")
-                if not n["roofed"]:
-                    print(f"{zone:18s} eqg no roofed stair ({note}), skipped")
+                        f"roofed, {n['reached']} of them reached; {len(kept)} of {len(st)} "
+                        f"switchback or spiral roofed and reached ({len(roofed)} roofed)")
+                if not n["reached"]:
+                    print(f"{zone:18s} eqg no roofed stair a player reaches ({note}), skipped")
                     continue
                 rows.append({"zone": zone, "format": "eqg", "eqtz": True,
                              "underground": round(share, 2), "objects": nobj,
                              "objects_missing": miss, "stairs_all": n["stairs"],
-                             "roofed_all": n["roofed"], "unroofed": len(st) - len(kept),
-                             "stairs": kept})
+                             "roofed_all": n["roofed"], "reached_all": n["reached"],
+                             "unroofed": len(st) - len(roofed),
+                             "unreached": len(roofed) - len(kept), "stairs": kept})
                 _print(zone, "eqg", kept, note)
                 continue
             if share < INDOOR:
