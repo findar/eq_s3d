@@ -5959,16 +5959,29 @@ class LayoutGenerator:
             if not self._is_stair(i, j):
                 continue
             old = self._shapes.get((i, j))
-            cands = [(n, self._make_shape(rooms, i, j, cor))
-                     for n, cor in enumerate(self._stair_candidates(rooms, i, j))]
-            for n, shape in sorted(cands, key=lambda t: t[1].narrow):
+
+            def takes(n: int, shape: _Shape) -> bool:
                 if shape.blocked is not None or not self._in_envelope(shape):
-                    continue
+                    return False
                 self._shapes[(i, j)] = shape
-                if not any(self._clash_3d(rooms, (i, j), e)
-                           for k, e in enumerate(edges) if k != idx):
-                    self._stair_route[(i, j)] = n
+                if any(self._clash_3d(rooms, (i, j), e)
+                       for k, e in enumerate(edges) if k != idx):
+                    return False
+                self._stair_route[(i, j)] = n
+                return True
+
+            # Routes of stock's lanes in order, then the narrow ones in order, planned
+            # only as far as the pick (step 196): a route of stock's lanes is tried as
+            # soon as it is planned, a narrow one waits for all of those to fail.
+            narrow = []
+            for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
+                shape = self._make_shape(rooms, i, j, cor)
+                if shape.narrow:
+                    narrow.append((n, shape))
+                elif takes(n, shape):
                     return True
+            if any(takes(n, shape) for n, shape in narrow):
+                return True
             if old is not None:
                 self._shapes[(i, j)] = old
             else:
