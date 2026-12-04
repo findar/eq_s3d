@@ -144,12 +144,23 @@ def test_more_loops_on_an_outdoor_dungeon(outdoor):
     doc, plan_dict = outdoor
     res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan_dict)
     assert res.how == "full" and res.plan == {"topology": "looped"}, res.notes
-    # A hill with no room for one more loop is refused, and makes no version.
+    # Step 180 (S-180-Req-1, P-6-18, P-6-19): a 5-room hill no replan adds a loop to (a hub
+    # and two rooms on the top Level, two a Level down) gets a stair cut between two rooms on
+    # different floors, as a builder would: the zone as it stands, one loop more, inside the
+    # hill and clear of the Tunnel, the Tunnel's door kept.
     plan = _plan(room_count=5)
     small = plan_to_spec(plan, seed=2).to_dict()
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
-    assert res.how is None
-    assert "no more loops fit these rooms under the hill (0 now)" in res.rejected[0]["reason"]
+    assert res.how == "full" and res.plan == {}, res.notes
+    assert spec_cycle_rank(res.doc) == spec_cycle_rank(small) + 1, res.notes
+    new = next(c for c in res.doc["corridors"]
+               if c["id"] not in {c0["id"] for c0 in small["corridors"]})
+    assert new["steps"] < 0 and abs(new["to_z"] - new["from_z"]) > 50, new
+    spec, hill = _spec(res.doc), _hill(_spec(small))
+    assert LayoutGenerator.fits(spec, hill.envelope)
+    _sound(res.doc)
+    assert tunnel_doors(spec) == tunnel_doors(_spec(small))
+    assert [r["id"] for r in res.doc["rooms"]] == [r["id"] for r in small["rooms"]]
 
 
 # ---------------------------------------------------------------------------

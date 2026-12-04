@@ -20,7 +20,9 @@ the notes, and how the next version is built.
     set_verticality  none: the parent's request planned again at its     full
                      seeds, with ``EditResult.plan``'s verticality
     set_topology     none: the same, with ``EditResult.plan``'s           full
-                     topology (``layout.shape_topology``)
+                     topology (``layout.shape_topology``); under a
+                     hill no replan loops, a hall (or stair) joining
+                     two rooms as they stand (``_join_loop``)
     resize ops       one room's box, its corridors' ends, the rooms'     full
                      walls and features (``generators.resize``); under
                      an outdoor dungeon's hill, kept to it
@@ -543,6 +545,10 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
         raise _Rejected("set_topology: the zone has no loops to take away")
     if shape == "looped":
         full = _no_loop_fits(doc, plan)
+        if full is not None and kind == "outdoor_dungeon":
+            # No replan adds one: a hall joining two of the rooms as they stand, as a builder
+            # would cut it (S-180-Req-1, P-6-18, P-6-19).
+            return _join_loop(doc, full)
         if full is not None:
             raise _Rejected(f"set_topology: {full}; the zone is unchanged")
     words ={"linear": "no loops", "branching": "the loops as drawn", "looped": "more loops"}
@@ -1222,6 +1228,213 @@ def _add_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) ->
         applied["type"] = op["type"]
     return _Done(["rooms", "corridors"], f"added {names} off {anchor_id}",
                  rooms=rooms, corridors=corridors, how=FULL, op=applied)
+
+
+# -- joining (a loop under a hill) -------------------------------------------
+
+def _wall_door(room, side: str, cross: float) -> Tuple[float, float]:
+    """The door point ``cross`` along ``room``'s ``side`` wall, ``_INSET`` inside it."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    return {"E": (x1 - _INSET, cross), "W": (x0 + _INSET, cross),
+            "N": (cross, y1 - _INSET), "S": (cross, y0 + _INSET)}[side]
+
+
+def _facing(a, b) -> Optional[str]:
+    """The wall of ``a`` a corridor to ``b`` leaves by, as ``routing.corridor_route`` reads
+    it (the axis the footprints are better separated on), or ``None`` when they overlap in
+    plan both ways (one stacked over the other: no hall runs between them in plan)."""
+    from generators.routing import exit_axis_x
+    sep_x = abs(b.center_x - a.center_x) - (a.width + b.width) / 2
+    sep_y = abs(b.center_y - a.center_y) - (a.depth + b.depth) / 2
+    if sep_x < 0 and sep_y < 0:
+        return None
+    if exit_axis_x(a.center_x, a.center_y, a.width / 2, a.depth / 2,
+                   b.center_x, b.center_y, b.width / 2, b.depth / 2):
+        return "E" if b.center_x > a.center_x else "W"
+    return "N" if b.center_y > a.center_y else "S"
+
+
+def _free_rooms(doc: Mapping[str, Any]) -> Set[str]:
+    """The rooms a player walks to from the entrance through no locked corridor."""
+    g = gate_graph(doc)
+    if not g.ids:
+        return set()
+    locked = {str(gt.get("corridor_id")) for gt in doc.get("gates") or ()}
+    seen, todo = {g.entrance}, [g.entrance]
+    while todo:
+        cur = todo.pop()
+        for (a, b), cid in zip(g.edges, g.edge_corr):
+            if cid in locked or cur not in (a, b):
+                continue
+            nxt = b if cur == a else a
+            if nxt not in seen:
+                seen.add(nxt)
+                todo.append(nxt)
+    return {g.ids[i] for i in seen}
+
+
+#: Why a pair's hall didn't fit, the furthest check it reached last (``_join_loop``).
+_JOIN_STAGES = ("stacked", "no door", "steep", "crosses", "hill", "tunnel", "lock")
+
+
+def _join_fits(spec: ZoneSpec, taken, a, b, cor, hill: _Hill, side_a: str, side_b: str
+               ) -> Tuple[str, str]:
+    """``("", "")`` when the hall ``cor`` from ``a`` to ``b`` fits as the layout builds one
+    (``routing.corridor_route``: straight, Z, L or, for a stair, U, out through the walls its
+    doors are cut in): a ramp no steeper than ``_MAX_GRADE`` over the run that carries its
+    rise, a stair (``steps`` < 0) one the builder folds (``geometry.stair_layout``, not
+    ``cramped``), its stairwell counted in; clear in plan of every other room and corridor by
+    ``_CORRIDOR_CLEAR`` and of its own two rooms past its end legs (the walk gate reads a
+    hall's floor in plan, as ``_fits``), inside the hill's Envelope and off the Tunnel and the
+    Apron; else ``(stage, why)``."""
+    from generators import geometry as geo
+    from generators.routing import corridor_route, route_footprint
+    rooms = {r.id: r for r in spec.rooms}
+    route = corridor_route(cor, rooms)
+    kinds = ("straight", "z", "l", "u") if cor.steps < 0 else ("straight", "z", "l")
+    if (route.kind not in kinds or route.axes[0] != (side_a in "EW")
+            or route.axes[-1] != (side_b in "EW")):
+        return "no door", f"no {route.kind} hall leaves {a.id} {side_a} and {b.id} {side_b}"
+    rise = abs(cor.to_z - cor.from_z)
+    pieces = list(route_footprint(route, cor.width / 2))
+    n = len(route.waypoints) - 1
+    if cor.steps < 0:
+        lay = geo.stair_layout(cor, rooms)
+        if lay is None or lay.cramped:
+            return "steep", f"a {rise:.0f}u stair can't fold into its {route.kind} route"
+        if lay.stairwell is not None:
+            pieces.append(tuple(lay.stairwell))
+    else:
+        wps = route.waypoints
+        legs = [abs(wps[k + 1][0] - wps[k][0]) if route.axes[k]
+                else abs(wps[k + 1][1] - wps[k][1]) for k in range(n)]
+        run = (_ramp_run(route, cor.width) if route.kind != "l"
+               else max(0.0, max(legs) - cor.width))
+        if rise > run * _MAX_GRADE + 1e-6:
+            return "steep", f"a {rise:.0f}u climb over a {run:.0f}u run is too steep to walk"
+    pad = [(x0 - _CORRIDOR_CLEAR, y0 - _CORRIDOR_CLEAR, x1 + _CORRIDOR_CLEAR,
+            y1 + _CORRIDOR_CLEAR) for x0, y0, x1, y1 in pieces]
+    for key, box in taken:
+        if key in ("R:" + a.id, "R:" + b.id):
+            # Its own rooms only at its end legs (the stubs through their doors).
+            end = 0 if key == "R:" + a.id else n - 1
+            if any(_hit(p, box) for k, p in enumerate(pieces) if k != end):
+                return "crosses", f"it would cut through {key[2:]}"
+            continue
+        if any(_hit(p, box) for p in pad):
+            return "crosses", f"it would cross {key[2:]}"
+    z0, z1 = min(cor.from_z, cor.to_z), max(cor.from_z, cor.to_z) + cor.height
+    if not all(hill.holds(x0, y0, z0, x1, y1, z1) for x0, y0, x1, y1 in pieces):
+        return "hill", "it would come out of the hill"
+    if any(_hit(p, box) for p in pad for _k, box in hill.keep_off):
+        return "tunnel", "it would meet the Tunnel or the Apron"
+    return "", ""
+
+
+def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
+    """The halls ``_join_loop`` tries between ``a`` and ``b``: ``(corridor, a's wall, b's
+    wall)``, each door along its wall (``_doors``). A ramp (or a level hall) runs between their
+    facing walls (``_facing``); a stair (``stairs``), as the layout plans one across Levels
+    (``LayoutGenerator._stair_candidates``), between the facing walls, then as a U out of the
+    two walls facing each side."""
+    from generators.geometry import AUTO_STAIRS
+    from generators.zone_spec import CorridorSpec
+    tmpl = next((c for c in spec.corridors if a.id in (c.from_room, c.to_room)),
+                spec.corridors[0])
+    w = tmpl.width
+    steps = AUTO_STAIRS if stairs else 0
+
+    def hall(sa, ca, sb, cb, side=""):
+        (fx, fy), (tx, ty) = _wall_door(a, sa, ca), _wall_door(b, sb, cb)
+        return CorridorSpec(id=cid, from_x=fx, from_y=fy, to_x=tx, to_y=ty,
+                            from_z=a.floor_z, to_z=b.floor_z, width=w, height=tmpl.height,
+                            floor_material=tmpl.floor_material,
+                            wall_material=tmpl.wall_material,
+                            ceiling_material=tmpl.ceiling_material, steps=steps,
+                            from_room=a.id, to_room=b.id, rough=tmpl.rough, side=side)
+
+    side_a, side_b = _facing(a, b), _facing(b, a)
+    if side_a is not None and side_b is not None:
+        for ca in _doors(spec, a, side_a, w):
+            for cb in _doors(spec, b, side_b, w):
+                yield hall(side_a, ca, side_b, cb), side_a, side_b
+    if stairs:
+        for side in ("N", "S", "E", "W"):
+            for ca in _doors(spec, a, side, w):
+                for cb in _doors(spec, b, side, w):
+                    yield hall(side, ca, side, cb, side), side, side
+
+
+def _join_loop(doc: Dict[str, Any], why: str) -> _Done:
+    """More loops under a hill where no replan adds one (S-180-Req-1, P-6-18, P-6-19): a hall
+    between two rooms not yet joined, as a builder would cut it, closing a loop. Each pair is
+    tried nearest first (the gap between their footprints): first by a level hall or a ramp no
+    steeper than the layout's between their facing walls, then by a stair, as the layout
+    joins two Levels (``_join_halls``, ``_join_fits``). A hall that lets the player round a
+    lock is not cut. None fits: rejected, naming each pair's nearest miss."""
+    spec = _spec(doc)
+    old = _spec(doc)
+    hill = _hill(spec)
+    joined = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    taken = _taken(spec)
+    free = _free_rooms(doc)
+
+    def gap(pair):
+        a, b = pair
+        return max(abs(b.center_x - a.center_x) - (a.width + b.width) / 2,
+                   abs(b.center_y - a.center_y) - (a.depth + b.depth) / 2)
+
+    pairs = sorted(((a, b) for i, a in enumerate(spec.rooms) for b in spec.rooms[i + 1:]
+                    if frozenset((a.id, b.id)) not in joined), key=gap)
+    cid = _next_id("corr", [c.id for c in spec.corridors])
+    best = {(a.id, b.id): ("stacked", "one lies over the other") for a, b in pairs}
+    for stairs in (False, True):
+        for a, b in pairs:
+            if stairs and abs(a.floor_z - b.floor_z) < 1.0:
+                continue                    # a level pair takes no stair
+            for cor, side_a, side_b in _join_halls(spec, a, b, cid, stairs):
+                stage, note = _join_fits(spec, taken, a, b, cor, hill, side_a, side_b)
+                if not stage:
+                    trial = _copy_with(spec, cor, a, b, side_a, side_b)
+                    if _free_rooms(trial.to_dict()) == free:
+                        return _joined(doc, old, trial, cor, a.id, b.id)
+                    stage, note = "lock", "it would go round a lock"
+                if _JOIN_STAGES.index(stage) > _JOIN_STAGES.index(best[a.id, b.id][0]):
+                    best[a.id, b.id] = (stage, note)
+    misses = "; ".join(f"{x}-{y}: {note}" for (x, y), (_s, note) in best.items())
+    raise _Rejected(f"set_topology: {why}, and no hall joins two of them "
+                    f"({misses or 'every pair is joined'}); the zone is unchanged")
+
+
+def _copy_with(spec: ZoneSpec, cor, a, b, side_a: str, side_b: str) -> ZoneSpec:
+    """``spec`` with the hall ``cor`` from ``a`` to ``b`` cut: its doors in their walls, the
+    layout's edge, neither end a dead end now, and every depth the walk's."""
+    trial = copy.deepcopy(spec)
+    rooms = {r.id: r for r in trial.rooms}
+    for rid, side in ((a.id, side_a), (b.id, side_b)):
+        room = rooms[rid]
+        if side not in room.open_walls:
+            room.open_walls.append(side)
+        if room.role == "deadend":
+            room.role = "standard"
+    trial.corridors.append(copy.deepcopy(cor))
+    if trial.layout is not None and isinstance(trial.layout.get("edges"), list):
+        trial.layout["edges"].append([a.id, b.id, "any"])
+    _true_depths(trial)
+    return trial
+
+
+def _joined(doc: Dict[str, Any], old: ZoneSpec, trial: ZoneSpec, cor, a: str, b: str) -> _Done:
+    _redress(trial)
+    rooms, corridors = _changed_ids(old, trial)
+    _put(doc, trial)
+    rise = abs(cor.to_z - cor.from_z)
+    how = (f", a {rise:.0f}u {'stair' if cor.steps < 0 else 'ramp'}" if rise > 0.01
+           else "")
+    return _Done(["corridors"], f"more loops: joined {a} and {b} by {cor.id}{how} "
+                                f"(no replan under the hill adds one)",
+                 rooms=list(dict.fromkeys([a, b] + rooms)), corridors=corridors, how=FULL,
+                 op={"op": "set_topology", "shape": "looped"})
 
 
 # -- removing ----------------------------------------------------------------
