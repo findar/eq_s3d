@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Sync after edits
+- [x] 1. Sync after edits
   - Card: [cards/01-sync.md](cards/01-sync.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py (`_sync_districts` and the room edits' bookkeeping only), tests/test_edits.py or its own test file
