@@ -4,7 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
-| 1 | An intruder with no seat tries again counting stairs and the 67-72 u giant-goblin gap window, and a hall in a first breach's way hangs from another room: pairs with no breach 35 to 7 of 2354, 38 changed builds pass the gate | `ab9acfa8` |
+| 1 | An intruder with no seat tries again counting stairs and the 67-72 u giant-goblin gap window, and a hall in a first breach's way hangs from another room: pairs with no breach 35 to 26 of 2354 once the seat counts a stair only within its bound as built, 12 changed builds pass the gate | `ab9acfa8`, fix forward on master |
 
 ## Decisions
 
@@ -31,14 +31,34 @@
 5. **Step 169's rehang test re-pinned 2037 -> 2016** (task 1; raced graph moderate 16): seed 2037's
    warren is now seated by a stair and takes its breach without the hub giving up a hall; seed 2016
    still hangs a hall off its hub at the degree cap. Same assertions.
+6. **The seat counts a stair only within its bound as built** (task 1, fixed forward after the
+   lead's batch full run: `test_goblin_links_keep_goblin_lengths[graph-16-2004]`, goblin links
+   [105.4, 18.8] H, median 62.1 > 60). The wide seat counted a stair on its plan span (68 u on a
+   72 u goblin bound), but a stair's route folds in its flight (632 u, 105 H): the warren moved
+   for it and the stair became the pair's link. Now the wide look runs on the floors only, counts
+   a stair only where its route fits the bound (`_stair_over`), and runs only where the pair has
+   no 2 links even counting stairs as the breach pass lays them (else a pair with long stair
+   breaches moved and lost one: 4 race-less pairs). The breach pass itself is unchanged: it lays
+   the long stairs it always has. Decision 4's 35 -> 7 was mostly such stairs: now 35 -> 26,
+   12 builds change, all pass the gate, no pair worse than before step 187, links 6476 -> 6489,
+   stair breaches 594 -> 604. Build time: zones short of a breach 1.25 -> 3.79 s, dramatic 24
+   set 1.08 -> 1.47 s.
 
 ## Follow-ups
 
-- 7 of 2354 intrusion pairs still have no breach: 3 out of reach with no clear seat in the 67-72 u
-  giant-goblin window (raced graph flat 16 seed 2016, moderate 12 seed 2012, dramatic 12 seed
-  2008), 1 own link that can't move (raced graph dramatic 24 seed 2032, a stair), 2 every
-  candidate clashes with its own link and a bridge (race-less graph moderate and dramatic 16 seed
-  2016), 1 no wall clears (race-less classic dramatic 16 seed 2022).
-- The wide seat costs time: zones short of a breach 1.21 -> 2.72 s a build, dramatic 24 zones
-  1.04 -> 1.42 s (mostly stair shapes judged at the floors' seat).
+- 26 of 2354 intrusion pairs still have no breach (Decision 6). The 7 named before: 3 out of
+  reach with no clear seat in the 67-72 u giant-goblin window (raced graph flat 16 seed 2016,
+  moderate 12 seed 2012, dramatic 12 seed 2008), 1 own link that can't move (raced graph
+  dramatic 24 seed 2032, a stair), 2 every candidate clashes with its own link and a bridge
+  (race-less graph moderate and dramatic 16 seed 2016), 1 no wall clears (race-less classic
+  dramatic 16 seed 2022). The other 19 are the graph moderate/dramatic pairs task 1 first
+  seated by a stair longer than its bound, now as they were before step 187 (raced graph moderate 16 seeds 2004
+  (both pairs), 2017, 2019, 2020, 2025; moderate 24 seed 2003; dramatic 12 seeds 2015, 2021;
+  dramatic 16 seeds 2001, 2004 (both), 2006, 2024, 2029, 2039; dramatic 24 seed 2002; race-less
+  graph moderate and dramatic 24 seed 2016).
+- The breach pass still lays a stair breach on its plan span, though its route can run 2-9 times
+  the bound (a goblin stair 58-70 H): bounding it there cost 229 pairs a link (v8), so it wants
+  its own look at what a breach stair's bound should be.
+- The wide seat costs time: zones short of a breach 1.25 -> 3.79 s a build, dramatic 24 zones
+  1.08 -> 1.47 s (stair shapes judged at the floors' seat).
 - The stair seats, moved halls and stair Thresholds are unchecked in 3D.
