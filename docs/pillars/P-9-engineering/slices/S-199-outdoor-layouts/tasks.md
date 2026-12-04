@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fewer lay-outs
+- [x] 1. Fewer lay-outs
   - Card: [cards/01-layouts.md](cards/01-layouts.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (`plan_dungeon`, `plan_at`, `toward` only), its tests
