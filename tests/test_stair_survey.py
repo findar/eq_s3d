@@ -105,20 +105,24 @@ def test_step_that_does_not_rise_ends():
     assert stair_survey.stairs(tr, steps) == []
 
 
-def test_eqtz_keeps_only_roofed_stairs():
+@pytest.mark.parametrize("buried", [False, True], ids=["reached", "buried"])
+def test_eqtz_keeps_only_roofed_reached_stairs(buried):
     # Step 200: an EQTZ zone's stairs are judged one by one by step 194's roof test.
     # Two straight flights 200 u apart; a solid slab 60 u up covers only the first.
+    # Step 202: a roofed stair counts only where a player reaches it (step 201's
+    # Reach). Its end floors run out from under the slab to open sky; buried, the
+    # slab covers them too, and the walk joins no floor under open sky.
     q = []
     for x0 in (0.0, 200.0):
         q += [(_rect(x0 - 60, 0, x0, 60), 0.0)]
         q += _flight(x0, 0, 8, 0.0)
         q += [(_rect(x0 + 24, 0, x0 + 84, 60), 18.0)]
-    q += [(_rect(-4, -4, 28, 64), 60.0)]
+    q += [(_rect(-64, -4, 88, 64) if buried else _rect(-4, -4, 28, 64), 60.0)]
     z = _zone(q)
     floor, slope, area = stair_survey.floor_info(z)
     tr, steps = stair_survey.treads(z, floor, slope, area)
     assert len(stair_survey.stairs(tr, steps)) == 2
-    kept, n = stair_survey.roofed_stairs(z, tr, steps)
-    assert n == 2
-    assert [s["at"][0] for s in kept] == [pytest.approx(-30.0, abs=1.0)]
-    assert "chain" not in kept[0]
+    kept, n, roofed = stair_survey.roofed_stairs(z, tr, steps, floor)
+    assert (n, roofed) == (2, 1)
+    assert [s["at"][0] for s in kept] == ([] if buried else [pytest.approx(-30.0, abs=1.0)])
+    assert all("chain" not in s for s in kept)
