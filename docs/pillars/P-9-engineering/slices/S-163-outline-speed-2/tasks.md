@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Outline checks
+- [x] 1. Outline checks
   - Card: [cards/01-outline.md](cards/01-outline.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`outline_checks` and what only it calls), its tests
