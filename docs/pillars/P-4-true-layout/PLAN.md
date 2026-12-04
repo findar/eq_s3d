@@ -53,6 +53,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 155 | [`S-155-room-labels`](slices/S-155-room-labels/tasks.md) | done 2026-12-03 | 2 | A room's labels don't overlap (P-4-9) |
 | 160 | [`S-160-depth-numbers`](slices/S-160-depth-numbers/tasks.md) | done 2026-12-03 | 2 | Depth numbers keep apart (P-4-10) |
 | 164 | [`S-164-stacked-districts`](slices/S-164-stacked-districts/tasks.md) | done 2026-12-03 | 2 | A stacked spot goes to the upper District (P-4-7) |
+| 170 | [`S-170-failed-trace`](slices/S-170-failed-trace/tasks.md) | in flight | — | Layers on a failed trace (P-4-3) |
 
 Also served by: [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (a map band per stacked Level; P-7), [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) (the SVG carries its frame
 for Socket markers; P-7), [step 18](../P-6-iterative-feedback/slices/S-18-edits/tasks.md) (edit tint overlay; P-6), [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md) (map layers, EQ-map view;
