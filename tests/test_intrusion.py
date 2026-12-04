@@ -340,6 +340,39 @@ def test_a_pair_out_of_reach_gets_its_breach(plan, layout, vert, n, seed):
     assert links and min(links.values()) >= 2, links
 
 
+def test_a_breach_stair_is_bounded_as_built(monkeypatch):
+    """Step 203 (P-7-83): the breach pass bounded a stair on its plan span, though its route
+    folds round its rooms (raced graph dramatic 12 seed 2018: two goblin stairs of 835 u and
+    358 u on a 139 u bound). It now takes the pair's breaches that fit the bound as built
+    first, a longer stair only where none gives the pair its link: the pair keeps its three
+    links, each within the bound door to door."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from scripts.grid_score import corridor_length
+    gens = []
+    fix = LayoutGenerator._fix_breach_bounds
+
+    def spy(self, rooms, edges, part):
+        gens.append(self)
+        return fix(self, rooms, edges, part)
+
+    monkeypatch.setattr(LayoutGenerator, "_fix_breach_bounds", spy)
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                 "verticality": "dramatic", "layout": "graph",
+                                 "districts": True, "district_relationship": "intrusion",
+                                 "district_plan": PLAN}, [])
+    spec = plan_to_spec(zp, seed=2018, warnings=[])
+    bounds = gens[-1]._fixed_bounds
+    by = {r.id: r for r in spec.rooms}
+    links = Counter()
+    for c in spec.corridors:
+        pair = frozenset((by[c.from_room].district, by[c.to_room].district))
+        if len(pair) == 2:
+            links[pair] += 1
+            assert corridor_length(c, by) <= bounds[pair] + 1e-6, (c.id, c.steps)
+    assert links and min(links.values()) == INTRUSION_LINKS, links
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
