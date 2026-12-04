@@ -5,14 +5,19 @@ Step 140 measured six side-by-side turning stairs in the Classic-PoP ``.s3d``
 dungeons, every one walled. This survey takes the same question to every stock
 ``.eqg`` dungeon, and re-asks it of the ``.s3d`` ones with one method.
 
-**Dungeons.** Every stock ``.eqg`` whose archive holds a ``.ter`` (the zone mesh;
-the ``EQTZ`` zones' ``.dat`` terrain is outdoor and isn't read), indoor by its
-mesh: the ceiling area at least ``INDOOR`` of the floor area (faces within 50 deg
-of level, each way). Player housing and guild halls (``NOT_DUNGEONS``) are left
+**Dungeons.** Every stock ``.eqg`` whose archive holds a ``.ter`` (the zone mesh)
+or an ``EQTZ`` text ZON (its ``.dat`` terrain and every model it places,
+``stair_survey.load_eqtz``; text zones step 185), indoor by its mesh: the
+ceiling area at least ``INDOOR`` of the floor area (faces within 50 deg of
+level, each way). Player housing and guild halls (``NOT_DUNGEONS``) are left
 out. The objects the zone's ZON places (the archive's own ``.zon`` or the loose
 ``<zone>.zon`` beside it) are added to the mesh, turned and moved as
 ``analyzer.footprints.world_triangles`` places them (their collidable faces):
 in the later zones much of the stonework, stairs included, is placed models.
+An ``EQTZ`` zone's terrain is open sky and its trees read as ceiling (elddar
+0.97), so it is indoor by its placed models' floor instead: at least ``INDOOR``
+of it ``stair_survey.UNDERGROUND`` u or more under the terrain above
+(cryptofshade's crypt 0.97, elddar 0.003).
 
 **Stairs.** ``stair_survey``'s treads, steps and stairs; the ``switchback`` and
 ``spiral`` ones are kept (their lanes or turns pass each other across a well)
@@ -40,8 +45,7 @@ quarters of ``HEAD_HEIGHT``) or more is a **wall**; of ``RAIL_H`` u or more a
 **rail**; less is **open**. A stair's well is the class most of its well edge
 takes.
 
-What it misses: the ``EQTZ`` zones (their mesh is ``.dat`` terrain and the
-text ZON isn't read); a placed model another archive holds; a stair
+What it misses: a placed model another archive holds; a stair
 ``stair_survey`` can't see (its own notes); a barrier of separate posts
 narrower than ``PROBE_DZ`` reads by where the probe lands.
 
@@ -119,16 +123,17 @@ def indoor_share(verts: np.ndarray, faces: np.ndarray) -> float:
 
 
 def eqg_zones(eq_path: Path) -> list:
-    """Every stock ``.eqg`` with a ``.ter`` zone mesh, by name, housing left out."""
+    """Every stock ``.eqg`` with a ``.ter`` zone mesh or an ``EQTZ`` ZON (its
+    ``.dat`` terrain), by name, housing left out."""
     out = []
     for p in sorted(eq_path.glob("*.eqg")):
         if p.stem.startswith(NOT_DUNGEONS):
             continue
         try:
-            names = _names(PfsArchive.from_file(p))
+            arc = PfsArchive.from_file(p)
         except Exception:      # not an archive this reader opens
             continue
-        if any(n.lower().endswith(".ter") for n in names):
+        if any(n.lower().endswith(".ter") for n in _names(arc)) or ss.eqtz_zon(arc) is not None:
             out.append(p.stem)
     return out
 
@@ -152,10 +157,16 @@ def _zon(eq_path: Path, zone: str, arc: PfsArchive):
 def load_eqg_placed(eq_path: Path, zone: str):
     """``stair_survey.load_eqg``'s zone with the ZON's placed objects added (their
     collidable faces, so never passable). Returns (zone, indoor share, objects
-    placed, objects whose model the archive lacks)."""
+    placed, objects whose model the archive lacks). An ``EQTZ`` zone is
+    ``stair_survey.load_eqtz``'s, its indoor share the underground share of its
+    models' floor."""
+    arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
+    if not any(n.lower().endswith(".ter") for n in _names(arc)) and ss.eqtz_zon(arc) is not None:
+        st = {}
+        z = ss.load_eqtz(eq_path, zone, st)       # the terrain and its placed models
+        return z, st["underground"], st["placed"], st["missing"]
     z = ss.load_eqg(eq_path, zone)
     share = indoor_share(z.verts, z.faces)
-    arc = PfsArchive.from_file(eq_path / f"{zone}.eqg")
     zon = _zon(eq_path, zone, arc)
     if zon is None:
         return z, share, 0, 0
@@ -420,8 +431,9 @@ def _pcts(v):
 
 def wells_block(rows: list) -> dict:
     """The ``stair_wells`` block of ``styles/dungeon.json``."""
-    out = {"source": "scripts/stair_well_survey.py (step 177 task 1): switchback and spiral "
-                     "stairs in stock dungeons; a stair's well is walled, railed or open by the "
+    out = {"source": "scripts/stair_well_survey.py (step 177 task 1; EQTZ zones step 185): "
+                     "switchback and spiral stairs in stock dungeons; a stair's well is walled, "
+                     "railed or open by the "
                      f"barrier across most of its well edge (wall >= {WALL_H:g} u, rail >= "
                      f"{RAIL_H:g} u over the higher lane); percentiles p10/p50/p90"}
     for fmt in ("eqg", "s3d", "all"):
@@ -484,12 +496,12 @@ def main(argv=None) -> int:
                 rows.append({"zone": zone, "format": "eqg", "error": str(e), "stairs": []})
                 continue
             if share < INDOOR:
-                print(f"{zone:18s} eqg outdoor (ceiling {share:.2f} of floor), skipped")
+                print(f"{zone:18s} eqg outdoor (indoor share {share:.2f}), skipped")
                 continue
             st = survey_zone(z)
             rows.append({"zone": zone, "format": "eqg", "indoor": round(share, 2),
                          "objects": nobj, "objects_missing": miss, "stairs": st})
-            _print(zone, "eqg", st, f"ceiling {share:.2f}, {nobj} objects ({miss} missing)")
+            _print(zone, "eqg", st, f"indoor {share:.2f}, {nobj} objects ({miss} missing)")
         for zone in [x for x in a.s3d.split(",") if x]:
             try:
                 z = ss.load_s3d(a.eq_path, zone)
