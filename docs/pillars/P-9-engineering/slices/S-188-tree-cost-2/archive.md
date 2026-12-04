@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Canopy pairs pruned by the tree box's ground before listing pixels, per-cell skip flags for the full raster, shared reads: coverage 1.69 to 1.49 s at huge dense seeds 1-5, 46 of 46 cases identical | `2c85a844` |
 
 ## Decisions
 

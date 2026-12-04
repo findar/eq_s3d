@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 163's archive has the profile.
 
 ## Result
-✔ a3a49550 · quick ✔ 4197 passed; gate and full: lead batch
+✔ a3a49550 · quick ✔ 4197 passed; gate and full: lead batch; full ✔ 5926 passed (lead batch `d4904798`)

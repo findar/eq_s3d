@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 176's archive has the scripts.
 
 ## Result
-✔ 2c85a844 · quick ✔ 4195 passed; gate and full: lead batch
+✔ 2c85a844 · quick ✔ 4195 passed; gate and full: lead batch; full ✔ 5926 passed (lead batch `d4904798`)

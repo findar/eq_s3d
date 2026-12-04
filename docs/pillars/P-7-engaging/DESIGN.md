@@ -54,7 +54,9 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   pass reads the bound the seat counted ([step 146](slices/S-146-breach-bound/tasks.md)); a breach is laid only where the crossing and conflict
   passes, run on a copy, keep it, every pair's first before any second ([step 149](slices/S-149-breach-leftovers/tasks.md)); a pair still
   without one tries a U-shaped detour out of other walls ([step 150](slices/S-150-breach-walls/tasks.md)), then a hub at
-  the degree cap moves a hall away, or its own link's door moves wall ([step 169](slices/S-169-threshold-door/tasks.md)).
+  the degree cap moves a hall away, or its own link's door moves wall ([step 169](slices/S-169-threshold-door/tasks.md)). An intruder
+  with no seat tries again counting stair pairs and the giant-goblin gap window, and a hall in a first breach's way
+  hangs from another room ([step 187](slices/S-187-breach-leftovers-4/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 

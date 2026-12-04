@@ -86,7 +86,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 177 | [`S-177-open-wells`](slices/S-177-open-wells/tasks.md) | done 2026-12-03 | 2 | Stock stair wells surveyed (P-2-65) |
 | 178 | [`S-178-built-wells`](slices/S-178-built-wells/tasks.md) | done 2026-12-04 | 2 | Railed and open stair wells (P-2-66) |
 | 182 | [`S-182-flat-steps`](slices/S-182-flat-steps/tasks.md) | done 2026-12-04 | 2 | The stair survey finishes (P-2-67) |
-| 185 | [`S-185-text-zones`](slices/S-185-text-zones/tasks.md) | in flight | — | Surveys read EQTZ zones (P-2-68) |
+| 185 | [`S-185-text-zones`](slices/S-185-text-zones/tasks.md) | done 2026-12-04 | 2 | Surveys read EQTZ zones (P-2-68) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

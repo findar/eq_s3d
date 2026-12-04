@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 24 | 0 | 4 | 2 | 30 | 16 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 28 | 0 | 3 | 1 | 32 | 40 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 31 | 0 | 3 | 1 | 35 | 41 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 6 | 0 | 1 | 7 | 14 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 50 | 0 | 4 | 5 | 59 | 37 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 11 | 0 | 0 | 1 | 12 | 16 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 39 | 1 | 2 | 6 | 48 | 42 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 11 | 0 | 0 | 1 | 12 | 18 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 42 | 1 | 2 | 6 | 51 | 43 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 49 |
-| **All** | **174** | **1** | **16** | **24** | **215** | **221** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 10 | 0 | 2 | 0 | 12 | 51 |
+| **All** | **180** | **1** | **16** | **24** | **221** | **227** |
 
 ## Waiting on the user
 
@@ -197,9 +197,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-61](docs/pillars/P-2-traversable/OPEN.md#p-2-61) | Hand-count stairs only in hand-written plans | open | [step 137 archive](docs/pillars/P-2-traversable/slices/S-137-handcount-down/archive.md#follow-ups) |
 | [P-2-62](docs/pillars/P-2-traversable/OPEN.md#p-2-62) | Water columns lost to plan changes | open | [step 136 archive](docs/pillars/P-2-traversable/slices/S-136-column-count/archive.md#follow-ups) |
 | [P-2-63](docs/pillars/P-2-traversable/OPEN.md#p-2-63) | Two seeps have no lip | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
-| [P-2-68](docs/pillars/P-2-traversable/OPEN.md#p-2-68) | EQTZ zones unread by the surveys | open | [step 177 archive](docs/pillars/P-2-traversable/slices/S-177-open-wells/archive.md#follow-ups) |
 | [P-2-69](docs/pillars/P-2-traversable/OPEN.md#p-2-69) | Railed and open wells unchecked in 3D | open | [step 178 archive](docs/pillars/P-2-traversable/slices/S-178-built-wells/archive.md#follow-ups) |
 | [P-2-70](docs/pillars/P-2-traversable/OPEN.md#p-2-70) | Open wells' falls not checked for damage | open | [step 178 archive](docs/pillars/P-2-traversable/slices/S-178-built-wells/archive.md#follow-ups) |
+| [P-2-71](docs/pillars/P-2-traversable/OPEN.md#p-2-71) | Outdoor EQTZ zones read as dungeons | open | [step 185 archive](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md#follow-ups) |
+| [P-2-72](docs/pillars/P-2-traversable/OPEN.md#p-2-72) | EQTZ quad flags unknown | open | [step 185 archive](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md#follow-ups) |
+| [P-2-73](docs/pillars/P-2-traversable/OPEN.md#p-2-73) | EQTZ water areas unchecked | open | [step 185 archive](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md#follow-ups) |
+| [P-2-74](docs/pillars/P-2-traversable/OPEN.md#p-2-74) | Stair profile skips EQTZ zones | open | [step 185 archive](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -308,8 +311,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-11](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-11) | Outdoor dungeons refuse `set_topology` | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
 | [P-6-16](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-16) | Saved room depths disagree with the halls | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-6-20](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-20) | 7 room adds still refused | open | [step 165 archive](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/archive.md#follow-ups) |
-| [P-6-22](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-22) | A narrow blocked by a hall clash | open | [step 175 archive](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/archive.md#follow-ups) |
-| [P-6-23](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-23) | A hill loop is lost on a replan | open | [step 180 archive](docs/pillars/P-6-iterative-feedback/slices/S-180-hill-loops/archive.md#follow-ups) |
+| [P-6-24](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-24) | A moved hill loop isn't reported | open | [step 184 archive](docs/pillars/P-6-iterative-feedback/slices/S-184-loop-replay/archive.md#follow-ups) |
+| [P-6-25](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-25) | Narrows clamp on doors off the wall | open | [step 189 archive](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -364,7 +367,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
 | [P-7-75](docs/pillars/P-7-engaging/OPEN.md#p-7-75) | 111 intrusion pairs still have no breach | open | [step 142 archive](docs/pillars/P-7-engaging/slices/S-142-seat-heights/archive.md#follow-ups) |
-| [P-7-81](docs/pillars/P-7-engaging/OPEN.md#p-7-81) | 35 intrusion pairs still have no breach | open | [step 169 archive](docs/pillars/P-7-engaging/slices/S-169-threshold-door/archive.md#follow-ups) |
+| [P-7-82](docs/pillars/P-7-engaging/OPEN.md#p-7-82) | 26 intrusion pairs still have no breach | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
+| [P-7-83](docs/pillars/P-7-engaging/OPEN.md#p-7-83) | A breach stair's bound | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
+| [P-7-84](docs/pillars/P-7-engaging/OPEN.md#p-7-84) | The wide seat's build time | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
+| [P-7-85](docs/pillars/P-7-engaging/OPEN.md#p-7-85) | Stair seats unchecked in 3D | open | [step 187 archive](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -388,18 +394,24 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-13](docs/pillars/P-9-engineering/OPEN.md#p-9-13) | Inspector has no side-elevation view | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-9-15](docs/pillars/P-9-engineering/OPEN.md#p-9-15) | Umbrella design and steering describe modules and behaviour the code doesn't have | open | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-9-20](docs/pillars/P-9-engineering/OPEN.md#p-9-20) | Traceability tables kept by hand | open | [project-docs archive](docs/pillars/P-9-engineering/slices/S-project-docs/archive.md#follow-ups) |
-| [P-9-55](docs/pillars/P-9-engineering/OPEN.md#p-9-55) | What is left in the outline checks | open | [step 163 archive](docs/pillars/P-9-engineering/slices/S-163-outline-speed-2/archive.md#follow-ups) |
-| [P-9-58](docs/pillars/P-9-engineering/OPEN.md#p-9-58) | Dense trees' near-pair and solid checks | open | [step 176 archive](docs/pillars/P-9-engineering/slices/S-176-tree-cost/archive.md#follow-ups) |
 | [P-9-59](docs/pillars/P-9-engineering/OPEN.md#p-9-59) | Seating intruders' last 51 ms | open | [step 179 archive](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/archive.md#follow-ups) |
 | [P-9-60](docs/pillars/P-9-engineering/OPEN.md#p-9-60) | The shaft file's slowest config | open | [step 183 archive](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/archive.md#follow-ups) |
+| [P-9-61](docs/pillars/P-9-engineering/OPEN.md#p-9-61) | Outline checks' last 0.70 s | open | [step 186 archive](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/archive.md#follow-ups) |
+| [P-9-62](docs/pillars/P-9-engineering/OPEN.md#p-9-62) | Dense trees' last cost | open | [step 188 archive](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-213 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+219 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-6-22](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-22): A narrow blocked by a hall clash | `d17228f5` ([step 189](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/tasks.md) task 1: slide the door; filed from the [step 175 archive](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/archive.md#follow-ups)) | P-6 |
+| [P-9-58](docs/pillars/P-9-engineering/OPEN.md#p-9-58): Dense trees' near-pair and solid checks | `2c85a844` ([step 188](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/tasks.md) task 1: trees 2; filed from the [step 176 archive](docs/pillars/P-9-engineering/slices/S-176-tree-cost/archive.md#follow-ups)) | P-9 |
+| [P-7-81](docs/pillars/P-7-engaging/OPEN.md#p-7-81): 35 intrusion pairs still have no breach | `ab9acfa8` ([step 187](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/tasks.md) task 1: leftovers 4; filed from the [step 169 archive](docs/pillars/P-7-engaging/slices/S-169-threshold-door/archive.md#follow-ups)) | P-7 |
+| [P-9-55](docs/pillars/P-9-engineering/OPEN.md#p-9-55): What is left in the outline checks | `a3a49550` ([step 186](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/tasks.md) task 1: outline checks; filed from the [step 163 archive](docs/pillars/P-9-engineering/slices/S-163-outline-speed-2/archive.md#follow-ups)) | P-9 |
+| [P-2-68](docs/pillars/P-2-traversable/OPEN.md#p-2-68): EQTZ zones unread by the surveys | `c5e2f6dc` ([step 185](docs/pillars/P-2-traversable/slices/S-185-text-zones/tasks.md) task 1: read EQTZ; filed from the [step 177 archive](docs/pillars/P-2-traversable/slices/S-177-open-wells/archive.md#follow-ups)) | P-2 |
+| [P-6-23](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-23): A hill loop is lost on a replan | `6019a8a5` ([step 184](docs/pillars/P-6-iterative-feedback/slices/S-184-loop-replay/tasks.md) task 1: the join replayed; filed from the [step 180 archive](docs/pillars/P-6-iterative-feedback/slices/S-180-hill-loops/archive.md#follow-ups)) | P-6 |
 | [P-9-47](docs/pillars/P-9-engineering/OPEN.md#p-9-47): The shaft file alone builds its summary serially | `a653c8ca` ([step 183](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/tasks.md) task 1: shared seed by seed; filed from the [step 144 archive](docs/pillars/P-9-engineering/slices/S-144-shaft-test-split/archive.md#follow-ups)) | P-9 |
 | [P-2-67](docs/pillars/P-2-traversable/OPEN.md#p-2-67): stair_survey loops on a flat step | `700c606f` ([step 182](docs/pillars/P-2-traversable/slices/S-182-flat-steps/tasks.md) task 1: drop flat steps; filed from the [step 177 archive](docs/pillars/P-2-traversable/slices/S-177-open-wells/archive.md#follow-ups)) | P-2 |
 | [P-6-21](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-21): Resize note says short of a full resize | `27a2dc67` ([step 181](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/tasks.md) task 1: the note; filed from the [step 175 archive](docs/pillars/P-6-iterative-feedback/slices/S-175-outdoor-room-edits/archive.md#follow-ups)) | P-6 |

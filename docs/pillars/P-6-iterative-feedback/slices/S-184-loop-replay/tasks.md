@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: ai/edits.py (the `set_topology` op's parameters only), generators/edits.py (`_set_topology`, `_join_loop` and the replay only), tests/test_edits_outdoor.py
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

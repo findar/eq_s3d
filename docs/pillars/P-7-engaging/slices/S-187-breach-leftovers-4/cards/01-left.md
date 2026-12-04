@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 150 and 169's archives have the sweep scripts and the cause sort.
 
 ## Result
-✔ ab9acfa8 · quick ✔ 4198 passed; gate and full: lead batch. Fixed forward (goblin lengths, Decision 6): no breach 35 -> 26 of 2354; 12 changed builds pass the gate; no pair worse; no golden touches an intrusion zone (none recaptured)
+✔ ab9acfa8, 0faf75f5 · quick ✔ 4209 passed; gate and full: lead batch. Fixed forward (goblin lengths, Decision 6): no breach 35 -> 26 of 2354; 12 changed builds pass the gate; no pair worse; no golden touches an intrusion zone (none recaptured); full ✔ 5926 passed (lead batch `d4904798`)

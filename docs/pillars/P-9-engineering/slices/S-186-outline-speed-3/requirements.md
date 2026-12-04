@@ -1,6 +1,6 @@
 # Requirements — S-186 Outline speed 3 (roadmap step 186)
 
-> **STATUS: roadmap step 186, ready.** Drafted 2026-12-04 at master `10f284e5` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 186, done 2026-12-04.** Drafted 2026-12-04 at master `10f284e5` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

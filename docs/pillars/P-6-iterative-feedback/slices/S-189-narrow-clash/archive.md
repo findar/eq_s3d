@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow whose moved hall meets another slides that hall's door along its wall, or narrows less, naming the slide and the hall: refused 9 to 8 of 312 resizes, the 3 changed pass the gate | `d17228f5` |
 | 1 | A narrow whose moved hall meets another slides that hall's door along its wall, or narrows less, and the note names the slide and the hall: the refused 5-room seed 3 room_2 narrow now applies at 13%; refused 9 to 8 of 312 resizes, the 3 changed pass the gate | `d17228f5` |
 
 ## Decisions

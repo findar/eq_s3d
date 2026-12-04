@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `core/zon.py` reads the `EQTZ` header and `core/terrain_dat.py` its `.dat` terrain and `.tog` groups in the server's frame; both stair surveys load them: 0 to 53 zones read, the well shares unchanged (170 dungeons, 820 turning stairs) | `c5e2f6dc` |
 
 ## Decisions
 

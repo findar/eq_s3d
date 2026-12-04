@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An intruder with no seat tries again counting stair pairs and the 67-72 u giant-goblin gap window, and a hall in a first breach's way hangs from another room; a stair counts only by its built route (fix forward): pairs with no breach 35 to 26 of 2354, 12 changed builds pass the gate | `ab9acfa8`, `0faf75f5` |
 | 1 | An intruder with no seat tries again counting stairs and the 67-72 u giant-goblin gap window, and a hall in a first breach's way hangs from another room: pairs with no breach 35 to 26 of 2354 once the seat counts a stair only within its bound as built, 12 changed builds pass the gate | `ab9acfa8`, fix forward on master |
 
 ## Decisions

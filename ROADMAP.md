@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 184 to 189**, opened 2026-12-04: [loop replay](docs/pillars/P-6-iterative-feedback/slices/S-184-loop-replay/tasks.md), [text zones](docs/pillars/P-2-traversable/slices/S-185-text-zones/tasks.md), [outline speed 3](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/tasks.md), [breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/tasks.md), [tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/tasks.md), [narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/tasks.md).
 
 ## Next
 
@@ -238,12 +237,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 181 | [resize note](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/tasks.md) | P-6 | done 2026-12-04 |
 | 182 | [flat steps](docs/pillars/P-2-traversable/slices/S-182-flat-steps/tasks.md) | P-2 | done 2026-12-04 |
 | 183 | [shaft sweep](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/tasks.md) | P-9 | done 2026-12-04 |
-| 184 | [loop replay](docs/pillars/P-6-iterative-feedback/slices/S-184-loop-replay/tasks.md) | P-6 | in flight |
-| 185 | [text zones](docs/pillars/P-2-traversable/slices/S-185-text-zones/tasks.md) | P-2 | in flight |
-| 186 | [outline speed 3](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/tasks.md) | P-9 | in flight |
-| 187 | [breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/tasks.md) | P-7 | in flight |
-| 188 | [tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/tasks.md) | P-9 | in flight |
-| 189 | [narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/tasks.md) | P-6 | in flight |
+| 184 | [loop replay](docs/pillars/P-6-iterative-feedback/slices/S-184-loop-replay/tasks.md) | P-6 | done 2026-12-04 |
+| 185 | [text zones](docs/pillars/P-2-traversable/slices/S-185-text-zones/tasks.md) | P-2 | done 2026-12-04 |
+| 186 | [outline speed 3](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/tasks.md) | P-9 | done 2026-12-04 |
+| 187 | [breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/tasks.md) | P-7 | done 2026-12-04 |
+| 188 | [tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/tasks.md) | P-9 | done 2026-12-04 |
+| 189 | [narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/tasks.md) | P-6 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -257,6 +256,12 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-189 narrow clash](docs/pillars/P-6-iterative-feedback/slices/S-189-narrow-clash/archive.md) | A narrow slides a door clear of another hall | `d4904798` batch (2 commits) |
+| [S-188 tree cost 2](docs/pillars/P-9-engineering/slices/S-188-tree-cost-2/archive.md) | Dense trees' coverage 1.69 to 1.49 s, identical | `d4904798` batch (2 commits) |
+| [S-187 breach leftovers 4](docs/pillars/P-7-engaging/slices/S-187-breach-leftovers-4/archive.md) | Intrusion pairs with no breach 35 to 26 | `d4904798` batch (3 commits) |
+| [S-186 outline speed 3](docs/pillars/P-9-engineering/slices/S-186-outline-speed-3/archive.md) | Outline checks 0.83 to 0.70 s, identical | `d4904798` batch (2 commits) |
+| [S-185 text zones](docs/pillars/P-2-traversable/slices/S-185-text-zones/archive.md) | The EQTZ zones read: 53 of 53 | `d4904798` batch (3 commits) |
+| [S-184 loop replay](docs/pillars/P-6-iterative-feedback/slices/S-184-loop-replay/archive.md) | A hill loop survives a replan | `d4904798` batch (3 commits) |
 | [S-183 shaft sweep](docs/pillars/P-9-engineering/slices/S-183-shaft-sweep/archive.md) | Shaft tests alone 139 to 106 s | `b33cb97f` batch (2 commits) |
 | [S-182 flat steps](docs/pillars/P-2-traversable/slices/S-182-flat-steps/archive.md) | The stair survey finishes on thenest | `b33cb97f` batch (2 commits) |
 | [S-181 resize note](docs/pillars/P-6-iterative-feedback/slices/S-181-resize-note/archive.md) | A resize a hair under the ask reads as full | `b33cb97f` batch (2 commits) |

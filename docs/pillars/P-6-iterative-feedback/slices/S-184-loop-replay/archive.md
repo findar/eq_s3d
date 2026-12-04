@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `set_topology` records the pair it joined (a `pair` kind), so a replan re-cuts it (`_rejoin`), or the nearest other pair, or warns `edit_not_replayed`; step 180's five zones keep their loop after a `rooms_seed` rebuild and "flatter" | `6019a8a5` |
 
 ## Decisions
 

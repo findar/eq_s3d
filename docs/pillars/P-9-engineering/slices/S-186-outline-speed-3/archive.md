@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_local_reach` numbers components itself (`_components`), `_open_seam` keys edges by corner rank (`_seam_edges`), `Outline.contains` searches each Cell's x range: 0.832 to 0.697 s alone on rough seeds 1-5, 40 of 40 reports identical | `a3a49550` |
 
 ## Decisions
 

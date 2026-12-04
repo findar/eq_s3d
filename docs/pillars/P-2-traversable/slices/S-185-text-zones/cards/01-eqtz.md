@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 177's archive names the zones missed.
 
 ## Result
-✔ c5e2f6dc, d4e30e36 · EQTZ read 0 -> 53; wells eqg 111 -> 128 dungeons, 631 -> 667 stairs, shares unchanged · quick ✔ 4202 passed; gate and full: lead batch
+✔ c5e2f6dc, d4e30e36 · EQTZ read 0 -> 53; wells eqg 111 -> 128 dungeons, 631 -> 667 stairs, shares unchanged · quick ✔ 4202 passed; gate and full: lead batch; full ✔ 5926 passed (lead batch `d4904798`)

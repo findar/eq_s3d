@@ -29,7 +29,8 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 154](slices/S-154-judge-cost/tasks.md)), and a spiral's clearance is tested in one array pass
 ([step 158](slices/S-158-spiral-speed/tasks.md)). The rough gate's corridor conflicts read floor heights in array steps
 ([step 159](slices/S-159-conflicts-speed/tasks.md)), and its outline checks flood and test transitions in array steps
-([step 163](slices/S-163-outline-speed-2/tasks.md)). An intruder's seat is clash-checked only where it would seat more
+([step 163](slices/S-163-outline-speed-2/tasks.md)), numbering components and testing containment cheaply
+([step 186](slices/S-186-outline-speed-3/tasks.md)). An intruder's seat is clash-checked only where it would seat more
 rooms ([step 162](slices/S-162-seat-speed/tasks.md)), and a room grid's wall bands and paths check only nearby cells
 ([step 168](slices/S-168-room-layout-speed/tasks.md)); separating rooms works out each pair's spacing once a call
 ([step 172](slices/S-172-separate-speed/tasks.md)); an intruder's seat grid is worked in x and y parts, its clash tests packed
@@ -96,7 +97,8 @@ or after others in one process.
   in batches, the rough gate about 14 s over five 30-room seeds ([step 127](slices/S-127-gate-speed/tasks.md)); local adjacency
   reuses the walk surface's seam answers, about 9.5 s ([step 132](slices/S-132-adjacency-speed/tasks.md)); the outline checks
   read face boxes once and test containment in batches ([step 138](slices/S-138-outline-speed/tasks.md)). Tree coverage keeps
-  pixel lists and fills a raster only when read ([step 176](slices/S-176-tree-cost/tasks.md)).
+  pixel lists and fills a raster only when read ([step 176](slices/S-176-tree-cost/tasks.md)), and drops canopy pairs before listing
+  their pixels ([step 188](slices/S-188-tree-cost-2/tasks.md)).
 - A parsed TER keeps its vertex and polygon blocks as numpy record arrays; its `vertices` and
   `polygons` build Python objects only when read, and array readers (`TerFile.column`, the walk
   gate's `build_walk_surface`) never build them ([step 52](slices/S-52-tidy/tasks.md)).
