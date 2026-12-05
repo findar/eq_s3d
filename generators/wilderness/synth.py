@@ -185,29 +185,200 @@ def _coarse_index(nx_fine: int, factor: int) -> "np.ndarray":
     return np.minimum(np.arange(nx_fine) // factor, (nx_fine // factor) - 1)
 
 
-def _paint_fine_fields(matrix: DesignMatrix, resolution: float):
+# Step 254 (S-254-Req-1): a region's edge wanders up to REGION_WANDER fine
+# quads off its matrix-cell line, by smooth value noise REGION_SCALE quads
+# across; REGION_GAIN stretches the noise's thin spread toward [-1, 1].
+REGION_WANDER: float = 1.5
+REGION_SCALE: float = 4.0
+REGION_GAIN: float = 2.0
+#: The region kinds whose footprint wanders into the plains around them (and
+#: the plains into them). Frozen cells (Rim, water, zoneline gaps, the river, a
+#: scarp's face) and the perimeter ring never move: they are constraints.
+WANDER_TYPES: Tuple[str, ...] = ("cliff", "lava")
+
+
+def _region_noise(shape: Tuple[int, int], seed: int, salt: int) -> "np.ndarray":
+    """Smooth value noise in [-1, 1] per fine quad, features ``REGION_SCALE``
+    quads across with a finer octave on top; whole-grid numpy."""
+    from generators.field.noise import _value_noise_3d
+
+    i, j = np.meshgrid(np.arange(shape[0], dtype=np.float64),
+                       np.arange(shape[1], dtype=np.float64), indexing="ij")
+    s = (int(seed) + 0x5254 + salt * 7919) & 0x7FFFFFFF
+    n = (_value_noise_3d(i / REGION_SCALE, j / REGION_SCALE, np.zeros_like(i), s) * 0.8
+         + _value_noise_3d(i * 2 / REGION_SCALE, j * 2 / REGION_SCALE,
+                           np.full_like(i, 0.5), s + 1) * 0.2)
+    return np.clip(n.astype(np.float64) * REGION_GAIN, -1.0, 1.0)
+
+
+def _spawn_reach_loss(playable: "np.ndarray", block_playable: "np.ndarray",
+                      spawn_ij: Tuple[int, int]) -> "np.ndarray":
+    """Playable fine cells cut off from Spawn's ground that the block layout
+    kept joined to it (4-connected), as a bool mask."""
+    from scipy.ndimage import label
+
+    def reach(mask):
+        lab, _n = label(mask)
+        k = lab[spawn_ij]
+        return (lab == k) if k else np.zeros_like(mask)
+
+    return playable & ~reach(playable) & (reach(block_playable) | ~block_playable)
+
+
+def _ranked_region(value: "np.ndarray", among: "np.ndarray", core: "np.ndarray",
+                   count: int) -> "np.ndarray":
+    """The ``count`` cells of ``among`` with the highest ``value``, kept in one
+    piece with ``core``: a cell the noise lifts clear of the body (an islet)
+    gives its place to the best cell touching the body, a few rounds over."""
+    from scipy.ndimage import binary_dilation, label
+
+    out = np.zeros(value.shape, dtype=bool)
+    flat = np.flatnonzero(among)
+    order = flat[np.argsort(-value.ravel()[flat], kind="stable")]
+    out.ravel()[order[:count]] = True
+    for _ in range(8):
+        lab, n = label(out | core)
+        if n <= 1:
+            break
+        sizes = np.bincount(lab.ravel())
+        sizes[0] = 0
+        body = lab == int(np.argmax(sizes))
+        out &= body
+        short = count - int(out.sum())
+        cand = among & ~out & binary_dilation(out | (core & body))
+        flat = np.flatnonzero(cand)
+        take = flat[np.argsort(-value.ravel()[flat], kind="stable")][:short]
+        out.ravel()[take] = True
+    return out
+
+
+def _fine_source(matrix: DesignMatrix, resolution: float, seed: int = 0):
+    """For each fine cell, the coarse matrix cell it takes its kind and height
+    from: ``(src_i, src_j)`` int arrays of the fine grid's shape.
+
+    A plain block upsample gives every fine cell its own matrix cell, so a
+    region's edge runs along the grid. Here each :data:`WANDER_TYPES` region
+    trades the fine cells within :data:`REGION_WANDER` quads of its edge with
+    the plains beside it: the cells are ranked by their signed distance into
+    the region plus smooth noise, and the region keeps exactly as many as it
+    had (so its area is unchanged) while its line wanders. A cell that joins a
+    region takes the nearest region cell's source; one that leaves takes the
+    nearest plains cell's. Only non-frozen, non-perimeter plains and region
+    cells take part, and Spawn's own cell never does. If the wander would cut
+    playable ground off from Spawn, the stray bits revert, and failing that the
+    region keeps its block edge. Whole-grid numpy / scipy; the only loops are
+    over the region kinds and their components.
+    """
+    from scipy.ndimage import distance_transform_edt, label
+
+    nx, ny, factor = _fine_grid_shape(matrix, resolution)
+    ci = np.minimum(np.arange(nx) // factor, matrix.nx - 1)
+    cj = np.minimum(np.arange(ny) // factor, matrix.ny - 1)
+    src_i = np.broadcast_to(ci[:, None], (nx, ny)).copy()
+    src_j = np.broadcast_to(cj[None, :], (nx, ny)).copy()
+
+    ctype = np.empty((matrix.nx, matrix.ny), dtype=object)
+    movable_c = np.zeros((matrix.nx, matrix.ny), dtype=bool)
+    for a in range(matrix.nx):
+        for b in range(matrix.ny):
+            cell: MatrixCell = matrix.cells[a, b]
+            ctype[a, b] = cell.node_type
+            movable_c[a, b] = (
+                not cell.frozen
+                and 0 < a < matrix.nx - 1 and 0 < b < matrix.ny - 1
+                and cell.node_type in ("plains",) + WANDER_TYPES
+            )
+    spawn = getattr(matrix, "spawn", None)
+    if spawn is not None:
+        movable_c[tuple(spawn)] = False
+    movable = movable_c[src_i, src_j]
+    block = ctype[src_i, src_j]
+    if not (movable & np.isin(block, WANDER_TYPES)).any():
+        return src_i, src_j
+
+    spawn_ij = None
+    if spawn is not None:
+        spawn_ij = (min(int((spawn[0] + 0.5) * factor), nx - 1),
+                    min(int((spawn[1] + 0.5) * factor), ny - 1))
+    walk = ("plains", "zoneline_gap")
+    block_playable = np.isin(block, walk)
+
+    for k, kind in enumerate(WANDER_TYPES):
+        cur = ctype[src_i, src_j]
+        inside = movable & (cur == kind)
+        if not inside.any():
+            continue
+        pool = movable & ((cur == kind) | (cur == "plains"))
+        plains = movable & (cur == "plains")
+        # Signed distance (quads) from the region's edge with the plains: +
+        # inside, - outside. An edge against the Rim or a frozen cell is not
+        # measured, so it stays where it is.
+        d_in = distance_transform_edt(~plains)
+        d_out, out_idx = distance_transform_edt(~inside, return_indices=True)
+        signed = np.where(inside, d_in - 0.5, 0.5 - d_out)
+        value = signed + REGION_WANDER * _region_noise((nx, ny), seed, k)
+        band = pool & (np.abs(signed) <= REGION_WANDER + 1.0)
+        # Each component keeps its own count: the cells of the band nearest it.
+        comp, n_comp = label(inside)
+        nearest = comp[out_idx[0], out_idx[1]]
+        want = np.zeros((nx, ny), dtype=bool)
+        for c in range(1, n_comp + 1):
+            mine = band & (nearest == c)
+            count = int((mine & inside).sum())
+            if count:
+                core = inside & (nearest == c) & ~band
+                want |= _ranked_region(value, mine, core, count)
+        new_i, new_j = src_i.copy(), src_j.copy()
+        joins = want & ~inside
+        new_i[joins] = src_i[out_idx[0], out_idx[1]][joins]
+        new_j[joins] = src_j[out_idx[0], out_idx[1]][joins]
+        leaves = band & inside & ~want
+        if plains.any():
+            _d, p_idx = distance_transform_edt(~plains, return_indices=True)
+            new_i[leaves] = src_i[p_idx[0], p_idx[1]][leaves]
+            new_j[leaves] = src_j[p_idx[0], p_idx[1]][leaves]
+        else:
+            continue
+        if spawn_ij is not None:
+            playable = np.isin(ctype[new_i, new_j], walk)
+            lost = _spawn_reach_loss(playable, block_playable, spawn_ij)
+            if lost.any():
+                # Stray plains bits sealed inside the region go back to it...
+                back = lost & ~block_playable
+                new_i[back], new_j[back] = src_i[back], src_j[back]
+                playable = np.isin(ctype[new_i, new_j], walk)
+                if _spawn_reach_loss(playable, block_playable, spawn_ij).any():
+                    # ...and a wander that still strands ground is not made.
+                    continue
+        src_i, src_j = new_i, new_j
+    return src_i, src_j
+
+
+def _paint_fine_fields(matrix: DesignMatrix, resolution: float, seed: int = 0):
     """Project the coarse matrix onto the fine grid.
 
     Returns ``(node_type, frozen_mask, frozen_z, factor)`` where each array is
-    shape ``(nx, ny)`` on the fine grid. The only Python iteration is over the
-    COARSE cells (a few hundred); the fine-cell assignment per coarse cell is a
-    vectorised block write. This is nearest-type projection — height
+    shape ``(nx, ny)`` on the fine grid. Each fine cell takes its matrix cell
+    from :func:`_fine_source` (its own block, or a neighbour's where a region's
+    edge wanders, step 254). The only Python iteration is over the COARSE
+    cells (a few hundred). This is nearest-type projection — height
     interpolation (smooth plains / sharp edges) happens in :func:`_upsample_base`.
     """
     nx, ny, factor = _fine_grid_shape(matrix, resolution)
-    node_type = np.empty((nx, ny), dtype=object)
-    frozen_mask = np.zeros((nx, ny), dtype=bool)
-    frozen_z = np.full((nx, ny), np.nan, dtype=np.float32)
-
+    ctype = np.empty((matrix.nx, matrix.ny), dtype=object)
+    cfrozen = np.zeros((matrix.nx, matrix.ny), dtype=bool)
+    cz = np.full((matrix.nx, matrix.ny), np.nan, dtype=np.float32)
     for ci in range(matrix.nx):
-        i0, i1 = ci * factor, (ci + 1) * factor
         for cj in range(matrix.ny):
-            j0, j1 = cj * factor, (cj + 1) * factor
             cell: MatrixCell = matrix.cells[ci, cj]
-            node_type[i0:i1, j0:j1] = cell.node_type
+            ctype[ci, cj] = cell.node_type
             if cell.frozen and cell.frozen_z is not None:
-                frozen_mask[i0:i1, j0:j1] = True
-                frozen_z[i0:i1, j0:j1] = float(cell.frozen_z)
+                cfrozen[ci, cj] = True
+                cz[ci, cj] = float(cell.frozen_z)
+    src_i, src_j = _fine_source(matrix, resolution, seed)
+    node_type = ctype[src_i, src_j]
+    frozen_mask = cfrozen[src_i, src_j]
+    frozen_z = cz[src_i, src_j]
     return node_type, frozen_mask, frozen_z, factor
 
 
@@ -292,7 +463,8 @@ def _smooth_masked(
     return out
 
 
-def _upsample_base(matrix: DesignMatrix, node_type: "np.ndarray", factor: int) -> "np.ndarray":
+def _upsample_base(matrix: DesignMatrix, node_type: "np.ndarray", factor: int,
+                   seed: int = 0) -> "np.ndarray":
     """Type-aware upsample of the coarse base-height targets to the fine grid.
 
     Smooth across plains<->plains (Req 9.1); preserve the height STEP across
@@ -304,9 +476,12 @@ def _upsample_base(matrix: DesignMatrix, node_type: "np.ndarray", factor: int) -
     relief.
     """
     coarse = _coarse_height_targets(matrix)
-    # Block upsample: each coarse cell fills a factor x factor fine block.
-    base = np.repeat(np.repeat(coarse, factor, axis=0), factor, axis=1)
-    # Trim/pad to the node_type shape (they share _fine_grid_shape, so equal).
+    # Each fine cell takes its matrix cell's target: a factor x factor block,
+    # its region edges wandering as :func:`_paint_fine_fields` paints them
+    # (``seed`` must be the one that painted ``node_type``).
+    resolution = matrix.cell_size / factor
+    src_i, src_j = _fine_source(matrix, resolution, seed)
+    base = coarse[src_i, src_j]
     nx, ny = node_type.shape
     base = base[:nx, :ny]
 
@@ -652,12 +827,12 @@ def synthesize_heightfield(
         raise RuntimeError("numpy is required to synthesize a wilderness heightfield")
 
     # (0) Project the coarse matrix onto the fine grid.
-    node_type, frozen_mask, frozen_z, factor = _paint_fine_fields(matrix, resolution)
+    node_type, frozen_mask, frozen_z, factor = _paint_fine_fields(matrix, resolution, seed)
     rim_seal = _rim_seal_mask(node_type, matrix, factor)
     interior = _playable_interior_mask(node_type)
 
     # (1) Type-aware upsample: smooth plains base, sharp cliff/rim/shore steps.
-    base = _upsample_base(matrix, node_type, factor)
+    base = _upsample_base(matrix, node_type, factor, seed)
 
     # (2) Noise_Pass: FBM relief subordinate to the matrix (mask + edge blend +
     #     flat zonelines + rivers below banks).

@@ -118,8 +118,8 @@ def _noise_stage(inp, resolution=DEFAULT_TER_RESOLUTION):
     Returns ``(h, node_type, frozen_mask, frozen_z)``.
     """
     matrix, seed = _finalized_matrix(inp)
-    node_type, frozen_mask, frozen_z, factor = _paint_fine_fields(matrix, resolution)
-    base = _upsample_base(matrix, node_type, factor)
+    node_type, frozen_mask, frozen_z, factor = _paint_fine_fields(matrix, resolution, seed)
+    base = _upsample_base(matrix, node_type, factor, seed)
     h = noise_pass(base, node_type, frozen_mask, frozen_z, resolution, matrix.origin, seed)
     h = reclamp_rim(h, frozen_mask, frozen_z)  # matches synth's post-noise clamp
     return h, node_type, frozen_mask, frozen_z
@@ -138,8 +138,8 @@ def _unblended_candidate(inp, resolution=DEFAULT_TER_RESOLUTION):
     constructs, so it is the real candidate minus only the blend step.
     """
     matrix, seed = _finalized_matrix(inp)
-    node_type, frozen_mask, frozen_z, factor = _paint_fine_fields(matrix, resolution)
-    base = _upsample_base(matrix, node_type, factor)
+    node_type, frozen_mask, frozen_z, factor = _paint_fine_fields(matrix, resolution, seed)
+    base = _upsample_base(matrix, node_type, factor, seed)
     nx, ny = base.shape
     spec = TerrainSpec(
         width=nx * resolution,
@@ -397,8 +397,8 @@ def test_property13_upsample_smooths_plains_preserves_sharp_edges(inp):
 
     # Upsample base (the stage Req 9.1/9.2 govern), rebuilt with the production
     # functions in synth's own order.
-    node_type, _fm, _fz, factor = _paint_fine_fields(matrix, resolution)
-    base = _upsample_base(matrix, node_type, factor)
+    node_type, _fm, _fz, factor = _paint_fine_fields(matrix, resolution, seed)
+    base = _upsample_base(matrix, node_type, factor, seed)
     plains = node_type == "plains"
 
     # (a) Plains interior interpolates smoothly: plains<->plains steps in the
@@ -511,3 +511,38 @@ def test_property14_interior_slopes_within_agent_cap(inp):
         f"agent's slope cap ({agent.walkable_slope_deg:.0f} deg -> "
         f"{step_cap:.2f} u/cell) — interior is not walkable"
     )
+
+
+# ---------------------------------------------------------------------------
+# Step 254 (S-254-Req-1) — a region's edge wanders off the matrix grid
+# ---------------------------------------------------------------------------
+def test_region_edges_wander_and_keep_their_area():
+    """A cliff band's edge with the plains leaves its matrix-cell line, but the
+    band keeps its area and stays in one piece; frozen cells and the perimeter
+    ring keep their block kind; the same seed paints the same edge."""
+    from scipy.ndimage import label
+
+    from generators.wilderness.build import landscape_for, wilderness_spec
+
+    for seed in (224, 31337):
+        matrix = landscape_for(wilderness_spec(f"w{seed}", seed)).matrix
+        res = DEFAULT_TER_RESOLUTION
+        node, frozen, _fz, factor = _paint_fine_fields(matrix, res, seed)
+        block = np.repeat(np.repeat(np.array(
+            [[c.node_type for c in row] for row in matrix.cells], dtype=object),
+            factor, axis=0), factor, axis=1)
+        cfz = np.repeat(np.repeat(np.array(
+            [[bool(c.frozen) for c in row] for row in matrix.cells]),
+            factor, axis=0), factor, axis=1)
+        cliff, was = node == "cliff", block == "cliff"
+        assert was.any()
+        assert abs(int(cliff.sum()) - int(was.sum())) <= 0.03 * was.sum()
+        assert (cliff != was).any(), "the cliff edge did not move"
+        assert label(cliff)[1] == label(was)[1]
+        # Frozen cells and the perimeter ring keep their block kind.
+        ring = np.zeros_like(cliff)
+        ring[:factor], ring[-factor:], ring[:, :factor], ring[:, -factor:] = (True,) * 4
+        keep = cfz | ring
+        assert (node[keep] == block[keep]).all() and (frozen == cfz).all()
+        again = _paint_fine_fields(matrix, res, seed)[0]
+        assert (again == node).all()
