@@ -351,8 +351,13 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
     """Draw each room's Outline, last, once every door is known. Only ``room.outline``
     and the sidecar record change, so a style can't move a layout. Each room draws from
     its own stream, so one room's shape can't shift another's. ``extra_doors`` is room id
-    -> doors no corridor makes (an outdoor dungeon's Tunnel), as ``add_room`` takes them."""
+    -> doors no corridor makes (an outdoor dungeon's Tunnel), as ``add_room`` takes them.
+
+    The corridors' transitions and route lines come first (step 263): a door is cut where
+    its corridor's line crosses the wall (``geometry._corridor_openings``), so a room's
+    Throats are drawn on the doors as built. Neither reads an Outline."""
     records = spec.layout["rooms"]
+    corridors = draw_transitions(spec, styles, seed)
     for room in spec.rooms:
         style = styles[room.id]
         height = body_height(room_race(spec, room))     # its District's race, else the zone's
@@ -378,7 +383,6 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
             record["outline"] = None if room.outline is None else [
                 [[round(x, 1), round(y, 1)] for x, y in (room.outline.verts[i] for i in loop)]
                 for loop in room.outline.wall_loops()]
-    corridors = draw_transitions(spec, styles, seed)
     spec.layout["walls"] = name
     _apply_look([(room, styles[room.id]) for room in spec.rooms] + corridors, spec)
     finish_transitions(spec, styles)
