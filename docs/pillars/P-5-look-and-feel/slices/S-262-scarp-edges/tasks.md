@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Wandering scarps
+- [x] 1. Wandering scarps
   - Card: [cards/01-scarp.md](cards/01-scarp.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/synth.py (the scarp's edge only), its tests

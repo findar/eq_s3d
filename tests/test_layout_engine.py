@@ -120,12 +120,15 @@ _GOLDENS = {
     # was 2400 x 1800; the same rooms and corridors, moved together 1.6 u down onto the new
     # ground), and by S-60's fix (a farmstead's three fences: its fence objects alone), and by
     # S-219 task 1 (ground drawn from the texture library: the wild_*.dds alone, here and in
-    # WITH_INSTALL).
+    # WITH_INSTALL), and by S-262 task 1 (the scarp's back and ends wander: the hill over the
+    # west rooms falls where plains join the face's frozen top, so the whole layout sits 12.28 u
+    # lower under the Rock_Cover, rooms' XY and the Entrance's portal, floor and mouth unchanged;
+    # the .eqg's TER and .zon alone, here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "6b6066515c4c8b1d384b8f73d870a7f0c56b79c79a656dd7eba0bf909f0c8989"),
+        "eeb6935bf850e062d706ea93d8712ceb8f766399ef164b756028c647c50cd00e",
+        "15f69178c97102b982ea1dcb0649661f0c927661be88fff249d902dc033a7d2c"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -146,7 +149,7 @@ _GOLDENS = {
 # dungeon and temple_locks (both tables) again by S-256 task 2: a ramp's slope starts at the wall plane.
 WITH_INSTALL = {
     "temple_locks": "fddbf3c9fa3c46fdabbbc8646d7be8e486ab7e98d9d012fa10438dc19bd48ed3",
-    "outdoor_dungeon": "c4456170166325573ff274ab68d52065024561b2238409b82680cd775253e7ac",
+    "outdoor_dungeon": "d650d2d8c76aa04d37bb7c71d19fdc58bfcf0e381c23d78d238e32e933ec0634",
 }
 
 
