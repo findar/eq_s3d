@@ -63,18 +63,41 @@ class Placed:
     dropped: List[str] = field(default_factory=list)
 
 
-class RoomGrid:
-    """The room's floor on a plan grid, with what must stay clear."""
+def _in_rim(rim, xs: np.ndarray, ys: np.ndarray) -> np.ndarray:
+    """Which plan points lie inside a lava pool's convex, counter-clockwise rim."""
+    inside = np.ones(np.shape(xs), bool)
+    for (ax, ay), (bx, by) in zip(rim, list(rim[1:]) + [rim[0]]):
+        inside &= (bx - ax) * (ys - ay) - (by - ay) * (xs - ax) >= -1e-9
+    return inside
 
-    def __init__(self, room, doors: Sequence, slots: Sequence, body_height: float):
+
+def lava_rims(room, spec) -> List[Tuple[Tuple[float, float], ...]]:
+    """``room``'s lava pools' rims (``semantics.lava_pools``): the holes its floor is cut by."""
+    from .geometry import _room_lava
+    return [p.rim for p in _room_lava(room, spec)]
+
+
+class RoomGrid:
+    """The room's floor on a plan grid, with what must stay clear. ``lava`` is the room's
+    pools' rims (``lava_rims``): no floor, so the Spine's paths go round them."""
+
+    def __init__(self, room, doors: Sequence, slots: Sequence, body_height: float,
+                 lava: Sequence = ()):
         (self.x0, self.y0, self.z0), (self.x1, self.y1, self.z1) = room.bounds
         self.room, self.h = room, body_height
         self.xs = np.arange(self.x0 + CELL / 2, self.x1, CELL)
         self.ys = np.arange(self.y0 + CELL / 2, self.y1, CELL)
         gx, gy = np.meshgrid(self.xs, self.ys, indexing="ij")
         self.gx, self.gy = gx, gy
-        self.floor = (room.outline.contains(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
-                      if room.outline is not None else np.ones(gx.shape, bool))
+        # The outline's floor: where the Spine's paths may run (a door whose only way round a
+        # pool is through it still gets its path, cut back to the floor below).
+        self.outline_floor = (room.outline.contains(np.c_[gx.ravel(), gy.ravel()]).reshape(gx.shape)
+                              if room.outline is not None else np.ones(gx.shape, bool))
+        # Less each lava pool's rim (``lava_rims``): the hole the floor is cut by, sunk lava
+        # under it, so the paths and the Spine go round on the walkway (step 246).
+        self.floor = self.outline_floor
+        for rim in lava:
+            self.floor = self.floor & ~_in_rim(rim, gx, gy)
         self.taken = np.zeros(gx.shape, bool)
         self.raised = np.zeros(gx.shape, bool)      # what's taken by a dais you can walk over
         for s in slots:
@@ -127,14 +150,20 @@ class RoomGrid:
         return int(c[0]), int(c[1])
 
     def _path(self, a: Tuple[int, int], b: Tuple[int, int]) -> List[Tuple[int, int]]:
-        """A shortest way over the floor from cell a to cell b."""
+        """A shortest way over the floor from cell a to cell b; over the outline's floor (lava
+        and all) only when the floor has none."""
+        return self._path_on(self.floor, a, b) or (
+            self._path_on(self.outline_floor, a, b) if self.outline_floor is not self.floor else [])
+
+    def _path_on(self, floor: np.ndarray, a: Tuple[int, int], b: Tuple[int, int]) -> List[Tuple[int, int]]:
+        """A shortest way over ``floor`` from cell a to cell b."""
         # The breadth-first search over flat cell numbers and plain lists, not tuples, a dict
         # and numpy indexing per step (seconds on a giant zone's rooms, step 35 task 14): the
         # same neighbour order, so the same path. The floor is padded with a ring of wall, and
         # a cell leaves ``open_`` once seen, so each neighbour is one look-up (step 168).
-        nx, ny = self.floor.shape
+        nx, ny = floor.shape
         w = ny + 2
-        open_ = np.pad(self.floor, 1).ravel().tolist()
+        open_ = np.pad(floor, 1).ravel().tolist()
         came = [-2] * ((nx + 2) * w)            # -2 unseen, -1 the start
         start, goal = (a[0] + 1) * w + a[1] + 1, (b[0] + 1) * w + b[1] + 1
         open_[start], came[start] = False, -1
@@ -471,9 +500,9 @@ def _steps_run(height: float) -> float:
 
 
 def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_height: float,
-          form: str, rng: random.Random) -> Placed:
+          form: str, rng: random.Random, lava: Sequence = ()) -> Placed:
     """Stand a recipe's Features in a finished room. Touches nothing else about it."""
-    grid = RoomGrid(room, doors, slots, body_height)
+    grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
     for ask in asks:
@@ -762,7 +791,9 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         doors = room_doors(room, spec, (extra_doors or {}).get(room.id))
         # A lava pool's box is taken like a Bridge slot: nothing stands in the lava (step 246).
         slots = _bridge_slots(room, spec) + lava_slots(room, spec)
-        placed = place(room, doors, slots, _scaled(asks, density, record.get("scales")), height, form, rng)
+        lava = lava_rims(room, spec)        # and its floor stops at the rim: the Spine goes round
+        placed = place(room, doors, slots, _scaled(asks, density, record.get("scales")), height, form, rng,
+                       lava)
         room.features, room.pois = placed.features, placed.pois
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
@@ -772,7 +803,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
             want.append("treasure")
         # A fresh grid only for a room that still wants a POI (the climax, the deepest dead
         # end): building one per room cost seconds on a giant zone (step 35 task 14).
-        grid = RoomGrid(room, doors, slots, height) if want else None
+        grid = RoomGrid(room, doors, slots, height, lava) if want else None
         for purpose in want:
             poi = _floor_poi(grid, purpose, room.features)
             if poi is not None:
@@ -786,4 +817,4 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
 
 
 __all__ = ["ARRANGEMENTS", "Ask", "DENSITIES", "DEFAULT_DENSITY", "FORM_OF_COMPLEX", "apply_features", "BOULDER", "LAYOUTS_FILE", "PILLAR", "PLINTH", "POI_PURPOSES", "Placed",
-           "RoomGrid", "RoomLayouts", "load_layouts", "place"]
+           "RoomGrid", "RoomLayouts", "lava_rims", "load_layouts", "place"]

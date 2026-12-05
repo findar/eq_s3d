@@ -14,6 +14,7 @@
 5. **A pool may reach into a Throat; the vent stays under 2.5 u over the floor** so it is no wall there. Keeping the lava out of Throats left most rooms no place for it (seeds 1, 5, 7).
 6. **Placement reads the ways a corridor wide, not the Spine** (`_wide_ways`), tries middles over the whole room, falls a channel back to a pool, and reads each corridor leg as its own box under the pool: over seeds 1-20 every forge room (48) seats a pool.
 7. **`doors_stay_joined` binds only where the bare room passes it:** an odd Outline can fail it bare (seed 11 room_1), and the wide ways still hold there.
+8. **`RoomGrid`'s floor stops at each pool's rim** (fix-forward of the batch full run; Owns widened to one call in `generators/room_context.py`): the grid's floor was the Outline's alone, so the Spine's door paths ran straight over the lava (lava_forge_giant_built room_3: 1792 Spine cells off the floor). `RoomGrid(..., lava=lava_rims(room, spec))` takes out the rim the floor is cut by (the convex hull of the pool's region boxes, not their bounding box), so the paths go round on the walkway; a pair with no way round falls back to the Outline's floor, cut back to the floor. The bounding-box slot stays taken. Over seeds 1-20, Features or POIs move in 6 of 19 lava_forge lava rooms and 3 of 11 mine_delve, and in no room without lava.
 
 ## Follow-ups
 

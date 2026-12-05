@@ -546,7 +546,7 @@ def contexts(spec, mesh) -> List[RoomContext]:
     neither."""
     from generators.geometry import _bridge_slots, _door_openings, _merge_openings, door_sills
     from generators.outline import _core_rect, _door_throats
-    from generators.room_layouts import CELL, RoomGrid
+    from generators.room_layouts import CELL, RoomGrid, lava_rims
     from generators.semantics import body_height, room_race
 
     m = (mesh if isinstance(mesh, _Mesh) else _Mesh(mesh)).without_feature_tops(spec)
@@ -568,7 +568,7 @@ def contexts(spec, mesh) -> List[RoomContext]:
                   for c0, c1, top in _merge_openings(openings[side], *extents[side])]
         doors = [(side, c0, c1) for side, c0, c1, _top in merged]
         slots = _bridge_slots(room, spec)
-        grid = RoomGrid(room, doors, slots, h)
+        grid = RoomGrid(room, doors, slots, h, lava_rims(room, spec))     # no floor over lava
         core = room.outline.core if room.outline is not None else \
             _core_rect(box, max([c1 - c0 for _s, c0, c1 in doors], default=0.0))
 
