@@ -279,10 +279,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 220 | [last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/tasks.md) | P-6 | done 2026-12-04 |
 | 221 | [feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md) | P-9 | done 2026-12-04 |
 | 222 | [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) | P-9 | done 2026-12-04 |
-| 223 | [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | P-1 | in flight |
-| 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | in flight |
-| 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | in flight |
-| 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | in flight |
+| 223 | [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | P-1 | waiting on the user's look |
+| 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | waiting on the user's look |
+| 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | waiting on the user's look |
+| 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -296,6 +296,7 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-226 shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/archive.md) | An intruder's unheld Levels climb its own storeys; near breaches first: seed 2027 241 to 55 u | `968bcd25` batch (3 commits) |
 | [S-222 dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/archive.md) | Footprint check labels the ground by its runs: 0.55 to 0.38 s a call | `33bbeb0b` batch (2 commits) |
 | [S-221 feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/archive.md) | Feature check reads corners only at diagonal necks: 224 to 126 ms | `33bbeb0b` batch (2 commits) |
 | [S-220 last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md) | A bent ramp's jog and a Bridge's hall free two narrows; the rest say why | `33bbeb0b` batch (2 commits) |

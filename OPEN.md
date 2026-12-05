@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 25 | 0 | 4 | 2 | 31 | 16 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 41 | 0 | 3 | 1 | 45 | 50 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 28 | 0 | 4 | 2 | 34 | 16 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 42 | 0 | 3 | 1 | 46 | 50 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 56 | 0 | 4 | 5 | 65 | 37 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 57 | 0 | 4 | 5 | 66 | 37 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 13 | 0 | 0 | 1 | 14 | 28 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 48 | 1 | 2 | 6 | 57 | 48 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 48 | 1 | 2 | 6 | 57 | 50 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 11 | 0 | 2 | 0 | 13 | 59 |
-| **All** | **207** | **1** | **16** | **24** | **248** | **259** |
+| **All** | **212** | **1** | **16** | **24** | **253** | **261** |
 
 ## Waiting on the user
 
@@ -43,6 +43,9 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-225 task 3](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | Look at step 225's part open wells: a troll tower open over its safe stretch, a giant's railed ([acceptance](docs/acceptance/S-225-part-open-wells.md)) | P-2 |
+| [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Look at step 224's sharp pixels: a wilderness up close, crisp near and no shimmer far ([acceptance](docs/acceptance/S-224-sharp-pixels.md)) | P-5 |
+| [S-223 task 3](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | Look at step 223's Textures field: a dungeon and a city with Library and with Recipe, the link keeping it ([acceptance](docs/acceptance/S-223-texture-control.md)) | P-1 |
 | [S-219 task 3](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | Look at step 219's library textures: a wilderness on the normal server, a dungeon and a city with `EQ_S3D_TEXTURE_PROVIDER=library`; and whether they become the dungeon and city default ([acceptance](docs/acceptance/S-219-library-textures.md)) | P-5 |
 | [S-218 task 5](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | Look at step 218's pit ramps: seed 2033's goblin climbs and a goblin warren dungeon, seed 3 ([acceptance](docs/acceptance/S-218-pit-ramps.md)) | P-2 |
 | [S-217 task 3](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | Look at step 217's near districts: seed 2033's giant fortress and goblin warren, and seeds 2010 and 2009 ([acceptance](docs/acceptance/S-217-near-districts.md)) | P-7 |
@@ -163,6 +166,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38) | Outdoor loop words pick the rule set | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-1-43](docs/pillars/P-1-web-app/OPEN.md#p-1-43) | A village in the wilderness plans a city | open | [step 129 archive](docs/pillars/P-1-web-app/slices/S-129-city-words/archive.md#follow-ups) |
 | [P-1-44](docs/pillars/P-1-web-app/OPEN.md#p-1-44) | A texture-mode control on the page | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
+| [P-1-45](docs/pillars/P-1-web-app/OPEN.md#p-1-45) | Textures in Describe mode | open | [step 223 archive](docs/pillars/P-1-web-app/slices/S-223-texture-control/archive.md#follow-ups) |
+| [P-1-46](docs/pillars/P-1-web-app/OPEN.md#p-1-46) | A --textures CLI flag | open | [step 223 archive](docs/pillars/P-1-web-app/slices/S-223-texture-control/archive.md#follow-ups) |
+| [P-1-47](docs/pillars/P-1-web-app/OPEN.md#p-1-47) | Readout doesn't name the textures | open | [step 223 archive](docs/pillars/P-1-web-app/slices/S-223-texture-control/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -217,6 +223,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-91](docs/pillars/P-2-traversable/OPEN.md#p-2-91) | Edit-added stairs never pits | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-92](docs/pillars/P-2-traversable/OPEN.md#p-2-92) | Some dug climbs fall back to a tower | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-93](docs/pillars/P-2-traversable/OPEN.md#p-2-93) | Seed 2003's open seam at corr_5 | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
+| [P-2-94](docs/pillars/P-2-traversable/OPEN.md#p-2-94) | A railed well never opens its safe stretches | open | [step 225 archive](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -317,6 +324,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-86](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-86) | Unused library art | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-87](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-87) | Library texture scale | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-88](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-88) | Manifest doesn't name the library PNG | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
+| [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | open | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -397,9 +405,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-91](docs/pillars/P-7-engaging/OPEN.md#p-7-91) | Seed 2002's new links unchecked in 3D | open | [step 208 archive](docs/pillars/P-7-engaging/slices/S-208-judge-hall-cap/archive.md#follow-ups) |
 | [P-7-92](docs/pillars/P-7-engaging/OPEN.md#p-7-92) | Step 214's changed zones unchecked in 3D | open | [step 214 archive](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/archive.md#follow-ups) |
 | [P-7-93](docs/pillars/P-7-engaging/OPEN.md#p-7-93) | Redraw a Draw short of links? | open | [step 214 archive](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/archive.md#follow-ups) |
-| [P-7-94](docs/pillars/P-7-engaging/OPEN.md#p-7-94) | A shared Level keeps the host's storey | open | [step 217 archive](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md#follow-ups) |
-| [P-7-95](docs/pillars/P-7-engaging/OPEN.md#p-7-95) | Breaches several Levels apart | open | [step 217 archive](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md#follow-ups) |
 | [P-7-96](docs/pillars/P-7-engaging/OPEN.md#p-7-96) | Step 217's changed zones unchecked in 3D | open | [step 217 archive](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md#follow-ups) |
+| [P-7-97](docs/pillars/P-7-engaging/OPEN.md#p-7-97) | Seat by near floors | open | [step 226 archive](docs/pillars/P-7-engaging/slices/S-226-shared-levels/archive.md#follow-ups) |
+| [P-7-98](docs/pillars/P-7-engaging/OPEN.md#p-7-98) | Step 226's changed zones unchecked in 3D | open | [step 226 archive](docs/pillars/P-7-engaging/slices/S-226-shared-levels/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -431,11 +439,13 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-251 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+253 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-95](docs/pillars/P-7-engaging/OPEN.md#p-7-95): Breaches several Levels apart | `7ada01a3` ([step 226](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) task 1: near breaches first; the seat case is a new item; filed from the [step 217 archive](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md#follow-ups)) | P-7 |
+| [P-7-94](docs/pillars/P-7-engaging/OPEN.md#p-7-94): A shared Level keeps the host's storey | `d0fb637b` ([step 226](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) task 1: own storeys once the links stand; filed from the [step 217 archive](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md#follow-ups)) | P-7 |
 | [P-9-66](docs/pillars/P-9-engineering/OPEN.md#p-9-66): Dense trees: what's left | `0bfb85ff` ([step 222](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) task 1: runs, not a raster label; filed from the [step 211 archive](docs/pillars/P-9-engineering/slices/S-211-tree-tests/archive.md#follow-ups)) | P-9 |
 | [P-9-68](docs/pillars/P-9-engineering/OPEN.md#p-9-68): check_features: clear and label cost | `0c8db0dc` ([step 221](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md) task 1: corners at necks only; filed from the [step 215 archive](docs/pillars/P-9-engineering/slices/S-215-batched-contains/archive.md#follow-ups)) | P-9 |
 | [P-6-32](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-32): Narrows still stopped by a door | `85b86320` ([step 220](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/tasks.md) task 1: two freed, two named; filed from the [step 209 archive](docs/pillars/P-6-iterative-feedback/slices/S-209-far-doors/archive.md#follow-ups)) | P-6 |

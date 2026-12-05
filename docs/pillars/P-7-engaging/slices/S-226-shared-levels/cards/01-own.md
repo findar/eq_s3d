@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 217's archive has the sweep scripts and the two failed tries.
 
 ## Result
-✔ d0fb637b · quick ✔ 4342 passed; test_district_races + test_intrusion 49 passed; 191 changed zones 191/191 through the gate; gate and full: lead batch
+✔ d0fb637b · quick ✔ 4342 passed; test_district_races + test_intrusion 49 passed; 191 changed zones 191/191 through the gate; gate and full: lead batch; full ✔ 6099 passed (lead batch `968bcd25`)

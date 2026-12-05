@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Once the links stand, an intruder's Levels that no flat link holds level with another District climb its own storeys (`_own_storeys`, undone where a corridor would cross a room); the breach pass tries breaches between near floors first: link climb p90 48.6 to 44.7, over 250 u 69 to 45, links 6499 to 6500, breaches 4145 to 4146, no-breach pairs 23; seed 2027's breach 241 to 55 u; 191 zones changed, each through the gate | `7ada01a3`, `d0fb637b` |
 
 ## Decisions
 

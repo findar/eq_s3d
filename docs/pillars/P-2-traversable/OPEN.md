@@ -55,6 +55,7 @@ IDs are `P-2-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-2-91"></a>P-2-91 | A stair added by an edit (`generators/edits.py`) is never flagged a pit | [step 218 archive](slices/S-218-pit-ramps/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-2-92"></a>P-2-92 | About 15% of dug climbs still fall back to a stair tower where the pit's square doesn't fit beside the carry leg (goblin dungeon seed 1's corr_12, seed 5's corr_0) | [step 218 archive](slices/S-218-pit-ramps/archive.md#follow-ups) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
 | <a id="p-2-93"></a>P-2-93 | Seed 2003 (giant fortress, troll warren, graph, 24 rooms, dramatic) fails the gate on an open seam at corr_5's frame, a flat corridor; master before step 218 fails it the same way | [step 218 archive](slices/S-218-pit-ramps/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
+| <a id="p-2-94"></a>P-2-94 | A well drawn railed (or closed to railed past `SAFE_FALL`) rails every floor pair; it could open the pairs within `SAFE_FALL` as a partly open well does. Not measured against stock's railed wells (highkeep) | [step 225 archive](slices/S-225-part-open-wells/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
 
 ## Fixed (dropped from the list)
 
