@@ -1700,6 +1700,7 @@ class LayoutGenerator:
                 semantics.separate_threshold_lights(spec, part.thresholds)
             if links > 1:
                 part.breaches = self._district_breaches(part, edges)
+                self._own_storeys(rooms, edges, part)
             part.edges = list(edges)
 
         if envelope is not None:
@@ -5499,6 +5500,141 @@ class LayoutGenerator:
                     bases[k] = b
         if changed:
             self._stack = st._replace(bases=tuple(bases))
+
+    def _own_storeys(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                     part) -> None:
+        """An intruder's Levels that no link holds level with another District climb its
+        own storeys (step 226, P-7-94), once its links stand. :meth:`_near_storeys` keeps
+        an intruder on a Level its host also has at the host's height, so a breach there
+        is flat; but where none is, a goblin warren on two giant Levels climbed a giant
+        storey inside itself (raced graph dramatic 16 seed 2027: a 241 u stair breach
+        between its upper room and the mine under it). Which Levels the breaches hold is
+        known only after the seats and the breach pass, so it is judged here, on the
+        links as they stand: an intruder's Level holds where one of its rooms on it has a
+        link to another District's room on that Level. Its other Levels climb its own
+        storeys (``_near_storeys``' size) from the nearest held one, up from the lowest
+        and down from it, each Level's floors moved together. A Level moves only nearer
+        the one it climbs from, and only where none of its rooms then comes within the
+        Slab of another District's room that it overlaps in plan (with the separation's
+        corridor gap) and cleared before: first a storey of its own, then one that clears
+        the host's rooms on the Level it climbs from (as above the host's top Level),
+        else it stays. Every link that changes is a stair, so no ramp's grade moves. The
+        crossing and conflict passes judged the corridors on the floors as they were, so a
+        District's move stands only where no corridor of its moved rooms then has a third
+        room in its way and neither pass would change the graph (:meth:`_links_sound`):
+        raced graph dramatic 24 seed 2022's stair breach to a sanctum room brought a
+        Level down would have run through a room under it.
+        Nothing on an unstacked build or without an intrusion; Districts in Threshold
+        order, so an intruder's own intruder reads its moved floors."""
+        st = self._stack
+        if st is None or not part.thresholds:
+            return
+        from .topology.embed import SLAB, Storey, may_overlap_in_plan
+        assign, levels = part.assign, st.levels
+        bases = [st.base(k) - st.offset for k in range(len(rooms))]
+        h = st.variation / 2
+        gap = self.corridor_width + 1.0
+        sound = None
+
+        def band(k: int, base: float):
+            return Storey(levels[k], base - h, rooms[k].height + 2 * h)
+
+        def meets(a: RoomSpec, b: RoomSpec) -> bool:
+            return (abs(a.center_x - b.center_x) < (a.width + b.width) / 2 + gap
+                    and abs(a.center_y - b.center_y) < (a.depth + b.depth) / 2 + gap)
+
+        for p, c in part.thresholds:
+            host, d = assign[p], assign[c]
+            mine = [k for k in range(len(rooms)) if assign[k] == d]
+            others = [m for m in range(len(rooms)) if assign[m] != d]
+            held = {levels[i] for e in edges for i, j in (e, e[::-1])
+                    if assign[i] == d and assign[j] != d and levels[i] == levels[j]}
+            if not held:
+                continue
+            lh = min(st.level_height,
+                     max(rooms[k].height for k in mine) + SLAB + st.variation)
+            now = {levels[k]: bases[k] for k in mine}
+
+            def clear(lv: int, b: float) -> bool:
+                for k in (k for k in mine if levels[k] == lv):
+                    was, then = band(k, now[lv]), band(k, b)
+                    for m in others:
+                        if levels[m] == lv or not meets(rooms[k], rooms[m]):
+                            continue
+                        there = band(m, bases[m])
+                        if may_overlap_in_plan(was, there) and not may_overlap_in_plan(then, there):
+                            return False
+                return True
+
+            def tallest(lv: int) -> float:
+                return max((rooms[m].height for m in range(len(rooms))
+                            if assign[m] == host and levels[m] == lv), default=0.0)
+
+            new = dict(now)
+            own = sorted(now)
+            for lv in (x for x in own if x > min(held) and x not in held):
+                prev = max(x for x in own if x < lv)
+                for b in (new[prev] + (lv - prev) * lh,
+                          new[prev] + max(lh, min(st.level_height,
+                                                  st.variation + SLAB + tallest(prev)))
+                          + (lv - prev - 1) * lh):
+                    if b < now[lv] - 1e-6 and clear(lv, b):
+                        new[lv] = b
+                        break
+            for lv in (x for x in reversed(own) if x < min(held)):
+                nxt = min(x for x in own if x > lv)
+                b = new[nxt] - (nxt - lv) * lh
+                if b > now[lv] + 1e-6 and clear(lv, b):
+                    new[lv] = b
+            dz = {k: new[levels[k]] - now[levels[k]] for k in mine
+                  if abs(new[levels[k]] - now[levels[k]]) > 1e-6}
+            if not dz:
+                continue
+            if sound is None:
+                sound = self._links_sound(rooms, edges)
+            before = self._stack
+            for k, z in dz.items():
+                rooms[k].floor_z += z
+                bases[k] += z
+            self._stack = st._replace(bases=tuple(bases))
+            after = self._links_sound(rooms, edges, set(dz), sound)
+            if after is not None:
+                sound = after
+            else:
+                # A corridor the move touches would now cross a room or another
+                # corridor: the passes that judged them ran on the floors as they were.
+                for k, z in dz.items():
+                    rooms[k].floor_z -= z
+                    bases[k] -= z
+                self._stack = before
+        self._shapes = {}
+
+    def _links_sound(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                     moved: Optional[set] = None, was=None):
+        """What :meth:`_own_storeys` keeps of the corridors as judged (step 226): which
+        edges' planned shapes no third room blocks, and whether the crossing and conflict
+        passes would change the graph, both judged on copies (nothing kept). With
+        *moved* (rooms whose floors moved) and *was* (this, before they did): None where
+        an edge of a moved room is now blocked that wasn't, or either pass would now
+        change the graph where it wouldn't before; else the state now."""
+        hung = getattr(self, "_hung", None)
+        keep = (dict(self._stair_route), dict(self._detours), list(self.warnings),
+                None if hung is None else list(hung))
+        self._shapes = {}
+        clear = {(i, j) for i, j in edges if self._shape(rooms, i, j).blocked is None}
+        crosses = self._resolve_crossings(rooms, list(edges))
+        clashes = self._resolve_conflicts(rooms, list(edges))
+        self._stair_route, self._detours, self.warnings = keep[0], keep[1], keep[2]
+        self._hung = keep[3]
+        self._shapes = {}
+        now = (clear, crosses, clashes)
+        if was is None:
+            return now
+        lost = any(e in was[0] and e not in clear for e in edges
+                   if e[0] in moved or e[1] in moved)
+        if lost or (crosses and not was[1]) or (clashes and not was[2]):
+            return None
+        return now
 
     def _is_stair(self, i: int, j: int) -> bool:
         return self._stack is not None and self._stack.levels[i] != self._stack.levels[j]

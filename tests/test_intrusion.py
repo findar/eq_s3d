@@ -459,6 +459,24 @@ def test_an_intruder_climbs_its_own_storeys(monkeypatch):
     assert storey - LEVEL_VARIATION <= max(floors) - min(floors) <= storey + LEVEL_VARIATION, floors
 
 
+def test_an_intruder_level_no_link_holds_climbs_its_own_storey(monkeypatch):
+    """Step 226 (S-226-Req-1, P-7-94): in raced graph dramatic 16 seed 2027 the goblin
+    warren has rooms on both giant Levels, and its upper ones kept the giants' storey with
+    no link holding them there, so its stair breach to the mine under it climbed 241 u.
+    A Level no link holds level with another District now climbs the intruder's own
+    storey: every link between Districts climbs at most a goblin storey, and the pairs
+    keep their links (2 and 3)."""
+    from generators.layout import LEVEL_VARIATION
+    from generators.topology.embed import SLAB
+    links, _refused, spec = _raced_build(monkeypatch, "dramatic", 16, 2027)
+    by = {r.id: r for r in spec.rooms}
+    storey = max(r.height for r in spec.rooms if r.district == 1) + SLAB + LEVEL_VARIATION
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in spec.corridors
+             if by[c.from_room].district != by[c.to_room].district]
+    assert rises and max(rises) <= storey, (rises, storey)
+    assert sorted(links.values()) == [2, 3], links
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
