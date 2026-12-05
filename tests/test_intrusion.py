@@ -477,6 +477,33 @@ def test_an_intruder_level_no_link_holds_climbs_its_own_storey(monkeypatch):
     assert sorted(links.values()) == [2, 3], links
 
 
+def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
+    """Step 231 (S-231-Req-1): in giant fortress + kobold warren, graph moderate 16, seed
+    2016, ``_own_storeys`` brings the warren's upper Level down a giant storey to its own
+    (room_5, 148.9 -> 88.9 u). The giant breach's pit (corr_18) then ends at the very door
+    the warren's own pit (corr_0) used, its wall across corr_0's floor: ``corr_0: gap``.
+    The conflict pass moves a stair off such a clash, and the move now keeps that route.
+    The Level stays down, and every corridor walks."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from analyzer.traverse import AgentModel, validate
+    from generators.builder import ZoneBuilder
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16, "layout": "graph",
+                                 "verticality": "moderate", "districts": True,
+                                 "district_relationship": "intrusion",
+                                 "district_plan": [{"purpose": "fortress", "race": "giant"},
+                                                   {"purpose": "warren", "race": "kobold"}]}, [])
+    zp.name = "pitgap"
+    spec = plan_to_spec(zp, seed=2016, warnings=[])
+    by = {r.id: r for r in spec.rooms}
+    cor = {c.id: c for c in spec.corridors}
+    assert cor["corr_0"].pit and cor["corr_18"].pit
+    assert by["room_5"].floor_z - by["room_2"].floor_z < 100.0     # 148.9 before step 226
+    eqg = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False).eqg_path
+    report = validate(eqg, spec=spec, agent=AgentModel(), check_corridors=True)
+    assert report.corridors_passed, [c for c in report.corridors if not c.connected]
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""
