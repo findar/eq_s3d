@@ -129,7 +129,9 @@ def test_a_race_less_breach_may_climb_between_levels():
     """Step 114 (P-7-44): a zone with no District race takes stair breaches too. Dramatic
     graph 12, fortress + warren intrusion with no race, seeds 2000-2009: before step 114 about
     1 in 5 race-less zones had a stair breach (43 of 210); with step 116's floors 9 of these 10
-    do. A single pinned seed moved with every floor change, so the claim is held over ten."""
+    did, and 7 since step 245 lays a breach on one Level in a stair's place where one stands
+    (seed 2002: a 99.2 u stair breach is now a 2.4 u ramp). A single pinned seed moved with
+    every floor change, so the claim is held over ten."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
@@ -142,7 +144,7 @@ def test_a_race_less_breach_may_climb_between_levels():
         assert not any(d.race for d in spec.districts)
         cors = {c.id: c for c in spec.corridors}
         climbed += any(cors[cid].steps for cid in breach_hosts(spec))
-    assert climbed >= 8, climbed
+    assert climbed >= 7, climbed
 
 
 def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
@@ -499,6 +501,23 @@ def test_a_seat_stands_by_another_levels_rooms(monkeypatch):
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) < 100.0, rises        # 610.1 before step 232
     assert sorted(links.values()) == [3, 3], links
+
+
+def test_a_stair_breach_gives_way_to_one_on_a_level(monkeypatch):
+    """Step 245 (S-245-Req-1, P-7-106): in raced graph moderate 12 seed 2016 the goblin
+    warren and the giants share their lower Level, yet the pair's third link was a stair of
+    one giant storey (269.5 u) from that Level up to the warren's rooms at the Threshold: the
+    round that laid it saw no breach on one floor, and the stair stayed though the passes
+    after left one free. A stair breach now gives way to a breach on one Level of the pair
+    where the conflict pass keeps it, every pair keeps its links and the zone stays whole:
+    the third link is a ramp beside the other two, and the pair keeps its three links."""
+    links, _refused, spec = _raced_build(monkeypatch, "moderate", 12, 2016)
+    by = {r.id: r for r in spec.rooms}
+    cross = [c for c in spec.corridors if by[c.from_room].district != by[c.to_room].district]
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in cross]
+    assert rises and max(rises) < 20.0, rises          # 269.5 before step 245
+    assert not any(c.steps for c in cross), [c.id for c in cross if c.steps]
+    assert list(links.values()) == [INTRUSION_LINKS], links
 
 
 def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):

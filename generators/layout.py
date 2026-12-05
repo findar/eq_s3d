@@ -1663,6 +1663,9 @@ class LayoutGenerator:
                 edges[:] = keep
                 if self._detours != ways:
                     self._detours, self._shapes = ways, {}
+        # A stair breach the rounds laid gives way to one on a Level the passes freed (step 245).
+        if breach and self._flatten_stairs(rooms, edges, part, tried):
+            graph_changed = True
         if graph_changed and (elevation or themed):
             from collections import defaultdict
 
@@ -3098,7 +3101,38 @@ class LayoutGenerator:
                      for _span, h, t in cands}
             order = [(late, up, tier) for late in (False, True)
                      for up in sorted(set(climb.values())) for tier in (0, 1, 2)]
+            # A breach on one Level on a detour comes before any stair (step 245, P-7-106):
+            # a straight one blocked by a third room may still be laid round it, so a pair
+            # whose rooms share a Level isn't joined by a storey's stair instead. Only the
+            # detour: a room made for it there (step 169) cost other pairs a link (raced
+            # graph moderate 24 seed 2010: one pair's third link took the room another
+            # pair's needed).
+            flat =[x for x in cands if climb[(x[1], x[2])] == 0]
+
+            def fallback(cs, last: bool) -> None:
+                # A detour (step 150), else (*last*) a room made for it (step 169).
+                nonlocal want, kept, judged, used, near, added
+                if not judged:
+                    kept, judged = self._judged_links(rooms, edges, part), True
+                now = kept and (self._add_detour(rooms, edges, part, cs, have, tried, deg,
+                                                 cap, blocked, key, kept)
+                                or (last and self._last_breach(rooms, edges, part, cs, have,
+                                                               tried, deg, cap, blocked, key,
+                                                               kept)))
+                if now:
+                    want -= now[key] - kept[key]
+                    kept = now
+                    h, t = edges[-1]
+                    deg[h] += 1
+                    deg[t] += 1
+                    used |= {h, t}
+                    near |= {h, t} | nbrs[h] | nbrs[t]
+                    added = True
+
             for late, up, tier in order:
+                if up and flat and want > 0:
+                    fallback(flat, False)
+                    flat = []
                 for span, h, t in cands:
                     if want <= 0:
                         break
@@ -3158,21 +3192,7 @@ class LayoutGenerator:
             # (step 150): most such pairs' every candidate met the pair's own link, the
             # Threshold's door on the room the two share.
             if top == min(2, links) and want > 0:
-                if not judged:
-                    kept, judged = self._judged_links(rooms, edges, part), True
-                now = kept and (self._add_detour(rooms, edges, part, cands, have, tried, deg,
-                                                 cap, blocked, key, kept)
-                                or self._last_breach(rooms, edges, part, cands, have, tried,
-                                                     deg, cap, blocked, key, kept))
-                if now:
-                    want -= now[key] - kept[key]
-                    kept = now
-                    h, t = edges[-1]
-                    deg[h] += 1
-                    deg[t] += 1
-                    used |= {h, t}
-                    near |= {h, t} | nbrs[h] | nbrs[t]
-                    added = True
+                fallback(cands, True)
             if want > 0 and key in self._capped:
                 # A breach that would give the pair this link runs a link past the hall
                 # cap (step 208), and none else does: the corridors would refuse the Draw
@@ -3180,6 +3200,116 @@ class LayoutGenerator:
                 # judge saw the cap, and the next Draw tries the pair again.
                 raise DistrictSplitError("link_over_cap")
         return added
+
+    def _flatten_stairs(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
+                        tried: set) -> bool:
+        """Each stair breach the breach pass laid gives way to a breach on one Level where
+        one now stands (step 245, P-7-106): the rounds lay a pair's link as the edges stand
+        then, and a stair laid early stays though the passes after free a link on one
+        floor. A breach of the pair on one Level of its two rooms, nearest first, laid
+        straight (within the pair's bound and :meth:`_hall_cap`, the degree cap and the
+        run's grade, no room in its way) or on a detour (:meth:`_add_detour`), takes the
+        stair's place where the conflict pass keeps it (:meth:`_judged_links`) and every
+        pair keeps its links; the crossing and conflict passes are run on the result, and it
+        is undone where a pair then holds fewer. True when any stair gave way."""
+        if self._stack is None:
+            return False
+        assign = part.assign
+        ths = {frozenset(t) for t in part.thresholds}
+        hosts = {frozenset((assign[p], assign[c])): (assign[p], assign[c])
+                 for p, c in part.thresholds}
+        blocked = self._breach_blocked(rooms)
+        cap = self._breach_degree_cap(len(rooms), len(set(assign)))
+        changed = False
+        for s in [e for e in edges if frozenset(e) in tried and frozenset(e) not in ths
+                  and assign[e[0]] != assign[e[1]] and self._is_stair(*e)]:
+            if s not in edges:
+                continue
+            key = frozenset((assign[s[0]], assign[s[1]]))
+            host, intruder = hosts.get(key, (None, None))
+            if host is None:
+                continue
+            self._shapes = {}
+            kept = self._judged_links(rooms, edges, part)
+            if kept is None:
+                continue
+            rest = [e for e in edges if e != s]
+            have = {frozenset(e) for e in rest}
+            deg = [0] * len(rooms)
+            for e in have:
+                for r in e:
+                    deg[r] += 1
+            bound = self._breach_bound(rooms, rest, assign, set(key))
+            cands = []
+            for h in (i for i in range(len(rooms)) if assign[i] == host):
+                for t in (j for j in range(len(rooms)) if assign[j] == intruder):
+                    if frozenset((h, t)) in have or self._is_stair(h, t):
+                        continue
+                    span = self._link_span(rooms[h], rooms[t])
+                    hall_cap = self._hall_cap(rooms[h], rooms[t])
+                    if span > bound or (hall_cap is not None and span > hall_cap):
+                        continue
+                    cands.append((span, h, t))
+            if not cands:
+                continue
+            cands.sort()
+            keep, ways = list(edges), dict(self._detours)
+            was = self._pair_links(edges, part)
+            routes, warned = dict(self._stair_route), list(self.warnings)
+            n = len(rooms)
+
+            def stands(got) -> bool:
+                # The passes run on *got*: every pair keeps its links and the zone stays
+                # whole, else the stair goes back.
+                edges[:] = got
+                self._shapes = {}
+                try:
+                    self._resolve_crossings(rooms, edges)
+                    self._resolve_conflicts(rooms, edges)
+                    now = self._pair_links(edges, part)
+                    ok = (all(now[k] >= was[k] for k in was)
+                          and len(set(self._components(n, edges))) == 1)
+                except DistrictSplitError:
+                    ok = False
+                if not ok:
+                    edges[:] = keep
+                    self._detours = dict(ways)
+                    self._stair_route, self.warnings = dict(routes), list(warned)
+                self._shapes = {}
+                return ok
+
+            done = False
+            for span, h, t in cands:
+                if cap is not None and max(deg[h], deg[t]) + 1 > cap:
+                    continue
+                if (abs(rooms[h].floor_z - rooms[t].floor_z) > self._edge_cap(rooms, h, t) + 1e-6
+                        or blocked(h, t)):
+                    continue
+                got = rest + [(h, t)]
+                if len(set(self._components(n, got))) > 1:
+                    continue
+                now = self._judged_links(rooms, got, part)
+                if now is None or any(now[k] < kept[k] for k in kept):
+                    continue
+                tried.add(frozenset((h, t)))
+                if stands(got):
+                    done = True
+                    break
+            if not done:
+                without = self._judged_links(rooms, rest, part)
+                if without is not None:
+                    got = list(rest)
+                    now = self._add_detour(rooms, got, part, cands, set(have), set(tried),
+                                           deg, cap, blocked, key, without)
+                    if (now and all(now[k] >= kept[k] for k in kept)
+                            and len(set(self._components(n, got))) == 1):
+                        tried.add(frozenset(got[-1]))
+                        done = stands(got)
+                    else:
+                        self._detours = dict(ways)
+                        self._shapes = {}
+            changed = changed or done
+        return changed
 
     def _breach_climb(self, rooms: List[RoomSpec], assign, intruder: int, h: int,
                       t: int) -> int:
