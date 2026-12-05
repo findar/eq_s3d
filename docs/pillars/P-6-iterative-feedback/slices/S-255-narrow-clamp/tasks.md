@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Clamp to the pool
+- [x] 1. Clamp to the pool
   - Card: [cards/01-clamp.md](cards/01-clamp.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/resize.py (the narrow's clamp only), its tests
