@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 49 | 0 | 3 | 1 | 53 | 53 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 57 | 0 | 4 | 5 | 66 | 39 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 68 | 0 | 4 | 5 | 77 | 39 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 13 | 0 | 0 | 1 | 14 | 28 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 54 | 1 | 2 | 6 | 63 | 54 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 55 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **225** | **1** | **16** | **24** | **266** | **280** |
+| **All** | **238** | **1** | **16** | **24** | **279** | **281** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-246 task 4](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | Look at step 246's lava pools: lava_forge seeds 4 and 16, lava sunk below the floor with a vent ([acceptance](docs/acceptance/S-246-lava-pools.md)) | P-5 |
 | [S-242 task 3](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | Try step 242's ladder test zone in the RoF2 test client on the local server: do the ladders climb, with and without the slab, upright and leaning ([acceptance](docs/acceptance/S-242-ladder-model.md)) | P-2 |
 | [S-225 task 3](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | Look at step 225's part open wells: a troll tower open over its safe stretch, a giant's railed ([acceptance](docs/acceptance/S-225-part-open-wells.md)) | P-2 |
 | [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Look at step 224's sharp pixels: a wilderness up close, crisp near and no shimmer far ([acceptance](docs/acceptance/S-224-sharp-pixels.md)) | P-5 |
@@ -329,6 +330,17 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-88](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-88) | Manifest doesn't name the library PNG | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | open | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |
 | [P-5-90](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-90) | Texture transitions between areas | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
+| [P-5-92](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-92) | Lava from a wall seep or sluice | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
+| [P-5-93](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-93) | Lava channels under bridges | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
+| [P-5-94](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-94) | Glowing lava in the viewer | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
+| [P-5-95](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-95) | Resize leaves regions behind | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
+| [P-5-96](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-96) | Lava bed T-junction | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
+| [P-5-97](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-97) | Write a blend material | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
+| [P-5-98](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-98) | Preview a blend | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
+| [P-5-99](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-99) | Blend unseen in the client | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
+| [P-5-100](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-100) | Jittered ground boundary | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
+| [P-5-101](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-101) | Indoor texture seams on door lines | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
+| [P-5-102](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-102) | Coverage overlay | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -415,9 +427,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-101](docs/pillars/P-7-engaging/OPEN.md#p-7-101) | Step 227's changed zones unchecked in 3D | open | [step 227 archive](docs/pillars/P-7-engaging/slices/S-227-near-seats/archive.md#follow-ups) |
 | [P-7-104](docs/pillars/P-7-engaging/OPEN.md#p-7-104) | 38 tall links left | open | [step 232 archive](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/archive.md#follow-ups) |
 | [P-7-105](docs/pillars/P-7-engaging/OPEN.md#p-7-105) | Step 232's changed zones unchecked in 3D | open | [step 232 archive](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/archive.md#follow-ups) |
-| [P-7-106](docs/pillars/P-7-engaging/OPEN.md#p-7-106) | One-storey giant stairs left | open | [step 236 archive](docs/pillars/P-7-engaging/slices/S-236-seat-cap/archive.md#follow-ups) |
 | [P-7-107](docs/pillars/P-7-engaging/OPEN.md#p-7-107) | Seat count misses breach detours | open | [step 236 archive](docs/pillars/P-7-engaging/slices/S-236-seat-cap/archive.md#follow-ups) |
 | [P-7-108](docs/pillars/P-7-engaging/OPEN.md#p-7-108) | Step 236's changed zones unchecked in 3D | open | [step 236 archive](docs/pillars/P-7-engaging/slices/S-236-seat-cap/archive.md#follow-ups) |
+| [P-7-109](docs/pillars/P-7-engaging/OPEN.md#p-7-109) | Tall links need the seat to count a third link | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
+| [P-7-110](docs/pillars/P-7-engaging/OPEN.md#p-7-110) | Room for a breach trades links | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
+| [P-7-111](docs/pillars/P-7-engaging/OPEN.md#p-7-111) | Step 245's changed zones unchecked in 3D | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -451,11 +465,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-272 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+273 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-106](docs/pillars/P-7-engaging/OPEN.md#p-7-106): One-storey giant stairs left | `a5055073` ([step 245](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/tasks.md) task 1: stairs flattened where a breach on one Level stands; the rest filed; filed from the [step 236 archive](docs/pillars/P-7-engaging/slices/S-236-seat-cap/archive.md#follow-ups)) | P-7 |
 | [P-9-77](docs/pillars/P-9-engineering/OPEN.md#p-9-77): contains_grid: one call for every room | `e7144f90` ([step 244](docs/pillars/P-9-engineering/slices/S-244-grid-batch/tasks.md) task 1: measured, dropped; the cost is arithmetic; filed from the [step 237 archive](docs/pillars/P-9-engineering/slices/S-237-convex-spans/archive.md#follow-ups)) | P-9 |
 | [P-5-91](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-91): Textures labels say painted rooms | `4f99eb20` ([step 243](docs/pillars/P-1-web-app/slices/S-243-texture-labels/tasks.md) task 1: labels as the modes draw; filed from the [step 241 archive](docs/pillars/P-5-look-and-feel/slices/S-241-library-default/archive.md#follow-ups)) | P-5 |
 | [P-7-103](docs/pillars/P-7-engaging/OPEN.md#p-7-103): Seat counts miss the degree cap | `c5c87ec0` ([step 236](docs/pillars/P-7-engaging/slices/S-236-seat-cap/tasks.md) task 1: the count spends earlier pairs' rooms; filed from the [step 232 archive](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/archive.md#follow-ups)) | P-7 |

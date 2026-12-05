@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 236's archive has the sweep scripts and the tries that made zones worse.
 
 ## Result
-✔ a5055073 · quick ✔ 4391 passed; gate and full: lead batch
+✔ a5055073 · quick ✔ 4391 passed; gate and full: lead batch; full ✔ 6359 passed (lead batch `92df35ba`)

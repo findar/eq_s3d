@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md) has the readers' notes.
 
 ## Result
-✔ bcaaf7f3 · quick ✔ 4591 passed; gate and full: lead batch
+✔ bcaaf7f3 · quick ✔ 4591 passed; gate and full: lead batch; full ✔ 6359 passed (lead batch `92df35ba`)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1's design.md.
 
 ## Result
-✔ e339ccb9 · quick ✔ 4591 passed; -k "lava or region" ✔ 397 passed; gate ✔ 815 passed; full: lead batch
+✔ e339ccb9 · quick ✔ 4591 passed; -k "lava or region" ✔ 397 passed; gate ✔ 815 passed; full: lead batch; full ✔ 6359 passed (lead batch `92df35ba`)

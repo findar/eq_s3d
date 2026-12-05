@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `scripts/texture_transition_survey.py` over 503 stock zones: Classic outdoors blend in painted two-surface tiles, Classic indoors cut hard on a door line, GoD on fades per vertex over one triangle (`Opaque_MPLBlend.fx`) and lays a coverage overlay; design.md picks per edge | `e8194e28`, `7d59e94e` |
 
 ## Decisions
 

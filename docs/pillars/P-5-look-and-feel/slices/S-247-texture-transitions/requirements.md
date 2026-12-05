@@ -1,6 +1,6 @@
 # Requirements — S-247 Texture transitions (roadmap step 247)
 
-> **STATUS: roadmap step 247, ready.** Drafted 2026-12-05 at master `c2cc8f9a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 247, done 2026-12-05.** Drafted 2026-12-05 at master `c2cc8f9a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

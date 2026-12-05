@@ -1,6 +1,6 @@
 # Requirements — S-245 Giant third link (roadmap step 245)
 
-> **STATUS: roadmap step 245, ready.** Drafted 2026-12-05 at master `c2cc8f9a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 245, done 2026-12-05.** Drafted 2026-12-05 at master `c2cc8f9a` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

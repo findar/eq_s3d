@@ -33,7 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 245 to 247**, opened 2026-12-05: [giant third link](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/tasks.md), [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md), [texture transitions](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/tasks.md).
+- **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
 - **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
 - **Steps 231 to 231**, opened 2026-12-03: [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md).
 - **Steps 223 to 226**, opened 2026-12-04: [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md), [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
@@ -303,9 +303,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 242 | [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | P-2 | waiting on the user's look |
 | 243 | [texture labels](docs/pillars/P-1-web-app/slices/S-243-texture-labels/tasks.md) | P-1 | done 2026-12-05 |
 | 244 | [grid batch](docs/pillars/P-9-engineering/slices/S-244-grid-batch/tasks.md) | P-9 | done 2026-12-05 |
-| 245 | [giant third link](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/tasks.md) | P-7 | in flight |
-| 246 | [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | P-5 | in flight |
-| 247 | [texture transitions](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/tasks.md) | P-5 | in flight |
+| 245 | [giant third link](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/tasks.md) | P-7 | done 2026-12-05 |
+| 246 | [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | P-5 | waiting on the user's look |
+| 247 | [texture transitions](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/tasks.md) | P-5 | done 2026-12-05 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -319,6 +319,8 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-247 texture transitions](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md) | Stock texture transitions surveyed; a design per kind of edge | `92df35ba` batch (2 commits) |
+| [S-245 giant third link](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md) | A stair breach gives way to one on a shared Level: seed 2016's 269.5 u stair under 20 u | `92df35ba` batch (2 commits) |
 | [S-244 grid batch](docs/pillars/P-9-engineering/slices/S-244-grid-batch/archive.md) | One grid call for every room measured and dropped: no gain | `4cdcfc57` batch (1 commit) |
 | [S-243 texture labels](docs/pillars/P-1-web-app/slices/S-243-texture-labels/archive.md) | The Textures labels say what each mode draws | `4cdcfc57` batch (2 commits) |
 | [S-236 seat cap](docs/pillars/P-7-engaging/slices/S-236-seat-cap/archive.md) | A seat counts the breaches the cap allows: seed 2005's 253 u stair a 4 u ramp | `4cdcfc57` batch (2 commits) |

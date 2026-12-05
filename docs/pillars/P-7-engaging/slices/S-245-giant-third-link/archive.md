@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_flatten_stairs`: after the breach rounds a stair breach gives way to the pair's breach on one Level, straight or round a detour, kept only where every pair keeps its links and the zone stays whole; the breach pass tries a pair's one-Level detours before its first stair: over 250 u 36 to 29, p90 44.6 to 38.8 u, links 6502 to 6503, breaches 4148 to 4149; 75 zones changed, each through the gate | `a5055073`, `44301781` |
 | 1 | A stair breach the breach pass laid gives way to a breach on one Level of its pair where the conflict pass keeps it, the zone stays whole and every pair keeps its links (`_flatten_stairs`), and a pair's detours on one Level come before its first stair: links over 250 u 36 to 29, p90 climb 44.6 to 38.8 u, links 6502 to 6503, breaches 4148 to 4149, none lost; seed 2016's 269.5 u third link a ramp; 75 zones changed, each through the gate | `a5055073` |
 
 ## Decisions

@@ -92,7 +92,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 224 | [`S-224-sharp-pixels`](slices/S-224-sharp-pixels/tasks.md) | in flight | — | Library pixel art stays crisp; the manifest names its PNG |
 | 241 | [`S-241-library-default`](slices/S-241-library-default/tasks.md) | done 2026-12-05 | 2 | Every zone type draws from the library by default |
 | 246 | [`S-246-lava-pools`](slices/S-246-lava-pools/tasks.md) | in flight | — | Lava sunk in pools or channels with a source |
-| 247 | [`S-247-texture-transitions`](slices/S-247-texture-transitions/tasks.md) | in flight | — | How stock changes texture between areas, and how ours would |
+| 247 | [`S-247-texture-transitions`](slices/S-247-texture-transitions/tasks.md) | done 2026-12-05 | 2 | How stock changes texture between areas, and how ours would |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

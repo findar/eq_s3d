@@ -67,7 +67,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   stairs reach is seated by near floors ([step 227](slices/S-227-near-seats/tasks.md)); a floor move that stands keeps the
   stair reroutes its conflict pass made ([step 231](../P-2-traversable/slices/S-231-pit-gap/tasks.md)); a seat may stand by
   or under another Level's rooms that clear the Slab ([step 232](slices/S-232-seat-under-levels/tasks.md)), its count
-  spending the rooms earlier pairs' breaches use under the cap ([step 236](slices/S-236-seat-cap/tasks.md)).
+  spending the rooms earlier pairs' breaches use under the cap ([step 236](slices/S-236-seat-cap/tasks.md)); a stair breach gives
+  way to the pair's breach on one Level where one stands ([step 245](slices/S-245-giant-third-link/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 
