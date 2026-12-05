@@ -41,9 +41,11 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 # Recaptured by S-241 task 1 (room surfaces drawn from the texture library: the .dds alone).
+# Recaptured by S-252 task 1 (a corridor's end floor stops at the room's wall plane): the TER
+# alone; with the trim switched off the build is the old hash.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "8d4246c795eb1369e76f56edb3f3608ee5e7ab20accd0c140608cc6c8a701464")
+         "18a6c838688ff25f8dd6da8f49e6707cc1940848282ea0bb42ba7d6ad028e014")
 
 
 def _gated_spec(name="door"):
