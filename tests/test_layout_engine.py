@@ -94,7 +94,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "9e02615cf4cc1779ded8df123ba041a279f1f9513207fa81b61fcff6a1d02656"),
+        "9de07389c3dfda262e348fd70d4dc07aa6877d663d4e8701806b324cc17c600b"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -121,7 +121,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "aa76cb735fc910b245f074f4bfd22dd6cae6d38228a8ef189ae7afaecf4fe5c1"),
+        "3dbe36fcd9295be3f0ff34d3e53b58af8961d8ea2b0acbe1c53f43bdf21408be"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -135,10 +135,12 @@ _GOLDENS = {
 # 24 x 20 doorways take two KATDOOR301A leaves at size 100 for two KATDOOR303A at 38 (the
 # .mod, its texture and the ZON's model table; every other entry identical). Both recaptured by
 # S-241 task 1, as the no-install entries above (the room .dds entries alone).
+# The wilderness and outdoor_dungeon .eqg goldens above and here recaptured by S-257 task 1
+# (dry grass recoloured from the grass picture): wild_drygrass.dds alone, every other entry identical.
 # The five room-graph .eqg goldens here and both below recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 WITH_INSTALL = {
     "temple_locks": "dbafeb6a5b5f17dc25e9e1c6bbece501a9153d964364d97060bf10d0f9af977e",
-    "outdoor_dungeon": "e0fd2651e00db9000398f3294b0446dd778c19f8e29cc43600ad658a8bedb41a",
+    "outdoor_dungeon": "089b0de48068c9d698de14a0a2f4848cfc51c4f0e946a41407510d4a5ed556df",
 }
 
 
