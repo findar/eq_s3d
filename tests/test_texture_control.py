@@ -46,15 +46,17 @@ ESBUILD = WEB / "node_modules" / ".bin" / ("esbuild.cmd" if shutil.which("cmd") 
 
 def test_a_build_choice_draws_its_mode_and_ends_with_the_with(no_api_keys, monkeypatch):
     monkeypatch.delenv("EQ_S3D_TEXTURE_PROVIDER", raising=False)
-    assert get_provider(surface_class="floor", name="dungeon_floor").name == "procedural"
-    with texture_mode("library"):
-        assert get_provider(surface_class="floor", name="dungeon_floor").name == "library"
+    # S-241: the default draws rooms from the library too.
+    assert get_provider(surface_class="floor", name="dungeon_floor").name == "library"
     with texture_mode("procedural"):
+        assert get_provider(surface_class="floor", name="dungeon_floor").name == "procedural"
         # Recipe paints the open ground too (the old layered noise there).
         assert get_provider(surface_class="ground", name="wild_plains").name == "procedural"
+    with texture_mode("library"):
+        assert get_provider(surface_class="floor", name="dungeon_floor").name == "library"
     with texture_mode(""):
         assert get_provider(surface_class="ground", name="wild_plains").name == "library"
-    assert get_provider(surface_class="floor", name="dungeon_floor").name == "procedural"
+    assert get_provider(surface_class="floor", name="dungeon_floor").name == "library"
 
 
 def test_the_env_override_wins_over_a_build_choice(no_api_keys, monkeypatch):
@@ -113,11 +115,14 @@ def test_library_draws_the_rooms_and_a_reroll_keeps_it(client, zone_type):
     assert all(v2[m] == "library" for m in v2 if m.endswith(("_floor", "_wall"))), v2
 
 
-def test_recipe_and_default_paint_the_rooms(client):
+def test_recipe_paints_the_rooms_and_default_draws_the_library(client):
     c, out = client
-    for textures in (None, "", "recipe"):
+    zone = _generate(c, "dungeon", "recipe")
+    assert set(_modes(out, zone, 1).values()) == {"procedural"}
+    # S-241: Default is the library everywhere it has a pick.
+    for textures in (None, ""):
         zone = _generate(c, "dungeon", textures)
-        assert set(_modes(out, zone, 1).values()) == {"procedural"}, textures
+        assert set(_modes(out, zone, 1).values()) == {"library"}, textures
 
 
 def test_the_env_override_wins_on_the_server(client, monkeypatch):

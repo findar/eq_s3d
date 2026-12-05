@@ -63,11 +63,13 @@ def test_tiling_repeats_the_png_pixel_for_pixel():
             assert np.array_equal(out[y:y + png.shape[0], x:x + png.shape[1]], png)
 
 
-def test_default_mode_draws_wilderness_from_the_library_and_keeps_the_rest(no_api_keys):
+def test_default_mode_draws_from_the_library_and_keeps_the_rest(no_api_keys):
     assert get_provider(surface_class="ground", name="wild_plains").name == "library"
     assert get_provider(surface_class="liquid", name="liquid_water").name == "library"
     assert get_provider(surface_class="ground", name="wild_lava").name == "placeholder"
-    assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "procedural"
+    # S-241: rooms too; the sky (no pick) keeps its recipe.
+    assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "library"
+    assert get_provider(surface_class="ceiling", name="city_ceiling").name == "procedural"
     lava = TextureSpec(name="wild_lava", base_color=(196, 72, 28), surface_class="ground")
     data, mode = generate_with_mode(lava)
     assert mode == "placeholder" and data == placeholder_dds("wild_lava", (196, 72, 28), "ground")

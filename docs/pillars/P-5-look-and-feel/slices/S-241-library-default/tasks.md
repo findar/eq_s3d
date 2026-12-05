@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Library everywhere
+- [x] 1. Library everywhere
   - Card: [cards/01-default.md](cards/01-default.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/textures/factory.py (the default only), the build goldens it moves, its tests
