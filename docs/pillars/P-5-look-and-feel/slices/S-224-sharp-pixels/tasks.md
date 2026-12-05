@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Nearest pixels
+- [x] 1. Nearest pixels
   - Card: [cards/01-nearest.md](cards/01-nearest.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the GLB exporter's sampler for `library` materials (name the file in the first commit), web/src/scene.ts (texture filtering only), generators/builder.py (`texture_manifest`'s library entries only), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-224-sharp-pixels.md, its row in docs/acceptance/README.md
