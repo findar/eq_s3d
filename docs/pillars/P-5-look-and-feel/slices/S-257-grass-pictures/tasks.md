@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Dry grass picture
+- [x] 1. Dry grass picture
   - Card: [cards/01-dry.md](cards/01-dry.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/textures/library.py (the drygrass pick and its look only), its tests

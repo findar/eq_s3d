@@ -19,7 +19,7 @@ from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of
 from generators.textures.dds import rgba_to_dds
-from generators.textures.library import library_rgb, pick as library_pick
+from generators.textures.library import library_rgb, pick as library_pick, recolour_of
 from generators.textures.placeholder import placeholder_dds
 
 SPECS = {
@@ -53,7 +53,8 @@ def test_default_mode_draws_surfaces_from_the_library_or_as_placeholders(tmp_pat
         stem = library_pick(e["material"], e["surface_class"])
         if stem:
             assert e["texture_mode"] == "library"
-            assert arc.get(e["texture"]) == rgba_to_dds(library_rgb(stem, colour))
+            recol = recolour_of(e["material"], e["surface_class"])          # S-257 dry grass
+            assert arc.get(e["texture"]) == rgba_to_dds(library_rgb(stem, colour, recolour_by=recol))
             # S-224: a library entry names its pack PNG.
             assert e["library_png"] == f"assets/textures/kenney-retro-fantasy/{stem}.png"
         else:

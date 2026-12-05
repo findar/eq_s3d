@@ -47,6 +47,23 @@ def test_an_unknown_name_gets_no_png(name, surface_class):
     assert pick(name, surface_class) is None
 
 
+def test_dry_grass_is_the_grass_picture_recoloured_to_straw():
+    """S-257: dry grass shares the grass PNG but not its look."""
+    assert pick("wild_drygrass", "ground") == "floor_ground_grass"
+    spec = TextureSpec(name="wild_drygrass", base_color=(146, 140, 84), surface_class="ground")
+    dry = dds_to_rgb(LibraryProvider().generate(spec)).astype(np.float64)
+    grass = library_rgb("floor_ground_grass", (104, 132, 70)).astype(np.float64)
+    # Mean colour distance: 16.5 by tint alone, ~56 recoloured.
+    assert np.linalg.norm(dry.reshape(-1, 3).mean(0) - grass.reshape(-1, 3).mean(0)) > 40
+    r, g, b = dry.reshape(-1, 3).mean(0)
+    assert r > g > b                                  # straw, not green
+    # The pattern survives: brightness order of the PNG's pixels is kept.
+    png = load_png("floor_ground_grass").astype(np.float64).sum(-1)
+    out = library.recolour(load_png("floor_ground_grass"), *library.RECOLOURS["drygrass"])
+    assert np.corrcoef(png.ravel(), out.astype(np.float64).sum(-1).ravel())[0, 1] > 0.95
+    assert library.recolour_of("wild_plains", "ground") is None
+
+
 def test_every_table_entry_is_a_pack_png():
     stems = {s for table in (GROUND, LIQUIDS, SURFACE_DEFAULTS, *THEMES.values())
              for s in table.values() if s}

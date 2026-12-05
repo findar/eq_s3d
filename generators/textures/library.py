@@ -26,8 +26,11 @@ How a material picks its texture
     fits: the factory then draws what it would without this mode.
 
 How it is drawn
-    The PNG (64x64 or 64x128) is repeated, pixel for pixel, up to the
-    texture size: no resampling, so the pixel-art stays sharp. Then a
+    A material named in ``RECOLOURS`` (dry grass, which shares the grass
+    picture, S-257) first has its PNG recoloured in HSV: hue turned, saturation
+    and value scaled, pixel by pixel, so the art's pattern stays and only its
+    colour moves (no new art). The PNG (64x64 or 64x128) is then repeated,
+    pixel for pixel, up to the texture size: no resampling, so the pixel-art stays sharp. Then a
     per-channel gain moves the tile's mean colour ``TINT`` of the way (in log
     space) toward the material's base colour, so a theme's palette (an ice
     keep's blue, a lava forge's soot) still carries; the gain is a multiply,
@@ -74,6 +77,15 @@ GROUND: Dict[str, Optional[str]] = {
 }
 LIQUIDS: Dict[str, Optional[str]] = {
     "water": "floor_ground_water",
+}
+
+#: Wilderness ground that shares its pack picture with another material but
+#: must not look like it (S-257): the tail's picture is recoloured at load by
+#: ``recolour`` with (hue shift in turns, saturation scale, value scale). The
+#: pack has no dry grass, so dry grass is its grass turned from green toward
+#: straw (-90 degrees), a fifth less saturated and 30% lighter.
+RECOLOURS: Dict[str, Tuple[float, float, float]] = {
+    "drygrass": (-0.25, 0.8, 1.3),
 }
 
 #: Room-graph themes, District purposes and tints (``generators/semantics.py``
@@ -163,6 +175,47 @@ def tile(rgb: np.ndarray, size: int) -> np.ndarray:
     return rgb[np.arange(size)[:, None] % h, np.arange(size)[None, :] % w]
 
 
+def recolour_of(name: str, surface_class: str = "") -> Optional[Tuple[float, float, float]]:
+    """The ``RECOLOURS`` entry for Material_Name *name*, or ``None``."""
+    head, _, tail = name.rpartition("_")
+    if head == "wild" and surface_class in ("", "ground"):
+        return RECOLOURS.get(tail)
+    return None
+
+
+def _rgb_to_hsv(rgb: np.ndarray) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
+    x = rgb.astype(np.float64) / 255.0
+    r, g, b = x[..., 0], x[..., 1], x[..., 2]
+    v = x.max(axis=-1)
+    c = v - x.min(axis=-1)
+    cs = np.where(c > 0, c, 1.0)
+    h = np.where(v == r, ((g - b) / cs) % 6.0,
+                 np.where(v == g, (b - r) / cs + 2.0, (r - g) / cs + 4.0)) / 6.0
+    h = np.where(c > 0, h, 0.0)
+    s = np.where(v > 0, c / np.where(v > 0, v, 1.0), 0.0)
+    return h, s, v
+
+
+def _hsv_to_rgb(h: np.ndarray, s: np.ndarray, v: np.ndarray) -> np.ndarray:
+    h6 = (h % 1.0) * 6.0
+    i = np.floor(h6).astype(np.int64) % 6
+    f = h6 - np.floor(h6)
+    p, q, t = v * (1 - s), v * (1 - f * s), v * (1 - (1 - f) * s)
+    rgb = np.select([(i == k)[..., None] for k in range(6)],
+                    [np.stack(c, axis=-1) for c in
+                     ((v, t, p), (q, v, p), (p, v, t), (p, q, v), (t, p, v), (v, p, q))])
+    return np.clip(np.rint(rgb * 255.0), 0, 255).astype(np.uint8)
+
+
+def recolour(rgb: np.ndarray, hue_shift: float, sat_scale: float, val_scale: float) -> np.ndarray:
+    """*rgb* with every pixel's hue turned by *hue_shift* (in turns), its
+    saturation and value scaled (each clipped to 1): the art's pattern and
+    shading survive, its colour moves."""
+    h, s, v = _rgb_to_hsv(rgb)
+    return _hsv_to_rgb(h + hue_shift, np.minimum(s * sat_scale, 1.0),
+                       np.minimum(v * val_scale, 1.0))
+
+
 def tint(rgb: np.ndarray, base_color, amount: float = TINT) -> np.ndarray:
     """*rgb* with a per-channel gain that moves its mean colour *amount* of
     the way (in log space) toward *base_color*."""
@@ -173,9 +226,14 @@ def tint(rgb: np.ndarray, base_color, amount: float = TINT) -> np.ndarray:
     return np.clip(np.rint(img * gain), 0, 255).astype(np.uint8)
 
 
-def library_rgb(stem: str, base_color, size: int = 256) -> np.ndarray:
-    """The (size, size, 3) uint8 texture drawn from pack texture *stem*."""
-    return tint(tile(load_png(stem), size), base_color)
+def library_rgb(stem: str, base_color, size: int = 256,
+                recolour_by: Optional[Tuple[float, float, float]] = None) -> np.ndarray:
+    """The (size, size, 3) uint8 texture drawn from pack texture *stem*,
+    recoloured first by *recolour_by* (a ``RECOLOURS`` entry) when given."""
+    png = load_png(stem)
+    if recolour_by is not None:
+        png = recolour(png, *recolour_by)
+    return tint(tile(png, size), base_color)
 
 
 class LibraryProvider(TextureProvider):
@@ -191,4 +249,5 @@ class LibraryProvider(TextureProvider):
         stem = pick(spec.name, spec.surface_class)
         if stem is None:
             raise ValueError(f"no library texture fits {spec.name!r}")
-        return rgba_to_dds(library_rgb(stem, spec.base_color, spec.size))
+        return rgba_to_dds(library_rgb(stem, spec.base_color, spec.size,
+                                       recolour_of(spec.name, spec.surface_class)))

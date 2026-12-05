@@ -34,19 +34,21 @@ import generators.wilderness.build as wb
 # The wild entries of STEP9 and STEP10 recaptured by S-254 task 1 (region edges wander): the TER's
 # heights near the cliff band (XY, triangles and material table identical), its ground ids (step
 # 248's jitter is seeded from the heights) and the .zon's trees and Sites (re-drawn on the new ground).
+# Every entry of STEP9 and STEP10 recaptured by S-257 task 1 (dry grass recoloured from the grass
+# picture): wild_drygrass.dds alone; every other archive entry identical.
 # Every entry of STEP9 and STEP10 recaptured by S-258 task 1 (ground and trees drawn by place): the
 # TER's polygon material ids and, where trees moved, the .zon's trees alone (wild 1955208177 and
 # od 3 with Sites none kept every tree); vertices, triangles, Sites and every other entry identical.
 STEP9 = {
-    ("wild", 1955208177): "c8e20d588d9d874a820b4b2481537e87f84eaf267797b7df27f8047ad03bbfb7",
-    ("wild", 31337): "8be874c0c9f87c5fedc6644fba2e2b928ec9780d58d4369dc2a041d0deb35fca",
+    ("wild", 1955208177): "546267fdbbeb478a1a8713877f3b14c3bc7978df13510fbf517d5ad5e49b96f0",
+    ("wild", 31337): "5a81d151b2c4ca2dfe972b52fbbf7020a0cd26a1d06bd0c666d93a4d298115dd",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
     # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel),
     # and by step 42 task 2 (the zone grows to keep the entrance gap: the same dungeon, moved), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
-    ("od", 3): "3d97728716989fa22ea2a2b8451bbf7061b763514539b7688a82a99abfb5b9e8",
+    ("od", 3): "a8fa99c53df3d016ac9f176e9da9a62c5637449828a3184b453e3aacb41da5d3",
 }
 
 
@@ -63,8 +65,8 @@ STEP9 = {
 # unchanged). The two wild entries recaptured by S-60's fix (a farmstead's three fences, not
 # three or four): farmstead objects alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "24883c7f0aea1d8754ed634e0e8ca0f48d19ed5d4a6baa0a02929fad69e0ca96",
-    ("wild", 31337, "dense"): "56b82dba2811208d1fd96c81a191e337b1b91c98e979ab858d19428888c5c08a",
+    ("wild", 1955208177, "normal"): "3d011e9dc7930d4bd399267ba64d1fce142cfd8c06f330e69158c7ce1c9d59c2",
+    ("wild", 31337, "dense"): "ff557c3bd7970582e3813b64af0e99e2e75de61fa2e2f896f0b8a51333d3d391",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -76,7 +78,7 @@ STEP10 = {
     # bytes, and the same camp on site0 and hut on site1 stand), and by step 118 (the layout
     # moved toward the approach aligns a step back there, in one layout, not four), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
-    ("od", 1001, "dense"): "50c23df04b51304432a2579ad68b7e1639260cc5a8220ba031b14d8e1db4457f",
+    ("od", 1001, "dense"): "0bdf5bb6d04cce436350e437f5ed7a66f4fd045ce6d4664097f4acc4311664bd",
 }
 
 
