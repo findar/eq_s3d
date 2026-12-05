@@ -82,11 +82,12 @@ _GOLDENS = {
     # trees off their ground; the TER unchanged), and by S-60 tasks 1-2 (the kind first, then
     # the Group; stock's weights; points offer each recipe's ground: the .eqg only, the .zon
     # and site_ models; the trees re-drawn round the new Site ground; the TER unchanged), and by
-    # S-60's fix (a farmstead's three fences, not three or four: farmstead objects alone).
+    # S-60's fix (a farmstead's three fences, not three or four: farmstead objects alone), and by
+    # S-219 task 1 (ground drawn from the texture library: the wild_*.dds alone).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "cf3777203e13e9dbb5867f72c0aa3fa0b14a78f40d47b44b201e113ac582f459"),
+        "6311b3b68cb28c4f10a044d9fa6d2122c289661a1375919e67e8bdd19a3988eb"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -106,12 +107,14 @@ _GOLDENS = {
     # the .eqg's .zon and site_ models; the spec, TER and dungeon unchanged), and by step 66
     # task 2 (seed 3 draws the medium Size, which now stands a step over small: 2400 x 2100 u,
     # was 2400 x 1800; the same rooms and corridors, moved together 1.6 u down onto the new
-    # ground), and by S-60's fix (a farmstead's three fences: its fence objects alone).
+    # ground), and by S-60's fix (a farmstead's three fences: its fence objects alone), and by
+    # S-219 task 1 (ground drawn from the texture library: the wild_*.dds alone, here and in
+    # WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "2fdb540017181779eed3d310cf5a03e6e3ca7d5ae604c1da1c5aed9a8deca03f"),
+        "d6f0896fc6bbba005fc3ca0fc124437f668b189cff9efb0b2da5ea3237889b3a"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -126,7 +129,7 @@ _GOLDENS = {
 # .mod, its texture and the ZON's model table; every other entry identical).
 WITH_INSTALL = {
     "temple_locks": "46a8d1e1f534a01376af1125731774b2833f71083188dd9a346f8ea79e4f84db",
-    "outdoor_dungeon": "df7345db9a85dccb9e956b3f69aca8faf2f8340f38aef4f62ec5fc407466bf81",
+    "outdoor_dungeon": "82651e94347f9301d91d9ee4408252dae8111f117a4771c3329532432ea0ef04",
 }
 
 
