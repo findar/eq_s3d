@@ -1,6 +1,6 @@
 # Requirements — S-222 Dense trees (roadmap step 222)
 
-> **STATUS: roadmap step 222, ready.** Drafted 2026-12-04 at master `a326b7e9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 222, done 2026-12-04.** Drafted 2026-12-04 at master `a326b7e9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

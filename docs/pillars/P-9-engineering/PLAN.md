@@ -106,8 +106,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 211 | [`S-211-tree-tests`](slices/S-211-tree-tests/tasks.md) | done 2026-12-04 | 2 | Dense trees tested per tree (P-9-65) |
 | 212 | [`S-212-room-faces`](slices/S-212-room-faces/tasks.md) | done 2026-12-04 | 2 | A room's faces found once (P-9-64) |
 | 215 | [`S-215-batched-contains`](slices/S-215-batched-contains/tasks.md) | done 2026-12-04 | 2 | Room containment in one call (P-9-67) |
-| 221 | [`S-221-feature-check`](slices/S-221-feature-check/tasks.md) | in flight | — | A cheaper feature check, same verdicts |
-| 222 | [`S-222-dense-trees`](slices/S-222-dense-trees/tasks.md) | in flight | — | Cheaper footprint checks for dense trees |
+| 221 | [`S-221-feature-check`](slices/S-221-feature-check/tasks.md) | done 2026-12-04 | 2 | A cheaper feature check, same verdicts |
+| 222 | [`S-222-dense-trees`](slices/S-222-dense-trees/tasks.md) | done 2026-12-04 | 2 | Cheaper footprint checks for dense trees |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

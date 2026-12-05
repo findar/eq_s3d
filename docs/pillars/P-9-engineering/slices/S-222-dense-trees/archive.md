@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `check_footprints` labels the free ground by its rows' walkable runs (`reached` filled when read, the old label on a failure), a scale-1 probe reused, a faster `_hull`: 0.546 to 0.383 s a call at huge dense seeds 1-5, 46 of 46 cases identical | `0bfb85ff` |
 
 ## Decisions
 

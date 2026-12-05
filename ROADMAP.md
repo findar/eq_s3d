@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 220 to 222**, opened 2026-12-04: [last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/tasks.md), [feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md), [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md).
 - **Step 219**, opened 2026-12-04: [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md).
 - **Steps 217 to 218**, opened 2026-12-04: [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md), [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md).
 
@@ -273,12 +272,12 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 214 | [unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/tasks.md) | P-7 | done 2026-12-04 |
 | 215 | [batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/tasks.md) | P-9 | done 2026-12-04 |
 | 216 | [big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/tasks.md) | P-2 | done 2026-12-04 |
-| 217 | [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | P-7 | in flight |
-| 218 | [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | P-2 | in flight |
-| 219 | [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | P-5 | in flight |
-| 220 | [last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/tasks.md) | P-6 | in flight |
-| 221 | [feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md) | P-9 | in flight |
-| 222 | [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) | P-9 | in flight |
+| 217 | [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | P-7 | waiting on the user's look |
+| 218 | [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | P-2 | waiting on the user's look |
+| 219 | [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | P-5 | waiting on the user's look |
+| 220 | [last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/tasks.md) | P-6 | done 2026-12-04 |
+| 221 | [feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md) | P-9 | done 2026-12-04 |
+| 222 | [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) | P-9 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -292,6 +291,9 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-222 dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/archive.md) | Footprint check labels the ground by its runs: 0.55 to 0.38 s a call | `33bbeb0b` batch (2 commits) |
+| [S-221 feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/archive.md) | Feature check reads corners only at diagonal necks: 224 to 126 ms | `33bbeb0b` batch (2 commits) |
+| [S-220 last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md) | A bent ramp's jog and a Bridge's hall free two narrows; the rest say why | `33bbeb0b` batch (2 commits) |
 | [S-216 big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/archive.md) | Why big races' wells never open: the corridor height, not the flight | `3b1e7d2b` batch (2 commits) |
 | [S-215 batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/archive.md) | One batched contains for a run's rooms: room pass 77 to 58 ms | `3b1e7d2b` batch (2 commits) |
 | [S-214 unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/archive.md) | A District link's stair takes a route within the hall cap first: no cap refusals | `3b1e7d2b` batch (3 commits) |

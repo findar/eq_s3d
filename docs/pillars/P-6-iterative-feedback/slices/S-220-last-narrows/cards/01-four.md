@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 213 made the search quick: keep it within a few seconds a resize.
 
 ## Result
-✔ 85b86320 · test_resize 33 passed; quick ✔ 4271 passed; gate and full: lead batch
+✔ 85b86320 · test_resize 33 passed; quick ✔ 4271 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

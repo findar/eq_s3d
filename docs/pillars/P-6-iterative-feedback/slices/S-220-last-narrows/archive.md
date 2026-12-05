@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow moves a bent ramp's far door far enough for its grade and slides a hall whose Bridge no longer fits; a door-clamped note names what stops the slides: of step 175's 312 resizes 4 change, each through the gate; stopped by a door 4 to 3, at the full 20% 73 to 74 | `85b86320` |
 
 ## Decisions
 

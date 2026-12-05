@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 215's archive has the bench and the identity check.
 
 ## Result
-✔ 0c8db0dc · check_features 221-226 to 126 ms (rough seeds 1-5, alone); seeds 1-40: 290 verdicts identical; walk-gate 349 passed; quick ✔ 4269 passed; gate and full: lead batch
+✔ 0c8db0dc · check_features 221-226 to 126 ms (rough seeds 1-5, alone); seeds 1-40: 290 verdicts identical; walk-gate 349 passed; quick ✔ 4269 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

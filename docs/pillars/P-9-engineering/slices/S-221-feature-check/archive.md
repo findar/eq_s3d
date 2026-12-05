@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `check_features` reads the corner test only at diagonal necks (ndimage label plus a neck merge, a point mode of `_clear_at`): 221-226 to 126 ms over rough seeds 1-5, 290 verdicts identical over seeds 1-40 | `0c8db0dc` |
 
 ## Decisions
 

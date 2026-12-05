@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 211's archive has the bench and the cases.
 
 ## Result
-✔ 0bfb85ff · check_footprints 0.546 to 0.383 s a call (huge dense seeds 1-5); 46 of 46 cases identical; footprint and tree tests 100 passed; quick ✔ 4281 passed; gate and full: lead batch
+✔ 0bfb85ff · check_footprints 0.546 to 0.383 s a call (huge dense seeds 1-5); 46 of 46 cases identical; footprint and tree tests 100 passed; quick ✔ 4281 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

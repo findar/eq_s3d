@@ -47,6 +47,7 @@ the same columns. Roll-up of every pillar: [`OPEN.md`](../../../OPEN.md).
 | <a id="p-1-37"></a>P-1-37 | `TOPOLOGY_ZONE_TYPES` is copied a third time in `web/src/panel.ts`; the page could read it from the server | [step 89 archive](slices/S-89-planner-followups/archive.md#follow-ups) | open | code: [`web/src/panel.ts`](../../../web/src/panel.ts) |
 | <a id="p-1-38"></a>P-1-38 | On an outdoor prompt the loop words pick the outdoor rule set, not the topology | [step 93 archive](../P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
 | <a id="p-1-43"></a>P-1-43 | A settlement word in open country always plans a city: "a forest with a goblin village" becomes a city, not a wilderness with a camp Site; a village/camp split is open | [step 129 archive](slices/S-129-city-words/archive.md#follow-ups) | open | code: [`ai/rule_planner.py`](../../../ai/rule_planner.py) |
+| <a id="p-1-44"></a>P-1-44 | The page can't choose a Texture_Mode; a dungeon or city drawn from the library needs the server started with `EQ_S3D_TEXTURE_PROVIDER=library`. A Controls field or URL key passed to the build would let any look pick it | [step 219 archive](../P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) | open | code: [`generators/textures/factory.py`](../../../generators/textures/factory.py) |
 
 ## Fixed (dropped from the list)
 
