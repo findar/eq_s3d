@@ -70,7 +70,8 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
     seen = []
     seat = LayoutGenerator._seat_intruder
 
-    def spy(self, rooms, edges, part, n, near, levels, heights=False, measure=False):
+    def spy(self, rooms, edges, part, n, near, levels, heights=False, measure=False,
+            stack_ok=False):
         if measure:
             return seat(self, rooms, edges, part, n, near, levels, heights, measure=True)
         p, c = part.thresholds[n]
@@ -89,7 +90,7 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
             return ({r.id: (r.center_x, r.center_y) for r in rooms if r.district == host},
                     inner, len(reach))
         before = snap()
-        moved = seat(self, rooms, edges, part, n, near, levels, heights)
+        moved = seat(self, rooms, edges, part, n, near, levels, heights, stack_ok=stack_ok)
         seen.append((moved, before, snap()))
         return moved
 
@@ -478,6 +479,24 @@ def test_an_intruder_level_no_link_holds_climbs_its_own_storey(monkeypatch):
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) <= storey, (rises, storey)
     assert sorted(links.values()) == [2, 3], links
+
+
+def test_a_seat_stands_by_another_levels_rooms(monkeypatch):
+    """Step 232 (S-232-Req-1, P-7-99): in raced graph moderate 24 seed 2034 the cave
+    intruding the giant fortress kept a 610 u stair breach from its lowest Level to the
+    giants' top one. Its seat by near floors was refused: the seat read plan alone, so it
+    could not stand within a room gap of the giants' rooms a Level above it, and the place
+    it took cost its pair its reach on one Level. Where no seat stands on the floors, the
+    seats are tried again with a room let stand by (or under) another Level's room whose
+    floor and ceiling bands keep the Slab, each pick by near floors weighed on what it
+    costs every pair: the cave sits by the giants' lower rooms, its breach climbs one
+    Level (94 u), and every pair keeps its links."""
+    links, _refused, spec = _raced_build(monkeypatch, "moderate", 24, 2034)
+    by = {r.id: r for r in spec.rooms}
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in spec.corridors
+             if by[c.from_room].district != by[c.to_room].district]
+    assert rises and max(rises) < 100.0, rises        # 610.1 before step 232
+    assert sorted(links.values()) == [3, 3], links
 
 
 def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
