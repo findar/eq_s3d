@@ -77,13 +77,15 @@ def _spec_hash(spec) -> str:
 # inside it at the dais's centre (ogre room_6, only its POI moves).
 # Recaptured by step 111 task 1: a shrine's on-dais plinth gets its altar POI on the dais
 # top in front of it (temple room_2 and room_3; nothing else moves).
+# Recaptured by step 249 task 1: a plain seam wears the rougher room's look, so one floor
+# material moves on one corridor or its seam (classic_eq, warren, ogre; nothing else moves).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "f977ca30876249d8bef9644139300ed2e8c95a1e0262b00927ad3341e84f9a76"),
+                   "118242cced88f2cebdf3e3f91c544f59af80d85bae897c40dcf3d6dfbc6e3547"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "44512bfa3de07a5fe1e3e5f42d7dc6989f916b43bb1224fa6e526c0c9629246d"),
+               "9a65f490592dcb078573ee8d4d227cf6f7158bb1776a329b274cf5e384282ae7"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "a9899507742ec4be4d56b47d7dd529ff8a8f470cb0aeb3426a3b7372c3b586be"),
@@ -92,7 +94,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "7d9d4183452b78b6bbcfd7b5da6a336a88bd639ba21dd1289c1bc0e64eaef562"),
+             "535c0c4223c57b5f894f487148ee4a68c38e1ca9a7aca2737a4cc6789faf3a36"),
 }
 
 

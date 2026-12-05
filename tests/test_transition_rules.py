@@ -171,6 +171,25 @@ def test_a_seam_looks_like_each_end():
     pytest.fail("no corridor changed at a line")
 
 
+def test_a_seams_textures_change_at_the_finer_rooms_door():
+    """Step 249: an unframed seam keeps its break at the line but wears one look, the rougher
+    room's, so its floor and walls change at a door; a frame's line is a doorway and keeps both."""
+    seen = Counter()
+    for seed in range(10):
+        spec = _mixed(seed)
+        for cor in spec.corridors:
+            t = cor.transition
+            if t is None or not t.floor_material:
+                continue
+            past = (t.floor_material, t.wall_material, t.ceiling_material)
+            if t.form == "frame":
+                seen["frame"] += past != (cor.floor_material, cor.wall_material, cor.ceiling_material)
+                continue
+            seen["seam"] += 1
+            assert past == (cor.floor_material, cor.wall_material, cor.ceiling_material)
+    assert seen["seam"] and seen["frame"]
+
+
 def test_a_corridor_without_one_is_the_rougher_rooms():
     for seed in range(4):
         spec = _mixed(seed)

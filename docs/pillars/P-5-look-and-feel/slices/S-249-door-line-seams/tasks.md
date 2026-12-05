@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seams on door lines
+- [x] 1. Seams on door lines
   - Card: [cards/01-seams.md](cards/01-seams.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the module that assigns room and corridor surface materials (name it in the first commit), its tests

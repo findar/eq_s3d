@@ -353,8 +353,11 @@ def breach_hosts(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
 def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) -> List[Tuple[object, object]]:
     """Each corridor's form, look and break: returns (holder, style) for everything that has to
     take a style's look. Flat and ramp corridors take a style's break; stairs and bridges stay as
-    built. A corridor that changes at a line is its from_room's up to it and its to_room's past it;
-    any other between two styles is the rougher room's."""
+    built. A corridor that changes at a line is its from_room's break up to it and its to_room's
+    past it; any other between two styles is the rougher room's. Its look (the textures) changes
+    at a door line (step 249): a frame's line is a doorway, so a framed corridor takes each
+    side's look either side of it; a plain seam has nothing to frame it, so the whole corridor
+    wears the rougher room's look and its floor and walls change at the finer room's door."""
     rules = load_transitions()
     rooms = {r.id: r for r in spec.rooms}
     records = spec.layout["rooms"]
@@ -384,12 +387,17 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             kw = {"breach_host": breaches[cor.id]} if cor.id in breaches else {}
             written.append(draw_transition(cor, rooms, a, b, ends, rules, seed, h, **kw))
         t = cor.transition
+        look = style
         if t is not None and t.form in (SEAM, FRAME) and plain and a.name != b.name:
             style = a
             t.floor_material, t.wall_material, t.ceiling_material = (cor.floor_material, cor.wall_material,
                                                                      cor.ceiling_material)
             t.rough = b.corridor_break
-            holders.append((t, b))
+            # A seam's line stands mid-corridor, unframed: both parts wear the rougher look, so
+            # the textures change at the finer room's door, not partway down (step 249).
+            look = b if t.form == FRAME else min((a, b), key=lambda s: s.finish)
+            holders.append((t, look))
+            look = a if t.form == FRAME else look
         cor.rough = style.corridor_break if plain else 0.0
         # The zone's Winding scales the tunnel's wander (winding-control Req 2): None at 0.
         tunnels[cor.id] = scaled_tunnel(getattr(style, "tunnel", None), winding)
@@ -400,7 +408,7 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             held = scaled_tunnel(next((s.tunnel for s in sides if getattr(s, "tunnel", None)), None), winding)
             if held is not None:
                 holds[cor.id] = (held, tuple(getattr(s, "tunnel", None) is not None for s in sides))
-        holders.append((cor, style))
+        holders.append((cor, look))
     spec.layout["transitions"] = written
     measure_winds(spec, tunnels, holds)
     return holders
