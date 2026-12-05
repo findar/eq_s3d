@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Emissive lava
+- [x] 1. Emissive lava
   - Card: [cards/01-emissive.md](cards/01-emissive.md)
   - Type: agent · Size: S · Depends: —
   - Owns: core/eqg.py (`write_glb`'s material only), its tests
