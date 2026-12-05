@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 225 waits on the user's look at part-open wells; keep the change to what stock's railed wells show. Step 216's archive has the survey.
 
 ## Result
+✔ b1d841b6 · stock leaves railed wells whole (highkeep rails its 2-6 u drops too), no geometry change · quick ✔ 4369 passed; stair and well tests 96 passed; gate and full: lead batch
