@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure then build
+- [x] 1. Measure then build
   - Card: [cards/01-railed.md](cards/01-railed.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/well_drop_survey.py (stock railed wells only), generators/geometry.py (a railed well's open stretches only), their tests
