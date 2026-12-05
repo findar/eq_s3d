@@ -2862,11 +2862,15 @@ def _free_cells(surf: WalkSurface, room: RoomSpec, agent: AgentModel, *,
     return xs, ys, free, over, corner
 
 
-def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *, ends=None, inside=None):
+def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *, ends=None, inside=None,
+              over: bool = True):
     """(free, over) at the points of the grid ``xs`` by ``ys``: free where a body's middle
     stands inside the outline, a body's radius from every wall and outside every solid;
     over where a raised top (a dais) covers it. ``ends``: ``_wall_ends(tri[tall])``, and
-    ``inside``: ``_in_room`` on this grid (taken over as ``free``), when the caller has them."""
+    ``inside``: ``_in_room`` on this grid (taken over as ``free``), when the caller has them.
+    ``over=False``: only ``inside``'s points are judged, each pair by the same arithmetic,
+    and ``over`` comes back None (step 221): for a few points of a big grid. ``free`` is
+    the same either way, since a point outside ``inside`` is never free."""
     (_, _, z0), (_, _, z1) = room.bounds
     free = inside if inside is not None else _in_room(room, xs, ys)
     # Only cells within a body's radius of the wall's box can be within it of the wall;
@@ -2875,6 +2879,8 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     wa, wb = ends if ends is not None else _wall_ends(tri[tall])
     r = BODY_RADIUS + 1.0
     lo, hi = np.minimum(wa, wb) - r, np.maximum(wa, wb) + r
+    if not over:
+        return _clear_points(surf, room, faces, tri, nz, xs, ys, free, wa, wb, lo, hi), None
     i0, i1 = np.searchsorted(xs, lo[:, 0], side="left"), np.searchsorted(xs, hi[:, 0], side="right")
     j0, j1 = np.searchsorted(ys, lo[:, 1], side="left"), np.searchsorted(ys, hi[:, 1], side="right")
     # Every (wall, cell in its window) pair is judged at once, with the one-wall-at-a-time
@@ -2946,28 +2952,83 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     return free, over
 
 
+def _clear_points(surf: WalkSurface, room: RoomSpec, faces, tri, nz, xs, ys, free, wa, wb, lo, hi):
+    """``_clear_at``'s ``free`` judged only at ``free``'s own points (``over=False``): each
+    (point, wall) and (point, cap) pair in the dense pass's window, by its arithmetic."""
+    (_, _, z0), (_, _, z1) = room.bounds
+    ci, cj = np.nonzero(free)
+    if not len(ci):
+        return free
+    px, py = xs[ci], ys[cj]
+    # A wall's window holds a point when lo <= x <= hi on both axes, as the dense pass's
+    # searchsorted pair (left on lo, right on hi) reads it.
+    win = ((px[:, None] >= lo[None, :, 0]) & (px[:, None] <= hi[None, :, 0])
+           & (py[:, None] >= lo[None, :, 1]) & (py[:, None] <= hi[None, :, 1]))
+    p, k = np.nonzero(win)
+    if len(k):
+        ab_w = wb - wa
+        den = np.array([max(float(v @ v), 1e-9) for v in ab_w])
+        a, ab = wa[k], ab_w[k]
+        sx, sy = px[p], py[p]
+        t = np.clip(((sx - a[:, 0]) * ab[:, 0] + (sy - a[:, 1]) * ab[:, 1]) / den[k], 0.0, 1.0)
+        near = np.hypot(sx - (a[:, 0] + t * ab[:, 0]), sy - (a[:, 1] + t * ab[:, 1])) < BODY_RADIUS
+        free[ci[p[near]], cj[p[near]]] = False
+    zs = tri[:, :, 2]
+    flat = nz > 0.9
+    lifted = max(room.outline.lift) if room.outline is not None and room.outline.lift else 0.0
+    raised = flat & (zs.min(axis=1) > z0 + lifted + 0.5) & (zs.max(axis=1) < z1 - 0.5) & (surf.normals[faces, 2] > 0)
+    under = flat & (zs.max(axis=1) < z0 + 0.5) & (surf.normals[faces, 2] < 0)
+    cap = tri[raised | under][:, :, :2]
+    a, b, c = cap[:, 0], cap[:, 1], cap[:, 2]
+    d0 = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
+    keep = np.abs(d0) >= 1e-9
+    cap, a, b, c, d0 = cap[keep], a[keep], b[keep], c[keep], d0[keep]
+    boxed = np.abs(d0) >= 1.0
+    clo, chi = cap.min(axis=1) - 1.0, cap.max(axis=1) + 1.0
+    win = ((px[:, None] >= clo[None, :, 0]) & (px[:, None] <= chi[None, :, 0])
+           & (py[:, None] >= clo[None, :, 1]) & (py[:, None] <= chi[None, :, 1])) | ~boxed[None, :]
+    p, k = np.nonzero(win)
+    if len(k):
+        sx, sy = px[p], py[p]
+        ak, bk, ck, dk = a[k], b[k], c[k], d0[k]
+        l0 = ((bk[:, 1] - ck[:, 1]) * (sx - ck[:, 0]) + (ck[:, 0] - bk[:, 0]) * (sy - ck[:, 1])) / dk
+        l1 = ((ck[:, 1] - ak[:, 1]) * (sx - ck[:, 0]) + (ak[:, 0] - ck[:, 0]) * (sy - ck[:, 1])) / dk
+        inside = (l0 >= 0) & (l1 >= 0) & (l0 + l1 <= 1)
+        free[ci[p[inside]], cj[p[inside]]] = False
+    return free
+
+
 def _label_free(free: np.ndarray, corner: np.ndarray) -> np.ndarray:
     """``scipy.ndimage.label(free)``'s labels (0 off the mask, 1.. numbered in scan order),
     where two diagonal neighbours also join when ``corner``, the point between them, is
     clear: a neck a body fits through runs diagonally as often as square to the grid
-    (step 97), and a 4-connected reading splits it."""
+    (step 97), and a 4-connected reading splits it. ``corner`` is read only at
+    ``_diagonal_necks(free)``: a diagonal pair with a free cell beside both is joined
+    through it already (step 221)."""
     if not free.any():
         return np.zeros(free.shape, np.int64)
-    idx = np.arange(free.size).reshape(free.shape)
-    pairs = [(free[:-1, :] & free[1:, :], idx[:-1, :], idx[1:, :]),
-             (free[:, :-1] & free[:, 1:], idx[:, :-1], idx[:, 1:]),
-             (free[:-1, :-1] & free[1:, 1:] & corner, idx[:-1, :-1], idx[1:, 1:]),
-             (free[1:, :-1] & free[:-1, 1:] & corner, idx[1:, :-1], idx[:-1, 1:])]
-    a = np.concatenate([i[m] for m, i, _ in pairs])
-    b = np.concatenate([j[m] for m, _, j in pairs])
+    lab, n = label(free)                          # 4-connected, numbered in scan order
+    d1, d2 = _diagonal_necks(free)
+    d1, d2 = d1 & corner, d2 & corner
+    a = np.concatenate([lab[:-1, :-1][d1], lab[1:, :-1][d2]])
+    b = np.concatenate([lab[1:, 1:][d1], lab[:-1, 1:][d2]])
+    if not len(a):
+        return lab.astype(np.int64)
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
-    _n, comp = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(free.size, free.size)),
-                                    directed=False)
-    labels = np.zeros(free.size, np.int64)
-    on = np.flatnonzero(free)
-    labels[on] = _first_seen_rank(comp[on]) + 1
-    return labels.reshape(free.shape)
+    _n, comp = connected_components(coo_matrix((np.ones(len(a)), (a, b)), shape=(n + 1, n + 1)), directed=False)
+    # Labels are in scan order, so a joined group is first met at its lowest label.
+    rank = np.zeros(n + 1, np.int64)
+    rank[1:] = _first_seen_rank(comp[1:]) + 1
+    return rank[lab]
+
+
+def _diagonal_necks(free: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """The corners (``corner``'s shape) where only a diagonal could join two free cells:
+    (i, j) to (i + 1, j + 1), and (i + 1, j) to (i, j + 1), with neither other cell of the
+    2 by 2 free. ``_label_free`` reads ``corner`` only there."""
+    a, b, c, d = free[:-1, :-1], free[1:, 1:], free[1:, :-1], free[:-1, 1:]
+    return a & b & ~c & ~d, c & d & ~a & ~b
 
 
 def _door_cell(xs, ys, free, room: RoomSpec, door) -> Optional[Tuple[int, int]]:
@@ -3013,11 +3074,36 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
 
     extra = list(room.outline.extra_doors) if room.outline is not None else []
     doors = _door_strips(room, spec) + extra
+    # ``_free_cells``' grid, with its corner test asked only where a reading below reads it
+    # (``_diagonal_necks``: step 221); every other corner stays False, which no label sees.
     xs, ys = _room_grid(room)
-    room_cells, corner_cells = _in_room_grids(room, (xs, ys), (xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2))
-    xs, ys, free, over, corner = _free_cells(surf, room, agent, boxes=boxes, inside=room_cells,
-                                             corner_inside=corner_cells)
-    labels = _label_free(free, corner)
+    cx, cy = xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2
+    room_cells = _in_room_grids(room, (xs, ys))[0]
+    z_floor = room.bounds[0][2]
+    faces = _room_mesh_faces(surf, room, boxes)
+    tri = surf.verts[surf.faces[faces]]
+    nz = np.abs(surf.normals[faces, 2])
+    mid = z_floor + agent.player_height / 2
+    tall = (nz < 0.7) & (tri[:, :, 2].min(axis=1) <= mid) & (tri[:, :, 2].max(axis=1) >= mid)
+    ends = _wall_ends(tri[tall])
+    free, over = _clear_at(surf, room, faces, tri, nz, tall, xs, ys, ends=ends, inside=room_cells.copy())
+    corner = np.zeros((len(cx), len(cy)), bool)
+    asked = np.zeros_like(corner)
+
+    def corners_for(mask: np.ndarray) -> np.ndarray:
+        """``corner``, its test asked at ``mask``'s diagonal necks not asked yet."""
+        d1, d2 = _diagonal_necks(mask)
+        need = (d1 | d2) & ~asked
+        if need.any():
+            ii, jj = np.nonzero(need)
+            at = np.zeros_like(corner)
+            at[ii, jj] = (room.outline.contains(np.c_[cx[ii], cy[jj]]) if room.outline is not None else True)
+            got, _ = _clear_at(surf, room, faces, tri, nz, tall, cx, cy, ends=ends, inside=at, over=False)
+            corner[need] = got[need]
+            asked[need] = True
+        return corner
+
+    labels = _label_free(free, corners_for(free))
     door_labels = {}
     for door in doors:
         cell = _door_cell(xs, ys, free, room, door)
@@ -3030,7 +3116,7 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
     for other in names[1:]:
         if door_labels[other] != door_labels[names[0]]:
             return fail(f"doors {names[0]} and {other} are cut off from each other")
-    if names:
+    if names and labels.max() > 1:     # one pocket, the doors': nothing walled off to read
         joined = door_labels[names[0]]
         # Inside a solid is a free pocket too, since the floor runs on under it. A pocket
         # counts as walled-off floor only if it reaches the room's own edge.
@@ -3040,14 +3126,17 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
         reach = int(np.ceil(BODY_RADIUS / CLEAR_CELL)) + 1
         # Both readings below join a diagonal neck where ``labels`` does, so neither splits
         # what the doors' own reading joined.
-        whole = (_label_free(free | (binary_dilation(over, iterations=reach) & room_cells), corner)
-                 if over.any() else labels)
+        if over.any():
+            walk_over = free | (binary_dilation(over, iterations=reach) & room_cells)
+            whole = _label_free(walk_over, corners_for(walk_over))
+        else:
+            whole = labels
         open_to_doors = {int(whole[c]) for c in np.argwhere(labels == joined).tolist() and
                          [tuple(np.argwhere(labels == joined)[0])]}
         # A nook of the room's own walls, too narrow for a body, is no Feature's doing: stock
         # caves have them. Judge only floor that a body could reach were the solids gone.
         body = binary_erosion(room_cells, iterations=reach) | free
-        unsolid = _label_free(body, corner)
+        unsolid = _label_free(body, corners_for(body))
         door_side = int(unsolid[tuple(np.argwhere(labels == joined)[0])])
         for k in range(1, int(labels.max()) + 1):
             if k == joined:
