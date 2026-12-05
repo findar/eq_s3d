@@ -373,8 +373,23 @@ def test_a_breach_stair_is_bounded_as_built(monkeypatch):
     assert links and min(links.values()) == INTRUSION_LINKS, links
 
 
+_RACED = {}
+
+
 def _raced_links(monkeypatch, verticality: str, rooms: int, seed: int):
     """A raced graph intrusion zone's links per pair and the reasons its Draws were refused."""
+    return _raced_build(monkeypatch, verticality, rooms, seed)[:2]
+
+
+def _raced_build(monkeypatch, verticality: str, rooms: int, seed: int):
+    """:func:`_raced_links` and the spec, built once per module for each case."""
+    key = (verticality, rooms, seed)
+    if key not in _RACED:
+        _RACED[key] = _raced_spec(monkeypatch, verticality, rooms, seed)
+    return _RACED[key]
+
+
+def _raced_spec(monkeypatch, verticality: str, rooms: int, seed: int):
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     refused = []
@@ -399,7 +414,7 @@ def _raced_links(monkeypatch, verticality: str, rooms: int, seed: int):
         pair = frozenset((by[c.from_room].district, by[c.to_room].district))
         if len(pair) == 2:
             links[pair] += 1
-    return links, refused
+    return links, refused, spec
 
 
 def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
@@ -423,6 +438,25 @@ def test_a_stair_link_takes_a_route_within_the_hall_cap(monkeypatch):
     links, refused = _raced_links(monkeypatch, "dramatic", 12, 2033)
     assert "link_over_cap" not in refused, refused
     assert links and min(links.values()) == INTRUSION_LINKS, links
+
+
+def test_an_intruder_climbs_its_own_storeys(monkeypatch):
+    """Step 217 (S-217-Req-1): in raced graph dramatic 12 seed 2033 the goblin warren's
+    lower rooms sat a giant's storey (about 260 u) under the fortress hall they break
+    into, so its stair link climbed 238 u. An intruder now counts its Levels in storeys
+    of its own tallest room from its Threshold's host room: every link between the
+    Districts climbs at most one goblin storey, and the warren still keeps two Levels."""
+    from generators.layout import LEVEL_VARIATION
+    from generators.topology.embed import SLAB
+    spec = _raced_build(monkeypatch, "dramatic", 12, 2033)[2]
+    by = {r.id: r for r in spec.rooms}
+    goblin = [r for r in spec.rooms if r.district == 1]
+    storey = max(r.height for r in goblin) + SLAB + LEVEL_VARIATION
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in spec.corridors
+             if by[c.from_room].district != by[c.to_room].district]
+    assert rises and max(rises) <= storey, (rises, storey)
+    floors = [r.floor_z for r in goblin]
+    assert storey - LEVEL_VARIATION <= max(floors) - min(floors) <= storey + LEVEL_VARIATION, floors
 
 
 def test_breaches_keep_to_the_degree_band(monkeypatch):

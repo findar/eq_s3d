@@ -701,13 +701,19 @@ class _Stack(NamedTuple):
     """What Job B knows of a stacked build: each room's Level and the
     floor-to-floor height it places them at. ``offset`` moves the whole
     stack up or down (an outdoor dungeon's ``_fit_floors`` sinks it under the
-    hill), keeping each Level's band and the Slab between them."""
+    hill), keeping each Level's band and the Slab between them. ``bases``
+    (an intrusion, step 217): each room's Level height before ``offset``, where
+    an intruding District climbs its own storeys from the host room it breaks
+    into (:meth:`LayoutGenerator._near_storeys`); None: Level x ``level_height``."""
     levels: List[int]
     level_height: float
     variation: float
     offset: float = 0.0
+    bases: Optional[Tuple[float, ...]] = None
 
     def base(self, k: int) -> float:
+        if self.bases is not None:
+            return self.bases[k] + self.offset
         return self.levels[k] * self.level_height + self.offset
 
     def band(self, k: int) -> Tuple[float, float]:
@@ -1535,6 +1541,7 @@ class LayoutGenerator:
         # Job B in 3D from here: rooms on different Levels may overlap in plan,
         # floors sit at their Level, an edge across Levels is a stair.
         self._stack = self._stack_for(result, rooms)
+        self._near_storeys(rooms, part, links)
 
         # Role biasing resized rooms (climax/hub grew, dead-ends shrank), so
         # re-separate to resolve any overlaps the new sizes introduced. Keep
@@ -5400,8 +5407,74 @@ class LayoutGenerator:
         if self._stack is None:
             return None
         from .topology.embed import Storey
-        return [Storey(lv, self._stack.base(k), r.height)
-                for k, (lv, r) in enumerate(zip(self._stack.levels, rooms))]
+        st = self._stack
+        if st.bases is not None:
+            # Storeys of two heights (an intruder's own, step 217): a gap of one Slab
+            # between two bases no longer leaves the floor variation room, so each
+            # room's Storey is its band, floor to ceiling.
+            h = st.variation / 2
+            return [Storey(lv, st.base(k) - h, r.height + 2 * h)
+                    for k, (lv, r) in enumerate(zip(st.levels, rooms))]
+        return [Storey(lv, st.base(k), r.height)
+                for k, (lv, r) in enumerate(zip(st.levels, rooms))]
+
+    def _near_storeys(self, rooms: List[RoomSpec], part, links: int) -> None:
+        """An intruding District's rooms past its host's Levels climb storeys of their
+        own (step 217). An intruder (an intrusion zone's Threshold child side) on a
+        Level its host District has stands at the host's floor height there, so a
+        breach on that Level stays flat. A Level below all of the host's goes on from
+        the host's lowest Level in storeys sized on the intruder's own tallest room, as
+        the zone sizes its own (``_stack_for``); a Level above them first clears the
+        host's rooms on its top Level, then climbs the intruder's storeys. So a goblin warren
+        dug under a giant fortress sits a goblin storey under the giant hall it breaks
+        into, not a giant's (seed 2033: rooms at -250 under a hall at 0, a stair link
+        of 238 u). Its own Levels still shape it, and the host's rooms keep theirs. A
+        Level between two of the host's is placed between their heights in step.
+        Nothing on an unstacked build, a zone without an intrusion, or when no
+        intruder's storey comes out shorter."""
+        st = self._stack
+        if st is None or part is None or links <= 1 or not part.thresholds:
+            return
+        from .topology.embed import SLAB
+        assign, levels = part.assign, st.levels
+        bases = [lv * st.level_height for lv in levels]
+        done, changed = {0}, False
+        pending = list(part.thresholds)
+        while pending:
+            ready = [t for t in pending if assign[t[0]] in done]
+            if not ready:
+                break
+            for p, c in ready:
+                pending.remove((p, c))
+                host, d = assign[p], assign[c]
+                done.add(d)
+                mine = [k for k, r in enumerate(rooms) if assign[k] == d]
+                lh = min(st.level_height,
+                         max(rooms[k].height for k in mine) + SLAB + st.variation)
+                at = {levels[k]: bases[k] for k, a in enumerate(assign) if a == host}
+                lo, hi = min(at), max(at)
+                # The first storey up clears the host's rooms on its top Level, so an
+                # intruder room may still stand over one (the Slab and the variation
+                # between them, as the zone's own storey keeps); a storey down need only
+                # clear the intruder's own rooms.
+                up = min(st.level_height, st.variation + SLAB + max(
+                    rooms[k].height for k, a in enumerate(assign) if a == host and levels[k] == hi))
+                for k in mine:
+                    lv = levels[k]
+                    if lv in at:
+                        b = at[lv]
+                    elif lv > hi:
+                        b = at[hi] + up + (lv - hi - 1) * lh
+                    elif lv < lo:
+                        b = at[lo] - (lo - lv) * lh
+                    else:
+                        below = max(x for x in at if x < lv)
+                        above = min(x for x in at if x > lv)
+                        b = at[below] + (at[above] - at[below]) * (lv - below) / (above - below)
+                    changed = changed or abs(b - bases[k]) > 1e-6
+                    bases[k] = b
+        if changed:
+            self._stack = st._replace(bases=tuple(bases))
 
     def _is_stair(self, i: int, j: int) -> bool:
         return self._stack is not None and self._stack.levels[i] != self._stack.levels[j]
