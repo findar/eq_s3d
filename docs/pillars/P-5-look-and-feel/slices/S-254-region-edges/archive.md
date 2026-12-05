@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A cliff or lava region's edge swaps ground with the plains beside it within 1.5 quads by seeded smooth noise, each region keeping its quad count and staying whole (`generators/wilderness/synth.py`): straight edge runs 100 % to 24-64 %; the gate ignores a cut-off piece under one player footprint (9 u², `CUT_MIN_AREA`), one verdict flipped (seed 1059 dense's 1-sample hut corner); the altar case built on purpose | `cc98aa5b`, `2e428174`, `2a074822`, `446a1016` |
 
 ## Decisions
 

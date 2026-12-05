@@ -12,7 +12,7 @@ for anyone who rebuilds natural geometry that way.
 | What | Where | Used for |
 |---|---|---|
 | Style profiles | [`styles/dungeon.json`](../../../styles/dungeon.json) (10 zones), [`cave.json`](../../../styles/cave.json) (8), [`outdoor.json`](../../../styles/outdoor.json) (8), [`city.json`](../../../styles/city.json) (6) | geometry ranges, `fidelity.edge_median` (about 12–14 u), lighting, regions, `textures` (texel density per surface, and bands of measured texture statistics) |
-| Biomes | [`styles/biomes.json`](../../../styles/biomes.json) (plains only) | wilderness ground layers by slope, height, moisture |
+| Biomes | [`styles/biomes.json`](../../../styles/biomes.json) (plains only) | wilderness ground layers by slope, height, moisture; their lines ([step 248](slices/S-248-jittered-ground/tasks.md)) and the regions' edges ([step 254](slices/S-254-region-edges/tasks.md)) wander by seeded noise |
 | Vegetation | [`styles/vegetation.json`](../../../styles/vegetation.json) (plains grassland: broadleaf, conifer, sapling) | tree kit |
 | Surveys | `scripts/*_survey.py`, [`analyzer/style_builder.py`](../../../analyzer/style_builder.py) | room sizes per race (body height H), walls, tunnels, decor bands, Sites |
 

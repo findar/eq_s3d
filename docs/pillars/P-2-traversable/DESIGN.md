@@ -76,7 +76,8 @@ outdoor Spawn.
   66% walled, 9% railed and 26% open (`styles/dungeon.json` `stair_wells`, [step 177](slices/S-177-open-wells/tasks.md)), and ours are drawn at that share: a railed well
   has a 4.25 u rail, an open one's lanes abut and the gate reads the falls between them ([step 178](slices/S-178-built-wells/tasks.md)); a well stays open only where its fall is within
   a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)). A rough piece or ramp ends exactly on its end point, so a
-  corridor split at a frame closes ([step 228](slices/S-228-corr5-seam/tasks.md)). A big race's fall is its corridor's height less the player,
+  corridor split at a frame closes ([step 228](slices/S-228-corr5-seam/tasks.md)), and a corridor's floor ends at its room's wall
+  plane ([step 252](../P-5-look-and-feel/slices/S-252-floor-joins/tasks.md)). A big race's fall is its corridor's height less the player,
   whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)); a railed well rails its whole edge, as stock's do
   ([step 233](slices/S-233-railed-stock/tasks.md)). A digging race's folding climb is a **pit ramp**, a rough spiral rim dug
   round a pit with a rubble lip, else the turning stair ([step 218](slices/S-218-pit-ramps/tasks.md)), dug slightly oval with a

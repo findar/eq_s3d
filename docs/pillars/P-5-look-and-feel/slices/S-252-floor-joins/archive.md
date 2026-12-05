@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_trim_door_floors` cuts a corridor's floor at its room's wall plane: same-height floor overlap at doors 2088 u² over 58 doors to 0 (dungeon seeds 1-10), every flush door still meets the plane across its width | `9952e754` |
+| 2 | A lava pit's bed runs through every side's bottom corner, fanned from its middle: no T-junctions (lava_forge seeds 1-20) | `6e789b88`, `4de7567e` |
 
 ## Decisions
 

@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 26 | 0 | 4 | 2 | 32 | 21 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 21 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 49 | 0 | 3 | 1 | 53 | 53 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 70 | 0 | 4 | 5 | 79 | 42 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 14 | 0 | 0 | 1 | 15 | 28 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 71 | 0 | 4 | 5 | 80 | 46 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 14 | 0 | 0 | 1 | 15 | 29 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 55 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **241** | **1** | **16** | **24** | **282** | **284** |
+| **All** | **243** | **1** | **16** | **24** | **284** | **289** |
 
 ## Waiting on the user
 
@@ -168,6 +168,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-43](docs/pillars/P-1-web-app/OPEN.md#p-1-43) | A village in the wilderness plans a city | open | [step 129 archive](docs/pillars/P-1-web-app/slices/S-129-city-words/archive.md#follow-ups) |
 | [P-1-44](docs/pillars/P-1-web-app/OPEN.md#p-1-44) | A texture-mode control on the page | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-1-50](docs/pillars/P-1-web-app/OPEN.md#p-1-50) | Texture override readout unchecked | open | [step 238 archive](docs/pillars/P-1-web-app/slices/S-238-texture-record/archive.md#follow-ups) |
+| [P-1-51](docs/pillars/P-1-web-app/OPEN.md#p-1-51) | Lava lights unchecked; no flicker | open | [step 253 archive](docs/pillars/P-1-web-app/slices/S-253-lava-light/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -333,17 +334,18 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-90](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-90) | Texture transitions between areas | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-92](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-92) | Lava from a wall seep or sluice | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
 | [P-5-93](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-93) | Lava channels under bridges | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
-| [P-5-96](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-96) | Lava bed T-junction | open | [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups) |
 | [P-5-97](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-97) | Write a blend material | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-98](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-98) | Preview a blend | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-99](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-99) | Blend unseen in the client | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-100](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-100) | Jittered ground boundary | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-102](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-102) | Coverage overlay | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
-| [P-5-103](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-103) | Region edges still straight | open | [step 248 archive](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md#follow-ups) |
 | [P-5-104](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-104) | Grass and dry grass share a picture | open | [step 248 archive](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md#follow-ups) |
-| [P-5-105](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-105) | Door seams z-fight over a 2 u overlap | open | [step 249 archive](docs/pillars/P-5-look-and-feel/slices/S-249-door-line-seams/archive.md#follow-ups) |
 | [P-5-106](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-106) | Door wall seams unmeasured | open | [step 249 archive](docs/pillars/P-5-look-and-feel/slices/S-249-door-line-seams/archive.md#follow-ups) |
-| [P-5-107](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-107) | Lava casts no light | open | [step 251 archive](docs/pillars/P-5-look-and-feel/slices/S-251-glowing-lava/archive.md#follow-ups) |
+| [P-5-108](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-108) | Ramps start 2 u inside the room | open | [step 252 archive](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/archive.md#follow-ups) |
+| [P-5-109](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-109) | Corridor walls run into the room | open | [step 252 archive](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/archive.md#follow-ups) |
+| [P-5-110](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-110) | Scarp cliff still on the grid | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
+| [P-5-111](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-111) | A height change re-draws the whole wilderness | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
+| [P-5-112](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-112) | Region edges unchecked in 3D | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -363,7 +365,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-35](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-35) | Two narrows held by a U tower | open | [step 220 archive](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md#follow-ups) |
 | [P-6-36](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-36) | A narrow stops at 19% | open | [step 220 archive](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md#follow-ups) |
 | [P-6-37](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-37) | Step 220's halls unchecked in 3D | open | [step 220 archive](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md#follow-ups) |
-| [P-6-38](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-38) | Clamp a narrow to its lava pool | open | [step 250 archive](docs/pillars/P-6-iterative-feedback/slices/S-250-resize-regions/archive.md#follow-ups) |
+| [P-6-39](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-39) | Pool clamp not the largest share | open | [step 255 archive](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -469,11 +471,16 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-276 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+281 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-6-38](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-38): Clamp a narrow to its lava pool | `e8726efe` ([step 255](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/tasks.md) task 1: clamp to the pool; filed from the [step 250 archive](docs/pillars/P-6-iterative-feedback/slices/S-250-resize-regions/archive.md#follow-ups)) | P-6 |
+| [P-5-103](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-103): Region edges still straight | `cc98aa5b` ([step 254](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/tasks.md) task 1: region edges wander; filed from the [step 248 archive](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md#follow-ups)) | P-5 |
+| [P-5-107](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-107): Lava casts no light | `2126f1a0` ([step 253](docs/pillars/P-1-web-app/slices/S-253-lava-light/tasks.md) task 1: a warm light per pool; filed from the [step 251 archive](docs/pillars/P-5-look-and-feel/slices/S-251-glowing-lava/archive.md#follow-ups)) | P-5 |
+| [P-5-96](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-96): Lava bed T-junction | `6e789b88` ([step 252](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/tasks.md) task 2: bed joined edge to edge; filed from the [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups)) | P-5 |
+| [P-5-105](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-105): Door seams z-fight over a 2 u overlap | `9952e754` ([step 252](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/tasks.md) task 1: corridor floors cut at the wall plane; filed from the [step 249 archive](docs/pillars/P-5-look-and-feel/slices/S-249-door-line-seams/archive.md#follow-ups)) | P-5 |
 | [P-5-94](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-94): Glowing lava in the viewer | `fb662a1b` ([step 251](docs/pillars/P-5-look-and-feel/slices/S-251-glowing-lava/tasks.md) task 1: emissive lava in the GLB; filed from the [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups)) | P-5 |
 | [P-5-95](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-95): Resize leaves regions behind | `6a29dcf4` ([step 250](docs/pillars/P-6-iterative-feedback/slices/S-250-resize-regions/tasks.md) task 1: regions carried, lava placed again; filed from the [step 246 archive](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md#follow-ups)) | P-5 |
 | [P-5-101](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-101): Indoor texture seams on door lines | `63beef1c` ([step 249](docs/pillars/P-5-look-and-feel/slices/S-249-door-line-seams/tasks.md) task 1: seam corridors change at the finer room's door; filed from the [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups)) | P-5 |

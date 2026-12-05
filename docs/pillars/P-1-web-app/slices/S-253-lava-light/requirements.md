@@ -1,6 +1,6 @@
 # Requirements — S-253 Lava light (roadmap step 253)
 
-> **STATUS: roadmap step 253, ready.** Drafted 2026-12-05 at master `1c98e543` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 253, done 2026-12-05.** Drafted 2026-12-05 at master `1c98e543` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

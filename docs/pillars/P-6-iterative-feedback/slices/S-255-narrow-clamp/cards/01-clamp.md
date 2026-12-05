@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 250's archive.
 
 ## Result
-✔ e8726efe · resize + edit tests 309 passed (slow included); quick ✔ 4611 passed; gate and full: lead batch
+✔ e8726efe · resize + edit tests 309 passed (slow included); quick ✔ 4611 passed; gate and full: lead batch; full ✔ 6396 passed (lead batch `4d64990e`)

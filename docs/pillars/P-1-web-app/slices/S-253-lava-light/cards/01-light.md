@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 246's archive has the regions; step 251's the emissive.
 
 ## Result
-✔ 2126f1a0 · quick ✔ 4613 passed; gate and full: lead batch
+✔ 2126f1a0 · quick ✔ 4613 passed; gate and full: lead batch; full ✔ 6396 passed (lead batch `4d64990e`)

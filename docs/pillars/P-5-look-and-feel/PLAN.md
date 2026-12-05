@@ -96,8 +96,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 248 | [`S-248-jittered-ground`](slices/S-248-jittered-ground/tasks.md) | in flight | — | Ground changes along wandering lines, not grid steps |
 | 249 | [`S-249-door-line-seams`](slices/S-249-door-line-seams/tasks.md) | done 2026-12-05 | 2 | Floor and wall texture changes on the door line |
 | 251 | [`S-251-glowing-lava`](slices/S-251-glowing-lava/tasks.md) | done 2026-12-05 | 2 | Lava glows in the preview |
-| 252 | [`S-252-floor-joins`](slices/S-252-floor-joins/tasks.md) | in flight | — | Floors meet without coplanar overlaps |
-| 254 | [`S-254-region-edges`](slices/S-254-region-edges/tasks.md) | in flight | — | Wilderness region edges wander |
+| 252 | [`S-252-floor-joins`](slices/S-252-floor-joins/tasks.md) | done 2026-12-05 | 3 | Floors meet without coplanar overlaps |
+| 254 | [`S-254-region-edges`](slices/S-254-region-edges/tasks.md) | done 2026-12-05 | 2 | Wilderness region edges wander |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

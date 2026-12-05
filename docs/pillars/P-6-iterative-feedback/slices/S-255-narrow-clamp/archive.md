@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow that leaves a lava pool no place bisects down to a share that seats it, naming the pool in the note; refused only when none does (lava forge seed 1 room_4: 25 % asked, 8 % taken) | `e8726efe`, `fe152ff1` |
 
 ## Decisions
 

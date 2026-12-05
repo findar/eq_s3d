@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md) on flush openings.
 
 ## Result
-✔ 9952e754 · quick ✔ 4621 passed; gate ✔ 815 passed; full: lead batch
+✔ 9952e754 · quick ✔ 4621 passed; gate ✔ 815 passed; full: lead batch; full ✔ 6396 passed (lead batch `4d64990e`)

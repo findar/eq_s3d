@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `lavaPoolLights`: one warm point light over each lava pool from the sidecar's lava regions (strips grouped into pools), reach by size, at most 4 per zone, none without lava | `2126f1a0`, `f2aabd68` |
 
 ## Decisions
 

@@ -55,7 +55,8 @@ new `condition` axis) are not in the code; read the legacy names through the tab
 
 ## The page beyond the request
 
-- 3D view ([`scene.ts`](../../../web/src/scene.ts)): Z-up camera, first-person walk, WASD suppressed while typing in a field.
+- 3D view ([`scene.ts`](../../../web/src/scene.ts)): Z-up camera, first-person walk, WASD suppressed while typing in a field; a warm
+  light over each lava pool ([step 253](slices/S-253-lava-light/tasks.md)).
 - Side panel: metrics, quality banner ([`quality.ts`](../../../web/src/quality.ts)), warnings, version stepper (◂ v2 ▸).
 - Files panel ([`artifacts.ts`](../../../web/src/artifacts.ts)), Export row ([`exportrow.ts`](../../../web/src/exportrow.ts)), Feedback box ([`feedback.ts`](../../../web/src/feedback.ts)),
   room view ([`roomview.ts`](../../../web/src/roomview.ts)), Socket markers ([`sockets.ts`](../../../web/src/sockets.ts)): see P-3, P-4, P-5, P-6.
