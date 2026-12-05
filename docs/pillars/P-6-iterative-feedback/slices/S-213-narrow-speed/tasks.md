@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Quicker search
+- [x] 1. Quicker search
   - Card: [cards/01-search.md](cards/01-search.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/resize.py (the slide search only), tests/test_resize.py
