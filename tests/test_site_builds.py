@@ -48,7 +48,8 @@ STEP9 = {
     # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel),
     # and by step 42 task 2 (the zone grows to keep the entrance gap: the same dungeon, moved), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
-    ("od", 3): "a8fa99c53df3d016ac9f176e9da9a62c5637449828a3184b453e3aacb41da5d3",
+    # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
+    ("od", 3): "06e6426e0d042f140c0d7f7cd4ec19bde9e190a7675f773d4171f6bb8b881d45",
 }
 
 
@@ -78,7 +79,8 @@ STEP10 = {
     # bytes, and the same camp on site0 and hut on site1 stand), and by step 118 (the layout
     # moved toward the approach aligns a step back there, in one layout, not four), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
-    ("od", 1001, "dense"): "0bdf5bb6d04cce436350e437f5ed7a66f4fd045ce6d4664097f4acc4311664bd",
+    # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
+    ("od", 1001, "dense"): "8760a824ea8060514a265c62cf40aa2b568a3ac0928febb79af5ddaf86101af3",
 }
 
 

@@ -60,24 +60,24 @@ _GOLDENS = {
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "e72ee0d30a67d0c0ce8c7654d3f11f2bb22825213051f33c5e8320bd9dfd8c1d",
-        "ea5fb4b14ff598f49de51650ec8a82cb6be46a763cc6895eb183335a702763bf"),
+        "1fe24dca83ded40028b82e34d9fe4fa1dfca61df6f1439ed321ad4e563001573"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "24bc7caf24bf530f3329fa68beccdd9d40b46ee9c484777512a716048b715e38"),
+        "4361ddff8bfd5c3ed2f5465110abb1bc03d4f8a5f01f3081a873f1e80c3c5486"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "705fa0170dd2f27896b0c8e30aff999f908bc973b7e31d21242455ebb3e98179",
-        "18a6c838688ff25f8dd6da8f49e6707cc1940848282ea0bb42ba7d6ad028e014"),
+        "28351fbc1ae761ea7ba5aed2f4f23851326a061a89932cb3cf4ae984841c8c7f"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
-        "25ce38573bf7bd008d8d42bbcba78f108156b943e2cd17ea646ba85c30255b8d"),
+        "08059576533d588ef89e6179429846e3f2456d2e3e7ecb5474f2f3aa4283ae75"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -125,7 +125,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "bdfea4bbe95fb90e20aa81f860fd30e7bfc7790d946fd6e6e763d8c0562dc582"),
+        "6b6066515c4c8b1d384b8f73d870a7f0c56b79c79a656dd7eba0bf909f0c8989"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -142,9 +142,11 @@ _GOLDENS = {
 # The wilderness and outdoor_dungeon .eqg goldens above and here recaptured by S-257 task 1
 # (dry grass recoloured from the grass picture): wild_drygrass.dds alone, every other entry identical.
 # The five room-graph .eqg goldens here and both below recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
+# Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
+# dungeon and temple_locks (both tables) again by S-256 task 2: a ramp's slope starts at the wall plane.
 WITH_INSTALL = {
-    "temple_locks": "dbafeb6a5b5f17dc25e9e1c6bbece501a9153d964364d97060bf10d0f9af977e",
-    "outdoor_dungeon": "c5c367a5aab309a4b3f4b57d91a11620fdac3861698f674c8fc30ed67fcc97a7",
+    "temple_locks": "fddbf3c9fa3c46fdabbbc8646d7be8e486ab7e98d9d012fa10438dc19bd48ed3",
+    "outdoor_dungeon": "c4456170166325573ff274ab68d52065024561b2238409b82680cd775253e7ac",
 }
 
 

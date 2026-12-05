@@ -142,7 +142,9 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
     old = next(r for r in doc["rooms"] if r["id"] == "room_4")
     assert 1.0 < room["width"] / old["width"] < 1.25
     assert room["floor_z"] == old["floor_z"] and room["height"] == old["height"]
-    assert res.affected_rooms[0] == "room_4" and "room_10" in res.affected_rooms
+    # S-256 task 2: room_10 left the Affected_Set. corr_13's ramp now starts at the wall
+    # plane, so its door's top no longer moves with the hall's run, and room_10's walls stay.
+    assert res.affected_rooms[0] == "room_4" and "room_10" not in res.affected_rooms
 
 
 def test_a_resize_a_hair_under_the_ask_reads_as_full():

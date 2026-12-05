@@ -21,7 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
-from .geometry import OPENING_INTO_WALL, SEAM_END, MeshBuilder, bridge_layout, drop_end, stair_layout
+from .geometry import (OPENING_INTO_WALL, SEAM_END, MeshBuilder, bridge_layout, drop_end, slope_share, slope_z,
+                       stair_layout)
 from .routing import (ENTRY_RUN, Hold, corridor_route, entry_line, held_entry_line, hold_route, path_zs, route_footprint, route_seed, scaled_tunnel,
                       split_path, strip_corners, wind_leg, wind_route, wind_seed)
 from .semantics import ROOM_TYPES, body_height, corridor_race
@@ -141,20 +142,27 @@ class _Line:
     grade: float = 0.0      # the floor's rise per u along the corridor there
 
 
-def _on_leg(ends, z0: float, z1: float, along_x: bool, t: float) -> _Line:
+def _on_leg(ends, z0: float, z1: float, along_x: bool, t: float,
+            share: Tuple[float, float] = (0.0, 1.0)) -> _Line:
+    """The line ``t`` of the way along a leg, at its floor: rising over ``share`` of it
+    (``geometry.slope_share``: from a door's wall plane, step 256), flat outside."""
     (x0, y0), (x1, y1) = ends
-    grade = abs(z1 - z0) / max(_span(ends), 1e-9)
+    fa, fb = share
+    grade = abs(z1 - z0) / max(_span(ends) * (fb - fa), 1e-9)
     x, y = (x0 + (x1 - x0) * t, y0) if along_x else (x0, y0 + (y1 - y0) * t)   # a leg runs on its first end's line
-    return _Line(x, y, z0 + (z1 - z0) * t, along_x, grade)
+    return _Line(x, y, slope_z(z0, z1, share, t), along_x, grade)
 
 
 def _legs(cor: CorridorSpec, rooms):
-    """Each built leg, in order: (ends, z at each end, runs along X, can it take a Seam)."""
+    """Each built leg, in order: (ends, z at each end, runs along X, can it take a Seam, the
+    share of it its slope runs over: ``geometry.slope_share``)."""
     route = corridor_route(cor, rooms)
     waypoints, axes = list(route.waypoints), list(route.axes)
     zs, carry = MeshBuilder._waypoint_zs(waypoints, None if route.carry < 0 else route.carry,
                                          cor.from_z, cor.to_z)
     bridge = bridge_layout(cor, rooms) if cor.bridge else None
+    from types import SimpleNamespace
+    doors = MeshBuilder._door_planes(cor, SimpleNamespace(rooms=list(rooms.values()), corridors=[cor]))
     out = []
     last = len(waypoints) - 2
     for k in range(len(waypoints) - 1):
@@ -172,7 +180,9 @@ def _legs(cor: CorridorSpec, rooms):
             if ends is None:
                 continue
         flight = cor.steps != 0 and k == carry
-        out.append((ends, zs[k], zs[k + 1], axes[k], not flight and (bridge is None or k != bridge.leg)))
+        plain = cor.steps >= 0 and (bridge is None or k != bridge.leg)
+        share = slope_share(doors, axes[k], ends) if plain and abs(zs[k + 1] - zs[k]) > 0.01 else (0.0, 1.0)
+        out.append((ends, zs[k], zs[k + 1], axes[k], not flight and (bridge is None or k != bridge.leg), share))
     return out
 
 
@@ -205,21 +215,21 @@ def _middle_line(legs, depth: float, rng: random.Random) -> Optional[_Line]:
     any_leg = level or [g for g in legs if g[4] and _span(g[0]) >= room]
     if not any_leg:
         return None
-    ends, z0, z1, along_x, _ = max(any_leg, key=lambda g: _span(g[0]))
+    ends, z0, z1, along_x, _, share = max(any_leg, key=lambda g: _span(g[0]))
     least = inset / _span(ends)
-    return _on_leg(ends, z0, z1, along_x, min(max(rng.uniform(0.35, 0.65), least), 1.0 - least))
+    return _on_leg(ends, z0, z1, along_x, min(max(rng.uniform(0.35, 0.65), least), 1.0 - least), share)
 
 
 def _door_line(legs, at_from: bool, depth: float) -> Optional[_Line]:
     """Just inside the corridor from one room's door, or None if that end's leg is too short."""
     if not legs:
         return None
-    ends, z0, z1, along_x, _ = legs[0] if at_from else legs[-1]
+    ends, z0, z1, along_x, _, share = legs[0] if at_from else legs[-1]
     span = _span(ends)
     inset = SEAM_END + depth + CLEAR_OF_END
     if span < 2 * inset:
         return None
-    return _on_leg(ends, z0, z1, along_x, inset / span if at_from else 1.0 - inset / span)
+    return _on_leg(ends, z0, z1, along_x, inset / span if at_from else 1.0 - inset / span, share)
 
 
 def _touches_a_room(cor: CorridorSpec, line: _Line, depth: float, rooms) -> bool:

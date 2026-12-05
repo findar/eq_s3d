@@ -23,7 +23,9 @@ from tests.conftest import gated_attempts, gated_key
 # All three recaptured by S-241 task 1 (room surfaces drawn from the texture library): the room
 # .dds entries alone; the TER, ZON and models identical. All three recaptured by
 # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
-NAMED = {"rough": "e27d4309af15024fc78b1a120aba5737b85f67d1a7dcee35036ce7661bae88d6", "hewn": "0d0be4005981b6d69047c2b73c005e37b8649c19ee3598f9eb020ee18e6bbc54", "built": "a71517618cd51e178e55b5beaa70485edf653608c91a59f6d09cca2584509da7"}
+# Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
+# All three again by S-256 task 2: a rough corridor's slope starts at the wall plane.
+NAMED = {"rough": "09d077a21ebfb2fab4a6d787345ad0134e0b005a1a448de80db0cd6335d6508c", "hewn": "d624145abb4a0c1afe12bfab6588e06e4cd89a5f7b8be6050219569231c1739d", "built": "019d3d6cf6f4b1172eb5aa6021a188c8836f894721c46529298ea810661df91f"}
 
 
 def _plan(**fields):
