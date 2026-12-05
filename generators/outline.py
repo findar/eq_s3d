@@ -56,6 +56,90 @@ class Outline:
         a Cell a little off convex."""
         return contains_many([self], [pts], tol)[0]
 
+    def contains_grid(self, xs: np.ndarray, ys: np.ndarray, tol: float = 1e-6) -> np.ndarray:
+        """``contains`` on every point of the grid ``xs`` by ``ys``, as (len(xs), len(ys)),
+        the same answers (step 230). Row by row, each fan triangle's three edge tests are
+        linear in x, so a row reads as x spans: where all three clear ``-tol`` by a margin
+        far past rounding (sure floor), and where none fails by it (maybe floor), inside its
+        Cell's box as ``contains`` gates it. Only the points between the two, a hair off an
+        edge, are asked of ``contains``."""
+        xs = np.asarray(xs, dtype=np.float64).ravel()
+        ys = np.asarray(ys, dtype=np.float64).ravel()
+        out = np.zeros((len(xs), len(ys)), dtype=bool)
+        cells = [c for c in self.cells if len(c)]
+        if not out.size or not cells:
+            return out
+        if not (np.isfinite(xs).all() and np.isfinite(ys).all()):
+            return self.contains(np.c_[np.repeat(xs, len(ys)), np.tile(ys, len(xs))], tol).reshape(out.shape)
+        ox, oy = np.argsort(xs, kind="stable"), np.argsort(ys, kind="stable")
+        sx, sy = xs[ox], ys[oy]
+        v = np.asarray(self.verts, dtype=np.float64).reshape(-1, 2)
+        m = np.fromiter(map(len, cells), np.int64, len(cells))
+        flat = np.fromiter(itertools.chain.from_iterable(cells), np.int64, int(m.sum()))
+        first = np.cumsum(m) - m
+        a = v[flat]                                        # each Cell's corners in turn
+        cell = np.repeat(np.arange(len(m)), m)
+        b = v[flat[first[cell] + (np.arange(len(flat)) - first[cell] + 1) % m[cell]]]
+        cen = np.add.reduceat(a, first, axis=0) / m[:, None]
+        lo = np.minimum.reduceat(a, first, axis=0) - 1e-3  # ``contains_many``'s box gate
+        hi = np.maximum.reduceat(a, first, axis=0) + 1e-3
+        c = cen[cell]
+        band = 1e-4                                       # f's sure margin; rounding is ~1e-9
+        # The rows each triangle's Cell box holds (``_box_pairs``' y gate), as (triangle, row).
+        r0 = np.searchsorted(sy, lo[cell, 1], side="left")
+        r1 = np.searchsorted(sy, hi[cell, 1], side="right")
+        # A triangle of twice-area w >= 1e-2 bounds its rows too. Its edge tests are w times
+        # its barycentric weights (summing to 1): with every weight >= -band / w a point's y is
+        # within 2 band H / w of the triangle's y range (H its height), so a row past twice
+        # that fails an edge by band. Turned the other way (w <= -1e-2) no point passes all
+        # three (it would need w >= -3 (tol + rounding)). A thinner triangle keeps the box's.
+        w = (b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])
+        ty0 = np.minimum(np.minimum(a[:, 1], b[:, 1]), c[:, 1])
+        ty1 = np.maximum(np.maximum(a[:, 1], b[:, 1]), c[:, 1])
+        fat = np.abs(w) >= 1e-2
+        with np.errstate(divide="ignore", invalid="ignore"):
+            pad = np.where(fat, 4.0 * band * (ty1 - ty0) / np.abs(w) + 1e-9, 0.0)
+        r0 = np.where(fat, np.maximum(r0, np.searchsorted(sy, ty0 - pad, side="left")), r0)
+        r1 = np.where(fat, np.minimum(r1, np.searchsorted(sy, ty1 + pad, side="right")), r1)
+        r1 = np.where(fat & (w < 0), r0, r1)
+        cnt = np.maximum(r1 - r0, 0)
+        t = np.repeat(np.arange(len(flat)), cnt)
+        row = np.repeat(r0, cnt) + np.arange(int(cnt.sum())) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+        y = sy[row]
+        # _in_fan's left_of for the three edges (a, b), (b, c), (c, a) at once, as (edge, pair):
+        # f(x) = e0 (y - s1) - e1 (x - s0) >= -tol, linear in x along the row.
+        s = np.stack((a, b, c))[:, t]
+        e = np.stack((b, c, a))[:, t] - s
+        s0, e0, e1 = s[..., 0], e[..., 0], e[..., 1]
+        k = e0 * (y - s[..., 1]) + tol                    # f + tol at x = s0
+        with np.errstate(divide="ignore", invalid="ignore"):
+            x_sure = s0 + (k - band) / e1                 # f + tol = band here
+            x_fail = s0 + (k + band) / e1                 # f + tol = -band here
+        up, dn, flat_e = e1 > 0, e1 < 0, e1 == 0          # f falls / rises / stays along x
+        sure_lo = np.where(dn, x_sure, -np.inf).max(axis=0)
+        sure_hi = np.where(up, x_sure, np.inf).min(axis=0)
+        # The box's x gate bounds the maybe; a row along an edge has its f all along it.
+        may_lo = np.maximum(np.where(dn, x_fail, -np.inf).max(axis=0), lo[cell[t], 0])
+        may_hi = np.minimum(np.where(up, x_fail, np.inf).min(axis=0), hi[cell[t], 0])
+        sure_hi[(flat_e & (k <= band)).any(axis=0)] = -np.inf
+        may_hi[(flat_e & (k < -band)).any(axis=0)] = -np.inf
+        # Each row's spans, sure then maybe, as +1/-1 marks summed along the row. Points in a
+        # sure span are inside their triangle by the margin, so in its box too.
+        nx, ny = len(sx), len(sy)
+        i0 = np.searchsorted(sx, np.r_[sure_lo, may_lo], side="left")
+        i1 = np.searchsorted(sx, np.r_[sure_hi, may_hi], side="right")
+        ok = i1 > i0
+        at = (np.r_[row, row + ny] * (nx + 1))[ok]
+        size = 2 * ny * (nx + 1)
+        d = np.bincount(at + i0[ok], minlength=size) - np.bincount(at + i1[ok], minlength=size)
+        sure, near = np.cumsum(d.reshape(2, ny, nx + 1)[:, :, :nx], axis=2) > 0
+        near &= ~sure                                     # (row, x), sorted order
+        jj, ii = np.nonzero(near)
+        if len(jj):
+            sure[jj, ii] = self.contains(np.c_[sx[ii], sy[jj]], tol)
+        out[np.ix_(ox, oy)] = sure.T
+        return out
+
     def lift_at(self, i: int) -> float:
         return self.lift[i] if self.lift else 0.0
 

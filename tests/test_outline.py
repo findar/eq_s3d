@@ -455,3 +455,25 @@ def test_contains_many_is_each_outlines_contains():
             want |= _in_fan(v[cell], p)
         want &= np.isfinite(p).all(axis=1)
         assert g.dtype == bool and np.array_equal(g, want)
+
+
+@pytest.mark.parametrize("complex", COMPLEXES)
+def test_contains_grid_is_contains(complex):
+    """Step 230: ``Outline.contains_grid`` (row spans, ``contains`` only a hair off an edge)
+    answers ``contains`` on every point of a grid: the gate's 2u grid, a grid through every
+    corner's x and y and one nudged off them, unsorted, empty and one-point grids."""
+    rng = np.random.default_rng(230)
+    o = draw_outline((-80.0, -60.0, 80.0, 60.0), [("N", -9.0, 9.0)], [], complex=complex,
+                     cell_size=CELL[complex], fill=0.8, shape="blob", rng=random.Random(230),
+                     wobble=WOBBLE[complex])
+    v = np.asarray(o.verts)
+    vx, vy = np.unique(v[:, 0]), np.unique(v[:, 1])
+    xs, ys = np.arange(-79.0, 80.0, 2.0), np.arange(-59.0, 60.0, 2.0)
+    nudge = [0.0, 1e-7, -1e-7, 2e-6, -1e-4]
+    for gx, gy in [(xs, ys), (vx, vy), (np.r_[xs, vx], np.r_[ys, vy]),
+                   (vx + rng.choice(nudge, len(vx)), vy + rng.choice(nudge, len(vy))),
+                   (rng.permutation(xs), ys[::-1]), (xs[:0], ys), (np.r_[0.0], np.r_[0.0])]:
+        want = o.contains(np.c_[np.repeat(gx, len(gy)), np.tile(gy, len(gx))])
+        got = o.contains_grid(gx, gy)
+        assert got.dtype == bool and got.shape == (len(gx), len(gy))
+        assert np.array_equal(got.ravel(), want)
