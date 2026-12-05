@@ -40,7 +40,10 @@ the 6 u walker).
 (``stair_well_survey``'s, on ``STOCK_ZONES``, the zones whose wells are open or
 railed in ``styles/dungeon.json`` ``stair_wells``) are measured again with each
 well edge's drop: the height between the two treads it parts. Its rise, class
-and the drop across its open edges (p50, max).
+and the drop across its open edges (p50, max). Step 233 adds each well's rail
+(``_railed``): how much edge is railed, open and walled, the drop under the rail,
+and how much of the rail and the open edge stands over a drop within
+``SAFE_FALL``, to ask whether a railed well opens over its shallow stretches.
 
 Usage::
 
@@ -392,10 +395,33 @@ def stock(eq_path: Path, zones=STOCK_ZONES) -> List[dict]:
                                  "drop_max": round(float(d.max()), 1),
                                  "open_drop_p50": round(float(np.median(od)), 1) if len(od) else None,
                                  "open_drop_max": round(float(od.max()), 1) if len(od) else None,
-                                 "open_share": w["shares"]["open"]})
+                                 "open_share": w["shares"]["open"],
+                                 **_railed(cls, d, w["shares"])})
     finally:
         sw.well = orig_well
     return rows
+
+
+def _railed(cls: np.ndarray, d: np.ndarray, shares: dict) -> dict:
+    """A stock well's rail and its open stretches (step 233): the edge each class
+    takes (u, each gap seen from both sides, ``EDGE_STEP`` apart), the drop under
+    the rail (p50, min, max) and under the open edges, and the open edge whose drop
+    is within ``SAFE_FALL`` (the stretch a railed well could leave open)."""
+    import stair_well_survey as sw
+    step = sw.EDGE_STEP / 2
+    rd, od = d[cls == "railed"], d[cls == "open"]
+    rd, od = rd[np.isfinite(rd)], od[np.isfinite(od)]
+
+    def q(v, fn):
+        return round(float(fn(v)), 1) if len(v) else None
+    return {"rail_len": round(float((cls == "railed").sum() * step), 1),
+            "open_len": round(float((cls == "open").sum() * step), 1),
+            "wall_len": round(float((cls == "walled").sum() * step), 1),
+            "rail_drop_p50": q(rd, np.median), "rail_drop_min": q(rd, np.min),
+            "rail_drop_max": q(rd, np.max),
+            "rail_safe": round(float((rd <= SAFE_FALL + 1e-9).sum() * step), 1),
+            "open_safe": round(float((od <= SAFE_FALL + 1e-9).sum() * step), 1),
+            "shares_all": shares}
 
 
 def _edge_drops(z, tr, chain, caught) -> List[float]:
@@ -482,6 +508,11 @@ def main(argv=None) -> int:
             print(f"    {s['zone']:12s} {s['shape']:10s} rise {s['rise']:6.1f} {s['class']:6s} "
                   f"gap p50 {s['gap_p50']} drop p50 {s['drop_p50']} max {s['drop_max']}; "
                   f"open edges' drop p50 {s['open_drop_p50']} max {s['open_drop_max']}")
+            if s["rail_len"]:
+                print(f"        rail {s['rail_len']} u (drop p50 {s['rail_drop_p50']}, "
+                      f"{s['rail_drop_min']}-{s['rail_drop_max']}; {s['rail_safe']} u of it "
+                      f"within SAFE_FALL), open {s['open_len']} u ({s['open_safe']} u within), "
+                      f"walled {s['wall_len']} u")
     if a.json:
         a.json.write_text(json.dumps(out, indent=1, default=float))
     return 0

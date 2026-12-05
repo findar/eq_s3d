@@ -48,3 +48,16 @@ def test_survey_reads_the_open_well_as_well_drop(args, giant, monkeypatch):
         assert row["shelf"]["shelves"] >= 1
     else:
         assert row["well"] == "open" and row["safe"] == row["meet"]
+
+
+def test_stock_rail_reads_its_length_and_safe_stretch():
+    """Step 233: a stock well's rail is read per edge class (each gap seen from
+    both sides, half an ``EDGE_STEP`` each), and the rail over a drop within
+    ``SAFE_FALL`` is counted apart (highkeep rails 2-6 u drops too)."""
+    import numpy as np
+    cls = np.array(["railed", "railed", "railed", "open", "walled", "railed"])
+    d = np.array([2.0, 14.0, 22.0, 1.8, 12.0, float("nan")])
+    r = wds._railed(cls, d, {})
+    assert r["rail_len"] == 2.0 and r["open_len"] == 0.5 and r["wall_len"] == 0.5
+    assert r["rail_drop_min"] == 2.0 and r["rail_drop_max"] == 22.0
+    assert r["rail_safe"] == 0.5 and r["open_safe"] == 0.5
