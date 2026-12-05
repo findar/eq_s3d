@@ -254,3 +254,34 @@ def test_a_poi_stands_at_the_floors_own_height():
     """First seen on this giant's gatehouse: floors rise across Cells 88 u wide, so a Cell
     corner's rise can sit more than a step off the floor at the POI."""
     assert not _report(242886303, walls="hewn", rule_set="classic_eq", dungeon_race="giant", room_count=8)
+
+
+def test_the_grid_clear_test_judges_every_wall_and_cell_pair():
+    """Step 234: the grid's clear test reads only the cells in a wall's box grown by a body's
+    radius (and a hair). It must still answer as if every (wall, cell) pair were judged:
+    walls end on grid points or a hair off them, so many cells sit right at a body's radius."""
+    from types import SimpleNamespace as NS
+    rng = np.random.default_rng(234)
+    for n in range(200):
+        x0, y0 = float(rng.choice([0.0, 13.37, -250.5])), float(rng.choice([0.0, 7.1, -999.25]))
+        w, h = rng.integers(4, 30) * 2.0, rng.integers(4, 30) * 2.0
+        room = NS(bounds=((x0, y0, 0.0), (x0 + w, y0 + h, 30.0)), outline=None)
+        xs, ys = T._room_grid(room)
+        nw = int(rng.integers(0, 30))
+        nudge = [0.0, 0.0, 2.0, -2.0, 1.0, 2.0 + 1e-9, -2.0 - 1e-12, 1e-7, 0.5]
+        ends = [np.c_[rng.choice(xs, nw), rng.choice(ys, nw)] + rng.choice(nudge, (nw, 2)) for _ in range(2)]
+        tri = np.zeros((nw, 3, 3))
+        tri[:, 0, :2], tri[:, 1, :2], tri[:, 2, :2] = ends[0], ends[1], ends[0]
+        tri[:, 2, 2] = 10.0
+        nrm = np.zeros((nw, 3))
+        nrm[:, 0] = 1.0
+        inside = rng.random((len(xs), len(ys))) < 0.9
+        got, _ = T._clear_at(NS(normals=nrm), room, np.arange(nw), tri, np.zeros(nw), np.ones(nw, bool),
+                             xs, ys, inside=inside.copy())
+        want = inside.copy()
+        for a, b in zip(*ends):            # every pair, one wall at a time
+            ab = b - a
+            sx, sy = xs[:, None], ys[None, :]
+            t = np.clip(((sx - a[0]) * ab[0] + (sy - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9), 0.0, 1.0)
+            want &= ~(np.hypot(sx - (a[0] + t * ab[0]), sy - (a[1] + t * ab[1])) < T.BODY_RADIUS)
+        assert np.array_equal(got, want), n

@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cheaper clear
+- [x] 1. Cheaper clear
   - Card: [cards/01-clear.md](cards/01-clear.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/traverse.py (`_clear_at` on the grid only), generators/outline.py (`contains_grid` only), their tests
