@@ -1102,19 +1102,26 @@ def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
     assert blocked and over
 
 
+TROLL = (26.0, 22.0)
+
+
 @pytest.mark.parametrize("args,kw", WELL_SPECS + [
+    pytest.param((80.0, 60.0, *TROLL), {}, id="troll-tower"),
     pytest.param((110.0, 150.0, *GIANT), {}, id="giant-switchback"),
     pytest.param((380.0, 200.0, *GIANT), {}, id="giant-tower"),
 ])
 def test_an_open_well_falls_no_further_than_a_safe_fall(args, kw, monkeypatch):
-    """Step 193 (S-193-Req-1): an open well is kept only where its deepest fall
-    (``well_drop``) is within ``SAFE_FALL``, the deepest fall the client charges
-    nothing for whatever the load; else it is walled or railed
-    (``closed_well_pick``). The gate's falls across the open plane are never
-    deeper than ``well_drop``: a human's open well stays open, a giant's (up to
-    48 u) is closed and its built mesh lets no one fall between the lanes."""
+    """Step 193 (S-193-Req-1): an open well falls no further than ``SAFE_FALL``,
+    the deepest fall the client charges nothing for whatever the load. A human's
+    open well (``well_drop`` within it) stays open. Step 225 (S-225-Req-1): one
+    that would fall past it opens only over the floor pairs within it and rails
+    the rest (``rail_over``) where those are most of its opening (a troll's
+    tower), and is walled or railed (``closed_well_pick``) where they are not (a
+    giant's, up to 48 u). The gate's falls across the plane are never deeper
+    than ``well_drop``, and as built never past ``SAFE_FALL``."""
     import generators.geometry as geo
-    from generators.geometry import SAFE_FALL, closed_well_pick, corridor_route, well_drop
+    from generators.geometry import (SAFE_FALL, closed_well_pick, corridor_route,
+                                     well_drop, well_gaps, well_opening)
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "open")
     spec = stair_spec(*args, **kw)
     cor = spec.corridors[0]
@@ -1122,19 +1129,28 @@ def test_an_open_well_falls_no_further_than_a_safe_fall(args, kw, monkeypatch):
     with monkeypatch.context() as m:                 # the same stair left open
         m.setattr(geo, "SAFE_FALL", float("inf"))
         open_lay = stair_layout(cor, rooms)
-        assert open_lay.well == "open"
+        assert open_lay.well == "open" and open_lay.rail_over == float("inf")
         drop = well_drop(open_lay, cor.width / 2, cor.height)
+        gaps = well_gaps(open_lay, cor.width / 2, cor.height)
         falls = [f for _, _, f in _cross_lane_drops(spec, open_lay)]
         assert falls and max(falls) <= drop + 1e-6
-    giant = cor.height > 2 * HUMAN[1]
-    assert (drop > SAFE_FALL) == giant == (max(falls) > SAFE_FALL)
+    giant = cor.height > 2 * TROLL[1]
+    part = not giant and drop > SAFE_FALL
+    assert (drop > SAFE_FALL) == (giant or part) == (max(falls) > SAFE_FALL)
+    assert part == (args[2:] == TROLL)
+    safe = well_opening(gaps, SAFE_FALL)
+    assert (safe >= well_opening(gaps) / 2) == (not giant)
     lay = stair_layout(cor, rooms)
     closed = closed_well_pick(corridor_route(cor, rooms).waypoints)
     assert lay.well == (closed if giant else "open")
+    assert lay.rail_over == (SAFE_FALL if part else float("inf"))
+    assert well_drop(lay, cor.width / 2, cor.height) <= SAFE_FALL
     assert_gate_passes(spec)
     falls = [f for _, _, f in _cross_lane_drops(spec, lay)]
     assert max(falls, default=0.0) <= SAFE_FALL
     assert bool(falls) == (not giant)
+    if part:
+        check_stair(spec)                            # every other drop walled
 
 
 def _uv(lay, u, v):
