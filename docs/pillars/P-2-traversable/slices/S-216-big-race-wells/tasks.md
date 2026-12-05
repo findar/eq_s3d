@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Well options
+- [x] 1. Well options
   - Card: [cards/01-options.md](cards/01-options.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/ (a new well-drop survey script only), its test
