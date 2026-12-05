@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Ladder survey
+- [x] 1. Ladder survey
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/ladder_survey.py (new), this slice's design.md, the survey's test
