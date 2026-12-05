@@ -46,7 +46,7 @@ from generators.pipeline import (
     REASON_DEGRADED, REASON_EDIT, REASON_PINNED, generate_validated, GenerationFailed,
 )
 from generators.quality import quality_summary
-from generators.textures.factory import texture_mode
+from generators.textures.factory import TEXTURE_MODES, texture_mode
 from generators.wilderness.matrix import StrandedAreaError
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES, canonical_zone_type,
@@ -734,6 +734,9 @@ class GenerateResponse(BaseModel):
     # The build's Textures choice (S-229-Req-1): "" (Default), recipe or library, as its
     # request saved it, so a rebuild names its parent's. ``EQ_S3D_TEXTURE_PROVIDER`` still wins.
     textures: str = ""
+    # The Texture_Mode that drew it when ``EQ_S3D_TEXTURE_PROVIDER`` won over the choice
+    # (S-238-Req-1): placeholder, procedural, ai or library; "" when the choice drew it.
+    texture_override: str = ""
 
 
 #: The reasons a Quality_Degraded build is marked with (umbrella 25.2).
@@ -875,6 +878,13 @@ def _saved_request(req: GenerateRequest, mode: str) -> dict:
 #: The page's Textures values (S-223-Req-1) -> the Texture_Mode the build draws with
 #: (``generators.textures.factory.texture_mode``; "" the default rules).
 TEXTURE_CHOICES = {"": "", "recipe": "procedural", "library": "library"}
+
+
+def texture_override() -> str:
+    """The Texture_Mode ``EQ_S3D_TEXTURE_PROVIDER`` draws a build with over its Textures
+    choice (S-238-Req-1), ``""`` when it is unset or names no mode (the choice draws)."""
+    mode = (env_value("EQ_S3D_TEXTURE_PROVIDER") or "").strip().lower()
+    return mode if mode in TEXTURE_MODES else ""
 
 
 def _build_versions(factory, pipeline: dict, partial: Optional[tuple], edited: Optional[tuple]):
@@ -1084,7 +1094,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     # Build + traversability gate. On gated themes a failing dungeon seed is
     # never returned: the pipeline retries on fresh seeds (bounded by attempts +
     # timeout) and returns the first passing zone, or raises GenerationFailed.
+    # S-238-Req-1: the env override that draws this build, read once, saved with its request.
+    override = texture_override()
     request = {**_saved_request(req, mode), "plan": saved_plan, "planner": planner_name,
+               **({"texture_override": override} if override else {}),
                **({"planned_zone_type": planned_zone_type} if planned_zone_type else {}),
                **({"edits": kept_edits} if kept_edits else {})}
     pipeline = dict(
@@ -1162,6 +1175,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         build_commit=BUILD_INFO["short"],
         quality=quality,
         textures=req.textures or "",
+        texture_override=override,
     )
 
 
@@ -1658,7 +1672,8 @@ def list_versions(zone: str):
     ``edit`` block; ``None`` for a version no edit made), ``quality`` (``{degraded, reason}``
     from its sidecar's ``quality`` entry; ``None`` for a version with none), ``districts`` (its
     Districts' Purposes from its sidecar; ``[]`` when it has none), ``textures`` (its request's
-    Textures choice, ``""`` for Default) and the URLs that open it."""
+    Textures choice, ``""`` for Default), ``texture_override`` (the env override that drew
+    it, ``""`` when the choice did) and the URLs that open it."""
     zone_dir = _zone_dir(zone)
     versions = []
     for n, vdir in sorted(_version_dirs(zone_dir).items()):
@@ -1690,6 +1705,8 @@ def list_versions(zone: str):
                           if isinstance(d, dict)],
             # S-229-Req-1: its request's Textures choice; "" (Default) for one saved without it.
             "textures": str(saved.get("textures") or ""),
+            # S-238-Req-1: the env override that drew it; "" when the choice did.
+            "texture_override": str(saved.get("texture_override") or ""),
             "glb_url": f"{base}/{zone}.glb", "zone_url": f"{base}/{zone}.zone.json",
             "map_url": f"{base}/{zone}.map.svg", "eqg_url": f"{base}/{zone}.eqg",
         })

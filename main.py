@@ -41,7 +41,7 @@ from core.paths import (
 from generators.builder import BUILD_NAME_RE, with_decor_layers, with_district_notes
 from generators.pipeline import generate_validated, GenerationFailed
 from generators.quality import quality_summary
-from generators.textures.factory import texture_mode
+from generators.textures.factory import TEXTURE_MODES, texture_mode
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES,
     canonical_zone_type, enabled_zone_types, is_enabled,
@@ -300,7 +300,16 @@ def cmd_generate(args) -> None:
     # "every room reachable on foot" guarantee as the server (dungeon/box
     # backend). --no-validate bypasses the gate to inspect a broken seed.
     # The Textures choice (S-229-Req-1) holds for the build; EQ_S3D_TEXTURE_PROVIDER still wins.
-    textures = TEXTURE_FLAG_MODES[getattr(args, "textures", None) or "default"]
+    choice = getattr(args, "textures", None) or "default"
+    textures = TEXTURE_FLAG_MODES[choice]
+    # S-238-Req-1: the build saves its request beside the sidecar (``<name>.request.json``),
+    # with the choice as the server's request names it ("" Default, recipe or library) and
+    # the env override when it draws the build instead.
+    override = (env_value("EQ_S3D_TEXTURE_PROVIDER") or "").strip().lower()
+    override = override if override in TEXTURE_MODES else ""
+    request = {"mode": "controls", "source": "cli", "plan": plan.to_dict(),
+               "textures": "" if choice == "default" else choice,
+               **({"texture_override": override} if override else {})}
     try:
         with texture_mode(textures):
             vb = generate_validated(
@@ -314,6 +323,7 @@ def cmd_generate(args) -> None:
                 failure_log=Path(args.output) / "validation_failures.jsonl",
                 mode="controls",
                 verticality=plan.verticality,
+                request=request,
             )
     except GenerationFailed as e:
         print(f"\nerror: {e}", file=sys.stderr)
@@ -345,6 +355,8 @@ def cmd_generate(args) -> None:
     spec_path = OutputRoot(args.output).path(str(spec_rel))
     vb.spec.save(spec_path)
     print(f"  Spec saved: {spec_path}")
+    if override:
+        print(f"  Textures: {override} (EQ_S3D_TEXTURE_PROVIDER wins over --textures {choice})")
 
     print()
     print(vb.result.summary())
