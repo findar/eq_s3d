@@ -1,6 +1,6 @@
 # Requirements — S-258 Local redraw (roadmap step 258)
 
-> **STATUS: roadmap step 258, ready.** Drafted 2026-12-05 at master `eab91aaf` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 258, done 2026-12-05.** Drafted 2026-12-05 at master `eab91aaf` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

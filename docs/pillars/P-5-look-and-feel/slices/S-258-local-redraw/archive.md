@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Ground and trees drawn by place: a soft quad shows the layer of a quad up to 1.5 quads off by noise seeded from the zone's seed and (i, j), the dry line read from a reference grid; trees drawn on ground no edit changes, then kept by their footprint's ground. Seed 224, a 60 u hill: nothing over 150 u away moves; tree density 1.00 of target; ground shares within 3 % | `885ca13c`, `5818ac78`, `14f5a8a0`, `ed26ae6c` |
 
 ## Decisions
 

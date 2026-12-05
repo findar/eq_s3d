@@ -12,7 +12,7 @@ for anyone who rebuilds natural geometry that way.
 | What | Where | Used for |
 |---|---|---|
 | Style profiles | [`styles/dungeon.json`](../../../styles/dungeon.json) (10 zones), [`cave.json`](../../../styles/cave.json) (8), [`outdoor.json`](../../../styles/outdoor.json) (8), [`city.json`](../../../styles/city.json) (6) | geometry ranges, `fidelity.edge_median` (about 12–14 u), lighting, regions, `textures` (texel density per surface, and bands of measured texture statistics) |
-| Biomes | [`styles/biomes.json`](../../../styles/biomes.json) (plains only) | wilderness ground layers by slope, height, moisture; their lines ([step 248](slices/S-248-jittered-ground/tasks.md)) and the regions' edges ([step 254](slices/S-254-region-edges/tasks.md)) wander by seeded noise |
+| Biomes | [`styles/biomes.json`](../../../styles/biomes.json) (plains only) | wilderness ground layers by slope, height, moisture; their lines ([step 248](slices/S-248-jittered-ground/tasks.md)) and the regions' edges ([step 254](slices/S-254-region-edges/tasks.md)) wander by seeded noise, drawn by place so a local edit changes only the ground and trees beside it ([step 258](slices/S-258-local-redraw/tasks.md)) |
 | Vegetation | [`styles/vegetation.json`](../../../styles/vegetation.json) (plains grassland: broadleaf, conifer, sapling) | tree kit |
 | Surveys | `scripts/*_survey.py`, [`analyzer/style_builder.py`](../../../analyzer/style_builder.py) | room sizes per race (body height H), walls, tunnels, decor bands, Sites |
 
@@ -34,6 +34,7 @@ not a bug.
   or [`ai`](../../../ai) overrides. Trees and Structures have their own painters. The **library** mode draws Kenney's CC0
   Retro Textures Fantasy (`generators/textures/library.py`) ([step 219](slices/S-219-library-textures/tasks.md)), the default for
   every zone type: a surface draws its pick, else its recipe, else a Placeholder ([step 241](slices/S-241-library-default/tasks.md)).
+  Dry grass recolours the grass picture to straw ([step 257](slices/S-257-grass-pictures/tasks.md)).
   Texture changes between areas are still hard seams; how stock blends them is surveyed in
   [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).

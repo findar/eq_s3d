@@ -77,11 +77,13 @@ outdoor Spawn.
   has a 4.25 u rail, an open one's lanes abut and the gate reads the falls between them ([step 178](slices/S-178-built-wells/tasks.md)); a well stays open only where its fall is within
   a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)). A rough piece or ramp ends exactly on its end point, so a
   corridor split at a frame closes ([step 228](slices/S-228-corr5-seam/tasks.md)), and a corridor's floor ends at its room's wall
-  plane ([step 252](../P-5-look-and-feel/slices/S-252-floor-joins/tasks.md)). A big race's fall is its corridor's height less the player,
+  plane ([step 252](../P-5-look-and-feel/slices/S-252-floor-joins/tasks.md)), its walls, ceiling and slope too
+  ([step 256](../P-5-look-and-feel/slices/S-256-door-joins/tasks.md)). A big race's fall is its corridor's height less the player,
   whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)); a railed well rails its whole edge, as stock's do
   ([step 233](slices/S-233-railed-stock/tasks.md)). A digging race's folding climb is a **pit ramp**, a rough spiral rim dug
   round a pit with a rubble lip, else the turning stair ([step 218](slices/S-218-pit-ramps/tasks.md)), dug slightly oval with a
-  path that narrows and widens along the climb ([step 239](slices/S-239-uneven-pits/tasks.md)). Stock **ladders** are climbed by
+  path that narrows and widens along the climb ([step 239](slices/S-239-uneven-pits/tasks.md)), a small race's widening
+  into the shaft ([step 259](slices/S-259-kobold-paths/tasks.md)). Stock **ladders** are climbed by
   the model's mark, not a ramp; none are generated yet ([step 240](slices/S-240-ladders/design.md) has the survey and the design). The survey reads the `EQTZ` text zones too
   ([step 185](slices/S-185-text-zones/tasks.md)), their water as the server's maps lay it ([step 206](slices/S-206-eqtz-water/tasks.md)) and by its type ([step 210](slices/S-210-water-by-type/tasks.md)), keeping a stair there only under a solid roof
   ([step 194](slices/S-194-roofed-stairs/tasks.md)), as `stair_survey` does too ([step 200](slices/S-200-survey-roofs/tasks.md)),

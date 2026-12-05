@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 256 to 259**, opened 2026-12-05: [door joins](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/tasks.md), [grass pictures](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/tasks.md), [local redraw](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/tasks.md), [kobold paths](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
 - **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
@@ -316,10 +315,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 253 | [lava light](docs/pillars/P-1-web-app/slices/S-253-lava-light/tasks.md) | P-1 | done 2026-12-05 |
 | 254 | [region edges](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/tasks.md) | P-5 | done 2026-12-05 |
 | 255 | [narrow clamp](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/tasks.md) | P-6 | done 2026-12-05 |
-| 256 | [door joins](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/tasks.md) | P-5 | in flight |
-| 257 | [grass pictures](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/tasks.md) | P-5 | in flight |
-| 258 | [local redraw](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/tasks.md) | P-5 | in flight |
-| 259 | [kobold paths](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/tasks.md) | P-2 | in flight |
+| 256 | [door joins](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/tasks.md) | P-5 | done 2026-12-05 |
+| 257 | [grass pictures](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/tasks.md) | P-5 | done 2026-12-05 |
+| 258 | [local redraw](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/tasks.md) | P-5 | done 2026-12-05 |
+| 259 | [kobold paths](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/tasks.md) | P-2 | done 2026-12-05 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -333,6 +332,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-259 kobold paths](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/archive.md) | Small races' pit paths vary in width | `971bdaef` batch (2 commits) |
+| [S-258 local redraw](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/archive.md) | A local terrain edit stays local | `971bdaef` batch (4 commits) |
+| [S-257 grass pictures](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/archive.md) | Dry grass gets its own look | `971bdaef` batch (2 commits) |
+| [S-256 door joins](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md) | Corridor walls, ceilings and slopes begin at the wall plane | `971bdaef` batch (5 commits) |
 | [S-255 narrow clamp](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/archive.md) | A narrow clamps to its lava pool | `4d64990e` batch (2 commits) |
 | [S-254 region edges](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md) | Wilderness region edges wander off the grid | `4d64990e` batch (6 commits) |
 | [S-253 lava light](docs/pillars/P-1-web-app/slices/S-253-lava-light/archive.md) | A lava pool lights its pit in the preview | `4d64990e` batch (2 commits) |

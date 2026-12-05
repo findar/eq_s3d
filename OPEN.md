@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 21 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 49 | 0 | 3 | 1 | 53 | 53 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 54 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 71 | 0 | 4 | 5 | 80 | 46 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 14 | 0 | 0 | 1 | 15 | 29 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 73 | 0 | 4 | 5 | 82 | 50 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 29 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 55 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **243** | **1** | **16** | **24** | **284** | **289** |
+| **All** | **248** | **1** | **16** | **24** | **289** | **294** |
 
 ## Waiting on the user
 
@@ -225,12 +225,14 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-96](docs/pillars/P-2-traversable/OPEN.md#p-2-96) | Seed 2016's pit unchecked in 3D | open | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
 | [P-2-97](docs/pillars/P-2-traversable/OPEN.md#p-2-97) | Riftseekers' part-open railed well | open | [step 233 archive](docs/pillars/P-2-traversable/slices/S-233-railed-stock/archive.md#follow-ups) |
 | [P-2-98](docs/pillars/P-2-traversable/OPEN.md#p-2-98) | Uneven pits unchecked in 3D | open | [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups) |
-| [P-2-99](docs/pillars/P-2-traversable/OPEN.md#p-2-99) | Kobold pits barely narrow | open | [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups) |
 | [P-2-100](docs/pillars/P-2-traversable/OPEN.md#p-2-100) | Build ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-101](docs/pillars/P-2-traversable/OPEN.md#p-2-101) | Ladder climb unseen in the client | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-102](docs/pillars/P-2-traversable/OPEN.md#p-2-102) | NPC paths up ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-103](docs/pillars/P-2-traversable/OPEN.md#p-2-103) | Ladder lean axis unconfirmed | open | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
 | [P-2-104](docs/pillars/P-2-traversable/OPEN.md#p-2-104) | Ladders in the zone's own wood | open | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
+| [P-2-105](docs/pillars/P-2-traversable/OPEN.md#p-2-105) | Grade caps measure the old run | open | [step 256 archive](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md#follow-ups) |
+| [P-2-106](docs/pillars/P-2-traversable/OPEN.md#p-2-106) | Bridge decks slope from the door point | open | [step 256 archive](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md#follow-ups) |
+| [P-2-107](docs/pillars/P-2-traversable/OPEN.md#p-2-107) | Breathing pit paths unchecked in 3D | open | [step 259 archive](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -339,13 +341,15 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-99](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-99) | Blend unseen in the client | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-100](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-100) | Jittered ground boundary | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-102](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-102) | Coverage overlay | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
-| [P-5-104](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-104) | Grass and dry grass share a picture | open | [step 248 archive](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md#follow-ups) |
 | [P-5-106](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-106) | Door wall seams unmeasured | open | [step 249 archive](docs/pillars/P-5-look-and-feel/slices/S-249-door-line-seams/archive.md#follow-ups) |
-| [P-5-108](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-108) | Ramps start 2 u inside the room | open | [step 252 archive](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/archive.md#follow-ups) |
-| [P-5-109](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-109) | Corridor walls run into the room | open | [step 252 archive](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/archive.md#follow-ups) |
 | [P-5-110](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-110) | Scarp cliff still on the grid | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
-| [P-5-111](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-111) | A height change re-draws the whole wilderness | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
 | [P-5-112](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-112) | Region edges unchecked in 3D | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
+| [P-5-113](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-113) | Seamed angled door cut too wide | open | [step 256 archive](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md#follow-ups) |
+| [P-5-114](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-114) | Route-line ends off their door stay uncut | open | [step 256 archive](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md#follow-ups) |
+| [P-5-115](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-115) | Door ends unchecked in 3D | open | [step 256 archive](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md#follow-ups) |
+| [P-5-116](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-116) | Dry grass unchecked in 3D | open | [step 257 archive](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/archive.md#follow-ups) |
+| [P-5-117](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-117) | Sites re-draw zone-wide | open | [step 258 archive](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/archive.md#follow-ups) |
+| [P-5-118](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-118) | Local redraw unchecked in 3D | open | [step 258 archive](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -366,6 +370,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-36](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-36) | A narrow stops at 19% | open | [step 220 archive](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md#follow-ups) |
 | [P-6-37](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-37) | Step 220's halls unchecked in 3D | open | [step 220 archive](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md#follow-ups) |
 | [P-6-39](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-39) | Pool clamp not the largest share | open | [step 255 archive](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/archive.md#follow-ups) |
+| [P-6-40](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-40) | Height edits pass no reference grid | open | [step 258 archive](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -471,11 +476,16 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-281 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+286 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-99](docs/pillars/P-2-traversable/OPEN.md#p-2-99): Kobold pits barely narrow | `08c971de` ([step 259](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/tasks.md) task 1: paths widen as well as narrow; filed from the [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups)) | P-2 |
+| [P-5-111](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-111): A height change re-draws the whole wilderness | `885ca13c` ([step 258](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/tasks.md) task 1: ground and trees drawn by place; filed from the [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups)) | P-5 |
+| [P-5-104](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-104): Grass and dry grass share a picture | `d3d3a80d` ([step 257](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/tasks.md) task 1: dry grass recoloured to straw; filed from the [step 248 archive](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md#follow-ups)) | P-5 |
+| [P-5-108](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-108): Ramps start 2 u inside the room | `0ede4854` ([step 256](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/tasks.md) task 2: slopes start at the plane; filed from the [step 252 archive](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/archive.md#follow-ups)) | P-5 |
+| [P-5-109](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-109): Corridor walls run into the room | `0aab15e7` ([step 256](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/tasks.md) task 1: walls and ceiling end at the plane; filed from the [step 252 archive](docs/pillars/P-5-look-and-feel/slices/S-252-floor-joins/archive.md#follow-ups)) | P-5 |
 | [P-6-38](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-38): Clamp a narrow to its lava pool | `e8726efe` ([step 255](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/tasks.md) task 1: clamp to the pool; filed from the [step 250 archive](docs/pillars/P-6-iterative-feedback/slices/S-250-resize-regions/archive.md#follow-ups)) | P-6 |
 | [P-5-103](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-103): Region edges still straight | `cc98aa5b` ([step 254](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/tasks.md) task 1: region edges wander; filed from the [step 248 archive](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md#follow-ups)) | P-5 |
 | [P-5-107](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-107): Lava casts no light | `2126f1a0` ([step 253](docs/pillars/P-1-web-app/slices/S-253-lava-light/tasks.md) task 1: a warm light per pool; filed from the [step 251 archive](docs/pillars/P-5-look-and-feel/slices/S-251-glowing-lava/archive.md#follow-ups)) | P-5 |

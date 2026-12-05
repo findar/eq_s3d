@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Under the library provider dry grass recolours the grass picture as it loads (`RECOLOURS["drygrass"]`: hue to straw, saturation 0.8, value 1.3): mean colour distance from grass 16.5 to 55.9 (seed-7 wilderness); no new art | `d3d3a80d`, `3fef00ad` |
 
 ## Decisions
 

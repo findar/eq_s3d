@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 248's archive; [docs/LESSONS.md](../../../../../LESSONS.md) on per-cell loops.
 
 ## Result
-✔ 885ca13c · quick ✔ 4628 passed; gate and full: lead batch
+✔ 885ca13c · quick ✔ 4628 passed; gate and full: lead batch; full ✔ 6419 passed (lead batch `971bdaef`)

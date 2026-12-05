@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A pit's path widens as well as narrows: it widens by the share its drawn width falls short of `PIT_BREATHE` (2.0) times its floor, into the shaft (which keeps `PIT_SHAFT_KEEP_H`, 0.5 H); kobold widest over narrowest min 1.16 to 1.37 (one lap), 1.28 to 1.78 (30 H) | `08c971de`, `72811b05` |
 
 ## Decisions
 

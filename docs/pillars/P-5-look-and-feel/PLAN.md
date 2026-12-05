@@ -98,9 +98,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 251 | [`S-251-glowing-lava`](slices/S-251-glowing-lava/tasks.md) | done 2026-12-05 | 2 | Lava glows in the preview |
 | 252 | [`S-252-floor-joins`](slices/S-252-floor-joins/tasks.md) | done 2026-12-05 | 3 | Floors meet without coplanar overlaps |
 | 254 | [`S-254-region-edges`](slices/S-254-region-edges/tasks.md) | done 2026-12-05 | 2 | Wilderness region edges wander |
-| 256 | [`S-256-door-joins`](slices/S-256-door-joins/tasks.md) | in flight | — | Corridor walls and slopes begin at the wall plane |
-| 257 | [`S-257-grass-pictures`](slices/S-257-grass-pictures/tasks.md) | in flight | — | Dry grass gets its own look |
-| 258 | [`S-258-local-redraw`](slices/S-258-local-redraw/tasks.md) | in flight | — | A local terrain edit stays local |
+| 256 | [`S-256-door-joins`](slices/S-256-door-joins/tasks.md) | done 2026-12-05 | 3 | Corridor walls and slopes begin at the wall plane |
+| 257 | [`S-257-grass-pictures`](slices/S-257-grass-pictures/tasks.md) | done 2026-12-05 | 2 | Dry grass gets its own look |
+| 258 | [`S-258-local-redraw`](slices/S-258-local-redraw/tasks.md) | done 2026-12-05 | 2 | A local terrain edit stays local |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_trim_door_ends` ends a corridor's walls and ceiling at its room's wall plane as well as its floor; rough and winding legs hold square to the plane: faces inside rooms 480 to 0, wall-to-jamb gaps 34 to 0 (dungeon seeds 1-10) | `0aab15e7` |
+| 2 | A ramp's or rough corridor's slope starts at the wall plane: doors off the room's floor 22 (to 0.66 u) to 0, open edge on the plane 4414 u to 0; steepest changed grade 0.495, under the cap; door rows and frames follow the slope (`sqlexport.py`, `transitions.py`) | `0ede4854`, `093207d9`, `420cc514` |
+| 2 (fix) | A route line whose strip ends off its door (warren dragon seed 139951793) keeps its walls and ceiling there (`_door_planes` `fits`): the open seam the batch's full run found; GATED and TOMB recaptured | `6d1c000d` |
 
 ## Decisions
 

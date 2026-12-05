@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 241's archive (library first).
 
 ## Result
-✔ d3d3a80d + goldens · quick ✔ 4627 passed; gate and full: lead batch
+✔ d3d3a80d + goldens · quick ✔ 4627 passed; gate and full: lead batch; full ✔ 6419 passed (lead batch `971bdaef`)
