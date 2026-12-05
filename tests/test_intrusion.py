@@ -526,6 +526,35 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     assert report.corridors_passed, [c for c in report.corridors if not c.connected]
 
 
+def test_a_floor_move_sees_a_new_change_past_a_pending_one(monkeypatch):
+    """Step 232 (S-232-Req-2, P-7-102): ``_links_sound`` judged a floor move by whether the
+    conflict pass would change the graph at all, so where it would already drop one edge
+    before the move, a move that made it drop another was let stand. It now compares the
+    graph each pass would leave: the same pending change stands, a new one undoes the move,
+    and a move that clears the pending change stands too."""
+    from types import SimpleNamespace
+    gen = LayoutGenerator("dungeon", seed=2000, engine="graph")
+    gen._stair_route, gen._detours, gen.warnings = {}, {}, []
+    edges = [(0, 1), (1, 2), (0, 2)]
+    drop = []
+
+    def conflicts(rooms, es):
+        gone = [e for e in es if e in drop]
+        es[:] = [e for e in es if e not in drop]
+        return bool(gone)
+
+    monkeypatch.setattr(gen, "_shape", lambda rooms, i, j: SimpleNamespace(blocked=None))
+    monkeypatch.setattr(gen, "_resolve_crossings", lambda rooms, es: False)
+    monkeypatch.setattr(gen, "_resolve_conflicts", conflicts)
+    drop[:] = [(0, 2)]
+    was = gen._links_sound([], edges)
+    assert gen._links_sound([], edges, {0}, was) is not None        # the same change
+    drop[:] = [(1, 2)]
+    assert gen._links_sound([], edges, {0}, was) is None            # a new one
+    drop[:] = []
+    assert gen._links_sound([], edges, {0}, was) is not None        # none left
+
+
 def test_breaches_keep_to_the_degree_band(monkeypatch):
     """A new breach never takes a room past the quality bands' max_degree (task 10: graph
     intrusion zones failed max_degree on 5.6 % of Draws), read from the band table."""

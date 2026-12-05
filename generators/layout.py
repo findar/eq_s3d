@@ -5757,20 +5757,27 @@ class LayoutGenerator:
         a stair to another clear route before it touches the graph, so "the graph stays"
         holds only with those routes; seed 2016's kobold Level brought down put a giant
         breach's pit on the far wall's door of the warren's own pit, its walls across the
-        warren's floor). With *moved* (rooms whose floors moved) and *was* (this, before
-        they did): None where an edge of a moved room is now blocked that wasn't, or either
-        pass would now change the graph (or could not settle a clash: a ``DistrictSplitError``)
-        where it wouldn't before; else the state now."""
+        warren's floor). Each pass's change is the graph it would leave (None where it
+        leaves the graph as it is, ``"split"`` where it could not settle a clash: a
+        ``DistrictSplitError``). With *moved* (rooms whose floors moved) and *was* (this,
+        before they did): None where an edge of a moved room is now blocked that wasn't, or
+        either pass would now change the graph otherwise than it would before (step 232,
+        P-7-102: a change already pending before the move no longer hides a new one); else
+        the state now."""
         hung = getattr(self, "_hung", None)
         keep = (dict(self._stair_route), dict(self._detours), list(self.warnings),
                 None if hung is None else list(hung))
         self._shapes = {}
         clear = {(i, j) for i, j in edges if self._shape(rooms, i, j).blocked is None}
+        def graph(es: list):
+            return frozenset(frozenset(e) for e in es)
+
         try:
-            crosses = self._resolve_crossings(rooms, list(edges))
-            clashes = self._resolve_conflicts(rooms, list(edges))
+            xs, cs = list(edges), list(edges)
+            crosses = graph(xs) if self._resolve_crossings(rooms, xs) else None
+            clashes = graph(cs) if self._resolve_conflicts(rooms, cs) else None
         except DistrictSplitError:
-            crosses = clashes = True
+            crosses = clashes = "split"
         routes = dict(self._stair_route)
         self._stair_route, self._detours, self.warnings = keep[0], keep[1], keep[2]
         self._hung = keep[3]
@@ -5780,7 +5787,8 @@ class LayoutGenerator:
             return now
         lost = any(e in was[0] and e not in clear for e in edges
                    if e[0] in moved or e[1] in moved)
-        if lost or (crosses and not was[1]) or (clashes and not was[2]):
+        if lost or (crosses is not None and crosses != was[1]) or (
+                clashes is not None and clashes != was[2]):
             return None
         return now
 
