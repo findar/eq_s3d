@@ -142,7 +142,9 @@ def _build(tmp_path, kind, sub="a"):
 
 
 @pytest.mark.parametrize("kind", ["dungeon", "city"])
-def test_room_graph_builds_draw_recipe_textures_by_default(tmp_path, no_api_keys, kind):
+def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_keys, monkeypatch, kind):
+    # S-241: the default draws rooms from the library; Recipe (``procedural``) still paints them.
+    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "procedural")
     spec, arc, side = _build(tmp_path, kind)
     room = [e for e in side["textures"] if e["surface_class"]]
     assert room
@@ -249,18 +251,18 @@ def _timed_build(spec, out, monkeypatch, provider):
 
 @pytest.mark.slow
 def test_y7_recipe_textures_add_at_most_2s(tmp_path, no_api_keys, monkeypatch):
-    """A 30-room themed dungeon (EQG + GLB) in the default recipe mode against
+    """A 30-room themed dungeon (EQG + GLB) in the recipe mode against
     step 3's placeholders: placeholder/recipe pairs interleaved, best of three
     each, in CPU time (single-threaded), so the machine's load can't swing it
     (step 147)."""
     spec = plan_to_spec(make_plan("a gnoll temple dungeon with 30 rooms", name="tbig"), seed=7)
     _timed_build(spec, tmp_path / "warm", monkeypatch, "placeholder")
-    runs = {"placeholder": [], "": []}
+    runs = {"placeholder": [], "procedural": []}  # S-241: recipe is no longer the default
     for k in range(3):
         for provider in runs:
             runs[provider].append(_timed_build(spec, tmp_path / f"{provider or 'recipe'}{k}",
                                                monkeypatch, provider))
-    placeholder, recipe = min(runs["placeholder"]), min(runs[""])
+    placeholder, recipe = min(runs["placeholder"]), min(runs["procedural"])
     assert recipe - placeholder <= TEXTURE_BUDGET_S, (
         f"recipe build {recipe:.2f}s vs placeholder {placeholder:.2f}s CPU: "
         f"{recipe - placeholder:.2f}s added (budget {TEXTURE_BUDGET_S:g}s) {runs}")

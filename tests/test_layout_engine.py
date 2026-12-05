@@ -46,29 +46,32 @@ def _spec_hash(spec) -> str:
 # The dungeon, temple_locks and city Zone_Specs recaptured by step 99 task 1: each room's
 # graph_depth is its corridors' as built (dungeon 2 rooms, city 1, temple_locks 5, and its
 # second lock on corr_6 where the true depths put it); every .eqg unchanged.
+# Every room-graph .eqg (and outdoor_dungeon, here and in WITH_INSTALL) recaptured by S-241 task 1
+# (room surfaces drawn from the texture library by default): the room .dds entries alone; every
+# TER, ZON and model identical, the Zone_Specs unchanged.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "e72ee0d30a67d0c0ce8c7654d3f11f2bb22825213051f33c5e8320bd9dfd8c1d",
-        "eeecff13d1fdd0bcabd663e5fd7e99b8db5c6025f5bb2e5f77dae1c0e830405b"),
+        "d646c040dc76b0c7cdfd70ecebb6ff7727f332d35d1802b52c572411ddfdd91a"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "44201405c653514f623db639ada9e5074dc55161905806b0f8d02bca5ed8b1c1"),
+        "16110a012b0860e038404b462ba9f34912794f06e5fe6f2992c137a1ddbc0819"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "705fa0170dd2f27896b0c8e30aff999f908bc973b7e31d21242455ebb3e98179",
-        "b9f0bac795a4de6c5f054a54e11b084f0f8e4f7ae1f828af3ae6cc275e8d4acb"),
+        "8d4246c795eb1369e76f56edb3f3608ee5e7ab20accd0c140608cc6c8a701464"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
-        "86d3146dc7b2089e2fcedff32394688ec0dbc0e10e2d200d34619719001d58ff"),
+        "f21a5f85132da2ef43af3ddd5e8fa8ac14d4720464f31c9cb2ed9ca2a7818320"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -114,7 +117,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "d6f0896fc6bbba005fc3ca0fc124437f668b189cff9efb0b2da5ea3237889b3a"),
+        "ae4ec4d6e991cf2c70b87e70611f8e5af32c3bb0a50de52857b290b9284b3dfc"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -126,10 +129,11 @@ _GOLDENS = {
 # task 3, as its no-install entry above (Sites alone), and by step 66 task 2 (the zone), and by S-60's
 # fix (a farmstead's three fences). temple_locks recaptured by step 105 task 1: its troll's
 # 24 x 20 doorways take two KATDOOR301A leaves at size 100 for two KATDOOR303A at 38 (the
-# .mod, its texture and the ZON's model table; every other entry identical).
+# .mod, its texture and the ZON's model table; every other entry identical). Both recaptured by
+# S-241 task 1, as the no-install entries above (the room .dds entries alone).
 WITH_INSTALL = {
-    "temple_locks": "46a8d1e1f534a01376af1125731774b2833f71083188dd9a346f8ea79e4f84db",
-    "outdoor_dungeon": "82651e94347f9301d91d9ee4408252dae8111f117a4771c3329532432ea0ef04",
+    "temple_locks": "f2e09354b3c44ff37ab19d1fba85ee48a22f58cda49486ff27149f79f48b4495",
+    "outdoor_dungeon": "7405a619cf6f723e2744651ac3806ff4337732b809fe870f95366894a600220f",
 }
 
 

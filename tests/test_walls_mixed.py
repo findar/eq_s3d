@@ -20,7 +20,9 @@ from tests.conftest import gated_attempts, gated_key
 # dead-end finger or sharp corner of floor no body fits in. Task 3 (rough): the wall
 # wander's draws follow the wall before those passes. Step 120 task 1 (rough): a rough
 # corridor's walls come in no further than a frame's or breach's jambs across it.
-NAMED = {"rough": "6c96c6041c0ff6e9f95eda128fe8f6c1c24661d446fe330f70ad7f7c75219b9b", "hewn": "3629b101376bddc681fdfee91b9873d244a7797c9b45422b5c450e21924ab7e3", "built": "c7ff4728fd1452396964ccae0a5bb99a04916eb387ea692be9df210350ba87c2"}
+# All three recaptured by S-241 task 1 (room surfaces drawn from the texture library): the room
+# .dds entries alone; the TER, ZON and models identical.
+NAMED = {"rough": "8b62eddc2fd875568e996dede5e177b6eeda9f5ec10379ab09d7a346aea198b4", "hewn": "f11d987cfe3c05deb24bbcf015bd790cce7f5e0094fc67b91522086daa534ed7", "built": "a75b966d70c82eafd75a26422c882dc4c31dd662b75d9bbf9b1a636fd335e8de"}
 
 
 def _plan(**fields):

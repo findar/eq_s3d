@@ -63,8 +63,10 @@ DECORATED = {
 #: task 1: a POI's way in is the door toward the entrance (room_2's altar).
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
+# TOMB recaptured by S-241 task 1 (room surfaces drawn from the texture library): its four room
+# .dds entries alone; the TER, ZON and every model identical.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "27073037cba62222a79dc17aabe182c51215a49a758e7a7818e29b4ceb792160")
+        "cacb46a1239033580b258f8b5f62b62a7952f8953996eac0c30592c87a35c739")
 
 
 def _spec(fields, seed, decor, name="dec"):
