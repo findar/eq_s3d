@@ -294,20 +294,25 @@ def test_farmsteads_keep_their_barns_altars_stand_and_the_survey_reads_one_site(
     """S-53-Req-1 and Req-2 over wilderness seeds 1-20 at Normal (any Inhabitant, then human,
     whose farmsteads are common): every farmstead keeps its hut, barn and corral, none of its
     Structures dropped, and the survey's linkage (``site_survey.cluster``, stock's 100 u) reads
-    it as one Site; an altar stone stands in some shrine of the default mix, its altar POI at it."""
+    it as one Site; an altar stone stands in a shrine that draws one, its altar POI at it.
+
+    The altar is a 15 % stand-in for the shrine's monument, so whether seeds 1-20 draw one
+    rests on the draws (step 254 re-drew them and none did). It is judged where it is drawn on
+    purpose (S-254 task 1): the default rules with every Site a shrine and the stand-in pinned,
+    on seed 1, the farmsteads' first seed."""
     import sys
+    from dataclasses import replace
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
     from site_survey import cluster
 
-    farms = altars = 0
+    farms = 0
     for who in ("", "human"):
         for seed in range(1, 21):
             out = _seed_sites(seed, inhabitant=who)
             for i, site in enumerate(out.sites):
                 kinds = [s.kind for s in site.structures]
                 if site.kind == "shrine" and "altar_stone" in kinds:
-                    altars += who == ""
                     assert any(p.purpose == "altar" and p.at == "altar_stone" for p in site.pois), site.pois
                 if site.kind != "farmstead":
                     continue
@@ -316,7 +321,21 @@ def test_farmsteads_keep_their_barns_altars_stand_and_the_survey_reads_one_site(
                 assert not [d for d in out.drops if d.site == i], (who, seed, out.drops)
                 read = cluster([(s.x, s.y, s.z, s.kind, "hut") for s in site.structures])
                 assert len(read) == 1, (who, seed, [(s.kind, round(s.x), round(s.y)) for s in site.structures])
-    assert farms >= 5 and altars >= 1, (farms, altars)
+    assert farms >= 5, farms
+
+    shrine = RULES.kinds["shrine"]
+    lines = tuple(replace(ln, instead=tuple((k, 1.0, v) for k, _c, v in ln.instead))
+                  if any(k == "altar_stone" for k, _c, _v in ln.instead) else ln
+                  for ln in shrine.structures)
+    pinned = replace(RULES, kinds={"shrine": replace(shrine, structures=lines)})
+    world = _seed_world(1)
+    out = place_sites(world.terrain, world.socket("ground"), 1, control="normal", rules=pinned,
+                      points=[s for s in world.sockets if s.kind == "site"])
+    altars = [site for site in out.sites if "altar_stone" in [s.kind for s in site.structures]]
+    assert altars and len(altars) == len(out.sites), [[s.kind for s in x.structures] for x in out.sites]
+    for site in altars:
+        assert "monument" not in [s.kind for s in site.structures]
+        assert any(p.purpose == "altar" and p.at == "altar_stone" for p in site.pois), site.pois
 
 
 def test_dense_places_at_least_normal_of_each_purpose():

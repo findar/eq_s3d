@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Wandering regions
+- [x] 1. Wandering regions
   - Card: [cards/01-regions.md](cards/01-regions.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the module that rasterises the Design_Matrix's cells to the heightfield (name it in the first commit), its tests

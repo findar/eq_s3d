@@ -31,9 +31,12 @@ import generators.wilderness.build as wb
 # from the library): the dungeon_*.dds entries alone; every other archive entry identical.
 # Every entry of STEP9 and STEP10 recaptured by S-248 task 1 (ground lines jittered): the TER's
 # polygon material ids alone; vertices, triangles, material table and every other entry identical.
+# The wild entries of STEP9 and STEP10 recaptured by S-254 task 1 (region edges wander): the TER's
+# heights near the cliff band (XY, triangles and material table identical), its ground ids (step
+# 248's jitter is seeded from the heights) and the .zon's trees and Sites (re-drawn on the new ground).
 STEP9 = {
-    ("wild", 1955208177): "e1efcb5f38534c3041577ae5d591a96aae5683d813bf739d584cecf8a414cc8e",
-    ("wild", 31337): "56aec01e774ac7a97043e284a6a751d71c30aab0ed20b23e2b15529fb485db5c",
+    ("wild", 1955208177): "602f5f7954bf69104421a04e5e57434f8372f41d81760d892b144ce36c92a0c7",
+    ("wild", 31337): "d7d35bed06da8baa674953e0fc493044964330e2bd7517d7e55ba1e561026990",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
@@ -57,8 +60,8 @@ STEP9 = {
 # unchanged). The two wild entries recaptured by S-60's fix (a farmstead's three fences, not
 # three or four): farmstead objects alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "e83b44fbc74079b6864c10e0dbdae23a3ad06d7cfdfe5bcf23fdb7aaf94f9e86",
-    ("wild", 31337, "dense"): "da331367fa4b795cbbf84778cb60689f903b78b4e91c4c127896e265879f9189",
+    ("wild", 1955208177, "normal"): "57608abf9da2bac07fd0b156bb0e01e566e2768411bc89a2df0d0c867e72d272",
+    ("wild", 31337, "dense"): "bd76794f34b79886d357a7ff886b190f53309a018255a9b1e997922a4a2fef00",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5

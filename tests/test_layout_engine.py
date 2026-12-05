@@ -88,11 +88,13 @@ _GOLDENS = {
     # the Group; stock's weights; points offer each recipe's ground: the .eqg only, the .zon
     # and site_ models; the trees re-drawn round the new Site ground; the TER unchanged), and by
     # S-60's fix (a farmstead's three fences, not three or four: farmstead objects alone), and by
-    # S-219 task 1 (ground drawn from the texture library: the wild_*.dds alone).
+    # S-219 task 1 (ground drawn from the texture library: the wild_*.dds alone), and by
+    # S-254 task 1 (region edges wander: the TER's heights near the cliff band and its ground
+    # ids, the .zon's trees and Sites and their site_ models; the spec unchanged).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "3328fb01598326e135a74a752ba7cf94c452e96e4f14a3ffbed7f02104479e1d"),
+        "9e02615cf4cc1779ded8df123ba041a279f1f9513207fa81b61fcff6a1d02656"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
