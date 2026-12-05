@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Library provider
+- [x] 1. Library provider
   - Card: [cards/01-library.md](cards/01-library.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/textures/ (a new library provider, `factory.py`'s mode list and choice only), their tests
