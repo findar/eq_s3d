@@ -26,9 +26,12 @@ redraw what hangs off it, built in full.
    the wall, that door slides in turn (step 197). A Z or U hall slides whole too, keeping its
    legs and so its stair's fit (step 207). Where the far room's wall has no room for the far
    door to go as far, the far door slides as far as it can, a straight hall bending into a Z
-   (step 209). The note names the check failed just past the clamp. Each try copies only what
-   the size moves and reuses each hall's doors and layouts already worked out at that size and
-   slide (step 213), so a deep search stays quick.
+   (step 209), and a straight ramp bent so far that its far door can go the other way, as far
+   as the jog its grade needs (step 220). A hall whose Bridge no longer fits slides too (step
+   220). The note names the check failed just past the clamp, and where a door off the wall
+   is that check, what stops it sliding. Each try copies only what the size moves and reuses
+   each hall's doors and layouts already worked out at that size and slide (step 213), so a
+   deep search stays quick.
 4. Re-dresses the rooms (``wall_styles.apply_walls`` / ``apply_walls_by_finish``, then
    ``room_layouts.apply_features``, at ``rooms_seed or seed``), keeping each corridor's saved
    Transition look where its form is the same. Every room draws from its own stream, so a room
@@ -45,6 +48,7 @@ from __future__ import annotations
 
 import copy
 import json
+import math
 import re
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
@@ -77,6 +81,8 @@ _SLIDE_STEP = 1.0
 _OVERLAP = re.compile(r"(\S+) would overlap (\S+)")
 #: The check a door left off its shortened wall fails (``_scaled``, step 191).
 _OFF_WALL = re.compile(r"(\S+)'s door would come off the wall")
+#: The check a hall whose Bridge's slot no longer fits fails (``_scaled``, step 220).
+_NO_BRIDGE = re.compile(r"(\S+)'s bridge would no longer fit")
 #: The route kinds whose two doors are on walls along one axis, so the hall may slide whole
 #: (``_slides``): straight (step 197), Z and U (step 207). An L's far door is on a wall square
 #: to its near one, so it slides its near end only, the bend going with it.
@@ -130,27 +136,39 @@ def _boxes_hit(a, b) -> bool:
     return all(min(a[i + 3], b[i + 3]) - max(a[i], b[i]) > 0.01 for i in range(3))
 
 
-def _boxes(spec: ZoneSpec) -> Dict[str, list]:
-    """Every room's and corridor's 3D boxes, by ``R:<id>`` / ``C:<id>``."""
+def _boxes(spec: ZoneSpec, only: Optional[Sequence[str]] = None) -> Dict[str, list]:
+    """Every room's and corridor's 3D boxes, by ``R:<id>`` / ``C:<id>`` (or only those of
+    ``only``)."""
     rooms = {r.id: r for r in spec.rooms}
     out = {}
     for r in spec.rooms:
-        (x0, y0, z0), (x1, y1, z1) = r.bounds
-        out["R:" + r.id] = [(x0, y0, z0, x1, y1, z1)]
+        if only is None or "R:" + r.id in only:
+            (x0, y0, z0), (x1, y1, z1) = r.bounds
+            out["R:" + r.id] = [(x0, y0, z0, x1, y1, z1)]
     for c in spec.corridors:
-        zlo, zhi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
-        out["C:" + c.id] = [(x0, y0, zlo, x1, y1, zhi) for x0, y0, x1, y1
-                            in route_footprint(corridor_route(c, rooms), c.width / 2)]
+        if only is None or "C:" + c.id in only:
+            zlo, zhi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
+            out["C:" + c.id] = [(x0, y0, zlo, x1, y1, zhi) for x0, y0, x1, y1
+                                in route_footprint(corridor_route(c, rooms), c.width / 2)]
     return out
 
 
-def _clashes(spec: ZoneSpec, ids: Sequence[str]) -> set:
-    """The overlapping pairs that involve any element of ``ids``."""
-    els = _boxes(spec)
+def _clashes(spec: ZoneSpec, ids: Sequence[str], rest: Optional[Dict[tuple, Any]] = None) -> set:
+    """The overlapping pairs that involve any element of ``ids``. With ``rest`` (``_scaled``'s)
+    every other element's boxes are worked out once: a try changes only ``ids``."""
+    if rest is None:
+        els = _boxes(spec)
+    else:
+        if ("boxes",) not in rest:
+            rest[("boxes",)] = {k: v for k, v in _boxes(spec).items() if k not in ids}
+        els = {**rest[("boxes",)], **_boxes(spec, ids)}
+    hull = {k: [min(x[i] for x in v) for i in range(3)] + [max(x[i] for x in v) for i in range(3, 6)]
+            for k, v in els.items() if v}
     out = set()
     for a in ids:
         for b, bb in els.items():
-            if a != b and any(_boxes_hit(x, y) for x in els[a] for y in bb):
+            if (a != b and b in hull and a in hull and _boxes_hit(hull[a], hull[b])
+                    and any(_boxes_hit(x, y) for x in els[a] for y in bb)):
                 out.add(tuple(sorted((a, b))))
     return out
 
@@ -212,6 +230,17 @@ def _before(spec: ZoneSpec, rid: str) -> _Before:
 #: and kept to its shape (steps 197 and 207), less where its far door would come off the far
 #: room's wall (step 209)).
 Slide = Tuple[Tuple[str, str], float, float]
+
+
+def _ramp_jog(cor, route) -> float:
+    """The shortest jog a straight ramp bent into a Z keeps its grade on (step 220), or 0 for
+    any other hall: a Z climbs on its jog less the hall's width (``_carry_run``), at most
+    max(``MAX_GRADE``, the grade it had)."""
+    dz = abs(cor.to_z - cor.from_z)
+    if route.kind != "straight" or cor.steps != 0 or dz <= 0.01:
+        return 0.0
+    old = dz / max(_carry_run(cor, route), _EPS)
+    return cor.width + dz / max(MAX_GRADE, old)
 
 
 def _bent(off: float, far: float) -> bool:
@@ -340,7 +369,7 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
             return spec, f"{cid}'s stair would no longer fit"
         if br0 is not None and br1 is None:
             return spec, f"{cid}'s bridge would no longer fit"
-    new = _clashes(spec, before.ids) - before.clashes
+    new = _clashes(spec, before.ids, rest) - before.clashes
     if new:
         a, b = sorted(new)[0]
         return spec, f"{a[2:]} would overlap {b[2:]}"
@@ -348,9 +377,10 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
 
 
 def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: str,
-            anchor: Optional[str], taken: Sequence[str] = ()) -> List[Slide]:
+            anchor: Optional[str], taken: Sequence[str] = (), jogs: bool = False) -> List[Slide]:
     """The slides to try when size ``s`` fails ``why``: where one of the room's own halls would
-    meet another hall (step 189), or its door would come off the shortened wall (step 191), that
+    meet another hall (step 189), its door would come off the shortened wall (step 191), or its
+    Bridge would no longer fit (step 220), that
     hall's door on the room moved along its wall by whole ``_SLIDE_STEP`` s, nearest first, as
     far as the wall at that size has room for the door. A straight hall also slides both its
     ends together at each place, after its one end (step 197): its built door runs on its
@@ -362,12 +392,16 @@ def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: s
     far room's wall, its far end slides as far as that wall has room for, by whole
     ``_SLIDE_STEP`` s, after the slide of both (step 209): a straight hall bends into a Z, and a
     Z or U hall's middle leg grows or shrinks, the checks holding each to its stair's fit and
-    its ramp's grade. Halls in ``taken`` have slid already and slide no more."""
+    its ramp's grade. A straight ramp bent into a Z climbs on its jog, so its far end also
+    slides the nearest whole step that leaves the jog as long as its grade needs, the other way
+    where it must (step 220): those slides alone with ``jogs``, the rest without, so a search
+    tries them last. Halls in ``taken`` have slid already and slide no more."""
     ids = {c.id for c in spec.corridors}
     m = _OVERLAP.fullmatch(why)
     if m is not None and m[1] in ids and m[2] in ids:
         halls = tuple(h for h in (m[1], m[2]) if h not in taken)
-    elif (m := _OFF_WALL.fullmatch(why)) is not None and m[1] in ids and m[1] not in taken:
+    elif ((m := _OFF_WALL.fullmatch(why) or _NO_BRIDGE.fullmatch(why)) is not None
+          and m[1] in ids and m[1] not in taken):
         halls = (m[1],)
     else:
         return []
@@ -396,19 +430,34 @@ def _slides(spec: ZoneSpec, rid: str, op: str, s: float, before: _Before, why: s
             cross, centre, half = getattr(c, f"{end}_x"), room.center_x + sx, w / 2
         room_for = half - c.width / 2 - _DOOR_MARGIN
         lo, hi = centre - room_for - cross, centre + room_for - cross
+        jog = _ramp_jog(c, before.routes[cid])
+        far_at = getattr(c, ("to" if end == "from" else "from") + ("_y" if side in "EW" else "_x"))
         k = 1
         while k * _SLIDE_STEP <= max(-lo, hi):
             for o in (k * _SLIDE_STEP, -k * _SLIDE_STEP):
                 if not lo <= o <= hi:
                     continue
-                out.append(((cid, end), o, 0.0))
+                if not jogs:
+                    out.append(((cid, end), o, 0.0))
                 if whole:
-                    out.append(((cid, end), o, o))
+                    if not jogs:
+                        out.append(((cid, end), o, o))
                     if not far_lo <= o <= far_hi:
                         room_far = far_hi if o > 0 else far_lo
                         far = (1 if o > 0 else -1) * (abs(room_far) // _SLIDE_STEP) * _SLIDE_STEP
-                        if far * o > 0:
+                        if far * o > 0 and not jogs:
                             out.append(((cid, end), o, far))
+                        if jog and jogs:
+                            # A straight ramp bent into a Z climbs on its jog (step 220): its
+                            # far door goes the nearest whole step that leaves the jog long
+                            # enough for the ramp's grade, the other way where it must.
+                            gap = cross + o - far_at
+                            fits = [f for f in (math.floor((gap - jog) / _SLIDE_STEP) * _SLIDE_STEP,
+                                                math.ceil((gap + jog) / _SLIDE_STEP) * _SLIDE_STEP)
+                                    if far_lo <= f <= far_hi and abs(f) > _EPS
+                                    and abs(f - o) > _EPS and (far * o <= 0 or abs(f - far) > _EPS)]
+                            if fits:
+                                out.append(((cid, end), o, min(fits, key=abs)))
             k += 1
     return sorted(out, key=lambda sl: abs(sl[1]))
 
@@ -427,38 +476,61 @@ def _fit(doc: Mapping[str, Any], rid: str, op: str, want: float,
             why = check(spec)
         return spec, why
 
+    def slides_for(s: float, why: str, taken: Sequence[str], jogs: bool = False) -> List[Slide]:
+        # The same failure at the same size offers the same slides, whatever slid before.
+        key = ("slides", s, why, frozenset(taken), jogs)
+        if key not in rest:
+            rest[key] = _slides(base, rid, op, s, before, why, anchor, taken, jogs)
+        return rest[key]
+
     def own(s: float, slides: Tuple[Slide, ...]) -> ZoneSpec:
         # The size kept, as a spec of its own (a try shares most of ``base``).
         return _scaled(doc, rid, op, s, before, anchor, slides)[0]
 
     def turn(s: float, done: Tuple[Slide, ...], why: str
-             ) -> Optional[Tuple[ZoneSpec, Tuple[Slide, ...]]]:
+             ) -> Tuple[Optional[Tuple[ZoneSpec, Tuple[Slide, ...]]], str]:
         # The nearest slide of the hall ``why`` names that passes; failing that, the nearest one
         # that leaves only another hall to slide, and that hall's slide in turn (step 197). The
         # nearest such slide of each form (the door alone, the hall whole, its far door part of
-        # the way: step 209) is followed, nearest first, till one passes.
+        # the way: step 209) is followed, nearest first, till one passes. Last, a straight
+        # ramp's far door slid as far as its jog's grade needs (step 220). When none passes, the
+        # check that stops the slides (step 220): the nearest slide's that hands nothing on and
+        # isn't ``why`` again, else the first followed slide's own.
         taken = [sl[0][0] for sl in done]
         onward: Dict[int, Tuple[Slide, str]] = {}
-        for slide in _slides(base, rid, op, s, before, why, anchor, taken):
+        stop = ""
+        for slide in slides_for(s, why, taken):
             cand, fails = scaled(s, done + (slide,))
             if not fails:
-                return cand, done + (slide,)
+                return (cand, done + (slide,)), ""
             form = _form(slide)
-            if form not in onward and _slides(base, rid, op, s, before, fails, anchor,
-                                              taken + [slide[0][0]]):
-                onward[form] = (slide, fails)
+            if form in onward and stop:
+                continue
+            if slides_for(s, fails, taken + [slide[0][0]]):
+                onward.setdefault(form, (slide, fails))
+            elif not stop and fails != why:
+                stop = fails
+        deep = ""
         for slide, fails in sorted(onward.values(), key=lambda o: (abs(o[0][1]), _form(o[0]))):
-            got = turn(s, done + (slide,), fails)
+            got, deeper = turn(s, done + (slide,), fails)
             if got is not None:
-                return got
-        return None
+                return got, ""
+            deep = deep or deeper
+        for slide in slides_for(s, why, taken, jogs=True):
+            cand, fails = scaled(s, done + (slide,))
+            if not fails:
+                return (cand, done + (slide,)), ""
+        return None, stop or deep
 
     def slid(s: float) -> Tuple[ZoneSpec, str, Tuple[Slide, ...]]:
         spec, why = scaled(s)
         if why:
-            got = turn(s, (), why)
+            got, stop = turn(s, (), why)
             if got is not None:
                 return got[0], "", got[1]
+            if stop and _OFF_WALL.fullmatch(why):
+                # A door off the wall says what stops it sliding (step 220).
+                why = f"{why}, and no slide frees it: {stop}"
         return spec, why, ()
 
     spec, why, slides = slid(want)
@@ -540,14 +612,14 @@ def _note(op: str, rid: str, want: float, got: float, why: str = "",
     differently from the share asked: a bisection stopping a hair under the ask is a full resize.
     Each door slid along its wall (``sides``, step 189) is named in turn, with how far and which
     way, and a hall slid whole says its far door went with it (steps 197 and 207), or how far
-    it went where it went only part of the way (step 209)."""
+    it went where it went only part of the way (step 209), or the other way (step 220)."""
     verb = OPS[op][1]
     moved = ""
     for (key, off, far), side in zip(slides, sides):
         way = ("north" if off > 0 else "south") if side in "EW" else ("east" if off > 0 else "west")
         moved += f", {key[0]}'s door slid {abs(off):.0f} u {way} along the {side} wall"
         if _bent(off, far):
-            moved += f" with its far door {abs(far):.0f} u"
+            moved += f" with its far door {abs(far):.0f} u" + (" the other way" if far * off < 0 else "")
         elif far:
             moved += " with its far door"
     if _pct(got) == _pct(want):

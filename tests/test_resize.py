@@ -231,13 +231,16 @@ def test_a_narrow_slides_each_door_in_turn():
     (8, 5, "room_3", "corr_4", "narrowed room_3 by 20%, corr_4's door slid 6 u north along the W "
                                "wall with its far door"),
     # corr_4 is a stair tower whose two lanes fill its middle leg; its far door has 2 u of wall to
-    # slide along, so the narrow goes that far (5% and 7% before).
+    # slide along, so the narrow goes that far (5% and 7% before), and the note says what stops
+    # the door sliding further (S-220: it named only the door).
     (8, 1, "room_1", "corr_4", "narrowed room_1 by 10% of the 20% asked, corr_4's door slid 2 u "
                                "west along the N wall with its far door; any more and corr_4's "
-                               "door would come off the wall"),
+                               "door would come off the wall, and no slide frees it: corr_4's "
+                               "stair would no longer fit"),
     (8, 1, "room_3", "corr_4", "narrowed room_3 by 14% of the 20% asked, corr_4's door slid 2 u "
                                "east along the N wall with its far door; any more and corr_4's "
-                               "door would come off the wall"),
+                               "door would come off the wall, and no slide frees it: corr_4's "
+                               "stair would no longer fit"),
 ])
 def test_a_narrow_slides_a_u_hall_whole(rooms, seed, room, hall, note):
     doc, res, old, new = _od_narrow(rooms, seed, room)
@@ -300,6 +303,37 @@ def test_a_narrow_bends_a_straight_hall_whose_far_door_runs_out_of_wall():
 def test_a_narrow_slides_a_far_door_part_of_the_way(rooms, seed, room, note):
     _doc_, res, _old, _new = _od_narrow(rooms, seed, room)
     assert res.notes == [note]
+
+
+def test_a_bent_ramp_keeps_its_grade_on_a_longer_jog():
+    # S-220: room_4 stopped at 15%: corr_3, a straight ramp, bent into a Z climbs on its jog,
+    # and its far door's 10 u of wall the way its near door went left the jog too short for
+    # the rise. Its far door goes 30 u the other way, the jog long enough for the grade.
+    doc, res, old, new = _od_narrow(5, 3, "room_4")
+    assert res.notes == ["narrowed room_4 by 20%, corr_3's door slid 22 u north along the W wall "
+                         "with its far door 30 u the other way"]
+    spec = _spec(res.doc)
+    c = next(c for c in spec.corridors if c.id == "corr_3")
+    r1 = corridor_route(c, {r.id: r for r in spec.rooms})
+    assert r1.kind == "z"
+    assert abs(c.to_z - c.from_z) / (abs(r1.waypoints[2][1] - r1.waypoints[1][1]) - c.width)         <= 0.5 + 1e-6
+
+
+def test_a_bridge_that_no_longer_fits_slides_its_hall():
+    # S-220: room_1 stopped at 13%: every slide that freed corr_5's and corr_6's doors left
+    # corr_2's Bridge slot (over room_4) too near room_1's shortened wall, and only a door off
+    # the wall or a hall meeting another slid a hall. corr_2 slides 4 u south now, its Bridge
+    # still there; the narrow stops a hair under the ask, where corr_5 can slide no further.
+    doc, res, old, new = _od_narrow(8, 6, "room_1")
+    assert res.notes == [
+        "narrowed room_1 by 19% of the 20% asked, corr_5's door slid 5 u south along the W wall "
+        "with its far door, corr_6's door slid 9 u north along the W wall, corr_2's door slid 4 u "
+        "south along the E wall with its far door, corr_3's door slid 7 u east along the S wall "
+        "with its far door; any more and corr_2's door would come off the wall, and no slide "
+        "frees it: corr_5 would route another way"]
+    spec = _spec(res.doc)
+    c = next(c for c in spec.corridors if c.id == "corr_2")
+    assert c.bridge == "room_4" and geo.bridge_layout(c, {r.id: r for r in spec.rooms}) is not None
 
 
 def test_a_clamped_narrow_names_the_check_at_the_clamp():

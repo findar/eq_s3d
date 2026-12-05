@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Free the four
+- [x] 1. Free the four
   - Card: [cards/01-four.md](cards/01-four.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/resize.py (the slide search's hall rebuilds only), tests/test_resize.py
