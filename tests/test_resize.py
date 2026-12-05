@@ -407,3 +407,108 @@ def test_a_resized_build_passes_the_gate(tmp_path, label, room, op):
                             output_dir=tmp_path, write_glb=False, max_attempts=1,
                             failure_log=None)
     assert vb.attempts == 1
+
+
+# -- the room's regions (step 250, S-250-Req-1) --------------------------------------------------
+
+#: A sunken ruin's flooded rooms and a lava forge's forge rooms (each region kind a resize
+#: carries): label -> (ZonePlan fields, seed).
+REGION_PLANS = {
+    "ruin_s1": (dict(zone_type="dungeon", dungeon_theme="sunken_ruin", room_count=10,
+                     layout="graph"), 1),
+    "forge_s2": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
+                      layout="graph"), 2),
+    "forge_s1": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
+                      layout="graph"), 1),
+}
+
+
+@functools.lru_cache(maxsize=None)
+def _region_doc(label: str) -> dict:
+    fields, seed = REGION_PLANS[label]
+    spec = plan_to_spec(ZonePlan(name=f"rg_{label}", **fields).validate(), seed=seed)
+    return json.loads(json.dumps({**spec.to_dict(), "decor_layers": []}))
+
+
+def _pools(spec: ZoneSpec, rid: str) -> list:
+    from generators.semantics import lava_pools
+    return [p for p in lava_pools(spec) if p.room == rid]
+
+
+#: (label, room, op, anchor): bigger, smaller, and moved (a plan resize kept to one wall moves
+#: the room's middle, as an outdoor dungeon's entrance room's does).
+CARRIES = [
+    ("ruin_s1", "room_1", "widen_room", None),
+    ("ruin_s1", "room_1", "narrow_room", None),
+    ("ruin_s1", "room_6", "widen_room", "W"),
+    ("ruin_s1", "room_4", "taller_room", None),
+    ("forge_s2", "room_1", "widen_room", None),
+    ("forge_s2", "room_6", "narrow_room", None),
+    ("forge_s2", "room_1", "widen_room", "S"),
+    ("forge_s2", "room_1", "lower_room", None),
+]
+
+
+@pytest.mark.parametrize("label, room, op, anchor", CARRIES)
+def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
+    # P-5-95: a resize moved rooms without their regions, so a room's water and lava stayed
+    # where they were. Its flood fits it again, its lava pool sits in it again, and every other
+    # room's regions stay as they were.
+    doc = _region_doc(label)
+    before = copy.deepcopy(doc)
+    res = resize_room(doc, room, op, OPS[op], anchor=anchor)
+    assert doc == before
+    assert res.applied, res.notes
+    old, new = _spec(doc), _spec(res.doc)
+    r0 = next(r for r in old.rooms if r.id == room)
+    r1 = next(r for r in new.rooms if r.id == room)
+    if anchor is not None:
+        assert (r1.center_x, r1.center_y) != (r0.center_x, r0.center_y)
+    line = geo.room_water_line(r0, old)
+    pools0 = _pools(old, room)
+    assert line is not None or pools0
+    if line is not None:
+        assert geo.room_water_line(r1, new) == pytest.approx(line)
+    (x0, y0, _), (x1, y1, _) = r1.bounds
+    pools1 = _pools(new, room)
+    assert [p.stem for p in pools1] == [p.stem for p in pools0]
+    for p in pools1:
+        assert all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in p.rim)
+        assert p.bed < p.surface < r1.floor_z
+    for rid in [r.id for r in old.rooms if r.id not in res.affected["rooms"]]:
+        assert _pools(new, rid) == _pools(old, rid), rid
+    flood = [rg.id for rg in old.regions if geo.room_water_line(r0, old) is not None
+             and rg.kind == "water" and (rg.center_x, rg.center_y) == (r0.center_x, r0.center_y)]
+    others = [rg for rg in doc["regions"] if rg["kind"] != "lava" and rg["id"] not in flood]
+    assert all(rg in res.doc["regions"] for rg in others)
+
+
+def test_a_pool_that_no_longer_fits_refuses_the_resize():
+    # Lava forge seed 1: narrowed by 23%, room_4's pool has no place left that keeps the ways
+    # between its doors open, so the resize is refused and the zone is unchanged.
+    doc = _region_doc("forge_s1")
+    before = copy.deepcopy(doc)
+    res = resize_room(doc, "room_4", "narrow_room", 0.25)
+    assert not res.applied and res.doc == before
+    assert res.notes == ["narrow_room: can't narrow room_4: room_4's lava pool would no longer fit"]
+    edit = apply_edits(doc, [{"op": "narrow_room", "target": "room_4", "by": 0.25}], 7, 1)
+    assert [r["op"]["op"] for r in edit.rejected] == ["narrow_room"]
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("label, room, op, anchor", [CARRIES[1], CARRIES[2], CARRIES[4],
+                                                     CARRIES[5], CARRIES[6]])
+def test_a_resized_room_with_regions_passes_the_gate(tmp_path, label, room, op, anchor):
+    if eq_path_from_env() is None:
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    from generators.pipeline import generate_validated
+    doc = _region_doc(label)
+    res = resize_room(doc, room, op, OPS[op], anchor=anchor)
+    assert res.applied, res.notes
+    text = json.dumps({k: v for k, v in res.doc.items() if k != "decor_layers"})
+    vb = generate_validated(lambda s: ZoneSpec.from_dict(json.loads(text)),
+                            zone_type=doc["zone_type"], zone_id=f"rg_{label}", seed=doc["seed"],
+                            output_dir=tmp_path, write_glb=False, max_attempts=1,
+                            failure_log=None)
+    assert vb.attempts == 1
+    assert all(r.reachable for r in vb.report.rooms)
