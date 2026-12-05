@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Transition survey
+- [x] 1. Transition survey
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/texture_transition_survey.py (new), this slice's design.md, the survey's test
