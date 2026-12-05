@@ -11,6 +11,6 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
-- Never write to the install. [docs/LESSONS.md](../../../../LESSONS.md) has the WLD and EQG notes.
+- Never write to the install. [docs/LESSONS.md](../../../../../LESSONS.md) has the WLD and EQG notes.
 
 ## Result
