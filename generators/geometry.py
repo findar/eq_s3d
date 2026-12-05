@@ -1523,6 +1523,18 @@ PIT_PATH_LEAST = 6.0
 #: from each doorway.
 PIT_NARROW_F = ((0.4, 0.7), (1.1, 1.55))
 PIT_NARROW_EASE = 1.0
+# Breathing paths (step 259, S-259-Req-1; P-2-99): a pit whose drawn width sits near
+# the floor (a kobold's: its 6 u floor is over a body height) barely narrows, so
+# the path also widens where the narrowing waves ebb, by as much as its drawn mean
+# width falls short of ``PIT_BREATHE`` times the floor's walkable: the ledge eats
+# into the shaft (the wall stays, so the square still holds it), never past a
+# least shaft radius. The walk line then moves in; the climb per radian stays the
+# round draw's (``pit_clears``). Over 20 draws a kobold path's widest is 1.37-2.08
+# times its narrowest at a one-lap climb (1.16-1.61 before), 1.78-2.13 at 30 H.
+#: The walkable path the waves widen toward, over the floor's walkable.
+PIT_BREATHE = 2.0
+#: The shaft's least radius where the path widens into it, in H.
+PIT_SHAFT_KEEP_H = 0.5
 
 
 def digging_races() -> frozenset:
@@ -1585,6 +1597,8 @@ class _PitDraw:
     axis: float = 0.0      # the oval's long axis (rad)
     narrow: tuple = ()     # the path's narrowing waves along the climb (f, a, p)
     floor: float = 0.0     # the narrowest ledge, lip included
+    wide: float = 0.0      # the ledge the path widens toward, lip included (step 259)
+    keep: float = 0.0      # the shaft's least radius where it widens (step 259)
     span: Tuple[float, float] = (0.0, 0.0)   # the ramp's climb, first..end (rad)
 
     def oval(self, t):
@@ -1601,18 +1615,31 @@ class _PitDraw:
         """The ledge's width, lip included, as the lap-periodic draw gives it."""
         return self.width + _wave(self.ww, t)
 
-    def squeeze(self, t):
-        """How far (0-1) the path has narrowed toward ``floor`` at climb angle ``t``."""
+    def _tide(self, t):
+        """The narrowing waves' share (0-1) at climb angle ``t`` and the doorways'
+        ease (0 at a doorway, 1 a ``PIT_NARROW_EASE`` in), or None off the climb."""
         a, b = self.span
         if not self.narrow or b - a <= 1e-9:
-            return 0.0
+            return None
         e = min(1.0, max(0.0, min(t - a, b - t) / PIT_NARROW_EASE))
         u = min(1.0, max(0.0, 0.5 + _wave(self.narrow, t)))
-        return u * e * e * (3.0 - 2.0 * e)
+        return u, e * e * (3.0 - 2.0 * e)
+
+    def squeeze(self, t):
+        """How far (0-1) the path has narrowed toward ``floor`` at climb angle ``t``."""
+        tide = self._tide(t)
+        return 0.0 if tide is None else tide[0] * tide[1]
+
+    def swell(self, t):
+        """How far (0-1) the path has widened toward ``wide`` at climb angle ``t``:
+        where the narrowing ebbs (step 259)."""
+        tide = self._tide(t)
+        return 0.0 if tide is None else (1.0 - tide[0]) * tide[1]
 
     def ledge(self, t):
         now = self.ledge0(t)
-        return now - max(0.0, now - self.floor) * self.squeeze(t)
+        room = min(max(0.0, self.wide - self.width), max(0.0, self.rough(t) - now - self.keep))
+        return now - max(0.0, now - self.floor) * self.squeeze(t) + room * self.swell(t)
 
     def inner(self, t):
         return self.rough(t) - self.ledge(t)
@@ -1738,6 +1765,8 @@ def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
                    narrow=((f1, 0.5 * u1 / (u1 + u2), rng.uniform(0.0, 2 * math.pi)),
                            (f2, 0.5 * u2 / (u1 + u2), rng.uniform(0.0, 2 * math.pi))),
                    floor=max(PIT_PATH_H * h, PIT_PATH_LEAST) + draw.lip_base)
+    draw = replace(draw, wide=draw.lip_base + PIT_BREATHE * (draw.floor - draw.lip_base),
+                   keep=PIT_SHAFT_KEEP_H * h)
     slab = TOWER_SLAB_H * h
     for _ in range(PIT_TRIES):
         # The oval's short radius is the round pit's; the square holds its long one.

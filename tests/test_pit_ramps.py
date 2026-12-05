@@ -24,7 +24,8 @@ import analyzer.traverse as T
 from analyzer.traverse import AgentModel
 from generators import semantics
 from generators.geometry import (AUTO_STAIRS, MAX_SEG_RISE, PIT_ASPECT, PIT_GRADE,
-                                 PIT_PATH_H, PIT_PATH_LEAST, PIT_SLOPE, PIT_VOID_H,
+                                 PIT_BREATHE, PIT_PATH_H, PIT_PATH_LEAST,
+                                 PIT_SHAFT_KEEP_H, PIT_SLOPE, PIT_VOID_H,
                                  PIT_WIDTH_H, SAFE_FALL, TOWER_SLAB_H, _pit_shape,
                                  _spiral_opening, build_mesh, corridor_body_h, digging_races,
                                  digs, least_lane, pit_drop, pit_point, stair_layout)
@@ -224,8 +225,12 @@ def test_a_pit_is_oval_and_its_path_narrows_along_the_climb():
     """Step 239 (S-239-Req-1): a pit's rim is an oval along a drawn axis, its
     aspect in ``PIT_ASPECT``, its short radius the round pit's; its path narrows
     and widens along the climb, not lap by lap, never under a body height of the
-    corridor's race nor 6 u (wall to the lip's foot), and never wider than the
-    lap-periodic draw; every lap still rises the same."""
+    corridor's race nor 6 u (wall to the lip's foot); since step 259
+    (S-259-Req-1) it also widens past the lap-periodic draw where the narrowing
+    ebbs, toward ``PIT_BREATHE`` times the floor's walkable, the shaft kept
+    ``PIT_SHAFT_KEEP_H`` wide, so a kobold's path (its draw near the floor)
+    varies too: its widest at least 1.3 times its narrowest. Every lap still
+    rises the same."""
     aspects, axes = [], []
     for race in ("kobold", "goblin", "ogre"):
         h = semantics.body_height(race)
@@ -241,11 +246,16 @@ def test_a_pit_is_oval_and_its_path_narrows_along_the_climb():
             assert draw.oval(draw.axis + math.pi / 2) == pytest.approx(1.0)
             end = 2 * math.pi * turns - first
             ramp = [x for x in knots if first < x[0] < end]
+            walks = []
             for t, z, ri, ro, rr, lip in ramp:
                 ledge = rr - ri
-                assert ledge <= draw.ledge0(t) + EPS
+                walks.append(ledge - draw.lip_base)
+                assert ledge <= draw.ledge0(t) + max(
+                    0.0, draw.lip_base + PIT_BREATHE * least - draw.width) + EPS
+                assert ri >= PIT_SHAFT_KEEP_H * h - EPS
                 assert ledge - (draw.lip_base if lip > 0 else 0.0) >= min(
                     least, draw.ledge0(t) - draw.lip_base) - EPS
+            assert max(walks) / min(walks) >= 1.3
             # Over the climb, not round a lap: the same angle a lap apart differs.
             if race != "kobold":
                 assert max(abs((ramp[i + n_lap][4] - ramp[i + n_lap][2]) - (x[4] - x[2]))
