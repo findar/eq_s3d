@@ -6,7 +6,10 @@ Sockets (step 13), the Site rules (``generators/sites/rules.py``), the biome, th
 control and the seed. It draws
 from its OWN salted stream (``_salted_seed(seed, *SITES_SALT)``), so the terrain's stream
 never moves and the TER is never touched (archive decision 1: Sites stand on unchanged
-ground). A Site is placed in three moves:
+ground). That stream draws only what no height decides (the count, each Site's Inhabitant,
+kind and Group); a Site's way in and arrangement draw from its point's own stream
+(:func:`seat_seed`), so a height edit moves only the Sites whose ground it changes, and
+those after them only where they meet (step 261). A Site is placed in three moves:
 
 - **where**: centred on a point the World offered, of a kind that fits it: the recipe's
   ground and margin within the point's Free radius at its slope, clear of Kept_Clear (the
@@ -738,6 +741,14 @@ def sites_seed(seed: int) -> int:
     return _salted_seed(int(seed) & 0x7FFFFFFF, *SITES_SALT)
 
 
+def seat_seed(seed: int, x: float, y: float) -> int:
+    """A Site's own stream on the point ``(x, y)`` (step 261, S-261-Req-1): the Sites' stream
+    salted with the place, so its way in and arrangement draw the same whatever the ground
+    or the Sites elsewhere did. ``seed`` is the Attach stage's, as :func:`sites_seed`'s."""
+    from generators.wilderness.build import _salted_seed
+    return _salted_seed(sites_seed(seed), "seat", f"{float(x):.2f}", f"{float(y):.2f}")
+
+
 def site_target(rng: random.Random, band: Tuple[float, float], area: float,
                 least: int = 0) -> int:
     """How many Sites to try: a density drawn in ``band`` (Sites per 1e6 u^2) times ``area``,
@@ -801,7 +812,7 @@ def place_sites(terrain, ground, seed: int, biome: str = "plains",
     if band[1] <= 0 or area <= 0:
         return out
     out.target = site_target(rng, band, area, least=_dungeon_floor(control, shapes))
-    _place_on_points(out, t, rules, biome, inhabitant, rng, points, shapes)
+    _place_on_points(out, t, rules, biome, inhabitant, rng, points, shapes, seed)
     return out
 
 
@@ -903,7 +914,7 @@ def _takes(tried: int, size: int, target: int) -> bool:
 
 def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: str,
                      inhabitant: str, rng: random.Random, points: Sequence[Any],
-                     keep_clear: Sequence[ClearShape]) -> None:
+                     keep_clear: Sequence[ClearShape], seed: int = 0) -> None:
     """Sites on point Sockets (step 13 design "The Sites stage on points"; Req 3.2 as revised
     by step 13 task 16, archive decision 9: the kind first, then the point; and by step 60
     task 1: the kind first, then the Group); ``out.target`` is drawn.
@@ -920,7 +931,9 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
        drawn kind's points all lack a way in);
     3. opening a Group: the Group, uniformly among those the kind fits that it may open;
     4. then, on the point it stands on, the way in (:func:`_approach`, its draws per point
-       tried) and the arrangement (``_Arranger``'s draws).
+       tried) and the arrangement (``_Arranger``'s draws), from that point's own stream
+       (:func:`seat_seed`, step 261), not this one: the ground they read changes no later
+       Site's draws.
 
     Drawing the Group after the kind is what keeps the built mix on the weights (step 60
     task 1): a Group drawn first held a point a farmstead fits on 1 draw in 4, so the big
@@ -998,10 +1011,13 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
                 cx, cy = float(p.x), float(p.y)
                 # The way in keeps off earlier Sites' grounds and the Kept_Clear (an outdoor
                 # dungeon's rooms reach under the hill's flat ground, site-sockets P7).
-                a = _approach(t, cx, cy, outer, rng, avoid=tuple(grounds) + tuple(keep_clear))
+                # The way in and the arrangement draw from the point's own stream (step 261):
+                # ground this Site reads moves only it, not the draws of the Sites after it.
+                own = random.Random(seat_seed(seed, cx, cy))
+                a = _approach(t, cx, cy, outer, own, avoid=tuple(grounds) + tuple(keep_clear))
                 if a is None:
                     continue
-                site = _arrange_site(out, t, rules, recipe, kind, who, cx, cy, a, rng, socket=p.id)
+                site = _arrange_site(out, t, rules, recipe, kind, who, cx, cy, a, own, socket=p.id)
                 # The point is used either way; a Site whose arrangement failed is dropped, named.
                 if site is not None:
                     grounds.append((cx, cy, cx, cy, outer))
@@ -1013,5 +1029,5 @@ def _place_on_points(out: SitePlacement, t: _Terrain, rules: SiteRules, biome: s
 
 __all__ = ["APRON_DEPTH", "CLEAR_WIDTH", "ClearArea", "Drop", "NO_POINT", "POIPoint",
            "PlacedStructure", "RUN_STRUCTURES", "SITES_SALT", "Site", "SitePlacement",
-           "approach_way", "gap", "place_sites", "reach", "site_target", "sites_seed",
+           "approach_way", "gap", "place_sites", "reach", "seat_seed", "site_target", "sites_seed",
            "usable_points"]

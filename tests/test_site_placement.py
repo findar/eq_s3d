@@ -355,6 +355,40 @@ def test_dense_places_at_least_normal_of_each_purpose():
     assert got["normal"]["gathering"] >= 1, got
 
 
+@pytest.mark.parametrize("control", ["normal", "dense"])
+def test_a_raised_hill_moves_only_the_sites_beside_it(control):
+    """Step 261 (S-261-Req-1): on wilderness seed 224, a hill raised under each Site in
+    turn (an edit of the World's heights; its points stay) changes that Site and leaves
+    every Site more than one matrix cell (150 u) from the change exactly as it was: each
+    Site's way in and arrangement draw from its own point's stream (``seat_seed``)."""
+    import copy
+
+    from tests.test_wilderness_biome_kit import _hill
+
+    world = _seed_world(224)
+    before = _seed_sites(224, control)
+    terrain = world.terrain
+    res, (ox, oy) = terrain.res, terrain.origin
+    reach_ = synthesize_landscape(224, None).matrix.cell_size + res / math.sqrt(2.0)
+    assert len(before.sites) >= 3
+    for site in before.sites:
+        raised, changed = _hill(terrain.heights, (int(round((site.x - ox) / res - 0.5)),
+                                                  int(round((site.y - oy) / res - 0.5))))
+        edited = copy.deepcopy(terrain)
+        edited.heights = raised
+        after = place_sites(edited, world.socket("ground"), 224, control=control, rules=RULES,
+                            points=[s for s in world.sockets if s.kind == "site"])
+        assert after.sites != before.sites, f"the hill under {site.socket} moved no Site"
+        qi, qj = np.nonzero(changed)
+        near = cKDTree(np.column_stack([ox + (qi + 1.0) * res, oy + (qj + 1.0) * res]))
+
+        def far(sites):
+            return [s for s in sites if near.query([s.x, s.y])[0] > reach_]
+
+        assert far(after.sites) == far(before.sites), site.socket
+        assert len(far(before.sites)) == len(before.sites) - 1
+
+
 # ---------------------------------------------------------------------------
 # Step 13 P4: Sites on point Sockets
 # ---------------------------------------------------------------------------
