@@ -101,6 +101,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 256 | [`S-256-door-joins`](slices/S-256-door-joins/tasks.md) | done 2026-12-05 | 3 | Corridor walls and slopes begin at the wall plane |
 | 257 | [`S-257-grass-pictures`](slices/S-257-grass-pictures/tasks.md) | done 2026-12-05 | 2 | Dry grass gets its own look |
 | 258 | [`S-258-local-redraw`](slices/S-258-local-redraw/tasks.md) | done 2026-12-05 | 2 | A local terrain edit stays local |
+| 261 | [`S-261-sites-by-place`](slices/S-261-sites-by-place/tasks.md) | in flight | — | A local terrain edit moves only nearby Sites |
+| 262 | [`S-262-scarp-edges`](slices/S-262-scarp-edges/tasks.md) | in flight | — | Scarp cliffs wander off the grid |
+| 263 | [`S-263-door-cuts`](slices/S-263-door-cuts/tasks.md) | in flight | — | Doors cut where their corridor crosses |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

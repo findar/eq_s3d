@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 260 to 263**, opened 2026-12-05: [ramp runs](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/tasks.md), [sites by place](docs/pillars/P-5-look-and-feel/slices/S-261-sites-by-place/tasks.md), [scarp edges](docs/pillars/P-5-look-and-feel/slices/S-262-scarp-edges/tasks.md), [door cuts](docs/pillars/P-5-look-and-feel/slices/S-263-door-cuts/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
 - **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
@@ -319,6 +320,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 257 | [grass pictures](docs/pillars/P-5-look-and-feel/slices/S-257-grass-pictures/tasks.md) | P-5 | done 2026-12-05 |
 | 258 | [local redraw](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/tasks.md) | P-5 | done 2026-12-05 |
 | 259 | [kobold paths](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/tasks.md) | P-2 | done 2026-12-05 |
+| 260 | [ramp runs](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/tasks.md) | P-2 | in flight |
+| 261 | [sites by place](docs/pillars/P-5-look-and-feel/slices/S-261-sites-by-place/tasks.md) | P-5 | in flight |
+| 262 | [scarp edges](docs/pillars/P-5-look-and-feel/slices/S-262-scarp-edges/tasks.md) | P-5 | in flight |
+| 263 | [door cuts](docs/pillars/P-5-look-and-feel/slices/S-263-door-cuts/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
