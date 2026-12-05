@@ -546,3 +546,43 @@ def test_region_edges_wander_and_keep_their_area():
         assert (node[keep] == block[keep]).all() and (frozen == cfz).all()
         again = _paint_fine_fields(matrix, res, seed)[0]
         assert (again == node).all()
+
+
+# Step 262 (S-262-Req-1) — an outdoor dungeon's scarp wanders, its face holds
+def test_a_scarps_back_and_ends_wander_and_its_face_holds():
+    """The frozen scarp's back and ends leave their matrix-cell lines, keeping its
+    quad count and one piece; the quads touching its frozen foot (the face the
+    cliff opening is cut in) and the foot itself are the block layout's."""
+    from scipy.ndimage import label
+
+    from generators import outdoor_dungeon as od
+    from generators.wilderness import matrix as M
+
+    edges = [M.EdgeConnection(side=s, edge_type="mountain") for s in "NESW"]
+    for seed, race in ((1, ""), (3, "dragon")):
+        hill, size = od.host_for(12, race)
+        matrix = M.build_matrix("plains", edges, seed, zone_size=size, landform=hill)
+        assert matrix.landform.scarp is True
+        res = DEFAULT_TER_RESOLUTION
+        node, frozen, _fz, factor = _paint_fine_fields(matrix, res, seed)
+
+        def blocks(f):
+            return np.repeat(np.repeat(np.array(
+                [[f(c) for c in row] for row in matrix.cells], dtype=object),
+                factor, axis=0), factor, axis=1)
+
+        kind, cfz = blocks(lambda c: c.node_type), blocks(lambda c: bool(c.frozen)).astype(bool)
+        was = (kind == "cliff") & cfz
+        scarp = (node == "cliff") & frozen
+        foot = cfz & ~was
+        near = np.zeros_like(was)
+        near[1:] |= foot[:-1]
+        near[:-1] |= foot[1:]
+        near[:, 1:] |= foot[:, :-1]
+        near[:, :-1] |= foot[:, 1:]
+        face = was & near
+        assert face.any() and scarp[face].all()
+        assert int(scarp.sum()) == int(was.sum())
+        assert (scarp != was).any(), "the scarp's back and ends did not move"
+        assert label(scarp)[1] == 1
+        assert (node[foot] == kind[foot]).all() and frozen[foot].all()

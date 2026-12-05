@@ -193,8 +193,15 @@ REGION_SCALE: float = 4.0
 REGION_GAIN: float = 2.0
 #: The region kinds whose footprint wanders into the plains around them (and
 #: the plains into them). Frozen cells (Rim, water, zoneline gaps, the river, a
-#: scarp's face) and the perimeter ring never move: they are constraints.
+#: scarp's foot) and the perimeter ring never move: they are constraints.
 WANDER_TYPES: Tuple[str, ...] = ("cliff", "lava")
+#: Step 262 (S-262-Req-1): an outdoor dungeon's scarp (a frozen ``cliff`` row,
+#: ``matrix._place_scarp``) wanders too, its back and ends, but the fine quads
+#: within this many of its foot (the frozen level ground in front of its face)
+#: hold still, so the face stands where the cliff opening and the entrance
+#: planning read it (``outdoor_dungeon.scarp_foot``) and its ends meet the foot
+#: square. 1.5 holds the face's own row and the plains quad diagonal to each end.
+SCARP_FACE_KEEP: float = 1.5
 
 
 def _region_noise(shape: Tuple[int, int], seed: int, salt: int) -> "np.ndarray":
@@ -264,7 +271,10 @@ def _fine_source(matrix: DesignMatrix, resolution: float, seed: int = 0):
     had (so its area is unchanged) while its line wanders. A cell that joins a
     region takes the nearest region cell's source; one that leaves takes the
     nearest plains cell's. Only non-frozen, non-perimeter plains and region
-    cells take part, and Spawn's own cell never does. If the wander would cut
+    cells take part, and Spawn's own cell never does; an outdoor dungeon's
+    scarp (frozen ``cliff``) takes part too, all but the quads within
+    :data:`SCARP_FACE_KEEP` of its foot, so its back and ends wander while its
+    face holds (step 262). If the wander would cut
     playable ground off from Spawn, the stray bits revert, and failing that the
     region keeps its block edge. Whole-grid numpy / scipy; the only loops are
     over the region kinds and their components.
@@ -279,12 +289,16 @@ def _fine_source(matrix: DesignMatrix, resolution: float, seed: int = 0):
 
     ctype = np.empty((matrix.nx, matrix.ny), dtype=object)
     movable_c = np.zeros((matrix.nx, matrix.ny), dtype=bool)
+    scarp_c = np.zeros((matrix.nx, matrix.ny), dtype=bool)
+    frozen_c = np.zeros((matrix.nx, matrix.ny), dtype=bool)
     for a in range(matrix.nx):
         for b in range(matrix.ny):
             cell: MatrixCell = matrix.cells[a, b]
             ctype[a, b] = cell.node_type
+            frozen_c[a, b] = cell.frozen
+            scarp_c[a, b] = cell.frozen and cell.node_type == "cliff"
             movable_c[a, b] = (
-                not cell.frozen
+                (not cell.frozen or scarp_c[a, b])
                 and 0 < a < matrix.nx - 1 and 0 < b < matrix.ny - 1
                 and cell.node_type in ("plains",) + WANDER_TYPES
             )
@@ -293,6 +307,21 @@ def _fine_source(matrix: DesignMatrix, resolution: float, seed: int = 0):
         movable_c[tuple(spawn)] = False
     movable = movable_c[src_i, src_j]
     block = ctype[src_i, src_j]
+    held = np.zeros((nx, ny), dtype=bool)
+    if scarp_c.any():
+        # A scarp's face holds still: the quads near its foot (frozen ground
+        # 4-touching the scarp) take no part, on either side of its edge.
+        scarp = scarp_c[src_i, src_j]
+        foot = frozen_c[src_i, src_j] & ~scarp
+        touch = np.zeros_like(scarp)
+        touch[1:, :] |= scarp[:-1, :]
+        touch[:-1, :] |= scarp[1:, :]
+        touch[:, 1:] |= scarp[:, :-1]
+        touch[:, :-1] |= scarp[:, 1:]
+        foot &= touch
+        if foot.any():
+            held = movable & (distance_transform_edt(~foot) <= SCARP_FACE_KEEP)
+            movable &= ~held
     if not (movable & np.isin(block, WANDER_TYPES)).any():
         return src_i, src_j
 
@@ -326,7 +355,8 @@ def _fine_source(matrix: DesignMatrix, resolution: float, seed: int = 0):
             mine = band & (nearest == c)
             count = int((mine & inside).sum())
             if count:
-                core = inside & (nearest == c) & ~band
+                # A scarp's held face is part of its body: the rest stays joined to it.
+                core = (inside | (held & (cur == kind))) & (nearest == c) & ~band
                 want |= _ranked_region(value, mine, core, count)
         new_i, new_j = src_i.copy(), src_j.copy()
         joins = want & ~inside
