@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cut where it crosses
+- [x] 1. Cut where it crosses
   - Card: [cards/01-cuts.md](cards/01-cuts.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (`_corridor_openings` and `_door_planes` only) and the outline throat it feeds (name it in the first commit), their tests
