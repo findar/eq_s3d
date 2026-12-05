@@ -913,10 +913,11 @@ def _hull(points: np.ndarray) -> np.ndarray:
     pts = np.unique(np.round(points, 6), axis=0)
     if len(pts) < 3:
         return pts
-    pts = pts[np.lexsort((pts[:, 1], pts[:, 0]))]
+    # Python floats (step 222): the same IEEE doubles as numpy's scalars, read ~5x faster.
+    pts = pts[np.lexsort((pts[:, 1], pts[:, 0]))].tolist()
 
     def half(seq):
-        out: List[np.ndarray] = []
+        out: List[List[float]] = []
         for p in seq:
             while len(out) >= 2 and ((out[-1][0] - out[-2][0]) * (p[1] - out[-2][1])
                                      - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0])) <= 0:
@@ -1040,11 +1041,19 @@ class GateFailure:
         return f"{self.kind}: {names}: {self.detail}"
 
 
-@dataclass
 class FootprintReport:
-    failures: List[GateFailure]
-    covered: np.ndarray
-    reached: np.ndarray        # ground joined to Spawn with the Footprints removed
+    """The check's failures, the covered pixels and ``reached``: the ground joined to
+    Spawn with the Footprints removed. ``reached`` may be given as a function, called
+    the first time it is read (step 222: the gate reads only the failures)."""
+
+    def __init__(self, failures: List[GateFailure], covered: np.ndarray, reached) -> None:
+        self.failures, self.covered, self._reached = failures, covered, reached
+
+    @property
+    def reached(self) -> np.ndarray:
+        if callable(self._reached):
+            self._reached = self._reached()
+        return self._reached
 
     @property
     def passed(self) -> bool:
@@ -1082,12 +1091,69 @@ def _spawn_component(mask: np.ndarray, si: int, sj: int) -> np.ndarray:
     return labels == lab if lab else np.zeros_like(mask)
 
 
-def _cut_labels(walk: np.ndarray, labels: np.ndarray, n: int, pix: np.ndarray,
+class _Runs:
+    """The 4-connected components of a raster ``mask`` (step 222), as :func:`label`
+    finds them, worked out on its runs (each row's spans of True pixels) instead of
+    pixel by pixel: one pass over the raster to find where it changes, then a graph of
+    the runs that touch across rows. At huge the free ground is ~33M pixels in ~30k
+    runs, so this is ~0.03 s where :func:`label` took ~0.15 s. Components are numbered
+    from 1 (``n`` of them), but not in :func:`label`'s order."""
+
+    def __init__(self, mask: np.ndarray) -> None:
+        nx, ny = mask.shape
+        f = np.ascontiguousarray(mask).ravel()
+        size = f.size
+        v = f.view(np.int8)
+        chg = np.flatnonzero(v[1:] != v[:-1]) + 1      # where the raster changes
+        up = f[chg]
+        rows = np.arange(ny, size, ny)                  # each row's first pixel
+        both = rows[f[rows] & f[rows - 1]]              # a run cut only by the row's end
+        head = np.zeros(0, np.int64) if size == 0 or not f[0] else np.zeros(1, np.int64)
+        tail = np.full(1 if size and f[-1] else 0, size, np.int64)
+        self.starts = np.sort(np.concatenate([head, chg[up], both]))
+        self.ends = np.sort(np.concatenate([chg[~up], both, tail]))
+        self.ny, self.size = ny, size
+        # Runs in the next row that overlap each run (4-connected: a shared column).
+        row = self.starts // ny
+        nxt = (row + 1) * ny
+        lo = np.searchsorted(self.ends, nxt + (self.starts - row * ny), side="right")
+        hi = np.searchsorted(self.starts, nxt + (self.ends - row * ny), side="left")
+        a, b = _expand(lo, np.maximum(hi - lo, 0))
+        from scipy.sparse import coo_matrix
+        from scipy.sparse.csgraph import connected_components
+        m = len(self.starts)
+        g = coo_matrix((np.ones(len(a), np.int8), (a, b)), shape=(m, m))
+        self.n, self.comp = connected_components(g, directed=False)
+        self.comp = self.comp + 1
+
+    def labels_at(self, p: np.ndarray) -> np.ndarray:
+        """The component of each flat index ``p``, 0 off the mask."""
+        r = np.searchsorted(self.starts, p, side="right") - 1
+        rc = np.maximum(r, 0)
+        on = (r >= 0) & (p < self.ends[rc]) if len(self.starts) else np.zeros(len(p), bool)
+        return np.where(on, self.comp[rc] if len(self.starts) else 0, 0)
+
+    def window(self, lab: int, i0: int, i1: int, j0: int, j1: int) -> np.ndarray:
+        """``labels[i0:i1, j0:j1] == lab``, :func:`label`'s labels."""
+        keys = (np.arange(i0, i1)[:, None] * self.ny + np.arange(j0, j1)[None, :]).ravel()
+        return (self.labels_at(keys) == lab).reshape(i1 - i0, j1 - j0)
+
+    def raster(self, lab: int, shape: Tuple[int, int]) -> np.ndarray:
+        """``labels == lab``: the component's runs filled in."""
+        sel = self.comp == lab
+        delta = np.zeros(self.size + 1, np.int8)
+        delta[self.starts[sel]] = 1
+        delta[self.ends[sel]] -= 1       # an end may meet the next run's start: 0 there
+        return np.cumsum(delta[:-1], dtype=np.int8).view(bool).reshape(shape)
+
+
+def _cut_labels(walk: np.ndarray, labels, n: int, pix: np.ndarray,
                 lab_after: int, si: int, sj: int) -> Optional[np.ndarray]:
     """The components of the free ground (``labels``, ``n`` of them: ``walk`` less the
     covered pixels at flat indices ``pix``) that the Footprints cut off: those joined to
     Spawn through ``walk`` but not Spawn's own free one (``lab_after``). None when it
-    can't tell without labelling ``walk`` (Spawn's pixel off ``walk``).
+    can't tell without labelling ``walk`` (Spawn's pixel off ``walk``). ``labels`` is
+    :func:`label`'s raster, or (step 222) a :class:`_Runs` of the free ground.
 
     Step 211: ``check_footprints``' ``before & ~covered & ~after`` without labelling
     ``walk`` a second time (~0.15 s at huge). Each free component lies in one component
@@ -1102,12 +1168,13 @@ def _cut_labels(walk: np.ndarray, labels: np.ndarray, n: int, pix: np.ndarray,
     flat_walk = walk.ravel()
     cw = np.unique(pix)
     cw = cw[flat_walk[cw]]          # covered walk pixels, ascending
+    lab_at = labels.labels_at if isinstance(labels, _Runs) else labels.ravel().__getitem__
 
     def node(p):
         """Each pixel's node: its free label, or ``n + 1 +`` its place in ``cw``."""
         at = np.minimum(np.searchsorted(cw, p), max(len(cw) - 1, 0))
         hit = (cw[at] == p) if len(cw) else np.zeros(len(p), bool)
-        return np.where(hit, n + 1 + at, labels.ravel()[p])
+        return np.where(hit, n + 1 + at, lab_at(p))
 
     ci, cj = cw // ny, cw % ny
     src, dst = [], []
@@ -1145,23 +1212,39 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
     pix = getattr(cov, "_pix", None)
     if pix is None:
         pix = np.flatnonzero(covered)
+    runs = None                     # the free ground's runs, when ``after`` is left unfilled
+    after = cut = None
     if len(pix):
         # Labelled once (step 211): Spawn's free component, then which free components
         # the cut took from Spawn's ground, without labelling ``walk`` as well.
         free = walk.copy()
         free.flat[pix] = False                          # walk & ~covered
-        labels, n = label(free)
-        lab = _spawn_label(labels, free, si, sj)
-        after = (free if n == 1 else labels == lab) if lab else np.zeros_like(free)
-        taken = _cut_labels(walk, labels, n, pix, lab, si, sj)
-        if taken is None or len(taken):
-            before = _spawn_component(walk, si, sj)
-            cut = before & ~covered & ~after
-        else:
-            cut = None
+        # Step 222: labelled by its runs, ``after`` filled only when read, when Spawn
+        # stands on free ground and nothing is cut (every passing build). Otherwise
+        # :func:`label` as before, so a failure reads the same pixels.
+        if free[si, sj]:
+            runs = _Runs(free)
+            home = int(runs.labels_at(np.array([si * walk.shape[1] + sj]))[0])
+            if len(_cut_labels(walk, runs, runs.n, pix, home, si, sj)):
+                runs = None
+            elif runs.n == 1:
+                after, runs = free, None
+        if runs is None and after is None:
+            labels, n = label(free)
+            lab = _spawn_label(labels, free, si, sj)
+            after = (free if n == 1 else labels == lab) if lab else np.zeros_like(free)
+            taken = _cut_labels(walk, labels, n, pix, lab, si, sj)
+            if taken is None or len(taken):
+                before = _spawn_component(walk, si, sj)
+                cut = before & ~covered & ~after
     else:
         after = _spawn_component(walk, si, sj)
         cut = None                  # nothing covered: before is after
+
+    def after_in(i0: int, i1: int, j0: int, j1: int) -> np.ndarray:
+        if runs is not None:
+            return runs.window(home, i0, i1, j0, j1)
+        return after[i0:i1, j0:j1]
 
     if cut is not None and cut.any():
         labels, n = label(cut)
@@ -1175,18 +1258,20 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
 
     # Enterables: each model at each scale it's placed at, measured once.
     measured: Dict[Tuple[int, float], Opening] = {}
-    probe: Dict[int, bool] = {}
+    probe: Dict[int, Opening] = {}
     for k, p in enumerate(placed):
         loc = locals_.get(id(p.model))
         if loc is None or not len(loc):
             continue
         if id(p.model) not in probe:  # cheap: is it Enterable at all, at scale 1?
-            probe[id(p.model)] = measure_opening(loc, 1.0, agent).enterable
-        if not probe[id(p.model)]:
+            probe[id(p.model)] = measure_opening(loc, 1.0, agent)
+        if not probe[id(p.model)].enterable:
             continue
         key = (id(p.model), round(float(p.scale), 4))
         if key not in measured:
-            measured[key] = measure_opening(loc, float(p.scale), agent)
+            # At scale 1 the probe is that measure (step 222: a hut was measured twice).
+            measured[key] = (probe[id(p.model)] if float(p.scale) == 1.0
+                             else measure_opening(loc, float(p.scale), agent))
         op = measured[key]
         if not op.enterable:
             continue
@@ -1211,7 +1296,8 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
         if i0 < i1 and j0 < j1:
             px, py = np.meshgrid(ground.xs[i0:i1], ground.ys[j0:j1], indexing="ij")
             inside = _in_hull(hull, px, py)
-            reached_in = bool((inside & after[i0:i1, j0:j1] & ~covered[i0:i1, j0:j1]).any())
+            reached_in = bool((inside & after_in(i0, i1, j0, j1)
+                               & ~covered[i0:i1, j0:j1]).any())
         if not reached_in:
             failures.append(GateFailure("interior_unreached", (p.name,),
                                         f"no ground inside it at ({p.x:.0f}, {p.y:.0f}) "
@@ -1221,9 +1307,10 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
     if pois:
         s = ground.step
         r = int(math.ceil(POI_REACH / s))
+        nx, ny = walk.shape
         for poi in pois:
             i, j = ground.index(poi.x, poi.y)
-            win = after[max(i - r, 0):i + r + 1, max(j - r, 0):j + r + 1]
+            win = after_in(max(i - r, 0), min(i + r + 1, nx), max(j - r, 0), min(j + r + 1, ny))
             px, py = np.meshgrid(ground.xs[max(i - r, 0):i + r + 1],
                                  ground.ys[max(j - r, 0):j + r + 1], indexing="ij")
             near = np.hypot(px - poi.x, py - poi.y) <= POI_REACH
@@ -1231,6 +1318,8 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
                 failures.append(GateFailure("poi_unreached", (poi.name,),
                                             f"at ({poi.x:.0f}, {poi.y:.0f}) is not on "
                                             f"reached ground"))
+    if runs is not None:          # filled when read (step 222)
+        return FootprintReport(failures, covered, lambda: runs.raster(home, walk.shape))
     return FootprintReport(failures=failures, covered=covered, reached=after)
 
 
