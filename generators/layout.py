@@ -5660,7 +5660,11 @@ class LayoutGenerator:
             self._stack = st._replace(bases=tuple(bases))
             after = self._links_sound(rooms, edges, set(dz), sound)
             if after is not None:
+                # The move stands as the conflict pass leaves it: a stair it moved to
+                # another route off a corridor the new floors put in its way keeps that
+                # route (step 231), as the settle passes after a relax keep theirs.
                 sound = after
+                self._stair_route = dict(after[3])
             else:
                 # A corridor the move touches would now cross a room or another
                 # corridor: the passes that judged them ran on the floors as they were.
@@ -5673,22 +5677,31 @@ class LayoutGenerator:
     def _links_sound(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                      moved: Optional[set] = None, was=None):
         """What :meth:`_own_storeys` keeps of the corridors as judged (step 226): which
-        edges' planned shapes no third room blocks, and whether the crossing and conflict
-        passes would change the graph, both judged on copies (nothing kept). With
-        *moved* (rooms whose floors moved) and *was* (this, before they did): None where
-        an edge of a moved room is now blocked that wasn't, or either pass would now
-        change the graph where it wouldn't before; else the state now."""
+        edges' planned shapes no third room blocks, whether the crossing and conflict
+        passes would change the graph, both judged on copies (nothing kept), and the stair
+        routes those passes leave (step 231: a pass that finds two corridors clashing moves
+        a stair to another clear route before it touches the graph, so "the graph stays"
+        holds only with those routes; seed 2016's kobold Level brought down put a giant
+        breach's pit on the far wall's door of the warren's own pit, its walls across the
+        warren's floor). With *moved* (rooms whose floors moved) and *was* (this, before
+        they did): None where an edge of a moved room is now blocked that wasn't, or either
+        pass would now change the graph (or could not settle a clash: a ``DistrictSplitError``)
+        where it wouldn't before; else the state now."""
         hung = getattr(self, "_hung", None)
         keep = (dict(self._stair_route), dict(self._detours), list(self.warnings),
                 None if hung is None else list(hung))
         self._shapes = {}
         clear = {(i, j) for i, j in edges if self._shape(rooms, i, j).blocked is None}
-        crosses = self._resolve_crossings(rooms, list(edges))
-        clashes = self._resolve_conflicts(rooms, list(edges))
+        try:
+            crosses = self._resolve_crossings(rooms, list(edges))
+            clashes = self._resolve_conflicts(rooms, list(edges))
+        except DistrictSplitError:
+            crosses = clashes = True
+        routes = dict(self._stair_route)
         self._stair_route, self._detours, self.warnings = keep[0], keep[1], keep[2]
         self._hung = keep[3]
         self._shapes = {}
-        now = (clear, crosses, clashes)
+        now = (clear, crosses, clashes, routes)
         if was is None:
             return now
         lost = any(e in was[0] and e not in clear for e in edges
