@@ -102,6 +102,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 233 | [`S-233-railed-stock`](slices/S-233-railed-stock/tasks.md) | done 2026-12-05 | 2 | Railed wells measured against stock's, then built to match |
 | 239 | [`S-239-uneven-pits`](slices/S-239-uneven-pits/tasks.md) | done 2026-12-05 | 2 | A pit ramp dug unevenly: oval, its path's width changing |
 | 240 | [`S-240-ladders`](slices/S-240-ladders/tasks.md) | done 2026-12-05 | 2 | How stock builds ladders, and how ours would |
+| 242 | [`S-242-ladder-model`](slices/S-242-ladder-model/tasks.md) | in flight | — | A marked ladder model, tried in the client |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

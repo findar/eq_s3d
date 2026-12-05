@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 242 to 244**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md), [texture labels](docs/pillars/P-1-web-app/slices/S-243-texture-labels/tasks.md), [grid batch](docs/pillars/P-9-engineering/slices/S-244-grid-batch/tasks.md).
 - **Step 236**, opened 2026-12-05: [seat cap](docs/pillars/P-7-engaging/slices/S-236-seat-cap/tasks.md).
 - **Steps 231 to 231**, opened 2026-12-03: [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md).
 - **Steps 223 to 226**, opened 2026-12-04: [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md), [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
@@ -299,6 +300,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 239 | [uneven pits](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/tasks.md) | P-2 | done 2026-12-05 |
 | 240 | [ladders](docs/pillars/P-2-traversable/slices/S-240-ladders/tasks.md) | P-2 | done 2026-12-05 |
 | 241 | [library default](docs/pillars/P-5-look-and-feel/slices/S-241-library-default/tasks.md) | P-5 | done 2026-12-05 |
+| 242 | [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | P-2 | in flight |
+| 243 | [texture labels](docs/pillars/P-1-web-app/slices/S-243-texture-labels/tasks.md) | P-1 | in flight |
+| 244 | [grid batch](docs/pillars/P-9-engineering/slices/S-244-grid-batch/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
