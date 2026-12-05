@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Walls end at the plane
+- [x] 1. Walls end at the plane
   - Card: [cards/01-walls.md](cards/01-walls.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the corridor's end walls and ceiling only), its tests
