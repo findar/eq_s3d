@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Breathing paths
+- [x] 1. Breathing paths
   - Card: [cards/01-breathe.md](cards/01-breathe.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/geometry.py (the pit builder's path width only), its tests
