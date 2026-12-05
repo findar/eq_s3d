@@ -130,14 +130,11 @@ def _wall_of(room, x: float, y: float) -> Optional[str]:
 
 
 def _carry_run(cor, route) -> float:
-    """The run the rise is spread over: a Z or U route's middle leg less the corridor's width,
-    else its longest leg."""
-    wps, axes = route.waypoints, route.axes
-    legs = [abs(wps[k + 1][0] - wps[k][0]) if axes[k] else abs(wps[k + 1][1] - wps[k][1])
-            for k in range(len(wps) - 1)]
-    if route.kind in ("z", "u"):
-        return max(0.0, legs[1] - cor.width)
-    return max(legs)
+    """The run the rise is spread over, as the layout caps it (``layout.slope_run``, step 260):
+    a Z or U route's middle leg less the corridor's width, a straight route's leg between its
+    rooms' wall planes, an L's longest leg less its door's run-out and its bend square."""
+    from generators.layout import slope_run
+    return slope_run(route, cor.width)
 
 
 def _boxes_hit(a, b) -> bool:

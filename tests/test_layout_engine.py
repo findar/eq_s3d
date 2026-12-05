@@ -59,8 +59,8 @@ _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "e72ee0d30a67d0c0ce8c7654d3f11f2bb22825213051f33c5e8320bd9dfd8c1d",
-        "1fe24dca83ded40028b82e34d9fe4fa1dfca61df6f1439ed321ad4e563001573"),
+        "cb43401844ff442e526daa5068c8df1350066e88c159861fbc24c9666b7b52a8",
+        "9a2636e10a81f3d7c60c221c64cc7fa1088a91ce36a9349e805cff1be3089fbd"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
@@ -72,8 +72,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "705fa0170dd2f27896b0c8e30aff999f908bc973b7e31d21242455ebb3e98179",
-        "28351fbc1ae761ea7ba5aed2f4f23851326a061a89932cb3cf4ae984841c8c7f"),
+        "63a48c5aaa5c6b22081ab7b128f682ff580267da49b0b09ed8ba2097f360a0c0",
+        "f483bb59a1e36cc460fe60905a57231ada3ff11649b0f45f3c8c6d158e9efb53"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -144,8 +144,11 @@ _GOLDENS = {
 # The five room-graph .eqg goldens here and both below recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
 # dungeon and temple_locks (both tables) again by S-256 task 2: a ramp's slope starts at the wall plane.
+# dungeon and temple_locks (Zone_Specs and both .eqg tables) again by S-260 task 1: the grade cap reads a straight
+# ramp's run between the wall planes, so a rise at the cap is 2 u less (dungeon room_1, room_6, room_7 2 u lower and
+# room_2 with them; temple_locks room_0, 1, 3, 4, 5, 6 2 u lower); nothing moves in plan.
 WITH_INSTALL = {
-    "temple_locks": "fddbf3c9fa3c46fdabbbc8646d7be8e486ab7e98d9d012fa10438dc19bd48ed3",
+    "temple_locks": "c5d5b4e463914f35c4c50d47f117f855ebcc67a0cd0d5d84dbb687b2dfe12afe",
     "outdoor_dungeon": "c4456170166325573ff274ab68d52065024561b2238409b82680cd775253e7ac",
 }
 

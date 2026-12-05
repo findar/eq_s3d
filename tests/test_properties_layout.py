@@ -396,7 +396,7 @@ def test_elevation_grade_cap(seed, zone_type, n, vert, elevation, semantic):
 # Construction mirrors the design exactly: `LayoutGenerator("dungeon", seed=0)`
 # with `_apply_room_scale(3)`, three 200x200 rooms strung along +X with 40 u
 # wall gaps (so each corridor is straight and `_elevation_run` is the single
-# leg; here run = 44, cap = run * max_grade = 22). Rooms: E (entrance, z 0),
+# leg between the wall planes; here run = 40, cap = run * max_grade = 20). Rooms: E (entrance, z 0),
 # B (z 0), C (z 200). `adj = {B: [E, C], C: [B], E: [B]}` with B inserted FIRST,
 # because B is then the first non-entrance node the sweep visits, so the
 # `lo > hi` midpoint branch runs on pass 1.
@@ -406,8 +406,8 @@ def test_relax_conflict_fallback():
     Umbrella P6. Drives `LayoutGenerator._relax_elevation`'s conflicting-
     neighbours fallback -- the ``lo > hi`` midpoint branch -- on a constructed
     room set, because generation exposes no input that forces it. Three 200x200
-    rooms sit on the X axis with 40 u wall gaps (straight corridors, run 44,
-    cap ``run * max_grade`` = 22): E (entrance, z 0), B (z 0) and C (z 200), with
+    rooms sit on the X axis with 40 u wall gaps (straight corridors, run 40,
+    cap ``run * max_grade`` = 20): E (entrance, z 0), B (z 0) and C (z 200), with
     ``adj`` listing B first so B is the first non-entrance node the sweep visits.
 
     Precondition (proves the branch runs): with B at its initial z, the two

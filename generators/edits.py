@@ -954,13 +954,11 @@ _MAX_GRADE = 0.5
 
 
 def _ramp_run(route, width: float) -> float:
-    """The run a route's rise is carried on, as the layout caps it
-    (``LayoutGenerator._elevation_run``): a straight route's one leg, a Z route's jog less the
-    two flat bend squares (a corridor width)."""
-    wps = route.waypoints
-    legs = [abs(wps[k + 1][0] - wps[k][0]) if route.axes[k] else abs(wps[k + 1][1] - wps[k][1])
-            for k in range(len(wps) - 1)]
-    return max(0.0, legs[1] - width) if len(legs) >= 3 else legs[0]
+    """The run a route's rise is carried on, as the layout caps it (``layout.slope_run``, step
+    260): a straight route's leg between its rooms' wall planes, a Z route's jog less the two
+    flat bend squares (a corridor width), an L's longest leg less its door's run-out and its
+    bend square."""
+    return _layout.slope_run(route, width)
 
 
 def _fits(spec: ZoneSpec, taken, anchor, room, cor, hill: Optional[_Hill] = None,
@@ -1332,11 +1330,7 @@ def _join_fits(spec: ZoneSpec, taken, a, b, cor, hill: _Hill, side_a: str, side_
         if lay.stairwell is not None:
             pieces.append(tuple(lay.stairwell))
     else:
-        wps = route.waypoints
-        legs = [abs(wps[k + 1][0] - wps[k][0]) if route.axes[k]
-                else abs(wps[k + 1][1] - wps[k][1]) for k in range(n)]
-        run = (_ramp_run(route, cor.width) if route.kind != "l"
-               else max(0.0, max(legs) - cor.width))
+        run = _ramp_run(route, cor.width)
         if rise > run * _MAX_GRADE + 1e-6:
             return "steep", f"a {rise:.0f}u climb over a {run:.0f}u run is too steep to walk"
     pad = [(x0 - _CORRIDOR_CLEAR, y0 - _CORRIDOR_CLEAR, x1 + _CORRIDOR_CLEAR,
