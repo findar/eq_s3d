@@ -158,6 +158,8 @@ def opening(gaps, limit: float = math.inf) -> float:
 def kind(lay: Optional[StairLayout]) -> str:
     if lay is None:
         return "none"
+    if lay.pit:
+        return "pit"                # step 218's pit ramp: no well
     if lay.spiral:
         return "spiral"
     if lay.cramped:
@@ -197,7 +199,8 @@ def stair_row(cor, rooms) -> Optional[dict]:
               divider=not cor.shaft)
     drew = "walled" if cor.shaft else geo.well_pick(route.waypoints)
     open_lay = _open_layout(args, kw)
-    row = {"kind": k, "drew": drew, "well": lay.well, "rise": round(lay.plan.rise, 1),
+    row = {"kind": k, "drew": drew, "well": lay.well,
+           "part": getattr(lay, "rail_over", math.inf) < math.inf, "rise": round(lay.plan.rise, 1),
            "flights": lay.plan.flights, "flight_rise": round(lay.plan.flight_rise, 2),
            "height": h, "head_room": round(h - DEFAULT_RACE_HEIGHT, 2),
            "walk": round(walk_length(lay), 1), "depth": round(well_depth(lay), 1)}
@@ -294,6 +297,9 @@ def race_table(rows: List[dict]) -> Dict[str, dict]:
             "kinds": dict(Counter(r["kind"] for r in turn)),
             "drew_open": len(drew), "open_now": sum(r["well"] == "open" for r in turn),
             "share_now": round(sum(r["well"] == "open" for r in turn) / n, 3) if n else None,
+            "shares": {k: round(sum(r["well"] == k for r in turn) / n, 3) if n else None
+                       for k in ("walled", "railed", "open")},
+            "part_open": sum(bool(r.get("part")) for r in turn),
             "drop_max": _q([r["drop"] for r in drew]),
             "drop_p50": _q([r["drop"] for r in drew], np.median),
             "flight_rise": sorted({r["flight_rise"] for r in drew}),
@@ -309,8 +315,10 @@ def race_table(rows: List[dict]) -> Dict[str, dict]:
                        "walk": _q([f[k]["walk"] for f in fl if k in f], np.median),
                        "depth": _q([f[k]["depth"] for f in fl if k in f], np.median)}
                    for k in ("at_stock", "at_least")}},
-            "shelf": {"shelves_max": max([r["shelf"]["shelves"] for r in drew], default=0),
-                      "length_added": max([r["shelf"]["length"] for r in drew], default=0.0)},
+            "shelf": {"shelves_max": max([r["shelf"]["shelves"] for r in drew if "shelf" in r],
+                                         default=0),
+                      "length_added": max([r["shelf"]["length"] for r in drew if "shelf" in r],
+                                          default=0.0)},
             "partial": {
                 "open_share_p50": _q([r["safe"] / r["meet"] for r in part], np.median),
                 "open_share_min": _q([r["safe"] / r["meet"] for r in part], min),
@@ -435,6 +443,9 @@ def main(argv=None) -> int:
             continue
         print(f"{race:8s} H {t['H']:4.1f}: {t['turning']} turning {t['kinds']}, drew open "
               f"{t['drew_open']}, open now {t['open_now']} ({t['share_now']:.1%})")
+        sh = t["shares"]
+        print(f"    walled {sh['walled']:.1%} railed {sh['railed']:.1%} open {sh['open']:.1%} "
+              f"(part open {t['part_open']}; stock 66/9/26)")
         print(f"    open drop p50 {t['drop_p50']} max {t['drop_max']}; flight rise "
               f"{t['flight_rise']}, flights {t['flights']}, corridor {t['height']} "
               f"(less the 6 u walker {t['head_room']})")
