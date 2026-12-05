@@ -2817,11 +2817,21 @@ class LayoutGenerator:
             # a 12 H bound). Every tier is tried first with only the stairs whose route fits
             # the bound (:meth:`_stair_over`); a longer stair only where none of those gives
             # the pair its link, so no pair loses a breach to the bound.
+            # Within each, a breach climbing fewer of the intruder's storeys comes first
+            # (step 226, P-7-95): the pair's breaches between near floors before a stair
+            # several Levels long, tier by tier, so a far climb is taken only where no
+            # nearer pair gives the link (:meth:`_breach_climb`).
             over: Dict[Tuple[int, int], bool] = {}
-            for late, tier in [(late, tier) for late in (False, True) for tier in (0, 1, 2)]:
+            climb = {(h, t): self._breach_climb(rooms, assign, intruder, h, t)
+                     for _span, h, t in cands}
+            order = [(late, up, tier) for late in (False, True)
+                     for up in sorted(set(climb.values())) for tier in (0, 1, 2)]
+            for late, up, tier in order:
                 for span, h, t in cands:
                     if want <= 0:
                         break
+                    if climb[(h, t)] != up:
+                        continue
                     if frozenset((h, t)) in have or frozenset((h, t)) in tried:
                         continue
                     if tier == 0 and (h in near or t in near):
@@ -2898,6 +2908,20 @@ class LayoutGenerator:
                 # judge saw the cap, and the next Draw tries the pair again.
                 raise DistrictSplitError("link_over_cap")
         return added
+
+    def _breach_climb(self, rooms: List[RoomSpec], assign, intruder: int, h: int,
+                      t: int) -> int:
+        """How many of the intruder's storeys a breach h-t climbs (step 226, P-7-95):
+        0 on one Level (and on an unstacked build), else its rise over the intruder's
+        storey (its tallest room, the Slab and the floor variation, as
+        :meth:`_near_storeys` sizes it), at least 1."""
+        if not self._is_stair(h, t):
+            return 0
+        from .topology.embed import SLAB
+        st = self._stack
+        storey = min(st.level_height, st.variation + SLAB + max(
+            r.height for k, r in enumerate(rooms) if assign[k] == intruder))
+        return max(1, round(abs(rooms[h].floor_z - rooms[t].floor_z) / storey))
 
     def _detour_ways(self, rooms: List[RoomSpec], h: int, t: int):
         """The detours (step 150) a breach h-t may take, as ``_u_cor``'s ``(side, a_at,
