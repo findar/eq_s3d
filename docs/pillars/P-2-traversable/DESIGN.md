@@ -77,7 +77,8 @@ outdoor Spawn.
   has a 4.25 u rail, an open one's lanes abut and the gate reads the falls between them ([step 178](slices/S-178-built-wells/tasks.md)); a well stays open only where its fall is within
   a safe 9.5 u ([step 193](slices/S-193-safe-wells/tasks.md)). A rough piece or ramp ends exactly on its end point, so a
   corridor split at a frame closes ([step 228](slices/S-228-corr5-seam/tasks.md)). A big race's fall is its corridor's height less the player,
-  whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)). The survey reads the `EQTZ` text zones too
+  whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)); a railed well rails its whole edge, as stock's do
+  ([step 233](slices/S-233-railed-stock/tasks.md)). The survey reads the `EQTZ` text zones too
   ([step 185](slices/S-185-text-zones/tasks.md)), their water as the server's maps lay it ([step 206](slices/S-206-eqtz-water/tasks.md)) and by its type ([step 210](slices/S-210-water-by-type/tasks.md)), keeping a stair there only under a solid roof
   ([step 194](slices/S-194-roofed-stairs/tasks.md)), as `stair_survey` does too ([step 200](slices/S-200-survey-roofs/tasks.md)),
   and both surveys only where a player walks to it from open sky ([step 201](slices/S-201-reachable-stairs/tasks.md),

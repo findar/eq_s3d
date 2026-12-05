@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `measure_opening` cached by model content (a 512-entry cache on the triangle bytes and arguments): a repeat `check_footprints` at huge dense 0.363 to 0.296 s, a first call unchanged; per-row spans tried and dropped (no gain); 46 of 46 cases identical | `a3fbec6e` |
 
 ## Decisions
 

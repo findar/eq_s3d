@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 221 and 230's archives have the benches.
 
 ## Result
-✔ ba59b2b8 · check_features 103-105 to 89 ms; 32.5 M grid points and 290 verdicts identical · quick ✔ 4369 passed; gate and full: lead batch
+✔ ba59b2b8 · check_features 103-105 to 89 ms; 32.5 M grid points and 290 verdicts identical · quick ✔ 4369 passed; gate and full: lead batch; full ✔ 6098 passed (lead batch `6dfe1554`)

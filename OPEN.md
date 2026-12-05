@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 19 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 42 | 0 | 3 | 1 | 46 | 52 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 42 | 0 | 3 | 1 | 46 | 53 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 57 | 0 | 4 | 5 | 66 | 37 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 13 | 0 | 0 | 1 | 14 | 28 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 51 | 1 | 2 | 6 | 60 | 51 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 52 | 1 | 2 | 6 | 61 | 53 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 12 | 0 | 2 | 0 | 14 | 60 |
-| **All** | **215** | **1** | **16** | **24** | **256** | **268** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 62 |
+| **All** | **217** | **1** | **16** | **24** | **258** | **273** |
 
 ## Waiting on the user
 
@@ -221,8 +221,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-90](docs/pillars/P-2-traversable/OPEN.md#p-2-90) | Dug straight ramp for short climbs | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-91](docs/pillars/P-2-traversable/OPEN.md#p-2-91) | Edit-added stairs never pits | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-92](docs/pillars/P-2-traversable/OPEN.md#p-2-92) | Some dug climbs fall back to a tower | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
-| [P-2-94](docs/pillars/P-2-traversable/OPEN.md#p-2-94) | A railed well never opens its safe stretches | open | [step 225 archive](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/archive.md#follow-ups) |
 | [P-2-96](docs/pillars/P-2-traversable/OPEN.md#p-2-96) | Seed 2016's pit unchecked in 3D | open | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
+| [P-2-97](docs/pillars/P-2-traversable/OPEN.md#p-2-97) | Riftseekers' part-open railed well | open | [step 233 archive](docs/pillars/P-2-traversable/slices/S-233-railed-stock/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -406,10 +406,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-93](docs/pillars/P-7-engaging/OPEN.md#p-7-93) | Redraw a Draw short of links? | open | [step 214 archive](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/archive.md#follow-ups) |
 | [P-7-96](docs/pillars/P-7-engaging/OPEN.md#p-7-96) | Step 217's changed zones unchecked in 3D | open | [step 217 archive](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md#follow-ups) |
 | [P-7-98](docs/pillars/P-7-engaging/OPEN.md#p-7-98) | Step 226's changed zones unchecked in 3D | open | [step 226 archive](docs/pillars/P-7-engaging/slices/S-226-shared-levels/archive.md#follow-ups) |
-| [P-7-99](docs/pillars/P-7-engaging/OPEN.md#p-7-99) | Seed 2034's 610 u stair | open | [step 227 archive](docs/pillars/P-7-engaging/slices/S-227-near-seats/archive.md#follow-ups) |
 | [P-7-100](docs/pillars/P-7-engaging/OPEN.md#p-7-100) | Near-floor seats for every short pair | open | [step 227 archive](docs/pillars/P-7-engaging/slices/S-227-near-seats/archive.md#follow-ups) |
 | [P-7-101](docs/pillars/P-7-engaging/OPEN.md#p-7-101) | Step 227's changed zones unchecked in 3D | open | [step 227 archive](docs/pillars/P-7-engaging/slices/S-227-near-seats/archive.md#follow-ups) |
-| [P-7-102](docs/pillars/P-7-engaging/OPEN.md#p-7-102) | Floor moves miss a second graph change | open | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
+| [P-7-103](docs/pillars/P-7-engaging/OPEN.md#p-7-103) | Seat counts miss the degree cap | open | [step 232 archive](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/archive.md#follow-ups) |
+| [P-7-104](docs/pillars/P-7-engaging/OPEN.md#p-7-104) | 38 tall links left | open | [step 232 archive](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/archive.md#follow-ups) |
+| [P-7-105](docs/pillars/P-7-engaging/OPEN.md#p-7-105) | Step 232's changed zones unchecked in 3D | open | [step 232 archive](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -436,17 +437,23 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-59](docs/pillars/P-9-engineering/OPEN.md#p-9-59) | Seating intruders' last 51 ms | open | [step 179 archive](docs/pillars/P-9-engineering/slices/S-179-seat-speed-2/archive.md#follow-ups) |
 | [P-9-63](docs/pillars/P-9-engineering/OPEN.md#p-9-63) | Outdoor dungeons lay out several times | open | [step 195 archive](docs/pillars/P-9-engineering/slices/S-195-shaft-config/archive.md#follow-ups), [step 199 archive](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/archive.md#follow-ups) |
 | [P-9-69](docs/pillars/P-9-engineering/OPEN.md#p-9-69) | One-Outline contains fast path | open | [step 215 archive](docs/pillars/P-9-engineering/slices/S-215-batched-contains/archive.md#follow-ups) |
-| [P-9-71](docs/pillars/P-9-engineering/OPEN.md#p-9-71) | Dense trees: coverage left | open | [step 222 archive](docs/pillars/P-9-engineering/slices/S-222-dense-trees/archive.md#follow-ups) |
-| [P-9-72](docs/pillars/P-9-engineering/OPEN.md#p-9-72) | check_features: grid clear and convex spans | open | [step 230 archive](docs/pillars/P-9-engineering/slices/S-230-grid-contains/archive.md#follow-ups) |
 | [P-9-73](docs/pillars/P-9-engineering/OPEN.md#p-9-73) | More grids through contains_grid | open | [step 230 archive](docs/pillars/P-9-engineering/slices/S-230-grid-contains/archive.md#follow-ups) |
+| [P-9-74](docs/pillars/P-9-engineering/OPEN.md#p-9-74) | contains_grid: convex Cell spans | open | [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups) |
+| [P-9-75](docs/pillars/P-9-engineering/OPEN.md#p-9-75) | Other grid reads on the old path | open | [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups) |
+| [P-9-76](docs/pillars/P-9-engineering/OPEN.md#p-9-76) | First footprint check still 0.36 s | open | [step 235 archive](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-260 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+265 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-71](docs/pillars/P-9-engineering/OPEN.md#p-9-71): Dense trees: coverage left | `a3fbec6e` ([step 235](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/tasks.md) task 1: probe cached; coverage left as a new item; filed from the [step 222 archive](docs/pillars/P-9-engineering/slices/S-222-dense-trees/archive.md#follow-ups)) | P-9 |
+| [P-9-72](docs/pillars/P-9-engineering/OPEN.md#p-9-72): check_features: grid clear and convex spans | `ba59b2b8` ([step 234](docs/pillars/P-9-engineering/slices/S-234-grid-clear/tasks.md) task 1: grid clear window; filed from the [step 230 archive](docs/pillars/P-9-engineering/slices/S-230-grid-contains/archive.md#follow-ups)) | P-9 |
+| [P-2-94](docs/pillars/P-2-traversable/OPEN.md#p-2-94): A railed well never opens its safe stretches | `b1d841b6` ([step 233](docs/pillars/P-2-traversable/slices/S-233-railed-stock/tasks.md) task 1: measured, stock rails its safe drops too; filed from the [step 225 archive](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/archive.md#follow-ups)) | P-2 |
+| [P-7-102](docs/pillars/P-7-engaging/OPEN.md#p-7-102): Floor moves miss a second graph change | `9d19405d` ([step 232](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/tasks.md) task 2: graph the passes leave; filed from the [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups)) | P-7 |
+| [P-7-99](docs/pillars/P-7-engaging/OPEN.md#p-7-99): Seed 2034's 610 u stair | `45f8f091` ([step 232](docs/pillars/P-7-engaging/slices/S-232-seat-under-levels/tasks.md) task 1: seat by height; filed from the [step 227 archive](docs/pillars/P-7-engaging/slices/S-227-near-seats/archive.md#follow-ups)) | P-7 |
 | [P-2-95](docs/pillars/P-2-traversable/OPEN.md#p-2-95): Seed 2016's pit gap | `6e885bc6` ([step 231](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md) task 1: reroutes kept; filed from the [step 228 archive](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/archive.md#follow-ups)) | P-2 |
 | [P-9-70](docs/pillars/P-9-engineering/OPEN.md#p-9-70): check_features: grid contains | `791a1f4c` ([step 230](docs/pillars/P-9-engineering/slices/S-230-grid-contains/tasks.md) task 1: row spans; filed from the [step 221 archive](docs/pillars/P-9-engineering/slices/S-221-feature-check/archive.md#follow-ups)) | P-9 |
 | [P-1-47](docs/pillars/P-1-web-app/OPEN.md#p-1-47): Readout doesn't name the textures | `95cc8791` ([step 229](docs/pillars/P-1-web-app/slices/S-229-texture-reach/tasks.md) task 1: readout row; filed from the [step 223 archive](docs/pillars/P-1-web-app/slices/S-223-texture-control/archive.md#follow-ups)) | P-1 |

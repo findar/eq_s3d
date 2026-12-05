@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 222's archive has the bench, the cases and the hashes.
 
 ## Result
-✔ a3fbec6e · quick ✔ 4369 passed; gate and full: lead batch
+✔ a3fbec6e · quick ✔ 4369 passed; gate and full: lead batch; full ✔ 6098 passed (lead batch `6dfe1554`)

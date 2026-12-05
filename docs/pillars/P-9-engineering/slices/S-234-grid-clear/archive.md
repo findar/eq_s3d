@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `check_features`' grid clear reads a body's-radius window with no Python loop, and `contains_grid` skips the sort for an ordered grid: 103-105 to 89 ms over rough seeds 1-5; 32.5 M grid points, 9.5 M clear points and 290 verdicts identical over seeds 1-40 | `ba59b2b8` |
 
 ## Decisions
 

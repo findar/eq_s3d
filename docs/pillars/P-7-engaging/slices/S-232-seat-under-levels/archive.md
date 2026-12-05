@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Where no seat stands on the floors, a seat by near floors may stand an intruder's rooms by, over or under another Level's rooms that clear the Slab (heights read by `_seat_clear`, the seat grid and `_separate_districts`), weighed on every pair's reach: seed 2034's 610 u stair to 94 u, max link climb 610 to 427 u, over 250 u 44 to 39, breaches 4147 to 4148, none lost; 11 zones changed, each through the gate; median 3.64 to 3.66 u (short links nudged where tall stairs fell; lead accepted) | `45f8f091` |
+| 2 | `_links_sound` judges a floor move on the graph the passes leave, so a new change past a pending one undoes it: no zone changes | `9d19405d` |
 
 ## Decisions
 

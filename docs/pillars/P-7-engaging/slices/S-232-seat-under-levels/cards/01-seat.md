@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 227's archive has the sweep scripts and why the guard is needed.
 
 ## Result
-✔ 45f8f091 · quick ✔ 4369 passed; gate and full: lead batch
+✔ 45f8f091 · quick ✔ 4369 passed; gate and full: lead batch; full ✔ 6098 passed (lead batch `6dfe1554`)

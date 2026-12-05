@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stock's railed wells measured (`well_drop_survey.py`'s rail reading): highkeep rails 82-100 % of its edge, its 2-6 u drops too, and riftseekers' open and railed edges share one 1.8 u drop, so a railed well stays whole; no geometry change | `b1d841b6` |
 
 ## Decisions
 
