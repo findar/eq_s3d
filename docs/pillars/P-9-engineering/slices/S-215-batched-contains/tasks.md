@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. One call
+- [x] 1. One call
   - Card: [cards/01-batch.md](cards/01-batch.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outline.py (`Outline.contains` and a batched form), analyzer/traverse.py (the room pass and `check_features`' centroid reads only), their tests

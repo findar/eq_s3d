@@ -18,7 +18,8 @@ from tests.pbt_helpers import scaled
 from analyzer.traverse import AgentModel, build_walk_surface, check_outline
 from generators.geometry import _ensure_materials, build_mesh, room_doors
 from generators.outline import (COMPLEXES, EDGE_MAX, SHAPES, _blunt_spikes, _drop_final_fingers,
-                                _fans_sound, _in_fan, _shave_fingers, draw_outline)
+                                Outline, _fans_sound, _in_fan, _shave_fingers, contains_many,
+                                draw_outline)
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 AGENT = AgentModel()
@@ -421,3 +422,36 @@ def test_contains_is_each_cells_fan(complex, npts):
         want |= _in_fan(v[cell], pts)
     want[k] = False
     assert np.array_equal(o.contains(pts), want)
+
+
+def test_contains_many_is_each_outlines_contains():
+    """Step 215: ``contains_many`` over several Outlines of different corner counts (one
+    with no Cells, one with no points, NaN points, big and small point sets) answers each
+    as each of its Cells' own ``_in_fan`` does: a point is tested only against its own
+    Outline's Cells."""
+    rng = np.random.default_rng(215)
+    outs, pts = [], []
+    for i, (complex, npts) in enumerate([(c, n) for c in COMPLEXES for n in (0, 40, 2000)]):
+        x0 = (i % 3) * 60.0          # Boxes overlap, so a box pairs other Outlines' points
+        o = draw_outline((x0 - 80.0, -60.0, x0 + 80.0, 60.0), [("N", x0 - 9.0, x0 + 9.0)], [],
+                         complex=complex, cell_size=CELL[complex], fill=0.8, shape="blob",
+                         rng=random.Random(i), wobble=WOBBLE[complex])
+        v = np.asarray(o.verts)
+        p = rng.uniform((x0 - 84.0, -64.0), (x0 + 84.0, 64.0), (npts, 2))
+        k = npts // 4
+        p[:k] = v[rng.integers(0, len(v), k)] + rng.choice([0.0, 1e-7, -1e-7, 2e-6], (k, 2))
+        if npts:
+            p[k] = np.nan
+        outs.append(o)
+        pts.append(p)
+    outs.append(Outline(verts=[], cells=[], core=(0.0, 0.0, 0.0, 0.0)))
+    pts.append(rng.uniform(-10.0, 10.0, (5, 2)))
+    got = contains_many(outs, pts)
+    assert len(got) == len(outs)
+    for o, p, g in zip(outs, pts, got):
+        want = np.zeros(len(p), bool)
+        v = np.asarray(o.verts)
+        for cell in o.cells:
+            want |= _in_fan(v[cell], p)
+        want &= np.isfinite(p).all(axis=1)
+        assert g.dtype == bool and np.array_equal(g, want)
