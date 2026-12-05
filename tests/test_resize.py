@@ -483,16 +483,48 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
     assert all(rg in res.doc["regions"] for rg in others)
 
 
-def test_a_pool_that_no_longer_fits_refuses_the_resize():
-    # Lava forge seed 1: narrowed by 23%, room_4's pool has no place left that keeps the ways
-    # between its doors open, so the resize is refused and the zone is unchanged.
+#: Lava forge seed 1, room_4 narrowed 25%: past 8% its pool has no place left that keeps the
+#: ways between its doors open (step 255).
+POOL_CLAMP = "narrowed room_4 by 8% of the 25% asked, corr_8's door slid 2 u north along the "              "W wall; any more and room_4's lava pool would no longer fit"
+
+
+def test_a_pool_that_no_longer_fits_clamps_the_narrow():
+    # P-6-38: step 250 refused the narrow outright; it now goes as far as the pool allows, and
+    # the note names the pool as what stops it.
     doc = _region_doc("forge_s1")
     before = copy.deepcopy(doc)
     res = resize_room(doc, "room_4", "narrow_room", 0.25)
-    assert not res.applied and res.doc == before
-    assert res.notes == ["narrow_room: can't narrow room_4: room_4's lava pool would no longer fit"]
+    assert doc == before
+    assert res.applied and res.notes == [POOL_CLAMP]
+    old, new = _spec(doc), _spec(res.doc)
+    r0 = next(r for r in old.rooms if r.id == "room_4")
+    r1 = next(r for r in new.rooms if r.id == "room_4")
+    assert r1.width == pytest.approx(r0.width * 0.92) and r1.depth == pytest.approx(r0.depth * 0.92)
+    (x0, y0, _), (x1, y1, _) = r1.bounds
+    pools = _pools(new, "room_4")
+    assert [p.stem for p in pools] == [p.stem for p in _pools(old, "room_4")]
+    for p in pools:
+        assert all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in p.rim)
+        assert p.bed < p.surface < r1.floor_z
     edit = apply_edits(doc, [{"op": "narrow_room", "target": "room_4", "by": 0.25}], 7, 1)
-    assert [r["op"]["op"] for r in edit.rejected] == ["narrow_room"]
+    assert not edit.rejected and POOL_CLAMP in edit.notes
+
+
+@pytest.mark.slow
+def test_a_narrow_clamped_to_its_pool_passes_the_gate(tmp_path):
+    if eq_path_from_env() is None:
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    from generators.pipeline import generate_validated
+    doc = _region_doc("forge_s1")
+    res = resize_room(doc, "room_4", "narrow_room", 0.25)
+    assert res.applied, res.notes
+    text = json.dumps({k: v for k, v in res.doc.items() if k != "decor_layers"})
+    vb = generate_validated(lambda s: ZoneSpec.from_dict(json.loads(text)),
+                            zone_type=doc["zone_type"], zone_id="rg_pool_clamp", seed=doc["seed"],
+                            output_dir=tmp_path, write_glb=False, max_attempts=1,
+                            failure_log=None)
+    assert vb.attempts == 1
+    assert all(r.reachable for r in vb.report.rooms)
 
 
 @pytest.mark.slow
