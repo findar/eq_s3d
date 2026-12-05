@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Wandering edges
+- [x] 1. Wandering edges
   - Card: [cards/01-jitter.md](cards/01-jitter.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/biome.py (`ground_materials` only), the goldens it moves, its tests
