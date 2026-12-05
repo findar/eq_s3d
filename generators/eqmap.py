@@ -413,7 +413,7 @@ STAIR_LABEL_SIZE = 1          # smaller than Entrance / Boss
 #: How each stair shape (``builder.stair_shape``) reads in the client's map
 #: window: stock labels are capitalised words joined by ``_`` (``to_Icewell_Keep``).
 STAIR_TEXT = {"straight": "Stair", "switchback": "Switchback", "tower": "Stair_tower",
-              "spiral": "Spiral_stair", "water_column": "Water_column"}
+              "spiral": "Spiral_stair", "water_column": "Water_column", "pit": "Pit_ramp"}
 
 
 @dataclass(frozen=True)
