@@ -3078,7 +3078,9 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
     # (``_diagonal_necks``: step 221); every other corner stays False, which no label sees.
     xs, ys = _room_grid(room)
     cx, cy = xs[:-1] + CLEAR_CELL / 2, ys[:-1] + CLEAR_CELL / 2
-    room_cells = _in_room_grids(room, (xs, ys))[0]
+    # The grid's outline read by row spans (step 230): ``_in_room``'s answers.
+    room_cells = (room.outline.contains_grid(xs, ys) if room.outline is not None
+                  else np.ones((len(xs), len(ys)), bool))
     z_floor = room.bounds[0][2]
     faces = _room_mesh_faces(surf, room, boxes)
     tri = surf.verts[surf.faces[faces]]
