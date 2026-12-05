@@ -1967,6 +1967,29 @@ class BridgeLayout:
     ends: Tuple[str, str]
     rail: float
     top: float
+    #: The leg's floor (step 260): ``(pa, za, pb, zb)``, ``za`` up to ``pa`` along the leg's
+    #: axis, ``zb`` from ``pb`` on, linear between. A door end's ``p`` is its room's wall
+    #: plane, so the leg is flat from the door point to the plane, as a ramp's
+    #: (``_add_straight_leg``, step 256); any other end's is the leg's end.
+    slope: Tuple[float, float, float, float] = (0.0, 0.0, 1.0, 0.0)
+
+    def leg_z(self, u: float) -> float:
+        """The leg's floor height at ``u`` along its axis (``slope``)."""
+        pa, za, pb, zb = self.slope
+        if abs(pb - pa) <= 1e-9:
+            return za
+        return za + (zb - za) * min(max((u - pa) / (pb - pa), 0.0), 1.0)
+
+    def share(self, ends) -> Tuple[float, float]:
+        """``slope`` as shares of the leg from ``ends[0]`` to ``ends[1]`` (as
+        ``slope_share``)."""
+        (x0, y0), (x1, y1) = ends
+        u0, u1 = (x0, x1) if self.along_x else (y0, y1)
+        pa, _za, pb, _zb = self.slope
+        if abs(u1 - u0) < 1e-9:
+            return 0.0, 1.0
+        fa, fb = sorted(((pa - u0) / (u1 - u0), (pb - u0) / (u1 - u0)))
+        return (fa, fb) if fb - fa > 1e-6 else (0.0, 1.0)
 
     @property
     def slot(self) -> Tuple[float, float, float, float]:
@@ -2031,10 +2054,32 @@ def bridge_layout(cor: CorridorSpec, rooms) -> Optional[BridgeLayout]:
     lo, hi = min(ua, ub), max(ua, ub)
     s0, s1 = max(lo, h_lo), min(hi, h_hi)
 
+    # The leg's slope (step 260): from a door end's wall plane, not its door point
+    # (``_wall_point``'s inset inside the room), as a ramp's (step 256), so the deck meets
+    # the room's floor at a doorway; the grade caps (``layout.slope_run``) measure that run.
+    pa, pb = ua, ub
+    for wp, u, other in ((k, ua, ub), (k + 1, ub, ua)):
+        if wp not in (0, len(wps) - 1):
+            continue
+        end = rooms.get(cor.from_room if wp == 0 else cor.to_room)
+        if end is None:
+            continue
+        (ex0, ey0, _), (ex1, ey1, _) = end.bounds
+        e_lo, e_hi = (ex0, ex1) if along_x else (ey0, ey1)
+        plane = e_hi if other > u else e_lo
+        if 0.0 < (plane - u) * (1.0 if other > u else -1.0) <= DOOR_TRIM_REACH:
+            if wp == k:
+                pa = plane
+            else:
+                pb = plane
+    if (pb - pa) * (ub - ua) <= 1e-9:
+        pa, pb = ua, ub
+    slope = (pa, zs[k], pb, zs[k + 1])
+
     def z_leg(u):
-        if abs(ub - ua) <= 1e-9:
+        if abs(pb - pa) <= 1e-9:
             return zs[k]
-        return zs[k] + (zs[k + 1] - zs[k]) * (u - ua) / (ub - ua)
+        return zs[k] + (zs[k + 1] - zs[k]) * min(max((u - pa) / (pb - pa), 0.0), 1.0)
 
     margin = min(hw, (c - hw) - (c_lo + LEDGE * hw), (c_hi - LEDGE * hw) - (c + hw))
     end_kind = []
@@ -2070,7 +2115,7 @@ def bridge_layout(cor: CorridorSpec, rooms) -> Optional[BridgeLayout]:
     return BridgeLayout(room=room.id, leg=k, along_x=along_x, cross=c, s0=s0, s1=s1,
                         z0=z0, z1=z1, hw=hw, margin=margin, ceiling=ceiling,
                         ends=(end_kind[0], end_kind[1]), rail=rail,
-                        top=max(z0, z1) + cor.height)
+                        top=max(z0, z1) + cor.height, slope=slope)
 
 
 def _bridge_slots(room: RoomSpec, spec: ZoneSpec):
@@ -3650,12 +3695,10 @@ class MeshBuilder:
                         floor_mat, wall_mat, ceiling_mat) -> None:
         """Leg ``bl.leg`` of a Bridge: the plain corridor up to the slot, the
         deck and its shaft over it (``_add_bridge_span``), the plain corridor
-        after it. The ramp's slope runs straight through all three."""
+        after it. The leg's slope (``bl.slope``: flat from a door point to its wall plane,
+        step 260) runs straight through all three."""
         (x0, y0), (x1, y1) = ends
         ua, ub = (x0, x1) if bl.along_x else (y0, y1)
-
-        def z(u):
-            return fz if abs(ub - ua) <= 1e-9 else fz + (tz - fz) * (u - ua) / (ub - ua)
 
         def xy(u):
             return _uv_to_xy(bl.along_x, u, bl.cross)
@@ -3663,11 +3706,13 @@ class MeshBuilder:
         lo, hi = min(ua, ub), max(ua, ub)
         for p, q in ((lo, bl.s0), (bl.s1, hi)):
             if q - p > 1e-6:
-                (px, py), (qx, qy) = xy(p), xy(q)
-                # The ramp runs on through the deck: its slope stays the leg's own.
-                self._add_straight_leg(px, py, z(p), qx, qy, z(q), bl.along_x,
-                                       bl.hw, height, 0, floor_mat, wall_mat,
-                                       ceiling_mat, runout=False)
+                # Each piece linear: cut where the slope starts or ends inside it.
+                cuts = sorted({p, q, *(c for c in (bl.slope[0], bl.slope[2]) if p + 1e-6 < c < q - 1e-6)})
+                for a, b in zip(cuts, cuts[1:]):
+                    (ax, ay), (bx, by) = xy(a), xy(b)
+                    self._add_straight_leg(ax, ay, bl.leg_z(a), bx, by, bl.leg_z(b), bl.along_x,
+                                           bl.hw, height, 0, floor_mat, wall_mat,
+                                           ceiling_mat, runout=False)
         self._add_bridge_span(bl, height, floor_mat, wall_mat, ceiling_mat)
 
     def _add_bridge_span(self, bl: "BridgeLayout", height, floor_mat, wall_mat,
@@ -5076,12 +5121,6 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
     rooms = {r.id: r for r in spec.rooms}
     (x0, y0, _), (x1, y1, _) = room.bounds
     out = []
-
-    def bridge_k(cor):
-        """The leg a Bridge's deck is built on (its own slope, ``_add_bridge_leg``), or -1."""
-        bl = bridge_layout(cor, rooms)
-        return -1 if bl is None else bl.leg
-
     for cor in (spec.corridors if corridors is None else corridors):
         ends = []
         if cor.from_room == room.id:
@@ -5127,9 +5166,10 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
             else:
                 t = 0.0
             floor = za + (zb - za) * t
-            if cor.steps >= 0 and not (cor.bridge and bridge_k(cor) == k):
-                # A ramp, rough or winding leg is flat from its door point to the wall plane
-                # and starts its slope there (step 256): the door's floor is the end's.
+            if cor.steps >= 0:
+                # A ramp, rough or winding leg, or a Bridge's (step 260), is flat from its door
+                # point to the wall plane and starts its slope there (step 256): the door's
+                # floor is the end's.
                 floor = cor.from_z if end == "from" else cor.to_z
             top = floor + cor.height
             half = hw

@@ -939,6 +939,25 @@ def trim_topology(topology: str, n: int, edges: List[Tuple[int, int]], target: i
 # Layout generator
 # ---------------------------------------------------------------------------
 
+def slope_run(route, width: float) -> float:
+    """The run a corridor's rise slopes over as ``geometry.MeshBuilder._emit_route`` builds it,
+    the one measure the layout's, an edit's and a resize's grade caps take (step 260,
+    S-260-Req-1). A Z or U route carries its rise on its middle leg, less the flat bend square
+    at each end (half a ``width`` each). Every other route carries it on its longest leg
+    (``_waypoint_zs``), whose end in a door stays flat from the door point to the room's wall
+    plane (``routing.DOOR_INSET``, step 256) and whose end at a bend stops at the bend square:
+    a straight route slopes between its two rooms' wall planes."""
+    from .routing import DOOR_INSET
+    wps, axes = route.waypoints, route.axes
+    legs = [abs(wps[k + 1][0] - wps[k][0]) if axes[k] else abs(wps[k + 1][1] - wps[k][1])
+            for k in range(len(wps) - 1)]
+    if route.kind in ("z", "u"):
+        return max(0.0, legs[1] - width)
+    if len(legs) == 1:
+        return max(0.0, legs[0] - 2 * DOOR_INSET)
+    return max(0.0, max(legs) - DOOR_INSET - width / 2)
+
+
 #: :meth:`LayoutGenerator._room_gap` by its two rooms' races (S-172): the gap
 #: is fixed by the races alone (``semantics.corridor_size``).
 _GAP_BY_RACES: Dict[Tuple[str, str], float] = {}
@@ -5319,18 +5338,17 @@ class LayoutGenerator:
     def _elevation_run(self, a: RoomSpec, b: RoomSpec) -> float:
         """
         The run length the elevation cap is measured against: the length of
-        floor that actually slopes. A Z-corridor's middle leg carries the rise,
-        but its two ends lie inside the flat bend squares (a corridor width
-        each), so only the stretch between them ramps; a straight corridor
-        ramps along its single leg. A jog shorter than a corridor width has no
-        ramp at all and its two rooms sit level.
+        floor that actually slopes (``slope_run``). A Z-corridor's middle leg
+        carries the rise, but its two ends lie inside the flat bend squares, so
+        only the stretch between them ramps; a straight corridor ramps between
+        its rooms' wall planes (step 260). A jog shorter than a corridor width
+        has no ramp at all and its two rooms sit level.
         """
-        legs = self._route_legs(a, b)
-        if len(legs) >= 3:
-            if not self.corridor_clearance:
-                return legs[1]   # heightfield zones: the earlier whole-jog cap
-            return max(0.0, legs[1] - self._cw(a, b))
-        return legs[0]
+        if not self.corridor_clearance:
+            # Heightfield zones: the earlier whole-leg caps.
+            legs = self._route_legs(a, b)
+            return legs[1] if len(legs) >= 3 else legs[0]
+        return slope_run(self._flat_route(a, b, self._cw(a, b) / 2), self._cw(a, b))
 
     def _build_corridors(self, spec: ZoneSpec, rooms: List[RoomSpec],
                          edges: List[Tuple[int, int]]) -> None:
@@ -6297,6 +6315,12 @@ class LayoutGenerator:
             if abs(cor.from_x - c) < 1e-6 and abs(cor.to_x - c) < 1e-6:
                 return None
             new = dataclasses.replace(cor, from_x=c, to_x=c, bridge=hall.id)
+        # The rise was capped on the route the corridor had (step 260: warren graph dramatic
+        # 20, seed 8, corr_19 straightened off a U-route, 11.6 u over a 19 u run): the straight
+        # one must carry it too.
+        if abs(new.to_z - new.from_z) > slope_run(corridor_route(new, {r.id: r for r in rooms}),
+                                                  new.width) * self.max_grade + 1e-6:
+            return None
         shape = self._make_shape(rooms, i, j, new)
         if shape.blocked is not None:
             return None

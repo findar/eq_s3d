@@ -481,3 +481,31 @@ def test_a_spring_layouts_slot_keeps_off_a_door_too():
             continue
         assert not LayoutGenerator._slot_meets_door(bl.slot, rooms[cor.bridge], spec.corridors,
                                                     spec.corridors.index(cor)), (cor.id, cor.bridge)
+
+
+#: Plans of the sweep above whose Bridges end at a doorway (step 260): seeds 1-10.
+DECK_SEEDS = [(v, n, s) for v, n in (("moderate", 12), ("dramatic", 16)) for s in range(1, 11)]
+
+
+@pytest.mark.parametrize("v, n, seed", DECK_SEEDS, ids=[f"{v}-{n}-{s}" for v, n, s in DECK_SEEDS])
+def test_a_deck_meets_its_rooms_floor_at_the_wall_plane(v, n, seed):
+    """Step 260 (S-260-Req-1): a Bridge's leg is flat from its door point to the room's wall
+    plane and slopes between the planes, as a ramp's (step 256), so at a doorway the deck
+    stands on the room's floor (it stood up to 1 u off: warren graph dramatic 20, seed 8,
+    corr_19); and the slope's grade is at most ``max_grade`` (that corridor, straightened off
+    its U-route onto a 19 u run for an 11.6 u rise, isn't made a Bridge now)."""
+    spec = plan_to_spec(_plan(n, v), seed=seed)
+    rooms = {r.id: r for r in spec.rooms}
+    for cor in spec.corridors:
+        bl = bridge_layout(cor, rooms) if cor.bridge else None
+        if bl is None:
+            continue
+        pa, za, pb, zb = bl.slope
+        assert abs(zb - za) <= 0.5 * abs(pb - pa) + 1e-6, (cor.id, za, zb, pa, pb)
+        for s, kind in zip((bl.s0, bl.s1), bl.ends):
+            if kind != "door":
+                continue
+            room = next(r for r in (rooms[cor.from_room], rooms[cor.to_room])
+                        if any(abs(w - s) < 1e-6 for w in ((r.bounds[0][0], r.bounds[1][0]) if bl.along_x
+                                                         else (r.bounds[0][1], r.bounds[1][1]))))
+            assert bl.z_at(s) == pytest.approx(room.floor_z, abs=0.05), (cor.id, room.id)

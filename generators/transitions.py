@@ -182,6 +182,8 @@ def _legs(cor: CorridorSpec, rooms):
         flight = cor.steps != 0 and k == carry
         plain = cor.steps >= 0 and (bridge is None or k != bridge.leg)
         share = slope_share(doors, axes[k], ends) if plain and abs(zs[k + 1] - zs[k]) > 0.01 else (0.0, 1.0)
+        if bridge is not None and k == bridge.leg:
+            share = bridge.share(ends)          # the deck's leg, flat to its door planes (step 260)
         out.append((ends, zs[k], zs[k + 1], axes[k], not flight and (bridge is None or k != bridge.leg), share))
     return out
 

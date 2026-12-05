@@ -109,8 +109,10 @@ def test_no_plan_stands_past_the_bar():
     Tunnel, cliff opening or Mouth, ran past the bar (396 u at best), and step 101 refused
     it: another room, nearer the way in than its entrance room, held the layout back from
     the flank. Step 107 lays it out again moved across the approach, the other way, before
-    refusing it: a cliff opening within the bar (363 u)."""
-    for seed, rooms, race, kind in ((3, 30, "dragon", od.KIND_MOUTH),
+    refusing it: a cliff opening within the bar (363 u). Step 260 (ramps capped on their run
+    between the wall planes) moved dragon 30 seed 3's floors: its plan's cliff opening now
+    runs 152 u, within the bar (380 u), and stands."""
+    for seed, rooms, race, kind in ((3, 30, "dragon", od.KIND_CLIFF),
                                     (21, 5, "giant", od.KIND_CLIFF)):
         spec = od.outdoor_dungeon_spec("odbar", seed, room_count=rooms, dungeon_race=race)
         world = od.area_world(spec)

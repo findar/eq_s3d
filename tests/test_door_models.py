@@ -47,7 +47,7 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # with geometry.py, transitions.py and sqlexport.py as before step 256 the build is the old hash.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "28351fbc1ae761ea7ba5aed2f4f23851326a061a89932cb3cf4ae984841c8c7f")
+         "f483bb59a1e36cc460fe60905a57231ada3ff11649b0f45f3c8c6d158e9efb53")
 
 
 def _gated_spec(name="door"):

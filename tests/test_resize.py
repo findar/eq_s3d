@@ -134,9 +134,10 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
     res = apply_edits(doc, [{"op": "widen_room", "target": "room_4", "by": 0.25}], 7, 1)
     assert doc == before
     assert res.how == FULL and not res.rejected
-    # S-124 (stacked floors fold off their Level band's edge): 9% (grade 0.71) before.
-    assert res.notes == ["widened room_4 by 18% of the 25% asked; "
-                         "any more and corr_13's ramp would be too steep (grade 0.60)"]
+    # S-124 (stacked floors fold off their Level band's edge): 9% (grade 0.71) before. S-260: 18%
+    # (grade 0.60) before; a straight ramp's run is measured between the wall planes now.
+    assert res.notes == ["widened room_4 by 9% of the 25% asked; "
+                         "any more and corr_13's ramp would be too steep (grade 0.77)"]
     assert res.changed == ["width", "depth"]
     room = next(r for r in res.doc["rooms"] if r["id"] == "room_4")
     old = next(r for r in doc["rooms"] if r["id"] == "room_4")
@@ -365,7 +366,7 @@ def test_a_resize_nothing_fits_is_rejected():
     assert doc == before
     assert [r["op"]["op"] for r in res.rejected] == ["widen_room"]
     assert res.notes[0] == ("widen_room: can't widen room_1 at all (25% asked): "
-                            "corr_3's ramp would be too steep (grade 0.82)")  # 0.80 before task 11
+                            "corr_3's ramp would be too steep (grade 0.95)")  # 0.80 before task 11, 0.82 before S-260
     assert res.changed == ["decor"]                 # the rest still apply
     alone = resize_room(doc, "room_1", "widen_room", 0.25)
     assert not alone.applied and alone.doc == before and alone.affected == {"rooms": [],
