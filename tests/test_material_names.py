@@ -57,8 +57,9 @@ GOLDEN = {
     "dungeon_kobold_tomb_lava": "53bf6d9180b9c824404b67e7",
     "dungeon_plain": "1b51d9699253d99741071ddf",
     "dungeon_temple_no_race": "b178545971105235f9890435",
-    # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u
-    "wilderness": "e20e4665f30e082156e09f49",
+    # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
+    # S-248 task 1: ground lines jittered (polygon material ids alone)
+    "wilderness": "5ebc9692fd36016ec5f8531f",
 }
 
 

@@ -49,6 +49,8 @@ def _spec_hash(spec) -> str:
 # Every room-graph .eqg (and outdoor_dungeon, here and in WITH_INSTALL) recaptured by S-241 task 1
 # (room surfaces drawn from the texture library by default): the room .dds entries alone; every
 # TER, ZON and model identical, the Zone_Specs unchanged.
+# The wilderness and outdoor_dungeon .eqg (here and in WITH_INSTALL) recaptured by S-248 task 1
+# (ground lines jittered): the TER's polygon material ids alone; every other entry identical.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -90,7 +92,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "6311b3b68cb28c4f10a044d9fa6d2122c289661a1375919e67e8bdd19a3988eb"),
+        "3328fb01598326e135a74a752ba7cf94c452e96e4f14a3ffbed7f02104479e1d"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -117,7 +119,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "ae4ec4d6e991cf2c70b87e70611f8e5af32c3bb0a50de52857b290b9284b3dfc"),
+        "69338d84970dbb407c24da1f16512ef26b5ce943db11bbd3492f8826a134221a"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -133,7 +135,7 @@ _GOLDENS = {
 # S-241 task 1, as the no-install entries above (the room .dds entries alone).
 WITH_INSTALL = {
     "temple_locks": "f2e09354b3c44ff37ab19d1fba85ee48a22f58cda49486ff27149f79f48b4495",
-    "outdoor_dungeon": "7405a619cf6f723e2744651ac3806ff4337732b809fe870f95366894a600220f",
+    "outdoor_dungeon": "a951ae15b26058e997ef6e01142507e4d569603326b7be8a55f6ad2c2d1d506f",
 }
 
 
