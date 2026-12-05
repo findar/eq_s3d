@@ -1,0 +1,168 @@
+"""Lava pools sunk below the floor (step 246, S-246-Req-1..3).
+
+A lava room's lava is a pool or channel sunk under its floor: the ``lava`` regions fill
+the pit from its bed to the lava's surface, under the floor and inside the pool's rim; the
+floor over the pit is cut away (no floor under a region); the lava sheet is passable, so
+the walk gate never counts it as floor; and the room still passes the gate round it.
+"""
+from __future__ import annotations
+
+import random
+
+import numpy as np
+import pytest
+
+from ai.schema import ZonePlan
+from ai.expand import plan_to_spec
+from analyzer.traverse import _on_rims
+from core.ter import FLAG_PASSABLE
+from generators.geometry import _clip, _plan_area, _tri_less_rim, build_mesh
+from generators.pipeline import GenerationFailed, generate_validated
+from generators.semantics import LAVA_MATERIAL, _hull, lava_pools, lava_stem
+
+#: The seeds of the card's sweep (S-246 task 2): every one seats its forge rooms' pools.
+SEEDS = list(range(1, 21))
+
+
+def _plan() -> ZonePlan:
+    return ZonePlan(name="lava", zone_type="dungeon", dungeon_theme="lava_forge",
+                    room_count=10, layout="graph").validate()
+
+
+def _area(tri) -> float:
+    (ax, ay, *_), (bx, by, *_), (cx, cy, *_) = tri
+    return ((bx - ax) * (cy - ay) - (by - ay) * (cx - ax)) / 2
+
+
+def _inside(rim, x, y, tol=1e-6) -> bool:
+    n = len(rim)
+    return all((rim[(i + 1) % n][0] - rim[i][0]) * (y - rim[i][1])
+               - (rim[(i + 1) % n][1] - rim[i][1]) * (x - rim[i][0]) > tol for i in range(n))
+
+
+#: The floor triangle that once fell back to the half-plane cut and left a seam (seed 6).
+RIM = [(64.84, -21.711), (76.764, -21.711), (77.009, -19.245), (77.009, -16.779),
+       (75.152, -14.313), (66.006, -14.313), (64.889, -16.779), (64.84, -19.245)]
+TRI = [(63.393, -21.451, 0.572), (71.78, -19.845, 0.382), (68.798, -11.375, 0.978)]
+
+
+def _tris() -> list:
+    rng = random.Random(246)
+    out = [TRI]
+    while len(out) < 200:
+        tri = [(rng.uniform(55, 85), rng.uniform(-30, -5), rng.uniform(0, 1)) for _ in range(3)]
+        if _area(tri) < 0:
+            tri = [tri[0], tri[2], tri[1]]
+        if _area(tri) > 1.0:
+            out.append(tri)
+    return out
+
+
+@pytest.mark.parametrize("k", range(200))
+def test_a_floor_triangle_less_the_rim_keeps_the_rest_of_its_area(k):
+    """``_tri_less_rim`` leaves the triangle's area less what the rim covers, every piece
+    outside the rim and wound up, and its corners on the triangle's edges are its own
+    corners or where the rim crosses them (a neighbour meets it corner to corner)."""
+    tri = _tris()[k]
+    pieces = _tri_less_rim(tri, RIM)
+    inner = list(tri)
+    for i in range(len(RIM)):
+        if len(inner) >= 3:
+            inner = _clip(inner, RIM[i], RIM[(i + 1) % len(RIM)], True)
+    want = _area(tri) - (_plan_area(inner) if len(inner) >= 3 else 0.0)
+    assert sum(_area(p) for p in pieces) == pytest.approx(want, abs=1e-6)
+    for p in pieces:
+        assert _area(p) > 0
+        cx, cy = sum(q[0] for q in p) / 3, sum(q[1] for q in p) / 3
+        assert not _inside(RIM, cx, cy, tol=1e-6)
+    if k == 0:
+        corners = {(round(q[0], 3), round(q[1], 3)) for p in pieces for q in p}
+        assert (64.84, -21.174) in corners and not any(abs(x - 64.802) < 1e-3 for x, _y in corners)
+
+
+def test_the_gate_holds_edges_on_and_inside_a_rim():
+    """``_on_rims``: a point on the rim or inside it is the pit's; one outside isn't."""
+    pts = np.array([[64.84, -20.0], [70.0, -18.0], [60.0, -18.0], [70.0, -10.0]])
+    assert _on_rims(pts, [RIM], 0.05).tolist() == [True, True, False, False]
+
+
+@pytest.fixture(scope="module")
+def specs():
+    return {s: plan_to_spec(_plan(), seed=s) for s in SEEDS}
+
+
+@pytest.mark.slow
+def test_every_forge_room_gets_a_sunk_pool(specs):
+    """Over the sweep's seeds every forge room seats a pool (no ``lava_no_room`` note),
+    each region inside its pool's rim, from its bed to its surface, under the floor."""
+    for seed, spec in specs.items():
+        notes = [n for n in (spec.layout or {}).get("notes", []) if n.startswith("lava_no_room")]
+        assert not notes, (seed, notes)
+        pools = lava_pools(spec)
+        forge = {r.id for r in spec.rooms if r.semantic_type == "forge"}
+        assert forge and {p.room for p in pools} == forge, (seed, forge)
+        assert LAVA_MATERIAL in spec.materials
+        rooms = {r.id: r for r in spec.rooms}
+        for p in pools:
+            floor = rooms[p.room].floor_z
+            assert p.bed < p.surface < floor - 1.0, (seed, p.stem)
+            assert _hull(p.rim) == list(p.rim)
+            for rg in spec.regions:
+                if rg.kind != "lava" or not (rg.id == p.stem or rg.id.startswith(p.stem + "_")):
+                    continue
+                assert rg.center_z + rg.extent_z == pytest.approx(p.surface)
+                assert rg.center_z - rg.extent_z == pytest.approx(p.bed)
+                for sx in (-1, 1):
+                    for sy in (-1, 1):
+                        x, y = rg.center_x + sx * rg.extent_x, rg.center_y + sy * rg.extent_y
+                        assert _inside(p.rim, x, y, tol=-1e-3), (seed, rg.id, x, y)
+
+
+@pytest.mark.slow
+def test_no_floor_under_a_lava_region_and_the_lava_is_passable(specs):
+    """The mesh over each region is the pit's: no standable solid face from its bed up to
+    its room's floor, and the lava sheet at its surface is passable ``liquid_lava``."""
+    for seed in (1, 6, 11):
+        spec = specs[seed]
+        mb = build_mesh(spec)
+        V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
+        F = np.array([(p.v1, p.v2, p.v3) for p in mb.polygons])
+        flags = np.array([p.flags for p in mb.polygons])
+        mats = np.array([p.material for p in mb.polygons])
+        T = V[F]
+        n = np.cross(T[:, 1] - T[:, 0], T[:, 2] - T[:, 0])
+        up = n[:, 2] / np.maximum(np.linalg.norm(n, axis=1), 1e-12)
+        c = T.mean(axis=1)
+        lava = next(i for i, m in enumerate(mb.materials) if m.name == LAVA_MATERIAL)
+        host = {p.stem: next(r for r in spec.rooms if r.id == p.room) for p in lava_pools(spec)}
+        for rg in (r for r in spec.regions if r.kind == "lava"):
+            top = host[lava_stem(rg.id)].floor_z + 0.5
+            over = ((np.abs(c[:, 0] - rg.center_x) < rg.extent_x)
+                    & (np.abs(c[:, 1] - rg.center_y) < rg.extent_y))
+            bottom = rg.center_z - rg.extent_z
+            floor = over & (up > 0.7) & (c[:, 2] > bottom + 0.1) & (c[:, 2] < top) & ((flags & FLAG_PASSABLE) == 0)
+            assert not floor.any(), (seed, rg.id, c[floor][:3])
+            # The lava sheet lies over the region's middle, at its top, passable.
+            level = np.abs(T[:, :, 2] - (rg.center_z + rg.extent_z)).max(axis=1) < 1e-3
+            hits = [f for f in np.flatnonzero(level & (mats == lava))
+                    if _inside([tuple(q[:2]) for q in T[f]], rg.center_x, rg.center_y, tol=-1e-6)]
+            assert hits, (seed, rg.id)
+            assert all(flags[f] & FLAG_PASSABLE for f in hits)
+
+
+@pytest.mark.gate
+@pytest.mark.slow
+@pytest.mark.parametrize("seed", SEEDS)
+def test_lava_forges_pass_the_gate_first_try(tmp_path, seed):
+    """S-246 task 2's sweep: a lava forge on each seed passes the gate on its first build,
+    its pools seated, the walk round them whole."""
+    plan = _plan()
+    try:
+        vb = generate_validated(lambda s: plan_to_spec(plan, seed=s), zone_type="dungeon",
+                                zone_id=f"lava_{seed}", seed=seed, output_dir=tmp_path,
+                                write_glb=False, max_attempts=1, failure_log=None)
+    except GenerationFailed as e:
+        pytest.fail(f"seed {seed}: {str(e)[:300]}")
+    assert lava_pools(vb.spec), seed
+    assert all(r.reachable for r in vb.report.rooms), seed
+    assert all(o.ok for o in vb.report.outlines), [(o.room_id, o.reason) for o in vb.report.outlines if not o.ok]

@@ -575,22 +575,26 @@ def _set_topology(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random
 
 def _in_room(region: Mapping[str, Any], room: Mapping[str, Any]) -> bool:
     """Whether ``region``'s centre is inside ``room``'s box: its footprint, and from just under
-    its floor (a flood's foot) to its ceiling, so a room stacked over another keeps its own."""
-    from generators.semantics import FLOOD_FOOT
+    its floor (a flood's foot; a lava pool's pit, step 246) to its ceiling, so a room stacked
+    over another keeps its own."""
+    from generators.semantics import FLOOD_FOOT, LAVA_DEEPEST
     cx, cy, cz = (float(region.get(k) or 0.0) for k in ("center_x", "center_y", "center_z"))
     floor = float(room.get("floor_z") or 0.0)
     half_w, half_d = float(room.get("width") or 0.0) / 2.0, float(room.get("depth") or 0.0) / 2.0
+    foot = LAVA_DEEPEST if region.get("kind") == "lava" else FLOOD_FOOT
     return (abs(cx - float(room.get("center_x") or 0.0)) <= half_w
             and abs(cy - float(room.get("center_y") or 0.0)) <= half_d
-            and floor - FLOOD_FOOT <= cz <= floor + float(room.get("height") or 0.0))
+            and floor - foot <= cz <= floor + float(room.get("height") or 0.0))
 
 
 def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """A region of ``kind`` in the room, as the semantic pass puts one (``semantics
     ._add_room_region``): water floods the whole room to its race's water line and gets the
-    water surface (a new material and mesh, so a full build); lava and ice are a pool volume in
-    the room's middle (the ZON's regions alone). A room that has one of that kind is refused."""
-    from generators.semantics import FLOOD_MATERIAL, _add_room_region
+    water surface (a new material and mesh, so a full build); lava is a pool sunk in the floor
+    (step 246: its pit and material too, so a full build; refused where none fits); ice is a
+    pool volume in the room's middle (the ZON's regions alone). A room that has one of that
+    kind is refused."""
+    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL, _add_room_region
     room = _room(doc, op["target"])
     kind = op["kind"]
     regions = [dict(x) for x in doc.get("regions") or ()]
@@ -602,21 +606,25 @@ def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) 
     while f"{kind}_{idx}" in taken:
         idx += 1
     had = set(spec.materials)
-    _add_room_region(spec, next(r for r in spec.rooms if r.id == room["id"]), kind, idx)
-    doc["regions"] = regions + [asdict(spec.regions[-1])]
+    n = len(spec.regions)
+    if not _add_room_region(spec, next(r for r in spec.rooms if r.id == room["id"]), kind, idx):
+        raise _Rejected(f"add_region: {room['id']} has no room for a {kind} pool")
+    doc["regions"] = regions + [asdict(r) for r in spec.regions[n:]]
     changed = ["regions"]
-    if FLOOD_MATERIAL not in had and FLOOD_MATERIAL in spec.materials:
-        doc["materials"] = {**(doc.get("materials") or {}),
-                            FLOOD_MATERIAL: asdict(spec.materials[FLOOD_MATERIAL])}
-        changed.append("materials")
+    for mat in (FLOOD_MATERIAL, LAVA_MATERIAL):
+        if mat not in had and mat in spec.materials:
+            doc["materials"] = {**(doc.get("materials") or {}), mat: asdict(spec.materials[mat])}
+            if "materials" not in changed:
+                changed.append("materials")
     return _Done(changed, f"{room['id']} now has {kind}", rooms=[room["id"]],
-                 how=FULL if kind == "water" else PARTIAL)
+                 how=FULL if kind in ("water", "lava") else PARTIAL)
 
 
 def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
-    """The regions in the room (of ``kind`` when named) taken out. Water's surface goes with
-    its region (a full build); the water material goes when no water is left to use it."""
-    from generators.semantics import FLOOD_MATERIAL
+    """The regions in the room (of ``kind`` when named) taken out. Water's surface and a lava
+    pool's pit go with their regions (a full build); the water or lava material goes when none
+    is left to use it."""
+    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL
     room = _room(doc, op["target"])
     kind = op.get("kind")
     regions = [dict(x) for x in doc.get("regions") or ()]
@@ -626,14 +634,19 @@ def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Rando
     ids = {id(x) for x in gone}
     doc["regions"] = [x for x in regions if id(x) not in ids]
     changed = ["regions"]
-    water = any(x.get("kind") == "water" for x in gone)
-    if (water and FLOOD_MATERIAL in (doc.get("materials") or {})
-            and not any(x.get("kind") == "water" for x in doc["regions"])):
-        doc["materials"] = {k: v for k, v in doc["materials"].items() if k != FLOOD_MATERIAL}
-        changed.append("materials")
+    full = False
+    for liquid, mat in (("water", FLOOD_MATERIAL), ("lava", LAVA_MATERIAL)):
+        if not any(x.get("kind") == liquid for x in gone):
+            continue
+        full = True
+        if (mat in (doc.get("materials") or {})
+                and not any(x.get("kind") == liquid for x in doc["regions"])):
+            doc["materials"] = {k: v for k, v in doc["materials"].items() if k != mat}
+            if "materials" not in changed:
+                changed.append("materials")
     kinds = sorted({str(x.get("kind")) for x in gone})
     return _Done(changed, f"took the {' and '.join(kinds)} out of {room['id']}", rooms=[room["id"]],
-                 how=FULL if water else PARTIAL)
+                 how=FULL if full else PARTIAL)
 
 
 # ---------------------------------------------------------------------------

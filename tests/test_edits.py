@@ -139,7 +139,7 @@ def test_regenerate_is_full_with_a_new_seed_and_skips_the_rest(docs):
 
 @pytest.mark.parametrize("label", ["graph", "city"])
 def test_region_ops_change_only_the_regions(docs, label):
-    from generators.semantics import FLOOD_MATERIAL
+    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL
     doc = docs[label]
     before = copy.deepcopy(doc)
     room = _not_entrance(doc)
@@ -148,7 +148,9 @@ def test_region_ops_change_only_the_regions(docs, label):
     assert _diff(doc, wet.doc) == {"regions", "materials"} and wet.affected_rooms == [room]
     assert set(wet.doc["materials"]) - set(doc["materials"]) == {FLOOD_MATERIAL}
     hot = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "lava"}], 7, 1)
-    assert hot.how == PARTIAL and _diff(doc, hot.doc) == {"regions"}, hot.notes
+    # Lava is a pool sunk in the floor (step 246): its pit and material, so a full build.
+    assert hot.how == FULL and _diff(doc, hot.doc) == {"regions", "materials"}, hot.notes
+    assert set(hot.doc["materials"]) - set(doc["materials"]) == {LAVA_MATERIAL}
     # Taking the water out again gives the spec back; a second one is refused.
     dry = apply_edits(wet.doc, [{"op": "remove_region", "target": room},
                                 {"op": "remove_region", "target": room}], 7, 2)

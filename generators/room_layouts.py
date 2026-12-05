@@ -745,7 +745,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
     stream, so this moves nothing about the layout, and ``none`` adds nothing at all.
     ``layout.rooms`` records what each room took and what it dropped."""
     from .geometry import _bridge_slots, room_doors
-    from .semantics import body_height, room_race
+    from .semantics import body_height, lava_slots, room_race
 
     layouts = load_layouts()
     records = spec.layout["rooms"]
@@ -760,7 +760,9 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         rng = random.Random(f"{seed}:{room.id}:features")
         height = body_height(room_race(spec, room))     # its District's race, else the zone's
         doors = room_doors(room, spec, (extra_doors or {}).get(room.id))
-        placed = place(room, doors, _bridge_slots(room, spec), _scaled(asks, density, record.get("scales")), height, form, rng)
+        # A lava pool's box is taken like a Bridge slot: nothing stands in the lava (step 246).
+        slots = _bridge_slots(room, spec) + lava_slots(room, spec)
+        placed = place(room, doors, slots, _scaled(asks, density, record.get("scales")), height, form, rng)
         room.features, room.pois = placed.features, placed.pois
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
@@ -770,7 +772,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
             want.append("treasure")
         # A fresh grid only for a room that still wants a POI (the climax, the deepest dead
         # end): building one per room cost seconds on a giant zone (step 35 task 14).
-        grid = RoomGrid(room, doors, _bridge_slots(room, spec), height) if want else None
+        grid = RoomGrid(room, doors, slots, height) if want else None
         for purpose in want:
             poi = _floor_poi(grid, purpose, room.features)
             if poi is not None:
