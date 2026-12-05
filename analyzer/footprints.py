@@ -77,9 +77,11 @@ see the section at the end of this module.
 
 from __future__ import annotations
 
+import hashlib
 import math
 import threading
 import weakref
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
@@ -961,6 +963,13 @@ def _band_points(tris: np.ndarray, low: float, high: float) -> np.ndarray:
     return poly[ok1 & ok2][..., :2].reshape(-1, 2)
 
 
+#: :func:`measure_opening`'s answers by the model's content and the measure's
+#: arguments (step 235), most recently used last; at most :data:`_OPENINGS_MAX` kept.
+_OPENINGS: "OrderedDict[tuple, Opening]" = OrderedDict()
+_OPENINGS_MAX = 512
+_OPENINGS_LOCK = threading.Lock()
+
+
 def measure_opening(local: np.ndarray, scale: float = 1.0,
                     agent: Optional[AgentModel] = None,
                     clear_width: float = CLEAR_WIDTH,
@@ -968,8 +977,34 @@ def measure_opening(local: np.ndarray, scale: float = 1.0,
                     step: float = OPENING_STEP) -> Opening:
     """Is the model (collidable triangles ``local``, model space, origin on
     the ground) Enterable at ``scale``, and is its way in at least
-    ``clear_width`` wide all the way up to ``head_height``?"""
+    ``clear_width`` wide all the way up to ``head_height``?
+
+    Measured once per model content (step 235): the answer is a function of the
+    triangles' bytes and the arguments, so the same model judged again (the gate run
+    again after an edit, a build of the same seed) reads the first answer. A cached
+    :class:`Opening`'s hull is read-only."""
     agent = agent or AgentModel()
+    local = np.asarray(local)
+    key = (hashlib.blake2b(np.ascontiguousarray(local).tobytes(), digest_size=16).digest(),
+           local.shape, local.dtype.str, float(scale), float(agent.max_step_up),
+           float(agent.player_height), float(clear_width), float(head_height), float(step))
+    with _OPENINGS_LOCK:
+        op = _OPENINGS.get(key)
+        if op is not None:
+            _OPENINGS.move_to_end(key)
+            return op
+    op = _measure_opening(local, scale, agent, clear_width, head_height, step)
+    op.hull.flags.writeable = False
+    with _OPENINGS_LOCK:
+        _OPENINGS[key] = op
+        while len(_OPENINGS) > _OPENINGS_MAX:
+            _OPENINGS.popitem(last=False)
+    return op
+
+
+def _measure_opening(local: np.ndarray, scale: float, agent: AgentModel,
+                     clear_width: float, head_height: float, step: float) -> Opening:
+    """:func:`measure_opening`, measured."""
     tris = local * scale
     low = agent.max_step_up
     pts = _band_points(tris, low, head_height)

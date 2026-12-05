@@ -499,3 +499,30 @@ def test_runs_are_label_components(seed):
     i0, j0 = (int(v) for v in rng.integers(0, (nx, ny)))
     if n:
         assert np.array_equal(runs.window(1, i0, nx, j0, ny), (got == 1)[i0:, j0:])
+
+
+# ---------------------------------------------------------------------------
+# Step 235: an opening is measured once per model content
+# ---------------------------------------------------------------------------
+
+def test_measure_opening_is_cached_by_content():
+    import analyzer.footprints as fp
+
+    corners, faces = _box((-4.0, -4.0, -SKIRT), (4.0, 4.0, WALL_TOP))
+    local = np.array([[corners[i] for i in f] for f in faces], dtype=float)
+    fp._OPENINGS.clear()
+    first = measure_opening(local.copy(), 1.5)
+    calls = []
+    real = fp._measure_opening
+    fp._measure_opening = lambda *a: calls.append(a) or real(*a)
+    try:
+        again = measure_opening(local.copy(), 1.5)       # another array, the same bytes
+        other = measure_opening(local.copy(), 2.0)
+    finally:
+        fp._measure_opening = real
+    assert again is first and len(calls) == 1 and calls[0][1] == 2.0
+    fresh = real(local, 2.0, AgentModel(), CLEAR_WIDTH, HEAD_HEIGHT, fp.OPENING_STEP)
+    assert (other.enterable, other.narrow, other.low, other.width, other.height) == \
+        (fresh.enterable, fresh.narrow, fresh.low, fresh.width, fresh.height)
+    assert np.array_equal(other.hull, fresh.hull)
+    assert not first.hull.flags.writeable
