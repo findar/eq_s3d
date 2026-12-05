@@ -77,7 +77,7 @@ new `condition` axis) are not in the code; read the legacy names through the tab
   their defaults, the seed used, `generate=1`), and ⟳ reproduce copies it, so an acceptance case
   is one link ([step 41](slices/S-41-web-followups/tasks.md) task 7).
 - Textures: a box in both modes (Default, Recipe, Library) and the `textures` link key choose a build's
-  Texture_Mode, saved with its request so a reroll or edit keeps it, the env override still winning
+  Texture_Mode (labelled as each draws, [step 243](slices/S-243-texture-labels/tasks.md)), saved with its request so a reroll or edit keeps it, the env override still winning
   ([step 223](slices/S-223-texture-control/tasks.md)); the readout names it ([step 229](slices/S-229-texture-reach/tasks.md)), and the mode the env override drew it with
   ([step 238](slices/S-238-texture-record/tasks.md)).
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A seat's count spends, pair by pair in Threshold order, the rooms the breach pass would use under the degree cap (`_spend`), and a stacked build tries the stacked seat where the plain one stands, kept only where every pair keeps its reach with lower climbs: links 6502 to 6504, breaches 4148 to 4150, pairs with none 23 to 22, over 250 u 39 to 38; seed 2005's 253 u stair a 4 u ramp; 3 zones changed, each through the gate | `c5c87ec0`, `2ba5e9ff` |
 
 ## Decisions
 

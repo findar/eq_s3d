@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 241's archive has what Default draws now.
 
 ## Result
-✔ 4f99eb20 · test_texture_control 17 passed; quick ✔ 4377 passed (+1 rerun alone: test_version_reports_loaded_build, stale only because the commit landed mid-run); gate and full: lead batch
+✔ 4f99eb20 · test_texture_control 17 passed; quick ✔ 4377 passed (+1 rerun alone: test_version_reports_loaded_build, stale only because the commit landed mid-run); gate and full: lead batch; full ✔ 6131 passed (lead batch `4cdcfc57`)

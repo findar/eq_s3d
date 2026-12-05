@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 230, 234 and 237's archives have the benches; run step 237's from Git Bash.
 
 ## Result
-✔ measured, no code landed (grid read 26.0 to 25.7 ms, check_features within noise; answers identical) · quick ✔ 4378 passed; gate and full: lead batch
+✔ measured, no code landed (grid read 26.0 to 25.7 ms, check_features within noise; answers identical) · quick ✔ 4378 passed; gate and full: lead batch; full ✔ 6131 passed (lead batch `4cdcfc57`)

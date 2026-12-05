@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Both Textures boxes and `main.py --textures` say Default is the pack wherever it has a picture (else painted), Recipe painted everywhere, Library the same as Default | `4f99eb20`, `187d8ced` |
 
 ## Decisions
 

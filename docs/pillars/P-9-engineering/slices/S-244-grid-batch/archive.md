@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Every feature room's grid read in one call measured and dropped: the same answers (32.5 M points, 290 verdicts), grid read 26.0 to 25.7 ms, within noise; the cost is the arithmetic, not the calls; no code landed | `e7144f90` |
 
 ## Decisions
 

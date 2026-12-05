@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 232's archive has the tries that lost breaches and the sweep scripts.
 
 ## Result
-✔ c5c87ec0 · quick ✔ 4373 passed; gate and full: lead batch
+✔ c5c87ec0 · quick ✔ 4373 passed; gate and full: lead batch; full ✔ 6131 passed (lead batch `4cdcfc57`)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 240's design.md has the stock measurements; [docs/LESSONS.md](../../../../../LESSONS.md) has ZON version 1 and the `#loc` lift.
 
 ## Result
-✔ 3835dd88 · quick ✔ 4390 passed; gate and full: lead batch
+✔ 3835dd88 · quick ✔ 4390 passed; gate and full: lead batch; full ✔ 6131 passed (lead batch `4cdcfc57`)
