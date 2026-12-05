@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Count by cap
+- [x] 1. Count by cap
   - Card: [cards/01-cap.md](cards/01-cap.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_seat_intruder`'s reach count only), its tests

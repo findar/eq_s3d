@@ -71,9 +71,10 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
     seat = LayoutGenerator._seat_intruder
 
     def spy(self, rooms, edges, part, n, near, levels, heights=False, measure=False,
-            stack_ok=False):
+            stack_ok=False, spent=None, picks=None):
         if measure:
-            return seat(self, rooms, edges, part, n, near, levels, heights, measure=True)
+            return seat(self, rooms, edges, part, n, near, levels, heights, measure=measure,
+                        spent=spent, picks=picks)
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
 
@@ -90,7 +91,8 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
             return ({r.id: (r.center_x, r.center_y) for r in rooms if r.district == host},
                     inner, len(reach))
         before = snap()
-        moved = seat(self, rooms, edges, part, n, near, levels, heights, stack_ok=stack_ok)
+        moved = seat(self, rooms, edges, part, n, near, levels, heights, stack_ok=stack_ok,
+                     spent=spent)
         seen.append((moved, before, snap()))
         return moved
 
