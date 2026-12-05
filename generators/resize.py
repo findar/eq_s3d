@@ -40,6 +40,12 @@ redraw what hangs off it, built in full.
    ``geometry._door_openings`` or ``_bridge_slots`` changed, and every corridor whose
    ``bridge_layout`` or ``stair_layout`` changed. Task 2 measured that prediction against the
    built triangles of 162 resizes.
+6. Carries the room's regions with it (step 250, ``_carry``): a flood is fitted to the room
+   again as ``semantics`` floods one, any other region in the room keeps its place in the
+   room's box, and a lava pool is seated again (``semantics.place_lava``, after the walls and
+   before the Features, as the build seats one) in the room and in every room whose doors
+   moved or whose pit the size now reaches. A water column's region follows its stairwell
+   (``layout.move_shaft_regions``). A pool with no room left refuses the resize.
 
 Pure: the input dict is never changed and nothing is built.
 """
@@ -606,6 +612,97 @@ def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
     return {"rooms": rooms, "corridors": corridors}
 
 
+# ---------------------------------------------------------------------------
+# The room's regions (step 250)
+# ---------------------------------------------------------------------------
+
+def _flood_of(rg, room) -> bool:
+    """Whether region ``rg`` is ``room``'s flood: water over its whole plan, as
+    ``semantics._flood_region`` fits it (``geometry.room_water_line``'s test)."""
+    return (rg.kind == "water" and abs(rg.center_x - room.center_x) < 1e-3
+            and abs(rg.center_y - room.center_y) < 1e-3
+            and abs(rg.extent_x - room.width / 2) < 1e-3
+            and abs(rg.extent_y - room.depth / 2) < 1e-3)
+
+
+def _carry(old: ZoneSpec, spec: ZoneSpec, rid: str, affected: Sequence[str]
+           ) -> Dict[str, List[str]]:
+    """Carry room ``rid``'s regions from ``old`` to its size in ``spec`` (in place), and return
+    the lava pools to seat again once the walls are drawn: room id -> the pools' stems.
+
+    A flood is fitted to the room's new plan, its water line where it was (the floor never
+    moves). Any other region in the room (its middle inside the room's box, from a flood's foot
+    under the floor to the ceiling) keeps its place in the box: its middle and its size scaled
+    with the room's. A water column's region follows its stairwell. A lava pool is seated again
+    in its room as it stands (``_reseat``) where that room is ``rid`` or in ``affected`` (its
+    doors may have moved), or where a room or corridor now reaches its pit's clearance."""
+    from generators.layout import move_shaft_regions
+    from generators.semantics import FLOOD_FOOT, _below_limit, lava_pools, lava_stem
+    r0 = next(r for r in old.rooms if r.id == rid)
+    r1 = next(r for r in spec.rooms if r.id == rid)
+    (ox0, oy0, _), _ = r0.bounds
+    (nx0, ny0, _), _ = r1.bounds
+    kx, ky, kz = r1.width / r0.width, r1.depth / r0.depth, r1.height / r0.height
+    pools = lava_pools(old) if any(rg.kind == "lava" for rg in old.regions) else []
+    stems = {p.stem for p in pools}
+    for rg in spec.regions:
+        if rg.kind == "lava" and lava_stem(rg.id) in stems:
+            continue
+        if rg.id.startswith(("shaft_", "feed_")):
+            continue        # a corridor's, not a room's (``move_shaft_regions``)
+        if _flood_of(rg, r0) and r0.floor_z - FLOOD_FOOT - 1e-6 <= rg.center_z <= r0.floor_z + r0.height:
+            rg.center_x, rg.center_y = r1.center_x, r1.center_y
+            rg.extent_x, rg.extent_y = r1.width / 2, r1.depth / 2
+            continue
+        if not (abs(rg.center_x - r0.center_x) <= r0.width / 2 + _EPS
+                and abs(rg.center_y - r0.center_y) <= r0.depth / 2 + _EPS
+                and r0.floor_z - FLOOD_FOOT - _EPS <= rg.center_z <= r0.floor_z + r0.height + _EPS):
+            continue
+        rg.center_x = nx0 + (rg.center_x - ox0) * kx
+        rg.center_y = ny0 + (rg.center_y - oy0) * ky
+        rg.center_z = r1.floor_z + (rg.center_z - r0.floor_z) * kz
+        rg.extent_x, rg.extent_y, rg.extent_z = rg.extent_x * kx, rg.extent_y * ky, rg.extent_z * kz
+    move_shaft_regions(old, spec)
+    hosts: Dict[str, List[str]] = {}
+    rooms = {r.id: r for r in spec.rooms}
+    for p in pools:
+        reseat = p.room == rid or p.room in affected
+        if not reseat:
+            xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
+            limit = _below_limit(spec, rooms[p.room], (min(xs), min(ys), max(xs), max(ys)))
+            reseat = p.bed < limit - 1e-6
+        if reseat:
+            hosts.setdefault(p.room, []).append(p.stem)
+    return hosts
+
+
+def _reseat(spec: ZoneSpec, hosts: Mapping[str, Sequence[str]]) -> str:
+    """Seat each pool of ``hosts`` (room id -> stems) again in its room as it stands, as the
+    build does (``semantics.settle_lava``: after the walls, with none of the room's Features
+    standing), each pool's regions where its old ones were in the list. The id of the first
+    room with no room left for its pool ("" when every pool fits)."""
+    from generators.semantics import lava_stem, place_lava
+    extra: Dict[str, Any] = {}
+    if spec.zone_type == "outdoor_dungeon":
+        from generators.outdoor_dungeon import tunnel_doors
+        extra = tunnel_doors(spec)
+    for room in spec.rooms:
+        if room.id not in hosts:
+            continue
+        room.features, room.pois = [], []
+        for stem in hosts[room.id]:
+            at = next(i for i, rg in enumerate(spec.regions)
+                      if rg.kind == "lava" and lava_stem(rg.id) == stem)
+            spec.regions = [rg for rg in spec.regions
+                            if not (rg.kind == "lava" and lava_stem(rg.id) == stem)]
+            n = len(spec.regions)
+            if not place_lava(spec, room, stem, extra.get(room.id)):
+                return room.id
+            new = spec.regions[n:]
+            spec.regions = spec.regions[:at] + new + spec.regions[at:n]
+    return ""
+
+
 def _note(op: str, rid: str, want: float, got: float, why: str = "",
           slides: Sequence[Slide] = (), sides: Sequence[str] = ()) -> str:
     """The applied resize's note. It reads as cut short only when the share applied prints
@@ -661,7 +758,19 @@ def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
                             [f"{op}: can't {verb} {room} at all ({_pct(want)} asked): {why}"])
     old = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
     affected = _affected(old, spec, room)
+    hosts = _carry(old, spec, room, affected["rooms"])
     (dress or redress)(spec)
+    if hosts:
+        # The pools sit in the rooms' new Outlines, before their Features stand (step 246):
+        # seated after the walls, then the Features drawn again round them.
+        lost = _reseat(spec, hosts)
+        if lost:
+            return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
+                                [f"{op}: can't {verb} {room}: {lost}'s lava pool would no "
+                                 f"longer fit"])
+        (dress or redress)(spec)
+        affected["rooms"] = [r.id for r in old.rooms
+                             if r.id in affected["rooms"] or r.id in hosts]
     out = copy.deepcopy(dict(doc))
     out.update(json.loads(json.dumps(spec.to_dict())))     # as saved: lists, not tuples
     before = _before(old, room)
