@@ -70,6 +70,7 @@ from scipy.ndimage import binary_dilation, binary_erosion, label
 from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, _solid_ring,
                                  bridge_layout, drop_end, feature_top_faces, is_auto_stair,
                                  stair_layout)
+from generators.outline import contains_many
 from generators.routing import Rect, corridor_route, route_footprint
 from generators.semantics import body_height, corridor_race
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -2414,17 +2415,30 @@ def _faces_in_room(surf: WalkSurface, room: RoomSpec,
 
     ``cents``: the run's sorted standable centroids, when it has them (the same faces).
     """
-    (xmin, ymin, zmin), (xmax, ymax, zmax) = room.bounds
     cents = cents if cents is not None else _StandCentroids(surf)
-    # The faces in the Box's x strip, in face order; then the Box's y.
-    pos = cents.x_strip(xmin, xmax)
-    cen = cents.cen[pos]
-    in_xy = (cen[:, 1] >= ymin) & (cen[:, 1] <= ymax)
+    pos, cen, in_xy = _box_strip(room, cents)
     if room.outline is not None:
         # A shaped room is only its Cells: floor in a corner of its Box is
         # something else's (step 8).
         hits = np.nonzero(in_xy)[0]
         in_xy[hits] = room.outline.contains(cen[hits, :2])
+    return _room_floor(room, rooms, cents, pos, cen, in_xy)
+
+
+def _box_strip(room: RoomSpec, cents: _StandCentroids):
+    """The standable faces in ``room``'s Box in plan: (positions into ``cents.std`` of its x
+    strip, in face order; their centroids; which lie in the Box's y too)."""
+    (xmin, ymin, _), (xmax, ymax, _) = room.bounds
+    pos = cents.x_strip(xmin, xmax)
+    cen = cents.cen[pos]
+    return pos, cen, (cen[:, 1] >= ymin) & (cen[:, 1] <= ymax)
+
+
+def _room_floor(room: RoomSpec, rooms: Optional[List[RoomSpec]], cents: _StandCentroids,
+                pos: np.ndarray, cen: np.ndarray, in_xy: np.ndarray) -> np.ndarray:
+    """``_faces_in_room`` from the faces in its plan (``in_xy``, its Outline's test done):
+    the z band, or the terrain fallback."""
+    (_, _, zmin), (_, _, zmax) = room.bounds
     xy_idx = cents.std[pos[in_xy]]
     if len(xy_idx) == 0:
         return xy_idx
@@ -2475,20 +2489,42 @@ class _RoomFloors:
     """``_faces_in_room(surf, room, rooms)`` for each room, worked out once: one gate run
     asks for a room's floor from the room pass, every corridor touching it, and its
     outline check (a shaped room's is the costly ``outline.contains``). A room is
-    looked up as that object, so another room with the same id is worked out anew."""
+    looked up as that object, so another room with the same id is worked out anew. The
+    first lookup works out every room of ``rooms`` at once (step 215)."""
 
     def __init__(self, surf: "WalkSurface", rooms: Optional[List[RoomSpec]]):
         self.surf = surf
         self.rooms = rooms
         self.memo: Dict[int, Tuple[RoomSpec, np.ndarray]] = {}
         self.cents: Optional[_StandCentroids] = None
+        self.primed = False
+
+    def centroids(self) -> _StandCentroids:
+        """The run's standable centroids, sorted once."""
+        if self.cents is None:
+            self.cents = _StandCentroids(self.surf)
+        return self.cents
+
+    def _prime(self) -> None:
+        """Every room of the run at once (step 215): the shaped rooms' faces tested against
+        their Outlines in one ``contains_many`` call, not one ``contains`` a room."""
+        self.primed = True
+        cents = self.centroids()
+        strips = [(r, *_box_strip(r, cents)) for r in self.rooms or []]
+        shaped = [(r, in_xy, np.nonzero(in_xy)[0], cen) for r, _pos, cen, in_xy in strips
+                  if r.outline is not None]
+        got = contains_many([r.outline for r, *_ in shaped], [cen[hits, :2] for _r, _i, hits, cen in shaped])
+        for (_r, in_xy, hits, _c), g in zip(shaped, got):
+            in_xy[hits] = g
+        for r, pos, cen, in_xy in strips:
+            self.memo[id(r)] = (r, _room_floor(r, self.rooms, cents, pos, cen, in_xy))
 
     def __call__(self, room: RoomSpec) -> np.ndarray:
+        if not self.primed:
+            self._prime()
         hit = self.memo.get(id(room))
         if hit is None or hit[0] is not room:
-            if self.cents is None:     # the centroids, sorted once a run
-                self.cents = _StandCentroids(self.surf)
-            hit = (room, _faces_in_room(self.surf, room, self.rooms, self.cents))
+            hit = (room, _faces_in_room(self.surf, room, self.rooms, self.centroids()))
             self.memo[id(room)] = hit
         return hit[1]
 
@@ -2960,9 +2996,11 @@ def _in_plan(P: np.ndarray, plan) -> np.ndarray:
 
 
 def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: AgentModel, *,
-                   boxes: Optional[_FaceBoxes] = None) -> OutlineResult:
+                   boxes: Optional[_FaceBoxes] = None,
+                   cents: Optional[_StandCentroids] = None) -> OutlineResult:
     """Judge a room holding Features or POIs from the mesh (``boxes``: the run's face boxes,
-    when it has them). ``reason`` is "" when it passes, or:
+    ``cents``: its sorted standable centroids, when it has them). ``reason`` is "" when it
+    passes, or:
 
       * ``"door <side> <c0>..<c1> is blocked"``: no free floor at a door
       * ``"doors <a> and <b> are cut off from each other"``
@@ -3023,10 +3061,9 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
 
     # Standing on them: the room's walkable floor, flooded from where the doors are.
     (x0, y0, z0), (x1, y1, z1) = room.bounds
-    std = np.nonzero(surf.standable)[0]
-    cen = surf.centroids[std]
-    own = std[(cen[:, 0] >= x0) & (cen[:, 0] <= x1) & (cen[:, 1] >= y0) & (cen[:, 1] <= y1)
-              & (cen[:, 2] >= z0 - 1) & (cen[:, 2] <= z1)]
+    cents = cents if cents is not None else _StandCentroids(surf)
+    pos, cen, in_xy = _box_strip(room, cents)     # its Box's x strip, in face order
+    own = cents.std[pos[in_xy & (cen[:, 2] >= z0 - 1) & (cen[:, 2] <= z1)]]
     if len(own) == 0:
         return fail("POI can't be reached") if room.pois else OutlineResult(room.id, True)
     low = own[surf.centroids[own, 2] <= z0 + agent.max_step_up / 2]
@@ -3200,7 +3237,8 @@ def outline_checks(surf: WalkSurface, spec: ZoneSpec, agent: AgentModel, *,
              else None)
     out = [check_outline(surf, r, spec, agent, floors=floors, boxes=boxes)
            for r in spec.rooms if r.outline is not None]
-    out += [check_features(surf, r, spec, agent, boxes=boxes) for r in spec.rooms if r.features or r.pois]
+    out += [check_features(surf, r, spec, agent, boxes=boxes, cents=floors.centroids())
+            for r in spec.rooms if r.features or r.pois]
     shifts = [c for c in spec.corridors if c.transition is not None]
     if shifts:     # every face's box, once for all of them
         every = surf.verts[surf.faces]
