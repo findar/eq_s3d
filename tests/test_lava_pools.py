@@ -150,6 +150,44 @@ def test_no_floor_under_a_lava_region_and_the_lava_is_passable(specs):
             assert all(flags[f] & FLAG_PASSABLE for f in hits)
 
 
+@pytest.mark.slow
+def test_a_pits_bed_meets_its_sides_edge_to_edge(specs):
+    """Floor joins task 2 (S-252-Req-1): every edge round a pit's bed is the foot of one of its
+    side faces and every side's foot an edge of the bed, end to end (no T-junction)."""
+    from generators.geometry import MeshBuilder, _ensure_materials
+
+    def key(v):
+        return (round(v.x, 5), round(v.y, 5), round(v.z, 5))
+
+    for seed, spec in specs.items():
+        _ensure_materials(spec)
+        pools = lava_pools(spec)
+        for room in spec.rooms:
+            mine = [p for p in pools if p.room == room.id]
+            if not mine:
+                continue
+            mb = MeshBuilder()
+            mb.add_room(room, spec)
+            for pool in mine:
+                bed_edges, feet = {}, set()
+                for p in mb.polygons:
+                    vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+                    at_bed = [abs(v.z - pool.bed) < 1e-6 for v in vs]
+                    if all(at_bed):
+                        if not _inside(pool.rim, sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3,
+                                       tol=-1e-6):
+                            continue
+                        for a, b in zip(vs, vs[1:] + vs[:1]):
+                            e = frozenset((key(a), key(b)))
+                            bed_edges[e] = bed_edges.get(e, 0) + 1
+                    elif sum(at_bed) == 2 and all(abs(v.nz) < 1e-9 for v in vs):
+                        a, b = (v for v, on in zip(vs, at_bed) if on)
+                        if _inside(pool.rim, (a.x + b.x) / 2, (a.y + b.y) / 2, tol=-1e-6):
+                            feet.add(frozenset((key(a), key(b))))
+                ring = {e for e, k in bed_edges.items() if k == 1}
+                assert ring and ring == feet, (seed, pool.stem, len(ring - feet), len(feet - ring))
+
+
 @pytest.mark.gate
 @pytest.mark.slow
 @pytest.mark.parametrize("seed", SEEDS)

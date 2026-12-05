@@ -2082,6 +2082,12 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 DEFAULT_UV_SCALE = 0.01
 SEAM_END = 0.5      # a Seam stands at least this far from either end of its leg (u)
 OPENING_INTO_WALL = 0.5     # a frame's or breach's pieces reach this far past the corridor's walls (u)
+# A corridor's end floor is cut at a flush door's wall plane (step 252, ``_trim_door_floors``):
+# the faces past it, within this reach (u; the end stands 2 u in, an angled run-out's corner
+# deeper), lying on the door's floor to this tolerance (u).
+DOOR_TRIM_REACH = 6.0
+DOOR_TRIM_TOL = 0.01
+DOOR_TRIM_EPS = 1e-6
 ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge)
@@ -2337,12 +2343,18 @@ class MeshBuilder:
         for pool in pools:
             rim = list(pool.rim)
             n = len(rim)
+            bottom: List[Tuple[float, float]] = []      # the bed's ring: every side's foot
             for i in range(n):
                 a, b = rim[i], rim[(i + 1) % n]
                 dx, dy = b[0] - a[0], b[1] - a[1]
                 run = math.hypot(dx, dy)
                 if run < 1e-9:
                     continue
+
+                def along(t, a=a, b=b, dx=dx, dy=dy):
+                    """The rim's point at ``t``: its own corners exactly at the ends, so
+                    neighbouring sides and the bed meet on one point."""
+                    return a if t == 0.0 else b if t == 1.0 else (a[0] + dx * t, a[1] + dy * t)
                 on = {0.0: _floor_z_at(tris, *a), 1.0: _floor_z_at(tris, *b)}
                 for x, y, z in rim_pts:
                     t = ((x - a[0]) * dx + (y - a[1]) * dy) / (run * run)
@@ -2358,15 +2370,18 @@ class MeshBuilder:
                 for t0, t1 in zip(ts, ts[1:]):
                     if t1 - t0 < 1e-7:
                         continue
-                    p = (a[0] + dx * t0, a[1] + dy * t0)
-                    q = (a[0] + dx * t1, a[1] + dy * t1)
+                    p, q = along(t0), along(t1)
+                    bottom.append(p)
                     hp, hq = on[t0], on[t1]
                     s0, s1 = t0 * run, t1 * run
                     self._add_face([(p[0], p[1], pool.bed), (p[0], p[1], hp), (q[0], q[1], hq), (q[0], q[1], pool.bed)],
                                    [(-s0 * scale, -pool.bed * scale), (-s0 * scale, -hp * scale),
                                     (-s1 * scale, -hq * scale), (-s1 * scale, -pool.bed * scale)],
                                    normal, floor_mat)
-            self._add_flat(rim, pool.bed, floor_mat, 0)
+            # The bed meets its sides edge to edge (step 252, S-252-Req-1): its ring is every
+            # side's foot, split where the sides split, fanned from its middle (the ring is
+            # convex, its extra points on the rim's edges) so no piece is a sliver.
+            self._add_fan(bottom, pool.bed, floor_mat)
             self._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
             self._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
                            floor_mat, lava_mat)
@@ -2379,6 +2394,20 @@ class MeshBuilder:
             self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
         for k in range(1, len(poly) - 1):
             self.polygons.append(Polygon(base, base + k, base + k + 1, mat, flags))
+
+    def _add_fan(self, ring, z: float, mat: int) -> None:
+        """A flat, up-facing face over the convex ``ring`` (counter-clockwise from above),
+        fanned from its centroid on welded vertices: points on its edges stay corners."""
+        if len(ring) < 3:
+            return
+        uv = self._uv_scale[mat]
+        cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+        base = len(self.vertices)
+        for x, y in [(cx, cy)] + list(ring):
+            self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
+        m = len(ring)
+        for k in range(m):
+            self.polygons.append(Polygon(base, base + 1 + k, base + 1 + (k + 1) % m, mat, 0))
 
     def _add_quad_flags(self, corners, normal, mat: int, flags: int) -> None:
         """``add_quad`` for any four corners, with ``flags``."""
@@ -2712,6 +2741,7 @@ class MeshBuilder:
         # A frame's or breach's jambs leave the clear width the gate asks for; a rough leg's
         # walls stay within them across the opening (``_add_rough_leg``; step 120).
         t = cor.transition
+        start = len(self.polygons)
         self._opening = (t.along_x, t.x if t.along_x else t.y, t.y if t.along_x else t.x,
                          t.depth + OPENING_INTO_WALL, t.jamb)             if t is not None and t.form in ("frame", "breach") and t.jamb > 0 else None
         self._emit_route(
@@ -2725,8 +2755,96 @@ class MeshBuilder:
             path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
             shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)))
         self._opening = None
+        self._trim_door_floors(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
+
+    def _trim_door_floors(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """End the corridor's floor at each room's wall plane (step 252, S-252-Req-1).
+
+        A corridor's end stands ``_wall_point``'s inset (2 u) inside its room, so at a flush
+        door its end floor lay on the room's floor, coplanar, over a strip that deep: where
+        the two materials differ the seam z-fought there. Every up-facing face this corridor
+        added (from polygon ``start``) whose corners past a door's plane lie on the room's
+        floor, and within ``DOOR_TRIM_REACH`` of it, is cut at the plane and keeps the part
+        outside the room; the room's floor, which reaches the plane, holds the rest. The
+        walls, ceiling and every route decision are unchanged, as is a ramp starting inside
+        the room or a drop's door (neither lies on the room's floor)."""
+        rooms = {r.id: r for r in spec.rooms}
+        doors = []
+        for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+            room = rooms.get(rid)
+            if room is None:
+                continue
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            # The room's floor, not the opening's: a path's strip is flat over its run-out
+            # where the straight route's ramp would be (``_corridor_openings``).
+            for _c, e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, [cor]):
+                if e != end:
+                    continue
+                axis = 0 if side in "EW" else 1
+                plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+                inward = -1.0 if side in "EN" else 1.0
+                doors.append((axis, plane, inward, c0, c1, room.floor_z))
+        if not doors:
+            return
+        cut_at: Dict[Tuple[int, int, int], int] = {}
+
+        def cut(i, j, axis, plane):
+            """A vertex where the edge between vertices i and j crosses the plane, once per
+            edge, so two faces sharing it stay welded."""
+            key = (min(i, j), max(i, j), axis)
+            k = cut_at.get(key)
+            if k is None:
+                a, b = self.vertices[min(i, j)], self.vertices[max(i, j)]
+                pa, pb = (a.x, b.x) if axis == 0 else (a.y, b.y)
+                t = (plane - pa) / (pb - pa)
+                lerp = lambda p, q: p + (q - p) * t     # noqa: E731
+                x, y = (plane, lerp(a.y, b.y)) if axis == 0 else (lerp(a.x, b.x), plane)
+                k = cut_at[key] = len(self.vertices)
+                self.vertices.append(Vertex(x=x, y=y, z=lerp(a.z, b.z), nx=lerp(a.nx, b.nx),
+                                            ny=lerp(a.ny, b.ny), nz=lerp(a.nz, b.nz),
+                                            u=lerp(a.u, b.u), v=lerp(a.v, b.v)))
+            return k
+
+        kept: List[Polygon] = []
+        for poly in self.polygons[start:]:
+            pieces = [poly]
+            for axis, plane, inward, c0, c1, floor in doors:
+                pieces = [q for p in pieces for q in self._trim_at_door(p, axis, plane, inward,
+                                                                       c0, c1, floor, cut)]
+            kept.extend(pieces)
+        self.polygons[start:] = kept
+
+    def _trim_at_door(self, poly: Polygon, axis: int, plane: float, inward: float, c0: float,
+                      c1: float, floor: float, cut) -> List[Polygon]:
+        """``poly`` less its part past one door's plane (``_trim_door_floors``): itself when
+        it isn't an up-facing face lying on the room's `floor` there, else its pieces outside."""
+        ids = (poly.v1, poly.v2, poly.v3)
+        vs = [self.vertices[i] for i in ids]
+        d = [inward * ((v.x if axis == 0 else v.y) - plane) for v in vs]
+        if max(d) <= DOOR_TRIM_EPS:
+            return [poly]
+        across = [(v.y if axis == 0 else v.x) for v in vs]
+        if sum(across) / 3 < c0 - DOOR_TRIM_EPS or sum(across) / 3 > c1 + DOOR_TRIM_EPS:
+            return [poly]
+        ax_, ay_ = vs[1].x - vs[0].x, vs[1].y - vs[0].y
+        bx_, by_ = vs[2].x - vs[0].x, vs[2].y - vs[0].y
+        if ax_ * by_ - ay_ * bx_ <= 0:          # not up-facing: a wall, a ceiling
+            return [poly]
+        if any(dk > DOOR_TRIM_EPS and (dk > DOOR_TRIM_REACH or abs(v.z - floor) > DOOR_TRIM_TOL)
+               for dk, v in zip(d, vs)):
+            return [poly]
+        out = []
+        for k in range(3):
+            i, j = ids[k], ids[(k + 1) % 3]
+            di, dj = d[k], d[(k + 1) % 3]
+            if di <= DOOR_TRIM_EPS:
+                out.append(i)
+            if (di < -DOOR_TRIM_EPS and dj > DOOR_TRIM_EPS) or (di > DOOR_TRIM_EPS and dj < -DOOR_TRIM_EPS):
+                out.append(cut(i, j, axis, plane))
+        return [Polygon(out[0], out[k], out[k + 1], poly.material, poly.flags)
+                for k in range(1, len(out) - 1)]
 
     def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
         """For a water column (``cor.shaft``): ``(water material or None,)``, else None."""
@@ -4710,14 +4828,14 @@ def door_sills(room: RoomSpec, spec: ZoneSpec) -> Dict[str, List[Tuple[float, fl
     return out
 
 
-def _corridor_openings(room: RoomSpec, spec: ZoneSpec):
+def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
     """Each corridor end on ``room``'s open walls, as ``_door_openings`` reads it:
     ``(corridor, "from" or "to", side, c0, c1, top, floor)``, ``floor`` the corridor's floor
-    height at the wall plane."""
+    height at the wall plane. ``corridors`` limits it to those (all of the spec's by default)."""
     rooms = {r.id: r for r in spec.rooms}
     (x0, y0, _), (x1, y1, _) = room.bounds
     out = []
-    for cor in spec.corridors:
+    for cor in (spec.corridors if corridors is None else corridors):
         ends = []
         if cor.from_room == room.id:
             ends.append("from")

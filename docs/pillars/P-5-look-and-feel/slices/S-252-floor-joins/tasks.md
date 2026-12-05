@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Corridor end floors
+- [x] 1. Corridor end floors
   - Card: [cards/01-ends.md](cards/01-ends.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the corridor's end floor only), its tests
 
-- [ ] 2. Lava bed joins
+- [x] 2. Lava bed joins
   - Card: [cards/02-bed.md](cards/02-bed.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: generators/geometry.py (the sunk lava pool only), its tests

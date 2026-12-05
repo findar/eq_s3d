@@ -51,12 +51,13 @@ CASES = {
 # task 17 (stock room scale). The city and the plain dungeon now hash alike:
 # same seed, same classic layout, and both are sized at the human's bands.
 # The two temples recaptured by step 116 task 1: their sunk rooms keep their sink.
+# All five recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 GOLDEN = {
-    "city": "1b51d9699253d99741071ddf",
-    "dungeon_gnoll_temple": "ddc34c37707ba95e8cd9a850",
-    "dungeon_kobold_tomb_lava": "53bf6d9180b9c824404b67e7",
-    "dungeon_plain": "1b51d9699253d99741071ddf",
-    "dungeon_temple_no_race": "b178545971105235f9890435",
+    "city": "b7427c06710784c7a2981cd5",
+    "dungeon_gnoll_temple": "56cbbc40fee94b5be8c6b711",
+    "dungeon_kobold_tomb_lava": "d7f3593040cd965aeabc1aad",
+    "dungeon_plain": "b7427c06710784c7a2981cd5",
+    "dungeon_temple_no_race": "8b6f74be30524574f3e9fea1",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone)
     "wilderness": "5ebc9692fd36016ec5f8531f",
