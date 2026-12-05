@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Scanline
+- [x] 1. Scanline
   - Card: [cards/01-scan.md](cards/01-scan.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outline.py (a grid form of contains only), analyzer/traverse.py (`check_features`' grid read only), their tests
