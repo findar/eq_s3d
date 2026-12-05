@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Own storeys
+- [x] 1. Own storeys
   - Card: [cards/01-own.md](cards/01-own.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_near_storeys` and the breach pass's pair choice only), its tests
