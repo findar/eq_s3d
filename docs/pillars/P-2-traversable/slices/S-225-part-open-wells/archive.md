@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A partly open well: an open well whose fall would pass `SAFE_FALL` stays open over the floor pairs within it and rails the rest, where that is most of its opening; troll, ogre and sarnak wells open 25.0-27.1 % (stock 26 %, were 0 %); giant and dragon unchanged | `cdb291b5`, `a4567dff` |
-| 2 | Acceptance file `docs/acceptance/S-225-part-open-wells.md` | (task 2 commit) |
+| 2 | Acceptance file `docs/acceptance/S-225-part-open-wells.md` | `6b65438f` |
 
 ## Decisions
 
