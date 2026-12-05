@@ -469,3 +469,33 @@ def test_cut_labels_are_the_two_label_cut(seed):
     assert np.array_equal(np.isin(labels, taken) & (labels > 0), want)
     walk[si, sj] = False
     assert _cut_labels(walk, labels, n, np.flatnonzero(covered), lab, si, sj) is None
+
+
+# ---------------------------------------------------------------------------
+# Step 222: the free ground labelled by its runs is label's labelling
+# ---------------------------------------------------------------------------
+
+@pytest.mark.parametrize("seed", range(12))
+def test_runs_are_label_components(seed):
+    from scipy.ndimage import label
+
+    from analyzer.footprints import _Runs
+
+    rng = np.random.default_rng(seed)
+    nx, ny = (int(v) for v in rng.integers(1, 40, 2))
+    mask = rng.random((nx, ny)) < rng.uniform(0.3, 0.97)
+    mask[:, -1] |= rng.random(nx) < 0.5          # runs that meet the next row's start
+    mask[:, 0] |= rng.random(nx) < 0.5
+    labels, n = label(mask)
+    runs = _Runs(mask)
+    got = runs.labels_at(np.arange(nx * ny)).reshape(nx, ny)
+    assert runs.n == n
+    assert np.array_equal(got > 0, mask)
+    # The same partition: each label is one run component, and the reverse.
+    pairs = np.unique(np.c_[labels[mask], got[mask]], axis=0)
+    assert len(pairs) == n
+    for lab in range(1, n + 1):
+        assert np.array_equal(runs.raster(lab, mask.shape), got == lab)
+    i0, j0 = (int(v) for v in rng.integers(0, (nx, ny)))
+    if n:
+        assert np.array_equal(runs.window(1, i0, nx, j0, ny), (got == 1)[i0:, j0:])
