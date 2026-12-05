@@ -98,7 +98,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "5599a89d16cb7bf519d87672d31d9ee425803d0df36ee8a006e5a9ebc0ec20b8"),
+        "95f3a781ceb12e9ff82ebc73a1986e780b5ee96ff9da70e414632c969b9a4814"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -125,7 +125,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "6b6066515c4c8b1d384b8f73d870a7f0c56b79c79a656dd7eba0bf909f0c8989"),
+        "5ae973759dca72de7f15de4d243c013999144c1c7bc7d643e4da4b3be256cd90"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -144,9 +144,12 @@ _GOLDENS = {
 # The five room-graph .eqg goldens here and both below recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
 # dungeon and temple_locks (both tables) again by S-256 task 2: a ramp's slope starts at the wall plane.
+# The wilderness and outdoor_dungeon .eqg goldens above and here recaptured by S-261 task 1 (a
+# Site's way in and arrangement drawn from its point's own stream): the .zon's Site objects and
+# the trees round them, and the site_ models and textures alone; the TER and Zone_Specs unchanged.
 WITH_INSTALL = {
     "temple_locks": "fddbf3c9fa3c46fdabbbc8646d7be8e486ab7e98d9d012fa10438dc19bd48ed3",
-    "outdoor_dungeon": "c4456170166325573ff274ab68d52065024561b2238409b82680cd775253e7ac",
+    "outdoor_dungeon": "0856b2d03c63b1860a5b6eaecdb2eb1460a0f24a5b0eb348cdd3758f7544bbe9",
 }
 
 
