@@ -99,6 +99,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 225 | [`S-225-part-open-wells`](slices/S-225-part-open-wells/tasks.md) | in flight | — | A well opens only where its fall is safe |
 | 228 | [`S-228-corr5-seam`](slices/S-228-corr5-seam/tasks.md) | done 2026-12-04 | 2 | Seed 2003's open corridor seam closed at its root |
 | 231 | [`S-231-pit-gap`](slices/S-231-pit-gap/tasks.md) | done 2026-12-04 | 2 | Seed 2016's pit ramp gap found and fixed |
+| 233 | [`S-233-railed-stock`](slices/S-233-railed-stock/tasks.md) | in flight | — | Railed wells measured against stock's, then built to match |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

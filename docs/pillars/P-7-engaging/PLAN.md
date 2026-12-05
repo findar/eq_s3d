@@ -101,6 +101,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 217 | [`S-217-near-districts`](slices/S-217-near-districts/tasks.md) | in flight | — | An intruding District sits near the rooms it breaks into |
 | 226 | [`S-226-shared-levels`](slices/S-226-shared-levels/tasks.md) | done 2026-12-04 | 2 | An intruder's own storeys on shared Levels; near breaches |
 | 227 | [`S-227-near-seats`](slices/S-227-near-seats/tasks.md) | done 2026-12-04 | 2 | An intruder is seated where its breaches climb little |
+| 232 | [`S-232-seat-under-levels`](slices/S-232-seat-under-levels/tasks.md) | in flight | — | A seat reads heights, not plan only; any new graph change undoes a floor move |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
