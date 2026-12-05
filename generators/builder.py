@@ -132,7 +132,7 @@ def room_levels(spec: ZoneSpec) -> Dict[str, int]:
 
 
 #: A stair's shapes (``stair_shape``), as the Sidecar and the map name them.
-STAIR_SHAPES = ("straight", "switchback", "tower", "spiral", "water_column")
+STAIR_SHAPES = ("straight", "switchback", "tower", "spiral", "water_column", "pit")
 
 
 def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
@@ -146,8 +146,10 @@ def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
     landings: it is swum), else a ``spiral``, a stair ``tower`` (a
     Switchback turning at every landing, step 118), a ``switchback`` or a
     ``straight`` stair (a cramped one is built straight, one flight), its
-    ``plan.flights`` flights with a landing between each. A hand-picked
-    count is one straight flight of ``steps`` risers."""
+    ``plan.flights`` flights with a landing between each. A digging race's
+    climb laid as a pit ramp (step 218, ``CorridorSpec.pit``) is a ``pit``, a
+    ramp with no risers, flights or landings. A hand-picked count is one
+    straight flight of ``steps`` risers."""
     from .geometry import stair_layout
     from .shafts import shaft_fits
 
@@ -158,6 +160,8 @@ def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
         return ("straight", max(c.steps, 0), 1, 0)
     if getattr(c, "shaft", False) and shaft_fits(lay):
         return ("water_column", 0, 0, 0)
+    if lay.pit:
+        return ("pit", 0, 0, 0)          # a dug ramp (step 218): no risers, flights or landings
     flights = 1 if lay.cramped else lay.plan.flights
     if lay.spiral:
         shape = "spiral"

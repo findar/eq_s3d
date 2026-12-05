@@ -17,6 +17,7 @@ import bisect
 import math
 import random
 from dataclasses import dataclass, field, replace
+from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN
@@ -473,6 +474,24 @@ class StairLayout:
     # no room for one), ``"railed"`` (a ``RAIL_H`` panel over the higher floor)
     # or ``"open"`` (the lanes abut). A spiral or a water column's is walled.
     well: str = "walled"
+    # A pit ramp (step 218, ``_layout_pit``): a dug pit in the stairwell's
+    # square, a rough ramp round its wall from the low doorway to the high one,
+    # ``turns`` laps (a ``tower`` past one), framed as a spiral is
+    # (``spiral_point``: ``half``, ``lane``, ``placement``; ``radius`` its mean
+    # walk line). ``pit_knots`` are its sections in climbing order, each ``(t,
+    # floor, inner, outer, rough, lip)``: ``t`` the climbing angle (0 at the low
+    # doorway's dividing wall, ``2π × turns`` at the high one's), the floor's
+    # height, the void's edge, the wall's radius (the square's side by the
+    # doorways), the rough wall's own, and the lip's height (0: none).
+    # ``pit_sign`` is +1 where the climb turns the spiral's way (from_z the low
+    # end), else -1.
+    pit: bool = False
+    pit_knots: Tuple[Tuple[float, float, float, float, float, float], ...] = ()
+    pit_sign: int = 1
+    # The pit's centre in the leg's (along, cross) coordinates: on the dividing
+    # wall's line, half its square past the leg's edge (its doorways, ``lane``
+    # long, may be narrower than the leg is wide).
+    pit_centre: Tuple[float, float] = (0.0, 0.0)
 
 
 def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
@@ -507,10 +526,12 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
     # Step 178: a Switchback's or tower's well, at stock's share (a water
     # column frames its shaft on bare lanes, walled).
     well = "walled" if shaft else well_pick(route.waypoints)
+    # Step 218: a climb a digging race made is a pit ramp where one fits.
     return _layout_stair(list(route.waypoints), list(route.axes), carry,
                          cor.from_z, cor.to_z, cor.width / 2,
                          avoid=_room_rects(rooms.values()), height=cor.height,
-                         spirals=not shaft, divider=not shaft, well=well)
+                         spirals=not shaft, divider=not shaft, well=well,
+                         pit=bool(getattr(cor, "pit", False)) and not shaft)
 
 
 def tower_stairwells(spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
@@ -660,7 +681,7 @@ def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
     spaces meet over a gap a player can step through (the walk agent's 6 u tall
     and ``analyzer.traverse.BODY_RADIUS`` round). 0 where its lanes don't abut
     (a dividing wall, a spiral, a straight stair)."""
-    if (not height or lay.spiral or lay.cramped or not lay.plan.switchback
+    if (not height or lay.spiral or lay.pit or lay.cramped or not lay.plan.switchback
             or lay.divider > 1e-9):
         return 0.0
     mb = MeshBuilder()
@@ -716,7 +737,8 @@ def _overlap_area(a, b) -> float:
 
 def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                   height: Optional[float] = None, spirals: bool = True,
-                  divider: bool = True, well: str = "walled") -> Optional[StairLayout]:
+                  divider: bool = True, well: str = "walled",
+                  pit: bool = False) -> Optional[StairLayout]:
     """``stair_layout`` on a route's waypoints (``carry`` None = longest).
     ``height`` is the corridor's: its H (``corridor_body_h``) sets the flight
     cap (FLIGHT_RISE_H) and the landing depth (LANDING_H); None plans with no
@@ -727,7 +749,10 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     stands in a Switchback's stairwell. ``divider`` False lays a Switchback's
     lanes with no dividing wall between them (``stair_walls``: a water column's
     stair, and where no ``height`` is given). ``well`` is the Switchback's
-    or tower's well (``well_pick``, step 178): railed or open, its lanes abut."""
+    or tower's well (``well_pick``, step 178): railed or open, its lanes abut.
+    ``pit`` (step 218: a digging race's climb) lays a pit ramp (``_layout_pit``)
+    in place of a turning stair where its square overlaps no more than the
+    Switchback's stairwell would."""
     zs, carry = MeshBuilder._waypoint_zs(waypoints, carry, from_z, to_z)
     ends = MeshBuilder._leg_ends(waypoints, carry, hw, zs)
     if ends is None:
@@ -837,6 +862,11 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
             if alt[4][0] < best[0] - 1e-9:
                 lane, wall = bare, 0.0
                 out, near, far, depth, best = alt
+    if pit and height:
+        dug = _layout_pit(plan, base, along_x, us, ue, c, hw, length,
+                          corridor_body_h(height), others, best[0], legs, height, waypoints)
+        if dug is not None:
+            return dug
     spiral = None
     if height and plan.flights >= 2 and (best[0] > 1e-9 or spiral_pick(waypoints)):
         spiral = _layout_spiral(plan, base, along_x, us, ue, c, hw, length,
@@ -873,7 +903,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         # railed at stock's share between the two (``closed_well_pick``).
         return _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid,
                              height=height, spirals=spirals, divider=divider,
-                             well=closed_well_pick(waypoints))
+                             well=closed_well_pick(waypoints), pit=pit)
     return lay
 
 
@@ -1364,6 +1394,352 @@ def spiral_steps(lay: StairLayout, raw_only: bool = False):
                 a = k
         out.append((a, b, z))
     return out, flights
+
+
+# ---------------------------------------------------------------------------
+# Pit ramps (step 218, S-218-Req-1/2)
+# ---------------------------------------------------------------------------
+#
+# The user, 2026-12-04, on a goblin warren's stair towers: "consider a pit with a
+# spiral rim around the edge a goblin would walk up with". A climb a digging race
+# made (``digs``: a race whose home theme is a warren, ``rules/topology/
+# themes.toml`` ``[races]``) is a dug pit in a square beside its carry leg, framed
+# as a spiral is (``_spiral_frame``): the walk turns out of the leg's low square
+# onto the pit's floor, climbs a ramp cut round the pit's wall, ``turns`` laps
+# stacked one over another, and turns back into the leg's high square. The ramp
+# is a ledge round an open shaft: each lap's floor a corridor's height and a slab
+# (``TOWER_SLAB_H``) over the lap under it (``pit_clears``), a rubble lip along
+# the shaft's edge wherever the drop past it is over a riser (the fall to the
+# pit's floor would hurt past ``SAFE_FALL``: the lip stands over the walk
+# agent's step-up, so no one walks off). The pit reads as dug: the wall's
+# radius, the ledge's width and its grade each wander round a lap (whole-lap
+# harmonics, so every lap climbs the same: ``pit_clears`` holds everywhere it
+# holds once), drawn per route as ``well_pick``'s draw is. The ramp is cut in
+# sections of about ``PIT_RUN`` along its walk line, each climbing under
+# ``MAX_SEG_RISE`` (LESSONS: a ramp the walk agent climbs), with no floor
+# triangle over ``PIT_SLOPE``.
+#: The race home whose races dig (the ``[races]`` table's theme).
+PIT_HOME = "warren"
+#: The shaft's least radius, in H (drawn per pit).
+PIT_VOID_H = (0.9, 1.6)
+#: The ledge's mean width, lip included, in H (drawn per pit; a corridor is 3 H).
+PIT_WIDTH_H = (1.8, 2.3)
+#: The walk line's mean grade (drawn per pit; a corridor's ramp is at most 0.5).
+PIT_GRADE = (0.24, 0.34)
+#: How far the wall's radius (H), the ledge's width (H) and the grade (a share)
+#: wander round a lap.
+PIT_WOBBLE_R_H = 0.3
+PIT_WOBBLE_W_H = 0.2
+PIT_WOBBLE_G = 0.25
+#: The square's margin past the rough wall's widest, in H.
+PIT_MARGIN_H = 0.25
+#: The angle (rad) over which the wall eases out to the square by a doorway.
+PIT_DOOR_EASE = 0.3
+#: The steepest floor triangle a pit lays (tan; the walk agent's cap is 40°, 0.84).
+PIT_SLOPE = 0.75
+#: The lip's height, in H (a railed well's rail, over the step-up for every race),
+#: and how much higher it heaps in places.
+PIT_LIP_H = RAIL_H
+PIT_LIP_VARY = 0.3
+#: The walk line's run of one section (u).
+PIT_RUN = 3.0
+#: The most angle one section spans (rad).
+PIT_STEP = 0.25
+#: A pit that can't meet its grade and headroom at its draw widens its shaft by
+#: this, at most ``PIT_TRIES`` times; then the climb is a built stair.
+PIT_GROW = 1.25
+PIT_TRIES = 6
+
+
+def digging_races() -> frozenset:
+    """The races that dig (step 218): those whose home theme is a warren
+    (``PIT_HOME``) in the ``[races]`` table of ``rules/topology/themes.toml``."""
+    return _digging_races()
+
+
+@lru_cache(maxsize=1)
+def _digging_races() -> frozenset:
+    from .layout_engine import RULES_DIR
+    from .topology.ruleset import load_theme_map
+    races = load_theme_map(RULES_DIR / "themes.toml").races
+    return frozenset(r for r, home in races.items() if home == PIT_HOME)
+
+
+def digs(race: str) -> bool:
+    """Does ``race`` dig its climbs as pit ramps (``digging_races``)?"""
+    return (race or "").lower() in digging_races()
+
+
+def _harmonics(rng: random.Random, amp: float, ks) -> Tuple[Tuple[float, float, float], ...]:
+    """Whole-lap waves (k, amplitude, phase) summing to at most ``amp``."""
+    u = [rng.uniform(0.3, 1.0) for _ in ks]
+    total = sum(u)
+    return tuple((float(k), amp * x / total, rng.uniform(0.0, 2 * math.pi))
+                 for k, x in zip(ks, u))
+
+
+def _wave(h, t: float) -> float:
+    return sum(a * math.sin(k * t + p) for k, a, p in h)
+
+
+def _door_gap(t: float) -> float:
+    """How far angle ``t`` is from the dividing wall (0), either way (rad)."""
+    m = math.fmod(t, 2 * math.pi)
+    if m < 0:
+        m += 2 * math.pi
+    return min(m, 2 * math.pi - m)
+
+
+def _square_radius(half: float, t: float) -> float:
+    """Where the ray at ``t`` meets a square ``half`` from its centre (``spiral_outer``)."""
+    return half / max(abs(math.cos(t)), abs(math.sin(t)))
+
+
+@dataclass(frozen=True)
+class _PitDraw:
+    """A pit's draw (``_layout_pit``), all in world units."""
+    r0: float              # the rough wall's mean radius
+    width: float           # the ledge's mean width, lip included
+    grade: float           # the walk line's mean grade
+    wr: tuple              # the wall's wave
+    ww: tuple              # the width's wave
+    wg: tuple              # the grade's wave (a share)
+    lip: float             # the lip's height
+    lip_base: float        # how far the lip reaches in over the ledge
+    lip_phase: float
+
+    def rough(self, t):
+        return self.r0 + _wave(self.wr, t)
+
+    def inner(self, t):
+        return self.rough(t) - self.width - _wave(self.ww, t)
+
+    def walk(self, t):
+        return (self.inner(t) + self.lip_base + self.rough(t)) / 2
+
+    def rate(self, t):
+        """The walk line's climb per radian, before the pit's scale."""
+        return self.grade * (1.0 + _wave(self.wg, t)) * self.walk(t)
+
+    def lip_at(self, t):
+        u = 0.5 + 0.25 * (math.sin(1.7 * t + self.lip_phase) + math.sin(0.63 * t + 2 * self.lip_phase))
+        return self.lip * (1.0 + PIT_LIP_VARY * u)
+
+
+def _pit_angles(draw: _PitDraw, first: float) -> List[float]:
+    """A lap's section angles in [0, 2π): even steps of about ``PIT_RUN`` on the
+    walk line, the doorways' edges and the square's corners."""
+    rw = min(draw.walk(2 * math.pi * i / 72) for i in range(72))
+    n = max(12, int(math.ceil(2 * math.pi / min(PIT_STEP, PIT_RUN / max(rw, 1e-6)))))
+    out = {2 * math.pi * i / n for i in range(n)}
+    out |= {first, 2 * math.pi - first}
+    out |= {(0.25 + 0.5 * k) * math.pi for k in range(4)}
+    return sorted(out)
+
+
+def _pit_sections(draw: _PitDraw, half: float, first: float, turns: int, lo: float,
+                  hi: float, angles):
+    """The pit's sections over ``turns`` laps (``StairLayout.pit_knots``), or None
+    where the ramp can't climb ``hi - lo`` in them."""
+    end = 2 * math.pi * turns - first
+    ts = [a + 2 * math.pi * k for k in range(turns) for a in angles] + [2 * math.pi * turns]
+    cum = [0.0]
+    for a, b in zip(ts, ts[1:]):
+        if a >= first - 1e-9 and b <= end + 1e-9:
+            cum.append(cum[-1] + (draw.rate(a) + draw.rate(b)) / 2 * (b - a))
+        else:
+            cum.append(cum[-1])
+    total = cum[ts.index(min(ts, key=lambda t: abs(t - end)))]
+    if total <= 1e-9:
+        return None
+    scale = (hi - lo) / total
+    out = []
+    for t, c in zip(ts, cum):
+        z = lo + c * scale if t <= end + 1e-9 else hi
+        rr = draw.rough(t)
+        gap = _door_gap(t)
+        if gap <= first + 1e-9:
+            bump = 2 * half
+        elif gap < first + PIT_DOOR_EASE:
+            bump = half * (1.0 + math.cos(math.pi * (gap - first) / PIT_DOOR_EASE))
+        else:
+            bump = 0.0
+        ro = min(_square_radius(half, t), rr + bump)
+        lip = draw.lip_at(t) if t > first + 1e-9 and z - lo > RISER_CAP else 0.0
+        out.append((t, z, draw.inner(t), ro, rr, lip))
+    return out
+
+
+def pit_clears(knots, n_lap: int, height: float, slab: float) -> bool:
+    """Does every lap of a pit (``pit_knots``, ``n_lap`` sections a lap) clear the
+    one under it: each floor a corridor's ``height`` and the ``slab`` under the
+    floor a lap over it?"""
+    return all(knots[i + n_lap][1] - slab - knots[i][1] >= height - 1e-9
+               for i in range(len(knots) - n_lap))
+
+
+def _pit_slope(knots, lip_base: float) -> float:
+    """The steepest floor triangle (tan) of a pit's ramp, either diagonal."""
+    worst = 0.0
+    for A, B in zip(knots, knots[1:]):
+        if B[1] - A[1] <= 1e-12:
+            continue
+        lipped = A[5] > 0 and B[5] > 0
+        ea, eb = (A[2] + lip_base, B[2] + lip_base) if lipped else (A[2], B[2])
+        ca, sa, cb, sb = math.cos(A[0]), math.sin(A[0]), math.cos(B[0]), math.sin(B[0])
+        q = ((ea * ca, ea * sa, A[1]), (A[3] * ca, A[3] * sa, A[1]),
+             (B[3] * cb, B[3] * sb, B[1]), (eb * cb, eb * sb, B[1]))
+        for i, j, k in ((0, 1, 2), (0, 2, 3), (0, 1, 3), (1, 2, 3)):
+            p0, p1, p2 = q[i], q[j], q[k]
+            ux, uy, uz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+            vx, vy, vz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+            nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+            if abs(nz) > 1e-12:
+                worst = max(worst, math.hypot(nx, ny) / abs(nz))
+    return worst
+
+
+@lru_cache(maxsize=4096)
+def _pit_shape(key: float, rise: float, lane: float, h: float, height: float):
+    """A pit's shape for draw ``key`` (``_route_draw``'s, salted), a climb of
+    ``rise`` from 0, doorways ``lane`` wide, a race of H ``h`` in a corridor
+    ``height`` tall: (draw, half, opening angle, sections a lap, laps, sections,
+    walk-line run, ramp sections), or None (``_layout_pit``)."""
+    rng = random.Random(int(key * 2 ** 53))
+    void = rng.uniform(*PIT_VOID_H) * h
+    width = rng.uniform(*PIT_WIDTH_H) * h
+    lip = PIT_LIP_H * h
+    draw = _PitDraw(r0=0.0, width=width, grade=rng.uniform(*PIT_GRADE),
+                    wr=_harmonics(rng, PIT_WOBBLE_R_H * h, (2, 3, 5)),
+                    ww=_harmonics(rng, PIT_WOBBLE_W_H * h, (3, 4)),
+                    wg=_harmonics(rng, PIT_WOBBLE_G, (2, 5)),
+                    lip=lip, lip_base=0.5 * lip * (1.0 + PIT_LIP_VARY),
+                    lip_phase=rng.uniform(0.0, 2 * math.pi))
+    slab = TOWER_SLAB_H * h
+    for _ in range(PIT_TRIES):
+        draw = replace(draw, r0=void + width + PIT_WOBBLE_W_H * h)
+        half = max(draw.r0 + PIT_WOBBLE_R_H * h + PIT_MARGIN_H * h, 1.15 * lane)
+        first = _spiral_opening(lane, half)
+        angles = _pit_angles(draw, first)
+        n_lap = len(angles)
+        # The laps nearest the drawn grade first: the first that works is taken.
+        walk = sum(draw.walk(a) for a in angles) / n_lap
+        want = (rise / (draw.grade * walk) + 2 * first) / (2 * math.pi)
+        top = max(1, int(rise / (height + slab)) + 2)
+        for turns in sorted(range(1, top + 1), key=lambda k: (abs(k - want), k)):
+            knots = _pit_sections(draw, half, first, turns, 0.0, rise, angles)
+            if knots is None:
+                continue
+            if turns > 1 and not pit_clears(knots, n_lap, height, slab):
+                continue
+            if any(abs(b[1] - a[1]) > MAX_SEG_RISE + 1e-9 for a, b in zip(knots, knots[1:])):
+                continue
+            if _pit_slope(knots, draw.lip_base) > PIT_SLOPE + 1e-9:
+                continue
+            end = 2 * math.pi * turns - first
+            ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
+            run = sum(math.hypot(draw.walk(a[0]) * math.cos(a[0]) - draw.walk(b[0]) * math.cos(b[0]),
+                                 draw.walk(a[0]) * math.sin(a[0]) - draw.walk(b[0]) * math.sin(b[0]))
+                      for a, b in zip(ramp, ramp[1:]))
+            return draw, half, first, n_lap, turns, tuple(knots), run, len(ramp) - 1
+        void *= PIT_GROW
+    return None
+
+
+def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float,
+                c: float, hw: float, length: float, h: float, others, beat: float,
+                legs, height: float, waypoints) -> Optional[StairLayout]:
+    """A pit ramp (step 218) for a climb of ``plan.rise`` beside the leg us..ue, as
+    ``_layout_spiral`` places a spiral's square: when the leg holds the two doorway
+    squares, the pit's square overlaps none of ``legs`` deeper than ``LEG_TOUCH``
+    and ``others`` no more than ``beat`` (the Switchback's least overlap); else
+    None (a built stair). The draw (``_PitDraw``) is fixed by the route's plan.
+    Of the lap counts whose laps clear (``pit_clears``), whose floor is never over
+    ``PIT_SLOPE`` and whose sections each climb under ``MAX_SEG_RISE``, the one
+    nearest the drawn grade; where none, the shaft widens (``PIT_GROW``). Its
+    doorways are a corridor wide where the leg holds two, else as wide as the leg's
+    half, no narrower than a Switchback's narrowest lane (``least_lane``)."""
+    lane = min(2 * hw, length / 2)
+    if lane < least_lane(hw, height) - 1e-9:
+        return None
+    z0, z1 = base["from_z"], base["to_z"]
+    lo, hi = min(z0, z1), max(z0, z1)
+    rise = hi - lo
+    shape = _pit_shape(_route_draw(waypoints, salt="pit"), rise, lane, h, height)
+    if shape is None:
+        return None
+    draw, half, first, n_lap, turns, knots, run, sections = shape
+    knots = [(t, z + lo, ri, ro, rr, lip) for t, z, ri, ro, rr, lip in knots]
+    d = 1.0 if ue > us else -1.0
+    pick = None
+    for placement in ("start", "end", "start_in", "end_in"):
+        if placement.endswith("_in") and 2 * half > length + 1e-9:
+            continue
+        a2 = _spiral_axis(us, ue, lane, half, placement)
+        for side in (1, -1):
+            ve = c + side * hw
+            rect = _uv_rect(along_x, a2 - d * half, a2 + d * half, ve, ve + side * 2 * half)
+            if any(_overlap_depth(rect, o) > LEG_TOUCH for o in legs):
+                continue
+            cost = sum(_overlap_area(rect, o) for o in others)
+            if pick is None or cost < pick[0] - 1e-9:
+                pick = (cost, placement, side, a2, rect)
+    if pick is None or pick[0] > beat + 1e-9:
+        return None
+    cost, placement, side, a2, rect = pick
+    centre = (a2, c + side * (hw + half))
+    sign = 1 if z1 >= z0 else -1
+    reach = 2 * max(lane / 2, max(max(draw.walk(k[0]) - k[2], k[3] - draw.walk(k[0]))
+                                  for k in knots[:n_lap]))
+    pplan = StairPlan(rise, sections, rise / sections, run / sections, run, True, 1, 0.0,
+                      (sections,))
+    lay = StairLayout(plan=pplan, lane=lane, side=side, placement=placement, stairwell=rect,
+                      radius=draw.walk(0.0), half=half, turns=turns, tower=turns > 1,
+                      near=reach if turns > 1 else 0.0, far=reach if turns > 1 else 0.0,
+                      pit=True, pit_knots=tuple(knots), pit_sign=sign, pit_centre=centre,
+                      **{k: v for k, v in base.items() if k != "plan"})
+    end = 2 * math.pi * turns - first
+    ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
+    if sign < 0:
+        ramp = ramp[::-1]
+    pts = [pit_point(lay, k[0], draw.walk(k[0])) for k in ramp]
+    path = ([lay.start, _uv_to_xy(along_x, a2 - d * lane / 2, c)] + pts
+            + [_uv_to_xy(along_x, a2 + d * lane / 2, c), lay.end])
+    cum = [0.0]
+    for p, q in zip(path, path[1:]):
+        cum.append(cum[-1] + math.hypot(q[0] - p[0], q[1] - p[1]))
+    profile = ([(0.0, z0)] + [(cum[2 + i], k[1]) for i, k in enumerate(ramp)]
+               + [(cum[-1], z1)])
+    return replace(lay, path=tuple(path), profile=tuple(profile))
+
+
+def pit_point(lay: StairLayout, t: float, radius: float):
+    """World XY ``radius`` from a pit's centre at climbing angle ``t``, turned as
+    ``spiral_point`` turns (0 points at the leg, a quarter turn back along it)
+    at ``pit_sign`` × ``t``."""
+    (sx, sy), (ex, ey) = lay.start, lay.end
+    d = 1.0 if ((ex - sx) if lay.along_x else (ey - sy)) > 0 else -1.0
+    cu, cv = lay.pit_centre
+    phi = lay.pit_sign * t
+    return _uv_to_xy(lay.along_x, cu - radius * d * math.sin(phi),
+                     cv - radius * lay.side * math.cos(phi))
+
+
+def pit_drop(lay: StairLayout) -> float:
+    """The deepest fall off a pit's ramp with no lip to stop it: off the
+    shaft's edge to the pit's floor, or off the high doorway's dividing edge to
+    the lap under it (``_add_pit_ramp``). 0 for any other stair."""
+    if not lay.pit:
+        return 0.0
+    knots = lay.pit_knots
+    lo = min(lay.from_z, lay.to_z)
+    first = _spiral_opening(lay.lane, lay.half)
+    worst = 0.0
+    for A, B in zip(knots, knots[1:]):
+        if B[0] <= first + 1e-9 or (A[5] > 0 and B[5] > 0):
+            continue
+        worst = max(worst, A[1] - lo, B[1] - lo)
+    return worst
 
 
 # ---------------------------------------------------------------------------
@@ -2061,7 +2437,7 @@ class MeshBuilder:
             bridge=bridge_layout(cor, rooms) if cor.bridge else None, rough=cor.rough,
             seam=self._seam(cor, spec), winds=winding_legs(cor, rooms, tunnel_for(cor, spec)),
             path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
-            shaft=self._shaft_water(cor, spec))
+            shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)))
         self._opening = None
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
@@ -2137,7 +2513,7 @@ class MeshBuilder:
 
     def _emit_route(self, waypoints, axes, carry, from_z, to_z, hw, height,
                     steps, floor_mat, wall_mat, ceiling_mat, avoid=(), bridge=None, rough=0.0, seam=None,
-                    winds=None, path=None, angled=False, shaft=None):
+                    winds=None, path=None, angled=False, shaft=None, pit=False):
         """
         Shared multi-segment corridor builder. `waypoints` is an ordered list of
         (x, y) points (>= 2); each consecutive pair is one axis-aligned leg, and
@@ -2207,7 +2583,8 @@ class MeshBuilder:
                 lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
                                     avoid, height=height, spirals=shaft is None,
                                     well="walled" if shaft is not None
-                                    else well_pick(waypoints))
+                                    else well_pick(waypoints),
+                                    pit=pit and shaft is None)
                 if lay is not None:
                     self._add_planned_stair(lay, hw, height, floor_mat,
                                             wall_mat, ceiling_mat, shaft=shaft)
@@ -3069,6 +3446,9 @@ class MeshBuilder:
                               ("v0", "v1"), *mats)
             return
 
+        if lay.pit:
+            self._add_pit_ramp(lay, hw, height, *mats)
+            return
         if lay.spiral:
             self._add_spiral_stair(lay, hw, height, *mats)
             return
@@ -3377,6 +3757,178 @@ class MeshBuilder:
         t = tangent(0.0)
         self._vwall(p, q, z0, z0 + height, t, wall_mat)
         self._vwall(p, q, z1, z1 + height, (-t[0], -t[1]), wall_mat)
+
+    def _pit_poly(self, pts, toward, material: int) -> None:
+        """A planar face over ``pts`` (3D, in order round it, one repeat at most
+        dropped), its visible side toward the direction ``toward``."""
+        out = []
+        for p in pts:
+            if not out or sum((a - b) ** 2 for a, b in zip(p, out[-1])) > 1e-14:
+                out.append(tuple(p))
+        if len(out) > 1 and sum((a - b) ** 2 for a, b in zip(out[0], out[-1])) <= 1e-14:
+            out.pop()
+        if len(out) < 3:
+            return
+        nx = ny = nz = 0.0
+        for (x1, y1, z1), (x2, y2, z2) in zip(out, out[1:] + out[:1]):
+            nx += (y1 - y2) * (z1 + z2)
+            ny += (z1 - z2) * (x1 + x2)
+            nz += (x1 - x2) * (y1 + y2)
+        if nx * toward[0] + ny * toward[1] + nz * toward[2] < 0:
+            out.reverse()
+            nx, ny, nz = -nx, -ny, -nz
+        k = math.sqrt(nx * nx + ny * ny + nz * nz)
+        if k < 1e-12:
+            return
+        n = (nx / k, ny / k, nz / k)
+        if len(out) == 4:
+            self.add_quad(*out, normal=n, material=material)
+            return
+        scale = self._uv_scale.get(material, DEFAULT_UV_SCALE)
+        if abs(n[2]) >= max(abs(n[0]), abs(n[1])):
+            uvs = [(x * scale, (-y if n[2] > 0 else y) * scale) for x, y, _ in out]
+        else:
+            h = math.hypot(n[0], n[1])
+            rx, ry = -n[1] / h, n[0] / h
+            uvs = [((x * rx + y * ry) * scale, -z * scale) for x, y, z in out]
+        self._add_face(out, uvs, n, material)
+
+    def _add_pit_ramp(self, lay: StairLayout, hw, height, floor_mat, wall_mat,
+                      ceiling_mat):
+        """Build a pit ramp (``_layout_pit``, step 218): the leg's two squares as a
+        spiral's, then section by section in climbing order the ledge's floor
+        (from the lip's foot to the wall), its lip (a heap leaning in over the
+        ledge) and its face down the shaft (to the pit's floor under the first
+        lap, else its own underside a slab down), its underside, the wall up to
+        the underside of the lap over it (the roof over the last lap; over a
+        doorway, from the leg's ceiling); the shaft's floor and the roof; at the
+        dividing wall the first lap's end, and the high doorway's edge with its
+        lip over the lap under it."""
+        along_x = lay.along_x
+        (sx, sy), (ex, ey) = lay.start, lay.end
+        us, ue = (sx, ex) if along_x else (sy, ey)
+        c = sy if along_x else sx
+        z0, z1 = lay.from_z, lay.to_z
+        mats = (floor_mat, wall_mat, ceiling_mat)
+        d = 1.0 if ue > us else -1.0
+        side, lane = lay.side, lay.lane
+        a2 = _spiral_axis(us, ue, lane, lay.half, lay.placement)
+        a1, a3 = a2 - d * lane, a2 + d * lane
+        vfar, ve = c - side * hw, c + side * hw
+        mid_u = "u1" if d > 0 else "u0"
+        far_v = "v0" if vfar < ve else "v1"
+
+        def level(z):
+            return lambda u, v: z + height
+
+        self._stair_piece(along_x, us, a1, c - hw, c + hw, z0, level(z0),
+                          ("v0", "v1"), *mats)
+        self._stair_piece(along_x, a1, a2, c - hw, c + hw, z0, level(z0),
+                          (far_v, mid_u), *mats)
+        self._stair_piece(along_x, a2, a3, c - hw, c + hw, z1, level(z1),
+                          (far_v, "u0" if mid_u == "u1" else "u1"), *mats)
+        self._stair_piece(along_x, a3, ue, c - hw, c + hw, z1, level(z1),
+                          ("v0", "v1"), *mats)
+
+        knots = lay.pit_knots
+        T = lay.turns
+        lap = 2 * math.pi
+        top_t = lap * T
+        first = _spiral_opening(lane, lay.half)
+        end = top_t - first
+        lo, hi = min(z0, z1), max(z0, z1)
+        roof = hi + height
+        h = corridor_body_h(height)
+        slab = TOWER_SLAB_H * h
+        n_lap = next(i for i, k in enumerate(knots) if k[0] >= lap - 1e-9)
+        lip_base = 0.5 * PIT_LIP_H * h * (1.0 + PIT_LIP_VARY)
+        cx, cy = pit_point(lay, 0.0, 0.0)
+
+        def P(t, r, z):
+            x, y = pit_point(lay, t, r)
+            return (x, y, z)
+
+        def inward(t, r):
+            x, y = pit_point(lay, t, r)
+            return (cx - x, cy - y, 0.0)
+
+        def ahead(t, r, way=1.0):
+            p, q = pit_point(lay, t, r), pit_point(lay, t + way * 1e-3, r)
+            return (q[0] - p[0], q[1] - p[1], 0.0)
+
+        def ceiling(i):
+            j = i + n_lap
+            return knots[j][1] - slab if j < len(knots) else roof
+
+        lipped_from = None
+        for i in range(len(knots) - 1):
+            A, B = knots[i], knots[i + 1]
+            ta, tb = A[0], B[0]
+            entry, exit_ = tb <= first + 1e-9, ta >= end - 1e-9
+            lipped = A[5] > 0 and B[5] > 0
+            ea, eb = (A[2] + lip_base, B[2] + lip_base) if lipped else (A[2], B[2])
+            # The ledge's floor.
+            self._pit_poly([P(ta, ea, A[1]), P(ta, A[3], A[1]), P(tb, B[3], B[1]),
+                            P(tb, eb, B[1])], (0, 0, 1), floor_mat)
+            if lipped:
+                if lipped_from is None:
+                    lipped_from = i
+                    self._pit_poly([P(ta, A[2], A[1]), P(ta, A[2], A[1] + A[5]),
+                                    P(ta, ea, A[1])], ahead(ta, A[2], -1.0), wall_mat)
+                self._pit_poly([P(ta, ea, A[1]), P(tb, eb, B[1]), P(tb, B[2], B[1] + B[5]),
+                                P(ta, A[2], A[1] + A[5])], (0, 0, 1), wall_mat)
+            # Its face down the shaft: to the pit's floor under the first lap.
+            if not entry:
+                below = ta >= lap - 1e-9
+                ba, bb = (A[1] - slab, B[1] - slab) if below else (lo, lo)
+                ha = A[1] + (A[5] if lipped else 0.0)
+                hb = B[1] + (B[5] if lipped else 0.0)
+                self._pit_poly([P(ta, A[2], ba), P(ta, A[2], ha), P(tb, B[2], hb),
+                                P(tb, B[2], bb)], inward((ta + tb) / 2, 0.5 * (A[2] + B[2])),
+                               wall_mat)
+                if below:
+                    self._pit_poly([P(ta, A[2], ba), P(ta, A[3], ba), P(tb, B[3], bb),
+                                    P(tb, B[2], bb)], (0, 0, -1), ceiling_mat)
+            # The wall, up to the lap over it (a doorway's from the leg's ceiling).
+            fa, fb = A[1], B[1]
+            if entry:
+                fa = fb = lo + height
+            elif exit_:
+                fa = fb = hi + height
+            ca, cb = ceiling(i), ceiling(i + 1)
+            if max(ca - fa, cb - fb) > 1e-9:
+                self._pit_poly([P(ta, A[3], fa), P(ta, A[3], max(ca, fa)),
+                                P(tb, B[3], max(cb, fb)), P(tb, B[3], fb)],
+                               inward((ta + tb) / 2, 0.5 * (A[3] + B[3])), wall_mat)
+        # The shaft's floor and the roof, round one lap.
+        for i in range(n_lap):
+            A, B = knots[i], knots[i + 1]
+            self._pit_poly([(cx, cy, lo), P(A[0], A[2], lo), P(B[0], B[2], lo)],
+                           (0, 0, 1), floor_mat)
+            self._pit_poly([(cx, cy, roof), P(A[0], A[3], roof), P(B[0], B[3], roof)],
+                           (0, 0, -1), ceiling_mat)
+        # The dividing wall: the first lap's end, under the ledge over the low doorway.
+        K = knots[n_lap]
+        if T > 1:
+            self._pit_poly([P(lap, K[2], lo), P(lap, K[2], K[1] - slab),
+                            P(lap, K[3], K[1] - slab), P(lap, K[3], lo)],
+                           ahead(lap, K[2]), wall_mat)
+        # The high doorway's edge, over the lap under it, and its lip.
+        E = knots[-1]
+        under = knots[-1 - n_lap][1] if T > 1 else lo
+        foot = hi - slab if T > 1 else lo
+        lip = E[5] if hi - under > RISER_CAP else 0.0
+        self._pit_poly([P(top_t, E[2], foot), P(top_t, E[2], hi + lip),
+                        P(top_t, E[3], hi + lip), P(top_t, E[3], foot)],
+                       ahead(top_t, E[2]), wall_mat)
+        if lip > 0:
+            back = ahead(top_t, 0.5 * (E[2] + E[3]), -1.0)
+            k = math.hypot(back[0], back[1])
+            bx, by = back[0] / k * lip_base, back[1] / k * lip_base
+            pi_, po = pit_point(lay, top_t, E[2]), pit_point(lay, top_t, E[3])
+            self._pit_poly([(pi_[0] + bx, pi_[1] + by, hi), (po[0] + bx, po[1] + by, hi),
+                            (po[0], po[1], hi + lip), (pi_[0], pi_[1], hi + lip)],
+                           (0, 0, 1), wall_mat)
 
     # ------------------------------------------------------------------
     # Emit

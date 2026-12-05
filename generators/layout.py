@@ -37,7 +37,7 @@ from . import semantics
 from .envelope import Envelope, EnvelopeFitError
 from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
-from .geometry import (AUTO_STAIRS, LEG_TOUCH, MIN_LANE, MeshBuilder, _overlap_depth,
+from .geometry import (AUTO_STAIRS, LEG_TOUCH, MIN_LANE, MeshBuilder, _overlap_depth, digs,
                        bridge_layout, stair_layout)
 from .routing import corridor_route, exit_axis_x, plan_route, plan_u_route, route_footprint
 from .zone_types import STYLE_PROFILE
@@ -5791,7 +5791,8 @@ class LayoutGenerator:
         return CorridorSpec(id="", from_x=fx, from_y=fy, to_x=tx, to_y=ty,
                             from_z=a.floor_z, to_z=b.floor_z,
                             width=width, height=height,
-                            steps=steps, from_room=a.id, to_room=b.id)
+                            steps=steps, from_room=a.id, to_room=b.id,
+                            pit=steps == AUTO_STAIRS and self._dug(a, b))
 
     def _u_cor(self, a: RoomSpec, b: RoomSpec, side: str, a_at: float = -1.0,
                b_at: float = 1.0) -> Optional[CorridorSpec]:
@@ -5831,7 +5832,13 @@ class LayoutGenerator:
                             from_z=a.floor_z, to_z=b.floor_z,
                             width=width, height=height,
                             steps=AUTO_STAIRS, from_room=a.id, to_room=b.id,
-                            side=side)
+                            side=side, pit=self._dug(a, b))
+
+    def _dug(self, a: RoomSpec, b: RoomSpec) -> bool:
+        """Is a climb between *a* and *b* a pit ramp (step 218)? Where either room's
+        race digs (``geometry.digs``): a digging District's own climbs and its
+        breaches."""
+        return digs(self._race_of(a)) or digs(self._race_of(b))
 
     def _stair_candidates(self, rooms: List[RoomSpec], i: int, j: int
                           ) -> List[CorridorSpec]:
@@ -5877,7 +5884,7 @@ class LayoutGenerator:
         re-planned every route of the same stairs on the same rooms."""
         key = (i, j, cor.from_x, cor.from_y, cor.to_x, cor.to_y, cor.from_z, cor.to_z,
                cor.width, cor.height, cor.steps, cor.from_room, cor.to_room, cor.side,
-               tuple(cor.entry), cor.shaft,
+               tuple(cor.entry), cor.shaft, cor.pit,
                tuple((r.id, r.center_x, r.center_y, r.floor_z, r.width, r.depth, r.height)
                      for r in rooms))
         hit = self._shape_memo.get(key)
@@ -6003,13 +6010,24 @@ class LayoutGenerator:
             # route inside the Envelope, clear and of stock's lanes (or the reroute's
             # pick) is the one the pools below would take, so the rest go unplanned.
             # A stair's routes are judged by the wide seat at every place it tries.
+            # A digging race's climb (step 218) takes the first such route that holds its
+            # pit ramp; where none does, the first as before (a built stair).
+            dug = bool(cands) and cands[0].pit and picked is None
+            by_id = {r.id: r for r in rooms} if dug else None
             shapes = []
             for n in order:
                 s = picked if picked is not None and n == pick else self._make_shape(
                     rooms, i, j, cands[n])
                 shapes.append(s)
                 if (s.blocked is None and (not s.narrow or s is picked)
-                        and self._in_envelope(s) and (s is picked or fits(s))):
+                        and self._in_envelope(s) and (s is picked or fits(s))
+                        and (not dug or stair_layout(s.cor, by_id).pit)):
+                    self._shapes[key] = s
+                    return s
+            if dug:
+                s = next((s for s in shapes if s.blocked is None and not s.narrow
+                          and self._in_envelope(s) and fits(s)), None)
+                if s is not None:
                     self._shapes[key] = s
                     return s
             # Routes inside the Envelope's footprint first (step 7 task 19).
@@ -6171,6 +6189,8 @@ class LayoutGenerator:
             # if that stairwell keeps clear of the rooms and corridors laid round the
             # spiral's square.
             planned = stair_layout(cor, by_id)
+            if planned is not None and planned.pit:
+                continue                  # a dug pit keeps its ramp (step 218)
             cor.shaft = True
             lay = stair_layout(cor, by_id)
             if (not shafts.shaft_fits(lay) or not ways(set(picked) | {cor.id})
