@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Regions move with rooms
+- [x] 1. Regions move with rooms
   - Card: [cards/01-carry.md](cards/01-carry.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/resize.py (the region carry only), its tests
