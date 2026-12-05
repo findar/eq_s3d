@@ -25,6 +25,10 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.footprints import (
     CLEAR_WIDTH,
+    CUT_MIN_AREA,
+    GATE_STEP,
+    Placed,
+    flat_raster,
     HEAD_HEIGHT,
     POI,
     GroundRaster,
@@ -526,3 +530,41 @@ def test_measure_opening_is_cached_by_content():
         (fresh.enterable, fresh.narrow, fresh.low, fresh.width, fresh.height)
     assert np.array_equal(other.hull, fresh.hull)
     assert not first.hull.flags.writeable
+
+
+# ---------------------------------------------------------------------------
+# S-254 task 1: a cut-off piece under one player footprint is a raster sliver
+# ---------------------------------------------------------------------------
+
+def _flat_check(boxes):
+    """The Footprint check of one model of ``boxes`` (world frame) on flat open ground,
+    40 u square at the gate's step (sample centres on odd u), Spawn in a far corner."""
+    ground = flat_raster(0.0, 0.0, 40.0, 40.0, GATE_STEP)
+    return check_footprints(ground, [Placed("site_0000", "site_test.mod", _model(boxes))])
+
+
+def test_a_one_sample_island_in_a_huts_inside_corner_is_not_a_cut():
+    """Seed 1059's hut (dense Sites): a sample in a Structure's inside corner sat 1.51 and
+    1.55 u from its two walls while its four neighbours fell just inside the player's 1.5 u
+    reach, so it read as ground cut off from Spawn. Here the sample at (11, 11) stands 1.52 u
+    from a west wall and a north wall, and two posts take its other two neighbours: a piece
+    of one sample (4 u^2), under one footprint, so not a cut."""
+    lo, hi = -SKIRT, WALL_TOP
+    boxes = [((8.48, 6.0, lo), (9.48, 13.52, hi)),     # west wall, face at x 9.48
+             ((8.48, 12.52, lo), (16.0, 13.52, hi)),   # north wall, face at y 12.52
+             ((14.0, 9.6, lo), (15.0, 12.52, hi)),     # post: (13, 11) 1.0 u off
+             ((9.48, 7.0, lo), (12.6, 8.0, hi))]       # post: (11, 9) 1.0 u off
+    report = _flat_check(boxes)
+    assert not report.of("footprint_cut"), report.failures
+    assert GATE_STEP ** 2 < CUT_MIN_AREA
+
+
+def test_a_walled_off_pocket_of_a_footprint_still_fails():
+    """A closed room whose inside holds the player's centre over 2 x 2 samples (16 u^2, at
+    least one footprint) is cut off from Spawn, as before."""
+    lo, hi = -SKIRT, WALL_TOP
+    a, b = 10.0, 17.0                                   # the room's inside, 7 u across
+    boxes = [((a - 1, a - 1, lo), (b + 1, a, hi)), ((a - 1, b, lo), (b + 1, b + 1, hi)),
+             ((a - 1, a, lo), (a, b, hi)), ((b, a, lo), (b + 1, b, hi))]
+    cuts = _flat_check(boxes).of("footprint_cut")
+    assert cuts and cuts[0].subjects == ("site_0000",)

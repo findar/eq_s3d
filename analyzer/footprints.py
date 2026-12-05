@@ -103,6 +103,14 @@ HEAD_HEIGHT = 8.0
 CLEAR_WIDTH = 8.0
 #: Raster step of the zone check (u). Must stay under 2 x PLAYER_HALF_WIDTH.
 GATE_STEP = 2.0
+#: A cut-off piece of free ground smaller than this (u^2) is not cut-off playable ground:
+#: one player footprint, the player's own clearance square (2 x PLAYER_HALF_WIDTH)^2 = 9 u^2
+#: (S-254 task 1, after decor's ``traverse.WALLED_OFF``). A piece that small holds the
+#: player's centre at a sample or two (4 or 8 u^2 at GATE_STEP) and no more: it is the raster
+#: missing the sliver that joins it to the ground beside it, as in a Structure's inside corner
+#: whose samples fall a hair either side of PLAYER_HALF_WIDTH (seed 1059's hut: one sample
+#: 1.51 and 1.55 u from its walls, its neighbours 1.47-1.50). A bigger piece fails as before.
+CUT_MIN_AREA = (2.0 * PLAYER_HALF_WIDTH) ** 2
 #: Raster step of the opening measure (u).
 OPENING_STEP = 0.5
 #: Least enclosed free ground that makes a model Enterable (u^2).
@@ -1283,7 +1291,10 @@ def check_footprints(ground: GroundRaster, placed: Sequence[Placed],
 
     if cut is not None and cut.any():
         labels, n = label(cut)
+        area = np.bincount(labels.ravel(), minlength=n + 1) * ground.step ** 2
         for lab in range(1, n + 1):
+            if area[lab] < CUT_MIN_AREA:
+                continue            # under one player footprint: a raster sliver, not ground
             piece = labels == lab
             ring = binary_dilation(piece, iterations=2) & covered
             who = sorted({placed[o].name for o in np.unique(cov.owner[ring]) if o >= 0})
