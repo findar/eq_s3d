@@ -102,6 +102,7 @@ The slice files keep their text as written.
 | [Step 126: Stair follow-ups](S-126-stair-followups.md) | [step 126](../pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 139: Water sources](S-139-water-sources.md) | [step 139](../pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 140: Stair walls](S-140-stair-walls.md) | [step 140](../pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
+| [Step 218: Pit ramps](S-218-pit-ramps.md) | [step 218](../pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

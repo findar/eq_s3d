@@ -60,7 +60,7 @@ The sizes, at master `42900e41`'s corridor sizes (`semantics.corridor_size`), on
 | ogre | 9 | 27 × 22.5 | 24.0 | 6.4 | 77-81 u, 1 lap | 69-79 u, 3 laps | 63-76 u, 6-10 laps |
 
 A stock spiral is a 46 u square at p50 and 55 u at p90 (step 38's survey): a goblin's pit is a spiral's
-size. Seed 2033's 260 u goblin climbs take 7-9 laps.
+size. Seed 2033's 240-266 u goblin climbs take 8-11 laps.
 
 ## Headroom between laps
 
