@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 236 to 238**, opened 2026-12-05: [seat cap](docs/pillars/P-7-engaging/slices/S-236-seat-cap/tasks.md), [convex spans](docs/pillars/P-9-engineering/slices/S-237-convex-spans/tasks.md), [texture record](docs/pillars/P-1-web-app/slices/S-238-texture-record/tasks.md).
 - **Steps 231 to 231**, opened 2026-12-03: [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md).
 - **Steps 223 to 226**, opened 2026-12-04: [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md), [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
 - **Step 219**, opened 2026-12-04: [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md).
@@ -293,6 +294,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 233 | [railed stock](docs/pillars/P-2-traversable/slices/S-233-railed-stock/tasks.md) | P-2 | done 2026-12-05 |
 | 234 | [grid clear](docs/pillars/P-9-engineering/slices/S-234-grid-clear/tasks.md) | P-9 | done 2026-12-05 |
 | 235 | [tree coverage](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/tasks.md) | P-9 | done 2026-12-05 |
+| 236 | [seat cap](docs/pillars/P-7-engaging/slices/S-236-seat-cap/tasks.md) | P-7 | in flight |
+| 237 | [convex spans](docs/pillars/P-9-engineering/slices/S-237-convex-spans/tasks.md) | P-9 | in flight |
+| 238 | [texture record](docs/pillars/P-1-web-app/slices/S-238-texture-record/tasks.md) | P-1 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
