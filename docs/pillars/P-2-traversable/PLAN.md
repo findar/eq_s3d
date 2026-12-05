@@ -95,6 +95,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 206 | [`S-206-eqtz-water`](slices/S-206-eqtz-water/tasks.md) | done 2026-12-04 | 2 | EQTZ water against the server (P-2-73) |
 | 210 | [`S-210-water-by-type`](slices/S-210-water-by-type/tasks.md) | done 2026-12-04 | 2 | EQTZ water by its type (P-2-85) |
 | 216 | [`S-216-big-race-wells`](slices/S-216-big-race-wells/tasks.md) | in flight | — | Options for big races' open wells (P-2-76) |
+| 218 | [`S-218-pit-ramps`](slices/S-218-pit-ramps/tasks.md) | in flight | — | A digging race climbs by a dug pit ramp |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
