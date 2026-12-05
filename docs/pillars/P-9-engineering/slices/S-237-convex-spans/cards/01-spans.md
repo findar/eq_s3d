@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 230 and 234's archives have the benches and why the tolerance matters.
 
 ## Result
-✔ measured, dropped (no code: answers identical, 26.0 to 27.3 ms slower; archive decision 2) · quick ✔ 4373 passed; gate and full: lead batch
+✔ measured, dropped (no code: answers identical, 26.0 to 27.3 ms slower; archive decision 2) · quick ✔ 4373 passed; gate and full: lead batch; full ✔ 6119 passed (lead batch `2c4d21f8`)

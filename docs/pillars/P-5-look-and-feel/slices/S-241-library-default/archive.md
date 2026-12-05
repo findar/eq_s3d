@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `library` is the default for every zone type: a surface draws its pack texture first, then its recipe, then a Placeholder; only texture entries moved (TER, ZON, models byte-identical), the goldens recaptured | `214d8b62`, `b618e997` |
 
 ## Decisions
 

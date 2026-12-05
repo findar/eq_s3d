@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Never write to the install. [docs/LESSONS.md](../../../../../LESSONS.md) has the WLD and EQG notes.
 
 ## Result
-✔ fe5dc8fd · quick ✔ 4376 passed; gate and full: lead batch
+✔ fe5dc8fd · quick ✔ 4376 passed; gate and full: lead batch; full ✔ 6119 passed (lead batch `2c4d21f8`)

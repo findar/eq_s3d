@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A pit is drawn slightly oval (1.1 to 1.25 along a seeded axis, rounder where it can't fit) and its path narrows along the climb in two slow waves, never under 1 H of its race nor 6 u; 540-zone pit sweep 0 failures, 742 pits before and after | `c6d1066a`, `90f568c0` |
 
 ## Decisions
 

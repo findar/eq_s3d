@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 219's archive has how the goldens were recaptured and why the env override never makes a zone worse.
 
 ## Result
-✔ 214d8b62 · quick ✔ 4373 passed; gate and full: lead batch
+✔ 214d8b62 · quick ✔ 4373 passed; gate and full: lead batch; full ✔ 6119 passed (lead batch `2c4d21f8`)

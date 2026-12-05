@@ -78,7 +78,8 @@ new `condition` axis) are not in the code; read the legacy names through the tab
   is one link ([step 41](slices/S-41-web-followups/tasks.md) task 7).
 - Textures: a box in both modes (Default, Recipe, Library) and the `textures` link key choose a build's
   Texture_Mode, saved with its request so a reroll or edit keeps it, the env override still winning
-  ([step 223](slices/S-223-texture-control/tasks.md)); the readout names it ([step 229](slices/S-229-texture-reach/tasks.md)).
+  ([step 223](slices/S-223-texture-control/tasks.md)); the readout names it ([step 229](slices/S-229-texture-reach/tasks.md)), and the mode the env override drew it with
+  ([step 238](slices/S-238-texture-record/tasks.md)).
 
 ## CLI
 

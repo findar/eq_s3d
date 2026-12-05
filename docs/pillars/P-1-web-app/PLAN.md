@@ -74,7 +74,7 @@ under another pillar that also served this one.
 | 129 | [`S-129-city-words`](slices/S-129-city-words/tasks.md) | done 2026-12-02 | 2 | A city word beside a wilderness word (P-1-42) |
 | 223 | [`S-223-texture-control`](slices/S-223-texture-control/tasks.md) | in flight | — | The page chooses a build's textures |
 | 229 | [`S-229-texture-reach`](slices/S-229-texture-reach/tasks.md) | done 2026-12-04 | 2 | Textures from Describe mode and the CLI, named in the readout |
-| 238 | [`S-238-texture-record`](slices/S-238-texture-record/tasks.md) | in flight | — | A build records the texture mode that drew it |
+| 238 | [`S-238-texture-record`](slices/S-238-texture-record/tasks.md) | done 2026-12-05 | 2 | A build records the texture mode that drew it |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

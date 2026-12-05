@@ -1,6 +1,6 @@
 # Requirements — S-238 Texture record (roadmap step 238)
 
-> **STATUS: roadmap step 238, ready.** Drafted 2026-12-05 at master `8e9a8b9b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 238, done 2026-12-05.** Drafted 2026-12-05 at master `8e9a8b9b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app](../../PLAN.md).
 
 ## Introduction

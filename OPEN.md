@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 19 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 42 | 0 | 3 | 1 | 46 | 53 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 26 | 0 | 4 | 2 | 32 | 21 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 47 | 0 | 3 | 1 | 51 | 53 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 58 | 0 | 4 | 5 | 67 | 37 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 58 | 0 | 4 | 5 | 67 | 38 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 13 | 0 | 0 | 1 | 14 | 28 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 52 | 1 | 2 | 6 | 61 | 53 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 62 |
-| **All** | **218** | **1** | **16** | **24** | **259** | **273** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 63 |
+| **All** | **222** | **1** | **16** | **24** | **263** | **277** |
 
 ## Waiting on the user
 
@@ -164,8 +164,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38) | Outdoor loop words pick the rule set | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-1-43](docs/pillars/P-1-web-app/OPEN.md#p-1-43) | A village in the wilderness plans a city | open | [step 129 archive](docs/pillars/P-1-web-app/slices/S-129-city-words/archive.md#follow-ups) |
 | [P-1-44](docs/pillars/P-1-web-app/OPEN.md#p-1-44) | A texture-mode control on the page | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
-| [P-1-48](docs/pillars/P-1-web-app/OPEN.md#p-1-48) | Textures row shows the choice, not the draw | open | [step 229 archive](docs/pillars/P-1-web-app/slices/S-229-texture-reach/archive.md#follow-ups) |
-| [P-1-49](docs/pillars/P-1-web-app/OPEN.md#p-1-49) | A CLI build saves no textures choice | open | [step 229 archive](docs/pillars/P-1-web-app/slices/S-229-texture-reach/archive.md#follow-ups) |
+| [P-1-50](docs/pillars/P-1-web-app/OPEN.md#p-1-50) | Texture override readout unchecked | open | [step 238 archive](docs/pillars/P-1-web-app/slices/S-238-texture-record/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -221,6 +220,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-92](docs/pillars/P-2-traversable/OPEN.md#p-2-92) | Some dug climbs fall back to a tower | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-96](docs/pillars/P-2-traversable/OPEN.md#p-2-96) | Seed 2016's pit unchecked in 3D | open | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
 | [P-2-97](docs/pillars/P-2-traversable/OPEN.md#p-2-97) | Riftseekers' part-open railed well | open | [step 233 archive](docs/pillars/P-2-traversable/slices/S-233-railed-stock/archive.md#follow-ups) |
+| [P-2-98](docs/pillars/P-2-traversable/OPEN.md#p-2-98) | Uneven pits unchecked in 3D | open | [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups) |
+| [P-2-99](docs/pillars/P-2-traversable/OPEN.md#p-2-99) | Kobold pits barely narrow | open | [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups) |
+| [P-2-100](docs/pillars/P-2-traversable/OPEN.md#p-2-100) | Build ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
+| [P-2-101](docs/pillars/P-2-traversable/OPEN.md#p-2-101) | Ladder climb unseen in the client | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
+| [P-2-102](docs/pillars/P-2-traversable/OPEN.md#p-2-102) | NPC paths up ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -315,7 +319,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-75](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-75) | A seep's lip is a square block | open | [step 139 archive](docs/pillars/P-2-traversable/slices/S-139-water-sources/archive.md#follow-ups) |
 | [P-5-80](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-80) | No recorded room exercises `far_end` | open | [step 156 archive](docs/pillars/P-5-look-and-feel/slices/S-156-far-end/archive.md#follow-ups) |
 | [P-5-82](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-82) | Moved cut Props unchecked in 3D | open | [step 167 archive](docs/pillars/P-5-look-and-feel/slices/S-167-lone-cuts/archive.md#follow-ups) |
-| [P-5-83](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-83) | Library as dungeon and city default? | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-84](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-84) | Sharp pixels in the viewer | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-85](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-85) | No library lava texture | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-86](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-86) | Unused library art | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
@@ -323,6 +326,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-88](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-88) | Manifest doesn't name the library PNG | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | open | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |
 | [P-5-90](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-90) | Texture transitions between areas | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
+| [P-5-91](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-91) | Textures labels say painted rooms | open | [step 241 archive](docs/pillars/P-5-look-and-feel/slices/S-241-library-default/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -437,17 +441,21 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-63](docs/pillars/P-9-engineering/OPEN.md#p-9-63) | Outdoor dungeons lay out several times | open | [step 195 archive](docs/pillars/P-9-engineering/slices/S-195-shaft-config/archive.md#follow-ups), [step 199 archive](docs/pillars/P-9-engineering/slices/S-199-outdoor-layouts/archive.md#follow-ups) |
 | [P-9-69](docs/pillars/P-9-engineering/OPEN.md#p-9-69) | One-Outline contains fast path | open | [step 215 archive](docs/pillars/P-9-engineering/slices/S-215-batched-contains/archive.md#follow-ups) |
 | [P-9-73](docs/pillars/P-9-engineering/OPEN.md#p-9-73) | More grids through contains_grid | open | [step 230 archive](docs/pillars/P-9-engineering/slices/S-230-grid-contains/archive.md#follow-ups) |
-| [P-9-74](docs/pillars/P-9-engineering/OPEN.md#p-9-74) | contains_grid: convex Cell spans | open | [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups) |
 | [P-9-75](docs/pillars/P-9-engineering/OPEN.md#p-9-75) | Other grid reads on the old path | open | [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups) |
 | [P-9-76](docs/pillars/P-9-engineering/OPEN.md#p-9-76) | First footprint check still 0.36 s | open | [step 235 archive](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/archive.md#follow-ups) |
+| [P-9-77](docs/pillars/P-9-engineering/OPEN.md#p-9-77) | contains_grid: one call for every room | open | [step 237 archive](docs/pillars/P-9-engineering/slices/S-237-convex-spans/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-265 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+269 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-83](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-83): Library as dungeon and city default? | `214d8b62` ([step 241](docs/pillars/P-5-look-and-feel/slices/S-241-library-default/tasks.md) task 1: the user's call, library by default; filed from the [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups)) | P-5 |
+| [P-1-49](docs/pillars/P-1-web-app/OPEN.md#p-1-49): A CLI build saves no textures choice | `521cc6c0` ([step 238](docs/pillars/P-1-web-app/slices/S-238-texture-record/tasks.md) task 1: the CLI saves its request; filed from the [step 229 archive](docs/pillars/P-1-web-app/slices/S-229-texture-reach/archive.md#follow-ups)) | P-1 |
+| [P-1-48](docs/pillars/P-1-web-app/OPEN.md#p-1-48): Textures row shows the choice, not the draw | `521cc6c0` ([step 238](docs/pillars/P-1-web-app/slices/S-238-texture-record/tasks.md) task 1: the override recorded and shown; filed from the [step 229 archive](docs/pillars/P-1-web-app/slices/S-229-texture-reach/archive.md#follow-ups)) | P-1 |
+| [P-9-74](docs/pillars/P-9-engineering/OPEN.md#p-9-74): contains_grid: convex Cell spans | `d9619720` ([step 237](docs/pillars/P-9-engineering/slices/S-237-convex-spans/tasks.md) task 1: measured, dropped; the lever left is one call for every room; filed from the [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups)) | P-9 |
 | [P-9-71](docs/pillars/P-9-engineering/OPEN.md#p-9-71): Dense trees: coverage left | `a3fbec6e` ([step 235](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/tasks.md) task 1: probe cached; coverage left as a new item; filed from the [step 222 archive](docs/pillars/P-9-engineering/slices/S-222-dense-trees/archive.md#follow-ups)) | P-9 |
 | [P-9-72](docs/pillars/P-9-engineering/OPEN.md#p-9-72): check_features: grid clear and convex spans | `ba59b2b8` ([step 234](docs/pillars/P-9-engineering/slices/S-234-grid-clear/tasks.md) task 1: grid clear window; filed from the [step 230 archive](docs/pillars/P-9-engineering/slices/S-230-grid-contains/archive.md#follow-ups)) | P-9 |
 | [P-2-94](docs/pillars/P-2-traversable/OPEN.md#p-2-94): A railed well never opens its safe stretches | `b1d841b6` ([step 233](docs/pillars/P-2-traversable/slices/S-233-railed-stock/tasks.md) task 1: measured, stock rails its safe drops too; filed from the [step 225 archive](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/archive.md#follow-ups)) | P-2 |

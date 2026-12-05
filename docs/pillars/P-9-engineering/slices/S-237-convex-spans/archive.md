@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Convex Cell spans measured and dropped: the same answers (14.9 M fuzzed points), but `contains_grid` 26.0 to 27.3 ms, its cost being per-call overhead, not pairs; no code landed | `d9619720` |
 
 ## Decisions
 

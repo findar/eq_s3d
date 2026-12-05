@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 229's archive has the answer field and the readout row.
 
 ## Result
-✔ 521cc6c0 · test_texture_control 17 passed; quick ✔ 4373 passed; gate and full: lead batch
+✔ 521cc6c0 · test_texture_control 17 passed; quick ✔ 4373 passed; gate and full: lead batch; full ✔ 6119 passed (lead batch `2c4d21f8`)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 218's archive has the pit's shape, lip and headroom, and step 231's the sweep.
 
 ## Result
-✔ c6d1066a · sweep 540/540, 742 pits laid; test_pit_ramps 38 passed; quick ✔ 4375 passed; gate and full: lead batch
+✔ c6d1066a · sweep 540/540, 742 pits laid; test_pit_ramps 38 passed; quick ✔ 4375 passed; gate and full: lead batch; full ✔ 6119 passed (lead batch `2c4d21f8`)

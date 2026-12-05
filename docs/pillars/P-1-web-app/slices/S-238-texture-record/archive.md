@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A build's answer, saved request, versions listing and readout name the mode the env override drew it with (`texture_override`), and `main.py generate` saves its request beside the sidecar | `521cc6c0`, `6c38b833` |
 
 ## Decisions
 

@@ -111,7 +111,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 230 | [`S-230-grid-contains`](slices/S-230-grid-contains/tasks.md) | done 2026-12-04 | 2 | Containment for a grid by row spans |
 | 234 | [`S-234-grid-clear`](slices/S-234-grid-clear/tasks.md) | done 2026-12-05 | 2 | A cheaper grid clear for the feature check |
 | 235 | [`S-235-tree-coverage`](slices/S-235-tree-coverage/tasks.md) | done 2026-12-05 | 2 | Cheaper tree coverage and a cached opening probe |
-| 237 | [`S-237-convex-spans`](slices/S-237-convex-spans/tasks.md) | in flight | — | A convex Cell's row span read once |
+| 237 | [`S-237-convex-spans`](slices/S-237-convex-spans/tasks.md) | done 2026-12-05 | 2 | A convex Cell's row span read once |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.

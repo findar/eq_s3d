@@ -1,6 +1,6 @@
 # Requirements — S-241 Library default (roadmap step 241)
 
-> **STATUS: roadmap step 241, ready.** Drafted 2026-12-05 at master `3c6ab97f` by the lead, on the user's message of 2026-12-05 (quoted below).
+> **STATUS: roadmap step 241, done 2026-12-05.** Drafted 2026-12-05 at master `3c6ab97f` by the lead, on the user's message of 2026-12-05 (quoted below).
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `scripts/ladder_survey.py`: stock ladders are climbed by the model's mark (`LADDERCALLBACK` in WLD, `OBJ_LADDER` in EQG), not a ramp: 231 climbable in 58 zones, rise p50 28 u, walk gap p50 26.8 u; design.md says how ours would be built and gated | `fe5dc8fd`, `d91bd199` |
 
 ## Decisions
 
