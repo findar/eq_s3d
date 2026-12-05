@@ -1,6 +1,7 @@
 """Texture mode and texture manifest (placeholder textures spec task 3).
 
-Req 4: zone surfaces are labelled Placeholders by default and
+Req 4: zone surfaces are labelled Placeholders by default (wilderness ones drawn
+from the texture library where it has one since S-219) and
 ``EQ_S3D_TEXTURE_PROVIDER`` picks any mode; tree textures keep their own path.
 Req 5 / X6: the sidecar's ``textures`` list has one entry per material, sorted,
 with polygon counts that add up to the meshes they describe.
@@ -17,6 +18,8 @@ from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of
+from generators.textures.dds import rgba_to_dds
+from generators.textures.library import library_rgb, pick as library_pick
 from generators.textures.placeholder import placeholder_dds
 
 SPECS = {
@@ -36,17 +39,25 @@ def _build(tmp_path, kind, sub="a"):
 
 
 @pytest.mark.parametrize("kind", ["wilderness"])
-def test_default_mode_draws_surfaces_as_placeholders(tmp_path, no_api_keys, kind):
-    """Wilderness surfaces are still Placeholders by default. Dungeon and city
-    surfaces are drawn from their recipes since interesting textures task 6
-    (tests/test_texture_conformance.py covers that default)."""
+def test_default_mode_draws_surfaces_from_the_library_or_as_placeholders(tmp_path, no_api_keys,
+                                                                           kind):
+    """Wilderness surfaces are drawn from the texture library by default since
+    S-219, and stay Placeholders where no library texture fits. Dungeon and
+    city surfaces are drawn from their recipes since interesting textures
+    task 6 (tests/test_texture_conformance.py covers that default)."""
     spec, arc, side = _build(tmp_path, kind)
     surfaces = [e for e in side["textures"] if e["surface_class"]]
     assert surfaces
     for e in surfaces:
-        assert e["texture_mode"] == "placeholder"
         colour = spec.materials[e["material"]].color
-        assert arc.get(e["texture"]) == placeholder_dds(e["material"], colour, e["surface_class"])
+        stem = library_pick(e["material"], e["surface_class"])
+        if stem:
+            assert e["texture_mode"] == "library"
+            assert arc.get(e["texture"]) == rgba_to_dds(library_rgb(stem, colour))
+        else:
+            assert e["texture_mode"] == "placeholder"
+            assert arc.get(e["texture"]) == placeholder_dds(e["material"], colour,
+                                                            e["surface_class"])
 
 
 @pytest.mark.parametrize("kind", sorted(SPECS))
@@ -70,8 +81,8 @@ def test_x6_manifest_lists_every_material_once_with_its_polygons(tmp_path, no_ap
     for e in manifest:
         assert e["texture"] in packed
         assert (e["texture_set"], e["surface"], e["surface_class"]) == surface_of(e["material"])
-        assert e["texture_mode"] in ("placeholder", "procedural", "ai", "vegetation", "sites",
-                                     "decor")
+        assert e["texture_mode"] in ("placeholder", "procedural", "ai", "library", "vegetation",
+                                     "sites", "decor")
 
 
 @pytest.mark.slow

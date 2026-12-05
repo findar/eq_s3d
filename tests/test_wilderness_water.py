@@ -16,6 +16,7 @@ from analyzer.rof2check import _check_collision_policy
 from analyzer.traverse import AgentModel, build_walk_surface
 from core.ter import FLAG_PASSABLE
 from generators.builder import _REGION_PREFIX, ZoneBuilder
+from generators.textures.library import library_rgb
 from generators.wilderness.build import bowl_report, build_wilderness_ter, wilderness_spec
 from generators.wilderness.water import WATER_SURFACE_MATERIAL
 from generators.zone_spec import ZoneSpec
@@ -88,8 +89,9 @@ def test_water_shows_in_the_glb_preview(tmp_path):
     assert result.glb_path is not None and result.glb_path.exists()
     scene = trimesh.load(result.glb_path, force="scene")
     # The water surface is its own textured primitive (placeholder textures
-    # spec Req 6), drawn in its base colour with the liquid pattern.
+    # spec Req 6), drawn since S-219 from the texture library's water, tinted
+    # toward its base colour.
     water = scene.geometry[WATER_SURFACE_MATERIAL]
     image = np.asarray(water.visual.material.baseColorTexture.convert("RGB"))
-    base = np.array(spec.materials[WATER_SURFACE_MATERIAL].color)
-    assert (image.reshape(-1, 3) == base).all(axis=1).any()
+    base = spec.materials[WATER_SURFACE_MATERIAL].color
+    assert np.array_equal(image, library_rgb("floor_ground_water", base))

@@ -6,9 +6,13 @@ Provider selection, caching, and the back-compatible generate_texture().
 Texture_Mode (placeholder textures spec Req 4; interesting textures spec
 Req 7): a dungeon or city surface (a material with a recipe) is drawn by its
 recipe painter by default (``procedural``); a wilderness surface (``wild_*``,
-``liquid_*``) is a labelled Placeholder, as in step 3.
-``EQ_S3D_TEXTURE_PROVIDER`` = ``placeholder`` | ``procedural`` | ``ai`` overrides
-that (``procedural`` gives wilderness surfaces the old layered noise).
+``liquid_*``) is drawn from the texture library (``library``, S-219:
+Kenney's CC0 pack, see ``library.py`` for its source), or is a labelled
+Placeholder, as in step 3, when no library texture fits it (lava).
+``EQ_S3D_TEXTURE_PROVIDER`` = ``placeholder`` | ``procedural`` | ``ai`` |
+``library`` overrides that (``procedural`` gives wilderness surfaces the old
+layered noise; ``library`` draws every surface the library has a texture
+for, and leaves the rest to the default above).
 Anything without a surface class (tree bark and leaf) keeps the old order: AI
 if a key is present and it succeeds, else procedural noise. The procedural
 providers always work (no network), so generation never fails for lack of a
@@ -28,8 +32,9 @@ from .procedural import ProceduralProvider, RecipeProvider
 from .placeholder import PlaceholderProvider
 from .recipes import resolve as _resolve_recipe
 from .ai import AIProvider
+from .library import LibraryProvider, pick as _library_pick
 
-TEXTURE_MODES = ("placeholder", "procedural", "ai")
+TEXTURE_MODES = ("placeholder", "procedural", "ai", "library")
 
 _cache: Dict[Tuple, bytes] = {}
 _forced: Optional[TextureProvider] = None
@@ -54,8 +59,12 @@ def get_provider(prefer_ai: bool = True, surface_class: str = "",
     if override == "ai":
         return AIProvider()
     if surface_class:
+        if override == "library" and _library_pick(name, surface_class):
+            return LibraryProvider()
         if override != "placeholder" and _has_recipe(name, surface_class):
             return RecipeProvider()
+        if override != "placeholder" and _library_pick(name, surface_class):
+            return LibraryProvider()
         return PlaceholderProvider()
 
     if prefer_ai:

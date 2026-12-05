@@ -25,15 +25,17 @@ import generators.wilderness.build as wb
 # step 35 task 2 (the lava patch is drawn only for a lava theme).
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
+# Every entry of STEP9 and STEP10 recaptured by S-219 task 1 (wilderness ground drawn from
+# the texture library): the wild_*.dds entries alone; every other archive entry identical.
 STEP9 = {
-    ("wild", 1955208177): "c4518e00f32761be354e5b13ba854c312fee4578521ac6addeac39b90a6745f9",
-    ("wild", 31337): "74367fa1ba966da6e68be447c708e77eddf7a368554312191ec99449e6046698",
+    ("wild", 1955208177): "4c8cd1a33ce8c6e99e828f29ebb228ffcf84c37206f5d9b4b0753032e6f86400",
+    ("wild", 31337): "d210079c3fa57bd2ac0c10e26d5480d435553a7c299a34e7447a583b66a5c952",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
     # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel),
     # and by step 42 task 2 (the zone grows to keep the entrance gap: the same dungeon, moved).
-    ("od", 3): "65e5f620172a5876e2cc96eedce25a53b5e21f84eb1c85778b2314c1a4397e6b",
+    ("od", 3): "b14dd36eee787385b5a7e47847abd5739b99607c32aef0ff87d485adb944ac29",
 }
 
 
@@ -50,8 +52,8 @@ STEP9 = {
 # unchanged). The two wild entries recaptured by S-60's fix (a farmstead's three fences, not
 # three or four): farmstead objects alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "0c8f5d30b7362b294820d26711c47a8f89798e31c37cc5cec3928ac66212e4b0",
-    ("wild", 31337, "dense"): "b320481ddc4e9a0eb2c576f362269094e0db5c430cdcddc580caedb595e57e55",
+    ("wild", 1955208177, "normal"): "b642bbda1620317275e442df2acfdef256bac0e1ad20ace7c8f1eccdb27e8334",
+    ("wild", 31337, "dense"): "33584fc8e06725942b4834769ba1909f244fe99b1d3a77ec805c13454483b96a",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -62,7 +64,7 @@ STEP10 = {
     # every Apron the planner can make: its points move; with step 86's band it builds the old
     # bytes, and the same camp on site0 and hut on site1 stand), and by step 118 (the layout
     # moved toward the approach aligns a step back there, in one layout, not four).
-    ("od", 1001, "dense"): "b5c0115245a2fe7beb4937aefb3ebdbc6bc4307ca774549bf654a9c764be2a66",
+    ("od", 1001, "dense"): "bdf50982476bec29dc0025c8d0add65d351b7f8e006420a8321c497e2693c7b5",
 }
 
 

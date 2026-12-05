@@ -1,0 +1,101 @@
+"""Library textures (S-219 task 1): Texture_Mode ``library`` draws a material
+from Kenney's Retro Textures Fantasy pack (CC0), picked by surface class and
+name, tiled pixel for pixel; a material no pack texture fits keeps what it
+had (S-219-Req-1). The module names the pack's source (S-219-Req-2)."""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from core.eqg import dds_to_rgb
+from generators.textures import library
+from generators.textures.base import TextureSpec
+from generators.textures.factory import generate_with_mode, get_provider
+from generators.textures.library import (GROUND, LIQUIDS, SURFACE_DEFAULTS, THEMES,
+                                         LibraryProvider, library_rgb, load_png, pick, tile)
+from generators.textures.placeholder import placeholder_dds
+
+
+@pytest.mark.parametrize("name, surface_class, stem", [
+    ("wild_plains", "ground", "floor_ground_grass"),
+    ("wild_dirt", "ground", "floor_ground_dirt"),
+    ("liquid_water", "liquid", "floor_ground_water"),
+    ("gnoll_temple_wall", "wall", "wall_brick_sand_center"),
+    ("city_temple_ruined_floor", "floor", "floor_tiles_tan_large"),
+    ("city_corrupted_sanctum_abandoned_floor", "floor", "floor_tiles_tan_small_damaged"),
+    ("city_wizard_lair_ruined_floor", "floor", "floor_tiles_blue_small_damaged"),
+    ("gnoll_temple_rock_wall", "wall", "wall_rock"),
+    ("dungeon_ceiling", "ceiling", "wall_rock"),
+    ("floor", "floor", "floor_stone_pattern"),
+])
+def test_a_known_name_gets_its_png(name, surface_class, stem):
+    assert pick(name, surface_class) == stem
+    spec = TextureSpec(name=name, base_color=(120, 110, 100), surface_class=surface_class)
+    rgb = dds_to_rgb(LibraryProvider().generate(spec))
+    assert np.array_equal(rgb, library_rgb(stem, (120, 110, 100)))
+
+
+@pytest.mark.parametrize("name, surface_class", [
+    ("wild_lava", "ground"), ("city_ceiling", "ceiling"), ("liquid_lava", "liquid"),
+    ("veg_oak_bark", ""), ("wild_nowhere", "ground"),
+])
+def test_an_unknown_name_gets_no_png(name, surface_class):
+    assert pick(name, surface_class) is None
+
+
+def test_every_table_entry_is_a_pack_png():
+    stems = {s for table in (GROUND, LIQUIDS, SURFACE_DEFAULTS, *THEMES.values())
+             for s in table.values() if s}
+    for stem in stems:
+        assert (library.LIBRARY_DIR / f"{stem}.png").is_file(), stem
+
+
+def test_tiling_repeats_the_png_pixel_for_pixel():
+    png = load_png("wall_brick_stone_center")          # 64 wide, 128 tall
+    out = tile(png, 256)
+    assert out.shape == (256, 256, 3)
+    for y in range(0, 256, png.shape[0]):
+        for x in range(0, 256, png.shape[1]):
+            assert np.array_equal(out[y:y + png.shape[0], x:x + png.shape[1]], png)
+
+
+def test_default_mode_draws_wilderness_from_the_library_and_keeps_the_rest(no_api_keys):
+    assert get_provider(surface_class="ground", name="wild_plains").name == "library"
+    assert get_provider(surface_class="liquid", name="liquid_water").name == "library"
+    assert get_provider(surface_class="ground", name="wild_lava").name == "placeholder"
+    assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "procedural"
+    lava = TextureSpec(name="wild_lava", base_color=(196, 72, 28), surface_class="ground")
+    data, mode = generate_with_mode(lava)
+    assert mode == "placeholder" and data == placeholder_dds("wild_lava", (196, 72, 28), "ground")
+
+
+def test_library_override_draws_rooms_and_falls_back(no_api_keys, monkeypatch):
+    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "library")
+    assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "library"
+    assert get_provider(surface_class="ceiling", name="city_ceiling").name == "procedural"
+    assert get_provider(surface_class="ground", name="wild_lava").name == "placeholder"
+    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "placeholder")
+    assert get_provider(surface_class="ground", name="wild_plains").name == "placeholder"
+
+
+def test_the_bytes_are_the_same_in_a_fresh_process():
+    code = ("import hashlib; from generators.textures.base import TextureSpec; "
+            "from generators.textures.library import LibraryProvider; "
+            "print(hashlib.sha256(LibraryProvider().generate(TextureSpec("
+            "name='wild_drygrass', base_color=(146, 140, 84), surface_class='ground'))).hexdigest())")
+    runs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
+                           cwd=Path(__file__).resolve().parent.parent,
+                           env={**os.environ, "PYTHONHASHSEED": seed}).stdout
+            for seed in ("1", "2")}
+    assert len(runs) == 1
+
+
+def test_the_module_names_its_source():
+    doc = library.__doc__
+    for needle in ("assets/textures/kenney-retro-fantasy", "SOURCE.md", "License.txt", "CC0",
+                   "opengameart.org/content/retro-textures-fantasy"):
+        assert needle in doc
