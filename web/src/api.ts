@@ -170,6 +170,9 @@ export interface GenerateResult {
   // The build's Textures choice (S-229): "" (Default), "recipe" or "library", as its
   // request saved it (a rebuild names its parent's); absent from a server before it.
   textures?: string;
+  // The Texture_Mode that drew it when EQ_S3D_TEXTURE_PROVIDER won over the choice
+  // (S-238): placeholder, procedural, ai or library; "" when the choice drew it.
+  texture_override?: string;
 }
 
 // /api/version — the code the server process loaded vs. what's on disk now.
@@ -644,6 +647,8 @@ export interface ZoneVersionEntry {
   quality?: { degraded: boolean; reason: string | null } | null;
   // Its request's Textures choice ("" Default; S-229); absent from a server before it.
   textures?: string;
+  // The env override that drew it ("" when the choice did; S-238).
+  texture_override?: string;
   glb_url: string;
   zone_url: string;
   map_url: string;

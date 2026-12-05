@@ -293,6 +293,15 @@ function textureLabel(textures: string): string {
     ?? textures;
 }
 
+// What drew a version (S-238): its choice, or the env override's Texture_Mode
+// when EQ_S3D_TEXTURE_PROVIDER won over it, with the choice it overrode.
+function texturesDrawn(textures: string, override: string | undefined): string {
+  if (!override) return textureLabel(textures);
+  const mode = ({ placeholder: "Placeholder", procedural: "Recipe", ai: "AI", library: "Library" } as
+    Record<string, string>)[override] ?? override;
+  return `${mode} (EQ_S3D_TEXTURE_PROVIDER; chose ${textureLabel(textures)})`;
+}
+
 function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const b = sidecar.bounds;
   const wx = (b.max[0] - b.min[0]).toFixed(0);
@@ -323,12 +332,13 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
       extra.appendChild(div);
     }
   }
-  // The version's Textures choice (S-229); a server from before it sends none.
+  // The version's Textures choice (S-229), or what drew it under the env
+  // override (S-238); a server from before it sends none.
   if (result.textures !== undefined) {
     const div = document.createElement("div");
     div.className = "row";
     div.id = "r-textures";
-    div.innerHTML = `<span>Textures</span><span id="m-textures">${textureLabel(result.textures)}</span>`;
+    div.innerHTML = `<span>Textures</span><span id="m-textures">${texturesDrawn(result.textures, result.texture_override)}</span>`;
     extra.appendChild(div);
   }
 
@@ -949,6 +959,7 @@ function resultFor(entry: ZoneVersionEntry): GenerateResult | null {
     version: entry.n,
     seed: entry.seeds?.seed ?? base.seed,
     textures: entry.textures ?? base.textures,
+    texture_override: entry.texture_override ?? base.texture_override,
     glb_url: entry.glb_url,
     zone_url: entry.zone_url,
     map_url: entry.map_url,

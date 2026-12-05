@@ -15,6 +15,12 @@ Step 229 (S-229-Req-1): the choice from either mode and the CLI, and named back.
 - A described zone takes ``textures`` too; the answer and the versions listing name the
   choice (a reroll its parent's); ``main.py generate --textures`` draws with it.
 - The Describe link carries the ``textures`` key.
+
+Step 238 (S-238-Req-1): what drew it.
+
+- Under ``EQ_S3D_TEXTURE_PROVIDER`` the answer, the saved request and the versions listing
+  name the override that drew the build (``texture_override``) beside the choice; a CLI
+  build saves its request (``<name>.request.json``) beside its sidecar, the same way.
 """
 
 from __future__ import annotations
@@ -117,8 +123,22 @@ def test_recipe_and_default_paint_the_rooms(client):
 def test_the_env_override_wins_on_the_server(client, monkeypatch):
     c, out = client
     monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "procedural")
-    zone = _generate(c, "dungeon", "library")
+    r = c.post("/api/generate", json={"mode": "controls", "seed": 7, "textures": "library",
+                                      "controls": {"zone_type": "dungeon", "room_count": 3}})
+    assert r.status_code == 200, r.text
+    zone = r.json()["id"]
     assert set(_modes(out, zone, 1).values()) == {"procedural"}
+    # S-238-Req-1: the answer, the saved request and the listing name what drew it.
+    assert r.json()["textures"] == "library" and r.json()["texture_override"] == "procedural"
+    saved = json.loads((out / zone / "v1" / f"{zone}.request.json").read_text(encoding="utf-8"))
+    assert saved["textures"] == "library" and saved["texture_override"] == "procedural"
+    listing = c.get(f"/api/zones/{zone}/versions").json()["versions"]
+    assert [(v["textures"], v["texture_override"]) for v in listing] == [("library", "procedural")]
+    # A rebuild with the override gone is drawn by its choice again, and says so.
+    monkeypatch.delenv("EQ_S3D_TEXTURE_PROVIDER")
+    r = c.post("/api/rebuild", json={"zone": zone, "version": 1, "rooms_seed": 12345})
+    assert r.status_code == 200, r.text
+    assert r.json()["textures"] == "library" and r.json()["texture_override"] == ""
 
 
 def test_a_described_zone_takes_library_and_every_answer_names_it(client):
@@ -144,9 +164,9 @@ def test_a_default_build_names_default(client):
     r = c.post("/api/generate", json={"mode": "controls", "controls": {"zone_type": "dungeon",
                                                                        "room_count": 3}, "seed": 7})
     assert r.status_code == 200, r.text
-    assert r.json()["textures"] == ""
+    assert r.json()["textures"] == "" and r.json()["texture_override"] == ""
     listing = c.get(f"/api/zones/{r.json()['id']}/versions").json()["versions"]
-    assert listing[0]["textures"] == ""
+    assert listing[0]["textures"] == "" and listing[0]["texture_override"] == ""
 
 
 @pytest.mark.parametrize("bad", ["shiny", "procedural", "Library", 3])
@@ -164,6 +184,11 @@ def _cli_modes(out: Path) -> dict[str, str]:
     return {e["material"]: e["texture_mode"] for e in json.loads(side.read_text(encoding="utf-8"))["textures"]}
 
 
+def _cli_request(out: Path) -> dict:
+    (saved,) = out.glob("*/v1/tx.request.json")
+    return json.loads(saved.read_text(encoding="utf-8"))
+
+
 def test_the_cli_flag_draws_library(tmp_path, no_api_keys, monkeypatch):
     monkeypatch.delenv("EQ_S3D_TEXTURE_PROVIDER", raising=False)
     main.main(["generate", "tx", "--rooms", "3", "--seed", "7", "--textures", "library",
@@ -171,6 +196,10 @@ def test_the_cli_flag_draws_library(tmp_path, no_api_keys, monkeypatch):
     modes = _cli_modes(tmp_path)
     walls = [m for m in modes if m.endswith(("_floor", "_wall"))]
     assert len(walls) >= 2 and all(modes[m] == "library" for m in walls), modes
+    # S-238-Req-1: its request beside the sidecar names the choice and the seed it built.
+    saved = _cli_request(tmp_path)
+    assert saved["textures"] == "library" and "texture_override" not in saved
+    assert saved["source"] == "cli" and saved["seed"] == 7
 
 
 def test_the_env_override_wins_on_the_cli(tmp_path, no_api_keys, monkeypatch):
@@ -178,6 +207,8 @@ def test_the_env_override_wins_on_the_cli(tmp_path, no_api_keys, monkeypatch):
     main.main(["generate", "tx", "--rooms", "3", "--seed", "7", "--textures", "library",
                "--output", str(tmp_path)])
     assert set(_cli_modes(tmp_path).values()) == {"procedural"}
+    saved = _cli_request(tmp_path)
+    assert saved["textures"] == "library" and saved["texture_override"] == "procedural"
 
 
 def test_a_bad_cli_value_exits_2(tmp_path):
