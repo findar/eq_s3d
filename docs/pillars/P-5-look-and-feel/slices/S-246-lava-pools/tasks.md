@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Design
+- [x] 1. Design
   - Card: [cards/01-design.md](cards/01-design.md)
   - Type: agent · Size: S · Depends: —
   - Owns: this slice's design.md only
 
-- [ ] 2. Pools and channels
+- [x] 2. Pools and channels
   - Card: [cards/02-build.md](cards/02-build.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/semantics.py (the lava region only), ai/expand.py (`_add_regions` lava only), generators/geometry.py (a sunk lava pool only), their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-246-lava-pools.md, its row in docs/acceptance/README.md
