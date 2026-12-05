@@ -60,8 +60,9 @@ GOLDEN = {
     "dungeon_temple_no_race": "8b6f74be30524574f3e9fea1",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
-    # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged)
-    "wilderness": "e1cdfc3c6e9e37d918533041",
+    # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);
+    # S-258 task 1: ground lines warped by place (polygon material ids alone)
+    "wilderness": "a45eb587c621086958f4bc1c",
 }
 
 

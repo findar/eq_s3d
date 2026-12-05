@@ -51,6 +51,10 @@ def _spec_hash(spec) -> str:
 # TER, ZON and model identical, the Zone_Specs unchanged.
 # The wilderness and outdoor_dungeon .eqg (here and in WITH_INSTALL) recaptured by S-248 task 1
 # (ground lines jittered): the TER's polygon material ids alone; every other entry identical.
+# The wilderness and outdoor_dungeon .eqg (here and in WITH_INSTALL) recaptured by S-258 task 1
+# (ground and trees drawn by place): the TER's polygon material ids and the .zon's trees alone
+# (re-drawn on the ground no height decides); vertices, triangles, Sites and every other entry
+# identical, the Zone_Specs unchanged.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -94,7 +98,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "9e02615cf4cc1779ded8df123ba041a279f1f9513207fa81b61fcff6a1d02656"),
+        "250f01027d6756cb3c6f97ddb981fa7f4e2ca2f88b5e7d8393e8f68ea9842a4e"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -121,7 +125,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "67013725bb527b8707cc482a972f9f2612baf59a02fc8201b811dbb7861a3136",
-        "aa76cb735fc910b245f074f4bfd22dd6cae6d38228a8ef189ae7afaecf4fe5c1"),
+        "f308f80fb4a503bdec322405cb4d708640bc679c7c11ef84d3cc3258eff3ba18"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -138,7 +142,7 @@ _GOLDENS = {
 # The five room-graph .eqg goldens here and both below recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 WITH_INSTALL = {
     "temple_locks": "dbafeb6a5b5f17dc25e9e1c6bbece501a9153d964364d97060bf10d0f9af977e",
-    "outdoor_dungeon": "e0fd2651e00db9000398f3294b0446dd778c19f8e29cc43600ad658a8bedb41a",
+    "outdoor_dungeon": "7e4c0f7506743c63ae8c06d375f0d4fac1b7d2e473283de3f5d4fffb79baadde",
 }
 
 

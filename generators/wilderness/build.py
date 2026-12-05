@@ -169,11 +169,12 @@ def landscape_for(spec: ZoneSpec) -> Landscape:
                                 landform, zone_size, lava_arg(spec.wilderness))
 
 
-def _quad_materials(land: Landscape, kit: BiomeKit) -> np.ndarray:
+def _quad_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
     """Per fine quad, the TER material name its two triangles use (task 7:
-    from the biome kit, by region kind, slope, height and moisture)."""
+    from the biome kit, by region kind, slope, height and moisture; the
+    boundaries' wander seeded from the zone's ``seed``, step 258)."""
     return ground_materials(kit, land.synth.node_type, land.bowl.heights,
-                            land.synth.resolution)
+                            land.synth.resolution, int(seed) & 0x7FFFFFFF)
 
 
 def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
@@ -221,7 +222,7 @@ def wilderness_spec(name: str, seed: int, edges: Optional[Mapping[str, str]] = N
                     seed=seed, wilderness=payload)
     spec.ambient_light = kit.ambient_light
     kit_mats = kit.materials()
-    for mat_name in sorted(set(_quad_materials(land, kit).ravel())):
+    for mat_name in sorted(set(_quad_materials(land, kit, seed).ravel())):
         m = kit_mats[mat_name]
         spec.materials[mat_name] = MaterialSpec(
             name=mat_name, texture=f"{mat_name}.dds", color=m.color,
@@ -256,7 +257,7 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> Ter
     nx, ny = h.shape
 
     ter = TerFile(name=ter_name, magic=MAGIC_TERRAIN, version=ter_version)
-    quad_mat = _quad_materials(land, kit)
+    quad_mat = _quad_materials(land, kit, spec.seed)
     names = sorted(set(quad_mat.ravel()) | ({WATER_SURFACE_MATERIAL} if wet.any() else set()))
     index = {n: i for i, n in enumerate(names)}
     for n in names:

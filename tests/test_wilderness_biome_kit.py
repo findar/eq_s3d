@@ -98,27 +98,88 @@ def test_kit_textures_go_through_the_provider_seam(tmp_path):
     assert requested["wild_rock"].kind == "rock"
 
 
+def _hill(heights, centre, rise=60.0, reach=2):
+    """``heights`` with one hill raised on the vertex ``centre``: a Gaussian bump of
+    ``rise`` over the vertices within ``reach`` of it (the edit), and the mask of the
+    quads it changed."""
+    import numpy as np
+
+    h = np.asarray(heights, dtype=np.float64)
+    ii, jj = np.meshgrid(np.arange(h.shape[0]), np.arange(h.shape[1]), indexing="ij")
+    r2 = (ii - centre[0]) ** 2 + (jj - centre[1]) ** 2
+    raised = h + np.where(r2 <= reach * reach, rise * np.exp(-r2 / 3.0), 0.0)
+    moved = raised != h
+    quads = moved[:-1, :-1] | moved[1:, :-1] | moved[1:, 1:] | moved[:-1, 1:]
+    return raised, quads
+
+
+def _beyond(quads, cells: float):
+    """Quads more than ``cells`` quads (centre to centre) from every quad in ``quads``."""
+    from scipy.ndimage import distance_transform_edt
+
+    return distance_transform_edt(~quads) > cells
+
+
 def test_ground_lines_wander_but_keep_their_share_and_rock():
-    """Step 248: the dirt and mud lines are jittered off the grid but keep their
-    exact rule's quad count, rock is exactly the steep quads, and the same
-    heights give the same ground."""
+    """Step 248: the dirt, mud and dry lines are jittered off the grid, rock is
+    exactly the steep quads, and the same seed and heights give the same ground.
+    Step 258: the wander moves where a quad reads its layer, so each line keeps its
+    exact rule's share on average over zones (within 10 %), not to the quad in
+    each (an exact count is a rank over the whole zone)."""
+    import numpy as np
+    from scipy.ndimage import distance_transform_cdt
+
+    from generators.wilderness.build import landscape_for
+
+    kit = load_biome_kit("plains")
+    exact = {"dirt": 0, "mud": 0, "dry": 0}
+    drawn = dict.fromkeys(exact, 0)
+    for seed in (224, 31337, 2024, 5, 77, 1955):
+        land = landscape_for(wilderness_spec("k", seed, {"E": "river"}))
+        args = (kit, land.synth.node_type, land.bowl.heights, land.synth.resolution, seed)
+        out = biome.ground_materials(*args)
+        assert (out == biome.ground_materials(*args)).all()
+
+        h = np.asarray(land.bowl.heights, dtype=np.float64)
+        ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+        slope = (np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha))
+                 / land.synth.resolution)
+        node = land.synth.node_type[:-1, :-1]
+        plains = node == "plains"
+        rock = plains & (slope > kit.rules["rock_slope"])
+        assert ((out == kit.ground["rock"].material) == rock).all()
+        soft = plains & ~rock
+        quad_h = (ha + hb + hc + hd) / 4.0
+        wet_d = distance_transform_cdt(~np.isin(node, ("water", "river")), metric="taxicab")
+        dirt = soft & (slope > kit.rules["dirt_slope"])
+        mud = soft & ~dirt & (wet_d <= kit.rules["wet_distance"])
+        dry = soft & ~dirt & ~mud & (quad_h > np.quantile(quad_h[plains],
+                                                          kit.rules["dry_height_quantile"]))
+        for name, mask in (("dirt", dirt), ("mud", mud), ("dry", dry)):
+            exact[name] += int(mask.sum())
+            drawn[name] += int((out == kit.ground[name].material).sum())
+            assert ((out == kit.ground[name].material) != mask).any(), f"{name} never moved"
+    for name in exact:
+        assert abs(drawn[name] - exact[name]) <= 0.1 * exact[name], (name, exact, drawn)
+
+
+def test_a_raised_hill_redraws_only_the_ground_beside_it():
+    """Step 258 (S-258-Req-1): on wilderness seed 224, one hill raised by an edit
+    changes the ground beside it and leaves every quad more than one matrix cell
+    from the change as it was (the wander is seeded from the zone's seed and each
+    quad's place, the dry line from the landscape as synthesized)."""
     import numpy as np
 
     from generators.wilderness.build import landscape_for
 
     kit = load_biome_kit("plains")
     land = landscape_for(wilderness_spec("k", 224, {"E": "river"}))
-    args = (kit, land.synth.node_type, land.bowl.heights, land.synth.resolution)
-    out = biome.ground_materials(*args)
-    assert (out == biome.ground_materials(*args)).all()
-
-    h = np.asarray(land.bowl.heights, dtype=np.float64)
-    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
-    slope = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha)) / land.synth.resolution
-    plains = land.synth.node_type[:-1, :-1] == "plains"
-    rock = plains & (slope > kit.rules["rock_slope"])
-    assert ((out == kit.ground["rock"].material) == rock).all()
-    soft = plains & ~rock
-    exact_dirt = soft & (slope > kit.rules["dirt_slope"])
-    assert (out == kit.ground["dirt"].material).sum() == exact_dirt.sum()
-    assert (soft & (out == kit.ground["dirt"].material) != exact_dirt).any(), "dirt line never moved"
+    node, res = land.synth.node_type, land.synth.resolution
+    before = np.asarray(land.bowl.heights, dtype=np.float64)
+    plains = np.argwhere(node == "plains")
+    raised, changed = _hill(before, plains[len(plains) // 2])
+    was = biome.ground_materials(kit, node, before, res, 224)
+    now = biome.ground_materials(kit, node, raised, res, 224, reference=before)
+    assert (was != now).any(), "the hill changed no ground"
+    far = _beyond(changed, land.matrix.cell_size / res)
+    assert (was[far] == now[far]).all()

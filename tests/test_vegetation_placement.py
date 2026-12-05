@@ -10,6 +10,8 @@ landscapes and their built TERs (no full build):
 - T4: Z is the TER surface under the tree, and the buried trunk reaches 2 u
   below the surface across the whole disc (Req 5.3).
 
+Step 258: a hill raised by an edit re-draws only the trees beside it.
+
 The checks re-derive what they test (triangle planes, node types, distances)
 rather than reusing the placement's own helpers.
 """
@@ -187,3 +189,44 @@ def test_denser_levels_place_more_trees():
     counts = [len(place_trees(land, ter, KIT, lv, 7).instances)
               for lv in ("none", "sparse", "normal", "dense")]
     assert counts == sorted(counts) and counts[0] == 0 and counts[1] > 0
+
+
+def test_a_raised_hill_redraws_only_the_trees_beside_it():
+    """Step 258 (S-258-Req-1): on wilderness seed 224, one hill raised by an edit
+    (under a tree, steep enough to unseat trees) takes trees off it and leaves
+    every tree more than one matrix cell from the change exactly as it was: the
+    draws are made on ground no height changes (``growing_quads``), and a tree is
+    kept by the quads under its own grown disc."""
+    import copy
+
+    from scipy.spatial import cKDTree
+
+    from tests.test_wilderness_biome_kit import _hill
+
+    spec = wilderness_spec("t", 224, None)
+    ter = build_wilderness_ter(spec, "ter_t.ter", 2)
+    land = synthesize_landscape(224, None)
+    node, res, origin, (nx, ny) = _grid(land)
+    before = place_trees(land, ter, KIT, "dense", 224 ^ 0x5EED)
+    assert len(before.instances) >= 40
+
+    tree = before.instances[len(before.instances) // 2]
+    centre = (int(round((tree.x - origin[0]) / res - 0.5)),
+              int(round((tree.y - origin[1]) / res - 0.5)))
+    raised, changed = _hill(np.array([v.z for v in ter.vertices[:nx * ny]]).reshape(nx, ny),
+                            centre)
+    edited = copy.deepcopy(ter)
+    for k, z in enumerate(raised.ravel().tolist()):
+        edited.vertices[k].z = z
+    after = place_trees(land, edited, KIT, "dense", 224 ^ 0x5EED)
+    assert set(after.instances) != set(before.instances), "the hill moved no tree"
+
+    qi, qj = np.nonzero(changed)
+    near = cKDTree(np.column_stack([origin[0] + (qi + 1.0) * res, origin[1] + (qj + 1.0) * res]))
+    reach = land.matrix.cell_size + res / math.sqrt(2.0)
+
+    def far(trees):
+        return {t for t in trees if near.query([t.x, t.y])[0] > reach}
+
+    assert far(before.instances) == far(after.instances)
+    assert len(far(before.instances)) >= 0.8 * len(before.instances)

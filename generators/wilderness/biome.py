@@ -16,14 +16,13 @@ The vegetation-kit id is carried only (trees are roadmap step 2).
 from __future__ import annotations
 
 import json
-import zlib
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Mapping, Optional, Tuple
 
 import numpy as np
-from scipy.ndimage import distance_transform_cdt, distance_transform_edt, maximum_filter
+from scipy.ndimage import distance_transform_cdt
 
 from generators.field.noise import _value_noise_3d
 
@@ -120,7 +119,8 @@ EDGE_GAIN = 2.0
 
 def _edge_noise(shape: Tuple[int, int], seed: int, salt: int) -> np.ndarray:
     """Smooth value noise in [-1, 1] per quad, features ``EDGE_SCALE`` quads
-    across with a finer octave on top; vectorised over the whole grid."""
+    across with a finer octave on top; vectorised over the whole grid. A quad's
+    value is a function of the seed and its own (i, j) only (step 258)."""
     i, j = np.meshgrid(np.arange(shape[0], dtype=np.float64),
                        np.arange(shape[1], dtype=np.float64), indexing="ij")
     s = (seed + salt * 7919) & 0x7FFFFFFF
@@ -130,52 +130,52 @@ def _edge_noise(shape: Tuple[int, int], seed: int, salt: int) -> np.ndarray:
     return np.clip(n.astype(np.float64) * EDGE_GAIN, -1.0, 1.0)
 
 
-def _wander(field: np.ndarray, noise: np.ndarray, mask: np.ndarray) -> np.ndarray:
-    """The offset that moves ``field``'s contours by ``noise * EDGE_WANDER``
-    quads: the noise scaled by the field's change per quad, measured over the
-    ``mask`` quads only (each other quad takes its nearest masked value first,
-    so a rim wall beside the plains doesn't read as a steep ground contour)."""
-    if not mask.any():
-        return np.zeros_like(field)
-    idx = distance_transform_edt(~mask, return_distances=False, return_indices=True)
-    gi, gj = np.gradient(field[tuple(idx)])
-    # The steepest change within reach: a step-like edge (a terrace lip) still
-    # lends its scale to the flat quads beside it, so its line can wander too.
-    reach = 2 * int(np.ceil(EDGE_WANDER)) + 1
-    return noise * EDGE_WANDER * maximum_filter(np.hypot(gi, gj), size=reach)
+def _warp_source(shape: Tuple[int, int], seed: int) -> Tuple[np.ndarray, np.ndarray]:
+    """Per quad, the quad it reads its soft layer from (step 258): itself moved
+    by up to ``EDGE_WANDER`` quads along each axis by two smooth noise fields,
+    rounded to a quad and clamped to the grid. Moving where a quad LOOKS moves
+    every boundary by the same smooth stroke without changing how much of each
+    layer there is (on average), and depends on nothing but the seed and the
+    quad's place, so an edit re-draws only the quads within the wander of it."""
+    i, j = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
+    si = np.rint(i + EDGE_WANDER * _edge_noise(shape, seed, 4)).astype(np.int64)
+    sj = np.rint(j + EDGE_WANDER * _edge_noise(shape, seed, 5)).astype(np.int64)
+    return np.clip(si, 0, shape[0] - 1), np.clip(sj, 0, shape[1] - 1)
 
 
-def _top(value: np.ndarray, among: np.ndarray, count: int) -> np.ndarray:
-    """The ``count`` quads of ``among`` with the highest ``value`` (stable
-    ties): a jittered rule keeps exactly its exact rule's share."""
-    out = np.zeros(value.shape, dtype=bool)
-    flat = np.flatnonzero(among)
-    if count > 0:
-        order = np.argsort(-value.ravel()[flat], kind="stable")
-        out.ravel()[flat[order[:count]]] = True
-    return out
+def _quad_fields(h: np.ndarray, resolution: float) -> Tuple[np.ndarray, np.ndarray]:
+    """Per quad, its slope (the steeper of its two triangles, a-b-c and a-c-d,
+    the TER's split, from the quad's own corners: a vertex gradient would bleed
+    a neighbouring rim wall onto the plains cell beside it) and mean height."""
+    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+    slope = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha)) / resolution
+    return slope, (ha + hb + hc + hd) / 4.0
 
 
 def ground_materials(kit: BiomeKit, node_type: np.ndarray, heights: np.ndarray,
-                     resolution: float) -> np.ndarray:
+                     resolution: float, seed: int = 0,
+                     reference: Optional[np.ndarray] = None) -> np.ndarray:
     """Per fine QUAD (shape ``(nx-1, ny-1)``), the material name its two
     triangles use.
 
     Region kinds other than ``plains`` take the kit's region material. Plains
     quads are layered: rock above ``rock_slope``, dirt above ``dirt_slope``,
-    mud within ``wet_distance`` cells of water, dry grass on the highest
-    ``1 - dry_height_quantile`` of the plains, grass everywhere else. The
-    dirt, mud and dry lines wander up to ``EDGE_WANDER`` quads off their exact
-    contours by smooth noise seeded from ``heights`` (step 248); rock is exact.
+    mud within ``wet_distance`` cells of water, dry grass above the zone's dry
+    line, grass everywhere else. The dry line is the ``dry_height_quantile`` of
+    the ``reference`` heights' plains (the landscape as synthesized; the given
+    ``heights`` when omitted), so an edit moves ground through the line rather
+    than moving the line.
+
+    The dirt, mud and dry lines wander up to ``EDGE_WANDER`` quads off their
+    exact contours (step 248): each soft quad takes its layer from a quad
+    nearby (``_warp_source``), by smooth noise seeded from the zone's ``seed``
+    and each quad's place (step 258). Rock is exact. Every quad's material
+    depends only on the heights within ``EDGE_WANDER`` quads of it, so a local
+    terrain edit re-draws only the ground beside it.
     """
     h = np.asarray(heights, dtype=np.float64)
     node = node_type[:-1, :-1]
-    # Quad slope: the steeper of its two triangles (a-b-c and a-c-d, the TER's
-    # split), from the quad's own corners — a vertex gradient would bleed a
-    # neighbouring rim wall onto the plains cell beside it.
-    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
-    slope = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha)) / resolution
-    quad_h = (ha + hb + hc + hd) / 4.0
+    slope, quad_h = _quad_fields(h, resolution)
 
     out = np.empty(node.shape, dtype=object)
     fallback = kit.ground["grass"].material
@@ -187,36 +187,28 @@ def ground_materials(kit: BiomeKit, node_type: np.ndarray, heights: np.ndarray,
     if not plains.any():
         return out
     r = kit.rules
-    # Step 248: each soft rule thresholds its value plus a smooth noise offset
-    # scaled to move the boundary up to EDGE_WANDER quads, so the line between
-    # two layers wanders like a painted stroke instead of stepping on the grid.
-    # Seeded from the heights, so the same seed gives the same ground.
-    seed = zlib.crc32(np.ascontiguousarray(h).tobytes())
-    # Rock is exact, and the gradients that scale the jitter skip it (a wall
-    # beside flat ground is not a gentle contour to wander along).
+    # Rock is exact: a steep face is rock wherever it is steep.
     rock = slope > r.get("rock_slope", np.inf)
     soft = plains & ~rock
+
+    ref_h = quad_h if reference is None else _quad_fields(
+        np.asarray(reference, dtype=np.float64), resolution)[1]
+    dry_cut = np.quantile(ref_h[plains], r.get("dry_height_quantile", 1.0))
     wet_src = np.isin(node, ("water", "river"))
     wet_n = int(r.get("wet_distance", 0))
-    wet = np.zeros_like(plains)
+    exact = np.full(node.shape, "grass", dtype=object)
+    exact[quad_h > dry_cut] = "dry"
     if wet_n > 0 and wet_src.any():
         # Mud: distance to water in quads (city-block, as the old 4-connected
-        # dilation), its line pushed in and out by the noise, its share kept.
-        wet_d = distance_transform_cdt(~wet_src, metric="taxicab").astype(np.float64)
-        wet = _top(-(wet_d + EDGE_WANDER * _edge_noise(node.shape, seed, 1)), soft,
-                   int((soft & (wet_d <= wet_n)).sum()))
-    dry_v = quad_h + _wander(quad_h, _edge_noise(node.shape, seed, 2), soft)
-    dry_cut = np.quantile(dry_v[plains], r.get("dry_height_quantile", 1.0))
-    # Dirt: the slope band below rock, its line jittered but its share kept
-    # (the slope field is rough, so a plain offset would grow the band).
-    dirt_v = slope + _wander(slope, _edge_noise(node.shape, seed, 3), soft)
-    dirt = _top(dirt_v, soft, int((soft & (slope > r.get("dirt_slope", np.inf))).sum()))
+        # dilation).
+        wet_d = distance_transform_cdt(~wet_src, metric="taxicab")
+        exact[wet_d <= wet_n] = "mud"
+    exact[slope > r.get("dirt_slope", np.inf)] = "dirt"
 
-    layer = np.full(node.shape, "grass", dtype=object)
-    layer[dry_v > dry_cut] = "dry"
-    layer[wet] = "mud"
-    layer[dirt] = "dirt"
-    # Rock stays exact: a steep face is rock wherever it is steep.
+    # Step 248's wander as a warp (step 258): a soft quad shows the exact layer
+    # of its source quad when that quad is soft ground too, else its own.
+    si, sj = _warp_source(node.shape, seed)
+    layer = np.where(soft[si, sj], exact[si, sj], exact)
     layer[rock] = "rock"
     for name, mat in kit.ground.items():
         out[plains & (layer == name)] = mat.material
