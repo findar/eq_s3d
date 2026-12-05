@@ -279,14 +279,16 @@ def test_a_breach_takes_another_wall():
             assert c.side in by[rid].open_walls
 
 
-@pytest.mark.parametrize("seed,how", [(2016, "rehang"), (2005, "door")])
-def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, how):
-    """Step 169 (P-7-80): raced graph moderate 16. Seed 2037's fortress hub sat at the degree
+@pytest.mark.parametrize("seed,count,how", [(2016, 16, "rehang"), (2030, 24, "door")])
+def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
+    """Step 169 (P-7-80): raced graph moderate. Seed 2037's fortress hub sat at the degree
     cap on four tree halls, so its only breach in reach was refused; it now hangs one hall of
     its District from another room and takes the breach (since step 187 seed 2037's warren is
     seated by a stair instead, and seed 2016 shows the hang). Seed 2005's every
-    candidate met its own pair's link; that link's door now moves to another wall. Each pair
-    has its breach, and the build keeps to the degree cap."""
+    candidate met its own pair's link; that link's door now moves to another wall (since
+    step 227 seed 2005's warren is seated by near floors and has its breach without, and
+    24-room seed 2030 shows the door). Each pair has its breach, and the build keeps to the
+    degree cap."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     last, used = LayoutGenerator._last_breach, []
@@ -301,7 +303,7 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, how):
         return out
 
     monkeypatch.setattr(LayoutGenerator, "_last_breach", spy)
-    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16,
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": count,
                                    "verticality": "moderate", "layout": "graph",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": PLAN}, [])
@@ -314,7 +316,8 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, how):
     cap = LayoutGenerator("dungeon", seed=seed, engine="graph")._breach_degree_cap(
         len(spec.rooms), len(spec.districts))
     deg = Counter(r for c in spec.corridors for r in (c.from_room, c.to_room))
-    assert max(deg.values()) <= cap, deg
+    # A 24-room build has no degree cap (``_breach_degree_cap`` is None).
+    assert cap is None or max(deg.values()) <= cap, deg
 
 
 @pytest.mark.parametrize("plan,layout,vert,n,seed", [
