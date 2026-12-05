@@ -57,20 +57,63 @@ NEAREST_SAMPLER = {"magFilter": 9728, "minFilter": 9987,   # NEAREST, LINEAR_MIP
                    "wrapS": 10497, "wrapT": 10497}         # REPEAT
 
 
+#: The glow a lava material takes in the GLB preview (step 251): its own texture as the
+#: emissive map at full strength, so three.js draws it lit in a dark room. The ``.eqg``
+#: is untouched.
+PREVIEW_LAVA_EMISSIVE = [1.0, 1.0, 1.0]
+
+
+def is_preview_lava(name) -> bool:
+    """Whether a material glows in the GLB preview: ``liquid_lava`` (the pools') and
+    any ``*_lava*`` surface (the wilderness's ``wild_lava``)."""
+    return bool(name) and (name == "liquid_lava" or "_lava" in name)
+
+
+def _glb_json(glb: bytes):
+    """(magic, version, json chunk type, the glTF JSON, the bytes after the JSON chunk)."""
+    import json
+    import struct
+
+    magic, version, _ = struct.unpack_from("<III", glb, 0)
+    json_len, json_type = struct.unpack_from("<II", glb, 12)
+    return magic, version, json_type, json.loads(glb[20:20 + json_len]), glb[20 + json_len:]
+
+
+def _glb_pack(magic, version, json_type, doc, rest) -> bytes:
+    """A GLB of *doc* as its JSON chunk (space-padded to 4 bytes) and *rest* after it."""
+    import json
+    import struct
+
+    chunk = json.dumps(doc, separators=(",", ":")).encode("utf-8")
+    chunk += b" " * (-len(chunk) % 4)
+    total = 12 + 8 + len(chunk) + len(rest)
+    return (struct.pack("<III", magic, version, total)
+            + struct.pack("<II", len(chunk), json_type) + chunk + rest)
+
+
+def _emissive_lava(glb: bytes) -> bytes:
+    """*glb* with every lava material (``is_preview_lava``) glowing: its base-colour
+    texture is also its emissive texture (the same texture, so its sampler too) at
+    ``PREVIEW_LAVA_EMISSIVE``. Returns *glb* unchanged when no textured lava is in it."""
+    magic, version, json_type, doc, rest = _glb_json(glb)
+    hits = [m for m in doc.get("materials", []) if is_preview_lava(m.get("name"))
+            and m.get("pbrMetallicRoughness", {}).get("baseColorTexture") is not None]
+    if not hits:
+        return glb
+    for mat in hits:
+        mat["emissiveTexture"] = dict(mat["pbrMetallicRoughness"]["baseColorTexture"])
+        mat["emissiveFactor"] = list(PREVIEW_LAVA_EMISSIVE)
+    return _glb_pack(magic, version, json_type, doc, rest)
+
+
 def _nearest_samplers(glb: bytes, names) -> bytes:
     """*glb* with every texture of a material named in *names* sampled by
     ``NEAREST_SAMPLER``; other textures keep the glTF default sampler (trimesh
     writes none). A texture shared with a material not in *names* is copied, so
     only the named materials change. Returns *glb* unchanged when no material
     matches."""
-    import json
-    import struct
-
     names = set(names)
-    magic, version, _ = struct.unpack_from("<III", glb, 0)
-    json_len, json_type = struct.unpack_from("<II", glb, 12)
-    doc = json.loads(glb[20:20 + json_len])
-    rest = glb[20 + json_len:]
+    magic, version, json_type, doc, rest = _glb_json(glb)
     mats = doc.get("materials", [])
     textures = doc.get("textures", [])
     refs = [(m.get("name") in names, m.get("pbrMetallicRoughness", {}).get("baseColorTexture"))
@@ -91,11 +134,7 @@ def _nearest_samplers(glb: bytes, names) -> bytes:
                 moved[ti] = len(textures) - 1
             ti = ref["index"] = moved[ti]
         textures[ti]["sampler"] = sampler
-    chunk = json.dumps(doc, separators=(",", ":")).encode("utf-8")
-    chunk += b" " * (-len(chunk) % 4)
-    total = 12 + 8 + len(chunk) + len(rest)
-    return (struct.pack("<III", magic, version, total)
-            + struct.pack("<II", len(chunk), json_type) + chunk + rest)
+    return _glb_pack(magic, version, json_type, doc, rest)
 
 
 def _extra_trimesh(v, f, colors, normals):
@@ -256,6 +295,8 @@ class EqgZone:
         *nearest* optionally names materials whose texture is pixel art (the
         ``library`` Texture_Mode's, step 224): their textures take
         ``NEAREST_SAMPLER`` in the GLB so a viewer keeps the pixels sharp.
+        A lava material (``is_preview_lava``) glows: its texture is also its
+        emissive map (step 251). Neither touches the ``.eqg``.
 
         *extra_meshes* optionally adds named meshes beside the terrain, each a
         ``(name, vertices (V,3), faces (F,3), vertex_colors (V,4) uint8,
@@ -337,10 +378,10 @@ class EqgZone:
             for name, v, f, colors, normals in extra_meshes or []:
                 scene.add_geometry(_extra_trimesh(v, f, colors, normals),
                                    node_name=name, geom_name=name)
+            glb = scene.export(file_type="glb")
             if nearest:
-                out_path.write_bytes(_nearest_samplers(scene.export(file_type="glb"), nearest))
-            else:
-                scene.export(str(out_path))
+                glb = _nearest_samplers(glb, nearest)
+            out_path.write_bytes(_emissive_lava(glb))
         elif extra_meshes:
             scene = trimesh.Scene()
             scene.add_geometry(mesh, node_name="terrain", geom_name="terrain")
