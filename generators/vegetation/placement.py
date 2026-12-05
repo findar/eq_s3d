@@ -175,7 +175,14 @@ def ter_heights(ter: TerFile, shape: Tuple[int, int]) -> np.ndarray:
 def eligible_quads(heights: np.ndarray, node_type: np.ndarray, rim_seal: np.ndarray,
                    origin: Tuple[float, float], res: float,
                    spawn_xy: Tuple[float, float]) -> np.ndarray:
-    """Eligible_Ground per quad (Req 4.1), shape ``(nx-1, ny-1)``."""
+    """Eligible_Ground per quad (Req 4.1), shape ``(nx-1, ny-1)``: the quads
+    :func:`growing_quads` allows that are at most ``MAX_TREE_SLOPE_DEG`` steep."""
+    return flat_quads(heights, res) & growing_quads(node_type, rim_seal, origin, res, spawn_xy)
+
+
+def flat_quads(heights: np.ndarray, res: float) -> np.ndarray:
+    """Per quad, are both its triangles at most ``MAX_TREE_SLOPE_DEG`` steep? The
+    only part of Eligible_Ground the heights decide; each quad reads its own corners."""
     h = heights
     ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
     # Triangle a-b-c normal ~ (-(hb-ha), -(hc-hb), res); a-c-d ~ (-(hc-hd), -(hd-ha), res).
@@ -184,15 +191,23 @@ def eligible_quads(heights: np.ndarray, node_type: np.ndarray, rim_seal: np.ndar
     def flat_enough(gx, gy):
         return res / np.sqrt(gx * gx + gy * gy + res * res) >= cos_max
 
-    ok = flat_enough(hb - ha, hc - hb) & flat_enough(hc - hd, hd - ha)
+    return flat_enough(hb - ha, hc - hb) & flat_enough(hc - hd, hd - ha)
 
+
+def growing_quads(node_type: np.ndarray, rim_seal: np.ndarray,
+                  origin: Tuple[float, float], res: float,
+                  spawn_xy: Tuple[float, float]) -> np.ndarray:
+    """Per quad, may a tree grow there whatever the heights (step 258): its four
+    corner cells ``plains`` and not Rim seal, off the zoneline approaches and the
+    shore bands, and wholly outside the Spawn clearing. Eligible_Ground is these
+    quads where they are flat (:func:`eligible_quads`)."""
     def corners_all(mask):
         return mask[:-1, :-1] & mask[1:, :-1] & mask[1:, 1:] & mask[:-1, 1:]
 
     def corners_any(mask):
         return mask[:-1, :-1] | mask[1:, :-1] | mask[1:, 1:] | mask[:-1, 1:]
 
-    ok &= corners_all(node_type == "plains")
+    ok = corners_all(node_type == "plains")
     ok &= ~corners_any(rim_seal.astype(bool))
     zl = node_type == "zoneline_gap"
     if zl.any():
@@ -299,6 +314,18 @@ def _ground(h: np.ndarray, node_type, rim_seal, origin: Tuple[float, float], res
     return Ground(heights=h, origin=origin, res=res, eligible=elig)
 
 
+def _growing_ground(land, ter: TerFile, spawn_xy: Tuple[float, float]) -> Ground:
+    """The ground the trees are DRAWN on (step 258): :func:`growing_quads`, which no
+    height and no Kept_Clear shape changes. :func:`place_trees` then keeps the trees
+    whose grown disc also lies on Eligible_Ground."""
+    synth = land.synth
+    h = ter_heights(ter, synth.heights.shape)
+    origin, res = tuple(synth.origin), float(synth.resolution)
+    return Ground(heights=h, origin=origin, res=res,
+                  eligible=growing_quads(synth.node_type, synth.rim_seal_mask, origin, res,
+                                         spawn_xy))
+
+
 # ---------------------------------------------------------------------------
 # Spacing
 # ---------------------------------------------------------------------------
@@ -366,8 +393,15 @@ def place_trees(land, ter: TerFile, kit: Optional[VegetationKit], level: str, se
     """The Tree_Instances for one zone (Requirements 4 and 5). Pure.
 
     ``keep_clear`` (roadmap step 10) adds shapes to Kept_Clear: every Site's
-    ground and Site_Clear (``SitePlacement.clear_shapes()``). Empty, the trees are
-    exactly what they were before Sites existed."""
+    ground and Site_Clear (``SitePlacement.clear_shapes()``).
+
+    Drawn in two moves (step 258), so a change to the heights or to Kept_Clear
+    re-draws only the trees beside it: every draw (the groves, the darts, the
+    Grove_Ratio feedback, the Species mix) is made on the ground trees may grow on
+    whatever the heights (:func:`growing_quads`), at the zone's density of it; then
+    each tree stays only if its Trunk_Disc grown by Tree_Clearance lies on
+    Eligible_Ground (flat, and outside Kept_Clear), which reads the quads under the
+    disc alone. The trees that stay keep their spacing (Req 4.3)."""
     if spawn_xy is None:
         from generators.wilderness.bowl import _spawn_world_point
         sx, sy, _ = _spawn_world_point(land.synth, land.matrix, land.bowl.heights)
@@ -380,6 +414,26 @@ def place_trees(land, ter: TerFile, kit: Optional[VegetationKit], level: str, se
     if target <= 0:
         return Placement(instances=[], target=0, eligible_area=area, grove_count=0)
 
+    grow = _growing_ground(land, ter, spawn_xy)
+    grow_area = float(grow.eligible.sum()) * grow.res ** 2
+    drawn = _draw(grow, grow_area, int(round(kit.density_for(level) * grow_area / 1e6)),
+                  kit, level, seed)
+    kept = [t for t in drawn.instances
+            if ground.disc_on_eligible(t.x, t.y, t.radius + TREE_CLEARANCE)]
+    counts = {k: 0 for k in kit.species}
+    for t in kept:
+        counts[t.species] += 1
+    return Placement(instances=kept, target=target, eligible_area=area,
+                     grove_count=drawn.grove_count,
+                     capped=len(kept) < CAP_SHARE * target, counts=counts)
+
+
+def _draw(ground: Ground, area: float, target: int, kit: VegetationKit, level: str,
+          seed: int) -> Placement:
+    """Step 4's placement on ``ground``: passes of :func:`_place`, with feedback on
+    the Grove_Ratio, keeping the pass closest to ``RATIO_TARGET``."""
+    if target <= 0:
+        return Placement(instances=[], target=0, eligible_area=area, grove_count=0)
     # Feedback on the Grove_Ratio: one pass is noisy (sparse zones hold ~45
     # trees), so a pass outside RATIO_ACCEPT is redone with the spread scaled
     # toward RATIO_TARGET, keeping the pass closest to it. Each pass is ~10 ms.
