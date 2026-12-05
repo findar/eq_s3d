@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cell spans
+- [x] 1. Cell spans
   - Card: [cards/01-spans.md](cards/01-spans.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outline.py (`contains_grid` only), its tests
