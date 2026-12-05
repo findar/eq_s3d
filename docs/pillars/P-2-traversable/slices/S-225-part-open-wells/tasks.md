@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Part open
+- [x] 1. Part open
   - Card: [cards/01-part.md](cards/01-part.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (`well_drop`, `_well_walls` and the well's rail only), its tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-225-part-open-wells.md, its row in docs/acceptance/README.md
