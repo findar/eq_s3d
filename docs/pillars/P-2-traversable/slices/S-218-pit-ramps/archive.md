@@ -27,3 +27,5 @@
 - Some dug climbs still fall back to a stair tower where the pit's square doesn't fit beside the carry leg (seed 1's
   corr_12, seed 5's corr_0 in a goblin dungeon).
 - Pits not yet seen in 3D: the agent walked them through the gate only (task 5's look).
+- Seed 2003 (giant fortress, troll warren, graph, 24 rooms, dramatic) fails the gate on an open seam at corr_5's frame, a
+  flat corridor; master fails it the same way.
