@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Ladder model and test zone
+- [x] 1. Ladder model and test zone
   - Card: [cards/01-model.md](cards/01-model.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/ladder.py (new), scripts/ladder_test_zone.py (new), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-242-ladder-model.md, its row in docs/acceptance/README.md
