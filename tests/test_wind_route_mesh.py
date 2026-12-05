@@ -62,10 +62,14 @@ def test_path_strip_pieces_and_ends(case):
         hw = cor.width / 2
         # Each end's two corners: square across the line, or for an angled end (random
         # placement task 10) cut along the wall it leaves, as ``strip_corners`` lays them.
+        # At a flush door the strip is cut at the room's wall plane (step 252): each corner
+        # slides along the end's run-out to the plane.
         corners = strip_corners(cor.path, hw)
-        for pair, z in ((corners[0], cor.from_z), (corners[-1], cor.to_z)):
+        rooms = {r.id: r for r in spec.rooms}
+        for pair, z, rid, run in ((corners[0], cor.from_z, cor.from_room, (cor.path[0], cor.path[1])),
+                                  (corners[-1], cor.to_z, cor.to_room, (cor.path[-1], cor.path[-2]))):
             for x, y in pair:
-                want = (x, y, z)
+                want = _at_wall_plane((x, y), z, rooms.get(rid), run)
                 assert any(math.dist(p, want) < 1e-6 for tri in tris for p in tri), (cor.id, want)
         lo, hi = min(cor.from_z, cor.to_z), max(cor.from_z, cor.to_z)
         for tri in tris:
@@ -77,6 +81,24 @@ def test_path_strip_pieces_and_ends(case):
                 most = max(30.0, ENTRY_MAX if cor.entry else 0.0,
                            max(_turns(cor.path)) / 2 if cor.entry else 0.0)
                 assert near <= hw / math.cos(math.radians(most)) + 1e-6, (cor.id, x, y)
+
+
+def _at_wall_plane(pt, z, room, run):
+    """``pt`` (an end corner 2 u inside ``room``) slid along ``run`` (the end's run-out, from
+    the room outward) to the room's wall plane it leaves by, when the door is flush; else
+    ``pt`` itself."""
+    if room is None or abs(z - room.floor_z) > 0.01:
+        return (pt[0], pt[1], z)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    (ax, ay), (bx, by) = run
+    dx, dy = bx - ax, by - ay
+    axis = 0 if abs(dx) >= abs(dy) else 1
+    d = (dx, dy)[axis]
+    plane = ((x1 if d > 0 else x0), (y1 if d > 0 else y0))[axis]
+    t = (plane - pt[axis]) / d
+    if t <= 0:
+        return (pt[0], pt[1], z)
+    return (pt[0] + dx * t, pt[1] + dy * t, z)
 
 
 def _turns(line):

@@ -21,8 +21,9 @@ from tests.conftest import gated_attempts, gated_key
 # wander's draws follow the wall before those passes. Step 120 task 1 (rough): a rough
 # corridor's walls come in no further than a frame's or breach's jambs across it.
 # All three recaptured by S-241 task 1 (room surfaces drawn from the texture library): the room
-# .dds entries alone; the TER, ZON and models identical.
-NAMED = {"rough": "8b62eddc2fd875568e996dede5e177b6eeda9f5ec10379ab09d7a346aea198b4", "hewn": "f11d987cfe3c05deb24bbcf015bd790cce7f5e0094fc67b91522086daa534ed7", "built": "a75b966d70c82eafd75a26422c882dc4c31dd662b75d9bbf9b1a636fd335e8de"}
+# .dds entries alone; the TER, ZON and models identical. All three recaptured by
+# S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
+NAMED = {"rough": "e27d4309af15024fc78b1a120aba5737b85f67d1a7dcee35036ce7661bae88d6", "hewn": "0d0be4005981b6d69047c2b73c005e37b8649c19ee3598f9eb020ee18e6bbc54", "built": "a71517618cd51e178e55b5beaa70485edf653608c91a59f6d09cca2584509da7"}
 
 
 def _plan(**fields):

@@ -38,8 +38,9 @@ STEP9 = {
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
     # cliff opening), and by step 35 task 13 (the layout toward the approach, the shortest Tunnel),
-    # and by step 42 task 2 (the zone grows to keep the entrance gap: the same dungeon, moved).
-    ("od", 3): "ad1ce6307af9a482bd6d6f0620ea0a66e926dee9fca72fd2724f1381c251bf69",
+    # and by step 42 task 2 (the zone grows to keep the entrance gap: the same dungeon, moved), and by
+    # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
+    ("od", 3): "886c859b434e0674626212f84926ad7e327b03d2d836324bc128bdd0eaff620f",
 }
 
 
@@ -67,8 +68,9 @@ STEP10 = {
     # the entrance gap: the same dungeon, moved), and by step 94 task 2 (the approach band is
     # every Apron the planner can make: its points move; with step 86's band it builds the old
     # bytes, and the same camp on site0 and hut on site1 stand), and by step 118 (the layout
-    # moved toward the approach aligns a step back there, in one layout, not four).
-    ("od", 1001, "dense"): "172bdf167ea4deb279d49dee401c3fbd89373e3fc149ebc95e974621d07de08d",
+    # moved toward the approach aligns a step back there, in one layout, not four), and by
+    # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
+    ("od", 1001, "dense"): "1d64bee974c4a5dedba7fb60a02bf9c2bf5d1fc84c009c26378d2e5df16049cc",
 }
 
 
