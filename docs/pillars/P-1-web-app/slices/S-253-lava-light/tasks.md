@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Pool lights
+- [x] 1. Pool lights
   - Card: [cards/01-light.md](cards/01-light.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/scene.ts (the lava lights only), the sidecar's lava region read, their tests

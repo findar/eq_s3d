@@ -17,6 +17,69 @@ const REGION_COLORS: Record<string, number> = {
 // The tint of the rooms an accepted edit touched.
 const HIGHLIGHT = 0x4dd0e1;
 
+// Lava light (step 253, S-253-Req-1): a warm point light over each lava pool, so the
+// pool lights its pit and the room round it. Preview only; the .eqg never sees it.
+/** The most pools lit in one zone (each light costs every lit fragment a term). */
+export const LAVA_LIGHTS_MAX = 4;
+const LAVA_LIGHT_COLOR = 0xff7a2a;
+/** How far over the lava's surface the light hangs: about the floor round a sunk pool. */
+const LAVA_LIGHT_LIFT = 14;
+/** Reach = the pool's half-diagonal times this, clamped to [MIN, MAX] units. */
+const LAVA_REACH_PER_SIZE = 6;
+const LAVA_REACH_MIN = 120;
+const LAVA_REACH_MAX = 600;
+
+/** One pool's light, in the sidecar's (uncentred) frame. */
+export interface LavaPoolLight {
+  pool: string;                         // the pool's stem, `lava_<n>`
+  pos: [number, number, number];
+  distance: number;                     // three's PointLight range, 0 past it
+  intensity: number;
+  size: number;                         // the pool's plan area, the cap's sort key
+}
+
+/** A lava region's pool: `lava_<n>` of `ALV_lava_<n>` or `ALV_lava_<n>_<k>` (a pool is
+ *  laid as strips, generators/semantics.py `lava_stem`). */
+export function lavaStem(name: string): string {
+  const id = name.startsWith("ALV_") ? name.slice(4) : name;
+  return id.split("_").slice(0, 2).join("_");
+}
+
+/** The sidecar's lava regions as one light per pool, largest pools first, at most
+ *  `max`: over the plan centroid of its strips, LAVA_LIGHT_LIFT over its surface (the
+ *  regions' top), reaching by the pool's size. None without lava. */
+export function lavaPoolLights(
+  regions: readonly { name: string; kind: string; center: number[]; extent: number[] }[],
+  max = LAVA_LIGHTS_MAX,
+): LavaPoolLight[] {
+  const pools = new Map<string, { a: number; sx: number; sy: number; top: number;
+    x0: number; y0: number; x1: number; y1: number }>();
+  for (const r of regions) {
+    if (r.kind !== "lava") continue;
+    const [cx, cy, cz] = r.center;
+    const [ex, ey, ez] = r.extent;
+    const a = Math.max(4 * ex * ey, 1e-6);
+    const stem = lavaStem(r.name);
+    const p = pools.get(stem) ?? { a: 0, sx: 0, sy: 0, top: -Infinity,
+      x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+    p.a += a; p.sx += a * cx; p.sy += a * cy;
+    p.top = Math.max(p.top, cz + ez);
+    p.x0 = Math.min(p.x0, cx - ex); p.y0 = Math.min(p.y0, cy - ey);
+    p.x1 = Math.max(p.x1, cx + ex); p.y1 = Math.max(p.y1, cy + ey);
+    pools.set(stem, p);
+  }
+  const out: LavaPoolLight[] = [];
+  for (const [pool, p] of pools) {
+    const half = Math.hypot(p.x1 - p.x0, p.y1 - p.y0) / 2;
+    const distance = Math.min(LAVA_REACH_MAX, Math.max(LAVA_REACH_MIN, half * LAVA_REACH_PER_SIZE));
+    // Physically based falloff (decay 2): about 1.5 at a third of the reach.
+    out.push({ pool, pos: [p.sx / p.a, p.sy / p.a, p.top + LAVA_LIGHT_LIFT], distance,
+      intensity: (distance * distance) / 6, size: p.a });
+  }
+  out.sort((a, b) => b.size - a.size || (a.pool < b.pool ? -1 : 1));
+  return out.slice(0, Math.max(0, max));
+}
+
 /** A mesh's material(s) as a list (three allows one or an array). */
 function materialsOf(mesh: THREE.Mesh): THREE.Material[] {
   const m = mesh.material;
@@ -51,6 +114,8 @@ export class ZoneScene {
   private regionGroup = new THREE.Group();
   private gateGroup = new THREE.Group();
   private labelGroup = new THREE.Group();
+  // The lava pools' warm point lights (lavaPoolLights); always on, not a marker.
+  private lavaLightGroup = new THREE.Group();
   // The rooms an accepted edit touched (highlightRooms).
   private highlightGroup = new THREE.Group();
   private wireframe: THREE.LineSegments | null = null;
@@ -82,6 +147,7 @@ export class ZoneScene {
     this.scene.add(this.gateGroup);
     this.scene.add(this.labelGroup);
     this.scene.add(this.highlightGroup);
+    this.scene.add(this.lavaLightGroup);
 
     this.resize();
     window.addEventListener("resize", () => this.resize());
@@ -159,12 +225,21 @@ export class ZoneScene {
 
   /** Render light + region overlays from the sidecar, applying the centering offset. */
   applyOverlays(sidecar: ZoneSidecar): void {
-    for (const g of [this.lightGroup, this.regionGroup, this.gateGroup, this.labelGroup]) {
+    for (const g of [this.lightGroup, this.regionGroup, this.gateGroup, this.labelGroup,
+      this.lavaLightGroup]) {
       clearDisposed(g);
     }
 
     const offset: THREE.Vector3 =
       this.zoneGroup.userData.offset ?? new THREE.Vector3();
+
+    // Lava pools — a warm point light over each (a few at most), no shadows.
+    for (const l of lavaPoolLights(sidecar.regions ?? [])) {
+      const light = new THREE.PointLight(LAVA_LIGHT_COLOR, l.intensity, l.distance, 2);
+      light.name = `lava_light_${l.pool}`;
+      light.position.set(l.pos[0] + offset.x, l.pos[1] + offset.y, l.pos[2] + offset.z);
+      this.lavaLightGroup.add(light);
+    }
 
     // Lights — glowing spheres at each light position
     for (const lt of sidecar.lights) {
