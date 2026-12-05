@@ -1,0 +1,18 @@
+# Tasks — S-258 Local redraw (roadmap step 258)
+
+Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "Slices and cards". Trailer
+`Task: S-258-local-redraw/<n>`. A `Type: human` task is a validation: it waits on the user and blocks only what lists it in
+`Depends`.
+
+## Tasks
+
+- [ ] 1. Seed by place
+  - Card: [cards/01-place.md](cards/01-place.md)
+  - Type: agent · Size: M · Depends: —
+  - Owns: generators/wilderness/biome.py and the wilderness tree placement (name it in the first commit), their tests
+
+- [ ] 2. Close
+  - Card: [cards/02-close.md](cards/02-close.md)
+  - Type: agent · Size: S · Depends: 1
+  - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
+  - Where: MAIN checkout
