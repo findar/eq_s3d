@@ -2343,12 +2343,18 @@ class MeshBuilder:
         for pool in pools:
             rim = list(pool.rim)
             n = len(rim)
+            bottom: List[Tuple[float, float]] = []      # the bed's ring: every side's foot
             for i in range(n):
                 a, b = rim[i], rim[(i + 1) % n]
                 dx, dy = b[0] - a[0], b[1] - a[1]
                 run = math.hypot(dx, dy)
                 if run < 1e-9:
                     continue
+
+                def along(t, a=a, b=b, dx=dx, dy=dy):
+                    """The rim's point at ``t``: its own corners exactly at the ends, so
+                    neighbouring sides and the bed meet on one point."""
+                    return a if t == 0.0 else b if t == 1.0 else (a[0] + dx * t, a[1] + dy * t)
                 on = {0.0: _floor_z_at(tris, *a), 1.0: _floor_z_at(tris, *b)}
                 for x, y, z in rim_pts:
                     t = ((x - a[0]) * dx + (y - a[1]) * dy) / (run * run)
@@ -2364,15 +2370,18 @@ class MeshBuilder:
                 for t0, t1 in zip(ts, ts[1:]):
                     if t1 - t0 < 1e-7:
                         continue
-                    p = (a[0] + dx * t0, a[1] + dy * t0)
-                    q = (a[0] + dx * t1, a[1] + dy * t1)
+                    p, q = along(t0), along(t1)
+                    bottom.append(p)
                     hp, hq = on[t0], on[t1]
                     s0, s1 = t0 * run, t1 * run
                     self._add_face([(p[0], p[1], pool.bed), (p[0], p[1], hp), (q[0], q[1], hq), (q[0], q[1], pool.bed)],
                                    [(-s0 * scale, -pool.bed * scale), (-s0 * scale, -hp * scale),
                                     (-s1 * scale, -hq * scale), (-s1 * scale, -pool.bed * scale)],
                                    normal, floor_mat)
-            self._add_flat(rim, pool.bed, floor_mat, 0)
+            # The bed meets its sides edge to edge (step 252, S-252-Req-1): its ring is every
+            # side's foot, split where the sides split, fanned from its middle (the ring is
+            # convex, its extra points on the rim's edges) so no piece is a sliver.
+            self._add_fan(bottom, pool.bed, floor_mat)
             self._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
             self._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
                            floor_mat, lava_mat)
@@ -2385,6 +2394,20 @@ class MeshBuilder:
             self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
         for k in range(1, len(poly) - 1):
             self.polygons.append(Polygon(base, base + k, base + k + 1, mat, flags))
+
+    def _add_fan(self, ring, z: float, mat: int) -> None:
+        """A flat, up-facing face over the convex ``ring`` (counter-clockwise from above),
+        fanned from its centroid on welded vertices: points on its edges stay corners."""
+        if len(ring) < 3:
+            return
+        uv = self._uv_scale[mat]
+        cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
+        base = len(self.vertices)
+        for x, y in [(cx, cy)] + list(ring):
+            self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
+        m = len(ring)
+        for k in range(m):
+            self.polygons.append(Polygon(base, base + 1 + k, base + 1 + (k + 1) % m, mat, 0))
 
     def _add_quad_flags(self, corners, normal, mat: int, flags: int) -> None:
         """``add_quad`` for any four corners, with ``flags``."""
