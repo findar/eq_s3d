@@ -96,3 +96,29 @@ def test_kit_textures_go_through_the_provider_seam(tmp_path):
     assert all(n.endswith(("_bark", "_leaf")) for n in set(requested) - terrain)
     assert requested["wild_plains"].kind == "grass"
     assert requested["wild_rock"].kind == "rock"
+
+
+def test_ground_lines_wander_but_keep_their_share_and_rock():
+    """Step 248: the dirt and mud lines are jittered off the grid but keep their
+    exact rule's quad count, rock is exactly the steep quads, and the same
+    heights give the same ground."""
+    import numpy as np
+
+    from generators.wilderness.build import landscape_for
+
+    kit = load_biome_kit("plains")
+    land = landscape_for(wilderness_spec("k", 224, {"E": "river"}))
+    args = (kit, land.synth.node_type, land.bowl.heights, land.synth.resolution)
+    out = biome.ground_materials(*args)
+    assert (out == biome.ground_materials(*args)).all()
+
+    h = np.asarray(land.bowl.heights, dtype=np.float64)
+    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+    slope = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha)) / land.synth.resolution
+    plains = land.synth.node_type[:-1, :-1] == "plains"
+    rock = plains & (slope > kit.rules["rock_slope"])
+    assert ((out == kit.ground["rock"].material) == rock).all()
+    soft = plains & ~rock
+    exact_dirt = soft & (slope > kit.rules["dirt_slope"])
+    assert (out == kit.ground["dirt"].material).sum() == exact_dirt.sum()
+    assert (soft & (out == kit.ground["dirt"].material) != exact_dirt).any(), "dirt line never moved"
