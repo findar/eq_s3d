@@ -151,8 +151,8 @@ def test_the_corpus_has_groups_and_spares_over_the_hill():
     # A spare over the hill is the corpus's to hold, not each outdoor World's: at the 1800 u
     # host zone (step 42) 18 of 200 seeds reach the hill. Since step 72 task 2 (an extra
     # farmstead start off the approach; 22 -> 23 of 200 seeds) outdoor_hill's points (seed
-    # 29) fill up off the hill, and outdoor_river's spare (site5; site4 too before step 94's
-    # approach band) is the corpus's. test_world's
+    # 29) fill up off the hill, and outdoor_river's spare is the corpus's (its recipe
+    # ``covers`` it: record_worlds takes the first seed that has one). test_world's
     # 1200 u case keeps one per build at the old zone.
     sized, over = {}, []
     for name in LANDSCAPES:

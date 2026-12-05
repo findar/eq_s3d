@@ -61,13 +61,21 @@ RECORDINGS: List[Dict] = [
     {"name": "outdoor_w", "zone_type": "outdoor_dungeon", "seed": 2, "side": "W"},
     # A point under a Kept_Clear: seed 29's site0 lies on the approach, under the Apron once
     # the rooms attach. Since step 72 its points fill up off the hill (no spare over it);
-    # outdoor_river's site5 is the corpus's one point over the hill (its site4 too until
-    # step 94's approach band moved it off).
+    # outdoor_river ``covers`` the corpus's points over the hill.
     {"name": "outdoor_hill", "zone_type": "outdoor_dungeon", "seed": 29, "side": "W"},
-    # Wet, with a zone line: seed 1 with these edges approaches from S (the river's side).
+    # Wet, with a zone line, approached from S (the river's side), and the corpus's points over
+    # the hill: ``covers`` makes the recorder take the first seed from 1 whose World holds
+    # them (seed 1 did until step 254's region edges re-drew its points).
     {"name": "outdoor_river", "zone_type": "outdoor_dungeon", "seed": 1, "side": "S",
-     "edges": {"S": "river", "W": "zoneline"}},
+     "edges": {"S": "river", "W": "zoneline"},
+     "covers": {"points": [("outdoor_dungeon", "over the hill")]}},
 ]
+
+#: A recipe with ``covers`` (``coverage`` keys to the cases it must hold) is not pinned to its
+#: seed: ``record`` takes the first seed from ``seed`` on whose World holds those cases (and
+#: the recipe's ``side``), so a World-stage change that re-draws the pinned seed's points can't
+#: drop a case from the corpus. The chosen seed is the saved World's ``recipe["seed"]``.
+SEARCH = 200
 
 
 def recipe_named(name: str) -> Dict:
@@ -77,10 +85,30 @@ def recipe_named(name: str) -> Dict:
     raise KeyError(f"no recording named {name!r}; see --list")
 
 
+def holds(world: World, recipe: Mapping) -> bool:
+    """``world`` has the recipe's approach side (if it names one) and every case it ``covers``."""
+    sides = [s.side for s in world.sockets if s.kind == "hillside"]
+    if "side" in recipe and sides != [recipe["side"]]:
+        return False
+    have = coverage([world])
+    return all({tuple(c) if isinstance(c, list) else c for c in cases} <= have[k]
+               for k, cases in recipe.get("covers", {}).items())
+
+
 def record(recipe: Mapping) -> World:
-    """Make the recording's World from its zone type, seed and world controls."""
-    return world_for(recipe["zone_type"], recipe["seed"], biome=recipe.get("biome"),
-                     edges=recipe.get("edges"))
+    """Make the recording's World from its zone type, seed and world controls (for a recipe
+    that ``covers`` cases, the first seed from its own that :func:`holds` them)."""
+    def make(seed: int) -> World:
+        return world_for(recipe["zone_type"], seed, biome=recipe.get("biome"), edges=recipe.get("edges"))
+
+    if "covers" not in recipe:
+        return make(recipe["seed"])
+    for seed in range(recipe["seed"], recipe["seed"] + SEARCH):
+        world = make(seed)
+        if holds(world, recipe):
+            return world
+    raise RuntimeError(f"{recipe['name']}: no seed in {recipe['seed']}..{recipe['seed'] + SEARCH - 1} "
+                       f"holds {recipe['covers']}")
 
 
 def path_for(name: str, folder: Path = FIXTURES) -> Path:

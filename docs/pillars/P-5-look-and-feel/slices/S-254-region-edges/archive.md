@@ -14,6 +14,8 @@
 5. **Owns widened to `generators/sites/` (placement) and `tests/test_site_placement.py`** (task 1, the lead): the altar test judges a pinned stand-in instead of a 15 % draw over seeds 1-20.
 6. **A cut-off piece under one player footprint is not a cut** (task 1, the lead; Owns widened to `analyzer/footprints.py`'s cut-piece judgment and `tests/test_gate_footprints.py`): `CUT_MIN_AREA` = (2 x `PLAYER_HALF_WIDTH`)^2 = 9 u^2, the player's clearance square, after decor's `WALLED_OFF`. Seed 1059 dense's hut left a 1-sample island in its inside corner; the whole gate run flipped only that verdict.
 
+7. **The corpus recorders choose a covering seed** (fix-forward of the batch full run; Owns widened to `scripts/record_worlds.py`, `scripts/record_rooms.py` and their corpus tests): the wander re-drew pinned seeds' points and Sites, so the corpora lost a point over the hill (outdoor_river) and the ruin and watchtower (wilderness_farmstead), at unchanged rates (no generator regression: seeds 1-300, river-edged outdoor dungeons with a point over the hill 101 -> 88, plain ones 40 -> 40; wilderness ruins 24 -> 22, watchtowers 22 -> 22; human wildernesses over 1-800, ruins 70 -> 63, watchtowers 39 -> 46). A recipe with `covers` (and `most_sites`, a size cap) takes the first seed from its own that holds those cases: outdoor_river 1 -> 9, wilderness_farmstead 185 -> 282 (farmstead, watchtower), wilderness_sites 116 -> 118 (ruin).
+
 ## Follow-ups
 
 1. A scarp host's cliff (frozen, carrying the cliff opening) still runs along the grid; wandering its back and ends needs the entrance planning re-checked.

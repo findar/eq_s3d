@@ -65,8 +65,10 @@ DECORATED = {
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 # TOMB recaptured by S-241 task 1 (room surfaces drawn from the texture library): its four room
 # .dds entries alone; the TER, ZON and every model identical.
+# TOMB recaptured by S-252 task 1 (a corridor's end floor stops at the room's wall plane): the
+# TER alone; with the trim switched off the build is the old hash.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "cacb46a1239033580b258f8b5f62b62a7952f8953996eac0c30592c87a35c739")
+        "c45a2ced3ec1305352e778ff19dd9ae8a57fd888177bdf893ad20711b89e88a3")
 
 
 def _spec(fields, seed, decor, name="dec"):

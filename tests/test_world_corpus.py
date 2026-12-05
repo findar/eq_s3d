@@ -38,7 +38,14 @@ def test_a_recording_loads_as_recorded(path):
     world = CORPUS[path.stem]
     assert world.to_json() == path.read_text(encoding="utf-8")
     recipe = record_worlds.recipe_named(path.stem)
-    assert (world.recipe["zone_type"], world.recipe["seed"]) == (recipe["zone_type"], recipe["seed"])
+    assert world.recipe["zone_type"] == recipe["zone_type"]
+    if "covers" in recipe:
+        # The recorder's seed search (record_worlds.SEARCH): from the recipe's seed on, and
+        # this recording holds what it covers.
+        assert recipe["seed"] <= world.recipe["seed"] < recipe["seed"] + record_worlds.SEARCH
+        assert record_worlds.holds(world, recipe)
+    else:
+        assert world.recipe["seed"] == recipe["seed"]
     for side, edge in recipe.get("edges", {}).items():
         assert world.recipe["edges"][side] == edge
     sides = [s.side for s in world.sockets if s.kind == "hillside"]
@@ -161,7 +168,7 @@ def test_p4_an_attachment_from_a_saved_socket_equals_the_live_one(name, monkeypa
                   "TerFile"):
             monkeypatch.setattr(od, n, no_ter)
         monkeypatch.setattr(wb, "build_wilderness_ter", no_ter)
-        spec = od.outdoor_dungeon_spec("d", recipe["seed"], edges=recipe.get("edges"))
+        spec = od.outdoor_dungeon_spec("d", saved.recipe["seed"], edges=recipe.get("edges"))
         data = spec.wilderness[od.DUNGEON_KEY]
         assert [asdict(r) for r in spec.rooms] == [asdict(r) for r in att.layout.rooms]
         assert data["entrance"] == att.entrance.to_dict()
