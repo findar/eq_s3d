@@ -54,10 +54,13 @@ def test_default_mode_draws_surfaces_from_the_library_or_as_placeholders(tmp_pat
         if stem:
             assert e["texture_mode"] == "library"
             assert arc.get(e["texture"]) == rgba_to_dds(library_rgb(stem, colour))
+            # S-224: a library entry names its pack PNG.
+            assert e["library_png"] == f"assets/textures/kenney-retro-fantasy/{stem}.png"
         else:
             assert e["texture_mode"] == "placeholder"
             assert arc.get(e["texture"]) == placeholder_dds(e["material"], colour,
                                                             e["surface_class"])
+    assert all(("library_png" in e) == (e["texture_mode"] == "library") for e in side["textures"])
 
 
 @pytest.mark.parametrize("kind", sorted(SPECS))
