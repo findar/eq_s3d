@@ -45,7 +45,9 @@ redraw what hangs off it, built in full.
    room's box, and a lava pool is seated again (``semantics.place_lava``, after the walls and
    before the Features, as the build seats one) in the room and in every room whose doors
    moved or whose pit the size now reaches. A water column's region follows its stairwell
-   (``layout.move_shaft_regions``). A pool with no room left refuses the resize.
+   (``layout.move_shaft_regions``). A size that leaves a pool no place clamps by bisection to
+   the largest whole share under it that seats every pool, the note naming the pool (step
+   255, ``_pool_clamp``); only when none does is it refused.
 
 Pure: the input dict is never changed and nothing is built.
 """
@@ -730,6 +732,54 @@ def _pct(s: float) -> str:
     return f"{abs(s - 1.0) * 100:.0f}%"
 
 
+def _seated(doc: Mapping[str, Any], old: ZoneSpec, room: str, op: str, want: float,
+            check, dress, anchor) -> tuple:
+    """``_fit`` at ``want``, the room's regions carried and the rooms dressed:
+    ``(spec, factor, why, slides, affected, lost)``, ``lost`` the id of the first room whose lava
+    pool has no place left ("" when every pool seats); ``spec`` None, and ``why`` the check that
+    stops it, when no size fits."""
+    spec, got, why, slides = _fit(doc, room, op, want, check, anchor)
+    if spec is None:
+        return None, got, why, slides, {}, ""
+    affected = _affected(old, spec, room)
+    hosts = _carry(old, spec, room, affected["rooms"])
+    (dress or redress)(spec)
+    lost = ""
+    if hosts:
+        # The pools sit in the rooms' new Outlines, before their Features stand (step 246):
+        # seated after the walls, then the Features drawn again round them.
+        lost = _reseat(spec, hosts)
+        if not lost:
+            (dress or redress)(spec)
+            affected["rooms"] = [r.id for r in old.rooms
+                                 if r.id in affected["rooms"] or r.id in hosts]
+    return spec, got, why, slides, affected, lost
+
+
+def _pool_clamp(doc: Mapping[str, Any], old: ZoneSpec, room: str, op: str, tried: tuple,
+                check, dress, anchor) -> tuple:
+    """Step 255: a size at which a lava pool no longer seats steps back to the largest whole
+    share of the one ``tried`` that still seats every pool (the note prints whole shares), by
+    bisection, each try fitted and dressed as ``_seated`` does. Its ``why`` names the pool;
+    ``tried`` itself, its pool lost, when no share does."""
+    got, lost = tried[1], tried[5]
+    way = 1.0 if got > 1.0 else -1.0
+    top = math.ceil(abs(got - 1.0) * 100 - _EPS) - 1      # the largest whole share under it
+    lo, hi, best = 0, top + 1, None
+    while hi - lo > 1:
+        mid = (lo + hi) // 2
+        cand = _seated(doc, old, room, op, 1.0 + way * mid / 100, check, dress, anchor)
+        if cand[0] is None or cand[5]:
+            hi = mid
+            lost = cand[5] or lost
+        else:
+            lo, best = mid, cand
+    if best is None:
+        return tried
+    spec, at, _why, slides, affected, _ = best
+    return spec, at, f"{lost}'s lava pool would no longer fit", slides, affected, ""
+
+
 def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
                 check: Optional[Callable[[ZoneSpec], str]] = None,
                 dress: Optional[Callable[[ZoneSpec], None]] = None,
@@ -748,29 +798,22 @@ def resize_room(doc: Mapping[str, Any], room: str, op: str, by: float,
     if doc.get("zone_type") == "outdoor_dungeon" and check is None:
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
                             [f"{op}: rooms under a hill can't be resized without the hill"])
+    old = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
     try:
-        spec, got, why, slides = _fit(doc, room, op, want, check, anchor)
+        tried = _seated(doc, old, room, op, want, check, dress, anchor)
+        if tried[5]:
+            tried = _pool_clamp(doc, old, room, op, tried, check, dress, anchor)
     except ValueError as exc:
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
                             [f"{op}: can't {verb} {room}: {exc}"])
+    spec, got, why, slides, affected, lost = tried
     if spec is None:
         return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
                             [f"{op}: can't {verb} {room} at all ({_pct(want)} asked): {why}"])
-    old = ZoneSpec.from_dict(copy.deepcopy(dict(doc)))
-    affected = _affected(old, spec, room)
-    hosts = _carry(old, spec, room, affected["rooms"])
-    (dress or redress)(spec)
-    if hosts:
-        # The pools sit in the rooms' new Outlines, before their Features stand (step 246):
-        # seated after the walls, then the Features drawn again round them.
-        lost = _reseat(spec, hosts)
-        if lost:
-            return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
-                                [f"{op}: can't {verb} {room}: {lost}'s lava pool would no "
-                                 f"longer fit"])
-        (dress or redress)(spec)
-        affected["rooms"] = [r.id for r in old.rooms
-                             if r.id in affected["rooms"] or r.id in hosts]
+    if lost:
+        return ResizeResult(copy.deepcopy(dict(doc)), False, nothing,
+                            [f"{op}: can't {verb} {room}: {lost}'s lava pool would no "
+                             f"longer fit"])
     out = copy.deepcopy(dict(doc))
     out.update(json.loads(json.dumps(spec.to_dict())))     # as saved: lists, not tuples
     before = _before(old, room)
