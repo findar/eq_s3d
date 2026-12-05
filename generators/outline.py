@@ -71,8 +71,14 @@ class Outline:
             return out
         if not (np.isfinite(xs).all() and np.isfinite(ys).all()):
             return self.contains(np.c_[np.repeat(xs, len(ys)), np.tile(ys, len(xs))], tol).reshape(out.shape)
-        ox, oy = np.argsort(xs, kind="stable"), np.argsort(ys, kind="stable")
-        sx, sy = xs[ox], ys[oy]
+        # A grid already in order (a room's own) is read as it is (step 234): its stable
+        # sort is itself.
+        in_order = bool((xs[1:] >= xs[:-1]).all() and (ys[1:] >= ys[:-1]).all())
+        if in_order:
+            sx, sy = xs, ys
+        else:
+            ox, oy = np.argsort(xs, kind="stable"), np.argsort(ys, kind="stable")
+            sx, sy = xs[ox], ys[oy]
         v = np.asarray(self.verts, dtype=np.float64).reshape(-1, 2)
         m = np.fromiter(map(len, cells), np.int64, len(cells))
         flat = np.fromiter(itertools.chain.from_iterable(cells), np.int64, int(m.sum()))
@@ -108,10 +114,12 @@ class Outline:
         y = sy[row]
         # _in_fan's left_of for the three edges (a, b), (b, c), (c, a) at once, as (edge, pair):
         # f(x) = e0 (y - s1) - e1 (x - s0) >= -tol, linear in x along the row.
-        s = np.stack((a, b, c))[:, t]
-        e = np.stack((b, c, a))[:, t] - s
-        s0, e0, e1 = s[..., 0], e[..., 0], e[..., 1]
-        k = e0 * (y - s[..., 1]) + tol                    # f + tol at x = s0
+        # Each triangle's edge starts and runs are worked out once and read per pair (step
+        # 234): the same subtraction of the same corners, so the same values.
+        s = np.stack((a, b, c))
+        e = np.stack((b, c, a)) - s
+        s0, s1, e0, e1 = s[..., 0][:, t], s[..., 1][:, t], e[..., 0][:, t], e[..., 1][:, t]
+        k = e0 * (y - s1) + tol                           # f + tol at x = s0
         with np.errstate(divide="ignore", invalid="ignore"):
             x_sure = s0 + (k - band) / e1                 # f + tol = band here
             x_fail = s0 + (k + band) / e1                 # f + tol = -band here
@@ -137,6 +145,8 @@ class Outline:
         jj, ii = np.nonzero(near)
         if len(jj):
             sure[jj, ii] = self.contains(np.c_[sx[ii], sy[jj]], tol)
+        if in_order:
+            return sure.T.copy()
         out[np.ix_(ox, oy)] = sure.T
         return out
 

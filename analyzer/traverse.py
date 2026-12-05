@@ -2881,14 +2881,21 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
     lo, hi = np.minimum(wa, wb) - r, np.maximum(wa, wb) + r
     if not over:
         return _clear_points(surf, room, faces, tri, nz, xs, ys, free, wa, wb, lo, hi), None
-    i0, i1 = np.searchsorted(xs, lo[:, 0], side="left"), np.searchsorted(xs, hi[:, 0], side="right")
-    j0, j1 = np.searchsorted(ys, lo[:, 1], side="left"), np.searchsorted(ys, hi[:, 1], side="right")
+    # The dense pass reads a tighter window (step 234): the wall's box grown by a body's
+    # radius and a hair. A cell outside it is farther than that from every point of the
+    # wall, and the closest point's rounding (about 1e-12 u) is far under the hair, so its
+    # ``near`` was False and the pair changed nothing.
+    g = BODY_RADIUS + 1e-3
+    glo, ghi = np.minimum(wa, wb) - g, np.maximum(wa, wb) + g
+    i0, i1 = np.searchsorted(xs, glo[:, 0], side="left"), np.searchsorted(xs, ghi[:, 0], side="right")
+    j0, j1 = np.searchsorted(ys, glo[:, 1], side="left"), np.searchsorted(ys, ghi[:, 1], side="right")
     # Every (wall, cell in its window) pair is judged at once, with the one-wall-at-a-time
-    # arithmetic term for term (each wall's squared length still its own ``ab @ ab``).
+    # arithmetic term for term. Each wall's squared length is ``x * x + y * y``: bitwise
+    # its own ``ab @ ab`` (step 234, over 0.7 M real and random walls), without a Python loop.
     ni, nj = np.maximum(i1 - i0, 0), np.maximum(j1 - j0, 0)
     per = ni * nj
     ab_w = wb - wa
-    den = np.array([max(float(v @ v), 1e-9) for v in ab_w])
+    den = np.maximum(ab_w[:, 0] * ab_w[:, 0] + ab_w[:, 1] * ab_w[:, 1], 1e-9)
     ends_at = np.cumsum(per)
     w0 = 0
     while w0 < len(per):     # walls in runs of about a million pairs, to bound memory
@@ -2900,21 +2907,29 @@ def _clear_at(surf: WalkSurface, room: RoomSpec, faces, tri, nz, tall, xs, ys, *
         if not len(k):
             continue
         ci, cj = i0[k] + o // nj[k], j0[k] + o % nj[k]
+        # A cell not free already (outside the outline) stays so whatever its pairs say.
+        live = free[ci, cj]
+        k, ci, cj = k[live], ci[live], cj[live]
         a, ab = wa[k], ab_w[k]
         sx, sy = xs[ci], ys[cj]
         t = np.clip(((sx - a[:, 0]) * ab[:, 0] + (sy - a[:, 1]) * ab[:, 1]) / den[k], 0.0, 1.0)
         near = np.hypot(sx - (a[:, 0] + t * ab[:, 0]), sy - (a[:, 1] + t * ab[:, 1])) < BODY_RADIUS
         free[ci[near], cj[near]] = False
     # The floor runs on under a solid, so inside one looks free. A solid shows by a cap: a
-    # raised top inside the room, or an underside wound down at the floor's height.
-    zs = tri[:, :, 2]
-    flat = nz > 0.9
+    # raised top inside the room, or an underside wound down at the floor's height. Only
+    # flat faces can be one, so only theirs are read (step 234), each corner's least and
+    # greatest height taken pairwise (exact, as ``min``/``max`` along the corners are).
+    fl = np.flatnonzero(nz > 0.9)
+    zs = tri[fl, :, 2]
+    zlo = np.minimum(np.minimum(zs[:, 0], zs[:, 1]), zs[:, 2])
+    zhi = np.maximum(np.maximum(zs[:, 0], zs[:, 1]), zs[:, 2])
+    up_z = surf.normals[faces[fl], 2]
     lifted = max(room.outline.lift) if room.outline is not None and room.outline.lift else 0.0
-    raised = flat & (zs.min(axis=1) > z0 + lifted + 0.5) & (zs.max(axis=1) < z1 - 0.5) & (surf.normals[faces, 2] > 0)
-    under = flat & (zs.max(axis=1) < z0 + 0.5) & (surf.normals[faces, 2] < 0)
+    raised = (zlo > z0 + lifted + 0.5) & (zhi < z1 - 0.5) & (up_z > 0)
+    under = (zhi < z0 + 0.5) & (up_z < 0)
     over = np.zeros((len(xs), len(ys)), bool)     # raised floor: you can walk over it
     capped = raised | under
-    cap, walkable = tri[capped][:, :, :2], raised[capped]
+    cap, walkable = tri[fl[capped]][:, :, :2], raised[capped]
     a, b, c = cap[:, 0], cap[:, 1], cap[:, 2]
     d0 = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
     keep = np.abs(d0) >= 1e-9
