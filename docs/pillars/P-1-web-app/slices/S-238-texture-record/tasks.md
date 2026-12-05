@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Record the draw
+- [x] 1. Record the draw
   - Card: [cards/01-record.md](cards/01-record.md)
   - Type: agent · Size: S · Depends: —
   - Owns: server/app.py (the answer's textures field only), web/src/main.ts (the readout row only), main.py (the CLI's record only), their tests
