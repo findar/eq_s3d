@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Well-drop survey per race (`scripts/well_drop_survey.py`): an open well's drop is the corridor's height less the 6 u player, not the flight (troll 14 to giant 48 u); build next: open only where the drop is within 9.5 u, railed elsewhere | `9f428577` |
 
 ## Decisions
 

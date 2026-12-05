@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A narrow's slide search copies only the room and its halls per try and keeps each hall's doors and layouts by size and slide: step 175's 312 resizes identical, 185.8 to 127.9 s, 8 rooms seed 6 room_1 42.3 to 1.9 s | `3f339707` |
 
 ## Decisions
 

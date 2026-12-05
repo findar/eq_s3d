@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 212's archive has the profile and the sweep.
 
 ## Result
-✔ 96a82561 · walk-gate and outline tests 349 passed; quick ✔ 4266 passed; gate and full: lead batch
+✔ 96a82561 · walk-gate and outline tests 349 passed; quick ✔ 4266 passed; gate and full: lead batch; full ✔ 6010 passed (lead batch `3b1e7d2b`)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 193's archive has the race set and the safe fall.
 
 ## Result
-✔ 9f428577 · quick ✔ 4267 passed; gate and full: lead batch
+✔ 9f428577 · quick ✔ 4267 passed; gate and full: lead batch; full ✔ 6010 passed (lead batch `3b1e7d2b`)

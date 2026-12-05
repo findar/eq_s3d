@@ -1,6 +1,6 @@
 # Requirements — S-213 Narrow speed (roadmap step 213)
 
-> **STATUS: roadmap step 213, ready.** Drafted 2026-12-04 at master `ed882701` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 213, done 2026-12-04.** Drafted 2026-12-04 at master `ed882701` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction

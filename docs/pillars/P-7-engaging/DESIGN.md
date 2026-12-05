@@ -60,7 +60,8 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   as its pick ([step 190](slices/S-190-wide-seat-cost/tasks.md)), as are a reroute's
   ([step 196](slices/S-196-reroute-cost/tasks.md)). A breach stair is laid within its bound as built first, a longer one
   only where nothing else gives its pair a link ([step 203](slices/S-203-breach-stair-bound/tasks.md)), and a link past the
-  hall cap counts as none ([step 208](slices/S-208-judge-hall-cap/tasks.md)).
+  hall cap counts as none ([step 208](slices/S-208-judge-hall-cap/tasks.md)); such a link's stair takes a clear route within
+  the cap first ([step 214](slices/S-214-unstacked-cap/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 

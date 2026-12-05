@@ -35,7 +35,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
 - **Step 219**, opened 2026-12-04: [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md).
 - **Steps 217 to 218**, opened 2026-12-04: [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md), [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md).
-- **Steps 213 to 216**, opened 2026-12-04: [narrow speed](docs/pillars/P-6-iterative-feedback/slices/S-213-narrow-speed/tasks.md), [unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/tasks.md), [batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/tasks.md), [big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/tasks.md).
 
 ## Next
 
@@ -269,10 +268,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 210 | [water by type](docs/pillars/P-2-traversable/slices/S-210-water-by-type/tasks.md) | P-2 | done 2026-12-04 |
 | 211 | [tree tests](docs/pillars/P-9-engineering/slices/S-211-tree-tests/tasks.md) | P-9 | done 2026-12-04 |
 | 212 | [room faces](docs/pillars/P-9-engineering/slices/S-212-room-faces/tasks.md) | P-9 | done 2026-12-04 |
-| 213 | [narrow speed](docs/pillars/P-6-iterative-feedback/slices/S-213-narrow-speed/tasks.md) | P-6 | in flight |
-| 214 | [unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/tasks.md) | P-7 | in flight |
-| 215 | [batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/tasks.md) | P-9 | in flight |
-| 216 | [big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/tasks.md) | P-2 | in flight |
+| 213 | [narrow speed](docs/pillars/P-6-iterative-feedback/slices/S-213-narrow-speed/tasks.md) | P-6 | done 2026-12-04 |
+| 214 | [unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/tasks.md) | P-7 | done 2026-12-04 |
+| 215 | [batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/tasks.md) | P-9 | done 2026-12-04 |
+| 216 | [big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/tasks.md) | P-2 | done 2026-12-04 |
 | 217 | [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | P-7 | in flight |
 | 218 | [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | P-2 | in flight |
 | 219 | [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | P-5 | in flight |
@@ -289,6 +288,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-216 big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/archive.md) | Why big races' wells never open: the corridor height, not the flight | `3b1e7d2b` batch (2 commits) |
+| [S-215 batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/archive.md) | One batched contains for a run's rooms: room pass 77 to 58 ms | `3b1e7d2b` batch (2 commits) |
+| [S-214 unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/archive.md) | A District link's stair takes a route within the hall cap first: no cap refusals | `3b1e7d2b` batch (3 commits) |
+| [S-213 narrow speed](docs/pillars/P-6-iterative-feedback/slices/S-213-narrow-speed/archive.md) | A narrow's slide search copies only what a try moves: worst 42 to 2 s | `3b1e7d2b` batch (2 commits) |
 | [S-212 room faces](docs/pillars/P-9-engineering/slices/S-212-room-faces/archive.md) | Room faces from centroids sorted once: room pass 97 to 80 ms | `da24eab6` batch (2 commits) |
 | [S-211 tree tests](docs/pillars/P-9-engineering/slices/S-211-tree-tests/archive.md) | Footprint check labels the ground once: 0.73 to 0.49 s a call | `da24eab6` batch (2 commits) |
 | [S-210 water by type](docs/pillars/P-2-traversable/slices/S-210-water-by-type/archive.md) | EQTZ water by its type: 119 of 119 server boxes | `da24eab6` batch (2 commits) |

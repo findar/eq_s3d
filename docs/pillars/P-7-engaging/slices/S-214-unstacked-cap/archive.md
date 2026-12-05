@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The hall cap is measured on every build, and a link between Districts takes a clear stair route within the cap first: `link_over_cap` refusals 3 to 0, links 6491 to 6490, breaches 4137 to 4136, no-breach pairs 25; 5 zones change, each passing the gate | `43bb2203`, `cdc11ff8` |
 
 ## Decisions
 
@@ -29,6 +30,10 @@
      candidate left to judge. It is short like the sweep's other short pairs, not because a
      breach was refused.
    - moderate 16 seed 2006 goes from 3+2 (Draw 2) to 2+3 (Draw 1).
+
+4. **The lead kept the route-pick fix despite one lost link** (close, 2026-12-04): breaches 4137 to 4136 and links 6491 to 6490,
+   no-breach pairs unchanged at 25. The loss comes from the first Draw now standing where it used to be refused, not from a
+   worse judge; the redraw question is [P-7-93](../../OPEN.md#p-7-93). `43bb2203` alone changes no zone if the fix is ever dropped.
 
 ## Follow-ups
 

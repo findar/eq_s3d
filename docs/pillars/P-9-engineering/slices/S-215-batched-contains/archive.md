@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | One batched `contains_many` for a run's rooms (`_RoomFloors`), `check_features` on the run's centroids: room pass 75-79 to 57-59 ms over rough seeds 1-5, all verdicts identical over seeds 1-40 | `96a82561` |
 
 ## Decisions
 

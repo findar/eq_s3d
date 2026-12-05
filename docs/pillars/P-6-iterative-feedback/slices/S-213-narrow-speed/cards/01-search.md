@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 209's archive has the sweep.
 
 ## Result
-✔ 3f339707 · 312 resizes identical, 185.8 s to 127.9 s (8 6 room_1 42.3 s to 1.9 s); test_resize 31 passed; quick ✔ 4265 passed; gate and full: lead batch
+✔ 3f339707 · 312 resizes identical, 185.8 s to 127.9 s (8 6 room_1 42.3 s to 1.9 s); test_resize 31 passed; quick ✔ 4265 passed; gate and full: lead batch; full ✔ 6010 passed (lead batch `3b1e7d2b`)
