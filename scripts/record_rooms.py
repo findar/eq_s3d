@@ -68,8 +68,10 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "outdoor_dungeon"}},
     {"name": "outdoor_tomb_goblin", "seed": 115,
      "plan": {"zone_type": "outdoor_dungeon", "dungeon_theme": "tomb", "dungeon_race": "goblin", "sites": "dense"}},
+    # A ruin: ``covers`` makes the recorder take the first seed from 116 whose Sites hold one.
     {"name": "wilderness_sites", "seed": 116,
-     "plan": {"zone_type": "wilderness", "sites": "normal"}},
+     "plan": {"zone_type": "wilderness", "sites": "normal"},
+     "covers": {"site": ["ruin"]}},
     {"name": "fortress_classic", "seed": 121,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "fortress", "layout": "classic", "room_count": 10}},
     {"name": "wilderness_orc", "seed": 128,
@@ -78,19 +80,28 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "gnoll"}},
     {"name": "wilderness_centaur", "seed": 120,
      "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "centaur"}},
-    # Farmsteads are human only; seed 185 gives one at Sites normal, with the corpus's only
-    # watchtower, huts, a ruin and a shrine (176
-    # did until the Sites took whole Groups in a uniform order, step 35 task 11; 139 at dense
-    # until the Size drew bigger zones, task 6; 127 until the lava patch went themed, task 2).
-    # The wilderness recordings are at normal so the corpus stays small.
+    # Farmsteads are human only, and this is the corpus's watchtower: ``covers`` makes the
+    # recorder take the first seed from 185 whose Sites hold both (185 did, with the corpus's
+    # ruin too, until step 254's region edges re-drew its Sites; 176, 139 and 127 before it,
+    # each until a Site or terrain step moved them). A ruin and a watchtower together come in
+    # 1 or 2 of 100 seeds, so the ruin is wilderness_sites'. The wilderness recordings are at
+    # normal, and this one at 5 Sites at most (the first such seed, 193, holds 9: 548 KB), so
+    # the corpus stays small.
     {"name": "wilderness_farmstead", "seed": 185,
-     "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "human"}},
+     "plan": {"zone_type": "wilderness", "sites": "normal", "inhabitant": "human"},
+     "covers": {"site": ["farmstead", "watchtower"]}, "most_sites": 5},
     # The cave Purpose (step 21): graph layout, the only one that draws its rough walls; seed 125
     # holds a cave mouth, the cavern hub, a crystal grotto and grottos.
     {"name": "cave_graph", "seed": 125,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "cave", "layout": "graph"}},
 ]
 DEFAULTS = {"room_count": 8, "size": "small"}
+
+#: A recipe with ``covers`` (``coverage`` keys to what it must hold; only ``site`` kinds so
+#: far) is not pinned to its seed: ``record`` takes the first seed from ``seed`` on whose Sites
+#: hold them, so a step that re-draws the pinned seed's Sites can't drop a kind from the
+#: corpus. The chosen seed is every context's ``seed``.
+SEARCH = 200
 
 
 def recipe_named(name: str) -> Dict:
@@ -100,8 +111,19 @@ def recipe_named(name: str) -> Dict:
     raise KeyError(f"no recording named {name!r}; see --list")
 
 
+def _holds(spec, recipe: Mapping) -> bool:
+    """The spec's Sites (``wilderness.build.sites_for``, no TER) hold every kind it covers, and
+    number at most its ``most_sites`` (if it names one: a cap that keeps the corpus small)."""
+    from generators.wilderness.build import sites_for
+
+    sites = sites_for(spec).placement.sites
+    want = set(recipe["covers"].get("site", ()))
+    return want <= {s.kind for s in sites} and len(sites) <= recipe.get("most_sites", len(sites))
+
+
 def record(recipe: Mapping) -> List[RoomContext]:
-    """Make the recording's zone (its plan and seed), build its TER, and read every room's,
+    """Make the recording's zone (its plan and seed: for a recipe that ``covers`` cases, the
+    first seed from its own whose Sites hold them), build its TER, and read every room's,
     corridor's and Site's context from them."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
@@ -110,6 +132,14 @@ def record(recipe: Mapping) -> List[RoomContext]:
     name = "rc_" + recipe["name"]
     plan = ZonePlan(name=name, **{**DEFAULTS, **recipe["plan"]})
     spec = plan_to_spec(plan, seed=recipe["seed"])
+    if "covers" in recipe:
+        for seed in range(recipe["seed"], recipe["seed"] + SEARCH):
+            spec = plan_to_spec(plan, seed=seed)
+            if _holds(spec, recipe):
+                break
+        else:
+            raise RuntimeError(f"{recipe['name']}: no seed in {recipe['seed']}..{recipe['seed'] + SEARCH - 1} "
+                               f"holds {recipe['covers']}")
     ter = backend_for(spec.zone_type).build(spec, f"ter_{name}", 2)
     rooms = contexts(spec, ter) if spec.rooms else []
     if spec.wilderness is not None:
