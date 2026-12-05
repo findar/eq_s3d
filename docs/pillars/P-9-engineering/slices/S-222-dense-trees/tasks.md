@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cheaper footprints
+- [x] 1. Cheaper footprints
   - Card: [cards/01-footprints.md](cards/01-footprints.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/footprints.py (`check_footprints` and its coverage only), its tests
