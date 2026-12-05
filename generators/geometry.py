@@ -2789,23 +2789,12 @@ class MeshBuilder:
         return doors
 
     def _door_runout(self, axis: int, cross: float, end: float, other: float) -> Optional[float]:
-        """The wall plane a leg's end at ``end`` (along ``axis``; the leg runs on to ``other``,
-        its centre line at ``cross``) stands inside a door past, within ``DOOR_TRIM_REACH``;
-        None when it ends at no door of the corridor being built."""
-        p, q = ((end, cross), (other, cross)) if axis == 0 else ((cross, end), (cross, other))
-        door = self._door_at(p, q)
-        return None if door is None or door[0] != axis else door[1]
+        """``door_runout`` over the doors of the corridor being built."""
+        return door_runout(getattr(self, "_doors", ()), axis, cross, end, other)
 
     def _door_at(self, p, q):
-        """``(axis, plane)`` of the door of the corridor being built whose room ``p`` (a
-        line's end, (x, y)) stands inside, past the wall plane by at most ``DOOR_TRIM_REACH``
-        and within the opening, while ``q`` (the line's next point) lies outside; else None."""
-        for axis, plane, inward, c0, c1, _floor in getattr(self, "_doors", ()):
-            if not c0 - DOOR_TRIM_EPS <= p[1 - axis] <= c1 + DOOR_TRIM_EPS:
-                continue
-            if DOOR_TRIM_EPS < inward * (p[axis] - plane) <= DOOR_TRIM_REACH and                     inward * (q[axis] - plane) < -DOOR_TRIM_EPS:
-                return axis, plane
-        return None
+        """``door_at`` over the doors of the corridor being built."""
+        return door_at(getattr(self, "_doors", ()), p, q)
 
     def _trim_door_ends(self, doors, start: int) -> None:
         """End the corridor's floor, walls and ceiling at each room's wall plane (step 252,
@@ -3046,7 +3035,10 @@ class MeshBuilder:
                 # or their sections wouldn't meet.
                 sx, sy = (sx, y0) if axes[k] else (x0, sy)
                 ex, ey = (x1, y0) if axes[k] else (x0, y1)
-                sz = zs[k] + (zs[k + 1] - zs[k]) * (abs(sx - x0) + abs(sy - y0)) / (abs(ex - x0) + abs(ey - y0))
+                # On the leg's slope as built: flat to a door's wall plane (step 256).
+                share = slope_share(getattr(self, "_doors", ()), axes[k], ((x0, y0), (ex, ey)))                     if leg_steps >= 0 else (0.0, 1.0)
+                sz = slope_z(zs[k], zs[k + 1], share,
+                             (abs(sx - x0) + abs(sy - y0)) / (abs(ex - x0) + abs(ey - y0)))
                 self._add_leg(x0, y0, zs[k], sx, sy, sz, axes[k], hw, height, leg_steps, rough,
                               floor_mat, wall_mat, ceiling_mat)
                 self._add_leg(sx, sy, sz, ex, ey, zs[k + 1], axes[k], hw, height, leg_steps, past_rough, *past)
@@ -3073,7 +3065,7 @@ class MeshBuilder:
         """One leg, or one part of a leg split at a Seam: broken if it has a break."""
         if rough > 0:
             self._add_rough_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, rough,
-                                floor_mat, wall_mat, ceiling_mat)
+                                floor_mat, wall_mat, ceiling_mat, flat_runout=steps >= 0)
         else:
             self._add_straight_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, steps,
                                    floor_mat, wall_mat, ceiling_mat)
@@ -3213,7 +3205,7 @@ class MeshBuilder:
                           (plane, b, lo), normal=(-1, 0, 0), material=wall_mat)
 
     def _add_straight_leg(self, fx, fy, fz, tx, ty, tz, along_x, hw, height,
-                          steps, floor_mat, wall_mat, ceiling_mat):
+                          steps, floor_mat, wall_mat, ceiling_mat, runout=True):
         """
         Build one straight axis-aligned leg between two points that share the
         cross coordinate (collinear along the run axis). Ramps or steps between
@@ -3238,6 +3230,23 @@ class MeshBuilder:
         if abs(b_pos - a_pos) < 1e-6:
             return
 
+        # A rising leg's end inside a room's door (``_wall_point``'s inset) stays flat to the
+        # wall plane, so the slope starts there, level with the room's floor (step 256). A
+        # planned stair's leg built as a ramp (steps < 0) or a Bridge's (``runout`` False)
+        # keeps its rise, as ``_corridor_openings`` reads its door.
+        if abs(b_z - a_z) > 0.01 and steps >= 0 and runout:
+            axis = 0 if along_x else 1
+            pa = self._door_runout(axis, cross, a_pos, b_pos)
+            pb = self._door_runout(axis, cross, b_pos, a_pos)
+            if pa is not None and pa < (b_pos if pb is None else pb):
+                self._add_ramp_corridor(a_pos, a_z, pa, a_z, c0, c1, height, along_x,
+                                        floor_mat, wall_mat, ceiling_mat)
+                a_pos = pa
+            if pb is not None and pb > a_pos:
+                self._add_ramp_corridor(pb, b_z, b_pos, b_z, c0, c1, height, along_x,
+                                        floor_mat, wall_mat, ceiling_mat)
+                b_pos = pb
+
         if steps > 0 and abs(b_z - a_z) > 0.01:
             self._add_stepped_corridor(a_pos, a_z, b_pos, b_z, c0, c1,
                                        height, steps, along_x,
@@ -3248,11 +3257,13 @@ class MeshBuilder:
                                     floor_mat, wall_mat, ceiling_mat)
 
     def _add_rough_leg(self, fx, fy, fz, tx, ty, tz, along_x, hw, height, rough,
-                       floor_mat, wall_mat, ceiling_mat):
+                       floor_mat, wall_mat, ceiling_mat, flat_runout=True):
         """A leg with broken walls and a moving ceiling, square where it meets a room or
         a bend. The floor is the same floor at the same heights, its full width, so every
         route and continuity check holds; only what stands on it moves in, by up to
-        ``rough`` of the width each side and of the height above."""
+        ``rough`` of the width each side and of the height above. ``flat_runout`` False (a
+        planned stair's leg built as a ramp) keeps the rise over the whole leg, as
+        ``_corridor_openings`` reads its door."""
         axis = 0 if along_x else 1
         a, b = ((fx, fy), (tx, ty)) if (fx, fy)[axis] <= (tx, ty)[axis] else ((tx, ty), (fx, fy))
         a_z, b_z = (fz, tz) if a == (fx, fy) else (tz, fz)
@@ -3262,14 +3273,16 @@ class MeshBuilder:
             return
         cross = fy if along_x else fx       # the from end's line, as a straight leg runs
         c0, c1 = cross - hw, cross + hw
-        # An end inside a room's door (``_wall_point``'s inset) keeps its walls square and its
-        # ceiling level to the wall plane, so they meet the door's jambs and lintel there
-        # (step 256): the walls bend only between the planes. ``knots`` are the sections.
+        # An end inside a room's door (``_wall_point``'s inset) keeps its walls square, its
+        # ceiling level and its floor flat to the wall plane, so they meet the door's jambs,
+        # lintel and the room's floor there (step 256): the walls bend and the floor rises
+        # only between the planes. ``knots`` are the sections.
         pa = self._door_runout(axis, cross, a_pos, b_pos)
         pb = self._door_runout(axis, cross, b_pos, a_pos)
         pa = a_pos if pa is None else pa
         pb = b_pos if pb is None else pb
-        n = max(int(math.ceil(abs(b_z - a_z) * (pb - pa) / run / MAX_SEG_RISE)),
+        share = 1.0 if flat_runout else (pb - pa) / run
+        n = max(int(math.ceil(abs(b_z - a_z) * share / MAX_SEG_RISE)),
                 int(math.ceil((pb - pa) / ROUGH_SPACING)), 1)
         knots = [pa + (pb - pa) * i / n for i in range(n)] + [pb]
         if pa > a_pos:
@@ -3330,7 +3343,9 @@ class MeshBuilder:
         def z_at(i):
             if len(knots) == n + 1:
                 return a_z + (b_z - a_z) * i / n
-            return a_z + (b_z - a_z) * (knots[i] - a_pos) / run
+            if not flat_runout:
+                return a_z + (b_z - a_z) * (knots[i] - a_pos) / run
+            return a_z + (b_z - a_z) * min(max((knots[i] - pa) / (pb - pa), 0.0), 1.0)
 
         along_a = along_b = 0.0
         for i in range(len(knots) - 1):
@@ -3460,6 +3475,28 @@ class MeshBuilder:
             sections.insert(at, cut)
             where.insert(at, (j, tm))
             square.append(first)
+        if square and zs is None and not flat_ends:
+            # The rise starts and ends at the planes (step 256), flat past them, spread by
+            # length between; a piece left rising more than MAX_SEG_RISE is split evenly.
+            cum = [0.0]
+            for j in range(m):
+                cum.append(cum[-1] + seg[j])
+            arc = [cum[j] + t * seg[j] for j, t in where]
+            sa = arc[1] if True in square else 0.0
+            sb = arc[-2] if False in square else total
+            sections = [(lft, rgt, fz + (tz - fz) * min(max((a - sa) / (sb - sa), 0.0), 1.0))
+                        for (lft, rgt, _z), a in zip(sections, arc)]
+            sections[-1] = (sections[-1][0], sections[-1][1], tz)
+            finer = [sections[0]]
+            for (la, ra, za), (lb, rb, zb) in zip(sections, sections[1:]):
+                k = int(math.ceil(abs(zb - za) / MAX_SEG_RISE))
+                for q in range(1, k):
+                    t = q / k
+                    finer.append(((la[0] + (lb[0] - la[0]) * t, la[1] + (lb[1] - la[1]) * t),
+                                  (ra[0] + (rb[0] - ra[0]) * t, ra[1] + (rb[1] - ra[1]) * t),
+                                  za + (zb - za) * t))
+                finer.append((lb, rb, zb))
+            sections = finer
 
         count = len(sections)
         rng = random.Random(f"wind:{pts[0][0]:.2f},{pts[0][1]:.2f},{pts[-1][0]:.2f},{pts[-1][1]:.2f}")
@@ -3583,9 +3620,10 @@ class MeshBuilder:
         for p, q in ((lo, bl.s0), (bl.s1, hi)):
             if q - p > 1e-6:
                 (px, py), (qx, qy) = xy(p), xy(q)
+                # The ramp runs on through the deck: its slope stays the leg's own.
                 self._add_straight_leg(px, py, z(p), qx, qy, z(q), bl.along_x,
                                        bl.hw, height, 0, floor_mat, wall_mat,
-                                       ceiling_mat)
+                                       ceiling_mat, runout=False)
         self._add_bridge_span(bl, height, floor_mat, wall_mat, ceiling_mat)
 
     def _add_bridge_span(self, bl: "BridgeLayout", height, floor_mat, wall_mat,
@@ -4921,6 +4959,53 @@ def door_sills(room: RoomSpec, spec: ZoneSpec) -> Dict[str, List[Tuple[float, fl
     return out
 
 
+def door_at(doors, p, q):
+    """``(axis, plane)`` of the door in ``doors`` (``MeshBuilder._door_planes``) whose room
+    ``p`` (a line's end, (x, y)) stands inside, past the wall plane by at most
+    ``DOOR_TRIM_REACH`` and within the opening, while ``q`` (the line's next point) lies
+    outside; else None."""
+    for axis, plane, inward, c0, c1, _floor in doors:
+        if not c0 - DOOR_TRIM_EPS <= p[1 - axis] <= c1 + DOOR_TRIM_EPS:
+            continue
+        if DOOR_TRIM_EPS < inward * (p[axis] - plane) <= DOOR_TRIM_REACH and                 inward * (q[axis] - plane) < -DOOR_TRIM_EPS:
+            return axis, plane
+    return None
+
+
+def door_runout(doors, axis: int, cross: float, end: float, other: float) -> Optional[float]:
+    """The wall plane a leg's end at ``end`` (along ``axis``; the leg runs on to ``other``,
+    its centre line at ``cross``) stands inside a door of ``doors`` past (``door_at``); None
+    when it ends at no door."""
+    p, q = ((end, cross), (other, cross)) if axis == 0 else ((cross, end), (cross, other))
+    door = door_at(doors, p, q)
+    return None if door is None or door[0] != axis else door[1]
+
+
+def slope_share(doors, along_x: bool, ends) -> Tuple[float, float]:
+    """Where a rising leg's slope runs, as shares of the leg from ``ends[0]`` to ``ends[1]``
+    (a leg runs on its first end's line): from the wall plane of a door its first end
+    stands inside to the plane of one its second end does (step 256), else the ends (0, 1).
+    The floor is flat outside."""
+    axis = 0 if along_x else 1
+    (x0, y0), (x1, y1) = ends
+    u0, u1 = (x0, x1) if along_x else (y0, y1)
+    cross = y0 if along_x else x0
+    if abs(u1 - u0) < 1e-9:
+        return 0.0, 1.0
+    pa = door_runout(doors, axis, cross, u0, u1)
+    pb = door_runout(doors, axis, cross, u1, u0)
+    fa = 0.0 if pa is None else (pa - u0) / (u1 - u0)
+    fb = 1.0 if pb is None else (pb - u0) / (u1 - u0)
+    return (fa, fb) if fb - fa > 1e-6 else (0.0, 1.0)
+
+
+def slope_z(z0: float, z1: float, share: Tuple[float, float], t: float) -> float:
+    """A leg's floor ``t`` of the way along it, rising from ``z0`` to ``z1`` over ``share``
+    (``slope_share``) and flat outside it."""
+    fa, fb = share
+    return z0 + (z1 - z0) * min(max((t - fa) / (fb - fa), 0.0), 1.0)
+
+
 def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
     """Each corridor end on ``room``'s open walls, as ``_door_openings`` reads it:
     ``(corridor, "from" or "to", side, c0, c1, top, floor)``, ``floor`` the corridor's floor
@@ -4928,6 +5013,12 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
     rooms = {r.id: r for r in spec.rooms}
     (x0, y0, _), (x1, y1, _) = room.bounds
     out = []
+
+    def bridge_k(cor):
+        """The leg a Bridge's deck is built on (its own slope, ``_add_bridge_leg``), or -1."""
+        bl = bridge_layout(cor, rooms)
+        return -1 if bl is None else bl.leg
+
     for cor in (spec.corridors if corridors is None else corridors):
         ends = []
         if cor.from_room == room.id:
@@ -4969,6 +5060,10 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
             else:
                 t = 0.0
             floor = za + (zb - za) * t
+            if cor.steps >= 0 and not (cor.bridge and bridge_k(cor) == k):
+                # A ramp, rough or winding leg is flat from its door point to the wall plane
+                # and starts its slope there (step 256): the door's floor is the end's.
+                floor = cor.from_z if end == "from" else cor.to_z
             top = floor + cor.height
             half = hw
             heading = route.heading[0 if end == "from" else 1]

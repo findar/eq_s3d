@@ -56,7 +56,7 @@ _GOLDENS = {
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "e72ee0d30a67d0c0ce8c7654d3f11f2bb22825213051f33c5e8320bd9dfd8c1d",
-        "cb15b58d3e0a92217560939c244560d03d66a287fadc0ee35549438aa8c0432e"),
+        "1fe24dca83ded40028b82e34d9fe4fa1dfca61df6f1439ed321ad4e563001573"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
@@ -69,7 +69,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "705fa0170dd2f27896b0c8e30aff999f908bc973b7e31d21242455ebb3e98179",
-        "4c3cc0cab1b98f5e0fe5c19d7cfd414eee668cfc7440768e2768e9cd6c2f5cba"),
+        "28351fbc1ae761ea7ba5aed2f4f23851326a061a89932cb3cf4ae984841c8c7f"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -137,8 +137,9 @@ _GOLDENS = {
 # S-241 task 1, as the no-install entries above (the room .dds entries alone).
 # The five room-graph .eqg goldens here and both below recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
+# dungeon and temple_locks (both tables) again by S-256 task 2: a ramp's slope starts at the wall plane.
 WITH_INSTALL = {
-    "temple_locks": "c1af416437284a0d650f64cb1082d89bcd2e037b41470bc83e64076631468653",
+    "temple_locks": "fddbf3c9fa3c46fdabbbc8646d7be8e486ab7e98d9d012fa10438dc19bd48ed3",
     "outdoor_dungeon": "d072ea1ecfba11c5aef1e1126610305ae63bf10b16029bbb54aeaea0e9942d9e",
 }
 

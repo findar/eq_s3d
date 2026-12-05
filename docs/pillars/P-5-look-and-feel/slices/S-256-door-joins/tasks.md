@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the corridor's end walls and ceiling only), its tests
 
-- [ ] 2. Slopes start at the plane
+- [x] 2. Slopes start at the plane
   - Card: [cards/02-slopes.md](cards/02-slopes.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/geometry.py (the ramp and rough corridor's slope start only), its tests

@@ -4,7 +4,8 @@ A corridor's end stands 2 u inside its room (``LayoutGenerator._wall_point``'s i
 a flush door its end floor used to lie on the room's floor, coplanar, over a strip that deep,
 and where their materials differ the seam z-fought there. ``MeshBuilder._trim_door_ends``
 now cuts the corridor's floor at the room's wall plane, and (step 256) its walls and ceiling,
-which stood that far into the room past the door's jambs and lintel.
+which stood that far into the room past the door's jambs and lintel; a rising corridor's
+slope starts at the plane, level with the room's floor there.
 """
 from __future__ import annotations
 
@@ -111,3 +112,22 @@ def test_a_corridor_wall_and_ceiling_end_at_the_wall_plane(seed):
                         assert min(abs(a - c0), abs(a - c1)) <= 1e-3, (seed, cid, rid, a, c0, c1)
                     else:
                         assert abs(v.z - top) <= 0.01, (seed, cid, rid, v.z, top)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_corridor_floor_meets_the_rooms_floor_at_the_wall_plane(seed):
+    """Step 256 (S-256-Req-1): a ramp or rough corridor starts its slope at the wall plane,
+    not at the door point 2 u inside the room, so across the door's whole width its floor
+    meets the room's floor there (within 0.05 u), no step up or down."""
+    stepped = 0
+    for cid, faces, doors in _built(seed):
+        ups = [tri for kind, tri in faces if kind == "up"]
+        for rid, axis, plane, inward, c0, c1, floor, _flush, _top in doors:
+            zs = [v.z for tri in ups for v in tri
+                  if abs((v.x if axis == 0 else v.y) - plane) <= EPS
+                  and c0 - 1e-3 <= (v.y if axis == 0 else v.x) <= c1 + 1e-3]
+            assert zs, (seed, cid, rid)
+            assert max(abs(z - floor) for z in zs) <= 0.05, (seed, cid, rid, zs, floor)
+            stepped += any(abs(tri[0].z - tri[1].z) > 0.01 or abs(tri[0].z - tri[2].z) > 0.01
+                           for tri in ups)
+    assert stepped or seed not in (2, 7), seed

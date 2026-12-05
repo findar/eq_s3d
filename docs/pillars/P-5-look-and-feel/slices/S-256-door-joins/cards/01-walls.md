@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md) on flush openings; step 252's archive.
 
 ## Result
-✔ (this commit) · quick ✔ 4636 passed; gate and full: lead batch
+✔ 0aab15e7 · quick ✔ 4636 passed; gate and full: lead batch
