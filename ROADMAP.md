@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 227 to 230**, opened 2026-12-04: [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md), [corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/tasks.md), [texture reach](docs/pillars/P-1-web-app/slices/S-229-texture-reach/tasks.md), [grid contains](docs/pillars/P-9-engineering/slices/S-230-grid-contains/tasks.md).
 - **Steps 223 to 226**, opened 2026-12-04: [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md), [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
 - **Step 219**, opened 2026-12-04: [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md).
 - **Steps 217 to 218**, opened 2026-12-04: [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md), [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md).
@@ -283,6 +284,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | waiting on the user's look |
 | 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | waiting on the user's look |
 | 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | done 2026-12-04 |
+| 227 | [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md) | P-7 | in flight |
+| 228 | [corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/tasks.md) | P-2 | in flight |
+| 229 | [texture reach](docs/pillars/P-1-web-app/slices/S-229-texture-reach/tasks.md) | P-1 | in flight |
+| 230 | [grid contains](docs/pillars/P-9-engineering/slices/S-230-grid-contains/tasks.md) | P-9 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
