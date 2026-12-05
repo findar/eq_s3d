@@ -16,7 +16,8 @@ from PIL import Image
 from ai.expand import plan_to_spec
 from ai.planner import make_plan
 from ai.schema import ZonePlan
-from core.eqg import NEAREST_SAMPLER, PREVIEW_WATER, EqgZone, dds_to_rgb
+from core.eqg import (NEAREST_SAMPLER, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER, EqgZone,
+                      dds_to_rgb, is_preview_lava)
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder
@@ -170,6 +171,36 @@ def test_water_is_see_through_and_glossy(built):
             assert mat["pbrMetallicRoughness"]["roughnessFactor"] <= 0.5
         else:
             assert mat.get("alphaMode", "OPAQUE") == "OPAQUE", name
+
+
+def test_only_lava_glows(built):
+    """Step 251: no material of a lava-less zone is emissive."""
+    _, _, _, doc, _ = built
+    for mat in doc["materials"]:
+        assert not is_preview_lava(mat["name"])
+        assert "emissiveTexture" not in mat and "emissiveFactor" not in mat, mat["name"]
+
+
+def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
+    """S-251-Req-1: a lava forge's ``liquid_lava`` takes its own texture as its emissive
+    map at full strength in the GLB, so the preview draws it lit in a dark room; every
+    other material stays unlit, and the ``.eqg`` is the same as a build without the GLB
+    (less the archive's 4-byte write-time footer)."""
+    plan = ZonePlan(name="glbt", zone_type="dungeon", dungeon_theme="lava_forge",
+                    room_count=10, layout="graph").validate()
+    spec = plan_to_spec(plan, seed=1)
+    with_glb = ZoneBuilder(spec).build(output_dir=tmp_path / "glb")
+    without = ZoneBuilder(spec).build(output_dir=tmp_path / "plain", write_glb=False)
+    assert with_glb.eqg_path.read_bytes()[:-4] == without.eqg_path.read_bytes()[:-4]
+    doc, _ = read_glb(with_glb.glb_path.read_bytes())
+    lava = [m for m in doc["materials"] if is_preview_lava(m["name"])]
+    assert [m["name"] for m in lava] == ["liquid_lava"]
+    for mat in doc["materials"]:
+        if mat in lava:
+            assert mat["emissiveTexture"] == mat["pbrMetallicRoughness"]["baseColorTexture"]
+            assert mat["emissiveFactor"] == PREVIEW_LAVA_EMISSIVE
+        else:
+            assert "emissiveTexture" not in mat and "emissiveFactor" not in mat, mat["name"]
 
 
 def test_vegetation_node_keeps_base_colours(built):
