@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Labels
+- [x] 1. Labels
   - Card: [cards/01-labels.md](cards/01-labels.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/index.html (the Textures boxes and their comment only), main.py (`--textures` help only), their tests
