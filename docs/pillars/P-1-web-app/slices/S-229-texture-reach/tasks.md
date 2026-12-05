@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Everywhere
+- [x] 1. Everywhere
   - Card: [cards/01-everywhere.md](cards/01-everywhere.md)
   - Type: agent · Size: M · Depends: —
   - Owns: web/src/ (Describe mode's textures and the readout row only), web/index.html (the Describe box only), main.py (a `--textures` flag only), their tests

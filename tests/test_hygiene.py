@@ -642,6 +642,8 @@ _ALLOWED_WEB_INPUT_IDS = {
     "elemental-tint",
     # The Textures select (S-223 task 1): the build's Texture_Mode, every zone type.
     "textures",
+    # The same choice beside the description, mirroring it (S-229 task 1).
+    "describe-textures",
 }
 
 # Ids a forbidden token may appear in: each one a control a later step named
@@ -669,6 +671,7 @@ _ALLOWED_CLI_OPTIONS = {
     "--dungeon-theme", "--dungeon-race", "--elemental-tint", "--winding", "--hall-length",
     "--rooms-seed",  # rooms and Sites on the same World (world-sockets spec task 8)
     "--districts", "--district-theme", "--district-relationship",  # Districts (districts spec task 5)
+    "--textures",  # the build's Texture_Mode, the page's Textures (S-229 task 1)
     # the export command (export spec task 6), not generate's
     "--shortname", "--clear-spawns",
     # an edit of a Server zone (zone-generator-edits task 4), not generate's

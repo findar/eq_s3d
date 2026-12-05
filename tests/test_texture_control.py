@@ -9,6 +9,12 @@ Step 223 (S-223-Req-1): the page's Textures field chooses a build's Texture_Mode
   request, and a rooms reroll keeps it; any other value is a 400.
 - ``web/src/address.ts`` reads and writes the ``textures`` key (run under node, as
   ``test_web_panel`` does).
+
+Step 229 (S-229-Req-1): the choice from either mode and the CLI, and named back.
+
+- A described zone takes ``textures`` too; the answer and the versions listing name the
+  choice (a reroll its parent's); ``main.py generate --textures`` draws with it.
+- The Describe link carries the ``textures`` key.
 """
 
 from __future__ import annotations
@@ -21,6 +27,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+import main
 import server.app as app_mod
 from generators.textures.factory import get_provider, texture_mode
 
@@ -114,12 +121,69 @@ def test_the_env_override_wins_on_the_server(client, monkeypatch):
     assert set(_modes(out, zone, 1).values()) == {"procedural"}
 
 
+def test_a_described_zone_takes_library_and_every_answer_names_it(client):
+    c, out = client
+    r = c.post("/api/generate", json={"mode": "prompt", "prompt": "a small crypt with three rooms",
+                                      "seed": 7, "textures": "library"})
+    assert r.status_code == 200, r.text
+    first = r.json()
+    zone = first["id"]
+    assert first["mode"] == "prompt" and first["textures"] == "library"
+    modes = _modes(out, zone, 1)
+    walls = [m for m in modes if m.endswith(("_floor", "_wall"))]
+    assert len(walls) >= 2 and all(modes[m] == "library" for m in walls), modes
+    r = c.post("/api/rebuild", json={"zone": zone, "version": 1, "rooms_seed": 12345})
+    assert r.status_code == 200, r.text
+    assert r.json()["textures"] == "library"
+    listing = c.get(f"/api/zones/{zone}/versions").json()["versions"]
+    assert [v["textures"] for v in listing] == ["library", "library"]
+
+
+def test_a_default_build_names_default(client):
+    c, _ = client
+    r = c.post("/api/generate", json={"mode": "controls", "controls": {"zone_type": "dungeon",
+                                                                       "room_count": 3}, "seed": 7})
+    assert r.status_code == 200, r.text
+    assert r.json()["textures"] == ""
+    listing = c.get(f"/api/zones/{r.json()['id']}/versions").json()["versions"]
+    assert listing[0]["textures"] == ""
+
+
 @pytest.mark.parametrize("bad", ["shiny", "procedural", "Library", 3])
 def test_another_value_is_a_400(client, bad):
     c, _ = client
     r = c.post("/api/generate", json={"mode": "controls", "controls": {"zone_type": "dungeon"},
                                       "textures": bad})
     assert r.status_code == 400, r.text
+
+
+# ---- The CLI ----
+
+def _cli_modes(out: Path) -> dict[str, str]:
+    (side,) = out.glob("*/v1/*.zone.json")
+    return {e["material"]: e["texture_mode"] for e in json.loads(side.read_text(encoding="utf-8"))["textures"]}
+
+
+def test_the_cli_flag_draws_library(tmp_path, no_api_keys, monkeypatch):
+    monkeypatch.delenv("EQ_S3D_TEXTURE_PROVIDER", raising=False)
+    main.main(["generate", "tx", "--rooms", "3", "--seed", "7", "--textures", "library",
+               "--output", str(tmp_path)])
+    modes = _cli_modes(tmp_path)
+    walls = [m for m in modes if m.endswith(("_floor", "_wall"))]
+    assert len(walls) >= 2 and all(modes[m] == "library" for m in walls), modes
+
+
+def test_the_env_override_wins_on_the_cli(tmp_path, no_api_keys, monkeypatch):
+    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "procedural")
+    main.main(["generate", "tx", "--rooms", "3", "--seed", "7", "--textures", "library",
+               "--output", str(tmp_path)])
+    assert set(_cli_modes(tmp_path).values()) == {"procedural"}
+
+
+def test_a_bad_cli_value_exits_2(tmp_path):
+    with pytest.raises(SystemExit) as exc:
+        main.main(["generate", "tx", "--textures", "procedural", "--output", str(tmp_path)])
+    assert exc.value.code == 2
 
 
 # ---- The page's address ----
@@ -153,11 +217,18 @@ const set = tx.value;
 const link = m.rebuildQuery("controls", "", () => true).get("textures");
 tx.value = "";
 const back = m.rebuildQuery("controls", "", () => true).get("textures");
+tx.value = "library";
+const described = m.rebuildQuery("prompt", "a crypt", () => true);
+tx.value = "";
+const describedBack = m.rebuildQuery("prompt", "a crypt", () => true).get("textures");
 const bad = m.applyAddress("?textures=shiny", input(), input());
-console.log(JSON.stringify({ notes: a.notes, set, link, back, bad: bad.notes, after: tx.value }));
+console.log(JSON.stringify({ notes: a.notes, set, link, back, bad: bad.notes, after: tx.value,
+  described: [described.get("mode"), described.get("prompt"), described.get("textures")],
+  describedBack }));
 """, encoding="utf-8")
     got = json.loads(subprocess.run(["node", str(run)], capture_output=True, encoding="utf-8",
                                     check=True).stdout)
     assert got["notes"] == [] and got["set"] == "library" and got["link"] == "library"
     assert got["back"] is None
+    assert got["described"] == ["describe", "a crypt", "library"] and got["describedBack"] is None
     assert len(got["bad"]) == 1 and "textures" in got["bad"][0] and got["after"] == ""

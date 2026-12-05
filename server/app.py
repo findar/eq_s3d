@@ -731,6 +731,9 @@ class GenerateResponse(BaseModel):
     # sidecar ``quality`` entry, ``{degraded, reason, score, metrics, out_of_band}``; a
     # degraded build's reason is also in ``warnings``.
     quality: Optional[dict[str, Any]] = None
+    # The build's Textures choice (S-229-Req-1): "" (Default), recipe or library, as its
+    # request saved it, so a rebuild names its parent's. ``EQ_S3D_TEXTURE_PROVIDER`` still wins.
+    textures: str = ""
 
 
 #: The reasons a Quality_Degraded build is marked with (umbrella 25.2).
@@ -1158,6 +1161,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         format_passed=bool(vb.format.passed) if vb.format is not None else False,
         build_commit=BUILD_INFO["short"],
         quality=quality,
+        textures=req.textures or "",
     )
 
 
@@ -1653,7 +1657,8 @@ def list_versions(zone: str):
     falls back to the sidecar's time), ``edit`` (an edit's ``{text, ops}``, from its sidecar's
     ``edit`` block; ``None`` for a version no edit made), ``quality`` (``{degraded, reason}``
     from its sidecar's ``quality`` entry; ``None`` for a version with none), ``districts`` (its
-    Districts' Purposes from its sidecar; ``[]`` when it has none) and the URLs that open it."""
+    Districts' Purposes from its sidecar; ``[]`` when it has none), ``textures`` (its request's
+    Textures choice, ``""`` for Default) and the URLs that open it."""
     zone_dir = _zone_dir(zone)
     versions = []
     for n, vdir in sorted(_version_dirs(zone_dir).items()):
@@ -1683,6 +1688,8 @@ def list_versions(zone: str):
             # one-District version and for one built before step 20.
             "districts": [str(d.get("purpose", "")) for d in sidecar.get("districts") or ()
                           if isinstance(d, dict)],
+            # S-229-Req-1: its request's Textures choice; "" (Default) for one saved without it.
+            "textures": str(saved.get("textures") or ""),
             "glb_url": f"{base}/{zone}.glb", "zone_url": f"{base}/{zone}.zone.json",
             "map_url": f"{base}/{zone}.map.svg", "eqg_url": f"{base}/{zone}.eqg",
         })

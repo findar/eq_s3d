@@ -44,6 +44,10 @@ const versionNav = $("version-nav");
 const versionLabel = $("version-label");
 const versionPrev = $("version-prev") as HTMLButtonElement;
 const versionNext = $("version-next") as HTMLButtonElement;
+// Textures (S-223 in the Controls, S-229 beside the description): one choice, two boxes.
+const texturesSel = $("textures") as HTMLSelectElement;
+const describeTextures = $("describe-textures") as HTMLSelectElement;
+const describeTexturesBox = $("describe-textures-box");
 
 // Latest generated map URL, shown by the Map modal.
 let currentMapUrl: string | null = null;
@@ -283,6 +287,12 @@ function renderWarnings(warnings: string[] | undefined): void {
 }
 
 // ---- Metrics panel ----
+// A Textures choice as its box names it ("" is Default).
+function textureLabel(textures: string): string {
+  return ({ "": "Default", recipe: "Recipe", library: "Library" } as Record<string, string>)[textures]
+    ?? textures;
+}
+
 function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
   const b = sidecar.bounds;
   const wx = (b.max[0] - b.min[0]).toFixed(0);
@@ -312,6 +322,14 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
       div.innerHTML = `<span>${k}</span><span>${v}</span>`;
       extra.appendChild(div);
     }
+  }
+  // The version's Textures choice (S-229); a server from before it sends none.
+  if (result.textures !== undefined) {
+    const div = document.createElement("div");
+    div.className = "row";
+    div.id = "r-textures";
+    div.innerHTML = `<span>Textures</span><span id="m-textures">${textureLabel(result.textures)}</span>`;
+    extra.appendChild(div);
   }
 
   $("m-seed").textContent = String(result.seed);
@@ -607,6 +625,8 @@ function syncControlVisibility(): void {
 // panel.ts watchControlWrites). So a value shows at once, as it is sent
 // (P-1-6, P-1-22). Generate runs it once more as it reads the panel.
 function syncControls(): void {
+  // Describe mode's Textures box shows the Controls' value (S-229).
+  describeTextures.value = texturesSel.value;
   syncControlVisibility();
   syncReadouts((id) => $(id) as HTMLInputElement);
 }
@@ -638,8 +658,14 @@ async function doGenerate(mode: Mode) {
   let params: GenerateParams;
   const seedNote = seed !== undefined ? ` seed=${seed}` : " seed=random";
   if (mode === "prompt") {
-    params = { mode, prompt, ...(seed !== undefined ? { seed } : {}) };
-    console.log(`[input] description: "${prompt}"${seedNote}`);
+    // Textures (S-229): the box beside the description, "Default" ("") left out.
+    const textures = describeTextures.value;
+    params = {
+      mode, prompt,
+      ...(textures === "recipe" || textures === "library" ? { textures } : {}),
+      ...(seed !== undefined ? { seed } : {}),
+    };
+    console.log(`[input] description: "${prompt}"` + (textures ? ` textures=${textures}` : "") + seedNote);
   } else {
     syncControls();   // the panel on screen is what goes out
     const state = readControlState();
@@ -922,6 +948,7 @@ function resultFor(entry: ZoneVersionEntry): GenerateResult | null {
     ...base,
     version: entry.n,
     seed: entry.seeds?.seed ?? base.seed,
+    textures: entry.textures ?? base.textures,
     glb_url: entry.glb_url,
     zone_url: entry.zone_url,
     map_url: entry.map_url,
@@ -1303,6 +1330,7 @@ function applyMode(): void {
     modeButtons[m].tabIndex = on ? 0 : -1;
   }
   promptInput.hidden = mode !== "prompt";
+  describeTexturesBox.hidden = mode !== "prompt";
   controlsToggle.hidden = mode !== "controls";
   controlsPanel.hidden = mode !== "controls" || !controlsOpen;
   // The open Controls are a column at the left of the 3D view, which starts
@@ -1341,6 +1369,15 @@ controlsToggle.addEventListener("click", () => {
   applyMode();
 });
 promptInput.addEventListener("input", syncGenerateButton);
+// The box beside the description sets the Controls' Textures (S-229), so the
+// link, the Controls and a switch of mode all keep the one choice.
+describeTextures.addEventListener("change", () => {
+  texturesSel.value = describeTextures.value;
+  syncControls();
+});
+describeTextures.addEventListener("keydown", (e) => {
+  if ((e as KeyboardEvent).key === "Enter") doGenerate("prompt");
+});
 applyMode();
 
 generateBtn.addEventListener("click", () => doGenerate(mode));
