@@ -235,11 +235,11 @@ def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec]) -> List[Ope
     end point lies. The doorway sits on that wall's plane (the end point itself is inset 2 u,
     ``LayoutGenerator._wall_point``), centred on the leg, a corridor width wide. Its floor is
     the end's own floor: a ramp carried on an end leg starts its slope at the wall plane
-    (step 256), as ``geometry._corridor_openings`` reads it; a planned stair's or a Bridge's
-    leg keeps the leg's floor interpolated at the plane. With no room recorded, the end point
-    stands for the wall.
+    (step 256; a Bridge's leg too, step 260), as ``geometry._corridor_openings`` reads it; a
+    planned stair's leg keeps the leg's floor interpolated at the plane. With no room
+    recorded, the end point stands for the wall.
     """
-    from .geometry import MeshBuilder, bridge_layout
+    from .geometry import MeshBuilder
     from .routing import corridor_route
 
     route = corridor_route(cor, rooms)
@@ -248,11 +248,6 @@ def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec]) -> List[Ope
                                      cor.from_z, cor.to_z)
     hw = cor.width / 2
     out = []
-
-    def bridge_k():
-        bl = bridge_layout(cor, rooms)
-        return -1 if bl is None else bl.leg
-
     for end, room_id in (("from", cor.from_room), ("to", cor.to_room)):
         k = 0 if end == "from" else len(wps) - 2
         along_x = route.axes[k]
@@ -277,7 +272,7 @@ def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec]) -> List[Ope
                 plane = y1 if ey >= room.center_y else y0
         t = min(1.0, max(0.0, (plane - pa) / (pb - pa))) if abs(pb - pa) > 1e-9 else 0.0
         z = za + (zb - za) * t
-        if cor.steps >= 0 and not (cor.bridge and bridge_k() == k):
+        if cor.steps >= 0:
             z = cor.from_z if end == "from" else cor.to_z
         out.append(Opening(end, room, along_x, plane, cross, z))
     return out

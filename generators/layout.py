@@ -6315,6 +6315,12 @@ class LayoutGenerator:
             if abs(cor.from_x - c) < 1e-6 and abs(cor.to_x - c) < 1e-6:
                 return None
             new = dataclasses.replace(cor, from_x=c, to_x=c, bridge=hall.id)
+        # The rise was capped on the route the corridor had (step 260: warren graph dramatic
+        # 20, seed 8, corr_19 straightened off a U-route, 11.6 u over a 19 u run): the straight
+        # one must carry it too.
+        if abs(new.to_z - new.from_z) > slope_run(corridor_route(new, {r.id: r for r in rooms}),
+                                                  new.width) * self.max_grade + 1e-6:
+            return None
         shape = self._make_shape(rooms, i, j, new)
         if shape.blocked is not None:
             return None
