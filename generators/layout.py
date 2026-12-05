@@ -5422,9 +5422,10 @@ class LayoutGenerator:
         """An intruding District's rooms past its host's Levels climb storeys of their
         own (step 217). An intruder (an intrusion zone's Threshold child side) on a
         Level its host District has stands at the host's floor height there, so a
-        breach on that Level stays flat; a Level above or below all of the host's goes
-        on from the host's nearest Level in storeys sized on the intruder's own
-        tallest room, as the zone sizes its own (``_stack_for``). So a goblin warren
+        breach on that Level stays flat. A Level below all of the host's goes on from
+        the host's lowest Level in storeys sized on the intruder's own tallest room, as
+        the zone sizes its own (``_stack_for``); a Level above them first clears the
+        host's rooms on its top Level, then climbs the intruder's storeys. So a goblin warren
         dug under a giant fortress sits a goblin storey under the giant hall it breaks
         into, not a giant's (seed 2033: rooms at -250 under a hall at 0, a stair link
         of 238 u). Its own Levels still shape it, and the host's rooms keep theirs. A
@@ -5452,12 +5453,18 @@ class LayoutGenerator:
                          max(rooms[k].height for k in mine) + SLAB + st.variation)
                 at = {levels[k]: bases[k] for k, a in enumerate(assign) if a == host}
                 lo, hi = min(at), max(at)
+                # The first storey up clears the host's rooms on its top Level, so an
+                # intruder room may still stand over one (the Slab and the variation
+                # between them, as the zone's own storey keeps); a storey down need only
+                # clear the intruder's own rooms.
+                up = min(st.level_height, st.variation + SLAB + max(
+                    rooms[k].height for k, a in enumerate(assign) if a == host and levels[k] == hi))
                 for k in mine:
                     lv = levels[k]
                     if lv in at:
                         b = at[lv]
                     elif lv > hi:
-                        b = at[hi] + (lv - hi) * lh
+                        b = at[hi] + up + (lv - hi - 1) * lh
                     elif lv < lo:
                         b = at[lo] - (lo - lv) * lh
                     else:
