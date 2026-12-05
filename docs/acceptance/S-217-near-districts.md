@@ -7,8 +7,8 @@ It covers [S-217-Req-1](../pillars/P-7-engaging/slices/S-217-near-districts/requ
 
 When goblins break into a giant fortress on a deep build, the goblin floors used to be stacked as far apart as the
 giant floors. A goblin room one floor down sat about 260 u under the giant hall it broke into, and the stair between
-them was a tall tower. Now a goblin floor that the giants don't have is only a goblin floor deeper (or higher). The
-goblin rooms sit close to the giant rooms they break into, and the stairs between the two parts are short. A goblin
+them was a tall tower. Now a goblin floor below the giants' is only a goblin floor deeper. (A goblin floor above
+the giants' still clears the giant rooms under it, then each floor more is a goblin floor.) The goblin rooms sit close to the giant rooms they break into, and the stairs between the two parts are short. A goblin
 floor that the giants also have stays at the giants' height, so the halls that join them there stay flat.
 
 ## How to test
@@ -75,11 +75,11 @@ rooms; a District gap is the height between two linked Districts' median floors.
 
 | | before | after |
 |---|---|---|
-| links / breaches / pairs with no breach | 6490 / 4136 / 25 | 6491 / 4137 / 24 |
-| link rise, median / p90 / max | 3.7 / 48.6 / 794.1 | 3.7 / 49.5 / 610.1 |
-| links rising over 120 u / over 250 u | 266 / 145 | 161 / 69 |
-| District gap, median / p90 / max | 5.4 / 112.5 / 789.8 | 5.3 / 100.0 / 520.7 |
-| zones changed | | 248, all graph moderate or dramatic, every one through the gate |
+| links / breaches / pairs with no breach | 6490 / 4136 / 25 | 6500 / 4146 / 22 |
+| link rise, median / p90 / max | 3.7 / 48.6 / 794.1 | 3.7 / 49.1 / 610.1 |
+| links rising over 120 u / over 250 u | 266 / 145 | 170 / 70 |
+| District gap, median / p90 / max | 5.4 / 112.5 / 789.8 | 5.4 / 101.3 / 520.7 |
+| zones changed | | 224, all graph moderate or dramatic, every one through the gate |
 
 | Test | Seed | Goblin rooms below the giants, before | after | Links between the parts, before | after |
 |---|---|---|---|---|---|
@@ -88,7 +88,8 @@ rooms; a District gap is the height between two linked Districts' median floors.
 | 217.3 | graph dramatic 12, 2009 | room_4, room_7, room_10 at about -258; room_8, room_11 at about -522 | about -72; about -150 | 262.0, 524.0 | 75.9, 151.9 |
 
 An intruder's storey is its tallest room plus the Slab (14 u) and the floor variation (28 u): 87 u for seed 2033's
-warren, against the zone's 262 u.
+warren, against the zone's 262 u. A storey up from the host's top Level is the host's tallest room on that Level plus
+the same 42 u, so an intruder room can still stand over a host room.
 
 
 </details>
