@@ -57,15 +57,21 @@ One idea: **a lava room's lava is a pit in its floor, and everything about it is
 from its regions.** The Room_Type only asks; the regions are the realised content, as
 for water.
 
-### The pool's shape (`semantics.seat_lava`)
+### The pool's shape (`semantics.place_lava`)
 
 - **Where:** on the room's plan grid (`room_layouts.RoomGrid`, the one Features stand
-  on): floor cells that are off the Spine (the ways between doors, each door's strip and
-  each door's way to the Core), a wall margin (`WALL_MARGIN_H`) in from the room's walls,
-  and clear of what's taken (Bridge slots, Features when an edit adds lava to a dressed
-  room). With the pool's cells taken, `RoomGrid.doors_stay_joined` must hold: every door
-  joined, no pocket cut off, as the gate reads it. A quarter of the Core stays floor, so
-  the gate's Core-to-Throat walk has a start.
+  on): floor cells a bank of 1 H in from the walls, off each door's strip, off the grid's
+  wall margin, and clear of what's taken (Bridge slots, Features and POIs when an edit adds
+  lava to a dressed room); the entrance keeps its Spine (the spawn) clear too. The ways
+  stay a corridor wide (`_wide_ways`): with the floor 1 H round the lava and a body from
+  the walls taken away, every door joins the same doors and the Core as in the bare room.
+  `RoomGrid.doors_stay_joined` must hold too (no pocket cut off) in a room whose bare
+  floor passes it. A quarter of the Core stays floor, so the gate's Core-to-Throat walk
+  has a start. The pool may reach into a Throat: it lies under the floor, so it is no
+  wall there, and the vent stays under a player's waist (below).
+- **Which middles:** up to 40 cells drawn over the whole room from those far enough from
+  what the lava keeps off for the size tried, widest first, so a cross-shaped room tries
+  its arms, not only its crossing.
 - **What:** a pool (an ellipse, aspect 1 to 1.6) or, with chance 0.45 (stock's 15 of 33),
   a channel (aspect 3 to 4.5), along whichever axis has the longer free run. Its outline
   is 14 points round the ellipse, each radius jittered by up to 12%, then its convex hull:
@@ -73,13 +79,14 @@ for water.
 - **How big:** a share of the room's floor drawn from 0.25 to 0.45 (stock 0.27 to 0.60,
   kept under it so the room stays a room with a pool in it). The largest size up to that
   share that fits is taken, shrinking 15% a try; the narrow way is never under 2 H
-  across (stock's narrowest p10 is 12 u). A room where even that doesn't fit gets no lava
-  and a `lava_no_room` layout note.
+  across (stock's narrowest p10 is 12 u). A channel that fits nowhere is tried as a pool.
+  A room where even that doesn't fit gets no lava and a `lava_no_room` layout note.
 - **How deep:** the surface 1.5 to 3 H under the floor (9 to 18 u for a human: stock
   10 to 24 u), the bed 2.5 H under the surface (15 u: stock 15 u). Never into what lies
   under the room: the bed stays 6 u over the top of any room (and 2 u over any corridor)
-  under the pool, shallowing the surface to 1 H and the bed to 1 H under it at the least;
-  with less room than that the pool isn't built (`lava_no_room`).
+  under the pool (each corridor leg read as its own box), shallowing the surface to 1 H
+  and the bed to 1 H under it at the least; a middle with less room than that is passed
+  over for the next.
 
 ### The regions
 
@@ -92,7 +99,8 @@ are one group: their shared `lava_<n>` stem.
 
 `semantics.settle_floods` (the layout runs it after floors move) re-seats each lava
 room's pool on its final floor, and `ai/expand._dress_rooms` re-seats it once more after
-the room's walls are drawn and before its Features stand (it knows the Outline then).
+the room's walls are drawn and before its Features stand (it knows the Outline then); a
+forge room with no pool yet is tried again there.
 `room_layouts.apply_features` takes the pools' boxes as taken, so no Feature, POI or
 dais stands in the lava, however late Features are re-run (an edit, a resize).
 
@@ -107,8 +115,10 @@ one whose plan holds it with the nearest floor over it.
 
 - **The floor:** every floor triangle of the room (the Box's two, or each Outline Cell's
   fan, relief and all) is clipped against the rim: the parts outside it stay, the part
-  inside goes. Clip points are worked from each edge's ends in one order, so two
-  triangles sharing an edge share its points: one welded floor.
+  inside goes (`_tri_less_rim`: round the triangle, and on meeting the rim round it
+  clockwise to the first exit along it, then ear-clipped). Clip points are worked from
+  each edge's ends in one order, so two triangles sharing an edge share its points: one
+  welded floor with no T-junction against a wall or a neighbour.
 - **The sides:** down from the rim (the floor's own clip points along each rim edge, so
   the floor meets them on shared corners) to the bed, in the room's floor material, facing
   into the pit: rock, as stock's hot-rock sides are.
@@ -118,7 +128,8 @@ one whose plan holds it with the nearest floor over it.
   passable).
 - **The source, a vent:** a rock cone standing in the lava toward the pool's far end (the
   rim point farthest from its middle, 45% of the way out), from the bed to 0.5 H over the
-  floor, so it shows over the rim from across the room; 8 sides, too steep to stand on
+  floor but no more than 2.5 u (under a player's waist, so it is no wall in a Throat), so
+  it shows over the rim from across the room; 8 sides, too steep to stand on
   (over 60 degrees). A lava sheet fills its crater, and a crack of lava runs down its side
   facing the pool's middle into the surface (`liquid_lava`, passable, a hair proud of the
   rock). It is the seep and the crack together, and needs no wall or door to stand by.
@@ -131,15 +142,19 @@ one whose plan holds it with the nearest floor over it.
   drop) but never climb back, so it is never in the two-way reach; the room is reached on
   its floor round the pool.
 - `check_outline`'s closure test reads only faces wholly in the room's Box, so the floor's
-  rim edges have no face beside them there. It holds an edge on a lava pool's rim
-  (`semantics.lava_pools`) as it holds a door's or a slot's: the pit's sides close it below
-  the Box. This is the one gate change.
+  rim edges have no face beside them there. It holds an edge on or inside a lava pool's
+  rim (`semantics.lava_pools`) as it holds a door's or a slot's: the pit's sides close the
+  rim below the Box, and the vent's crater and crack stand in the pit. This is the one
+  gate change.
 
 ### What else changes
 
 - `edits`: adding lava to a room seats a pool and so rebuilds the mesh (`full`, the
-  `liquid_lava` material with it), all its boxes recorded; a room's lava is found under its
-  floor down to the deepest bed; taking it out takes every box of the pool.
+  `liquid_lava` material with it), all its boxes recorded, and is refused where no pool
+  fits; a room's lava is found under its floor down to the deepest bed
+  (`semantics.LAVA_DEEPEST`); taking it out takes every box of the pool, and the material
+  when no lava is left (`full`).
+- `room_layouts.apply_features` takes the pools' boxes as slots (`semantics.lava_slots`).
 - The textures draw `liquid_lava` as any liquid without pack art: its colour, waves.
 
 ### Not done here (follow-ups)

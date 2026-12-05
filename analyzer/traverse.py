@@ -2682,8 +2682,27 @@ def _seam_edges(keys: np.ndarray) -> np.ndarray:
     return order[alone]
 
 
-def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slots):
-    """A point on an edge only one face uses, away from every door and slot."""
+def _on_rims(p: np.ndarray, rims, tol: float) -> np.ndarray:
+    """Which plan points ``p`` (N, 2) lie on or inside one of ``rims`` (each a closed
+    convex plan polygon, counter-clockwise), within ``tol``: the pit and its vent."""
+    hit = np.zeros(len(p), bool)
+    for rim in rims:
+        r = np.asarray(rim, dtype=np.float64)
+        a, b = r, np.roll(r, -1, axis=0)
+        ab = b - a
+        ll = np.maximum((ab * ab).sum(axis=1), 1e-18)
+        t = np.clip(((p[:, None, :] - a[None]) * ab[None]).sum(axis=2) / ll[None], 0.0, 1.0)
+        d = np.linalg.norm(p[:, None, :] - (a[None] + t[:, :, None] * ab[None]), axis=2)
+        rel = p[:, None, :] - a[None]
+        inside = ((ab[None, :, 0] * rel[:, :, 1] - ab[None, :, 1] * rel[:, :, 0]) >= 0).all(axis=1)
+        hit |= (d.min(axis=1) <= tol) | inside
+    return hit
+
+
+def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slots, rims=()):
+    """A point on an edge only one face uses, away from every door and slot. An edge on or
+    inside a lava pool's rim (``rims``, step 246) is held too: the pit's sides close the
+    rim under the room's Box, where this doesn't look, and the vent stands in the pit."""
     (x0, y0, _), (x1, y1, z1) = room.bounds
     planes = {"S": y0, "N": y1, "W": x0, "E": x1}
     tol = OUTLINE_TOL
@@ -2711,6 +2730,8 @@ def _open_seam(surf: WalkSurface, room: RoomSpec, faces: np.ndarray, doors, slot
         held |= ((np.abs(a[:, 2] - z1) <= tol) & (np.abs(b[:, 2] - z1) <= tol)
                  & (np.minimum(a[:, 0], b[:, 0]) >= s[0] - tol) & (np.maximum(a[:, 0], b[:, 0]) <= s[2] + tol)
                  & (np.minimum(a[:, 1], b[:, 1]) >= s[1] - tol) & (np.maximum(a[:, 1], b[:, 1]) <= s[3] + tol))
+    if rims and not held.all():
+        held |= _on_rims(a[:, :2], rims, tol) & _on_rims(b[:, :2], rims, tol)
     if held.all():
         return None
     k = int((~held).argmax())
@@ -2791,7 +2812,10 @@ def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
         if not faces_in(t) & reached:
             return fail(f"no walkable path from the core to throat {tuple(round(v, 1) for v in t)}")
 
-    seam = _open_seam(surf, room, faces, doors, slots)
+    from generators.semantics import lava_pools
+    rims = [p.rim for p in lava_pools(spec) if p.room == room.id] \
+        if any(rg.kind == "lava" for rg in spec.regions) else []
+    seam = _open_seam(surf, room, faces, doors, slots, rims)
     if seam is not None:
         return fail(f"open seam at {seam}")
     return OutlineResult(room.id, True)

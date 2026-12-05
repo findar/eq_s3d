@@ -374,6 +374,8 @@ def _dress_rooms(spec, plan: ZonePlan, seed: int, extra_doors=None, overlay: str
         apply_walls(spec, load_styles()[plan.walls], seed, extra_doors=extra_doors)
     else:
         apply_walls_by_finish(spec, seed, extra_doors=extra_doors)
+    # Lava pools sit in the room's real floor, before its Features stand (step 246).
+    semantics.settle_lava(spec, extra_doors)
     apply_features(spec, "", seed, plan.features, extra_doors=extra_doors)
 
 
@@ -438,6 +440,19 @@ def _add_regions(spec: ZoneSpec, plan: ZonePlan, seed: int,
     if skip_elemental:
         kinds = [k for k in kinds if k not in _ELEMENTAL_KINDS]
     for i, kind in enumerate(kinds):
+        if kind == "lava":
+            # Step 246: a lava pool sunk in the first room from here round that has room
+            # for one (semantics.place_lava), not a box over the floor.
+            n = len(spec.rooms)
+            stems = {semantics.lava_stem(rg.id) for rg in spec.regions if rg.kind == "lava"}
+            j = i
+            while f"lava_{j}" in stems:
+                j += n
+            if not any(semantics.place_lava(spec, spec.rooms[(i + k) % n], f"lava_{j}")
+                       for k in range(n)) and spec.layout is not None:
+                spec.layout.setdefault("notes", []).append(
+                    f"lava_no_room: no room has room for lava_{j}")
+            continue
         # Put the region in a room (cycle through rooms if more regions)
         room = spec.rooms[i % len(spec.rooms)]
         # A pool covering part of the room floor

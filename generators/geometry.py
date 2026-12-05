@@ -2196,8 +2196,9 @@ class MeshBuilder:
         (its Features) is built either way."""
         self._add_features(room, spec)
         self._add_flood(room, spec)
+        pools = _room_lava(room, spec)
         if room.outline is not None:
-            self.add_outline_room(room, spec, extra_doors)
+            self.add_outline_room(room, spec, extra_doors, pools=pools)
             return
         (x0, y0, z0), (x1, y1, z1) = room.bounds
 
@@ -2206,10 +2207,16 @@ class MeshBuilder:
         ceiling_mat = self.material_id(spec.materials[room.ceiling_material])
 
         # Floor — normal points up (+Z), CCW from above
-        self.add_quad(
-            (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
-            normal=(0, 0, 1), material=floor_mat,
-        )
+        if pools:
+            # A lava room's floor less its pools (step 246), the quad's own two triangles.
+            tris = [[(x0, y0, z0), (x1, y0, z0), (x1, y1, z0)],
+                    [(x0, y0, z0), (x1, y1, z0), (x0, y1, z0)]]
+            self._add_lava(room, spec, pools, tris, floor_mat)
+        else:
+            self.add_quad(
+                (x0, y0, z0), (x1, y0, z0), (x1, y1, z0), (x0, y1, z0),
+                normal=(0, 0, 1), material=floor_mat,
+            )
         # Ceiling — normal points down (-Z), CCW from below. A room a Bridge
         # crosses has the bridge's slot cut out of it (``bridge_layout``).
         slots = _bridge_slots(room, spec)
@@ -2291,6 +2298,143 @@ class MeshBuilder:
             cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
             for a, b in zip(pts, pts[1:] + pts[:1]):
                 self.polygons.append(Polygon(vertex(cx, cy), vertex(*a), vertex(*b), mat, FLAG_PASSABLE))
+
+    # ------------------------------------------------------------------
+    # Primitive: a lava pool sunk in a room's floor (step 246, S-246-Req-1)
+    # ------------------------------------------------------------------
+
+    def _add_lava(self, room: RoomSpec, spec: ZoneSpec, pools, tris, floor_mat: int) -> None:
+        """The room's floor ``tris`` (each three (x, y, z) corners, counter-clockwise from
+        above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
+        each pool's pit: rock sides from the floor's rim down to the bed, the bed, the
+        passable lava sheet and its vent (``_add_vent``)."""
+        from .semantics import LAVA_MATERIAL, body_height, room_race
+        uv = self._uv_scale[floor_mat]
+        at: Dict[Tuple[float, float, float], int] = {}
+
+        def vertex(p):
+            key = (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+            k = at.get(key)
+            if k is None:
+                k = at[key] = len(self.vertices)
+                self.vertices.append(Vertex(x=key[0], y=key[1], z=key[2], nx=0, ny=0, nz=1,
+                                            u=key[0] * uv, v=-key[1] * uv))
+            return k
+
+        pieces = [list(t) for t in tris]
+        for pool in pools:
+            pieces = [q for p in pieces for q in _tri_less_rim(p, pool.rim)]
+        for piece in pieces:
+            ids = [vertex(p) for p in piece]
+            for k in range(1, len(ids) - 1):
+                if len({ids[0], ids[k], ids[k + 1]}) == 3:
+                    self.polygons.append(Polygon(ids[0], ids[k], ids[k + 1], floor_mat, 0))
+
+        lava = spec.materials.get(LAVA_MATERIAL)
+        lava_mat = self.material_id(lava) if lava is not None else floor_mat
+        h = body_height(room_race(spec, room))
+        rim_pts = [(x, y, z) for (x, y, z) in at]
+        for pool in pools:
+            rim = list(pool.rim)
+            n = len(rim)
+            for i in range(n):
+                a, b = rim[i], rim[(i + 1) % n]
+                dx, dy = b[0] - a[0], b[1] - a[1]
+                run = math.hypot(dx, dy)
+                if run < 1e-9:
+                    continue
+                on = {0.0: _floor_z_at(tris, *a), 1.0: _floor_z_at(tris, *b)}
+                for x, y, z in rim_pts:
+                    t = ((x - a[0]) * dx + (y - a[1]) * dy) / (run * run)
+                    if 1e-6 < t < 1 - 1e-6 and abs((x - a[0]) * dy - (y - a[1]) * dx) / run < 1e-3:
+                        on[t] = z
+                ts = [0.0]
+                for t in sorted(on)[1:-1]:
+                    if (t - ts[-1]) * run >= 0.02 and (1.0 - t) * run >= 0.02:
+                        ts.append(t)        # a crossing a hair from another is one corner
+                ts.append(1.0)
+                normal = (-dy / run, dx / run, 0.0)          # into the pit
+                scale = self._uv_scale[floor_mat]
+                for t0, t1 in zip(ts, ts[1:]):
+                    if t1 - t0 < 1e-7:
+                        continue
+                    p = (a[0] + dx * t0, a[1] + dy * t0)
+                    q = (a[0] + dx * t1, a[1] + dy * t1)
+                    hp, hq = on[t0], on[t1]
+                    s0, s1 = t0 * run, t1 * run
+                    self._add_face([(p[0], p[1], pool.bed), (p[0], p[1], hp), (q[0], q[1], hq), (q[0], q[1], pool.bed)],
+                                   [(-s0 * scale, -pool.bed * scale), (-s0 * scale, -hp * scale),
+                                    (-s1 * scale, -hq * scale), (-s1 * scale, -pool.bed * scale)],
+                                   normal, floor_mat)
+            self._add_flat(rim, pool.bed, floor_mat, 0)
+            self._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
+            self._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
+                           floor_mat, lava_mat)
+
+    def _add_flat(self, poly, z: float, mat: int, flags: int) -> None:
+        """A flat, up-facing convex face over ``poly`` (counter-clockwise from above)."""
+        uv = self._uv_scale[mat]
+        base = len(self.vertices)
+        for x, y in poly:
+            self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
+        for k in range(1, len(poly) - 1):
+            self.polygons.append(Polygon(base, base + k, base + k + 1, mat, flags))
+
+    def _add_quad_flags(self, corners, normal, mat: int, flags: int) -> None:
+        """``add_quad`` for any four corners, with ``flags``."""
+        self.add_quad(*corners, normal=normal, material=mat, flags=flags)
+
+    def _add_vent(self, pool, top: float, h: float, rock_mat: int, lava_mat: int) -> None:
+        """The pool's source: a rock cone from the bed to ``top`` toward the pool's far end
+        (``vent_plan``), a lava sheet in its crater and a crack of lava down its side that
+        faces the pool's middle into the sheet. Its sides are too steep to stand on."""
+        plan = vent_plan(pool.rim, h)
+        if plan is None:
+            return
+        (mx, my), rb, rt = plan
+        cx = sum(p[0] for p in pool.rim) / len(pool.rim)
+        cy = sum(p[1] for p in pool.rim) / len(pool.rim)
+        n = VENT_SIDES
+        ang = [2 * math.pi * k / n for k in range(n)]
+        base = [(mx + rb * math.cos(t), my + rb * math.sin(t)) for t in ang]
+        ring = [(mx + rt * math.cos(t), my + rt * math.sin(t)) for t in ang]
+        best, best_dot = 0, -2.0
+        for k in range(n):
+            k2 = (k + 1) % n
+            mid = (ang[k] + ang[k2] + (2 * math.pi if k2 == 0 else 0)) / 2
+            nx, ny = math.cos(mid), math.sin(mid)
+            slope = (rb - rt) / max(top - pool.bed, 1e-9)
+            norm = math.sqrt(1 + slope * slope)
+            normal = (nx / norm, ny / norm, slope / norm)
+            self._add_quad_flags([(base[k][0], base[k][1], pool.bed), (base[k2][0], base[k2][1], pool.bed),
+                                  (ring[k2][0], ring[k2][1], top), (ring[k][0], ring[k][1], top)],
+                                 normal, rock_mat, 0)
+            # The crater's lip, a hair deep, facing in.
+            self._add_quad_flags([(ring[k2][0], ring[k2][1], top - VENT_CRATER),
+                                  (ring[k][0], ring[k][1], top - VENT_CRATER),
+                                  (ring[k][0], ring[k][1], top), (ring[k2][0], ring[k2][1], top)],
+                                 (-nx, -ny, 0.0), rock_mat, 0)
+            dot = nx * (cx - mx) + ny * (cy - my)
+            if dot > best_dot:
+                best, best_dot = k, dot
+        self._add_flat(ring, top - VENT_CRATER, lava_mat, FLAG_PASSABLE)
+        # The crack: the middle of the chosen side, from the lip down to the sheet.
+        k, k2 = best, (best + 1) % n
+        f = (top - pool.surface) / max(top - pool.bed, 1e-9)
+
+        def on_side(s: float, depth: float):
+            tx = ring[k][0] + (ring[k2][0] - ring[k][0]) * s
+            ty = ring[k][1] + (ring[k2][1] - ring[k][1]) * s
+            bx = base[k][0] + (base[k2][0] - base[k][0]) * s
+            by = base[k][1] + (base[k2][1] - base[k][1]) * s
+            return (tx + (bx - tx) * depth, ty + (by - ty) * depth, top + (pool.bed - top) * depth)
+
+        mid = (ang[k] + ang[k2] + (2 * math.pi if k2 == 0 else 0)) / 2
+        ox, oy = VENT_PROUD * math.cos(mid), VENT_PROUD * math.sin(mid)
+        lo, hi = 0.5 - VENT_CRACK / 2, 0.5 + VENT_CRACK / 2
+        quad = [on_side(lo, f), on_side(hi, f), on_side(hi, 0.0), on_side(lo, 0.0)]
+        quad = [(x + ox, y + oy, z) for x, y, z in quad]
+        self._add_quad_flags(quad, (math.cos(mid), math.sin(mid), 0.0), lava_mat, FLAG_PASSABLE)
 
     def _add_room_wall(self, room: RoomSpec, side: str, a: float, b: float,
                        lo: float, hi: float, wall_mat: int) -> None:
@@ -2401,8 +2545,8 @@ class MeshBuilder:
             self.polygons.append(Polygon(base, base + k, base + k + 1, material, 0))
 
     def add_outline_room(self, room: RoomSpec, spec: ZoneSpec,
-                         extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None
-                         ) -> None:
+                         extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None,
+                         pools=None) -> None:
         """Vertical walls over the room's Outline, a floor and a ceiling meeting
         them on shared vertices. Every Cell fans from its centre, so its edges
         stay whole. Wall texture runs on round a bend: its U is the distance
@@ -2431,6 +2575,9 @@ class MeshBuilder:
                 self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=nz, u=u, v=v))
             return k
 
+        if pools is None:
+            pools = _room_lava(room, spec)
+        lava_tris: List[List[Tuple[float, float, float]]] = []
         for cell in outline.cells:
             pts = [outline.verts[i] for i in cell]
             lifts = [outline.lift_at(i) for i in cell]
@@ -2440,13 +2587,19 @@ class MeshBuilder:
             open_above = under_slot(cx, cy)
             for k, ((ax, ay), (bx, by)) in enumerate(zip(pts, pts[1:] + pts[:1])):
                 k2 = (k + 1) % len(cell)
-                f = [vertex(floor_at, x, y, z0 + rise, 1, (x * floor_uv, -y * floor_uv))
-                     for x, y, rise in ((cx, cy, mid_lift), (ax, ay, lifts[k]), (bx, by, lifts[k2]))]
-                self.polygons.append(Polygon(f[0], f[1], f[2], floor_mat, 0))
+                if pools:
+                    lava_tris.append([(cx, cy, z0 + mid_lift), (ax, ay, z0 + lifts[k]),
+                                      (bx, by, z0 + lifts[k2])])
+                else:
+                    f = [vertex(floor_at, x, y, z0 + rise, 1, (x * floor_uv, -y * floor_uv))
+                         for x, y, rise in ((cx, cy, mid_lift), (ax, ay, lifts[k]), (bx, by, lifts[k2]))]
+                    self.polygons.append(Polygon(f[0], f[1], f[2], floor_mat, 0))
                 if not open_above:
                     c = [vertex(ceiling_at, x, y, z1 - fall, -1, (x * ceiling_uv, y * ceiling_uv))
                          for x, y, fall in ((bx, by, drops[k2]), (ax, ay, drops[k]), (cx, cy, mid_drop))]
                     self.polygons.append(Polygon(c[0], c[1], c[2], ceiling_mat, 0))
+        if pools:
+            self._add_lava(room, spec, pools, lava_tris, floor_mat)
 
         doors = _door_openings(room, spec)
         for side, cuts in (extra_doors or {}).items():
@@ -4103,6 +4256,305 @@ def room_water_line(room: RoomSpec, spec: ZoneSpec) -> Optional[float]:
                 and abs(rg.extent_x - room.width / 2) < 1e-3 and abs(rg.extent_y - room.depth / 2) < 1e-3):
             return rg.center_z + rg.extent_z
     return None
+
+
+#: A lava pool's vent (step 246): its top this far over the room's floor, in H, so it shows
+#: over the rim, but no more than ``VENT_OVER_MAX`` (u): under a player's waist, so it is no
+#: wall where the pool reaches into a doorway's Throat; its base this share of the way from
+#: the pool's middle to its far end.
+VENT_OVER_H = 0.5
+VENT_OVER_MAX = 2.5
+VENT_OUT = 0.45
+VENT_SIDES = 8
+VENT_TOP_SHARE = 0.3        # the crater's radius over the base's
+VENT_CRATER = 0.3           # the crater's sheet under the lip (u)
+VENT_CRACK = 0.3            # the crack's share of its side's width
+VENT_PROUD = 0.05           # the crack stands this far off the rock (u)
+
+
+def _room_lava(room: RoomSpec, spec: ZoneSpec) -> list:
+    """``room``'s lava pools (``semantics.lava_pools``), read from its regions."""
+    if not any(rg.kind == "lava" for rg in spec.regions):
+        return []
+    from .semantics import lava_pools
+    return [p for p in lava_pools(spec) if p.room == room.id]
+
+
+def vent_plan(rim, h: float):
+    """A pool's vent in plan: ``((x, y), base radius, crater radius)``, or None for a pool
+    too small to hold one. It stands ``VENT_OUT`` of the way from the rim's middle to its
+    farthest point, its base half the way to the rim and at most 0.8 H."""
+    n = len(rim)
+    cx = sum(p[0] for p in rim) / n
+    cy = sum(p[1] for p in rim) / n
+    far = max(rim, key=lambda p: (p[0] - cx) ** 2 + (p[1] - cy) ** 2)
+    mx, my = cx + VENT_OUT * (far[0] - cx), cy + VENT_OUT * (far[1] - cy)
+    d = min(_seg_dist(mx, my, rim[i], rim[(i + 1) % n]) for i in range(n))
+    rb = min(0.5 * d, 0.8 * h)
+    if rb < 1.0:
+        return None
+    return (mx, my), rb, VENT_TOP_SHARE * rb
+
+
+def _seg_dist(px: float, py: float, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ll = dx * dx + dy * dy
+    t = 0.0 if ll < 1e-18 else max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / ll))
+    return math.hypot(px - a[0] - t * dx, py - a[1] - t * dy)
+
+
+def _cut(p, q, a, b):
+    """Where segment p-q crosses the line a-b, worked from the lesser end so the two faces
+    sharing an edge get the same point."""
+    if (q[0], q[1], q[2]) < (p[0], p[1], p[2]):
+        p, q = q, p
+    sp = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+    sq = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+    t = sp / (sp - sq)
+    return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t, p[2] + (q[2] - p[2]) * t)
+
+
+_CLIP_EPS = 1e-9
+
+
+def _clip(poly, a, b, left: bool):
+    """The convex ``poly`` ((x, y, z) corners) on one side of the line a-b: its left (the
+    inside of a counter-clockwise rim) or its right."""
+    out = []
+    n = len(poly)
+    for i in range(n):
+        p, q = poly[i], poly[(i + 1) % n]
+        sp = (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+        sq = (b[0] - a[0]) * (q[1] - a[1]) - (b[1] - a[1]) * (q[0] - a[0])
+        if not left:
+            sp, sq = -sp, -sq
+        if sp >= -_CLIP_EPS:
+            out.append(p)
+        if (sp > _CLIP_EPS and sq < -_CLIP_EPS) or (sp < -_CLIP_EPS and sq > _CLIP_EPS):
+            out.append(_cut(p, q, a, b))
+    return out
+
+
+def _plan_area(poly) -> float:
+    return 0.5 * sum(poly[i][0] * poly[(i + 1) % len(poly)][1] - poly[(i + 1) % len(poly)][0] * poly[i][1]
+                     for i in range(len(poly)))
+
+
+def _less_convex(poly, rim) -> list:
+    """The convex ``poly`` less the convex counter-clockwise ``rim``: convex pieces, each
+    outside one rim edge and inside the ones before it."""
+    out = []
+    rest = list(poly)
+    n = len(rim)
+    for i in range(n):
+        a, b = rim[i], rim[(i + 1) % n]
+        piece = _clip(rest, a, b, left=False)
+        if len(piece) >= 3 and _plan_area(piece) > 1e-6:
+            out.append(piece)
+        rest = _clip(rest, a, b, left=True)
+        if len(rest) < 3 or _plan_area(rest) <= 1e-9:
+            break
+    return out
+
+
+def _xing(p, q, a, b):
+    """Where T's edge p-q crosses the rim edge a-b, as (point, t along p->q, s along a->b),
+    worked from the edge's lesser end so the two triangles sharing it get the same point;
+    None when they don't cross."""
+    flip = (q[0], q[1], q[2]) < (p[0], p[1], p[2])
+    u, v = (q, p) if flip else (p, q)
+    dx, dy = v[0] - u[0], v[1] - u[1]
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    den = dx * ey - dy * ex
+    if abs(den) < 1e-12:
+        return None
+    t = ((a[0] - u[0]) * ey - (a[1] - u[1]) * ex) / den
+    s = ((a[0] - u[0]) * dy - (a[1] - u[1]) * dx) / den
+    if not (0.0 < t < 1.0 and 0.0 <= s < 1.0):
+        return None
+    pt = (u[0] + dx * t, u[1] + dy * t, u[2] + (v[2] - u[2]) * t)
+    return pt, (1.0 - t if flip else t), s
+
+
+def _side(a, b, p) -> float:
+    return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])
+
+
+def _plane_z(tri, x: float, y: float) -> float:
+    (x1, y1, z1), (x2, y2, z2), (x3, y3, z3) = tri
+    det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+    if abs(det) < 1e-12:
+        return z1
+    w1 = ((y2 - y3) * (x - x3) + (x3 - x2) * (y - y3)) / det
+    w2 = ((y3 - y1) * (x - x3) + (x1 - x3) * (y - y3)) / det
+    return w1 * z1 + w2 * z2 + (1.0 - w1 - w2) * z3
+
+
+def _ear_clip(loop) -> Optional[list]:
+    """Triangles of the simple counter-clockwise polygon ``loop`` ((x, y, z) corners), every
+    corner kept (a corner on a straight run is shared with a neighbour); None if it can't."""
+    idx = list(range(len(loop)))
+    out = []
+    guard = 0
+    while len(idx) > 3 and guard < 10 * len(loop) ** 2:
+        guard += 1
+        n = len(idx)
+        for k in range(n):
+            i0, i1, i2 = idx[k - 1], idx[k], idx[(k + 1) % n]
+            a, b, c = loop[i0], loop[i1], loop[i2]
+            if _side(a, b, c) <= 1e-9:
+                continue
+            ok = True
+            for j in idx:
+                if j in (i0, i1, i2):
+                    continue
+                p = loop[j]
+                if _side(a, b, p) >= -1e-9 and _side(b, c, p) >= -1e-9 and _side(c, a, p) >= -1e-9:
+                    ok = False
+                    break
+            if ok:
+                out.append([a, b, c])
+                idx.pop(k)
+                break
+        else:
+            return None
+    if len(idx) == 3:
+        a, b, c = (loop[i] for i in idx)
+        if _side(a, b, c) > 1e-9:
+            out.append([a, b, c])
+        elif abs(_side(a, b, c)) > 1e-9:
+            return None
+    return out
+
+
+def _tri_less_rim(tri, rim, shrunk: bool = False) -> list:
+    """The floor triangle ``tri`` less the convex rim: triangles whose corners on ``tri``'s
+    edges are only where the rim crosses them, so a neighbour sharing an edge (or a wall
+    standing on it) meets them corner to corner. Falls back to ``_less_convex``."""
+    n = len(rim)
+    xs = [p[0] for p in tri]
+    ys = [p[1] for p in tri]
+    rx = [p[0] for p in rim]
+    ry = [p[1] for p in rim]
+    if max(xs) <= min(rx) or min(xs) >= max(rx) or max(ys) <= min(ry) or min(ys) >= max(ry):
+        return [tri]
+    inside = [all(_side(rim[i], rim[(i + 1) % n], v) > 1e-9 for i in range(n)) for v in tri]
+    if all(inside):
+        return []
+    events = []         # around the triangle: ("v", k, point) or ("x", point, entering, u)
+    crossings = 0
+    for k in range(3):
+        p, q = tri[k], tri[(k + 1) % 3]
+        events.append(("v", k, p))
+        hits = []
+        for i in range(n):
+            got = _xing(p, q, rim[i], rim[(i + 1) % n])
+            if got is not None:
+                pt, t, s = got
+                entering = _side(rim[i], rim[(i + 1) % n], p) < 0
+                hits.append((t, pt, entering, i + s))
+        for t, pt, entering, u in sorted(hits):
+            events.append(("x", pt, entering, u))
+            crossings += 1
+    if crossings == 0:
+        cx, cy = sum(rx) / n, sum(ry) / n
+        if all(_side(tri[k], tri[(k + 1) % 3], (cx, cy)) > 1e-9 for k in range(3)):
+            # The pool inside the triangle: fanned from its middle, each part crossed.
+            c = (cx, cy, _plane_z(tri, cx, cy))
+            out = []
+            for k in range(3):
+                out += _tri_less_rim([c, tri[k], tri[(k + 1) % 3]], rim)
+            return out
+        return [tri]
+    if crossings % 2:
+        # An edge through a rim corner (a touch counted once): the rim a hair smaller.
+        if shrunk:
+            return _fan(_less_convex(tri, rim))
+        cx, cy = sum(rx) / n, sum(ry) / n
+        return _tri_less_rim(tri, [(cx + (x - cx) * (1 - 1e-7), cy + (y - cy) * (1 - 1e-7))
+                                   for x, y in rim], shrunk=True)
+    loops = []
+    used = set()
+    m = len(events)
+    for start in range(m):
+        if events[start][0] != "v" or events[start][1] in used or inside[events[start][1]]:
+            continue
+        loop = []
+        e = start
+        steps = 0
+        while True:
+            steps += 1
+            if steps > 4 * m + 4 * n:
+                return _fan(_less_convex(tri, rim))
+            ev = events[e]
+            if ev[0] == "v":
+                used.add(ev[1])
+                loop.append(ev[2])
+                e = (e + 1) % m
+            elif not ev[2]:                     # an exit met first: walk on
+                loop.append(ev[1])
+                e = (e + 1) % m
+            else:
+                # Entering: round the rim clockwise to the first exit met along the rim.
+                loop.append(ev[1])
+                ue = ev[3]
+                exits = [j for j in range(m) if events[j][0] == "x" and not events[j][2]]
+                if not exits:
+                    return _fan(_less_convex(tri, rim))
+                x = min(exits, key=lambda j: (ue - events[j][3]) % n)
+                d = (ue - events[x][3]) % n
+                ke = int(ue) % n
+                for j in range(n):
+                    kk = (ke - j) % n
+                    if (ue - kk) % n >= d:
+                        break
+                    vx, vy = rim[kk]
+                    loop.append((vx, vy, _plane_z(tri, vx, vy)))
+                loop.append(events[x][1])
+                e = (x + 1) % m
+            if e == start:
+                break
+        loops.append(loop)
+    out = []
+    for loop in loops:
+        # Drop repeats (a crossing at a rim corner).
+        clean = []
+        for p in loop:
+            if not clean or abs(p[0] - clean[-1][0]) > 1e-9 or abs(p[1] - clean[-1][1]) > 1e-9:
+                clean.append(p)
+        if len(clean) > 1 and abs(clean[0][0] - clean[-1][0]) < 1e-9 and abs(clean[0][1] - clean[-1][1]) < 1e-9:
+            clean.pop()
+        if len(clean) < 3:
+            continue
+        tris = _ear_clip(clean)
+        if tris is None:
+            return _fan(_less_convex(tri, rim))
+        out += tris
+    return out
+
+
+def _fan(polys) -> list:
+    """Convex polygons as triangles fanned from their first corner."""
+    return [[p[0], p[k], p[k + 1]] for p in polys for k in range(1, len(p) - 1)]
+
+
+def _floor_z_at(tris, x: float, y: float) -> float:
+    """The floor's height at a plan point, from the floor triangles it lies on."""
+    best, gap = None, None
+    for t in tris:
+        (x1, y1, z1), (x2, y2, z2), (x3, y3, z3) = t
+        det = (y2 - y3) * (x1 - x3) + (x3 - x2) * (y1 - y3)
+        if abs(det) < 1e-12:
+            continue
+        w1 = ((y2 - y3) * (x - x3) + (x3 - x2) * (y - y3)) / det
+        w2 = ((y3 - y1) * (x - x3) + (x1 - x3) * (y - y3)) / det
+        w3 = 1.0 - w1 - w2
+        out = -min(w1, w2, w3)
+        if gap is None or out < gap:
+            best, gap = w1 * z1 + w2 * z2 + w3 * z3, out
+            if out <= 1e-9:
+                break
+    return best if best is not None else 0.0
 
 
 def build_mesh(spec: ZoneSpec) -> MeshBuilder:

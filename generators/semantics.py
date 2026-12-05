@@ -1004,12 +1004,15 @@ def settle_floods(spec: ZoneSpec) -> None:
         hit = flooded.get((round(region.center_x, 3), round(region.center_y, 3)))
         if region.kind == "water" and hit is not None:
             _flood_region(region, *hit)
+    settle_lava(spec)
 
 
-def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> None:
+def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> bool:
     """Flood the lower part of a room with an elemental region volume. Water fills the
     whole room to its water line and gets a visible surface (``FLOOD_MATERIAL``, built
-    over the room's floor by the mesh); other kinds keep a pool in the room's middle."""
+    over the room's floor by the mesh). Lava is a pool sunk in the floor (``place_lava``,
+    step 246); False when the room has no room for one. Other kinds keep a pool volume in
+    the room's middle."""
     if kind == "water":
         region = RegionSpec(id=f"{kind}_{idx}", kind=kind, center_x=0.0, center_y=0.0, center_z=0.0)
         _flood_region(region, room, _water_line(room, spec))
@@ -1017,7 +1020,9 @@ def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> Non
         if FLOOD_MATERIAL not in spec.materials:
             spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
                               color=FLOOD_COLOR, description="still dark cave water surface")
-        return
+        return True
+    if kind == "lava":
+        return place_lava(spec, room, f"lava_{idx}")
     ext_x = room.width * 0.38
     ext_y = room.depth * 0.38
     ext_z = max(8.0, room.height * 0.18)
@@ -1031,6 +1036,461 @@ def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> Non
         extent_y=ext_y,
         extent_z=ext_z,
     ))
+    return True
+
+
+# ---------------------------------------------------------------------------
+# Lava pools (step 246, S-246-Req-1; design: docs/pillars/P-5-look-and-feel/slices/
+# S-246-lava-pools/design.md)
+# ---------------------------------------------------------------------------
+#
+# A lava room's lava is a pit in its floor: a convex pool or channel, a passable lava sheet
+# sunk under the floor, a solid bed under it and a vent cone for its source. Everything the
+# mesh and the gate read comes back from its regions (``lava_pools``): boxes inside the
+# pool from the bed up to the sheet, the lava's own volume as stock's are.
+
+#: The lava sheet (``liquid_`` is a liquid surface class, so it may be passable).
+LAVA_MATERIAL = "liquid_lava"
+LAVA_COLOR = (226, 92, 24)
+#: A channel's chance (stock's Classic dungeons: 15 channels of 33 pieces).
+LAVA_CHANNEL_CHANCE = 0.45
+LAVA_POOL_ASPECT = (1.0, 1.6)
+LAVA_CHANNEL_ASPECT = (3.0, 4.5)
+#: The share of the room's floor the pool aims for (stock p50 0.27 to 0.60, kept under it).
+LAVA_SHARE = (0.25, 0.45)
+#: The pool is never narrower than this, in H (stock's narrowest p10: 12 u).
+LAVA_MIN_WIDTH_H = 2.0
+LAVA_SHRINK = 0.85
+#: The rim: this many points round the ellipse, each radius jittered this much.
+LAVA_POINTS = 14
+LAVA_JITTER = 0.12
+#: The sheet this far under the floor, in H (stock: 10 to 24 u), and the bed under it.
+LAVA_SURFACE_H = (1.5, 3.0)
+LAVA_BED_H = 2.5
+LAVA_MIN_SURFACE_H = 1.0
+LAVA_MIN_BED_H = 1.0
+#: The bed is at least this far under the floor (u): past the gate's room floor band
+#: (``analyzer.traverse.FLOOR_Z_TOL``, 8 u), so it is no room's floor.
+LAVA_MIN_DROP = 10.0
+#: What lies under the pool keeps this clear of the bed: a room, a corridor (u).
+LAVA_ROOM_CLEAR = 6.0
+LAVA_CORRIDOR_CLEAR = 2.0
+#: A quarter of the Core stays floor, so the gate's walk from the Core has a start.
+LAVA_CORE_FREE = 0.25
+#: The regions are strips this deep across the pool (u); its two end strips this deep.
+LAVA_STRIP = 3.0
+LAVA_STRIP_END = 1.0
+#: The bank between the pool and the room's walls, in H: room to walk round behind it.
+LAVA_BANK_H = 1.0
+#: The way round the pool between the doors stays this far from the lava, in H: a
+#: corridor's clear width (``room_layouts.SPINE_HALF_H``).
+LAVA_WAY_H = 1.0
+#: Candidate centres tried per size.
+LAVA_TRIES = 40
+#: The deepest a pool's regions reach under its room's floor (u), the tallest race's.
+LAVA_DEEPEST = (LAVA_SURFACE_H[1] + LAVA_BED_H) * max(RACE_HEIGHT.values())
+
+
+@dataclass(frozen=True)
+class LavaPool:
+    """One pool as its regions give it back: its ``stem`` (``lava_<n>``), its convex rim
+    (counter-clockwise from above), the sheet's height, the bed's, and its room's id."""
+    stem: str
+    rim: Tuple[Tuple[float, float], ...]
+    surface: float
+    bed: float
+    room: str
+
+
+def lava_stem(region_id: str) -> str:
+    """A lava region's pool: ``lava_<n>`` of ``lava_<n>`` or ``lava_<n>_<k>``."""
+    return "_".join(region_id.split("_")[:2])
+
+
+def _hull(points) -> List[Tuple[float, float]]:
+    """The convex hull of plan points, counter-clockwise (monotone chain)."""
+    pts = sorted(set((round(float(x), 6), round(float(y), 6)) for x, y in points))
+    if len(pts) < 3:
+        return pts
+
+    def cross(o, a, b):
+        return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0])
+
+    lower: List[Tuple[float, float]] = []
+    for p in pts:
+        while len(lower) >= 2 and cross(lower[-2], lower[-1], p) <= 1e-12:
+            lower.pop()
+        lower.append(p)
+    upper: List[Tuple[float, float]] = []
+    for p in reversed(pts):
+        while len(upper) >= 2 and cross(upper[-2], upper[-1], p) <= 1e-12:
+            upper.pop()
+        upper.append(p)
+    return lower[:-1] + upper[:-1]
+
+
+def _lava_groups(spec: ZoneSpec) -> Dict[str, List[RegionSpec]]:
+    groups: Dict[str, List[RegionSpec]] = {}
+    for rg in spec.regions:
+        if rg.kind == "lava":
+            groups.setdefault(lava_stem(rg.id), []).append(rg)
+    return groups
+
+
+def _host(spec: ZoneSpec, rim, top: float, strict: bool) -> Optional[RoomSpec]:
+    """The room a pool lies in: its plan holds the rim's middle; strictly, the room with the
+    nearest floor over the sheet, else the one with the nearest floor either way."""
+    cx = sum(p[0] for p in rim) / len(rim)
+    cy = sum(p[1] for p in rim) / len(rim)
+    best, gap = None, None
+    for r in spec.rooms:
+        (x0, y0, _), (x1, y1, _) = r.bounds
+        if not (x0 <= cx <= x1 and y0 <= cy <= y1):
+            continue
+        d = r.floor_z - top
+        if strict and d < -1e-6:
+            continue
+        d = d if strict else abs(d)
+        if gap is None or d < gap:
+            best, gap = r, d
+    return best
+
+
+def lava_pools(spec: ZoneSpec, strict: bool = True) -> List[LavaPool]:
+    """Every lava pool in the spec, read from its regions: the rim is the convex hull of its
+    boxes' plan corners, the sheet their top, the bed their bottom. A lava region that is
+    not a pool sunk under a room's floor (a floor-up box from before step 246) is no pool.
+    ``strict=False`` also finds a pool whose room's floor moved over or under it."""
+    out = []
+    for stem, boxes in _lava_groups(spec).items():
+        corners = [(b.center_x + sx * b.extent_x, b.center_y + sy * b.extent_y)
+                   for b in boxes for sx in (-1, 1) for sy in (-1, 1)]
+        rim = _hull(corners)
+        if len(rim) < 3:
+            continue
+        top = max(b.center_z + b.extent_z for b in boxes)
+        bed = min(b.center_z - b.extent_z for b in boxes)
+        room = _host(spec, rim, top, strict)
+        if room is None:
+            continue
+        out.append(LavaPool(stem, tuple(rim), top, bed, room.id))
+    return out
+
+
+def lava_slots(room: RoomSpec, spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
+    """Each lava pool's plan box in ``room``: what Features and POIs keep out of."""
+    out = []
+    if not any(rg.kind == "lava" for rg in spec.regions):
+        return out
+    for p in lava_pools(spec):
+        if p.room == room.id:
+            xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
+            out.append((min(xs), min(ys), max(xs), max(ys)))
+    return out
+
+
+def _in_convex(poly, xs, ys):
+    """Which plan points (arrays) lie inside the convex counter-clockwise ``poly``."""
+    import numpy as np
+    inside = np.ones(np.shape(xs), bool)
+    n = len(poly)
+    for i in range(n):
+        (ax, ay), (bx, by) = poly[i], poly[(i + 1) % n]
+        inside &= (bx - ax) * (ys - ay) - (by - ay) * (xs - ax) >= -1e-9
+    return inside
+
+
+def _chord(poly, axis: int, v: float):
+    """The span of the convex ``poly`` along the other axis at ``axis`` = v, or None."""
+    lo, hi = None, None
+    n = len(poly)
+    o = 1 - axis
+    for i in range(n):
+        a, b = poly[i], poly[(i + 1) % n]
+        if (a[axis] - v) * (b[axis] - v) > 0 or a[axis] == b[axis]:
+            if a[axis] == b[axis] == v:
+                for p in (a, b):
+                    lo = p[o] if lo is None else min(lo, p[o])
+                    hi = p[o] if hi is None else max(hi, p[o])
+            continue
+        t = (v - a[axis]) / (b[axis] - a[axis])
+        w = a[o] + t * (b[o] - a[o])
+        lo = w if lo is None else min(lo, w)
+        hi = w if hi is None else max(hi, w)
+    return None if lo is None else (lo, hi)
+
+
+def _strips(poly, axis: int):
+    """Boxes over the convex ``poly``: strips ``LAVA_STRIP`` deep along ``axis``, each the
+    widest span the pool holds over the strip's whole depth (x0, y0, x1, y1). The two end
+    strips are ``LAVA_STRIP_END`` deep and take their inner edge's span, standing that
+    little past the hull at their corners, so the pool keeps its full width."""
+    import math
+    vs = [p[axis] for p in poly]
+    v0, v1 = min(vs), max(vs)
+    end = min(LAVA_STRIP_END, (v1 - v0) / 3)
+    m0, m1 = v0 + end, v1 - end
+    n = max(1, math.ceil((m1 - m0) / LAVA_STRIP - 1e-9))
+    cuts = [(v0, m0, m0, m0)]
+    cuts += [(m0 + (m1 - m0) * k / n, m0 + (m1 - m0) * (k + 1) / n) * 2 for k in range(n)]
+    cuts += [(m1, v1, m1, m1)]
+    out = []
+    for a, b, ra, rb in cuts:
+        ca, cb = _chord(poly, axis, ra), _chord(poly, axis, rb)
+        if ca is None or cb is None:
+            continue
+        lo, hi = max(ca[0], cb[0]), min(ca[1], cb[1])
+        if hi - lo < 0.5:
+            continue
+        out.append((lo, a, hi, b) if axis == 1 else (a, lo, b, hi))
+    return out
+
+
+def _below_limit(spec: ZoneSpec, room: RoomSpec, box) -> float:
+    """The lowest the bed may go under ``box`` (x0, y0, x1, y1): over every room and
+    corridor leg under the room's floor there, with their clearances."""
+    limit = -float("inf")
+    x0, y0, x1, y1 = box
+    for r in spec.rooms:
+        if r.id == room.id:
+            continue
+        (rx0, ry0, rz0), (rx1, ry1, rz1) = r.bounds
+        if min(x1, rx1) <= max(x0, rx0) or min(y1, ry1) <= max(y0, ry0):
+            continue
+        if rz0 < room.floor_z - 1e-6:
+            limit = max(limit, rz1 + LAVA_ROOM_CLEAR)
+    from .routing import corridor_route
+    by_id = {r.id: r for r in spec.rooms}
+    for c in spec.corridors:
+        if c.from_room not in by_id or c.to_room not in by_id:
+            continue
+        try:
+            pts = list(corridor_route(c, by_id).waypoints)
+        except Exception:       # a corridor the router can't read keeps clear by its rooms
+            continue
+        # Each leg's own box: its run, and its width across (a corridor leaving this
+        # room starts at its wall, which the pool's bank keeps off).
+        side = c.width / 2 + LAVA_CORRIDOR_CLEAR
+        under = False
+        for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+            along_x = abs(bx - ax) >= abs(by - ay)
+            px, py = (LAVA_CORRIDOR_CLEAR, side) if along_x else (side, LAVA_CORRIDOR_CLEAR)
+            cx0, cx1 = min(ax, bx) - px, max(ax, bx) + px
+            cy0, cy1 = min(ay, by) - py, max(ay, by) + py
+            if min(x1, cx1) > max(x0, cx0) and min(y1, cy1) > max(y0, cy0):
+                under = True
+                break
+        if not under:
+            continue
+        lo = min(c.from_z, c.to_z)
+        if lo < room.floor_z - 1e-6:
+            limit = max(limit, max(c.from_z, c.to_z) + c.height + LAVA_CORRIDOR_CLEAR)
+    return limit
+
+
+def _lava_grid(spec: ZoneSpec, room: RoomSpec, extra_doors=None):
+    """The room's plan grid (``room_layouts.RoomGrid``) with what's there taken: Bridge
+    slots, Features and POIs (a room an edit adds lava to may be dressed already)."""
+    import numpy as np
+    from scipy.ndimage import binary_dilation
+    from .geometry import _bridge_slots, room_doors
+    from .room_layouts import BODY_RADIUS, CELL, RoomGrid
+    h = body_height(room_race(spec, room))
+    doors = room_doors(room, spec, extra_doors)
+    if room.outline is not None:
+        doors += [tuple(d) for d in room.outline.extra_doors if tuple(d) not in doors]
+    grid = RoomGrid(room, doors, _bridge_slots(room, spec), h)
+    for f in room.features:
+        grid.taken |= grid.footprint(f.plan)
+    for p in room.pois:
+        r = 2 * BODY_RADIUS
+        grid.taken |= grid.rect((p.x - r, p.y - r, p.x + r, p.y + r))
+    if grid.taken.any():
+        grid.taken = binary_dilation(grid.taken, iterations=max(1, int(np.ceil(BODY_RADIUS / CELL))))
+    return grid, doors, h
+
+
+def _wide_ways(grid, floor, strips, h: float):
+    """``joined(cells, core)``: which doors (and whether the Core) a corridor's clear width
+    joins with ``cells`` lava: the floor ``LAVA_WAY_H`` from the lava and a body from the
+    walls, each door's strip always open. As a tuple of component marks, renumbered in
+    door order, so the bare room's answer can be compared with the pool's."""
+    import math
+
+    import numpy as np
+    from scipy.ndimage import binary_dilation, label
+    from .room_layouts import BODY_RADIUS, CELL
+    k_wall = int(math.ceil(BODY_RADIUS / CELL)) + 1
+    walled = binary_dilation(np.pad(~floor, 1, constant_values=True), iterations=k_wall)[1:-1, 1:-1]
+    open_ = (floor & ~walled) | strips
+    k_pool = max(1, int(math.ceil(LAVA_WAY_H * h / CELL)))
+
+    def joined(cells, core):
+        free = open_ & ~(binary_dilation(cells, iterations=k_pool) if cells.any() else cells)
+        lab, _n = label(free)
+        marks = [int(lab[c]) for c in grid.door_cells]
+        core_marks = set(np.unique(lab[core & free]).tolist()) - {0}
+        names: Dict[int, int] = {}
+        out = tuple(names.setdefault(m, len(names)) if m else -1 for m in marks)
+        return out + (tuple(sorted(names[m] for m in core_marks if m in names)),)
+    return joined
+
+
+def _lava_depth(spec: ZoneSpec, room: RoomSpec, poly, drop_h: float, h: float):
+    """The (surface, bed) heights of a pool over plan ``poly`` in ``room``, ``drop_h`` H
+    under the floor, kept clear of whatever lies under it (``_below_limit``); None when
+    the pit can't sink deep enough."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    limit = _below_limit(spec, room, (min(xs), min(ys), max(xs), max(ys)))
+    total = min((drop_h + LAVA_BED_H) * h, room.floor_z - limit)
+    surface_drop = min(drop_h * h, max(LAVA_MIN_SURFACE_H * h, total - LAVA_BED_H * h))
+    if total < max(LAVA_MIN_DROP, (LAVA_MIN_SURFACE_H + LAVA_MIN_BED_H) * h)             or total - surface_drop < LAVA_MIN_BED_H * h:
+        return None
+    return room.floor_z - surface_drop, room.floor_z - total
+
+
+def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None) -> bool:
+    """Seat a lava pool (or channel) named ``stem`` in ``room`` as it stands (design "The
+    pool's shape"): its regions go on the spec, and ``LAVA_MATERIAL`` with them. False,
+    with nothing added, when even the smallest pool doesn't fit or can't sink."""
+    import math
+
+    import numpy as np
+    from scipy.ndimage import binary_dilation, distance_transform_edt
+    from .outline import _core_rect
+    from .room_layouts import CELL
+
+    rng = random.Random(f"lava:{stem}:{room.id}:{round(room.center_x, 1)}:{round(room.center_y, 1)}")
+    channel = rng.random() < LAVA_CHANNEL_CHANCE
+    aspect = rng.uniform(*(LAVA_CHANNEL_ASPECT if channel else LAVA_POOL_ASPECT))
+    share = rng.uniform(*LAVA_SHARE)
+    drop_h = rng.uniform(*LAVA_SURFACE_H)
+    phase = rng.uniform(0.0, 2 * math.pi / LAVA_POINTS)
+    radii = [rng.uniform(1 - LAVA_JITTER, 1 + LAVA_JITTER) for _ in range(LAVA_POINTS)]
+
+    grid, doors, h = _lava_grid(spec, room, extra_doors)
+    floor = grid.floor
+    if not floor.any():
+        return False
+    margin = max(1, int(round(LAVA_BANK_H * h / CELL)))
+    inner = ~binary_dilation(np.pad(~floor, 1, constant_values=True), iterations=margin)[1:-1, 1:-1]
+    strips = np.zeros(floor.shape, bool)
+    for d in doors:
+        strips |= grid.rect(grid.door_clear(d))
+    strips &= floor
+    # The lava keeps off each door's strip, what's taken and the wall's own margin; the
+    # entrance keeps its middle (the spawn) clear too.
+    allowed = floor & inner & ~strips & ~grid.taken & ~grid.by_wall
+    if room.role == "entrance":
+        allowed &= ~grid.spine
+    if not allowed.any():
+        return False
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    core = room.outline.core if room.outline is not None else \
+        _core_rect((x0, y0, x1, y1), max([c1 - c0 for _s, c0, c1 in doors], default=0.0))
+    core_cells = floor & grid.rect(core)
+    joined = _wide_ways(grid, floor, strips, h)
+    base = joined(np.zeros(floor.shape, bool), core_cells)
+    # A room already failing the grid's own pocket test (an odd Outline) is held to the
+    # wide ways alone.
+    stays = grid.doors_stay_joined(np.zeros(floor.shape, bool))
+    dist = distance_transform_edt(allowed)
+
+    def centres(reach: float) -> list:
+        # Up to LAVA_TRIES middles at least ``reach`` from what the lava keeps off, drawn
+        # over the whole room (not only its widest spot, where a pool can cut the ways).
+        ok = np.flatnonzero(dist.ravel() * CELL >= reach)
+        if len(ok) > LAVA_TRIES:
+            ok = np.asarray(sorted(rng.sample(ok.tolist(), LAVA_TRIES)))
+        ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
+        return [np.unravel_index(int(k), dist.shape) for k in ok]
+
+    area = float(floor.sum()) * CELL * CELL
+    angles = [phase + 2 * math.pi * k / LAVA_POINTS for k in range(LAVA_POINTS)]
+    # A channel that finds no way through the room is tried as a pool.
+    aspects = [aspect, rng.uniform(*LAVA_POOL_ASPECT)] if channel else [aspect]
+    found = None
+    for asp in aspects:
+        a = math.sqrt(share * area * asp / math.pi)
+        b = a / asp
+        scale = 1.0
+        while found is None and 2 * b * scale >= LAVA_MIN_WIDTH_H * h:
+            for along_x in (True, False):
+                sa, sb = (a * scale, b * scale) if along_x else (b * scale, a * scale)
+                for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
+                    cx, cy = float(grid.xs[i]), float(grid.ys[j])
+                    poly = _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
+                                  for r, t in zip(radii, angles)])
+                    cells = _in_convex(poly, grid.gx, grid.gy)
+                    cells = binary_dilation(cells) if cells.any() else cells
+                    if not cells.any() or (cells & ~allowed).any():
+                        continue
+                    if core_cells.any() and (core_cells & ~cells).sum() < LAVA_CORE_FREE * core_cells.sum():
+                        continue
+                    if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
+                        continue
+                    # The regions' strips across its narrow way (along its length, so a
+                    # channel's boxes run long): the pool as built, never under the narrowest.
+                    boxes = _strips(poly, 1 if along_x else 0)
+                    k = 1 if along_x else 0
+                    if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
+                                     < LAVA_MIN_WIDTH_H * h):
+                        continue
+                    depth = _lava_depth(spec, room, poly, drop_h, h)
+                    if depth is None:
+                        continue
+                    found = (boxes, depth)
+                    break
+                if found is not None:
+                    break
+            scale *= LAVA_SHRINK
+        if found is not None:
+            break
+    if found is None:
+        return False
+    boxes, (surface, bed) = found
+    for k, (bx0, by0, bx1, by1) in enumerate(boxes):
+        spec.regions.append(RegionSpec(
+            id=stem if k == 0 else f"{stem}_{k}", kind="lava",
+            center_x=(bx0 + bx1) / 2, center_y=(by0 + by1) / 2, center_z=(bed + surface) / 2,
+            extent_x=(bx1 - bx0) / 2, extent_y=(by1 - by0) / 2, extent_z=(surface - bed) / 2))
+    if LAVA_MATERIAL not in spec.materials:
+        spec.add_material(LAVA_MATERIAL, f"{LAVA_MATERIAL}.dds", shader=SHADER_OPAQUE,
+                          color=LAVA_COLOR, description="molten lava, glowing orange crust")
+    return True
+
+
+def settle_lava(spec: ZoneSpec, extra_doors=None) -> None:
+    """Re-seat every lava pool in its room as the room stands now: on its final floor (the
+    layout moves floors after the semantic pass), or inside its Outline once its walls are
+    drawn (``ai.expand._dress_rooms``). ``extra_doors``: ``{room id: {side: cuts}}``, doors
+    no corridor makes. A room whose Room_Type asks for lava and has none yet (it had no
+    room for it when the semantic pass ran) is tried again. A pool that doesn't fit is
+    dropped, with a ``lava_no_room`` note."""
+    def seat(room: RoomSpec, stem: str) -> None:
+        if not place_lava(spec, room, stem, (extra_doors or {}).get(room.id)):
+            if spec.layout is not None:
+                note = f"lava_no_room: {room.id} has no room for its lava pool"
+                notes = spec.layout.setdefault("notes", [])
+                if note not in notes:
+                    notes.append(note)
+
+    hosts = set()
+    for p in lava_pools(spec, strict=False):
+        room = next(r for r in spec.rooms if r.id == p.room)
+        spec.regions = [rg for rg in spec.regions
+                        if not (rg.kind == "lava" and lava_stem(rg.id) == p.stem)]
+        hosts.add(room.id)
+        seat(room, p.stem)
+    for i, room in enumerate(spec.rooms):
+        rt = ROOM_TYPES.get(room.semantic_type)
+        if rt is None or rt.region != "lava" or room.id in hosts:
+            continue
+        stems = {lava_stem(rg.id) for rg in spec.regions if rg.kind == "lava"}
+        k = i
+        while f"lava_{k}" in stems:
+            k += len(spec.rooms)
+        seat(room, f"lava_{k}")
 
 
 def _set_room_light(spec: ZoneSpec, room: RoomSpec, idx: int,

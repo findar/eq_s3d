@@ -104,11 +104,12 @@ def test_region_ops_change_only_the_regions_and_undo_gives_the_parent_back(serve
     assert _eqg(root, zone, out["version"]) != _eqg(root, zone, 1)
     assert _hashes(_dir(root, zone, 1)) == parent          # Undo opens these bytes
 
-    # Lava: a pool volume alone; the parent's saved stages build it.
+    # Lava: a pool sunk in the floor, its pit and material too (step 246); built in full.
     lava = _edit(client, zone, 1, [{"op": "add_region", "target": room, "kind": "lava"}])
-    assert lava["applied"] and lava["how"] == "partial", lava["notes"]
+    assert lava["applied"] and lava["how"] == "full", lava["notes"]
     hot = _json(root, zone, lava["version"], "spec")
-    assert _diff(v1, hot) == {"regions"} and _kinds_in(hot, room) == ["lava"]
+    assert _diff(v1, hot) == {"regions", "materials"} and set(_kinds_in(hot, room)) == {"lava"}
+    assert _eqg(root, zone, lava["version"]) != _eqg(root, zone, 1)
     assert _hashes(_dir(root, zone, 1)) == parent
 
     # Draining the water: the parent's spec again, and its zone byte for byte.
