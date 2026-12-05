@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 218's archive has the sweep and the pit's design; step 228's archive the failing zone.
 
 ## Result
-✔ 6e885bc6 · broke at d0fb637b (step 226 `_own_storeys`: a stair reroute the conflict pass made was dropped); seed 2016 moderate and dramatic pass; step 218's sweep 540 zones 0 fail (master 2); pit ramp and intrusion tests 66 passed · quick ✔ 4368 passed; gate and full: lead batch
+✔ 6e885bc6 · broke at d0fb637b (step 226 `_own_storeys`: a stair reroute the conflict pass made was dropped); seed 2016 moderate and dramatic pass; step 218's sweep 540 zones 0 fail (master 2); pit ramp and intrusion tests 66 passed · quick ✔ 4368 passed; gate and full: lead batch; full ✔ 6109 passed (lead batch `4606bc31`)

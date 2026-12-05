@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Textures from Describe mode (a box mirroring the Controls'), `main.py generate --textures default/recipe/library` (the env override still wins), and a readout Textures row for the version on screen (the generate answer and versions listing name the choice) | `95cc8791` |
 
 ## Decisions
 

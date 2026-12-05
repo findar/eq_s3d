@@ -33,7 +33,7 @@ reuses a shared build where one fits. A `spread` test is dealt to every worker's
 ([step 186](slices/S-186-outline-speed-3/tasks.md)), by box columns ([step 204](slices/S-204-outline-speed-4/tasks.md)), a room's faces read from centroids sorted once
 ([step 212](slices/S-212-room-faces/tasks.md)), all a run's rooms answered by one batched contains
 ([step 215](slices/S-215-batched-contains/tasks.md)), and a feature room's corners tested only at diagonal necks
-([step 221](slices/S-221-feature-check/tasks.md)). An intruder's seat is clash-checked only where it would seat more
+([step 221](slices/S-221-feature-check/tasks.md)), its grid read by row spans ([step 230](slices/S-230-grid-contains/tasks.md)). An intruder's seat is clash-checked only where it would seat more
 rooms ([step 162](slices/S-162-seat-speed/tasks.md)), and a room grid's wall bands and paths check only nearby cells
 ([step 168](slices/S-168-room-layout-speed/tasks.md)); separating rooms works out each pair's spacing once a call
 ([step 172](slices/S-172-separate-speed/tasks.md)); an intruder's seat grid is worked in x and y parts, its clash tests packed

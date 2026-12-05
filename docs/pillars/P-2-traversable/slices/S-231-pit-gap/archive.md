@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Step 226's lowered intruder Level (`d0fb637b`) re-planned a giant breach's pit onto the warren pit's door; `_links_sound` now returns the stair routes the conflict pass leaves and a move that stands keeps them (a pass that can't settle undoes it): seed 2016 passes, step 218's 540 zones 2 to 0 failures | `6e885bc6` |
 
 ## Decisions
 

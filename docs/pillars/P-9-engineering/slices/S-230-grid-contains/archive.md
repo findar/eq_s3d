@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `Outline.contains_grid` reads a room grid by row spans (sure and maybe spans per fan triangle, the rest by `contains`), used by `check_features`: 125 to 103 ms over rough seeds 1-5; 32.5 M grid points and 290 verdicts identical over seeds 1-40 | `791a1f4c` |
 
 ## Decisions
 

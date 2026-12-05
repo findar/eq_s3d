@@ -63,7 +63,9 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
   hall cap counts as none ([step 208](slices/S-208-judge-hall-cap/tasks.md)); such a link's stair takes a clear route within
   the cap first ([step 214](slices/S-214-unstacked-cap/tasks.md)). An intruder's Levels sit near its host's
   ([step 217](slices/S-217-near-districts/tasks.md)), those no flat link holds climb its own storeys, and a breach between
-  near floors is tried first ([step 226](slices/S-226-shared-levels/tasks.md)).
+  near floors is tried first ([step 226](slices/S-226-shared-levels/tasks.md)); an intruder whose breaches only long
+  stairs reach is seated by near floors ([step 227](slices/S-227-near-seats/tasks.md)); a floor move that stands keeps the
+  stair reroutes its conflict pass made ([step 231](../P-2-traversable/slices/S-231-pit-gap/tasks.md)).
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 

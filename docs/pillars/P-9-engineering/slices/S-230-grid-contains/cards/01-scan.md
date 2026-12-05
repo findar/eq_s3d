@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 215 and 221's archives have the benches and the identity checks.
 
 ## Result
-✔ 791a1f4c · check_features 125 to 103 ms (rough seeds 1-5); 32.5 M grid points and 290 verdicts identical; walk-gate and outline tests 364 passed; quick ✔ 4361 passed; gate and full: lead batch
+✔ 791a1f4c · check_features 125 to 103 ms (rough seeds 1-5); 32.5 M grid points and 290 verdicts identical; walk-gate and outline tests 364 passed; quick ✔ 4361 passed; gate and full: lead batch; full ✔ 6109 passed (lead batch `4606bc31`)

@@ -76,12 +76,15 @@ new `condition` axis) are not in the code; read the legacy names through the tab
   at once. After a generate the address becomes the link that rebuilds that zone (the fields off
   their defaults, the seed used, `generate=1`), and ⟳ reproduce copies it, so an acceptance case
   is one link ([step 41](slices/S-41-web-followups/tasks.md) task 7).
+- Textures: a box in both modes (Default, Recipe, Library) and the `textures` link key choose a build's
+  Texture_Mode, saved with its request so a reroll or edit keeps it, the env override still winning
+  ([step 223](slices/S-223-texture-control/tasks.md)); the readout names it ([step 229](slices/S-229-texture-reach/tasks.md)).
 
 ## CLI
 
 `main.py generate` takes `--zone-type` (alias `--theme`), `--rooms`, `--size`, `--verticality`,
 `--locks`, `--seed`, `--edges`, `--trees`, `--sites`, `--inhabitant`, `--layout`, `--rule-set`,
 `--walls`, `--features`, `--overlay`, `--decor`, `--decor-seed`, `--decor-layer`,
-`--rooms-seed`, `--districts`, `--district-theme`, `--district-relationship`, `--no-validate`.
+`--rooms-seed`, `--districts`, `--district-theme`, `--district-relationship`, `--textures`, `--no-validate`.
 It goes through `ZonePlan.from_controls` and the same pipeline. It has no flags for theme, race,
 tint, winding or hall length. `main.py --edit` is covered in P-6, and `main.py export` in P-3.

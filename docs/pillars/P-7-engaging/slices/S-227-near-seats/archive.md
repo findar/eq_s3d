@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An intruder whose breaches only long stairs reach is seated by near floors (a stair weighed by the intruder storeys it climbs, a third look, a move kept only where near reach grows and no pair loses Level reach): seed 2023's 444/440 u stairs to 181/181/186 u; breaches 4146 to 4147, over 250 u 45 to 44, no pair loses a breach; 6 zones changed, each through the gate; the door test's seed moved to 2030 (2005 no longer needs the door, lead accepted: the fallback stays covered) | `bdb12388` |
 
 ## Decisions
 

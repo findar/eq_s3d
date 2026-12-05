@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A rough corridor piece and a ramp end exactly on their end point, so a corridor split at a frame meets its next piece on the same numbers: seed 2003 passes; step 218's 540 zones 3 to 2 failures (the other, seed 2016, step 231's), step 120's 1440 zones 0 to 0 | `65744cea` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 226's archive has the sweep scripts and why the breach order can't reach these.
 
 ## Result
-✔ bdb12388 · quick ✔ 4358 passed; gate and full: lead batch
+✔ bdb12388 · quick ✔ 4358 passed; gate and full: lead batch; full ✔ 6109 passed (lead batch `4606bc31`)

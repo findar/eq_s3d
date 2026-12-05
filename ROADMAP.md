@@ -34,7 +34,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
 - **Steps 231 to 231**, opened 2026-12-03: [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md).
-- **Steps 227 to 230**, opened 2026-12-04: [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md), [corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/tasks.md), [texture reach](docs/pillars/P-1-web-app/slices/S-229-texture-reach/tasks.md), [grid contains](docs/pillars/P-9-engineering/slices/S-230-grid-contains/tasks.md).
 - **Steps 223 to 226**, opened 2026-12-04: [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md), [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
 - **Step 219**, opened 2026-12-04: [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md).
 - **Steps 217 to 218**, opened 2026-12-04: [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md), [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md).
@@ -285,11 +284,11 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | waiting on the user's look |
 | 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | waiting on the user's look |
 | 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | done 2026-12-04 |
-| 227 | [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md) | P-7 | in flight |
-| 228 | [corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/tasks.md) | P-2 | in flight |
-| 229 | [texture reach](docs/pillars/P-1-web-app/slices/S-229-texture-reach/tasks.md) | P-1 | in flight |
-| 230 | [grid contains](docs/pillars/P-9-engineering/slices/S-230-grid-contains/tasks.md) | P-9 | in flight |
-| 231 | [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md) | P-2 | in flight |
+| 227 | [near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/tasks.md) | P-7 | done 2026-12-04 |
+| 228 | [corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/tasks.md) | P-2 | done 2026-12-04 |
+| 229 | [texture reach](docs/pillars/P-1-web-app/slices/S-229-texture-reach/tasks.md) | P-1 | done 2026-12-04 |
+| 230 | [grid contains](docs/pillars/P-9-engineering/slices/S-230-grid-contains/tasks.md) | P-9 | done 2026-12-04 |
+| 231 | [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md) | P-2 | done 2026-12-04 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -303,6 +302,11 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-231 pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md) | A lowered Level keeps the conflict pass's reroutes: seed 2016's pit closed | `4606bc31` batch (2 commits) |
+| [S-230 grid contains](docs/pillars/P-9-engineering/slices/S-230-grid-contains/archive.md) | Grid containment by row spans: feature check 125 to 103 ms | `4606bc31` batch (2 commits) |
+| [S-229 texture reach](docs/pillars/P-1-web-app/slices/S-229-texture-reach/archive.md) | Textures from Describe mode and the CLI, named in the readout | `4606bc31` batch (2 commits) |
+| [S-228 corr 5 seam](docs/pillars/P-2-traversable/slices/S-228-corr5-seam/archive.md) | A split corridor's pieces meet exactly: seed 2003 closed | `4606bc31` batch (2 commits) |
+| [S-227 near seats](docs/pillars/P-7-engaging/slices/S-227-near-seats/archive.md) | An intruder seated by near floors: seed 2023's 444 u stairs to 186 u | `4606bc31` batch (3 commits) |
 | [S-226 shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/archive.md) | An intruder's unheld Levels climb its own storeys; near breaches first: seed 2027 241 to 55 u | `968bcd25` batch (3 commits) |
 | [S-222 dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/archive.md) | Footprint check labels the ground by its runs: 0.55 to 0.38 s a call | `33bbeb0b` batch (2 commits) |
 | [S-221 feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/archive.md) | Feature check reads corners only at diagonal necks: 224 to 126 ms | `33bbeb0b` batch (2 commits) |

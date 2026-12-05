@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 223's archive has the request field and `texture_mode`.
 
 ## Result
-✔ 95cc8791 · quick ✔ 4363 passed; gate and full: lead batch
+✔ 95cc8791 · quick ✔ 4363 passed; gate and full: lead batch; full ✔ 6109 passed (lead batch `4606bc31`)

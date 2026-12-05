@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Fix the geometry, not the gate (`AGENTS.md`: prefer a root cause over loosening a test).
 
 ## Result
-✔ 65744cea · quick ✔ 4359 passed; corridor tests 519 passed; gate and full: lead batch
+✔ 65744cea · quick ✔ 4359 passed; corridor tests 519 passed; gate and full: lead batch; full ✔ 6109 passed (lead batch `4606bc31`)
