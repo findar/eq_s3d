@@ -2214,7 +2214,7 @@ class LayoutGenerator:
 
     def _seat_intruders(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                         part, levels: Optional[Sequence[int]] = None,
-                        heights: bool = False) -> bool:
+                        heights: bool = False, stack: bool = False) -> bool:
         """Each intrusion Threshold pair in turn (District order): when fewer than
         ``INTRUSION_LINKS`` of the intruder's rooms face a host room within
         :meth:`_breach_bound` (and :meth:`_hall_cap`), the intruder and the Districts
@@ -2229,13 +2229,19 @@ class LayoutGenerator:
         pair is in reach only where the breach pass would lay it (:meth:`_add_breaches`:
         its rise within the run's grade, nothing in its way), and the Threshold kept only
         within its own grade. Draws nothing; with nothing better, nothing moves. True
-        when an intruder moved."""
+        when an intruder moved. *stack* (on the floors, step 232): a seat by near floors
+        may stand a room over or under another Level's (:meth:`_seat_intruder`)."""
         near = self._district_near(rooms, edges)
-        moved = False
+        moved = stacked = False
         for n in range(len(part.thresholds)):
-            moved = self._seat_intruder(rooms, edges, part, n, near, levels, heights) or moved
+            got = self._seat_intruder(rooms, edges, part, n, near, levels, heights,
+                                      stack_ok=stack)
+            moved = bool(got) or moved
+            stacked = stacked or got == "near"
         if moved:
-            self._separate_districts(rooms)
+            # A seat by near floors may leave a room over or under another Level's room it
+            # clears (step 232), and the separation after keeps it there.
+            self._separate_districts(rooms, storeys=self._storeys(rooms) if stacked else None)
         return moved
 
     @staticmethod
@@ -2256,7 +2262,12 @@ class LayoutGenerator:
         rooms separated and the floors relaxed over the runs a move changed. The relax and
         the separation can undo what the seat counted, so the move stands only where every
         pair then has at least the reach it had and one has more, on one Level or across
-        Levels too (stairs, step 187); else all goes back."""
+        Levels too (stairs, step 187); else all goes back. Where nothing stands on a stacked
+        build, the seats are tried once more with *stack* (step 232, P-7-99): a seat by near
+        floors may then stand a room over or under another Level's, weighed on what it costs
+        every pair. Only then: a seat that stands without it is kept as it was (raced graph
+        moderate 16 seed 2005's warren, seated by plan, keeps the mine's breaches that a
+        stacked seat let the mine's own seat after it crowd onto one warren room)."""
         def reach(wide=False) -> list:
             near = self._district_near(rooms, edges)
             return [self._seat_intruder(rooms, edges, part, n, near, levels, True,
@@ -2281,7 +2292,9 @@ class LayoutGenerator:
         was_any = reach("any") if levels is not None else None
         keep = ([(r.center_x, r.center_y, r.width, r.depth, r.floor_z) for r in rooms],
                 list(edges), list(part.thresholds), list(part.breaches))
-        if self._seat_intruders(rooms, edges, part, levels, heights=True):
+        for stack in ((False, True) if self._stack is not None else (False,)):
+            if not self._seat_intruders(rooms, edges, part, levels, heights=True, stack=stack):
+                continue
             self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
             self._relax_semantic_floors(rooms, edges, entrance)
             now = reach()
@@ -2297,13 +2310,14 @@ class LayoutGenerator:
                 return all(a is None or (b is not None and b[0] >= a[0])
                            for a, b in list(zip(was_any, near_now)) + list(zip(was, now)))
 
-            if not (gains(was, now) or (was_wide is not None and gains(was_wide, reach(True)))
-                    or near_gains()):
-                for r, (x, y, w, d, z) in zip(rooms, keep[0]):
-                    r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
-                edges[:] = keep[1]
-                part.thresholds[:] = keep[2]
-                part.breaches[:] = keep[3]
+            if gains(was, now) or (was_wide is not None and gains(was_wide, reach(True))) \
+                    or near_gains():
+                break
+            for r, (x, y, w, d, z) in zip(rooms, keep[0]):
+                r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
+            edges[:] = keep[1]
+            part.thresholds[:] = keep[2]
+            part.breaches[:] = keep[3]
         self._shapes = {}
 
     def _route_rects(self, rooms: List[RoomSpec], i: int, j: int) -> list:
@@ -2314,8 +2328,10 @@ class LayoutGenerator:
 
     def _seat_intruder(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
                        n: int, near: Dict[int, set], levels, heights: bool = False,
-                       measure=False):
-        """:meth:`_seat_intruders` for Threshold *n*; True when the intruder moved. With
+                       measure=False, stack_ok: bool = False):
+        """:meth:`_seat_intruders` for Threshold *n*; True when the intruder moved (``"near"``
+        when it moved by near floors with *stack_ok*, step 232: its rooms may then stand
+        over or under another Level's). With
         *measure*, nothing moves: the pair's reach as it stands (None with no bound), on one
         Level, or with ``"wide"`` across Levels too."""
         import numpy as np
@@ -2433,6 +2449,30 @@ class LayoutGenerator:
             if near_c is None or exact("near", built=False, th=False)[0] >= any_r:
                 return False
             looks = ("near",)
+        # What a seat by near floors may not cost (step 232, P-7-99): :meth:`_seat_on_floors`
+        # keeps such a move only where no pair then has less reach on one Level than it
+        # had. The seat's own count can't see that, so each pick is weighed on it here:
+        # its own pair's reach on one Level, and each other pair's on one Level and by
+        # near floors.
+        level0 = base[0]
+        others = [m for m in range(len(part.thresholds)) if m != n] if stack_ok else []
+
+        def costs() -> list:
+            return [(self._seat_intruder(rooms, edges, part, m, near, levels, True, measure=True),
+                     self._seat_intruder(rooms, edges, part, m, near, levels, True, measure="near"))
+                    for m in others]
+
+        def dearer(was: list) -> bool:
+            if exact(False)[0] < level0:
+                return True
+            for (lv, nr), (lv1, nr1) in zip(was, costs()):
+                if lv is not None and (lv1 is None or lv1[0] < lv[0]):
+                    return True
+                if nr is not None and (nr1 is None or nr1[0] < nr[0]):
+                    return True
+            return False
+
+        was_others = None
         # The block about the intruder's centroid; the host and the rest stay.
         px = sum(rooms[k].center_x for k in ts) / len(ts)
         py = sum(rooms[k].center_y for k in ts) / len(ts)
@@ -2449,6 +2489,16 @@ class LayoutGenerator:
         Hm = np.array([[rooms[k].center_x, rooms[k].center_y, rooms[k].width, rooms[k].depth]
                        for k in hs])
         gap = np.array([[self._room_gap(rooms[k], rooms[m]) for m in rest] for k in blk])
+        # A seat by near floors (step 232, P-7-99) may stand a moved room over or under a
+        # room of another Level whose floor and ceiling bands keep the Slab between them, as
+        # the separation leaves a stacked build's rooms: a seat moves in plan only, so the
+        # bands, and which pairs clear, are the same at every place. The other looks read
+        # plan alone (their moves are kept on counts that can't see a stair given up).
+        from .topology.embed import may_overlap_in_plan
+        storeys = self._storeys(rooms) if heights and stack_ok and "near" in looks else None
+        none_over = np.zeros((len(blk), len(rest)), dtype=bool)
+        over_near = (np.array([[may_overlap_in_plan(storeys[k], storeys[m]) for m in rest]
+                               for k in blk]) if storeys is not None else none_over)
         cw = np.array([[self._cw(rooms[h], rooms[t]) for h in hs] for t in ts])
         differ = np.array([[self._races_differ(rooms[h], rooms[t]) for h in hs] for t in ts])
         rise = np.array([[abs(rooms[h].floor_z - rooms[t].floor_z) for h in hs] for t in ts])
@@ -2505,6 +2555,7 @@ class LayoutGenerator:
                     break
             same = counted(wide)
             stair = ~level if wide else np.zeros_like(same)
+            over = over_near if wide == "near" else none_over
             cands = []
             for turn, (k, mirror) in enumerate(SEAT_TURNS):
                 off = np.array([_turn(rooms[q].center_x - px, rooms[q].center_y - py, k, mirror)
@@ -2585,7 +2636,8 @@ class LayoutGenerator:
                 ax = gx[:, None, None] + off[:, 0][None, :, None]
                 ay = gy[:, None, None] + off[:, 1][None, :, None]
                 bw, bd = wd[:, 0][None, :, None], wd[:, 1][None, :, None]
-                bad = _seat_hits(np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None],
+                bad = _seat_hits((np.abs(ax - R[:, 0][None, None]) < (bw + R[:, 2][None, None]) / 2 + gap[None])
+                                 & ~over[None],
                                  np.abs(ay - R[:, 1][None, None]) < (bd + R[:, 3][None, None]) / 2 + gap[None])
                 if len(rest_rects):
                     rr = rest_rects[None, None]
@@ -2616,8 +2668,16 @@ class LayoutGenerator:
                 got = exact(wide, built=wide != "near", th=wide != "near")
                 # By near floors, at least the reach any stair gave (:meth:`_seat_on_floors`).
                 if got[0] > base[0] and (wide != "near" or got[0] >= any_r) and \
-                        self._seat_clear(rooms, edges, inb, fixed) and (
+                        self._seat_clear(rooms, edges, inb, fixed,
+                                         storeys if wide == "near" else None) and (
                         best is None or (got, key[3:]) > best[0]):
+                    if wide == "near" and stack_ok:
+                        if was_others is None:
+                            place(0, px, py)
+                            was_others = costs()
+                            place(turn, nx, ny)
+                        if dearer(was_others):
+                            continue
                     best = ((got, key[3:]), turn, nx, ny)
             place(0, px, py)
             if best is not None:
@@ -2626,18 +2686,24 @@ class LayoutGenerator:
             return False
         place(best[1], best[2], best[3])
         self._seat_links(rooms, edges, part, n, inb, hs, ts, bound, reach, levels, deg_cap)
-        return True
+        return "near" if wide == "near" and stack_ok else True
 
     def _seat_clear(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                    inb: List[bool], fixed: Optional[dict] = None) -> bool:
+                    inb: List[bool], fixed: Optional[dict] = None,
+                    storeys: Optional[list] = None) -> bool:
         """No moved room (*inb*) within :meth:`_room_gap` of another room, and no
         corridor of either side over a room of the other. *fixed* holds the unmoved
-        side's corridor rects by edge, as :meth:`_route_rects` plans them."""
+        side's corridor rects by edge, as :meth:`_route_rects` plans them. With
+        *storeys* (each room's ``embed.Storey``, step 232) two rooms whose bands keep the
+        Slab between them (``embed.may_overlap_in_plan``) may stand one over the other."""
+        if storeys is not None:
+            from .topology.embed import may_overlap_in_plan
         for k, rk in enumerate(rooms):
             if not inb[k]:
                 continue
             for m, rm in enumerate(rooms):
-                if inb[m]:
+                if inb[m] or (storeys is not None
+                              and may_overlap_in_plan(storeys[k], storeys[m])):
                     continue
                 g = self._room_gap(rk, rm)
                 if (abs(rk.center_x - rm.center_x) < (rk.width + rm.width) / 2 + g
@@ -2694,19 +2760,27 @@ class LayoutGenerator:
             edges[:] = [e for e in edges if frozenset(e) not in drop]
             part.breaches = [e for e in part.breaches if frozenset(e) not in drop]
 
-    def _separate_districts(self, rooms: List[RoomSpec], iterations: int = 400) -> None:
+    def _separate_districts(self, rooms: List[RoomSpec], iterations: int = 400,
+                            storeys: Optional[list] = None) -> None:
         """Push Districts apart whole until no room of one overlaps a room of
         another (with :meth:`_room_gap` between), each District moving as one so
-        its own layout keeps its shape; :meth:`_separate_rooms` settles the rest."""
+        its own layout keeps its shape; :meth:`_separate_rooms` settles the rest.
+        *storeys* (step 232): a pair that ``embed.may_overlap_in_plan`` is left one
+        over the other, as :meth:`_separate_rooms` leaves it."""
         groups: Dict[int, List[RoomSpec]] = {}
         for r in rooms:
             groups.setdefault(r.district, []).append(r)
+        stacked = set()
+        if storeys is not None:
+            from .topology.embed import may_overlap_in_plan
+            stacked = {(a, b) for a in range(len(rooms)) for b in range(a + 1, len(rooms))
+                       if may_overlap_in_plan(storeys[a], storeys[b])}
         for _ in range(iterations):
             moved = False
             for a in range(len(rooms)):
                 for b in range(a + 1, len(rooms)):
                     ra, rb = rooms[a], rooms[b]
-                    if ra.district == rb.district:
+                    if ra.district == rb.district or (a, b) in stacked:
                         continue
                     gap = self._room_gap(ra, rb)
                     dx = rb.center_x - ra.center_x
@@ -5683,20 +5757,27 @@ class LayoutGenerator:
         a stair to another clear route before it touches the graph, so "the graph stays"
         holds only with those routes; seed 2016's kobold Level brought down put a giant
         breach's pit on the far wall's door of the warren's own pit, its walls across the
-        warren's floor). With *moved* (rooms whose floors moved) and *was* (this, before
-        they did): None where an edge of a moved room is now blocked that wasn't, or either
-        pass would now change the graph (or could not settle a clash: a ``DistrictSplitError``)
-        where it wouldn't before; else the state now."""
+        warren's floor). Each pass's change is the graph it would leave (None where it
+        leaves the graph as it is, ``"split"`` where it could not settle a clash: a
+        ``DistrictSplitError``). With *moved* (rooms whose floors moved) and *was* (this,
+        before they did): None where an edge of a moved room is now blocked that wasn't, or
+        either pass would now change the graph otherwise than it would before (step 232,
+        P-7-102: a change already pending before the move no longer hides a new one); else
+        the state now."""
         hung = getattr(self, "_hung", None)
         keep = (dict(self._stair_route), dict(self._detours), list(self.warnings),
                 None if hung is None else list(hung))
         self._shapes = {}
         clear = {(i, j) for i, j in edges if self._shape(rooms, i, j).blocked is None}
+        def graph(es: list):
+            return frozenset(frozenset(e) for e in es)
+
         try:
-            crosses = self._resolve_crossings(rooms, list(edges))
-            clashes = self._resolve_conflicts(rooms, list(edges))
+            xs, cs = list(edges), list(edges)
+            crosses = graph(xs) if self._resolve_crossings(rooms, xs) else None
+            clashes = graph(cs) if self._resolve_conflicts(rooms, cs) else None
         except DistrictSplitError:
-            crosses = clashes = True
+            crosses = clashes = "split"
         routes = dict(self._stair_route)
         self._stair_route, self._detours, self.warnings = keep[0], keep[1], keep[2]
         self._hung = keep[3]
@@ -5706,7 +5787,8 @@ class LayoutGenerator:
             return now
         lost = any(e in was[0] and e not in clear for e in edges
                    if e[0] in moved or e[1] in moved)
-        if lost or (crosses and not was[1]) or (clashes and not was[2]):
+        if lost or (crosses is not None and crosses != was[1]) or (
+                clashes is not None and clashes != was[2]):
             return None
         return now
 

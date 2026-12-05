@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seat by height
+- [x] 1. Seat by height
   - Card: [cards/01-seat.md](cards/01-seat.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_seat_clear` and `_seat_intruder`'s choice only), its tests
 
-- [ ] 2. Sound links
+- [x] 2. Sound links
   - Card: [cards/02-sound.md](cards/02-sound.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/layout.py (`_links_sound` only), its tests
