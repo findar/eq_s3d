@@ -342,6 +342,15 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
                 e["texture_family"] = recipe.family
                 stats = look_stats(dds_to_rgb(dds_by_name[name]))
                 e["look_stats"] = {k: round(v, 4) for k, v in stats.items()}
+    # A library texture names its pack PNG (step 224), so every texture is
+    # traced to its source (the pack's credit is beside ``LIBRARY_DIR``).
+    from .textures.library import LIBRARY_DIR, pick as library_pick
+    root = LIBRARY_DIR.parent.parent.parent
+    for e in entries.values():
+        if e["texture_mode"] == "library":
+            stem = library_pick(e["material"], e["surface_class"] or "")
+            if stem is not None:
+                e["library_png"] = (LIBRARY_DIR / f"{stem}.png").relative_to(root).as_posix()
     return [entries[k] for k in sorted(entries)]
 
 
@@ -1430,7 +1439,9 @@ class ZoneBuilder:
                                    extra_meshes=_extra_meshes(veg, sites, decor),
                                    textures={m.index: dds_by_name[m.name]
                                              for m in ter.materials
-                                             if m.name in dds_by_name})
+                                             if m.name in dds_by_name},
+                                   nearest=sorted(n for n, m in modes.items()
+                                                  if m == "library"))
             if result is None:
                 glb_path = None  # trimesh not available
             warnings.extend(eqg.glb_warnings)

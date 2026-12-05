@@ -16,7 +16,7 @@ from PIL import Image
 from ai.expand import plan_to_spec
 from ai.planner import make_plan
 from ai.schema import ZonePlan
-from core.eqg import PREVIEW_WATER, EqgZone, dds_to_rgb
+from core.eqg import NEAREST_SAMPLER, PREVIEW_WATER, EqgZone, dds_to_rgb
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder
@@ -131,6 +131,28 @@ def test_x7_triangles_and_uvs_equal_the_ter(built):
             for w, g in zip(sorted(uvs, key=lambda a: a.ravel().tolist()),
                             sorted(got[key], key=lambda a: a.ravel().tolist())):
                 assert np.allclose(w, g, atol=1e-5), (mat.name, w, g)
+
+
+def test_library_textures_take_the_nearest_sampler(built):
+    """S-224: a ``library`` texture is magnified nearest (mipmaps kept) so its
+    pixel art stays sharp; every other texture keeps the glTF default sampler."""
+    result, arc, ter, doc, blob = built
+    side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
+    library = {e["material"] for e in side["textures"] if e["texture_mode"] == "library"}
+    nearest = set()
+    for mat in doc["materials"]:
+        ref = mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        if ref is None:
+            continue
+        sampler = doc["textures"][ref["index"]].get("sampler")
+        if mat["name"] in library:
+            assert doc["samplers"][sampler] == NEAREST_SAMPLER
+            nearest.add(mat["name"])
+        else:
+            assert sampler is None, mat["name"]
+    assert nearest == library & {m["name"] for m in doc["materials"]}
+    if any(m.name.startswith("wild_") for m in ter.materials):
+        assert any(n.startswith("wild_") for n in nearest)
 
 
 def test_water_is_see_through_and_glossy(built):

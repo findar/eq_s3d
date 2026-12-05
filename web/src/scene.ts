@@ -124,6 +124,10 @@ export class ZoneScene {
     // loader already applies each texture with repeat wrapping. Sharpen it at
     // grazing angles so a wall's placeholder label stays readable along a
     // corridor. Untextured (base-colour) meshes are left as they load.
+    // Filtering comes from the GLB's samplers and is not overridden here: a
+    // `library` texture carries nearest magnification (pixel art stays crisp
+    // up close) with mipmapped minification (far ground doesn't shimmer);
+    // every other texture keeps the glTF default (linear) (step 224).
     const anisotropy = this.renderer.capabilities.getMaxAnisotropy();
     model.traverse((o: THREE.Object3D) => {
       const mesh = o as THREE.Mesh;
