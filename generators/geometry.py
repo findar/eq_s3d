@@ -474,6 +474,11 @@ class StairLayout:
     # no room for one), ``"railed"`` (a ``RAIL_H`` panel over the higher floor)
     # or ``"open"`` (the lanes abut). A spiral or a water column's is walled.
     well: str = "walled"
+    # A partly open well (step 225, ``_part_open``): an open well rails (a
+    # ``RAIL_H`` panel) the plane over every floor pair it parts that drops
+    # more than this, so only the stretches within it stay open; ``SAFE_FALL``
+    # where the whole well would fall past it, else none (inf).
+    rail_over: float = math.inf
     # A pit ramp (step 218, ``_layout_pit``): a dug pit in the stairwell's
     # square, a rough ramp round its wall from the low doorway to the high one,
     # ``turns`` laps (a ``tower`` past one), framed as a spiral is
@@ -675,15 +680,16 @@ def _well_spans(rec, um, eps: float = 1e-6):
 SAFE_FALL = 9.5
 
 
-def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
-    """The deepest fall a Switchback's or tower's well would let the player take
-    were it open: off one lane's floor onto the other's, wherever the two lanes'
-    spaces meet over a gap a player can step through (the walk agent's 6 u tall
-    and ``analyzer.traverse.BODY_RADIUS`` round). 0 where its lanes don't abut
-    (a dividing wall, a spiral, a straight stair)."""
+def well_gaps(lay: "StairLayout", hw: float, height: Optional[float]
+              ) -> Dict[Tuple[float, float], List[List[float]]]:
+    """Where a Switchback's or tower's well, were it open, lets the two lanes'
+    spaces meet: for each pair of floors (lane 1's, lane 2's) across the plane
+    between them, the runs (along it) with a player's 6 u of room over the
+    higher floor (step 193's reading, kept per pair, step 225). Empty where its
+    lanes don't abut (a dividing wall, a spiral, a straight stair)."""
     if (not height or lay.spiral or lay.pit or lay.cramped or not lay.plan.switchback
             or lay.divider > 1e-9):
-        return 0.0
+        return {}
     mb = MeshBuilder()
     # Only the lanes' record is read: the well's own walls (``_well_walls``,
     # most of a build's cost) are left unbuilt.
@@ -691,8 +697,7 @@ def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
     mb._add_planned_stair(replace(lay, well="open"), hw, height, 0, 0, 0)
     last = getattr(mb, "_well_last", None)
     if last is None:
-        return 0.0
-    from analyzer.traverse import BODY_RADIUS
+        return {}
     rec, um = last
     head = DEFAULT_RACE_HEIGHT
     gaps: Dict[Tuple[float, float], List[List[float]]] = {}
@@ -720,13 +725,49 @@ def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
                     runs[-1][1] = max(runs[-1][1], w1)
                 else:
                     runs.append([w0, w1])
+    return gaps
+
+
+def well_opening(gaps, limit: float = math.inf) -> float:
+    """How long a well's opening (``well_gaps``) is over its floor pairs that
+    drop ``limit`` or less: every run a body's radius
+    (``analyzer.traverse.BODY_RADIUS``) long or more, summed (step 225)."""
+    from analyzer.traverse import BODY_RADIUS
+    return sum(w1 - w0 for (fa, fb), runs in gaps.items() if abs(fa - fb) <= limit + 1e-9
+               for w0, w1 in runs if w1 - w0 >= BODY_RADIUS - 1e-6)
+
+
+def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
+    """The deepest fall a Switchback's or tower's well would let the player take
+    were it open: off one lane's floor onto the other's, wherever the two lanes'
+    spaces meet over a gap a player can step through (the walk agent's 6 u tall
+    and ``analyzer.traverse.BODY_RADIUS`` round). 0 where its lanes don't abut
+    (a dividing wall, a spiral, a straight stair). A partly open well's railed
+    pairs (``StairLayout.rail_over``, step 225) let no one fall."""
+    from analyzer.traverse import BODY_RADIUS
     # A gap counts where it is a body's radius (``BODY_RADIUS``) long or more: a
     # sliver under a flight's sloped lid (half a tread) lets no player through.
     deepest = 0.0
-    for (fa, fb), runs in gaps.items():
+    for (fa, fb), runs in well_gaps(lay, hw, height).items():
+        if abs(fa - fb) > lay.rail_over + 1e-9:
+            continue
         if any(w1 - w0 >= BODY_RADIUS - 1e-6 for w0, w1 in runs):
             deepest = max(deepest, abs(fa - fb))
     return deepest
+
+
+def _part_open(lay: "StairLayout", hw: float, height: Optional[float]
+               ) -> Optional["StairLayout"]:
+    """A partly open well (step 225, S-225-Req-1, P-2-88): an open well whose
+    deepest fall is past ``SAFE_FALL`` kept open over the floor pairs that drop
+    ``SAFE_FALL`` or less and railed over the rest (``rail_over``), where the
+    open stretches are most of its opening (``well_opening``) and so read open
+    as stock's wells are read; else None (the caller closes it)."""
+    gaps = well_gaps(lay, hw, height)
+    safe = well_opening(gaps, SAFE_FALL)
+    if safe <= 1e-9 or safe < well_opening(gaps) / 2:
+        return None
+    return replace(lay, rail_over=SAFE_FALL)
 
 
 def _overlap_area(a, b) -> float:
@@ -899,8 +940,14 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     path, profile = _fold_walk(lay, hw)
     lay = replace(lay, path=path, profile=profile)
     if well == "open" and well_drop(lay, hw, height) > SAFE_FALL + 1e-9:
-        # Step 193: an open well whose fall would hurt is closed, walled or
-        # railed at stock's share between the two (``closed_well_pick``).
+        # Step 225: an open well whose fall would hurt opens only over the floor
+        # pairs within ``SAFE_FALL`` and rails the rest, where that is most of
+        # its opening (stock's class is the one most of a well's edge takes).
+        part = _part_open(lay, hw, height)
+        if part is not None:
+            return part
+        # Step 193: else it is closed, walled or railed at stock's share
+        # between the two (``closed_well_pick``).
         return _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid,
                              height=height, spirals=spirals, divider=divider,
                              well=closed_well_pick(waypoints), pit=pit)
@@ -3526,8 +3573,10 @@ class MeshBuilder:
             self._well_last = (rec, a2)     # what ``well_drop`` reads (step 193)
             if getattr(self, "_well_measure", False):
                 return
-            rail = RAIL_H * corridor_body_h(height) if lay.well == "railed" else 0.0
-            self._well_walls(rec, a2, along_x, rail, wall_mat)
+            rail = RAIL_H * corridor_body_h(height)
+            # Railed: every floor pair; open: those past ``rail_over`` (step 225).
+            over = -math.inf if lay.well == "railed" else lay.rail_over
+            self._well_walls(rec, a2, along_x, rail, wall_mat, over)
 
     def _tower_lanes(self, lay, a1, a2, b2, a3, v_at, r, height, level, walls,
                      cap, far_end, near_end, mats):
@@ -3604,18 +3653,23 @@ class MeshBuilder:
                                   *mats)
                 t -= gap
 
-    def _well_walls(self, rec, um, along_x, rail, wall_mat):
+    def _well_walls(self, rec, um, along_x, rail, wall_mat, over=-math.inf):
         """Close a railed or open well (step 178): the plane ``u = um`` between
         a Switchback's or tower's two lanes, which their pieces (``rec``, as
         ``_stair_piece`` records them) leave unwalled. At each depth, each
         lane's spaces are its floors' spans up to their ceilings; the two lanes
-        meet where a span of one overlaps a span of the other, from ``rail``
-        over the higher of the two floors up to the lower ceiling. Elsewhere a
-        lane's span faces a wall: the other lane's slab, its floor's edge or a
-        rail (zero thick, a face to each lane). A piece across both lanes (a
-        turning landing) is open on the plane, so it counts on both."""
+        meet where a span of one overlaps a span of the other, from over the
+        higher of the two floors up to the lower ceiling: ``rail`` over it where
+        the two floors are more than ``over`` apart (all of a railed well's, a
+        partly open well's past ``SAFE_FALL``, step 225), else from the floor.
+        Elsewhere a lane's span faces a wall: the other lane's slab, its floor's
+        edge or a rail (zero thick, a face to each lane). A piece across both
+        lanes (a turning landing) is open on the plane, so it counts on both."""
+        def lift(fa, fb):
+            return rail if abs(fa - fb) > over + 1e-9 else 0.0
+
         for p, q, spans in _well_spans(rec, um):
-            meet = [((max(a[0][0], b[0][0]) + rail,) * 2,
+            meet = [((max(a[0][0], b[0][0]) + lift(a[0][0], b[0][0]),) * 2,
                      (min(a[1][0], b[1][0]), min(a[1][1], b[1][1])))
                     for a in spans[-1] for b in spans[1]]
             for k in (-1, 1):

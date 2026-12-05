@@ -107,6 +107,7 @@ The slice files keep their text as written.
 | [Step 219: Library textures](S-219-library-textures.md) | [step 219](../pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 223: Texture control](S-223-texture-control.md) | [step 223](../pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 224: Sharp pixels](S-224-sharp-pixels.md) | [step 224](../pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 225: Part open wells](S-225-part-open-wells.md) | [step 225](../pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
