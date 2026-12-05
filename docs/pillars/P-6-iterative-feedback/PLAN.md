@@ -72,6 +72,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 213 | [`S-213-narrow-speed`](slices/S-213-narrow-speed/tasks.md) | done 2026-12-04 | 2 | A narrow's slide search quicker (P-6-33) |
 | 220 | [`S-220-last-narrows`](slices/S-220-last-narrows/tasks.md) | done 2026-12-04 | 2 | The last clamped narrows reach their share |
 | 250 | [`S-250-resize-regions`](slices/S-250-resize-regions/tasks.md) | done 2026-12-05 | 2 | A resize carries a room's regions |
+| 255 | [`S-255-narrow-clamp`](slices/S-255-narrow-clamp/tasks.md) | in flight | — | A narrow clamps to its lava pool |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built
