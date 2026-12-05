@@ -2925,6 +2925,12 @@ class MeshBuilder:
         for i in range(n):
             p0, p1 = a_pos + run * i / n, a_pos + run * (i + 1) / n
             z0, z1 = a_z + (b_z - a_z) * i / n, a_z + (b_z - a_z) * (i + 1) / n
+            if i == n - 1:
+                # The far end exactly: a + (b - a) can miss b by an ulp, and where the next
+                # piece starts at b (a leg split at a Seam) the two sections then fall either
+                # side of a 0.01 u key, an open seam to the gate (step 228: P-2-93, a frame at
+                # x 99.605 met at 99.60500000000002).
+                p1, z1 = b_pos, b_z
             h0, h1 = z0 + height - fall[i], z1 + height - fall[i + 1]
             # The floor and ceiling as _seg_quad lays them, full width, walls of no length.
             if along_x:
@@ -3242,9 +3248,9 @@ class MeshBuilder:
         for i in range(n):
             t0, t1 = i / n, (i + 1) / n
             p0 = a_pos + (b_pos - a_pos) * t0
-            p1 = a_pos + (b_pos - a_pos) * t1
             z0 = a_z + (b_z - a_z) * t0
-            z1 = a_z + (b_z - a_z) * t1
+            # The far end exactly, as ``_add_rough_leg``'s: the next piece starts there.
+            p1, z1 = (b_pos, b_z) if i == n - 1 else (a_pos + (b_pos - a_pos) * t1, a_z + (b_z - a_z) * t1)
             self._seg_quad(along_x, p0, p1, c0, c1,
                            z0, z1, z0 + height, z1 + height,
                            floor_mat, wall_mat, ceiling_mat)

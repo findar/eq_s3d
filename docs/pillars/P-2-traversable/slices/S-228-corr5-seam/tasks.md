@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Close the seam
+- [x] 1. Close the seam
   - Card: [cards/01-seam.md](cards/01-seam.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the corridor frame or opening that leaves the seam only), its tests

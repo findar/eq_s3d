@@ -113,6 +113,26 @@ def test_a_frame_over_a_seam_changes_the_look_too():
     assert _xs(_build(spec), spec.materials["past_wall"]) == pytest.approx((99.0, 150.0))
 
 
+def test_a_frame_whose_parts_meet_on_a_rounding_line_stays_closed():
+    """Step 228 (P-2-93): giant fortress and troll warren, graph dramatic 24, seed 2003's corr_5. A
+    westward ramp split at a frame on x 99.605, rough past it: the rough part's far end came out at
+    a + (b - a) = 99.60500000000002, the straight part's at 99.605, either side of the gate's
+    0.01 u edge key, an open seam. Each part now ends on its end exactly."""
+    fx, tx, tz = 312.0222354318843, -87.8959265137465, -2.884042625618747
+    a = RoomSpec("a", fx + 100.0, 0.0, width=200.0, depth=120.0, height=80.0, open_walls=["W"])
+    b = RoomSpec("b", tx - 100.0, 0.0, floor_z=tz, width=200.0, depth=120.0, height=80.0, open_walls=["E"])
+    t = Transition("frame", 99.605, 0.0, -1.532, along_x=True, depth=5.5, jamb=5.5, lintel=9.96,
+                   material="past_wall", rough=0.07, **PAST)
+    spec = _spec()
+    spec.rooms = [a, b]
+    spec.corridors = [CorridorSpec("c", fx, 0.0, tx, 0.0, to_z=tz, width=66.0, height=55.0,
+                                   from_room="a", to_room="b", transition=t)]
+    v = _verdict(spec)
+    assert v.ok, v.reason
+    near = {v_.x for v_ in _build(spec).vertices if abs(v_.x - 99.605) < 1e-6}
+    assert near == {99.605}, near
+
+
 def test_a_frame_is_really_narrower_at_the_line():
     """Its jambs are there: too big a frame fails the gate."""
     v = _verdict(_spec(Transition("frame", 100.0, 0.0, 0.0, along_x=True, jamb=7.0, lintel=4.0, material="past_wall")))
