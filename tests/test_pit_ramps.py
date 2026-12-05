@@ -10,7 +10,8 @@ gate's three checks (the spec's oracle, the connector walk on the mesh, floor
 continuity), with a lap's floor and its slab clear over every floor under it, and
 no edge a player can walk off into a fall past ``SAFE_FALL`` (a lip over the
 step-up stands wherever the drop would be more). The draw varies the shaft, the
-ledge and the grade from route to route and round every lap.
+ledge and the grade from route to route and round every lap; since step 239 the
+rim is an oval and the path narrows and widens along the climb.
 """
 
 import dataclasses
@@ -22,7 +23,8 @@ import pytest
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel
 from generators import semantics
-from generators.geometry import (AUTO_STAIRS, MAX_SEG_RISE, PIT_GRADE, PIT_SLOPE, PIT_VOID_H,
+from generators.geometry import (AUTO_STAIRS, MAX_SEG_RISE, PIT_ASPECT, PIT_GRADE,
+                                 PIT_PATH_H, PIT_PATH_LEAST, PIT_SLOPE, PIT_VOID_H,
                                  PIT_WIDTH_H, SAFE_FALL, TOWER_SLAB_H, _pit_shape,
                                  _spiral_opening, build_mesh, corridor_body_h, digging_races,
                                  digs, least_lane, pit_drop, pit_point, stair_layout)
@@ -216,6 +218,53 @@ def test_a_pit_reads_dug():
     assert max(widths) - min(widths) > 0.4 * (PIT_WIDTH_H[1] - PIT_WIDTH_H[0])
     assert max(grades) - min(grades) > 0.3 * (PIT_GRADE[1] - PIT_GRADE[0])
     assert min(grades) >= 0.15 and max(grades) <= 0.5
+
+
+def test_a_pit_is_oval_and_its_path_narrows_along_the_climb():
+    """Step 239 (S-239-Req-1): a pit's rim is an oval along a drawn axis, its
+    aspect in ``PIT_ASPECT``, its short radius the round pit's; its path narrows
+    and widens along the climb, not lap by lap, never under a body height of the
+    corridor's race nor 6 u (wall to the lip's foot), and never wider than the
+    lap-periodic draw; every lap still rises the same."""
+    aspects, axes = [], []
+    for race in ("kobold", "goblin", "ogre"):
+        h = semantics.body_height(race)
+        width, height = semantics.corridor_size(race)
+        least = max(PIT_PATH_H * h, PIT_PATH_LEAST)
+        for k in range(24):
+            draw, half, first, n_lap, turns, knots, run, sections = _pit_shape(
+                (k + 0.5) / 24, 30 * h, width, h, height)
+            aspects.append(draw.aspect)
+            axes.append(draw.axis)
+            assert PIT_ASPECT[0] <= draw.aspect <= PIT_ASPECT[1]
+            assert draw.oval(draw.axis) == pytest.approx(draw.aspect)
+            assert draw.oval(draw.axis + math.pi / 2) == pytest.approx(1.0)
+            end = 2 * math.pi * turns - first
+            ramp = [x for x in knots if first < x[0] < end]
+            for t, z, ri, ro, rr, lip in ramp:
+                ledge = rr - ri
+                assert ledge <= draw.ledge0(t) + EPS
+                assert ledge - (draw.lip_base if lip > 0 else 0.0) >= min(
+                    least, draw.ledge0(t) - draw.lip_base) - EPS
+            # Over the climb, not round a lap: the same angle a lap apart differs.
+            if race != "kobold":
+                assert max(abs((ramp[i + n_lap][4] - ramp[i + n_lap][2]) - (x[4] - x[2]))
+                           for i, x in enumerate(ramp[:-n_lap])) > 0.25 * h
+                assert min(x[4] - x[2] - draw.lip_base for x in ramp if x[5] > 0) < least + 0.3 * h
+            rises = [b[1] - a[1] for a, b in zip(knots, knots[n_lap:])
+                     if first < a[0] and b[0] < end]
+            assert max(rises) - min(rises) < 1e-6
+    assert max(aspects) - min(aspects) > 0.5 * (PIT_ASPECT[1] - PIT_ASPECT[0])
+    assert max(axes) - min(axes) > 0.5 * math.pi
+
+
+def test_same_seed_same_pit():
+    """A pit's draw is fixed by its route: laid again from scratch, the same."""
+    spec = pit_spec("goblin", RISES["tall"])
+    one = layout_of(spec)
+    _pit_shape.cache_clear()
+    two = layout_of(spec)
+    assert one.pit and one.pit_knots == two.pit_knots and one.path == two.path
 
 
 def test_a_pit_lap_rises_a_corridor_and_a_slab_or_more():

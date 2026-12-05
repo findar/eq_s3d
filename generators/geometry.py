@@ -1496,6 +1496,33 @@ PIT_STEP = 0.25
 #: this, at most ``PIT_TRIES`` times; then the climb is a built stair.
 PIT_GROW = 1.25
 PIT_TRIES = 6
+# Uneven pits (step 239, S-239-Req-1; the user, 2026-12-05: "some irregularity in
+# them to make them more natural feeling.. overall shape slightly oval vs perfect
+# round) as well as width of path over time"). The pit is an oval along a drawn
+# axis (its wall's whole-lap waves are then 3, 4 and 5 a lap, the oval being the
+# 2-a-lap term), its shortest radius the round pit's, so the shaft keeps its drawn
+# least radius and the square grows to hold the long one. The path narrows and
+# widens smoothly along the climb (not lap by lap): from the width the lap-periodic
+# draw gives down towards a floor the corridor's race (the biggest that uses it)
+# still walks, eased in from both doorways. Only the ledge narrows, so its walk
+# line moves out to a longer, gentler line; the climb per radian is the round
+# draw's, so every lap still rises the same (``pit_clears``).
+#: The oval's long radius over its short one (drawn per pit). Under 1.1 it is
+#: lost in the wall's ±0.3 H wobble (±8 % of a pit's ~4 H radius); over 1.25 the
+#: square grows by more than 2 H a side at worst (12 u for a goblin, past stock's
+#: spiral p50-p90 spread of 46-55 u).
+PIT_ASPECT = (1.1, 1.25)
+#: The narrowest walkable path (the wall to the lip's foot), in the corridor
+#: race's H and in u: a body height of floor for the race the corridor is sized
+#: for (the biggest of the two it joins), and a human's 6 u for any pit (an ogre,
+#: the biggest player race, is about 4.5 u across the shoulders).
+PIT_PATH_H = 1.0
+PIT_PATH_LEAST = 6.0
+#: The path's narrowing along the climb: two slow waves (rad a radian of climb: periods
+#: of 1.4-2.5 laps and 0.65-0.9 of a lap), and the angle over which it eases in
+#: from each doorway.
+PIT_NARROW_F = ((0.4, 0.7), (1.1, 1.55))
+PIT_NARROW_EASE = 1.0
 
 
 def digging_races() -> frozenset:
@@ -1554,19 +1581,53 @@ class _PitDraw:
     lip: float             # the lip's height
     lip_base: float        # how far the lip reaches in over the ledge
     lip_phase: float
+    aspect: float = 1.0    # the oval's long radius over its short (step 239)
+    axis: float = 0.0      # the oval's long axis (rad)
+    narrow: tuple = ()     # the path's narrowing waves along the climb (f, a, p)
+    floor: float = 0.0     # the narrowest ledge, lip included
+    span: Tuple[float, float] = (0.0, 0.0)   # the ramp's climb, first..end (rad)
+
+    def oval(self, t):
+        """The oval's radius at ``t`` over its short radius's (1 on the short axis)."""
+        if self.aspect == 1.0:
+            return 1.0
+        c, s = math.cos(t - self.axis), math.sin(t - self.axis)
+        return self.aspect / math.sqrt(c * c + s * s * self.aspect * self.aspect)
 
     def rough(self, t):
-        return self.r0 + _wave(self.wr, t)
+        return self.r0 * self.oval(t) + _wave(self.wr, t)
+
+    def ledge0(self, t):
+        """The ledge's width, lip included, as the lap-periodic draw gives it."""
+        return self.width + _wave(self.ww, t)
+
+    def squeeze(self, t):
+        """How far (0-1) the path has narrowed toward ``floor`` at climb angle ``t``."""
+        a, b = self.span
+        if not self.narrow or b - a <= 1e-9:
+            return 0.0
+        e = min(1.0, max(0.0, min(t - a, b - t) / PIT_NARROW_EASE))
+        u = min(1.0, max(0.0, 0.5 + _wave(self.narrow, t)))
+        return u * e * e * (3.0 - 2.0 * e)
+
+    def ledge(self, t):
+        now = self.ledge0(t)
+        return now - max(0.0, now - self.floor) * self.squeeze(t)
 
     def inner(self, t):
-        return self.rough(t) - self.width - _wave(self.ww, t)
+        return self.rough(t) - self.ledge(t)
 
     def walk(self, t):
         return (self.inner(t) + self.lip_base + self.rough(t)) / 2
 
+    def walk0(self, t):
+        """The walk line the lap-periodic draw gives (no narrowing)."""
+        return (2 * self.rough(t) - self.ledge0(t) + self.lip_base) / 2
+
     def rate(self, t):
-        """The walk line's climb per radian, before the pit's scale."""
-        return self.grade * (1.0 + _wave(self.wg, t)) * self.walk(t)
+        """The walk line's climb per radian, before the pit's scale: the
+        lap-periodic line's, so every lap rises the same."""
+        return self.grade * (1.0 + _wave(self.wg, t)) * self.walk0(t)
 
     def lip_at(self, t):
         u = 0.5 + 0.25 * (math.sin(1.7 * t + self.lip_phase) + math.sin(0.63 * t + 2 * self.lip_phase))
@@ -1576,7 +1637,7 @@ class _PitDraw:
 def _pit_angles(draw: _PitDraw, first: float) -> List[float]:
     """A lap's section angles in [0, 2π): even steps of about ``PIT_RUN`` on the
     walk line, the doorways' edges and the square's corners."""
-    rw = min(draw.walk(2 * math.pi * i / 72) for i in range(72))
+    rw = min(draw.walk0(2 * math.pi * i / 72) for i in range(72))
     n = max(12, int(math.ceil(2 * math.pi / min(PIT_STEP, PIT_RUN / max(rw, 1e-6)))))
     out = {2 * math.pi * i / n for i in range(n)}
     out |= {first, 2 * math.pi - first}
@@ -1589,6 +1650,7 @@ def _pit_sections(draw: _PitDraw, half: float, first: float, turns: int, lo: flo
     """The pit's sections over ``turns`` laps (``StairLayout.pit_knots``), or None
     where the ramp can't climb ``hi - lo`` in them."""
     end = 2 * math.pi * turns - first
+    draw = replace(draw, span=(first, end))
     ts = [a + 2 * math.pi * k for k in range(turns) for a in angles] + [2 * math.pi * turns]
     cum = [0.0]
     for a, b in zip(ts, ts[1:]):
@@ -1647,30 +1709,47 @@ def _pit_slope(knots, lip_base: float) -> float:
 
 
 @lru_cache(maxsize=4096)
-def _pit_shape(key: float, rise: float, lane: float, h: float, height: float):
+def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
+               aspect: Optional[float] = None):
     """A pit's shape for draw ``key`` (``_route_draw``'s, salted), a climb of
     ``rise`` from 0, doorways ``lane`` wide, a race of H ``h`` in a corridor
     ``height`` tall: (draw, half, opening angle, sections a lap, laps, sections,
-    walk-line run, ramp sections), or None (``_layout_pit``)."""
+    walk-line run, ramp sections), or None (``_layout_pit``). ``aspect``, when
+    given, replaces the drawn oval's (a rounder pit where the drawn one's square
+    doesn't fit, step 239); everything else is the draw's."""
     rng = random.Random(int(key * 2 ** 53))
     void = rng.uniform(*PIT_VOID_H) * h
     width = rng.uniform(*PIT_WIDTH_H) * h
     lip = PIT_LIP_H * h
     draw = _PitDraw(r0=0.0, width=width, grade=rng.uniform(*PIT_GRADE),
-                    wr=_harmonics(rng, PIT_WOBBLE_R_H * h, (2, 3, 5)),
+                    wr=_harmonics(rng, PIT_WOBBLE_R_H * h, (3, 4, 5)),
                     ww=_harmonics(rng, PIT_WOBBLE_W_H * h, (3, 4)),
                     wg=_harmonics(rng, PIT_WOBBLE_G, (2, 5)),
                     lip=lip, lip_base=0.5 * lip * (1.0 + PIT_LIP_VARY),
                     lip_phase=rng.uniform(0.0, 2 * math.pi))
+    # Step 239: the oval and the path's narrowing (drawn after step 218's draws,
+    # so a route keeps its shaft, ledge and grade).
+    f1, f2 = (rng.uniform(*f) for f in PIT_NARROW_F)
+    u1 = rng.uniform(0.3, 1.0)
+    u2 = rng.uniform(0.3, 1.0)
+    drawn = rng.uniform(*PIT_ASPECT)
+    draw = replace(draw, aspect=drawn if aspect is None else aspect,
+                   axis=rng.uniform(0.0, math.pi),
+                   narrow=((f1, 0.5 * u1 / (u1 + u2), rng.uniform(0.0, 2 * math.pi)),
+                           (f2, 0.5 * u2 / (u1 + u2), rng.uniform(0.0, 2 * math.pi))),
+                   floor=max(PIT_PATH_H * h, PIT_PATH_LEAST) + draw.lip_base)
     slab = TOWER_SLAB_H * h
     for _ in range(PIT_TRIES):
+        # The oval's short radius is the round pit's; the square holds its long one.
         draw = replace(draw, r0=void + width + PIT_WOBBLE_W_H * h)
-        half = max(draw.r0 + PIT_WOBBLE_R_H * h + PIT_MARGIN_H * h, 1.15 * lane)
+        reach = max(draw.r0 * draw.oval(t) * max(abs(math.cos(t)), abs(math.sin(t)))
+                    for t in (2 * math.pi * i / 360 for i in range(360)))
+        half = max(reach + PIT_WOBBLE_R_H * h + PIT_MARGIN_H * h, 1.15 * lane)
         first = _spiral_opening(lane, half)
         angles = _pit_angles(draw, first)
         n_lap = len(angles)
         # The laps nearest the drawn grade first: the first that works is taken.
-        walk = sum(draw.walk(a) for a in angles) / n_lap
+        walk = sum(draw.walk0(a) for a in angles) / n_lap
         want = (rise / (draw.grade * walk) + 2 * first) / (2 * math.pi)
         top = max(1, int(rise / (height + slab)) + 2)
         for turns in sorted(range(1, top + 1), key=lambda k: (abs(k - want), k)):
@@ -1684,6 +1763,7 @@ def _pit_shape(key: float, rise: float, lane: float, h: float, height: float):
             if _pit_slope(knots, draw.lip_base) > PIT_SLOPE + 1e-9:
                 continue
             end = 2 * math.pi * turns - first
+            draw = replace(draw, span=(first, end))
             ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
             run = sum(math.hypot(draw.walk(a[0]) * math.cos(a[0]) - draw.walk(b[0]) * math.cos(b[0]),
                                  draw.walk(a[0]) * math.sin(a[0]) - draw.walk(b[0]) * math.sin(b[0]))
@@ -1712,27 +1792,33 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
     z0, z1 = base["from_z"], base["to_z"]
     lo, hi = min(z0, z1), max(z0, z1)
     rise = hi - lo
-    shape = _pit_shape(_route_draw(waypoints, salt="pit"), rise, lane, h, height)
-    if shape is None:
-        return None
-    draw, half, first, n_lap, turns, knots, run, sections = shape
-    knots = [(t, z + lo, ri, ro, rr, lip) for t, z, ri, ro, rr, lip in knots]
     d = 1.0 if ue > us else -1.0
-    pick = None
-    for placement in ("start", "end", "start_in", "end_in"):
-        if placement.endswith("_in") and 2 * half > length + 1e-9:
+    key = _route_draw(waypoints, salt="pit")
+    # Step 239: the drawn oval; where its square doesn't fit, the band's roundest
+    # oval, then a round pit, before a built stair.
+    for aspect in (None, PIT_ASPECT[0], 1.0):
+        shape = _pit_shape(key, rise, lane, h, height, aspect)
+        if shape is None:
             continue
-        a2 = _spiral_axis(us, ue, lane, half, placement)
-        for side in (1, -1):
-            ve = c + side * hw
-            rect = _uv_rect(along_x, a2 - d * half, a2 + d * half, ve, ve + side * 2 * half)
-            if any(_overlap_depth(rect, o) > LEG_TOUCH for o in legs):
+        draw, half, first, n_lap, turns, knots, run, sections = shape
+        pick = None
+        for placement in ("start", "end", "start_in", "end_in"):
+            if placement.endswith("_in") and 2 * half > length + 1e-9:
                 continue
-            cost = sum(_overlap_area(rect, o) for o in others)
-            if pick is None or cost < pick[0] - 1e-9:
-                pick = (cost, placement, side, a2, rect)
-    if pick is None or pick[0] > beat + 1e-9:
+            a2 = _spiral_axis(us, ue, lane, half, placement)
+            for side in (1, -1):
+                ve = c + side * hw
+                rect = _uv_rect(along_x, a2 - d * half, a2 + d * half, ve, ve + side * 2 * half)
+                if any(_overlap_depth(rect, o) > LEG_TOUCH for o in legs):
+                    continue
+                cost = sum(_overlap_area(rect, o) for o in others)
+                if pick is None or cost < pick[0] - 1e-9:
+                    pick = (cost, placement, side, a2, rect)
+        if pick is not None and pick[0] <= beat + 1e-9:
+            break
+    else:
         return None
+    knots = [(t, z + lo, ri, ro, rr, lip) for t, z, ri, ro, rr, lip in knots]
     cost, placement, side, a2, rect = pick
     centre = (a2, c + side * (hw + half))
     sign = 1 if z1 >= z0 else -1
