@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seat Sites by place
+- [x] 1. Seat Sites by place
   - Card: [cards/01-sites.md](cards/01-sites.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/sites/placement.py, its tests

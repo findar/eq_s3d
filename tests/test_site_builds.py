@@ -67,9 +67,12 @@ STEP9 = {
 # .zon and site_ models alone (the trees re-drawn round the new Site ground; Sites none, STEP9,
 # unchanged). The two wild entries recaptured by S-60's fix (a farmstead's three fences, not
 # three or four): farmstead objects alone.
+# Every entry of STEP10 recaptured by S-261 task 1 (a Site's way in and arrangement drawn from
+# its point's own stream): the .zon's Site objects (and the trees round their ground) and the
+# site_ models and textures alone; the TER and every other entry identical.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "3d011e9dc7930d4bd399267ba64d1fce142cfd8c06f330e69158c7ce1c9d59c2",
-    ("wild", 31337, "dense"): "ff557c3bd7970582e3813b64af0e99e2e75de61fa2e2f896f0b8a51333d3d391",
+    ("wild", 1955208177, "normal"): "95c16f9b1ccbb782517174629124dec89c3bd27710a84dd427a830bb834112ef",
+    ("wild", 31337, "dense"): "b424ce49e89278276d3c32c52f312ad5da921477573908e3d6a3e0e17bb0c8ad",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -82,7 +85,7 @@ STEP10 = {
     # moved toward the approach aligns a step back there, in one layout, not four), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
-    ("od", 1001, "dense"): "8760a824ea8060514a265c62cf40aa2b568a3ac0928febb79af5ddaf86101af3",
+    ("od", 1001, "dense"): "c4a99b0fd7e9915dbf700d032389f5368ca6bbda7f7bed9ecc191ebb077f917d",
 }
 
 
