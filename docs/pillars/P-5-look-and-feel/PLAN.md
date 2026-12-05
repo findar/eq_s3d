@@ -93,6 +93,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 241 | [`S-241-library-default`](slices/S-241-library-default/tasks.md) | done 2026-12-05 | 2 | Every zone type draws from the library by default |
 | 246 | [`S-246-lava-pools`](slices/S-246-lava-pools/tasks.md) | in flight | — | Lava sunk in pools or channels with a source |
 | 247 | [`S-247-texture-transitions`](slices/S-247-texture-transitions/tasks.md) | done 2026-12-05 | 2 | How stock changes texture between areas, and how ours would |
+| 248 | [`S-248-jittered-ground`](slices/S-248-jittered-ground/tasks.md) | in flight | — | Ground changes along wandering lines, not grid steps |
+| 249 | [`S-249-door-line-seams`](slices/S-249-door-line-seams/tasks.md) | in flight | — | Floor and wall texture changes on the door line |
+| 251 | [`S-251-glowing-lava`](slices/S-251-glowing-lava/tasks.md) | in flight | — | Lava glows in the preview |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
