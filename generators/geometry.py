@@ -2802,13 +2802,13 @@ class MeshBuilder:
         the sign into the room, ``c0..c1`` the opening along the wall, ``fits`` whether the
         corridor as built meets the plane inside the opening.
 
-        A route line (``CorridorSpec.path``) is built as its own strip, which needn't end on
-        the route leg's first-end line the opening is cut on (a straight route between doors
-        off each other's line leans): where its strip crosses the plane outside the opening,
-        the end doesn't fit, and only its floor on the room's is cut there (step 252), its
-        walls and ceiling running on into the room as before step 256."""
+        A route line (``CorridorSpec.path``) is built as its own strip, and since step 263
+        its door is cut where that strip crosses the plane (``_corridor_openings``), so it
+        fits. Should a strip still cross the plane outside the opening (none does in the
+        sweeps), the end doesn't fit, and only its floor on the room's is cut there (step
+        252), its walls and ceiling running on into the room as before step 256."""
         rooms = {r.id: r for r in spec.rooms}
-        route = corridor_route(cor, rooms) if len(cor.path or ()) >= 2 else None
+        line = cor.path if len(cor.path or ()) >= 2 and cor.steps == 0 and not cor.bridge else None
         doors = []
         for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
             room = rooms.get(rid)
@@ -2824,8 +2824,8 @@ class MeshBuilder:
                 plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
                 inward = -1.0 if side in "EN" else 1.0
                 fits = True
-                if route is not None and cor.steps == 0 and not cor.bridge and                         not route.heading[0 if end == "from" else 1]:
-                    cuts = _strip_crossing(cor.path, cor.width / 2, end == "from", axis, plane)
+                if line is not None:
+                    cuts = _strip_crossing(line, cor.width / 2, end == "from", axis, plane)
                     fits = cuts is None or (cuts[0] >= c0 - DOOR_FIT_TOL and cuts[1] <= c1 + DOOR_FIT_TOL)
                 doors.append((axis, plane, inward, c0, c1, room.floor_z, fits))
         return doors
@@ -5096,6 +5096,10 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
             wps, None if route.carry < 0 else route.carry,
             cor.from_z, cor.to_z)
         hw = cor.width / 2
+        # The line the mesh builds a plain corridor along (``add_corridor``'s ``path``).
+        line = built_line(cor, rooms, tunnel_for(cor, spec)) \
+            if cor.steps == 0 and not cor.bridge else []
+        line = line if len(line) >= 2 else None
         for end in ends:
             k = 0 if end == "from" else len(wps) - 2
             along_x = route.axes[k]
@@ -5130,6 +5134,15 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
             top = floor + cor.height
             half = hw
             heading = route.heading[0 if end == "from" else 1]
+            cuts = None
+            if line is not None:
+                # A plain corridor built along one line (a route line, an angled one's entry
+                # line) is cut where its strip crosses the wall plane, as built (step 263):
+                # the line needn't end on the route leg's line, nor at its planned heading.
+                cuts = _strip_crossing(line, hw, end == "from", 0 if along_x else 1, plane)
+            if cuts is not None:
+                out.append((cor, end, side, cuts[0], cuts[1], top, floor))
+                continue
             if heading:
                 # An angled run-out (``CorridorSpec.entry``, random placement task 10): the
                 # strip meets the wall plane wider, 2 hw / cos, and shifted along the wall by
