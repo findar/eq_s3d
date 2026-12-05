@@ -23,6 +23,10 @@ Tree_Instances that:
 - sit at the TER surface height under their XY, read from the triangle under
   the point.
 
+The draws are made on the ground no height decides, and each tree is then kept by
+the quads under its own grown disc (step 258), so a local terrain edit moves only
+the trees beside it.
+
 Kit densities are trees per 1e6 u² of Eligible_Ground. If the ground can't hold
 75 % of the target under the clearance rule, the result records
 ``capped`` (Req 5.5).
