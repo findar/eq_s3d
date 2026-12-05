@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Third link on one Level
+- [x] 1. Third link on one Level
   - Card: [cards/01-third.md](cards/01-third.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the breach and link passes only), its tests
