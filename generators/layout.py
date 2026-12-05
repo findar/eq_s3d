@@ -2234,8 +2234,13 @@ class LayoutGenerator:
         near = self._district_near(rooms, edges)
         moved = stacked = False
         for n in range(len(part.thresholds)):
+            # On the floors, the rooms the pairs before this one would spend (step 236).
+            spent = {} if heights else None
+            for m in range(n if heights else 0):
+                self._seat_intruder(rooms, edges, part, m, near, levels, True, measure=True,
+                                    spent=spent)
             got = self._seat_intruder(rooms, edges, part, n, near, levels, heights,
-                                      stack_ok=stack)
+                                      stack_ok=stack, spent=spent)
             moved = bool(got) or moved
             stacked = stacked or got == "near"
         if moved:
@@ -2267,12 +2272,19 @@ class LayoutGenerator:
         floors may then stand a room over or under another Level's, weighed on what it costs
         every pair. Only then: a seat that stands without it is kept as it was (raced graph
         moderate 16 seed 2005's warren, seated by plan, keeps the mine's breaches that a
-        stacked seat let the mine's own seat after it crowd onto one warren room)."""
+        stacked seat let the mine's own seat after it crowd onto one warren room).
+        Step 236 (P-7-103, P-7-104): every count sees the rooms the pairs before it spend
+        (:meth:`_seat_intruder`'s *spent*), and on a stacked build the stacked seat is tried
+        where the plain one stands too, taken only where every pair keeps the reach the
+        plain seat gave it and the breaches the counts would lay climb less (raced graph
+        moderate 16 seed 2005: a 253 u stair to 4 u)."""
         def reach(wide=False) -> list:
-            near = self._district_near(rooms, edges)
+            # Each pair's count spends its rooms for the next (step 236), in the breach
+            # pass's order.
+            near, spent = self._district_near(rooms, edges), {}
             return [self._seat_intruder(rooms, edges, part, n, near, levels, True,
                                         measure=wide if isinstance(wide, str)
-                                        else "wide" if wide else True)
+                                        else "wide" if wide else True, spent=spent)
                     for n in range(len(part.thresholds))]
 
         def gains(was: list, now: list) -> bool:
@@ -2290,8 +2302,28 @@ class LayoutGenerator:
         was_wide = reach(True) if levels is not None else None
         was_near = reach("near") if levels is not None else None
         was_any = reach("any") if levels is not None else None
-        keep = ([(r.center_x, r.center_y, r.width, r.depth, r.floor_z) for r in rooms],
-                list(edges), list(part.thresholds), list(part.breaches))
+        def snap() -> tuple:
+            return ([(r.center_x, r.center_y, r.width, r.depth, r.floor_z) for r in rooms],
+                    list(edges), list(part.thresholds), list(part.breaches))
+
+        def put(state: tuple) -> None:
+            for r, (x, y, w, d, z) in zip(rooms, state[0]):
+                r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
+            edges[:] = state[1]
+            part.thresholds[:] = state[2]
+            part.breaches[:] = state[3]
+
+        def climbs() -> list:
+            # The rises of the breaches the counts would lay, every pair in turn under
+            # the cap by stairs of any length, tallest first (step 236).
+            near, spent, out = self._district_near(rooms, edges), {}, []
+            for n in range(len(part.thresholds)):
+                self._seat_intruder(rooms, edges, part, n, near, levels, True,
+                                    measure="any", spent=spent, picks=out)
+            return sorted(out, reverse=True)
+
+        keep = snap()
+        stood = None
         for stack in ((False, True) if self._stack is not None else (False,)):
             if not self._seat_intruders(rooms, edges, part, levels, heights=True, stack=stack):
                 continue
@@ -2312,12 +2344,23 @@ class LayoutGenerator:
 
             if gains(was, now) or (was_wide is not None and gains(was_wide, reach(True))) \
                     or near_gains():
-                break
-            for r, (x, y, w, d, z) in zip(rooms, keep[0]):
-                r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
-            edges[:] = keep[1]
-            part.thresholds[:] = keep[2]
-            part.breaches[:] = keep[3]
+                if not stack and self._stack is not None:
+                    # A seat by near floors is tried where the plain one stands too (step
+                    # 236, P-7-104), and taken only where every pair keeps the reach the
+                    # plain seat gave it and the breaches the counts would lay climb less.
+                    stood = (snap(), now, reach("near"), reach("any"), climbs())
+                    put(keep)
+                    continue
+                if stood is None or (all(
+                        a is None or (b is not None and b[0] >= a[0])
+                        for was_s, now_s in ((stood[1], now), (stood[2], reach("near")),
+                                             (stood[3], reach("any")))
+                        for a, b in zip(was_s, now_s)) and climbs() < stood[4]):
+                    stood = None
+                    break
+            put(keep)
+        if stood is not None:
+            put(stood[0])
         self._shapes = {}
 
     def _route_rects(self, rooms: List[RoomSpec], i: int, j: int) -> list:
@@ -2328,12 +2371,19 @@ class LayoutGenerator:
 
     def _seat_intruder(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
                        n: int, near: Dict[int, set], levels, heights: bool = False,
-                       measure=False, stack_ok: bool = False):
+                       measure=False, stack_ok: bool = False,
+                       spent: Optional[dict] = None, picks: Optional[list] = None):
         """:meth:`_seat_intruders` for Threshold *n*; True when the intruder moved (``"near"``
         when it moved by near floors with *stack_ok*, step 232: its rooms may then stand
         over or under another Level's). With
         *measure*, nothing moves: the pair's reach as it stands (None with no bound), on one
-        Level, or with ``"wide"`` across Levels too."""
+        Level, or with ``"wide"`` across Levels too.
+        *spent* (step 236, P-7-103): the breaches the pairs before this one would lay, as
+        the breach pass lays them first (:meth:`_spend`): the count sees a host room that
+        is their intruder room (or an intruder room that is their host room) with that
+        much less room under the breach degree cap; a measure adds this pair's own first
+        round to it, for the pairs after (with *picks*, all its breaches, their rises
+        noted there)."""
         import numpy as np
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
@@ -2364,8 +2414,26 @@ class LayoutGenerator:
                 for q in e:
                     if q in deg:
                         deg[q] += 1
-        room_left = np.array([want if deg_cap is None else max(0, int(deg_cap) - deg[k])
+        # A host room that is another pair's intruder room, spent by that pair's breaches
+        # first, is spent for this one, and an intruder room that is another pair's host
+        # room the same (step 236, P-7-103): the breach pass lays the pairs in Threshold
+        # order under one degree cap. A room on the same side of both (one host of two
+        # intruders) is left as it was: the pass may move a link of it to another wall.
+        held = {}
+        if spent is not None and deg_cap is not None:
+            held = {k: spent.get(("t", k), 0) for k in hs}
+            held.update({t: spent.get(("h", t), 0) for t in ts})
+        room_left = np.array([want if deg_cap is None
+                              else max(0, int(deg_cap) - deg[k] - held.get(k, 0))
                               for k in hs])
+        joined = {frozenset(e) for e in edges}
+        full = {}
+        for e in joined:
+            for q in e:
+                full[q] = full.get(q, 0) + 1
+        # An intruder room with no room left takes no new breach (its links stand).
+        t_open = np.array([[frozenset((h, t)) in joined or t == c or not held.get(t)
+                            or full.get(t, 0) + held[t] < deg_cap for h in hs] for t in ts])
         crossed = self._crossed_room if self.corridor_clearance else self._crossed_room_centreline
         blocked = self._breach_blocked(rooms) if heights else None
 
@@ -2400,15 +2468,16 @@ class LayoutGenerator:
 
         level = counted(False)
 
-        def exact(wide, built: bool = True, th: bool = True) -> Tuple[int, int, int]:
+        def exact(wide, built: bool = True, th: bool = True,
+                  charge: bool = False) -> Tuple[int, int, int]:
             """(rooms of the intruder in reach, host rooms in reach, Threshold kept);
             *built* False, a stair counted as the breach pass lays it, however long;
-            *th* False, the Threshold's own pair not counted (a breach is another pair)."""
+            *th* False, the Threshold's own pair not counted (a breach is another pair);
+            *charge*, the breaches the pass would lay for the pair added to *spent*."""
             if heights:
                 self._shapes = {}
-            same = counted(wide)
+            same = counted(wide) & t_open
             if not th:
-                same = same.copy()
                 same[ts.index(c), hs.index(p)] = False
             ok = np.zeros((len(ts), len(hs)), dtype=bool)
             # Each sum is capped at *want*, so the pairs are judged (a stair's shape is
@@ -2417,12 +2486,16 @@ class LayoutGenerator:
                           for b, h in enumerate(hs)
                           if same[a][b] and self._link_span(rooms[h], rooms[t]) <= bound)
             for _st, a, b in pend:
-                if (ok.any(axis=1).sum() >= want and ok.any(axis=0).sum() >= want
+                if (not charge and ok.any(axis=1).sum() >= want
+                        and ok.any(axis=0).sum() >= want
                         and np.minimum(ok.sum(axis=0), room_left).sum() >= want):
                     break
                 ok[a, b] = stands(hs[b], ts[a], built)
             got = min(int(ok.any(axis=1).sum()),
                       int(np.minimum(ok.sum(axis=0), room_left).sum()), want)
+            if charge and spent is not None and deg_cap is not None:
+                self._spend(rooms, edges, ok, hs, ts, climbs, full, spent, deg_cap,
+                            (want if picks is not None else min(2, want)), picks)
             kept = self._link_span(rooms[p], rooms[c]) <= reach and (
                 not heights or abs(rooms[p].floor_z - rooms[c].floor_z)
                 <= self._edge_cap(rooms, p, c) + 1e-6)
@@ -2432,11 +2505,15 @@ class LayoutGenerator:
         # ``"near"``, by stairs of any length between near floors, and ``"any"``, by stairs
         # of any length, each but the Threshold's own pair (step 227).
         if measure == "near":
-            return exact("near", built=False, th=False) if near_c is not None else None
+            if near_c is None:
+                if spent is not None:
+                    exact(True, built=False, th=False, charge=True)
+                return None
+            return exact("near", built=False, th=False, charge=True)
         if measure == "any":
-            return exact(True, built=False, th=False)
+            return exact(True, built=False, th=False, charge=True)
         if measure:
-            return exact(measure == "wide")
+            return exact(measure == "wide", charge=True)
         # On the floors an intruder moves only where no breach is left in reach (its
         # Threshold's rooms alone): a move risks the breaches it has to the passes after.
         # A pair whose reach by stairs of any length is more than by near floors (step 227)
@@ -2458,9 +2535,17 @@ class LayoutGenerator:
         others = [m for m in range(len(part.thresholds)) if m != n] if stack_ok else []
 
         def costs() -> list:
-            return [(self._seat_intruder(rooms, edges, part, m, near, levels, True, measure=True),
-                     self._seat_intruder(rooms, edges, part, m, near, levels, True, measure="near"))
-                    for m in others]
+            # Every pair in the breach pass's order, each count spending its rooms for the
+            # next (step 236); this pair's own is not weighed here.
+            lv_s, nr_s, out = {}, {}, []
+            for m in range(len(part.thresholds)):
+                got = (self._seat_intruder(rooms, edges, part, m, near, levels, True,
+                                           measure=True, spent=lv_s),
+                       self._seat_intruder(rooms, edges, part, m, near, levels, True,
+                                           measure="near", spent=nr_s))
+                if m in others:
+                    out.append(got)
+            return out
 
         def dearer(was: list) -> bool:
             if exact(False)[0] < level0:
@@ -2687,6 +2772,57 @@ class LayoutGenerator:
         place(best[1], best[2], best[3])
         self._seat_links(rooms, edges, part, n, inb, hs, ts, bound, reach, levels, deg_cap)
         return "near" if wide == "near" and stack_ok else True
+
+    def _spend(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], ok, hs: list,
+               ts: list, climbs, full: Dict[int, int], spent: dict, cap: float,
+               top: int, picks: Optional[list] = None) -> None:
+        """The breaches :meth:`_add_breaches` would lay for one pair (host rooms *hs*,
+        intruder rooms *ts*) up to *top* links, among the pairs *ok* marks, added to
+        *spent* by room and by ``(side, room)`` (step 236, P-7-103): in the pass's order
+        (the fewest of the intruder's storeys climbed, *climbs*, then rooms on no link of
+        the pair nor next to one, then rooms on none, nearest first), each room under the
+        degree *cap* counting its corridors *full* and those *spent*. With *picks*, each
+        breach's rise noted there."""
+        import numpy as np
+        host, intr = rooms[hs[0]].district, rooms[ts[0]].district
+        cross = [e for e in edges if {rooms[e[0]].district, rooms[e[1]].district}
+                 == {host, intr}]
+        left = top - len(cross)
+        if left <= 0:
+            return
+        nbrs: Dict[int, set] = {}
+        for i, j in edges:
+            if rooms[i].district == rooms[j].district:
+                nbrs.setdefault(i, set()).add(j)
+                nbrs.setdefault(j, set()).add(i)
+        used = {q for e in cross for q in e}
+        near = used | {m for q in used for m in nbrs.get(q, ())}
+        have = {frozenset(e) for e in edges}
+        cands = sorted((self._link_span(rooms[hs[b]], rooms[ts[a]]),
+                        0 if climbs is None else int(climbs[a, b]), hs[b], ts[a])
+                       for a, b in zip(*np.nonzero(ok))
+                       if frozenset((hs[b], ts[a])) not in have)
+        for up in sorted({u for _s, u, _h, _t in cands}):
+            for tier in (0, 1, 2):
+                for _s, u, h, t in cands:
+                    if left <= 0:
+                        return
+                    if u != up or frozenset((h, t)) in have:
+                        continue
+                    if (tier == 0 and (h in near or t in near)) or (
+                            tier == 1 and (h in used or t in used)):
+                        continue
+                    if any(full.get(q, 0) + spent.get(q, 0) + 1 > cap for q in (h, t)):
+                        continue
+                    for side, q in (("h", h), ("t", t)):
+                        spent[q] = spent.get(q, 0) + 1
+                        spent[(side, q)] = spent.get((side, q), 0) + 1
+                    have.add(frozenset((h, t)))
+                    used |= {h, t}
+                    near |= {h, t} | nbrs.get(h, set()) | nbrs.get(t, set())
+                    left -= 1
+                    if picks is not None:
+                        picks.append(abs(rooms[h].floor_z - rooms[t].floor_z))
 
     def _seat_clear(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                     inb: List[bool], fixed: Optional[dict] = None,
