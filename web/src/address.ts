@@ -17,6 +17,7 @@
 //
 // One field rides at the body's top level, not in `controls`, and keeps its name here:
 //   textures=library                    the Textures field (S-223): recipe or library
+//                                       (either mode: Describe's box mirrors it, S-229)
 
 type Kind = "select" | "int" | "number" | "check";
 
@@ -192,11 +193,16 @@ export function rebuildQuery(
 ): URLSearchParams {
   const q = new URLSearchParams();
   q.set("mode", mode === "prompt" ? "describe" : "controls");
+  const changed = (id: string, kind: Kind) =>
+    applies(id) && (!defaults || read(id, kind) !== defaults.get(id));
   if (mode === "prompt") {
     q.set("prompt", prompt);
+    // The Textures choice rides with a description too (S-229): the box beside it
+    // mirrors the Controls' one.
+    for (const [key, id] of TOP_FIELDS) {
+      if (changed(id, "select")) q.set(key, read(id, "select"));
+    }
   } else {
-    const changed = (id: string, kind: Kind) =>
-      applies(id) && (!defaults || read(id, kind) !== defaults.get(id));
     for (const [key, id, kind] of FIELDS) {
       if (changed(id, kind)) q.set(key, kind === "check" ? (el(id).checked ? "1" : "0") : read(id, kind));
     }

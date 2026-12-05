@@ -41,10 +41,15 @@ from core.paths import (
 from generators.builder import BUILD_NAME_RE, with_decor_layers, with_district_notes
 from generators.pipeline import generate_validated, GenerationFailed
 from generators.quality import quality_summary
+from generators.textures.factory import texture_mode
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES,
     canonical_zone_type, enabled_zone_types, is_enabled,
 )
+
+#: ``--textures`` -> the Texture_Mode the build draws with (S-229-Req-1): the page's
+#: Textures values (``server.app.TEXTURE_CHOICES``), with Default named.
+TEXTURE_FLAG_MODES = {"default": "", "recipe": "procedural", "library": "library"}
 
 
 # ---------------------------------------------------------------------------
@@ -294,19 +299,22 @@ def cmd_generate(args) -> None:
     # Build through the shared validated pipeline, so the CLI gets the same
     # "every room reachable on foot" guarantee as the server (dungeon/box
     # backend). --no-validate bypasses the gate to inspect a broken seed.
+    # The Textures choice (S-229-Req-1) holds for the build; EQ_S3D_TEXTURE_PROVIDER still wins.
+    textures = TEXTURE_FLAG_MODES[getattr(args, "textures", None) or "default"]
     try:
-        vb = generate_validated(
-            factory,
-            zone_type=zone_type,
-            zone_id=zone_id,
-            seed=args.seed,
-            output_dir=args.output,
-            ter_version=args.ter_version,
-            validate_enabled=not args.no_validate,
-            failure_log=Path(args.output) / "validation_failures.jsonl",
-            mode="controls",
-            verticality=plan.verticality,
-        )
+        with texture_mode(textures):
+            vb = generate_validated(
+                factory,
+                zone_type=zone_type,
+                zone_id=zone_id,
+                seed=args.seed,
+                output_dir=args.output,
+                ter_version=args.ter_version,
+                validate_enabled=not args.no_validate,
+                failure_log=Path(args.output) / "validation_failures.jsonl",
+                mode="controls",
+                verticality=plan.verticality,
+            )
     except GenerationFailed as e:
         print(f"\nerror: {e}", file=sys.stderr)
         for fail in e.failures:
@@ -558,6 +566,10 @@ def build_parser() -> argparse.ArgumentParser:
     g.add_argument("--district-relationship", dest="district_relationship",
                    choices=VALID_DISTRICT_RELATIONSHIPS, default=None,
                    help="With --districts: how the Districts relate (default sequential)")
+    g.add_argument("--textures", dest="textures", choices=list(TEXTURE_FLAG_MODES), default=None,
+                   help="How the surfaces are textured: default (painted rooms, library ground), "
+                        "recipe (painted everywhere) or library (the texture pack wherever it "
+                        "has one); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
     g.add_argument("--output", default="output", help="Output directory")
     g.add_argument("--ter-version", type=int, default=2, choices=[2, 3])
     g.add_argument("--no-validate", "--allow-invalid", dest="no_validate",

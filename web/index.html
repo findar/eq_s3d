@@ -24,6 +24,11 @@
     </div>
 
     <input type="text" id="prompt" placeholder="e.g. a flooded temple with lots of chambers" hidden />
+    <!-- Describe mode's Textures (S-229): the Controls' Textures box beside the
+         description, one choice shown in either mode (main.ts mirrors the two). -->
+    <label class="inline" id="describe-textures-box" hidden title="How the surfaces are textured: Default (painted rooms, library ground), Recipe (painted everywhere) or Library (the pixel-art texture pack wherever it has one)">Textures
+      <select id="describe-textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
+    </label>
 
     <!-- The seed box sends with either mode. -->
     <div class="hgroup">
