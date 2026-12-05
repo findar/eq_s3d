@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Texture field
+- [x] 1. Texture field
   - Card: [cards/01-field.md](cards/01-field.md)
   - Type: agent · Size: M · Depends: —
   - Owns: web/src/ (a Textures field in Controls and its URL key only), server/app.py (passing it to the build only), generators/textures/factory.py (a per-build choice beside the env override only), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-223-texture-control.md, its row in docs/acceptance/README.md
