@@ -218,6 +218,12 @@ class CorridorSpec:
     # layout adds). False for every other corridor; the JSON carries it only when set.
     shaft: bool = False
 
+    # A pit ramp (step 218): a planned stair a digging race made, built as a dug pit with a
+    # rough ramp round its wall where one fits (``geometry._layout_pit``). Set by the layout
+    # (``LayoutGenerator._facing_cor``/``_u_cor``); False for every other corridor; the
+    # JSON carries it only when set.
+    pit: bool = False
+
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
     def floor_z(self) -> float:
@@ -319,7 +325,7 @@ def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return", "shaft"):
+                "drop_return", "shaft", "pit"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):
