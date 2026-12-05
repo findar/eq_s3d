@@ -43,9 +43,11 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured by S-241 task 1 (room surfaces drawn from the texture library: the .dds alone).
 # Recaptured by S-252 task 1 (a corridor's end floor stops at the room's wall plane): the TER
 # alone; with the trim switched off the build is the old hash.
+# Again by S-256 (door joins: corridor walls, ceilings and slopes end at the wall plane);
+# with geometry.py, transitions.py and sqlexport.py as before step 256 the build is the old hash.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "18a6c838688ff25f8dd6da8f49e6707cc1940848282ea0bb42ba7d6ad028e014")
+         "28351fbc1ae761ea7ba5aed2f4f23851326a061a89932cb3cf4ae984841c8c7f")
 
 
 def _gated_spec(name="door"):

@@ -67,8 +67,10 @@ DECORATED = {
 # .dds entries alone; the TER, ZON and every model identical.
 # TOMB recaptured by S-252 task 1 (a corridor's end floor stops at the room's wall plane): the
 # TER alone; with the trim switched off the build is the old hash.
+# Again by S-256 (door joins: corridor walls, ceilings and slopes end at the wall plane);
+# with geometry.py, transitions.py and sqlexport.py as before step 256 the build is the old hash.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "c45a2ced3ec1305352e778ff19dd9ae8a57fd888177bdf893ad20711b89e88a3")
+        "df4d2afbac2421d43bcccfaacc3cae08b264b692bd6628d904d12be4bfb7fddc")
 
 
 def _spec(fields, seed, decor, name="dec"):

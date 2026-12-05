@@ -2118,6 +2118,7 @@ OPENING_INTO_WALL = 0.5     # a frame's or breach's pieces reach this far past t
 DOOR_TRIM_REACH = 6.0
 DOOR_TRIM_TOL = 0.01
 DOOR_TRIM_EPS = 1e-6
+DOOR_FIT_TOL = 0.01     # a route line's strip fits its door within this (u)
 ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge)
@@ -2797,9 +2798,17 @@ class MeshBuilder:
     @staticmethod
     def _door_planes(cor: CorridorSpec, spec: ZoneSpec):
         """Each of ``cor``'s doors on its rooms' open walls: ``(axis, plane, inward, c0, c1,
-        room floor)``, ``axis`` 0 for an E or W wall (the plane an x) else 1, ``inward`` the
-        sign into the room, ``c0..c1`` the opening along the wall."""
+        room floor, fits)``, ``axis`` 0 for an E or W wall (the plane an x) else 1, ``inward``
+        the sign into the room, ``c0..c1`` the opening along the wall, ``fits`` whether the
+        corridor as built meets the plane inside the opening.
+
+        A route line (``CorridorSpec.path``) is built as its own strip, which needn't end on
+        the route leg's first-end line the opening is cut on (a straight route between doors
+        off each other's line leans): where its strip crosses the plane outside the opening,
+        the end doesn't fit, and only its floor on the room's is cut there (step 252), its
+        walls and ceiling running on into the room as before step 256."""
         rooms = {r.id: r for r in spec.rooms}
+        route = corridor_route(cor, rooms) if len(cor.path or ()) >= 2 else None
         doors = []
         for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
             room = rooms.get(rid)
@@ -2814,7 +2823,11 @@ class MeshBuilder:
                 axis = 0 if side in "EW" else 1
                 plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
                 inward = -1.0 if side in "EN" else 1.0
-                doors.append((axis, plane, inward, c0, c1, room.floor_z))
+                fits = True
+                if route is not None and cor.steps == 0 and not cor.bridge and                         not route.heading[0 if end == "from" else 1]:
+                    cuts = _strip_crossing(cor.path, cor.width / 2, end == "from", axis, plane)
+                    fits = cuts is None or (cuts[0] >= c0 - DOOR_FIT_TOL and cuts[1] <= c1 + DOOR_FIT_TOL)
+                doors.append((axis, plane, inward, c0, c1, room.floor_z, fits))
         return doors
 
     def _door_runout(self, axis: int, cross: float, end: float, other: float) -> Optional[float]:
@@ -2863,14 +2876,14 @@ class MeshBuilder:
         kept: List[Polygon] = []
         for poly in self.polygons[start:]:
             pieces = [poly]
-            for axis, plane, inward, c0, c1, floor in doors:
+            for axis, plane, inward, c0, c1, floor, fits in doors:
                 pieces = [q for p in pieces for q in self._trim_at_door(p, axis, plane, inward,
-                                                                       c0, c1, floor, cut)]
+                                                                       c0, c1, floor, cut, fits)]
             kept.extend(pieces)
         self.polygons[start:] = kept
 
     def _trim_at_door(self, poly: Polygon, axis: int, plane: float, inward: float, c0: float,
-                      c1: float, floor: float, cut) -> List[Polygon]:
+                      c1: float, floor: float, cut, fits: bool = True) -> List[Polygon]:
         """``poly`` less its part past one door's plane (``_trim_door_ends``): its pieces
         outside when it is a wall or ceiling face there, or an up-facing face lying on the
         room's `floor` there; else itself."""
@@ -2882,6 +2895,8 @@ class MeshBuilder:
         ax_, ay_ = vs[1].x - vs[0].x, vs[1].y - vs[0].y
         bx_, by_ = vs[2].x - vs[0].x, vs[2].y - vs[0].y
         up = ax_ * by_ - ay_ * bx_ > 0
+        if not up and not fits:
+            return [poly]
         # A wall stands on the strip's edge, c0 or c1 at the plane; an angled run-out's walls
         # lean off it by up to the inset times the angle's tangent, inside the reach.
         slack = DOOR_TRIM_EPS if up else DOOR_TRIM_REACH
@@ -4988,13 +5003,32 @@ def door_sills(room: RoomSpec, spec: ZoneSpec) -> Dict[str, List[Tuple[float, fl
     return out
 
 
+def _strip_crossing(line, hw: float, first: bool, axis: int, plane: float):
+    """Where the strip ``hw`` either side of ``line`` (``routing.strip_corners``) crosses a
+    wall plane on its first run (``first``) or its last: (lesser, greater) along the wall, or
+    None when it doesn't (or folds)."""
+    corners = strip_corners(line, hw)
+    if corners is None:
+        return None
+    j = 0 if first else len(corners) - 2
+    cuts = []
+    for a, b in ((corners[j][0], corners[j + 1][0]), (corners[j][1], corners[j + 1][1])):
+        if abs(b[axis] - a[axis]) < 1e-9:
+            return None
+        t = (plane - a[axis]) / (b[axis] - a[axis])
+        if not 0.0 <= t <= 1.0:
+            return None
+        cuts.append(a[1 - axis] + (b[1 - axis] - a[1 - axis]) * t)
+    return min(cuts), max(cuts)
+
+
 def door_at(doors, p, q):
     """``(axis, plane)`` of the door in ``doors`` (``MeshBuilder._door_planes``) whose room
     ``p`` (a line's end, (x, y)) stands inside, past the wall plane by at most
     ``DOOR_TRIM_REACH`` and within the opening, while ``q`` (the line's next point) lies
     outside; else None."""
-    for axis, plane, inward, c0, c1, _floor in doors:
-        if not c0 - DOOR_TRIM_EPS <= p[1 - axis] <= c1 + DOOR_TRIM_EPS:
+    for axis, plane, inward, c0, c1, _floor, fits in doors:
+        if not fits or not c0 - DOOR_TRIM_EPS <= p[1 - axis] <= c1 + DOOR_TRIM_EPS:
             continue
         if DOOR_TRIM_EPS < inward * (p[axis] - plane) <= DOOR_TRIM_REACH and                 inward * (q[axis] - plane) < -DOOR_TRIM_EPS:
             return axis, plane
