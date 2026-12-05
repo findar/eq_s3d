@@ -26,7 +26,7 @@
     <input type="text" id="prompt" placeholder="e.g. a flooded temple with lots of chambers" hidden />
     <!-- Describe mode's Textures (S-229): the Controls' Textures box beside the
          description, one choice shown in either mode (main.ts mirrors the two). -->
-    <label class="inline" id="describe-textures-box" hidden title="How the surfaces are textured: Default (painted rooms, library ground), Recipe (painted everywhere) or Library (the pixel-art texture pack wherever it has one)">Textures
+    <label class="inline" id="describe-textures-box" hidden title="How the surfaces are textured: Default (the pixel-art texture pack wherever it has a picture, else painted), Recipe (painted everywhere) or Library (the same as Default)">Textures
       <select id="describe-textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
     </label>
 
@@ -292,13 +292,13 @@
       </fieldset>
 
       <!-- Every zone type: how the build's surfaces are textured (S-223). Default
-           draws rooms with the recipe painters and open ground from the library;
-           Recipe paints every surface; Library draws every surface the texture
-           library has a picture for. The server's EQ_S3D_TEXTURE_PROVIDER, when
+           draws every surface the texture library has a picture for, and paints
+           the rest with the recipe painters (S-241); Recipe paints every surface;
+           Library is the same as Default. The server's EQ_S3D_TEXTURE_PROVIDER, when
            set, wins. Sent at the top of the request, so a reroll keeps it. -->
       <fieldset class="group" id="group-textures">
         <legend>Textures</legend>
-        <label class="field" title="How the surfaces are textured: Default (painted rooms, library ground), Recipe (painted everywhere) or Library (the pixel-art texture pack wherever it has one)"><span>Textures</span>
+        <label class="field" title="How the surfaces are textured: Default (the pixel-art texture pack wherever it has a picture, else painted), Recipe (painted everywhere) or Library (the same as Default)"><span>Textures</span>
           <select id="textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
         </label>
       </fieldset>

@@ -579,9 +579,9 @@ def build_parser() -> argparse.ArgumentParser:
                    choices=VALID_DISTRICT_RELATIONSHIPS, default=None,
                    help="With --districts: how the Districts relate (default sequential)")
     g.add_argument("--textures", dest="textures", choices=list(TEXTURE_FLAG_MODES), default=None,
-                   help="How the surfaces are textured: default (painted rooms, library ground), "
-                        "recipe (painted everywhere) or library (the texture pack wherever it "
-                        "has one); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
+                   help="How the surfaces are textured: default (the texture pack wherever it "
+                        "has a picture, else painted), recipe (painted everywhere) or library "
+                        "(the same as default); EQ_S3D_TEXTURE_PROVIDER, when set, still wins")
     g.add_argument("--output", default="output", help="Output directory")
     g.add_argument("--ter-version", type=int, default=2, choices=[2, 3])
     g.add_argument("--no-validate", "--allow-invalid", dest="no_validate",
