@@ -35,12 +35,13 @@ not a bug.
   Retro Textures Fantasy (`generators/textures/library.py`) ([step 219](slices/S-219-library-textures/tasks.md)), the default for
   every zone type: a surface draws its pick, else its recipe, else a Placeholder ([step 241](slices/S-241-library-default/tasks.md)).
   Texture changes between areas are still hard seams; how stock blends them is surveyed in
-  [step 247](slices/S-247-texture-transitions/design.md).
+  [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
+  ([step 249](slices/S-249-door-line-seams/tasks.md)).
 - Painters are tileable and pure; output is graded toward the theme's classic median and into
   the band between its 10th and 90th percentiles (`conformance.grade`). UVs repeat at the profile's texel density
   (`MaterialSpec.texel_density`), in EQ's Direct3D UV convention.
 - Diffuse only: [`core/ter.py`](../../../core/ter.py) can write `e_TextureNormal0`, but nothing calls `add_normal`.
-- The GLB preview carries each material's DDS and the TER's UVs.
+- The GLB preview carries each material's DDS and the TER's UVs; lava glows (emissive, [step 251](slices/S-251-glowing-lava/tasks.md)).
 
 ## Walls ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls))
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 247's design.md "Fallback"; [docs/LESSONS.md](../../../../../LESSONS.md) on per-cell loops.
 
 ## Result
-✔ 10c10b65 · quick ✔ 4597 passed; wilderness and golden files in full 377 passed; gate and full: lead batch
+✔ 10c10b65 · quick ✔ 4597 passed; wilderness and golden files in full 377 passed; gate and full: lead batch; full ✔ 6379 passed (lead batch `1df01e3e`)

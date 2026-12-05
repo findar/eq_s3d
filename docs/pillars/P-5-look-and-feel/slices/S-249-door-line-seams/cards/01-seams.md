@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 247's design.md and its survey script give the stock measure to compare with.
 
 ## Result
-✔ 63beef1c · floor seam on a door line 0.675 → 0.944 (dungeon 1-10; cities none), geometry identical; quick ✔ 4597 passed; gate and full: lead batch
+✔ 63beef1c · floor seam on a door line 0.675 → 0.944 (dungeon 1-10; cities none), geometry identical; quick ✔ 4597 passed; gate and full: lead batch; full ✔ 6379 passed (lead batch `1df01e3e`)

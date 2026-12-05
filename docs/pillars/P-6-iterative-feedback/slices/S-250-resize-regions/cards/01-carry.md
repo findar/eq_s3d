@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 246's archive has the lava regions; [docs/LESSONS.md](../../../../../LESSONS.md).
 
 ## Result
-✔ 6a29dcf4 · quick ✔ 4605 passed; resize, edits and lava tests 356 passed; gate and full: lead batch
+✔ 6a29dcf4 · quick ✔ 4605 passed; resize, edits and lava tests 356 passed; gate and full: lead batch; full ✔ 6379 passed (lead batch `1df01e3e`)

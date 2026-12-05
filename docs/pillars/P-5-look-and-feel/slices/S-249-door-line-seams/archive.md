@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A plain seam corridor takes the rougher room's textures its whole length, so its texture change lies at the finer room's door: floor seam on a door line 0.675 to 0.944 over dungeon seeds 1-10, none partway down a corridor; geometry hashes identical | `63beef1c`, `99696999` |
 
 ## Decisions
 

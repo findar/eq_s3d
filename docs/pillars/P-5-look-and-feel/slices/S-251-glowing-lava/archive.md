@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `write_glb` gives every lava material (`liquid_lava`, `*_lava*`) its own texture as an emissive at full strength, so the preview draws it lit; the `.eqg` unchanged | `fb662a1b`, `20c28715` |
 
 ## Decisions
 

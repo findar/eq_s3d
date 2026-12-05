@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A resize carries each room's regions (`_carry`, `_reseat`): a flood fitted to the new size at its water line, other regions scaled in place, a water column following its stairwell, a lava pool placed again; a pool with no place refuses the resize | `6a29dcf4`, `266c492f` |
 
 ## Decisions
 

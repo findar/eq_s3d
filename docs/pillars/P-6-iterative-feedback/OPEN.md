@@ -20,6 +20,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-6-35"></a>P-6-35 | 8 rooms seed 1 room_1 and room_3 (10%, 14%) stay clamped by corr_4's U stair tower (its whole middle leg needed, 2 u of far wall): freeing them needs the far wall longer or the tower laid another way | [step 220 archive](slices/S-220-last-narrows/archive.md#follow-ups) | open | code: [`generators/resize.py`](../../../generators/resize.py) |
 | <a id="p-6-36"></a>P-6-36 | 8 rooms seed 6 room_1 stops at 19% of 20%: corr_5's far door has 5 u of room_3's wall, and a jog under half its width keeps it straight | [step 220 archive](slices/S-220-last-narrows/archive.md#follow-ups) | open | code: [`generators/resize.py`](../../../generators/resize.py) |
 | <a id="p-6-37"></a>P-6-37 | Step 220's changed halls (5 rooms seed 3 room_4's corr_3 bent into a Z ramp, 8 rooms seed 6 room_1's four slid halls with corr_2's Bridge) passed the gate but weren't looked at in 3D | [step 220 archive](slices/S-220-last-narrows/archive.md#follow-ups) | open | code: [`generators/resize.py`](../../../generators/resize.py) |
+| <a id="p-6-38"></a>P-6-38 | A narrow whose lava pool no longer fits is refused (step 250); it could clamp to the largest size that still seats the pool | [step 250 archive](slices/S-250-resize-regions/archive.md#follow-ups) | open | code: [`generators/resize.py`](../../../generators/resize.py) |
 
 ## Fixed (dropped from the list)
 

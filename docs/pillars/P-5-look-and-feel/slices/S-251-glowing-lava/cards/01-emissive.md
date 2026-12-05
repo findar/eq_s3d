@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 224 added the GLB sampler the same way.
 
 ## Result
-✔ fb662a1b · quick ✔ 4600 passed; gate and full: lead batch
+✔ fb662a1b · quick ✔ 4600 passed; gate and full: lead batch; full ✔ 6379 passed (lead batch `1df01e3e`)
