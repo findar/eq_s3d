@@ -2257,10 +2257,11 @@ class LayoutGenerator:
         the separation can undo what the seat counted, so the move stands only where every
         pair then has at least the reach it had and one has more, on one Level or across
         Levels too (stairs, step 187); else all goes back."""
-        def reach(wide: bool = False) -> list:
+        def reach(wide=False) -> list:
             near = self._district_near(rooms, edges)
             return [self._seat_intruder(rooms, edges, part, n, near, levels, True,
-                                        measure="wide" if wide else True)
+                                        measure=wide if isinstance(wide, str)
+                                        else "wide" if wide else True)
                     for n in range(len(part.thresholds))]
 
         def gains(was: list, now: list) -> bool:
@@ -2271,15 +2272,33 @@ class LayoutGenerator:
                             for a, b in zip(was, now)))
 
         # Off a stacked build every pair is on one Level: the two counts are one.
+        # A seat by near floors (step 227) stands where every pair then has at least the
+        # reach by near stairs it had and one has more, by near stairs at least what it had
+        # by any stair, and on one Level at least what it had.
         was = reach()
         was_wide = reach(True) if levels is not None else None
+        was_near = reach("near") if levels is not None else None
+        was_any = reach("any") if levels is not None else None
         keep = ([(r.center_x, r.center_y, r.width, r.depth, r.floor_z) for r in rooms],
                 list(edges), list(part.thresholds), list(part.breaches))
         if self._seat_intruders(rooms, edges, part, levels, heights=True):
             self._separate_rooms(rooms, storeys=self._storeys(rooms), throats=self._throats)
             self._relax_semantic_floors(rooms, edges, entrance)
             now = reach()
-            if not (gains(was, now) or (was_wide is not None and gains(was_wide, reach(True)))):
+
+            def near_gains() -> bool:
+                near_now = reach("near")
+                if was_near is None or not gains(was_near, near_now):
+                    return False
+                # Each pair keeps, by near floors alone, the reach it had by any stair (a
+                # far stair given up is a breach the pass may not find again), and none
+                # loses reach on one Level (raced graph dramatic 24 seed 2028 lost a breach
+                # to another pair's move without this).
+                return all(a is None or (b is not None and b[0] >= a[0])
+                           for a, b in list(zip(was_any, near_now)) + list(zip(was, now)))
+
+            if not (gains(was, now) or (was_wide is not None and gains(was_wide, reach(True)))
+                    or near_gains()):
                 for r, (x, y, w, d, z) in zip(rooms, keep[0]):
                     r.center_x, r.center_y, r.width, r.depth, r.floor_z = x, y, w, d, z
                 edges[:] = keep[1]
@@ -2343,21 +2362,38 @@ class LayoutGenerator:
                     <= self._edge_cap(rooms, h, t) + 1e-6 and not blocked(h, t)
                     and not (built and self._stair_over(rooms, h, t, bound)))
 
-        def counted(wide: bool):
+        # How many of the intruder's storeys each pair climbs (step 227, P-7-97), as the
+        # breach pass orders its breaches (:meth:`_breach_climb`): a seat moves in plan
+        # only, so a pair's climb is the same wherever the intruder sits. Near floors are
+        # within one storey of the nearest any stair of the pair joins: a climb of at most
+        # *near_c*.
+        climbs = (np.array([[self._breach_climb(rooms, part.assign, intr, h, t) for h in hs]
+                            for t in ts]) if heights and self._stack is not None else None)
+        near_c = (int(climbs[climbs > 0].min()) + 1
+                  if climbs is not None and (climbs > 0).any() else None)
+
+        def counted(wide):
             """The pairs a seat counts: on one Level; *wide*, on two as well (a planned
-            stair, as the breach pass lays one, within its bound as built: step 187)."""
+            stair, as the breach pass lays one, within its bound as built: step 187);
+            ``"near"``, on one Level or by a stair between near floors (step 227)."""
+            if wide == "near":
+                return climbs <= near_c
             if wide or levels is None:
                 return np.ones((len(ts), len(hs)), dtype=bool)
             return np.array([[levels[h] == levels[t] for h in hs] for t in ts])
 
         level = counted(False)
 
-        def exact(wide: bool, built: bool = True) -> Tuple[int, int, int]:
+        def exact(wide, built: bool = True, th: bool = True) -> Tuple[int, int, int]:
             """(rooms of the intruder in reach, host rooms in reach, Threshold kept);
-            *built* False, a stair counted as the breach pass lays it, however long."""
+            *built* False, a stair counted as the breach pass lays it, however long;
+            *th* False, the Threshold's own pair not counted (a breach is another pair)."""
             if heights:
                 self._shapes = {}
             same = counted(wide)
+            if not th:
+                same = same.copy()
+                same[ts.index(c), hs.index(p)] = False
             ok = np.zeros((len(ts), len(hs)), dtype=bool)
             # Each sum is capped at *want*, so the pairs are judged (a stair's shape is
             # planned) only until all three reach it, one Level first.
@@ -2376,15 +2412,27 @@ class LayoutGenerator:
                 <= self._edge_cap(rooms, p, c) + 1e-6)
             return got, min(int(ok.any(axis=0).sum()), want), int(kept)
 
-        # Reach on one Level; ``measure="wide"``, across Levels too (stairs, step 187).
+        # Reach on one Level; ``measure="wide"``, across Levels too (stairs, step 187);
+        # ``"near"``, by stairs of any length between near floors, and ``"any"``, by stairs
+        # of any length, each but the Threshold's own pair (step 227).
+        if measure == "near":
+            return exact("near", built=False, th=False) if near_c is not None else None
+        if measure == "any":
+            return exact(True, built=False, th=False)
         if measure:
             return exact(measure == "wide")
         # On the floors an intruder moves only where no breach is left in reach (its
         # Threshold's rooms alone): a move risks the breaches it has to the passes after.
+        # A pair whose reach by stairs of any length is more than by near floors (step 227)
+        # looks by near floors alone.
         need = 2 if heights else want
         base = exact(False)
+        looks = (False, True, "near") if heights else (False,)
+        any_r = exact(True, built=False, th=False)[0] if near_c is not None else 0
         if base[0] >= need:
-            return False
+            if near_c is None or exact("near", built=False, th=False)[0] >= any_r:
+                return False
+            looks = ("near",)
         # The block about the intruder's centroid; the host and the rest stay.
         px = sum(rooms[k].center_x for k in ts) / len(ts)
         py = sum(rooms[k].center_y for k in ts) / len(ts)
@@ -2436,14 +2484,25 @@ class LayoutGenerator:
         # That second look is taken on the floors only, where a move stands only if the
         # breach pass's own test then counts more (:meth:`_seat_on_floors`): before them a
         # stair's flight, and so its length as built, isn't known.
+        # A third look (step 227, P-7-97): a pair whose breaches the breach pass would lay
+        # only by stairs climbing past near floors (a warren under a giant hall five of its
+        # storeys up, 440 u) is seated where stairs of any length between near floors give
+        # it at least as many; the breach pass lays those first (:meth:`_breach_climb`).
         best = None
-        for wide in (False, True) if heights else (False,):
-            if wide:
+        for wide in looks:
+            if wide is True:
                 # A pair with a breach the breach pass would lay, by a stair of any
-                # length, keeps its seat; the rest count a stair only within the bound.
+                # length, looks only by near floors; the rest count a stair only within
+                # the bound.
                 if exact(True, built=False)[0] >= 2:
-                    break
+                    continue
                 base = exact(True)
+            elif wide == "near":
+                if near_c is None:
+                    break
+                base = exact("near", built=False, th=False)
+                if base[0] >= any_r:
+                    break
             same = counted(wide)
             stair = ~level if wide else np.zeros_like(same)
             cands = []
@@ -2554,8 +2613,10 @@ class LayoutGenerator:
             # bearing door's margin: each pick is checked again exactly.
             for key, turn, nx, ny in cands[:SEAT_VERIFY]:
                 place(turn, nx, ny)
-                got = exact(wide)
-                if got[0] > base[0] and self._seat_clear(rooms, edges, inb, fixed) and (
+                got = exact(wide, built=wide != "near", th=wide != "near")
+                # By near floors, at least the reach any stair gave (:meth:`_seat_on_floors`).
+                if got[0] > base[0] and (wide != "near" or got[0] >= any_r) and \
+                        self._seat_clear(rooms, edges, inb, fixed) and (
                         best is None or (got, key[3:]) > best[0]):
                     best = ((got, key[3:]), turn, nx, ny)
             place(0, px, py)
