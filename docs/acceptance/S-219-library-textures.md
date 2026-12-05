@@ -57,7 +57,7 @@ A gnoll temple dungeon of eight rooms. Needs the look server with the pack switc
 
 ## 219.3 A city from the pack
 
-A city with its default districts. Needs the look server with the pack switched on (see How to test).
+A city. Needs the look server with the pack switched on (see How to test).
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=city&seed=219&generate=1)
 
