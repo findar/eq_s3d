@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Oval and width
+- [x] 1. Oval and width
   - Card: [cards/01-uneven.md](cards/01-uneven.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the pit ramp builder only), its tests
