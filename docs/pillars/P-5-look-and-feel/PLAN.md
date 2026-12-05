@@ -88,8 +88,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 156 | [`S-156-far-end`](slices/S-156-far-end/tasks.md) | done 2026-12-03 | 2 | A far end away from the way in (P-5-79) |
 | 166 | [`S-166-real-cuts`](slices/S-166-real-cuts/tasks.md) | done 2026-12-03 | 2 | Cut moves checked on real cuts (P-5-73) |
 | 167 | [`S-167-lone-cuts`](slices/S-167-lone-cuts/tasks.md) | done 2026-12-03 | 2 | A Prop that cuts floor moved, not dropped (P-5-81) |
-| 219 | [`S-219-library-textures`](slices/S-219-library-textures/tasks.md) | in flight | — | Third-party textures as better placeholders |
+| 219 | [`S-219-library-textures`](slices/S-219-library-textures/tasks.md) | done 2026-12-05 | 4 | Third-party textures as better placeholders |
 | 224 | [`S-224-sharp-pixels`](slices/S-224-sharp-pixels/tasks.md) | in flight | — | Library pixel art stays crisp; the manifest names its PNG |
+| 241 | [`S-241-library-default`](slices/S-241-library-default/tasks.md) | in flight | — | Every zone type draws from the library by default |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

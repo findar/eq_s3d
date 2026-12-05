@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1-2 | `library` Texture_Mode from Kenney's CC0 Retro Textures Fantasy (`generators/textures/library.py`, credited): wilderness ground and liquids by default, every room surface with a pick under `EQ_S3D_TEXTURE_PROVIDER=library`; pixel art repeated unresampled and tinted half way to the material's colour | `38456a9e`, `8f2f67aa`, `9418c82c`, `826dc5a5` |
+| 3 | The user, 2026-12-05: "the kenney textures should be default" (P-5-83 answered: dungeon and city too), with transitions between areas a long-term item | look |
 
 ## Decisions
 
@@ -55,3 +57,4 @@ Every Material_Name the generators make, and its pack texture (file stem in `ass
 - **Unused pack art.** Doors, windows, roofs, timber frames and trim sheets aren't used. Doors and windows could texture door models and Structures; roofs and timber the city's buildings.
 - **Texture scale.** Library room surfaces take the theme's texel density, so a 64 px copy covers about 6 u in a dungeon and 3.5 u in a city (32 u on wilderness terrain). If bricks or tufts read too small or too big at the look, a per-mode density is the knob.
 - **The manifest doesn't name the PNG.** The sidecar's Texture_Manifest says `library` but not which pack file; adding it (`generators/builder.py` `texture_manifest`) would trace every texture to its source.
+- **Transitions between areas.** The user, 2026-12-05, at the look: "long term consider transitioning areas better": where one surface or theme meets another (a District beside its host, ground beside rock) the textures change at a hard seam.

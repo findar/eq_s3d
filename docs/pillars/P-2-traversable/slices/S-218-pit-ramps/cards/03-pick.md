@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Run after task 2. Step 217 changes District heights in generators/layout.py at the same time; touch only the climb's kind.
 
 ## Result
-✔ 2a83591b · sweep 540 zones: pits gnoll 78 %, goblin 83 %, kobold 89 %, ogre 84 %, troll 88 % of dug climbs; 219/220 pit zones gate (the 1 also fails on master); seed 2033's 4 goblin climbs are pits · quick ✔ 4302 passed; gate and full: lead batch
+✔ 2a83591b · sweep 540 zones: pits gnoll 78 %, goblin 83 %, kobold 89 %, ogre 84 %, troll 88 % of dug climbs; 219/220 pit zones gate (the 1 also fails on master); seed 2033's 4 goblin climbs are pits · quick ✔ 4302 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

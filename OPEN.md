@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 42 | 0 | 3 | 1 | 46 | 53 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 7 | 0 | 1 | 7 | 15 | 9 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 57 | 0 | 4 | 5 | 66 | 37 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 58 | 0 | 4 | 5 | 67 | 37 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 13 | 0 | 0 | 1 | 14 | 28 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 52 | 1 | 2 | 6 | 61 | 53 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 62 |
-| **All** | **217** | **1** | **16** | **24** | **258** | **273** |
+| **All** | **218** | **1** | **16** | **24** | **259** | **273** |
 
 ## Waiting on the user
 
@@ -46,8 +46,6 @@ These need a decision or a look; nothing else unblocks them.
 | [S-225 task 3](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | Look at step 225's part open wells: a troll tower open over its safe stretch, a giant's railed ([acceptance](docs/acceptance/S-225-part-open-wells.md)) | P-2 |
 | [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Look at step 224's sharp pixels: a wilderness up close, crisp near and no shimmer far ([acceptance](docs/acceptance/S-224-sharp-pixels.md)) | P-5 |
 | [S-223 task 3](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | Look at step 223's Textures field: a dungeon and a city with Library and with Recipe, the link keeping it ([acceptance](docs/acceptance/S-223-texture-control.md)) | P-1 |
-| [S-219 task 3](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | Look at step 219's library textures: a wilderness on the normal server, a dungeon and a city with `EQ_S3D_TEXTURE_PROVIDER=library`; and whether they become the dungeon and city default ([acceptance](docs/acceptance/S-219-library-textures.md)) | P-5 |
-| [S-218 task 5](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | Look at step 218's pit ramps: seed 2033's goblin climbs and a goblin warren dungeon, seed 3 ([acceptance](docs/acceptance/S-218-pit-ramps.md)) | P-2 |
 | [S-217 task 3](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | Look at step 217's near districts: seed 2033's giant fortress and goblin warren, and seeds 2010 and 2009 ([acceptance](docs/acceptance/S-217-near-districts.md)) | P-7 |
 | [S-140 task 4](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | Look at step 140's stair walls: a tower with its divider and one without (re-asks 117.1) ([acceptance](docs/acceptance/S-140-stair-walls.md)) | P-2 |
 | [S-139 task 3](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | Look at step 139's water sources: a seep from a lip (re-asks 125.2) and a stream's spring ([acceptance](docs/acceptance/S-139-water-sources.md)) | P-2 |
@@ -324,6 +322,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-87](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-87) | Library texture scale | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-88](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-88) | Manifest doesn't name the library PNG | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-5-89](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-89) | Nearest for recipe textures too? | open | [step 224 archive](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/archive.md#follow-ups) |
+| [P-5-90](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-90) | Texture transitions between areas | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 

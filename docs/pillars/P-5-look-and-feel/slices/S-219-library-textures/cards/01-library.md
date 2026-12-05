@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The pack's files are third-party: read them, never edit them. Step 3 and the interesting-textures spec set the modes (`factory.py`'s docstring).
 
 ## Result
-✔ 38456a9e, 8f2f67aa · quick ✔ 4287 passed; gate and full: lead batch
+✔ 38456a9e, 8f2f67aa · quick ✔ 4287 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

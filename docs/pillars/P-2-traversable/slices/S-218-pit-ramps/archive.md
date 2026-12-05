@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1-4 | A digging race (goblin, kobold, gnoll, troll, ogre: a warren home theme) climbs a folding climb by a dug pit ramp, a rough spiral rim round a pit with a rubble lip where a fall is over a riser; the layout prefers a route that holds the pit, else the turning stair; the map and sidecar name it `pit` | `3b20b524`, `56992917`, `2a83591b`, `aad9cc37` |
+| 5 | The user, 2026-12-05: "the pit ramps look good", asking for irregularity next (oval, a path that varies in width) | look |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Run after task 1.
 
 ## Result
-✔ 56992917 · 5 races × 5/12/30 H × up/down walk the gate, unlipped drop ≤ ~3 u, test_pit_ramps 36 passed · quick ✔ 4302 passed; gate and full: lead batch
+✔ 56992917 · 5 races × 5/12/30 H × up/down walk the gate, unlipped drop ≤ ~3 u, test_pit_ramps 36 passed · quick ✔ 4302 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

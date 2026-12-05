@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 193's safe fall (9.5 u) applies to the inner edge.
 
 ## Result
-✔ 3b20b524 · quick ✔ 4302 passed; gate and full: lead batch
+✔ 3b20b524 · quick ✔ 4302 passed; gate and full: lead batch; full ✔ 6082 passed (lead batch `33bbeb0b`)

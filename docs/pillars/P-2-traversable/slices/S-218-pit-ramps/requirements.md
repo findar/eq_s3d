@@ -1,6 +1,6 @@
 # Requirements — S-218 Pit ramps (roadmap step 218)
 
-> **STATUS: roadmap step 218, ready.** Drafted 2026-12-04 at master `f41a7b8c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 218, done 2026-12-05.** Drafted 2026-12-04 at master `f41a7b8c` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction
