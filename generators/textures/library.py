@@ -1,0 +1,194 @@
+"""
+generators/textures/library.py
+------------------------------
+Texture_Mode ``library``: draws a material from a library of third-party
+pixel-art textures (S-219, roadmap step 219).
+
+Where the art comes from
+    ``assets/textures/kenney-retro-fantasy/``: Kenney's "Retro Textures
+    Fantasy" pack, version 1.0, by Kenney (www.kenney.nl), fetched from
+    https://opengameart.org/content/retro-textures-fantasy on 2026-12-04.
+    Licence: CC0 1.0 (public domain), in that folder's ``License.txt``; the
+    download, its checksum and what was kept are in that folder's
+    ``SOURCE.md``, and the root ``CREDITS.md`` credits it. The files are kept
+    as downloaded: never edit them, change this module instead.
+
+How a material picks its texture
+    ``pick(name, surface_class)`` reads the Material_Name the way
+    ``generators.builder.surface_of`` does. Wilderness ground (``wild_*``)
+    and liquids (``liquid_*``) look their tail up in ``GROUND``. Room-graph
+    surfaces (``<set>_<floor|wall|ceiling>``) drop a District variant
+    (``_abandoned``, ``_ruined``) from the set, then take the longest key of
+    ``THEMES`` the set equals or ends in (``_<key>``, so ``temple`` covers
+    ``gnoll_temple``), else the surface's entry in ``SURFACE_DEFAULTS``. A
+    variant swaps in the pack's ``_damaged`` texture where there is one. A
+    ``None`` in a table, or a name none of this reads, means no pack texture
+    fits: the factory then draws what it would without this mode.
+
+How it is drawn
+    The PNG (64x64 or 64x128) is repeated, pixel for pixel, up to the
+    texture size: no resampling, so the pixel-art stays sharp. Then a
+    per-channel gain moves the tile's mean colour ``TINT`` of the way (in log
+    space) toward the material's base colour, so a theme's palette (an ice
+    keep's blue, a lava forge's soot) still carries; the gain is a multiply,
+    so every edge and pattern in the art survives. It is a pure function of
+    the PNG, the name and the colour: the same input gives the same bytes in
+    any process.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+from typing import Dict, Optional, Tuple
+
+import numpy as np
+
+from .base import TextureProvider, TextureSpec
+from .dds import rgba_to_dds
+
+#: The pack's folder (see the module docstring for its source and licence).
+LIBRARY_DIR = (Path(__file__).resolve().parent.parent.parent
+               / "assets" / "textures" / "kenney-retro-fantasy")
+
+#: How far (0 none, 1 all the way) the tile's mean colour moves toward the
+#: material's base colour.
+TINT = 0.5
+
+ROOM_SURFACES = ("floor", "wall", "ceiling")
+VARIANTS = ("abandoned", "ruined")
+
+#: Wilderness ground and liquid materials, by the tail of ``wild_<tail>`` or
+#: ``liquid_<tail>`` (biome kits in ``styles/biomes.json``).
+GROUND: Dict[str, Optional[str]] = {
+    "plains": "floor_ground_grass",
+    "drygrass": "floor_ground_grass",
+    "dirt": "floor_ground_dirt",
+    "mud": "floor_ground_dirt",
+    "zoneline": "floor_ground_dirt",
+    "rock": "wall_rock",
+    "cliff": "wall_rock",
+    "rim": "wall_stone_depth",
+    "water": "floor_ground_sand",          # wild_water is the river bed
+    "lava": None,                          # no lava in the pack
+}
+LIQUIDS: Dict[str, Optional[str]] = {
+    "water": "floor_ground_water",
+}
+
+#: Room-graph themes, District purposes and tints (``generators/semantics.py``
+#: palettes), plus the bare sets ``dungeon``, ``city`` and ``wilderness`` and
+#: the ``rock`` look (``generators/wall_styles.py``). Each maps a surface to a
+#: pack texture; a surface missing here takes ``SURFACE_DEFAULTS``.
+THEMES: Dict[str, Dict[str, Optional[str]]] = {
+    "dungeon": {"floor": "floor_stone_pattern", "wall": "wall_stone", "ceiling": "wall_rock"},
+    "fortress": {"floor": "floor_stone_pattern_small", "wall": "wall_brick_stone_center"},
+    "temple": {"floor": "floor_tiles_tan_large", "wall": "wall_brick_sand_center"},
+    "tomb": {"floor": "floor_stone", "wall": "wall_brick_small_stone"},
+    "wizard_lair": {"floor": "floor_tiles_blue_small", "wall": "wall_stone_depth"},
+    "sunken_ruin": {"floor": "floor_stone_sand_random_depth",
+                    "wall": "wall_brick_stone_center_depth"},
+    "water": {"floor": "floor_stone_sand_random_depth", "wall": "wall_brick_stone_center_depth"},
+    "ice_keep": {"floor": "floor_tiles_blue_large", "wall": "wall_stone"},
+    "ice": {"floor": "floor_tiles_blue_large", "wall": "wall_stone"},
+    "lava_forge": {"floor": "floor_stone_pattern_depth", "wall": "wall_rock"},
+    "lava": {"floor": "floor_stone_pattern_depth", "wall": "wall_rock"},
+    "cave": {"floor": "floor_ground_dirt", "wall": "wall_rock", "ceiling": "wall_rock"},
+    "rock": {"floor": "floor_ground_dirt", "wall": "wall_rock", "ceiling": "wall_rock"},
+    "mine_delve": {"floor": "floor_ground_dirt", "wall": "wall_rock"},
+    "war_city": {"floor": "floor_stone_pattern_small_depth", "wall": "wall_brick_stone_center"},
+    "warren": {"floor": "floor_ground_dirt", "wall": "floor_ground_dirt"},
+    "corrupted_sanctum": {"floor": "floor_tiles_tan_small_damaged",
+                          "wall": "wall_brick_sand_center_depth"},
+    "city": {"floor": "floor_stone_sand_random", "wall": "wall_brick_small_sand",
+             "ceiling": None},         # the open sky: no sky in the pack
+    "wilderness": {"floor": "floor_ground_grass", "wall": "wall_rock", "ceiling": None},
+}
+
+#: A room surface whose set names no theme (a hand-built ``floor``, a race's
+#: shared ``gnoll_dungeon_wall`` is ``dungeon`` already).
+SURFACE_DEFAULTS: Dict[str, Optional[str]] = {
+    "floor": "floor_stone_pattern", "wall": "wall_stone", "ceiling": "wall_rock",
+}
+
+
+def _png_path(stem: str) -> Path:
+    return LIBRARY_DIR / f"{stem}.png"
+
+
+def _room_pick(tex_set: str, surface: str) -> Optional[str]:
+    variant = ""
+    for v in VARIANTS:
+        if tex_set == v or tex_set.endswith("_" + v):
+            variant, tex_set = v, tex_set[: -len(v)].rstrip("_")
+            break
+    keys = sorted((k for k in THEMES if tex_set == k or tex_set.endswith("_" + k)),
+                  key=len, reverse=True)
+    table = THEMES[keys[0]] if keys else {}
+    stem = table[surface] if surface in table else SURFACE_DEFAULTS[surface]
+    if stem and variant and _png_path(f"{stem}_damaged").is_file():
+        stem = f"{stem}_damaged"
+    return stem
+
+
+def pick(name: str, surface_class: str = "") -> Optional[str]:
+    """The pack texture (file stem) for Material_Name *name*, or ``None`` when
+    no pack texture fits it (see the module docstring)."""
+    head, _, tail = name.rpartition("_")
+    if surface_class == "ground" or (not surface_class and head == "wild"):
+        return GROUND.get(tail) if head == "wild" else None
+    if surface_class == "liquid" or (not surface_class and head == "liquid"):
+        return LIQUIDS.get(tail) if head == "liquid" else None
+    if name in ROOM_SURFACES:
+        return SURFACE_DEFAULTS[name]
+    if tail in ROOM_SURFACES and head:
+        return _room_pick(head, tail)
+    return None
+
+
+@lru_cache(maxsize=None)
+def load_png(stem: str) -> np.ndarray:
+    """The pack PNG *stem* as an (H, W, 3) uint8 array (read-only)."""
+    from PIL import Image
+
+    with Image.open(_png_path(stem)) as im:
+        rgb = np.asarray(im.convert("RGB"), dtype=np.uint8).copy()
+    rgb.flags.writeable = False
+    return rgb
+
+
+def tile(rgb: np.ndarray, size: int) -> np.ndarray:
+    """*rgb* repeated pixel for pixel to fill a (size, size) square."""
+    h, w = rgb.shape[:2]
+    return rgb[np.arange(size)[:, None] % h, np.arange(size)[None, :] % w]
+
+
+def tint(rgb: np.ndarray, base_color, amount: float = TINT) -> np.ndarray:
+    """*rgb* with a per-channel gain that moves its mean colour *amount* of
+    the way (in log space) toward *base_color*."""
+    img = rgb.astype(np.float64)
+    mean = np.maximum(img.reshape(-1, 3).mean(axis=0), 1.0)
+    target = np.maximum(np.asarray(base_color, dtype=np.float64), 1.0)
+    gain = (target / mean) ** amount
+    return np.clip(np.rint(img * gain), 0, 255).astype(np.uint8)
+
+
+def library_rgb(stem: str, base_color, size: int = 256) -> np.ndarray:
+    """The (size, size, 3) uint8 texture drawn from pack texture *stem*."""
+    return tint(tile(load_png(stem), size), base_color)
+
+
+class LibraryProvider(TextureProvider):
+    """Texture_Mode ``library``: a pack texture picked by ``pick``. The factory
+    only hands it materials ``pick`` has an answer for."""
+
+    name = "library"
+
+    def available(self) -> bool:
+        return LIBRARY_DIR.is_dir()
+
+    def generate(self, spec: TextureSpec) -> bytes:
+        stem = pick(spec.name, spec.surface_class)
+        if stem is None:
+            raise ValueError(f"no library texture fits {spec.name!r}")
+        return rgba_to_dds(library_rgb(stem, spec.base_color, spec.size))
