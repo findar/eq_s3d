@@ -13,6 +13,9 @@ Placeholder, as in step 3, when no library texture fits it (lava).
 ``library`` overrides that (``procedural`` gives wilderness surfaces the old
 layered noise; ``library`` draws every surface the library has a texture
 for, and leaves the rest to the default above).
+A build can choose the same modes for itself (``texture_mode``, S-223: the
+page's Textures field): the choice holds for the build's thread while the
+``with`` lasts, and the env override, when set, still wins over it.
 Anything without a surface class (tree bark and leaf) keeps the old order: AI
 if a key is present and it succeeds, else procedural noise. The procedural
 providers always work (no network), so generation never fails for lack of a
@@ -24,7 +27,9 @@ in-process to avoid repeat work (and repeat API cost for the AI provider).
 
 from __future__ import annotations
 
-from typing import Dict, Optional, Tuple
+from contextlib import contextmanager
+from contextvars import ContextVar
+from typing import Dict, Iterator, Optional, Tuple
 
 from core.env import env_value
 from .base import TextureProvider, TextureSpec
@@ -38,6 +43,23 @@ TEXTURE_MODES = ("placeholder", "procedural", "ai", "library")
 
 _cache: Dict[Tuple, bytes] = {}
 _forced: Optional[TextureProvider] = None
+#: The build's own Texture_Mode (``texture_mode``); "" is the default rules.
+_build_mode: ContextVar[str] = ContextVar("texture_build_mode", default="")
+
+
+@contextmanager
+def texture_mode(mode: Optional[str]) -> Iterator[None]:
+    """Draw the textures made inside the ``with`` as ``mode`` (one of
+    ``TEXTURE_MODES``; None or "" is the default rules), as the env override
+    would, unless ``EQ_S3D_TEXTURE_PROVIDER`` is set: then the env wins."""
+    mode = (mode or "").lower()
+    if mode and mode not in TEXTURE_MODES:
+        raise ValueError(f"texture mode must be one of {', '.join(TEXTURE_MODES)}, not {mode!r}")
+    token = _build_mode.set(mode)
+    try:
+        yield
+    finally:
+        _build_mode.reset(token)
 
 
 def _has_recipe(name: str, surface_class: str) -> bool:
@@ -53,7 +75,7 @@ def get_provider(prefer_ai: bool = True, surface_class: str = "",
     if _forced is not None:
         return _forced
 
-    override = (env_value("EQ_S3D_TEXTURE_PROVIDER") or "").lower()
+    override = (env_value("EQ_S3D_TEXTURE_PROVIDER") or _build_mode.get() or "").lower()
     if override == "procedural":
         return RecipeProvider() if _has_recipe(name, surface_class) else ProceduralProvider()
     if override == "ai":

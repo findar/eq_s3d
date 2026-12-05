@@ -105,6 +105,7 @@ The slice files keep their text as written.
 | [Step 217: Near districts](S-217-near-districts.md) | [step 217](../pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 218: Pit ramps](S-218-pit-ramps.md) | [step 218](../pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 219: Library textures](S-219-library-textures.md) | [step 219](../pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 223: Texture control](S-223-texture-control.md) | [step 223](../pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 | [Step 224: Sharp pixels](S-224-sharp-pixels.md) | [step 224](../pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),

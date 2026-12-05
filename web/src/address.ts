@@ -14,6 +14,9 @@
 // Two fields are nested in the body and flat here:
 //   edges=N:river,W:zoneline        the sides named (the rest stay mountain)
 //   district_plan=tomb:goblin,,temple   one entry per District: theme[:race]
+//
+// One field rides at the body's top level, not in `controls`, and keeps its name here:
+//   textures=library                    the Textures field (S-223): recipe or library
 
 type Kind = "select" | "int" | "number" | "check";
 
@@ -49,7 +52,9 @@ const FIELDS: [string, string, Kind][] = [
 ];
 const SIDES = ["N", "E", "S", "W"];
 const DISTRICT_SLOTS = [1, 2, 3];
-const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan"]);
+const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan", "textures"]);
+// The top-level request fields the Controls panel shows: request key -> element id.
+const TOP_FIELDS: [string, string][] = [["textures", "textures"]];
 
 const el = (id: string) => document.getElementById(id) as HTMLInputElement & HTMLSelectElement;
 
@@ -92,6 +97,7 @@ let defaults: Map<string, string> | null = null;
 function allIds(): [string, Kind][] {
   return [
     ...FIELDS.map(([, id, kind]) => [id, kind] as [string, Kind]),
+    ...TOP_FIELDS.map(([, id]) => [id, "select"] as [string, Kind]),
     ...SIDES.map((s) => [`edge-${s.toLowerCase()}`, "select"] as [string, Kind]),
     ...DISTRICT_SLOTS.flatMap((n) => [[`district-theme-${n}`, "select"], [`district-race-${n}`, "select"]] as [string, Kind][]),
   ];
@@ -137,6 +143,12 @@ export function applyAddress(
     const v = q.get(key);
     if (v === null) continue;
     const why = write(id, kind, v);
+    if (why) refuse(key, v, why);
+  }
+  for (const [key, id] of TOP_FIELDS) {
+    const v = q.get(key);
+    if (v === null) continue;
+    const why = write(id, "select", v);
     if (why) refuse(key, v, why);
   }
   const edges = q.get("edges");
@@ -187,6 +199,9 @@ export function rebuildQuery(
       applies(id) && (!defaults || read(id, kind) !== defaults.get(id));
     for (const [key, id, kind] of FIELDS) {
       if (changed(id, kind)) q.set(key, kind === "check" ? (el(id).checked ? "1" : "0") : read(id, kind));
+    }
+    for (const [key, id] of TOP_FIELDS) {
+      if (changed(id, "select")) q.set(key, read(id, "select"));
     }
     const sides = SIDES.filter((s) => changed(`edge-${s.toLowerCase()}`, "select"));
     if (sides.length) q.set("edges", sides.map((s) => `${s}:${el(`edge-${s.toLowerCase()}`).value}`).join(","));

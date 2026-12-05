@@ -46,6 +46,7 @@ from generators.pipeline import (
     REASON_DEGRADED, REASON_EDIT, REASON_PINNED, generate_validated, GenerationFailed,
 )
 from generators.quality import quality_summary
+from generators.textures.factory import texture_mode
 from generators.wilderness.matrix import StrandedAreaError
 from generators.zone_types import (
     DEFINED_ZONE_TYPES, DEFAULT_ZONE_TYPE, LANDSCAPE_ZONE_TYPES, canonical_zone_type,
@@ -662,6 +663,13 @@ class GenerateRequest(BaseModel):
         default=None, description="Rooms seed: reroll the rooms and Sites on the same World "
                                   "(omit for the zone's seed)")
 
+    # How the build's surfaces are textured (S-223-Req-1), in either mode: "" or left out the
+    # default rules, ``recipe`` the recipe painters, ``library`` the texture library. Saved
+    # with the request, so a rebuild or an edit keeps its parent's choice. The server's
+    # ``EQ_S3D_TEXTURE_PROVIDER``, when set, wins over it.
+    textures: Optional[StrictStr] = Field(
+        default=None, description="Textures: \"\" (default), recipe or library")
+
     # Legacy flat fields (mode absent -> inferred), kept for back-compat with
     # pre-mode clients. ``zone_type`` is preferred over the legacy ``theme``;
     # both are mapped forward (Req 11.1, 11.2). ``rooms`` is StrictInt so a
@@ -861,6 +869,26 @@ def _saved_request(req: GenerateRequest, mode: str) -> dict:
     return body
 
 
+#: The page's Textures values (S-223-Req-1) -> the Texture_Mode the build draws with
+#: (``generators.textures.factory.texture_mode``; "" the default rules).
+TEXTURE_CHOICES = {"": "", "recipe": "procedural", "library": "library"}
+
+
+def _build_versions(factory, pipeline: dict, partial: Optional[tuple], edited: Optional[tuple]):
+    """The build ``_generate`` runs: from the parent's saved stages (``partial``), from an
+    edited spec (``edited``), or planned and gated (``factory``)."""
+    if partial is not None:
+        from generators.rebuild import rebuild_decor
+        parent_dir, changes = partial
+        return rebuild_decor(parent_dir, changes, generate=generate_validated, **pipeline)
+    if edited is not None:
+        from generators.rebuild import build_spec
+        parent_dir, spec_doc, use_stages = edited
+        return build_spec(parent_dir, spec_doc, stages=use_stages, generate=generate_validated,
+                          **pipeline)
+    return generate_validated(factory, **pipeline)
+
+
 def _generate(req: GenerateRequest, zone_id: str, version: int, *,
               saved: Optional[dict] = None,
               version_meta: Optional[dict] = None,
@@ -895,6 +923,10 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     if req.rooms_seed is not None and not (SEED_MIN <= req.rooms_seed <= SEED_MAX):
         raise HTTPException(
             400, f"rooms_seed must be between {SEED_MIN} and {SEED_MAX}")
+
+    if req.textures is not None and req.textures not in TEXTURE_CHOICES:
+        raise HTTPException(
+            400, f"textures must be one of {', '.join(repr(t) for t in TEXTURE_CHOICES)}")
 
     plan_dict = None
     planner_name = None
@@ -1069,17 +1101,8 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     if quality_reason is not None:
         pipeline["quality_reason"] = quality_reason
     try:
-        if partial is not None:
-            from generators.rebuild import rebuild_decor
-            parent_dir, changes = partial
-            vb = rebuild_decor(parent_dir, changes, generate=generate_validated, **pipeline)
-        elif edited is not None:
-            from generators.rebuild import build_spec
-            parent_dir, spec_doc, use_stages = edited
-            vb = build_spec(parent_dir, spec_doc, stages=use_stages, generate=generate_validated,
-                            **pipeline)
-        else:
-            vb = generate_validated(factory, **pipeline)
+        with texture_mode(TEXTURE_CHOICES.get(req.textures or "")):
+            vb = _build_versions(factory, pipeline, partial, edited)
     except StrandedAreaError as e:
         # The area itself can't be laid (Property 5: playable ground cut off from
         # Spawn): the plan can't build, a 422 naming why, not a server fault.

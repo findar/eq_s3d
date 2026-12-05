@@ -640,6 +640,8 @@ _ALLOWED_WEB_INPUT_IDS = {
     # The Element select (P-1-18, S-41 task 2): the plan's elemental_tint, as
     # Theme and Race joined above. The only id the "element" token lets through.
     "elemental-tint",
+    # The Textures select (S-223 task 1): the build's Texture_Mode, every zone type.
+    "textures",
 }
 
 # Ids a forbidden token may appear in: each one a control a later step named

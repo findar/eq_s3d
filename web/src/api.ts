@@ -69,6 +69,9 @@ export interface GenerateParams {
   decor_seed?: number;
   // Rerolls the rooms and Sites on the same World, in either mode ("Reroll rooms").
   rooms_seed?: number;
+  // How the surfaces are textured (S-223): left out the default, "recipe" or "library".
+  // Saved with the request, so a rebuild or an edit keeps it.
+  textures?: "recipe" | "library";
 }
 
 // The plan as the server sends it: ai/schema.py ZonePlan.to_dict, every field

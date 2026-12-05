@@ -285,6 +285,18 @@
           <input type="number" id="rooms-seed" min="0" max="2147483647" step="1" placeholder="zone's" />
         </label>
       </fieldset>
+
+      <!-- Every zone type: how the build's surfaces are textured (S-223). Default
+           draws rooms with the recipe painters and open ground from the library;
+           Recipe paints every surface; Library draws every surface the texture
+           library has a picture for. The server's EQ_S3D_TEXTURE_PROVIDER, when
+           set, wins. Sent at the top of the request, so a reroll keeps it. -->
+      <fieldset class="group" id="group-textures">
+        <legend>Textures</legend>
+        <label class="field" title="How the surfaces are textured: Default (painted rooms, library ground), Recipe (painted everywhere) or Library (the pixel-art texture pack wherever it has one)"><span>Textures</span>
+          <select id="textures"><option value="" selected>Default</option><option value="recipe">Recipe</option><option value="library">Library</option></select>
+        </label>
+      </fieldset>
     </div>
   </header>
 

@@ -702,6 +702,8 @@ async function doGenerate(mode: Mode) {
     // the relationship's and every race the zone's).
     const districtRel = districts ? sel("district-relationship") : "";
     const districtPlan = districts ? readDistrictPlan() : [];
+    // Textures (S-223): "Default" ("") is left out (the server's rules).
+    const textures = on("textures") ? sel("textures") : "";
     params = {
       mode,
       controls: {
@@ -730,6 +732,7 @@ async function doGenerate(mode: Mode) {
         ...(districtRel ? { district_relationship: districtRel } : {}),
         ...(districtPlan.length ? { district_plan: districtPlan } : {}),
       },
+      ...(textures === "recipe" || textures === "library" ? { textures } : {}),
       ...(seed !== undefined ? { seed } : {}),
     };
     console.log(
@@ -756,7 +759,8 @@ async function doGenerate(mode: Mode) {
       (roomsSeed !== undefined ? ` rooms_seed=${roomsSeed}` : "") +
       (districts ? " districts=on" : "") +
       (districtRel ? ` district_relationship=${districtRel}` : "") +
-      (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") + seedNote,
+      (districtPlan.length ? ` district_plan=${JSON.stringify(districtPlan)}` : "") +
+      (textures ? ` textures=${textures}` : "") + seedNote,
     );
   }
   // The link that rebuilds this request, read as it goes out (address.ts).
@@ -1372,7 +1376,7 @@ for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-
                   "edge-n", "edge-e", "edge-s", "edge-w", "trees", "sites", "inhabitant",
                   "layout", "rule-set", ...SCALE_CONTROLS, "dungeon-theme", "dungeon-race",
                   "elemental-tint", "decor", "decor-layers", "decor-seed", "rooms-seed", "districts",
-                  ...DISTRICT_CONTROLS]) {
+                  "textures", ...DISTRICT_CONTROLS]) {
   $(id).addEventListener("keydown", (e) => {
     if ((e as KeyboardEvent).key === "Enter") doGenerate("controls");
   });

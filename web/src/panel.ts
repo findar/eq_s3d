@@ -46,6 +46,8 @@ export const CONTROL_ZONE_TYPES: Record<string, readonly string[]> = {
   decor: ["dungeon", "city", "wilderness", "outdoor_dungeon"],
   // Every zone type (server: rooms_seed on any plan).
   "rooms-seed": ["dungeon", "city", "wilderness", "outdoor_dungeon"],
+  // Every zone type (S-223: the build's Texture_Mode).
+  textures: ["dungeon", "city", "wilderness", "outdoor_dungeon"],
   // Dungeon only (server: DISTRICT_ZONE_TYPES; elsewhere a districts_ignored note).
   districts: ["dungeon"],
   // Not a control: the plan readout's Topology row, where the layout reads the plan's
