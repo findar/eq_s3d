@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seed by place
+- [x] 1. Seed by place
   - Card: [cards/01-place.md](cards/01-place.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/biome.py and the wilderness tree placement (name it in the first commit), their tests
