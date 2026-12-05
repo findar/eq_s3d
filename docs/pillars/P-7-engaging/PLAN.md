@@ -99,6 +99,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 208 | [`S-208-judge-hall-cap`](slices/S-208-judge-hall-cap/tasks.md) | done 2026-12-04 | 2 | The breach judge sees the hall cap (P-7-88) |
 | 214 | [`S-214-unstacked-cap`](slices/S-214-unstacked-cap/tasks.md) | done 2026-12-04 | 2 | The hall cap judged on every build (P-7-90) |
 | 217 | [`S-217-near-districts`](slices/S-217-near-districts/tasks.md) | in flight | — | An intruding District sits near the rooms it breaks into |
+| 226 | [`S-226-shared-levels`](slices/S-226-shared-levels/tasks.md) | in flight | — | An intruder's own storeys on shared Levels; near breaches |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
