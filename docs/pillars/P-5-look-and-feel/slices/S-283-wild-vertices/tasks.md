@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fold unused vertices
+- [x] 1. Fold unused vertices
   - Card: [cards/01-fold.md](cards/01-fold.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/wilderness/build.py (`build_wilderness_ter`'s vertex table only), its tests
