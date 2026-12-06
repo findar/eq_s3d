@@ -18,6 +18,12 @@ The causes:
   District's room with a natural floor) may wear ``dirt`` over every built floor it has, the
   ground crept in: drawn at ``ABANDONED_COVER`` from the zone's seed and the District's id.
   A whole covered floor takes the place of any band in that room.
+* **Collapse** (S-284 task 1): a ``collapsed_gallery`` room with a built floor (a built
+  District's: a natural District's gallery is rock already), round each piece of its debris
+  (its ``boulder`` Features, ``rules/rooms/layouts.toml``): a patch of ``rubble``, the
+  boulder's footprint grown by ``PATCH_REACH`` and laid out to the tile grid, so its edge is
+  a closed hard seam on the grid (step 278's "loop"). A gallery whose debris line drew no
+  boulder has nothing to gather round and stays plain.
 
 Everything here is read from the spec as built (rooms, corridors, materials, Districts), so
 the mesh (``geometry.MeshBuilder.add_room``) and the tests agree, and an edit that moves a
@@ -36,7 +42,10 @@ from typing import Dict, List, Optional, Tuple
 from .textures.library import covered_name, kind as material_kind, pick as library_pick
 from .zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
-BREACH, RUIN, ABANDONED = "breach", "ruin", "abandoned"
+BREACH, RUIN, ABANDONED, COLLAPSE = "breach", "ruin", "abandoned", "collapse"
+#: The room type a collapse patch lies in, and the Feature its debris is.
+COLLAPSED = "collapsed_gallery"
+DEBRIS = "boulder"
 #: How likely an ``abandoned`` District beside a natural one wears the cover over its whole
 #: floor (step 278's design: "may", not always; permafrost, runnyeye and gukbottom do).
 ABANDONED_COVER = 0.5
@@ -44,6 +53,9 @@ ABANDONED_COVER = 0.5
 #: (step 278's survey). It is laid to the grid line nearest this depth, between half a tile
 #: and two tiles from the wall.
 BAND_DEPTH = 29.0
+#: How far a collapse patch reaches past its debris's footprint (u), before it is laid out
+#: to the tile grid: about half a band, a tile of rubble round the fallen rock.
+PATCH_REACH = BAND_DEPTH / 2
 #: World units per texture repeat for a floor with no texel density (``geometry``'s
 #: ``DEFAULT_UV_SCALE``).
 DEFAULT_TILE = 100.0
@@ -217,12 +229,52 @@ def abandoned_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return out
 
 
+def patch_rect(room: RoomSpec, plan, tile: float) -> Optional[Rect]:
+    """The collapse patch round a Feature of footprint *plan*: its bounding box grown by
+    ``PATCH_REACH``, out to the tile grid lines past it, clipped to the room."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    xs, ys = [p[0] for p in plan], [p[1] for p in plan]
+
+    def out_lo(v):
+        return math.floor((v - PATCH_REACH) / tile + 1e-9) * tile
+
+    def out_hi(v):
+        return math.ceil((v + PATCH_REACH) / tile - 1e-9) * tile
+
+    rect = (max(out_lo(min(xs)), x0), max(out_lo(min(ys)), y0),
+            min(out_hi(max(xs)), x1), min(out_hi(max(ys)), y1))
+    if rect[2] - rect[0] <= 1e-6 or rect[3] - rect[1] <= 1e-6:
+        return None
+    return rect
+
+
+def collapse_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
+    """Room id -> the collapse patches on its floor (S-284 task 1): one ``rubble`` patch
+    round each ``boulder`` of a built-floored ``collapsed_gallery``."""
+    out: Dict[str, List[Cover]] = {}
+    for room in spec.rooms:
+        if room.semantic_type != COLLAPSED or _floor_kind(room.floor_material) != "built":
+            continue
+        tile = tile_of(spec, room.floor_material)
+        for f in room.features:
+            if f.kind != DEBRIS or not f.plan:
+                continue
+            rect = patch_rect(room, f.plan, tile)
+            if rect is not None:
+                out.setdefault(room.id, []).append(Cover(
+                    covered_name(room.floor_material, "rubble"), room.floor_material, "rubble",
+                    COLLAPSE, "", rect))
+    return out
+
+
 def floor_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     """Room id -> every covered stretch of its floor: a whole covered floor alone, else its
-    breach and ruin bands."""
+    breach and ruin bands and its collapse patches."""
     out = breach_covers(spec)
     taken = {(rid, c.corridor) for rid, cs in out.items() for c in cs}
     for rid, cs in ruin_covers(spec, taken).items():
+        out.setdefault(rid, []).extend(cs)
+    for rid, cs in collapse_covers(spec).items():
         out.setdefault(rid, []).extend(cs)
     out.update(abandoned_covers(spec))
     return out
@@ -243,6 +295,7 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return covers
 
 
-__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BREACH", "RUIN", "Cover", "abandoned_covers",
-           "band_rect", "breach_covers", "floor_covers", "ground_of", "register_covers", "ruin_covers",
-           "tile_of"]
+__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BREACH", "COLLAPSE", "COLLAPSED", "DEBRIS",
+           "PATCH_REACH", "RUIN", "Cover", "abandoned_covers", "band_rect", "breach_covers",
+           "collapse_covers", "floor_covers", "ground_of", "patch_rect", "register_covers",
+           "ruin_covers", "tile_of"]

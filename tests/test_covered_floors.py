@@ -225,3 +225,61 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
     assert floor_covers(spec) == {}
     monkeypatch.undo()
     assert floor_covers(_spec(MINE_TEMPLE, 2001, relationship="sequential")) == {}
+
+
+TOMB_WARREN = [{"purpose": "tomb", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
+LAVA_FORTRESS = [{"purpose": "lava_forge", "race": "dwarf"}, {"purpose": "fortress", "race": "giant"}]
+ICE_TEMPLE = [{"purpose": "ice_keep", "race": "human"}, {"purpose": "temple", "race": "human"}]
+
+
+@pytest.mark.parametrize("plan, seed", [(TOMB_WARREN, 2004), (TOMB_WARREN, 2007), (TOMB_WARREN, 2009),
+                                        (LAVA_FORTRESS, 2003), (ICE_TEMPLE, 2003)])
+def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(plan, seed, monkeypatch):
+    """S-284 task 1: each ``boulder`` of a built-floored ``collapsed_gallery`` has a rubble
+    patch on the tile grid round it; no other room has one (a warren's natural gallery,
+    seed 2009's, keeps its rock); every rubble face of a gallery lies in its patches; the
+    walk gate reads the build as before."""
+    from analyzer.traverse import report_with_props, shell_report
+    from generators.covered import COLLAPSE, COLLAPSED, PATCH_REACH
+
+    spec = _spec(plan, seed)
+    want = {(r.id, i) for r in spec.rooms if r.semantic_type == COLLAPSED and kind(r.floor_material) == "built"
+            for i, f in enumerate(r.features) if f.kind == "boulder"}
+    assert want
+    covers = floor_covers(spec)
+    patches = {rid: [c for c in cs if c.cause == COLLAPSE] for rid, cs in covers.items()}
+    patches = {rid: ps for rid, ps in patches.items() if ps}
+    assert set(patches) == {rid for rid, _ in want}
+    rooms = {r.id: r for r in spec.rooms}
+    for rid, ps in patches.items():
+        room = rooms[rid]
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        boulders = [f for f in room.features if f.kind == "boulder"]
+        assert len(ps) == len(boulders)
+        tile = tile_of(spec, room.floor_material)
+        for p, f in zip(ps, boulders):
+            assert p.ground == "rubble" and p.material == room.floor_material + "_covered_rubble"
+            bx = [q[0] for q in f.plan]
+            by = [q[1] for q in f.plan]
+            a, b, c, d = p.rect
+            for edge, inner, wall in ((a, min(bx), x0), (b, min(by), y0), (c, max(bx), x1), (d, max(by), y1)):
+                if abs(edge - wall) > 1e-6:          # an edge in the room is a grid line past the reach
+                    assert abs(edge / tile - round(edge / tile)) < 1e-6
+                    assert abs(edge - inner) >= PATCH_REACH - 1e-6
+    if seed == 2009:
+        assert any(r.semantic_type == COLLAPSED and kind(r.floor_material) == "natural"
+                   and any(f.kind == "boulder" for f in r.features) for r in spec.rooms)
+    mb = _mesh(spec)
+    for name, vs in _covered_faces(mb):
+        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+        hits = [c for cs in covers.values() for c in cs if c.material == name
+                and c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3 and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3]
+        assert hits, (name, cx, cy)
+
+    def verdict(mesh):
+        rep = report_with_props(shell_report(mesh.to_ter("t"), spec, check_corridors=True), spec, [])
+        return (rep.reachable_rooms, [(r.room_id, r.reachable) for r in rep.rooms],
+                [(c.corridor_id, c.connected, c.reason) for c in rep.corridors],
+                [(o.room_id, o.ok, o.reason) for o in rep.outlines])
+
+    assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
