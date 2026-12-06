@@ -2414,7 +2414,10 @@ class LayoutGenerator:
         is their intruder room (or an intruder room that is their host room) with that
         much less room under the breach degree cap; a measure adds this pair's own first
         round to it, for the pairs after (with *picks*, all its breaches, their rises
-        noted there)."""
+        noted there).
+        Step 276 (P-7-112): a host room's room under the cap counts every corridor it has,
+        the pair's own Threshold too, as the breach pass does, and only a new link needs
+        room: a link the pair has (its Threshold, a breach laid) is counted where it is."""
         import numpy as np
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
@@ -2439,12 +2442,14 @@ class LayoutGenerator:
             bound, reach = min(bound, cap), min(reach, cap)
         want = _districts.INTRUSION_LINKS
         deg_cap = self._breach_degree_cap(len(rooms), len(set(part.assign)))
-        deg = {k: 0 for k in hs}
-        for e in edges:
-            if frozenset(e) != frozenset((p, c)):
-                for q in e:
-                    if q in deg:
-                        deg[q] += 1
+        # Every corridor of a host room, the pair's own Threshold too, as the breach pass
+        # counts it under the cap; a link the pair has needs no room (step 276, P-7-112).
+        joined = {frozenset(e) for e in edges}
+        full = {}
+        for e in joined:
+            for q in e:
+                full[q] = full.get(q, 0) + 1
+        deg = {k: full.get(k, 0) for k in hs}
         # A host room that is another pair's intruder room, spent by that pair's breaches
         # first, is spent for this one, and an intruder room that is another pair's host
         # room the same (step 236, P-7-103): the breach pass lays the pairs in Threshold
@@ -2457,11 +2462,15 @@ class LayoutGenerator:
         room_left = np.array([want if deg_cap is None
                               else max(0, int(deg_cap) - deg[k] - held.get(k, 0))
                               for k in hs])
-        joined = {frozenset(e) for e in edges}
-        full = {}
-        for e in joined:
-            for q in e:
-                full[q] = full.get(q, 0) + 1
+        linked = np.array([[frozenset((h, t)) in joined for h in hs] for t in ts],
+                          dtype=bool).reshape(len(ts), len(hs))
+
+        def hosted(ok):
+            # The links in reach the host rooms can carry, over the last two axes (intruder,
+            # host room): those the pair has, and new ones up to each room's room left.
+            return ((ok & linked).sum(axis=-2)
+                    + np.minimum((ok & ~linked).sum(axis=-2), room_left)).sum(axis=-1)
+
         # An intruder room with no room left takes no new breach (its links stand).
         t_open = np.array([[frozenset((h, t)) in joined or t == c or not held.get(t)
                             or full.get(t, 0) + held[t] < deg_cap for h in hs] for t in ts])
@@ -2519,11 +2528,11 @@ class LayoutGenerator:
             for _st, a, b in pend:
                 if (not charge and ok.any(axis=1).sum() >= want
                         and ok.any(axis=0).sum() >= want
-                        and np.minimum(ok.sum(axis=0), room_left).sum() >= want):
+                        and hosted(ok) >= want):
                     break
                 ok[a, b] = stands(hs[b], ts[a], built)
             got = min(int(ok.any(axis=1).sum()),
-                      int(np.minimum(ok.sum(axis=0), room_left).sum()), want)
+                      int(hosted(ok)), want)
             if charge and spent is not None and deg_cap is not None:
                 self._spend(rooms, edges, ok, hs, ts, climbs, full, spent, deg_cap,
                             (want if picks is not None else min(2, want)), picks)
@@ -2732,9 +2741,7 @@ class LayoutGenerator:
                                    np.maximum(lat - cw[None], 0.0))
                     fits = (rise[None] <= run * self.max_grade + 1e-6) | stair[None]
                     ok &= fits
-                got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1),
-                                            np.minimum(ok.sum(axis=1), room_left[None]).sum(axis=1)),
-                                 want)
+                got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1), hosted(ok)), want)
                 spread = np.minimum(ok.any(axis=1).sum(axis=1), want)
                 keeps = span[:, ci, pi] <= reach
                 if heights:

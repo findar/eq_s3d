@@ -518,6 +518,17 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     assert len(stair) == 1 and corridor_length(stair[0], by) <= 273.2, stair   # 698.7 u before
 
 
+def test_a_seat_counts_its_own_threshold(monkeypatch):
+    """Step 276 (S-276-Req-1, P-7-112): in raced graph moderate 16 seed 2004 both pairs'
+    Thresholds and two tree halls fill host room_1 to the degree cap, but each seat's count
+    left its own Threshold out of the room's corridors and read it one freer than the breach
+    pass does, so neither seat moved and neither pair got a breach. The count now sees every
+    corridor of a host room, and a link the pair has needs no room: the fortress-warren
+    pair's seat moves and the pair gets its breach."""
+    links, _refused, _spec = _raced_build(monkeypatch, "moderate", 16, 2004)
+    assert sum(links.values()) - len(links) >= 1, links      # 0 breaches before step 276
+
+
 def test_a_stair_breach_gives_way_to_one_on_a_level(monkeypatch):
     """Step 245 (S-245-Req-1, P-7-106): in raced graph moderate 12 seed 2016 the goblin
     warren and the giants share their lower Level, yet the pair's third link was a stair of
