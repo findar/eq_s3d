@@ -154,3 +154,79 @@ def test_a_material_is_built_or_natural(name, surface_class, expected):
     from generators.textures.library import kind
 
     assert kind(name, surface_class) == expected
+
+
+def _built_floors():
+    """Every room floor set the library draws as built, as a covered floor would take
+    it: each theme's, the bare floor, and each with a District variant."""
+    from generators.textures.library import kind
+
+    names = ["floor"] + [f"{t}_{v}floor" for t in THEMES for v in ("", "abandoned_", "ruined_")]
+    return [n for n in names if pick(n, "floor") and kind(n, "floor") == "built"]
+
+
+def _seam(rgb: np.ndarray, axis: int) -> float:
+    """Mean step across the texture's wrap on *axis* over the mean step between
+    neighbouring rows or columns inside it (a pack picture's grout makes its own
+    edge step more than 1)."""
+    a = rgb.astype(np.float64)
+    inner = np.abs(np.diff(a, axis=axis)).mean()
+    wrap = np.abs(np.take(a, 0, axis=axis) - np.take(a, -1, axis=axis)).mean()
+    return wrap / max(inner, 1e-9)
+
+
+@pytest.mark.parametrize("ground", ["dirt", "rubble"])
+def test_a_covered_floor_tiles_keeps_its_floor_and_is_built(ground):
+    """S-281 task 1: ``covered`` draws a natural picture over every built floor set's
+    through a seeded mask: the picture tiles, a bare pixel is the plain floor's own,
+    the ground takes about its share, the same seed gives the same bytes and another
+    seed another picture, and the material is built."""
+    from generators.textures.library import (COVER_GROUNDS, cover_mask, cover_share,
+                                             covered_name, covered_parts, covered_rgb, kind)
+
+    floors = _built_floors()
+    assert len(floors) >= 20 and "fortress_floor" in floors
+    colour = (118, 104, 92)
+    for floor in floors:
+        name = covered_name(floor, ground)
+        assert name.endswith(f"floor_covered_{ground}") and covered_parts(name) == (floor, ground)
+        assert kind(name, "floor") == "built" and pick(name, "floor") == pick(floor, "floor")
+        rgb = covered_rgb(name, colour, 256, seed=11)
+        assert rgb.shape == (256, 256, 3) and rgb.dtype == np.uint8
+        plain = library_rgb(pick(floor, "floor"), colour)
+        ground_rgb = library_rgb(COVER_GROUNDS[ground], (90, 80, 70))
+        for axis in (0, 1):     # it wraps no worse than the two pictures it is made of
+            assert _seam(rgb, axis) <= 1.2 * max(_seam(plain, axis), _seam(ground_rgb, axis)), floor
+        mask = cover_mask(256, cover_share(name), 11)
+        bare = mask == 0.0
+        assert np.array_equal(rgb[bare], plain[bare])
+        assert abs((mask > 0.5).mean() - cover_share(name)) < 0.02
+        assert np.array_equal(rgb, covered_rgb(name, colour, 256, seed=11))
+        assert not np.array_equal(rgb, covered_rgb(name, colour, 256, seed=12))
+    # The mask wraps: its step across each edge is no bigger than inside it.
+    m = cover_mask(256, 0.5, 3)
+    for axis in (0, 1):
+        assert np.abs(np.take(m, 0, axis) - np.take(m, -1, axis)).max() <= np.abs(np.diff(m, axis=axis)).max()
+    assert set(COVER_GROUNDS) == {"dirt", "rubble"}
+
+
+def test_a_covered_floor_is_drawn_by_the_library_with_its_seed():
+    from generators.textures.library import covered_rgb
+
+    name = "fortress_floor_covered_dirt"
+    assert pick("fortress_floor_covered_nothing", "floor") is None
+    spec = TextureSpec(name=name, base_color=(118, 104, 92), surface_class="floor", seed=5)
+    assert get_provider(surface_class="floor", name=name).name == "library"
+    rgb = dds_to_rgb(LibraryProvider().generate(spec))
+    assert np.array_equal(rgb, covered_rgb(name, (118, 104, 92), 256, seed=5))
+    # An abandoned set's whole floor takes a quarter, a band a half.
+    from generators.textures.library import BAND_COVER, WHOLE_COVER, cover_share
+    assert cover_share(name) == BAND_COVER
+    assert cover_share("temple_abandoned_floor_covered_dirt") == WHOLE_COVER
+
+
+def test_the_rim_draws_a_rock_picture():
+    """P-5-136: the rim is natural ground, so it draws the pack's rock, not masonry."""
+    from generators.textures.library import NATURAL_STEMS
+
+    assert pick("wild_rim", "ground") == "wall_rock" and "wall_rock" in NATURAL_STEMS
