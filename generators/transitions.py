@@ -23,7 +23,7 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
 from .geometry import (OPENING_INTO_WALL, SEAM_END, MeshBuilder, bridge_layout, drop_end, slope_share, slope_z,
                        stair_layout)
-from .routing import (ENTRY_RUN, Hold, corridor_route, entry_line, held_entry_line, hold_route, path_zs, route_footprint, route_seed, scaled_tunnel,
+from .routing import (ENTRY_RUN, Hold, corridor_route, entry_line, held_entry_line, hold_route, line_run, path_zs, route_footprint, route_seed, scaled_tunnel,
                       split_path, strip_corners, wind_leg, wind_route, wind_seed)
 from .semantics import ROOM_TYPES, body_height, corridor_race
 from .topology.graph import ROOM_KINDS
@@ -54,7 +54,7 @@ TOUCH_EPS = 1e-6        # a piece this close to a room counts as touching it: a 
 # Winding (step 23), in u.
 PLAYER_HALF_WIDTH = 1.5     # a winding strip keeps this far off anything else (decor.placement's)
 WIND_Z_SPARE = 2.0          # things nearer than this above or below a leg count as beside it
-ROUTE_MAX_GRADE = 0.5       # a route line's rise over its length between the run-outs (layout's max_grade)
+ROUTE_MAX_GRADE = 0.5       # a route line's rise over its line_run, between the run-outs (layout's max_grade)
 
 
 @dataclass(frozen=True)
@@ -594,24 +594,14 @@ def poly_gap(a: _Poly, b: _Poly) -> float:
 def path_pieces(line, hw: float, from_z: float, to_z: float) -> Optional[List[Tuple[_Poly, float, float]]]:
     """A route line's strip, one (quad, z at its start, z at its end) per run of the line,
     mitred as ``_add_winding_leg`` builds it: flat at ``from_z`` over the first run-out, at
-    ``to_z`` over the last, the rise spread by length between. None when the strip folds."""
+    ``to_z`` over the last, the rise spread between by span (``routing.path_zs``). None when
+    the strip folds."""
     corners = strip_corners(line, hw)
     if corners is None:
         return None
-    seg = [math.hypot(line[j + 1][0] - line[j][0], line[j + 1][1] - line[j][1]) for j in range(len(line) - 1)]
-    s0, s1 = seg[0], sum(seg) - seg[-1]
-
-    def z_at(s):
-        if s <= s0 or s1 <= s0:
-            return from_z
-        return to_z if s >= s1 else from_z + (to_z - from_z) * (s - s0) / (s1 - s0)
-
-    out, done = [], 0.0
-    for j in range(len(seg)):
-        (la, ra), (lb, rb) = corners[j], corners[j + 1]
-        out.append(([la, lb, rb, ra], z_at(done), z_at(done + seg[j])))
-        done += seg[j]
-    return out
+    zs = path_zs(line, from_z, to_z, hw)
+    return [([corners[j][0], corners[j + 1][0], corners[j + 1][1], corners[j][1]], zs[j], zs[j + 1])
+            for j in range(len(line) - 1)]
 
 
 def route_clear(cor: CorridorSpec, line, solids: Sequence[_Solid]) -> bool:
@@ -623,8 +613,8 @@ def route_clear(cor: CorridorSpec, line, solids: Sequence[_Solid]) -> bool:
     pieces = path_pieces(line, hw, cor.from_z, cor.to_z)
     if pieces is None:
         return False
-    seg = [math.hypot(line[j + 1][0] - line[j][0], line[j + 1][1] - line[j][1]) for j in range(len(line) - 1)]
-    middle = sum(seg[1:-1])
+    # Its rise over the run it slopes on, a bend's inner edge (``line_run``, step 265).
+    middle = line_run(line, hw)
     rise = abs(cor.to_z - cor.from_z)
     if rise > 0.01 and (middle <= 0 or rise / middle > ROUTE_MAX_GRADE):
         return False
@@ -739,7 +729,7 @@ def measure_routes(spec: ZoneSpec, tunnels: Mapping[str, object], rooms=None, bo
                     line = None
             if line is None:
                 continue
-            cut = split_path(line, path_zs(line, cor.from_z, cor.to_z), (t.x, t.y))
+            cut = split_path(line, path_zs(line, cor.from_z, cor.to_z, hw), (t.x, t.y))
             if cut is None:
                 continue
             past, past_zs = cut[2], cut[3]
@@ -787,7 +777,7 @@ def entry_paths(spec: ZoneSpec, tunnels: Mapping[str, object], rooms=None) -> No
             leg = _held_leg(cor, waypoints, zs)
             if leg is not None:
                 line = held_entry_line(route, hw, run, Hold(leg, (t.x, t.y), t.depth + hw))
-            cut = line and split_path(line, path_zs(line, cor.from_z, cor.to_z), (t.x, t.y))
+            cut = line and split_path(line, path_zs(line, cor.from_z, cor.to_z, hw), (t.x, t.y))
             if cut:
                 # The line's floor there, as measure_routes sets a held one's.
                 t.z = round(cut[3][0], 3)

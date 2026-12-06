@@ -75,7 +75,7 @@ def corridor_strips(spec: ZoneSpec, cor) -> List[List[List[List[float]]]]:
     rules = tunnel_for(cor, spec)
     line = built_line(cor, rooms, rules)
     if len(line) >= 2:
-        strip = _strip(line, path_zs(line, cor.from_z, cor.to_z), hw)
+        strip = _strip(line, path_zs(line, cor.from_z, cor.to_z, hw), hw)
         if strip is not None:
             return [strip]
     route = corridor_route(cor, rooms)

@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cap the inner edge
+- [x] 1. Cap the inner edge
   - Card: [cards/01-inner.md](cards/01-inner.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_set_entries` and the winding legs' cap only), its tests
