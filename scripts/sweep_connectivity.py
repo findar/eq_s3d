@@ -48,6 +48,10 @@ Usage:
 Prints a per-class table (overall and split by zone type / room count /
 verticality) plus a handful of representative seeds per class, and exits 0
 regardless of findings (it is a measurement tool, not a gate).
+
+Each build's floor seams are reported too (``analyzer.floor_seams``, S-294 task 1):
+the seam count per class (door, cover, slope, off) per cell, and every build with an
+``off`` seam flagged with its seed and the seam's middle. ``--no-seams`` skips them.
 """
 from __future__ import annotations
 
@@ -61,7 +65,9 @@ from typing import Dict, List, Tuple
 
 from ai import ZonePlan, plan_to_spec
 from analyzer import traverse
+from analyzer.floor_seams import CLASSES as SEAM_CLASSES, OFF, floor_seams, seam_counts
 from generators.builder import ZoneBuilder
+from generators.geometry import build_mesh
 from generators.routing import corridor_route, exit_axis_x
 
 
@@ -134,7 +140,7 @@ def _plan(zone_type: str, rooms: int, elevation: bool, decor: str = "none") -> Z
     is its Decor level (decor-off step 34; none, the default, builds no Props)."""
     return ZonePlan(
         name=f"sweep_{zone_type}_{rooms}",
-        theme=zone_type,
+        zone_type=zone_type,
         room_count=rooms,
         size="medium",
         elevation=elevation,
@@ -145,7 +151,7 @@ def _plan(zone_type: str, rooms: int, elevation: bool, decor: str = "none") -> Z
 
 def run(zone_types: List[str], room_counts: List[int],
         verticalities: List[Tuple[str, bool]], seeds: int, keep: bool,
-        decor: str = "none") -> int:
+        decor: str = "none", seams: bool = True) -> int:
     out_dir = Path("output") if keep else Path(tempfile.mkdtemp(prefix="connsweep_"))
     seed_list = list(range(1, seeds + 1))
 
@@ -156,6 +162,10 @@ def run(zone_types: List[str], room_counts: List[int],
         lambda: {c: 0 for c in CLASSES})
     total_builds = 0
     build_errors: List[Tuple[str, int, str, int, str]] = []
+    # Floor seams (S-294-Req-1): per cell {class: seams}, and every off seam's build.
+    seam_cells: Dict[Tuple[str, int, str], Dict[str, int]] = defaultdict(
+        lambda: {c: 0 for c in SEAM_CLASSES})
+    seam_off: List[Tuple[str, int, str, int, int, str]] = []
 
     for zt in zone_types:
         for rooms in room_counts:
@@ -181,6 +191,16 @@ def run(zone_types: List[str], room_counts: List[int],
                         if did:
                             hits[c].append((zt, rooms, vlabel, seed))
                             by_cell[cell][c] += 1
+                    if seams:
+                        # The builder keeps only the TER: build the mesh again from the
+                        # built spec, as tests/test_floor_seams.py does. Reported only.
+                        found = floor_seams(spec, build_mesh(spec))
+                        for c, n in seam_counts(found).items():
+                            seam_cells[cell][c] += n
+                        off = [s for s in found if s.kind == OFF]
+                        if off:
+                            seam_off.append((zt, rooms, vlabel, seed, len(off), " ".join(
+                                ",".join(f"{v:g}" for v in s.middle) for s in off)))
                     if not keep:
                         # Keep the temp dir small during a long sweep.
                         for p in (res.eqg_path, res.glb_path):
@@ -192,6 +212,8 @@ def run(zone_types: List[str], room_counts: List[int],
 
     _report(zone_types, room_counts, verticalities, seeds, total_builds,
             hits, by_cell, build_errors)
+    if seams:
+        _report_seams(seam_cells, seam_off, total_builds - len(build_errors))
 
     if not keep:
         shutil.rmtree(out_dir, ignore_errors=True)
@@ -250,6 +272,20 @@ def _report(zone_types, room_counts, verticalities, seeds, total_builds,
     print()
 
 
+def _report_seams(seam_cells, seam_off, builds) -> None:
+    """The floor seams per cell by class, then every build with an ``off`` seam (S-294-Req-1)."""
+    print("Floor seams per cell (zone_type x rooms x verticality), seams per class:")
+    header = f"  {'cell':<26}" + "".join(f"{c:>8}" for c in SEAM_CLASSES)
+    print(header)
+    print("  " + "-" * (len(header) - 2))
+    for (zt, rooms, vlabel), counts in seam_cells.items():
+        print(f"  {f'{zt}/{rooms}/{vlabel}':<26}" + "".join(f"{counts[c]:>8}" for c in SEAM_CLASSES))
+    print(f"\n{len(seam_off)}/{builds} builds have an off floor seam" + ("" if seam_off else "."))
+    for zt, rooms, vlabel, seed, n, at in seam_off:
+        print(f"  OFF! {zt}/{rooms}/{vlabel}:{seed}: {n} at {at}")
+    print()
+
+
 def _parse_args(argv):
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -267,6 +303,8 @@ def _parse_args(argv):
                     help="keep artifacts in output/ (default: temp dir, cleaned)")
     ap.add_argument("--decor", default="none", choices=("none", "sparse", "normal", "dense"),
                     help="every zone's Decor level (default none)")
+    ap.add_argument("--no-seams", action="store_true",
+                    help="skip the floor seam report (S-294 task 1)")
     return ap.parse_args(argv)
 
 
@@ -278,7 +316,7 @@ def main(argv=None) -> int:
     elif args.elevation and not args.flat:
         verticalities = [("elevation", True)]
     return run(args.zone_types, args.rooms, verticalities, args.seeds, args.keep,
-               args.decor)
+               args.decor, seams=not args.no_seams)
 
 
 if __name__ == "__main__":

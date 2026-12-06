@@ -6,7 +6,7 @@ import math
 
 import pytest
 
-from analyzer.floor_seams import DOOR, OFF, SLOPE, floor_seams
+from analyzer.floor_seams import CLASSES, COVER, DOOR, OFF, SLOPE, FloorSeam, floor_seams, format_counts, seam_counts
 from generators.builder import assign_texel_densities
 from generators.geometry import MeshBuilder, build_mesh
 from generators.textures.library import kind
@@ -67,3 +67,16 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     assert not [s for s in seams if s.kind == OFF], seams
     ramp = [s for s in seams if s.materials == ["cave_floor", "fortress_floor"]]
     assert len(ramp) == 1 and ramp[0].kind == DOOR and ramp[0].sloped == ramp[0].cells, seams
+
+
+def test_the_sweep_summary_counts_every_class_and_flags_an_off_seam():
+    """S-294-Req-1: ``seam_counts`` names every class in report order, 0 where none, and
+    ``format_counts`` flags a build with an ``off`` seam; on the hand-made seams above."""
+    spec = _plan_spec(1)
+    slope, off = floor_seams(spec, _two_floors(15.0)), floor_seams(spec, _two_floors(0.0))
+    assert list(seam_counts([])) == list(CLASSES) == [DOOR, COVER, SLOPE, OFF]
+    assert seam_counts(slope) == {DOOR: 0, COVER: 0, SLOPE: 1, OFF: 0}
+    assert format_counts(seam_counts(slope)) == "door 0 cover 0 slope 1 off 0"
+    two = off + [FloorSeam(COVER, 4, (0.0, 0.0, 0.0), [])]
+    assert seam_counts(two) == {DOOR: 0, COVER: 1, SLOPE: 0, OFF: 1}
+    assert format_counts(seam_counts(two)) == "door 0 cover 1 slope 0 off 1  OFF!"
