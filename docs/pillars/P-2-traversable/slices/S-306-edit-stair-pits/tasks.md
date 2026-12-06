@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Flag edit stairs
+- [x] 1. Flag edit stairs
   - Card: [cards/01-pits.md](cards/01-pits.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/edits.py (the added stair's pit flag only), its tests
