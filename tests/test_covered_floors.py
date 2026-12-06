@@ -6,8 +6,8 @@ import pytest
 
 from analyzer.floor_seams import OFF, floor_seams
 from generators.builder import assign_texel_densities, surface_of
-from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, ROW_TILES, band_rect, band_rows, breach_covers,
-                                floor_covers, tile_of)
+from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, ROW_TILES, WORLD, band_rect, band_rows,
+                                breach_covers, floor_covers, floor_grids, tile_of)
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
@@ -118,15 +118,24 @@ def test_a_band_stays_near_stocks_depth(rooms):
     """S-288 (step 278's ~29 u drift): raced graph, moderate, seeds 2001-2010. A two-row band
     ends within ``BAND_RANGE``; where two whole rows cannot (28.1 u fortress tiles), the band
     is the door row alone at the heavier cover, to the grid line nearest ``BAND_DEPTH`` at
-    least half a tile in: within half a tile of it (the tile grid is the world's, so 15-43 u
-    on 28.1 u tiles)."""
+    least half a tile in: within half a tile of it. S-292: a built floor's grid starts at its
+    wall corner toward its bands, so a band at that wall is whole tiles deep (one 28.1 u tile),
+    and every band is 20-40 u deep or exactly one tile (step 288: 22 of 35)."""
     from generators.textures.library import BAND_COVER, cover_share
 
     n = 0
     for seed in range(2001, 2011):
-        for rid, door, rows, deep, tile in _band_depths(_spec(PLAN, seed, rooms)):
+        spec = _spec(PLAN, seed, rooms)
+        grids = floor_grids(spec)
+        for rid, door, rows, deep, tile in _band_depths(spec):
             n += 1
             assert cover_share(rows[0].material) == BAND_COVER, (seed, rid, door)
+            assert BAND_RANGE[0] - 1e-6 <= deep <= BAND_RANGE[1] + 1e-6 or abs(deep - tile) < 1e-6, (seed, rid, deep)
+            (x0, y0, _), (x1, y1, _) = next(r for r in spec.rooms if r.id == rid).bounds
+            wall, o = {"S": (y0, grids[rid][1]), "N": (y1, grids[rid][1]),
+                       "W": (x0, grids[rid][0]), "E": (x1, grids[rid][0])}[door[0]]
+            if wall == o:                                       # the grid starts at its wall
+                assert abs(deep / tile - round(deep / tile)) < 1e-6, (seed, rid, door, deep)
             if len(rows) == 2:
                 assert BAND_RANGE[0] - 1e-6 <= deep <= BAND_RANGE[1] + 1e-6, (seed, rid, door, deep)
             else:
@@ -138,6 +147,50 @@ def test_a_band_stays_near_stocks_depth(rooms):
                 if tile <= BAND_DEPTH:
                     assert abs(deep - BAND_DEPTH) <= tile / 2 + 1e-6, (seed, rid, door, deep)
     assert n
+
+
+def test_a_band_on_a_grid_from_its_wall_is_whole_tiles():
+    """S-292: on a grid set out from the band's own wall, a one-row band on 28.1 u tiles is
+    exactly one tile deep and a two-row band on 14.1 u tiles exactly two, at any wall."""
+    room = RoomSpec(id="r", center_x=107.3, center_y=93.9, width=203.0, depth=187.0)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    for side, origin in (("S", (x0, y0)), ("W", (x0, y0)), ("N", (x1, y1)), ("E", (x1, y1))):
+        for tile, tiles in ((28.1, 1), (14.1, 2)):
+            rows = band_rows(room, side, 90.0, 110.0, tile, origin)
+            assert len(rows) == tiles
+            for _row, r in rows:
+                across = r[3] - r[1] if side in "SN" else r[2] - r[0]
+                assert abs(across - tile) < 1e-6, (side, tile, r)
+
+
+def test_a_built_floor_is_laid_from_its_wall_corner():
+    """S-292: every up-facing face of a built room's floor (and its covered floor) maps its
+    UVs from the room's grid corner (``floor_grids``, one of its wall corners), so a whole
+    tile meets the walls there; a natural room's floor keeps the world's grid."""
+    spec = _spec(PLAN, 2001)
+    mb = build_mesh(spec)
+    grids = floor_grids(spec)
+    names = {m.index: m.name for m in mb.materials}
+    scales = {m.name: mb._uv_scale[m.index] for m in mb.materials}
+    built = natural = 0
+    for room in spec.rooms:
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        origin = grids.get(room.id)
+        if kind(room.floor_material) == "built":
+            assert origin is not None and origin[0] in (x0, x1) and origin[1] in (y0, y1)
+            built += 1
+        else:
+            assert origin is None
+            natural += 1
+        ox, oy = origin or WORLD
+        faces = list(_floor_faces(mb, room))
+        assert faces, room.id
+        for name, vs in faces:
+            s = scales[name]
+            for v in vs:
+                assert (v.u, v.v) == pytest.approx(((v.x - ox) * s, -(v.y - oy) * s), abs=1e-6), (room.id, name)
+    assert built and natural
+    assert any("_covered_" in names[p.material] for p in mb.polygons)
 
 
 def test_a_cut_keeps_the_face_whole():
@@ -327,14 +380,16 @@ def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(pla
         boulders = [f for f in room.features if f.kind == "boulder"]
         assert len(ps) == len(boulders)
         tile = tile_of(spec, room.floor_material)
+        ox, oy = floor_grids(spec)[rid]                      # the floor's grid (S-292)
         for p, f in zip(ps, boulders):
             assert p.ground == "rubble" and p.material == room.floor_material + "_covered_rubble"
             bx = [q[0] for q in f.plan]
             by = [q[1] for q in f.plan]
             a, b, c, d = p.rect
-            for edge, inner, wall in ((a, min(bx), x0), (b, min(by), y0), (c, max(bx), x1), (d, max(by), y1)):
+            for edge, inner, wall, o in ((a, min(bx), x0, ox), (b, min(by), y0, oy),
+                                         (c, max(bx), x1, ox), (d, max(by), y1, oy)):
                 if abs(edge - wall) > 1e-6:          # an edge in the room is a grid line past the reach
-                    assert abs(edge / tile - round(edge / tile)) < 1e-6
+                    assert abs((edge - o) / tile - round((edge - o) / tile)) < 1e-6
                     assert abs(edge - inner) >= PATCH_REACH - 1e-6
     if seed == 2009:
         assert any(r.semantic_type == COLLAPSED and kind(r.floor_material) == "natural"

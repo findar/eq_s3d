@@ -115,13 +115,22 @@ def test_room_walls_face_into_their_room(built):
 
 def test_floor_and_ceiling_uvs_read_unmirrored(built):
     """Floors (seen from above) map v to -Y and ceilings (seen from below) to
-    +Y, so a label reads unmirrored on both (task 6's finding, fixed in 7)."""
+    +Y, so a label reads unmirrored on both (task 6's finding, fixed in 7). A floor's grid
+    starts at the world's origin, or a built room's at its wall corner (S-292,
+    ``covered.floor_grids``): ``u = (x - ox) * scale``, ``v = -(y - oy) * scale``."""
+    from generators.covered import WORLD, floor_grids
+
     spec, ter = built
+    origins = [WORLD, *floor_grids(spec).values()]
     for p in ter.polygons:
         scale = uv_scale(spec, ter, p.material)
+        ats = []
         for i in (p.v1, p.v2, p.v3):
             v = ter.vertices[i]
             if v.nz > 0.5:
-                assert (v.u, v.v) == pytest.approx((v.x * scale, -v.y * scale), abs=1e-4)
+                at = (v.x - v.u / scale, v.y + v.v / scale)
+                assert any(at == pytest.approx(o, abs=0.01) for o in origins), (at, v)
+                ats.append(at)
             elif v.nz < -0.5:
                 assert (v.u, v.v) == pytest.approx((v.x * scale, v.y * scale), abs=1e-4)
+        assert all(a == pytest.approx(ats[0], abs=0.01) for a in ats), ats    # one grid a face
