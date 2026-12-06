@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Blend the back
+- [x] 1. Blend the back
   - Card: [cards/01-back.md](cards/01-back.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/wilderness/synth.py (the scarp's back heights only), its tests
