@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 17's archive (decision 5); [docs/GUIDE.md](../../../../../GUIDE.md).
 
 ## Result
-✔ 69aa34df · quick ✔ 4875 passed; gate and full: lead batch
+✔ 69aa34df · quick ✔ 4875 passed; gate and full: lead batch; full ✔ 6695 passed (lead batch `8282fca7`)

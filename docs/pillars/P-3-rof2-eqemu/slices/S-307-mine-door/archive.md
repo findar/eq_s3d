@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Survey: no stock mine (Rujarkian, Gloomingdeep, Vergalid, Underfoot mines, Nurga) has a swinging door wide enough for a giant's or dragon's doorway; `mine_delve` is marked `open` (`doors.leaves_open`), so those Gates are left open, its narrow doors stay `DNDOOR102`; the SQL header says why (lead) | `3230e8b3`, `f6c2a5e5`, `ff69d0aa` |
 
 ## Decisions
 

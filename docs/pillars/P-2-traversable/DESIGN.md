@@ -87,7 +87,9 @@ outdoor Spawn.
   ([step 233](slices/S-233-railed-stock/tasks.md)). A digging race's folding climb is a **pit ramp**, a rough spiral rim dug
   round a pit with a rubble lip, else the turning stair ([step 218](slices/S-218-pit-ramps/tasks.md)), dug slightly oval with a
   path that narrows and widens along the climb ([step 239](slices/S-239-uneven-pits/tasks.md)), a small race's widening
-  into the shaft ([step 259](slices/S-259-kobold-paths/tasks.md)). Stock **ladders** are climbed by
+  into the shaft ([step 259](slices/S-259-kobold-paths/tasks.md)); a straight climb is a dug ramp
+  ([step 304](slices/S-304-dug-straight-ramp/tasks.md)), and an edit's joined stair is dug the same way
+  ([step 306](slices/S-306-edit-stair-pits/tasks.md)). Stock **ladders** are climbed by
   the model's mark, not a ramp; none are generated yet ([step 240](slices/S-240-ladders/design.md) has the survey and the design); the ladder
   model wears its theme's wood when one is placed ([step 302](slices/S-302-ladder-wood/tasks.md)). The survey reads the `EQTZ` text zones too
   ([step 185](slices/S-185-text-zones/tasks.md)), their water as the server's maps lay it ([step 206](slices/S-206-eqtz-water/tasks.md)) and by its type ([step 210](slices/S-210-water-by-type/tasks.md)), keeping a stair there only under a solid roof

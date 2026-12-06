@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 21 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 52 | 0 | 3 | 1 | 56 | 59 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 54 | 0 | 3 | 1 | 58 | 61 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 86 | 0 | 4 | 5 | 95 | 84 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 63 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **265** | **1** | **16** | **24** | **306** | **344** |
+| **All** | **267** | **1** | **16** | **24** | **308** | **348** |
 
 ## Waiting on the user
 
@@ -221,8 +221,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-87](docs/pillars/P-2-traversable/OPEN.md#p-2-87) | Two APV areas typed as zone lines | open | [step 210 archive](docs/pillars/P-2-traversable/slices/S-210-water-by-type/archive.md#follow-ups) |
 | [P-2-88](docs/pillars/P-2-traversable/OPEN.md#p-2-88) | Build the partly open well | open | [step 216 archive](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/archive.md#follow-ups) |
 | [P-2-89](docs/pillars/P-2-traversable/OPEN.md#p-2-89) | Giant and dragon wells stay railed | open | [step 216 archive](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/archive.md#follow-ups) |
-| [P-2-90](docs/pillars/P-2-traversable/OPEN.md#p-2-90) | Dug straight ramp for short climbs | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
-| [P-2-91](docs/pillars/P-2-traversable/OPEN.md#p-2-91) | Edit-added stairs never pits | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-92](docs/pillars/P-2-traversable/OPEN.md#p-2-92) | Some dug climbs fall back to a tower | open | [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups) |
 | [P-2-96](docs/pillars/P-2-traversable/OPEN.md#p-2-96) | Seed 2016's pit unchecked in 3D | open | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
 | [P-2-97](docs/pillars/P-2-traversable/OPEN.md#p-2-97) | Riftseekers' part-open railed well | open | [step 233 archive](docs/pillars/P-2-traversable/slices/S-233-railed-stock/archive.md#follow-ups) |
@@ -236,6 +234,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-111](docs/pillars/P-2-traversable/OPEN.md#p-2-111) | Re-spread line floors unchecked in 3D | open | [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups) |
 | [P-2-112](docs/pillars/P-2-traversable/OPEN.md#p-2-112) | Builder passes the ladder's theme | open | [step 302 archive](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/archive.md#follow-ups) |
 | [P-2-113](docs/pillars/P-2-traversable/OPEN.md#p-2-113) | Metal ladder | open | [step 302 archive](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/archive.md#follow-ups) |
+| [P-2-114](docs/pillars/P-2-traversable/OPEN.md#p-2-114) | Dug ramp label | open | [step 304 archive](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/archive.md#follow-ups) |
+| [P-2-115](docs/pillars/P-2-traversable/OPEN.md#p-2-115) | Dug ramp rough walls | open | [step 304 archive](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/archive.md#follow-ups) |
+| [P-2-116](docs/pillars/P-2-traversable/OPEN.md#p-2-116) | Steps 304 and 306 unchecked in 3D | open | [step 304 archive](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/archive.md#follow-ups) |
+| [P-2-117](docs/pillars/P-2-traversable/OPEN.md#p-2-117) | Short edit-joined dug climbs | open | [step 306 archive](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -244,7 +246,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | No in-client load, no SQL applied on a server | waiting | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); gap 2026-11-27 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2) | Door swing and hinge unchecked in the client | waiting | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3) | `.eqg` rotation direction unchecked in the client | waiting | [step 11 archive](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) |
-| [P-3-4](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-4) | Zone row sets only safe point and `underworld`; no `ztype`/sky mapping | open | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision) |
 | [P-3-5](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-5) | Key items are placeholders | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) |
 | [P-3-6](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-6) | No EQEmu server map, water map or navmesh | open | gap 2026-11-27 |
 | [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) | No spawns | waiting | gap 2026-11-27 |
@@ -254,9 +255,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-11](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-11) | Door model catalogue (every door is `BBDOOR1`) | open | [ROADMAP "Design work captured"](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md#design-work-captured-not-yet-built) |
 | [P-3-12](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-12) | Client performance not measured | open | gap 2026-11-27 |
 | [P-3-17](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-17) | Wide theme doors' swing and hang unchecked | open | [step 173 archive](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/archive.md#follow-ups) |
-| [P-3-18](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-18) | mine_delve borrows cave's wide door | open | [step 173 archive](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/archive.md#follow-ups) |
 | [P-3-19](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-19) | Server's EQTZ water mirrored | open | [step 206 archive](docs/pillars/P-2-traversable/slices/S-206-eqtz-water/archive.md#follow-ups) |
 | [P-3-21](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-21) | Door rows unchecked in the client | open | [step 264 archive](docs/pillars/P-3-rof2-eqemu/slices/S-264-door-rows/archive.md#follow-ups) |
+| [P-3-22](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-22) | Zone rows unchecked in the client | open | [step 305 archive](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/archive.md#follow-ups) |
+| [P-3-23](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-23) | Open mine doorways unchecked | open | [step 307 archive](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -495,11 +497,15 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-336 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+340 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-3-18](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-18): mine_delve borrows cave's wide door | `3230e8b3` ([step 307](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/tasks.md) task 1: no mine door fits; the doorway left open; filed from the [step 173 archive](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/archive.md#follow-ups)) | P-3 |
+| [P-2-91](docs/pillars/P-2-traversable/OPEN.md#p-2-91): Edit-added stairs never pits | `da2404d1` ([step 306](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/tasks.md) task 1: an edit's joined stair dug as a pit; filed from the [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups)) | P-2 |
+| [P-3-4](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-4): Zone row sets only safe point and `underworld`; no `ztype`/sky mapping | `69aa34df` ([step 305](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/tasks.md) task 1: already done by steps 47 and 84; a cave's row pinned; filed from the [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) ([step 17 decision 5](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md#decisions)); [umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)) | P-3 |
+| [P-2-90](docs/pillars/P-2-traversable/OPEN.md#p-2-90): Dug straight ramp for short climbs | `b25f85b6` ([step 304](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/tasks.md) task 1: a straight dug ramp; filed from the [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups)) | P-2 |
 | [P-4-8](docs/pillars/P-4-true-layout/OPEN.md#p-4-8): District labels pushed off small regions | `48aeeb6c` ([step 303](docs/pillars/P-4-true-layout/slices/S-303-small-region-labels/tasks.md) task 1: smaller and two-line labels; filed from the [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups)) | P-4 |
 | [P-2-104](docs/pillars/P-2-traversable/OPEN.md#p-2-104): Ladders in the zone's own wood | `24a7db6c` ([step 302](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/tasks.md) task 1: a theme's own ladder wood; filed from the [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups)) | P-2 |
 | [P-5-162](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-162): Far-door tile jump | `5aff93b4` ([step 301](docs/pillars/P-5-look-and-feel/slices/S-301-door-sill/tasks.md) task 1: an 8 u sill at the far door; filed from the [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups)) | P-5 |

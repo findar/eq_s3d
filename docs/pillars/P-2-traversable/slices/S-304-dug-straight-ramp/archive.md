@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A digging race's straight climb is a dug ramp in the corridor's own surfaces, level to each doorway's wall plane, subdivided to 2.5 u a section, a flight only past 0.5 grade: raced graph moderate 12 seeds 1-10 and 2001-2010 four straight flights to dug ramps (steepest 0.39), goblin and kobold sets unchanged, the walk gate reaches all 240 rooms | `b25f85b6`, `4e22ee4e` |
 
 ## Decisions
 

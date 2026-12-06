@@ -1,6 +1,6 @@
 # Requirements — S-305 Zone row sky (roadmap step 305)
 
-> **STATUS: roadmap step 305, ready.** Drafted 2026-12-06 at master `8b869da7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 305, done 2026-12-06.** Drafted 2026-12-06 at master `8b869da7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 Usable in RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction

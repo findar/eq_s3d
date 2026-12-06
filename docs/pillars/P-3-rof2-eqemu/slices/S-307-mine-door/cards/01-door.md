@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 173's archive.
 
 ## Result
-✔ 3230e8b3 · none (a mine's giant and dragon doorways left open); quick ✔ 4875 passed; door tests in full 59 passed; gate and full: lead batch
+✔ 3230e8b3 · none (a mine's giant and dragon doorways left open); quick ✔ 4875 passed; door tests in full 59 passed; gate and full: lead batch; full ✔ 6695 passed (lead batch `8282fca7`)

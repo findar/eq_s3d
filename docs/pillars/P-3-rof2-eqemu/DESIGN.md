@@ -55,8 +55,9 @@ to the EQEmu columns as of 2026-11-16:
   Gates; `lockpick` 32767, unpickable; key items are placeholders `990000 + tier`). A door model is never scaled past 4x
   its own size: a theme with none wide enough borrows another theme's, and a doorway no stock door fits is left open
   ([step 171](slices/S-171-door-width/tasks.md)). Each theme's wide doors come from a hand-picked `[wide]` list in
-  `rules/doors/themes.toml`, and a theme with none tries its `kin` first (mine_delve takes cave's)
-  ([step 173](slices/S-173-theme-doors/tasks.md)).
+  `rules/doors/themes.toml`, and a theme with none tries its `kin` first
+  ([step 173](slices/S-173-theme-doors/tasks.md)); a theme marked `open` (mine_delve, whose stock mines hold no wide door)
+  leaves such a doorway open rather than borrow ([step 307](slices/S-307-mine-door/tasks.md)).
 - With `clear_spawns`: deletes of that zone's `spawn2`, `grid` and ground-spawn rows, so stock
   NPCs don't stand in the new geometry.
 - Never inserts a `zone` row. The script is text to review; the tool never runs it.

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 218's archive; step 85's archive.
 
 ## Result
-✔ da2404d1 · quick ✔ 4875 passed; edit test files in full 489 passed; gate and full: lead batch
+✔ da2404d1 · quick ✔ 4875 passed; edit test files in full 489 passed; gate and full: lead batch; full ✔ 6695 passed (lead batch `8282fca7`)

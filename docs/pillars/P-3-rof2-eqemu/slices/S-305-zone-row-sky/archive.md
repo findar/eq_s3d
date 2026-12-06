@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Measured: steps 47 and 84 already set the row's time_type, sky, castoutdoor, canlevitate, clip and fog from `styles/zone_row.json`; a cave's dungeon row pinned by a test | `69aa34df`, `11031515` |
 
 ## Decisions
 

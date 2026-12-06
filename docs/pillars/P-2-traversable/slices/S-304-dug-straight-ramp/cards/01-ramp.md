@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 218's archive; [LESSONS](../../../../../LESSONS.md) (ramps must be subdivided).
 
 ## Result
-✔ b25f85b6 · quick ✔ 4885 passed; gate and full: lead batch
+✔ b25f85b6 · quick ✔ 4885 passed; gate and full: lead batch; full ✔ 6695 passed (lead batch `8282fca7`)

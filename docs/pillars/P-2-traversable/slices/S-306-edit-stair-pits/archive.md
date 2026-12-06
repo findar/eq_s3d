@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An outdoor dungeon's "more loops" join flags its stair a pit where either room's race digs, taking the first hall a pit fits, as the layout does | `da2404d1`, `eff5333f` |
 
 ## Decisions
 
