@@ -2533,6 +2533,17 @@ class LayoutGenerator:
                 ok[a, b] = stands(hs[b], ts[a], built)
             got = min(int(ok.any(axis=1).sum()),
                       int(hosted(ok)), want)
+            if heights and th and measure in (True, "wide") and got > 0:
+                # The count asks the conflict pass's judge (step 295, P-7-113): a pair it
+                # counts is one the breach pass would lay only where the judge keeps it
+                # (straight or on a detour), so the count is the links the pass can lay.
+                judged = self._judged_reach(
+                    rooms, edges, part, n, want, deg_cap,
+                    [(hs[b], ts[a]) for _l, a, b in sorted(
+                        (self._link_span(rooms[hs[b]], rooms[ts[a]]), a, b)
+                        for a, b in zip(*np.nonzero(ok & ~linked)))])
+                if judged is not None:
+                    got = min(got, judged)
             if charge and spent is not None and deg_cap is not None:
                 self._spend(rooms, edges, ok, hs, ts, climbs, full, spent, deg_cap,
                             (want if picks is not None else min(2, want)), picks)
@@ -3235,9 +3246,12 @@ class LayoutGenerator:
                     added = True
             # A pair still with no breach takes one round to another wall of its rooms
             # (step 150): most such pairs' every candidate met the pair's own link, the
-            # Threshold's door on the room the two share.
-            if top == min(2, links) and want > 0:
-                fallback(cands, True)
+            # Threshold's door on the room the two share. A pair short of a later link
+            # takes it on a detour too (step 295, P-7-113: raced graph moderate 16 seed
+            # 2003's room_7-room_8 clashed straight with the Threshold at room_8), but no
+            # room is made for it (step 245: that cost another pair its link).
+            if want > 0:
+                fallback(cands, top == min(2, links))
             if want > 0 and key in self._capped:
                 # A breach that would give the pair this link runs a link past the hall
                 # cap (step 208), and none else does: the corridors would refuse the Draw
@@ -3686,6 +3700,57 @@ class LayoutGenerator:
             del self.warnings[said:]
         self._judged_over = over
         return self._pair_links([e for e in trial if e not in over], part)
+
+    def _judged_reach(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], part,
+                      n: int, want: int, cap, pairs: List[Tuple[int, int]]) -> Optional[int]:
+        """The links Threshold *n*'s pair holds once the breach pass has laid, of *pairs*
+        (host room, intruder room; nearest first), those the conflict pass's judge keeps
+        (:meth:`_judged_links`: each gains the pair a link and every pair keeps its own),
+        straight or on a detour (:meth:`_add_detour`), up to *want* (step 295, P-7-113).
+        A seat's count reads this as its ceiling: raced graph moderate 16 seeds 2003 and
+        2013 counted 3 in reach where the judge refused every new link but one (a breach
+        clashing with the pair's Threshold or its breach at a shared room). None where
+        the judge rejects the edges as they stand. Draws nothing and leaves the build's
+        state (shapes, detours, stair routes) as it was."""
+        p, c = part.thresholds[n]
+        key = frozenset((part.assign[p], part.assign[c]))
+        state = (self._shapes, self._breach_part, dict(self._detours),
+                 dict(self._stair_route), self._judged_over, self._capped)
+        # The judge as the breach pass runs it (its conflict pass keeps a pair's last
+        # breach, step 120; a breach stair's cap, step 282).
+        self._breach_part, self._shapes, self._capped = part, {}, set()
+        try:
+            kept = self._judged_links(rooms, edges, part)
+            if kept is None:
+                return None
+            got = list(edges)
+            have = {frozenset(e) for e in got}
+            deg = [0] * len(rooms)
+            for e in have:
+                for q in e:
+                    deg[q] += 1
+            blocked = self._breach_blocked(rooms)
+            for h, t in pairs:
+                if kept[key] >= want:
+                    break
+                if frozenset((h, t)) in have:
+                    continue
+                now = self._judged_links(rooms, got + [(h, t)], part)
+                if now is not None and now[key] > kept[key] and self._links_hold(kept, now):
+                    got.append((h, t))
+                else:
+                    now = self._add_detour(rooms, got, part, [(0.0, h, t)], have, set(),
+                                           deg, cap, blocked, key, kept)
+                    if not now:
+                        continue
+                have.add(frozenset((h, t)))
+                deg[h] += 1
+                deg[t] += 1
+                kept = now
+            return kept[key]
+        finally:
+            (self._shapes, self._breach_part, self._detours, self._stair_route,
+             self._judged_over, self._capped) = state
 
     def _note_capped(self, now, kept: Dict[frozenset, int], key: frozenset, part) -> None:
         """Notes the pair *key* in ``self._capped`` where the breach :meth:`_judged_links`
