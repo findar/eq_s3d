@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seams to the door
+- [x] 1. Seams to the door
   - Card: [cards/01-seams.md](cards/01-seams.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the corridor wall texture pick for bridge and framed stair corridors (find it; name the file in the commit), its tests
