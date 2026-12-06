@@ -72,8 +72,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "63a48c5aaa5c6b22081ab7b128f682ff580267da49b0b09ed8ba2097f360a0c0",
-        "f483bb59a1e36cc460fe60905a57231ada3ff11649b0f45f3c8c6d158e9efb53"),
+        "cc4308f27cf392c7c07aa2cd41c27ac9a34ef078db0a06224586caf5961033ae",
+        "a621018566007fb3a48e6e27770ed113febde53044b4317bcad2fcac552442e6"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -160,8 +160,11 @@ _GOLDENS = {
 # The wilderness and outdoor_dungeon .eqg goldens above and here recaptured by S-261 task 1 (a
 # Site's way in and arrangement drawn from its point's own stream): the .zon's Site objects and
 # the trees round them, and the site_ models and textures alone; the TER and Zone_Specs unchanged.
+# temple_locks (Zone_Spec and both .eqg tables) again by S-270 task 1: the relax's residual settled exactly, so room_1,
+# 3, 5 and 6 sit up to 0.0005 u lower and room_2 and 7 0.0002 u lower (room_1 and room_3 now exactly level over corr_3's
+# zero cap); nothing moves in plan.
 WITH_INSTALL = {
-    "temple_locks": "c5d5b4e463914f35c4c50d47f117f855ebcc67a0cd0d5d84dbb687b2dfe12afe",
+    "temple_locks": "f5733bb41a4c35db5f949b5c2968f463d9b53cba20ff592823caeae073848366",
     "outdoor_dungeon": "ed31bcb251eae7f53b0b768cd531d83ff662707fc701c664d6edf006d1f9f16f",
 }
 

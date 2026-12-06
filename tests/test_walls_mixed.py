@@ -26,7 +26,8 @@ from tests.conftest import gated_attempts, gated_key
 # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
 # All three again by S-256 task 2: a rough corridor's slope starts at the wall plane.
 # Rough again by S-265 task 1: a line's rise spread by span (corr_10's 0.00002 u, its TER floats).
-NAMED = {"rough": "fa1a69dbf294339f5f3d2a3cec8d7d41f7cc0eedaa2f1027e8db14897058be55", "hewn": "d624145abb4a0c1afe12bfab6588e06e4cd89a5f7b8be6050219569231c1739d", "built": "019d3d6cf6f4b1172eb5aa6021a188c8836f894721c46529298ea810661df91f"}
+# All three again by S-270 task 1: the relax's residual settled exactly (room_10 and room_14 0.00002 u lower, their TER floats).
+NAMED = {"rough": "59fee038da1d20218565b21a324288e5614592342883ec1d586c6d39f7d21b13", "hewn": "d347118cd17c392ef7366057d2823920b0cd488a44bc870825d3150e6a0ca29c", "built": "1d28095de45891c3c92b47aefedd84ed5f3aaedf320f1b300d8018a2c2317a50"}
 
 
 def _plan(**fields):
