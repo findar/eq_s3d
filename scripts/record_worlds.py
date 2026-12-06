@@ -59,9 +59,10 @@ RECORDINGS: List[Dict] = [
     {"name": "outdoor_s", "zone_type": "outdoor_dungeon", "seed": 4, "side": "S"},
     {"name": "outdoor_e", "zone_type": "outdoor_dungeon", "seed": 1, "side": "E"},
     {"name": "outdoor_w", "zone_type": "outdoor_dungeon", "seed": 2, "side": "W"},
-    # A point under a Kept_Clear: seed 29's site0 lies on the approach, under the Apron once
-    # the rooms attach. Since step 72 its points fill up off the hill (no spare over it);
-    # outdoor_river ``covers`` the corpus's points over the hill.
+    # A point under a Kept_Clear: seed 29's site0 lay on the approach, under the Apron once
+    # the rooms attach, until step 267 drew the points by place (outdoor_e's site5 and
+    # outdoor_w's site0 are under one now). Since step 72 its points fill up off the hill (no
+    # spare over it); outdoor_river ``covers`` the corpus's points over the hill.
     {"name": "outdoor_hill", "zone_type": "outdoor_dungeon", "seed": 29, "side": "W"},
     # Wet, with a zone line, approached from S (the river's side), and the corpus's points over
     # the hill: ``covers`` makes the recorder take the first seed from 1 whose World holds
