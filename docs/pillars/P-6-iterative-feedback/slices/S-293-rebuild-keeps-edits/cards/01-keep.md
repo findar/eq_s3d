@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 18's archive (decision 10); step 16's archive.
 
 ## Result
-✔ f59639e0 · edit/rebuild/server files 341 passed; quick ✔ 4858 passed; gate and full: lead batch
+✔ f59639e0 · edit/rebuild/server files 341 passed; quick ✔ 4858 passed; gate and full: lead batch; full ✔ 6670 passed (lead batch `0d4c9e78`)

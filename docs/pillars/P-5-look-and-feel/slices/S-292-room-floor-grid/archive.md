@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A built room's floor tile grid starts at its own wall corner toward its bands (`covered.floor_grids`, `geometry._lay_floor_grid`); bands and collapse patches lie on it; natural floors keep the world grid: 34 of 35 bands exactly one tile, the other 37.9 u (step 288: 22 of 35 in 20-40 u); seams and the walk gate unchanged over 50 builds | `95a71b75`, `2c6a3706`, `74aad98a` |
 
 ## Decisions
 

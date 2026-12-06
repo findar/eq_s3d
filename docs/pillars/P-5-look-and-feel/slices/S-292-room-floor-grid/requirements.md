@@ -1,6 +1,6 @@
 # Requirements — S-292 Room floor grid (roadmap step 292)
 
-> **STATUS: roadmap step 292, ready.** Drafted 2026-12-06 at master `f2f966ac` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 292, done 2026-12-06.** Drafted 2026-12-06 at master `f2f966ac` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

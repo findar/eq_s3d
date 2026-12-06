@@ -6,7 +6,6 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | ID | Item | Source | Status | Checked |
 |---|---|---|---|---|
-| <a id="p-6-2"></a>P-6-2 | A `rooms_seed` rebuild of an edited version drops its purpose and lock edits | [step 18 archive](slices/S-18-edits/archive.md) ([step 18 decision 10](slices/S-18-edits/archive.md#decisions)) | open | record |
 | <a id="p-6-3"></a>P-6-3 | The edit tint is a disc on classic and city rooms; corridors aren't tinted | [step 18 archive](slices/S-18-edits/archive.md) | open | record |
 | <a id="p-6-4"></a>P-6-4 | Not looked at in person: decor, lights, regions, lock points and city POIs after a resize; the tint; "the boss room" resolving to room_0 on a classic dungeon (not reproduced on 16 builds) | [step 18 archive](slices/S-18-edits/archive.md) | waiting | — |
 | <a id="p-6-6"></a>P-6-6 | A contents seed: reroll a room's Structure and Clutter Features while keeping its layout (the decor seed covers Props only) | steps [9](../P-7-engaging/slices/S-9-room-layouts/archive.md), [11](../P-5-look-and-feel/slices/S-11-room-decor/archive.md) and [12](../P-8-world/slices/S-12-world-sockets/archive.md) archives | open | record |
@@ -28,6 +27,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 
 | Item | Fixed by |
 |---|---|
+| <a id="p-6-2"></a>P-6-2: A `rooms_seed` rebuild of an edited version drops its purpose and lock edits | `f59639e0` ([step 293](slices/S-293-rebuild-keeps-edits/tasks.md) task 1: already fixed by step 50; the decor_seed case pinned; filed from the [step 18 archive](slices/S-18-edits/archive.md) ([step 18 decision 10](slices/S-18-edits/archive.md#decisions))) |
 | <a id="p-6-38"></a>P-6-38: A narrow whose lava pool no longer fits is refused (step 250); it could clamp to the largest size that still seats the pool | `e8726efe` ([step 255](slices/S-255-narrow-clamp/tasks.md) task 1: clamp to the pool; filed from the [step 250 archive](slices/S-250-resize-regions/archive.md#follow-ups)) |
 | <a id="p-6-32"></a>P-6-32: 4 narrows still stop at a door off the wall after step 209: 5 rooms seed 3 room_4 (corr_3 a straight ramp whose Z middle leg is too short for its climb), 8 rooms seed 1 room_1 and room_3 (corr_4 a U stair tower with 2 u of far wall), 8 rooms seed 6 room_1 (every slide breaks corr_2's bridge) | `85b86320` ([step 220](slices/S-220-last-narrows/tasks.md) task 1: two freed, two named; filed from the [step 209 archive](slices/S-209-far-doors/archive.md#follow-ups)) |
 | <a id="p-6-33"></a>P-6-33: Step 209's wider slide search is slower in the worst case: 8 rooms seed 6 room_1's narrow takes about 45 s (was 24 s), slow for a page edit; a cap or a better search order would keep it quick | `3f339707` ([step 213](slices/S-213-narrow-speed/tasks.md) task 1: smaller copies per try; filed from the [step 209 archive](slices/S-209-far-doors/archive.md#follow-ups)) |

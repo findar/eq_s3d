@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Measured: a `rooms_seed` rebuild already replays a version's edits (step 50, `rebuild.replay`) and a `decor_seed` one builds from the saved spec; the `decor_seed` case pinned by a test | `f59639e0`, `b8a82ee1` |
 
 ## Decisions
 

@@ -109,7 +109,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 279 | [`S-279-stair-tier-cap`](slices/S-279-stair-tier-cap/tasks.md) | done 2026-12-06 | 2 | Stair breaches at real flight lengths |
 | 282 | [`S-282-cap-as-built`](slices/S-282-cap-as-built/tasks.md) | done 2026-12-06 | 2 | Stair cap holds on the finished zone |
 | 287 | [`S-287-seed-2011-link`](slices/S-287-seed-2011-link/tasks.md) | done 2026-12-06 | 2 | A capped pair's link won back |
-| 295 | [`S-295-seat-count-judge`](slices/S-295-seat-count-judge/tasks.md) | in flight | — | Seat count asks the conflict judge |
+| 295 | [`S-295-seat-count-judge`](slices/S-295-seat-count-judge/tasks.md) | done 2026-12-06 | 2 | Seat count asks the conflict judge |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

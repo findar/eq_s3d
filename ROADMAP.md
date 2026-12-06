@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 292 to 295**, opened 2026-12-06: [room floor grid](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/tasks.md), [rebuild keeps edits](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/tasks.md), [sweep floor seams](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/tasks.md), [seat count judge](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/tasks.md).
 - **Step 281**, opened 2026-12-06: [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
@@ -354,10 +353,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 289 | [earth recipe](docs/pillars/P-5-look-and-feel/slices/S-289-earth-recipe/tasks.md) | P-5 | done 2026-12-06 |
 | 290 | [district seams](docs/pillars/P-5-look-and-feel/slices/S-290-district-seams/tasks.md) | P-5 | done 2026-12-06 |
 | 291 | [seam gate](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/tasks.md) | P-5 | done 2026-12-06 |
-| 292 | [room floor grid](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/tasks.md) | P-5 | in flight |
-| 293 | [rebuild keeps edits](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/tasks.md) | P-6 | in flight |
-| 294 | [sweep floor seams](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/tasks.md) | P-5 | in flight |
-| 295 | [seat count judge](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/tasks.md) | P-7 | in flight |
+| 292 | [room floor grid](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/tasks.md) | P-5 | done 2026-12-06 |
+| 293 | [rebuild keeps edits](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/tasks.md) | P-6 | done 2026-12-06 |
+| 294 | [sweep floor seams](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/tasks.md) | P-5 | done 2026-12-06 |
+| 295 | [seat count judge](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/tasks.md) | P-7 | done 2026-12-06 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -371,6 +370,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-295 seat count judge](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md) | Seat count asks the conflict judge | `0d4c9e78` batch (3 commits) |
+| [S-294 sweep floor seams](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md) | Sweeps report floor seams | `0d4c9e78` batch (2 commits) |
+| [S-293 rebuild keeps edits](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/archive.md) | A seed rebuild keeps an edit | `0d4c9e78` batch (2 commits) |
+| [S-292 room floor grid](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md) | Floor tiles whole at the walls | `0d4c9e78` batch (3 commits) |
 | [S-291 seam gate](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/archive.md) | Floor seam check in the analyzer | `375f5ffe` batch (2 commits) |
 | [S-290 district seams](docs/pillars/P-5-look-and-feel/slices/S-290-district-seams/archive.md) | District wall seams on their doors | `375f5ffe` batch (3 commits) |
 | [S-289 earth recipe](docs/pillars/P-5-look-and-feel/slices/S-289-earth-recipe/archive.md) | Packed earth in recipe mode | `375f5ffe` batch (2 commits) |

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A seat's count asks the breach judge (`_judged_reach`), and a later link a pair is short of takes the step 150 detour too: seeds 16/2003 and 16/2013 count what is laid (3/3, 2/2); breaches 146 to 148 over raced moderate 12 and 16, seeds 2001-2030 | `d9171be8`, `8addca5b`, `e8c64f85` |
 
 ## Decisions
 

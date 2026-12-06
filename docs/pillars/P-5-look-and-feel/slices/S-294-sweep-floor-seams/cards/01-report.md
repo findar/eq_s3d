@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 291's archive.
 
 ## Result
-✔ 08ae57e2 · quick ✔ 4859 passed; seam tests full 80 passed; sweep 15/15, off 0; gate and full: lead batch
+✔ 08ae57e2 · quick ✔ 4859 passed; seam tests full 80 passed; sweep 15/15, off 0; gate and full: lead batch; full ✔ 6670 passed (lead batch `0d4c9e78`)

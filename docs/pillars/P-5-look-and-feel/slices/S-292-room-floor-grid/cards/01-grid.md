@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 288's archive; [LESSONS](../../../../../LESSONS.md) (blend by material).
 
 ## Result
-✔ 95a71b75, 2c6a3706 · bands 35 of 35 in 20-40 u or one tile (was 22 of 35), 34 exactly one 28.1 u tile; floor_seams and walk gate unchanged over 50 builds; 12 .eqg goldens and outdoor_tomb_goblin recaptured · quick ✔ 4860 passed; related files 2986 + 21 recaptured passed; gate and full: lead batch
+✔ 95a71b75, 2c6a3706 · bands 35 of 35 in 20-40 u or one tile (was 22 of 35), 34 exactly one 28.1 u tile; floor_seams and walk gate unchanged over 50 builds; 12 .eqg goldens and outdoor_tomb_goblin recaptured · quick ✔ 4860 passed; related files 2986 + 21 recaptured passed; gate and full: lead batch; full ✔ 6670 passed (lead batch `0d4c9e78`)

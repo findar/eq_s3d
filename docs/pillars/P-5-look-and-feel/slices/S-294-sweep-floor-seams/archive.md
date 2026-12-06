@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `floor_seams.seam_counts`/`format_counts`; the themed and connectivity sweeps print each build's seams by class and list any `off` one (`--no-seams` skips); dungeon, cave, warren seeds 1-5: door 24, cover 1, slope 0, off 0 | `08ae57e2`, `50c73cd4` |
 
 ## Decisions
 
