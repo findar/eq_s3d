@@ -15,7 +15,13 @@
    a tile and a half.
 3. **A one-row band on 28.1 u tiles runs 15-43 u, not always 20-40** (task 1): the floor's tile grid is the world's
    (`geometry` maps floor UVs from world x, y), not the room's, so the wall cuts a tile anywhere and the grid lines
-   past it lie a tile apart at any offset; no whole-tile line lands in 20-40 u for about a quarter of walls. The
+   past it lie a tile apart at any offset; no whole-tile line lands in 20-40 u for about a third of walls (13 of 35). The
    band takes the line nearest 29 u, so it is never more than half a tile (14 u) off stock.
 
 ## Follow-ups
+
+- **A one-row band on 28.1 u tiles misses 20-40 u at 13 of 35 doors** (15.0-19.8 or 40.1-42.4 u; raced graph
+  moderate 12 and 16, seeds 2001-2010): the floor's tile grid is the world's, so the wall cuts a tile anywhere.
+  Laying a built room's floor grid from its walls (`geometry`'s floor UVs), or its walls on the grid, would make
+  every such band one whole tile (28.1 u); neither is in task 1's Owns.
+- Not looked at in 3D or the client: the one-row bands on fortress floors.

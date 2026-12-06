@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 284's archive (decision 4).
 
 ## Result
+✘ a0859f00 · 28.1 u bands one row, 15.0-42.4 u (was 42.4-70.0); 13 of 35 outside 20-40 u, the grid is the world's (archive decision 3; needs the lead's call) · quick ✔ 4851 passed; related 81 passed; gate and full: lead batch
