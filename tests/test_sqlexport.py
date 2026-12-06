@@ -17,7 +17,7 @@ import sqlite3
 import pytest
 
 from generators.sqlexport import (
-    DOORS_COLUMNS, GROUND_SPAWN_TYPES, KEYITEM_PLACEHOLDER_BASE, LOCKPICK_UNPICKABLE,
+    DEFAULT_DOOR_WIDTH, DOORS_COLUMNS, GROUND_SPAWN_TYPES, KEYITEM_PLACEHOLDER_BASE, LOCKPICK_UNPICKABLE,
     QUARTER_TURN, SPAWN_LIFT, UNDERWORLD_MARGIN, ZONE_COLUMNS, ZONE_ROW_COLUMNS, ZONE_ROW_PATH, SqlExportError,
     export_sql, zone_row_values,
 )
@@ -534,3 +534,58 @@ def test_doors_fill_their_corridors_doorways_on_40_dungeons():
     # Step 171: giant doorways in the 10- and 14-wide themes went to the temple's door; step
     # 173 gave those themes wide doors of their own (mine_delve its kin cave's, not sampled).
     assert themed == placed
+
+# ---------------------------------------------------------------------------
+# Step 264 (S-264-Req-1): a door row stands centred in the opening the mesh cuts.
+
+#: Step 263's sample: cave and warren graph seeds 1-10 (12 rooms) and warren dragon
+#: 139951793 (8 rooms), whose corr_1 door stood 7.5 u off its cut on the route leg's line.
+CUT_CASES = ([("cave", "", 12, s) for s in range(1, 11)]
+             + [("warren", "", 12, s) for s in range(1, 11)]
+             + [("warren", "dragon", 8, 139951793)])
+
+
+@pytest.mark.slow
+def test_door_rows_stand_centred_in_the_openings_the_mesh_cuts():
+    """Every corridor end the mesh cuts (``geometry._corridor_openings``) has its SQL opening
+    (:func:`corridor_openings`) at the cut's centre and floor, and each Gate's door rows
+    hang on that opening's jamb: before step 264 a route line's or angled corridor's door
+    row centred on the route leg's line, up to 7.5 u off its hole."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.geometry import _corridor_openings
+    from generators.sqlexport import _door_rows, corridor_openings
+
+    ends = rows = 0
+    for theme, race, n, seed in CUT_CASES:
+        spec = plan_to_spec(ZonePlan(name="cuts", zone_type="dungeon", room_count=n,
+                                     layout="graph", dungeon_theme=theme, dungeon_race=race,
+                                     verticality="moderate", locks=2).validate(), seed=seed)
+        rooms = {r.id: r for r in spec.rooms}
+        centres = {}
+        for cor in spec.corridors:
+            for op in corridor_openings(cor, rooms, spec):
+                if op.room is None:
+                    continue
+                for _c, e, _side, c0, c1, _top, floor in _corridor_openings(op.room, spec, [cor]):
+                    if e == op.end:
+                        assert abs(op.cross - (c0 + c1) / 2) <= 0.05, (theme, seed, cor.id, e)
+                        assert abs(op.z - floor) <= 0.01, (theme, seed, cor.id, e)
+                        centres.setdefault(cor.id, []).append(
+                            (op.along_x, op.plane, (c0 + c1) / 2, cor.width / 2))
+                        ends += 1
+        corridors = {g.id: g.corridor_id for g in spec.gates}
+        keys = {}
+        for row in _door_rows(spec, SHORT, None, DEFAULT_DOOR_WIDTH):
+            keys.setdefault(row["keyitem"], row)           # a Gate's first leaf: the +jamb
+        assert len(keys) == len({g.tier for g in spec.gates}) == len(spec.gates), (theme, seed)
+        for g in spec.gates:
+            row = keys.get(KEYITEM_PLACEHOLDER_BASE + int(g.tier))
+            if row is None:
+                continue
+            at = [(plane, mid + hw) if ax else (mid + hw, plane)
+                  for ax, plane, mid, hw in centres.get(corridors[g.id], [])]
+            assert any(math.hypot(row["pos_x"] - x, row["pos_y"] - y) <= 0.05 for x, y in at), \
+                (theme, seed, g.id, (row["pos_x"], row["pos_y"]), at)
+            rows += 1
+    assert ends > 500 and rows > 30

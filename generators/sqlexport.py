@@ -227,7 +227,8 @@ class Opening(NamedTuple):
         return (self.plane, self.cross) if self.along_x else (self.cross, self.plane)
 
 
-def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec]) -> List[Opening]:
+def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec],
+                      spec: Optional[ZoneSpec] = None) -> List[Opening]:
     """The corridor's two doorways, found as ``geometry._door_openings`` cuts them.
 
     Each end leg of the planned route (:func:`generators.routing.corridor_route`) leaves its
@@ -238,8 +239,13 @@ def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec]) -> List[Ope
     (step 256; a Bridge's leg too, step 260), as ``geometry._corridor_openings`` reads it; a
     planned stair's leg keeps the leg's floor interpolated at the plane. With no room
     recorded, the end point stands for the wall.
+
+    Given the ``spec``, a doorway the mesh cuts is read from ``geometry._corridor_openings``
+    itself (step 264): its centre is the middle of the cut, which for a plain corridor built
+    along a route line or an angled entry line is where that line's strip crosses the wall
+    (step 263), not the route leg's line. An end with no cut (a closed wall) keeps the leg's.
     """
-    from .geometry import MeshBuilder
+    from .geometry import MeshBuilder, _corridor_openings
     from .routing import corridor_route
 
     route = corridor_route(cor, rooms)
@@ -274,19 +280,24 @@ def corridor_openings(cor: CorridorSpec, rooms: Dict[str, RoomSpec]) -> List[Ope
         z = za + (zb - za) * t
         if cor.steps >= 0:
             z = cor.from_z if end == "from" else cor.to_z
+        if spec is not None and room is not None:
+            for _c, e, _side, c0, c1, _top, floor in _corridor_openings(room, spec, [cor]):
+                if e == end:                       # the hole as the mesh cuts it
+                    cross, z = (c0 + c1) / 2, floor
+                    break
         out.append(Opening(end, room, along_x, plane, cross, z))
     return out
 
 
 def _sealing_opening(cor: CorridorSpec, rooms: Dict[str, RoomSpec],
-                     x: float, y: float) -> Opening:
+                     x: float, y: float, spec: Optional[ZoneSpec] = None) -> Opening:
     """The corridor's opening nearest (x, y). The layout puts a lock midway between the end
     points, so a tie is usual: it goes to the shallower room (lower ``graph_depth``, the side
     a player reaches first), then to the ``from`` end."""
     def key(o: Opening):
         depth = o.room.graph_depth if o.room is not None else 0
         return (round(math.hypot(o.xy[0] - x, o.xy[1] - y), 3), depth, o.end != "from")
-    return min(corridor_openings(cor, rooms), key=key)
+    return min(corridor_openings(cor, rooms, spec), key=key)
 
 
 @lru_cache(maxsize=None)
@@ -355,7 +366,7 @@ def _door_rows(spec: ZoneSpec, short: str, door_model: Optional[str],
         if height <= 0:
             raise SqlExportError(f"corridors[{cor.id}].height",
                                  f"corridors[{cor.id}].height is not positive: {height!r}")
-        op = _sealing_opening(cor, rooms, lx, ly)
+        op = _sealing_opening(cor, rooms, lx, ly, spec)
         if door_model is None:
             p = pick(width, height, spec.dungeon_theme)
             if p is None:                              # no stock door fits: left open

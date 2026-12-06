@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Rows on the cut
+- [x] 1. Rows on the cut
   - Card: [cards/01-rows.md](cards/01-rows.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/sqlexport.py (the door row's centre only), its tests
