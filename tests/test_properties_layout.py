@@ -479,6 +479,36 @@ def test_relax_conflict_fallback():
             )
 
 
+def test_project_elevation_settles_a_residual_exactly():
+    """S-270-Req-1: the relax exits up to ~1e-4 over a cap, and on a short ramp
+    that is a grade over 0.5 (dungeon graph 20 moderate seed 7 corr_19: a Z jog
+    0.0073 u past its width, 0.0000086 u over, a face at 0.5012). The exact
+    finish leaves every corridor within its cap with no tolerance, keeps the
+    entrance's floor and a room that was already consistent."""
+    from generators.zone_spec import RoomSpec
+
+    gen = LayoutGenerator("dungeon", seed=0)
+    rooms = [RoomSpec(id=f"r{k}", center_x=0.0, center_y=0.0, floor_z=z,
+                      width=40.0, depth=40.0, height=gen.ceiling)
+             for k, z in enumerate((-9.9768, -9.97313, -9.9768, 5.0))]
+    # r0 (entrance) - r1: the tiny jog (cap 0.0036558); r0 - r2 level;
+    # r2 - r3 a long ramp already within its cap.
+    caps = {frozenset((0, 1)): 0.0073116 * 0.5, frozenset((0, 2)): 0.0,
+            frozenset((2, 3)): 40.0}
+    gen._edge_cap = lambda rs, i, m: caps[frozenset((i, m))]
+    adj = {0: [1, 2], 1: [0], 2: [0, 3], 3: [2]}
+    assert abs(rooms[1].floor_z - rooms[0].floor_z) > caps[frozenset((0, 1))]
+
+    gen._project_elevation(rooms, adj, 0)
+
+    assert rooms[0].floor_z == -9.9768
+    assert rooms[3].floor_z == 5.0
+    for i in adj:
+        for m in adj[i]:
+            dz = abs(rooms[i].floor_z - rooms[m].floor_z)
+            assert dz <= caps[frozenset((i, m))] + 1e-12, (i, m, dz)
+
+
 # --- Property 3: Flush openings (umbrella P7) ---------------------------------
 #
 # Widened in M1 (task 6.4) to `room_counts_wide` (2-30, biased ~half into the
