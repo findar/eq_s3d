@@ -2531,6 +2531,24 @@ class LayoutGenerator:
                         and hosted(ok) >= want):
                     break
                 ok[a, b] = stands(hs[b], ts[a], built)
+            if heights and built and not (ok.any(axis=1).sum() >= want
+                                          and hosted(ok) >= want):
+                # A stair past the bound as built (step 299, P-7-118): the breach pass
+                # still lays one where nothing within the bound gives the pair its link
+                # (its longer-stair tier, step 203), held near the length its climb needs
+                # (step 279), so the count sees it too. Raced graph moderate 16 seeds 2017
+                # and 2019 counted 0 for such a pair, the seat looked no further, and the
+                # pair was built with its Threshold alone (now 3 links each). The routes
+                # it tries are put back: a count draws and keeps nothing.
+                routes = dict(self._stair_route)
+                for _st, a, b in pend:
+                    if ok.any(axis=1).sum() >= want and hosted(ok) >= want:
+                        break
+                    if (not ok[a, b] and not level[a][b]
+                            and stands(hs[b], ts[a], False)
+                            and self._stair_in_cap(rooms, hs[b], ts[a], bound)):
+                        ok[a, b] = True
+                self._stair_route, self._shapes = routes, {}
             got = min(int(ok.any(axis=1).sum()),
                       int(hosted(ok)), want)
             if heights and th and measure in (True, "wide") and got > 0:

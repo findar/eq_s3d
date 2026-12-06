@@ -509,13 +509,17 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     as a 699 u stair on an 81 u climb: its first clear route, where one of 268 u stood
     clear. A stair past its bound now runs no longer than the bound and its flights and
     landings in a line (273 u here), on another of its routes where the first runs past
-    that, and the pair keeps its breach."""
+    that, and the pair keeps its breach. Step 299 (P-7-118): the seat now counts a stair
+    past the bound, so the warren sits where the pass lays the pair's breach, room_10-room_7
+    (a 203.6 u stair on an 85.9 u climb), with no room made; it runs within its 72.2 u bound
+    and its flights and landings in a line (220.0 u)."""
     from scripts.grid_score import corridor_length
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 16, 2006)
     assert sorted(links.values()) == [2, 3], links
     by = {r.id: r for r in spec.rooms}
-    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_2", "room_8"}]
-    assert len(stair) == 1 and corridor_length(stair[0], by) <= 273.2, stair   # 698.7 u before
+    # room_2-room_8, 698.7 u before step 279 and 268 u after it, until step 299
+    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_10", "room_7"}]
+    assert len(stair) == 1 and corridor_length(stair[0], by) <= 292.2, stair
 
 
 def test_a_seat_counts_its_own_threshold(monkeypatch):
@@ -561,6 +565,42 @@ def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy)
     links, _refused, _spec = _raced_spec(monkeypatch, "moderate", 16, seed)
     assert sorted(links.values()) == want, links      # [2, 3] at seed 2003 before step 295
+    assert counts == {k: min(v, INTRUSION_LINKS) for k, v in links.items()}, (counts, links)
+
+
+@pytest.mark.parametrize("seed", [2017, 2019])
+def test_a_seat_counts_a_stair_past_the_bound(monkeypatch, seed):
+    """Step 299 (S-299-Req-1, P-7-118): the seat's count across Levels left out a stair
+    whose route runs past the pair's bound, which the breach pass still lays where nothing
+    within the bound gives the link (step 203, held near its climb by step 279). In raced
+    graph moderate 16 seeds 2017 and 2019 the giants' pair with one of the others read 0
+    and was built with its Threshold alone; it now counts those stairs, its seat stands,
+    and it is built with three links, each pair's count across Levels what it is built
+    with."""
+    counts = {}
+    add = LayoutGenerator._add_breaches
+    seat = LayoutGenerator._seat_on_floors
+
+    def on_floors(self, rooms, edges, part, levels, entrance):
+        self._t_levels = levels
+        return seat(self, rooms, edges, part, levels, entrance)
+
+    def spy(self, rooms, edges, part, links, tried):
+        if not tried:                       # a Draw's first pass, as the seats left it
+            counts.clear()
+            near, spent = self._district_near(rooms, edges), {}
+            for n, (p, c) in enumerate(part.thresholds):
+                got = self._seat_intruder(rooms, edges, part, n, near,
+                                          getattr(self, "_t_levels", None), True,
+                                          measure="wide", spent=spent)
+                counts[frozenset((part.assign[p], part.assign[c]))] = got and got[0]
+            self._shapes = {}
+        return add(self, rooms, edges, part, links, tried)
+
+    monkeypatch.setattr(LayoutGenerator, "_seat_on_floors", on_floors)
+    monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy)
+    links, _refused, _spec = _raced_spec(monkeypatch, "moderate", 16, seed)
+    assert sorted(links.values()) == [3, 3], links      # [1, 3] before step 299
     assert counts == {k: min(v, INTRUSION_LINKS) for k, v in links.items()}, (counts, links)
 
 

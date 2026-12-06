@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Count what is laid
+- [x] 1. Count what is laid
   - Card: [cards/01-count.md](cards/01-count.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the seat count only), its tests
