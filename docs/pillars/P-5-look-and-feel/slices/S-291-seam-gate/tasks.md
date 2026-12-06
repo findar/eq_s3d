@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Move and prove
+- [x] 1. Move and prove
   - Card: [cards/01-gate.md](cards/01-gate.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/ (a new floor seam module), tests/test_covered_floors.py (the check's move only), their tests
