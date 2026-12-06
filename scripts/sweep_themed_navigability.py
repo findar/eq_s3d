@@ -50,7 +50,7 @@ Usage:
 without one), beside the archetypes. ``--pin-seeds`` takes each cell's seeds as 1..``--seeds``
 instead of drawing them, so a sweep names the same builds a test does.
 
-Every built dungeon (not ``--outdoor``) also reports its floor seams by class
+Every built dungeon (``--outdoor`` too, S-297) also reports its floor seams by class
 (``analyzer.floor_seams``, S-294 task 1): door, cover, slope and off per build, an ``OFF!``
 flag and the off seams' middles where one is ``off``, and the totals per archetype. A seam
 is reported only: it never changes whether a build passes the gate or the exit code.
@@ -303,7 +303,7 @@ def _build_outdoor(theme, layout, verticality, rooms, seed, out_dir, winding, ha
     passed = report.passed and report.corridors_passed and fmt.passed
     return dict(row, n_rooms=len(spec.rooms), passed=int(passed),
                 reachable=report.reachable_rooms, total=report.total_rooms,
-                reasons=" | ".join(reasons))
+                reasons=" | ".join(reasons), **_seams(spec, res.ter_bytes))
 
 
 def run(args) -> int:
