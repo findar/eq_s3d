@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `analyzer/floor_seams.py` (moved from the test; results unchanged: door 61, cover 17, off 0 over step 284's builds); the slope check judged per face pair, so it can fire; a real ramp seam (fortress + cave, seed 3002) pinned on its slope break | `c380d13c`, `ba058ae6` |
 
 ## Decisions
 

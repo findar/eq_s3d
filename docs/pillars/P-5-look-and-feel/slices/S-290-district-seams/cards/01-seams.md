@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ b06d514d, 70d24d34 · district seams 216/224 on (worst 178.2 u) to 222/222 (worst 0.73 u); quick ✔ 4851 passed; related files ✔ 1863 + 419 passed; goldens none moved (344 passed); gate and full: lead batch
+✔ b06d514d, 70d24d34 · district seams 216/224 on (worst 178.2 u) to 222/222 (worst 0.73 u); quick ✔ 4851 passed; related files ✔ 1863 + 419 passed; goldens none moved (344 passed); gate and full: lead batch; full ✔ 6665 passed (lead batch `375f5ffe`)

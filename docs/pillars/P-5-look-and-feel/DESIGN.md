@@ -44,7 +44,9 @@ not a bug.
   with a hard seam ([step 278](slices/S-278-material-kinds/tasks.md); its [design](slices/S-278-material-kinds/design.md)); covered
   tiles lie only where a cause stands: a dug breach's two-row band, a ruin's band, an abandoned floor, a collapse's
   patch ([step 281](slices/S-281-covered-floors/tasks.md), [step 284](slices/S-284-cover-causes/tasks.md)), drawn from the floor's
-  picture or recipe with the ground over it ([step 285](slices/S-285-covered-modes/tasks.md)); other texture changes are still hard seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
+  picture or recipe with the ground over it ([step 285](slices/S-285-covered-modes/tasks.md)), a band about stock's 29 u
+  deep in one or two whole-tile rows ([step 288](slices/S-288-band-depth/tasks.md)), dirt as packed earth in recipe mode
+  ([step 289](slices/S-289-earth-recipe/tasks.md)); other texture changes are still hard seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).
 - Painters are tileable and pure; output is graded toward the theme's classic median and into
   the band between its 10th and 90th percentiles (`conformance.grade`). UVs repeat at the profile's texel density

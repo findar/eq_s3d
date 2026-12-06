@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A Bridge's shaft wears the bridged room's walls (`_add_bridge_span`); `wall_seams` counts a Bridge tube's opening as a doorway and skips faces behind a two-sided wall; `room_context` keeps a room's walls facing into it: district seams 216 of 224 on the line (worst 178 u) to 222 of 222 (worst 0.73 u) | `b06d514d`, `70d24d34`, `87c60c1f` |
 
 ## Decisions
 

@@ -120,10 +120,10 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 284 | [`S-284-cover-causes`](slices/S-284-cover-causes/tasks.md) | done 2026-12-06 | 4 | Collapse patches, two-row bands, a seam check |
 | 285 | [`S-285-covered-modes`](slices/S-285-covered-modes/tasks.md) | done 2026-12-06 | 2 | Covered floors in recipe mode and the manifest |
 | 286 | [`S-286-mixed-seams`](slices/S-286-mixed-seams/tasks.md) | done 2026-12-06 | 2 | Wall seams over mixed-style plans |
-| 288 | [`S-288-band-depth`](slices/S-288-band-depth/tasks.md) | in flight | — | Covered bands near stock depth |
-| 289 | [`S-289-earth-recipe`](slices/S-289-earth-recipe/tasks.md) | in flight | — | Packed earth in recipe mode |
-| 290 | [`S-290-district-seams`](slices/S-290-district-seams/tasks.md) | in flight | — | District wall seams on their doors |
-| 291 | [`S-291-seam-gate`](slices/S-291-seam-gate/tasks.md) | in flight | — | Floor seam check in the analyzer |
+| 288 | [`S-288-band-depth`](slices/S-288-band-depth/tasks.md) | done 2026-12-06 | 2 | Covered bands near stock depth |
+| 289 | [`S-289-earth-recipe`](slices/S-289-earth-recipe/tasks.md) | done 2026-12-06 | 2 | Packed earth in recipe mode |
+| 290 | [`S-290-district-seams`](slices/S-290-district-seams/tasks.md) | done 2026-12-06 | 2 | District wall seams on their doors |
+| 291 | [`S-291-seam-gate`](slices/S-291-seam-gate/tasks.md) | done 2026-12-06 | 2 | Floor seam check in the analyzer |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

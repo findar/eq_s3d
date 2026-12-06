@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An `earth` recipe family (mottle, grain, small pebbles, no facets), graded into the band; `COVER_RECIPES['dirt']` is `earth_floor` | `ac18e77d`, `8fb94758` |
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Requirements — S-290 District seams (roadmap step 290)
 
-> **STATUS: roadmap step 290, ready.** Drafted 2026-12-06 at master `62763fb4` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 290, done 2026-12-06.** Drafted 2026-12-06 at master `62763fb4` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

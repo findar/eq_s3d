@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A band keeps two rows only while its far edge lands in 20-40 u (`BAND_RANGE`), else one row at the heavier cover to the grid line nearest 29 u: 28.1 u bands 42.4-70.0 u to 15.0-42.4 u, 22 of 35 in 20-40 u (the floor grid is the world's; accepted by the lead) | `a0859f00`, `d51b3456`, `25fcef12` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 285's archive.
 
 ## Result
-✔ ac18e77d · quick ✔ 4855 passed; related files in full 160 passed; no golden moved; gate and full: lead batch
+✔ ac18e77d · quick ✔ 4855 passed; related files in full 160 passed; no golden moved; gate and full: lead batch; full ✔ 6665 passed (lead batch `375f5ffe`)
