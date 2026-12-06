@@ -37,6 +37,13 @@ How it is drawn
     so every edge and pattern in the art survives. It is a pure function of
     the PNG, the name and the colour: the same input gives the same bytes in
     any process.
+
+Covered floors (S-281)
+    ``<set>_floor_covered_<ground>`` is a built floor with natural ground on it
+    where a cause put it there (a breach dug into it, a ruin): the floor's own
+    texture with the ground's pack picture drawn over it through a seeded,
+    tileable noise mask (``covered``), no new art and no blend. Its kind is
+    built, so it meets everything with a hard seam (step 278's design).
 """
 
 from __future__ import annotations
@@ -71,7 +78,7 @@ GROUND: Dict[str, Optional[str]] = {
     "zoneline": "floor_ground_dirt",
     "rock": "wall_rock",
     "cliff": "wall_rock",
-    "rim": "wall_stone_depth",
+    "rim": "wall_rock",                    # the land's own edge: rock, as its kind (S-281)
     "water": "floor_ground_sand",          # wild_water is the river bed
     "lava": None,                          # no lava in the pack
 }
@@ -122,8 +129,8 @@ THEMES: Dict[str, Dict[str, Optional[str]]] = {
 #: snow). A blend joins two natural materials only; a built surface cuts hard where it
 #: meets anything else unless a cause stands on the spot (``docs/LESSONS.md``, "A
 #: texture blend respects what the two materials are"). Wilderness ground and liquids
-#: are kinded by their tail (the material, not its picture: the rim borrows a masonry
-#: picture but is the land's own edge); a room surface by the pack texture it draws.
+#: are kinded by their tail (the material, not its picture); a room surface by the pack
+#: texture it draws, and a covered floor (below) is built.
 GROUND_KINDS: Dict[str, str] = {
     "plains": "natural", "drygrass": "natural", "dirt": "natural", "mud": "natural",
     "zoneline": "natural",                 # the zone line's packed dirt road
@@ -143,6 +150,48 @@ NATURAL_STEMS = frozenset({
 def stem_kind(stem: str) -> str:
     """The kind (``built`` or ``natural``) of pack texture *stem*."""
     return "natural" if stem in NATURAL_STEMS else "built"
+
+
+#: A covered floor (S-281, step 278's design): a built floor with natural ground drawn
+#: over it where a cause put it there, ``<floor material>_covered_<ground>`` (so
+#: ``<set>_floor_covered_<ground>``). Each ground's pack picture and the colour its
+#: picture is tinted toward (the warren floor's packed earth, the mine's rock).
+COVER_GROUNDS: Dict[str, str] = {"dirt": "floor_ground_dirt", "rubble": "wall_rock"}
+COVER_COLOURS: Dict[str, Tuple[int, int, int]] = {"dirt": (92, 78, 60), "rubble": (96, 88, 78)}
+#: The share of a covered tile's pixels the ground takes: about a half in a band at a
+#: door, a quarter over an ``abandoned`` set's whole floor (the ground crept in).
+BAND_COVER = 0.5
+WHOLE_COVER = 0.25
+#: Lattice periods (cells across the texture) of the cover mask's two octaves, and the
+#: soft rim's half-width in mask units (a pixel or two at these periods).
+COVER_PERIODS = (4, 16)
+COVER_RIM = 0.015
+_COVERED = "_covered_"
+
+
+def covered_name(floor_material: str, ground: str) -> str:
+    """The covered material of room floor *floor_material* under *ground*."""
+    if ground not in COVER_GROUNDS:
+        raise ValueError(f"no cover ground {ground!r}")
+    return f"{floor_material}{_COVERED}{ground}"
+
+
+def covered_parts(name: str) -> Optional[Tuple[str, str]]:
+    """``(floor material, ground)`` of a covered Material_Name, else ``None``."""
+    base, sep, ground = name.rpartition(_COVERED)
+    if not sep or ground not in COVER_GROUNDS:
+        return None
+    if base != "floor" and not base.endswith("_floor"):
+        return None
+    return base, ground
+
+
+def cover_share(name: str) -> float:
+    """How much of covered material *name*'s picture is ground: ``WHOLE_COVER`` on an
+    ``abandoned`` set (a whole floor), ``BAND_COVER`` otherwise."""
+    base, _ = covered_parts(name)
+    head = base[: -len("floor")].rstrip("_")
+    return WHOLE_COVER if head == "abandoned" or head.endswith("_abandoned") else BAND_COVER
 
 
 #: A room surface whose set names no theme (a hand-built ``floor``, a race's
@@ -179,6 +228,10 @@ def pick(name: str, surface_class: str = "") -> Optional[str]:
         return GROUND.get(tail) if head == "wild" else None
     if surface_class == "liquid" or (not surface_class and head == "liquid"):
         return LIQUIDS.get(tail) if head == "liquid" else None
+    covered = covered_parts(name)
+    if covered is not None:
+        # The built picture the ground is drawn over (``covered_rgb``).
+        return pick(covered[0], "floor")
     if name in ROOM_SURFACES:
         return SURFACE_DEFAULTS[name]
     if tail in ROOM_SURFACES and head:
@@ -195,6 +248,9 @@ def kind(name: str, surface_class: str = "") -> Optional[str]:
         return GROUND_KINDS.get(tail) if head == "wild" else None
     if surface_class == "liquid" or (not surface_class and head == "liquid"):
         return LIQUID_KINDS.get(tail) if head == "liquid" else None
+    if covered_parts(name) is not None:
+        # Built whatever lies on it: it meets everything with a hard seam (step 278).
+        return "built" if pick(name, surface_class) else None
     stem = pick(name, surface_class)
     return stem_kind(stem) if stem else None
 
@@ -277,9 +333,48 @@ def library_rgb(stem: str, base_color, size: int = 256,
     return tint(tile(png, size), base_color)
 
 
+def cover_mask(size: int, cover: float, seed: int) -> np.ndarray:
+    """A (size, size) float mask in [0, 1] that wraps at its edges: two octaves of
+    tileable value noise (``COVER_PERIODS``) cut at the level that leaves *cover* of
+    the pixels at 1, with a soft rim ``COVER_RIM`` wide. Seeded, so repeatable."""
+    from .procedural import _tileable_value_noise
+
+    rng = np.random.default_rng(seed)
+    coarse, fine = (_tileable_value_noise(size, p, rng).astype(np.float64) for p in COVER_PERIODS)
+    field = 0.7 * coarse + 0.3 * fine
+    cut = float(np.quantile(field, 1.0 - cover))
+    return np.clip((field - cut) / (2 * COVER_RIM) + 0.5, 0.0, 1.0)
+
+
+def covered(built: np.ndarray, natural: np.ndarray, cover: float, seed: int) -> np.ndarray:
+    """Picture *natural* drawn over picture *built* (both (size, size, 3) uint8)
+    through ``cover_mask``: dirt drifted onto tile, rock over broken tiles. A pixel the
+    mask leaves bare is *built*'s own, so the floor's lines run on under the cover. A
+    pure function of its inputs."""
+    if built.shape != natural.shape:
+        raise ValueError(f"pictures differ in shape: {built.shape} {natural.shape}")
+    m = cover_mask(built.shape[0], cover, seed)[..., None]
+    out = built.astype(np.float64) * (1.0 - m) + natural.astype(np.float64) * m
+    return np.clip(np.rint(out), 0, 255).astype(np.uint8)
+
+
+def covered_rgb(name: str, base_color, size: int = 256, seed: int = 0) -> np.ndarray:
+    """Covered material *name*'s texture: its floor's own library texture (tinted to
+    *base_color* as the plain floor is, so the two match tile for tile) under its
+    ground's picture, tinted to the ground's ``COVER_COLOURS``, at ``cover_share``."""
+    floor, ground = covered_parts(name)
+    stem = pick(floor, "floor")
+    if stem is None:
+        raise ValueError(f"no library texture fits {floor!r}")
+    built = library_rgb(stem, base_color, size)
+    natural = library_rgb(COVER_GROUNDS[ground], COVER_COLOURS[ground], size)
+    return covered(built, natural, cover_share(name), seed)
+
+
 class LibraryProvider(TextureProvider):
     """Texture_Mode ``library``: a pack texture picked by ``pick``. The factory
-    only hands it materials ``pick`` has an answer for."""
+    only hands it materials ``pick`` has an answer for. A covered floor is its
+    floor's texture with its ground drawn over (``covered_rgb``, seeded by the spec)."""
 
     name = "library"
 
@@ -290,5 +385,7 @@ class LibraryProvider(TextureProvider):
         stem = pick(spec.name, spec.surface_class)
         if stem is None:
             raise ValueError(f"no library texture fits {spec.name!r}")
+        if covered_parts(spec.name) is not None:
+            return rgba_to_dds(covered_rgb(spec.name, spec.base_color, spec.size, spec.seed))
         return rgba_to_dds(library_rgb(stem, spec.base_color, spec.size,
                                        recolour_of(spec.name, spec.surface_class)))

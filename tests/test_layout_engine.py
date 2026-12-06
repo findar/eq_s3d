@@ -101,7 +101,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "08fe775087e5cbfff70bd683781775f534b12e12eed5ffec11b224168d13ce06"),
+        "55ed315962fdfe7354ac5d0e5d58181eaa55a64ad99c47af5d423d7d24c5a9ae"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -143,7 +143,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "b1b346f7cb02c07fc68cd12d447933503a99fba8022b7ea4bc870e74d6a68565"),
+        "10b82096b82da0f00113b6b33bb3967005168c021bcf020ab2f17b3bd78cb015"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -171,9 +171,11 @@ _GOLDENS = {
 # temple_locks (Zone_Spec and both .eqg tables) again by S-270 task 1: the relax's residual settled exactly, so room_1,
 # 3, 5 and 6 sit up to 0.0005 u lower and room_2 and 7 0.0002 u lower (room_1 and room_3 now exactly level over corr_3's
 # zero cap); nothing moves in plan.
+# The wilderness and outdoor_dungeon .eqg goldens above and here recaptured by S-281 task 1 (the
+# rim draws the pack's rock, not masonry): wild_rim.dds alone, every other entry identical.
 WITH_INSTALL = {
     "temple_locks": "f5733bb41a4c35db5f949b5c2968f463d9b53cba20ff592823caeae073848366",
-    "outdoor_dungeon": "27663a04b1cd0629a1bcfe44d4050bb4d623da4dcf9949042c67fc63ad319850",
+    "outdoor_dungeon": "311bdfa20cc69ea75ce112b83acd748ce92313644ca627623441718f6f42162a",
 }
 
 
