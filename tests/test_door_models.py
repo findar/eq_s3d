@@ -129,7 +129,10 @@ def test_no_door_is_scaled_far_past_its_own_width():
     for theme in sorted(VALID_DUNGEON_THEMES):
         for w, h in DOORWAYS:
             p = doors.pick(w, h, theme)
-            assert p is not None and p.size <= 100 * doors.MAX_SCALE, (theme, w, h, p)
+            if p is None:                          # step 307: a mine's wide doorway, left open
+                assert doors.leaves_open(theme), (theme, w, h)
+                continue
+            assert p.size <= 100 * doors.MAX_SCALE, (theme, w, h, p)
     p = doors.pick(66.0, 55.0, "temple")
     assert (p.key, p.leaves, p.size) == ("KATDOOR303A", 2, 103)
     assert doors.pick(66.0, 55.0, "no_such_theme") == p          # the nearest wide model
@@ -142,7 +145,6 @@ OWN_WIDE = {
     "lava_forge": ("SOLTEMPDOOR101", 1),         # soltemple, the Temple of Solusek Ro
     "sunken_ruin": ("DKTEMPLEDRB400", 1),        # dulak, Dulak's Harbor's temple
     "tomb": ("DNDOOR202", 2),                    # necropolis, the Dragon Necropolis
-    "mine_delve": ("DOOR620X20", 1),             # its kin cave's (no mine door is wide)
 }
 
 
@@ -150,8 +152,8 @@ OWN_WIDE = {
 def test_a_giants_doorway_takes_its_themes_own_wide_door(theme):
     """Step 173 (S-173-Req-1): a giant's 66 x 55 and a dragon's 63 x 52.5 doorway in
     corrupted_sanctum, lava_forge, sunken_ruin and tomb take a wide stock door of the theme's
-    own (``rules/doors/themes.toml`` [wide]), and in mine_delve, whose zones have no door
-    wider than 14, its kin cave's; not the temple's ``KATDOOR303A`` all five took."""
+    own (``rules/doors/themes.toml`` [wide]); not the temple's ``KATDOOR303A`` they took.
+    (mine_delve took its kin cave's until step 307: ``test_a_mines_wide_doorway_is_left_open``.)"""
     cat = doors.load_catalogue()
     key, leaves = OWN_WIDE[theme]
     own = doors.kin(theme) or (theme,)
@@ -161,6 +163,22 @@ def test_a_giants_doorway_takes_its_themes_own_wide_door(theme):
         assert (p.key, p.leaves) == (key, leaves), (theme, race, p)
         assert any(t in cat[p.key]["themes"] for t in own), (theme, race, p.key)
         assert p.size <= 100 * doors.MAX_SCALE and p.fit <= 1 / (1 - doors.MAX_SINK)
+
+
+def test_a_mines_wide_doorway_is_left_open():
+    """Step 307 (S-307-Req-1): no stock mine zone, Classic to RoF2, holds a door that spans a
+    giant's or dragon's doorway (the survey is in the step's commit), so mine_delve's are left
+    open (``pick`` is ``None``) where they took cave's ``DOOR620X20``; its narrower doorways
+    keep a door of its own, and no other theme leaves a doorway open."""
+    cat = doors.load_catalogue()
+    assert doors.leaves_open("mine_delve") and doors.kin("mine_delve") == ()
+    assert [t for t in sorted(VALID_DUNGEON_THEMES) if doors.leaves_open(t)] == ["mine_delve"]
+    for race in ("giant", "dragon"):
+        assert doors.pick(*semantics.corridor_size(race), "mine_delve") is None, race
+    for w, h in DOORWAYS:
+        if w < 60:
+            p = doors.pick(w, h, "mine_delve")
+            assert p is not None and "mine_delve" in cat[p.key]["themes"], (w, h, p)
 
 
 def test_a_doorway_no_stock_door_fits_is_left_open():
@@ -186,6 +204,9 @@ def test_each_themes_door_fits_its_doorways_within_10_percent(theme):
     for w, h in DOORWAYS:
         p = doors.pick(w, h, theme)
         best = doors._best(themed, w, h, cat)
+        if p is None:                                # step 307: left open, none of its own fits
+            assert doors.leaves_open(theme) and best is None, (theme, w, h)
+            continue
         if p.key == doors.DOOR_KEY:                  # the fallback: nothing of the theme fits
             assert best is None, (theme, w, h)
         if best is not None:
