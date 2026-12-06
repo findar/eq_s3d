@@ -1,0 +1,214 @@
+"""Ground blend (step 268, S-268-Req-1): where two wilderness ground layers meet, the
+quad between fades from one texture to the other per vertex, as stock's ``MPLBlend``
+materials do (S-247's survey: beastdomain's ``beaststone2dirt``).
+
+The TER's own checks run on ``build_wilderness_ter`` (no archive); the reference read of
+a stock blend zone needs ``EQ_PATH``.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pytest
+
+from core.ter import (
+    PROP_DIFFUSE,
+    PROP_DIFFUSE1,
+    PROP_TYPE_STRING,
+    SHADER_BLEND,
+    TerFile,
+)
+from generators.wilderness.biome import load_biome_kit
+from generators.wilderness.build import (
+    BLEND_ORDER,
+    NEUTRAL_COLOR,
+    _grid_faces,
+    _quad_materials,
+    blend_name,
+    build_wilderness_ter,
+    landscape_for,
+    welded,
+    wilderness_spec,
+)
+
+SEEDS = (224, 31337)
+
+
+@pytest.fixture(scope="module", params=SEEDS)
+def blend_build(request):
+    spec = wilderness_spec("blend", request.param)
+    land = landscape_for(spec)
+    kit = load_biome_kit("plains")
+    ter = build_wilderness_ter(spec, "ter_blend", 2)
+    return spec, land, kit, ter
+
+
+def _textures(mat):
+    return {p.name: p.value_s for p in mat.properties if p.type == PROP_TYPE_STRING}
+
+
+def _shown(ter, poly, vertex):
+    """The texture a polygon shows at one of its vertices."""
+    mat = ter.materials[poly.material]
+    tex = _textures(mat)
+    if mat.shader != SHADER_BLEND:
+        return tex[PROP_DIFFUSE]
+    return tex[PROP_DIFFUSE] if ter.vertices[vertex].su == 1.0 else tex[PROP_DIFFUSE1]
+
+
+def test_every_ground_meeting_fades(blend_build):
+    """Every quad where two ground layers meet carries a blend material with both
+    textures, and the two quads show the same texture at both ends of the edge they
+    share (no hard line), but at the few quads with three layers at their corners."""
+    spec, land, kit, ter = blend_build
+    nx, ny = land.synth.heights.shape
+    qm = _quad_materials(land, kit, spec.seed)
+    order = [kit.ground[k].material for k in BLEND_ORDER]
+    rank = {m: len(order) - i for i, m in enumerate(order)}
+    tex = {m: spec.materials[m].texture for m in order if m in spec.materials}
+    faces = _grid_faces(ter, nx, ny)
+    corners = lambda i, j: (i * ny + j, (i + 1) * ny + j, (i + 1) * ny + j + 1, i * ny + j + 1)
+
+    def poly(i, j):
+        return ter.polygons[faces[2 * (i * (ny - 1) + j)]]
+
+    def layers_at(i, j):
+        """The ground layers a quad's corners show (the highest round each corner); with
+        the quad's own, more than two is a quad three layers meet at."""
+        out = set()
+        for ci, cj in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+            near = [qm[a, b] for a in (ci - 1, ci) for b in (cj - 1, cj)
+                    if 0 <= a < nx - 1 and 0 <= b < ny - 1 and qm[a, b] in rank]
+            out.add(max(near, key=rank.get))
+        return out
+
+    meetings = three = 0
+    for (di, dj) in ((1, 0), (0, 1)):
+        for i in range(nx - 1 - di):
+            for j in range(ny - 1 - dj):
+                a, b = qm[i, j], qm[i + di, j + dj]
+                if a == b or a not in rank or b not in rank:
+                    continue
+                meetings += 1
+                (li, lj), (hi, hj) = sorted(((i, j), (i + di, j + dj)),
+                                            key=lambda q: rank[qm[q]])
+                low, high = qm[li, lj], qm[hi, hj]
+                mat = ter.materials[poly(li, lj).material]
+                assert mat.shader == SHADER_BLEND, (li, lj)
+                assert _textures(mat)[PROP_DIFFUSE] == tex[low]
+                if len(layers_at(li, lj) | {low}) > 2:
+                    three += 1
+                    continue
+                assert mat.name == blend_name(low, high)
+                assert _textures(mat)[PROP_DIFFUSE1] == tex[high]
+                # The shared edge's two grid vertices show one texture on both sides.
+                shared = set(corners(li, lj)) & set(corners(hi, hj))
+                gid = {}
+                for q in ((li, lj), (hi, hj)):
+                    for t in (2 * (q[0] * (ny - 1) + q[1]), 2 * (q[0] * (ny - 1) + q[1]) + 1):
+                        p = ter.polygons[faces[t]]
+                        for k, g in zip((p.v1, p.v2, p.v3), _tri_grid(t, ny)):
+                            if g in shared:
+                                gid.setdefault(g, set()).add(_shown(ter, p, k))
+                assert all(len(s) == 1 for s in gid.values()), ((li, lj), gid)
+    assert meetings > 100
+    assert three < meetings / 10
+
+
+def _tri_grid(t: int, ny: int):
+    """Grid vertices of grid triangle ``t`` in the TER's winding (``_is_grid_tri``)."""
+    qi, qj = divmod(t // 2, ny - 1)
+    a, b = qi * ny + qj, (qi + 1) * ny + qj
+    return (a, b, b + 1) if t % 2 == 0 else (a, b + 1, a + 1)
+
+
+def test_blend_materials_are_stock_shaped(blend_build):
+    """Each blend material: stock's NoBump blend shader, its two textures, a fallback,
+    stock's shine; a version 3 TER with every vertex coloured stock's neutral grey."""
+    spec, _, _, ter = blend_build
+    assert ter.version == 3
+    blends = [m for m in ter.materials if m.shader == SHADER_BLEND]
+    assert blends
+    for m in blends:
+        props = {p.name: p for p in m.properties}
+        assert set(props) == {"e_TextureDiffuse0", "e_TextureDiffuse1", "e_TextureFallback0",
+                              "e_fShininess0"}
+        assert props["e_TextureFallback0"].value_s == props["e_TextureDiffuse0"].value_s
+        assert props["e_fShininess0"].type == 0 and props["e_fShininess0"].value_f == 12.0
+    assert set(ter.column("color").tolist()) == {NEUTRAL_COLOR}
+
+
+def test_weights_are_binary_and_only_on_blend_quads(blend_build):
+    """A blend vertex's weight is 0 or 1 in su with sv = 1 - su, as stock's; every
+    other vertex carries no second UV; the copies sit on the grid's own points."""
+    _, land, _, ter = blend_build
+    nx, ny = land.synth.heights.shape
+    blend = {m.index for m in ter.materials if m.shader == SHADER_BLEND}
+    on_blend = np.zeros(len(ter.vertices), bool)
+    for p in ter.polygons:
+        if p.material in blend:
+            on_blend[[p.v1, p.v2, p.v3]] = True
+    su, sv = ter.column("su"), ter.column("sv")
+    assert set(su[on_blend].tolist()) == {0.0, 1.0}
+    assert np.array_equal(sv[on_blend], 1.0 - su[on_blend])
+    assert not su[~on_blend].any() and not sv[~on_blend].any()
+    assert not on_blend[:nx * ny].any()           # the grid itself is never re-weighted
+    # The gate's welded view puts every copy back on its grid vertex.
+    w = welded(ter, nx, ny)
+    assert max(max(p.v1, p.v2, p.v3) for p in w.polygons[:2 * (nx - 1) * (ny - 1)]) < nx * ny
+    pos = np.column_stack([ter.column(k) for k in "xyz"])
+    for p, q in zip(ter.polygons, w.polygons):
+        for a, b in ((p.v1, q.v1), (p.v2, q.v2), (p.v3, q.v3)):
+            assert np.array_equal(pos[a], pos[b])
+
+
+def test_ter_round_trips(blend_build):
+    _, _, _, ter = blend_build
+    again = TerFile.from_bytes(ter.to_bytes())
+    assert again.version == 3
+    for name in ("x", "y", "z", "u", "v", "su", "sv", "color", "v1", "v2", "v3", "material"):
+        assert np.array_equal(again.column(name), ter.column(name)), name
+    assert [(m.name, m.shader, [(p.name, p.type, p.value_s, p.value_f) for p in m.properties])
+            for m in again.materials] == \
+           [(m.name, m.shader, [(p.name, p.type, p.value_s, p.value_f) for p in m.properties])
+            for m in ter.materials]
+
+
+def test_outdoor_dungeon_hosts_do_not_blend_yet():
+    """An outdoor dungeon's host terrain keeps hard lines (its build re-writes the host's
+    vertices without the second UV: a follow-up)."""
+    spec = wilderness_spec("blend", SEEDS[0])
+    spec.wilderness["dungeon"] = {}
+    ter = build_wilderness_ter(spec, "ter_blend", 2)
+    assert ter.version == 2
+    assert not any(m.shader == SHADER_BLEND for m in ter.materials)
+
+
+def test_reads_back_as_stock_blend_reads():
+    """Our reader on stock's beastdomain (``.ter`` version 3) reads a blend material as we
+    write one: the same property names and types, the weight binary in su with sv = 1 - su,
+    and the texture UV (u, v) the tiling."""
+    from core.pfs import PfsArchive
+    from generators.decor.stock import eq_path_from_env
+
+    eq = eq_path_from_env()
+    if eq is None:
+        pytest.skip("EQ_PATH is not set (no EQ install to read)")
+    arc = PfsArchive.from_file(eq / "beastdomain.eqg")
+    stock = TerFile.from_bytes(arc.get("ter_beastdomain.ter"))
+    assert stock.version == 3
+    ref = next(m for m in stock.materials if m.name == "beaststone2dirt")
+    assert ref.shader == SHADER_BLEND
+    mat = stock.column("material")
+    tri = np.stack([stock.column(k) for k in ("v1", "v2", "v3")], 1)[mat == ref.index]
+    vi = np.unique(tri)
+    su, sv = stock.column("su")[vi], stock.column("sv")[vi]
+    assert set(np.round(su, 3).tolist()) <= {0.0, 1.0}
+    assert np.allclose(su + sv, 1.0)
+    assert np.abs(stock.column("u")[vi]).max() > 1.0          # the tiling: in u, v
+
+    ours = build_wilderness_ter(wilderness_spec("blend", SEEDS[0]), "ter_blend", 2)
+    mine = next(m for m in ours.materials if m.shader == SHADER_BLEND)
+    ref_types = {p.name: p.type for p in ref.properties}
+    for p in mine.properties:
+        assert ref_types[p.name] == p.type, p.name

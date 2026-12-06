@@ -19,7 +19,9 @@ CASES = [(seed, edges) for seed in (0, 3, 7)
 def _build(seed, edges):
     host = wilderness_spec("hill", seed, edges, landform=DEFAULT_HOST_HILL,
                            zone_size=OUTDOOR_DUNGEON_ZONE_SIZE)
-    ter = build_wilderness_ter(host, "hill", 1)
+    # An outdoor dungeon's host keeps hard ground lines (step 268: its build doesn't carry
+    # a blend's corner copies through the Apron yet); the pipeline's host is marked so.
+    ter = build_wilderness_ter(host, "hill", 1, blend=False)
     # Planned as the pipeline plans (random placement task 11: the raw layout
     # skipped ``align_to_grid`` and the entrance room's ``tunnel_wall``, so
     # whether its wall held a terrain cell was down to how the seed drew it).

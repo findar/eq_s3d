@@ -16,8 +16,8 @@ from PIL import Image
 from ai.expand import plan_to_spec
 from ai.planner import make_plan
 from ai.schema import ZonePlan
-from core.eqg import (NEAREST_SAMPLER, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER, EqgZone,
-                      dds_to_rgb, is_preview_lava)
+from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER,
+                      EqgZone, blend_textures, dds_to_rgb, is_preview_lava)
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder
@@ -104,11 +104,60 @@ def test_x7_each_material_carries_its_packed_texture(built):
         if mat.name not in prims:
             continue
         _, _, image, has_colour = prims[mat.name]
-        expected = dds_to_rgb(arc.get(f"{mat.name}.dds"))
+        # A blend's base colour is its first texture (step 268)
+        first = blend_textures(mat)[0] if blend_textures(mat) else f"{mat.name}.dds"
+        expected = dds_to_rgb(arc.get(first))
         assert image is not None and image.shape == expected.shape
         assert np.abs(image.astype(int) - expected.astype(int)).max() <= 2
         assert not has_colour
     assert not result.warnings
+
+
+def _png(doc, blob, texture_idx):
+    view = doc["bufferViews"][doc["images"][doc["textures"][texture_idx]["source"]]["bufferView"]]
+    png = blob[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
+    return np.array(Image.open(io.BytesIO(png)).convert("RGB"))
+
+
+def test_blend_holds_both_textures_and_the_weight(built):
+    """Step 268: a blend material's primitive carries its first texture as base colour,
+    its second as ``extras.blend.texture``, and the TER's weight (``su``) per vertex as
+    ``_blend``; nothing else carries either."""
+    result, arc, ter, doc, blob = built
+    blends = [m for m in ter.materials if blend_textures(m) is not None]
+    if result.spec.zone_type != "wilderness":
+        assert not blends
+        assert all("extras" not in m or "blend" not in m["extras"] for m in doc["materials"])
+        return
+    assert blends
+    by_name = {m["name"]: m for m in doc["materials"]}
+    terrain = next(n for n in doc["nodes"] if n.get("name") == "terrain")
+    prims = {doc["meshes"][doc["nodes"][c]["mesh"]]["name"]: doc["meshes"][doc["nodes"][c]["mesh"]]
+             ["primitives"][0] for c in terrain["children"]}
+    for name, prim in prims.items():
+        if name not in {m.name for m in blends}:
+            assert BLEND_ATTRIBUTE not in prim["attributes"], name
+    for mat in blends:
+        first, second = blend_textures(mat)
+        gm = by_name[mat.name]
+        assert "emissiveTexture" not in gm
+        base = _png(doc, blob, gm["pbrMetallicRoughness"]["baseColorTexture"]["index"])
+        other = _png(doc, blob, gm["extras"]["blend"]["texture"])
+        assert np.abs(base.astype(int) - dds_to_rgb(arc.get(first)).astype(int)).max() <= 2
+        assert np.abs(other.astype(int) - dds_to_rgb(arc.get(second)).astype(int)).max() <= 2
+        prim = prims[mat.name]
+        w = accessor(doc, blob, prim["attributes"][BLEND_ATTRIBUTE]).ravel()
+        pos = accessor(doc, blob, prim["attributes"]["POSITION"])
+        assert set(w.tolist()) == {0.0, 1.0}
+        # Each GLB vertex's weight is the TER's at that point on this material
+        polys = [p for p in ter.polygons if p.material == mat.index]
+        ter_w = {}
+        for p in polys:
+            for k in (p.v1, p.v2, p.v3):
+                v = ter.vertices[k]
+                ter_w.setdefault((np.float32(v.x), np.float32(v.y), np.float32(v.z)), set()).add(v.su)
+        for xyz, wt in zip(map(tuple, pos), w.tolist()):
+            assert wt in ter_w[xyz]
 
 
 def test_x7_triangles_and_uvs_equal_the_ter(built):
@@ -140,6 +189,9 @@ def test_library_textures_take_the_nearest_sampler(built):
     result, arc, ter, doc, blob = built
     side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
     library = {e["material"] for e in side["textures"] if e["texture_mode"] == "library"}
+    # Step 268: a blend samples as the material whose texture is its first
+    library |= {m.name for m in ter.materials
+                if blend_textures(m) and blend_textures(m)[0] in {f"{n}.dds" for n in library}}
     nearest = set()
     for mat in doc["materials"]:
         ref = mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")

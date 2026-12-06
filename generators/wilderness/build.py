@@ -31,7 +31,18 @@ from typing import Dict, List, Mapping, Optional, Tuple
 import numpy as np
 
 from analyzer.traverse import AgentModel, RoomResult, TraversalReport
-from core.ter import MAGIC_TERRAIN, SHADER_ALPHA, Material, Polygon, TerFile, Vertex
+from core.ter import (
+    MAGIC_TERRAIN,
+    PROP_DIFFUSE1,
+    PROP_FALLBACK,
+    SHADER_ALPHA,
+    SHADER_BLEND,
+    Material,
+    MaterialProperty,
+    Polygon,
+    TerFile,
+    Vertex,
+)
 from generators.wilderness.biome import BiomeKit, ground_materials, load_biome_kit
 from generators.wilderness.bowl import (
     BowlResult,
@@ -183,6 +194,91 @@ def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
     return wet if kit.water else np.zeros_like(wet)
 
 
+# ---------------------------------------------------------------------------
+# Ground blend (step 268)
+# ---------------------------------------------------------------------------
+
+#: The kit's ground layers that fade into each other, the one that keeps its quads
+#: first: where two meet, the quads of the later one beside it take the fade (step 268,
+#: S-247's design: "per-vertex blend" for wilderness ground to ground). Features
+#: (rock on a steep face, dirt on a slope, mud by water, dry grass up high) keep their
+#: full extent and fade out into the grass round them. Region materials (cliff, rim,
+#: river bed, lava, zone line) never blend.
+BLEND_ORDER = ("rock", "dirt", "mud", "dry", "grass")
+
+#: A version 3 vertex's colour: stock terrain's neutral grey (``0xFF808080`` on most
+#: vertices of every stock ``.ter`` version 3 zone, every shader).
+NEUTRAL_COLOR = 0xFF808080
+
+#: A blend material's shine, as every stock blend material sets it (``e_fShininess0``).
+BLEND_SHININESS = 12.0
+
+
+def blend_name(low: str, high: str) -> str:
+    """The blend material where ``low`` fades into ``high`` (stock's ``<a>2<b>``,
+    ``beaststone2dirt``): ``e_TextureDiffuse0`` is ``low``'s texture."""
+    return f"{low}2{high}"
+
+
+@dataclass(frozen=True)
+class GroundBlend:
+    """Which quads fade, from the per-quad materials (``ground_materials``).
+
+    Each grid vertex shows the highest :data:`BLEND_ORDER` ground layer among the
+    quads round it; a ground quad whose corners all show its own layer stays plain.
+    Any other ground quad fades over its own width from its own layer (``low``) to the
+    layer most of its other corners show (``high``): ``weight`` is 1 at a corner that
+    shows ``low`` and 0 at one that shows anything else (``e_TextureDiffuse0`` and
+    ``1``). Two quads that share an edge then show the same layer at both its ends, so
+    no hard line is left between ground layers."""
+
+    pair: np.ndarray      # (nx-1, ny-1) object: (low, high) material names, or None
+    weight: np.ndarray    # (nx-1, ny-1, 4) float: corners a, b, c, d as the TER's quad
+
+    def blended(self) -> np.ndarray:
+        """The quads that fade (bool, (nx-1, ny-1))."""
+        return np.not_equal(self.pair, None)
+
+    def names(self) -> List[Tuple[str, str]]:
+        """Every (low, high) pair in use, sorted."""
+        return sorted({p for p in self.pair.ravel() if p is not None})
+
+
+def ground_blend(quad_mat: np.ndarray, kit: BiomeKit) -> GroundBlend:
+    """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``."""
+    order = [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground]
+    rank_of = {m: len(order) - i for i, m in enumerate(order)}      # higher keeps
+    name_of = {r: m for m, r in rank_of.items()}
+    qx, qy = quad_mat.shape
+    rank = np.zeros((qx, qy), dtype=np.int64)
+    for m, r in rank_of.items():
+        rank[quad_mat == m] = r
+    # A vertex's layer: the highest ground rank among the (up to 4) quads round it.
+    pad = np.zeros((qx + 2, qy + 2), dtype=np.int64)
+    pad[1:-1, 1:-1] = rank
+    vrank = np.maximum.reduce([pad[:-1, :-1], pad[1:, :-1], pad[:-1, 1:], pad[1:, 1:]])
+    # Corners a (i, j), b (i+1, j), c (i+1, j+1), d (i, j+1): build_wilderness_ter's.
+    corners = np.stack([vrank[:-1, :-1], vrank[1:, :-1], vrank[1:, 1:], vrank[:-1, 1:]], -1)
+    own = rank[..., None]
+    other = (corners != own) & (own > 0)
+    pair = np.full((qx, qy), None, dtype=object)
+    weight = np.ones((qx, qy, 4), dtype=np.float64)
+    for i, j in zip(*np.nonzero(other.any(-1))):
+        ranks = corners[i, j][other[i, j]].tolist()
+        # The layer most of the other corners show; a tie goes to the higher.
+        high = max(set(ranks), key=lambda r: (ranks.count(r), r))
+        pair[i, j] = (name_of[int(rank[i, j])], name_of[high])
+        weight[i, j] = np.where(other[i, j], 0.0, 1.0)
+    return GroundBlend(pair=pair, weight=weight)
+
+
+def blends_ground(spec: ZoneSpec) -> bool:
+    """Whether ``spec``'s wilderness TER fades its ground (step 268): every plain
+    wilderness. An outdoor dungeon's host terrain doesn't yet: its build re-writes the
+    host's vertices without the second UV (``outdoor_dungeon.build_outdoor_ter``)."""
+    return "dungeon" not in (spec.wilderness or {})
+
+
 def grid_heights(land: Landscape, kit: BiomeKit) -> np.ndarray:
     """The TER's grid vertex heights (float64, shape ``land.bowl.heights``):
     the bowl's heights with the water bed sunk under the kit's water quads.
@@ -242,11 +338,13 @@ def wilderness_spec(name: str, seed: int, edges: Optional[Mapping[str, str]] = N
     return spec
 
 
-def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> TerFile:
+def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
+                         blend: Optional[bool] = None) -> TerFile:
     """Triangulate the spec's bowl heightfield into a TER, materials from the
     biome kit. Same vertex frame and triangulation as ``build_bowl_ter`` (so
     the bowl gate's bands and Spawn line up), vectorised. Water quads also get
-    a flat, passable surface at the water level (task 6, see ``water.py``)."""
+    a flat, passable surface at the water level (task 6, see ``water.py``). ``blend``:
+    whether the ground fades (step 268); ``blends_ground(spec)`` when None."""
     land = landscape_for(spec)
     kit = load_biome_kit(spec.wilderness.get("biome", DEFAULT_BIOME))
     res = float(land.synth.resolution)
@@ -256,15 +354,34 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> Ter
     h = grid_heights(land, kit)
     nx, ny = h.shape
 
-    ter = TerFile(name=ter_name, magic=MAGIC_TERRAIN, version=ter_version)
     quad_mat = _quad_materials(land, kit, spec.seed)
+    if blend is None:
+        blend = blends_ground(spec)
+    blend = ground_blend(quad_mat, kit) if blend else None
+    if blend is not None and not blend.blended().any():
+        blend = None
+    # A blend needs version 3's second UV (step 268).
+    ter = TerFile(name=ter_name, magic=MAGIC_TERRAIN,
+                  version=ter_version if blend is None else max(ter_version, 3))
     names = sorted(set(quad_mat.ravel()) | ({WATER_SURFACE_MATERIAL} if wet.any() else set()))
     index = {n: i for i, n in enumerate(names)}
+
+    def texture(n: str) -> str:
+        return spec.materials[n].texture if n in spec.materials else f"{n}.dds"
+
     for n in names:
         shader = spec.materials[n].shader if n in spec.materials else "Opaque_MaxCB1.fx"
         mat = Material(index=index[n], name=n, shader=shader)
-        tex = spec.materials[n].texture if n in spec.materials else f"{n}.dds"
-        mat.add_diffuse(tex)
+        mat.add_diffuse(texture(n))
+        ter.materials.append(mat)
+    for low, high in (blend.names() if blend is not None else []):
+        # Stock's blend (beastdomain's ``beaststone2dirt``) without its coverage map.
+        k = index[blend_name(low, high)] = len(ter.materials)
+        mat = Material(index=k, name=blend_name(low, high), shader=SHADER_BLEND)
+        mat.add_diffuse(texture(low))
+        mat.properties += [MaterialProperty.string(PROP_DIFFUSE1, texture(high)),
+                           MaterialProperty.string(PROP_FALLBACK, texture(low))]
+        mat.add_shininess(BLEND_SHININESS)
         ter.materials.append(mat)
 
     # Vertices: cell-centre XY (the bowl's frame), gradient normals.
@@ -290,15 +407,35 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> Ter
     b = ((qi + 1) * ny + qj).ravel()
     c = ((qi + 1) * ny + qj + 1).ravel()
     d = (qi * ny + qj + 1).ravel()
-    mats = [index[m] for m in quad_mat.ravel()]
+    mats = np.array([index[m] for m in quad_mat.ravel()], dtype=np.int64)
+    if blend is not None:
+        # Each fading quad on its blend material, on its own copies of its corners
+        # carrying the weight in the second UV (stock splits a vertex wherever its
+        # texture changes); copies with the same corner, material and weight are one.
+        q = np.nonzero(blend.blended().ravel())[0]
+        mats[q] = [index[blend_name(*p)] for p in blend.pair.ravel()[q]]
+        corner = np.stack([a[q], b[q], c[q], d[q]], 1)
+        w = blend.weight.reshape(-1, 4)[q].astype(np.int64)
+        key = np.stack([corner.ravel(), np.repeat(mats[q], 4), w.ravel()], 1)
+        uniq, inv = np.unique(key, axis=0, return_inverse=True)
+        copies = len(ter.vertices) + inv.reshape(-1, 4)
+        a, b, c, d = (x.copy() for x in (a, b, c, d))
+        a[q], b[q], c[q], d[q] = copies.T
+        for g, _m, wt in uniq.tolist():
+            v = ter.vertices[g]
+            ter.vertices.append(Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz,
+                                       u=v.u, v=v.v, su=float(wt), sv=float(1 - wt)))
     polys = []
-    for va, vb, vc, vd, m in zip(a.tolist(), b.tolist(), c.tolist(), d.tolist(), mats):
+    for va, vb, vc, vd, m in zip(a.tolist(), b.tolist(), c.tolist(), d.tolist(), mats.tolist()):
         polys.append(Polygon(va, vb, vc, material=m, flags=0))
         polys.append(Polygon(va, vc, vd, material=m, flags=0))
     ter.polygons = polys
     if wet.any():
         add_water_surface(ter, wet, (ox, oy), res, water_level,
                           material=index[WATER_SURFACE_MATERIAL])
+    if ter.version >= 3:
+        for v in ter.vertices:
+            v.color = NEUTRAL_COLOR
     return ter
 
 
@@ -320,8 +457,8 @@ def bowl_report(spec: ZoneSpec, ter: TerFile,
     built on ``ter`` for ``agent`` (an outdoor dungeon's room gate), else one is built."""
     agent = agent or AgentModel()
     land = landscape_for(spec)
-    res = check_bowl(land.bowl, land.synth, land.matrix, agent=agent, ter=ter,
-                     surface=surface, spec=spec)
+    res = check_bowl(land.bowl, land.synth, land.matrix, agent=agent,
+                     ter=welded(ter, *land.synth.heights.shape), surface=surface, spec=spec)
     # The Footprint checks below read the same flood on the same TER: hand it on, so the
     # walk surface (pure Python per triangle, growing with the area) is built once.
     flood = (res.surface, res.reached)
@@ -639,7 +776,7 @@ def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
     from generators.wilderness.bowl import _flood_excluding, _invisible_wall_faces
 
     land = landscape_for(spec)
-    surf = build_walk_surface(ter, agent, spec=spec)
+    surf = build_walk_surface(welded(ter, *land.synth.heights.shape), agent, spec=spec)
     spawn = _spawn_world_point(land.synth, land.matrix, land.bowl.heights)
     seed = _nearest_standable_face(surf, np.asarray(spawn, dtype=np.float64),
                                    xy_radius=float(land.synth.resolution) * 8.0)
@@ -648,17 +785,65 @@ def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
     return surf, _flood_excluding(surf, seed, _invisible_wall_faces(surf, land.bowl))
 
 
+def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:
+    """For each TER vertex, the grid vertex it is: itself for the first ``nx * ny``, the
+    grid vertex at the same point for a fading quad's copy of a corner (step 268: a
+    vertex after the grid with a blend weight, ``su + sv == 1``), else -1 (a water
+    surface's, a Mouth's or a dungeon's vertex)."""
+    g = nx * ny
+    out = np.arange(len(ter.vertices), dtype=np.int64)
+    if len(out) <= g:
+        return out
+    x, y, z = (ter.column(k) for k in ("x", "y", "z"))
+    res = float(x[ny] - x[0]) if nx > 1 else 1.0
+    i = np.rint((x[g:] - x[0]) / res).astype(np.int64)
+    j = np.rint((y[g:] - y[0]) / res).astype(np.int64)
+    inside = (i >= 0) & (i < nx) & (j >= 0) & (j < ny)
+    k = np.where(inside, i * ny + j, 0)
+    weighted = (ter.column("su") + ter.column("sv"))[g:] == 1.0
+    same = inside & weighted & (x[k] == x[g:]) & (y[k] == y[g:]) & (z[k] == z[g:])
+    out[g:] = np.where(same, k, -1)
+    return out
+
+
+def welded(ter: TerFile, nx: int, ny: int) -> TerFile:
+    """``ter`` with every fading quad's corner copies (step 268) put back on their grid
+    vertices, for the walk gate: the copies sit exactly on the grid's points (the
+    client's collision is per triangle, by position), but the walk surface joins faces
+    by shared vertex index. Same polygons in the same order, so a face index is the
+    same in both. ``ter`` itself when it has no copies."""
+    gid = _grid_ids(ter, nx, ny)
+    own = np.arange(len(gid), dtype=np.int64)
+    if not np.any((gid >= 0) & (gid != own)):
+        return ter
+    to = np.where(gid >= 0, gid, own)
+    cols = [to[ter.column(k)] for k in ("v1", "v2", "v3")]
+    out = TerFile(name=ter.name, magic=ter.magic, version=ter.version)
+    out.materials = ter.materials
+    out.vertices = ter.vertices
+    out.polygons = [Polygon(a, b, c, m, f) for a, b, c, m, f in zip(
+        *(x.tolist() for x in cols), ter.column("material").tolist(),
+        ter.column("flags").tolist())]
+    return out
+
+
 def _grid_faces(ter: TerFile, nx: int, ny: int) -> np.ndarray:
     """For each grid triangle (quad q's a-b-c is 2q, its a-c-d 2q+1, as
     ``build_wilderness_ter`` builds them), its index among the TER's polygons, or -1
     when the TER has no such triangle (an outdoor dungeon's notch quad). The identity
-    for a plain wilderness TER."""
+    for a plain wilderness TER. A fading quad's triangles use copies of its corners
+    (step 268): they count as the grid's (``_grid_ids``)."""
     n = 2 * (nx - 1) * (ny - 1)
     head = ter.polygons[:n]
-    if len(head) == n and all(_is_grid_tri(p, k, ny) for k, p in ((0, head[0]), (n - 1, head[-1]))):
+    gid = _grid_ids(ter, nx, ny)
+    if len(head) == n and all(_is_grid_tri(p, k, ny, gid)
+                              for k, p in ((0, head[0]), (n - 1, head[-1]))):
         return np.arange(n)
     out = np.full(n, -1, dtype=np.int64)
     for k, p in enumerate(ter.polygons[:n]):
+        p = Polygon(int(gid[p.v1]), int(gid[p.v2]), int(gid[p.v3]), p.material, p.flags)
+        if p.v1 < 0:
+            continue
         qi, qj = divmod(p.v1, ny)
         if qi >= nx - 1 or qj >= ny - 1:
             continue
@@ -671,11 +856,13 @@ def _grid_faces(ter: TerFile, nx: int, ny: int) -> np.ndarray:
     return out
 
 
-def _is_grid_tri(p, g: int, ny: int) -> bool:
-    """Is polygon ``p`` grid triangle ``g``?"""
+def _is_grid_tri(p, g: int, ny: int, gid: Optional[np.ndarray] = None) -> bool:
+    """Is polygon ``p`` grid triangle ``g``? ``gid`` maps a vertex to its grid vertex
+    (``_grid_ids``); without it each vertex is its own."""
     qi, qj = divmod(g // 2, ny - 1)
     a, b = qi * ny + qj, (qi + 1) * ny + qj
-    return (p.v1, p.v2, p.v3) == ((a, b, b + 1) if g % 2 == 0 else (a, b + 1, a + 1))
+    tri = (p.v1, p.v2, p.v3) if gid is None else tuple(int(gid[k]) for k in (p.v1, p.v2, p.v3))
+    return tri == ((a, b, b + 1) if g % 2 == 0 else (a, b + 1, a + 1))
 
 
 def _ground_raster(spec: ZoneSpec, ter: TerFile, agent: AgentModel,

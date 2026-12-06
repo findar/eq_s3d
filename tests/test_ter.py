@@ -106,6 +106,27 @@ class TestTerRoundTrip:
         assert ter2.version == 3
         assert ter2.vertices[0].color == 0xFFAA8844
 
+    def test_version3_second_uv_round_trips(self):
+        """Step 268: version 3 writes the texture UV after the colour and the second
+        UV (``su``, ``sv``: a blend's weight) last, and reads both back."""
+        ter = _make_simple_ter()
+        ter.version = 3
+        for k, v in enumerate(ter.vertices):
+            v.su, v.sv = float(k % 2), 1.0 - (k % 2)
+        data = ter.to_bytes()
+        ter2 = TerFile.from_bytes(data, name="test")
+        assert [(v.u, v.v) for v in ter2.vertices] == [(v.u, v.v) for v in ter.vertices]
+        assert [(v.su, v.sv) for v in ter2.vertices] == [(0.0, 1.0), (1.0, 0.0)] * 2
+        assert ter2.column("su").tolist() == [0.0, 1.0, 0.0, 1.0]
+        # On disk: colour, then u, v, then u2, v2
+        start = len(data) - 2 * 20 - 4 * 44
+        assert struct.unpack_from("<Iffff", data, start + 24 + 44) == (0xFFFFFFFF, 4.0, 0.0, 1.0, 0.0)
+
+    def test_version2_reads_no_second_uv(self):
+        ter2 = TerFile.from_bytes(_make_simple_ter().to_bytes())
+        assert ter2.column("su").tolist() == [0.0] * 4
+        assert ter2.vertices[1].su == 0.0
+
     def test_magic_preserved(self):
         ter = _make_simple_ter()
         ter2 = TerFile.from_bytes(ter.to_bytes(), name="test")
@@ -127,12 +148,15 @@ def _struct_read(data: bytes):
     for _ in range(vert_count):
         if version < 3:
             x, y, z, nx, ny, nz, u, v = struct.unpack_from("<ffffffff", data, pos)
-            color = 0xFFFFFFFF
+            color, su, sv = 0xFFFFFFFF, 0.0, 0.0
             pos += 32
         else:
-            x, y, z, nx, ny, nz, color, _a, _b, u, v = struct.unpack_from("<ffffffIffff", data, pos)
+            x, y, z, nx, ny, nz, color, u, v, su, sv = struct.unpack_from("<ffffffIffff", data, pos)
             pos += 44
-        vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz, u=u, v=v, color=color))
+        if version < 3:
+            su = sv = 0.0
+        vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz, u=u, v=v, color=color,
+                               su=su, sv=sv))
     polygons = []
     for _ in range(tri_count):
         v1, v2, v3, mat, flags = struct.unpack_from("<IIIiI", data, pos)
@@ -167,7 +191,7 @@ def test_numpy_read_matches_struct_read_on_stock():
         seen.add((data[:4], ter.version))
         # Arrays straight from the records, before any object is built
         import numpy as np
-        for name in ("x", "y", "z", "nx", "ny", "nz", "u", "v", "color"):
+        for name in ("x", "y", "z", "nx", "ny", "nz", "u", "v", "color", "su", "sv"):
             assert np.array_equal(ter.column(name), [getattr(o, name) for o in old_v]), name
         for name in ("v1", "v2", "v3", "material", "flags"):
             assert np.array_equal(ter.column(name), [getattr(o, name) for o in old_p]), name
@@ -177,6 +201,11 @@ def test_numpy_read_matches_struct_read_on_stock():
         ref = TerFile.from_bytes(data)
         ref.vertices, ref.polygons = old_v, old_p
         assert ter.to_bytes() == ref.to_bytes()
+        # Step 268: a stock file re-written reads back the same (version 3's two UV
+        # pairs kept: before, the texture UV was written as 0.0)
+        again = TerFile.from_bytes(ter.to_bytes())
+        for name in ("u", "v", "su", "sv", "color"):
+            assert np.array_equal(again.column(name), ter.column(name)), (entry.name, name)
     assert {(b"EQGT", 2), (b"EQGT", 3), (b"EQGM", 1), (b"EQGM", 2), (b"EQGM", 3)} <= seen
 
 

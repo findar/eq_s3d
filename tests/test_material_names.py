@@ -22,7 +22,7 @@ from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from analyzer.rof2check import KNOWN_SHADERS
-from core.ter import PROP_DIFFUSE, TerFile
+from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, TerFile
 from generators.builder import ZoneBuilder
 
 def _classic(plan):
@@ -62,8 +62,10 @@ GOLDEN = {
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);
-    # S-258 task 1: ground lines warped by place (polygon material ids alone)
-    "wilderness": "a45eb587c621086958f4bc1c",
+    # S-258 task 1: ground lines warped by place (polygon material ids alone);
+    # S-268 task 1: ground blend (a fading quad's corner copies after the grid, the
+    # blend materials' ids, every vertex coloured 0xFF808080 in version 3)
+    "wilderness": "874dd72f2ff263524352fca3",
 }
 
 
@@ -107,10 +109,19 @@ def test_x1_names_are_well_formed_and_name_their_texture(built, label):
     names = [m.name for m in ter.materials]
     assert len(names) == len(set(names))
     packed = {n.lower() for n in arc.list_files()}
+    plain = {m.name for m in ter.materials if m.shader != SHADER_BLEND}
     for mat in ter.materials:
         assert NAME_RE.match(mat.name) and len(mat.name) <= 40, mat.name
         diffuse = next(p.value_s for p in mat.properties if p.name == PROP_DIFFUSE)
-        assert diffuse == f"{mat.name}.dds" and diffuse in packed
+        if mat.shader == SHADER_BLEND:
+            # Step 268: ``<low>2<high>`` blends the two ground materials' own textures
+            second = next(p.value_s for p in mat.properties if p.name == PROP_DIFFUSE1)
+            low, high = diffuse[:-len(".dds")], second[:-len(".dds")]
+            assert mat.name == f"{low}2{high}" and {low, high} <= plain, mat.name
+            assert second in packed
+        else:
+            assert diffuse == f"{mat.name}.dds"
+        assert diffuse in packed
 
 
 EXPECTED_NAMES = {

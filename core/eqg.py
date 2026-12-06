@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Dict, Optional, TYPE_CHECKING
 
 from .pfs import PfsArchive
-from .ter import TerFile
+from .ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, TerFile
 from .zon import ZonFile
 
 if TYPE_CHECKING:  # avoid a runtime import cycle; only needed for typing.
@@ -67,6 +67,47 @@ def is_preview_lava(name) -> bool:
     """Whether a material glows in the GLB preview: ``liquid_lava`` (the pools') and
     any ``*_lava*`` surface (the wilderness's ``wild_lava``)."""
     return bool(name) and (name == "liquid_lava" or "_lava" in name)
+
+
+#: The GLB's per-vertex weight of a blend material (step 268): a custom attribute (glTF
+#: wants a leading underscore), 1 where the primitive shows its base-colour texture and 0
+#: where it shows its second, the TER's second UV ``su``. The viewer mixes by it.
+BLEND_ATTRIBUTE = "_blend"
+
+
+def blend_textures(mat) -> Optional[tuple]:
+    """A blend material's (``e_TextureDiffuse0``, ``e_TextureDiffuse1``) file names, or
+    ``None`` for any other material."""
+    if mat.shader != SHADER_BLEND:
+        return None
+    tex = {p.name: p.value_s for p in mat.properties}
+    if PROP_DIFFUSE not in tex or PROP_DIFFUSE1 not in tex:
+        return None
+    return tex[PROP_DIFFUSE], tex[PROP_DIFFUSE1]
+
+
+def _blend_second_textures(glb: bytes, names) -> bytes:
+    """*glb* with each blend material named in *names* carrying its second texture as
+    ``extras.blend.texture`` (a texture index, its own entry over the same image, on the
+    base texture's sampler) instead of the ``emissiveTexture`` trimesh wrote it in (glTF
+    has no slot for a second base colour). Unchanged when no material matches."""
+    names = set(names)
+    magic, version, json_type, doc, rest = _glb_json(glb)
+    hits = [m for m in doc.get("materials", []) if m.get("name") in names
+            and m.get("emissiveTexture") is not None]
+    if not hits:
+        return glb
+    textures = doc.setdefault("textures", [])
+    for mat in hits:
+        second = textures[mat.pop("emissiveTexture")["index"]]
+        mat.pop("emissiveFactor", None)
+        entry = {"source": second["source"]}
+        base = mat.get("pbrMetallicRoughness", {}).get("baseColorTexture")
+        if base is not None and "sampler" in textures[base["index"]]:
+            entry["sampler"] = textures[base["index"]]["sampler"]
+        textures.append(entry)
+        mat.setdefault("extras", {})["blend"] = {"texture": len(textures) - 1}
+    return _glb_pack(magic, version, json_type, doc, rest)
 
 
 def _glb_json(glb: bytes):
@@ -135,6 +176,19 @@ def _nearest_samplers(glb: bytes, names) -> bytes:
             ti = ref["index"] = moved[ti]
         textures[ti]["sampler"] = sampler
     return _glb_pack(magic, version, json_type, doc, rest)
+
+
+def _nearest_blends(ter: TerFile, nearest) -> set:
+    """The blend materials of *ter* whose first texture is that of a material named in
+    *nearest* (pixel art): they sample it, and their second, the same way."""
+    first = {}
+    for m in ter.materials:
+        if m.name in set(nearest):
+            for p in m.properties:
+                if p.name == PROP_DIFFUSE:
+                    first[p.value_s.lower()] = True
+    return {m.name for m in ter.materials
+            if blend_textures(m) is not None and blend_textures(m)[0].lower() in first}
 
 
 def _extra_trimesh(v, f, colors, normals):
@@ -296,7 +350,11 @@ class EqgZone:
         ``library`` Texture_Mode's, step 224): their textures take
         ``NEAREST_SAMPLER`` in the GLB so a viewer keeps the pixels sharp.
         A lava material (``is_preview_lava``) glows: its texture is also its
-        emissive map (step 251). Neither touches the ``.eqg``.
+        emissive map (step 251). A blend material (step 268) carries both its
+        textures (the second in ``extras.blend.texture``) and its weight per
+        vertex (``BLEND_ATTRIBUTE``), its textures read from the packed DDS by
+        file name; it takes the nearest sampler when the plain material with
+        its first texture does. None of this touches the ``.eqg``.
 
         *extra_meshes* optionally adds named meshes beside the terrain, each a
         ``(name, vertices (V,3), faces (F,3), vertex_colors (V,4) uint8,
@@ -380,7 +438,9 @@ class EqgZone:
                                    node_name=name, geom_name=name)
             glb = scene.export(file_type="glb")
             if nearest:
-                glb = _nearest_samplers(glb, nearest)
+                glb = _nearest_samplers(glb, set(nearest) | _nearest_blends(ter, nearest))
+            glb = _blend_second_textures(
+                glb, [m.name for m in ter.materials if blend_textures(m) is not None])
             out_path.write_bytes(_emissive_lava(glb))
         elif extra_meshes:
             scene = trimesh.Scene()
@@ -418,6 +478,7 @@ class EqgZone:
         # 1 − v into the glTF, so hand it 1 − v: the GLB then carries the TER's
         # own v. EQ (Direct3D) and glTF both put v = 0 at the image's top row.
         uv = np.array([[v.u, 1.0 - v.v] for v in ter.vertices], dtype=np.float64)
+        weight = ter.column("su").astype(np.float32)
         faces = np.array([[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int64)
         mats = np.array([p.material for p in ter.polygons], dtype=np.int64)
 
@@ -430,13 +491,27 @@ class EqgZone:
                                    vertex_normals=normals[used], process=False)
             name = (ter.materials[mi].name if 0 <= mi < len(ter.materials)
                     else f"material_{mi}")
-            image = None
-            if mi in textures:
+            image = second = None
+            pair = blend_textures(ter.materials[mi]) if 0 <= mi < len(ter.materials) else None
+            if pair is not None:
+                # Step 268: both textures from the packed DDS, the weight per vertex.
+                try:
+                    image, second = (Image.fromarray(dds_to_rgb(self._textures[f.lower()]))
+                                     for f in pair)
+                except Exception:  # noqa: BLE001 — fall back to base colour
+                    image = second = None
+            elif mi in textures:
                 try:
                     image = Image.fromarray(dds_to_rgb(textures[mi]))
                 except Exception:  # noqa: BLE001 — fall back to base colour
                     image = None
-            if image is not None:
+            if second is not None:
+                material = trimesh.visual.material.PBRMaterial(
+                    name=name, baseColorTexture=image, emissiveTexture=second,
+                    metallicFactor=0.0, roughnessFactor=1.0)
+                mesh.visual = trimesh.visual.TextureVisuals(uv=uv[used], material=material)
+                mesh.vertex_attributes[BLEND_ATTRIBUTE] = weight[used]
+            elif image is not None:
                 if name in PREVIEW_WATER:
                     # Step 51: preview-only water. The packed DDS stays the
                     # image; the surface is see-through, glossy and seen

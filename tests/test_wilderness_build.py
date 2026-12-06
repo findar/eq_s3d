@@ -19,6 +19,7 @@ from analyzer.traverse import load_ter_from_eqg
 from generators.pipeline import DEFAULT_TIMEOUT_S, generate_validated
 from generators.wilderness.build import (
     _landscape,
+    blend_name,
     bowl_report,
     build_wilderness_ter,
     normalise_edges,
@@ -71,7 +72,11 @@ def test_wilderness_ter_has_a_material_per_region_kind():
     ter = build_wilderness_ter(spec, "ter_k", 2)
     names = {m.name for m in ter.materials}
     assert {"wild_plains", "wild_rim", "wild_zoneline", "wild_water"} <= names
-    assert names == set(spec.materials)
+    # Step 268: plus a blend material per pair of ground layers that meet
+    blends = {m.name for m in ter.materials if m.shader == "Opaque_MPLBlendNoBump.fx"}
+    assert blends and names - blends == set(spec.materials)
+    assert all(any(b == blend_name(lo, hi) for lo in spec.materials for hi in spec.materials)
+               for b in blends)
     assert {p.material for p in ter.polygons} == set(range(len(ter.materials)))
 
 
