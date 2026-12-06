@@ -43,9 +43,11 @@ import generators.wilderness.build as wb
 # blend materials and their corner copies), every other entry identical.
 # Wild entries again by S-272 task 2 (a wall over 75 degrees cuts hard): the TER alone (fewer
 # blend quads at a wall's foot), every other entry identical.
+# Wild entries again by S-283 task 1 (no unused vertex: a grid vertex only fading quads touch
+# becomes its first copy): the TER alone, every other entry identical.
 STEP9 = {
-    ("wild", 1955208177): "2a4394927a6b84276691adbb11f5ebbb8c83ff95ae3d0717990e2e991082b4db",
-    ("wild", 31337): "bcd779af42fa70fbbff1cb2e14ddba75dc07f825d1d4517e7adffec14e0012dc",
+    ("wild", 1955208177): "dfd27a355b3ae20d9fc3f0cdac3f06f4d6e46a28ee6284d62a8d354d43577642",
+    ("wild", 31337): "afb716054aa35e681bb59f41894bd63cfcef0e818c60f986593d84479ec9dbde",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
@@ -86,9 +88,11 @@ STEP9 = {
 # blend materials and their corner copies), every other entry identical.
 # Wild entries again by S-272 task 2 (a wall over 75 degrees cuts hard): the TER alone (fewer
 # blend quads at a wall's foot), every other entry identical.
+# Wild entries again by S-283 task 1 (no unused vertex: a grid vertex only fading quads touch
+# becomes its first copy): the TER alone, every other entry identical.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "f7915091fa12ce4a92aca19bb741582d7a9418b74899101f987030573f420e3e",
-    ("wild", 31337, "dense"): "280161a839238f56a4d94020bb9c886d8bf7e1f6d0be7470696cfe8284df569c",
+    ("wild", 1955208177, "normal"): "cd1d81356bf0d8628bb7ac2fc5e7d7ab49d7639bdfabc0dad67a9417ebd15ccd",
+    ("wild", 31337, "dense"): "3f30a4e52230ce9060369bbbbb81b1a300e5bf54e5de7e77d0baedfcf0f35f20",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5

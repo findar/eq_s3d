@@ -67,8 +67,9 @@ GOLDEN = {
     # blend materials' ids, every vertex coloured 0xFF808080 in version 3);
     # S-274 task 1: the ground beside the zone line's road fades into it (196 more corner
     # copies, those quads' blend ids; polygons and positions unchanged; with the path
-    # blend off, the old hash)
-    "wilderness": "754c8329094c04ddb0d6a88e",
+    # blend off, the old hash); S-283 task 1: no unused vertex (a grid vertex only fading
+    # quads touch takes its first copy's place and weight; the other copies renumbered)
+    "wilderness": "c35421f948d94fccd6104b2d",
 }
 
 
