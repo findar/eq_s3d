@@ -43,7 +43,9 @@ Covered floors (S-281)
     where a cause put it there (a breach dug into it, a ruin): the floor's own
     texture with the ground's pack picture drawn over it through a seeded,
     tileable noise mask (``covered``), no new art and no blend. Its kind is
-    built, so it meets everything with a hard seam (step 278's design).
+    built, so it meets everything with a hard seam (step 278's design). How much
+    ground it takes is in its name (``cover_share``): a band's door row the most,
+    its row behind (``_thin``) less, a whole floor (``_whole``) the least (S-284).
 """
 
 from __future__ import annotations
@@ -158,10 +160,15 @@ def stem_kind(stem: str) -> str:
 #: picture is tinted toward (the warren floor's packed earth, the mine's rock).
 COVER_GROUNDS: Dict[str, str] = {"dirt": "floor_ground_dirt", "rubble": "wall_rock"}
 COVER_COLOURS: Dict[str, Tuple[int, int, int]] = {"dirt": (92, 78, 60), "rubble": (96, 88, 78)}
-#: The share of a covered tile's pixels the ground takes: about a half in a band at a
-#: door, a quarter over an ``abandoned`` set's whole floor (the ground crept in).
-BAND_COVER = 0.5
+#: The share of a covered tile's pixels the ground takes (step 278's design): a band at a
+#: door has two rows, the row at the door the most covered and the row behind it less, so
+#: the dirt thins into the room (S-284); a whole floor a quarter (the ground crept in).
+BAND_COVER = 0.6
+BAND_BACK_COVER = 0.3
 WHOLE_COVER = 0.25
+#: The name suffix of each covered row past the door row's (``covered_name``'s *row*).
+THIN, WHOLE = "thin", "whole"
+COVER_ROWS: Dict[str, float] = {"": BAND_COVER, THIN: BAND_BACK_COVER, WHOLE: WHOLE_COVER}
 #: Lattice periods (cells across the texture) of the cover mask's two octaves, and the
 #: soft rim's half-width in mask units (a pixel or two at these periods).
 COVER_PERIODS = (4, 16)
@@ -169,29 +176,39 @@ COVER_RIM = 0.015
 _COVERED = "_covered_"
 
 
-def covered_name(floor_material: str, ground: str) -> str:
-    """The covered material of room floor *floor_material* under *ground*."""
+def covered_name(floor_material: str, ground: str, row: str = "") -> str:
+    """The covered material of room floor *floor_material* under *ground*: a band's door
+    row (``row`` ""), the row behind it (``THIN``) or a whole floor (``WHOLE``)."""
     if ground not in COVER_GROUNDS:
         raise ValueError(f"no cover ground {ground!r}")
-    return f"{floor_material}{_COVERED}{ground}"
+    if row not in COVER_ROWS:
+        raise ValueError(f"no cover row {row!r}")
+    return f"{floor_material}{_COVERED}{ground}" + (f"_{row}" if row else "")
+
+
+def _covered_split(name: str) -> Optional[Tuple[str, str, str]]:
+    base, sep, tail = name.rpartition(_COVERED)
+    if not sep:
+        return None
+    ground, _, row = tail.partition("_")
+    if ground not in COVER_GROUNDS or row not in COVER_ROWS or tail.endswith("_"):
+        return None
+    if base != "floor" and not base.endswith("_floor"):
+        return None
+    return base, ground, row
 
 
 def covered_parts(name: str) -> Optional[Tuple[str, str]]:
     """``(floor material, ground)`` of a covered Material_Name, else ``None``."""
-    base, sep, ground = name.rpartition(_COVERED)
-    if not sep or ground not in COVER_GROUNDS:
-        return None
-    if base != "floor" and not base.endswith("_floor"):
-        return None
-    return base, ground
+    parts = _covered_split(name)
+    return None if parts is None else parts[:2]
 
 
 def cover_share(name: str) -> float:
-    """How much of covered material *name*'s picture is ground: ``WHOLE_COVER`` on an
-    ``abandoned`` set (a whole floor), ``BAND_COVER`` otherwise."""
-    base, _ = covered_parts(name)
-    head = base[: -len("floor")].rstrip("_")
-    return WHOLE_COVER if head == "abandoned" or head.endswith("_abandoned") else BAND_COVER
+    """How much of covered material *name*'s picture is ground, by its row
+    (``COVER_ROWS``): ``BAND_COVER`` at a band's door, ``BAND_BACK_COVER`` in the row
+    behind, ``WHOLE_COVER`` over a whole floor."""
+    return COVER_ROWS[_covered_split(name)[2]]
 
 
 #: A room surface whose set names no theme (a hand-built ``floor``, a race's

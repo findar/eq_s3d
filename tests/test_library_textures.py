@@ -219,10 +219,20 @@ def test_a_covered_floor_is_drawn_by_the_library_with_its_seed():
     assert get_provider(surface_class="floor", name=name).name == "library"
     rgb = dds_to_rgb(LibraryProvider().generate(spec))
     assert np.array_equal(rgb, covered_rgb(name, (118, 104, 92), 256, seed=5))
-    # An abandoned set's whole floor takes a quarter, a band a half.
-    from generators.textures.library import BAND_COVER, WHOLE_COVER, cover_share
+    # A band's door row takes the most, its row behind less, a whole floor the least
+    # (S-284: by the name's row, whatever the set).
+    from generators.textures.library import (BAND_BACK_COVER, BAND_COVER, THIN, WHOLE, WHOLE_COVER,
+                                             cover_share, covered_name, covered_parts)
     assert cover_share(name) == BAND_COVER
-    assert cover_share("temple_abandoned_floor_covered_dirt") == WHOLE_COVER
+    for floor in ("fortress_floor", "temple_abandoned_floor"):
+        assert cover_share(covered_name(floor, "dirt")) == BAND_COVER
+        assert cover_share(covered_name(floor, "dirt", THIN)) == BAND_BACK_COVER
+        assert cover_share(covered_name(floor, "dirt", WHOLE)) == WHOLE_COVER
+        for row in ("", THIN, WHOLE):
+            assert covered_parts(covered_name(floor, "rubble", row)) == (floor, "rubble")
+    assert BAND_COVER > BAND_BACK_COVER
+    assert covered_parts("fortress_floor_covered_dirt_deep") is None
+    assert covered_parts("fortress_floor_covered_dirt_") is None
 
 
 def test_the_rim_draws_a_rock_picture():

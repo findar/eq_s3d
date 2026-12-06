@@ -5,7 +5,7 @@ texture grid, with hard seams (step 278's design; ``generators/covered.py``)."""
 import pytest
 
 from generators.builder import assign_texel_densities, surface_of
-from generators.covered import BAND_DEPTH, band_rect, breach_covers, floor_covers, tile_of
+from generators.covered import BAND_DEPTH, BAND_TILES, band_rect, band_rows, breach_covers, floor_covers, tile_of
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
@@ -52,8 +52,10 @@ def test_a_covered_floor_is_a_floor_surface():
 
 
 def test_a_band_is_whole_tiles_at_its_door():
-    """On the tile grid: from the wall to the grid line nearest ``BAND_DEPTH``, at most two
-    tiles in, and half a tile to a tile and a half past each end of the door."""
+    """On the tile grid: from the wall to the grid line nearest ``BAND_DEPTH``, a tile and a
+    half to two and a half tiles in (room for two rows, S-284), and half a tile to a tile and
+    a half past each end of the door. Its rows: the door row from the wall, half a tile to a
+    tile and a half deep, and one whole tile behind it, the two making the band."""
     room = RoomSpec(id="r", center_x=100.0, center_y=100.0, width=200.0, depth=200.0)
     (x0, y0, _), (x1, y1, _) = room.bounds
     for tile in (14.1, 28.1, 100.0):
@@ -61,14 +63,24 @@ def test_a_band_is_whole_tiles_at_its_door():
             rect = band_rect(room, side, 90.0, 110.0, tile)
             lo, hi = (rect[0], rect[2]) if side in "SN" else (rect[1], rect[3])
             deep = {"S": rect[3] - y0, "N": y1 - rect[1], "W": rect[2] - x0, "E": x1 - rect[0]}[side]
-            assert tile / 2 - 1e-6 <= deep <= 2 * tile + 1e-6
+            assert BAND_TILES[0] * tile - 1e-6 <= deep <= BAND_TILES[1] * tile + 1e-6
             assert tile / 2 - 1e-6 <= 90.0 - lo <= 1.5 * tile + 1e-6
             assert tile / 2 - 1e-6 <= hi - 110.0 <= 1.5 * tile + 1e-6
             inner = {"S": rect[3], "N": rect[1], "W": rect[2], "E": rect[0]}[side]
             assert abs(inner / tile - round(inner / tile)) < 1e-6          # a grid line
             assert abs(lo / tile - round(lo / tile)) < 1e-6 and abs(hi / tile - round(hi / tile)) < 1e-6
-    rect = band_rect(room, "S", 90.0, 110.0, 28.1)
-    assert abs((rect[3] - y0) - BAND_DEPTH) <= 28.1 / 2
+            (r0, door), (r1, back) = band_rows(room, side, 90.0, 110.0, tile)
+            assert (r0, r1) == (0, 1)
+            across = (1, 3) if side in "SN" else (0, 2)
+            spans = sorted([(door[across[0]], door[across[1]]), (back[across[0]], back[across[1]])])
+            assert spans[0][1] == spans[1][0]                                  # they meet
+            assert (spans[0][0], spans[1][1]) == (rect[across[0]], rect[across[1]])   # and make the band
+            wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
+            assert wall in (door[across[0]], door[across[1]])                  # the door row is at the wall
+            assert tile / 2 - 1e-6 <= door[across[1]] - door[across[0]] <= 1.5 * tile + 1e-6
+            assert abs((back[across[1]] - back[across[0]]) - tile) < 1e-6      # one whole tile behind
+    rect = band_rect(room, "S", 90.0, 110.0, 14.1)
+    assert abs((rect[3] - y0) - BAND_DEPTH) <= 14.1 / 2
 
 
 def test_a_cut_keeps_the_face_whole():
@@ -84,7 +96,7 @@ def test_a_cut_keeps_the_face_whole():
 def test_every_dug_breach_into_a_built_room_has_its_band(seed, monkeypatch):
     """S-281 task 2: each breach from a natural-floored intruder into a built host has a
     band on the host's floor at its door, no other room's floor is covered, every covered
-    face lies within two tiles of its door, and the walk gate reads the build as before."""
+    face lies within the band's depth of its door, and the walk gate reads the build as before."""
     from analyzer.traverse import report_with_props, shell_report
 
     spec = _spec(PLAN, seed)
@@ -113,7 +125,7 @@ def test_every_dug_breach_into_a_built_room_has_its_band(seed, monkeypatch):
         for v in vs:
             along, depth = {"S": (v.x, v.y - y0), "N": (v.x, y1 - v.y),
                             "W": (v.y, v.x - x0), "E": (v.y, x1 - v.x)}[side]
-            assert depth <= 2 * tile + 1e-3 and max(c0 - along, along - c1) <= 2 * tile + 1e-3
+            assert depth <= BAND_TILES[1] * tile + 1e-3 and max(c0 - along, along - c1) <= 2 * tile + 1e-3
     assert seen == want
 
     def verdict(mesh):
@@ -170,7 +182,7 @@ def _floor_faces(mb, room):
                                                       (WARREN_TEMPLE, "intrusion", 2005)])
 def test_a_ruined_districts_doors_to_natural_ground_have_rubble_bands(plan, relationship, seed):
     """S-281 task 3: each door of a ``ruined`` District's built room whose corridor floor is
-    natural there has a rubble band within two tiles of it; nothing else is covered."""
+    natural there has a rubble band within the band's depth of it; nothing else is covered."""
     from generators.covered import RUIN, _end_floor, _level
 
     spec = _spec(plan, seed, relationship=relationship)
@@ -180,7 +192,8 @@ def test_a_ruined_districts_doors_to_natural_ground_have_rubble_bands(plan, rela
             and kind(_end_floor(c, r.id)) == "natural"}
     covers = floor_covers(spec)
     assert want and {(rid, c.corridor) for rid, cs in covers.items() for c in cs} == want
-    assert all(c.cause == RUIN and c.ground == "rubble" and c.material.endswith("_floor_covered_rubble")
+    assert all(c.cause == RUIN and c.ground == "rubble"
+               and c.material.endswith("_floor_covered_rubble" + ("_thin" if c.row else ""))
                for cs in covers.values() for c in cs)
     mb = build_mesh(spec)
     seen = set()
@@ -197,7 +210,7 @@ def test_a_ruined_districts_doors_to_natural_ground_have_rubble_bands(plan, rela
         for v in vs:
             along, depth = {"S": (v.x, v.y - y0), "N": (v.x, y1 - v.y),
                             "W": (v.y, v.x - x0), "E": (v.y, x1 - v.x)}[side]
-            assert depth <= 2 * tile + 1e-3 and max(c0 - along, along - c1) <= 2 * tile + 1e-3
+            assert depth <= BAND_TILES[1] * tile + 1e-3 and max(c0 - along, along - c1) <= 2 * tile + 1e-3
     assert seen == want
 
 
@@ -275,6 +288,54 @@ def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(pla
         hits = [c for cs in covers.values() for c in cs if c.material == name
                 and c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3 and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3]
         assert hits, (name, cx, cy)
+
+    def verdict(mesh):
+        rep = report_with_props(shell_report(mesh.to_ter("t"), spec, check_corridors=True), spec, [])
+        return (rep.reachable_rooms, [(r.room_id, r.reachable) for r in rep.rooms],
+                [(c.corridor_id, c.connected, c.reason) for c in rep.corridors],
+                [(o.room_id, o.ok, o.reason) for o in rep.outlines])
+
+    assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
+
+
+@pytest.mark.parametrize("seed", range(2001, 2011))
+def test_a_bands_door_row_is_more_covered_than_the_row_behind(seed, monkeypatch):
+    """S-284 task 2 (step 278's 0.6 / 0.3): raced graph, moderate, 12 rooms. Every band has
+    two rows: the door row at the wall wears the heavier cover, the row behind it (one tile,
+    farther from the door) the lighter, and each floor face of the band carries its row's
+    material; the walk gate reads the build as before."""
+    from analyzer.traverse import report_with_props, shell_report
+    from generators.textures.library import BAND_BACK_COVER, BAND_COVER, cover_share
+
+    spec = _spec(PLAN, seed)
+    rooms = {r.id: r for r in spec.rooms}
+    covers = floor_covers(spec)
+    bands = {}
+    for rid, cs in covers.items():
+        for c in cs:
+            if c.rect is not None and c.door is not None:
+                bands.setdefault((rid, c.corridor, c.door), []).append(c)
+    assert bands
+    for (rid, _cid, (side, _c0, _c1)), rows in bands.items():
+        assert sorted(c.row for c in rows) == [0, 1], rows
+        door, back = sorted(rows, key=lambda c: c.row)
+        assert cover_share(door.material) == BAND_COVER > cover_share(back.material) == BAND_BACK_COVER
+        (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+        depth = {"S": lambda r: (r[1] - y0, r[3] - y0), "N": lambda r: (y1 - r[3], y1 - r[1]),
+                 "W": lambda r: (r[0] - x0, r[2] - x0), "E": lambda r: (x1 - r[2], x1 - r[0])}[side]
+        assert abs(depth(door.rect)[0]) < 1e-6                           # at the wall
+        assert abs(depth(back.rect)[0] - depth(door.rect)[1]) < 1e-6     # right behind it
+        assert abs(depth(back.rect)[1] - depth(back.rect)[0] - tile_of(spec, door.floor)) < 1e-6
+    mb = _mesh(spec)
+    faces = 0
+    for name, vs in _covered_faces(mb):
+        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+        hits = [c for cs in covers.values() for c in cs if c.rect is not None
+                and c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3 and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3]
+        assert hits and (name == hits[0].material or len(hits) > 1), (name, cx, cy)   # one rect: its row's
+        faces += 1
+    assert {c.material for cs in covers.values() for c in cs if c.rect is not None} <= {
+        n for n, _ in _covered_faces(mb)}
 
     def verdict(mesh):
         rep = report_with_props(shell_report(mesh.to_ter("t"), spec, check_corridors=True), spec, [])
