@@ -11,6 +11,13 @@ The causes:
   the door's width and about a tile each side, takes the intruder's ground: ``dirt``, or
   ``rubble`` where the intruder's floor is rock. A breach between two built rooms (or into a
   natural one) stays hard.
+* **Ruin** (task 3): a ``ruined`` District's room with a built floor, at each door whose
+  corridor floor there is natural (a rough link, a cave's): a band of ``rubble`` (rock over
+  its broken tiles), as a breach's. A door a breach band already covers keeps that one.
+* **Abandoned** (task 3): an ``abandoned`` District beside a natural one (a link to another
+  District's room with a natural floor) may wear ``dirt`` over every built floor it has, the
+  ground crept in: drawn at ``ABANDONED_COVER`` from the zone's seed and the District's id.
+  A whole covered floor takes the place of any band in that room.
 
 Everything here is read from the spec as built (rooms, corridors, materials, Districts), so
 the mesh (``geometry.MeshBuilder.add_room``) and the tests agree, and an edit that moves a
@@ -22,13 +29,17 @@ the floor's.
 from __future__ import annotations
 
 import math
+import random
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
 from .textures.library import covered_name, kind as material_kind, pick as library_pick
 from .zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
-BREACH = "breach"
+BREACH, RUIN, ABANDONED = "breach", "ruin", "abandoned"
+#: How likely an ``abandoned`` District beside a natural one wears the cover over its whole
+#: floor (step 278's design: "may", not always; permafrost, runnyeye and gukbottom do).
+ABANDONED_COVER = 0.5
 #: How deep a band runs into the room from its door (u): chardok's ~29 u, a tile or two
 #: (step 278's survey). It is laid to the grid line nearest this depth, between half a tile
 #: and two tiles from the wall.
@@ -137,9 +148,84 @@ def breach_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return out
 
 
+def _level(spec: ZoneSpec, room: RoomSpec) -> int:
+    """The variant level of *room*'s District (0 as built, 1 abandoned, 2 ruined)."""
+    from .semantics import palette_level
+    for d in spec.districts or ():
+        if d.id == room.district and d.palette:
+            return palette_level(d.palette)[1]
+    return 0
+
+
+def _end_floor(cor: CorridorSpec, room_id: str) -> str:
+    """The corridor's floor material where it meets *room_id*: past a line it changes at
+    (``Transition.floor_material``), the to_room's part."""
+    t = cor.transition
+    if cor.to_room == room_id and t is not None and t.floor_material:
+        return t.floor_material
+    return cor.floor_material
+
+
+def ruin_covers(spec: ZoneSpec, taken=()) -> Dict[str, List[Cover]]:
+    """Room id -> the ruin bands on its floor (task 3): each door of a ``ruined`` District's
+    built room whose corridor floor is natural there, but those in *taken* ((room, corridor)
+    pairs a breach band holds)."""
+    from .semantics import VARIANTS
+    ruined = VARIANTS.index("ruined")
+    out: Dict[str, List[Cover]] = {}
+    for room in spec.rooms:
+        if _level(spec, room) != ruined or _floor_kind(room.floor_material) != "built":
+            continue
+        tile = tile_of(spec, room.floor_material)
+        for cor in spec.corridors:
+            if room.id not in (cor.from_room, cor.to_room) or (room.id, cor.id) in taken:
+                continue
+            if _floor_kind(_end_floor(cor, room.id)) != "natural":
+                continue
+            for side, c0, c1 in _doors(room, spec, cor):
+                rect = band_rect(room, side, c0, c1, tile)
+                if rect is not None:
+                    out.setdefault(room.id, []).append(Cover(
+                        covered_name(room.floor_material, "rubble"), room.floor_material, "rubble",
+                        RUIN, cor.id, rect, (side, c0, c1)))
+    return out
+
+
+def abandoned_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
+    """Room id -> its whole covered floor (task 3): every built-floored room of an
+    ``abandoned`` District beside a natural one, when its draw (``ABANDONED_COVER``) says so."""
+    from .semantics import VARIANTS
+    abandoned = VARIANTS.index("abandoned")
+    rooms = {r.id: r for r in spec.rooms}
+    out: Dict[str, List[Cover]] = {}
+    for d in spec.districts or ():
+        mine = [rooms[i] for i in d.room_ids if i in rooms]
+        if not mine or _level(spec, mine[0]) != abandoned:
+            continue
+        ids = {r.id for r in mine}
+        beside = any(
+            (a in ids) != (b in ids) and _floor_kind(rooms[b if a in ids else a].floor_material) == "natural"
+            for a, b in ((c.from_room, c.to_room) for c in spec.corridors) if a in rooms and b in rooms)
+        if not beside:
+            continue
+        if random.Random(f"{spec.seed or 0}:{d.id}:covered").random() >= ABANDONED_COVER:
+            continue
+        for room in mine:
+            if _floor_kind(room.floor_material) == "built":
+                out[room.id] = [Cover(covered_name(room.floor_material, "dirt"), room.floor_material,
+                                      "dirt", ABANDONED)]
+    return out
+
+
 def floor_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
-    """Room id -> every covered stretch of its floor."""
-    return breach_covers(spec)
+    """Room id -> every covered stretch of its floor: a whole covered floor alone, else its
+    breach and ruin bands."""
+    out = breach_covers(spec)
+    taken = {(rid, c.corridor) for rid, cs in out.items() for c in cs}
+    for rid, cs in ruin_covers(spec, taken).items():
+        out.setdefault(rid, []).extend(cs)
+    out.update(abandoned_covers(spec))
+    return out
 
 
 def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
@@ -157,5 +243,6 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return covers
 
 
-__all__ = ["BAND_DEPTH", "BREACH", "Cover", "band_rect", "breach_covers", "floor_covers",
-           "ground_of", "register_covers", "tile_of"]
+__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BREACH", "RUIN", "Cover", "abandoned_covers",
+           "band_rect", "breach_covers", "floor_covers", "ground_of", "register_covers", "ruin_covers",
+           "tile_of"]

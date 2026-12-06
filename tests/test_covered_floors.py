@@ -136,3 +136,92 @@ def test_a_breach_between_built_rooms_stays_hard():
     assert floor_covers(spec) == {}
     assert not list(_covered_faces(build_mesh(spec)))
 
+
+MINE_TEMPLE = ["mine_delve", "temple"]
+WARREN_TEMPLE = [{"purpose": "warren", "race": "goblin"}, {"purpose": "temple", "race": "human"}]
+
+
+def _floor_faces(mb, room):
+    """The up-facing faces of *room*'s own floor (inside its box, off its Features: a dais
+    keeps its laid top)."""
+    (x0, y0, z0), (x1, y1, _) = room.bounds
+    names = {m.index: m.name for m in mb.materials}
+    from generators.geometry import dais_steps, step_plans
+
+    plans = [f.plan for f in room.features]
+    plans += [q for f in room.features if f.kind == "dais" and f.steps_side
+              for q in step_plans(f, dais_steps(f.height))]
+    boxes = [(min(x for x, _ in q), min(y for _, y in q), max(x for x, _ in q), max(y for _, y in q))
+             for q in plans]
+    for p in mb.polygons:
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+        if any(a <= cx <= c and b <= cy <= d for a, b, c, d in boxes):
+            continue
+        if not all(z0 - 1.0 <= v.z <= z0 + room.height / 2 for v in vs):   # another storey's
+            continue
+        if (x0 < cx < x1 and y0 < cy < y1 and mb._faces_up(p)
+                and names[p.material] in (room.floor_material,
+                                          *(n for n in names.values() if n.startswith(room.floor_material + "_covered_")))):
+            yield names[p.material], vs
+
+
+@pytest.mark.parametrize("plan, relationship, seed", [(MINE_TEMPLE, "sequential", 2005),
+                                                      (WARREN_TEMPLE, "intrusion", 2005)])
+def test_a_ruined_districts_doors_to_natural_ground_have_rubble_bands(plan, relationship, seed):
+    """S-281 task 3: each door of a ``ruined`` District's built room whose corridor floor is
+    natural there has a rubble band within two tiles of it; nothing else is covered."""
+    from generators.covered import RUIN, _end_floor, _level
+
+    spec = _spec(plan, seed, relationship=relationship)
+    rooms = {r.id: r for r in spec.rooms}
+    want = {(r.id, c.id) for r in spec.rooms if _level(spec, r) == 2 and kind(r.floor_material) == "built"
+            for c in spec.corridors if r.id in (c.from_room, c.to_room)
+            and kind(_end_floor(c, r.id)) == "natural"}
+    covers = floor_covers(spec)
+    assert want and {(rid, c.corridor) for rid, cs in covers.items() for c in cs} == want
+    assert all(c.cause == RUIN and c.ground == "rubble" and c.material.endswith("_floor_covered_rubble")
+               for cs in covers.values() for c in cs)
+    mb = build_mesh(spec)
+    seen = set()
+    for name, vs in _covered_faces(mb):
+        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+        hit = [(rid, c) for rid, cs in covers.items() for c in cs if c.material == name
+               and c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3 and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3]
+        assert hit
+        rid, c = hit[0]
+        seen.add((rid, c.corridor))
+        side, c0, c1 = c.door
+        tile = tile_of(spec, c.floor)
+        (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+        for v in vs:
+            along, depth = {"S": (v.x, v.y - y0), "N": (v.x, y1 - v.y),
+                            "W": (v.y, v.x - x0), "E": (v.y, x1 - v.x)}[side]
+            assert depth <= 2 * tile + 1e-3 and max(c0 - along, along - c1) <= 2 * tile + 1e-3
+    assert seen == want
+
+
+def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(monkeypatch):
+    """S-281 task 3: seed 2031's ``abandoned`` temple (beside the mine) drew its whole floor
+    covered: every built-floored room of it, each floor face, at a quarter cover; with the
+    draw at 0 nothing is covered, and seed 2001's abandoned temple drew none."""
+    import generators.covered as cov
+    from generators.textures.library import WHOLE_COVER, cover_share
+
+    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    rooms = {r.id: r for r in spec.rooms}
+    temple = next(d for d in spec.districts if d.palette == "temple_abandoned")
+    built = {i for i in temple.room_ids if kind(rooms[i].floor_material) == "built"}
+    covers = floor_covers(spec)
+    assert built and set(covers) == built
+    assert all(len(cs) == 1 and cs[0].rect is None and cs[0].ground == "dirt"
+               and cover_share(cs[0].material) == WHOLE_COVER for cs in covers.values())
+    mb = build_mesh(spec)
+    for rid in built:
+        faces = list(_floor_faces(mb, rooms[rid]))
+        assert faces and all(n == covers[rid][0].material for n, _ in faces), rid
+    assert all(n.startswith("temple_abandoned_floor") for n, _ in _covered_faces(mb))
+    monkeypatch.setattr(cov, "ABANDONED_COVER", 0.0)
+    assert floor_covers(spec) == {}
+    monkeypatch.undo()
+    assert floor_covers(_spec(MINE_TEMPLE, 2001, relationship="sequential")) == {}
