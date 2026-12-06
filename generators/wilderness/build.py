@@ -203,8 +203,15 @@ def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
 #: S-247's design: "per-vertex blend" for wilderness ground to ground). Features
 #: (rock on a steep face, dirt on a slope, mud by water, dry grass up high) keep their
 #: full extent and fade out into the grass round them. Region materials (cliff, rim,
-#: river bed, lava, zone line) never blend.
+#: river bed, lava) never blend; a path (:data:`PATH_REGIONS`) does.
 BLEND_ORDER = ("rock", "dirt", "mud", "dry", "grass")
+
+#: The kit's region kinds that are a path over ground, ranked above every ground layer:
+#: the zone line's packed dirt road (step 274, S-247's design table: "the same blend,
+#: the path as the second texture along the route's quads"). A path keeps its quads, so
+#: its width is what was laid out; the ground quads beside it fade into it. A District
+#: never lies on the heightfield (its rooms are the dungeon's mesh), so none blends here.
+PATH_REGIONS = ("zoneline_gap",)
 
 #: A quad steeper than this (degrees, its steeper triangle) is a wall: it cuts hard,
 #: as stock does on a wall (step 272, S-247's design table: "cut hard only where the
@@ -259,10 +266,12 @@ def wall_quads(h: np.ndarray, res: float) -> np.ndarray:
 
 def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
                  wall: Optional[np.ndarray] = None) -> GroundBlend:
-    """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``. A
+    """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``: its ground
+    layers, and a path (:data:`PATH_REGIONS`) over them (step 274). A
     ``wall`` quad (``wall_quads``) neither fades nor lends its layer to the corners
     round it, so the change at a wall is a hard line (step 272)."""
-    order = [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground]
+    order = ([kit.regions[k].material for k in PATH_REGIONS if k in kit.regions]
+             + [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground])
     rank_of = {m: len(order) - i for i, m in enumerate(order)}      # higher keeps
     name_of = {r: m for m, r in rank_of.items()}
     qx, qy = quad_mat.shape

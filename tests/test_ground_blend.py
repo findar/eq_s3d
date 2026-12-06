@@ -22,6 +22,7 @@ from generators.wilderness.biome import load_biome_kit
 from generators.wilderness.build import (
     BLEND_ORDER,
     NEUTRAL_COLOR,
+    PATH_REGIONS,
     _grid_faces,
     _quad_materials,
     WALL_DEGREES,
@@ -167,6 +168,41 @@ def test_a_wall_cuts_hard(blend_build):
                               if 0 <= a < nx - 1 and 0 <= b < ny - 1]
                     assert any(qm[q] in rank and not wall[q] and rank[qm[q]] > rank[qm[i, j]]
                                for q in round_), (i, j, gi, gj)
+
+
+@pytest.mark.parametrize("seed", SEEDS)
+def test_a_path_fades_into_the_ground(seed):
+    """Step 274 (S-247's design table: a path over ground takes "the same blend, the path
+    as the second texture"): the zone line's road keeps its quads, and every gentle ground
+    quad beside it fades from its own texture into the road's."""
+    spec = wilderness_spec("blend", seed, {"N": "zoneline"})
+    land = landscape_for(spec)
+    kit = load_biome_kit("plains")
+    ter = build_wilderness_ter(spec, "ter_blend", 2)
+    nx, ny = land.synth.heights.shape
+    qm = _quad_materials(land, kit, spec.seed)
+    wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
+    road = kit.regions[PATH_REGIONS[0]].material
+    ground = {kit.ground[k].material for k in BLEND_ORDER}
+    faces = _grid_faces(ter, nx, ny)
+    mat_at = lambda i, j: ter.materials[ter.polygons[faces[2 * (i * (ny - 1) + j)]].material]
+    beside = set()
+    for di, dj in ((1, 0), (0, 1)):
+        for i in range(nx - 1 - di):
+            for j in range(ny - 1 - dj):
+                p, q = (i, j), (i + di, j + dj)
+                for r, g in ((p, q), (q, p)):
+                    if qm[r] == road and qm[g] in ground and not wall[r] and not wall[g]:
+                        beside.add(g)
+    assert len(beside) > 20
+    for i, j in beside:
+        mat = mat_at(i, j)
+        assert mat.shader == SHADER_BLEND, (i, j)
+        assert _textures(mat)[PROP_DIFFUSE] == spec.materials[qm[i, j]].texture
+    assert any(_textures(mat_at(i, j))[PROP_DIFFUSE1] == spec.materials[road].texture
+               for i, j in beside)
+    for i, j in zip(*np.nonzero(qm == road)):
+        assert mat_at(i, j).name == road                # the road keeps its quads
 
 
 def _tri_grid(t: int, ny: int):
