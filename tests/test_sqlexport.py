@@ -338,6 +338,35 @@ def test_a_doorway_no_stock_door_fits_is_left_open():
     assert "so they are left open: gate_1." in sql
 
 
+def test_a_mines_wide_doorway_is_left_open_and_its_narrow_ones_take_a_mine_door():
+    """Step 307 (S-307-Req-1): no stock mine zone holds a door wide enough for a giant's
+    doorway, so a mine_delve giant's Gates are left open (no row, the header names them) where
+    they took cave's ``DOOR620X20``; a kobold mine's doorways keep a mine door of their own."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+
+    cat = load_catalogue()
+    for race in ("giant", "kobold"):
+        spec = plan_to_spec(ZonePlan(name="mine", zone_type="dungeon", room_count=8,
+                                     layout="graph", dungeon_theme="mine_delve",
+                                     dungeon_race=race, verticality="moderate",
+                                     locks=2).validate(), seed=307)
+        gates = sorted(spec.gates, key=lambda g: (g.tier, g.id))
+        assert gates, race
+        sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
+        con = _db()
+        _apply(con, sql)
+        doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
+        if race == "giant":
+            assert doors == [] and "DOOR620X20" not in sql, race
+            assert "so they are left open: " + ", ".join(g.id for g in gates) + "." in sql
+        else:
+            assert {d["keyitem"] for d in doors} == {KEYITEM_PLACEHOLDER_BASE + int(g.tier)
+                                                     for g in gates}, race
+            assert all("mine_delve" in cat[d["name"][4:]]["themes"] for d in doors), doors
+            assert "left open" not in sql
+
+
 def test_no_gates_gets_the_delete_and_no_inserts():
     con = _db()
     sql = export_sql(_spec(gates=False), SHORT, bounds_min_z=MIN_Z)

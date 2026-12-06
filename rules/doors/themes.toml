@@ -11,6 +11,8 @@
 #
 # A theme's optional `kin` (step 173) names the themes whose doors suit it next best: a doorway
 # none of the theme's own doors fits takes the best fit of its kin before any other theme's.
+# A theme's optional `open = true` (step 307) leaves such a doorway open instead: no door of
+# another theme, nor the fallback.
 
 [themes]
 fortress = { zones = ["highkeep", "mistmoore", "chardok", "chardokb", "karnor", "kurn",
@@ -27,7 +29,7 @@ tomb = { zones = ["befallen", "unrest", "kaesora", "trakanon", "sleeper", "necro
 wizard_lair = { zones = ["najena", "frozenshadow", "mischiefplane", "akanon"] }
 corrupted_sanctum = { zones = ["charasis", "citymist", "cazicthule", "unrest", "griegsend",
                                "hateplaneb"] }
-mine_delve = { zones = ["droga", "kaladimb", "runnyeye", "torgiran", "steamfont"], kin = ["cave"] }
+mine_delve = { zones = ["droga", "kaladimb", "runnyeye", "torgiran", "steamfont"], open = true }
 sunken_ruin = { zones = ["sebilis", "gukbottom", "guktop", "kedge", "dulak", "abysmal"] }
 lava_forge = { zones = ["soldunga", "soldungb", "lavastorm", "soltemple"] }
 ice_keep = { zones = ["permafrost", "velketor", "halas", "thurgadina", "frozenshadow", "kael",
@@ -42,6 +44,8 @@ cave = { zones = ["blackburrow", "crushbone", "runnyeye", "kerraridge", "warrens
 # top). Surveyed over every door-like stock model the client files and stock doors rows hold:
 # DNDOOR202 (necropolis, tomb), HPCDRIN400 (hateplaneb, corrupted_sanctum), SOLTEMPDOOR101
 # (soltemple, lava_forge) and DKTEMPLEDRB400 (dulak, sunken_ruin). No mine_delve zone has a door
-# wider than 14; that theme takes its kin's.
+# wider than 14; that theme took its kin cave's DOOR620X20 until step 307, which found no wide
+# mine door beyond Classic-PoP either (the survey is in its commit) and leaves a mine's wide
+# doorway open (`open = true`).
 [wide]
 models = ["DKTEMPLEDRB400", "DNDOOR202", "HPCDRIN400", "SOLTEMPDOOR101"]
