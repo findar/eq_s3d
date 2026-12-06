@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Keep the edits
+- [x] 1. Keep the edits
   - Card: [cards/01-keep.md](cards/01-keep.md)
   - Type: agent · Size: M · Depends: —
   - Owns: server/app.py (the rebuild route's plan source only), generators/rebuild.py if the plan comes from there, their tests
