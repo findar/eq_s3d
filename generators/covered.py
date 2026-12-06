@@ -38,6 +38,11 @@ the mesh (``geometry.MeshBuilder.add_room``) and the tests agree, and an edit th
 room moves its band with it. :func:`register_covers` puts each covered material the spec
 needs in ``spec.materials``, at its floor's colour and texel density, so its tile grid is
 the floor's.
+
+A built floor's tile grid is the room's own (S-292, :func:`floor_grids`): it starts at one
+of the room's wall corners, the one toward its bands, and ``geometry`` maps the floor's UVs
+from there, so whole tiles meet the walls and a band is whole tiles from its wall. A natural
+floor keeps the world's grid (``WORLD``).
 """
 
 from __future__ import annotations
@@ -63,8 +68,10 @@ ABANDONED_COVER = 0.5
 #: tile and a half deep and one whole tile behind it. Two rows only while that line lies in
 #: ``BAND_RANGE`` (stock's drift, about 20-40 u, S-288); else the band is one row, its far
 #: line the one nearest ``BAND_DEPTH`` between ``ROW_TILES`` tiles from the wall (at least
-#: half a tile, so no sliver; a tile grid is the world's, not the room's, so a row's depth
-#: from its wall is anything from half a tile to a tile and a half).
+#: half a tile, so no sliver). A built floor's grid starts at its wall corner toward its
+#: bands (:func:`floor_grids`, S-292), so a band there is whole tiles from its wall: one
+#: 28.1 u tile, or two 14.1 u ones; only a band on the far wall of a room with bands on two
+#: opposite walls lands anywhere from half a tile to a tile and a half.
 BAND_DEPTH = 29.0
 BAND_TILES = (1.5, 2.5)
 BAND_RANGE = (20.0, 40.0)
@@ -77,6 +84,10 @@ PATCH_REACH = BAND_DEPTH / 2
 DEFAULT_TILE = 100.0
 
 Rect = Tuple[float, float, float, float]      # x0, y0, x1, y1
+Origin = Tuple[float, float]                  # where a floor's tile grid starts (x, y)
+#: The world's tile grid: a natural floor's (its blends run across rooms on it).
+WORLD: Origin = (0.0, 0.0)
+Door = Tuple[str, float, float]               # side, c0, c1 along it
 
 
 @dataclass(frozen=True)
@@ -111,13 +122,14 @@ def tile_of(spec: ZoneSpec, material: str) -> float:
 
 
 def _line_near(wall: float, sign: int, tile: float, want: float, tiles=BAND_TILES,
-               within=(-math.inf, math.inf)) -> Optional[float]:
+               within=(-math.inf, math.inf), origin: float = 0.0) -> Optional[float]:
     """The tile-grid line ``sign`` of *wall* (into the room) whose depth from it is nearest
-    *want*, between ``tiles`` tiles and *within* those depths (u); ``None`` if there is none."""
+    *want*, between ``tiles`` tiles and *within* those depths (u); ``None`` if there is none.
+    The grid's lines lie at ``origin`` plus whole tiles."""
     best, best_err = None, math.inf
-    k0 = math.floor(wall / tile)
+    k0 = math.floor((wall - origin) / tile)
     for k in range(k0 - 4, k0 + 5):
-        g = k * tile
+        g = origin + k * tile
         d = (g - wall) * sign
         if (tiles[0] * tile - 1e-9 <= d <= tiles[1] * tile + 1e-9 and within[0] - 1e-9 <= d <= within[1] + 1e-9
                 and abs(d - want) < best_err):
@@ -125,14 +137,15 @@ def _line_near(wall: float, sign: int, tile: float, want: float, tiles=BAND_TILE
     return best
 
 
-def _band_span(room: RoomSpec, side: str, c0: float, c1: float, tile: float, d0: float, d1: float
-               ) -> Optional[Rect]:
+def _band_span(room: RoomSpec, side: str, c0: float, c1: float, tile: float, d0: float, d1: float,
+               origin: Origin = WORLD) -> Optional[Rect]:
     """The stretch of a door's band between lines *d0* and *d1* across the wall (world
     coordinates), from the grid line half a tile to a tile and a half past each end of the
     door along it; clipped to the room."""
     (x0, y0, _), (x1, y1, _) = room.bounds
-    lo = math.floor((c0 - tile / 2) / tile + 1e-9) * tile
-    hi = math.ceil((c1 + tile / 2) / tile - 1e-9) * tile
+    o = origin[0] if side in ("S", "N") else origin[1]
+    lo = o + math.floor((c0 - o - tile / 2) / tile + 1e-9) * tile
+    hi = o + math.ceil((c1 - o + tile / 2) / tile - 1e-9) * tile
     a, b = min(d0, d1), max(d0, d1)
     if side in ("S", "N"):
         rect = (max(lo, x0), max(a, y0), min(hi, x1), min(b, y1))
@@ -143,67 +156,75 @@ def _band_span(room: RoomSpec, side: str, c0: float, c1: float, tile: float, d0:
     return rect
 
 
-def _band_lines(room: RoomSpec, side: str, tile: float) -> Tuple[float, Optional[float], float]:
+def _band_lines(room: RoomSpec, side: str, tile: float, origin: Origin = WORLD
+                ) -> Tuple[float, Optional[float], float]:
     """``(wall, split, far)`` across the wall on *side*: the band runs from the wall to
     ``far``, its door row to ``split`` (a tile short of ``far``). Where two rows would not
     end in ``BAND_RANGE`` the band is the door row alone and ``split`` is ``None``."""
     (x0, y0, _), (x1, y1, _) = room.bounds
     wall, sign = {"S": (y0, 1), "N": (y1, -1), "W": (x0, 1), "E": (x1, -1)}[side]
-    far = _line_near(wall, sign, tile, BAND_DEPTH, BAND_TILES, BAND_RANGE)
+    o = origin[1] if side in ("S", "N") else origin[0]
+    far = _line_near(wall, sign, tile, BAND_DEPTH, BAND_TILES, BAND_RANGE, o)
     if far is not None:
         return wall, far - sign * tile, far
-    return wall, None, _line_near(wall, sign, tile, BAND_DEPTH, ROW_TILES)
+    return wall, None, _line_near(wall, sign, tile, BAND_DEPTH, ROW_TILES, origin=o)
 
 
-def band_rect(room: RoomSpec, side: str, c0: float, c1: float, tile: float) -> Optional[Rect]:
-    """The band at a door on *side* spanning ``c0..c1`` along it: on the tile grid, from
-    the wall to the grid line nearest ``BAND_DEPTH`` (two rows, ``BAND_TILES``, while that
-    ends in ``BAND_RANGE``; else one row, ``ROW_TILES``), and from the grid line half a tile to a
-    tile and a half past each end of the door; clipped to the room."""
-    wall, _split, far = _band_lines(room, side, tile)
-    return _band_span(room, side, c0, c1, tile, wall, far)
+def band_rect(room: RoomSpec, side: str, c0: float, c1: float, tile: float,
+              origin: Origin = WORLD) -> Optional[Rect]:
+    """The band at a door on *side* spanning ``c0..c1`` along it: on the tile grid (lines at
+    *origin* plus whole tiles: the room's, :func:`floor_grids`), from the wall to the grid
+    line nearest ``BAND_DEPTH`` (two rows, ``BAND_TILES``, while that ends in ``BAND_RANGE``;
+    else one row, ``ROW_TILES``), and from the grid line half a tile to a tile and a half past
+    each end of the door; clipped to the room."""
+    wall, _split, far = _band_lines(room, side, tile, origin)
+    return _band_span(room, side, c0, c1, tile, wall, far, origin)
 
 
-def band_rows(room: RoomSpec, side: str, c0: float, c1: float, tile: float
-              ) -> List[Tuple[int, Rect]]:
+def band_rows(room: RoomSpec, side: str, c0: float, c1: float, tile: float,
+              origin: Origin = WORLD) -> List[Tuple[int, Rect]]:
     """:func:`band_rect` as its rows, ``(row, rect)``: row 0 from the wall to a tile
     short of the band's far line (half a tile to a tile and a half deep), row 1 that last
     tile; a one-row band (large tiles) is row 0 alone, the whole band. Each is clipped to
     the room (a row the room has no floor for is left out)."""
-    wall, split, far = _band_lines(room, side, tile)
+    wall, split, far = _band_lines(room, side, tile, origin)
     out = []
     spans = ((wall, far),) if split is None else ((wall, split), (split, far))
     for row, (d0, d1) in enumerate(spans):
-        rect = _band_span(room, side, c0, c1, tile, d0, d1)
+        rect = _band_span(room, side, c0, c1, tile, d0, d1, origin)
         if rect is not None:
             out.append((row, rect))
     return out
 
 
 def _band_covers(room: RoomSpec, floor: str, ground: str, cause: str, cor_id: str,
-                 door: Tuple[str, float, float], tile: float) -> List[Cover]:
+                 door: Door, tile: float, origin: Origin = WORLD) -> List[Cover]:
     side, c0, c1 = door
     return [Cover(covered_name(floor, ground, THIN if row else ""), floor, ground, cause, cor_id,
                   rect, door, row)
-            for row, rect in band_rows(room, side, c0, c1, tile)]
+            for row, rect in band_rows(room, side, c0, c1, tile, origin)]
 
 
-def _doors(room: RoomSpec, spec: ZoneSpec, cor: CorridorSpec) -> List[Tuple[str, float, float]]:
+def _doors(room: RoomSpec, spec: ZoneSpec, cor: CorridorSpec) -> List[Door]:
     from .geometry import _corridor_openings
     return [(side, c0, c1) for _c, _end, side, c0, c1, _top, _floor
             in _corridor_openings(room, spec, [cor])]
 
 
-def breach_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
-    """Room id -> the breach bands on its floor (task 2): each breach from a natural-floored
-    intruder into a built host room, at the breach's door on the host."""
+#: A band's door before it is laid out: ``(ground, cause, corridor, door)``.
+BandDoor = Tuple[str, str, str, Door]
+
+
+def _breach_doors(spec: ZoneSpec) -> Dict[str, List[BandDoor]]:
+    """Room id -> its breach doors (task 2): each breach from a natural-floored intruder into
+    a built host room, at the breach's door on the host."""
     from .transitions import breach_hosts
 
     rooms = {r.id: r for r in spec.rooms}
     hosts = breach_hosts(spec, rooms)
     if not hosts:
         return {}
-    out: Dict[str, List[Cover]] = {}
+    out: Dict[str, List[BandDoor]] = {}
     for cor in spec.corridors:
         host_id = hosts.get(cor.id)
         if host_id is None:
@@ -213,11 +234,8 @@ def breach_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
         if _floor_kind(host.floor_material) != "built" or _floor_kind(intruder.floor_material) != "natural":
             continue
         ground = ground_of(intruder.floor_material)
-        tile = tile_of(spec, host.floor_material)
         for door in _doors(host, spec, cor):
-            bands = _band_covers(host, host.floor_material, ground, BREACH, cor.id, door, tile)
-            if bands:
-                out.setdefault(host.id, []).extend(bands)
+            out.setdefault(host.id, []).append((ground, BREACH, cor.id, door))
     return out
 
 
@@ -239,27 +257,80 @@ def _end_floor(cor: CorridorSpec, room_id: str) -> str:
     return cor.floor_material
 
 
-def ruin_covers(spec: ZoneSpec, taken=()) -> Dict[str, List[Cover]]:
-    """Room id -> the ruin bands on its floor (task 3): each door of a ``ruined`` District's
-    built room whose corridor floor is natural there, but those in *taken* ((room, corridor)
-    pairs a breach band holds)."""
+def _ruin_doors(spec: ZoneSpec, taken=()) -> Dict[str, List[BandDoor]]:
+    """Room id -> its ruin doors (task 3): each door of a ``ruined`` District's built room
+    whose corridor floor is natural there, but those in *taken* ((room, corridor) pairs a
+    breach band holds)."""
     from .semantics import VARIANTS
     ruined = VARIANTS.index("ruined")
-    out: Dict[str, List[Cover]] = {}
+    out: Dict[str, List[BandDoor]] = {}
     for room in spec.rooms:
         if _level(spec, room) != ruined or _floor_kind(room.floor_material) != "built":
             continue
-        tile = tile_of(spec, room.floor_material)
         for cor in spec.corridors:
             if room.id not in (cor.from_room, cor.to_room) or (room.id, cor.id) in taken:
                 continue
             if _floor_kind(_end_floor(cor, room.id)) != "natural":
                 continue
             for door in _doors(room, spec, cor):
-                bands = _band_covers(room, room.floor_material, "rubble", RUIN, cor.id, door, tile)
-                if bands:
-                    out.setdefault(room.id, []).extend(bands)
+                out.setdefault(room.id, []).append(("rubble", RUIN, cor.id, door))
     return out
+
+
+def _band_doors(spec: ZoneSpec) -> Dict[str, List[BandDoor]]:
+    """Room id -> every band door on its floor: its breaches, then its ruin doors no breach
+    holds."""
+    out = _breach_doors(spec)
+    taken = {(rid, d[2]) for rid, ds in out.items() for d in ds}
+    for rid, ds in _ruin_doors(spec, taken).items():
+        out.setdefault(rid, []).extend(ds)
+    return out
+
+
+def floor_grids(spec: ZoneSpec, doors: Optional[Dict[str, List[BandDoor]]] = None) -> Dict[str, Origin]:
+    """Room id -> where each built floor's tile grid starts (S-292): at one of its own wall
+    corners, so whole tiles meet the two walls there (a laid floor is set out from its walls).
+    The corner is the one toward its bands, so each band's rows are whole tiles from its
+    wall: x from the west wall unless only the east has a band, y from the south unless only
+    the north. A natural floor isn't listed: it keeps the world's grid (``WORLD``), which its
+    blends across rooms need."""
+    if doors is None:
+        doors = _band_doors(spec)
+    out: Dict[str, Origin] = {}
+    for room in spec.rooms:
+        if _floor_kind(room.floor_material) != "built":
+            continue
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        sides = {d[3][0] for d in doors.get(room.id, ())}
+        out[room.id] = (x1 if "E" in sides and "W" not in sides else x0,
+                        y1 if "N" in sides and "S" not in sides else y0)
+    return out
+
+
+def _bands(spec: ZoneSpec, doors: Dict[str, List[BandDoor]], grids: Dict[str, Origin]
+           ) -> Dict[str, List[Cover]]:
+    rooms = {r.id: r for r in spec.rooms}
+    out: Dict[str, List[Cover]] = {}
+    for rid, ds in doors.items():
+        room = rooms[rid]
+        tile = tile_of(spec, room.floor_material)
+        for ground, cause, cor_id, door in ds:
+            bands = _band_covers(room, room.floor_material, ground, cause, cor_id, door, tile,
+                                 grids.get(rid, WORLD))
+            if bands:
+                out.setdefault(rid, []).extend(bands)
+    return out
+
+
+def breach_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
+    """Room id -> the breach bands on its floor (task 2), on its floor's grid."""
+    return _bands(spec, _breach_doors(spec), floor_grids(spec))
+
+
+def ruin_covers(spec: ZoneSpec, taken=()) -> Dict[str, List[Cover]]:
+    """Room id -> the ruin bands on its floor (task 3), but at the (room, corridor) pairs in
+    *taken*; on its floor's grid."""
+    return _bands(spec, _ruin_doors(spec, taken), floor_grids(spec))
 
 
 def abandoned_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
@@ -288,28 +359,32 @@ def abandoned_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return out
 
 
-def patch_rect(room: RoomSpec, plan, tile: float) -> Optional[Rect]:
+def patch_rect(room: RoomSpec, plan, tile: float, origin: Origin = WORLD) -> Optional[Rect]:
     """The collapse patch round a Feature of footprint *plan*: its bounding box grown by
-    ``PATCH_REACH``, out to the tile grid lines past it, clipped to the room."""
+    ``PATCH_REACH``, out to the tile grid lines (*origin* plus whole tiles) past it, clipped
+    to the room."""
     (x0, y0, _), (x1, y1, _) = room.bounds
     xs, ys = [p[0] for p in plan], [p[1] for p in plan]
 
-    def out_lo(v):
-        return math.floor((v - PATCH_REACH) / tile + 1e-9) * tile
+    def out_lo(v, o):
+        return o + math.floor((v - o - PATCH_REACH) / tile + 1e-9) * tile
 
-    def out_hi(v):
-        return math.ceil((v + PATCH_REACH) / tile - 1e-9) * tile
+    def out_hi(v, o):
+        return o + math.ceil((v - o + PATCH_REACH) / tile - 1e-9) * tile
 
-    rect = (max(out_lo(min(xs)), x0), max(out_lo(min(ys)), y0),
-            min(out_hi(max(xs)), x1), min(out_hi(max(ys)), y1))
+    ox, oy = origin
+    rect = (max(out_lo(min(xs), ox), x0), max(out_lo(min(ys), oy), y0),
+            min(out_hi(max(xs), ox), x1), min(out_hi(max(ys), oy), y1))
     if rect[2] - rect[0] <= 1e-6 or rect[3] - rect[1] <= 1e-6:
         return None
     return rect
 
 
-def collapse_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
+def collapse_covers(spec: ZoneSpec, grids: Optional[Dict[str, Origin]] = None) -> Dict[str, List[Cover]]:
     """Room id -> the collapse patches on its floor (S-284 task 1): one ``rubble`` patch
-    round each ``boulder`` of a built-floored ``collapsed_gallery``."""
+    round each ``boulder`` of a built-floored ``collapsed_gallery``, on its floor's grid."""
+    if grids is None:
+        grids = floor_grids(spec)
     out: Dict[str, List[Cover]] = {}
     for room in spec.rooms:
         if room.semantic_type != COLLAPSED or _floor_kind(room.floor_material) != "built":
@@ -318,7 +393,7 @@ def collapse_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
         for f in room.features:
             if f.kind != DEBRIS or not f.plan:
                 continue
-            rect = patch_rect(room, f.plan, tile)
+            rect = patch_rect(room, f.plan, tile, grids.get(room.id, WORLD))
             if rect is not None:
                 out.setdefault(room.id, []).append(Cover(
                     covered_name(room.floor_material, "rubble"), room.floor_material, "rubble",
@@ -329,11 +404,10 @@ def collapse_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 def floor_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     """Room id -> every covered stretch of its floor: a whole covered floor alone, else its
     breach and ruin bands and its collapse patches."""
-    out = breach_covers(spec)
-    taken = {(rid, c.corridor) for rid, cs in out.items() for c in cs}
-    for rid, cs in ruin_covers(spec, taken).items():
-        out.setdefault(rid, []).extend(cs)
-    for rid, cs in collapse_covers(spec).items():
+    doors = _band_doors(spec)
+    grids = floor_grids(spec, doors)
+    out = _bands(spec, doors, grids)
+    for rid, cs in collapse_covers(spec, grids).items():
         out.setdefault(rid, []).extend(cs)
     out.update(abandoned_covers(spec))
     return out
@@ -356,5 +430,5 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 
 __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "COLLAPSE",
            "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
-           "collapse_covers", "floor_covers", "ground_of", "patch_rect", "register_covers",
-           "ruin_covers", "tile_of"]
+           "collapse_covers", "floor_covers", "floor_grids", "ground_of", "patch_rect",
+           "register_covers", "ruin_covers", "tile_of", "WORLD"]

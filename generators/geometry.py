@@ -2276,6 +2276,7 @@ class MeshBuilder:
         dungeon's Tunnel); the side must be in ``room.open_walls``. A room with
         an Outline builds from that instead (``add_outline_room``). What stands in the room
         (its Features) is built either way."""
+        first = len(self.polygons)
         self._add_features(room, spec)
         self._add_flood(room, spec)
         start = len(self.polygons)
@@ -2283,6 +2284,34 @@ class MeshBuilder:
         covers = self._covers_of(spec).get(room.id)
         if covers:
             self._cover_floor(room, spec, start, self.material_id(spec.materials[room.floor_material]), covers)
+        self._lay_floor_grid(room, spec, first, covers or ())
+
+    def _lay_floor_grid(self, room: RoomSpec, spec: ZoneSpec, first: int, covers) -> None:
+        """A built floor's tile grid starts at its own wall corner (S-292,
+        ``covered.floor_grids``): every up-facing face of the room's floor (and its covered
+        floors, and a dais's top) from polygon ``first`` on maps its UVs from that corner, so a
+        whole tile meets the walls there and a band's rows are whole tiles from its wall. A
+        natural floor keeps the world's grid (its blends run across rooms on it)."""
+        from .covered import floor_grids
+        key = id(spec)
+        if getattr(self, "_grids_key", None) != key:
+            self._grids_key, self._grids = key, floor_grids(spec)
+        origin = self._grids.get(room.id)
+        if origin is None:
+            return
+        ox, oy = origin
+        mats = {self._material_index[n] for n in (room.floor_material, *(c.material for c in covers))
+                if n in self._material_index}
+        done = set()
+        for p in self.polygons[first:]:
+            if p.material not in mats or not self._faces_up(p):
+                continue
+            scale = self._uv_scale[p.material]
+            for i in (p.v1, p.v2, p.v3):
+                if i not in done:
+                    done.add(i)
+                    v = self.vertices[i]
+                    v.u, v.v = (v.x - ox) * scale, -(v.y - oy) * scale
 
     def _covers_of(self, spec: ZoneSpec):
         """The spec's covered floors (``generators.covered``), worked out once per spec this
