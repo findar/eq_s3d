@@ -5144,6 +5144,8 @@ class LayoutGenerator:
         thousandths past `run * max_grade + 0.01` (seed 3600, corr_2). Tighten the
         fixpoint to `moved < 1e-4` so the band constraint holds inside tolerance
         on every edge. (The cap's 0.01 tolerance itself is never widened.)
+        Even 1e-4 is a grade over the cap on a short enough ramp, so
+        ``_project_elevation`` then settles any residual exactly (S-270).
         """
         for _ in range(iterations):
             moved = 0.0
@@ -5171,17 +5173,22 @@ class LayoutGenerator:
         self._project_elevation(rooms, adj, entrance)
 
     def _project_elevation(self, rooms: List[RoomSpec], adj, entrance: int,
-                           tol: float = 1e-3) -> None:
+                           tol: float = 1e-9) -> None:
         """
-        Exact fallback for the relax pass. Tight bands (a zero-run Z jog pins
-        its two rooms level) can leave the clamp stuck at the conflicting-
-        neighbours midpoint, a few hundredths over the cap around a cycle
-        (seed 22, 22 rooms, dramatic). When any corridor is still over its cap
-        by more than `tol`, replace each floor by the lowest neighbour-reachable
-        height, ``min_k(z_k + d(k, i))`` with ``d`` the shortest path over the
-        per-corridor caps. That is 1-Lipschitz in ``d``, so every corridor is
-        within its cap, and a room already consistent keeps its height. The
-        result is shifted so the entrance keeps its floor as the Z reference.
+        Exact finish for the relax pass. Its clamp converges only toward the
+        bands: it exits with corridors up to ~1e-4 over their caps, and tight
+        bands (a zero-run Z jog pins its two rooms level) can leave it stuck at
+        the conflicting-neighbours midpoint, a few hundredths over around a
+        cycle (seed 22, 22 rooms, dramatic). Any residual is a grade over the
+        cap on a short enough ramp: a Z jog 0.0073 u past its width carried
+        0.0000086 u too much, a floor face at 0.5012 (S-270, dungeon graph 20
+        moderate seed 7 corr_19). So when any corridor is over its cap at all
+        (past float noise, ``tol``), each floor becomes
+        ``max(min_k(z_k + d(k, i)), z_e - d(e, i))``, with ``d`` the shortest
+        path over the per-corridor caps and ``e`` the entrance. Both terms are
+        1-Lipschitz in ``d``, so every corridor is within its cap; a room
+        already consistent keeps its height, and the entrance keeps its floor
+        as the Z reference. Both are Bellman-Ford fixpoints over the edges.
         """
         nodes = list(adj)
         caps = {}
@@ -5189,30 +5196,32 @@ class LayoutGenerator:
         for i in nodes:
             for m in adj[i]:
                 cap = self._edge_cap(rooms, i, m)
-                caps[(i, m)] = cap
+                caps[(m, i)] = cap
                 worst = max(worst,
                             abs(rooms[i].floor_z - rooms[m].floor_z) - cap)
         if worst <= tol:
             return
         inf = float("inf")
-        d = {i: {j: (0.0 if i == j else inf) for j in nodes} for i in nodes}
-        for (i, m), cap in caps.items():
-            d[i][m] = min(d[i][m], cap)
-        for k in nodes:
-            dk = d[k]
-            for i in nodes:
-                dik = d[i][k]
-                if dik == inf:
-                    continue
-                di = d[i]
-                for j in nodes:
-                    if dik + dk[j] < di[j]:
-                        di[j] = dik + dk[j]
-        z = {i: rooms[i].floor_z for i in nodes}
-        low = {i: min(z[k] + d[k][i] for k in nodes) for i in nodes}
-        shift = z[entrance] - low[entrance] if entrance in low else 0.0
+        # A corridor's band is the tighter of its two ends' caps.
+        caps = {(m, i): min(cap, caps.get((i, m), inf))
+                for (m, i), cap in caps.items()}
+        z ={i: rooms[i].floor_z for i in nodes}
+        low = dict(z)
+        dist = {i: (0.0 if i == entrance else inf) for i in nodes}
+        for _ in range(len(nodes) + 1):
+            changed = False
+            for (m, i), cap in caps.items():
+                if low[m] + cap < low[i]:
+                    low[i] = low[m] + cap
+                    changed = True
+                if dist[m] + cap < dist[i]:
+                    dist[i] = dist[m] + cap
+                    changed = True
+            if not changed:
+                break
+        ze = z.get(entrance, 0.0)
         for i in nodes:
-            rooms[i].floor_z = low[i] + shift
+            rooms[i].floor_z = max(low[i], ze - dist[i])
             if self._stack is not None:
                 blo, bhi = self._stack.band(i)
                 rooms[i].floor_z = min(max(rooms[i].floor_z, blo), bhi)
