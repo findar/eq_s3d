@@ -1357,13 +1357,15 @@ def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
     wall)``, each door along its wall (``_doors``). A ramp (or a level hall) runs between their
     facing walls (``_facing``); a stair (``stairs``), as the layout plans one across Levels
     (``LayoutGenerator._stair_candidates``), between the facing walls, then as a U out of the
-    two walls facing each side."""
+    two walls facing each side. A stair where either room's race digs is flagged a pit ramp, as
+    the layout flags its own (``LayoutGenerator._dug``, step 218; S-306-Req-1)."""
     from generators.geometry import AUTO_STAIRS
     from generators.zone_spec import CorridorSpec
     tmpl = next((c for c in spec.corridors if a.id in (c.from_room, c.to_room)),
                 spec.corridors[0])
     w = tmpl.width
     steps = AUTO_STAIRS if stairs else 0
+    pit = stairs and _dug(spec, a, b)
 
     def hall(sa, ca, sb, cb, side=""):
         (fx, fy), (tx, ty) = _wall_door(a, sa, ca), _wall_door(b, sb, cb)
@@ -1372,7 +1374,8 @@ def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
                             floor_material=tmpl.floor_material,
                             wall_material=tmpl.wall_material,
                             ceiling_material=tmpl.ceiling_material, steps=steps,
-                            from_room=a.id, to_room=b.id, rough=tmpl.rough, side=side)
+                            from_room=a.id, to_room=b.id, rough=tmpl.rough, side=side,
+                            pit=pit)
 
     side_a, side_b = _facing(a, b), _facing(b, a)
     if side_a is not None and side_b is not None:
@@ -1386,6 +1389,14 @@ def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
                     yield hall(side, ca, side, cb, side), side, side
 
 
+def _dug(spec: ZoneSpec, a, b) -> bool:
+    """Is a stair between ``a`` and ``b`` a pit ramp? Where either room's race digs
+    (``geometry.digs``), as ``LayoutGenerator._dug`` asks it of the layout's own climbs."""
+    from generators.geometry import digs
+    from generators.semantics import room_race
+    return digs(room_race(spec, a)) or digs(room_race(spec, b))
+
+
 def _join_loop(doc: Dict[str, Any], why: str, pair: Optional[Tuple[str, str]] = None) -> _Done:
     """More loops under a hill where no replan adds one (S-180-Req-1, P-6-18, P-6-19): a hall
     between two rooms not yet joined, as a builder would cut it, closing a loop. Each pair is
@@ -1393,7 +1404,9 @@ def _join_loop(doc: Dict[str, Any], why: str, pair: Optional[Tuple[str, str]] = 
     steeper than the layout's between their facing walls, then by a stair, as the layout
     joins two Levels (``_join_halls``, ``_join_fits``). A hall that lets the player round a
     lock is not cut. None fits: rejected, naming each pair's nearest miss. ``pair``: only
-    those two rooms are tried (``_rejoin``)."""
+    those two rooms are tried (``_rejoin``). A digging race's stair is dug where a hall holds
+    its pit ramp (S-306-Req-1)."""
+    from generators import geometry as geo
     spec = _spec(doc)
     old = _spec(doc)
     hill = _hill(spec)
@@ -1414,19 +1427,30 @@ def _join_loop(doc: Dict[str, Any], why: str, pair: Optional[Tuple[str, str]] = 
                         else "a room of the two is gone")
     cid = _next_id("corr", [c.id for c in spec.corridors])
     best = {(a.id, b.id): ("stacked", "one lies over the other") for a, b in pairs}
+    rooms = {r.id: r for r in spec.rooms}
     for stairs in (False, True):
         for a, b in pairs:
             if stairs and abs(a.floor_z - b.floor_z) < 1.0:
                 continue                    # a level pair takes no stair
+            # A digging race's stair (step 218) takes the first hall that holds its pit ramp;
+            # where none does, the first that fits, as a built stair (``LayoutGenerator``'s
+            # stair pass).
+            built = None
             for cor, side_a, side_b in _join_halls(spec, a, b, cid, stairs):
                 stage, note = _join_fits(spec, taken, a, b, cor, hill, side_a, side_b)
                 if not stage:
                     trial = _copy_with(spec, cor, a, b, side_a, side_b)
                     if _free_rooms(trial.to_dict()) == free:
-                        return _joined(doc, old, trial, cor, a.id, b.id)
+                        if not cor.pit or geo.stair_layout(cor, rooms).pit:
+                            return _joined(doc, old, trial, cor, a.id, b.id)
+                        if built is None:
+                            built = (trial, cor)
+                        continue
                     stage, note = "lock", "it would go round a lock"
                 if _JOIN_STAGES.index(stage) > _JOIN_STAGES.index(best[a.id, b.id][0]):
                     best[a.id, b.id] = (stage, note)
+            if built is not None:
+                return _joined(doc, old, built[0], built[1], a.id, b.id)
     misses = "; ".join(f"{x}-{y}: {note}" for (x, y), (_s, note) in best.items())
     if pair is not None:
         raise _Rejected(f"no hall fits ({misses})")
