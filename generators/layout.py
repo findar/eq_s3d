@@ -3110,7 +3110,8 @@ class LayoutGenerator:
             # stair's route folds round its rooms to its flights (a goblin stair 58-70 H on
             # a 12 H bound). Every tier is tried first with only the stairs whose route fits
             # the bound (:meth:`_stair_over`); a longer stair only where none of those gives
-            # the pair its link, so no pair loses a breach to the bound.
+            # the pair its link, so no pair loses a breach to the bound; that longer stair
+            # no longer than the bound and its climb's flights in a line (step 279).
             # Within each, a breach climbing fewer of the intruder's storeys comes first
             # (step 226, P-7-95): the pair's breaches between near floors before a stair
             # several Levels long, tier by tier, so a far climb is taken only where no
@@ -3135,9 +3136,13 @@ class LayoutGenerator:
                     kept, judged = self._judged_links(rooms, edges, part), True
                 now = kept and (self._add_detour(rooms, edges, part, cs, have, tried, deg,
                                                  cap, blocked, key, kept)
-                                or (last and self._last_breach(rooms, edges, part, cs, have,
-                                                               tried, deg, cap, blocked, key,
-                                                               kept)))
+                                or (last and self._last_breach(
+                                    rooms, edges, part,
+                                    # A room made for a stair keeps it near the length its
+                                    # climb needs too (step 279, S-279-Req-1).
+                                    [x for x in cs if self._stair_in_cap(
+                                        rooms, x[1], x[2], bound)],
+                                    have, tried, deg, cap, blocked, key, kept)))
                 if now:
                     want -= now[key] - kept[key]
                     kept = now
@@ -3172,6 +3177,11 @@ class LayoutGenerator:
                     if (h, t) not in over:
                         over[(h, t)] = self._stair_over(rooms, h, t, bound)
                     if over[(h, t)] != late:
+                        continue
+                    # The longer stair stays near the length its climb needs (step 279,
+                    # S-279-Req-1): the bound plus its flights and landings in a line,
+                    # on another of its routes where the first runs past that.
+                    if late and not self._stair_in_cap(rooms, h, t, bound):
                         continue
                     lay = [(h, t)]
                     if not judged:
@@ -3730,6 +3740,57 @@ class LayoutGenerator:
         limit = bound if cap is None else min(bound, cap)
         line = self._shape(rooms, i, j).route.waypoints
         return sum(math.dist(p, q) for p, q in zip(line, line[1:])) > limit + 1e-6
+
+    def _stair_climb_run(self, rooms: List[RoomSpec], i: int, j: int) -> float:
+        """The run a stair between *i* and *j* needs for its climb laid in a line (step
+        279, S-279-Req-1): its flights' treads and a landing between each, as
+        :func:`~generators.geometry.stair_plan` plans them in the corridor's H
+        (``FLIGHT_RISE_H`` a flight, ``LANDING_H`` a landing)."""
+        from .geometry import FLIGHT_RISE_H, LANDING_H, corridor_body_h, stair_plan
+        h = corridor_body_h(self._corridor_dims(rooms[i], rooms[j])[1])
+        plan = stair_plan(rooms[i].floor_z - rooms[j].floor_z, math.inf,
+                          flight_cap=FLIGHT_RISE_H * h, landing=LANDING_H * h)
+        return plan.risers * plan.tread + (plan.n_flights - 1) * plan.landing
+
+    def _stair_too_long(self, rooms: List[RoomSpec], i: int, j: int, bound: float) -> bool:
+        """Whether a stair past *bound* (:meth:`_stair_over`) also runs past what its climb
+        explains (step 279, S-279-Req-1): its route door to door longer than the bound (and
+        :meth:`_hall_cap`) plus :meth:`_stair_climb_run`, the hall the bound allows and the
+        flights and landings of its climb in a line. Step 203's longer-stair tier laid a
+        goblin stair 699 u on an 81 u climb (raced graph moderate 16 seed 2006), where its
+        bound and flights come to 273 u. False for a link on one Level."""
+        if not self._is_stair(i, j):
+            return False
+        cap = self._hall_cap(rooms[i], rooms[j])
+        limit = bound if cap is None else min(bound, cap)
+        line = self._shape(rooms, i, j).route.waypoints
+        return (sum(math.dist(p, q) for p, q in zip(line, line[1:]))
+                > limit + self._stair_climb_run(rooms, i, j) + 1e-6)
+
+    def _stair_in_cap(self, rooms: List[RoomSpec], i: int, j: int, bound: float) -> bool:
+        """Whether a stair between *i* and *j* can run within :meth:`_stair_too_long`'s
+        cap (step 279, S-279-Req-1): as :meth:`_shape` plans it, else on the first of its
+        routes (``_stair_candidates``) clear of every room, of stock's lanes, inside the
+        Envelope and within the hall cap and the cap, which is then its pick
+        (``_stair_route``, as a reroute's). :meth:`_shape` takes a stair's first clear
+        route: raced graph moderate 16 seed 2006's room_2-room_8 took a 699 u U-route on
+        an 81 u climb where routes of 268 u and 192 u stood clear (it now takes the 268 u,
+        the first)."""
+        if not self._stair_too_long(rooms, i, j, bound):
+            return True
+        cap = self._hall_cap(rooms[i], rooms[j])
+        limit = (bound if cap is None else min(bound, cap)) + self._stair_climb_run(rooms, i, j)
+        fits = self._route_fits(rooms, i, j)
+        for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
+            s = self._make_shape(rooms, i, j, cor)
+            line = s.route.waypoints
+            if (s.blocked is None and not s.narrow and self._in_envelope(s) and fits(s)
+                    and sum(math.dist(p, q) for p, q in zip(line, line[1:]))
+                    <= limit + 1e-6):
+                self._stair_route[(i, j)] = n
+                self._shapes.pop((i, j), None)
+                return True
+        return False
 
     def _breach_blocked(self, rooms: List[RoomSpec]):
         """The breach pass's test for a third room in a pair's way, ``blocked(i, j)``:
