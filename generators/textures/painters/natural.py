@@ -2,11 +2,12 @@
 generators/textures/painters/natural.py
 ---------------------------------------
 The remaining dungeon and city families (interesting textures spec
-Requirement 4): ``planks``, ``plaster``, ``ice`` and ``sky``.
+Requirement 4): ``planks``, ``plaster``, ``ice`` and ``sky``; and ``earth``,
+the packed dirt a covered floor's ground is painted as (S-289).
 
 Same contract as the stone families: ``paint(params, base_color, seed)`` gives
 a seamless, pure 256x256 RGB image shaded around the base colour. Importing
-this module registers the four families.
+this module registers the five families.
 """
 
 from __future__ import annotations
@@ -125,3 +126,26 @@ def sky(params, base_color, seed):
     rgb = base * (1 - cover[..., None] * 0.85) + white * (cover[..., None] * 0.85)
     rgb = rgb * (1 + (fbm(rng, base_period=8, octaves=3)[..., None] - 0.5) * 0.08)
     return to_uint8(rgb + speckle(rng)[..., None] * 1.5)
+
+
+@register("earth")
+def earth(params, base_color, seed):
+    """Packed dirt (S-289): soft mottled value noise, fine grain and grit, and
+    small scattered pebbles with a contact shadow. No facets, joints or ridges:
+    nothing in it reads as cut or broken stone."""
+    rng = np.random.default_rng(seed)
+    # Soft mottling: broad damp and dry patches, trodden flat.
+    tone = 0.5 + (fbm(rng, base_period=3, octaves=4) - 0.5) * 0.9 * params["mottle"]
+    # Fine grain: the crumb of the soil.
+    tone = tone + (fbm(rng, base_period=32, octaves=3) - 0.5) * 0.7 * params["grain"]
+    # Pebbles: a sparse share of tileable cell points, each a small round stone
+    # (own tone, lighter or darker than the soil) ringed by a soft shadow.
+    n = 360
+    f1, _, owner = cells(n, rng, relax=0)
+    radius = rng.uniform(1.2, 3.2, n).astype(np.float32)[owner]
+    keep = (rng.random(n) < params["pebbles"])[owner]
+    stone = np.clip(radius - f1, 0, 1) * keep
+    rim = np.clip(1 - np.abs(f1 - radius - 0.8) / 0.8, 0, 1) * keep * (1 - stone)
+    tone = tone + stone * per_cell(owner, rng, 0.3) + stone * 0.08 - rim * 0.2
+    tone = tone + speckle(rng) * 0.1
+    return to_uint8(shade(np.clip(tone, 0, 1), base_color, 0.8))

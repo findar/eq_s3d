@@ -135,8 +135,9 @@ def resolve(name: str) -> Optional[Recipe]:
 
 #: The recipe material each cover ground is painted as in Texture_Mode
 #: ``procedural`` (S-285), the recipe twin of ``library.COVER_GROUNDS``: dirt is
-#: the cave's earthen floor, rubble the rock (the mine's rock in the library).
-COVER_RECIPES: Dict[str, str] = {"dirt": "cave_floor", "rubble": "rock_wall"}
+#: packed earth (the ``earth`` family, S-289), rubble the rock (the mine's rock
+#: in the library).
+COVER_RECIPES: Dict[str, str] = {"dirt": "earth_floor", "rubble": "rock_wall"}
 
 
 def covered_recipes(name: str) -> Optional[Tuple[str, str]]:

@@ -1,5 +1,5 @@
-"""Timber, plaster, ice and sky painters (interesting textures spec task 5,
-Req 4, property Y4).
+"""Timber, plaster, ice, sky and earth painters (interesting textures spec
+task 5, Req 4, property Y4; earth S-289).
 
 Same contract as the stone families: each paints a 256x256 image that wraps
 seamlessly, is the same in any process and differs from every other family.
@@ -22,6 +22,7 @@ NATURAL = {
     "plaster": {"stains": 0.3, "cracks": 0.2, "grain": 0.2},
     "ice":     {"fractures": 0.5, "sheen": 0.3},
     "sky":     {"cloud": 0.6},
+    "earth":   {"mottle": 0.5, "grain": 0.5, "pebbles": 0.35},
 }
 STONE_DEFAULTS = {
     "dressed_stone": {"block": [64, 32], "joint": 3, "bevel": 2, "jitter": 0.12, "grain": 0.35},
@@ -66,7 +67,7 @@ def test_families_differ_from_each_other_and_from_stone(images):
     assert len(blobs) == len(NATURAL) + len(STONE_DEFAULTS)
 
 
-@pytest.mark.parametrize("family", ["planks", "plaster", "ice"])
+@pytest.mark.parametrize("family", ["planks", "plaster", "ice", "earth"])
 def test_colour_follows_the_base(family):
     mean = paint(family, NATURAL[family], (150, 90, 60), 11).reshape(-1, 3).mean(0)
     assert mean[0] > mean[1] > mean[2]
