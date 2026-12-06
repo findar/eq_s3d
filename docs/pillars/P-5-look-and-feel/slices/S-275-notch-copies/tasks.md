@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Drop unused copies
+- [x] 1. Drop unused copies
   - Card: [cards/01-copies.md](cards/01-copies.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outdoor_dungeon.py (`build_outdoor_ter`'s vertex table only), its tests
