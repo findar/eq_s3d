@@ -2292,26 +2292,75 @@ class MeshBuilder:
         floors, and a dais's top) from polygon ``first`` on maps its UVs from that corner, so a
         whole tile meets the walls there and a band's rows are whole tiles from its wall. A
         natural floor keeps the world's grid (its blends run across rooms on it)."""
+        origin = self._floor_grids(spec).get(room.id)
+        if origin is None:
+            return
+        self._grid_faces(first, {room.floor_material, *(c.material for c in covers)}, origin)
+
+    def _floor_grids(self, spec: ZoneSpec):
+        """``covered.floor_grids`` for *spec*, worked out once per spec this builder builds."""
         from .covered import floor_grids
         key = id(spec)
         if getattr(self, "_grids_key", None) != key:
             self._grids_key, self._grids = key, floor_grids(spec)
-        origin = self._grids.get(room.id)
-        if origin is None:
-            return
+        return self._grids
+
+    def _grid_faces(self, first: int, names, origin) -> None:
+        """Map the UVs of every up-facing face of a material in *names* from polygon *first* on
+        from the tile grid at *origin*: ``u = (x - ox) * scale``, ``v = -(y - oy) * scale``.
+        A vertex such a face shares with any other face from *first* on is copied first, so the
+        other keeps its own UVs."""
         ox, oy = origin
-        mats = {self._material_index[n] for n in (room.floor_material, *(c.material for c in covers))
-                if n in self._material_index}
+        mats = {self._material_index[n] for n in names if n in self._material_index}
+        polys = self.polygons[first:]
+        picked = [p.material in mats and self._faces_up(p) for p in polys]
+        if not any(picked):
+            return
+        others = {i for p, k in zip(polys, picked) if not k for i in (p.v1, p.v2, p.v3)}
+        copies: Dict[int, int] = {}
         done = set()
-        for p in self.polygons[first:]:
-            if p.material not in mats or not self._faces_up(p):
+        for p, k in zip(polys, picked):
+            if not k:
                 continue
-            scale = self._uv_scale[p.material]
+            ids = []
             for i in (p.v1, p.v2, p.v3):
+                if i in others:
+                    j = copies.get(i)
+                    if j is None:
+                        j = copies[i] = len(self.vertices)
+                        self.vertices.append(replace(self.vertices[i]))
+                    i = j
+                ids.append(i)
+            p.v1, p.v2, p.v3 = ids
+            scale = self._uv_scale[p.material]
+            for i in ids:
                 if i not in done:
                     done.add(i)
                     v = self.vertices[i]
                     v.u, v.v = (v.x - ox) * scale, -(v.y - oy) * scale
+
+    def _lay_corridor_grid(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """A built corridor's floor runs on its room's tile grid (S-296): where the corridor's
+        floor at a door is its room's floor material and that room's grid is its own
+        (``covered.floor_grids``), every up-facing face of that material the corridor added
+        (from polygon ``start``) maps its UVs from the room's grid, so the tiles meet across the
+        door line. Where both ends could, the from-room's grid wins (one grid a corridor
+        floor); a corridor's floor past a Seam takes the to-room's when it is that room's
+        material. A natural floor keeps the world's grid."""
+        grids = self._floor_grids(spec)
+        if not grids:
+            return
+        rooms = {r.id: r for r in spec.rooms}
+        seam = self._seam(cor, spec)
+        ends = (("from", cor.from_room, cor.floor_material),
+                ("to", cor.to_room, cor.transition.floor_material if seam is not None else cor.floor_material))
+        chosen: Dict[str, Tuple[float, float]] = {}
+        for _end, rid, mat in ends:
+            room = rooms.get(rid)
+            if room is not None and room.floor_material == mat and rid in grids:
+                chosen.setdefault(mat, grids[rid])
+        for mat, origin in chosen.items():
+            self._grid_faces(start, {mat}, origin)
 
     def _covers_of(self, spec: ZoneSpec):
         """The spec's covered floors (``generators.covered``), worked out once per spec this
@@ -3037,6 +3086,7 @@ class MeshBuilder:
         self._doors = ()
         self._shaft_wall = None
         self._trim_door_ends(doors, start)
+        self._lay_corridor_grid(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
 

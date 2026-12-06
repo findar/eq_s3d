@@ -193,6 +193,50 @@ def test_a_built_floor_is_laid_from_its_wall_corner():
     assert any("_covered_" in names[p.material] for p in mb.polygons)
 
 
+def test_a_built_corridor_runs_on_its_rooms_grid():
+    """S-296: a corridor whose floor at its from-door is its built room's floor material lays
+    its tiles on that room's grid, so the grid lines meet across the door line: every floor face
+    of that material touching the door's plane, the room's and the corridor's, is on one grid."""
+    from generators.geometry import _corridor_openings
+
+    spec = _spec(PLAN, 2001)
+    mb = build_mesh(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    grids = floor_grids(spec)
+    met = 0
+    for cor in spec.corridors:
+        room = rooms[cor.from_room]
+        if cor.floor_material != room.floor_material or room.id not in grids:
+            continue
+        mat = mb._material_index[room.floor_material]
+        scale = mb._uv_scale[mat]
+        tile = 1.0 / scale
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        for _c, end, side, c0, c1, _top, _floor in _corridor_openings(room, spec, [cor]):
+            if end != "from":
+                continue
+            axis = 0 if side in "EW" else 1
+            plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+            at, sides = [], set()
+            for p in mb.polygons:
+                if p.material != mat or not mb._faces_up(p):
+                    continue
+                vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+                on = [(v.y if axis == 0 else v.x) for v in vs
+                      if abs((v.x if axis == 0 else v.y) - plane) < 0.05 and abs(v.z - room.floor_z) < 1.0]
+                if len(on) >= 2 and min(on) < c1 - 0.1 and max(on) > c0 + 0.1:
+                    v = vs[0]
+                    at.append(((v.x - v.u / scale) % tile, (v.y + v.v / scale) % tile))
+                    sides.add(sum((w.x if axis == 0 else w.y) for w in vs) / 3 > plane)
+            assert sides == {True, False}, (cor.id, room.id)       # the room's floor and the corridor's
+            for a in at:
+                for k in (0, 1):
+                    d = abs(a[k] - at[0][k]) % tile
+                    assert min(d, tile - d) < 0.01, (cor.id, room.id, at)
+            met += 1
+    assert met >= 4
+
+
 def test_a_cut_keeps_the_face_whole():
     tri = [(0.0, 0.0, 0.0), (10.0, 0.0, 1.0), (0.0, 10.0, 2.0)]
     assert _split_convex(tri, 0, 20.0) == [tri] and _split_convex(tri, 0, 0.0) == [tri]

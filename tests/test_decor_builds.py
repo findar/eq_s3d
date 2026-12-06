@@ -71,8 +71,10 @@ DECORATED = {
 # with geometry.py, transitions.py and sqlexport.py as before step 256 the build is the old hash.
 # TOMB recaptured by S-292 task 1 (a built room's floor UVs laid from its wall corner): the
 # TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
+# Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
+# floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "19dc4c4058ab692a9b0798ee758d334141245ba4e922b7cb2d1547152b1d0558")
+        "c68a3139fa818b78bab9ee504c337a1a71c073ea0dc2bd35a70baec0f31f8018")
 
 
 def _spec(fields, seed, decor, name="dec"):
