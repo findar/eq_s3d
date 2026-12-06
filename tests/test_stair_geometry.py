@@ -613,15 +613,20 @@ def test_cramped_leg_falls_back_to_stretched_stair():
     stair_spec(40.0, 100.0, 30.0, jog=90.0)],
     ids=["straight", "switchback-y-down", "switchback-reverse", "z-route"])
 def test_stair_uvs_follow_the_wall_convention(spec):
+    from generators.covered import WORLD, floor_grids
+
     ter = build_mesh(spec).to_ter(spec.name)
     scale = 0.01                         # the default materials' 100 u repeat
+    # A floor's grid is the world's, or a built room's from its wall corner (S-292).
+    origins = [np.array(o) for o in (WORLD, *floor_grids(spec).values())]
     for p in ter.polygons:
         vs = [ter.vertices[i] for i in (p.v1, p.v2, p.v3)]
         n = np.array([vs[0].nx, vs[0].ny, vs[0].nz])
         P = np.array([[v.x, v.y, v.z] for v in vs])
         UV = np.array([[v.u, v.v] for v in vs])
         if n[2] > 0.5:
-            assert UV == pytest.approx(np.c_[P[:, 0], -P[:, 1]] * scale)
+            assert any(UV == pytest.approx(np.c_[P[:, 0] - ox, -(P[:, 1] - oy)] * scale)
+                       for ox, oy in origins), (P, UV)
         elif n[2] < -0.5:
             assert UV == pytest.approx(P[:, :2] * scale)
         else:

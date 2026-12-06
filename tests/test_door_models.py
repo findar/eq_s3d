@@ -47,9 +47,11 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # with geometry.py, transitions.py and sqlexport.py as before step 256 the build is the old hash.
 # Again by S-270 (the elevation relax settles its residual exactly): a temple's room floors move by
 # under 0.001 u; the step 270 branch alone moved it, the step 268 branch alone did not.
+# Again recaptured by S-292 task 1 (a built room's floor UVs laid from its wall corner): the
+# TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "a621018566007fb3a48e6e27770ed113febde53044b4317bcad2fcac552442e6")
+         "7b1fdab2a721f5a5c916080d309350ded9f17ca21beab07402fada97adf27399")
 
 
 def _gated_spec(name="door"):

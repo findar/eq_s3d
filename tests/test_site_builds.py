@@ -45,6 +45,8 @@ import generators.wilderness.build as wb
 # blend quads at a wall's foot), every other entry identical.
 # Wild entries again by S-283 task 1 (no unused vertex: a grid vertex only fading quads touch
 # becomes its first copy): the TER alone, every other entry identical.
+# The od entry recaptured by S-292 task 1 (a built room's floor UVs laid from its wall corner): the
+# TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
 STEP9 = {
     ("wild", 1955208177): "6f55d0fb0735a53164f59c3fc0f23fe77dc9207ac0e2c37ada7d1c65af6a8fcf",
     ("wild", 31337): "35a62faee45f32b508a77bfbbc1165a6cc0f2bf69c83cc52d8e76a9466ff5dca",
@@ -66,7 +68,7 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "3eb5c5d45f29bbf213971f4833a599760cd1d25a316b3bb15ee6ee50adb4af6c",
+    ("od", 3): "606606a560f5eaf55e5ce20efcbb70178fd00dd91876c502969c26b98c251caa",
 }
 
 
@@ -93,6 +95,8 @@ STEP9 = {
 # blend quads at a wall's foot), every other entry identical.
 # Wild entries again by S-283 task 1 (no unused vertex: a grid vertex only fading quads touch
 # becomes its first copy): the TER alone, every other entry identical.
+# The od entries recaptured by S-292 task 1 (a built room's floor UVs laid from its wall corner): the
+# TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
 STEP10 = {
     ("wild", 1955208177, "normal"): "134ac209969c329a7b45cd1732d109548390ed0dd5e443cbb565f26209fcffed",
     ("wild", 31337, "dense"): "c8cf9e9b10465efad5add0b344986040c4b61818c3b82d45a183336a7bf7e1da",
@@ -110,7 +114,7 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "90f223df91f77417611d2bba325dc7be15be4d7fa455c07785105e95301de1b2",
+    ("od", 1001, "dense"): "87f49d43d7e117f5da87c05a2e8c3ed9ab0e0f6f4daca91465e44ee6e0850e17",
 }
 
 
