@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 281 to 283**, opened 2026-12-06: [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md), [cap as built](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/tasks.md), [wild vertices](docs/pillars/P-5-look-and-feel/slices/S-283-wild-vertices/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
@@ -341,6 +342,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 278 | [material kinds](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/tasks.md) | P-5 | done 2026-12-06 |
 | 279 | [stair tier cap](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/tasks.md) | P-7 | done 2026-12-06 |
 | 280 | [wall seams](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/tasks.md) | P-5 | done 2026-12-06 |
+| 281 | [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | P-5 | in flight |
+| 282 | [cap as built](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/tasks.md) | P-7 | in flight |
+| 283 | [wild vertices](docs/pillars/P-5-look-and-feel/slices/S-283-wild-vertices/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
