@@ -1032,7 +1032,7 @@ def test_the_lists_name_districts_as_the_map_does(client):
     root = ET.fromstring(render_map_svg(spec, outline_missing=True))
     want = sorted(f"District {d.id + 1} — {words[d.purpose]}" for d in spec.districts)
     assert "District 1 — corrupted sanctum" in want
-    labels = sorted(t.text for t in root.iter(ns + "text") if t.get("class") == "district-label")
+    labels = sorted(t.get("aria-label") for t in root.iter(ns + "text") if t.get("class") == "district-label")
     titles = sorted(t.text for p in root.iter(ns + "path") if p.get("class") == "district"
                     for t in p.iter(ns + "title"))
     assert labels == want and titles == want

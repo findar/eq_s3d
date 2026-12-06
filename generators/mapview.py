@@ -194,11 +194,39 @@ _LABEL_CHAR = 8.0
 _LABEL_UP, _LABEL_DOWN, _LABEL_GAP = 12.0, 4.0, 4.0
 
 
-def district_label_box(x: float, y: float, text: str) -> Tuple[float, float, float, float]:
+# The forms a District label tries, in turn, to sit on its own region (step 303,
+# S-303-Req-1): its font size (pixels) and lines. Full size on one line, a smaller size,
+# then two lines ("District 2" over its Purpose), full size and smaller.
+_LABEL_SIZE = 13.0
+_LABEL_FORMS = ((13.0, 1), (11.0, 1), (13.0, 2), (11.0, 2))
+_LINE_LEAD = 1.15          # a two-line label's second baseline, in ems under its first
+
+
+def district_label_lines(text: str, lines: int = 1) -> List[str]:
+    """A District label's text on ``lines`` lines (step 303): two lines split it at its dash
+    ("District 2" over "tomb"); a name without one stays on one line."""
+    if lines == 2 and " — " in text:
+        return text.split(" — ", 1)
+    return [text]
+
+
+def district_label_box(x: float, y: float, text: str, size: float = _LABEL_SIZE,
+                       lines: int = 1) -> Tuple[float, float, float, float]:
     """The box (x0, y0, x1, y1, pixels) a District label drawn at ``(x, y)`` (centred, its
-    baseline at ``y``) covers."""
-    half = _LABEL_CHAR * len(text) / 2 + 2
-    return (x - half, y - _LABEL_UP, x + half, y + _LABEL_DOWN)
+    first baseline at ``y``) covers, at font ``size`` on ``lines`` lines (step 303;
+    ``district_label_lines``)."""
+    k = size / _LABEL_SIZE
+    rows = district_label_lines(text, lines)
+    half = _LABEL_CHAR * k * max(len(r) for r in rows) / 2 + 2
+    return (x - half, y - _LABEL_UP * k, x + half, y + _LABEL_DOWN * k + (len(rows) - 1) * _LINE_LEAD * size)
+
+
+def district_label_box_of(attrs: dict, body: str) -> Tuple[float, float, float, float]:
+    """The box of a drawn District label, from its ``<text>``'s attributes and markup: its
+    size, its name (``aria-label``) and its lines (one per ``<tspan>``)."""
+    name = html.unescape(attrs.get("aria-label") or re.sub(r"<[^>]+>", "", body))
+    return district_label_box(float(attrs["x"]), float(attrs["y"]), name,
+                              float(attrs.get("font-size", _LABEL_SIZE)), max(1, body.count("<tspan")))
 
 
 def _overlaps(a, b) -> bool:
@@ -234,6 +262,9 @@ def label_boxes(markup: Sequence[str]) -> List[Tuple[float, float, float, float]
 
 # The spacing (pixels) of the spots a crowded label tries (``_free_spot``).
 _SPOT_STEP = 4.0
+# Finer (step 303) for the spots on its own region, which are few: a small region's
+# clear spot can be narrower than ``_SPOT_STEP``.
+_REGION_STEP = 1.0
 
 
 def _region_distance(X, Y, loops) -> np.ndarray:
@@ -256,19 +287,28 @@ def _region_distance(X, Y, loops) -> np.ndarray:
     return np.where(inside, 0.0, near)
 
 
-def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: float
+def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: float,
+               size: float = _LABEL_SIZE, lines: int = 1, on_region: bool = False
                ) -> Optional[Tuple[float, float]]:
     """Where a crowded District label goes (step 152, S-152-Req-1): of the spots on a grid
     ``_SPOT_STEP`` apart through ``(x, y)`` whose label box lies on the ``w`` by ``h`` map and
     covers none of ``obstacles``, one on its own region (``loops``, pixels: the box's centre,
-    or the point just under its baseline that a label over the region's top edge has, inside
-    it) nearest ``(x, y)``; where none is, the one nearest the region. None when no spot on
-    the map is clear."""
-    s = _SPOT_STEP
+    or the point just under its box that a label over the region's top edge has, inside
+    it) nearest ``(x, y)``; where none is, the one nearest the region, unless ``on_region``
+    (step 303). None when no such spot is clear. The label is drawn at font ``size`` on
+    ``lines`` lines (``district_label_box``)."""
+    s = _REGION_STEP if on_region else _SPOT_STEP
     x, y = round(x, 1), round(y, 1)                   # as the label is written, so it stays clear
-    half = district_label_box(0.0, 0.0, text)[2]
-    kx = np.arange(np.ceil((half - x) / s), np.floor((w - half - x) / s) + 1)
-    ky = np.arange(np.ceil((_LABEL_UP - y) / s), np.floor((h - _LABEL_DOWN - y) / s) + 1)
+    _x0, up, half, down = district_label_box(0.0, 0.0, text, size, lines)
+    up = -up
+    lo_x, hi_x, lo_y, hi_y = half, w - half, up, h - down
+    if on_region:                                     # only spots whose centre or under-point can be on it
+        pts = [p for loop in loops for p in loop]
+        lo_x, hi_x = max(lo_x, min(p[0] for p in pts)), min(hi_x, max(p[0] for p in pts))
+        lo_y = max(lo_y, min(p[1] for p in pts) - down - 4.0)
+        hi_y = min(hi_y, max(p[1] for p in pts) + (up - down) / 2)
+    kx = np.arange(np.ceil((lo_x - x) / s), np.floor((hi_x - x) / s) + 1)
+    ky = np.arange(np.ceil((lo_y - y) / s), np.floor((hi_y - y) / s) + 1)
     if not len(kx) or not len(ky):
         return None
     X, Y = np.meshgrid(x + kx * s, y + ky * s)
@@ -279,15 +319,28 @@ def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: flo
         for k in range(0, len(o), 64):                # in chunks, to bound the memory
             c = o[k:k + 64]
             clear &= ~((X[:, None] - half < c[None, :, 2]) & (c[None, :, 0] < X[:, None] + half)
-                       & (Y[:, None] - _LABEL_UP < c[None, :, 3])
-                       & (c[None, :, 1] < Y[:, None] + _LABEL_DOWN)).any(axis=1)
+                       & (Y[:, None] - up < c[None, :, 3])
+                       & (c[None, :, 1] < Y[:, None] + down)).any(axis=1)
         X, Y = X[clear], Y[clear]
     if not len(X):
         return None
-    centre = (_LABEL_UP - _LABEL_DOWN) / 2              # a label box's centre is this far over its baseline
-    off = np.minimum(_region_distance(X, Y - centre, loops), _region_distance(X, Y + 8.0, loops))
+    centre = (up - down) / 2                           # a label box's centre is this far over its baseline
+    off = np.minimum(_region_distance(X, Y - centre, loops), _region_distance(X, Y + down + 4.0, loops))
+    if on_region:
+        keep = off <= 0.0
+        X, Y, off = X[keep], Y[keep], off[keep]
+        if not len(X):
+            return None
     best = np.lexsort((X, Y, (X - x) ** 2 + (Y - y) ** 2, off))[0]
     return float(X[best]), float(Y[best])
+
+
+def _on_region(x: float, y: float, text: str, loops, size: float = _LABEL_SIZE, lines: int = 1) -> bool:
+    """Whether a District label drawn at ``(x, y)`` sits on its region ``loops`` (pixels), as
+    ``_free_spot`` judges it: its box's centre, or the point just under its box, inside."""
+    b = district_label_box(x, y, text, size, lines)
+    return bool(_region_distance(np.array([(b[0] + b[2]) / 2, x]), np.array([(b[1] + b[3]) / 2, b[3] + 4.0]),
+                                 loops).min() <= 0.0)
 
 
 def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
@@ -295,8 +348,9 @@ def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
                  taken: Sequence[Tuple[float, float, float, float]] = (),
                  others: Sequence[Tuple[float, float, float, float]] = (),
                  region: Optional[Sequence[Sequence[Tuple[float, float]]]] = None,
-                 h: float = float("inf")) -> Tuple[float, float]:
-    """Where a District label goes (step 32 task 3, step 45): over its region's top edge,
+                 h: float = float("inf")) -> Tuple[float, float, Tuple[float, int]]:
+    """Where a District label goes (step 32 task 3, step 45), and its form (font size and
+    lines: full size on one line, but where step 303 fits it smaller): over its region's top edge,
     kept inside the map's width. Where that would cover the legend (``avoid``, its box): just
     under the legend while that is still above the region's bottom, else just left of the
     legend, else (a legend too wide for the label to fit beside it) just under the legend
@@ -312,21 +366,36 @@ def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
     label's own region's loops, pixels) and the map's height ``h``, a label that would cover
     any of these takes the nearest clear spot on its own region, where none fits the clear
     spot nearest its region (``_free_spot``), and only where the map has no clear spot one
-    just beside a box."""
+    just beside a box. Since step 303 the spot over the region's top edge is kept only when
+    it is on the region (``_on_region``): kept inside the map's width, it can leave it.
+
+    Step 303 (S-303-Req-1): before it leaves its region, a crowded label tries each of
+    ``_LABEL_FORMS`` in turn (full size, smaller, then on two lines) and takes the first
+    that has a clear spot on its own region, the nearest; only where none has one does it
+    go, full size, to the clear spot nearest its region."""
     half = district_label_box(0.0, 0.0, text)[2]
 
     def inside(x: float) -> float:
         return min(max(x, half + 2), w - half - 2)
 
     x, y = _legend_clear(inside(x), y, text, region_bottom, avoid, inside, half)
+    full = (_LABEL_SIZE, 1)
     obstacles = ([avoid] if avoid is not None else []) + list(taken) + list(others)
-    if not any(_overlaps(district_label_box(x, y, text), o) for o in obstacles):
-        return x, y
+    if (not any(_overlaps(district_label_box(x, y, text), o) for o in obstacles)
+            and (region is None or _on_region(x, y, text, region))):
+        return x, y, full
     if region is not None:
+        # Step 303 (S-303-Req-1): the first form that has a clear spot on its own region.
+        for size, lines in _LABEL_FORMS:
+            if lines > 1 and len(district_label_lines(text, lines)) == 1:
+                continue
+            spot = _free_spot(x, y, text, obstacles, region, w, h, size, lines, on_region=True)
+            if spot is not None:
+                return spot[0], spot[1], (size, lines)
         spot = _free_spot(x, y, text, obstacles, region, w, h)
         if spot is not None:
-            return spot
-    return _clear_of(x, y, text, obstacles, inside, half)
+            return spot[0], spot[1], full
+    return (*_clear_of(x, y, text, obstacles, inside, half), full)
 
 
 def _legend_clear(x: float, y: float, text: str, region_bottom: float,
@@ -425,13 +494,17 @@ def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 
             ly = max(12.0, py(region.top[1]) - 6)
             bottom = max(py(y) for loop in region.loops for _x, y in loop)
             loops = [[(px(x), py(y)) for x, y in loop] for loop in region.loops]
-            lx, ly = _place_label(lx, ly, text, bottom, w, avoid, taken, others, loops, h)
+            lx, ly, (size, nlines) = _place_label(lx, ly, text, bottom, w, avoid, taken, others, loops, h)
             lx, ly = round(lx, 1), round(ly, 1)
-            taken.append(district_label_box(lx, ly, text))
+            taken.append(district_label_box(lx, ly, text, size, nlines))
+            rows = district_label_lines(text, nlines)
+            dy = f' dy="{_LINE_LEAD * size:.2f}"'
+            body = name if len(rows) == 1 else "".join(
+                f'<tspan x="{lx:.1f}"{dy if i else ""}>{_esc(row)}</tspan>' for i, row in enumerate(rows))
             labels.append(f'<text class="district-label" data-district="{d.id}" x="{lx:.1f}" y="{ly:.1f}" '
-                          f'fill="{colour}" font-size="13" font-weight="bold" font-family="sans-serif" '
-                          f'text-anchor="middle" stroke="#0f0f16" stroke-width="3" paint-order="stroke">'
-                          f'{name}</text>')
+                          f'fill="{colour}" font-size="{size:g}" font-weight="bold" font-family="sans-serif" '
+                          f'text-anchor="middle" stroke="#0f0f16" stroke-width="3" paint-order="stroke" '
+                          f'aria-label="{name}">{body}</text>')
     parts += labels
     parts.append("</g>")
     return "".join(parts)
@@ -826,7 +899,7 @@ def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, 
     for m in _TEXT_RE.finditer("".join(lay["districts"])):      # a District label: its own box
         a = dict(_ATTR_RE.findall(m.group(1)))
         if a.get("class") == "district-label":
-            obstacles.append(district_label_box(float(a["x"]), float(a["y"]), html.unescape(m.group(2))))
+            obstacles.append(district_label_box_of(a, m.group(2)))
     if legend_box is not None:
         obstacles.append(legend_box)
     for r in spec.rooms:

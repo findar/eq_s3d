@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fit the label
+- [x] 1. Fit the label
   - Card: [cards/01-fit.md](cards/01-fit.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapview.py (District label placement only), its tests

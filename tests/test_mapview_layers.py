@@ -30,6 +30,15 @@ _NS = "{http://www.w3.org/2000/svg}"
 CASE_P = "a towering giant fortress the goblins tunnelled into, with 16 rooms"
 
 
+def _dbox(t):
+    """A drawn District label's box (``mapview.district_label_box``): its size and lines
+    (step 303: smaller, or on two lines, where a crowded region holds it so)."""
+    from generators.mapview import district_label_box
+    lines = len(list(t.iter(_NS + "tspan"))) or 1
+    return district_label_box(float(t.get("x")), float(t.get("y")), t.get("aria-label"),
+                              float(t.get("font-size")), lines)
+
+
 def _outline(spec, bands=((0, 0),)):
     """A box round the rooms, one wall polyline per band (``(index, offset)``), so the EQ
     map has lines in each band's colour; the bands split Z at the rooms' median floor."""
@@ -307,7 +316,7 @@ def test_district_labels_keep_clear_of_the_legend(case):
     labels = [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
     assert len(labels) == len(spec.districts) >= 2
     for t in labels:
-        b = district_label_box(float(t.get("x")), float(t.get("y")), t.text)
+        b = _dbox(t)
         assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3]), \
             (t.text, b, legend)
         assert 0 <= b[0] and b[2] <= w
@@ -340,7 +349,7 @@ def test_the_map_names_districts_in_plain_words(traced):
     assert titles == sorted(f"District {d.id + 1} — {d.purpose.replace('_', ' ')}" for d in spec.districts)
     assert "District 1 — corrupted sanctum" in titles
     if traced:
-        labels = sorted(t.text for t in root.iter(_NS + "text") if t.get("class") == "district-label")
+        labels = sorted(t.get("aria-label") for t in root.iter(_NS + "text") if t.get("class") == "district-label")
         assert labels == titles
 
 
@@ -439,7 +448,7 @@ def test_a_district_region_covers_only_its_own_rooms(case):
     legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
     for t in root.iter(_NS + "text"):
         if t.get("class") == "district-label":
-            b = district_label_box(float(t.get("x")), float(t.get("y")), t.text)
+            b = _dbox(t)
             assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3])
 
 
@@ -449,7 +458,7 @@ def test_a_label_the_legend_crowds_goes_under_it():
     from generators.mapview import _place_label, district_label_box
     legend = (100.0, 6.0, 400.0, 200.0)
     text = "District 1 — corrupted sanctum"
-    x, y = _place_label(250.0, 30.0, text, 120.0, 410.0, legend)
+    x, y, _form = _place_label(250.0, 30.0, text, 120.0, 410.0, legend)
     b = district_label_box(x, y, text)
     assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3])
     assert 0 <= b[0] and b[2] <= 410.0
@@ -475,8 +484,7 @@ def test_district_labels_stay_apart(case):
     (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
     x0, y0 = float(box.get("x")), float(box.get("y"))
     legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
-    boxes = [district_label_box(float(t.get("x")), float(t.get("y")), t.text)
-             for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+    boxes = [_dbox(t) for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
     assert len(boxes) == len(spec.districts)
     hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
     for i, a in enumerate(boxes):
@@ -493,7 +501,7 @@ def test_a_label_moves_off_a_placed_one():
     legend = (500.0, 6.0, 700.0, 120.0)
     first = district_label_box(250.0, 40.0, "District 1 — fortress")
     text = "District 2 — warren"
-    x, y = _place_label(260.0, 42.0, text, 300.0, 720.0, legend, [first])
+    x, y, _form = _place_label(260.0, 42.0, text, 300.0, 720.0, legend, [first])
     b = district_label_box(x, y, text)
     hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
     assert not hit(b, first) and not hit(b, legend)
@@ -517,13 +525,56 @@ def test_a_crowded_label_moves_inside_its_own_region():
     region = [[(100.0, 100.0), (500.0, 100.0), (500.0, 400.0), (100.0, 400.0)]]
     other = (250.0, 80.0, 350.0, 101.0)                    # a room id over the region's top edge
     text = "District 1 — fortress"
-    x, y = _place_label(300.0, 94.0, text, 400.0, 720.0, None, [], [other], region, 720.0)
+    x, y, form = _place_label(300.0, 94.0, text, 400.0, 720.0, None, [], [other], region, 720.0)
+    assert form == (13.0, 1)                               # room for it at full size
     b = district_label_box(x, y, text)
     assert not (b[0] < other[2] and other[0] < b[2] and b[1] < other[3] and other[1] < b[3])
     cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
     assert 100 <= cx <= 500 and 100 <= cy <= 400
-    # The nearest such spot: straight down, just clear of the other label.
-    assert x == 300.0 and y == 94.0 + 4 * math.ceil((other[3] + 12.0 - 94.0) / 4)
+    # The nearest such spot: straight down, just clear of the other label (on a 1 px grid
+    # on its region since step 303).
+    assert x == 300.0 and y == 94.0 + math.ceil(other[3] + 12.0 - 94.0)
+
+
+def _inside_box(b, loops):
+    """A label box on its region (``mapview._free_spot``): its centre, or the point just under
+    it, inside."""
+    return _inside(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), loops) or _inside(((b[0] + b[2]) / 2, b[3] + 4), loops)
+
+
+@pytest.mark.parametrize("gap, form", [((90.0, 151.5, 410.0, 165.5), (11.0, 1)),
+                                       ((150.0, 110.0, 240.0, 150.0), (13.0, 2))],
+                         ids=["a-short-gap-takes-a-smaller-size", "a-narrow-gap-takes-two-lines"])
+def test_a_crowded_small_region_fits_its_label_smaller_or_on_two_lines(gap, form):
+    """S-303-Req-1: a small region whose other labels leave no room for its District label at
+    full size takes it smaller, then on two lines, on the region and clear of every label,
+    before it puts it off the region. A 14 px tall strip holds the label at 11 px, not 13; a
+    90 px wide gap holds "District 1" over "fortress" and no one-line form."""
+    from generators.mapview import _place_label, district_label_box
+    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
+    # Room labels covering the region's every spot but the gap.
+    gx0, gy0, gx1, gy1 = gap
+    others = [(0.0, 0.0, 720.0, gy0), (0.0, gy1, 720.0, 720.0), (0.0, gy0, gx0, gy1), (gx1, gy0, 720.0, gy1)]
+    text = "District 1 — fortress"
+    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0)
+    assert got == form
+    b = district_label_box(x, y, text, *got)
+    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+    assert not any(hit(b, o) for o in others), b
+    assert _inside_box(b, region)
+
+
+def test_a_label_that_cannot_fit_goes_off_its_region_at_full_size():
+    """S-303-Req-1: where no form has a clear spot on its region, the label goes, full size,
+    to the clear spot nearest it, still covering no label (step 152)."""
+    from generators.mapview import _place_label, district_label_box
+    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
+    others = [(90.0, 90.0, 410.0, 215.0)]
+    text = "District 1 — fortress"
+    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0)
+    assert got == (13.0, 1)
+    b = district_label_box(x, y, text)
+    assert not (b[0] < 410 and 90 < b[2] and b[1] < 215 and 90 < b[3])
 
 
 # District builds of step 45's scan (graph and classic, 12 to 30 rooms, intrusion/factional/
@@ -568,9 +619,7 @@ def _sweep_spec(seed):
 
 
 def _label_boxes(root):
-    from generators.mapview import district_label_box
-    return [(t, district_label_box(float(t.get("x")), float(t.get("y")), t.text))
-            for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+    return [(t, _dbox(t)) for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
 
 
 def _legend_box(root):
@@ -596,7 +645,7 @@ def test_sweep_labels_keep_apart_and_name_districts_as_the_page(seed):
         w, h = float(root.get("width")), float(root.get("height"))
         legend = _legend_box(root)
         labels = _label_boxes(root)
-        assert sorted(t.text for t, _b in labels) == want
+        assert sorted(t.get("aria-label") for t, _b in labels) == want
         boxes = [b for _t, b in labels]
         others = _other_label_boxes(root)
         for i, a in enumerate(boxes):
