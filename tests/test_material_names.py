@@ -53,12 +53,13 @@ CASES = {
 # The two temples recaptured by step 116 task 1: their sunk rooms keep their sink.
 # All five recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
+# The city and three dungeons again by S-301 task 1: corridor floor faces split on a door sill's line.
 GOLDEN = {
-    "city": "2f74a4f49f68f496debcfb77",
-    "dungeon_gnoll_temple": "38e02a78eb095c392f71a528",
+    "city": "33e0cc620f72d17a3a2fa571",
+    "dungeon_gnoll_temple": "37ad5b6bc9c8a1b8a75fd0b3",
     "dungeon_kobold_tomb_lava": "07a93d882a5c03658d2803a1",
-    "dungeon_plain": "2f74a4f49f68f496debcfb77",
-    "dungeon_temple_no_race": "ae4c3811d0dc2fa752d64b83",
+    "dungeon_plain": "33e0cc620f72d17a3a2fa571",
+    "dungeon_temple_no_race": "4f69a5f917cb48755d10e30a",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);
