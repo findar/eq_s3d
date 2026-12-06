@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Pick the door
+- [x] 1. Pick the door
   - Card: [cards/01-door.md](cards/01-door.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/doors.py (mine_delve's door only), its tests
