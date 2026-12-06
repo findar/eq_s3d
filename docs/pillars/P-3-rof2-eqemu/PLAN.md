@@ -56,6 +56,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 171 | [`S-171-door-width`](slices/S-171-door-width/tasks.md) | done 2026-12-03 | 2 | A door model never scaled far past its width (P-3-14, P-3-15) |
 | 173 | [`S-173-theme-doors`](slices/S-173-theme-doors/tasks.md) | done 2026-12-03 | 2 | A wide door per theme (P-3-16) |
 | 264 | [`S-264-door-rows`](slices/S-264-door-rows/tasks.md) | done 2026-12-05 | 2 | SQL door rows centred on the cut |
+| 305 | [`S-305-zone-row-sky`](slices/S-305-zone-row-sky/tasks.md) | in flight | — | Zone row type, sky, fog and clip |
+| 307 | [`S-307-mine-door`](slices/S-307-mine-door/tasks.md) | in flight | — | A mine's own wide door |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (round-trip properties; P-9), [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (Build_Name naming, the
 format gate, output confinement; P-2), [step 2](../P-5-look-and-feel/slices/S-2-wilderness-trees/tasks.md) (`.mod` trees and ZON objects in the archive; P-5),

@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 304 to 307**, opened 2026-12-06: [dug straight ramp](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/tasks.md), [zone row sky](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/tasks.md), [edit stair pits](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/tasks.md), [mine door](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/tasks.md).
 - **Step 281**, opened 2026-12-06: [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
@@ -365,6 +366,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 301 | [door sill](docs/pillars/P-5-look-and-feel/slices/S-301-door-sill/tasks.md) | P-5 | done 2026-12-06 |
 | 302 | [ladder wood](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/tasks.md) | P-2 | done 2026-12-06 |
 | 303 | [small region labels](docs/pillars/P-4-true-layout/slices/S-303-small-region-labels/tasks.md) | P-4 | done 2026-12-06 |
+| 304 | [dug straight ramp](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/tasks.md) | P-2 | in flight |
+| 305 | [zone row sky](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/tasks.md) | P-3 | in flight |
+| 306 | [edit stair pits](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/tasks.md) | P-2 | in flight |
+| 307 | [mine door](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/tasks.md) | P-3 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
