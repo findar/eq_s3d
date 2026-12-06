@@ -104,6 +104,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 232 | [`S-232-seat-under-levels`](slices/S-232-seat-under-levels/tasks.md) | done 2026-12-05 | 3 | A seat reads heights, not plan only; any new graph change undoes a floor move |
 | 236 | [`S-236-seat-cap`](slices/S-236-seat-cap/tasks.md) | done 2026-12-05 | 2 | A seat counts only the breaches the cap allows |
 | 245 | [`S-245-giant-third-link`](slices/S-245-giant-third-link/tasks.md) | done 2026-12-05 | 2 | A pair's third link laid on a shared Level |
+| 273 | [`S-273-seat-detours`](slices/S-273-seat-detours/tasks.md) | in flight | — | Seat counts see breach detours |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
