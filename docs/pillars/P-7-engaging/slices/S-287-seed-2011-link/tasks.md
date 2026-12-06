@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Win the link back
+- [x] 1. Win the link back
   - Card: [cards/01-link.md](cards/01-link.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the breach pass's candidates past the stair cap only), its tests
