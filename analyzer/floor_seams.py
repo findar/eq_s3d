@@ -35,6 +35,8 @@ ON_DOOR = 2.5
 #: A slope break: the natural ground's face tilts this far from the laid floor's.
 SLOPE_BREAK = 5.0
 DOOR, SLOPE, COVER, OFF = "door", "slope", "cover", "off"
+#: The classes in report order (a sweep's columns, S-294-Req-1).
+CLASSES = (DOOR, COVER, SLOPE, OFF)
 
 
 class FloorSeam(NamedTuple):
@@ -189,3 +191,19 @@ def floor_seams(spec: ZoneSpec, mb: MeshBuilder) -> List[FloorSeam]:
             what = OFF
         out.append(FloorSeam(what, len(run), mid, sorted(names[m] for m in mats), sum(c in breaks for c in run)))
     return out
+
+
+def seam_counts(seams) -> Dict[str, int]:
+    """How many seams of *seams* fall in each class, every class in ``CLASSES`` order (0 where
+    none): what a sweep prints per build (S-294-Req-1)."""
+    out = {k: 0 for k in CLASSES}
+    for s in seams:
+        out[s[0]] += 1
+    return out
+
+
+def format_counts(counts: Dict[str, int]) -> str:
+    """``seam_counts`` as one line, ``door 3 cover 1 slope 0 off 0``, with ``OFF!`` after it
+    when any seam is ``off``."""
+    line = " ".join(f"{k} {counts.get(k, 0)}" for k in CLASSES)
+    return line + ("  OFF!" if counts.get(OFF) else "")
