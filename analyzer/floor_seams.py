@@ -78,13 +78,19 @@ def ground_kinds(name: str) -> Optional[str]:
     return None
 
 
-def _ground_cells(mb):
+def _ground_cells(mb, meeting: bool = False):
     """Every up-facing face of a built or natural material (no liquid) rastered into
     ``SEAM_CELL`` columns: (i, j) -> [(material, z, normal, x, y)], x, y a point of the face
     in the column. *mb* is a ``MeshBuilder`` or a ``TerFile`` (an outdoor dungeon's,
     :func:`seam_mesh`): both name their materials, vertices and triangles alike. A natural
     face far from every built one can't make a seam, so it is left out before it is rastered
-    (an outdoor dungeon's host terrain, step 297): the seams come out the same."""
+    (an outdoor dungeon's host terrain, step 297): the seams come out the same.
+
+    All faces are worked at once as numpy arrays (step 300, S-300-Req-1; LESSONS, "never
+    reintroduce a per-cell Python loop"): each face's cells, in face order then i then j, and
+    each cell's point at the first of an offset list inside the face, as the per-face loop found
+    them. With *meeting*, only the points :func:`floor_seams` can pair are kept (:func:`_meets`),
+    in the same order: the seams come out the same."""
     import numpy as np
 
     kinds = {}
@@ -92,50 +98,135 @@ def _ground_cells(mb):
         k = ground_kinds(m.name)
         if k:
             kinds[m.index] = k
-    V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
-    polys = [p for p in mb.polygons if p.material in kinds]
-    near = set()
-    for p in polys:
-        if kinds[p.material] == "built":
-            xy = V[[p.v1, p.v2, p.v3], :2] / SEAM_CELL
-            lo = np.floor((xy.min(axis=0) - 1) / NEAR_BLOCK).astype(int)
-            hi = np.floor((xy.max(axis=0) + 1) / NEAR_BLOCK).astype(int)
-            near.update((i, j) for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1))
-
-    def is_near(p):
-        xy = V[[p.v1, p.v2, p.v3], :2] / SEAM_CELL
-        lo = np.floor(xy.min(axis=0) / NEAR_BLOCK).astype(int)
-        hi = np.floor(xy.max(axis=0) / NEAR_BLOCK).astype(int)
-        return any((i, j) in near for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1))
-
-    offs = ((0.5, 0.5), (0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95))
     cells: Dict[Tuple[int, int], list] = {}
-    for p in polys:
-        if kinds[p.material] != "built" and not is_near(p):
-            continue
-        a, b, c = V[p.v1], V[p.v2], V[p.v3]
-        n = np.cross(b - a, c - a)
-        size = float(np.linalg.norm(n))
-        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
-        if size < 1e-9 or n[2] / size < SEAM_UP or abs(d) < 1e-12:
-            continue
-        n = n / size
-        lo = np.floor(np.minimum(np.minimum(a, b), c)[:2] / SEAM_CELL).astype(int)
-        hi = np.floor(np.maximum(np.maximum(a, b), c)[:2] / SEAM_CELL).astype(int)
-        gx, gy = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1), indexing="ij")
-        hit = np.zeros(gx.shape, bool)
-        at = np.zeros(gx.shape + (3,))
-        for ox, oy in offs:
-            px, py = (gx + ox) * SEAM_CELL, (gy + oy) * SEAM_CELL
-            l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d
-            l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d
-            inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (1 - l1 - l2 >= -1e-9) & ~hit
-            z = l1 * a[2] + l2 * b[2] + (1 - l1 - l2) * c[2]
-            at[inside] = np.stack([px, py, z], axis=-1)[inside]
-            hit |= inside
-        for i, j, (x, y, z) in zip(gx[hit].tolist(), gy[hit].tolist(), at[hit].tolist()):
-            cells.setdefault((i, j), []).append((p.material, z, n, x, y))
+    V = np.array([(v.x, v.y, v.z) for v in mb.vertices], dtype=float).reshape(-1, 3)
+    P = np.array([(p.material, p.v1, p.v2, p.v3) for p in mb.polygons if p.material in kinds],
+                 dtype=np.int64).reshape(-1, 4)
+    if not len(P):
+        return cells, kinds
+    built = np.array([kinds[m] == "built" for m in P[:, 0].tolist()], bool)
+    xy = V[P[:, 1:], :2] / SEAM_CELL                         # (faces, 3 corners, 2)
+    xy_lo, xy_hi = xy.min(axis=1), xy.max(axis=1)
+    _f, bi, bj = _rects(np.floor((xy_lo[built] - 1) / NEAR_BLOCK).astype(np.int64),
+                        np.floor((xy_hi[built] + 1) / NEAR_BLOCK).astype(np.int64))
+    nat = np.flatnonzero(~built)
+    f, ni, nj = _rects(np.floor(xy_lo[nat] / NEAR_BLOCK).astype(np.int64),
+                       np.floor(xy_hi[nat] / NEAR_BLOCK).astype(np.int64))
+    hits = np.isin(_key(ni, nj), _key(bi, bj))
+    keep = built.copy()
+    keep[nat[np.unique(f[hits])]] = True
+    P, built = P[keep], built[keep]
+
+    a, b, c = V[P[:, 1]], V[P[:, 2]], V[P[:, 3]]
+    n = np.cross(b - a, c - a)
+    size = np.linalg.norm(n, axis=1)       # bit for bit the per-face norm (einsum is not)
+    d = (b[:, 1] - c[:, 1]) * (a[:, 0] - c[:, 0]) + (c[:, 0] - b[:, 0]) * (a[:, 1] - c[:, 1])
+    with np.errstate(divide="ignore", invalid="ignore"):
+        up = (size >= 1e-9) & (n[:, 2] / size >= SEAM_UP) & (np.abs(d) >= 1e-12)
+    P, built, a, b, c, n, size, d = P[up], built[up], a[up], b[up], c[up], n[up], size[up], d[up]
+    n = n / size[:, None]
+    if meeting:
+        # Faces first, by NEAR_BLOCK blocks: a face whose box (one cell round) shares no block
+        # with a face of the other kind within SEAM_DZ of its heights has no point to pair.
+        zlo = np.minimum(np.minimum(a[:, 2], b[:, 2]), c[:, 2]) - 1e-3
+        zhi = np.maximum(np.maximum(a[:, 2], b[:, 2]), c[:, 2]) + 1e-3
+        flo, fhi = np.minimum(np.minimum(a, b), c)[:, :2], np.maximum(np.maximum(a, b), c)[:, :2]
+        f, bi, bj = _rects(np.floor((flo / SEAM_CELL - 1) / NEAR_BLOCK).astype(np.int64),
+                           np.floor((fhi / SEAM_CELL + 1) / NEAR_BLOCK).astype(np.int64))
+        near = np.zeros(len(P), bool)
+        near[f[_meets(bi, bj, built[f], zlo[f], zhi[f])]] = True
+        P, built, a, b, c, n, d = P[near], built[near], a[near], b[near], c[near], n[near], d[near]
+    lo = np.floor(np.minimum(np.minimum(a, b), c)[:, :2] / SEAM_CELL).astype(np.int64)
+    hi = np.floor(np.maximum(np.maximum(a, b), c)[:, :2] / SEAM_CELL).astype(np.int64)
+    f, gx, gy = _rects(lo, hi)
+    if meeting:
+        # Only a cell a face of the other kind reaches (in it or beside it, its height span
+        # within SEAM_DZ) can hold a pair: the rest are not rastered.
+        zlo = np.minimum(np.minimum(a[:, 2], b[:, 2]), c[:, 2]) - 1e-3
+        zhi = np.maximum(np.maximum(a[:, 2], b[:, 2]), c[:, 2]) + 1e-3
+        sel = _meets(gx, gy, built[f], zlo[f], zhi[f])
+        f, gx, gy = f[sel], gx[sel], gy[sel]
+    # Per-face terms of the barycentric weights, the same subtractions the per-face loop made.
+    e1, e2, e3, e4 = b[:, 1] - c[:, 1], c[:, 0] - b[:, 0], c[:, 1] - a[:, 1], a[:, 0] - c[:, 0]
+    rows = np.arange(len(f))
+    x, y, z = np.zeros(len(f)), np.zeros(len(f)), np.zeros(len(f))
+    hit = np.zeros(len(f), bool)
+    for ox, oy in ((0.5, 0.5), (0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95)):
+        k = f[rows]
+        px, py = (gx[rows] + ox) * SEAM_CELL, (gy[rows] + oy) * SEAM_CELL
+        cx, cy = px - c[k, 0], py - c[k, 1]
+        l1 = (e1[k] * cx + e2[k] * cy) / d[k]
+        l2 = (e3[k] * cx + e4[k] * cy) / d[k]
+        inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (1 - l1 - l2 >= -1e-9)
+        l1, l2, k = l1[inside], l2[inside], k[inside]
+        r = rows[inside]
+        x[r], y[r] = px[inside], py[inside]
+        z[r] = l1 * a[k, 2] + l2 * b[k, 2] + (1 - l1 - l2) * c[k, 2]
+        hit[r] = True
+        rows = rows[~inside]
+    f, gx, gy, x, y, z = f[hit], gx[hit], gy[hit], x[hit], y[hit], z[hit]
+    if meeting:
+        sel = _meets(gx, gy, built[f], z, z)
+        f, gx, gy, x, y, z = f[sel], gx[sel], gy[sel], x[sel], y[sel], z[sel]
+    normals = list(n)
+    mats = P[:, 0].tolist()
+    for k, i, j, xk, yk, zk in zip(f.tolist(), gx.tolist(), gy.tolist(), x.tolist(), y.tolist(), z.tolist()):
+        cells.setdefault((i, j), []).append((mats[k], zk, normals[k], xk, yk))
     return cells, kinds
+
+
+def _meets(i, j, own, zlo, zhi):
+    """Which rows (cell (i, j), kind *own* True for built, heights *zlo*..*zhi*) have a row of
+    the other kind in their cell or a cell beside it whose heights come within ``SEAM_DZ``:
+    every row :func:`floor_seams` can pair, and a few more (each cell's heights are taken as
+    one span). Rows sorted by cell and found with ``searchsorted``, no loop over rows."""
+    import numpy as np
+
+    keep = np.zeros(len(i), bool)
+    if not len(i):
+        return keep
+    i0, j0 = i.min() - 1, j.min() - 1
+    span = int(j.max() - j0) + 2              # a margin so j +- 1 stays in its row
+    key = (i - i0) * span + (j - j0)
+    for side in (True, False):
+        mine, other = own == side, own != side
+        if not mine.any() or not other.any():
+            continue
+        ko = key[other]
+        order = np.argsort(ko, kind="stable")
+        ks = ko[order]
+        starts = np.flatnonzero(np.r_[True, ks[1:] != ks[:-1]])
+        cells = ks[starts]
+        zmin = np.minimum.reduceat(zlo[other][order], starts)
+        zmax = np.maximum.reduceat(zhi[other][order], starts)
+        km = key[mine]
+        lo, hi = zlo[mine] - SEAM_DZ - 1e-6, zhi[mine] + SEAM_DZ + 1e-6
+        got = np.zeros(len(km), bool)
+        for s in (0, span, -span, 1, -1):
+            q = km + s
+            at = np.minimum(np.searchsorted(cells, q), len(cells) - 1)
+            got |= (cells[at] == q) & (zmin[at] <= hi) & (zmax[at] >= lo)
+        keep[mine] = got
+    return keep
+
+
+def _rects(lo, hi):
+    """Every integer (i, j) of each box ``lo[k]..hi[k]`` (inclusive, (n, 2) arrays), as three
+    flat arrays: the box's index k, i and j; box by box, then i, then j (``meshgrid``'s
+    ``ij`` order)."""
+    import numpy as np
+
+    w = hi[:, 0] - lo[:, 0] + 1
+    h = hi[:, 1] - lo[:, 1] + 1
+    cnt = w * h
+    f = np.repeat(np.arange(len(lo)), cnt)
+    k = np.arange(int(cnt.sum())) - np.repeat(np.cumsum(cnt) - cnt, cnt)
+    return f, lo[f, 0] + k // h[f], lo[f, 1] + k % h[f]
+
+
+def _key(i, j):
+    """One int64 per (i, j) pair, for ``np.isin``: cells and blocks sit well inside 2**31."""
+    return (i << 32) + j
 
 
 def doorways(spec: ZoneSpec):
@@ -202,7 +293,7 @@ def floor_seams(spec: ZoneSpec, mb) -> List[FloorSeam]:
     or the TER an outdoor dungeon ships (:func:`seam_mesh`, step 297)."""
     import numpy as np
 
-    cells, kinds = _ground_cells(mb)
+    cells, kinds = _ground_cells(mb, meeting=True)
     names = {m.index: m.name for m in mb.materials}
     ways = doorways(spec)
     seam: Dict[Tuple[int, int, int], dict] = {}    # (i, j, storey) -> {material: (normal, point)}

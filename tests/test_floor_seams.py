@@ -70,6 +70,21 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     assert len(ramp) == 1 and ramp[0].kind == DOOR and ramp[0].sloped == ramp[0].cells, seams
 
 
+def test_the_meeting_filter_keeps_every_seam(monkeypatch):
+    """S-300-Req-1: ``floor_seams`` rasters only the points where the two kinds can meet
+    (``_ground_cells(meeting=True)``); judging every point instead gives the same seams, on a
+    real build (dungeon, graph, 12 rooms, moderate, seed 1) and the hand-made slope."""
+    import analyzer.floor_seams as fs
+
+    spec = _plan_spec(1)
+    meshes = (build_mesh(spec), _two_floors(15.0))
+    kept = [fs.floor_seams(spec, mb) for mb in meshes]
+    every = fs._ground_cells
+    monkeypatch.setattr(fs, "_ground_cells", lambda mb, meeting=False: every(mb))
+    assert [fs.floor_seams(spec, mb) for mb in meshes] == kept
+    assert kept[0] and kept[1], kept
+
+
 def test_the_sweep_summary_counts_every_class_and_flags_an_off_seam():
     """S-294-Req-1: ``seam_counts`` names every class in report order, 0 where none, and
     ``format_counts`` flags a build with an ``off`` seam; on the hand-made seams above."""

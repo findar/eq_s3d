@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Vectorise
+- [x] 1. Vectorise
   - Card: [cards/01-fast.md](cards/01-fast.md)
   - Type: agent · Size: S · Depends: —
   - Owns: analyzer/floor_seams.py, its tests
