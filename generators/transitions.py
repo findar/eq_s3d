@@ -901,9 +901,32 @@ def _differ(la: int, lb: int) -> bool:
     return la // 8 != lb // 8 and (la % 8 - lb % 8) % 8 not in (3, 4, 5)
 
 
+#: A step of one cell along an upright face's normal, by its eighth (``_raster_walls``), in
+#: ``_cell_key`` units: the four axis eighths only.
+_NORMAL_STEP = {0: 1 << (2 * _KEY_BITS), 2: 1 << _KEY_BITS, 4: -(1 << (2 * _KEY_BITS)), 6: -(1 << _KEY_BITS)}
+
+
+def _backed(cell: int, la: int, lb: int, labels, both) -> bool:
+    """``lb``'s face is the far side of a two-sided wall whose near side is ``la``'s material,
+    and ``la``'s face keeps to that near side: in ``cell`` a face of ``la``'s material stands
+    back to back with ``lb``'s (facing exactly the other way, among the cell's ``labels``), and
+    the cell one step along ``lb``'s normal holds no ``la`` (``both``, ``_seam_cells``'s sorted
+    cell-label pairs). The two are then never seen together: a Bridge shaft's side wall
+    against the room wall its end piece stands behind at a doorway (step 290). A face of
+    ``la`` reaching past the wall, onto ``lb``'s side, is seen with it, so that stays a seam."""
+    import numpy as np
+    step = _NORMAL_STEP.get(lb % 8)
+    if step is None or not any(lc // 8 == la // 8 and (lc % 8 - lb % 8) % 8 == 4 for lc in labels):
+        return False
+    probe = (cell + step) * _KEY_LABELS + la
+    at = int(np.searchsorted(both, probe))
+    return not (at < len(both) and int(both[at]) == probe)
+
+
 def _seam_cells(key, labels):
-    """The cells a wall's texture changes in: one holding two labels that ``_differ``, or the
-    lower of two face-neighbours, one label each, that do."""
+    """The cells a wall's texture changes in: one holding two labels that ``_differ`` (unless
+    one is ``_backed`` by the other's material), or the lower of two face-neighbours, one
+    label each, that do."""
     import numpy as np
     if not len(key):
         return set()
@@ -914,8 +937,11 @@ def _seam_cells(key, labels):
     seam = set()
     for at, n in zip(first[count > 1].tolist(), count[count > 1].tolist()):
         ls = label_of[at:at + n].tolist()
-        if any(_differ(ls[i], ls[j]) for i in range(n) for j in range(i + 1, n)):
-            seam.add(int(cell_of[at]))
+        cell = int(cell_of[at])
+        if any(_differ(ls[i], ls[j]) and not _backed(cell, ls[i], ls[j], ls, both)
+               and not _backed(cell, ls[j], ls[i], ls, both)
+               for i in range(n) for j in range(i + 1, n)):
+            seam.add(cell)
     single = count == 1
     for shift in (2 * _KEY_BITS, _KEY_BITS, 0):
         nb = keys + (1 << shift)
@@ -961,10 +987,18 @@ def _door_rooms(cor: CorridorSpec, spec: ZoneSpec) -> List[str]:
 def _doorways(spec: ZoneSpec):
     """Every doorway a wall's texture may change at: (corridor, room, axis, plane, c0, c1,
     depth), ``axis`` 0 for a plane that is an x and ``c0..c1`` its opening across; a room's
-    door (``room`` its id, ``depth`` 0), or a frame's or breach's line (``room`` empty,
-    ``depth`` how far its pieces stand each side)."""
+    door (``room`` its id, ``depth`` 0), a frame's or breach's line (``room`` empty,
+    ``depth`` how far its pieces stand each side), or a Bridge tube's mouth into its shaft over
+    the bridged room's wall (``room`` empty, ``depth`` 0; step 290), where the shaft's walls,
+    the bridged room's, meet the corridor's."""
     out = []
+    rooms = {r.id: r for r in spec.rooms}
     for cor in spec.corridors:
+        bl = bridge_layout(cor, rooms) if cor.bridge else None
+        if bl is not None:
+            for s, kind in zip((bl.s0, bl.s1), bl.ends):
+                if kind == "wall":
+                    out.append((cor.id, "", 0 if bl.along_x else 1, s, bl.cross - bl.hw, bl.cross + bl.hw, 0.0))
         for (axis, plane, _inward, c0, c1, _floor, _fits), rid in zip(MeshBuilder._door_planes(cor, spec),
                                                                        _door_rooms(cor, spec)):
             out.append((cor.id, rid, axis, plane, c0, c1, 0.0))
