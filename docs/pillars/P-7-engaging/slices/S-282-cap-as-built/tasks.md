@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hold the cap
+- [x] 1. Hold the cap
   - Card: [cards/01-hold.md](cards/01-hold.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_reroute_stair` and the passes after the breach pass, the stair cap only), its tests
