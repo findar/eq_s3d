@@ -13,7 +13,14 @@ build one"): a marked model, not a ramp.
   a human, as stock's ``LADDER14``; a rung every 1.75 u), the foot at the origin, the
   ladder running up +Z, the rungs along X. The climber stands on the -Y side facing +Y;
   the back (+Y) goes against the wall, ledge face or hatch edge. Every face is solid,
-  as stock's. The wood is our own Site timber texture (no client art).
+  as stock's. The wood is our own painting (no client art): the zone's own wood
+  (step 302, :data:`LADDER_WOOD`), else the Site timber.
+- **The zone's wood.** :data:`LADDER_WOOD` names each dungeon theme's ladder wood: a
+  built theme's dressed planks (the ``planks`` recipe painter, in the theme's own wood
+  colour, graded to the dungeon look as the theme's surfaces are), a dug or natural
+  theme's rough logs (the Site ``crude_timber``, as a gnoll or orc camp's). No theme is
+  built of metal today, so none takes a metal ladder. :func:`wood_texture` names the
+  texture a theme's model wears and :func:`ladder_textures` paints it.
 - **The slab.** One box in an invisible material (``SHADER_ALPHA`` over a fully
   transparent texture), :data:`SLAB_DEPTH` deep, as wide as the rails and as long as the
   ladder, over the rung face (-Y): the GoD-on model's own way to give the climb a flat,
@@ -46,7 +53,7 @@ from core.ter import (
 )
 from generators.semantics import race_scale
 from generators.textures.dds import rgba_to_dds
-from generators.textures.sites import site_texture, uv_scale
+from generators.textures.sites import uv_scale
 
 #: A human ladder's width, rail outside to rail outside (stock ``LADDER14``: 3.5 u).
 WIDTH = 3.5
@@ -65,6 +72,7 @@ SLAB_DEPTH = 0.3
 #: How far the top stands over the upper floor (stock's median: 0.1 u).
 OVERSHOOT = 0.1
 
+#: The wood texture of a ladder with no theme (the Site timber, step 242).
 WOOD_TEXTURE = "ladder_timber.dds"
 SLAB_TEXTURE = "ladder_slab.dds"
 #: The slab's material name; stock's GoD-on slabs use ``alpha``.
@@ -73,6 +81,30 @@ WOOD_MATERIAL = "ladder_wood"
 
 MAT_WOOD = 0
 MAT_SLAB = 1
+
+#: The painters a ladder's wood comes from: the recipe ``planks`` family (dressed
+#: boards) or a Site material (``timber``, ``crude_timber``).
+PLANKS = "planks"
+
+#: Each dungeon theme's ladder wood (S-302-Req-1): ``(painter, base colour)``. The
+#: colour is the theme's own wood: oak in a fortress, pale frosted boards in an ice
+#: keep, soot-black in a lava forge, waterlogged in a sunken ruin. A Site painter
+#: keeps its own colour (``None``). A theme not named here (no theme, a city) takes
+#: the Site timber.
+LADDER_WOOD: Dict[str, Tuple[str, Optional[Tuple[int, int, int]]]] = {
+    "fortress": (PLANKS, (104, 78, 54)),
+    "war_city": (PLANKS, (100, 76, 52)),
+    "temple": (PLANKS, (128, 98, 66)),
+    "tomb": (PLANKS, (84, 72, 60)),
+    "wizard_lair": (PLANKS, (86, 66, 62)),
+    "corrupted_sanctum": (PLANKS, (78, 62, 54)),
+    "sunken_ruin": (PLANKS, (76, 78, 64)),
+    "ice_keep": (PLANKS, (128, 120, 112)),
+    "lava_forge": (PLANKS, (70, 54, 44)),
+    "warren": ("crude_timber", None),
+    "mine_delve": ("crude_timber", None),
+    "cave": ("crude_timber", None),
+}
 
 Vec = Tuple[float, float, float]
 
@@ -178,10 +210,17 @@ def rung_heights(length: float, race: str = "human") -> List[float]:
     return out[::-1]
 
 
-def ladder_model(length: float, race: str = "human", slab: bool = True) -> TerFile:
+def wood_texture(theme: str = "") -> str:
+    """The wood texture a ladder in dungeon *theme* wears: ``ladder_<theme>.dds`` for
+    a theme in :data:`LADDER_WOOD`, else the Site timber's :data:`WOOD_TEXTURE`."""
+    return f"ladder_{theme}.dds" if theme in LADDER_WOOD else WOOD_TEXTURE
+
+
+def ladder_model(length: float, race: str = "human", slab: bool = True,
+                 theme: str = "") -> TerFile:
     """The ladder ``.mod``: rails and rungs ``length`` long from the foot (origin) up
-    +Z, the slab over the rung face (-Y) unless ``slab`` is False. Pure in its
-    arguments."""
+    +Z, the slab over the rung face (-Y) unless ``slab`` is False, the wood the
+    dungeon *theme*'s (:func:`wood_texture`). Pure in its arguments."""
     if not (length > 0 and math.isfinite(length)):
         raise ValueError(f"ladder length must be positive: {length!r}")
     k = race_scale(race)
@@ -196,7 +235,7 @@ def ladder_model(length: float, race: str = "human", slab: bool = True) -> TerFi
         m.box((-inner, -rung / 2, z - rung / 2), (inner, rung / 2, z + rung / 2), MAT_WOOD,
               skip=("-x", "+x"))
     materials = [Material(index=MAT_WOOD, name=WOOD_MATERIAL, shader=SHADER_OPAQUE)
-                 .add_diffuse(WOOD_TEXTURE)]
+                 .add_diffuse(wood_texture(theme))]
     if slab:
         m.box((-w / 2, -d / 2 - SLAB_DEPTH * k, 0.0), (w / 2, -d / 2, length), MAT_SLAB)
         materials.append(Material(index=MAT_SLAB, name=SLAB_MATERIAL, shader=SHADER_ALPHA)
@@ -205,11 +244,30 @@ def ladder_model(length: float, race: str = "human", slab: bool = True) -> TerFi
                    materials=materials, vertices=m.vertices, polygons=m.polygons)
 
 
-def ladder_textures(seed: int) -> Dict[str, bytes]:
-    """The textures a ladder model names: the timber (our Site painter) and the slab's
-    fully transparent 8 x 8."""
+def wood_rgb(theme: str, seed: int) -> np.ndarray:
+    """The (256, 256, 3) uint8 wood of a ladder in dungeon *theme* at *seed*: the
+    theme's planks painted in its wood colour and graded to the dungeon look, the Site
+    painter's own picture for a Site material, the Site timber for no theme."""
+    from generators.textures.conformance import grade
+    from generators.textures.painters import paint, seed_for
+    from generators.textures.painters import natural  # noqa: F401  (planks)
+    from generators.textures.recipes import load_recipes
+    from generators.textures.sites import site_rgb
+
+    painter, color = LADDER_WOOD.get(theme, ("timber", None))
+    if painter != PLANKS:
+        return site_rgb(painter, seed)
+    params = load_recipes().families[PLANKS]
+    rgb = paint(PLANKS, params, color, (seed_for(f"ladder_{theme}") ^ int(seed)) & 0x7FFFFFFF)
+    return grade(rgb, "dungeon", PLANKS)
+
+
+def ladder_textures(seed: int, theme: str = "") -> Dict[str, bytes]:
+    """The textures a ladder model in dungeon *theme* names: its wood
+    (:func:`wood_rgb`, under :func:`wood_texture`'s name) and the slab's fully
+    transparent 8 x 8."""
     clear = rgba_to_dds(np.zeros((8, 8, 3), np.uint8), np.zeros((8, 8), np.uint8))
-    return {WOOD_TEXTURE: site_texture("timber", seed), SLAB_TEXTURE: clear}
+    return {wood_texture(theme): rgba_to_dds(wood_rgb(theme, seed)), SLAB_TEXTURE: clear}
 
 
 def lean_angles(lean_deg: float) -> Tuple[float, float]:
