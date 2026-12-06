@@ -816,7 +816,198 @@ def finish_transitions(spec: ZoneSpec, styles: Mapping[str, object]) -> None:
         written[cor.id]["door_spot"] = _door_spot(cor, finishes)
 
 
+# Wall seams (step 280, S-280-Req-1), in u.
+WALL_SEAM_CELL = 0.5        # the raster's cell
+WALL_UPRIGHT = 0.5          # a face whose normal's z is under this is a wall
+ON_DOOR_LINE = 1.0          # a seam this near its doorway (a door's opening, a frame's pieces) stands on its line
+
+
+@dataclass(frozen=True)
+class WallSeam:
+    """Where a wall's texture changes (``wall_seams``): one connected run of raster cells, at
+    the doorway it lies nearest, a room's door (``room`` that room) or a frame's or breach's
+    line (``room`` empty). ``off`` is the farthest of its cells from that doorway,
+    horizontally: from a door's opening (its line across the room's wall plane), or from a
+    line's pieces (``Transition.depth`` each side of it). ``length`` is its cells times the
+    cell."""
+    corridor: str
+    room: str
+    off: float
+    length: float
+    x: float
+    y: float
+    z: float
+
+    @property
+    def on_door(self) -> bool:
+        return self.off <= ON_DOOR_LINE
+
+
+def _wall_materials(spec: ZoneSpec) -> set:
+    """The names of what rooms', corridors' and transitions' walls are made of."""
+    keys = {r.wall_material for r in spec.rooms} | {c.wall_material for c in spec.corridors}
+    for c in spec.corridors:
+        if c.transition is not None:
+            keys |= {c.transition.wall_material, c.transition.material}
+    return {spec.materials[k].name for k in keys if k and k in spec.materials}
+
+
+_KEY_BITS = 17          # each cell coordinate's bits in its key: +-65536 cells, with room for a label
+_KEY_OFF = 1 << (_KEY_BITS - 1)     # a cell coordinate's offset in its key, so every one is positive
+_KEY_LABELS = 1 << 12   # a key times this, plus a label (``_raster_walls``), is a (cell, label) pair
+
+
+def _cell_key(cells):
+    """Integer cell coordinates (n x 3) packed into one int64 each, x highest."""
+    return (((cells[:, 0] + _KEY_OFF) << (2 * _KEY_BITS)) | ((cells[:, 1] + _KEY_OFF) << _KEY_BITS)
+            | (cells[:, 2] + _KEY_OFF))
+
+
+def _raster_walls(mesh: MeshBuilder, names: set, cell: float):
+    """Every upright face made of one of ``names``, rastered into ``cell`` cubes: the (cell,
+    label) pairs it touches, as two arrays, the cells' keys (``_cell_key``) and the labels,
+    a face's material index times 8 plus the eighth its normal faces (0 +x, 2 +y, 4 -x,
+    6 -y)."""
+    import numpy as np
+    wanted = {i for i, m in enumerate(mesh.materials) if m.name in names}
+    step = cell / 2
+    keys, labels = [], []
+    for p in mesh.polygons:
+        if p.material not in wanted:
+            continue
+        a, b, c = (np.array((v.x, v.y, v.z)) for v in (mesh.vertices[i] for i in (p.v1, p.v2, p.v3)))
+        n = np.cross(b - a, c - a)
+        size = float(np.linalg.norm(n))
+        if size < 1e-9 or abs(n[2]) / size >= WALL_UPRIGHT:
+            continue
+        eighth = int(round(math.atan2(n[1], n[0]) / (math.pi / 4))) % 8
+        n1 = max(1, int(math.ceil(np.linalg.norm(b - a) / step)))
+        n2 = max(1, int(math.ceil(np.linalg.norm(c - a) / step)))
+        s, t = np.meshgrid(np.arange(n1 + 1) / n1, np.arange(n2 + 1) / n2, indexing="ij")
+        keep = s + t <= 1.0 + 1e-9
+        pts = a + np.outer(s[keep], b - a) + np.outer(t[keep], c - a)
+        k = np.unique(_cell_key(np.floor(pts / cell).astype(np.int64)))
+        keys.append(k)
+        labels.append(np.full(len(k), p.material * 8 + eighth, dtype=np.int64))
+    if not keys:
+        return np.zeros(0, dtype=np.int64), np.zeros(0, dtype=np.int64)
+    return np.concatenate(keys), np.concatenate(labels)
+
+
+def _differ(la: int, lb: int) -> bool:
+    """Two labels show a texture change: their materials differ and they don't face apart,
+    more than 90 degrees (a corridor's wall back to back with a room's is seen from one side
+    each, never together)."""
+    return la // 8 != lb // 8 and (la % 8 - lb % 8) % 8 not in (3, 4, 5)
+
+
+def _seam_cells(key, labels):
+    """The cells a wall's texture changes in: one holding two labels that ``_differ``, or the
+    lower of two face-neighbours, one label each, that do."""
+    import numpy as np
+    if not len(key):
+        return set()
+    both = np.unique(key * _KEY_LABELS + labels)
+    cell_of, label_of = both // _KEY_LABELS, both % _KEY_LABELS
+    keys, first, count = np.unique(cell_of, return_index=True, return_counts=True)
+    label = label_of[first]
+    seam = set()
+    for at, n in zip(first[count > 1].tolist(), count[count > 1].tolist()):
+        ls = label_of[at:at + n].tolist()
+        if any(_differ(ls[i], ls[j]) for i in range(n) for j in range(i + 1, n)):
+            seam.add(int(cell_of[at]))
+    single = count == 1
+    for shift in (2 * _KEY_BITS, _KEY_BITS, 0):
+        nb = keys + (1 << shift)
+        at = np.clip(np.searchsorted(keys, nb), 0, len(keys) - 1)
+        hit = (keys[at] == nb) & single & single[at] & (label[at] // 8 != label // 8)
+        seam.update(k for k, la, lb in zip(keys[hit].tolist(), label[hit].tolist(), label[at][hit].tolist())
+                    if _differ(la, lb))
+    mask, off = (1 << _KEY_BITS) - 1, _KEY_OFF
+    return {((k >> (2 * _KEY_BITS)) - off, ((k >> _KEY_BITS) & mask) - off, (k & mask) - off) for k in seam}
+
+
+def _runs(cells: set) -> List[List[Tuple[int, int, int]]]:
+    """``cells`` split into runs that touch (26-neighbours)."""
+    left, out = set(cells), []
+    while left:
+        stack, run = [left.pop()], []
+        while stack:
+            c = stack.pop()
+            run.append(c)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        nb = (c[0] + dx, c[1] + dy, c[2] + dz)
+                        if nb in left:
+                            left.remove(nb)
+                            stack.append(nb)
+        out.append(run)
+    return out
+
+
+def _door_rooms(cor: CorridorSpec, spec: ZoneSpec) -> List[str]:
+    """The room of each of ``MeshBuilder._door_planes``'s doors, in its order."""
+    from .geometry import _corridor_openings
+    out = []
+    for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+        room = next((r for r in spec.rooms if r.id == rid), None)
+        if room is None:
+            continue
+        out.extend(rid for o in _corridor_openings(room, spec, [cor]) if o[1] == end)
+    return out
+
+
+def _doorways(spec: ZoneSpec):
+    """Every doorway a wall's texture may change at: (corridor, room, axis, plane, c0, c1,
+    depth), ``axis`` 0 for a plane that is an x and ``c0..c1`` its opening across; a room's
+    door (``room`` its id, ``depth`` 0), or a frame's or breach's line (``room`` empty,
+    ``depth`` how far its pieces stand each side)."""
+    out = []
+    for cor in spec.corridors:
+        for (axis, plane, _inward, c0, c1, _floor, _fits), rid in zip(MeshBuilder._door_planes(cor, spec),
+                                                                       _door_rooms(cor, spec)):
+            out.append((cor.id, rid, axis, plane, c0, c1, 0.0))
+        t = cor.transition
+        if t is not None and t.form in (FRAME, BREACH):
+            across = t.y if t.along_x else t.x
+            out.append((cor.id, "", 0 if t.along_x else 1, t.x if t.along_x else t.y,
+                        across - cor.width / 2, across + cor.width / 2, t.depth))
+    return out
+
+
+def wall_seams(spec: ZoneSpec, mesh: MeshBuilder, cell: float = WALL_SEAM_CELL) -> List[WallSeam]:
+    """Where a wall's texture changes, each at the doorway it lies nearest (step 280,
+    S-280-Req-1).
+
+    A corridor's walls end at a room's wall plane (step 256), against the room wall's jamb:
+    a T-junction, no edge shared, so a shared-edge measure (the stock survey's) can't see
+    the seam. Instead every upright face of a wall material is rastered into ``cell`` cubes,
+    as step 249 rastered floors; a cell holding two materials that don't face apart, or the
+    lower of two face-neighbours holding them, is on a seam, and the cells that touch make
+    one. A seam on its doorway's line stands within ``ON_DOOR_LINE`` of it."""
+    import numpy as np
+    seams = _seam_cells(*_raster_walls(mesh, _wall_materials(spec), cell))
+    ways = _doorways(spec)
+    if not ways:
+        return []
+    axis, plane, c0, c1, depth = (np.array([w[k] for w in ways]) for k in range(2, 7))
+    out = []
+    for run in _runs(seams):
+        p = (np.array(run, dtype=float) + 0.5) * cell
+        x, y = p[:, 0:1], p[:, 1:2]
+        along = np.maximum(np.abs(np.where(axis == 0, x, y) - plane) - depth, 0.0)
+        across = np.where(axis == 0, y, x)
+        gap = np.maximum(np.maximum(c0 - across, across - c1), 0.0)
+        dist = np.hypot(along, gap)                         # cells x doorways
+        k = int(np.argmin(dist.mean(axis=0)))
+        mid = p.mean(axis=0)
+        out.append(WallSeam(ways[k][0], ways[k][1], round(float(dist[:, k].max()), 3), len(run) * cell,
+                            round(float(mid[0]), 2), round(float(mid[1]), 2), round(float(mid[2]), 2)))
+    return out
+
+
 __all__ = ["BREACH", "FORMS", "FRAME", "NONE", "ROUGH_STYLE", "SAME", "SEAM", "TRANSITIONS_FILE",
-           "TransitionRules", "breach_hosts", "draw_transition", "draw_transitions", "finish_transitions",
-           "leg_clearance", "load_transitions", "measure_routes", "measure_winds", "path_pieces", "poly_gap",
-           "route_clear", "strip_clear"]
+           "TransitionRules", "WallSeam", "breach_hosts", "draw_transition", "draw_transitions",
+           "finish_transitions", "leg_clearance", "load_transitions", "measure_routes", "measure_winds",
+           "path_pieces", "poly_gap", "route_clear", "strip_clear", "wall_seams"]

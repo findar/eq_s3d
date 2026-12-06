@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure wall seams
+- [x] 1. Measure wall seams
   - Card: [cards/01-measure.md](cards/01-measure.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/transitions.py (a wall seam measure), its tests

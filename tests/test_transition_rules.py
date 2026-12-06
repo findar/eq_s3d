@@ -245,3 +245,51 @@ def test_a_piece_ending_in_a_rooms_wall_plane_touches_it():
     assert _touches_a_room(cor, line, 1.5, {"room_13": wall})
     clear = SimpleNamespace(bounds=((20.81082840084828 + 1e-4, -42.5, 0.0), (126.3, 19.1, 20.15)))
     assert not _touches_a_room(cor, line, 1.5, {"room_13": clear})
+
+
+def _two_walls(seam_at=None):
+    """Rooms a (wall_a) and b (wall_b) joined east-west by a corridor in b's walls, or, with
+    ``seam_at``, in a's walls up to a Seam there and b's past it."""
+    from generators.zone_spec import Transition
+    spec = ZoneSpec(name="ws")
+    for m in ("floor", "ceiling", "wall_a", "wall_b"):
+        spec.add_material(m, f"{m}.dds")
+    spec.rooms += [RoomSpec("a", 0.0, 0.0, width=100.0, depth=60.0, height=40.0, open_walls=["E"],
+                            wall_material="wall_a"),
+                   RoomSpec("b", 200.0, 0.0, width=100.0, depth=60.0, height=40.0, open_walls=["W"],
+                            wall_material="wall_b")]
+    cor = CorridorSpec("c", 48.0, 0.0, 152.0, 0.0, width=18.0, height=30.0, from_room="a", to_room="b",
+                       wall_material="wall_b" if seam_at is None else "wall_a")
+    if seam_at is not None:
+        cor.transition = Transition("seam", seam_at, 0.0, 0.0, True, 0.5, floor_material="floor",
+                                    wall_material="wall_b", ceiling_material="ceiling")
+    spec.corridors.append(cor)
+    return spec
+
+
+def test_a_wall_seam_is_measured_from_its_door():
+    """Step 280 (S-280-Req-1): the corridor's walls meet room a's at its door, a T-junction,
+    and the raster finds the change there, one run up each jamb, the corridor's height; a
+    seam mid-corridor stands its distance off the door line."""
+    from generators.transitions import wall_seams
+    spec = _two_walls()
+    seams = wall_seams(spec, build_mesh(spec))
+    assert len(seams) == 2 and all(s.on_door and s.room == "a" for s in seams)
+    assert sorted(round(s.y) for s in seams) == [-9, 9]
+    assert all(abs(s.length - 30.0) <= 1.0 for s in seams)
+    spec = _two_walls(seam_at=110.0)
+    seams = wall_seams(spec, build_mesh(spec))
+    assert len(seams) == 2 and not any(s.on_door for s in seams)
+    assert all(s.room == "b" and abs(s.off - 40.0) <= 1.0 and abs(s.x - 110.0) <= 1.0 for s in seams)
+
+
+def test_walls_back_to_back_are_no_seam():
+    """Warren seed 3 (graph 12) corr_0: a Z-corridor's jog runs 0.49 u off room_4's wall,
+    its wall facing -y and the room's bevel facing (-0.72, 0.7): seen one from each side,
+    never together, so not a texture change. A corner (facing 90 degrees apart) is one."""
+    from generators.transitions import _differ
+    wall, other = 1 * 8, 2 * 8                      # two materials, labels per ``_raster_walls``
+    assert not _differ(wall + 6, other + 3)         # -y against the bevel
+    assert not _differ(wall + 2, other + 6)         # +y against -y
+    assert _differ(wall + 6, other + 4)             # -y against -x: a jamb's corner
+    assert not _differ(wall + 6, wall + 4)          # one material
