@@ -283,6 +283,19 @@ def test_a_wall_seam_is_measured_from_its_door():
     assert all(s.room == "b" and abs(s.off - 40.0) <= 1.0 and abs(s.x - 110.0) <= 1.0 for s in seams)
 
 
+@pytest.mark.parametrize("seed, kw", [(s, {}) for s in range(1, 11)]
+                         + [pytest.param(s, dict(race="giant"), marks=pytest.mark.slow) for s in range(2001, 2011)])
+def test_every_wall_seam_in_a_mixed_zone_is_on_its_door_line(seed, kw):
+    """Step 286 (S-286-Req-1): over the mixed-style plans at 16 rooms (seeds 1-10: 21
+    corridors between wall materials, 56 seams, off at most 0.40 u) and the giant-raced ones
+    (seeds 2001-2010: 42 corridors, 107 seams, off at most 0.61 u), every wall seam stands
+    within ON_DOOR_LINE of its doorway."""
+    from generators.transitions import wall_seams
+    spec = _mixed(seed, **kw)
+    off = [s for s in wall_seams(spec, build_mesh(spec)) if not s.on_door]
+    assert not off, off
+
+
 def test_walls_back_to_back_are_no_seam():
     """Warren seed 3 (graph 12) corr_0: a Z-corridor's jog runs 0.49 u off room_4's wall,
     its wall facing -y and the room's bevel facing (-0.72, 0.7): seen one from each side,
