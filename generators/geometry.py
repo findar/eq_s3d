@@ -2993,6 +2993,7 @@ class MeshBuilder:
         # ``_trim_door_ends`` cuts the corridor's end at them.
         doors = self._door_planes(cor, spec)
         self._doors = doors
+        self._shaft_wall = self._bridged_wall(cor, spec)
         self._emit_route(
             list(route.waypoints), list(route.axes), carry=z_carry,
             from_z=cor.from_z, to_z=cor.to_z,
@@ -3005,6 +3006,7 @@ class MeshBuilder:
             shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)))
         self._opening = None
         self._doors = ()
+        self._shaft_wall = None
         self._trim_door_ends(doors, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
@@ -3138,6 +3140,16 @@ class MeshBuilder:
         from .semantics import FLOOD_MATERIAL
         water = spec.materials.get(FLOOD_MATERIAL)
         return (self.material_id(water) if water is not None else None,)
+
+    def _bridged_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> Optional[int]:
+        """The wall material of the room a Bridge crosses, or None (not a bridge). The shaft
+        over its slot is that room's void carried up, so its walls wear that room's walls
+        (step 290, S-290-Req-1): a shaft end over the room's wall stands in that wall's
+        plane, and in the corridor's look its texture changed at the room's ceiling line."""
+        room = next((r for r in spec.rooms if r.id == cor.bridge), None) if cor.bridge else None
+        if room is None or room.wall_material not in spec.materials:
+            return None
+        return self.material_id(spec.materials[room.wall_material])
 
     def _seam(self, cor: CorridorSpec, spec: ZoneSpec):
         """Where a corridor's look changes: ((x, y), the materials past it, the break past it).
@@ -3883,7 +3895,12 @@ class MeshBuilder:
         """The deck (floor, underside, edges and rails) and the shaft round
         it (side walls down to the lower room's ceiling, the corridor's
         ceiling across it, the two end walls), from ``bl.s0`` to ``bl.s1``.
-        Subdivided like a ramp so each deck face rises at most MAX_SEG_RISE."""
+        Subdivided like a ramp so each deck face rises at most MAX_SEG_RISE.
+        The deck and its rails are the corridor's; the shaft's walls are the
+        bridged room's (``_bridged_wall``, step 290), so its texture changes at
+        the tube's mouths and the doorways, not at the room's ceiling line."""
+        shaft_mat = getattr(self, "_shaft_wall", None)
+        shaft_mat = wall_mat if shaft_mat is None else shaft_mat
         ax = bl.along_x
         A = (1.0, 0.0, 0.0) if ax else (0.0, 1.0, 0.0)
         V = (0.0, 1.0, 0.0) if ax else (1.0, 0.0, 0.0)
@@ -3919,7 +3936,7 @@ class MeshBuilder:
             # ceiling, and that ceiling across the whole slot.
             for v, inward in ((w0, V), (w1, neg(V))):
                 quad([P(p0, v, hc), P(p1, v, hc), P(p1, v, zb + height), P(p0, v, za + height)],
-                     inward, wall_mat)
+                     inward, shaft_mat)
             quad([P(p0, w0, za + height), P(p1, w0, zb + height), P(p1, w1, zb + height),
                   P(p0, w1, za + height)], down, ceiling_mat)
         # Ends: closed from the lower ceiling up round the deck (the tube
@@ -3928,10 +3945,10 @@ class MeshBuilder:
             z = bl.z_at(s)
             for v0, v1 in ((w0, d0), (d1, w1)):
                 quad([P(s, v0, hc), P(s, v1, hc), P(s, v1, z + height), P(s, v0, z + height)],
-                     inward, wall_mat)
+                     inward, shaft_mat)
             if z - t - hc > 1e-6:
                 quad([P(s, d0, hc), P(s, d1, hc), P(s, d1, z - t), P(s, d0, z - t)],
-                     inward, wall_mat)
+                     inward, shaft_mat)
 
     def _seg_quad(self, along_x, pos0, pos1, c0, c1, z_lo0, z_lo1, zc0, zc1,
                   floor_mat, wall_mat, ceiling_mat):
