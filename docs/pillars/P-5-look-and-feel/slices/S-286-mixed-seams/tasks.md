@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Sweep mixed plans
+- [x] 1. Sweep mixed plans
   - Card: [cards/01-sweep.md](cards/01-sweep.md)
   - Type: agent · Size: S · Depends: —
   - Owns: tests/test_transition_rules.py (a mixed-style sweep)
