@@ -60,7 +60,7 @@ STEP9 = {
     # Again by S-269 task 1 (the scarp's end lanes join the scarp behind its face): the TER and the
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
-    ("od", 3): "c238261241aec91080a77ecaa08527efbae47a010fd7b8e16b50f6d44e985740",
+    ("od", 3): "d5809497c4fc7744b00f69b9b516608eea1edd5a50c0c42eb2da1f573e4553ef",
 }
 
 
@@ -101,7 +101,7 @@ STEP10 = {
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
-    ("od", 1001, "dense"): "67a918f973bed93bab0ff41983c118f8c9c18d3d66595123c214dfa6e46344cd",
+    ("od", 1001, "dense"): "0f4167f8f82bf49d4e63f0f387e398cb99ce94047a9e2c670988e3aa5ed2cb69",
 }
 
 

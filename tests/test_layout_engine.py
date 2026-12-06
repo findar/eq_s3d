@@ -142,7 +142,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "6970f350be6cadb3528c883919b7f5775f077c52f1ae8d3619b383e588890ab5"),
+        "e415c855c91155dd94366bc6a7ec6b92da3f90be0b667afe838dea12967ca30f"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -172,7 +172,7 @@ _GOLDENS = {
 # zero cap); nothing moves in plan.
 WITH_INSTALL = {
     "temple_locks": "f5733bb41a4c35db5f949b5c2968f463d9b53cba20ff592823caeae073848366",
-    "outdoor_dungeon": "a4260eae86c6d8af0ba2cf2c8980f36776a59f8b1f76675618e4533757da87e8",
+    "outdoor_dungeon": "30601269c62630835d82bbfb4f3e9a7978bfa9166e6dabfe3713472bbffc8490",
 }
 
 
