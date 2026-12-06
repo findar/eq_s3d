@@ -114,14 +114,15 @@ def _room_counts(tokens):
     return out
 
 
-def _seams(spec):
+def _seams(spec, ter_bytes):
     """A built dungeon's floor seams by class (S-294-Req-1): the ``SEAM_KEYS`` columns, the
-    off seams' middles as ``x,y,z`` separated by spaces. The mesh is built again from the
-    built spec (the builder keeps only the TER), as ``tests/test_floor_seams.py`` does."""
+    off seams' middles as ``x,y,z`` separated by spaces. The mesh is the TER the build wrote
+    and the walk gate read (``ter_bytes``, the build's ``BuildResult.ter_bytes``): its
+    materials, vertices and polygons are ``build_mesh``'s, so no second build (S-298-Req-1)."""
     from analyzer.floor_seams import OFF, floor_seams, seam_counts
-    from generators.geometry import build_mesh
+    from core.ter import TerFile
 
-    seams = floor_seams(spec, build_mesh(spec))
+    seams = floor_seams(spec, TerFile.from_bytes(ter_bytes))
     row = {f"seam_{k}": v for k, v in seam_counts(seams).items()}
     row["seam_off_at"] = " ".join(",".join(f"{v:g}" for v in s.middle)
                                   for s in seams if s.kind == OFF)
@@ -173,7 +174,8 @@ def build_one(job):
             "room_count": rooms, "n_rooms": len(spec.rooms), "seed": seed,
             "districts": "+".join(d.purpose for d in spec.districts),
             "passed": int(passed), "reachable": report.reachable_rooms,
-            "total": report.total_rooms, "reasons": " | ".join(reasons), **_seams(spec)}
+            "total": report.total_rooms, "reasons": " | ".join(reasons),
+            **_seams(spec, res.ter_bytes)}
 
 
 def _intrusion_plan(cell):
@@ -256,7 +258,7 @@ def _build_intrusion(cell, layout, verticality, rooms, seed, out_dir, winding, h
                 total=vb.report.total_rooms, attempts=vb.attempts, draws=";".join(draws),
                 build_seed=vb.seed, wall_s=round(time.perf_counter() - t_zone, 1),
                 links=len(cross), breaches=len(breach_hosts(spec)), drops=len(drops),
-                drop_u=" ".join(f"{d:.0f}" for d in drops), **_seams(spec))
+                drop_u=" ".join(f"{d:.0f}" for d in drops), **_seams(spec, vb.result.ter_bytes))
 
 
 def _build_outdoor(theme, layout, verticality, rooms, seed, out_dir, winding, hall_length,

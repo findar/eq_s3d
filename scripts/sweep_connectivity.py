@@ -66,8 +66,8 @@ from typing import Dict, List, Tuple
 from ai import ZonePlan, plan_to_spec
 from analyzer import traverse
 from analyzer.floor_seams import CLASSES as SEAM_CLASSES, OFF, floor_seams, seam_counts
+from core.ter import TerFile
 from generators.builder import ZoneBuilder
-from generators.geometry import build_mesh
 from generators.routing import corridor_route, exit_axis_x
 
 
@@ -192,9 +192,9 @@ def run(zone_types: List[str], room_counts: List[int],
                             hits[c].append((zt, rooms, vlabel, seed))
                             by_cell[cell][c] += 1
                     if seams:
-                        # The builder keeps only the TER: build the mesh again from the
-                        # built spec, as tests/test_floor_seams.py does. Reported only.
-                        found = floor_seams(spec, build_mesh(spec))
+                        # The TER the build wrote and the walk gate read: its materials,
+                        # vertices and polygons are build_mesh's (S-298-Req-1). Reported only.
+                        found = floor_seams(spec, TerFile.from_bytes(res.ter_bytes))
                         for c, n in seam_counts(found).items():
                             seam_cells[cell][c] += n
                         off = [s for s in found if s.kind == OFF]

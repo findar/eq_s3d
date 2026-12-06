@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Reuse the mesh
+- [x] 1. Reuse the mesh
   - Card: [cards/01-reuse.md](cards/01-reuse.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/sweep_connectivity.py and scripts/sweep_themed_navigability.py (the seam report's mesh source only), their tests
