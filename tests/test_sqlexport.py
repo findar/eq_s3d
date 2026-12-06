@@ -425,6 +425,23 @@ def test_the_zone_row_takes_stocks_values_for_the_zone_type(zone_type):
     assert z["underworld"] == pytest.approx(MIN_Z - UNDERWORLD_MARGIN)
 
 
+def test_a_cave_exports_the_indoor_dungeon_row():
+    # Step 305 (S-305-Req-1): a cave is a dungeon (decision 19's indoor kind), and stock's
+    # caves share the dungeon group's flags (time_type 0 and sky 0 in 7 of 8, castoutdoor 0
+    # in 6; only their fog differs), so a cave-archetype build writes the dungeon row.
+    spec = _spec(gates=False)
+    spec.dungeon_theme = "cave"
+    for r in spec.rooms:
+        r.room_theme = "cave"
+    con = _db()
+    _apply(con, export_sql(spec, SHORT, bounds_min_z=MIN_Z))
+    z = _dump(con, "zone", "short_name=? AND version=0", (SHORT,))[0]
+    row = zone_row_values("dungeon")
+    for c in ZONE_ROW_COLUMNS:
+        assert z[c] == pytest.approx(row[c], abs=5e-4), c
+    assert (z["time_type"], z["sky"], z["castoutdoor"]) == (0, 0, 0)
+
+
 @pytest.mark.parametrize("mutate, field", [
     (lambda s: setattr(s, "safe_point", (0.0, math.nan, 0.0)), "safe_point[1]"),
     (lambda s: setattr(s.gates[0], "lock_x", math.inf), "gates[gate_1].lock_x"),
