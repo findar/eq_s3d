@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 264 to 267**, opened 2026-12-05: [door rows](docs/pillars/P-3-rof2-eqemu/slices/S-264-door-rows/tasks.md), [inside bends](docs/pillars/P-2-traversable/slices/S-265-inside-bends/tasks.md), [scarp notches](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/tasks.md), [points by place](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
 - **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
@@ -323,6 +324,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 261 | [sites by place](docs/pillars/P-5-look-and-feel/slices/S-261-sites-by-place/tasks.md) | P-5 | done 2026-12-05 |
 | 262 | [scarp edges](docs/pillars/P-5-look-and-feel/slices/S-262-scarp-edges/tasks.md) | P-5 | done 2026-12-05 |
 | 263 | [door cuts](docs/pillars/P-5-look-and-feel/slices/S-263-door-cuts/tasks.md) | P-5 | done 2026-12-05 |
+| 264 | [door rows](docs/pillars/P-3-rof2-eqemu/slices/S-264-door-rows/tasks.md) | P-3 | in flight |
+| 265 | [inside bends](docs/pillars/P-2-traversable/slices/S-265-inside-bends/tasks.md) | P-2 | in flight |
+| 266 | [scarp notches](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/tasks.md) | P-5 | in flight |
+| 267 | [points by place](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's

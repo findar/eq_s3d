@@ -105,6 +105,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 242 | [`S-242-ladder-model`](slices/S-242-ladder-model/tasks.md) | in flight | — | A marked ladder model, tried in the client |
 | 259 | [`S-259-kobold-paths`](slices/S-259-kobold-paths/tasks.md) | done 2026-12-05 | 2 | Small races' pit paths vary in width |
 | 260 | [`S-260-ramp-runs`](slices/S-260-ramp-runs/tasks.md) | done 2026-12-05 | 3 | Grade caps read the built run; bridge decks at the plane |
+| 265 | [`S-265-inside-bends`](slices/S-265-inside-bends/tasks.md) | in flight | — | Bends capped by their inner edge |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
