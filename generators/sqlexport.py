@@ -86,7 +86,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
-from .doors import HALF_TURN, Pick, pick
+from .doors import HALF_TURN, Pick, leaves_open, pick
 from .zone_spec import CorridorSpec, GateSpec, RoomSpec, ZoneSpec
 
 #: The pinned EQEmu ``doors`` columns (``common/repositories/base/
@@ -455,7 +455,10 @@ def export_sql(spec: ZoneSpec, shortname: str, *, bounds_min_z: float,
         "-- The rest of the zone row (names, rules, weather) stays as it is.",
     ]
     if open_gates:
-        head += ["-- No stock door fits these Gates' doorways, so they are left open: "
+        why = ("No stock door of this theme's own fits"
+               if spec.dungeon_theme and leaves_open(spec.dungeon_theme)
+               else "No stock door fits")
+        head += [f"-- {why} these Gates' doorways, so they are left open: "
                  + ", ".join(open_gates) + "."]
     if doors:
         head += ["-- KEY ITEMS: each door's keyitem is a PLACEHOLDER; set real key item ids:"]
