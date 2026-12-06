@@ -104,6 +104,74 @@ function clearDisposed(group: THREE.Object3D): void {
   }
 }
 
+// Ground blend (step 268, S-268-Req-1): a wilderness's ground fades from one texture
+// to the next over one quad. The GLB carries a blend material's first texture as its
+// base colour, its second as `extras.blend.texture` (a texture index) and the weight per
+// vertex as the `_blend` attribute (core/eqg.py BLEND_ATTRIBUTE: 1 shows the first, 0
+// the second, as the client's MPLBlend shader reads the TER's second UV). The viewer
+// mixes the two by it.
+
+/** The weight attribute as three's GLTF loader names it (core/eqg.py BLEND_ATTRIBUTE). */
+export const BLEND_ATTRIBUTE = "_blend";
+
+/** `map_fragment` for a blend: the two textures mixed by the vertex's weight. */
+const BLEND_MAP_FRAGMENT = `#ifdef USE_MAP
+  vec4 sampledDiffuseColor = mix( texture2D( blendMap, vMapUv ), texture2D( map, vMapUv ), vBlendWeight );
+  diffuseColor *= sampledDiffuseColor;
+#endif`;
+
+/** A material that draws `material.map` where the weight is 1 and `second` where it is
+ *  0, fading between (its mesh's geometry carries the weight as `blendWeight`). The
+ *  texture rides on the material as `blendMap`, so disposing the zone disposes it. */
+export function blendGroundMaterial(material: THREE.MeshStandardMaterial,
+                                    second: THREE.Texture): void {
+  (material as unknown as { blendMap: THREE.Texture }).blendMap = second;
+  material.onBeforeCompile = (shader: { uniforms: Record<string, { value: unknown }>;
+                                vertexShader: string; fragmentShader: string }) => {
+    shader.uniforms.blendMap = { value: second };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>",
+        "#include <common>\nattribute float blendWeight;\nvarying float vBlendWeight;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\n  vBlendWeight = blendWeight;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>",
+        "#include <common>\nuniform sampler2D blendMap;\nvarying float vBlendWeight;")
+      .replace("#include <map_fragment>", BLEND_MAP_FRAGMENT);
+  };
+  material.customProgramCacheKey = () => "groundBlend";
+  material.needsUpdate = true;
+}
+
+/** Every blend primitive of a loaded GLB `model` made to fade (`blendGroundMaterial`),
+ *  its second texture from `textureAt` (the GLTF parser's texture by index). Returns how
+ *  many meshes it changed; a mesh missing its weight or its second texture is left as
+ *  loaded (its first texture only). */
+export async function applyGroundBlend(model: THREE.Object3D,
+                                       textureAt: (index: number) => Promise<THREE.Texture>,
+                                       anisotropy = 1): Promise<number> {
+  const meshes: THREE.Mesh[] = [];
+  model.traverse((o: THREE.Object3D) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh && mesh.geometry.getAttribute(BLEND_ATTRIBUTE)) meshes.push(mesh);
+  });
+  let changed = 0;
+  for (const mesh of meshes) {
+    const mat = materialsOf(mesh)[0] as THREE.MeshStandardMaterial | undefined;
+    const index = mat?.userData?.blend?.texture;
+    if (!mat || !mat.map || typeof index !== "number") continue;
+    const second = await textureAt(index);
+    second.colorSpace = THREE.SRGBColorSpace;
+    second.wrapS = mat.map.wrapS;
+    second.wrapT = mat.map.wrapT;
+    second.anisotropy = anisotropy;
+    second.needsUpdate = true;
+    mesh.geometry.setAttribute("blendWeight", mesh.geometry.getAttribute(BLEND_ATTRIBUTE));
+    blendGroundMaterial(mat, second);
+    changed += 1;
+  }
+  return changed;
+}
+
 export class ZoneScene {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -206,6 +274,8 @@ export class ZoneScene {
         }
       }
     });
+    // Ground blend (step 268): each blend primitive fades between its two textures.
+    await applyGroundBlend(model, (i) => gltf.parser.getDependency("texture", i), anisotropy);
     // Water surfaces: see-through, rippled and moving (step 51).
     applyPreviewWater(model);
 
