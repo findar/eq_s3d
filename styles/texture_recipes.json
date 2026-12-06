@@ -9,7 +9,8 @@
     "planks":        {"width": 32, "seam": 2, "grain": 0.6, "knots": 3},
     "plaster":       {"stains": 0.3, "cracks": 0.2, "grain": 0.2},
     "ice":           {"fractures": 0.5, "sheen": 0.3},
-    "sky":           {"cloud": 0.6}
+    "sky":           {"cloud": 0.6},
+    "earth":         {"mottle": 0.5, "grain": 0.5, "pebbles": 0.35}
   },
   "materials": [
     {"theme": "dungeon",     "surface": "wall",    "family": "dressed_stone", "params": {"block": [56, 28], "jitter": 0.18, "grain": 0.45}},
@@ -51,7 +52,8 @@
     {"set": "city",          "surface": "ceiling", "family": "sky"},
     {"theme": "rock", "surface": "wall", "family": "cave_rock"},
     {"theme": "rock", "surface": "floor", "family": "cave_rock", "params": {"scale": 6, "strata": 0.1, "crack": 0.25}},
-    {"theme": "rock", "surface": "ceiling", "family": "cave_rock", "params": {"strata": 0.15}}
+    {"theme": "rock", "surface": "ceiling", "family": "cave_rock", "params": {"strata": 0.15}},
+    {"set": "earth", "surface": "floor", "family": "earth"}
   ],
   "fallback": {"wall": "dressed_stone", "floor": "flagstone", "ceiling": "cave_rock"}
 }

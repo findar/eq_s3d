@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Paint earth
+- [x] 1. Paint earth
   - Card: [cards/01-earth.md](cards/01-earth.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/textures/recipes.py and generators/textures/procedural.py (an earth family only), their tests

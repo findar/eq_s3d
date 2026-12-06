@@ -1,7 +1,7 @@
 """Covered modes (S-285): a covered floor (step 281) draws right in every texture mode and
 the texture manifest names both its pictures. In recipe mode (``procedural``) it is its
 floor's recipe with its ground's recipe over it (``procedural.covered_recipe_rgb``), not
-layered noise; in the manifest its ``covered`` field names its built then its ground
+layered noise, and its dirt is packed earth (S-289); in the manifest its ``covered`` field names its built then its ground
 picture, as a blend's ``blend`` names its two textures (step 272)."""
 
 import json
@@ -13,6 +13,7 @@ from core.eqg import dds_to_rgb
 from core.pfs import PfsArchive
 from generators.builder import ZoneBuilder
 from generators.textures.base import TextureSpec
+from generators.textures.conformance import look_stats, out_of_band, theme_for
 from generators.textures.dds import rgba_to_dds
 from generators.textures.factory import get_provider, texture_mode
 from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, LIBRARY_DIR, cover_share, covered_parts,
@@ -51,10 +52,25 @@ def builds(tmp_path_factory):
 def test_cover_recipes_name_every_ground():
     assert set(COVER_RECIPES) == set(COVER_GROUNDS)
     assert all(resolve(r) is not None for r in COVER_RECIPES.values())
-    assert covered_recipes("fortress_floor_covered_dirt") == ("fortress_floor", "cave_floor")
+    assert covered_recipes("fortress_floor_covered_dirt") == ("fortress_floor", "earth_floor")
     assert covered_recipes("fortress_floor") is None
     # A hand-built floor has no recipe, so its covered floor draws noise as it does.
     assert covered_recipes("floor_covered_dirt") is None
+
+
+@pytest.mark.parametrize("floor", ["fortress_floor", "city_floor"])
+def test_covered_dirt_is_packed_earth_in_the_classic_band(floor):
+    """S-289: recipe-mode dirt is the ``earth`` family (no faceted rock), graded into the
+    floor's theme band in the dirt's own colour, and wraps at the tile edge."""
+    assert resolve(COVER_RECIPES["dirt"]).family == "earth"
+    tex_set = floor.rpartition("_")[0]
+    for seed_name in (f"{floor}_covered_dirt", f"{floor}_covered_dirt_door"):
+        rgb = recipe_rgb(COVER_RECIPES["dirt"], COVER_COLOURS["dirt"], seed_name=seed_name,
+                         tex_set=tex_set)
+        assert list(out_of_band(look_stats(rgb), theme_for(tex_set), "earth")) == []
+        lum = rgb.astype(float) @ [0.2126, 0.7152, 0.0722]
+        for arr in (lum, lum.T):
+            assert np.abs(arr[-1] - arr[0]).mean() <= 1.5 * np.abs(np.diff(arr, axis=0)).mean()
 
 
 def test_recipe_mode_paints_a_covered_floor_from_its_floor_and_ground_recipes():
