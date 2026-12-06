@@ -10,7 +10,7 @@ Binary layout (little-endian, packed — no alignment padding):
 
   mod_header:
     char[4]   magic          'EQGT' (terrain) | 'EQGM' (model)
-    uint32    version        1 = vertex v1/v2, 3 = vertex v3 (adds color + 2 unknowns)
+    uint32    version        1 = vertex v1/v2, 3 = vertex v3 (adds color + a second UV)
     uint32    list_length    byte length of the string table that follows
     uint32    material_count
     uint32    vert_count
@@ -39,9 +39,18 @@ Binary layout (little-endian, packed — no alignment padding):
   vertices[vert_count]  (version >= 3):
     float   x, y, z
     float   i, j, k
-    uint32  color           ARGB vertex color (typically 0xFFFFFFFF)
-    float   unk036, unk040  unknown — write as 0.0
-    float   u, v
+    uint32  color           ARGB vertex color (stock terrain: 0xFF808080, neutral)
+    float   u, v            UV: the texture's (the pair every shader samples)
+    float   su, sv          second UV: 0 on most stock materials; a 2UV shader's
+                            second map; an ``MPLBlend`` material's weight
+                            (su = 1 shows ``e_TextureDiffuse0``, 0 shows
+                            ``e_TextureDiffuse1``; sv = 1 - su)
+
+  Read from the install (step 268): on every stock version 3 model and terrain the
+  texture UV is the pair after the colour (``Opaque_MaxCB1.fx`` and ``MPLBasic``
+  materials alike), and the last pair is 0 unless the shader takes a second set.
+  Before step 268 this module read and wrote that first pair as two unknowns (0.0),
+  which dropped the UVs of every version 3 model it re-wrote.
 
   polygons[tri_count]:
     uint32  v1, v2, v3      vertex indices
@@ -72,8 +81,13 @@ SHADER_OPAQUE   = "Opaque_MaxCB1.fx"
 SHADER_ALPHA    = "Alpha_MaxCB1.fx"
 SHADER_CHROMA   = "Chroma_MaxCB1.fx"
 SHADER_BOUNDARY = "Boundary.fx"
+#: Stock's per-vertex blend of two textures with no normal maps (``beaststone2dirt``
+#: in beastdomain): weight in the second UV (see the layout above).
+SHADER_BLEND = "Opaque_MPLBlendNoBump.fx"
 
 PROP_DIFFUSE  = "e_TextureDiffuse0"   # type=2 (string — filename)
+PROP_DIFFUSE1 = "e_TextureDiffuse1"   # type=2: a blend's second texture
+PROP_FALLBACK = "e_TextureFallback0"  # type=2: the texture a blend falls back to
 PROP_NORMAL   = "e_TextureNormal0"    # type=2
 PROP_ENVMAP   = "e_TextureEnvironment0"  # type=2
 PROP_SHINY    = "e_fShininess0"       # type=0 (float)
@@ -144,6 +158,8 @@ class Vertex:
     u: float  = 0.0
     v: float  = 0.0
     color: int = 0xFFFFFFFF   # ARGB, only written in version 3
+    su: float = 0.0           # second UV, only written in version 3 (a blend's weight)
+    sv: float = 0.0
 
 
 @dataclass
@@ -163,12 +179,14 @@ VERTEX_V2 = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
                       ("u", "<f4"), ("v", "<f4")])
 VERTEX_V3 = np.dtype([("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
                       ("nx", "<f4"), ("ny", "<f4"), ("nz", "<f4"),
-                      ("color", "<u4"), ("unk036", "<f4"), ("unk040", "<f4"),
-                      ("u", "<f4"), ("v", "<f4")])
+                      ("color", "<u4"), ("u", "<f4"), ("v", "<f4"),
+                      ("su", "<f4"), ("sv", "<f4")])
 POLYGON = np.dtype([("v1", "<u4"), ("v2", "<u4"), ("v3", "<u4"),
                     ("material", "<i4"), ("flags", "<u4")])
 
-_VERTEX_FIELDS = ("x", "y", "z", "nx", "ny", "nz", "u", "v", "color")   # Vertex's order
+_VERTEX_FIELDS = ("x", "y", "z", "nx", "ny", "nz", "u", "v", "color", "su", "sv")  # Vertex's order
+#: The version 3 fields a version 1-2 file lacks, and what a read of one gives.
+_V3_ONLY = {"color": 0xFFFFFFFF, "su": 0.0, "sv": 0.0}
 _POLYGON_FIELDS = ("v1", "v2", "v3", "material", "flags")
 
 
@@ -325,7 +343,7 @@ class TerFile:
         pos += vert_count * vdt.itemsize
         prec = np.frombuffer(data, dtype=POLYGON, count=tri_count, offset=pos)
         pos += tri_count * POLYGON.itemsize
-        fields = _VERTEX_FIELDS if version >= 3 else _VERTEX_FIELDS[:-1]
+        fields = _VERTEX_FIELDS if version >= 3 else _VERTEX_FIELDS[:8]
         vertices = RecordList(vrec, fields, Vertex)
         polygons = RecordList(prec, _POLYGON_FIELDS, Polygon)
 
@@ -407,8 +425,7 @@ class TerFile:
             for v in self.vertices:
                 out += struct.pack("<ffffffIffff",
                     v.x, v.y, v.z, v.nx, v.ny, v.nz,
-                    v.color, 0.0, 0.0,
-                    v.u, v.v,
+                    v.color, v.u, v.v, v.su, v.sv,
                 )
 
         # --- Polygons ---------------------------------------------------
@@ -422,7 +439,7 @@ class TerFile:
     # ------------------------------------------------------------------
 
     def column(self, name: str, stop: Optional[int] = None) -> np.ndarray:
-        """One field of every vertex (``x`` ... ``v``, ``color``) or polygon (``v1`` ...
+        """One field of every vertex (``x`` ... ``v``, ``color``, ``su``, ``sv``) or polygon (``v1`` ...
         ``flags``), the first ``stop`` of them, as a numpy array: float64 for a vertex
         float, int64 otherwise. Straight from the parsed records when the list was never
         built; from the objects otherwise."""
@@ -434,8 +451,8 @@ class TerFile:
             raise KeyError(name)
         rec = seq.records if isinstance(seq, RecordList) else None
         if rec is not None:
-            if name == "color" and "color" not in rec.dtype.names:
-                return np.full(len(rec[:stop]), 0xFFFFFFFF, dtype=np.int64)
+            if name not in rec.dtype.names:
+                return np.full(len(rec[:stop]), _V3_ONLY[name], dtype=kind)
             return rec[name][:stop].astype(kind)
         items = seq[:stop] if stop is not None else seq
         # ``map`` of one ``attrgetter``: the same values, without a generator frame per

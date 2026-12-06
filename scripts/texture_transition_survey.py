@@ -60,8 +60,9 @@ edge whose two faces have different textures. Per zone:
   gather on texture lines: rubble, trim, plants at the edge).
 
 **EQG techniques** (:func:`ter_techniques`): each ``.ter`` material by its shader and
-properties: ``blend`` (two diffuse textures, per-vertex weight in the first UV's u with
-the tiling in the second UV: :func:`blend_weights` checks that), ``palette`` (``DTP``: a
+properties: ``blend`` (two diffuse textures, per-vertex weight in the second UV's u with
+the tiling in the first, as ``core/ter.py`` names them since step 268: :func:`blend_weights`
+checks that), ``palette`` (``DTP``: a
 colour map and an index map choosing among up to ten detail textures), ``terrain``
 (``MaxTerrain``: detail textures under one coverage map), ``coverage`` (one texture with a
 zone-scale overlay map breaking its repeat), ``plain``. ``blend_band``: the mean edge length
@@ -524,8 +525,8 @@ def technique(mat) -> str:
 
 
 def blend_weights(t: TerFile, index: int) -> dict:
-    """For one blend material: the share of its vertices whose weight (the first UV's u)
-    is 0 or 1, whether v = 1 - u, and the mean edge length of its faces whose weight
+    """For one blend material: the share of its vertices whose weight
+    (the second UV's u) is 0 or 1, whether sv = 1 - su, and the mean edge length of its faces whose weight
     changes across them (the fade's width)."""
     rec = t.vertices.records
     mat = t.column("material")
@@ -533,9 +534,9 @@ def blend_weights(t: TerFile, index: int) -> dict:
     if not len(tri):
         return {}
     vi = np.unique(tri)
-    u, v = rec["u"][vi].astype(float), rec["v"][vi].astype(float)
+    u, v = rec["su"][vi].astype(float), rec["sv"][vi].astype(float)
     binary = float(np.mean((np.abs(u) < 0.01) | (np.abs(u - 1) < 0.01)))
-    fu = rec["u"][tri].astype(float)
+    fu = rec["su"][tri].astype(float)
     mixed = tri[(fu.max(1) - fu.min(1)) > 0.05]
     p = np.stack([rec["x"], rec["y"], rec["z"]], 1).astype(float)
     if len(mixed):

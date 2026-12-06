@@ -71,8 +71,11 @@ from core.ter import (
     FLAG_PASSABLE,
     MAGIC_MODEL,
     PROP_DIFFUSE,
+    PROP_DIFFUSE1,
+    PROP_FALLBACK,
     PROP_TYPE_STRING,
     SHADER_ALPHA,
+    SHADER_BLEND,
     SHADER_BOUNDARY,
     SHADER_CHROMA,
     SHADER_OPAQUE,
@@ -105,10 +108,15 @@ MAX_COORD: float = 30000.0
 SAFE_POINT_XY: float = 50.0
 SAFE_POINT_DZ: float = 10.0
 
-#: Shaders ``material_indices`` accepts.
+#: Shaders ``material_indices`` accepts: step 268 added the wilderness ground's
+#: per-vertex blend (``SHADER_BLEND``, a stock shader).
 KNOWN_SHADERS: Tuple[str, ...] = (
-    SHADER_OPAQUE, SHADER_ALPHA, SHADER_CHROMA, SHADER_BOUNDARY,
+    SHADER_OPAQUE, SHADER_ALPHA, SHADER_CHROMA, SHADER_BOUNDARY, SHADER_BLEND,
 )
+
+#: Texture properties besides ``e_TextureDiffuse0`` that must name a packed DDS when a
+#: material has them (a blend's second texture and fallback, step 268).
+_OTHER_TEXTURES: Tuple[str, ...] = (PROP_DIFFUSE1, PROP_FALLBACK)
 
 
 # ---------------------------------------------------------------------------
@@ -427,7 +435,8 @@ def _check_diffuse_textures(ter: TerFile, entries: List[RawEntry],
 
 def _material_textures_problem(ter: TerFile, entries: List[RawEntry]) -> Optional[str]:
     """The first material whose diffuse texture is missing or malformed, as a
-    message, or ``None`` when every material's texture is a packed DDS."""
+    message, or ``None`` when every material's texture is a packed DDS. A blend's
+    second texture and fallback (``_OTHER_TEXTURES``) are held to the same."""
     for mat in ter.materials:
         diffuse = None
         for prop in mat.properties:
@@ -438,33 +447,44 @@ def _material_textures_problem(ter: TerFile, entries: List[RawEntry]) -> Optiona
             return (
                 f"material {mat.index} {mat.name!r} has no {PROP_DIFFUSE}"
             )
-        entry = _entry_by_name(entries, diffuse)
-        if entry is None or entry.data is None:
-            return (
-                f"material {mat.index} {mat.name!r} → {diffuse!r} is not packed"
-            )
-        dds = entry.data
-        if len(dds) < 128 or dds[:4] != b"DDS ":
-            return (
-                f"material {mat.index} {mat.name!r} → {diffuse!r} is not a DDS file"
-            )
-        # Layout: [0..4) 'DDS ' magic, then the 124-byte DDS_HEADER:
-        #   header+0  = dwSize (124)  → file offset 4
-        #   header+8  = dwHeight      → file offset 12
-        #   header+12 = dwWidth       → file offset 16
-        (hsize,) = struct.unpack_from("<I", dds, 4)
-        (height,) = struct.unpack_from("<I", dds, 12)
-        (width,) = struct.unpack_from("<I", dds, 16)
-        if hsize != 124:
-            return (
-                f"material {mat.index} {mat.name!r} → {diffuse!r} DDS header size "
-                f"{hsize} (expected 124)"
-            )
-        if not (_is_power_of_two(width) and _is_power_of_two(height)):
-            return (
-                f"material {mat.index} {mat.name!r} → {diffuse!r} is {width}×{height} "
-                f"(not a power of two)"
-            )
+        others = [prop.value_s for prop in mat.properties
+                  if prop.name in _OTHER_TEXTURES and prop.type == PROP_TYPE_STRING]
+        for texture in (diffuse, *others):
+            problem = _texture_problem(mat, texture, entries)
+            if problem:
+                return problem
+    return None
+
+
+def _texture_problem(mat, diffuse: str, entries: List[RawEntry]) -> Optional[str]:
+    """Why ``mat``'s texture ``diffuse`` isn't a packed power-of-two DDS, or ``None``."""
+    entry = _entry_by_name(entries, diffuse)
+    if entry is None or entry.data is None:
+        return (
+            f"material {mat.index} {mat.name!r} → {diffuse!r} is not packed"
+        )
+    dds = entry.data
+    if len(dds) < 128 or dds[:4] != b"DDS ":
+        return (
+            f"material {mat.index} {mat.name!r} → {diffuse!r} is not a DDS file"
+        )
+    # Layout: [0..4) 'DDS ' magic, then the 124-byte DDS_HEADER:
+    #   header+0  = dwSize (124)  → file offset 4
+    #   header+8  = dwHeight      → file offset 12
+    #   header+12 = dwWidth       → file offset 16
+    (hsize,) = struct.unpack_from("<I", dds, 4)
+    (height,) = struct.unpack_from("<I", dds, 12)
+    (width,) = struct.unpack_from("<I", dds, 16)
+    if hsize != 124:
+        return (
+            f"material {mat.index} {mat.name!r} → {diffuse!r} DDS header size "
+            f"{hsize} (expected 124)"
+        )
+    if not (_is_power_of_two(width) and _is_power_of_two(height)):
+        return (
+            f"material {mat.index} {mat.name!r} → {diffuse!r} is {width}×{height} "
+            f"(not a power of two)"
+        )
     return None
 
 
