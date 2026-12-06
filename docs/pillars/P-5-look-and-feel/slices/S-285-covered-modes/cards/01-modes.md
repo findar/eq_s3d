@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 281's archive; step 272's manifest `blend` field.
 
 ## Result
-✔ b5581bb3 · quick ✔ 4794 passed; texture, manifest and covered files in full 248 passed; record_rooms/record_worlds --check clean (no golden moved); gate and full: lead batch
+✔ b5581bb3 · quick ✔ 4794 passed; texture, manifest and covered files in full 248 passed; record_rooms/record_worlds --check clean (no golden moved); gate and full: lead batch; full ✔ 6641 passed (lead batch `2b68979b`)

@@ -117,9 +117,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 280 | [`S-280-wall-seams`](slices/S-280-wall-seams/tasks.md) | done 2026-12-06 | 2 | Wall texture seams measured at doors |
 | 281 | [`S-281-covered-floors`](slices/S-281-covered-floors/tasks.md) | in flight | — | Dirt and rubble over built floors where caused |
 | 283 | [`S-283-wild-vertices`](slices/S-283-wild-vertices/tasks.md) | done 2026-12-06 | 2 | No unused vertices in wilderness TERs |
-| 284 | [`S-284-cover-causes`](slices/S-284-cover-causes/tasks.md) | in flight | — | Collapse patches, two-row bands, a seam check |
-| 285 | [`S-285-covered-modes`](slices/S-285-covered-modes/tasks.md) | in flight | — | Covered floors in recipe mode and the manifest |
-| 286 | [`S-286-mixed-seams`](slices/S-286-mixed-seams/tasks.md) | in flight | — | Wall seams over mixed-style plans |
+| 284 | [`S-284-cover-causes`](slices/S-284-cover-causes/tasks.md) | done 2026-12-06 | 4 | Collapse patches, two-row bands, a seam check |
+| 285 | [`S-285-covered-modes`](slices/S-285-covered-modes/tasks.md) | done 2026-12-06 | 2 | Covered floors in recipe mode and the manifest |
+| 286 | [`S-286-mixed-seams`](slices/S-286-mixed-seams/tasks.md) | done 2026-12-06 | 2 | Wall seams over mixed-style plans |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

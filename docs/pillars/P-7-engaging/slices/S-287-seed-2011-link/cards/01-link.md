@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 282's archive; step 279's archive.
 
 ## Result
-✔ no code change (why named: archive decision 2; breaches 146 to 146) · quick ✔ 4790 passed; gate and full: lead batch
+✔ no code change (why named: archive decision 2; breaches 146 to 146) · quick ✔ 4790 passed; gate and full: lead batch; full ✔ 6641 passed (lead batch `2b68979b`)

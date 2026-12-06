@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | In recipe mode a covered floor paints its floor's recipe with its ground's recipe (`COVER_RECIPES`) over it through the library's seeded mask; the manifest's `covered` field names both pictures | `b5581bb3`, `5eeef096`, `2b68979b` |
 
 ## Decisions
 

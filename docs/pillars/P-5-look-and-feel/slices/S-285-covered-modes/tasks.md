@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/textures/ (the recipe path for a covered name; not library.py, which step 284 owns), generators/builder.py (`texture_manifest`'s covered entries only), their tests
 
-- [ ] 2. Close
+- [x] 2. Close
   - Card: [cards/02-close.md](cards/02-close.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice

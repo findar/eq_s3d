@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `wall_seams` over `_mixed` plans at 16 rooms (seeds 1-10, and giant 2001-2010): 163 seams, worst 0.61 u off the door line, pinned by a test; a district plan's 8 off-line seams filed | `9ed9b279`, `b8328b82` |
 
 ## Decisions
 

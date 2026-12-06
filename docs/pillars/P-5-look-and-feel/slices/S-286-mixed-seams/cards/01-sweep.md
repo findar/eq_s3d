@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 280's archive.
 
 ## Result
-✔ 9ed9b279 · 163 seams on line (_mixed 1-10, giant 2001-2010); district plan's 8 off named as a follow-up; transition tests 49 passed; quick ✔ 4800 passed; gate and full: lead batch
+✔ 9ed9b279 · 163 seams on line (_mixed 1-10, giant 2001-2010); district plan's 8 off named as a follow-up; transition tests 49 passed; quick ✔ 4800 passed; gate and full: lead batch; full ✔ 6641 passed (lead batch `2b68979b`)

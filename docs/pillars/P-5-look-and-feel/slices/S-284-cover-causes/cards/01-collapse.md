@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 278's design (follow-up 4); step 281's archive.
 
 ## Result
-✔ ec2a6522, 7cbabb8d · quick ✔ 4836 passed (at 52fcfa8a); related files in full 235 + 117 passed; gate and full: lead batch
+✔ ec2a6522, 7cbabb8d · quick ✔ 4836 passed (at 52fcfa8a); related files in full 235 + 117 passed; gate and full: lead batch; full ✔ 6641 passed (lead batch `2b68979b`)

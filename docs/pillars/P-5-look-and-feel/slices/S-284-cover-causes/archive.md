@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `covered.collapse_covers`: a built `collapsed_gallery` takes a rubble patch round each boulder on the tile grid (8 patches for 8 boulders over 5 seeds; a natural gallery stays bare) | `ec2a6522`, `7cbabb8d` |
+| 2 | A band's door row covers 0.6 and the row behind 0.3 (`_thin`), a whole abandoned floor 0.25 (`_whole`); bands run 1.5-2.5 tiles deep to fit two whole rows (17 bands over raced graph 2001-2010) | `6eccc800` |
+| 3 | `floor_seams` (a test): every built-to-natural floor seam is at a door, a slope break or on cover at a cause (dungeon, cave, warren seeds 1-10 and raced 2001-2010: door 61, cover 17, off 0) | `52fcfa8a`, `053e2d65` |
 
 ## Decisions
 

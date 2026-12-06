@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 281's archive (the one-amount follow-up).
 
 ## Result
-✔ 6eccc800 · quick ✔ 4836 passed (at 52fcfa8a); related files in full 235 passed; gate and full: lead batch
+✔ 6eccc800 · quick ✔ 4836 passed (at 52fcfa8a); related files in full 235 passed; gate and full: lead batch; full ✔ 6641 passed (lead batch `2b68979b`)

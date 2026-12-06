@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Measured: seed 16/2011's third link can't be laid within the cap (one host room in reach; every in-cap stair route blocked or clashing with room_4-room_9, which can't detour within its 135 u bound); breaches stay 146; no code change | `2d1a7923` |
 
 ## Decisions
 

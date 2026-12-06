@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 58 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 86 | 0 | 4 | 5 | 95 | 65 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 86 | 0 | 4 | 5 | 95 | 71 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 16 | 0 | 0 | 1 | 17 | 29 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 59 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 57 | 1 | 2 | 6 | 66 | 60 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **265** | **1** | **16** | **24** | **306** | **318** |
+| **All** | **264** | **1** | **16** | **24** | **305** | **325** |
 
 ## Waiting on the user
 
@@ -359,13 +359,13 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-137](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-137) | Covered floor texture | open | [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups) |
 | [P-5-138](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-138) | Breach bands | open | [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups) |
 | [P-5-139](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-139) | Ruin bands and covered floors | open | [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups) |
-| [P-5-140](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-140) | Collapse patches | open | [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups) |
-| [P-5-141](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-141) | Built-to-natural seam check | open | [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups) |
 | [P-5-142](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-142) | Covered floors unchecked in 3D | open | [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups) |
-| [P-5-143](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-143) | Wall seams over mixed-style plans | open | [step 280 archive](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/archive.md#follow-ups) |
-| [P-5-144](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-144) | Covered floors in recipe mode | open | [step 281 archive](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups) |
-| [P-5-145](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-145) | Manifest misses a covered floor's ground | open | [step 281 archive](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups) |
-| [P-5-146](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-146) | Covered bands one cover amount | open | [step 281 archive](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups) |
+| [P-5-147](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-147) | Seam check's slope class untested | open | [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups) |
+| [P-5-148](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-148) | Seam check out of the tests | open | [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups) |
+| [P-5-149](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-149) | Bands too deep on large tiles | open | [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups) |
+| [P-5-150](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-150) | Collapse patches and two-row bands unchecked | open | [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups) |
+| [P-5-151](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-151) | No earth recipe for covered dirt | open | [step 285 archive](docs/pillars/P-5-look-and-feel/slices/S-285-covered-modes/archive.md#follow-ups) |
+| [P-5-152](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-152) | District wall seams off their doors | open | [step 286 archive](docs/pillars/P-5-look-and-feel/slices/S-286-mixed-seams/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -461,7 +461,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-111](docs/pillars/P-7-engaging/OPEN.md#p-7-111) | Step 245's changed zones unchecked in 3D | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
 | [P-7-113](docs/pillars/P-7-engaging/OPEN.md#p-7-113) | Seat count can't see the conflict judge | open | [step 276 archive](docs/pillars/P-7-engaging/slices/S-276-own-threshold/archive.md#follow-ups) |
 | [P-7-116](docs/pillars/P-7-engaging/OPEN.md#p-7-116) | Capped stairs unchecked in 3D | open | [step 279 archive](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/archive.md#follow-ups) |
-| [P-7-117](docs/pillars/P-7-engaging/OPEN.md#p-7-117) | Seed 2011 loses a link to the stair cap | open | [step 282 archive](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -495,11 +494,18 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-310 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+317 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-117](docs/pillars/P-7-engaging/OPEN.md#p-7-117): Seed 2011 loses a link to the stair cap | `2d1a7923` ([step 287](docs/pillars/P-7-engaging/slices/S-287-seed-2011-link/tasks.md) task 1: a measured limit, no in-cap route; filed from the [step 282 archive](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/archive.md#follow-ups)) | P-7 |
+| [P-5-143](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-143): Wall seams over mixed-style plans | `9ed9b279` ([step 286](docs/pillars/P-5-look-and-feel/slices/S-286-mixed-seams/tasks.md) task 1: mixed plans swept, all on the door line; filed from the [step 280 archive](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/archive.md#follow-ups)) | P-5 |
+| [P-5-145](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-145): Manifest misses a covered floor's ground | `b5581bb3` ([step 285](docs/pillars/P-5-look-and-feel/slices/S-285-covered-modes/tasks.md) task 1: the manifest names both pictures; filed from the [step 281 archive](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups)) | P-5 |
+| [P-5-144](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-144): Covered floors in recipe mode | `b5581bb3` ([step 285](docs/pillars/P-5-look-and-feel/slices/S-285-covered-modes/tasks.md) task 1: recipe mode; filed from the [step 281 archive](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups)) | P-5 |
+| [P-5-141](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-141): Built-to-natural seam check | `52fcfa8a` ([step 284](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/tasks.md) task 3: the seam check; filed from the [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups)) | P-5 |
+| [P-5-146](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-146): Covered bands one cover amount | `6eccc800` ([step 284](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/tasks.md) task 2: two rows; filed from the [step 281 archive](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups)) | P-5 |
+| [P-5-140](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-140): Collapse patches | `ec2a6522` ([step 284](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/tasks.md) task 1: collapse patches; filed from the [step 278 archive](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md#follow-ups)) | P-5 |
 | [P-5-134](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-134): Unused grid vertices in wilderness TERs | `48788c06` ([step 283](docs/pillars/P-5-look-and-feel/slices/S-283-wild-vertices/tasks.md) task 1: unused grid vertices folded; filed from the [step 275 archive](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/archive.md#follow-ups)) | P-5 |
 | [P-7-112](docs/pillars/P-7-engaging/OPEN.md#p-7-112): Seat count misses its own Threshold | `86955de8` ([step 282](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/tasks.md) task 1: a seat counts its own Threshold; filed from the [step 273 archive](docs/pillars/P-7-engaging/slices/S-273-seat-detours/archive.md#follow-ups)) | P-7 |
 | [P-7-115](docs/pillars/P-7-engaging/OPEN.md#p-7-115): Stair cap as built | `c5cfd537` ([step 282](docs/pillars/P-7-engaging/slices/S-282-cap-as-built/tasks.md) task 1: the cap holds as built; filed from the [step 279 archive](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/archive.md#follow-ups)) | P-7 |

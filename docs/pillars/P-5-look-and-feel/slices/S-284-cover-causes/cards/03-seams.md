@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Step 280's wall seam measure (the raster); step 278's design.
 
 ## Result
-✔ 52fcfa8a · quick ✔ 4836 passed; related files in full 235 passed; gate and full: lead batch
+✔ 52fcfa8a · quick ✔ 4836 passed; related files in full 235 passed; gate and full: lead batch; full ✔ 6641 passed (lead batch `2b68979b`)

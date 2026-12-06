@@ -1,6 +1,6 @@
 # Requirements — S-287 Seed 2011 link (roadmap step 287)
 
-> **STATUS: roadmap step 287, ready.** Drafted 2026-12-06 at master `7e779b61` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 287, done 2026-12-06.** Drafted 2026-12-06 at master `7e779b61` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction
