@@ -23,6 +23,12 @@ tiles, and the line where they stop is a clean line, never a blur.
 
 Also, the mountain rim round a wilderness now uses the rock picture, not a brick one.
 
+Later steps added to this: a collapsed gallery's boulders lie on patches of broken rock, a band is
+two rows (heavier at the door) on small tiles and one row on big ones, and a recipe-texture build
+draws covered floors too ([step 284](../pillars/P-5-look-and-feel/slices/S-284-cover-causes/tasks.md),
+[step 285](../pillars/P-5-look-and-feel/slices/S-285-covered-modes/tasks.md),
+[step 288](../pillars/P-5-look-and-feel/slices/S-288-band-depth/tasks.md)).
+
 ## How to test
 
 Follow [How to run a test](README.md#how-to-run-a-test). Each test has its own link. Use the Map to
@@ -75,13 +81,22 @@ has some dirt over it.
 
 - [ ] **[MUST]** Walk to the edge of the zone. Is the mountain rim rock, not brick?
 
+## 281.5 A collapsed gallery
+
+Added by [step 284](../pillars/P-5-look-and-feel/slices/S-284-cover-causes/tasks.md). A tomb with a
+goblin warren dug into it. Where a tomb gallery's roof fell in (here `room_9`), each fallen boulder
+has a patch of broken rock round it on the tiles.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=intrusion&district_plan=tomb:human,warren:goblin&seed=2004&generate=1)
+
+- [ ] **[MUST]** In the collapsed gallery, does each boulder sit on a patch of tiles with rock and
+      rubble over them?
+- [ ] **[MUST]** Does each patch stop on a clean line along the tiles, not a blur?
+- [ ] **[MUST]** Away from the boulders, are the gallery's tiles clean?
+- [ ] **[SHOULD]** Can you walk round the boulders and over the patches with no bumps or gaps?
+
 ## Known, not this step
 
-- A collapsed gallery's rubble patch isn't built yet ([P-5-140](../pillars/P-5-look-and-feel/OPEN.md#p-5-140)).
-- Nothing yet checks every place a laid floor meets dirt
-  ([P-5-141](../pillars/P-5-look-and-feel/OPEN.md#p-5-141)).
-- With **Textures** set to recipe, a covered floor draws a plain noise picture, not its tiles
-  ([step 281 archive](../pillars/P-5-look-and-feel/slices/S-281-covered-floors/archive.md#follow-ups)).
 - The game itself hasn't been checked.
 
 <details>
@@ -102,6 +117,7 @@ refused):
 | 281.1 | 2002 | breach band in `room_2` at `corr_0` (W door), 21 faces |
 | 281.2 | 2005 | ruin band in `room_3` at `corr_9`, 44 faces |
 | 281.3 | 2031 | whole floor in `room_5`, `room_7`, `room_8`, `room_9`, `room_10`, `room_11` |
+| 281.5 | 2004 | collapse patches in `room_9`, one round each of its 3 boulders |
 
 Breach sweep (fortress giants and warren goblins, intrusion, graph, moderate, 12 and 16 rooms, seeds
 2001-2010): 34 breaches from a dug race into a built room, 34 bands, none elsewhere, the walk gate the
