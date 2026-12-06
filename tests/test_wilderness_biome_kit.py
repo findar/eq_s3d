@@ -11,6 +11,7 @@ import json
 
 import pytest
 
+from core.ter import SHADER_BLEND
 from generators.builder import ZoneBuilder
 from generators.textures import factory
 from generators.textures.base import TextureProvider
@@ -52,7 +53,8 @@ def test_ter_materials_come_from_the_kit_and_the_ground_is_layered():
     kit = load_biome_kit("plains")
     spec = wilderness_spec("k", 2024, {"N": "zoneline", "E": "river"})
     ter = build_wilderness_ter(spec, "ter_k", 2)
-    names = {m.name for m in ter.materials}
+    # Step 268: the blend materials pair two of the kit's ground materials
+    names = {m.name for m in ter.materials if m.shader != SHADER_BLEND}
     assert names <= set(kit.materials())
     ground = {m.material for m in kit.ground.values()}
     assert len(names & ground) >= 2, names

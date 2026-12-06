@@ -39,9 +39,11 @@ import generators.wilderness.build as wb
 # Every entry of STEP9 and STEP10 recaptured by S-258 task 1 (ground and trees drawn by place): the
 # TER's polygon material ids and, where trees moved, the .zon's trees alone (wild 1955208177 and
 # od 3 with Sites none kept every tree); vertices, triangles, Sites and every other entry identical.
+# Wild entries recaptured by S-268 task 1 (the ground blend): the TER alone (version 3, the
+# blend materials and their corner copies), every other entry identical.
 STEP9 = {
-    ("wild", 1955208177): "546267fdbbeb478a1a8713877f3b14c3bc7978df13510fbf517d5ad5e49b96f0",
-    ("wild", 31337): "5a81d151b2c4ca2dfe972b52fbbf7020a0cd26a1d06bd0c666d93a4d298115dd",
+    ("wild", 1955208177): "f0ac01200ed1b560097d24035ae9e799751796ab2335793255f85a8c24a7f4d4",
+    ("wild", 31337): "248b61bfbf84767c5ffd818fa66d7e8206b42869d9109b158e46045f354a9fe0",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape),
     # and by random placement task 11 (room footprints in stock's proportions), and by step 35
     # task 5 (the wide, flaring Mouth), and by step 35 task 12 (seed 3's host draws a scarp: a
@@ -74,9 +76,11 @@ STEP9 = {
 # site_ models and textures alone; the TER and every other entry identical.
 # Every entry of STEP10 recaptured by S-267 task 1 (the World's points drawn by place): the
 # .zon and the site_ models alone, as S-261's.
+# Wild entries recaptured by S-268 task 1 (the ground blend): the TER alone (version 3, the
+# blend materials and their corner copies), every other entry identical.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "0afdda24b70f6950d531e86c32a02aaffa307923cf324426b203c1c86706a81d",
-    ("wild", 31337, "dense"): "91bdca3821df9484443300820bc60105ae211ff650cd70c01aff0c92c2b8f7d8",
+    ("wild", 1955208177, "normal"): "1a928d8177bce9f9d62442475ddac85e0c77c854465ff2cfa3b9c17004aef971",
+    ("wild", 31337, "dense"): "631afd39cebf1444bb6b014a15582159762aaee06a34ab12419683322f3cd4a0",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5

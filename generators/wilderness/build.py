@@ -338,11 +338,13 @@ def wilderness_spec(name: str, seed: int, edges: Optional[Mapping[str, str]] = N
     return spec
 
 
-def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> TerFile:
+def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
+                         blend: Optional[bool] = None) -> TerFile:
     """Triangulate the spec's bowl heightfield into a TER, materials from the
     biome kit. Same vertex frame and triangulation as ``build_bowl_ter`` (so
     the bowl gate's bands and Spawn line up), vectorised. Water quads also get
-    a flat, passable surface at the water level (task 6, see ``water.py``)."""
+    a flat, passable surface at the water level (task 6, see ``water.py``). ``blend``:
+    whether the ground fades (step 268); ``blends_ground(spec)`` when None."""
     land = landscape_for(spec)
     kit = load_biome_kit(spec.wilderness.get("biome", DEFAULT_BIOME))
     res = float(land.synth.resolution)
@@ -353,7 +355,9 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> Ter
     nx, ny = h.shape
 
     quad_mat = _quad_materials(land, kit, spec.seed)
-    blend = ground_blend(quad_mat, kit) if blends_ground(spec) else None
+    if blend is None:
+        blend = blends_ground(spec)
+    blend = ground_blend(quad_mat, kit) if blend else None
     if blend is not None and not blend.blended().any():
         blend = None
     # A blend needs version 3's second UV (step 268).
