@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Blend paths and edges
+- [x] 1. Blend paths and edges
   - Card: [cards/01-paths.md](cards/01-paths.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/build.py (the blend's layer map only), its tests

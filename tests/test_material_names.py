@@ -64,8 +64,11 @@ GOLDEN = {
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);
     # S-258 task 1: ground lines warped by place (polygon material ids alone);
     # S-268 task 1: ground blend (a fading quad's corner copies after the grid, the
-    # blend materials' ids, every vertex coloured 0xFF808080 in version 3)
-    "wilderness": "874dd72f2ff263524352fca3",
+    # blend materials' ids, every vertex coloured 0xFF808080 in version 3);
+    # S-274 task 1: the ground beside the zone line's road fades into it (196 more corner
+    # copies, those quads' blend ids; polygons and positions unchanged; with the path
+    # blend off, the old hash)
+    "wilderness": "754c8329094c04ddb0d6a88e",
 }
 
 
