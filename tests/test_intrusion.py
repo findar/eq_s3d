@@ -503,6 +503,21 @@ def test_a_seat_stands_by_another_levels_rooms(monkeypatch):
     assert sorted(links.values()) == [3, 3], links
 
 
+def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
+    """Step 279 (S-279-Req-1, P-7-114): in raced graph moderate 16 seed 2006 the
+    fortress-warren pair's only breach, room_2-room_8, was laid (room made for it, step 169)
+    as a 699 u stair on an 81 u climb: its first clear route, where one of 268 u stood
+    clear. A stair past its bound now runs no longer than the bound and its flights and
+    landings in a line (273 u here), on another of its routes where the first runs past
+    that, and the pair keeps its breach."""
+    from scripts.grid_score import corridor_length
+    links, _refused, spec = _raced_build(monkeypatch, "moderate", 16, 2006)
+    assert sorted(links.values()) == [2, 3], links
+    by = {r.id: r for r in spec.rooms}
+    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_2", "room_8"}]
+    assert len(stair) == 1 and corridor_length(stair[0], by) <= 273.2, stair   # 698.7 u before
+
+
 def test_a_stair_breach_gives_way_to_one_on_a_level(monkeypatch):
     """Step 245 (S-245-Req-1, P-7-106): in raced graph moderate 12 seed 2016 the goblin
     warren and the giants share their lower Level, yet the pair's third link was a stair of
