@@ -72,9 +72,11 @@ STEP9 = {
 # Every entry of STEP10 recaptured by S-261 task 1 (a Site's way in and arrangement drawn from
 # its point's own stream): the .zon's Site objects (and the trees round their ground) and the
 # site_ models and textures alone; the TER and every other entry identical.
+# Every entry of STEP10 recaptured by S-267 task 1 (the World's points drawn by place): the
+# .zon and the site_ models alone, as S-261's.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "95c16f9b1ccbb782517174629124dec89c3bd27710a84dd427a830bb834112ef",
-    ("wild", 31337, "dense"): "b424ce49e89278276d3c32c52f312ad5da921477573908e3d6a3e0e17bb0c8ad",
+    ("wild", 1955208177, "normal"): "0afdda24b70f6950d531e86c32a02aaffa307923cf324426b203c1c86706a81d",
+    ("wild", 31337, "dense"): "91bdca3821df9484443300820bc60105ae211ff650cd70c01aff0c92c2b8f7d8",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -87,7 +89,7 @@ STEP10 = {
     # moved toward the approach aligns a step back there, in one layout, not four), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
-    ("od", 1001, "dense"): "c4a99b0fd7e9915dbf700d032389f5368ca6bbda7f7bed9ecc191ebb077f917d",
+    ("od", 1001, "dense"): "49f3c10e23c0f167c136ebee8b879f850e9120ff1d980c682ddf4229c69e0259",
 }
 
 

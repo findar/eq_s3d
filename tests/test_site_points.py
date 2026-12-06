@@ -178,6 +178,78 @@ def test_same_inputs_same_text_and_the_seed_moves_them(case):
     assert _text(other) != _text(points)
 
 
+def _far_of(terrain, changed, reach):
+    """A filter keeping the points more than ``reach`` from every quad in ``changed``; a
+    point is compared by all it holds but its id and rank (its place in the list)."""
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    res, (ox, oy) = terrain.res, terrain.origin
+    qi, qj = np.nonzero(changed)
+    near = cKDTree(np.column_stack([ox + (qi + 1.0) * res, oy + (qj + 1.0) * res]))
+
+    def far(points):
+        return [(p.x, p.y, p.z, p.group, p.ground() | {"rank": None}) for p in points
+                if near.query([p.x, p.y])[0] > reach]
+    return far
+
+
+def test_a_raised_hill_moves_only_the_points_beside_it():
+    """Step 267 (S-267-Req-1): on wilderness seed 224 the points are re-derived after one
+    hill is raised (60 u, an edit of the World's heights).
+
+    * Under each point in turn, given the heights as made (``reference``): that point moves
+      or goes, and every point more than one matrix cell (150 u) from the change is exactly as
+      it was: the draw is the reference's, and each point is seated on the edit
+      (``_reseat``).
+    * Away from every point, with no reference: every point more than a cell from the change
+      keeps its place, Group and Free radii: each quad's priority and spot and each Group's
+      draws are hashed from the place, so the ground the hill took changes no draw elsewhere
+      (on the old zone-wide stream 30 of 32 such hills moved far points)."""
+    import copy
+    import random
+
+    import numpy as np
+    from scipy.spatial import cKDTree
+
+    from generators.wilderness.build import synthesize_landscape, wilderness_spec
+    from generators.world import world_of
+    from tests.test_wilderness_biome_kit import _hill as raise_hill
+
+    world = world_of(wilderness_spec("t", 224, None))
+    terrain, biome = world.terrain, world.recipe["biome"]
+    res, (ox, oy) = terrain.res, terrain.origin
+    reach = synthesize_landscape(224, None).matrix.cell_size + res / math.sqrt(2.0)
+    before = pts.site_points(terrain, world.spawn, 224, biome, RULES)
+    assert len(before) >= 6
+
+    def edited(centre):
+        raised, changed = raise_hill(terrain.heights, centre)
+        out = copy.deepcopy(terrain)
+        out.heights = raised
+        return out, changed
+
+    for p in before:
+        edit, changed = edited((int(round((p.x - ox) / res - 0.5)), int(round((p.y - oy) / res - 0.5))))
+        after = pts.site_points(edit, world.spawn, 224, biome, RULES, reference=terrain.heights)
+        far = _far_of(terrain, changed, reach)
+        assert _text(after) != _text(before), f"the hill under {p.id} moved no point"
+        assert far(after) == far(before), p.id
+        assert len(far(before)) >= len(before) - 2
+
+    t = _terrain(terrain, world.spawn[:2], ())
+    tree = cKDTree([[p.x, p.y] for p in before])
+    clear = [(int(i), int(j)) for i, j in np.argwhere(t.base)
+             if tree.query([ox + (i + 1.0) * res, oy + (j + 1.0) * res])[0] > 250.0]
+    random.Random(224).shuffle(clear)
+    for i, j in clear[:8]:
+        edit, changed = edited((i + 1, j + 1))
+        after = pts.site_points(edit, world.spawn, 224, biome, RULES)
+        far = _far_of(terrain, changed, reach)
+        assert ([(x, y, g, f["free"]) for x, y, _, g, f in far(after)]
+                == [(x, y, g, f["free"]) for x, y, _, g, f in far(before)]), (i, j)
+
+
 def test_no_sites_control_or_inhabitant_is_read(monkeypatch):
     world = load(WORLDS / "wilderness_plains.json")
     want = _text(_points(world))
@@ -319,18 +391,18 @@ def test_a_start_past_where_an_apron_can_end_stays_on_the_approach():
 
 def test_giant_8_seed_3s_first_start_past_the_aprons_end_stays():
     """Step 94 task 2 (P-7-63) on a World: giant 8 seed 3's first start (site0, a farmstead
-    start) stands out on the approach 98 u short of the Spawn, inside step 86's band, which
-    ran to the Spawn, but 700 u past where any Apron can end at its offset. It no longer
-    calls for another start off the approach."""
+    start, until step 267 drew the points by place) stood out on the approach 98 u short of
+    the Spawn, inside step 86's band, which ran to the Spawn, but 700 u past where any Apron
+    can end at its offset. A farmstead start there calls for no other start off the approach."""
     import generators.outdoor_dungeon as od
 
     request, zone = od.host_for(8, "giant")
     world = world_for("outdoor_dungeon", 3, landform=request, zone_size=zone)
     hill = _hill(world)
     band = pts.approach_band(hill, world.spawn[:2], world.terrain.res)
-    site0 = world.socket("site0")
-    a, c = band.frame(site0.x, site0.y)
+    x, y = -1892.22, 1605.37        # its site0 before step 267
+    a, c = band.frame(x, y)
     assert band.c_lo <= c <= band.c_hi and a > band.end(c)
     farm = RULES.kinds["farmstead"].ground
     assert pts._off_approach(hill, world.spawn[:2], farm.radius + farm.margin,
-                             world.terrain.res)(site0.x, site0.y)
+                             world.terrain.res)(x, y)

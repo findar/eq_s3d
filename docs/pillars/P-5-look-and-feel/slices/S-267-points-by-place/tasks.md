@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Draw points by place
+- [x] 1. Draw points by place
   - Card: [cards/01-points.md](cards/01-points.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/sites/points.py, its tests

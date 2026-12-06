@@ -386,7 +386,10 @@ def test_a_raised_hill_moves_only_the_sites_beside_it(control):
             return [s for s in sites if near.query([s.x, s.y])[0] > reach_]
 
         assert far(after.sites) == far(before.sites), site.socket
-        assert len(far(before.sites)) == len(before.sites) - 1
+        # The Site under the hill is near it, and at most its Group-mate besides (since step
+        # 267's points, seed 224's dense Sites hold a pair within a cell of each other).
+        assert site not in far(before.sites)
+        assert len(far(before.sites)) >= len(before.sites) - 2
 
 
 # ---------------------------------------------------------------------------
@@ -420,7 +423,8 @@ def _point_world(name):
 
 
 #: outdoor_hill added by S-60 task 3: since task 2 its site0 is the corpus's point under a
-#: Kept_Clear (the rooms' approach), which the skip check needs.
+#: Kept_Clear (the rooms' approach), which the skip check needs. Since S-267 (points drawn by
+#: place) outdoor_e's site5 and outdoor_w's site0 are, and outdoor_hill's are not.
 POINT_WORLDS = ["wilderness_plains", "wilderness_river", "outdoor_n", "outdoor_s", "outdoor_e",
                 "outdoor_w", "outdoor_river", "outdoor_hill", 1000, 1001, 1002, 1003]
 

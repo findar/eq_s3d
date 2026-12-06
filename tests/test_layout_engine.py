@@ -94,11 +94,12 @@ _GOLDENS = {
     # S-60's fix (a farmstead's three fences, not three or four: farmstead objects alone), and by
     # S-219 task 1 (ground drawn from the texture library: the wild_*.dds alone), and by
     # S-254 task 1 (region edges wander: the TER's heights near the cliff band and its ground
-    # ids, the .zon's trees and Sites and their site_ models; the spec unchanged).
+    # ids, the .zon's trees and Sites and their site_ models; the spec unchanged), and by S-267
+    # task 1 (the World's points drawn by place: the .zon and site_ models alone).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "95f3a781ceb12e9ff82ebc73a1986e780b5ee96ff9da70e414632c969b9a4814"),
+        "4be1dc57f07d01ac55beedf5c1620267bfe40934b3cb1c050c25df4afe2858f7"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -123,6 +124,8 @@ _GOLDENS = {
     # WITH_INSTALL), and by S-262 task 1 (the scarp's back and ends wander: the hill over the
     # west rooms falls where plains join the face's frozen top, so the whole layout sits 12.28 u
     # lower under the Rock_Cover, rooms' XY and the Entrance's portal, floor and mouth unchanged;
+    # the .eqg's TER and .zon alone, here and in WITH_INSTALL), and by S-267 task 1 (the World's
+    # points drawn by place: the .zon and site_ models alone, here and in WITH_INSTALL).
     # the .eqg's TER and .zon alone, here and in WITH_INSTALL), and by S-266 task 1 (the scarp's
     # back blends from the face's top into the hill: the rock over the rooms stands higher, so
     # the whole dungeon sits 22.49 u higher and 32.5 u further east into the hill, its west wall
@@ -132,7 +135,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "c0fcff016953d8f4ef9ce1282c0928f423a49ec9f71084682dff60884fe84b73"),
+        "07b8060dd086947ff652ec6a62bdade450bc0f99373019c4d4f09ac11f2516ac"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -159,7 +162,7 @@ _GOLDENS = {
 # the trees round them, and the site_ models and textures alone; the TER and Zone_Specs unchanged.
 WITH_INSTALL = {
     "temple_locks": "c5d5b4e463914f35c4c50d47f117f855ebcc67a0cd0d5d84dbb687b2dfe12afe",
-    "outdoor_dungeon": "6e6e89b5c69263ad914825345934f78a118d152cf0b1ac1525fe174f28024f53",
+    "outdoor_dungeon": "ed31bcb251eae7f53b0b768cd531d83ff662707fc701c664d6edf006d1f9f16f",
 }
 
 
