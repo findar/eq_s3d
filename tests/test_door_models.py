@@ -49,9 +49,11 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # under 0.001 u; the step 270 branch alone moved it, the step 268 branch alone did not.
 # Again recaptured by S-292 task 1 (a built room's floor UVs laid from its wall corner): the
 # TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
+# Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
+# floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "7b1fdab2a721f5a5c916080d309350ded9f17ca21beab07402fada97adf27399")
+         "e5ec8a2ad3aeddd9f210a4e6db4ebb9842c7be769fab468e314144621847ef78")
 
 
 def _gated_spec(name="door"):
