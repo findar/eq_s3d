@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fit the band
+- [x] 1. Fit the band
   - Card: [cards/01-depth.md](cards/01-depth.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/covered.py (the band's rows and depth only), its tests
