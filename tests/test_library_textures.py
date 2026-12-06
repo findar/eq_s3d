@@ -118,3 +118,39 @@ def test_the_module_names_its_source():
     for needle in ("assets/textures/kenney-retro-fantasy", "SOURCE.md", "License.txt", "CC0",
                    "opengameart.org/content/retro-textures-fantasy"):
         assert needle in doc
+
+
+def test_every_library_surface_has_a_kind():
+    """S-278-Req-1: every material the library draws is built or natural: each
+    wilderness ground and liquid tail, each theme's surfaces, and every pack texture."""
+    from generators.textures.library import (GROUND_KINDS, LIQUID_KINDS, LIBRARY_DIR,
+                                             kind, stem_kind)
+
+    kinds = {"built", "natural"}
+    assert set(GROUND) <= set(GROUND_KINDS) and set(LIQUIDS) <= set(LIQUID_KINDS)
+    for tail in GROUND_KINDS:
+        assert kind(f"wild_{tail}", "ground") == "natural"
+    for tail in LIQUID_KINDS:
+        assert kind(f"liquid_{tail}", "liquid") == "natural"
+    for stem in (p.stem for p in LIBRARY_DIR.glob("*.png")):
+        assert stem_kind(stem) in kinds
+    for theme, table in THEMES.items():
+        for surface in ("floor", "wall", "ceiling"):
+            name = f"{theme}_{surface}"
+            assert kind(name, surface) in kinds or pick(name, surface) is None, name
+    # A bare floor and wall are laid; a bare ceiling is the rock overhead.
+    assert [kind(s, s) for s in ("floor", "wall", "ceiling")] == ["built", "built", "natural"]
+
+
+@pytest.mark.parametrize("name, surface_class, expected", [
+    ("wild_dirt", "ground", "natural"), ("wild_zoneline", "ground", "natural"),
+    ("wild_rim", "ground", "natural"), ("cave_floor", "floor", "natural"),
+    ("gnoll_mine_delve_floor", "floor", "natural"), ("cave_wall", "wall", "natural"),
+    ("gnoll_temple_floor", "floor", "built"), ("city_temple_ruined_floor", "floor", "built"),
+    ("dungeon_floor", "floor", "built"), ("fortress_wall", "wall", "built"),
+    ("city_ceiling", "ceiling", None), ("veg_oak_bark", "", None),
+])
+def test_a_material_is_built_or_natural(name, surface_class, expected):
+    from generators.textures.library import kind
+
+    assert kind(name, surface_class) == expected

@@ -117,6 +117,34 @@ THEMES: Dict[str, Dict[str, Optional[str]]] = {
     "wilderness": {"floor": "floor_ground_grass", "wall": "wall_rock", "ceiling": None},
 }
 
+#: What each Material_Name is made of (S-278): ``built`` (laid by hands: tile,
+#: flagstone, brick, planks, cobble) or ``natural`` (dirt, grass, mud, sand, rock,
+#: snow). A blend joins two natural materials only; a built surface cuts hard where it
+#: meets anything else unless a cause stands on the spot (``docs/LESSONS.md``, "A
+#: texture blend respects what the two materials are"). Wilderness ground and liquids
+#: are kinded by their tail (the material, not its picture: the rim borrows a masonry
+#: picture but is the land's own edge); a room surface by the pack texture it draws.
+GROUND_KINDS: Dict[str, str] = {
+    "plains": "natural", "drygrass": "natural", "dirt": "natural", "mud": "natural",
+    "zoneline": "natural",                 # the zone line's packed dirt road
+    "rock": "natural", "cliff": "natural", "rim": "natural",
+    "water": "natural", "lava": "natural",
+}
+LIQUID_KINDS: Dict[str, str] = {"water": "natural", "lava": "natural"}
+
+#: Every pack texture's kind, by file stem (doors, windows, roofs and timber are
+#: built; only the pack's ground and raw rock are natural).
+NATURAL_STEMS = frozenset({
+    "floor_ground_dirt", "floor_ground_grass", "floor_ground_grass_overlay",
+    "floor_ground_sand", "floor_ground_water", "floor_ground_water_green", "wall_rock",
+})
+
+
+def stem_kind(stem: str) -> str:
+    """The kind (``built`` or ``natural``) of pack texture *stem*."""
+    return "natural" if stem in NATURAL_STEMS else "built"
+
+
 #: A room surface whose set names no theme (a hand-built ``floor``, a race's
 #: shared ``gnoll_dungeon_wall`` is ``dungeon`` already).
 SURFACE_DEFAULTS: Dict[str, Optional[str]] = {
@@ -156,6 +184,19 @@ def pick(name: str, surface_class: str = "") -> Optional[str]:
     if tail in ROOM_SURFACES and head:
         return _room_pick(head, tail)
     return None
+
+
+def kind(name: str, surface_class: str = "") -> Optional[str]:
+    """What Material_Name *name* is made of, ``built`` or ``natural`` (see
+    ``GROUND_KINDS``), or ``None`` for a name that draws no surface (the city's open
+    sky) or that nothing here reads."""
+    head, _, tail = name.rpartition("_")
+    if surface_class == "ground" or (not surface_class and head == "wild"):
+        return GROUND_KINDS.get(tail) if head == "wild" else None
+    if surface_class == "liquid" or (not surface_class and head == "liquid"):
+        return LIQUID_KINDS.get(tail) if head == "liquid" else None
+    stem = pick(name, surface_class)
+    return stem_kind(stem) if stem else None
 
 
 @lru_cache(maxsize=None)
