@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 58 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 85 | 0 | 4 | 5 | 94 | 76 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 84 | 0 | 4 | 5 | 93 | 77 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 16 | 0 | 0 | 1 | 17 | 29 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 61 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **262** | **1** | **16** | **24** | **303** | **331** |
+| **All** | **261** | **1** | **16** | **24** | **302** | **332** |
 
 ## Waiting on the user
 
@@ -342,7 +342,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-97](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-97) | Write a blend material | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-98](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-98) | Preview a blend | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-99](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-99) | Blend unseen in the client | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
-| [P-5-100](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-100) | Jittered ground boundary | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-102](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-102) | Coverage overlay | open | [step 247 archive](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/archive.md#follow-ups) |
 | [P-5-112](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-112) | Region edges unchecked in 3D | open | [step 254 archive](docs/pillars/P-5-look-and-feel/slices/S-254-region-edges/archive.md#follow-ups) |
 | [P-5-115](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-115) | Door ends unchecked in 3D | open | [step 256 archive](docs/pillars/P-5-look-and-feel/slices/S-256-door-joins/archive.md#follow-ups) |
@@ -492,11 +491,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-323 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+324 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-100](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-100): Jittered ground boundary | `10c10b65` ([step 248](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) task 1: ground lines wander off the grid) | P-5 |
 | [P-7-12](docs/pillars/P-7-engaging/OPEN.md#p-7-12): Repeated Purpose alternates; `ruined` never appears | `ac847b92` ([step 54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) task 1: conditions drawn by weight, so ruined appears; marked at the 2026-12-06 tidy) | P-7 |
 | [P-5-148](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-148): Seam check out of the tests | `c380d13c` ([step 291](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/tasks.md) task 1: moved to analyzer/; filed from the [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups)) | P-5 |
 | [P-5-147](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-147): Seam check's slope class untested | `ba058ae6` ([step 291](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/tasks.md) task 1: the slope class proven on a hand-made seam and a real ramp; filed from the [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups)) | P-5 |
