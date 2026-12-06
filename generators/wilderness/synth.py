@@ -202,6 +202,18 @@ WANDER_TYPES: Tuple[str, ...] = ("cliff", "lava")
 #: planning read it (``outdoor_dungeon.scarp_foot``) and its ends meet the foot
 #: square. 1.5 holds the face's own row and the plains quad diagonal to each end.
 SCARP_FACE_KEEP: float = 1.5
+#: Step 266 (S-266-Req-1): behind the held face, the ground blends from the face's frozen
+#: top into the hill over this many fine quads (smoothstep on the distance from the face),
+#: whatever kind a quad there is, so a back that wanders (step 262) never notches the hill:
+#: a scarp quad standing in the hill, or a hill quad cut into the scarp, is as high as the
+#: ground beside it. 8 quads (320 u) span the scarp's matrix row (4 quads) and the wander
+#: past it, and keep the back walkable where a race's tall face stands over a low hill:
+#: plains in the face's lanes at most 0.58 grade (6 quads: 0.94).
+SCARP_BACK_BLEND: float = 8.0
+#: The steepest (rise per run) a blended plains quad of the back may stand over the
+#: playable ground beside it: under the walk agent's 40 deg (0.84), so a back that ends
+#: over a low flank (a race's tall face, the lanes' ends) stays walkable ground.
+SCARP_BACK_STEEPEST: float = 0.80
 
 
 def _region_noise(shape: Tuple[int, int], seed: int, salt: int) -> "np.ndarray":
@@ -731,6 +743,99 @@ def _neutralize_frozen(h: "np.ndarray", frozen_mask: "np.ndarray") -> "np.ndarra
     return filled.astype(np.float32)
 
 
+def _cap_back_plains(h: "np.ndarray", moved: "np.ndarray", playable: "np.ndarray",
+                     max_grad: float = SCARP_BACK_STEEPEST, resolution: float = DEFAULT_TER_RESOLUTION
+                     ) -> "np.ndarray":
+    """Lower each ``moved`` quad to at most one :data:`SCARP_BACK_STEEPEST` step
+    over its playable neighbours, repeated until nothing changes: blended plains
+    never stand as a cliff over the ground beside them (the flank beside a scarp's
+    end). Only lowers; whole-grid numpy per round."""
+    step = float(max_grad) * float(resolution)
+    out = h.astype(np.float32, copy=True)
+    for _ in range(64):
+        lim = np.full(out.shape, np.inf, dtype=np.float32)
+        for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+            nb = np.roll(out, shift=(di, dj), axis=(0, 1))
+            ok = np.roll(playable, shift=(di, dj), axis=(0, 1))
+            lim = np.minimum(lim, np.where(ok, nb + step, np.inf))
+        new = np.where(moved & (out > lim), lim, out)
+        if np.array_equal(new, out):
+            break
+        out = new
+    return out
+
+
+def _blend_scarp_back(h: "np.ndarray", node_type: "np.ndarray", frozen_mask: "np.ndarray",
+                      frozen_z: "np.ndarray", resolution: float = DEFAULT_TER_RESOLUTION):
+    """Blend an outdoor dungeon scarp's back into the hill behind it (step 266).
+
+    The scarp (frozen ``cliff``) holds its face, the quads within
+    :data:`SCARP_FACE_KEEP` of its foot, at its frozen top. Every quad behind the
+    face's row within :data:`SCARP_BACK_BLEND` of it, a scarp quad wherever the
+    wander put it and a plains quad in the face's lanes, takes the face's top
+    blended into the hill's height there by a smoothstep on its distance from the
+    face: a cuesta's back. Under a scarp quad the hill is the plains around it,
+    filled in (:func:`_neutralize_frozen`). A row parallel to the face is then one
+    surface, whichever kind each quad is. A blended plains quad then comes down to
+    a walkable step over the playable ground beside it (:func:`_cap_back_plains`),
+    so the back ends over the flank as ground, not a cliff. The face, its foot,
+    the flank beside its ends and everything farther back keep their heights. Returns
+    ``(heights, frozen_z)``, the scarp quads' ``frozen_z`` set to their new
+    height. Worlds without a scarp come back unchanged."""
+    from scipy.ndimage import distance_transform_edt
+
+    scarp = (node_type == "cliff") & frozen_mask
+    if not scarp.any():
+        return h, frozen_z
+    touch = np.zeros_like(scarp)
+    touch[1:, :] |= scarp[:-1, :]
+    touch[:-1, :] |= scarp[1:, :]
+    touch[:, 1:] |= scarp[:, :-1]
+    touch[:, :-1] |= scarp[:, 1:]
+    foot = frozen_mask & ~scarp & touch
+    if not foot.any():
+        return h, frozen_z
+    d_foot = distance_transform_edt(~foot)
+    face = scarp & (d_foot <= SCARP_FACE_KEEP)
+    if not face.any():
+        return h, frozen_z
+    # The face is one row across the approach, its foot in front: the axis is the
+    # one the foot meets the face along, and "behind" is away from the foot.
+    fi, fj = np.nonzero(face)
+    pi, pj = np.nonzero(foot)
+    if np.ptp(fi) == 0 and np.ptp(pi) == 0 and fi[0] != pi[0]:
+        axis = 0
+    elif np.ptp(fj) == 0 and np.ptp(pj) == 0 and fj[0] != pj[0]:
+        axis = 1
+    else:  # not one straight face: leave it as it stands
+        return h, frozen_z
+    run = np.arange(h.shape[axis])
+    face_run = int(fi[0] if axis == 0 else fj[0])
+    sign = int(np.sign((pi[0] if axis == 0 else pj[0]) - face_run))
+    behind = (run - face_run) * sign < 0
+    behind = behind[:, None] if axis == 0 else behind[None, :]
+    # Plains take part only in the face's shadow (its lanes): beside its ends the
+    # flank is its own ground, and the end stays a cliff that tapers off as the back
+    # comes down to the hill. Scarp quads take part wherever the wander put them.
+    lanes = face.any(axis=axis)
+    shadow = lanes[None, :] if axis == 0 else lanes[:, None]
+    d_face, idx = distance_transform_edt(~face, return_indices=True)
+    back = (((node_type == "plains") & ~frozen_mask & shadow) | scarp) & ~face
+    back &= behind & (d_face < SCARP_BACK_BLEND)
+    if not back.any():
+        return h, frozen_z
+    top = np.nan_to_num(frozen_z)[idx[0], idx[1]]
+    hill = _neutralize_frozen(h, frozen_mask)
+    t = np.clip(d_face / SCARP_BACK_BLEND, 0.0, 1.0)
+    w = t * t * (3.0 - 2.0 * t)
+    blended = (top + (hill - top) * w).astype(np.float32)
+    h = np.where(back, blended, h).astype(np.float32)
+    playable = (node_type == "plains") | (node_type == "zoneline_gap")
+    h = _cap_back_plains(h, back & playable, playable, resolution=resolution)
+    frozen_z = np.where(back & scarp, h, frozen_z).astype(frozen_z.dtype)
+    return h, frozen_z
+
+
 def reclamp_rim(
     h: "np.ndarray",
     frozen_mask: "np.ndarray",
@@ -899,6 +1004,8 @@ def synthesize_heightfield(
     h = _enforce_walkable_interior(h, interior, resolution)
     h = reclamp_rim(h, frozen_mask, frozen_z)  # a final re-clamp (walkable could
     #                                             nudge a cell adjacent to frozen)
+    # (6) A scarp's back blends from its face's top into the hill (step 266).
+    h, frozen_z = _blend_scarp_back(h, node_type, frozen_mask, frozen_z, resolution)
 
     return SynthResult(
         heights=h,

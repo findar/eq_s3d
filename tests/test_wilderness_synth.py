@@ -586,3 +586,45 @@ def test_a_scarps_back_and_ends_wander_and_its_face_holds():
         assert (scarp != was).any(), "the scarp's back and ends did not move"
         assert label(scarp)[1] == 1
         assert (node[foot] == kind[foot]).all() and frozen[foot].all()
+
+
+# Step 266 (S-266-Req-1) — a scarp's wandering back meets the hill without notches
+def test_a_scarps_wandering_back_meets_the_hill_without_notches():
+    """Behind the held face, no quad on a row parallel to the face sits more than
+    2 u below both its neighbours on that row (step 262 left scarp quads standing
+    10 u under the hill, and hill quads cut into a giant's face 65 u under it); the
+    face keeps its frozen top and the foot its level; the plains behind the face,
+    in its lanes, within the walk agent's slope cap."""
+    from generators import outdoor_dungeon as od
+    from generators.wilderness import matrix as M
+    from generators.wilderness.build import synthesize_landscape
+
+    for seed, race in ((3, ""), (7, "giant")):
+        hill, size = od.host_for(od.DEFAULT_ROOMS, race)
+        land = synthesize_landscape(seed, None, landform=hill, zone_size=size)
+        m, s = land.matrix, land.synth
+        assert m.landform.scarp is True
+        di, dj = M._SIDE_STEP[m.landform.approach]
+        sign = di or dj
+        h, node, frozen, fz = s.heights, s.node_type, s.frozen_mask, s.frozen_z
+        if not di:  # index [run, lane], runs along the approach
+            h, node, frozen, fz = h.T, node.T, frozen.T, fz.T
+        scarp = (node == "cliff") & frozen
+        foot = frozen & ~scarp & (np.roll(scarp, 1, 0) | np.roll(scarp, -1, 0))
+        runs = np.flatnonzero(foot.any(axis=1))
+        face_run = int(runs.min() - sign) if sign > 0 else int(runs.max() - sign)
+        lanes = np.flatnonzero(scarp[face_run])
+        assert lanes.size and np.allclose(h[face_run, lanes], fz[face_run, lanes])
+        assert np.allclose(h[foot], fz[foot])
+        lo, hi = lanes.min() - 2, lanes.max() + 2
+        for d in range(1, 9):
+            row = h[face_run - sign * d, lo:hi + 1]
+            dip = np.minimum(row[:-2], row[2:]) - row[1:-1]
+            assert dip.max() <= 2.0, (seed, race, d, float(dip.max()))
+        box = (slice(min(face_run, face_run - 8 * sign), max(face_run, face_run - 8 * sign) + 1),
+               slice(lanes.min(), lanes.max() + 1))
+        back, plains = h[box], node[box] == "plains"
+        cap = math.tan(math.radians(AgentModel().walkable_slope_deg)) * s.resolution
+        for ax in (0, 1):
+            both = (plains[1:] & plains[:-1]) if ax == 0 else (plains[:, 1:] & plains[:, :-1])
+            assert np.abs(np.diff(back, axis=ax))[both].max() <= cap

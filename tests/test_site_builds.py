@@ -51,7 +51,9 @@ STEP9 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-262 task 1 (the scarp's back and ends wander; the dungeon 12.28 u lower under the
     # hill): the TER and the .zon alone, every other archive entry identical.
-    ("od", 3): "4d5c7339474f0cac98ca2010b7984eab747a033223d97173e9ae017a489589d6",
+    # Again by S-266 task 1 (the scarp's back blends into the hill: the dungeon 22.49 u higher and
+    # 32.5 u further into the hill, its cliff opening's mouth taller).
+    ("od", 3): "b4fea8e30e7bb6d67132663884ac0c294624a8d57f332c92726536f8ef79a90b",
 }
 
 
