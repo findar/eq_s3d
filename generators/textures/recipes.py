@@ -10,6 +10,10 @@ entry: an exact ``set``, else the longest ``theme`` the set equals or ends in
 (``_<theme>``), else the Surface's fallback family. Wilderness (``wild_*``,
 ``liquid_*``) and tree (``veg_*``) materials aren't room-graph surfaces and
 resolve to ``None``: they keep step 3's texture path.
+
+A covered floor (``<floor material>_covered_<ground>``, S-281) has no entry of
+its own: ``covered_recipes`` names the two recipes it is painted from, its
+floor's and its ground's (``COVER_RECIPES``, S-285).
 """
 
 from __future__ import annotations
@@ -127,3 +131,21 @@ def load_recipes(path: Optional[str] = None) -> RecipeBook:
 def resolve(name: str) -> Optional[Recipe]:
     """Recipe for Material_Name *name* from the shipped recipe file."""
     return load_recipes().resolve(name)
+
+
+#: The recipe material each cover ground is painted as in Texture_Mode
+#: ``procedural`` (S-285), the recipe twin of ``library.COVER_GROUNDS``: dirt is
+#: the cave's earthen floor, rubble the rock (the mine's rock in the library).
+COVER_RECIPES: Dict[str, str] = {"dirt": "cave_floor", "rubble": "rock_wall"}
+
+
+def covered_recipes(name: str) -> Optional[Tuple[str, str]]:
+    """``(floor material, ground recipe material)`` of covered Material_Name
+    *name* when its floor has a recipe, else ``None`` (not a covered name, or a
+    hand-built ``floor``, which draws layered noise as the plain floor does)."""
+    from .library import covered_parts
+
+    parts = covered_parts(name)
+    if parts is None or resolve(parts[0]) is None:
+        return None
+    return parts[0], COVER_RECIPES[parts[1]]

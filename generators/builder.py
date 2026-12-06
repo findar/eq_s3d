@@ -312,7 +312,8 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     materials, ``decor`` for the Props' stock textures). A texture drawn from a recipe also
     records its ``texture_family`` and ``look_stats`` (interesting textures
     spec Req 5.2). A ground blend (step 268) names both its textures in ``blend`` and
-    takes the mode of the material its first texture is (step 272)."""
+    takes the mode of the material its first texture is (step 272). A covered floor (step
+    281) names its built and its ground picture in ``covered`` (step 285)."""
     entries: Dict[str, dict] = {}
     blend_first: Dict[str, str] = {}     # a blend's name -> its first texture's material
 
@@ -349,9 +350,11 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     if dds_by_name:
         from core.eqg import dds_to_rgb
         from .textures.conformance import look_stats
-        from .textures.recipes import resolve
+        from .textures.recipes import covered_recipes, resolve
         for name, e in entries.items():
-            recipe = resolve(name)
+            # A covered floor's family is its floor's, the recipe its bare pixels are (S-285).
+            painted = covered_recipes(name)
+            recipe = resolve(painted[0] if painted else name)
             if e["texture_mode"] == "procedural" and recipe and name in dds_by_name:
                 e["texture_family"] = recipe.family
                 stats = look_stats(dds_to_rgb(dds_by_name[name]))
@@ -367,6 +370,22 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
             stem = library_pick(src["material"], src["surface_class"] or "")
             if stem is not None:
                 e["library_png"] = (LIBRARY_DIR / f"{stem}.png").relative_to(root).as_posix()
+    # A covered floor names both its pictures, built then ground (S-285, as a blend names
+    # its two textures): the pack PNGs in library mode, else the materials it is painted as.
+    from .textures.library import COVER_GROUNDS
+    from .textures.recipes import COVER_RECIPES, covered_recipes
+    for e in entries.values():
+        parts = covered_parts(e["material"])
+        if parts is None:
+            continue
+        floor, ground = parts
+        if e["texture_mode"] == "library" and "library_png" in e:
+            png = (LIBRARY_DIR / f"{COVER_GROUNDS[ground]}.png").relative_to(root).as_posix()
+            e["covered"] = [e["library_png"], png]
+        elif e["texture_mode"] == "procedural" and covered_recipes(e["material"]):
+            e["covered"] = [floor, COVER_RECIPES[ground]]
+        else:
+            e["covered"] = [floor, ground]
     return [entries[k] for k in sorted(entries)]
 
 

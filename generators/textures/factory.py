@@ -12,8 +12,8 @@ no pick keeps what it drew before: a dungeon or city surface with a recipe
 else (``wild_lava``) a labelled Placeholder, as in step 3.
 ``EQ_S3D_TEXTURE_PROVIDER`` = ``placeholder`` | ``procedural`` | ``ai`` |
 ``library`` overrides that (``procedural`` gives room surfaces their recipe
-painters and wilderness surfaces the old layered noise; ``library`` is the
-default rules).
+painters, a covered floor its floor's recipe with its ground's over it, and
+wilderness surfaces the old layered noise; ``library`` is the default rules).
 A build can choose the same modes for itself (``texture_mode``, S-223: the
 page's Textures field): the choice holds for the build's thread while the
 ``with`` lasts, and the env override, when set, still wins over it.
@@ -36,7 +36,7 @@ from core.env import env_value
 from .base import TextureProvider, TextureSpec
 from .procedural import ProceduralProvider, RecipeProvider
 from .placeholder import PlaceholderProvider
-from .recipes import resolve as _resolve_recipe
+from .recipes import covered_recipes as _covered_recipes, resolve as _resolve_recipe
 from .ai import AIProvider
 from .library import LibraryProvider, pick as _library_pick
 
@@ -64,7 +64,9 @@ def texture_mode(mode: Optional[str]) -> Iterator[None]:
 
 
 def _has_recipe(name: str, surface_class: str) -> bool:
-    return surface_class in ("floor", "wall", "ceiling") and _resolve_recipe(name) is not None
+    """A room surface with a recipe; a covered floor has one when its floor does (S-285)."""
+    return surface_class in ("floor", "wall", "ceiling") and (
+        _resolve_recipe(name) is not None or _covered_recipes(name) is not None)
 
 
 def get_provider(prefer_ai: bool = True, surface_class: str = "",
