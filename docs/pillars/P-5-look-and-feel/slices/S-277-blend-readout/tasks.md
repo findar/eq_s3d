@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Show the blend
+- [x] 1. Show the blend
   - Card: [cards/01-readout.md](cards/01-readout.md)
   - Type: agent · Size: S · Depends: —
   - Owns: web/src/main.ts and web/src/api.ts (the texture readout only), their tests
