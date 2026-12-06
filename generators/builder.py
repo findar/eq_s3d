@@ -23,6 +23,7 @@ from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
 from .zone_spec import ZoneSpec
 from .textures.factory import texture_with_mode
+from .textures.library import covered_parts
 from .backends import backend_for, BoxBackend
 
 # Region kind → ZON name prefix
@@ -61,6 +62,10 @@ def surface_of(material: str) -> Tuple[str, str, Optional[str]]:
     (placeholder textures spec glossary). Room-graph names end in a room
     surface; ``wild_*`` is wilderness ground and ``liquid_*`` a liquid surface;
     anything else (tree bark and leaf) has no Surface_Class."""
+    covered = covered_parts(material)
+    if covered is not None:
+        # A covered floor (S-281) is its floor's set and surface, so it tiles as the floor does.
+        return surface_of(covered[0])[0], "floor", "floor"
     head, _, tail = material.rpartition("_")
     if material in _ROOM_SURFACES:
         return "", material, material

@@ -2278,6 +2278,175 @@ class MeshBuilder:
         (its Features) is built either way."""
         self._add_features(room, spec)
         self._add_flood(room, spec)
+        start = len(self.polygons)
+        self._add_room_shell(room, spec, extra_doors)
+        covers = self._covers_of(spec).get(room.id)
+        if covers:
+            self._cover_floor(room, spec, start, self.material_id(spec.materials[room.floor_material]), covers)
+
+    def _covers_of(self, spec: ZoneSpec):
+        """The spec's covered floors (``generators.covered``), worked out once per spec this
+        builder builds, their materials registered in ``spec.materials``."""
+        key = id(spec)
+        if getattr(self, "_covers_key", None) != key:
+            from .covered import register_covers
+            self._covers_key, self._covers = key, register_covers(spec)
+        return self._covers
+
+    def _cover_floor(self, room: RoomSpec, spec: ZoneSpec, start: int, floor_mat: int, covers) -> None:
+        """Lay a room's covered floor (S-281): every up-facing ``floor_mat`` face from polygon
+        ``start`` on is cut along its covers' rectangle edges (on the tile grid), and each
+        piece inside a rectangle takes that cover's material, so the line between them is a
+        course of whole tiles and a hard seam. A cover with no rectangle takes the whole floor.
+        Cuts are welded across neighbouring faces, and a face no line crosses stays as it was."""
+        whole = next((c for c in covers if c.rect is None), None)
+        if whole is not None:
+            mat = self.material_id(spec.materials[whole.material])
+            for p in self.polygons[start:]:
+                if p.material == floor_mat and self._faces_up(p):
+                    p.material = mat
+            return
+        rects = [(c.rect, self.material_id(spec.materials[c.material])) for c in covers]
+        # A rectangle's edge on the room's own wall cuts nothing (and would only shave
+        # slivers off faces a hair from it).
+        (bx0, by0, _), (bx1, by1, _) = room.bounds
+        cuts = [(0, x) for x in sorted({v for r, _ in rects for v in (r[0], r[2])})
+                if min(abs(x - bx0), abs(x - bx1)) > 1e-3] + \
+               [(1, y) for y in sorted({v for r, _ in rects for v in (r[1], r[3])})
+                if min(abs(y - by0), abs(y - by1)) > 1e-3]
+        uv = self._uv_scale[floor_mat]
+        at: Dict[Tuple[float, float, float], int] = {}
+        cut: List[Tuple[float, float, float]] = []      # new corners on a face's edge
+
+        def vertex(p, on_edge: bool = True) -> int:
+            key = (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+            k = at.get(key)
+            if k is None:
+                k = at[key] = len(self.vertices)
+                self.vertices.append(Vertex(x=p[0], y=p[1], z=p[2], nx=0, ny=0, nz=1,
+                                            u=p[0] * uv, v=-p[1] * uv))
+                if on_edge:
+                    cut.append(tuple(p))
+            return k
+
+        def material_at(pts) -> int:
+            cx = sum(p[0] for p in pts) / len(pts)
+            cy = sum(p[1] for p in pts) / len(pts)
+            for (x0, y0, x1, y1), mat in rects:
+                if x0 <= cx <= x1 and y0 <= cy <= y1:
+                    return mat
+            return floor_mat
+
+        out: List[Polygon] = []
+        for p in self.polygons[start:]:
+            if p.material != floor_mat or not self._faces_up(p):
+                out.append(p)
+                continue
+            ids = (p.v1, p.v2, p.v3)
+            tri = [(self.vertices[i].x, self.vertices[i].y, self.vertices[i].z) for i in ids]
+            for i, q in zip(ids, tri):
+                at.setdefault((round(q[0], 4), round(q[1], 4), round(q[2], 4)), i)
+            pieces = [tri]
+            for axis, c in cuts:
+                pieces = [half for piece in pieces for half in _split_convex(piece, axis, c)]
+            if len(pieces) == 1 and len(pieces[0]) == 3:
+                p.material = material_at(pieces[0])
+                out.append(p)
+                continue
+            for piece in pieces:
+                mat = material_at(piece)
+                if len(piece) == 3:
+                    a, b, c = (vertex(q) for q in piece)
+                    if len({a, b, c}) == 3:
+                        out.append(Polygon(a, b, c, mat, p.flags))
+                    continue
+                # Fanned from its middle, so a corner on an edge stays a corner (no T).
+                n = len(piece)
+                mid = vertex(tuple(sum(q[k] for q in piece) / n for k in range(3)), on_edge=False)
+                ring = [vertex(q) for q in piece]
+                for k in range(n):
+                    a, b = ring[k], ring[(k + 1) % n]
+                    if a != b:
+                        out.append(Polygon(mid, a, b, mat, p.flags))
+        self.polygons[start:] = out
+        if cut:
+            self._close_cuts(start, floor_mat, cut)
+
+    def _close_cuts(self, start: int, floor_mat: int, cut) -> None:
+        """A floor cut where it meets a wall leaves a new corner on the wall face's foot: each
+        face from polygon ``start`` on that isn't the floor takes the corners ``cut`` that lie
+        inside its edges, so it shares every edge with the floor again (no open seam)."""
+        import numpy as np
+
+        pts = np.asarray(cut, dtype=np.float64)
+        lo, hi = pts.min(axis=0) - 1e-3, pts.max(axis=0) + 1e-3
+        out: List[Polygon] = []
+        for p in self.polygons[start:]:
+            ids = (p.v1, p.v2, p.v3)
+            vs = [self.vertices[i] for i in ids]
+            if p.material == floor_mat and self._faces_up(p):
+                out.append(p)
+                continue
+            xyz = np.array([(v.x, v.y, v.z) for v in vs])
+            if (xyz.max(axis=0) < lo).any() or (xyz.min(axis=0) > hi).any():
+                out.append(p)
+                continue
+            inserts: Dict[int, List[Tuple[float, int]]] = {}
+            for e in range(3):
+                a, b = xyz[e], xyz[(e + 1) % 3]
+                ab = b - a
+                ll = float(ab @ ab)
+                if ll < 1e-12:
+                    continue
+                t = (pts - a) @ ab / ll
+                off = np.linalg.norm(pts - (a + t[:, None] * ab), axis=1)
+                for k in np.nonzero((t > 1e-6) & (t < 1 - 1e-6) & (off < 1e-3))[0]:
+                    tk = float(t[k])
+                    va, vb = vs[e], vs[(e + 1) % 3]
+                    idx = len(self.vertices)
+                    self.vertices.append(Vertex(
+                        x=float(pts[k][0]), y=float(pts[k][1]), z=float(pts[k][2]),
+                        nx=va.nx, ny=va.ny, nz=va.nz,
+                        u=va.u + (vb.u - va.u) * tk, v=va.v + (vb.v - va.v) * tk))
+                    inserts.setdefault(e, []).append((tk, idx))
+            if not inserts:
+                out.append(p)
+                continue
+            ring: List[int] = []
+            for e in range(3):
+                ring.append(ids[e])
+                ring.extend(i for _t, i in sorted(inserts.get(e, [])))
+            if len(inserts) == 1:
+                # Fanned from the corner across from the split edge: no sliver, no new corner.
+                (e,) = inserts
+                apex = ring.index(ids[(e + 2) % 3])
+                ring = ring[apex:] + ring[:apex]
+                for k in range(1, len(ring) - 1):
+                    out.append(Polygon(ring[0], ring[k], ring[k + 1], p.material, p.flags))
+                continue
+            n = len(ring)
+            mid = len(self.vertices)
+            rv = [self.vertices[i] for i in ring]
+            self.vertices.append(Vertex(
+                x=sum(v.x for v in rv) / n, y=sum(v.y for v in rv) / n, z=sum(v.z for v in rv) / n,
+                nx=vs[0].nx, ny=vs[0].ny, nz=vs[0].nz,
+                u=sum(v.u for v in rv) / n, v=sum(v.v for v in rv) / n))
+            for k in range(n):
+                out.append(Polygon(mid, ring[k], ring[(k + 1) % n], p.material, p.flags))
+        self.polygons[start:] = out
+
+    def _faces_up(self, p: Polygon) -> bool:
+        """Whether triangle *p* faces up (a floor, not a pit's side or a lid)."""
+        a, b, c = (self.vertices[i] for i in (p.v1, p.v2, p.v3))
+        ux, uy, uz = b.x - a.x, b.y - a.y, b.z - a.z
+        vx, vy, vz = c.x - a.x, c.y - a.y, c.z - a.z
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        return nz > 0.5 * math.sqrt(nx * nx + ny * ny + nz * nz) > 0
+
+    def _add_room_shell(self, room: RoomSpec, spec: ZoneSpec,
+                        extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None
+                        ) -> None:
+        """``add_room``'s floor, ceiling and walls (an Outline room's or the box's)."""
         pools = _room_lava(room, spec)
         if room.outline is not None:
             self.add_outline_room(room, spec, extra_doors, pools=pools)
@@ -5197,6 +5366,32 @@ def _corridor_openings(room: RoomSpec, spec: ZoneSpec, corridors=None):
 def _unit_xy(dx: float, dy: float) -> Tuple[float, float]:
     d = math.hypot(dx, dy)
     return dx / d, dy / d
+
+
+def _split_convex(piece, axis: int, c: float, eps: float = 1e-4):
+    """Convex polygon *piece* ((x, y, z) corners) cut by the line where coordinate *axis*
+    is *c*: its two halves, each keeping the corners' order, or ``[piece]`` when the line
+    doesn't pass through it. A new corner is on its edge, its z on the face's plane."""
+    side = [p[axis] - c for p in piece]
+    if min(side) >= -eps or max(side) <= eps:
+        return [piece]
+    lo: List[Tuple[float, float, float]] = []
+    hi: List[Tuple[float, float, float]] = []
+    n = len(piece)
+    for k in range(n):
+        p, q = piece[k], piece[(k + 1) % n]
+        sp, sq = side[k], side[(k + 1) % n]
+        if sp <= eps:
+            lo.append(p)
+        if sp >= -eps:
+            hi.append(p)
+        if (sp < -eps and sq > eps) or (sp > eps and sq < -eps):
+            t = sp / (sp - sq)
+            m = tuple(p[j] + (q[j] - p[j]) * t for j in range(3))
+            m = m[:axis] + (c,) + m[axis + 1:]
+            lo.append(m)
+            hi.append(m)
+    return [h for h in (lo, hi) if len(h) >= 3]
 
 
 def _merge_openings(openings, lo: float, hi: float
