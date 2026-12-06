@@ -22,7 +22,7 @@ from typing import Dict, List, Optional, Tuple
 
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN
 from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
-from .routing import (angled, built_line, corridor_route, path_zs, split_path, strip_corners,
+from .routing import (angled, built_line, corridor_route, line_run, path_zs, split_path, strip_corners,
                       tunnel_for, winding_legs)
 
 
@@ -3063,7 +3063,7 @@ class MeshBuilder:
 
         ``path`` is ``CorridorSpec.path`` (winding-routes task 2): a plain rough corridor with one
         is built as ONE winding strip from opening to opening, flat over both run-outs, the rise
-        spread over the rest by length, with no legs and no bend squares; ``winds`` is then
+        spread over the rest by span (``routing.path_zs``), with no legs and no bend squares; ``winds`` is then
         unused. Its ends are the straight legs' square doorway ends. A strip that would fold
         builds the legs instead. With a ``seam`` (winding-control Requirement 8) the path holds
         the seam's point on a straight run (``routing.hold_route``): it is cut there
@@ -3075,7 +3075,7 @@ class MeshBuilder:
                                       ceiling_mat, flat_ends=True):
             return
         if path and steps == 0 and bridge is None and seam is not None:
-            cut = split_path(path, path_zs(path, from_z, to_z), seam[0])
+            cut = split_path(path, path_zs(path, from_z, to_z, hw), seam[0])
             if cut is not None and strip_corners(path, hw) is not None:
                 _, past, past_rough = seam
                 self._add_winding_leg(cut[0], from_z, to_z, hw, height, rough, floor_mat, wall_mat,
@@ -3475,8 +3475,9 @@ class MeshBuilder:
         (a turn too sharp for the width): the caller builds the straight leg instead.
 
         ``flat_ends`` (a whole route's ``path``, winding-routes task 2): the floor stays at ``fz``
-        over the line's first run and at ``tz`` over its last (the run-outs), the rise spread by
-        length over the runs between, as ``transitions.path_pieces`` measures it. False, building
+        over the line's first run and at ``tz`` over its last (the run-outs), the rise spread over
+        the runs between by their spans across the strip (``routing.path_zs``, step 265), as
+        ``transitions.path_pieces`` lays it. False, building
         nothing, when there is a rise but no run between to carry it.
 
         ``zs`` (one height per vertex of ``line``: part of a path cut at a Seam,
@@ -3493,14 +3494,11 @@ class MeshBuilder:
 
         total = sum(seg)
         if flat_ends:
-            s0, s1 = seg[0], total - seg[-1]
-            if abs(tz - fz) > 0.01 and s1 - s0 <= 1e-6:
+            if abs(tz - fz) > 0.01 and line_run(pts, hw) <= 1e-6:
                 return False
-
-            def z_at(s, j_end):
-                if s <= s0 or s1 <= s0:
-                    return fz
-                return tz if s >= s1 or j_end else fz + (tz - fz) * (s - s0) / (s1 - s0)
+            # Spread by each run's span across the strip (step 265): a bend's inner edge
+            # climbs at the line's grade, no steeper.
+            zs = path_zs(pts, fz, tz, hw)
         # Sections across the strip: (left, right, floor z), level across.
         sections = []
         where = []          # each section's (run, t along it)
@@ -3511,10 +3509,6 @@ class MeshBuilder:
         for j in range(m):
             if zs is not None:
                 za, zb = zs[j], zs[j + 1]
-            elif flat_ends:
-                za = z_at(done, False)
-                done += seg[j]
-                zb = z_at(done, j >= m - 2)
             else:
                 za = fz + (tz - fz) * done / total
                 done += seg[j]

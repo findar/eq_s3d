@@ -83,6 +83,35 @@ def test_path_strip_pieces_and_ends(case):
                 assert near <= hw / math.cos(math.radians(most)) + 1e-6, (cor.id, x, y)
 
 
+def _grade(tri):
+    """A floor triangle's grade (rise over run, its steepest)."""
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri
+    ux, uy, uz = bx - ax, by - ay, bz - az
+    vx, vy, vz = cx - ax, cy - ay, cz - az
+    nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+    return math.hypot(nx, ny) / abs(nz) if abs(nz) > 1e-12 else math.inf
+
+
+@pytest.mark.parametrize("case", BUILDS, ids=IDS)
+def test_path_inner_edges_keep_the_grade(case):
+    """S-265-Req-1: a line's rise is spread by each run's span across its strip, the inner edge
+    of a bend, so no floor face of a path corridor is steeper than the layout's 0.5 grade
+    (it was 1.6 on a held line's short run after a sharp turn)."""
+    spec = _spec(*case)
+    for cor in spec.corridors:
+        if cor.path:
+            assert max(map(_grade, _floor_tris(spec, cor))) <= 0.5 + 1e-3, cor.id
+
+
+def test_cave_seed_3_angled_line_keeps_the_grade():
+    """S-265-Req-1: cave graph seed 3's corr_2, an angled line whose centre line climbed at
+    0.445 and its inner edge at 0.53, stays at the grade cap or under."""
+    spec = plan_to_spec(ZonePlan(name="g", zone_type="dungeon", layout="graph",
+                                 dungeon_theme="cave").validate(), seed=3, warnings=[])
+    cor = next(c for c in spec.corridors if c.id == "corr_2")
+    assert max(map(_grade, _floor_tris(spec, cor))) <= 0.5 + 1e-3
+
+
 def _at_wall_plane(pt, z, room, run):
     """``pt`` (an end corner 2 u inside ``room``) slid along ``run`` (the end's run-out, from
     the room outward) to the room's wall plane it leaves by, when the door is flush; else

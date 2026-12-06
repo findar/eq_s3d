@@ -849,22 +849,54 @@ HELD_TURN_MAX = 150.0
 HELD_RUNS = (1.0, 0.5, 0.25)
 
 
-def path_zs(line: Sequence[Point], from_z: float, to_z: float) -> List[float]:
-    """The floor's height at each vertex of a route line, as ``transitions.path_pieces``
-    lays it: ``from_z`` over the first run (a run-out), ``to_z`` over the last, the rise
-    spread by length over the runs between."""
-    seg = [math.hypot(line[j + 1][0] - line[j][0], line[j + 1][1] - line[j][1]) for j in range(len(line) - 1)]
-    s0, s1 = seg[0], sum(seg) - seg[-1]
+def run_spans(line: Sequence[Point], hw: float) -> Optional[List[float]]:
+    """Each run of a line's strip (``strip_corners``, ``hw`` either side), how far across it
+    the floor slopes: the least distance from a corner of one of its sections (the level
+    mitre lines at its two vertices) to the other section's line (step 265, S-265-Req-1).
+    A floor face's grade there is the run's rise over at most this, so it is the inner edge
+    of a bend (shorter than the centre line), less again where a mitre leans across the run.
+    None when the strip folds."""
+    corners = strip_corners(line, hw)
+    if corners is None:
+        return None
 
-    def z_at(s):
-        if s <= s0 or s1 <= s0:
-            return from_z
-        return to_z if s >= s1 else from_z + (to_z - from_z) * (s - s0) / (s1 - s0)
+    def off(p, a, b):
+        dx, dy = b[0] - a[0], b[1] - a[1]
+        size = math.hypot(dx, dy)
+        return abs(dx * (p[1] - a[1]) - dy * (p[0] - a[0])) / size if size > 1e-12 else math.dist(p, a)
 
-    out, done = [z_at(0.0)], 0.0
-    for j in range(len(seg)):
-        done += seg[j]
-        out.append(z_at(done))
+    return [min(off(corners[j + 1][0], *corners[j]), off(corners[j + 1][1], *corners[j]),
+                off(corners[j][0], *corners[j + 1]), off(corners[j][1], *corners[j + 1]))
+            for j in range(len(corners) - 1)]
+
+
+def line_run(line: Sequence[Point], hw: float) -> float:
+    """The run a route line's rise slopes over (``path_zs``): its ``run_spans`` between the
+    two run-outs, the run every grade cap on a line takes (``LayoutGenerator._set_entries``,
+    ``transitions.route_clear``), as ``layout.slope_run`` is a route's. 0 when the strip folds."""
+    spans = run_spans(line, hw)
+    return sum(spans[1:-1]) if spans else 0.0
+
+
+def path_zs(line: Sequence[Point], from_z: float, to_z: float, hw: float) -> List[float]:
+    """The floor's height at each vertex of a route line (a strip ``hw`` either side), as
+    ``transitions.path_pieces`` lays it: ``from_z`` over the first run (a run-out), ``to_z``
+    over the last, the rise spread over the runs between by their ``run_spans`` (step 265),
+    so every run climbs at the line's one grade, rise over ``line_run``, on its inner edge
+    too. A folded strip spreads it by length."""
+    m = len(line) - 1
+    spans = run_spans(line, hw) or [math.hypot(line[j + 1][0] - line[j][0], line[j + 1][1] - line[j][1])
+                                    for j in range(m)]
+    middle = sum(spans[1:-1])
+    out, done = [from_z], 0.0
+    for j in range(m):
+        if middle <= 0 or j == 0:
+            out.append(from_z)
+        elif j >= m - 2:
+            out.append(to_z)
+        else:
+            done += spans[j]
+            out.append(from_z + (to_z - from_z) * done / middle)
     return out
 
 

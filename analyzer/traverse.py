@@ -4191,7 +4191,7 @@ def _corridor_floor_z(surf: WalkSurface, cor: CorridorSpec,
         # Only the strip, not the bounding boxes of its slanted runs.
         cen = surf.centroids[faces]
         faces = faces[_near_line(line, cen[:, 0], cen[:, 1], reach)]
-        line_zs = path_zs(line, cor.from_z, cor.to_z)
+        line_zs = path_zs(line, cor.from_z, cor.to_z, hw)
     cell = max(agent.adjacency_eps * 4.0, 16.0)
     slack = agent.max_step_up
     buckets: Dict[Tuple[int, int], List[float]] = {}

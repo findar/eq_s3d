@@ -5745,7 +5745,7 @@ class LayoutGenerator:
         if not self._bearing_doors:
             return
         import math
-        from .routing import ENTRY_RUN, entry_line
+        from .routing import ENTRY_RUN, entry_line, line_run
         by_id = {r.id: r for r in rooms}
         cap = math.radians(ENTRY_MAX)
         # What every corridor takes up, for ``_entry_clear``: its legs, bends and stairwell
@@ -5792,9 +5792,10 @@ class LayoutGenerator:
                     line = entry_line(corridor_route(cor, by_id), cor.width / 2, ENTRY_RUN)
                     if line is None or not _line_clear(line, cor, rooms):
                         continue
-                    seg = [math.dist(line[k], line[k + 1]) for k in range(len(line) - 1)]
-                    carry = sum(seg) - seg[0] - seg[-1]
-                    if abs(cor.to_z - cor.from_z) <= max(carry, 0.0) * self.max_grade \
+                    # The run its rise slopes over: the inner edge of a bend (``line_run``,
+                    # step 265), not the centre line, which is longer there.
+                    carry = line_run(line, cor.width / 2)
+                    if abs(cor.to_z - cor.from_z) <= carry * self.max_grade \
                             and _entry_clear(line, cor, every, by_id, taken):
                         angles = tried
                         break
