@@ -564,6 +564,12 @@ def _line_clear(line, cor: CorridorSpec, rooms: List[RoomSpec], step: float = 2.
     return True
 
 
+def _route_len(shape) -> float:
+    """A planned shape's route door to door (u), along its waypoints."""
+    line = shape.route.waypoints
+    return sum(math.dist(p, q) for p, q in zip(line, line[1:]))
+
+
 def _centre_span(wps, room: RoomSpec, eps: float = 2.0) -> float:
     """The longest run of a route's centreline (``wps``) inside ``room``'s plan box shrunk by
     ``eps``: the gate's measure of a room a corridor genuinely cuts through
@@ -1410,6 +1416,9 @@ class LayoutGenerator:
         self._room_race = None
         self._seat_pending = False
         self._fixed_bounds = None
+        # Set for the breach pass and after (step 282: the stair cap's breaches), never
+        # left over from the last draw.
+        self._breach_part = None
         self._hung = None
         self._judged_over: List[Tuple[int, int]] = []
         self._capped: set = set()
@@ -2405,7 +2414,10 @@ class LayoutGenerator:
         is their intruder room (or an intruder room that is their host room) with that
         much less room under the breach degree cap; a measure adds this pair's own first
         round to it, for the pairs after (with *picks*, all its breaches, their rises
-        noted there)."""
+        noted there).
+        Step 276 (P-7-112): a host room's room under the cap counts every corridor it has,
+        the pair's own Threshold too, as the breach pass does, and only a new link needs
+        room: a link the pair has (its Threshold, a breach laid) is counted where it is."""
         import numpy as np
         p, c = part.thresholds[n]
         host, intr = rooms[p].district, rooms[c].district
@@ -2430,12 +2442,14 @@ class LayoutGenerator:
             bound, reach = min(bound, cap), min(reach, cap)
         want = _districts.INTRUSION_LINKS
         deg_cap = self._breach_degree_cap(len(rooms), len(set(part.assign)))
-        deg = {k: 0 for k in hs}
-        for e in edges:
-            if frozenset(e) != frozenset((p, c)):
-                for q in e:
-                    if q in deg:
-                        deg[q] += 1
+        # Every corridor of a host room, the pair's own Threshold too, as the breach pass
+        # counts it under the cap; a link the pair has needs no room (step 276, P-7-112).
+        joined = {frozenset(e) for e in edges}
+        full = {}
+        for e in joined:
+            for q in e:
+                full[q] = full.get(q, 0) + 1
+        deg = {k: full.get(k, 0) for k in hs}
         # A host room that is another pair's intruder room, spent by that pair's breaches
         # first, is spent for this one, and an intruder room that is another pair's host
         # room the same (step 236, P-7-103): the breach pass lays the pairs in Threshold
@@ -2448,11 +2462,15 @@ class LayoutGenerator:
         room_left = np.array([want if deg_cap is None
                               else max(0, int(deg_cap) - deg[k] - held.get(k, 0))
                               for k in hs])
-        joined = {frozenset(e) for e in edges}
-        full = {}
-        for e in joined:
-            for q in e:
-                full[q] = full.get(q, 0) + 1
+        linked = np.array([[frozenset((h, t)) in joined for h in hs] for t in ts],
+                          dtype=bool).reshape(len(ts), len(hs))
+
+        def hosted(ok):
+            # The links in reach the host rooms can carry, over the last two axes (intruder,
+            # host room): those the pair has, and new ones up to each room's room left.
+            return ((ok & linked).sum(axis=-2)
+                    + np.minimum((ok & ~linked).sum(axis=-2), room_left)).sum(axis=-1)
+
         # An intruder room with no room left takes no new breach (its links stand).
         t_open = np.array([[frozenset((h, t)) in joined or t == c or not held.get(t)
                             or full.get(t, 0) + held[t] < deg_cap for h in hs] for t in ts])
@@ -2510,11 +2528,11 @@ class LayoutGenerator:
             for _st, a, b in pend:
                 if (not charge and ok.any(axis=1).sum() >= want
                         and ok.any(axis=0).sum() >= want
-                        and np.minimum(ok.sum(axis=0), room_left).sum() >= want):
+                        and hosted(ok) >= want):
                     break
                 ok[a, b] = stands(hs[b], ts[a], built)
             got = min(int(ok.any(axis=1).sum()),
-                      int(np.minimum(ok.sum(axis=0), room_left).sum()), want)
+                      int(hosted(ok)), want)
             if charge and spent is not None and deg_cap is not None:
                 self._spend(rooms, edges, ok, hs, ts, climbs, full, spent, deg_cap,
                             (want if picks is not None else min(2, want)), picks)
@@ -2723,9 +2741,7 @@ class LayoutGenerator:
                                    np.maximum(lat - cw[None], 0.0))
                     fits = (rise[None] <= run * self.max_grade + 1e-6) | stair[None]
                     ok &= fits
-                got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1),
-                                            np.minimum(ok.sum(axis=1), room_left[None]).sum(axis=1)),
-                                 want)
+                got = np.minimum(np.minimum(ok.any(axis=2).sum(axis=1), hosted(ok)), want)
                 spread = np.minimum(ok.any(axis=1).sum(axis=1), want)
                 keeps = span[:, ci, pi] <= reach
                 if heights:
@@ -3714,16 +3730,43 @@ class LayoutGenerator:
     def _route_fits(self, rooms: List[RoomSpec], i: int, j: int):
         """``fits(shape)``: whether a planned route of edge i-j runs within
         :meth:`_hall_cap` door to door, as :meth:`_check_link_caps` measures it built;
-        always True for an edge within one District or with no cap (step 214)."""
+        always True for an edge within one District or with no cap (step 214). A breach
+        stair's route also runs within its climb's cap on the floors as they stand
+        (:meth:`_stair_cap`, step 282)."""
         a, b = rooms[i], rooms[j]
         cap = None if a.district == b.district else self._hall_cap(a, b)
+        held = self._stair_cap(rooms, i, j)
+        if held is not None:
+            cap = held + 1e-6 if cap is None else min(cap, held + 1e-6)
         if cap is None:
             return lambda shape: True
 
         def fits(shape) -> bool:
-            line = shape.route.waypoints
-            return sum(math.dist(p, q) for p, q in zip(line, line[1:])) <= cap
+            return _route_len(shape) <= cap
         return fits
+
+    def _stair_cap(self, rooms: List[RoomSpec], i: int, j: int) -> Optional[float]:
+        """The longest route door to door a breach stair between *i* and *j* may run on
+        the floors as they stand (step 282, S-282-Req-1): step 279's cap
+        (:meth:`_stair_too_long`), its bound (and :meth:`_hall_cap`) plus
+        :meth:`_stair_climb_run` on its final climb. None for any other link, and outside
+        the breach passes. Step 279 held it where a breach is laid; the floors move after
+        and the crossing and conflict passes reroute stairs, so 6 built breach stairs over
+        raced graph moderate 12 and 16 seeds 2001-2030 ran past it (16/2001
+        room_4-room_14 laid at 103 u, rerouted to 949 u on a 75 u climb)."""
+        part = self._breach_part
+        if part is None or not self._is_stair(i, j):
+            return None
+        assign = part.assign
+        pair = {assign[i], assign[j]}
+        if len(pair) < 2 or frozenset((i, j)) in {frozenset(t) for t in part.thresholds}:
+            return None
+        if not any({assign[p], assign[c]} == pair for p, c in part.thresholds):
+            return None
+        bound = self._breach_bound(rooms, [], assign, pair)
+        cap = self._hall_cap(rooms[i], rooms[j])
+        limit = bound if cap is None else min(bound, cap)
+        return limit + self._stair_climb_run(rooms, i, j)
 
     def _stair_over(self, rooms: List[RoomSpec], i: int, j: int, bound: float) -> bool:
         """Whether a link across Levels (a planned stair) runs past *bound* (and
@@ -6751,9 +6794,12 @@ class LayoutGenerator:
             fits = self._route_fits(rooms, i, j)
             pick = self._stair_route.get(key)
             picked = None                   # a reroute's pick stands, narrow or not
+            held = self._stair_cap(rooms, i, j)
             if pick is not None and pick < len(cands):
                 first = self._make_shape(rooms, i, j, cands[pick])
-                if first.blocked is None:
+                # A breach stair's pick stands within its climb's cap on the floors as
+                # they stand (step 282): a climb the floors shrank asks a shorter route.
+                if first.blocked is None and (held is None or _route_len(first) <= held + 1e-6):
                     picked = first
                     order.insert(0, order.pop(pick))
             # Planned in order and only as far as the first pick (step 190): the first
@@ -6841,10 +6887,16 @@ class LayoutGenerator:
             # soon as it is planned, a narrow one waits for all of those to fail. A link
             # between two Districts tries those within its hall cap before any past it
             # (step 214), as :meth:`_shape` picks.
+            # A breach stair moves only to a route within its climb's cap (step 282,
+            # S-282-Req-1): the conflict pass rerouted 16/2001's room_4-room_14 from
+            # 103 u to 949 u on a 75 u climb (cap 363 u).
             fits = self._route_fits(rooms, i, j)
+            held = self._stair_cap(rooms, i, j)
             narrow, over = [], []
             for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
                 shape = self._make_shape(rooms, i, j, cor)
+                if held is not None and _route_len(shape) > held + 1e-6:
+                    continue
                 if not fits(shape):
                     over.append((n, shape))
                 elif shape.narrow:
