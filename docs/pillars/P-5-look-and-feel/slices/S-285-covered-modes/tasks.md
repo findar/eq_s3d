@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Recipe and manifest
+- [x] 1. Recipe and manifest
   - Card: [cards/01-modes.md](cards/01-modes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/textures/ (the recipe path for a covered name; not library.py, which step 284 owns), generators/builder.py (`texture_manifest`'s covered entries only), their tests

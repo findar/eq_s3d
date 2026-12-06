@@ -14,6 +14,7 @@ texture with zero external calls. The AIProvider is a drop-in upgrade.
 from __future__ import annotations
 
 import zlib
+from typing import Optional
 
 import numpy as np
 
@@ -60,23 +61,58 @@ class RecipeProvider(TextureProvider):
     textures spec Req 3-5): the material's recipe picks a painter family,
     the painter draws it, and the result is graded toward the theme's
     classic look. A name with no recipe (wilderness ground, water, trees, a
-    hand-built ``floor``) falls back to the layered-noise provider."""
+    hand-built ``floor``) falls back to the layered-noise provider. A covered
+    floor (S-285) is its floor's recipe with its ground's drawn over it
+    (``covered_recipe_rgb``)."""
 
     name = "procedural"
 
     def generate(self, spec: TextureSpec) -> bytes:
-        from .conformance import grade, theme_for
-        from .painters import paint, seed_for
-        from . import painters  # noqa: F401  (stone families)
-        from .painters import natural  # noqa: F401  (planks, plaster, ice, sky)
-        from .recipes import resolve
+        from .recipes import covered_recipes
 
-        recipe = resolve(spec.name)
-        if recipe is None:
+        if covered_recipes(spec.name) is not None:
+            return rgba_to_dds(covered_recipe_rgb(spec.name, spec.base_color, spec.seed))
+        rgb = recipe_rgb(spec.name, spec.base_color)
+        if rgb is None:
             return ProceduralProvider().generate(spec)
-        rgb = paint(recipe.family, recipe.params, spec.base_color, seed_for(spec.name))
-        tex_set = spec.name.rpartition("_")[0]
-        return rgba_to_dds(grade(rgb, theme_for(tex_set), recipe.family))
+        return rgba_to_dds(rgb)
+
+
+def recipe_rgb(name: str, base_color, seed_name: str = "",
+               tex_set: Optional[str] = None) -> Optional[np.ndarray]:
+    """Material *name*'s recipe painted in *base_color* (seeded by *seed_name*,
+    default *name*) and graded toward its theme's classic look (judged as
+    *tex_set*, default *name*'s own set), or ``None`` when it has no recipe."""
+    from .conformance import grade, theme_for
+    from .painters import paint, seed_for
+    from . import painters  # noqa: F401  (stone families)
+    from .painters import natural  # noqa: F401  (planks, plaster, ice, sky)
+    from .recipes import resolve
+
+    recipe = resolve(name)
+    if recipe is None:
+        return None
+    rgb = paint(recipe.family, recipe.params, base_color, seed_for(seed_name or name))
+    if tex_set is None:
+        tex_set = name.rpartition("_")[0]
+    return grade(rgb, theme_for(tex_set), recipe.family)
+
+
+def covered_recipe_rgb(name: str, base_color, seed: int) -> np.ndarray:
+    """Covered material *name*'s recipe picture (S-285): its floor's recipe
+    exactly as the plain floor draws it in *base_color* (so the two match tile
+    for tile), under its ground's recipe (``recipes.COVER_RECIPES``) painted in
+    the ground's ``library.COVER_COLOURS`` and judged by the floor's theme,
+    through the library's seeded ``covered`` mask at ``cover_share``."""
+    from .library import COVER_COLOURS, cover_share, covered, covered_parts
+    from .recipes import covered_recipes
+
+    floor, ground_recipe = covered_recipes(name)
+    ground = covered_parts(name)[1]
+    tex_set = floor.rpartition("_")[0]
+    built = recipe_rgb(floor, base_color)
+    natural = recipe_rgb(ground_recipe, COVER_COLOURS[ground], seed_name=name, tex_set=tex_set)
+    return covered(built, natural, cover_share(name), seed)
 
 
 def _tileable_value_noise(size: int, period: int, rng: np.random.Generator) -> np.ndarray:
