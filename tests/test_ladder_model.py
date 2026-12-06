@@ -121,3 +121,25 @@ def test_stations_cover_the_questions():
                 assert any(s.kind == kind and s.rise == rise and s.slab == slab for s in sts)
     assert any(s.lean > 0 and s.slab for s in sts) and any(s.lean > 0 and not s.slab for s in sts)
     assert len({s.number for s in sts}) == len(sts)
+
+
+def test_every_theme_wears_its_own_wood():
+    """Step 302: each dungeon theme's ladder names its own wood texture, which
+    ``ladder_textures`` paints; no theme keeps the Site timber's texture name."""
+    from generators.semantics import ARCHETYPES
+    from generators.textures.sites import site_texture
+
+    assert set(lad.LADDER_WOOD) == set(ARCHETYPES)
+    seen = {}
+    for theme in ARCHETYPES:
+        model = TerFile.from_bytes(lad.ladder_model(20.1, "human", True, theme).to_bytes())
+        wood = next(m for m in model.materials if m.index == lad.MAT_WOOD)
+        name = lad.wood_texture(theme)
+        assert name != lad.WOOD_TEXTURE and [pr.value_s for pr in wood.properties] == [name]
+        tex = lad.ladder_textures(7, theme)
+        assert set(tex) == {name, lad.SLAB_TEXTURE} and tex[name][:4] == b"DDS "
+        seen[theme] = tex[name]
+    planks = [t for t, (painter, _) in lad.LADDER_WOOD.items() if painter == lad.PLANKS]
+    assert len({seen[t] for t in planks}) == len(planks)        # each built theme its own colour
+    # no theme: the Site timber, as step 242
+    assert lad.ladder_textures(7)[lad.WOOD_TEXTURE] == site_texture("timber", 7)
