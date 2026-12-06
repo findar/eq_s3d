@@ -497,6 +497,11 @@ class StairLayout:
     # wall's line, half its square past the leg's edge (its doorways, ``lane``
     # long, may be narrower than the leg is wide).
     pit_centre: Tuple[float, float] = (0.0, 0.0)
+    # A dug straight ramp (step 304, ``_layout_dug_ramp``): a digging race's climb
+    # that fits one straight flight, laid as a ramp on the leg instead (``pit``
+    # too, a dug climb, with no ``pit_knots``): level ``profile[1][0]`` from the
+    # leg's start and from ``profile[-2][0]`` to its end, sloped between.
+    dug_ramp: bool = False
 
 
 def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
@@ -814,6 +819,11 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         plan = stair_plan(z1 - z0, length)
     base = dict(plan=plan, carry=carry, along_x=along_x, start=ends[0],
                 end=ends[1], from_z=z0, to_z=z1)
+    if not plan.switchback and pit and height:
+        # Step 304: a digging race's climb that fits one flight is a dug ramp.
+        dug = _layout_dug_ramp(base, length, hw, carry, len(waypoints) - 1)
+        if dug is not None:
+            return dug
     if not plan.switchback:
         k = plan.flights
         runs = [n * plan.tread for n in plan.flight_counts]
@@ -1875,6 +1885,43 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
     return replace(lay, path=tuple(path), profile=tuple(profile))
 
 
+# Dug straight ramps (step 304, S-304-Req-1; P-2-90). A digging race's climb that
+# fits one straight flight on its leg was a built flight while its folding climbs
+# were dug pits. It is now a ramp on the leg, in the corridor's surfaces as a pit's
+# ramp is: level to each doorway's wall plane (``routing.DOOR_INSET`` in from a
+# doorway end, as ``_add_straight_leg`` holds a ramp flat there, step 256), sloped
+# over the rest, cut so no section climbs over ``MAX_SEG_RISE`` (LESSONS: a ramp
+# the walk agent climbs). Where that slope would be over ``DUG_RAMP_GRADE`` the
+# climb stays the built flight.
+#: The steepest dug straight ramp: a corridor's ramp grade (``layout``'s
+#: ``max_grade``, 26.6 deg; the walk agent's cap is 40 deg, 0.84). At it a section
+#: rising ``MAX_SEG_RISE`` runs 5 u, so a ramp of two sections or more never reads
+#: to the gate as treads under its 2 u least tread.
+DUG_RAMP_GRADE = 0.5
+
+
+def _layout_dug_ramp(base: dict, length: float, hw: float, carry: int,
+                     n_legs: int) -> Optional[StairLayout]:
+    """A dug straight ramp (step 304) on the carry leg ``length`` long, or None
+    where its slope between the doorways' wall planes would pass
+    ``DUG_RAMP_GRADE``. Its ``plan`` is the ramp's sections, as a pit's is: each
+    rises under ``MAX_SEG_RISE``, no risers to step."""
+    from .routing import DOOR_INSET
+    z0, z1 = base["from_z"], base["to_z"]
+    rise = abs(z1 - z0)
+    r0 = DOOR_INSET if carry == 0 else 0.0
+    r1 = DOOR_INSET if carry == n_legs - 1 else 0.0
+    span = length - r0 - r1
+    if span <= 1e-6 or rise > DUG_RAMP_GRADE * span + 1e-9:
+        return None
+    n = max(1, int(math.ceil(rise / MAX_SEG_RISE - 1e-9)))
+    plan = StairPlan(rise, n, rise / n, span / n, span, False, 1, 0.0, (n,))
+    profile = ((0.0, z0), (r0, z0), (length - r1, z1), (length, z1))
+    return StairLayout(lane=2 * hw, path=(base["start"], base["end"]),
+                       profile=profile, pit=True, dug_ramp=True,
+                       **{k: v for k, v in base.items() if k != "plan"}, plan=plan)
+
+
 def pit_point(lay: StairLayout, t: float, radius: float):
     """World XY ``radius`` from a pit's centre at climbing angle ``t``, turned as
     ``spiral_point`` turns (0 points at the leg, a quarter turn back along it)
@@ -1890,8 +1937,9 @@ def pit_point(lay: StairLayout, t: float, radius: float):
 def pit_drop(lay: StairLayout) -> float:
     """The deepest fall off a pit's ramp with no lip to stop it: off the
     shaft's edge to the pit's floor, or off the high doorway's dividing edge to
-    the lap under it (``_add_pit_ramp``). 0 for any other stair."""
-    if not lay.pit:
+    the lap under it (``_add_pit_ramp``). 0 for any other stair (a dug straight
+    ramp, step 304, included)."""
+    if not lay.pit or lay.dug_ramp:
         return 0.0
     knots = lay.pit_knots
     lo = min(lay.from_z, lay.to_z)
@@ -4429,6 +4477,11 @@ class MeshBuilder:
         length = abs(ue - us)
         d = 1.0 if ue > us else -1.0
 
+        if lay.dug_ramp:
+            # Step 304: a dug straight ramp, flat to each door's wall plane and
+            # subdivided (``_add_straight_leg``'s ramp).
+            self._add_straight_leg(sx, sy, z0, ex, ey, z1, along_x, hw, height, 0, *mats)
+            return
         if lay.cramped:
             # No room for two lanes: the hand-count stair stretched over the
             # leg (its treads come out short; the gate names it).
