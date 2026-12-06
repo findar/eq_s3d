@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Zone's wood
+- [x] 1. Zone's wood
   - Card: [cards/01-wood.md](cards/01-wood.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/ladder.py (the ladder's material only), its tests
