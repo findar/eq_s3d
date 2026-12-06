@@ -43,6 +43,7 @@ from core.ter import (
     TerFile,
     Vertex,
 )
+from generators.textures.library import kind as material_kind
 from generators.wilderness.biome import BiomeKit, ground_materials, load_biome_kit
 from generators.wilderness.bowl import (
     BowlResult,
@@ -269,9 +270,18 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
     """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``: its ground
     layers, and a path (:data:`PATH_REGIONS`) over them (step 274). A
     ``wall`` quad (``wall_quads``) neither fades nor lends its layer to the corners
-    round it, so the change at a wall is a hard line (step 272)."""
+    round it, so the change at a wall is a hard line (step 272).
+
+    Every layer must be natural (S-278, ``generators.textures.library.kind``): a built
+    material (tile, flagstone, planks) never fades into ground, so one here raises
+    ``ValueError`` rather than blend by mistake (``docs/LESSONS.md``, "A texture blend
+    respects what the two materials are")."""
     order = ([kit.regions[k].material for k in PATH_REGIONS if k in kit.regions]
              + [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground])
+    built = [m for m in order if material_kind(m, "ground") != "natural"]
+    if built:
+        raise ValueError(f"ground_blend: {built} not natural; a built material never "
+                         "blends (S-278)")
     rank_of = {m: len(order) - i for i, m in enumerate(order)}      # higher keeps
     name_of = {r: m for m, r in rank_of.items()}
     qx, qy = quad_mat.shape

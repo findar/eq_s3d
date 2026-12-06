@@ -18,6 +18,7 @@ from core.ter import (
     SHADER_BLEND,
     TerFile,
 )
+from generators.textures.library import kind
 from generators.wilderness.biome import load_biome_kit
 from generators.wilderness.build import (
     BLEND_ORDER,
@@ -27,6 +28,7 @@ from generators.wilderness.build import (
     _quad_materials,
     WALL_DEGREES,
     blend_name,
+    ground_blend,
     build_wilderness_ter,
     grid_heights,
     landscape_for,
@@ -305,3 +307,45 @@ def test_reads_back_as_stock_blend_reads():
     ref_types = {p.name: p.type for p in ref.properties}
     for p in mine.properties:
         assert ref_types[p.name] == p.type, p.name
+
+
+@pytest.mark.parametrize("seed, edges, outdoor",
+                         [(s, {"N": "zoneline"}, False) for s in SEEDS]
+                         + [(s, e, True) for s in range(1, 11) for e in (None, {"N": "zoneline"})])
+def test_every_blend_pair_is_natural(seed, edges, outdoor):
+    """S-278-Req-1: every pair that fades, on wilderness seeds 224 and 31337 and on the
+    outdoor dungeon's host for seeds 1-10 (as the pipeline plans it), joins two natural
+    materials (``docs/LESSONS.md``, "A texture blend respects what the two materials
+    are"). The zone line's road is on, so the path's pairs are in it."""
+    from generators import outdoor_dungeon as od
+
+    spec = (od.outdoor_dungeon_spec("kinds", seed, edges) if outdoor
+            else wilderness_spec("kinds", seed, edges))
+    land = landscape_for(spec)
+    kit = load_biome_kit(spec.wilderness.get("biome", "plains"))
+    blend = ground_blend(_quad_materials(land, kit, spec.seed), kit,
+                         wall_quads(grid_heights(land, kit), float(land.synth.resolution)))
+    names = blend.names()
+    assert names
+    for low, high in names:
+        assert kind(low, "ground") == "natural" and kind(high, "ground") == "natural", (low, high)
+    if edges:
+        road = kit.regions[PATH_REGIONS[0]].material
+        assert any(road in p for p in names)
+
+
+def test_a_built_material_never_blends():
+    """S-278-Req-1: a built material handed to ``ground_blend`` (a flagstone ground
+    layer, or a District floor laid as a path) raises rather than fade into the ground."""
+    from dataclasses import replace
+
+    kit = load_biome_kit("plains")
+    spec = wilderness_spec("kinds", SEEDS[0])
+    land = landscape_for(spec)
+    qm = _quad_materials(land, kit, spec.seed)
+    ground_blend(qm, kit)                                  # all natural: fine
+    for field, key in (("ground", "dirt"), ("ground", "grass"), ("regions", PATH_REGIONS[0])):
+        table = dict(getattr(kit, field))
+        table[key] = replace(table[key], material="city_temple_floor")
+        with pytest.raises(ValueError, match="city_temple_floor"):
+            ground_blend(qm, replace(kit, **{field: table}))
