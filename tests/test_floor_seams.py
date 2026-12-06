@@ -1,0 +1,69 @@
+"""The floor seam measure (S-291, ``analyzer/floor_seams.py``): every class it names, on a
+hand-made seam and on a real build. The sweep over step 284's seeds stays in
+``tests/test_covered_floors.py``."""
+
+import math
+
+import pytest
+
+from analyzer.floor_seams import DOOR, OFF, SLOPE, floor_seams
+from generators.builder import assign_texel_densities
+from generators.geometry import MeshBuilder, build_mesh
+from generators.textures.library import kind
+from generators.zone_spec import MaterialSpec
+
+#: A raced plan with a cave District beside a laid one (S-291 task 1's hunt).
+CAVE_PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "cave"}]
+
+
+def _plan_spec(seed, rooms=12, relationship="", plan=None, verticality="moderate"):
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+
+    controls = {"zone_type": "dungeon", "room_count": rooms, "verticality": verticality, "layout": "graph"}
+    if plan:
+        controls.update(districts=True, district_relationship=relationship, district_plan=plan)
+    spec = plan_to_spec(ZonePlan.from_controls(controls, []), seed=seed, warnings=[])
+    assign_texel_densities(spec)
+    return spec
+
+
+def _two_floors(tilt_deg):
+    """A laid floor (x -20..0) meeting natural ground (x 0..20) on the line x = 0.5, the
+    ground rising off it at *tilt_deg*; far from any room or door."""
+    mb = MeshBuilder()
+    built = mb.material_id(MaterialSpec(name="fortress_floor", texture="fortress_floor.dds"))
+    rock = mb.material_id(MaterialSpec(name="fortress_rock_floor", texture="fortress_rock_floor.dds"))
+    assert kind("fortress_floor") == "built" and kind("fortress_rock_floor") == "natural"
+    x0, y0, z0, lip = 5000.0, 5000.0, 0.0, 0.5
+    mb.add_quad((x0 - 20, y0, z0), (x0 + lip, y0, z0), (x0 + lip, y0 + 20, z0), (x0 - 20, y0 + 20, z0),
+                (0, 0, 1), built)
+    rise = 20 * math.tan(math.radians(tilt_deg))
+    t = math.radians(tilt_deg)
+    mb.add_quad((x0 + lip, y0, z0), (x0 + lip + 20, y0, z0 + rise), (x0 + lip + 20, y0 + 20, z0 + rise),
+                (x0 + lip, y0 + 20, z0), (-math.sin(t), 0, math.cos(t)), rock)
+    return mb
+
+
+def test_natural_ground_tilting_up_off_a_laid_floor_is_a_slope_seam():
+    """S-291-Req-1: ground rising 15 degrees off a laid floor away from every door is a
+    ``slope`` seam, every cell on the break (judged per pair: a seam's edge cells hold one
+    side only); the same ground lying level is ``off``."""
+    spec = _plan_spec(1)
+    (seam,) = floor_seams(spec, _two_floors(15.0))
+    assert seam.kind == SLOPE and seam.sloped == seam.cells, seam
+    (seam,) = floor_seams(spec, _two_floors(0.0))
+    assert seam.kind == OFF and seam.sloped == 0, seam
+
+
+@pytest.mark.slow
+def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
+    """S-291-Req-1, on a real build: raced plan fortress (giant) and cave, intrusion, 20
+    rooms, moderate, seed 3002. The cave's ramp rises off the fortress's laid floor: every
+    cell of that seam is on the slope break, and as a ramp starts at its door's wall plane
+    (step 256) the seam lies on the door line too, so it classes ``door``; no seam is ``off``."""
+    spec = _plan_spec(3002, rooms=20, relationship="intrusion", plan=CAVE_PLAN)
+    seams = floor_seams(spec, build_mesh(spec))
+    assert not [s for s in seams if s.kind == OFF], seams
+    ramp = [s for s in seams if s.materials == ["cave_floor", "fortress_floor"]]
+    assert len(ramp) == 1 and ramp[0].kind == DOOR and ramp[0].sloped == ramp[0].cells, seams

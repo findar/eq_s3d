@@ -1,0 +1,191 @@
+"""
+analyzer/floor_seams.py
+-----------------------
+Floor seams between built and natural ground, each by its cause (step 278's design,
+follow-up 5; written as a test in step 284, moved here in step 291 so a sweep or the walk
+gate can report it, S-291-Req-1).
+
+A seam is where a laid (``built``) floor material meets a ``natural`` one underfoot. Each
+must have a cause: ``cover`` (the built side wears a covered material a cause put there),
+``door`` (on a doorway's line) or ``slope`` (natural ground tilting up off the laid floor).
+Anything else is ``off``: a seam a player would see in the middle of a floor for no reason.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Dict, List, NamedTuple, Tuple
+
+from generators.covered import floor_covers
+from generators.geometry import MeshBuilder
+from generators.textures.library import covered_parts, kind
+from generators.transitions import _doorways
+from generators.zone_spec import ZoneSpec
+
+#: Raster cell (u) of the floor seam check, how far up two ground faces may sit and still meet
+#: (a slope's rise over one cell stays under it), and the floor's steepest face (step 278's
+#: survey: ground faces within 75 degrees of level).
+SEAM_CELL = 1.0
+SEAM_DZ = 1.5
+SEAM_UP = 0.2588          # cos 75 degrees
+SEAM_STOREY = 4.0
+#: On a door line: no farther from a doorway's line (its span across) than a corridor's end
+#: floor stands into the room (2 u) and half a cell.
+ON_DOOR = 2.5
+#: A slope break: the natural ground's face tilts this far from the laid floor's.
+SLOPE_BREAK = 5.0
+DOOR, SLOPE, COVER, OFF = "door", "slope", "cover", "off"
+
+
+class FloorSeam(NamedTuple):
+    """One floor seam: its class, its cell count, the (x, y, z) of its middle, the materials
+    on it (sorted names) and how many of its cells sit on a slope break. A ramp starts at its
+    door's wall plane (step 256), so a real build's slope breaks lie on door lines and their
+    seams class as ``door`` (step 291's hunt); ``sloped`` keeps the break visible there."""
+    kind: str
+    cells: int
+    middle: Tuple[float, float, float]
+    materials: List[str]
+    sloped: int = 0
+
+
+def _ground_cells(mb: MeshBuilder):
+    """Every up-facing face of a built or natural material (no liquid) rastered into
+    ``SEAM_CELL`` columns: (i, j) -> [(material, z, normal, x, y)], x, y a point of the face
+    in the column."""
+    import numpy as np
+
+    kinds = {}
+    for m in mb.materials:
+        if not m.name.startswith("liquid_") and kind(m.name):
+            kinds[m.index] = kind(m.name)
+    V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
+    offs = ((0.5, 0.5), (0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95))
+    cells: Dict[Tuple[int, int], list] = {}
+    for p in mb.polygons:
+        if p.material not in kinds:
+            continue
+        a, b, c = V[p.v1], V[p.v2], V[p.v3]
+        n = np.cross(b - a, c - a)
+        size = float(np.linalg.norm(n))
+        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if size < 1e-9 or n[2] / size < SEAM_UP or abs(d) < 1e-12:
+            continue
+        n = n / size
+        lo = np.floor(np.minimum(np.minimum(a, b), c)[:2] / SEAM_CELL).astype(int)
+        hi = np.floor(np.maximum(np.maximum(a, b), c)[:2] / SEAM_CELL).astype(int)
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1), indexing="ij")
+        hit = np.zeros(gx.shape, bool)
+        at = np.zeros(gx.shape + (3,))
+        for ox, oy in offs:
+            px, py = (gx + ox) * SEAM_CELL, (gy + oy) * SEAM_CELL
+            l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d
+            l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d
+            inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (1 - l1 - l2 >= -1e-9) & ~hit
+            z = l1 * a[2] + l2 * b[2] + (1 - l1 - l2) * c[2]
+            at[inside] = np.stack([px, py, z], axis=-1)[inside]
+            hit |= inside
+        for i, j, (x, y, z) in zip(gx[hit].tolist(), gy[hit].tolist(), at[hit].tolist()):
+            cells.setdefault((i, j), []).append((p.material, z, n, x, y))
+    return cells, kinds
+
+
+def _walled(spec: ZoneSpec, ways, pa, pb) -> bool:
+    """Whether a wall stands between ground points *pa* and *pb*: one is in a room's box and
+    the other out of it, and the line between them crosses the box's edge off its doors."""
+    for r in spec.rooms:
+        (x0, y0, z0), (x1, y1, z1) = r.bounds
+        if not (z0 - SEAM_DZ <= min(pa[2], pb[2]) and max(pa[2], pb[2]) <= z1):
+            continue
+        ina = x0 <= pa[0] <= x1 and y0 <= pa[1] <= y1
+        inb = x0 <= pb[0] <= x1 and y0 <= pb[1] <= y1
+        if ina == inb:
+            continue
+        mx, my = (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2
+        through = any(rid == r.id and abs((mx if axis == 0 else my) - plane) <= SEAM_CELL + 1e-6
+                      and c0 - SEAM_CELL <= (my if axis == 0 else mx) <= c1 + SEAM_CELL
+                      for _cid, rid, axis, plane, c0, c1, _depth in ways)
+        if not through:
+            return True
+    return False
+
+
+def floor_seams(spec: ZoneSpec, mb: MeshBuilder) -> List[FloorSeam]:
+    """Every floor seam between a built and a natural material in a build, by kind (step 278's
+    design, follow-up 5): ``cover`` where the built side is a covered material in one of its
+    room's covers (the cause put it there), ``door`` on a doorway's line, ``slope`` where the
+    natural ground tilts up from the laid floor, ``off`` anywhere else. Ground faces are
+    rastered into columns (as step 249 and step 280 rastered theirs); two faces of the two
+    kinds in one column, or in neighbouring columns, within ``SEAM_DZ`` of each other and with
+    no wall between, mark a seam cell; touching cells make one seam. A seam cell is on a slope
+    break when the two faces of a pair that marked it tilt ``SLOPE_BREAK`` apart: judged per
+    pair, as a cell on a seam's edge holds one side only (step 291: judged per cell, no seam
+    whose edge cells held one material could ever be ``slope``)."""
+    import numpy as np
+
+    cells, kinds = _ground_cells(mb)
+    names = {m.index: m.name for m in mb.materials}
+    ways = _doorways(spec)
+    seam: Dict[Tuple[int, int, int], dict] = {}    # (i, j, storey) -> {material: (normal, point)}
+    breaks = set()      # seam cells of a pair whose two faces tilt apart: a slope break
+    for (i, j), items in cells.items():
+        for nb in ((i, j), (i + 1, j), (i, j + 1)):
+            for a in items:
+                for b in cells.get(nb, ()):
+                    if kinds[a[0]] == kinds[b[0]] or abs(a[1] - b[1]) > SEAM_DZ:
+                        continue
+                    pa, pb = (a[3], a[4], a[1]), (b[3], b[4], b[1])
+                    if _walled(spec, ways, pa, pb):
+                        continue
+                    tilt = math.degrees(math.acos(min(1.0, float(a[2] @ b[2]))))
+                    for (ci, cj), q in (((i, j), a), (nb, b)):
+                        key = (ci, cj, int(math.floor(q[1] / SEAM_STOREY)))
+                        seam.setdefault(key, {}).setdefault(q[0], (q[2], (q[3], q[4], q[1])))
+                        if tilt >= SLOPE_BREAK:
+                            breaks.add(key)
+    covers = [c for cs in floor_covers(spec).values() for c in cs]
+    left, out = set(seam), []
+    while left:
+        stack, run = [left.pop()], []
+        while stack:
+            c = stack.pop()
+            run.append(c)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        k = (c[0] + dx, c[1] + dy, c[2] + dz)
+                        if k in left:
+                            left.remove(k)
+                            stack.append(k)
+        mats = {m for c in run for m in seam[c]}
+        built = {m for m in mats if kinds[m] == "built"}
+        pts = np.array([p for c in run for _n, p in seam[c].values()])
+        mid = tuple(round(float(v), 1) for v in pts.mean(axis=0))
+
+        def in_cover(c):
+            x, y = (c[0] + 0.5) * SEAM_CELL, (c[1] + 0.5) * SEAM_CELL
+            return any(cv.material in {names[m] for m in seam[c]}
+                       and (cv.rect is None or (cv.rect[0] - SEAM_CELL <= x <= cv.rect[2] + SEAM_CELL
+                                                and cv.rect[1] - SEAM_CELL <= y <= cv.rect[3] + SEAM_CELL))
+                       for cv in covers)
+
+        def on_door(c):
+            x, y = (c[0] + 0.5) * SEAM_CELL, (c[1] + 0.5) * SEAM_CELL
+            for _cid, _rid, axis, plane, c0, c1, depth in ways:
+                along = max(abs((x if axis == 0 else y) - plane) - depth, 0.0)
+                across = y if axis == 0 else x
+                if math.hypot(along, max(c0 - across, across - c1, 0.0)) <= ON_DOOR:
+                    return True
+            return False
+
+        if all(covered_parts(names[m]) for m in built) and all(in_cover(c) for c in run
+                                                               if any(kinds[m] == "built" for m in seam[c])):
+            what = COVER
+        elif all(on_door(c) for c in run):
+            what = DOOR
+        elif all(c in breaks for c in run):
+            what = SLOPE
+        else:
+            what = OFF
+        out.append(FloorSeam(what, len(run), mid, sorted(names[m] for m in mats), sum(c in breaks for c in run)))
+    return out
