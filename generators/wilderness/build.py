@@ -206,6 +206,11 @@ def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
 #: river bed, lava, zone line) never blend.
 BLEND_ORDER = ("rock", "dirt", "mud", "dry", "grass")
 
+#: A quad steeper than this (degrees, its steeper triangle) is a wall: it cuts hard,
+#: as stock does on a wall (step 272, S-247's design table: "cut hard only where the
+#: face is a wall (over 75°)"); gentler slope breaks still blend.
+WALL_DEGREES = 75.0
+
 #: A version 3 vertex's colour: stock terrain's neutral grey (``0xFF808080`` on most
 #: vertices of every stock ``.ter`` version 3 zone, every shader).
 NEUTRAL_COLOR = 0xFF808080
@@ -244,8 +249,19 @@ class GroundBlend:
         return sorted({p for p in self.pair.ravel() if p is not None})
 
 
-def ground_blend(quad_mat: np.ndarray, kit: BiomeKit) -> GroundBlend:
-    """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``."""
+def wall_quads(h: np.ndarray, res: float) -> np.ndarray:
+    """The grid quads (bool, (nx-1, ny-1)) whose steeper triangle (a-b-c or a-c-d, as
+    ``build_wilderness_ter`` splits them) is steeper than :data:`WALL_DEGREES`."""
+    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+    rise = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha))
+    return rise > res * np.tan(np.radians(WALL_DEGREES))
+
+
+def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
+                 wall: Optional[np.ndarray] = None) -> GroundBlend:
+    """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``. A
+    ``wall`` quad (``wall_quads``) neither fades nor lends its layer to the corners
+    round it, so the change at a wall is a hard line (step 272)."""
     order = [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground]
     rank_of = {m: len(order) - i for i, m in enumerate(order)}      # higher keeps
     name_of = {r: m for m, r in rank_of.items()}
@@ -253,6 +269,8 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit) -> GroundBlend:
     rank = np.zeros((qx, qy), dtype=np.int64)
     for m, r in rank_of.items():
         rank[quad_mat == m] = r
+    if wall is not None:
+        rank[wall] = 0
     # A vertex's layer: the highest ground rank among the (up to 4) quads round it.
     pad = np.zeros((qx + 2, qy + 2), dtype=np.int64)
     pad[1:-1, 1:-1] = rank
@@ -357,7 +375,7 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     quad_mat = _quad_materials(land, kit, spec.seed)
     if blend is None:
         blend = blends_ground(spec)
-    blend = ground_blend(quad_mat, kit) if blend else None
+    blend = ground_blend(quad_mat, kit, wall_quads(h, res)) if blend else None
     if blend is not None and not blend.blended().any():
         blend = None
     # A blend needs version 3's second UV (step 268).

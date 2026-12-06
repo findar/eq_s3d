@@ -96,11 +96,12 @@ _GOLDENS = {
     # S-254 task 1 (region edges wander: the TER's heights near the cliff band and its ground
     # ids, the .zon's trees and Sites and their site_ models; the spec unchanged), and by S-267
     # task 1 (the World's points drawn by place: the .zon and site_ models alone), and by S-268
-    # task 1 (the ground blend: the TER alone; the spec unchanged).
+    # task 1 (the ground blend: the TER alone; the spec unchanged), and by S-272 task 2 (a wall
+    # over 75 degrees cuts hard: the TER alone; the spec unchanged).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "1390187e3e34dbc563eba3cb2ce2310505e8df8758e98ece6e27748c465cb28e"),
+        "08fe775087e5cbfff70bd683781775f534b12e12eed5ffec11b224168d13ce06"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
