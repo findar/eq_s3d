@@ -344,3 +344,220 @@ def test_a_bands_door_row_is_more_covered_than_the_row_behind(seed, monkeypatch)
                 [(o.room_id, o.ok, o.reason) for o in rep.outlines])
 
     assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
+
+
+# ---------------------------------------------------------------------------
+# S-284 task 3: the seam check (step 278's design, follow-up 5)
+# ---------------------------------------------------------------------------
+
+#: Raster cell (u) of the floor seam check, how far up two ground faces may sit and still meet
+#: (a slope's rise over one cell stays under it), and the floor's steepest face (step 278's
+#: survey: ground faces within 75 degrees of level).
+SEAM_CELL = 1.0
+SEAM_DZ = 1.5
+SEAM_UP = 0.2588          # cos 75 degrees
+SEAM_STOREY = 4.0
+#: On a door line: no farther from a doorway's line (its span across) than a corridor's end
+#: floor stands into the room (2 u) and half a cell.
+ON_DOOR = 2.5
+#: A slope break: the natural ground's face tilts this far from the laid floor's.
+SLOPE_BREAK = 5.0
+DOOR, SLOPE, COVER, OFF = "door", "slope", "cover", "off"
+
+
+def _ground_cells(mb):
+    """Every up-facing face of a built or natural material (no liquid) rastered into
+    ``SEAM_CELL`` columns: (i, j) -> [(material, z, normal, x, y)], x, y a point of the face
+    in the column."""
+    import math
+
+    import numpy as np
+
+    kinds = {}
+    for m in mb.materials:
+        if not m.name.startswith("liquid_") and kind(m.name):
+            kinds[m.index] = kind(m.name)
+    V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
+    offs = ((0.5, 0.5), (0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95))
+    cells = {}
+    for p in mb.polygons:
+        if p.material not in kinds:
+            continue
+        a, b, c = V[p.v1], V[p.v2], V[p.v3]
+        n = np.cross(b - a, c - a)
+        size = float(np.linalg.norm(n))
+        d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1])
+        if size < 1e-9 or n[2] / size < SEAM_UP or abs(d) < 1e-12:
+            continue
+        n = n / size
+        lo = np.floor(np.minimum(np.minimum(a, b), c)[:2] / SEAM_CELL).astype(int)
+        hi = np.floor(np.maximum(np.maximum(a, b), c)[:2] / SEAM_CELL).astype(int)
+        gx, gy = np.meshgrid(np.arange(lo[0], hi[0] + 1), np.arange(lo[1], hi[1] + 1), indexing="ij")
+        hit = np.zeros(gx.shape, bool)
+        at = np.zeros(gx.shape + (3,))
+        for ox, oy in offs:
+            px, py = (gx + ox) * SEAM_CELL, (gy + oy) * SEAM_CELL
+            l1 = ((b[1] - c[1]) * (px - c[0]) + (c[0] - b[0]) * (py - c[1])) / d
+            l2 = ((c[1] - a[1]) * (px - c[0]) + (a[0] - c[0]) * (py - c[1])) / d
+            inside = (l1 >= -1e-9) & (l2 >= -1e-9) & (1 - l1 - l2 >= -1e-9) & ~hit
+            z = l1 * a[2] + l2 * b[2] + (1 - l1 - l2) * c[2]
+            at[inside] = np.stack([px, py, z], axis=-1)[inside]
+            hit |= inside
+        for i, j, (x, y, z) in zip(gx[hit].tolist(), gy[hit].tolist(), at[hit].tolist()):
+            cells.setdefault((i, j), []).append((p.material, z, n, x, y))
+    return cells, kinds
+
+
+def _walled(spec, ways, pa, pb):
+    """Whether a wall stands between ground points *pa* and *pb*: one is in a room's box and
+    the other out of it, and the line between them crosses the box's edge off its doors."""
+    for r in spec.rooms:
+        (x0, y0, z0), (x1, y1, z1) = r.bounds
+        if not (z0 - SEAM_DZ <= min(pa[2], pb[2]) and max(pa[2], pb[2]) <= z1):
+            continue
+        ina = x0 <= pa[0] <= x1 and y0 <= pa[1] <= y1
+        inb = x0 <= pb[0] <= x1 and y0 <= pb[1] <= y1
+        if ina == inb:
+            continue
+        mx, my = (pa[0] + pb[0]) / 2, (pa[1] + pb[1]) / 2
+        through = any(rid == r.id and abs((mx if axis == 0 else my) - plane) <= SEAM_CELL + 1e-6
+                      and c0 - SEAM_CELL <= (my if axis == 0 else mx) <= c1 + SEAM_CELL
+                      for _cid, rid, axis, plane, c0, c1, _depth in ways)
+        if not through:
+            return True
+    return False
+
+
+def floor_seams(spec, mb):
+    """Every floor seam between a built and a natural material in a build, by kind (step 278's
+    design, follow-up 5): ``cover`` where the built side is a covered material in one of its
+    room's covers (the cause put it there), ``door`` on a doorway's line, ``slope`` where the
+    natural ground tilts up from the laid floor, ``off`` anywhere else. Ground faces are
+    rastered into columns (as step 249 and step 280 rastered theirs); two faces of the two
+    kinds in one column, or in neighbouring columns, within ``SEAM_DZ`` of each other and with
+    no wall between, mark a seam cell; touching cells make one seam. Returns
+    [(kind, cells, (x, y, z) of its middle, the materials)]."""
+    import math
+
+    import numpy as np
+
+    from generators.textures.library import covered_parts
+    from generators.transitions import _doorways
+
+    cells, kinds = _ground_cells(mb)
+    names = {m.index: m.name for m in mb.materials}
+    ways = _doorways(spec)
+    seam = {}           # (i, j, storey) -> {material: (normal, point)}
+    for (i, j), items in cells.items():
+        for nb in ((i, j), (i + 1, j), (i, j + 1)):
+            for a in items:
+                for b in cells.get(nb, ()):
+                    if kinds[a[0]] == kinds[b[0]] or abs(a[1] - b[1]) > SEAM_DZ:
+                        continue
+                    pa, pb = (a[3], a[4], a[1]), (b[3], b[4], b[1])
+                    if _walled(spec, ways, pa, pb):
+                        continue
+                    for (ci, cj), q in (((i, j), a), (nb, b)):
+                        key = (ci, cj, int(math.floor(q[1] / SEAM_STOREY)))
+                        seam.setdefault(key, {}).setdefault(q[0], (q[2], (q[3], q[4], q[1])))
+    covers = [c for cs in floor_covers(spec).values() for c in cs]
+    left, out = set(seam), []
+    while left:
+        stack, run = [left.pop()], []
+        while stack:
+            c = stack.pop()
+            run.append(c)
+            for dx in (-1, 0, 1):
+                for dy in (-1, 0, 1):
+                    for dz in (-1, 0, 1):
+                        k = (c[0] + dx, c[1] + dy, c[2] + dz)
+                        if k in left:
+                            left.remove(k)
+                            stack.append(k)
+        mats = {m for c in run for m in seam[c]}
+        built = {m for m in mats if kinds[m] == "built"}
+        pts = np.array([p for c in run for _n, p in seam[c].values()])
+        mid = tuple(round(float(v), 1) for v in pts.mean(axis=0))
+
+        def in_cover(c):
+            x, y = (c[0] + 0.5) * SEAM_CELL, (c[1] + 0.5) * SEAM_CELL
+            return any(cv.material in {names[m] for m in seam[c]}
+                       and (cv.rect is None or (cv.rect[0] - SEAM_CELL <= x <= cv.rect[2] + SEAM_CELL
+                                                and cv.rect[1] - SEAM_CELL <= y <= cv.rect[3] + SEAM_CELL))
+                       for cv in covers)
+
+        def on_door(c):
+            x, y = (c[0] + 0.5) * SEAM_CELL, (c[1] + 0.5) * SEAM_CELL
+            for _cid, _rid, axis, plane, c0, c1, depth in ways:
+                along = max(abs((x if axis == 0 else y) - plane) - depth, 0.0)
+                across = y if axis == 0 else x
+                if math.hypot(along, max(c0 - across, across - c1, 0.0)) <= ON_DOOR:
+                    return True
+            return False
+
+        def sloped(c):
+            ns = seam[c]
+            return any(math.degrees(math.acos(min(1.0, float(ns[a][0] @ ns[b][0])))) >= SLOPE_BREAK
+                       for a in ns if kinds[a] == "built" for b in ns if kinds[b] == "natural")
+
+        if all(covered_parts(names[m]) for m in built) and all(in_cover(c) for c in run
+                                                               if any(kinds[m] == "built" for m in seam[c])):
+            what = COVER
+        elif all(on_door(c) for c in run):
+            what = DOOR
+        elif all(sloped(c) for c in run):
+            what = SLOPE
+        else:
+            what = OFF
+        out.append((what, len(run), mid, sorted(names[m] for m in mats)))
+    return out
+
+
+def _graph_spec(controls, seed):
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+
+    zp = ZonePlan.from_controls(dict(controls, zone_type="dungeon", room_count=12, verticality="moderate",
+                                     layout="graph"), [])
+    spec = plan_to_spec(zp, seed=seed, warnings=[])
+    assign_texel_densities(spec)
+    return spec
+
+
+SEAM_SETS = {"dungeon": {}, "cave": {"dungeon_theme": "cave"}, "warren": {"rule_set": "warren"}}
+
+
+@pytest.mark.parametrize("build, seed", [(b, s) for b in SEAM_SETS for s in range(1, 11)]
+                         + [pytest.param("raced", s, marks=pytest.mark.slow) for s in range(2001, 2011)])
+def test_every_built_to_natural_floor_seam_has_its_cause(build, seed):
+    """S-284 task 3 (S-284-Req-1): over dungeon, cave and warren graph seeds 1-10 and raced
+    graph seeds 2001-2010 (12 rooms, moderate), every floor seam between a built and a
+    natural material is on a door line, on a slope break, or on a covered material at its
+    cause; none is anywhere else."""
+    spec = _spec(PLAN, seed) if build == "raced" else _graph_spec(SEAM_SETS[build], seed)
+    seams = floor_seams(spec, build_mesh(spec))
+    assert not [s for s in seams if s[0] == OFF], seams
+
+
+def test_a_seam_in_a_rooms_middle_fails_the_check():
+    """A hand-made seam: the floor faces of a built room's east half (by their middles)
+    turned natural, a seam through the room's middle off every door, fails the check; the
+    build without it has none."""
+    spec = _graph_spec({}, 1)
+    mb = build_mesh(spec)
+    assert not [s for s in floor_seams(spec, mb) if s[0] == OFF]
+    natural = next(m.index for m in mb.materials if not m.name.startswith("liquid_") and kind(m.name) == "natural")
+    room = max((r for r in spec.rooms if kind(r.floor_material) == "built"), key=lambda r: r.width * r.depth)
+    (x0, y0, z0), (x1, y1, _) = room.bounds
+    floor = next(m.index for m in mb.materials if m.name == room.floor_material)
+    turned = 0
+    for p in mb.polygons:
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+        if (p.material == floor and room.center_x < cx < x1 and y0 < cy < y1
+                and all(abs(v.z - z0) < 1.0 for v in vs)):
+            p.material = natural
+            turned += 1
+    assert turned
+    off = [s for s in floor_seams(spec, mb) if s[0] == OFF]
+    assert any(x0 + 10 < s[2][0] < x1 - 10 and y0 + 10 < s[2][1] < y1 - 10 for s in off), off
