@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 85 | 0 | 4 | 5 | 94 | 76 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 16 | 0 | 0 | 1 | 17 | 29 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 57 | 1 | 2 | 6 | 66 | 60 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 61 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **263** | **1** | **16** | **24** | **304** | **330** |
+| **All** | **262** | **1** | **16** | **24** | **303** | **331** |
 
 ## Waiting on the user
 
@@ -399,7 +399,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-9](docs/pillars/P-7-engaging/OPEN.md#p-7-9) | Classic breaches have no rough form | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-7-10](docs/pillars/P-7-engaging/OPEN.md#p-7-10) | A third District breached too | open | [step 31 archive](docs/pillars/P-7-engaging/slices/S-31-district-races/archive.md) |
 | [P-7-11](docs/pillars/P-7-engaging/OPEN.md#p-7-11) | Similar light across some Thresholds | open | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
-| [P-7-12](docs/pillars/P-7-engaging/OPEN.md#p-7-12) | Repeated Purpose alternates; `ruined` never appears | open | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-13](docs/pillars/P-7-engaging/OPEN.md#p-7-13) | Second cave District has no crystal grotto boss | open | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-14](docs/pillars/P-7-engaging/OPEN.md#p-7-14) | `layout.rooms.<id>.district` reads 0 | open | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-15](docs/pillars/P-7-engaging/OPEN.md#p-7-15) | Low stacking room type | open | steps [7](docs/pillars/P-7-engaging/slices/S-7-dungeon-verticality/archive.md), [8](docs/pillars/P-5-look-and-feel/slices/S-8-room-walls/archive.md) and [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md) archives |
@@ -493,11 +492,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-322 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+323 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-12](docs/pillars/P-7-engaging/OPEN.md#p-7-12): Repeated Purpose alternates; `ruined` never appears | `ac847b92` ([step 54](docs/pillars/P-7-engaging/slices/S-54-district-purpose/tasks.md) task 1: conditions drawn by weight, so ruined appears; marked at the 2026-12-06 tidy) | P-7 |
 | [P-5-148](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-148): Seam check out of the tests | `c380d13c` ([step 291](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/tasks.md) task 1: moved to analyzer/; filed from the [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups)) | P-5 |
 | [P-5-147](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-147): Seam check's slope class untested | `ba058ae6` ([step 291](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/tasks.md) task 1: the slope class proven on a hand-made seam and a real ramp; filed from the [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups)) | P-5 |
 | [P-5-152](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-152): District wall seams off their doors | `b06d514d` ([step 290](docs/pillars/P-5-look-and-feel/slices/S-290-district-seams/tasks.md) task 1: Bridge shafts wear the bridged room's walls; filed from the [step 286 archive](docs/pillars/P-5-look-and-feel/slices/S-286-mixed-seams/archive.md#follow-ups)) | P-5 |
