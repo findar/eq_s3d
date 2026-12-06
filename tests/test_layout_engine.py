@@ -123,12 +123,16 @@ _GOLDENS = {
     # WITH_INSTALL), and by S-262 task 1 (the scarp's back and ends wander: the hill over the
     # west rooms falls where plains join the face's frozen top, so the whole layout sits 12.28 u
     # lower under the Rock_Cover, rooms' XY and the Entrance's portal, floor and mouth unchanged;
-    # the .eqg's TER and .zon alone, here and in WITH_INSTALL).
+    # the .eqg's TER and .zon alone, here and in WITH_INSTALL), and by S-266 task 1 (the scarp's
+    # back blends from the face's top into the hill: the rock over the rooms stands higher, so
+    # the whole dungeon sits 22.49 u higher and 32.5 u further east into the hill, its west wall
+    # with it and the cliff opening's mouth 66.3 u tall (was 41.0); the Entrance's portal, floor
+    # and mouth columns and the Spawn unchanged; here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "eeb6935bf850e062d706ea93d8712ceb8f766399ef164b756028c647c50cd00e",
-        "b6ae7c59f4466495fd780885f0a1177786a0a8bd51f0ac0afcc2cf3b50b7beaa"),
+        "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
+        "c0fcff016953d8f4ef9ce1282c0928f423a49ec9f71084682dff60884fe84b73"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -155,7 +159,7 @@ _GOLDENS = {
 # the trees round them, and the site_ models and textures alone; the TER and Zone_Specs unchanged.
 WITH_INSTALL = {
     "temple_locks": "c5d5b4e463914f35c4c50d47f117f855ebcc67a0cd0d5d84dbb687b2dfe12afe",
-    "outdoor_dungeon": "4b81e89c77d64d4b17a112d59f5a206b6f85284bd89c9e6bf600a83b13094f8c",
+    "outdoor_dungeon": "6e6e89b5c69263ad914825345934f78a118d152cf0b1ac1525fe174f28024f53",
 }
 
 
