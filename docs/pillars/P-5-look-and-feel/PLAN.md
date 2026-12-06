@@ -113,6 +113,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 274 | [`S-274-path-blends`](slices/S-274-path-blends/tasks.md) | done 2026-12-05 | 2 | Paths and District edges fade into ground |
 | 275 | [`S-275-notch-copies`](slices/S-275-notch-copies/tasks.md) | done 2026-12-05 | 2 | No unused blend vertices at the Mouth |
 | 277 | [`S-277-blend-readout`](slices/S-277-blend-readout/tasks.md) | done 2026-12-05 | 2 | The readout names a blend's textures |
+| 278 | [`S-278-material-kinds`](slices/S-278-material-kinds/tasks.md) | in flight | — | Blends join natural to natural only |
+| 280 | [`S-280-wall-seams`](slices/S-280-wall-seams/tasks.md) | in flight | — | Wall texture seams measured at doors |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
