@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Collapse patches
+- [x] 1. Collapse patches
   - Card: [cards/01-collapse.md](cards/01-collapse.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (a collapse patch), its tests
 
-- [ ] 2. Two rows
+- [x] 2. Two rows
   - Card: [cards/02-rows.md](cards/02-rows.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: generators/covered.py and generators/textures/library.py (a second cover amount per band), their tests
 
-- [ ] 3. Seam check
+- [x] 3. Seam check
   - Card: [cards/03-seams.md](cards/03-seams.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: tests/test_covered_floors.py (a seam check over builds)
