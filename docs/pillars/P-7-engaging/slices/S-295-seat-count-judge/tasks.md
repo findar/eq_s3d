@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Count with the judge
+- [x] 1. Count with the judge
   - Card: [cards/01-judge.md](cards/01-judge.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the seat count and `_judged_links` only), its tests

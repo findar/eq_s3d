@@ -529,6 +529,41 @@ def test_a_seat_counts_its_own_threshold(monkeypatch):
     assert sum(links.values()) - len(links) >= 1, links      # 0 breaches before step 276
 
 
+@pytest.mark.parametrize("seed,want", [(2003, [3, 3]), (2013, [2, 3])])
+def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
+    """Step 295 (S-295-Req-1, P-7-113): in raced graph moderate 16 seeds 2003 and 2013 the
+    warren-into-cave pair's seat count read 3 in reach while the breach pass laid it 1
+    breach: its other candidates clash with the pair's Threshold or its breach at a shared
+    room, and the conflict pass's judge refused them. The count now asks the judge, and a
+    breach past a pair's first takes a detour where its straight way is refused: seed
+    2003's pair gets its third link (room_7-room_8 on a detour), seed 2013's count reads 2,
+    and each pair's count is the links it is built with."""
+    counts = {}
+    add = LayoutGenerator._add_breaches
+    seat = LayoutGenerator._seat_on_floors
+
+    def on_floors(self, rooms, edges, part, levels, entrance):
+        self._t_levels = levels
+        return seat(self, rooms, edges, part, levels, entrance)
+
+    def spy(self, rooms, edges, part, links, tried):
+        if not counts:
+            near, spent = self._district_near(rooms, edges), {}
+            for n, (p, c) in enumerate(part.thresholds):
+                got = self._seat_intruder(rooms, edges, part, n, near,
+                                          getattr(self, "_t_levels", None), True,
+                                          measure=True, spent=spent)
+                counts[frozenset((part.assign[p], part.assign[c]))] = got and got[0]
+            self._shapes = {}
+        return add(self, rooms, edges, part, links, tried)
+
+    monkeypatch.setattr(LayoutGenerator, "_seat_on_floors", on_floors)
+    monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy)
+    links, _refused, _spec = _raced_spec(monkeypatch, "moderate", 16, seed)
+    assert sorted(links.values()) == want, links      # [2, 3] at seed 2003 before step 295
+    assert counts == {k: min(v, INTRUSION_LINKS) for k, v in links.items()}, (counts, links)
+
+
 def test_a_stair_breach_gives_way_to_one_on_a_level(monkeypatch):
     """Step 245 (S-245-Req-1, P-7-106): in raced graph moderate 12 seed 2016 the goblin
     warren and the giants share their lower Level, yet the pair's third link was a stair of

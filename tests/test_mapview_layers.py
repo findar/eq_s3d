@@ -157,14 +157,16 @@ _PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race":
 
 
 def test_a_return_is_marked_from_the_layout_record(monkeypatch):
-    """Classic 24 seed 2892 with every cross link drawn to drop: District 2 is entered by
-    drops alone (``corr_0``, ``corr_20``), so ``_add_return`` lays ``corr_25`` back out.
-    District 0's pair keeps one flush link, its Threshold ``corr_9``, from a room 1 hop past
-    where ``corr_1`` drops in: its own return (step 114, ``_mark_returns``). The map marks
-    those two and no other. (Seed 2085 until step 120 task 1: seated on the rooms' final
-    sizes, its intruders gained flush links, so neither is entered by drops alone; seed 2720
-    until step 149, whose judged breaches left District 1 a flush one; 2892 is the first seed
-    from 2000 with both kinds of return.)"""
+    """Classic 24 seed 2892 with every cross link drawn to drop: District 0's pair keeps
+    two flush links, its Threshold ``corr_10`` and the breach ``corr_0`` (room_6-room_19),
+    each from a room 1 hop past where a link drops in: its returns (step 114,
+    ``_mark_returns``). The map marks those two and no other. (Seed 2085 until step 120
+    task 1: seated on the rooms' final sizes, its intruders gained flush links, so neither
+    is entered by drops alone; seed 2720 until step 149, whose judged breaches left District
+    1 a flush one. Until step 295 room_6-room_19 was ``corr_25``, laid by ``_add_return``
+    after the breach pass; a pair short of a later link now takes it on a detour in the
+    breach pass, and it is a breach. The return ``_add_return`` lays is
+    :func:`test_a_refused_drop_leaves_no_return_mark`'s.)"""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -172,8 +174,8 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     recorded = {f"corr_{r['edge']}" for r in gen.drop_returns}
-    assert recorded == {"corr_25", "corr_9"}
-    assert {r["edge"]: r["hops"] for r in gen.drop_returns}[9] == 1
+    assert recorded == {"corr_0", "corr_10"}
+    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {0: 1, 10: 1}
     flagged = {c.id for c in spec.corridors if c.drop_return}
     assert flagged == recorded
     by = {r.id: r for r in spec.rooms}
@@ -185,13 +187,13 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
                    and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()
-    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_9", "corr_25"]
+    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_0", "corr_10"]
     from generators.zone_spec import ZoneSpec
     assert {c.id for c in ZoneSpec.from_dict(doc).corridors if c.drop_return} == recorded
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marked = [p.find(_NS + "title").text for p in _layers(root)["links"].iter(_NS + "polyline")
               if p.get("class") == "link link-return"]
-    assert sorted(marked) == ["return (corr_25)", "return (corr_9)"]
+    assert sorted(marked) == ["return (corr_0)", "return (corr_10)"]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "return (way back)" in rows
@@ -224,10 +226,13 @@ def test_a_threshold_return_is_marked_as_both(monkeypatch):
 
 
 def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
-    """The same zone with the drop that called for ``corr_25`` refused (the strong-connection
-    test fails the one trial after it is laid): the corridor is still laid, now a plain flush
-    breach, so neither the record nor the spec nor the map calls it a return (``corr_9``,
-    District 0's pair's own return, stands as in the test above)."""
+    """Classic 24 seed 2256 with every cross link drawn to drop: a District is entered by
+    drops alone, so ``_add_return`` lays ``corr_26`` back out. With the drop that called for
+    it refused (the strong-connection test fails the one trial after it is laid) the
+    corridor is still laid, now a plain flush breach, so neither the record nor the spec nor
+    the map calls it a return. (Seed 2892 until step 295, whose detour for a pair's later
+    link lays its return in the breach pass; 2256 is the only seed from 2000 to 3200 where
+    ``_add_return`` still lays one.)"""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -248,17 +253,17 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
 
     monkeypatch.setattr(L.LayoutGenerator, "_add_return", spy_return)
     monkeypatch.setattr(L.LayoutGenerator, "_strongly_connected", staticmethod(refuse_after_return))
-    gen = L.LayoutGenerator("dungeon", seed=2892, engine="classic")
+    gen = L.LayoutGenerator("dungeon", seed=2256, engine="classic")
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
-    assert [r["edge"] for r in laid] == [25] and refused
-    (cor,) = [c for c in spec.corridors if c.id == "corr_25"]
+    assert [r["edge"] for r in laid] == [26] and refused
+    (cor,) = [c for c in spec.corridors if c.id == "corr_26"]
     by = {r.id: r for r in spec.rooms}
     assert not cor.drop and by[cor.from_room].district != by[cor.to_room].district
-    assert [r["edge"] for r in gen.drop_returns] == [9] and not cor.drop_return
-    assert [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c] == ["corr_9"]
+    assert 26 not in [r["edge"] for r in gen.drop_returns] and not cor.drop_return
+    assert "corr_26" not in [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c]
     svg = render_map_svg(spec, outline=_outline(spec))
-    assert "return (corr_25)" not in svg and "return (corr_9)" in svg
+    assert "return (corr_26)" not in svg
 
 
 def test_a_zone_without_a_return_writes_no_flag():
