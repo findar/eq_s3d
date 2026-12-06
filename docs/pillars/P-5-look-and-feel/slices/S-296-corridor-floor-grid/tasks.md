@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Grid from the door
+- [x] 1. Grid from the door
   - Card: [cards/01-grid.md](cards/01-grid.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (built corridor floor UVs only), generators/covered.py (floor_grids only), their tests
