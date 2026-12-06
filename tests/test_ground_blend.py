@@ -244,7 +244,12 @@ def test_weights_are_binary_and_only_on_blend_quads(blend_build):
     assert set(su[on_blend].tolist()) == {0.0, 1.0}
     assert np.array_equal(sv[on_blend], 1.0 - su[on_blend])
     assert not su[~on_blend].any() and not sv[~on_blend].any()
-    assert not on_blend[:nx * ny].any()           # the grid itself is never re-weighted
+    # A grid vertex carries a weight only when no plain quad uses it (step 283's fold).
+    blend_only = on_blend.copy()
+    for p in ter.polygons:
+        if p.material not in blend:
+            blend_only[[p.v1, p.v2, p.v3]] = False
+    assert np.array_equal(on_blend[:nx * ny], blend_only[:nx * ny])
     # The gate's welded view puts every copy back on its grid vertex.
     w = welded(ter, nx, ny)
     assert max(max(p.v1, p.v2, p.v3) for p in w.polygons[:2 * (nx - 1) * (ny - 1)]) < nx * ny
@@ -252,6 +257,20 @@ def test_weights_are_binary_and_only_on_blend_quads(blend_build):
     for p, q in zip(ter.polygons, w.polygons):
         for a, b in ((p.v1, q.v1), (p.v2, q.v2), (p.v3, q.v3)):
             assert np.array_equal(pos[a], pos[b])
+
+
+@pytest.mark.parametrize("edges", [None, {"N": "zoneline"}])
+@pytest.mark.parametrize("seed", SEEDS)
+def test_no_unused_vertex(seed, edges):
+    """S-283-Req-1: every vertex of a wilderness TER is on a triangle, as stock's are,
+    with and without a zone line; the grid keeps its (i, j) indexing."""
+    spec = wilderness_spec("blend", seed, edges=edges)
+    ter = build_wilderness_ter(spec, "ter_blend", 2)
+    nx, ny = landscape_for(spec).synth.heights.shape
+    used = np.zeros(len(ter.vertices), bool)
+    used[np.concatenate([ter.column(k) for k in ("v1", "v2", "v3")])] = True
+    assert used.all(), int((~used).sum())
+    assert (_grid_faces(ter, nx, ny) >= 0).all()
 
 
 def test_ter_round_trips(blend_build):

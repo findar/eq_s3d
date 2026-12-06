@@ -455,13 +455,30 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
         w = blend.weight.reshape(-1, 4)[q].astype(np.int64)
         key = np.stack([corner.ravel(), np.repeat(mats[q], 4), w.ravel()], 1)
         uniq, inv = np.unique(key, axis=0, return_inverse=True)
-        copies = len(ter.vertices) + inv.reshape(-1, 4)
+        # No vertex without a triangle, as stock has none (step 283): a grid vertex only
+        # fading quads touch becomes its first copy (the grid keeps its (i, j) index);
+        # the other copies follow the grid, renumbered.
+        plain = np.ones(len(mats), dtype=bool)
+        plain[q] = False
+        used = np.zeros(nx * ny, dtype=bool)
+        used[np.concatenate([x[plain] for x in (a, b, c, d)])] = True
+        g, first = np.unique(uniq[:, 0], return_index=True)
+        fold = np.zeros(len(uniq), dtype=bool)
+        fold[first[~used[g]]] = True
+        to = np.empty(len(uniq), dtype=np.int64)
+        to[fold] = uniq[fold, 0]
+        to[~fold] = nx * ny + np.arange(int((~fold).sum()))
+        copies = to[inv.reshape(-1, 4)]
         a, b, c, d = (x.copy() for x in (a, b, c, d))
         a[q], b[q], c[q], d[q] = copies.T
-        for g, _m, wt in uniq.tolist():
-            v = ter.vertices[g]
-            ter.vertices.append(Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz,
-                                       u=v.u, v=v.v, su=float(wt), sv=float(1 - wt)))
+        for k, (gv, _m, wt) in enumerate(uniq.tolist()):
+            v = ter.vertices[gv]
+            v = Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz,
+                       u=v.u, v=v.v, su=float(wt), sv=float(1 - wt))
+            if fold[k]:
+                ter.vertices[gv] = v
+            else:
+                ter.vertices.append(v)
     polys = []
     for va, vb, vc, vd, m in zip(a.tolist(), b.tolist(), c.tolist(), d.tolist(), mats.tolist()):
         polys.append(Polygon(va, vb, vc, material=m, flags=0))
