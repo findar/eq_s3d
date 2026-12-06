@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Count the Threshold
+- [x] 1. Count the Threshold
   - Card: [cards/01-threshold.md](cards/01-threshold.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_seat_intruder`'s degree count only), its tests
