@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_stair_cap` judges a breach stair on its climb as the floors stand; `_route_fits`, `_shape` and `_reroute_stair` keep a breach stair within it on the built zone; a seat counts its own Threshold (step 276's patch): built stairs over the cap 6 to 0, breaches 145 to 146 (16/2004 and 16/2020 gain, 16/2011 loses one it had only past the cap), goblin lengths hold | `c5cfd537`, `86955de8`, `527fa7b1` |
 
 ## Decisions
 

@@ -1,6 +1,6 @@
 # Requirements — S-282 Cap as built (roadmap step 282)
 
-> **STATUS: roadmap step 282, ready.** Drafted 2026-12-06 at master `2a2067e0` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 282, done 2026-12-06.** Drafted 2026-12-06 at master `2a2067e0` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

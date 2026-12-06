@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 278's design (follow-up 1); [docs/LESSONS.md](../../../../../LESSONS.md), the blend rule.
 
 ## Result
-✔ 702962a8 · quick ✔ 4785 passed; gate and full: lead batch
+✔ 702962a8 · quick ✔ 4785 passed; gate and full: lead batch; full ✔ 6561 passed (lead batch `f69282ff`)

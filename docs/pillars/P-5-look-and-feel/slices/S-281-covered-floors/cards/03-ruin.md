@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Step 278's design (follow-up 3); task 2's archive line.
 
 ## Result
-✔ 48173e08 · quick ✔ 4785 passed; gate and full: lead batch
+✔ 48173e08 · quick ✔ 4785 passed; gate and full: lead batch; full ✔ 6561 passed (lead batch `f69282ff`)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 279's archive; step 276's archive.
 
 ## Result
-✔ 86955de8 · quick ✔ 4773 passed; layout-importing files in full ✔ 1939 passed; gate and full: lead batch
+✔ 86955de8 · quick ✔ 4773 passed; layout-importing files in full ✔ 1939 passed; gate and full: lead batch; full ✔ 6561 passed (lead batch `f69282ff`)

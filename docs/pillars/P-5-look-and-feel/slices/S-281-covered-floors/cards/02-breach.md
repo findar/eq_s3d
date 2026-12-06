@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 278's design (follow-up 2); step 120's breach marks.
 
 ## Result
-✔ ef5d11b0 · quick ✔ 4785 passed; gate and full: lead batch
+✔ ef5d11b0 · quick ✔ 4785 passed; gate and full: lead batch; full ✔ 6561 passed (lead batch `f69282ff`)

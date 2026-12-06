@@ -116,7 +116,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 278 | [`S-278-material-kinds`](slices/S-278-material-kinds/tasks.md) | done 2026-12-06 | 3 | Blends join natural to natural only |
 | 280 | [`S-280-wall-seams`](slices/S-280-wall-seams/tasks.md) | done 2026-12-06 | 2 | Wall texture seams measured at doors |
 | 281 | [`S-281-covered-floors`](slices/S-281-covered-floors/tasks.md) | in flight | — | Dirt and rubble over built floors where caused |
-| 283 | [`S-283-wild-vertices`](slices/S-283-wild-vertices/tasks.md) | in flight | — | No unused vertices in wilderness TERs |
+| 283 | [`S-283-wild-vertices`](slices/S-283-wild-vertices/tasks.md) | done 2026-12-06 | 2 | No unused vertices in wilderness TERs |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `build_wilderness_ter` folds a grid vertex only fading quads touch into its first blend copy (keeping its (i, j) index) and numbers the other copies after the grid: unused vertices 8-24 to 0 on seeds 224 and 31337, with and without a zone line; reached faces unchanged | `48788c06`, `cf84c691`, `f51a202a` |
 
 ## Decisions
 
