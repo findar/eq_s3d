@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Dig the ramp
+- [x] 1. Dig the ramp
   - Card: [cards/01-ramp.md](cards/01-ramp.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (a digging race's short-climb corridor only), its tests
