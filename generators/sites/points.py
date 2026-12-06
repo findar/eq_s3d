@@ -5,7 +5,11 @@ design "How the World chooses them", "What a point holds").
 seed), the biome, and the Site rules' ground needs and the biome's ``groups`` block. It
 reads no Sites control, no Inhabitant and no room field (Req 2.1), and draws from its OWN
 salted stream (``_salted_seed(seed, *POINTS_SALT)``), so the terrain's stream and the
-trees' never move. In five steps:
+trees' never move. The draws are made by place (step 267, S-267-Req-1): each quad's priority
+and spot are hashed from that stream and the quad's (i, j), and each Group's size and further
+points from its first point's own stream (:func:`group_seed`), so a height edit moves only the
+points whose ground it changes and those that meet them; with the ``reference`` heights (the
+World's as made) it moves only the points beside it (:func:`_reseat`). In five steps:
 
 1. **Ground**: placement's own ``_terrain`` with no Kept_Clear beyond the trees' (Spawn
    clearing, zoneline approaches, shores): Site-eligible quads (the trees' Eligible_Ground,
@@ -13,25 +17,27 @@ trees' never move. In five steps:
    distances. Per slope a recipe uses, the eligible mask at that slope.
 2. **How many**: ``n_offer = max(2 * dense_top, MIN_OFFER)``, ``dense_top`` the Dense
    control's largest target on this ground (the biome's band, never the Sites control).
-3. **Groups**: a size drawn from the biome's shares; its first point drawn from the ground
-   still clear of every Group: a uniform quad among those where some recipe could fit whose
-   centre is not within ``spacing`` (less half the quad's diagonal) of another Group's point,
-   then a uniform spot in it; a quad whose spot fails is not tried again (points only add
+3. **Groups**: a first point drawn from the ground still clear of every Group: the quad of
+   least priority (so a uniform one) among those where some recipe could fit whose centre is
+   not within ``spacing`` (less half the quad's diagonal) of another Group's point, then its
+   spot (uniform in it); a quad whose spot fails is not tried again (points only add
    constraints), so the search ends only when no such quad is left (step 35 task 11: 192
    random tries over the whole zone missed the last gaps). Off the hill, the first starts take
-   one recipe need each, the biggest first: a uniform quad among the open ones where that
-   need fits, while one is (step 60 task 2); given a hill, a start that took the biggest need
+   one recipe need each, the biggest first: the open quad of least priority where that need
+   fits, while one is (step 60 task 2); given a hill, a start that took the biggest need
    where an Apron can lie (:func:`approach_band`) is followed by one more for it, off that
-   band (step 72 task 2; the band since step 94 task 2). Each further point a ``within``
-   distance from a point of its Group, no nearer than ``within``'s low to any of them. Every
-   point's smallest-outer disc keeps ``CLEAR_WIDTH`` from every other's. A further point not
-   placed in ``TRIES`` tries ends its Group.
+   band (step 72 task 2; the band since step 94 task 2), or, when its own spacing would leave
+   that none, stands off the band itself (step 267). Then a size drawn from the biome's
+   shares, and each further point a ``within`` distance from a point of its Group, no nearer
+   than ``within``'s low to any of them. Every point's smallest-outer disc keeps
+   ``CLEAR_WIDTH`` from every other's. A further point not placed in ``TRIES`` tries ends its
+   Group.
 4. **Until** ``n_offer`` points or no Group can start. Given ``hill`` (a hillside Socket's
    footprint), points over it come last, as spares: they keep ``spacing`` from the Groups off
    the hill, not from each other (the hillside Attachment's Kept_Clear drops the ones over the
    dungeon).
 5. Each point's Free radius per recipe slope, height rank, clearing, water and zoneline
-   distances, read off step 1.
+   distances, read off step 1 (the height rank against the reference's reached heights).
 
 A point's **Free radius** at a slope is the radius of the largest disc round it whose ground
 is all eligible at that slope: the distance to the nearest quad that isn't (or is off the
@@ -44,7 +50,7 @@ from __future__ import annotations
 
 import math
 import random
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 import numpy as np
@@ -65,6 +71,14 @@ FREE_CAP = 160.0
 FREE_STEP = 0.25
 #: Points are rounded to this many decimals (u): their text stays short.
 XY_DIGITS = 2
+#: A point an edit unseats moves to the nearest spot this near (u, two matrix cells) that
+#: fits (step 267, :func:`_reseat`).
+RESEAT_REACH = 300.0
+#: Spots a need's start tries in each quad (step 267): a quad's spots are fixed by its place,
+#: so one where the need fits only in part gets about the chances the zone-wide draws' passes
+#: gave it (outdoor dungeon seed 10's only farmstead ground off the approach).
+NEED_SPOTS = 4
+
 @dataclass(frozen=True)
 class ApproachBand:
     """Where an outdoor dungeon's Apron Kept_Clear can lie (step 94 task 2, S-94-Req-2), in
@@ -323,84 +337,123 @@ def _off_approach(hill: Sequence[Sequence[float]], spawn: Tuple[float, float],
     return ok
 
 
-def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains",
-                rules: Optional[SiteRules] = None,
-                hill: Optional[Sequence[Sequence[float]]] = None) -> List[Point]:
-    """The World's point Site Sockets, in rank order (Requirement 2). Pure.
+def _quad_hash(base: int, ii: np.ndarray, jj: np.ndarray, k: int) -> np.ndarray:
+    """A uniform in [0, 1) per quad ``(ii, jj)``: splitmix64 of the points' stream ``base``,
+    the quad's place and the draw ``k``, so a quad draws the same whatever the ground or the
+    points elsewhere did (step 267)."""
+    m1, m2 = np.uint64(0xBF58476D1CE4E5B9), np.uint64(0x94D049BB133111EB)
+    with np.errstate(over="ignore"):
+        z = (np.uint64(base) * np.uint64(0x9E3779B97F4A7C15)
+             + np.asarray(ii).astype(np.uint64) * m1
+             + np.asarray(jj).astype(np.uint64) * m2
+             + np.uint64(k) * np.uint64(0xD6E8FEB86659FD93))
+        z = (z ^ (z >> np.uint64(30))) * m1
+        z = (z ^ (z >> np.uint64(27))) * m2
+        z = z ^ (z >> np.uint64(31))
+    return (z >> np.uint64(11)).astype(np.float64) / float(1 << 53)
 
-    ``terrain`` is the World's ``Terrain``; ``spawn`` its Spawn (``x, y[, z]``); ``seed`` the
-    World's seed (the points salt their own stream from it); ``biome`` names the Site rules'
-    biome, whose ``groups`` block shapes the Groups; ``hill`` a hillside Socket's footprint
-    polygon, whose points come last as spares."""
-    rules = rules or load_sites()
-    groups = rules.biomes[biome].groups
-    if groups is None:
-        raise ValueError(f"biome {biome!r} has no groups block in its Site rules")
+
+def group_seed(seed: int, x: float, y: float) -> int:
+    """A Group's own stream on its first point ``(x, y)`` (step 267): its size and its further
+    points draw the same whatever the ground or the Groups elsewhere did."""
+    from generators.wilderness.build import _salted_seed
+    return _salted_seed(int(seed) & 0x7FFFFFFF, *POINTS_SALT, "group", f"{float(x):.2f}", f"{float(y):.2f}")
+
+
+class _Board:
+    """What the points read of one terrain: the Site-eligible ground, the quads where each
+    need could fit, the Free radii, the clearing and the hill's footprint."""
+
+    def __init__(self, terrain, spawn_xy: Tuple[float, float], needs: List[Tuple[float, float]],
+                 hill: Optional[Sequence[Sequence[float]]]):
+        self.t = t = _terrain(terrain, spawn_xy, ())
+        g = t.ground
+        res = g.res
+        self.needs = needs
+        slopes = sorted({s for s, _ in needs})
+        masks = {slope_key(s): t.base & (t.slope <= s) for s in slopes}
+        self.free = _Free(t.base, t.slope, {slope_key(s): s for s in slopes}, g.origin, res)
+        # Quads where some recipe could fit at some spot: a necessary test (a spot in the quad
+        # is at most res/sqrt(2) from its centre), so sampling wastes few tries.
+        self.could = np.zeros(t.base.shape, dtype=bool)
+        self.could_need: Dict[Tuple[float, float], np.ndarray] = {}
+        for s, outer in needs:
+            m = masks[slope_key(s)]
+            edt = distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1] * res
+            self.could_need[(s, outer)] = m & (edt + res / math.sqrt(2.0) >= outer)
+            self.could |= self.could_need[(s, outer)]
+        self.clearing = uniform_filter(t.base.astype(np.float64), size=2 * CLEARING_QUADS + 1,
+                                       mode="constant")
+        self.over = None if hill is None else _Hill(hill, self.could.shape, g.origin, res)
+
+    def fit(self, x: float, y: float, on_hill: bool) -> Optional[Tuple[float, Dict[str, float]]]:
+        """The smallest outer of the recipes that fit at ``(x, y)``, and its Free radii."""
+        q = self.t.quad_at(x, y)
+        if q is None or not self.could[q]:
+            return None
+        if self.over is not None and self.over.over(q, x, y) != on_hill:
+            return None
+        f = self.free.at(x, y)
+        outers = [outer for s, outer in self.needs if f[slope_key(s)] >= outer]
+        return (min(outers), f) if outers else None
+
+
+def _quad_heights(h: np.ndarray) -> np.ndarray:
+    return (h[:-1, :-1] + h[1:, :-1] + h[1:, 1:] + h[:-1, 1:]) / 4.0
+
+
+@dataclass
+class _Drawn:
+    """The placed points: x, y, smallest outer, Group, over the hill, Free radii."""
+    px: List[float]
+    py: List[float]
+    outer: List[float]
+    group: List[int]
+    hill: List[bool]
+    free: List[Dict[str, float]]
+
+
+def _draw(b: _Board, seed: int, groups, n_offer: int, spawn_xy: Tuple[float, float],
+          hill: Optional[Sequence[Sequence[float]]]) -> _Drawn:
+    """Design steps 3 and 4, drawn by place (step 267): every quad holds a priority and a spot
+    hashed from the points' stream and its (i, j), and a Group's start is the open quad of
+    least priority, which is a uniform draw among the open quads as before; a Group's size
+    and further points draw from its start's own stream (:func:`group_seed`). So a height edit
+    changes only the starts whose quads it changes or that meet them."""
     from generators.wilderness.build import _salted_seed
 
-    spawn_xy = (float(spawn[0]), float(spawn[1]))
-    t = _terrain(terrain, spawn_xy, ())
-    g = t.ground
+    t, g = b.t, b.t.ground
     res = g.res
-    needs = _needs(rules)
-    slopes = sorted({s for s, _ in needs})
-    masks = {slope_key(s): t.base & (t.slope <= s) for s in slopes}
-    free = _Free(t.base, t.slope, {slope_key(s): s for s in slopes}, g.origin, res)
-    area = float(t.reached.sum()) * res * res
-    n_offer = offer_count(rules, biome, area)
-
-    # Quads where some recipe could fit at some spot: a necessary test (a spot in the quad is
-    # at most res/sqrt(2) from its centre), so sampling wastes few tries.
-    could = np.zeros(t.base.shape, dtype=bool)
-    could_need: Dict[Tuple[float, float], np.ndarray] = {}
-    for s, outer in needs:
-        m = masks[slope_key(s)]
-        edt = distance_transform_edt(np.pad(m, 1))[1:-1, 1:-1] * res
-        could_need[(s, outer)] = m & (edt + res / math.sqrt(2.0) >= outer)
-        could |= could_need[(s, outer)]
-    clearing = uniform_filter(t.base.astype(np.float64), size=2 * CLEARING_QUADS + 1, mode="constant")
-
-    rng = random.Random(_salted_seed(int(seed) & 0x7FFFFFFF, *POINTS_SALT))
+    base = _salted_seed(int(seed) & 0x7FFFFFFF, *POINTS_SALT)
+    ii, jj = np.indices(b.could.shape)
+    prio = _quad_hash(base, ii, jj, 0)
+    # Each quad's spots: the first is its own, which every start tries; a need's start tries
+    # them all (a quad where the need fits only in part).
+    spots = [(_quad_hash(base, ii, jj, 1 + 2 * k), _quad_hash(base, ii, jj, 2 + 2 * k))
+             for k in range(NEED_SPOTS)]
     sizes = sorted(groups.sizes)
     shares = [groups.sizes[k] for k in sizes]
     lo, hi = groups.within
-
-    # Placed points: x, y, smallest outer, Group, over the hill, free.
-    px: List[float] = []
-    py: List[float] = []
-    p_outer: List[float] = []
-    p_group: List[int] = []
-    p_hill: List[bool] = []
-    p_free: List[Dict[str, float]] = []
-
-    def fit(x: float, y: float, on_hill: bool) -> Optional[Tuple[float, Dict[str, float]]]:
-        """The smallest outer of the recipes that fit at ``(x, y)``, and its Free radii."""
-        q = t.quad_at(x, y)
-        if q is None or not could[q]:
-            return None
-        if over is not None and over.over(q, x, y) != on_hill:
-            return None
-        f = free.at(x, y)
-        outers = [outer for s, outer in needs if f[slope_key(s)] >= outer]
-        return (min(outers), f) if outers else None
+    d = _Drawn([], [], [], [], [], [])
+    px, py, p_outer, p_group, p_hill = d.px, d.py, d.outer, d.group, d.hill
 
     def accept(x: float, y: float, group: int, on_hill: bool) -> Optional[Tuple[float, Dict[str, float]]]:
-        got = fit(x, y, on_hill)
+        got = b.fit(x, y, on_hill)
         if got is None:
             return None
         outer, _ = got
         if px:
             ax, ay = np.asarray(px), np.asarray(py)
-            d = np.hypot(ax - x, ay - y)
-            if np.any(d < outer + np.asarray(p_outer) + CLEAR_WIDTH):
+            dist = np.hypot(ax - x, ay - y)
+            if np.any(dist < outer + np.asarray(p_outer) + CLEAR_WIDTH):
                 return None
             mine = np.asarray(p_group) == group
-            if np.any(d[mine] < lo):
+            if np.any(dist[mine] < lo):
                 return None
             others = ~mine
             if on_hill:     # spares keep spacing from the Groups off the hill only
                 others &= ~np.asarray(p_hill)
-            if np.any(d[others] < groups.spacing):
+            if np.any(dist[others] < groups.spacing):
                 return None
         return got
 
@@ -410,22 +463,24 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
         p_outer.append(got[0])
         p_group.append(group)
         p_hill.append(on_hill)
-        p_free.append(got[1])
+        d.free.append(got[1])
 
-    over = None if hill is None else _Hill(hill, could.shape, g.origin, res)
+    over = b.over
     if over is not None:
-        phases = ((False, could & ~over.all), (True, could & over.any))
+        phases = ((False, b.could & ~over.all), (True, b.could & over.any))
     else:
-        phases = ((False, could),)
+        phases = ((False, b.could),)
     group = 0
-    first = sorted(needs, key=lambda n: (-n[1], n[0]))     # each need once, the biggest first
+    first = sorted(b.needs, key=lambda n: (-n[1], n[0]))     # each need once, the biggest first
     # A quad whose centre is nearer than this to a point of another Group holds no spot
     # ``spacing`` from it.
     reach = groups.spacing - res / math.sqrt(2.0)
     # Given a hill, a start that took the biggest need on the approach is followed by one more
     # for it, off the approach (step 72 task 2, P-7-54): the rooms' Kept_Clear takes the Apron
     # in front of the hill, and seed 29's only farmstead point stood there. A World whose
-    # first start missed the approach draws as it did.
+    # first start missed the approach draws as it did. When the first start's own spacing
+    # would leave no such ground for the one after it, the first stands off the approach
+    # instead (step 267: outdoor dungeon seed 10 once the draws were by place).
     biggest = first[0]
     lane = None if hill is None else _off_approach(hill, spawn_xy, biggest[1], res)
     clear = None    # the off-approach test the next start's need must pass, if any
@@ -433,10 +488,35 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
         clear = None if on_hill else clear
         cells = np.argwhere(where)
         centres = g.origin + (cells + 1.0) * res
-        need_at = {n: m[cells[:, 0], cells[:, 1]] for n, m in could_need.items()}
+        need_at = {n: m[cells[:, 0], cells[:, 1]] for n, m in b.could_need.items()}
+        order = np.argsort(prio[cells[:, 0], cells[:, 1]], kind="stable")
         # The quads a new Group may start in: those still clear of every Group (spares over
         # the hill keep clear of the Groups off it only), less those a start was tried in.
         open_ = np.ones(len(cells), dtype=bool)
+
+        def search(wants, open_, group):
+            """The first start ``wants`` allows, in priority order: each ``(need, off)`` in
+            turn, a need's start trying each of a quad's spots. A quad whose own spot misses
+            is closed in ``open_``."""
+            for want, off in wants:
+                tried = order[open_[order] & need_at[want][order]] if want else order[open_[order]]
+                for c in tried:
+                    i, j = int(cells[c, 0]), int(cells[c, 1])
+                    x0, y0, _, _ = g.quad_rect(i, j)
+                    for k, (fx, fy) in enumerate(spots[:NEED_SPOTS if want else 1]):
+                        x = round(x0 + float(fx[i, j]) * res, XY_DIGITS)
+                        y = round(y0 + float(fy[i, j]) * res, XY_DIGITS)
+                        got = accept(x, y, group, on_hill)
+                        if (got is not None
+                                and (want is None or got[1][slope_key(want[0])] >= want[1])
+                                and (off is None or off(x, y))):
+                            return x, y, got
+                        if got is None and k == 0:
+                            # Points only ever add constraints: a quad whose own spot missed
+                            # is not tried again.
+                            open_[c] = False
+            return None
+
         seen = 0
         while len(px) < n_offer and len(cells):
             for k in range(seen, len(px)):
@@ -444,7 +524,6 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
                     near = np.hypot(centres[:, 0] - px[k], centres[:, 1] - py[k]) < reach
                     open_ &= ~near
             seen = len(px)
-            size = rng.choices(sizes, weights=shares)[0]
             # Off the hill, the first starts stand where each recipe's ground fits, one need
             # (slope, radius + margin) each, the biggest first, while such a quad is open (step
             # 60 task 2); then a start over every open quad, as before. So every World offers
@@ -459,46 +538,33 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
             else:
                 need = first.pop(0) if not on_hill and first else None
                 wants = ((need, None), (None, None)) if need else ((None, None),)
-            start = None
-            for want, off in wants:
-                left = np.flatnonzero(open_ & need_at[want] if want else open_)
-                n_left = len(left)
-                while n_left:
-                    pick = rng.randrange(n_left)
-                    c = int(left[pick])
-                    i, j = cells[c]
-                    x0, y0, _, _ = g.quad_rect(int(i), int(j))
-                    x = round(x0 + rng.random() * res, XY_DIGITS)
-                    y = round(y0 + rng.random() * res, XY_DIGITS)
-                    got = accept(x, y, group, on_hill)
-                    if (got is not None
-                            and (want is None or got[1][slope_key(want[0])] >= want[1])
-                            and (off is None or off(x, y))):
-                        start = (x, y, got)
-                        break
-                    if got is None:
-                        # Points only ever add constraints: a quad that missed is not tried again.
-                        open_[c] = False
-                    n_left -= 1
-                    left[pick] = left[n_left]
-                if start is not None:
-                    break
+            start = search(wants, open_, group)
             if start is None:
                 break
-            add(start[0], start[1], group, on_hill, start[2])
             if (lane is not None and need == biggest and wants[0][1] is None
                     and start[2][1][slope_key(biggest[0])] >= biggest[1]
                     and not lane(start[0], start[1])):
-                clear = lane
+                add(start[0], start[1], group, on_hill, start[2])
+                after = search(((biggest, lane),), open_.copy(), group + 1)
+                for lst in (px, py, p_outer, p_group, p_hill, d.free):
+                    lst.pop()
+                if after is None:
+                    instead = search(((biggest, lane),), open_.copy(), group)
+                    start = start if instead is None else instead
+                if after is not None or instead is None:
+                    clear = lane
+            add(start[0], start[1], group, on_hill, start[2])
+            rng = random.Random(group_seed(seed, start[0], start[1]))
+            size = rng.choices(sizes, weights=shares)[0]
             members = [len(px) - 1]
             while len(members) < size and len(px) < n_offer:
                 placed = False
                 for _ in range(TRIES):
                     m = members[rng.randrange(len(members))]
-                    d = rng.uniform(lo, hi)
+                    dd = rng.uniform(lo, hi)
                     a = rng.uniform(0.0, 2.0 * math.pi)
-                    x = round(px[m] + d * math.cos(a), XY_DIGITS)
-                    y = round(py[m] + d * math.sin(a), XY_DIGITS)
+                    x = round(px[m] + dd * math.cos(a), XY_DIGITS)
+                    y = round(py[m] + dd * math.sin(a), XY_DIGITS)
                     if math.hypot(x - px[m], y - py[m]) > hi:
                         continue
                     got = accept(x, y, group, on_hill)
@@ -510,20 +576,129 @@ def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains
                 if not placed:
                     break
             group += 1
+    return d
 
+
+def _reseat(b: _Board, d: _Drawn, groups) -> np.ndarray:
+    """Seat points drawn on the reference terrain on ``b``'s (step 267): in rank order, a
+    point stays where it fits and keeps its clearances, spacing and Group with every other
+    point; else it moves to the nearest such spot within ``RESEAT_REACH`` (whole quads off,
+    nearest first); else it goes. Then a point whose Group-mates are all past ``within``'s
+    high goes too. Returns which points stay; ``d`` is updated in place."""
+    lo, hi = groups.within
+    res = b.t.ground.res
+    n = len(d.px)
+    xs, ys = np.asarray(d.px, dtype=float), np.asarray(d.py, dtype=float)
+    outer = np.asarray(d.outer, dtype=float)
+    grp, on = np.asarray(d.group), np.asarray(d.hill, dtype=bool)
+    alive = np.ones(n, dtype=bool)
+    k_max = int(RESEAT_REACH // res)
+    shifts = sorted((di * di + dj * dj, di, dj) for di in range(-k_max, k_max + 1)
+                    for dj in range(-k_max, k_max + 1)
+                    if (di * di + dj * dj) * res * res <= RESEAT_REACH ** 2)
+
+    def mates_hold(k: int, x: float, y: float) -> bool:
+        mine = np.flatnonzero(alive & (grp == grp[k]))
+        if len(mine) < 2:
+            return True
+        mx, my = xs[mine].copy(), ys[mine].copy()
+        at = int(np.flatnonzero(mine == k)[0])
+        mx[at], my[at] = x, y
+        dd = np.hypot(mx[:, None] - mx[None, :], my[:, None] - my[None, :])
+        np.fill_diagonal(dd, np.inf)
+        return bool(np.all(dd.min(axis=1) <= hi))
+
+    for k in range(n):
+        seated = False
+        for _, di, dj in shifts:
+            x = round(d.px[k] + di * res, XY_DIGITS)
+            y = round(d.py[k] + dj * res, XY_DIGITS)
+            got = b.fit(x, y, bool(on[k]))
+            if got is None:
+                continue
+            o, f = got
+            others = alive.copy()
+            others[k] = False
+            dist = np.hypot(xs - x, ys - y)
+            if np.any(dist[others] < o + outer[others] + CLEAR_WIDTH):
+                continue
+            mine = others & (grp == grp[k])
+            if np.any(dist[mine] < lo):
+                continue
+            apart = others & ~mine
+            if on[k]:       # spares keep spacing from the Groups off the hill only
+                apart &= ~on
+            if np.any(dist[apart] < groups.spacing):
+                continue
+            if not mates_hold(k, x, y):
+                continue
+            xs[k], ys[k], outer[k] = x, y, o
+            d.px[k], d.py[k], d.outer[k], d.free[k] = x, y, o, f
+            seated = True
+            break
+        alive[k] = seated
+    changed = True
+    while changed:
+        changed = False
+        for k in np.flatnonzero(alive):
+            mine = alive & (grp == grp[k])
+            mine[k] = False
+            if mine.any() and np.hypot(xs[mine] - xs[k], ys[mine] - ys[k]).min() > hi:
+                alive[k] = False
+                changed = True
+    return alive
+
+
+def site_points(terrain, spawn: Sequence[float], seed: int, biome: str = "plains",
+                rules: Optional[SiteRules] = None,
+                hill: Optional[Sequence[Sequence[float]]] = None,
+                reference: Optional[np.ndarray] = None) -> List[Point]:
+    """The World's point Site Sockets, in rank order (Requirement 2). Pure.
+
+    ``terrain`` is the World's ``Terrain``; ``spawn`` its Spawn (``x, y[, z]``); ``seed`` the
+    World's seed (the points salt their own stream from it); ``biome`` names the Site rules'
+    biome, whose ``groups`` block shapes the Groups; ``hill`` a hillside Socket's footprint
+    polygon, whose points come last as spares.
+
+    ``reference`` (step 267) is the World's heights as made, when ``terrain``'s are an edit
+    of them: the points are drawn on the reference (how many, where), then seated on the
+    edit (:func:`_reseat`), and the height rank is the reference's, so an edit moves only the
+    points beside it. Omitted, the terrain is its own reference."""
+    rules = rules or load_sites()
+    groups = rules.biomes[biome].groups
+    if groups is None:
+        raise ValueError(f"biome {biome!r} has no groups block in its Site rules")
+
+    spawn_xy = (float(spawn[0]), float(spawn[1]))
+    needs = _needs(rules)
+    board = _Board(terrain, spawn_xy, needs, hill)
+    ref = board
+    if reference is not None:
+        ref = _Board(replace(terrain, heights=np.asarray(reference, dtype=np.float64)),
+                     spawn_xy, needs, hill)
+    res = ref.t.ground.res
+    n_offer = offer_count(rules, biome, float(ref.t.reached.sum()) * res * res)
+    drawn = _draw(ref, seed, groups, n_offer, spawn_xy, hill)
+    keep = np.ones(len(drawn.px), dtype=bool) if ref is board else _reseat(board, drawn, groups)
+
+    t, g = board.t, board.t.ground
+    ref_hq = _quad_heights(ref.t.ground.heights)
+    vals = np.sort(ref_hq[ref.t.reached])
+    hq = _quad_heights(g.heights)
     out = []
-    for k in range(len(px)):
-        x, y = float(px[k]), float(py[k])
+    for k in np.flatnonzero(keep):
+        x, y = float(drawn.px[k]), float(drawn.py[k])
         i, j = t.quad_at(x, y)
+        rank = (float(np.searchsorted(vals, hq[i, j], side="right")) / len(vals)) if len(vals) else 0.0
         out.append(Point(
-            id=f"site{k}", x=x, y=y, z=g.surface_z(x, y), group=p_group[k], rank=k,
-            free=p_free[k], height_rank=round(float(t.height_rank[i, j]), 4),
-            clearing=round(float(clearing[i, j]), 4),
+            id=f"site{len(out)}", x=x, y=y, z=g.surface_z(x, y), group=drawn.group[k],
+            rank=len(out), free=drawn.free[k], height_rank=round(min(max(rank, 0.0), 1.0), 4),
+            clearing=round(float(board.clearing[i, j]), 4),
             water_d=None if t.water_d is None else round(float(t.water_d[i, j]), 1),
             zoneline_d=None if t.zoneline_d is None else round(float(t.zoneline_d[i, j]), 1),
-            hill=p_hill[k]))
+            hill=drawn.hill[k]))
     return out
 
 
-__all__ = ["ApproachBand", "approach_band", "apron_radius", "widest_mouth", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "TRIES", "offer_count",
-           "site_points", "slope_key"]
+__all__ = ["ApproachBand", "approach_band", "apron_radius", "widest_mouth", "FREE_CAP", "FREE_STEP", "MIN_OFFER", "POINTS_SALT", "Point", "NEED_SPOTS", "RESEAT_REACH", "TRIES",
+           "group_seed", "offer_count", "site_points", "slope_key"]
