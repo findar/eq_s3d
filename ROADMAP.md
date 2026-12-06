@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 268 to 270**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md), [scarp ends](docs/pillars/P-5-look-and-feel/slices/S-269-scarp-ends/tasks.md), [relax residual](docs/pillars/P-2-traversable/slices/S-270-relax-residual/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
 - **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
@@ -327,6 +328,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 265 | [inside bends](docs/pillars/P-2-traversable/slices/S-265-inside-bends/tasks.md) | P-2 | done 2026-12-05 |
 | 266 | [scarp notches](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/tasks.md) | P-5 | done 2026-12-05 |
 | 267 | [points by place](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/tasks.md) | P-5 | done 2026-12-05 |
+| 268 | [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | P-5 | in flight |
+| 269 | [scarp ends](docs/pillars/P-5-look-and-feel/slices/S-269-scarp-ends/tasks.md) | P-5 | in flight |
+| 270 | [relax residual](docs/pillars/P-2-traversable/slices/S-270-relax-residual/tasks.md) | P-2 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
