@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 247's design and archive; [docs/LESSONS.md](../../../../../LESSONS.md) on the format facts.
 
 ## Result
-✔ 6eb9245b, 1b7b9c76 · quick ✔ 4706 passed; gate and full: lead batch
+✔ 6eb9245b, 1b7b9c76 · quick ✔ 4706 passed; gate and full: lead batch; full ✔ 6478 passed (lead batch `43fb4add`)

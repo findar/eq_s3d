@@ -1,6 +1,6 @@
 # Requirements — S-269 Scarp ends (roadmap step 269)
 
-> **STATUS: roadmap step 269, ready.** Drafted 2026-12-05 at master `21179b7b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 269, done 2026-12-05.** Drafted 2026-12-05 at master `21179b7b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

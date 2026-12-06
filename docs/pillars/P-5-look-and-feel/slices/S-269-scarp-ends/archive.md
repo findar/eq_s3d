@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A plains quad that touches the flank behind a face's end lane and that step 266's cap would lower becomes scarp at its blended height, so the end lane ramps down from the face's top: face lanes over 20 u above the quad behind 16 to 0 (worst 169.9 u to 8.3 u); face, foot, opening and flank hold | `5f9cc2de`, `12859782` |
 | 1 | A plains quad the wander cut in behind a scarp face's end lane, which the back's cap pulled down to the flank, joins the scarp at its blended height: the end lane ramps down from the face's top; face lane over the quad behind it worst 3.5-170 u to 3.3-8.3 u, lanes over 20 u 16 to 0 (16 hosts) | `5f9cc2de` |
 
 ## Decisions

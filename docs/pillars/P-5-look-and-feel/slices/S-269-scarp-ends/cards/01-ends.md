@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 266's archive (the 0.80 slope cap).
 
 ## Result
-✔ 5f9cc2de · quick ✔ 4690 passed; gate and full: lead batch
+✔ 5f9cc2de · quick ✔ 4690 passed; gate and full: lead batch; full ✔ 6478 passed (lead batch `43fb4add`)

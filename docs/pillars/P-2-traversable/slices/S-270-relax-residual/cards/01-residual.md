@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md) on relaxing elevation.
 
 ## Result
-✔ 2657cdd5 · quick ✔ 4691 passed; gate and full: lead batch
+✔ 2657cdd5 · quick ✔ 4691 passed; gate and full: lead batch; full ✔ 6478 passed (lead batch `43fb4add`)

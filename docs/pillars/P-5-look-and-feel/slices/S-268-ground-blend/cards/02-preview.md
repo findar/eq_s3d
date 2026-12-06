@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 251's emissive lava (the last material change in the GLB).
 
 ## Result
-✔ d33e9ad7 · quick ✔ 4706 passed; gate and full: lead batch
+✔ d33e9ad7 · quick ✔ 4706 passed; gate and full: lead batch; full ✔ 6478 passed (lead batch `43fb4add`)

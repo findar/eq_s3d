@@ -107,7 +107,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 266 | [`S-266-scarp-notches`](slices/S-266-scarp-notches/tasks.md) | done 2026-12-05 | 2 | Scarp backs meet the hill without notches |
 | 267 | [`S-267-points-by-place`](slices/S-267-points-by-place/tasks.md) | done 2026-12-05 | 2 | World points drawn by place |
 | 268 | [`S-268-ground-blend`](slices/S-268-ground-blend/tasks.md) | in flight | — | Wilderness ground fades between textures |
-| 269 | [`S-269-scarp-ends`](slices/S-269-scarp-ends/tasks.md) | in flight | — | Scarp ends step down without a sheer drop |
+| 269 | [`S-269-scarp-ends`](slices/S-269-scarp-ends/tasks.md) | done 2026-12-05 | 2 | Scarp ends step down without a sheer drop |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

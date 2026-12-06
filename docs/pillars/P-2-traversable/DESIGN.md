@@ -55,7 +55,8 @@ outdoor Spawn.
   cross-axis pair. The whole rise sits on one leg, so both openings land flush.
 - **Grade cap**: room heights come from a breadth-first walk over the room graph, each step capped at
   `run × 0.5` (about 26.6°); `_relax_elevation` then pulls every room into the walkable band of
-  all its neighbours, loop edges included. A room's content sink or raise rides on top of its walked floor, within the
+  all its neighbours, loop edges included, and finishes exactly, so no corridor is over its cap by rounding
+  ([step 270](slices/S-270-relax-residual/tasks.md)). A room's content sink or raise rides on top of its walked floor, within the
   cap ([step 116](slices/S-116-elevation-bias/tasks.md)); a stacked floor folds back off its Level band's edge so its sink has room
   ([step 124](slices/S-124-stacked-sinks/tasks.md)); rooms tied by a `level` relation share one bias
   ([step 128](slices/S-128-level-partners/tasks.md)), entering over a stair before a ramp

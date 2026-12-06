@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 21 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 52 | 0 | 3 | 1 | 56 | 57 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 58 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 73 | 0 | 4 | 5 | 82 | 56 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 77 | 0 | 4 | 5 | 86 | 57 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 16 | 0 | 0 | 1 | 17 | 29 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 55 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **251** | **1** | **16** | **24** | **292** | **304** |
+| **All** | **254** | **1** | **16** | **24** | **295** | **306** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-268 task 4](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | Look at step 268's ground blend: wilderness seeds 224 (with a river) and 31337, ground fading between textures over one quad in the preview ([acceptance](docs/acceptance/S-268-ground-blend.md)) | P-5 |
 | [S-248 task 3](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) | Look at step 248's jittered ground: wilderness seeds 31337 and 224, ground lines wander, not grid steps ([acceptance](docs/acceptance/S-248-jittered-ground.md)) | P-5 |
 | [S-246 task 4](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | Look at step 246's lava pools: lava_forge seeds 4 and 16, lava sunk below the floor with a vent ([acceptance](docs/acceptance/S-246-lava-pools.md)) | P-5 |
 | [S-242 task 3](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | Try step 242's ladder test zone in the RoF2 test client on the local server: do the ladders climb, with and without the slab, upright and leaning ([acceptance](docs/acceptance/S-242-ladder-model.md)) | P-2 |
@@ -232,7 +233,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-104](docs/pillars/P-2-traversable/OPEN.md#p-2-104) | Ladders in the zone's own wood | open | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
 | [P-2-107](docs/pillars/P-2-traversable/OPEN.md#p-2-107) | Breathing pit paths unchecked in 3D | open | [step 259 archive](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/archive.md#follow-ups) |
 | [P-2-109](docs/pillars/P-2-traversable/OPEN.md#p-2-109) | Ramp runs unchecked in 3D | open | [step 260 archive](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/archive.md#follow-ups) |
-| [P-2-110](docs/pillars/P-2-traversable/OPEN.md#p-2-110) | Z jogs carry the relax residual | open | [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups) |
 | [P-2-111](docs/pillars/P-2-traversable/OPEN.md#p-2-111) | Re-spread line floors unchecked in 3D | open | [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
@@ -350,8 +350,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-118](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-118) | Local redraw unchecked in 3D | open | [step 258 archive](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/archive.md#follow-ups) |
 | [P-5-120](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-120) | Redrawn Sites unchecked in 3D | open | [step 261 archive](docs/pillars/P-5-look-and-feel/slices/S-261-sites-by-place/archive.md#follow-ups) |
 | [P-5-122](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-122) | Door cuts unchecked in 3D | open | [step 263 archive](docs/pillars/P-5-look-and-feel/slices/S-263-door-cuts/archive.md#follow-ups) |
-| [P-5-123](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-123) | Scarp end lanes stand over plains; unchecked in 3D | open | [step 266 archive](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/archive.md#follow-ups) |
 | [P-5-124](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-124) | Redrawn points unchecked in 3D | open | [step 267 archive](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/archive.md#follow-ups) |
+| [P-5-125](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-125) | Outdoor dungeon hosts don't blend | open | [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups) |
+| [P-5-126](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-126) | Blend materials listed as procedural | open | [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups) |
+| [P-5-127](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-127) | No hard line on walls | open | [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups) |
+| [P-5-128](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-128) | Blend at District edges and paths | open | [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups) |
+| [P-5-129](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-129) | Scarp ends unchecked in 3D | open | [step 269 archive](docs/pillars/P-5-look-and-feel/slices/S-269-scarp-ends/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -479,11 +483,13 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-296 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+298 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-110](docs/pillars/P-2-traversable/OPEN.md#p-2-110): Z jogs carry the relax residual | `2657cdd5` ([step 270](docs/pillars/P-2-traversable/slices/S-270-relax-residual/tasks.md) task 1: the relax settles its residual exactly; filed from the [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups)) | P-2 |
+| [P-5-123](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-123): Scarp end lanes stand over plains; unchecked in 3D | `5f9cc2de` ([step 269](docs/pillars/P-5-look-and-feel/slices/S-269-scarp-ends/tasks.md) task 1: end lanes ramp down; filed from the [step 266 archive](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/archive.md#follow-ups)) | P-5 |
 | [P-5-119](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-119): World points drawn zone-wide | `869e368b` ([step 267](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/tasks.md) task 1: points drawn by place; filed from the [step 261 archive](docs/pillars/P-5-look-and-feel/slices/S-261-sites-by-place/archive.md#follow-ups)) | P-5 |
 | [P-5-121](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-121): Scarp notches; scarps unchecked in 3D | `9a155a72` ([step 266](docs/pillars/P-5-look-and-feel/slices/S-266-scarp-notches/tasks.md) task 1: the back blends into the hill; filed from the [step 262 archive](docs/pillars/P-5-look-and-feel/slices/S-262-scarp-edges/archive.md#follow-ups)) | P-5 |
 | [P-2-108](docs/pillars/P-2-traversable/OPEN.md#p-2-108): Bends steeper on the inside | `08e5dc30` ([step 265](docs/pillars/P-2-traversable/slices/S-265-inside-bends/tasks.md) task 1: rise spread by span, caps read the inner edge; filed from the [step 260 archive](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/archive.md#follow-ups)) | P-2 |

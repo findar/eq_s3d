@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_project_elevation`'s exact finish runs whenever any corridor is over its cap past float noise, each floor set from shortest paths over the caps (Bellman-Ford), rooms within their caps unmoved, the entrance kept: corridors over 0.5 1 (0.5012) to 0 | `2657cdd5`, `5bd67468`, `8449a7a0`, `373a1daa` |
 
 ## Decisions
 
