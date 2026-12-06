@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Report seams
+- [x] 1. Report seams
   - Card: [cards/01-report.md](cards/01-report.md)
   - Type: agent · Size: S · Depends: —
   - Owns: the sweep scripts under scripts/ that report per-build results (name them in the commit), analyzer/floor_seams.py (a summary helper only), their tests
