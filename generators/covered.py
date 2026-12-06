@@ -11,11 +11,14 @@ The causes:
   the door's width and about a tile each side, takes the intruder's ground: ``dirt``, or
   ``rubble`` where the intruder's floor is rock. A breach between two built rooms (or into a
   natural one) stays hard.
-* A band has two rows (S-284 task 2, step 278's design): the course at the door wears the
-  heavier cover (``textures.library.BAND_COVER``), the course behind it the lighter
-  (``_thin``, ``BAND_BACK_COVER``), so the dirt thins into the room. Each row is whole tiles:
-  the band runs from the wall to the grid line nearest ``BAND_DEPTH`` between a tile and a
-  half and two and a half tiles in, its last tile the row behind and the rest the door row.
+* A band has two rows where its tiles are small (S-284 task 2, step 278's design): the course
+  at the door wears the heavier cover (``textures.library.BAND_COVER``), the course behind it
+  the lighter (``_thin``, ``BAND_BACK_COVER``), so the dirt thins into the room. Each row is
+  whole tiles: the band runs from the wall to the grid line nearest ``BAND_DEPTH`` between a
+  tile and a half and two and a half tiles in, its last tile the row behind and the rest the
+  door row. Where two rows would end outside ``BAND_RANGE`` (large tiles, S-288), the band is
+  the door row alone, at the heavier cover: from the wall to the grid line nearest
+  ``BAND_DEPTH`` at least half a tile in (``ROW_TILES``).
 * **Ruin** (task 3): a ``ruined`` District's room with a built floor, at each door whose
   corridor floor there is natural (a rough link, a cave's): a band of ``rubble`` (rock over
   its broken tiles), as a breach's. A door a breach band already covers keeps that one.
@@ -57,9 +60,15 @@ ABANDONED_COVER = 0.5
 #: How deep a band runs into the room from its door (u): chardok's ~29 u, a tile or two
 #: (step 278's survey). It is laid to the grid line nearest this depth, between
 #: ``BAND_TILES`` tiles from the wall: room for its two rows, the door row half a tile to a
-#: tile and a half deep and one whole tile behind it.
+#: tile and a half deep and one whole tile behind it. Two rows only while that line lies in
+#: ``BAND_RANGE`` (stock's drift, about 20-40 u, S-288); else the band is one row, its far
+#: line the one nearest ``BAND_DEPTH`` between ``ROW_TILES`` tiles from the wall (at least
+#: half a tile, so no sliver; a tile grid is the world's, not the room's, so a row's depth
+#: from its wall is anything from half a tile to a tile and a half).
 BAND_DEPTH = 29.0
 BAND_TILES = (1.5, 2.5)
+BAND_RANGE = (20.0, 40.0)
+ROW_TILES = (0.5, 2.0)
 #: How far a collapse patch reaches past its debris's footprint (u), before it is laid out
 #: to the tile grid: about half a band, a tile of rubble round the fallen rock.
 PATCH_REACH = BAND_DEPTH / 2
@@ -101,15 +110,17 @@ def tile_of(spec: ZoneSpec, material: str) -> float:
     return float(density) if density else DEFAULT_TILE
 
 
-def _line_near(wall: float, sign: int, tile: float, want: float, tiles=BAND_TILES) -> float:
+def _line_near(wall: float, sign: int, tile: float, want: float, tiles=BAND_TILES,
+               within=(-math.inf, math.inf)) -> Optional[float]:
     """The tile-grid line ``sign`` of *wall* (into the room) whose depth from it is nearest
-    *want*, between ``tiles`` tiles."""
+    *want*, between ``tiles`` tiles and *within* those depths (u); ``None`` if there is none."""
     best, best_err = None, math.inf
     k0 = math.floor(wall / tile)
     for k in range(k0 - 4, k0 + 5):
         g = k * tile
         d = (g - wall) * sign
-        if tiles[0] * tile - 1e-9 <= d <= tiles[1] * tile + 1e-9 and abs(d - want) < best_err:
+        if (tiles[0] * tile - 1e-9 <= d <= tiles[1] * tile + 1e-9 and within[0] - 1e-9 <= d <= within[1] + 1e-9
+                and abs(d - want) < best_err):
             best, best_err = g, abs(d - want)
     return best
 
@@ -132,31 +143,37 @@ def _band_span(room: RoomSpec, side: str, c0: float, c1: float, tile: float, d0:
     return rect
 
 
-def _band_lines(room: RoomSpec, side: str, tile: float) -> Tuple[float, float, float]:
+def _band_lines(room: RoomSpec, side: str, tile: float) -> Tuple[float, Optional[float], float]:
     """``(wall, split, far)`` across the wall on *side*: the band runs from the wall to
-    ``far``, its door row to ``split`` (a tile short of ``far``)."""
+    ``far``, its door row to ``split`` (a tile short of ``far``). Where two rows would not
+    end in ``BAND_RANGE`` the band is the door row alone and ``split`` is ``None``."""
     (x0, y0, _), (x1, y1, _) = room.bounds
     wall, sign = {"S": (y0, 1), "N": (y1, -1), "W": (x0, 1), "E": (x1, -1)}[side]
-    far = _line_near(wall, sign, tile, BAND_DEPTH)
-    return wall, far - sign * tile, far
+    far = _line_near(wall, sign, tile, BAND_DEPTH, BAND_TILES, BAND_RANGE)
+    if far is not None:
+        return wall, far - sign * tile, far
+    return wall, None, _line_near(wall, sign, tile, BAND_DEPTH, ROW_TILES)
 
 
 def band_rect(room: RoomSpec, side: str, c0: float, c1: float, tile: float) -> Optional[Rect]:
     """The band at a door on *side* spanning ``c0..c1`` along it: on the tile grid, from
-    the wall to the grid line nearest ``BAND_DEPTH`` in (``BAND_TILES``), and from the grid
-    line half a tile to a tile and a half past each end of the door; clipped to the room."""
+    the wall to the grid line nearest ``BAND_DEPTH`` (two rows, ``BAND_TILES``, while that
+    ends in ``BAND_RANGE``; else one row, ``ROW_TILES``), and from the grid line half a tile to a
+    tile and a half past each end of the door; clipped to the room."""
     wall, _split, far = _band_lines(room, side, tile)
     return _band_span(room, side, c0, c1, tile, wall, far)
 
 
 def band_rows(room: RoomSpec, side: str, c0: float, c1: float, tile: float
               ) -> List[Tuple[int, Rect]]:
-    """:func:`band_rect` as its two rows, ``(row, rect)``: row 0 from the wall to a tile
+    """:func:`band_rect` as its rows, ``(row, rect)``: row 0 from the wall to a tile
     short of the band's far line (half a tile to a tile and a half deep), row 1 that last
-    tile; each clipped to the room (a row the room has no floor for is left out)."""
+    tile; a one-row band (large tiles) is row 0 alone, the whole band. Each is clipped to
+    the room (a row the room has no floor for is left out)."""
     wall, split, far = _band_lines(room, side, tile)
     out = []
-    for row, (d0, d1) in enumerate(((wall, split), (split, far))):
+    spans = ((wall, far),) if split is None else ((wall, split), (split, far))
+    for row, (d0, d1) in enumerate(spans):
         rect = _band_span(room, side, c0, c1, tile, d0, d1)
         if rect is not None:
             out.append((row, rect))
@@ -337,7 +354,7 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return covers
 
 
-__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_TILES", "BREACH", "COLLAPSE", "COLLAPSED", "DEBRIS",
-           "PATCH_REACH", "RUIN", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
+__all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "COLLAPSE",
+           "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "collapse_covers", "floor_covers", "ground_of", "patch_rect", "register_covers",
            "ruin_covers", "tile_of"]
