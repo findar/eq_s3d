@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Map the row
+- [x] 1. Map the row
   - Card: [cards/01-row.md](cards/01-row.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/sqlexport.py (the zone row's fields only), its tests
