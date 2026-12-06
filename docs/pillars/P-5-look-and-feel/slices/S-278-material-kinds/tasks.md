@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Kind every material
+- [x] 1. Kind every material
   - Card: [cards/01-kinds.md](cards/01-kinds.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/textures/library.py (a kind per surface), generators/wilderness/build.py (`ground_blend`'s guard only), their tests
 
-- [ ] 2. Design caused transitions
+- [x] 2. Design caused transitions
   - Card: [cards/02-design.md](cards/02-design.md)
   - Type: agent · Size: M · Depends: —
   - Owns: docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/design.md
