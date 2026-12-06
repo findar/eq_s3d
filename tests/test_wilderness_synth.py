@@ -593,8 +593,9 @@ def test_a_scarps_wandering_back_meets_the_hill_without_notches():
     """Behind the held face, no quad on a row parallel to the face sits more than
     2 u below both its neighbours on that row (step 262 left scarp quads standing
     10 u under the hill, and hill quads cut into a giant's face 65 u under it); the
-    face keeps its frozen top and the foot its level; the plains behind the face,
-    in its lanes, within the walk agent's slope cap."""
+    face keeps its frozen top and the foot its level; no face lane (its ends most)
+    stands over 20 u above the quad behind it (step 269); the plains behind the
+    face, in its lanes, within the walk agent's slope cap."""
     from generators import outdoor_dungeon as od
     from generators.wilderness import matrix as M
     from generators.wilderness.build import synthesize_landscape
@@ -616,6 +617,10 @@ def test_a_scarps_wandering_back_meets_the_hill_without_notches():
         lanes = np.flatnonzero(scarp[face_run])
         assert lanes.size and np.allclose(h[face_run, lanes], fz[face_run, lanes])
         assert np.allclose(h[foot], fz[foot])
+        # Step 269: no lane of the face, its ends most, stands over 20 u above the
+        # quad right behind it (giant 7's end stood 150 u over a cut-in plains quad).
+        drop = h[face_run, lanes] - h[face_run - sign, lanes]
+        assert drop.max() <= 20.0, (seed, race, float(drop.max()))
         lo, hi = lanes.min() - 2, lanes.max() + 2
         for d in range(1, 9):
             row = h[face_run - sign * d, lo:hi + 1]

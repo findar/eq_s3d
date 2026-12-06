@@ -779,14 +779,16 @@ def _blend_scarp_back(h: "np.ndarray", node_type: "np.ndarray", frozen_mask: "np
     surface, whichever kind each quad is. A blended plains quad then comes down to
     a walkable step over the playable ground beside it (:func:`_cap_back_plains`),
     so the back ends over the flank as ground, not a cliff. The face, its foot,
-    the flank beside its ends and everything farther back keep their heights. Returns
-    ``(heights, frozen_z)``, the scarp quads' ``frozen_z`` set to their new
-    height. Worlds without a scarp come back unchanged."""
+    the flank beside its ends and everything farther back keep their heights. A
+    plains quad of the back the cap would pull down to the flank (one the wander cut
+    in behind an end lane) joins the scarp instead, at its blended height (step 269).
+    Returns ``(heights, frozen_z, node_type, frozen_mask)``, the scarp quads'
+    ``frozen_z`` set to their new height. Worlds without a scarp come back unchanged."""
     from scipy.ndimage import distance_transform_edt
 
     scarp = (node_type == "cliff") & frozen_mask
     if not scarp.any():
-        return h, frozen_z
+        return h, frozen_z, node_type, frozen_mask
     touch = np.zeros_like(scarp)
     touch[1:, :] |= scarp[:-1, :]
     touch[:-1, :] |= scarp[1:, :]
@@ -794,11 +796,11 @@ def _blend_scarp_back(h: "np.ndarray", node_type: "np.ndarray", frozen_mask: "np
     touch[:, :-1] |= scarp[:, 1:]
     foot = frozen_mask & ~scarp & touch
     if not foot.any():
-        return h, frozen_z
+        return h, frozen_z, node_type, frozen_mask
     d_foot = distance_transform_edt(~foot)
     face = scarp & (d_foot <= SCARP_FACE_KEEP)
     if not face.any():
-        return h, frozen_z
+        return h, frozen_z, node_type, frozen_mask
     # The face is one row across the approach, its foot in front: the axis is the
     # one the foot meets the face along, and "behind" is away from the foot.
     fi, fj = np.nonzero(face)
@@ -808,7 +810,7 @@ def _blend_scarp_back(h: "np.ndarray", node_type: "np.ndarray", frozen_mask: "np
     elif np.ptp(fj) == 0 and np.ptp(pj) == 0 and fj[0] != pj[0]:
         axis = 1
     else:  # not one straight face: leave it as it stands
-        return h, frozen_z
+        return h, frozen_z, node_type, frozen_mask
     run = np.arange(h.shape[axis])
     face_run = int(fi[0] if axis == 0 else fj[0])
     sign = int(np.sign((pi[0] if axis == 0 else pj[0]) - face_run))
@@ -823,7 +825,7 @@ def _blend_scarp_back(h: "np.ndarray", node_type: "np.ndarray", frozen_mask: "np
     back = (((node_type == "plains") & ~frozen_mask & shadow) | scarp) & ~face
     back &= behind & (d_face < SCARP_BACK_BLEND)
     if not back.any():
-        return h, frozen_z
+        return h, frozen_z, node_type, frozen_mask
     top = np.nan_to_num(frozen_z)[idx[0], idx[1]]
     hill = _neutralize_frozen(h, frozen_mask)
     t = np.clip(d_face / SCARP_BACK_BLEND, 0.0, 1.0)
@@ -831,9 +833,29 @@ def _blend_scarp_back(h: "np.ndarray", node_type: "np.ndarray", frozen_mask: "np
     blended = (top + (hill - top) * w).astype(np.float32)
     h = np.where(back, blended, h).astype(np.float32)
     playable = (node_type == "plains") | (node_type == "zoneline_gap")
-    h = _cap_back_plains(h, back & playable, playable, resolution=resolution)
+    # The face's ends (step 269): a blended plains quad of the back that the cap
+    # would pull down to the flank beside it (a plains quad the wander cut in right
+    # behind an end lane) is the scarp's end, not ground: it joins the scarp at its
+    # blended height, so the end lane ramps down from the face's top with the rest
+    # of the back and stands as the end's cliff over the flank until it meets it,
+    # instead of the held end quad standing as a fin over a hole behind it.
+    flank = playable & ~shadow
+    by_flank = np.zeros_like(flank)
+    by_flank[1:, :] |= flank[:-1, :]
+    by_flank[:-1, :] |= flank[1:, :]
+    by_flank[:, 1:] |= flank[:, :-1]
+    by_flank[:, :-1] |= flank[:, 1:]
+    capped = _cap_back_plains(h, back & playable, playable, resolution=resolution)
+    ends = back & playable & by_flank & (capped < h - 1e-3)
+    if ends.any():
+        node_type = np.where(ends, "cliff", node_type).astype(node_type.dtype)
+        frozen_mask = frozen_mask | ends
+        scarp = scarp | ends
+        playable = playable & ~ends
+        capped = _cap_back_plains(h, back & playable, playable, resolution=resolution)
+    h = capped
     frozen_z = np.where(back & scarp, h, frozen_z).astype(frozen_z.dtype)
-    return h, frozen_z
+    return h, frozen_z, node_type, frozen_mask
 
 
 def reclamp_rim(
@@ -1005,7 +1027,11 @@ def synthesize_heightfield(
     h = reclamp_rim(h, frozen_mask, frozen_z)  # a final re-clamp (walkable could
     #                                             nudge a cell adjacent to frozen)
     # (6) A scarp's back blends from its face's top into the hill (step 266).
-    h, frozen_z = _blend_scarp_back(h, node_type, frozen_mask, frozen_z, resolution)
+    #     Its ends join the scarp where the flank would cut a hole behind them
+    #     (step 269), so the playable interior is read again after it.
+    h, frozen_z, node_type, frozen_mask = _blend_scarp_back(h, node_type, frozen_mask, frozen_z,
+                                                            resolution)
+    interior = _playable_interior_mask(node_type)
 
     return SynthResult(
         heights=h,
