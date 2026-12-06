@@ -303,6 +303,43 @@ export function wordsFor(name: string): string {
   return WORDS.get(name) ?? name;
 }
 
+// One entry of the sidecar's Texture_Manifest (generators/builder.py texture_manifest):
+// a material, its texture file and the Texture_Mode that drew it. A ground blend (step
+// 268) names both its texture files in `blend` and takes its first texture's mode (272).
+export interface TextureEntry {
+  material: string;
+  texture: string;
+  texture_set?: string | null;
+  surface?: string | null;
+  surface_class?: string | null;
+  polygons: number;
+  texture_mode: string;
+  blend?: [string, string];
+  texture_family?: string;
+  library_png?: string;
+}
+
+// A Texture_Mode as the page names it (the env override's four, then the models' own).
+const TEXTURE_MODE_WORDS: Record<string, string> = {
+  placeholder: "Placeholder", procedural: "Recipe", ai: "AI", library: "Library",
+  vegetation: "Trees", sites: "Sites", decor: "Decor",
+};
+
+export function textureModeWords(mode: string): string {
+  return TEXTURE_MODE_WORDS[mode] ?? mode;
+}
+
+// The texture readout (S-277-Req-1): one [name, mode] row per manifest entry, in its
+// order. A texture is named by its file ("wild_dirt.dds" -> "wild_dirt"); a blend by
+// its two textures, "wild_plains to wild_dirt", with the mode it took.
+export function textureReadout(entries: TextureEntry[] | undefined): [string, string][] {
+  const stem = (file: string) => file.replace(/\.[^.]+$/, "");
+  return (entries ?? []).map((e) => [
+    e.blend ? `${stem(e.blend[0])} to ${stem(e.blend[1])}` : stem(e.texture || e.material),
+    textureModeWords(e.texture_mode),
+  ]);
+}
+
 export async function fetchControls(): Promise<ControlsListing> {
   const res = await fetch("/api/controls");
   if (!res.ok) throw new Error(`controls fetch failed (${res.status})`);
@@ -389,6 +426,8 @@ export interface ZoneSidecar {
   // The edit that made this version (server/app.py _write_edit_block; S-50-Req-2): absent on
   // a version no edit made.
   edit?: ZoneEditBlock;
+  // The Texture_Manifest (Req 5): every material, sorted by name.
+  textures?: TextureEntry[];
 }
 
 /** An edit's `edit.tint` (generators/edit_tint.py): each touched room's floor rings at its

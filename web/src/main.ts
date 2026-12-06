@@ -6,7 +6,7 @@ import {
   fetchZoneVersions, editZone,
   type DecorLayerListing, type DistrictProposal, type EditResult, type GenerateParams, type GenerateResult,
   type RebuildParams, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
-  setWords, wordsFor,
+  setWords, wordsFor, textureModeWords, textureReadout,
 } from "./api";
 import { ZoneScene } from "./scene";
 import { FirstPersonControls, typingTarget } from "./controls";
@@ -297,8 +297,7 @@ function textureLabel(textures: string): string {
 // when EQ_S3D_TEXTURE_PROVIDER won over it, with the choice it overrode.
 function texturesDrawn(textures: string, override: string | undefined): string {
   if (!override) return textureLabel(textures);
-  const mode = ({ placeholder: "Placeholder", procedural: "Recipe", ai: "AI", library: "Library" } as
-    Record<string, string>)[override] ?? override;
+  const mode = textureModeWords(override);
   return `${mode} (EQ_S3D_TEXTURE_PROVIDER; chose ${textureLabel(textures)})`;
 }
 
@@ -340,6 +339,30 @@ function updatePanel(result: GenerateResult, sidecar: ZoneSidecar) {
     div.id = "r-textures";
     div.innerHTML = `<span>Textures</span><span id="m-textures">${texturesDrawn(result.textures, result.texture_override)}</span>`;
     extra.appendChild(div);
+  }
+  // The build's textures (S-277): the sidecar's Texture_Manifest, a blend as its two
+  // textures with the mode it took, folded under a count; a sidecar before it has none.
+  const texRows = textureReadout(sidecar.textures);
+  if (texRows.length) {
+    const blends = (sidecar.textures ?? []).filter((e) => e.blend).length;
+    const details = document.createElement("details");
+    details.id = "m-texture-list";
+    const summary = document.createElement("summary");
+    summary.textContent = `${texRows.length} materials` + (blends ? `, ${blends} of them blends` : "");
+    summary.style.cursor = "pointer";
+    summary.style.fontSize = "12px";
+    details.appendChild(summary);
+    for (const [name, mode] of texRows) {
+      const row = document.createElement("div");
+      row.className = "row";
+      const k = document.createElement("span");
+      k.textContent = name;
+      const v = document.createElement("span");
+      v.textContent = mode;
+      row.append(k, v);
+      details.appendChild(row);
+    }
+    extra.appendChild(details);
   }
 
   $("m-seed").textContent = String(result.seed);
