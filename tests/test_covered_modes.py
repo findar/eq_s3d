@@ -15,7 +15,7 @@ from generators.builder import ZoneBuilder
 from generators.textures.base import TextureSpec
 from generators.textures.dds import rgba_to_dds
 from generators.textures.factory import get_provider, texture_mode
-from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, LIBRARY_DIR, covered_parts,
+from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, LIBRARY_DIR, cover_share, covered_parts,
                                          pick)
 from generators.textures.procedural import (ProceduralProvider, RecipeProvider, covered_recipe_rgb,
                                             recipe_rgb)
@@ -97,7 +97,7 @@ def test_a_recipe_build_draws_its_bands_as_floor_with_ground_over_it(builds):
         assert np.array_equal(plain, dds_to_rgb(arc.get(by_name[floor]["texture"])))
         natural = recipe_rgb(COVER_RECIPES[ground], COVER_COLOURS[ground], seed_name=e["material"],
                              tex_set=floor.rpartition("_")[0])
-        _is_floor_under_ground(rgb, plain, natural, 0.5)
+        _is_floor_under_ground(rgb, plain, natural, cover_share(e["material"]))
         noise = ProceduralProvider().generate(TextureSpec(name=e["material"], base_color=colour,
                                                           surface_class="floor"))
         assert arc.get(e["texture"]) != noise
