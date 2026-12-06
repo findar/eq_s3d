@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 247's design (the survey method); step 120's breach marks.
 
 ## Result
-✔ e40a367c · 13 zones surveyed; quick ✔ 4769 passed; gate and full: lead batch
+✔ e40a367c · 13 zones surveyed; quick ✔ 4769 passed; gate and full: lead batch; full ✔ 6543 passed (lead batch `65a1bb50`)

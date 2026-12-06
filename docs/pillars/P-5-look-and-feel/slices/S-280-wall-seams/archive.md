@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `transitions.wall_seams` rasters wall faces at 0.5 u and matches each seam to its nearest doorway (back-to-back walls are not a seam); dungeon, cave and warren graph seeds 1-10 at 12 rooms: 22 seams (357.5 u), all within 0.40 u of their door line; no fix needed | `7950e2c0`, `572700e3` |
 
 ## Decisions
 

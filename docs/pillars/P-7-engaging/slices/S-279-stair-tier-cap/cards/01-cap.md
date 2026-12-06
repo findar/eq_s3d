@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 276's archive; step 203's archive; the user on stairs at real flight lengths ([docs/LESSONS.md](../../../../../LESSONS.md)).
 
 ## Result
-✔ 883e7221 · quick ✔ 4734 passed; related files in full 1720 passed; gate and full: lead batch
+✔ 883e7221 · quick ✔ 4734 passed; related files in full 1720 passed; gate and full: lead batch; full ✔ 6543 passed (lead batch `65a1bb50`)

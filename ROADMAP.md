@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 278 to 280**, opened 2026-12-05: [material kinds](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/tasks.md), [stair tier cap](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/tasks.md), [wall seams](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
@@ -339,9 +338,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 275 | [notch copies](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/tasks.md) | P-5 | done 2026-12-05 |
 | 276 | [own threshold](docs/pillars/P-7-engaging/slices/S-276-own-threshold/tasks.md) | P-7 | done 2026-12-05 |
 | 277 | [blend readout](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/tasks.md) | P-5 | done 2026-12-05 |
-| 278 | [material kinds](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/tasks.md) | P-5 | in flight |
-| 279 | [stair tier cap](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/tasks.md) | P-7 | in flight |
-| 280 | [wall seams](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/tasks.md) | P-5 | in flight |
+| 278 | [material kinds](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/tasks.md) | P-5 | done 2026-12-06 |
+| 279 | [stair tier cap](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/tasks.md) | P-7 | done 2026-12-06 |
+| 280 | [wall seams](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/tasks.md) | P-5 | done 2026-12-06 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -355,6 +354,9 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-280 wall seams](docs/pillars/P-5-look-and-feel/slices/S-280-wall-seams/archive.md) | Wall seams measured on their door lines | `65a1bb50` batch (2 commits) |
+| [S-279 stair tier cap](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/archive.md) | Stair breaches near their climb's length | `65a1bb50` batch (2 commits) |
+| [S-278 material kinds](docs/pillars/P-5-look-and-feel/slices/S-278-material-kinds/archive.md) | Blends join natural to natural; caused transitions designed | `65a1bb50` batch (3 commits) |
 | [S-277 blend readout](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/archive.md) | The readout names a blend's textures | `621796e9` batch (2 commits) |
 | [S-276 own threshold](docs/pillars/P-7-engaging/slices/S-276-own-threshold/archive.md) | Seat count measured; waits on a stair-tier cap | `621796e9` batch (1 commit) |
 | [S-275 notch copies](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/archive.md) | No unused vertices in an outdoor dungeon TER | `621796e9` batch (2 commits) |

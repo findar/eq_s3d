@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 249's archive (the floor raster).
 
 ## Result
-✔ 7950e2c0 · quick ✔ 4735 passed; related files in full 169 passed; gate and full: lead batch
+✔ 7950e2c0 · quick ✔ 4735 passed; related files in full 169 passed; gate and full: lead batch; full ✔ 6543 passed (lead batch `65a1bb50`)

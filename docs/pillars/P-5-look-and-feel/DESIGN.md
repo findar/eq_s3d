@@ -40,7 +40,9 @@ not a bug.
   steeper than 75 degrees and listed by their first texture's mode ([step 272](slices/S-272-blend-edges/tasks.md)); the
   ground beside the zone line's road fades into it ([step 274](slices/S-274-path-blends/tasks.md)), and an outdoor dungeon's
   merged TER keeps no unused vertex ([step 275](slices/S-275-notch-copies/tasks.md));
-  other texture changes are still hard seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
+  every surface is built or natural and a blend joins only natural to natural, so a built floor meets natural ground
+  with a hard seam ([step 278](slices/S-278-material-kinds/tasks.md); its [design](slices/S-278-material-kinds/design.md) plans covered
+  tiles where a cause stands); other texture changes are still hard seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).
 - Painters are tileable and pure; output is graded toward the theme's classic median and into
   the band between its 10th and 90th percentiles (`conformance.grade`). UVs repeat at the profile's texel density

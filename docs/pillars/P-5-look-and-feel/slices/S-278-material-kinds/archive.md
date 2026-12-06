@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `library.kind` gives every surface a kind (built, natural, or none for open sky); `ground_blend` raises on a layer or path that isn't natural; today's pairs are all natural, no golden moved | `38d1e2bd` |
+| 2 | Design from 13 stock `.s3d` dungeons: built never fades into natural (5417 u, all hard seams); with no cause the seam sits at a door or a slope break, with a cause stock paints it into whole covered tiles at the door (a ~29 u band, or a whole floor); ours: breach, ruin and collapse bands of a covered texture, hard seams elsewhere | `e40a367c`, `a822d3d3` |
 
 ## Decisions
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A stair breach past its bound runs no longer than the bound plus its climb laid straight (treads and a landing per flight), in step 203's longer-stair tier and the `_last_breach` fallback; a stair takes the first clear route within the cap (`_stair_in_cap`): breaches 145 to 145, laid stairs over the cap 4 to 0 (16/2006 room_2-room_8 699 u to 268 u); step 276's patch still fails the goblin lengths, P-7-112 open | `883e7221`, `c2caa76d` |
 
 ## Decisions
 

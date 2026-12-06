@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md), the blend rule.
 
 ## Result
-✔ 38d1e2bd · quick ✔ 4769 passed; related files in full 1680 passed; gate and full: lead batch
+✔ 38d1e2bd · quick ✔ 4769 passed; related files in full 1680 passed; gate and full: lead batch; full ✔ 6543 passed (lead batch `65a1bb50`)
