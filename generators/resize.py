@@ -58,6 +58,7 @@ import copy
 import json
 import math
 import re
+from dataclasses import replace
 from types import SimpleNamespace
 from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Sequence, Tuple
 
@@ -196,7 +197,14 @@ class _Before(NamedTuple):
 
 def _doors(spec: ZoneSpec, cids: Sequence[str]) -> Dict[Tuple[str, str], Tuple[str, str, float, float]]:
     """The doors of corridors ``cids`` as built, on both their rooms (step 191):
-    ``(corridor id, "from"/"to") -> (room id, side, c0, c1)``."""
+    ``(corridor id, "from"/"to") -> (room id, side, c0, c1)``.
+
+    Read without the halls' route lines (``CorridorSpec.path``): a size tried moves rooms
+    under lines measured for the old ones, which the dressing measures again, and since step
+    263 a door is cut where its line crosses the wall. A line runs opening to opening, so the
+    route's own door stands for it here, before and after alike."""
+    spec = SimpleNamespace(rooms=spec.rooms, winding=getattr(spec, "winding", 1.0),
+                           corridors=[replace(c, path=[]) if c.path else c for c in spec.corridors])
     rooms = {r.id: r for r in spec.rooms}
     out = {}
     openings: Dict[str, list] = {}     # each room's, read once
@@ -624,19 +632,17 @@ def _flood_of(rg, room) -> bool:
             and abs(rg.extent_y - room.depth / 2) < 1e-3)
 
 
-def _carry(old: ZoneSpec, spec: ZoneSpec, rid: str, affected: Sequence[str]
-           ) -> Dict[str, List[str]]:
+def _carry(old: ZoneSpec, spec: ZoneSpec, rid: str) -> list:
     """Carry room ``rid``'s regions from ``old`` to its size in ``spec`` (in place), and return
-    the lava pools to seat again once the walls are drawn: room id -> the pools' stems.
+    ``old``'s lava pools (``semantics.lava_pools``), which ``_hosts`` judges once the walls are
+    drawn.
 
     A flood is fitted to the room's new plan, its water line where it was (the floor never
     moves). Any other region in the room (its middle inside the room's box, from a flood's foot
     under the floor to the ceiling) keeps its place in the box: its middle and its size scaled
-    with the room's. A water column's region follows its stairwell. A lava pool is seated again
-    in its room as it stands (``_reseat``) where that room is ``rid`` or in ``affected`` (its
-    doors may have moved), or where a room or corridor now reaches its pit's clearance."""
+    with the room's. A water column's region follows its stairwell."""
     from generators.layout import move_shaft_regions
-    from generators.semantics import FLOOD_FOOT, _below_limit, lava_pools, lava_stem
+    from generators.semantics import FLOOD_FOOT, lava_pools, lava_stem
     r0 = next(r for r in old.rooms if r.id == rid)
     r1 = next(r for r in spec.rooms if r.id == rid)
     (ox0, oy0, _), _ = r0.bounds
@@ -662,6 +668,15 @@ def _carry(old: ZoneSpec, spec: ZoneSpec, rid: str, affected: Sequence[str]
         rg.center_z = r1.floor_z + (rg.center_z - r0.floor_z) * kz
         rg.extent_x, rg.extent_y, rg.extent_z = rg.extent_x * kx, rg.extent_y * ky, rg.extent_z * kz
     move_shaft_regions(old, spec)
+    return pools
+
+
+def _hosts(spec: ZoneSpec, rid: str, pools: list, affected: Sequence[str]) -> Dict[str, List[str]]:
+    """The lava pools (``_carry``'s) to seat again: room id -> the pools' stems. A pool is
+    seated again in its room as it stands (``_reseat``) where that room is ``rid`` or in
+    ``affected`` (its doors moved), or where a room or corridor now reaches its pit's
+    clearance."""
+    from generators.semantics import _below_limit
     hosts: Dict[str, List[str]] = {}
     rooms = {r.id: r for r in spec.rooms}
     for p in pools:
@@ -738,9 +753,12 @@ def _seated(doc: Mapping[str, Any], old: ZoneSpec, room: str, op: str, want: flo
     spec, got, why, slides = _fit(doc, room, op, want, check, anchor)
     if spec is None:
         return None, got, why, slides, {}, ""
-    affected = _affected(old, spec, room)
-    hosts = _carry(old, spec, room, affected["rooms"])
+    pools = _carry(old, spec, room)
     (dress or redress)(spec)
+    # After the walls: a door is cut where its hall's route line crosses the wall (step 263),
+    # and the dressing measures those lines again, so a door moves only as it is built.
+    affected = _affected(old, spec, room)
+    hosts = _hosts(spec, room, pools, affected["rooms"])
     lost = ""
     if hosts:
         # The pools sit in the rooms' new Outlines, before their Features stand (step 246):
