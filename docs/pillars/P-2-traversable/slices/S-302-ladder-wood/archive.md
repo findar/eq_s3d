@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `ladder_model`/`ladder_textures` take a `theme`: each built dungeon theme's ladder is our plank painter in its wood colour, warren, mine and cave take the Site crude timber, no theme keeps step 242's timber; no build places a ladder yet (the builder's part filed) | `24a7db6c`, `4a15b1c2` |
 
 ## Decisions
 

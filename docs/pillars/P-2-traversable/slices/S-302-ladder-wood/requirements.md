@@ -1,6 +1,6 @@
 # Requirements — S-302 Ladder wood (roadmap step 302)
 
-> **STATUS: roadmap step 302, ready.** Drafted 2026-12-06 at master `d53fa0ce` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 302, done 2026-12-06.** Drafted 2026-12-06 at master `d53fa0ce` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

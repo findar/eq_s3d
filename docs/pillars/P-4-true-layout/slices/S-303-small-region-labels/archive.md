@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A crowded District label tries 13 px, 11 px, then two lines on its region before going off it; the default spot is kept only on the region; spots tried on a 1 px grid: off-region labels 448 to 208 of 1308 in step 45's scan, no overlaps | `48aeeb6c`, `56a76c5c` |
 | 1 | A crowded District label tries 11 px, then two lines, on its own region before leaving it; the spot over the region's top edge counts only when on the region: off their region 448 to 208 of 1308 in step 45's scan, no label covered | `48aeeb6c` |
 
 ## Decisions

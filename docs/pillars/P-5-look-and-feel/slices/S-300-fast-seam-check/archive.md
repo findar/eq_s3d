@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `floor_seams._ground_cells` in numpy and only cells that could form a seam rastered: the same seams on 41 builds, 44.8 s to 3.4 s (a 30-room build 0.07-0.20 s) | `5917385b`, `2e946dea` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 296's archive; step 247's design (stock doorways); [LESSONS](../../../../../LESSONS.md) (blend by material).
 
 ## Result
-✔ 5aff93b4, aa7d63c5, 48e14649, 7648314f · sills at 151 of 153 far doors where the grid jumps (all to-doors; the other 2 a straight run under 4 u, lead to confirm), 725 other doors unchanged; floor_seams and walk gate identical 30 of 30; no new one-faced edge; 12 .eqg goldens, 3 geometry hashes and 12 room recordings recaptured · quick ✔ 4874 passed; related files 2445 passed; the batch's two first-try tests pass; gate and full: lead batch
+✔ 5aff93b4, aa7d63c5, 48e14649, 7648314f · sills at 151 of 153 far doors where the grid jumps (all to-doors; the other 2 a straight run under 4 u, lead to confirm), 725 other doors unchanged; floor_seams and walk gate identical 30 of 30; no new one-faced edge; 12 .eqg goldens, 3 geometry hashes and 12 room recordings recaptured · quick ✔ 4874 passed; related files 2445 passed; the batch's two first-try tests pass; gate and full: lead batch; full ✔ 6681 passed (lead batch `9263ff64`)

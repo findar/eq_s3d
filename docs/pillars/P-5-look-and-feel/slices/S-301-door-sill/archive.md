@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Where a built corridor's floor runs on another room's grid at a door, an 8 u sill of the room's (or corridor's, or the set's) built wall material lies flush across the opening on the room's grid, cutting the corridor's walls and ceiling on its line and ending on an existing floor line, only in the straight stretch out of the door (fixed after the batch run found an open edge): 151 of 153 such doors (2 within 4 u of a bend stay bare), 725 others unchanged; seams and the walk gate unchanged over 30 builds; stock survey: the jump is mostly bare, trim strips in a few zones (accepted by the lead, for the user's look) | `5aff93b4`, `aa7d63c5`, `48e14649`, `7648314f`, `d4b5adb9` |
 
 ## Decisions
 

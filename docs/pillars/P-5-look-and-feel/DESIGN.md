@@ -48,7 +48,8 @@ not a bug.
   deep in one or two whole-tile rows ([step 288](slices/S-288-band-depth/tasks.md)), dirt as packed earth in recipe mode
   ([step 289](slices/S-289-earth-recipe/tasks.md)), on a built room's own tile grid from its wall corner
   ([step 292](slices/S-292-room-floor-grid/tasks.md)), a built corridor's running on from its room's at one door
-  ([step 296](slices/S-296-corridor-floor-grid/tasks.md)), every build's floor seams counted by class in the sweeps
+  ([step 296](slices/S-296-corridor-floor-grid/tasks.md)) and an 8 u sill on the door line where it can't
+  ([step 301](slices/S-301-door-sill/tasks.md)), every build's floor seams counted by class in the sweeps
   ([step 294](slices/S-294-sweep-floor-seams/tasks.md)), outdoor dungeons' with the Mouth as a doorway
   ([step 297](slices/S-297-outdoor-seams/tasks.md)), on the TER the build wrote ([step 298](slices/S-298-seam-report-cost/tasks.md)); other texture changes are still hard seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).

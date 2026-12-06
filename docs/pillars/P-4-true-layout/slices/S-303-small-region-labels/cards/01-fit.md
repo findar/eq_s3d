@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 152's and step 160's archives.
 
 ## Result
-✔ 48aeeb6c · quick ✔ 4870 passed; mapview test files in full 668 passed; gate and full: lead batch · off their region 448 → 208 of 1308 (185 on a failed trace), 0 overlaps
+✔ 48aeeb6c · quick ✔ 4870 passed; mapview test files in full 668 passed; gate and full: lead batch · off their region 448 → 208 of 1308 (185 on a failed trace), 0 overlaps; full ✔ 6681 passed (lead batch `9263ff64`)

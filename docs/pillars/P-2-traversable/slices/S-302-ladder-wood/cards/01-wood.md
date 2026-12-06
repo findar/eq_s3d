@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 242's archive.
 
 ## Result
-✔ 24a7db6c · quick ✔ 4868 passed; ladder and texture tests in full 72 passed; no golden moved (no build places a ladder yet); gate and full: lead batch
+✔ 24a7db6c · quick ✔ 4868 passed; ladder and texture tests in full 72 passed; no golden moved (no build places a ladder yet); gate and full: lead batch; full ✔ 6681 passed (lead batch `9263ff64`)

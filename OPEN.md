@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 21 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 58 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 52 | 0 | 3 | 1 | 56 | 59 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 87 | 0 | 4 | 5 | 96 | 82 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 11 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 86 | 0 | 4 | 5 | 95 | 84 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 63 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **265** | **1** | **16** | **24** | **306** | **340** |
+| **All** | **265** | **1** | **16** | **24** | **306** | **344** |
 
 ## Waiting on the user
 
@@ -231,10 +231,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-101](docs/pillars/P-2-traversable/OPEN.md#p-2-101) | Ladder climb unseen in the client | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-102](docs/pillars/P-2-traversable/OPEN.md#p-2-102) | NPC paths up ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-103](docs/pillars/P-2-traversable/OPEN.md#p-2-103) | Ladder lean axis unconfirmed | open | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
-| [P-2-104](docs/pillars/P-2-traversable/OPEN.md#p-2-104) | Ladders in the zone's own wood | open | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
 | [P-2-107](docs/pillars/P-2-traversable/OPEN.md#p-2-107) | Breathing pit paths unchecked in 3D | open | [step 259 archive](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/archive.md#follow-ups) |
 | [P-2-109](docs/pillars/P-2-traversable/OPEN.md#p-2-109) | Ramp runs unchecked in 3D | open | [step 260 archive](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/archive.md#follow-ups) |
 | [P-2-111](docs/pillars/P-2-traversable/OPEN.md#p-2-111) | Re-spread line floors unchecked in 3D | open | [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups) |
+| [P-2-112](docs/pillars/P-2-traversable/OPEN.md#p-2-112) | Builder passes the ladder's theme | open | [step 302 archive](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/archive.md#follow-ups) |
+| [P-2-113](docs/pillars/P-2-traversable/OPEN.md#p-2-113) | Metal ladder | open | [step 302 archive](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -263,9 +264,9 @@ These need a decision or a look; nothing else unblocks them.
 |---|---|---|---|
 | [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4) | Extra depth band at seed 403 | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
-| [P-4-8](docs/pillars/P-4-true-layout/OPEN.md#p-4-8) | District labels pushed off small regions | open | [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups) |
 | [P-4-11](docs/pillars/P-4-true-layout/OPEN.md#p-4-11) | Room label blocks moved off their rooms | open | [step 155 archive](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md#follow-ups) |
 | [P-4-12](docs/pillars/P-4-true-layout/OPEN.md#p-4-12) | Moved depth numbers crowd District labels and tags | open | [step 160 archive](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/archive.md#follow-ups) |
+| [P-4-13](docs/pillars/P-4-true-layout/OPEN.md#p-4-13) | District labels still off small regions | open | [step 303 archive](docs/pillars/P-4-true-layout/slices/S-303-small-region-labels/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -364,9 +365,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-155](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-155) | No real slope seam | open | [step 291 archive](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/archive.md#follow-ups) |
 | [P-5-157](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-157) | Opposite-wall bands | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
 | [P-5-159](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-159) | Step 292 unchecked in 3D | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
-| [P-5-162](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-162) | Far-door tile jump | open | [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups) |
 | [P-5-163](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-163) | Steps 296-297 unchecked in 3D | open | [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups), [step 297 archive](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/archive.md#follow-ups) |
-| [P-5-164](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-164) | Vectorise the seam check | open | [step 298 archive](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/archive.md#follow-ups) |
+| [P-5-165](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-165) | Door sill or bare | open | [step 301 archive](docs/pillars/P-5-look-and-feel/slices/S-301-door-sill/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -495,11 +495,15 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-332 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+336 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-4-8](docs/pillars/P-4-true-layout/OPEN.md#p-4-8): District labels pushed off small regions | `48aeeb6c` ([step 303](docs/pillars/P-4-true-layout/slices/S-303-small-region-labels/tasks.md) task 1: smaller and two-line labels; filed from the [step 152 archive](docs/pillars/P-4-true-layout/slices/S-152-labels-apart/archive.md#follow-ups)) | P-4 |
+| [P-2-104](docs/pillars/P-2-traversable/OPEN.md#p-2-104): Ladders in the zone's own wood | `24a7db6c` ([step 302](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/tasks.md) task 1: a theme's own ladder wood; filed from the [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups)) | P-2 |
+| [P-5-162](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-162): Far-door tile jump | `5aff93b4` ([step 301](docs/pillars/P-5-look-and-feel/slices/S-301-door-sill/tasks.md) task 1: an 8 u sill at the far door; filed from the [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups)) | P-5 |
+| [P-5-164](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-164): Vectorise the seam check | `5917385b` ([step 300](docs/pillars/P-5-look-and-feel/slices/S-300-fast-seam-check/tasks.md) task 1: the seam check in numpy; filed from the [step 298 archive](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/archive.md#follow-ups)) | P-5 |
 | [P-7-118](docs/pillars/P-7-engaging/OPEN.md#p-7-118): Seat count reads low | `1d00194c` ([step 299](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/tasks.md) task 1: the count sees a long stair; the rest shown harmless; filed from the [step 295 archive](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md#follow-ups)) | P-7 |
 | [P-5-161](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-161): Seam report rebuilds the mesh | `621486b0` ([step 298](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/tasks.md) task 1: no second mesh build; the check's own cost filed; filed from the [step 294 archive](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md#follow-ups)) | P-5 |
 | [P-5-160](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-160): Outdoor builds report no seams | `0576758e` ([step 297](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/tasks.md) task 1: floor_seams reads the outdoor mesh; filed from the [step 294 archive](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md#follow-ups)) | P-5 |
