@@ -9,15 +9,20 @@ A seam is where a laid (``built``) floor material meets a ``natural`` one underf
 must have a cause: ``cover`` (the built side wears a covered material a cause put there),
 ``door`` (on a doorway's line) or ``slope`` (natural ground tilting up off the laid floor).
 Anything else is ``off``: a seam a player would see in the middle of a floor for no reason.
+
+An outdoor dungeon (step 297, S-297-Req-1) is judged on the mesh its build ships
+(:func:`seam_mesh`): the host terrain with the Mouth, the rooms, the corridors and the Tunnel.
+The Tunnel's door into its room and the Mouth's opening at the portal are its doorways
+(:func:`doorways`); the host ground's blend faces read as natural ground, so a fade between
+two grounds is never a seam (:func:`ground_kinds`).
 """
 
 from __future__ import annotations
 
 import math
-from typing import Dict, List, NamedTuple, Tuple
+from typing import Dict, List, NamedTuple, Optional, Tuple
 
 from generators.covered import floor_covers
-from generators.geometry import MeshBuilder
 from generators.textures.library import covered_parts, kind
 from generators.transitions import _doorways
 from generators.zone_spec import ZoneSpec
@@ -51,21 +56,62 @@ class FloorSeam(NamedTuple):
     sloped: int = 0
 
 
-def _ground_cells(mb: MeshBuilder):
+#: Side (in seam cells) of the blocks :func:`_ground_cells` keeps natural faces by: only a
+#: natural face whose box shares a block with a built face's (one cell round) can meet it.
+NEAR_BLOCK = 8
+
+
+def ground_kinds(name: str) -> Optional[str]:
+    """What material *name* is underfoot for the seam check: ``kind``'s answer, or for a
+    host ground's blend (``<low>2<high>``, step 268, both natural) ``natural``: a fade from
+    one ground to another is the host's own blend, never a floor seam, while such a face
+    meeting a laid floor still is one. ``None`` for a liquid or a name nothing reads."""
+    if name.startswith("liquid_"):
+        return None
+    k = kind(name)
+    if k:
+        return k
+    for i, ch in enumerate(name):
+        if ch == "2" and 0 < i < len(name) - 1:
+            if kind(name[:i]) == "natural" and kind(name[i + 1:]) == "natural":
+                return "natural"
+    return None
+
+
+def _ground_cells(mb):
     """Every up-facing face of a built or natural material (no liquid) rastered into
     ``SEAM_CELL`` columns: (i, j) -> [(material, z, normal, x, y)], x, y a point of the face
-    in the column."""
+    in the column. *mb* is a ``MeshBuilder`` or a ``TerFile`` (an outdoor dungeon's,
+    :func:`seam_mesh`): both name their materials, vertices and triangles alike. A natural
+    face far from every built one can't make a seam, so it is left out before it is rastered
+    (an outdoor dungeon's host terrain, step 297): the seams come out the same."""
     import numpy as np
 
     kinds = {}
     for m in mb.materials:
-        if not m.name.startswith("liquid_") and kind(m.name):
-            kinds[m.index] = kind(m.name)
+        k = ground_kinds(m.name)
+        if k:
+            kinds[m.index] = k
     V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
+    polys = [p for p in mb.polygons if p.material in kinds]
+    near = set()
+    for p in polys:
+        if kinds[p.material] == "built":
+            xy = V[[p.v1, p.v2, p.v3], :2] / SEAM_CELL
+            lo = np.floor((xy.min(axis=0) - 1) / NEAR_BLOCK).astype(int)
+            hi = np.floor((xy.max(axis=0) + 1) / NEAR_BLOCK).astype(int)
+            near.update((i, j) for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1))
+
+    def is_near(p):
+        xy = V[[p.v1, p.v2, p.v3], :2] / SEAM_CELL
+        lo = np.floor(xy.min(axis=0) / NEAR_BLOCK).astype(int)
+        hi = np.floor(xy.max(axis=0) / NEAR_BLOCK).astype(int)
+        return any((i, j) in near for i in range(lo[0], hi[0] + 1) for j in range(lo[1], hi[1] + 1))
+
     offs = ((0.5, 0.5), (0.05, 0.05), (0.95, 0.05), (0.05, 0.95), (0.95, 0.95))
     cells: Dict[Tuple[int, int], list] = {}
-    for p in mb.polygons:
-        if p.material not in kinds:
+    for p in polys:
+        if kinds[p.material] != "built" and not is_near(p):
             continue
         a, b, c = V[p.v1], V[p.v2], V[p.v3]
         n = np.cross(b - a, c - a)
@@ -92,6 +138,36 @@ def _ground_cells(mb: MeshBuilder):
     return cells, kinds
 
 
+def doorways(spec: ZoneSpec):
+    """Every doorway of *spec* a seam may lie on, as ``generators.transitions._doorways``
+    gives them; an outdoor dungeon adds its Tunnel's door into its room (the wall plane,
+    the Tunnel's width) and the Mouth's opening at the portal (step 297): where the
+    dungeon's floor ends and the host's ground begins."""
+    ways = list(_doorways(spec))
+    from generators.outdoor_dungeon import (DUNGEON_KEY, Entrance, _Grid, area_world,
+                                            is_outdoor_dungeon, mouth_geometry)
+    if is_outdoor_dungeon(spec):
+        e = Entrance.from_dict(spec.wilderness[DUNGEON_KEY]["entrance"])
+        t = area_world(spec).terrain
+        g = mouth_geometry(_Grid.of(t.heights, t.origin, t.res), e)
+        ways.append(("tunnel_0", e.room_id, e.axis, e.wall, g.door[0], g.door[1], 0.0))
+        ways.append(("tunnel_0", "", e.axis, g.portal, min(g.opening), max(g.opening), 0.0))
+    return ways
+
+
+def seam_mesh(spec: ZoneSpec):
+    """The mesh a build of *spec* ships, for :func:`floor_seams`: ``build_mesh``'s for a
+    dungeon (the builder keeps only the TER), the outdoor backend's merged TER for an outdoor
+    dungeon (step 297): host terrain, Mouth, rooms, corridors and Tunnel. Building it opens
+    the Tunnel's wall in its room's ``open_walls``, as the build itself does."""
+    from generators.geometry import build_mesh
+    from generators.outdoor_dungeon import build_outdoor_dungeon_ter, is_outdoor_dungeon
+
+    if is_outdoor_dungeon(spec):
+        return build_outdoor_dungeon_ter(spec, spec.name or "seams", 2)
+    return build_mesh(spec)
+
+
 def _walled(spec: ZoneSpec, ways, pa, pb) -> bool:
     """Whether a wall stands between ground points *pa* and *pb*: one is in a room's box and
     the other out of it, and the line between them crosses the box's edge off its doors."""
@@ -112,7 +188,7 @@ def _walled(spec: ZoneSpec, ways, pa, pb) -> bool:
     return False
 
 
-def floor_seams(spec: ZoneSpec, mb: MeshBuilder) -> List[FloorSeam]:
+def floor_seams(spec: ZoneSpec, mb) -> List[FloorSeam]:
     """Every floor seam between a built and a natural material in a build, by kind (step 278's
     design, follow-up 5): ``cover`` where the built side is a covered material in one of its
     room's covers (the cause put it there), ``door`` on a doorway's line, ``slope`` where the
@@ -122,12 +198,13 @@ def floor_seams(spec: ZoneSpec, mb: MeshBuilder) -> List[FloorSeam]:
     no wall between, mark a seam cell; touching cells make one seam. A seam cell is on a slope
     break when the two faces of a pair that marked it tilt ``SLOPE_BREAK`` apart: judged per
     pair, as a cell on a seam's edge holds one side only (step 291: judged per cell, no seam
-    whose edge cells held one material could ever be ``slope``)."""
+    whose edge cells held one material could ever be ``slope``). *mb* is a ``MeshBuilder``
+    or the TER an outdoor dungeon ships (:func:`seam_mesh`, step 297)."""
     import numpy as np
 
     cells, kinds = _ground_cells(mb)
     names = {m.index: m.name for m in mb.materials}
-    ways = _doorways(spec)
+    ways = doorways(spec)
     seam: Dict[Tuple[int, int, int], dict] = {}    # (i, j, storey) -> {material: (normal, point)}
     breaks = set()      # seam cells of a pair whose two faces tilt apart: a slope break
     for (i, j), items in cells.items():

@@ -6,7 +6,8 @@ import math
 
 import pytest
 
-from analyzer.floor_seams import CLASSES, COVER, DOOR, OFF, SLOPE, FloorSeam, floor_seams, format_counts, seam_counts
+from analyzer.floor_seams import (CLASSES, COVER, DOOR, OFF, SLOPE, FloorSeam, doorways, floor_seams, format_counts,
+                                  ground_kinds, seam_counts, seam_mesh)
 from generators.builder import assign_texel_densities
 from generators.geometry import MeshBuilder, build_mesh
 from generators.textures.library import kind
@@ -80,3 +81,25 @@ def test_the_sweep_summary_counts_every_class_and_flags_an_off_seam():
     two = off + [FloorSeam(COVER, 4, (0.0, 0.0, 0.0), [])]
     assert seam_counts(two) == {DOOR: 0, COVER: 1, SLOPE: 0, OFF: 1}
     assert format_counts(seam_counts(two)) == "door 0 cover 1 slope 0 off 1  OFF!"
+
+
+def test_an_outdoor_dungeons_mouth_is_a_door_seam_and_the_host_blend_is_none():
+    """S-297-Req-1: an outdoor dungeon (the ``--outdoor`` sweep's settings: classic, moderate,
+    8 rooms, seed 1) is judged on the TER it ships. Its one seam is the Tunnel's laid floor
+    meeting the Mouth's dirt at the portal, the Mouth's opening a doorway, so it is ``door``;
+    the host ground's blend faces read natural, so no fade between grounds is a seam."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from core.ter import TerFile
+
+    controls = {"zone_type": "outdoor_dungeon", "room_count": 8, "verticality": "moderate",
+                "layout": "classic", "decor": "none"}
+    spec = plan_to_spec(ZonePlan.from_controls(controls, []), seed=1, warnings=[])
+    ter = seam_mesh(spec)
+    assert isinstance(ter, TerFile)
+    blends = [m.name for m in ter.materials if "2wild_" in m.name]
+    assert blends and all(ground_kinds(n) == "natural" for n in blends), blends
+    portal = doorways(spec)[-1]
+    (seam,) = floor_seams(spec, ter)
+    assert seam.kind == DOOR and seam.materials == ["dungeon_floor", "wild_dirt"], seam
+    assert abs(seam.middle[portal[2]] - portal[3]) <= 1.0, (seam, portal)

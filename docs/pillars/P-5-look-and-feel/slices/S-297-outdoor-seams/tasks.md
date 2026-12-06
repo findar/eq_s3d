@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Read outdoor meshes
+- [x] 1. Read outdoor meshes
   - Card: [cards/01-outdoor.md](cards/01-outdoor.md)
   - Type: agent · Size: M · Depends: —
   - Owns: analyzer/floor_seams.py (reading the outdoor backend's mesh only), its tests
