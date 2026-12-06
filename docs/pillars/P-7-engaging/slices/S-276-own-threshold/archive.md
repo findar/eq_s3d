@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Measured: counting the seat's own Threshold lays 145 to 147 breaches over raced graph moderate 12 and 16 seeds 2001-2030, but both gains are step 203's longer-stair tier (810-870 u on a ~100 u climb) and fail the goblin length check; not landed, P-7-112 stays open | `fd536ad6` |
 
 ## Decisions
 

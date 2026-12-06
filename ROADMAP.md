@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 274 to 277**, opened 2026-12-05: [path blends](docs/pillars/P-5-look-and-feel/slices/S-274-path-blends/tasks.md), [notch copies](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/tasks.md), [own threshold](docs/pillars/P-7-engaging/slices/S-276-own-threshold/tasks.md), [blend readout](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
 - **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
@@ -335,10 +334,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 271 | [host blend](docs/pillars/P-5-look-and-feel/slices/S-271-host-blend/tasks.md) | P-5 | done 2026-12-05 |
 | 272 | [blend edges](docs/pillars/P-5-look-and-feel/slices/S-272-blend-edges/tasks.md) | P-5 | done 2026-12-05 |
 | 273 | [seat detours](docs/pillars/P-7-engaging/slices/S-273-seat-detours/tasks.md) | P-7 | done 2026-12-05 |
-| 274 | [path blends](docs/pillars/P-5-look-and-feel/slices/S-274-path-blends/tasks.md) | P-5 | in flight |
-| 275 | [notch copies](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/tasks.md) | P-5 | in flight |
-| 276 | [own threshold](docs/pillars/P-7-engaging/slices/S-276-own-threshold/tasks.md) | P-7 | in flight |
-| 277 | [blend readout](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/tasks.md) | P-5 | in flight |
+| 274 | [path blends](docs/pillars/P-5-look-and-feel/slices/S-274-path-blends/tasks.md) | P-5 | done 2026-12-05 |
+| 275 | [notch copies](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/tasks.md) | P-5 | done 2026-12-05 |
+| 276 | [own threshold](docs/pillars/P-7-engaging/slices/S-276-own-threshold/tasks.md) | P-7 | done 2026-12-05 |
+| 277 | [blend readout](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/tasks.md) | P-5 | done 2026-12-05 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -352,6 +351,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-277 blend readout](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/archive.md) | The readout names a blend's textures | `621796e9` batch (2 commits) |
+| [S-276 own threshold](docs/pillars/P-7-engaging/slices/S-276-own-threshold/archive.md) | Seat count measured; waits on a stair-tier cap | `621796e9` batch (1 commit) |
+| [S-275 notch copies](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/archive.md) | No unused vertices in an outdoor dungeon TER | `621796e9` batch (2 commits) |
+| [S-274 path blends](docs/pillars/P-5-look-and-feel/slices/S-274-path-blends/archive.md) | Ground fades into the zone line's road | `621796e9` batch (3 commits) |
 | [S-273 seat detours](docs/pillars/P-7-engaging/slices/S-273-seat-detours/archive.md) | No breach lost to a shared host (measured) | `2edd8533` batch (1 commit) |
 | [S-272 blend edges](docs/pillars/P-5-look-and-feel/slices/S-272-blend-edges/archive.md) | Blends listed by mode, cut hard at walls | `2edd8533` batch (4 commits) |
 | [S-271 host blend](docs/pillars/P-5-look-and-feel/slices/S-271-host-blend/archive.md) | Outdoor dungeon hosts blend their ground | `2edd8533` batch (2 commits) |

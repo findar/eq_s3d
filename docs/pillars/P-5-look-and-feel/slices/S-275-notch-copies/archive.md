@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_drop_unused` in `build_outdoor_ter`: an unused grid vertex takes over one of its copies, every other unused vertex is dropped and the faces renumbered; seeds 1-10 human and giant: unused vertices 65-119 to 0, reached faces unchanged | `4e7a8ba9`, `16e52a78` |
 
 ## Decisions
 

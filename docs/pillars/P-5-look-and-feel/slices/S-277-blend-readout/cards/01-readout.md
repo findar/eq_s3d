@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 272's archive (the manifest's `blend` field).
 
 ## Result
-✔ 87af50d8 · web tests 94 passed; quick ✔ 4720 passed; gate and full: lead batch
+✔ 87af50d8 · web tests 94 passed; quick ✔ 4720 passed; gate and full: lead batch; full ✔ 6504 passed (lead batch `621796e9`)

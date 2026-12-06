@@ -1,6 +1,6 @@
 # Requirements — S-276 Own threshold (roadmap step 276)
 
-> **STATUS: roadmap step 276, ready.** Drafted 2026-12-05 at master `9f0ed0e0` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 276, done 2026-12-05.** Drafted 2026-12-05 at master `9f0ed0e0` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

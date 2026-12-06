@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The page's plan readout gains a texture fold: one row per manifest texture with how it was drawn, a blend as its two textures (`textureReadout` in `web/src/api.ts`) | `87af50d8`, `d42671f7` |
 
 ## Decisions
 

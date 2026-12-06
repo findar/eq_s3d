@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 58 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 77 | 0 | 4 | 5 | 86 | 60 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 77 | 0 | 4 | 5 | 86 | 63 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 16 | 0 | 0 | 1 | 17 | 29 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 56 | 1 | 2 | 6 | 65 | 56 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 56 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **254** | **1** | **16** | **24** | **295** | **310** |
+| **All** | **256** | **1** | **16** | **24** | **297** | **313** |
 
 ## Waiting on the user
 
@@ -351,11 +351,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-120](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-120) | Redrawn Sites unchecked in 3D | open | [step 261 archive](docs/pillars/P-5-look-and-feel/slices/S-261-sites-by-place/archive.md#follow-ups) |
 | [P-5-122](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-122) | Door cuts unchecked in 3D | open | [step 263 archive](docs/pillars/P-5-look-and-feel/slices/S-263-door-cuts/archive.md#follow-ups) |
 | [P-5-124](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-124) | Redrawn points unchecked in 3D | open | [step 267 archive](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/archive.md#follow-ups) |
-| [P-5-128](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-128) | Blend at District edges and paths | open | [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups) |
 | [P-5-129](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-129) | Scarp ends unchecked in 3D | open | [step 269 archive](docs/pillars/P-5-look-and-feel/slices/S-269-scarp-ends/archive.md#follow-ups) |
-| [P-5-130](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-130) | Unused blend copies at the Mouth's notch | open | [step 271 archive](docs/pillars/P-5-look-and-feel/slices/S-271-host-blend/archive.md#follow-ups) |
 | [P-5-131](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-131) | Host blend unchecked in 3D | open | [step 271 archive](docs/pillars/P-5-look-and-feel/slices/S-271-host-blend/archive.md#follow-ups) |
-| [P-5-132](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-132) | Wall blend cut unchecked; readout lacks blend | open | [step 272 archive](docs/pillars/P-5-look-and-feel/slices/S-272-blend-edges/archive.md#follow-ups) |
+| [P-5-133](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-133) | Road fade unchecked in 3D | open | [step 274 archive](docs/pillars/P-5-look-and-feel/slices/S-274-path-blends/archive.md#follow-ups) |
+| [P-5-134](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-134) | Unused grid vertices in wilderness TERs | open | [step 275 archive](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/archive.md#follow-ups) |
+| [P-5-135](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-135) | Wall cut and texture readout unchecked | open | [step 277 archive](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -450,6 +450,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-110](docs/pillars/P-7-engaging/OPEN.md#p-7-110) | Room for a breach trades links | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
 | [P-7-111](docs/pillars/P-7-engaging/OPEN.md#p-7-111) | Step 245's changed zones unchecked in 3D | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
 | [P-7-112](docs/pillars/P-7-engaging/OPEN.md#p-7-112) | Seat count misses its own Threshold | open | [step 273 archive](docs/pillars/P-7-engaging/slices/S-273-seat-detours/archive.md#follow-ups) |
+| [P-7-113](docs/pillars/P-7-engaging/OPEN.md#p-7-113) | Seat count can't see the conflict judge | open | [step 276 archive](docs/pillars/P-7-engaging/slices/S-276-own-threshold/archive.md#follow-ups) |
+| [P-7-114](docs/pillars/P-7-engaging/OPEN.md#p-7-114) | Cap the longer-stair breach tier | open | [step 276 archive](docs/pillars/P-7-engaging/slices/S-276-own-threshold/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -483,11 +485,14 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-302 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+305 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-132](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-132): Wall blend cut unchecked; readout lacks blend | `87af50d8` ([step 277](docs/pillars/P-5-look-and-feel/slices/S-277-blend-readout/tasks.md) task 1: the readout names a blend's textures; the look is P-5 new item; filed from the [step 272 archive](docs/pillars/P-5-look-and-feel/slices/S-272-blend-edges/archive.md#follow-ups)) | P-5 |
+| [P-5-130](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-130): Unused blend copies at the Mouth's notch | `4e7a8ba9` ([step 275](docs/pillars/P-5-look-and-feel/slices/S-275-notch-copies/tasks.md) task 1: unused vertices dropped; filed from the [step 271 archive](docs/pillars/P-5-look-and-feel/slices/S-271-host-blend/archive.md#follow-ups)) | P-5 |
+| [P-5-128](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-128): Blend at District edges and paths | `d09c1d45` ([step 274](docs/pillars/P-5-look-and-feel/slices/S-274-path-blends/tasks.md) task 1: the road fades; Districts have no ground edge (measured); filed from the [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups)) | P-5 |
 | [P-7-107](docs/pillars/P-7-engaging/OPEN.md#p-7-107): Seat count misses breach detours | `93efab3b` ([step 273](docs/pillars/P-7-engaging/slices/S-273-seat-detours/tasks.md) task 1: no breach lost (measured); filed from the [step 236 archive](docs/pillars/P-7-engaging/slices/S-236-seat-cap/archive.md#follow-ups)) | P-7 |
 | [P-5-127](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-127): No hard line on walls | `a455b433` ([step 272](docs/pillars/P-5-look-and-feel/slices/S-272-blend-edges/tasks.md) task 2: hard at a wall; filed from the [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups)) | P-5 |
 | [P-5-126](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-126): Blend materials listed as procedural | `9148717a` ([step 272](docs/pillars/P-5-look-and-feel/slices/S-272-blend-edges/tasks.md) task 1: listed by mode; filed from the [step 268 archive](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/archive.md#follow-ups)) | P-5 |

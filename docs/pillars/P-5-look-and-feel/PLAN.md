@@ -110,9 +110,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 269 | [`S-269-scarp-ends`](slices/S-269-scarp-ends/tasks.md) | done 2026-12-05 | 2 | Scarp ends step down without a sheer drop |
 | 271 | [`S-271-host-blend`](slices/S-271-host-blend/tasks.md) | done 2026-12-05 | 2 | Outdoor dungeon hosts blend their ground |
 | 272 | [`S-272-blend-edges`](slices/S-272-blend-edges/tasks.md) | done 2026-12-05 | 3 | Blends listed by mode, hard at walls |
-| 274 | [`S-274-path-blends`](slices/S-274-path-blends/tasks.md) | in flight | — | Paths and District edges fade into ground |
-| 275 | [`S-275-notch-copies`](slices/S-275-notch-copies/tasks.md) | in flight | — | No unused blend vertices at the Mouth |
-| 277 | [`S-277-blend-readout`](slices/S-277-blend-readout/tasks.md) | in flight | — | The readout names a blend's textures |
+| 274 | [`S-274-path-blends`](slices/S-274-path-blends/tasks.md) | done 2026-12-05 | 2 | Paths and District edges fade into ground |
+| 275 | [`S-275-notch-copies`](slices/S-275-notch-copies/tasks.md) | done 2026-12-05 | 2 | No unused blend vertices at the Mouth |
+| 277 | [`S-277-blend-readout`](slices/S-277-blend-readout/tasks.md) | done 2026-12-05 | 2 | The readout names a blend's textures |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

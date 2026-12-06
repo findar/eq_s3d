@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The zone line's road (`wild_zoneline`, the only path drawn on ground) ranks above every ground layer in `ground_blend` (`PATH_REGIONS`), so the ground beside it fades into it; the road keeps its width, walls still cut hard; Districts have no open edge on ground (measured 0): road quads blended 0-9 to 34-56 per build | `d09c1d45`, `d5422be9`, `25f8627a` |
 
 ## Decisions
 
