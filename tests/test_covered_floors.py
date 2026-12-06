@@ -5,7 +5,8 @@ texture grid, with hard seams (step 278's design; ``generators/covered.py``)."""
 import pytest
 
 from generators.builder import assign_texel_densities, surface_of
-from generators.covered import BAND_DEPTH, BAND_TILES, band_rect, band_rows, breach_covers, floor_covers, tile_of
+from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, ROW_TILES, band_rect, band_rows, breach_covers,
+                                floor_covers, tile_of)
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
@@ -52,35 +53,90 @@ def test_a_covered_floor_is_a_floor_surface():
 
 
 def test_a_band_is_whole_tiles_at_its_door():
-    """On the tile grid: from the wall to the grid line nearest ``BAND_DEPTH``, a tile and a
-    half to two and a half tiles in (room for two rows, S-284), and half a tile to a tile and
-    a half past each end of the door. Its rows: the door row from the wall, half a tile to a
-    tile and a half deep, and one whole tile behind it, the two making the band."""
-    room = RoomSpec(id="r", center_x=100.0, center_y=100.0, width=200.0, depth=200.0)
-    (x0, y0, _), (x1, y1, _) = room.bounds
-    for tile in (14.1, 28.1, 100.0):
-        for side in "SNWE":
-            rect = band_rect(room, side, 90.0, 110.0, tile)
-            lo, hi = (rect[0], rect[2]) if side in "SN" else (rect[1], rect[3])
-            deep = {"S": rect[3] - y0, "N": y1 - rect[1], "W": rect[2] - x0, "E": x1 - rect[0]}[side]
-            assert BAND_TILES[0] * tile - 1e-6 <= deep <= BAND_TILES[1] * tile + 1e-6
-            assert tile / 2 - 1e-6 <= 90.0 - lo <= 1.5 * tile + 1e-6
-            assert tile / 2 - 1e-6 <= hi - 110.0 <= 1.5 * tile + 1e-6
-            inner = {"S": rect[3], "N": rect[1], "W": rect[2], "E": rect[0]}[side]
-            assert abs(inner / tile - round(inner / tile)) < 1e-6          # a grid line
-            assert abs(lo / tile - round(lo / tile)) < 1e-6 and abs(hi / tile - round(hi / tile)) < 1e-6
-            (r0, door), (r1, back) = band_rows(room, side, 90.0, 110.0, tile)
-            assert (r0, r1) == (0, 1)
-            across = (1, 3) if side in "SN" else (0, 2)
-            spans = sorted([(door[across[0]], door[across[1]]), (back[across[0]], back[across[1]])])
-            assert spans[0][1] == spans[1][0]                                  # they meet
-            assert (spans[0][0], spans[1][1]) == (rect[across[0]], rect[across[1]])   # and make the band
-            wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
-            assert wall in (door[across[0]], door[across[1]])                  # the door row is at the wall
-            assert tile / 2 - 1e-6 <= door[across[1]] - door[across[0]] <= 1.5 * tile + 1e-6
-            assert abs((back[across[1]] - back[across[0]]) - tile) < 1e-6      # one whole tile behind
-    rect = band_rect(room, "S", 90.0, 110.0, 14.1)
-    assert abs((rect[3] - y0) - BAND_DEPTH) <= 14.1 / 2
+    """On the tile grid: from the wall to the grid line nearest ``BAND_DEPTH``, and half a tile
+    to a tile and a half past each end of the door. Small tiles (S-284): two rows, a tile and
+    a half to two and a half tiles in and within ``BAND_RANGE``, the door row from the wall
+    half a tile to a tile and a half deep and one whole tile behind it. Large tiles (S-288),
+    where two rows would end outside ``BAND_RANGE``: the door row alone, at least half a tile
+    deep, to the grid line nearest ``BAND_DEPTH``."""
+    for room in (RoomSpec(id="r", center_x=100.0, center_y=100.0, width=200.0, depth=200.0),
+                 RoomSpec(id="r", center_x=107.3, center_y=93.9, width=203.0, depth=187.0)):
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        for tile in (14.1, 28.1, 100.0):
+            for side in "SNWE":
+                rect = band_rect(room, side, 90.0, 110.0, tile)
+                lo, hi = (rect[0], rect[2]) if side in "SN" else (rect[1], rect[3])
+                deep = {"S": rect[3] - y0, "N": y1 - rect[1], "W": rect[2] - x0, "E": x1 - rect[0]}[side]
+                assert tile / 2 - 1e-6 <= 90.0 - lo <= 1.5 * tile + 1e-6
+                assert tile / 2 - 1e-6 <= hi - 110.0 <= 1.5 * tile + 1e-6
+                inner = {"S": rect[3], "N": rect[1], "W": rect[2], "E": rect[0]}[side]
+                assert abs(inner / tile - round(inner / tile)) < 1e-6          # a grid line
+                ends = (x0, x1) if side in "SN" else (y0, y1)
+                for end in (lo, hi):                                           # a grid line or the room's end
+                    assert abs(end / tile - round(end / tile)) < 1e-6 or end in ends
+                rows = band_rows(room, side, 90.0, 110.0, tile)
+                across = (1, 3) if side in "SN" else (0, 2)
+                wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
+                door = rows[0][1]
+                assert rows[0][0] == 0 and wall in (door[across[0]], door[across[1]])   # the door row at the wall
+                if tile == 14.1:
+                    assert BAND_TILES[0] * tile - 1e-6 <= deep <= BAND_TILES[1] * tile + 1e-6
+                    assert BAND_RANGE[0] - 1e-6 <= deep <= BAND_RANGE[1] + 1e-6
+                    assert abs(deep - BAND_DEPTH) <= tile / 2 + 1e-6
+                    (r1, back), = rows[1:]
+                    assert r1 == 1
+                    spans = sorted([(door[across[0]], door[across[1]]), (back[across[0]], back[across[1]])])
+                    assert spans[0][1] == spans[1][0]                                  # they meet
+                    assert (spans[0][0], spans[1][1]) == (rect[across[0]], rect[across[1]])   # and make the band
+                    assert tile / 2 - 1e-6 <= door[across[1]] - door[across[0]] <= 1.5 * tile + 1e-6
+                    assert abs((back[across[1]] - back[across[0]]) - tile) < 1e-6      # one whole tile behind
+                else:
+                    assert len(rows) == 1 and door == rect                             # one row, the band
+                    assert ROW_TILES[0] * tile - 1e-6 <= deep <= ROW_TILES[1] * tile + 1e-6
+                    assert deep - tile < max(ROW_TILES[0] * tile, BAND_DEPTH)          # the first line past 29 at most
+
+
+def _band_depths(spec):
+    """``(room, door, rows, depth, tile)`` of every door band in *spec*."""
+    rooms = {r.id: r for r in spec.rooms}
+    bands = {}
+    for rid, cs in floor_covers(spec).items():
+        for c in cs:
+            if c.rect is not None and c.door is not None:
+                bands.setdefault((rid, c.corridor, c.door), []).append(c)
+    for (rid, _cid, door), rows in bands.items():
+        side = door[0]
+        (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+        deep = max({"S": r[3] - y0, "N": y1 - r[1], "W": r[2] - x0, "E": x1 - r[0]}[side]
+                   for r in (c.rect for c in rows))
+        yield rid, door, sorted(rows, key=lambda c: c.row), deep, tile_of(spec, rows[0].floor)
+
+
+@pytest.mark.parametrize("rooms", [12, pytest.param(16, marks=pytest.mark.slow)])
+def test_a_band_stays_near_stocks_depth(rooms):
+    """S-288 (step 278's ~29 u drift): raced graph, moderate, seeds 2001-2010. A two-row band
+    ends within ``BAND_RANGE``; where two whole rows cannot (28.1 u fortress tiles), the band
+    is the door row alone at the heavier cover, to the grid line nearest ``BAND_DEPTH`` at
+    least half a tile in: within half a tile of it (the tile grid is the world's, so 15-43 u
+    on 28.1 u tiles)."""
+    from generators.textures.library import BAND_COVER, cover_share
+
+    n = 0
+    for seed in range(2001, 2011):
+        for rid, door, rows, deep, tile in _band_depths(_spec(PLAN, seed, rooms)):
+            n += 1
+            assert cover_share(rows[0].material) == BAND_COVER, (seed, rid, door)
+            if len(rows) == 2:
+                assert BAND_RANGE[0] - 1e-6 <= deep <= BAND_RANGE[1] + 1e-6, (seed, rid, door, deep)
+            else:
+                assert len(rows) == 1, (seed, rid, door, rows)
+                # two rows could miss BAND_RANGE: its overlap with BAND_TILES is under a tile
+                lo, hi = max(BAND_RANGE[0], BAND_TILES[0] * tile), min(BAND_RANGE[1], BAND_TILES[1] * tile)
+                assert hi - lo < tile, (seed, rid, door, tile)
+                assert ROW_TILES[0] * tile - 1e-6 <= deep <= ROW_TILES[1] * tile + 1e-6, (seed, rid, door, deep)
+                if tile <= BAND_DEPTH:
+                    assert abs(deep - BAND_DEPTH) <= tile / 2 + 1e-6, (seed, rid, door, deep)
+    assert n
 
 
 def test_a_cut_keeps_the_face_whole():
@@ -298,16 +354,17 @@ def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(pla
     assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
 
 
-@pytest.mark.parametrize("seed", range(2001, 2011))
-def test_a_bands_door_row_is_more_covered_than_the_row_behind(seed, monkeypatch):
-    """S-284 task 2 (step 278's 0.6 / 0.3): raced graph, moderate, 12 rooms. Every band has
-    two rows: the door row at the wall wears the heavier cover, the row behind it (one tile,
-    farther from the door) the lighter, and each floor face of the band carries its row's
-    material; the walk gate reads the build as before."""
+@pytest.mark.parametrize("rooms, seed", [(12, s) for s in range(2001, 2011)]
+                         + [pytest.param(16, s, marks=pytest.mark.slow) for s in range(2001, 2011)])
+def test_a_bands_door_row_is_more_covered_than_the_row_behind(rooms, seed, monkeypatch):
+    """S-284 task 2 (step 278's 0.6 / 0.3): raced graph, moderate, 12 and 16 rooms. The door row at
+    the wall wears the heavier cover; a two-row band's row behind it (one tile, farther from
+    the door) the lighter (a one-row band, S-288, is the door row alone); each floor face of
+    the band carries its row's material; the walk gate reads the build as before."""
     from analyzer.traverse import report_with_props, shell_report
     from generators.textures.library import BAND_BACK_COVER, BAND_COVER, cover_share
 
-    spec = _spec(PLAN, seed)
+    spec = _spec(PLAN, seed, rooms)
     rooms = {r.id: r for r in spec.rooms}
     covers = floor_covers(spec)
     bands = {}
@@ -317,13 +374,17 @@ def test_a_bands_door_row_is_more_covered_than_the_row_behind(seed, monkeypatch)
                 bands.setdefault((rid, c.corridor, c.door), []).append(c)
     assert bands
     for (rid, _cid, (side, _c0, _c1)), rows in bands.items():
-        assert sorted(c.row for c in rows) == [0, 1], rows
-        door, back = sorted(rows, key=lambda c: c.row)
-        assert cover_share(door.material) == BAND_COVER > cover_share(back.material) == BAND_BACK_COVER
+        assert sorted(c.row for c in rows) in ([0], [0, 1]), rows
+        door, *back = sorted(rows, key=lambda c: c.row)
+        assert cover_share(door.material) == BAND_COVER
         (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
         depth = {"S": lambda r: (r[1] - y0, r[3] - y0), "N": lambda r: (y1 - r[3], y1 - r[1]),
                  "W": lambda r: (r[0] - x0, r[2] - x0), "E": lambda r: (x1 - r[2], x1 - r[0])}[side]
         assert abs(depth(door.rect)[0]) < 1e-6                           # at the wall
+        if not back:
+            continue
+        back, = back
+        assert BAND_COVER > cover_share(back.material) == BAND_BACK_COVER
         assert abs(depth(back.rect)[0] - depth(door.rect)[1]) < 1e-6     # right behind it
         assert abs(depth(back.rect)[1] - depth(back.rect)[0] - tile_of(spec, door.floor)) < 1e-6
     mb = _mesh(spec)
