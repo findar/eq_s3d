@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 291's and step 294's archives.
 
 ## Result
-✔ 0576758e · seeds 1-5: door 1 each, off 0; floor seam files 83 passed (full); quick ✔ 4864 passed; gate and full: lead batch
+✔ 0576758e · seeds 1-5: door 1 each, off 0; floor seam files 83 passed (full); quick ✔ 4864 passed; gate and full: lead batch; full ✔ 6674 passed (lead batch `90db38d5`)

@@ -126,9 +126,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 291 | [`S-291-seam-gate`](slices/S-291-seam-gate/tasks.md) | done 2026-12-06 | 2 | Floor seam check in the analyzer |
 | 292 | [`S-292-room-floor-grid`](slices/S-292-room-floor-grid/tasks.md) | done 2026-12-06 | 2 | Floor tiles whole at the walls |
 | 294 | [`S-294-sweep-floor-seams`](slices/S-294-sweep-floor-seams/tasks.md) | done 2026-12-06 | 2 | Sweeps report floor seams |
-| 296 | [`S-296-corridor-floor-grid`](slices/S-296-corridor-floor-grid/tasks.md) | in flight | — | Corridor tiles run on from the room |
-| 297 | [`S-297-outdoor-seams`](slices/S-297-outdoor-seams/tasks.md) | in flight | — | Outdoor dungeons report floor seams |
-| 298 | [`S-298-seam-report-cost`](slices/S-298-seam-report-cost/tasks.md) | in flight | — | Seam report reuses the mesh |
+| 296 | [`S-296-corridor-floor-grid`](slices/S-296-corridor-floor-grid/tasks.md) | done 2026-12-06 | 2 | Corridor tiles run on from the room |
+| 297 | [`S-297-outdoor-seams`](slices/S-297-outdoor-seams/tasks.md) | done 2026-12-06 | 2 | Outdoor dungeons report floor seams |
+| 298 | [`S-298-seam-report-cost`](slices/S-298-seam-report-cost/tasks.md) | done 2026-12-06 | 2 | Seam report reuses the mesh |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

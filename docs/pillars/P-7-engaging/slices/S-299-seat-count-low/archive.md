@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The 38 low pairs by cause (long stair 24, two links on one room 16, long Threshold 11, later round 5, detour 4, made room 1, tier order 1, flatten 0); the count now sees a stair past the bound that `_stair_in_cap` passes: breaches 148 to 155, low pairs 38 to 18 (17 of them at three links), no pair loses a link | `1d00194c`, `f623307e` |
 | 1 | A seat's count across Levels sees a stair past the bound the breach pass lays: breaches 148 to 155 over raced graph moderate 12 and 16, seeds 2001-2030, no pair losing a link; the other gaps shown harmless | `1d00194c` |
 
 ## Decisions

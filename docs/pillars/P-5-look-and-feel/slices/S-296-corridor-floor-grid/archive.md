@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A built corridor's floor follows the grid of the built room at its door where that room shares its material (its from-room's when both do); natural floors keep the world grid: grids meet at 136 of 262 shared-material doors (was 0), the other 126 a far door (one grid a corridor, accepted by the lead); seams and the walk gate unchanged over 30 builds | `84507ac5`, `e9bcda68`, `26f141dc`, `35ccfc27` |
 
 ## Decisions
 

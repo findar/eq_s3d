@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 51 | 0 | 3 | 1 | 55 | 58 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 10 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 10 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 87 | 0 | 4 | 5 | 96 | 79 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 87 | 0 | 4 | 5 | 96 | 82 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 57 | 1 | 2 | 6 | 66 | 62 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 63 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **264** | **1** | **16** | **24** | **305** | **336** |
+| **All** | **265** | **1** | **16** | **24** | **306** | **340** |
 
 ## Waiting on the user
 
@@ -363,10 +363,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-154](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-154) | Steps 288-291 unchecked in 3D | open | [step 288 archive](docs/pillars/P-5-look-and-feel/slices/S-288-band-depth/archive.md#follow-ups), [step 289](docs/pillars/P-5-look-and-feel/slices/S-289-earth-recipe/archive.md#follow-ups) |
 | [P-5-155](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-155) | No real slope seam | open | [step 291 archive](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/archive.md#follow-ups) |
 | [P-5-157](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-157) | Opposite-wall bands | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
-| [P-5-158](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-158) | Corridor floor grid | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
 | [P-5-159](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-159) | Step 292 unchecked in 3D | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
-| [P-5-160](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-160) | Outdoor builds report no seams | open | [step 294 archive](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md#follow-ups) |
-| [P-5-161](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-161) | Seam report rebuilds the mesh | open | [step 294 archive](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md#follow-ups) |
+| [P-5-162](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-162) | Far-door tile jump | open | [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups) |
+| [P-5-163](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-163) | Steps 296-297 unchecked in 3D | open | [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups), [step 297 archive](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/archive.md#follow-ups) |
+| [P-5-164](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-164) | Vectorise the seam check | open | [step 298 archive](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -459,8 +459,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-110](docs/pillars/P-7-engaging/OPEN.md#p-7-110) | Room for a breach trades links | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
 | [P-7-111](docs/pillars/P-7-engaging/OPEN.md#p-7-111) | Step 245's changed zones unchecked in 3D | open | [step 245 archive](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/archive.md#follow-ups) |
 | [P-7-116](docs/pillars/P-7-engaging/OPEN.md#p-7-116) | Capped stairs unchecked in 3D | open | [step 279 archive](docs/pillars/P-7-engaging/slices/S-279-stair-tier-cap/archive.md#follow-ups) |
-| [P-7-118](docs/pillars/P-7-engaging/OPEN.md#p-7-118) | Seat count reads low | open | [step 295 archive](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md#follow-ups) |
 | [P-7-119](docs/pillars/P-7-engaging/OPEN.md#p-7-119) | Step 295 unchecked in 3D | open | [step 295 archive](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md#follow-ups) |
+| [P-7-120](docs/pillars/P-7-engaging/OPEN.md#p-7-120) | Seed 2004 pair 0-1 count | open | [step 299 archive](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/archive.md#follow-ups) |
+| [P-7-121](docs/pillars/P-7-engaging/OPEN.md#p-7-121) | Step 299 unchecked in 3D | open | [step 299 archive](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -494,11 +495,15 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-328 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+332 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-118](docs/pillars/P-7-engaging/OPEN.md#p-7-118): Seat count reads low | `1d00194c` ([step 299](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/tasks.md) task 1: the count sees a long stair; the rest shown harmless; filed from the [step 295 archive](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md#follow-ups)) | P-7 |
+| [P-5-161](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-161): Seam report rebuilds the mesh | `621486b0` ([step 298](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/tasks.md) task 1: no second mesh build; the check's own cost filed; filed from the [step 294 archive](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md#follow-ups)) | P-5 |
+| [P-5-160](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-160): Outdoor builds report no seams | `0576758e` ([step 297](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/tasks.md) task 1: floor_seams reads the outdoor mesh; filed from the [step 294 archive](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md#follow-ups)) | P-5 |
+| [P-5-158](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-158): Corridor floor grid | `84507ac5` ([step 296](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/tasks.md) task 1: a corridor takes its room's grid at one door; filed from the [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups)) | P-5 |
 | [P-7-113](docs/pillars/P-7-engaging/OPEN.md#p-7-113): Seat count can't see the conflict judge | `d9171be8` ([step 295](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/tasks.md) task 1: the count asks the judge; filed from the [step 276 archive](docs/pillars/P-7-engaging/slices/S-276-own-threshold/archive.md#follow-ups)) | P-7 |
 | [P-5-156](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-156): Sweeps don't report floor seams | `08ae57e2` ([step 294](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/tasks.md) task 1: the sweeps report seam classes; filed from the [step 291 archive](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/archive.md#follow-ups)) | P-5 |
 | [P-6-2](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-2): A `rooms_seed` rebuild drops an edited version's edits | `f59639e0` ([step 293](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/tasks.md) task 1: already fixed by step 50; the decor_seed case pinned; filed from the [step 18 archive](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md) ([step 18 decision 10](docs/pillars/P-6-iterative-feedback/slices/S-18-edits/archive.md#decisions))) | P-6 |

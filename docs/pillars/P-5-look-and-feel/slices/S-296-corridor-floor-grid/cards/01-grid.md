@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 292's archive; [LESSONS](../../../../../LESSONS.md) (blend by material).
 
 ## Result
-✔ 84507ac5, e9bcda68 · grids meet at 136 of 262 shared-material doors (was 0), the other 126 all a corridor's to-door where both rooms share its material (lead decision: one grid a corridor, as the Goal says; accepted 2026-12-06); floor_seams and walk gate identical 30 of 30; 12 .eqg goldens recaptured · quick ✔ 4864 passed; related files 2285 passed; gate and full: lead batch
+✔ 84507ac5, e9bcda68 · grids meet at 136 of 262 shared-material doors (was 0), the other 126 all a corridor's to-door where both rooms share its material (lead decision: one grid a corridor, as the Goal says; accepted 2026-12-06); floor_seams and walk gate identical 30 of 30; 12 .eqg goldens recaptured · quick ✔ 4864 passed; related files 2285 passed; gate and full: lead batch; full ✔ 6674 passed (lead batch `90db38d5`)

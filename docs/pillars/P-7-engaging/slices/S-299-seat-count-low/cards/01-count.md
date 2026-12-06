@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 295's archive.
 
 ## Result
-✔ 1d00194c · quick ✔ 4865 passed; layout test files in full 2148 passed; gate and full: lead batch
+✔ 1d00194c · quick ✔ 4865 passed; layout test files in full 2148 passed; gate and full: lead batch; full ✔ 6674 passed (lead batch `90db38d5`)

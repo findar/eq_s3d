@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `floor_seams.seam_mesh` builds the outdoor backend's TER, `doorways` adds the Tunnel's door and the Mouth's opening, the host blend reads as natural ground, far natural faces skipped (19 s to 0.9 s a build); outdoor seeds 1-5: one `door` seam each, off 0; the outdoor sweep reports seams (lead) | `0576758e`, `d38eb7fc`, `59da0498` |
 
 ## Decisions
 

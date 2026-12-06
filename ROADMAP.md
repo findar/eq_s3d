@@ -33,7 +33,6 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 296 to 299**, opened 2026-12-06: [corridor floor grid](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/tasks.md), [outdoor seams](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/tasks.md), [seam report cost](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/tasks.md), [seat count low](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/tasks.md).
 - **Step 281**, opened 2026-12-06: [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
@@ -358,10 +357,10 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 293 | [rebuild keeps edits](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/tasks.md) | P-6 | done 2026-12-06 |
 | 294 | [sweep floor seams](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/tasks.md) | P-5 | done 2026-12-06 |
 | 295 | [seat count judge](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/tasks.md) | P-7 | done 2026-12-06 |
-| 296 | [corridor floor grid](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/tasks.md) | P-5 | in flight |
-| 297 | [outdoor seams](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/tasks.md) | P-5 | in flight |
-| 298 | [seam report cost](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/tasks.md) | P-5 | in flight |
-| 299 | [seat count low](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/tasks.md) | P-7 | in flight |
+| 296 | [corridor floor grid](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/tasks.md) | P-5 | done 2026-12-06 |
+| 297 | [outdoor seams](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/tasks.md) | P-5 | done 2026-12-06 |
+| 298 | [seam report cost](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/tasks.md) | P-5 | done 2026-12-06 |
+| 299 | [seat count low](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/tasks.md) | P-7 | done 2026-12-06 |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
@@ -375,6 +374,10 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-299 seat count low](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/archive.md) | Seat count sees later links | `90db38d5` batch (2 commits) |
+| [S-298 seam report cost](docs/pillars/P-5-look-and-feel/slices/S-298-seam-report-cost/archive.md) | Seam report reuses the mesh | `90db38d5` batch (2 commits) |
+| [S-297 outdoor seams](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/archive.md) | Outdoor dungeons report floor seams | `90db38d5` batch (3 commits) |
+| [S-296 corridor floor grid](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md) | Corridor tiles run on from the room | `90db38d5` batch (4 commits) |
 | [S-295 seat count judge](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md) | Seat count asks the conflict judge | `0d4c9e78` batch (3 commits) |
 | [S-294 sweep floor seams](docs/pillars/P-5-look-and-feel/slices/S-294-sweep-floor-seams/archive.md) | Sweeps report floor seams | `0d4c9e78` batch (2 commits) |
 | [S-293 rebuild keeps edits](docs/pillars/P-6-iterative-feedback/slices/S-293-rebuild-keeps-edits/archive.md) | A seed rebuild keeps an edit | `0d4c9e78` batch (2 commits) |

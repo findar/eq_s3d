@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The sweeps judge seams on the build's own TER (`BuildResult.ter_bytes`), not a second `build_mesh`: same seams (30 of 30), 2.5% faster; the real cost is `floor_seams._ground_cells` (filed) | `621486b0`, `8773d133` |
 
 ## Decisions
 
