@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Measured: raced graph moderate 12 and 16, seeds 2001-2030, 12 pairs share a host and none loses a breach to the shared host's spend; no code change | `93efab3b` |
 
 ## Decisions
 

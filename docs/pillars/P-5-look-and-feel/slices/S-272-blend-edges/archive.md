@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `texture_manifest` lists a blend by its first texture's mode with both textures in a `blend` field (seed 7: 9 entries `procedural` to `library`) | `9148717a` |
+| 2 | `wall_quads` marks quads over 75 degrees; a wall quad neither fades nor lends its layer: blend quads 338 to 234 (seed 224), 334 to 227 (seed 31337), none over 75 degrees | `a455b433`, `4557e2cb`, `2edd8533` |
 
 ## Decisions
 

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An outdoor dungeon's host ground fades as a wilderness does: `build_outdoor_ter` writes the merged TER at the host's version (3 when it blends), keeps each vertex's colour and second UV, sets each fading corner copy on its grid vertex's Apron height; seeds 1-10 human and giant: every meeting quad blended, walk gate unchanged | `491d3f4b`, `665a6d20` |
 
 ## Decisions
 

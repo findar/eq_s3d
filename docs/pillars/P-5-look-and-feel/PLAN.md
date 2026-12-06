@@ -108,8 +108,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 267 | [`S-267-points-by-place`](slices/S-267-points-by-place/tasks.md) | done 2026-12-05 | 2 | World points drawn by place |
 | 268 | [`S-268-ground-blend`](slices/S-268-ground-blend/tasks.md) | in flight | — | Wilderness ground fades between textures |
 | 269 | [`S-269-scarp-ends`](slices/S-269-scarp-ends/tasks.md) | done 2026-12-05 | 2 | Scarp ends step down without a sheer drop |
-| 271 | [`S-271-host-blend`](slices/S-271-host-blend/tasks.md) | in flight | — | Outdoor dungeon hosts blend their ground |
-| 272 | [`S-272-blend-edges`](slices/S-272-blend-edges/tasks.md) | in flight | — | Blends listed by mode, hard at walls |
+| 271 | [`S-271-host-blend`](slices/S-271-host-blend/tasks.md) | done 2026-12-05 | 2 | Outdoor dungeon hosts blend their ground |
+| 272 | [`S-272-blend-edges`](slices/S-272-blend-edges/tasks.md) | done 2026-12-05 | 3 | Blends listed by mode, hard at walls |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

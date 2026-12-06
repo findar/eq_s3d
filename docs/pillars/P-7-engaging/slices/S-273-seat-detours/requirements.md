@@ -1,6 +1,6 @@
 # Requirements — S-273 Seat detours (roadmap step 273)
 
-> **STATUS: roadmap step 273, ready.** Drafted 2026-12-05 at master `c9d294d6` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 273, done 2026-12-05.** Drafted 2026-12-05 at master `c9d294d6` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

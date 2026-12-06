@@ -35,8 +35,10 @@ not a bug.
   Retro Textures Fantasy (`generators/textures/library.py`) ([step 219](slices/S-219-library-textures/tasks.md)), the default for
   every zone type: a surface draws its pick, else its recipe, else a Placeholder ([step 241](slices/S-241-library-default/tasks.md)).
   Dry grass recolours the grass picture to straw ([step 257](slices/S-257-grass-pictures/tasks.md)).
-  Texture changes between areas are still hard seams; how stock blends them is surveyed in
-  [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
+  Ground textures fade over one quad where two ground layers meet, wilderness and outdoor dungeon hosts alike
+  ([step 268](slices/S-268-ground-blend/tasks.md), [step 271](slices/S-271-host-blend/tasks.md)), cut hard at a wall
+  steeper than 75 degrees and listed by their first texture's mode ([step 272](slices/S-272-blend-edges/tasks.md));
+  other texture changes are still hard seams, as surveyed in [step 247](slices/S-247-texture-transitions/design.md); a seam corridor's texture changes at the finer room's door
   ([step 249](slices/S-249-door-line-seams/tasks.md)).
 - Painters are tileable and pure; output is graded toward the theme's classic median and into
   the band between its 10th and 90th percentiles (`conformance.grade`). UVs repeat at the profile's texel density

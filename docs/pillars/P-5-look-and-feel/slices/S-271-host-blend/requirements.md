@@ -1,6 +1,6 @@
 # Requirements — S-271 Host blend (roadmap step 271)
 
-> **STATUS: roadmap step 271, ready.** Drafted 2026-12-05 at master `c9d294d6` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 271, done 2026-12-05.** Drafted 2026-12-05 at master `c9d294d6` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

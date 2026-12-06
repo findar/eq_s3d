@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 236's archive, decisions 2 and 3.
 
 ## Result
-✔ no code change: 0 of 87 pairs lose a breach to a shared host's spend (12 share a host; 16-room seed 2004's 2 lose theirs to its Thresholds, follow-up) · quick ✔ 4707 passed; gate and full: lead batch
+✔ no code change: 0 of 87 pairs lose a breach to a shared host's spend (12 share a host; 16-room seed 2004's 2 lose theirs to its Thresholds, follow-up) · quick ✔ 4707 passed; gate and full: lead batch; full ✔ 6490 passed (lead batch `2edd8533`)

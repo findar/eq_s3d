@@ -1,6 +1,6 @@
 # Requirements — S-272 Blend edges (roadmap step 272)
 
-> **STATUS: roadmap step 272, ready.** Drafted 2026-12-05 at master `c9d294d6` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 272, done 2026-12-05.** Drafted 2026-12-05 at master `c9d294d6` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction
