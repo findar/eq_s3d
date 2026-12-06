@@ -2443,7 +2443,37 @@ def build_outdoor_ter(host: ZoneSpec, ter: TerFile, dungeon: ZoneSpec,
     if merged.version >= 3:
         for v in merged.vertices:
             v.color = NEUTRAL_COLOR
+    _drop_unused(merged, gid, nx * ny)
     return merged
+
+
+def _drop_unused(ter: TerFile, gid: np.ndarray, keep: int) -> None:
+    """Leave ``ter`` no vertex that no triangle uses, as stock has none (step 275),
+    re-indexing the faces. The first ``keep`` (the host's grid, whose index is its
+    (i, j)) stay where they are: a grid vertex only fading quads touch (each on its own
+    copy, ``gid`` naming each copy's grid vertex) takes over one of its copies' place,
+    triangles and weight. Then every vertex no triangle uses goes: the notch's cut
+    leaves a fading quad's corner copies with none."""
+    used = np.zeros(len(ter.vertices), dtype=bool)
+    for p in ter.polygons:
+        used[p.v1] = used[p.v2] = used[p.v3] = True
+    fold = {}
+    for c in range(keep, len(gid)):
+        g = int(gid[c])
+        if used[c] and 0 <= g < keep and not used[g] and g not in fold.values():
+            fold[c] = g
+    for c, g in fold.items():
+        ter.vertices[g] = ter.vertices[c]
+        used[g], used[c] = True, False
+    for p in ter.polygons:
+        p.v1, p.v2, p.v3 = (fold.get(v, v) for v in (p.v1, p.v2, p.v3))
+    used[:keep] = True
+    if used.all():
+        return
+    new = np.cumsum(used) - 1
+    ter.vertices = [v for v, u in zip(ter.vertices, used) if u]
+    for p in ter.polygons:
+        p.v1, p.v2, p.v3 = int(new[p.v1]), int(new[p.v2]), int(new[p.v3])
 
 
 def _dungeon_mesh(dungeon: ZoneSpec, e: Entrance, grid: _Grid) -> MeshBuilder:

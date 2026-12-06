@@ -61,11 +61,17 @@ def test_terrain_unchanged_outside_apron_and_mouth(built):
     for ij in zip(*np.nonzero(moved)):
         assert ij in edge or after[ij] < before[ij]
     assert moved.any()
-    # The terrain's triangles are all kept, by index, but the notch cell's two.
-    kept = [(p.v1, p.v2, p.v3) for p in merged.polygons[:len(ter.polygons) - 2]]
-    host_tris = [(p.v1, p.v2, p.v3) for p in ter.polygons]
-    cut = [t for t in host_tris if t not in set(kept)]
+    # The terrain's triangles are all kept, in order, but the notch cell's two (by
+    # their corners' XY and their material: step 275 re-indexes the vertices).
+    def tris(t, polys):
+        return [(tuple((round(t.vertices[i].x, 3), round(t.vertices[i].y, 3))
+                       for i in (p.v1, p.v2, p.v3)), p.material) for p in polys]
+    kept = tris(merged, merged.polygons[:len(ter.polygons) - 2])
+    host_tris = tris(ter, ter.polygons)
+    cut = [k for k, t in enumerate(host_tris) if t not in set(kept)]
     assert len(cut) == 2
+    assert [t for k, t in enumerate(host_tris) if k not in cut] == kept
+    cut = [(p.v1, p.v2, p.v3) for p in (ter.polygons[k] for k in cut)]
     corners = {np.ravel_multi_index(grid.ij(e.axis, r, c), before.shape)
                for r in (e.portal, e.portal + e.outward) for c in (e.cross, e.cross + 1)}
     # A fading notch quad's triangles are on its corners' copies (step 271).
@@ -85,15 +91,47 @@ def test_blend_follows_the_apron(built):
     assert blends and ter.version == merged.version == 3
     assert [m.name for m in merged.materials[:len(ter.materials)]] ==         [m.name for m in ter.materials]
     gid = _grid_ids(ter, grid.nx, grid.ny)
-    copies = [k for k in range(g, len(ter.vertices)) if gid[k] >= 0]
+    weights = {(int(gid[k]), ter.vertices[k].su, ter.vertices[k].sv)
+               for k in range(g, len(ter.vertices)) if gid[k] >= 0}
+    mid = _grid_ids(merged, grid.nx, grid.ny)
+    copies = [k for k in range(g, len(merged.vertices)) if mid[k] >= 0]
     assert copies
     for k in copies:
-        v, w = merged.vertices[k], merged.vertices[int(gid[k])]
+        v, w = merged.vertices[k], merged.vertices[int(mid[k])]
         assert (v.x, v.y, v.z, v.nx, v.ny, v.nz) == (w.x, w.y, w.z, w.nx, w.ny, w.nz)
-        assert (v.su, v.sv) == (ter.vertices[k].su, ter.vertices[k].sv)
+        assert (int(mid[k]), v.su, v.sv) in weights
     kept = merged.polygons[:len(ter.polygons) - 2]
     assert sum(p.material in blends for p in kept) >=         sum(p.material in blends for p in ter.polygons) - 2
     assert all(v.color == NEUTRAL_COLOR for v in merged.vertices)
+
+
+def _unused(ter):
+    used = np.zeros(len(ter.vertices), dtype=bool)
+    used[ter.column("v1")] = used[ter.column("v2")] = used[ter.column("v3")] = True
+    return np.nonzero(~used)[0].tolist()
+
+
+def test_no_unused_vertices(built):
+    """Step 275: the merged TER has no vertex that no triangle uses, as stock has none,
+    though the host's has (a grid vertex only fading quads touch)."""
+    _host, ter, _dungeon, _e, merged = built
+    assert _unused(merged) == []
+
+
+@pytest.mark.parametrize("race", ["", "giant"])
+def test_no_unused_vertices_on_the_pipelines_seeds(race):
+    """Step 275, seeds 1-10 human and giant as the pipeline builds them: the notch cut a
+    fading quad on human 6 and giant 5, whose corner copies were left unused, and every
+    seed's host left grid vertices only fading quads touch; a grid vertex keeps its
+    place (index (i, j)), taking one of its copies' triangles."""
+    for seed in range(1, 11):
+        spec = od.outdoor_dungeon_spec("unused", seed, dungeon_race=race)
+        host = build_wilderness_ter(spec, "unused", 1)
+        grid = od._host_grid(spec, host)
+        merged = od.build_outdoor_dungeon_ter(spec, "unused", 1)
+        assert _unused(merged) == [], seed
+        g = grid.nx * grid.ny
+        assert [(v.x, v.y) for v in merged.vertices[:g]] ==             [(v.x, v.y) for v in host.vertices[:g]]
 
 
 def test_tunnel_floor_meets_apron_flush(built):
