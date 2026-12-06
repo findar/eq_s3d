@@ -1,6 +1,6 @@
 # Requirements — S-264 Door rows (roadmap step 264)
 
-> **STATUS: roadmap step 264, ready.** Drafted 2026-12-05 at master `a00a752e` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 264, done 2026-12-05.** Drafted 2026-12-05 at master `a00a752e` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction

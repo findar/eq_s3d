@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A corridor line's rise is spread by each run's span across the strip (`routing.run_spans`, `line_run`, `path_zs` with `hw`), so every run climbs at one grade, inner edge included; `_set_entries` and `route_clear` cap by that run: corridors over 0.5 16 (to 1.62) to 1 (0.5012, a relax residual), steepest line face 0.282 | `08e5dc30`, `04548eb0` |
 
 ## Decisions
 

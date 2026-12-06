@@ -104,8 +104,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 261 | [`S-261-sites-by-place`](slices/S-261-sites-by-place/tasks.md) | done 2026-12-05 | 2 | A local terrain edit moves only nearby Sites |
 | 262 | [`S-262-scarp-edges`](slices/S-262-scarp-edges/tasks.md) | done 2026-12-05 | 2 | Scarp cliffs wander off the grid |
 | 263 | [`S-263-door-cuts`](slices/S-263-door-cuts/tasks.md) | done 2026-12-05 | 2 | Doors cut where their corridor crosses |
-| 266 | [`S-266-scarp-notches`](slices/S-266-scarp-notches/tasks.md) | in flight | — | Scarp backs meet the hill without notches |
-| 267 | [`S-267-points-by-place`](slices/S-267-points-by-place/tasks.md) | in flight | — | World points drawn by place |
+| 266 | [`S-266-scarp-notches`](slices/S-266-scarp-notches/tasks.md) | done 2026-12-05 | 2 | Scarp backs meet the hill without notches |
+| 267 | [`S-267-points-by-place`](slices/S-267-points-by-place/tasks.md) | done 2026-12-05 | 2 | World points drawn by place |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

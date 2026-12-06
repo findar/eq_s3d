@@ -51,7 +51,7 @@ to the EQEmu columns as of 2026-11-16:
 - `UPDATE zone` sets the safe point and `underworld` only; fog, clip planes, sky and `ztype` stay
   stock.
 - `DELETE` then `INSERT` the target's `doors`: one door per Gate, standing across the doorway of
-  its corridor nearest the lock (model `OBJ_BBDOOR1`, a stock door packed into builds with
+  its corridor nearest the lock, centred on the opening the mesh cuts ([step 264](slices/S-264-door-rows/tasks.md)) (model `OBJ_BBDOOR1`, a stock door packed into builds with
   Gates; `lockpick` 32767, unpickable; key items are placeholders `990000 + tier`). A door model is never scaled past 4x
   its own size: a theme with none wide enough borrows another theme's, and a doorway no stock door fits is left open
   ([step 171](slices/S-171-door-width/tasks.md)). Each theme's wide doors come from a hand-picked `[wide]` list in

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The World's points drawn by place: each quad's priority and spot hashed from the seed and (i, j), a Group's size and further points from its start (`group_seed`), an optional `reference` of the heights as made re-seats each point on edited ground; a hill under any of seed 224's points moves no far point; counts and spread within 2 standard errors over seeds 1-200 | `869e368b`, `4d05e171`, `ffe29645`, `79767607` |
 
 ## Decisions
 

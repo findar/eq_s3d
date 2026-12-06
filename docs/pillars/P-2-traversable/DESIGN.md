@@ -80,7 +80,8 @@ outdoor Spawn.
   plane ([step 252](../P-5-look-and-feel/slices/S-252-floor-joins/tasks.md)), its walls, ceiling and slope too
   ([step 256](../P-5-look-and-feel/slices/S-256-door-joins/tasks.md)), a Bridge's deck as well, and every grade cap measures that run
   plane to plane ([step 260](slices/S-260-ramp-runs/tasks.md)); a door is cut where its corridor as built crosses
-  the wall ([step 263](../P-5-look-and-feel/slices/S-263-door-cuts/tasks.md)). A big race's fall is its corridor's height less the player,
+  the wall ([step 263](../P-5-look-and-feel/slices/S-263-door-cuts/tasks.md)). A bending line climbs at one grade across its
+  width, its inner edge included ([step 265](slices/S-265-inside-bends/tasks.md)). A big race's fall is its corridor's height less the player,
   whatever its flight ([step 216](slices/S-216-big-race-wells/tasks.md)); a railed well rails its whole edge, as stock's do
   ([step 233](slices/S-233-railed-stock/tasks.md)). A digging race's folding climb is a **pit ramp**, a rough spiral rim dug
   round a pit with a rubble lip, else the turning stair ([step 218](slices/S-218-pit-ramps/tasks.md)), dug slightly oval with a

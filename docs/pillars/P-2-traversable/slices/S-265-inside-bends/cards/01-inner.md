@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md) on bounding elevation by the run; step 260's archive.
 
 ## Result
-✔ 08e5dc30 · gate 815 passed; quick ✔ 4687 passed (1 golden recaptured, its file then passing); full: lead batch
+✔ 08e5dc30 · gate 815 passed; quick ✔ 4687 passed (1 golden recaptured, its file then passing); full: lead batch; full ✔ 6461 passed (lead batch `20684bc1`)

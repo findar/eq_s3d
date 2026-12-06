@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 261's archive.
 
 ## Result
-✔ 869e368b, 4d05e171, ffe29645 · quick ✔ 4673 passed; the 17 dependent test files in full 593 passed; gate and full: lead batch
+✔ 869e368b, 4d05e171, ffe29645 · quick ✔ 4673 passed; the 17 dependent test files in full 593 passed; gate and full: lead batch; full ✔ 6461 passed (lead batch `20684bc1`)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 263's archive.
 
 ## Result
-✔ c8af8577 · quick ✔ 4672 passed; gate and full: lead batch
+✔ c8af8577 · quick ✔ 4672 passed; gate and full: lead batch; full ✔ 6461 passed (lead batch `20684bc1`)

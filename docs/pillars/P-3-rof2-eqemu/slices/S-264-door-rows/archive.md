@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `corridor_openings` reads the opening `geometry._corridor_openings` cuts for each corridor end: openings off their cut by over 0.05 u 94 of 530 to 0 (worst 7.49 u, warren dragon corr_1); 8 of 42 Gate rows moved 0.93-1.68 u, none changed end | `c8af8577`, `12e20fc1` |
 
 ## Decisions
 

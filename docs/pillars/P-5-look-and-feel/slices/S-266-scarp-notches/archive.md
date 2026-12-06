@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Behind a scarp's face, every quad within 8 quads ramps from the face's top into the hill, raised plains capped at a 0.80 slope over the walkable ground beside them; face, foot and flanks hold: dips over 2 u below both neighbours 30 to 0 (16 hosts, worst 65.5 u to 1.99 u) | `9a155a72`, `f1a1ebab` |
 
 ## Decisions
 
