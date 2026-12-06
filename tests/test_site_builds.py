@@ -57,7 +57,8 @@ STEP9 = {
     # 32.5 u further into the hill, its cliff opening's mouth taller).
     # Again by S-269 task 1 (the scarp's end lanes join the scarp behind its face): the TER and the
     # .zon's trees alone.
-    ("od", 3): "5d63e09f9f2905c90e8afdbe10a53ee77f62913f6a2a21f88f8d246e555af0ab",
+    # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
+    ("od", 3): "c238261241aec91080a77ecaa08527efbae47a010fd7b8e16b50f6d44e985740",
 }
 
 
@@ -95,7 +96,8 @@ STEP10 = {
     # moved toward the approach aligns a step back there, in one layout, not four), and by
     # S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
-    ("od", 1001, "dense"): "49f3c10e23c0f167c136ebee8b879f850e9120ff1d980c682ddf4229c69e0259",
+    # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
+    ("od", 1001, "dense"): "67a918f973bed93bab0ff41983c118f8c9c18d3d66595123c214dfa6e46344cd",
 }
 
 
