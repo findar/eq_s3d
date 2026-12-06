@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md#performance); step 298's archive.
 
 ## Result
+✔ 5917385b · 41/41 builds same seams, cells bit for bit; 30 rooms 0.4-4.6 s to 0.07-0.20 s (worst found 6.9 s to 0.29 s); floor seam files 85 passed (full); quick ✔ 4868 passed; gate and full: lead batch
