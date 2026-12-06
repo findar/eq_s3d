@@ -588,6 +588,12 @@ def contexts(spec, mesh) -> List[RoomContext]:
         # A wall row stands in the room's height: a Bridge's shaft above the ceiling isn't its wall.
         level = near & (np.abs(m.normal[:, 2]) < WALL_NZ) & (m.material == room.wall_material) \
             & (m.lo[:, 2] < z1 - 0.1) & (m.hi[:, 2] <= z1 + 0.5)
+        # Nor is a face on its wall line facing out of it: a Bridge shaft's end piece, in the
+        # bridged room's walls (step 290), back to back with this room's wall at a doorway.
+        mid = m.tri[:, :, :2].mean(axis=1)
+        nxy = m.normal[:, :2] / np.maximum(np.hypot(m.normal[:, 0], m.normal[:, 1]), 1e-9)[:, None]
+        ahead = mid + nxy * 0.5
+        level &= (ahead[:, 0] > x0) & (ahead[:, 0] < x1) & (ahead[:, 1] > y0) & (ahead[:, 1] < y1)
 
         ctx_doors = []
         sills = door_sills(room, spec)
