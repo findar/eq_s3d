@@ -2164,6 +2164,12 @@ DOOR_TRIM_REACH = 6.0
 DOOR_TRIM_TOL = 0.01
 DOOR_TRIM_EPS = 1e-6
 DOOR_FIT_TOL = 0.01     # a route line's strip fits its door within this (u)
+# A door sill (S-301): a strip of a built material this deep (u) on a corridor's floor at a
+# door where its tile grid jumps, so the change sits on a laid edge. Stock trim strips across
+# a built floor run 2-14 u (vexthal's vtrailtrim01 5-11 u, hohonora's hohtrim08 6.5-7 u).
+DOOR_SILL_DEPTH = 8.0
+SILL_GRADE = 0.5        # a sill face's corners lie within this grade of the door's floor (a ramp's)
+SILL_SLACK = 0.5        # a sill face's middle lies this far past the opening's ends at most (u)
 ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge)
@@ -2310,10 +2316,14 @@ class MeshBuilder:
         from the tile grid at *origin*: ``u = (x - ox) * scale``, ``v = -(y - oy) * scale``.
         A vertex such a face shares with any other face from *first* on is copied first, so the
         other keeps its own UVs."""
-        ox, oy = origin
         mats = {self._material_index[n] for n in names if n in self._material_index}
+        self._grid_polys(first, [p.material in mats and self._faces_up(p) for p in self.polygons[first:]],
+                         origin)
+
+    def _grid_polys(self, first: int, picked, origin) -> None:
+        """``_grid_faces`` over the polygons from *first* on whose flag in *picked* is set."""
+        ox, oy = origin
         polys = self.polygons[first:]
-        picked = [p.material in mats and self._faces_up(p) for p in polys]
         if not any(picked):
             return
         others = {i for p, k in zip(polys, picked) if not k for i in (p.v1, p.v2, p.v3)}
@@ -2347,20 +2357,110 @@ class MeshBuilder:
         door line. Where both ends could, the from-room's grid wins (one grid a corridor
         floor); a corridor's floor past a Seam takes the to-room's when it is that room's
         material. A natural floor keeps the world's grid."""
+        for mat, (_rid, origin) in corridor_grids(cor, spec, self._floor_grids(spec)).items():
+            self._grid_faces(start, {mat}, origin)
+
+    def _lay_door_sills(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """A sill at each door where a built corridor's floor grid jumps (S-301): its floor
+        there is its room's material on another room's grid (``sill_ends``), so the tiles
+        would change on the bare door line. The corridor's floor faces it added (from polygon
+        ``start``) within ``DOOR_SILL_DEPTH`` of the door's wall plane, across the opening,
+        are cut on that depth's line and take the sill material (``sill_material``), laid on
+        the room's grid; the change then sits on the sill's two laid edges. Only materials
+        change: no vertex moves, so the floor stays flush."""
         grids = self._floor_grids(spec)
-        if not grids:
+        ends = sill_ends(cor, spec, grids)
+        if not ends:
             return
         rooms = {r.id: r for r in spec.rooms}
-        seam = self._seam(cor, spec)
-        ends = (("from", cor.from_room, cor.floor_material),
-                ("to", cor.to_room, cor.transition.floor_material if seam is not None else cor.floor_material))
-        chosen: Dict[str, Tuple[float, float]] = {}
-        for _end, rid, mat in ends:
-            room = rooms.get(rid)
-            if room is not None and room.floor_material == mat and rid in grids:
-                chosen.setdefault(mat, grids[rid])
-        for mat, origin in chosen.items():
-            self._grid_faces(start, {mat}, origin)
+        for end, rid, mat in ends:
+            room = rooms[rid]
+            sill = sill_material(room, cor, spec)
+            if sill is None:
+                continue
+            sill_idx = self.material_id(register_sill(sill, room, spec))
+            floor_idx = self._material_index[mat]
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            for _c, e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, [cor]):
+                if e != end:
+                    continue
+                axis = 0 if side in "EW" else 1
+                plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+                outward = 1.0 if side in "EN" else -1.0
+                picked = self._cut_sill(start, axis, plane, outward, c0, c1, room.floor_z,
+                                        floor_idx, sill_idx)
+                self._grid_polys(start, picked, grids[rid])
+
+    def _cut_sill(self, start: int, axis: int, plane: float, outward: float, c0: float, c1: float,
+                  floor: float, floor_idx: int, sill_idx: int) -> List[bool]:
+        """Cut the up-facing ``floor_idx`` faces from polygon ``start`` on that lie within
+        ``DOOR_SILL_DEPTH`` outward of the door's ``plane``, across ``c0..c1``, on the line at
+        that depth, and give the pieces on the door's side ``sill_idx``. A face counts when
+        its corners in the strip lie within a ramp's grade of the door's ``floor`` (a
+        stair's tread past its first riser doesn't). Returns, per polygon from ``start`` on,
+        whether it is a sill face."""
+        depth = DOOR_SILL_DEPTH
+        line = plane + outward * depth
+        rise = depth * SILL_GRADE + DOOR_TRIM_TOL
+        cache: Dict[Tuple[int, int, int, float], int] = {}
+        kept: List[Polygon] = []
+        picked: List[bool] = []
+        for poly in self.polygons[start:]:
+            if poly.material != floor_idx or not self._faces_up(poly):
+                kept.append(poly)
+                picked.append(False)
+                continue
+            ids = (poly.v1, poly.v2, poly.v3)
+            vs = [self.vertices[i] for i in ids]
+            d = [outward * ((v.x if axis == 0 else v.y) - plane) for v in vs]
+            across = sum((v.y if axis == 0 else v.x) for v in vs) / 3
+            if (min(d) < -DOOR_TRIM_EPS or min(d) >= depth - DOOR_TRIM_EPS
+                    or across < c0 - SILL_SLACK or across > c1 + SILL_SLACK
+                    or any(dk < depth and abs(v.z - floor) > rise for dk, v in zip(d, vs))):
+                kept.append(poly)
+                picked.append(False)
+                continue
+            dl = [dk - depth for dk in d]
+            for low in (True, False):
+                for piece in self._clip_poly(poly, ids, dl, low, axis, line, cache):
+                    if low:
+                        piece.material = sill_idx
+                    kept.append(piece)
+                    picked.append(low)
+        self.polygons[start:] = kept
+        return picked
+
+    def _clip_poly(self, poly: Polygon, ids, d, low: bool, axis: int, line: float, cache) -> List[Polygon]:
+        """The part of triangle ``poly`` (vertices ``ids``, each ``d`` past ``line`` on
+        ``axis``) on the low side (``d <= 0``) or the high side, fanned into triangles; an
+        edge crossing the line is cut once (``_edge_cut``), so both sides stay welded."""
+        out = []
+        for k in range(3):
+            i, j = ids[k], ids[(k + 1) % 3]
+            di, dj = d[k], d[(k + 1) % 3]
+            if (di <= DOOR_TRIM_EPS) if low else (di >= -DOOR_TRIM_EPS):
+                out.append(i)
+            if (di < -DOOR_TRIM_EPS and dj > DOOR_TRIM_EPS) or (di > DOOR_TRIM_EPS and dj < -DOOR_TRIM_EPS):
+                out.append(self._edge_cut(cache, i, j, axis, line))
+        return [Polygon(out[0], out[k], out[k + 1], poly.material, poly.flags)
+                for k in range(1, len(out) - 1)]
+
+    def _edge_cut(self, cache, i: int, j: int, axis: int, plane: float) -> int:
+        """A vertex where the edge between vertices i and j crosses ``plane`` on ``axis``, made
+        once per edge (``cache``), so two faces sharing the edge stay welded."""
+        key = (min(i, j), max(i, j), axis, plane)
+        k = cache.get(key)
+        if k is None:
+            a, b = self.vertices[min(i, j)], self.vertices[max(i, j)]
+            pa, pb = (a.x, b.x) if axis == 0 else (a.y, b.y)
+            t = (plane - pa) / (pb - pa)
+            lerp = lambda p, q: p + (q - p) * t     # noqa: E731
+            x, y = (plane, lerp(a.y, b.y)) if axis == 0 else (lerp(a.x, b.x), plane)
+            k = cache[key] = len(self.vertices)
+            self.vertices.append(Vertex(x=x, y=y, z=lerp(a.z, b.z), nx=lerp(a.nx, b.nx),
+                                        ny=lerp(a.ny, b.ny), nz=lerp(a.nz, b.nz),
+                                        u=lerp(a.u, b.u), v=lerp(a.v, b.v)))
+        return k
 
     def _covers_of(self, spec: ZoneSpec):
         """The spec's covered floors (``generators.covered``), worked out once per spec this
@@ -3087,6 +3187,7 @@ class MeshBuilder:
         self._shaft_wall = None
         self._trim_door_ends(doors, start)
         self._lay_corridor_grid(cor, spec, start)
+        self._lay_door_sills(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
 
@@ -3152,21 +3253,7 @@ class MeshBuilder:
         cut_at: Dict[Tuple[int, int, int, float], int] = {}
 
         def cut(i, j, axis, plane):
-            """A vertex where the edge between vertices i and j crosses the plane, once per
-            edge, so two faces sharing it stay welded."""
-            key = (min(i, j), max(i, j), axis, plane)
-            k = cut_at.get(key)
-            if k is None:
-                a, b = self.vertices[min(i, j)], self.vertices[max(i, j)]
-                pa, pb = (a.x, b.x) if axis == 0 else (a.y, b.y)
-                t = (plane - pa) / (pb - pa)
-                lerp = lambda p, q: p + (q - p) * t     # noqa: E731
-                x, y = (plane, lerp(a.y, b.y)) if axis == 0 else (lerp(a.x, b.x), plane)
-                k = cut_at[key] = len(self.vertices)
-                self.vertices.append(Vertex(x=x, y=y, z=lerp(a.z, b.z), nx=lerp(a.nx, b.nx),
-                                            ny=lerp(a.ny, b.ny), nz=lerp(a.nz, b.nz),
-                                            u=lerp(a.u, b.u), v=lerp(a.v, b.v)))
-            return k
+            return self._edge_cut(cut_at, i, j, axis, plane)
 
         kept: List[Polygon] = []
         for poly in self.polygons[start:]:
@@ -5289,6 +5376,87 @@ def drop_end(cor: CorridorSpec, rooms) -> Optional[str]:
     if not getattr(cor, "drop", 0) or cor.from_room not in rooms or cor.to_room not in rooms:
         return None
     return "to" if rooms[cor.from_room].floor_z >= rooms[cor.to_room].floor_z else "from"
+
+
+def _corridor_ends(cor: CorridorSpec):
+    """``cor``'s two doors as ``(end, room id, its floor material there)``: past a Seam the
+    to-end's floor is the Seam's (a stair or bridge has none: ``MeshBuilder._seam``)."""
+    t = cor.transition
+    seam = t is not None and bool(t.floor_material) and cor.steps == 0 and not cor.bridge
+    return (("from", cor.from_room, cor.floor_material),
+            ("to", cor.to_room, t.floor_material if seam else cor.floor_material))
+
+
+def corridor_grids(cor: CorridorSpec, spec: ZoneSpec, grids) -> Dict[str, Tuple[str, Tuple[float, float]]]:
+    """The tile grid a built corridor's floor runs on, per floor material (S-296):
+    ``{material: (room id, origin)}``, the room at its door whose floor is that material
+    and whose grid is in *grids* (``covered.floor_grids``); the from-room's wins where both
+    are. A material no such room has keeps the world's grid (not listed)."""
+    if not grids:
+        return {}
+    rooms = {r.id: r for r in spec.rooms}
+    chosen: Dict[str, Tuple[str, Tuple[float, float]]] = {}
+    for _end, rid, mat in _corridor_ends(cor):
+        room = rooms.get(rid)
+        if room is not None and room.floor_material == mat and rid in grids:
+            chosen.setdefault(mat, (rid, grids[rid]))
+    return chosen
+
+
+def sill_ends(cor: CorridorSpec, spec: ZoneSpec, grids) -> List[Tuple[str, str, str]]:
+    """The doors of ``cor`` where its floor's tile grid jumps (S-301): ``(end, room id,
+    material)`` where the corridor's floor there is its built room's floor material, but runs
+    on another room's grid (``corridor_grids``) whose lines don't meet the room's own across
+    the door line (to a hundredth of a unit). Step 296 left these on a corridor whose two
+    rooms share its floor material: one grid a corridor meets its from-door only."""
+    from .covered import tile_of
+    chosen = corridor_grids(cor, spec, grids)
+    rooms = {r.id: r for r in spec.rooms}
+    out = []
+    for end, rid, mat in _corridor_ends(cor):
+        room = rooms.get(rid)
+        if room is None or room.floor_material != mat or rid not in grids or mat not in chosen:
+            continue
+        other, origin = chosen[mat]
+        if other == rid:
+            continue
+        tile = tile_of(spec, mat)
+        off = [abs(a - b) % tile for a, b in zip(origin, grids[rid])]
+        if any(min(o, tile - o) > 0.01 for o in off):
+            out.append((end, rid, mat))
+    return out
+
+
+def sill_material(room: RoomSpec, cor: CorridorSpec, spec: ZoneSpec) -> Optional[str]:
+    """What a door sill into ``room`` is laid in (S-301): the room's wall stone carried across
+    its doorway, else the corridor's, else the dressed wall of the floor's own set
+    (``<set>_floor`` to ``<set>_wall``: a laid floor in a room dug from rock), the first of
+    them that is a built material other than the floor's; None if none is. The first two are
+    in the spec; the set's wall may not be (no room of the set has dressed walls), and
+    ``register_sill`` adds it. A built sill on a built floor cuts hard on both edges (LESSONS,
+    blend by material) and is no floor seam (``analyzer.floor_seams`` judges built against
+    natural only)."""
+    from .textures.library import kind
+    floor = room.floor_material or ""
+    dressed = floor[:-len("_floor")] + "_wall" if floor.endswith("_floor") else ""
+    for name in (room.wall_material, cor.wall_material, dressed):
+        if (name and name != floor and (name in spec.materials or name == dressed)
+                and kind(name, "wall") == "built"):
+            return name
+    return None
+
+
+def register_sill(name: str, room: RoomSpec, spec: ZoneSpec) -> MaterialSpec:
+    """``spec.materials[name]``, a sill material (``sill_material``), added when it isn't
+    there at the shader, colour and texel density of ``room``'s wall (a set's rock wall and
+    its dressed wall share them), as ``covered.register_covers`` adds a covered floor."""
+    m = spec.materials.get(name)
+    if m is None:
+        wall = spec.materials[room.wall_material]
+        m = spec.add_material(name, f"{name}.dds", shader=wall.shader, color=wall.color,
+                              description=f"dressed stone of {wall.description or room.wall_material}")
+        m.texel_density = wall.texel_density
+    return m
 
 
 def door_sills(room: RoomSpec, spec: ZoneSpec) -> Dict[str, List[Tuple[float, float, float]]]:
