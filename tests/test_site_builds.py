@@ -53,7 +53,9 @@ STEP9 = {
     # hill): the TER and the .zon alone, every other archive entry identical.
     # Again by S-266 task 1 (the scarp's back blends into the hill: the dungeon 22.49 u higher and
     # 32.5 u further into the hill, its cliff opening's mouth taller).
-    ("od", 3): "b4fea8e30e7bb6d67132663884ac0c294624a8d57f332c92726536f8ef79a90b",
+    # Again by S-269 task 1 (the scarp's end lanes join the scarp behind its face): the TER and the
+    # .zon's trees alone.
+    ("od", 3): "5d63e09f9f2905c90e8afdbe10a53ee77f62913f6a2a21f88f8d246e555af0ab",
 }
 
 

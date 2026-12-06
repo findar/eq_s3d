@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Ease the ends
+- [x] 1. Ease the ends
   - Card: [cards/01-ends.md](cards/01-ends.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/wilderness/synth.py (the scarp's end lanes only), its tests
