@@ -23,7 +23,7 @@ import pytest
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel
 from generators import semantics
-from generators.geometry import (AUTO_STAIRS, MAX_SEG_RISE, PIT_ASPECT, PIT_GRADE,
+from generators.geometry import (AUTO_STAIRS, DUG_RAMP_GRADE, MAX_SEG_RISE, PIT_ASPECT, PIT_GRADE,
                                  PIT_BREATHE, PIT_PATH_H, PIT_PATH_LEAST,
                                  PIT_SHAFT_KEEP_H, PIT_SLOPE, PIT_VOID_H,
                                  PIT_WIDTH_H, SAFE_FALL, TOWER_SLAB_H, _pit_shape,
@@ -290,3 +290,74 @@ def test_a_pit_lap_rises_a_corridor_and_a_slab_or_more():
             knots, n_lap = shape[5], shape[3]
             for a, b in zip(knots, knots[n_lap:]):
                 assert b[1] - slab - a[1] >= height - 1e-6
+
+
+def dug_spec(race: str, rise_h: float, leg_h: float, reverse: bool = False) -> ZoneSpec:
+    """Rooms ``a`` (floor 0) and ``b`` (floor ``rise_h`` × the race's H) facing each
+    other across ``leg_h`` H, joined by a climb the race dug on a straight route from
+    ``a``'s east door to ``b``'s west one (each end ``_wall_point``'s 2 u inside its
+    room). ``reverse`` runs it from ``b``."""
+    H = semantics.body_height(race)
+    width, height = semantics.corridor_size(race)
+    rise, leg, side = rise_h * H, leg_h * H, 20 * H
+    spec = ZoneSpec(name="dug", zone_type="dungeon")
+    a = RoomSpec("a", 0.0, 0.0, floor_z=0.0, width=side, depth=side, height=4 * H)
+    b = RoomSpec("b", side + leg, 0.0, floor_z=rise, width=side, depth=side, height=4 * H)
+    a.role = "entrance"
+    a.open_walls = ["E"]
+    b.open_walls = ["W"]
+    spec.rooms = [a, b]
+    ends = [((side / 2 - 2.0, 0.0), 0.0, "a"), ((side / 2 + leg + 2.0, 0.0), rise, "b")]
+    if reverse:
+        ends.reverse()
+    (p0, z0, r0), (p1, z1, r1) = ends
+    spec.corridors = [CorridorSpec("dug", *p0, *p1, from_z=z0, to_z=z1, width=width,
+                                   height=height, steps=AUTO_STAIRS, from_room=r0,
+                                   to_room=r1, pit=True)]
+    spec.safe_point = (0.0, 0.0, 5.0)
+    return spec
+
+
+DUG = [(race, rev) for race in sorted(digging_races()) for rev in (False, True)]
+
+
+@pytest.mark.parametrize("race,reverse", DUG,
+                         ids=[f"{r}-{'down' if v else 'up'}" for r, v in DUG])
+def test_a_short_dug_climb_is_a_straight_ramp(race, reverse):
+    """Step 304 (S-304-Req-1): a digging race's climb that fits one straight flight
+    is a dug ramp on the leg, not a built flight: level to each door's wall plane,
+    sloped at most ``DUG_RAMP_GRADE`` between, every floor section climbing under
+    ``MAX_SEG_RISE``, through the gate's three checks with no riser on the walk.
+    The same climb with no ``pit`` flag is the built flight."""
+    spec = dug_spec(race, 2.0, 8.0, reverse)
+    lay = layout_of(spec)
+    assert lay is not None and lay.dug_ramp and lay.pit and not lay.plan.switchback
+    (ok, why), conn, cont = gate_verdicts(spec)
+    assert ok, why
+    assert conn.ok and conn.kind == "stair", conn.reason
+    assert conn.risers == []
+    assert conn.min_headroom >= spec.corridors[0].height - T.HEAD_TOL
+    assert cont.connected, cont.reason
+    mesh = Mesh(spec)
+    up = mesh.tris[mesh.ok & (mesh.normals[:, 2] > 1e-6)]
+    n = np.cross(up[:, 1] - up[:, 0], up[:, 2] - up[:, 0])
+    slope = np.hypot(n[:, 0], n[:, 1]) / n[:, 2]
+    assert slope.max() <= DUG_RAMP_GRADE + EPS
+    sloped = up[slope > 1e-6]
+    assert len(sloped) and (sloped[:, :, 2].max(axis=1) - sloped[:, :, 2].min(axis=1)).max()         <= MAX_SEG_RISE + EPS
+    assert pit_drop(lay) == 0.0
+    spec.corridors[0] = dataclasses.replace(spec.corridors[0], pit=False)
+    built = layout_of(spec)
+    assert not built.pit and not built.dug_ramp and not built.plan.switchback
+
+
+def test_a_dug_climb_too_steep_for_a_ramp_stays_a_flight():
+    """A one-flight climb whose ramp between the wall planes would pass
+    ``DUG_RAMP_GRADE`` keeps the built flight (step 304)."""
+    H = semantics.body_height("goblin")
+    rise = 2.0 * H
+    leg = 3.0 * math.ceil(rise / 2.0) + 1.0          # holds the flight, not the ramp
+    spec = dug_spec("goblin", 2.0, leg / H)
+    lay = layout_of(spec)
+    assert rise > DUG_RAMP_GRADE * leg             # its slope between the wall planes
+    assert lay is not None and not lay.dug_ramp and not lay.plan.switchback
