@@ -1,7 +1,8 @@
 """
 tests/test_edits_rebuild.py
 ---------------------------
-A ``rooms_seed`` rebuild of an edited version keeps its edits (S-50-Req-1, P-6-2): the rebuild
+A ``rooms_seed`` or ``decor_seed`` rebuild of an edited version keeps its edits (S-50-Req-1,
+S-293-Req-1, P-6-2). A ``decor_seed`` one builds from the saved spec; a ``rooms_seed`` one
 plans the zone again from the version's request, which keeps the edit's purposes and locks
 (``edits``), and replays them on the new rooms (``generators.rebuild.replay``). The same
 rebuild of the unedited version has neither, so the edits are what put them there.
@@ -26,6 +27,7 @@ pytestmark = pytest.mark.skipif(eq_path_from_env() is None,
 CONTROLS = {"zone_type": "dungeon", "room_count": 5, "decor": "none"}
 SEED = 4
 ROOMS_SEED = 9001
+DECOR_SEED = 9002
 
 
 def _json(root, zone, n, ext):
@@ -85,6 +87,18 @@ def test_a_rooms_seed_rebuild_keeps_the_purpose_and_lock_edits(tmp_path, monkeyp
     assert _locked_way_in(spec3, lock)
     # A rebuild of the rebuilt version still carries them.
     assert _json(root, zone, v3, "request")["edits"] == ops
+
+    # A ``decor_seed`` rebuild of the edited version keeps its rooms and both edits (S-293-Req-1).
+    r = client.post("/api/rebuild", json={"zone": zone, "version": v2, "decor_seed": DECOR_SEED})
+    assert r.status_code == 200, r.text
+    nd = r.json()["version_info"]["n"]
+    spec_d = _json(root, zone, nd, "spec")
+    assert spec_d["decor_seed"] == DECOR_SEED
+    assert [(x["center_x"], x["center_y"]) for x in spec_d["rooms"]] == \
+        [(x["center_x"], x["center_y"]) for x in _json(root, zone, v2, "spec")["rooms"]]
+    assert next(x for x in spec_d["rooms"] if x["id"] == purpose)["semantic_type"] == kind
+    assert _locked_way_in(spec_d, lock)
+    assert _json(root, zone, nd, "request")["edits"] == ops
 
     # The same rebuild of the unedited version: new rooms, and neither edit.
     r = client.post("/api/rebuild", json={"zone": zone, "version": 1, "rooms_seed": ROOMS_SEED})
