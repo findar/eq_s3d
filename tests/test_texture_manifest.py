@@ -89,6 +89,21 @@ def test_x6_manifest_lists_every_material_once_with_its_polygons(tmp_path, no_ap
                                      "sites", "decor")
 
 
+def test_a_blend_takes_its_first_textures_mode(tmp_path, no_api_keys):
+    """Step 272: a ground blend entry names both its textures and takes the mode (and
+    pack PNG) of the material its first texture is: library on a default wilderness."""
+    _, arc, side = _build(tmp_path, "wilderness")
+    by_texture = {e["texture"]: e for e in side["textures"] if "blend" not in e}
+    blends = [e for e in side["textures"] if "blend" in e]
+    assert blends
+    for e in blends:
+        first, second = e["blend"]
+        assert e["texture"] == first and first != second
+        assert {first, second} <= set(arc.list_files())
+        assert e["texture_mode"] == "library" == by_texture[first]["texture_mode"]
+        assert e["library_png"] == by_texture[first]["library_png"]
+
+
 @pytest.mark.slow
 def test_decor_textures_are_listed_as_decor(tmp_path, no_api_keys, monkeypatch):
     """Room-decor task 9: a decorated build's stock models are in the manifest,
