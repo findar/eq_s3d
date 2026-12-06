@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `layout.slope_run`: one run measure behind the layout, edit and resize grade caps, plane to plane as step 256 builds; corridors over 0.5 22 (to 0.605) to 0; `_straight_cor` refuses a straight route that can't carry its rise | `fed83dba`, `e79ba734` |
+| 2 | A Bridge's leg is flat to the wall plane and slopes between the planes: 45 decks 0.000 u off the room's floor at the door (was up to 1.01 u), every deck grade at most 0.5 | `ea1e4b90` |
 
 ## Decisions
 

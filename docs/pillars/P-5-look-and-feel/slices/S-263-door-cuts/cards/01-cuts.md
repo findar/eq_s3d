@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 256's archive (the throat failure when this was tried).
 
 ## Result
-✔ 8edd646d · quick ✔ 4649 passed; gate and full: lead batch
+✔ 8edd646d · quick ✔ 4649 passed; gate and full: lead batch; full ✔ 6442 passed (lead batch `fdf1d52b`)

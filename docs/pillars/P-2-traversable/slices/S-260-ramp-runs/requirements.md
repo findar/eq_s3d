@@ -1,6 +1,6 @@
 # Requirements — S-260 Ramp runs (roadmap step 260)
 
-> **STATUS: roadmap step 260, ready.** Drafted 2026-12-05 at master `8b29617f` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 260, done 2026-12-05.** Drafted 2026-12-05 at master `8b29617f` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

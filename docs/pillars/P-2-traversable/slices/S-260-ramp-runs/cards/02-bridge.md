@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 256's archive (the gate failure from flattened legs).
 
 ## Result
-✔ ea1e4b90 · gate 815 passed; quick ✔ 4669 passed; full: lead batch
+✔ ea1e4b90 · gate 815 passed; quick ✔ 4669 passed; full: lead batch; full ✔ 6442 passed (lead batch `fdf1d52b`)

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A scarp's back and ends join step 254's edge wander while every quad within 1.5 quads of its foot holds: straight 3+ quad runs 100 % to 37-69 %, longest 16-32 to 4-8 quads, quad counts and face unchanged, every cliff opening meets its face (16 scarp hosts) | `90dae38c`, `6d026b15` |
 
 ## Decisions
 

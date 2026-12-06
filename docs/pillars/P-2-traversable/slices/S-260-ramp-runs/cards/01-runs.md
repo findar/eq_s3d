@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [docs/LESSONS.md](../../../../../LESSONS.md) on bounding elevation by the run.
 
 ## Result
-✔ fed83dba · quick ✔ 4669 passed; gate and full: lead batch
+✔ fed83dba · quick ✔ 4669 passed; gate and full: lead batch; full ✔ 6442 passed (lead batch `fdf1d52b`)

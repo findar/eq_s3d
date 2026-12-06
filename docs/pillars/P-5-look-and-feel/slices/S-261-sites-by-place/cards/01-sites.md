@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 258's archive.
 
 ## Result
-✔ 7b82fe27, 37dd29ee, 022f0709 · quick ✔ 4651 passed; Site and wilderness files in full 672 passed; gate and full: lead batch. Every Site past 150 u of the hill unchanged; per-zone Site counts kept; kind shares within 2 SE of master over seeds 1-400 (archive decision 3)
+✔ 7b82fe27, 37dd29ee, 022f0709 · quick ✔ 4651 passed; Site and wilderness files in full 672 passed; gate and full: lead batch. Every Site past 150 u of the hill unchanged; per-zone Site counts kept; kind shares within 2 SE of master over seeds 1-400 (archive decision 3); full ✔ 6442 passed (lead batch `fdf1d52b`)

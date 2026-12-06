@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Each Site's way in and arrangement draw from a stream keyed to its own point (`seat_seed`); the shared stream draws only what no height changes: a 60 u hill under any Site of seed 224 moves no Site 150 u away; per-zone Site totals unchanged, per-kind shares within 2 standard errors over seeds 1-400 | `7b82fe27`, `37dd29ee`, `022f0709`, `058acfd0`, `fb40ace2` |
 
 ## Decisions
 

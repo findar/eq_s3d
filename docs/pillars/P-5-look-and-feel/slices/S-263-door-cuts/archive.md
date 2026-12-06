@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `_corridor_openings` cuts a plain corridor's door where its built line crosses the wall plane; `wall_styles._draw_rooms` draws transitions and route lines before the outlines, so throats sit on the doors as built: doors off their corridor's edges 4 to 0, unfitted ends 2 to 0, faces past a door's plane 12 to 0 (cave and warren graph seeds 1-10, warren dragon 139951793) | `8edd646d`, `190dc74f` |
+| 1 (fix) | A resize judges its affected rooms after the walls are redrawn, so a door slid by a resize is compared where it will be built (graph16_s2's room_4 now named) | `6a1b40f3` |
 
 ## Decisions
 
