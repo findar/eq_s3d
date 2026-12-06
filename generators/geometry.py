@@ -2170,6 +2170,8 @@ DOOR_FIT_TOL = 0.01     # a route line's strip fits its door within this (u)
 DOOR_SILL_DEPTH = 8.0
 SILL_GRADE = 0.5        # a sill face's corners lie within this grade of the door's floor (a ramp's)
 SILL_SLACK = 0.5        # a sill face's middle lies this far past the opening's ends at most (u)
+SILL_SNAP = 1.0         # a sill ends on a line of the floor's corners this near its depth (u)
+SILL_MIN = 4.0          # a straight run out of the door shorter than this takes no sill (u)
 ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge)
@@ -2398,35 +2400,77 @@ class MeshBuilder:
         that depth, and give the pieces on the door's side ``sill_idx``. A face counts when
         its corners in the strip lie within a ramp's grade of the door's ``floor`` (a
         stair's tread past its first riser doesn't). Returns, per polygon from ``start`` on,
-        whether it is a sill face."""
-        depth = DOOR_SILL_DEPTH
+        whether it is a sill face.
+
+        The sill stays in the straight run out of the door: a floor corner past the opening's
+        ends (a bend square, a jog leg crossing in front of it) ends the run, and a run
+        shorter than ``SILL_MIN`` takes none. Where a line of the floor's own corners (a
+        Seam's, a bend's) lies within ``SILL_SNAP`` of its depth, the sill ends on it instead,
+        so no sliver is left between. Every other face the corridor added that crosses the line beside the
+        opening (its walls, their feet on the floor's edges; its ceiling) is cut on it too,
+        so each edge the floor's cut splits is split in the face beside it as well: no
+        T-junction, no edge with one face."""
+        rise = DOOR_SILL_DEPTH * SILL_GRADE + DOOR_TRIM_TOL
+
+        def dist(v):
+            return outward * ((v.x if axis == 0 else v.y) - plane)
+
+        def across(v):
+            return v.y if axis == 0 else v.x
+
+        def is_floor(poly, depth):
+            if poly.material != floor_idx or not self._faces_up(poly):
+                return False
+            vs = [self.vertices[i] for i in (poly.v1, poly.v2, poly.v3)]
+            d = [dist(v) for v in vs]
+            mid = sum(across(v) for v in vs) / 3
+            return not (min(d) < -DOOR_TRIM_EPS or min(d) >= depth - DOOR_TRIM_EPS
+                        or mid < c0 - SILL_SLACK or mid > c1 + SILL_SLACK
+                        or any(dk < depth and abs(v.z - floor) > rise for dk, v in zip(d, vs)))
+
+        polys = self.polygons[start:]
+        # The straight run out of the door: a floor corner past the opening's ends (a bend, a
+        # jog leg crossing in front of the door) ends it, and the sill stays inside it.
+        reach = DOOR_SILL_DEPTH + SILL_SNAP
+        run = reach
+        for p in polys:
+            if not self._faces_up(p):
+                continue
+            for i in (p.v1, p.v2, p.v3):
+                v = self.vertices[i]
+                d = dist(v)
+                if DOOR_TRIM_EPS < d < run and not c0 - SILL_SLACK <= across(v) <= c1 + SILL_SLACK:
+                    run = d
+        depth = min(DOOR_SILL_DEPTH, run)
+        near = [dist(self.vertices[i]) for p in polys if is_floor(p, run + DOOR_TRIM_EPS)
+                for i in (p.v1, p.v2, p.v3)]
+        near = [d for d in near if abs(d - depth) <= SILL_SNAP and d <= run + DOOR_TRIM_EPS]
+        if near:
+            depth = min(near, key=lambda d: abs(d - depth))
+        if depth < SILL_MIN:
+            return [False] * len(polys)
         line = plane + outward * depth
-        rise = depth * SILL_GRADE + DOOR_TRIM_TOL
         cache: Dict[Tuple[int, int, int, float], int] = {}
         kept: List[Polygon] = []
         picked: List[bool] = []
-        for poly in self.polygons[start:]:
-            if poly.material != floor_idx or not self._faces_up(poly):
-                kept.append(poly)
-                picked.append(False)
-                continue
+        for poly in polys:
             ids = (poly.v1, poly.v2, poly.v3)
             vs = [self.vertices[i] for i in ids]
-            d = [outward * ((v.x if axis == 0 else v.y) - plane) for v in vs]
-            across = sum((v.y if axis == 0 else v.x) for v in vs) / 3
-            if (min(d) < -DOOR_TRIM_EPS or min(d) >= depth - DOOR_TRIM_EPS
-                    or across < c0 - SILL_SLACK or across > c1 + SILL_SLACK
-                    or any(dk < depth and abs(v.z - floor) > rise for dk, v in zip(d, vs))):
+            d = [dist(v) - depth for v in vs]
+            sill = is_floor(poly, depth)
+            crosses = (min(d) < -DOOR_TRIM_EPS < DOOR_TRIM_EPS < max(d)
+                       and min(d) + depth >= -DOOR_TRIM_EPS
+                       and all(c0 - DOOR_TRIM_REACH <= across(v) <= c1 + DOOR_TRIM_REACH for v in vs))
+            if not sill and not crosses:
                 kept.append(poly)
                 picked.append(False)
                 continue
-            dl = [dk - depth for dk in d]
             for low in (True, False):
-                for piece in self._clip_poly(poly, ids, dl, low, axis, line, cache):
-                    if low:
+                for piece in self._clip_poly(poly, ids, d, low, axis, line, cache):
+                    if low and sill:
                         piece.material = sill_idx
                     kept.append(piece)
-                    picked.append(low)
+                    picked.append(low and sill)
         self.polygons[start:] = kept
         return picked
 

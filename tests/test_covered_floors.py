@@ -282,6 +282,55 @@ def test_a_far_door_where_the_grid_jumps_has_a_sill():
     assert sills >= 4
 
 
+def _one_faced_edges(mb):
+    """Every edge (its two ends rounded to 0.01 u) only one face uses."""
+    count = Counter()
+    for p in mb.polygons:
+        ks = [(round(v.x, 2) + 0.0, round(v.y, 2) + 0.0, round(v.z, 2) + 0.0)
+              for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3))]
+        for a, b in zip(ks, ks[1:] + ks[:1]):
+            count[tuple(sorted((a, b)))] += 1
+    return {k for k, n in count.items() if n == 1}
+
+
+def test_a_sill_opens_no_edge(monkeypatch):
+    """S-301: a sill's cut splits the corridor's walls and ceiling with its floor, and ends on a
+    Seam's line when that lies within ``SILL_SNAP`` of its depth, so it leaves no edge with one
+    face that the build without sills didn't have (each new one is a piece of an old one: an
+    angled run-out's wall foot, apart from the floor before). Temple, 10 rooms, seed 242886303:
+    corr_1's Seam stood 0.04 u past the sill's line, and the gate read the floor's edge there
+    as an open seam (the batch's first-try regression)."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.covered import floor_grids as grids_of
+    from generators.geometry import sill_ends
+
+    plan = ZonePlan(name="sweep", zone_type="dungeon", room_count=10, dungeon_theme="temple", layout="graph",
+                    rule_set="classic_eq", verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=242886303)
+    assign_texel_densities(spec)
+    cor = next(c for c in spec.corridors if c.id == "corr_1")
+    assert sill_ends(cor, spec, grids_of(spec)) and cor.transition.floor_material
+    on = _one_faced_edges(build_mesh(spec))
+    monkeypatch.setattr(MeshBuilder, "_lay_door_sills", lambda self, c, s, start: None)
+    off = _one_faced_edges(build_mesh(spec))
+    old = [tuple(map(tuple, k)) for k in off - on]
+
+    def on_old(edge):
+        for p, q in old:
+            d = [q[k] - p[k] for k in range(3)]
+            length = sum(x * x for x in d)
+            for x in edge:
+                t = sum((x[k] - p[k]) * d[k] for k in range(3)) / length
+                if not -1e-3 <= t <= 1 + 1e-3 or sum((p[k] + t * d[k] - x[k]) ** 2 for k in range(3)) > 4e-4:
+                    break
+            else:
+                return True
+        return False
+
+    assert all(on_old(e) for e in on - off)
+
+
 def test_a_cut_keeps_the_face_whole():
     tri = [(0.0, 0.0, 0.0), (10.0, 0.0, 1.0), (0.0, 10.0, 2.0)]
     assert _split_convex(tri, 0, 20.0) == [tri] and _split_convex(tri, 0, 0.0) == [tri]
