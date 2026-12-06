@@ -50,7 +50,8 @@ import generators.wilderness.build as wb
 # Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
 # floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
 # Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
-# floor faces split on the sill's line and their materials; with geometry's _lay_door_sills
+# floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
+# geometry's _lay_door_sills
 # switched off the build is the old hash.
 STEP9 = {
     ("wild", 1955208177): "6f55d0fb0735a53164f59c3fc0f23fe77dc9207ac0e2c37ada7d1c65af6a8fcf",
@@ -73,7 +74,7 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "f5cf30bb9ff3a9877a37223b52305dc513b3fefeda69fe19051ff327ee328a44",
+    ("od", 3): "4c9504f33d583e14d598208052dc6850079c85e0749563af378c9fdd90bc51d9",
 }
 
 
@@ -105,7 +106,8 @@ STEP9 = {
 # Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
 # floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
 # Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
-# floor faces split on the sill's line and their materials; with geometry's _lay_door_sills
+# floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
+# geometry's _lay_door_sills
 # switched off the build is the old hash.
 STEP10 = {
     ("wild", 1955208177, "normal"): "134ac209969c329a7b45cd1732d109548390ed0dd5e443cbb565f26209fcffed",
@@ -124,7 +126,7 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "1b6e575da92cdb0aaa81098c73b1b0f8848bc3965b68cb48e00a35a4d614f4a0",
+    ("od", 1001, "dense"): "b8685c13c9c839ae0e068386a7e99e59c990f421a3514e0891eab0a1846b0056",
 }
 
 

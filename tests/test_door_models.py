@@ -52,11 +52,12 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
 # floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
 # Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
-# floor faces split on the sill's line and their materials; with geometry's _lay_door_sills
+# floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
+# geometry's _lay_door_sills
 # switched off the build is the old hash.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "76a4a32e8c929e196d70e5848f1ce70cae60404df983bfdaa1d148f6ab72bfbf")
+         "712d566924139847446729d5b1c2e6c500c3dedcff01e81f59beb6a974994909")
 
 
 def _gated_spec(name="door"):

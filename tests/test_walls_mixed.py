@@ -32,9 +32,10 @@ from tests.conftest import gated_attempts, gated_key
 # Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
 # floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
 # Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
-# floor faces split on the sill's line and their materials; with geometry's _lay_door_sills
+# floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
+# geometry's _lay_door_sills
 # switched off the build is the old hash.
-NAMED = {"rough": "59fee038da1d20218565b21a324288e5614592342883ec1d586c6d39f7d21b13", "hewn": "bc224848c9cea2f4c1c6504f90562bd149f0e1e42602c166e0c4a7e957bcc554", "built": "100488c3df93d033d9382fb8f05539c58dbdb44403071944675afe7da759cbc8"}
+NAMED = {"rough": "59fee038da1d20218565b21a324288e5614592342883ec1d586c6d39f7d21b13", "hewn": "1490d25235891b5e2eadef1d12d835b8e10c6f65067fd0bcd68f20a6cc041ad9", "built": "64b490d0315cdd5ec9230244e9fad1658d08e4c0c2b4b46b41cd97a20b13176b"}
 
 
 def _plan(**fields):

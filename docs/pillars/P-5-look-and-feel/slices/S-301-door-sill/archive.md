@@ -22,10 +22,19 @@
    410, cazicthule 281, tiled floors among them); trim strips between floors are few and 2-14 u deep (vexthal
    `vtrailtrim01` 5-11 u, hohonora `hohtrim08` 6.5-7 u). Hence 8 u.
 
+4. **The sill's cut opens no edge** (task 1, `48e14649`; the batch's full run on `e8d2d27f`): the first cut split only
+   the floor, so a Seam 0.04 u past the sill's line left a sliver whose edges had one face (gate: "open seam at the
+   seam", classic_eq temple 10 rooms, attempt seed 242886303). The cut now splits the corridor's walls and ceiling
+   on the line too, ends on a corner line within 1 u (`SILL_SNAP`), and stays in the straight run out of the door
+   (a run under `SILL_MIN`, 4 u, takes none: 2 of 153 jumping doors). Every one-faced edge left is a piece of one
+   the build had without sills. Room recordings moved with the split walls (`7648314f`).
+
 ## Follow-ups
 
 - **The sill's depth and material are a call to check in 3D**: 8 u (the stock trims' depth, not the card's "about a
   tile", 28 u) in the room's built wall, else the corridor's, else the floor set's dressed wall. Not looked at in 3D or
   the client.
+- **Two jumping doors take no sill** (raced16/s2010 corr_13, dungeon 7 corr_10): a bend or jog leg within 4 u of
+  the door leaves no straight run for one; the grid still jumps there on the bare door line.
 - **Stock mostly lets the grid jump bare at a door**: the survey found far more bare same-texture grid jumps on door
   lines than trim strips (decision 3). If the sill reads as too busy, the stock answer is to leave the jump.
