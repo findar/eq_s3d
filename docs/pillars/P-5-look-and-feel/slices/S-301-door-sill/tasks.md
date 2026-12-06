@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Lay a sill
+- [x] 1. Lay a sill
   - Card: [cards/01-sill.md](cards/01-sill.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (the corridor's floor at its far door only), generators/textures/library.py (a sill material only if one is needed), their tests

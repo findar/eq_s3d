@@ -2,6 +2,8 @@
 ground drawn over it) where a cause put the ground there, laid in whole tiles on the floor's
 texture grid, with hard seams (step 278's design; ``generators/covered.py``)."""
 
+from collections import Counter
+
 import pytest
 
 from analyzer.floor_seams import OFF, floor_seams
@@ -235,6 +237,49 @@ def test_a_built_corridor_runs_on_its_rooms_grid():
                     assert min(d, tile - d) < 0.01, (cor.id, room.id, at)
             met += 1
     assert met >= 4
+
+
+def test_a_far_door_where_the_grid_jumps_has_a_sill():
+    """S-301: where a built corridor's floor runs on another room's grid at a door
+    (``sill_ends``), the corridor's floor across the opening for ``DOOR_SILL_DEPTH`` from the
+    wall plane is a sill of a built material, its faces where the floor's were (flat, or a
+    ramp's foot), so the tiles change on its laid edges; no other door gets one."""
+    from generators.geometry import DOOR_SILL_DEPTH, SILL_GRADE, _corridor_openings, sill_ends, sill_material
+
+    spec = _spec(PLAN, 2001)
+    mb = build_mesh(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    grids = floor_grids(spec)
+    names = {m.index: m.name for m in mb.materials}
+    rise = DOOR_SILL_DEPTH * SILL_GRADE      # a ramp's foot
+    sills = 0
+    for cor in spec.corridors:
+        jumps = {(e, rid) for e, rid, _m in sill_ends(cor, spec, grids)}
+        for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+            room = rooms[rid]
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            for _c, e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, [cor]):
+                if e != end:
+                    continue
+                axis = 0 if side in "EW" else 1
+                plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+                out = 1.0 if side in "EN" else -1.0
+                strip = Counter()
+                for p in mb.polygons:
+                    vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+                    d = [out * ((v.x if axis == 0 else v.y) - plane) for v in vs]
+                    across = sum((v.y if axis == 0 else v.x) for v in vs) / 3
+                    if (mb._faces_up(p) and min(d) > -1e-6 and max(d) < DOOR_SILL_DEPTH + 1e-6
+                            and c0 <= across <= c1 and all(abs(v.z - room.floor_z) <= rise for v in vs)):
+                        strip[names[p.material]] += 1
+                sill = sill_material(room, cor, spec)
+                if (end, rid) in jumps:
+                    assert end == "to" and sill is not None and kind(sill) == "built", (cor.id, end)
+                    assert set(strip) == {sill}, (cor.id, end, strip)
+                    sills += 1
+                else:
+                    assert not {room.wall_material, cor.wall_material, sill} & set(strip), (cor.id, end, strip)
+    assert sills >= 4
 
 
 def test_a_cut_keeps_the_face_whole():

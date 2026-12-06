@@ -60,29 +60,32 @@ def _spec_hash(spec) -> str:
 # switched off the build is the old hash.
 # Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
 # floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
+# Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
+# floor faces split on the sill's line and their materials; with geometry's _lay_door_sills
+# switched off the build is the old hash.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "cb43401844ff442e526daa5068c8df1350066e88c159861fbc24c9666b7b52a8",
-        "2230fd3c0f7d06716d155d0acf9a8b7da06fc9cec9c29715ef98a5b480ce53a7"),
+        "8680e1030954bf1dfe6ec2aaadc6ce6895e69f513f0ac4b68a11d287e5cbc293"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "3cf640d592c2bfb6c580df86a174a48bc66cb3eaf475d68384c38f040b08c248"),
+        "30141f6a351692b577d2d1c4a78e0b9e441e19b777d64a4b3b21a39d0e6e5d21"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "cc4308f27cf392c7c07aa2cd41c27ac9a34ef078db0a06224586caf5961033ae",
-        "e5ec8a2ad3aeddd9f210a4e6db4ebb9842c7be769fab468e314144621847ef78"),
+        "76a4a32e8c929e196d70e5848f1ce70cae60404df983bfdaa1d148f6ab72bfbf"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
-        "60d595576aa5925dc4894a907e857ad0329edb98f940d6533626e98ed6f2e454"),
+        "b20bdf135290c4f1d86693504ca2c8a7a87f59d1a5c2c5528f8a52ac145c9bbc"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -149,7 +152,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "42787b7d5e925c5400a07bc3b79b4e7b3a2eb19244933047ab4c2848dc552143"),
+        "7e5c7ca0dbd04549fb3cbdfe9b6ead073ba31d28c1e8c002f3f5b8f8dc5e294b"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -183,9 +186,12 @@ _GOLDENS = {
 # TER's floor UVs alone; with geometry's _lay_floor_grid switched off the build is the old hash.
 # Recaptured again by S-296 task 1 (a built corridor's floor UVs on its room's grid): the TER's
 # floor UVs alone; with geometry's _lay_corridor_grid switched off the build is the old hash.
+# Recaptured again by S-301 task 1 (a door sill where a corridor's floor grid jumps): the TER's
+# floor faces split on the sill's line and their materials; with geometry's _lay_door_sills
+# switched off the build is the old hash.
 WITH_INSTALL = {
-    "temple_locks": "5ca2340f8848d0bb1fe1d620b2403e1250877f7177b7b175d562dc5f6ed49233",
-    "outdoor_dungeon": "ce347bd70df9e23507ec46b64145b7b6e16e880fc60f24c8e0e193bd5cac71c3",
+    "temple_locks": "b8b16ba896b1fcc1867273be8337094edb119128cf0bc288c0cb59a6f96794f2",
+    "outdoor_dungeon": "8c33fe4bb6cc2c1b3e4465f47307444feaff94c921a6078972d75ba8656c817e",
 }
 
 
