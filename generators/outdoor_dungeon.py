@@ -77,8 +77,9 @@ from generators.layout import LayoutGenerator
 from generators.routing import corridor_route, route_footprint
 # ``landscape_for`` is not called here (P-8-4: the area's World is read instead,
 # :func:`area_world`); it stays importable because the Attach tests patch it.
-from generators.wilderness.build import (DEFAULT_BIOME, build_wilderness_ter,  # noqa: F401
-                                         landscape_for, normalise_edges, wilderness_spec)
+from generators.wilderness.build import (DEFAULT_BIOME, NEUTRAL_COLOR,  # noqa: F401
+                                         _grid_ids, build_wilderness_ter, landscape_for,
+                                         normalise_edges, wilderness_spec)
 from generators.wilderness.matrix import (DEFAULT_HOST_HILL, DEFAULT_ZONE_SIZE,  # noqa: F401
                                           OUTDOOR_DUNGEON_ZONE_SIZE, SCARP_DROP, Landform,
                                           StrandedAreaError, host_hill,
@@ -2379,26 +2380,35 @@ def build_outdoor_ter(host: ZoneSpec, ter: TerFile, dungeon: ZoneSpec,
     """One TER: the host terrain with the Apron dug and the Mouth cut, the
     Mouth's floor, jambs and headwall, and the dungeon mesh (rooms,
     corridors and the Tunnel). Terrain materials keep their indices; the
-    dungeon's follow."""
+    dungeon's follow.
+
+    A host whose ground fades (step 268) keeps its blend (step 271): the merged TER
+    is at least the host's version (3, the second UV's), a fading quad's corner
+    copies follow the Apron's heights as their grid vertices do, every vertex keeps
+    its second UV, and at version 3 every vertex takes the host's neutral colour."""
     grid = _host_grid(host, ter)
     nx, ny = grid.nx, grid.ny
     z, _ = _apron(grid, entrance)
     ax, out, m = entrance.axis, entrance.outward, entrance.portal
 
-    merged =TerFile(name=name, magic=MAGIC_TERRAIN, version=version)
+    merged = TerFile(name=name, magic=MAGIC_TERRAIN, version=max(version, ter.version))
     merged.materials = [Material(index=k, name=mt.name, shader=mt.shader,
                                  properties=list(mt.properties))
                         for k, mt in enumerate(ter.materials)]
     gx, gy = np.gradient(z, grid.res)
     nlen = np.sqrt(gx ** 2 + gy ** 2 + 1.0)
+    # Each vertex's grid vertex: itself on the grid, a fading quad's copy's corner.
+    gid = _grid_ids(ter, nx, ny)
     for idx, v in enumerate(ter.vertices):
-        if idx < nx * ny:
-            i, j = divmod(idx, ny)
+        g = int(gid[idx]) if idx >= nx * ny else idx
+        if 0 <= g < nx * ny:
+            i, j = divmod(g, ny)
             v = Vertex(x=v.x, y=v.y, z=float(z[i, j]), nx=float(-gx[i, j] / nlen[i, j]),
                        ny=float(-gy[i, j] / nlen[i, j]), nz=float(1.0 / nlen[i, j]),
-                       u=v.u, v=v.v)
+                       u=v.u, v=v.v, color=v.color, su=v.su, sv=v.sv)
         else:
-            v = Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz, u=v.u, v=v.v)
+            v = Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz, u=v.u, v=v.v,
+                       color=v.color, su=v.su, sv=v.sv)
         merged.vertices.append(v)
     # The notch's cells: quad (qi, qj) is polygons 2 * (qi * (ny - 1) + qj) and
     # the next.
@@ -2430,6 +2440,9 @@ def build_outdoor_ter(host: ZoneSpec, ter: TerFile, dungeon: ZoneSpec,
     merged.vertices.extend(mesh.vertices)
     merged.polygons.extend(Polygon(p.v1 + offset, p.v2 + offset, p.v3 + offset,
                                    remap[p.material], p.flags) for p in mesh.polygons)
+    if merged.version >= 3:
+        for v in merged.vertices:
+            v.color = NEUTRAL_COLOR
     return merged
 
 
@@ -2650,7 +2663,7 @@ def entrance_doors(terrain, e: Entrance) -> Dict[str, Dict[str, list]]:
 
 def build_outdoor_dungeon_ter(spec: ZoneSpec, ter_name: str, ter_version: int) -> TerFile:
     """The one TER an outdoor-dungeon spec ships: its host terrain with the
-    Apron and Mouth, and its rooms, corridors and Tunnel."""
+    Apron and Mouth, its ground fading (step 271), and its rooms, corridors and Tunnel."""
     host = build_wilderness_ter(spec, ter_name, ter_version)
     entrance = Entrance.from_dict(spec.wilderness[DUNGEON_KEY]["entrance"])
     return build_outdoor_ter(spec, host, spec, entrance, ter_name, ter_version)

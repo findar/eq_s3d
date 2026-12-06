@@ -9,7 +9,8 @@ import pytest
 from analyzer.traverse import (AgentModel, _faces_in_room, build_walk_surface,
                                flood_reachable, seed_face_for)
 from generators import outdoor_dungeon as od
-from generators.wilderness.build import build_wilderness_ter, wilderness_spec
+from core.ter import SHADER_BLEND
+from generators.wilderness.build import NEUTRAL_COLOR, _grid_ids, build_wilderness_ter, wilderness_spec
 from generators.wilderness.matrix import DEFAULT_HOST_HILL, OUTDOOR_DUNGEON_ZONE_SIZE
 
 CASES = [(seed, edges) for seed in (0, 3, 7)
@@ -19,9 +20,9 @@ CASES = [(seed, edges) for seed in (0, 3, 7)
 def _build(seed, edges):
     host = wilderness_spec("hill", seed, edges, landform=DEFAULT_HOST_HILL,
                            zone_size=OUTDOOR_DUNGEON_ZONE_SIZE)
-    # An outdoor dungeon's host keeps hard ground lines (step 268: its build doesn't carry
-    # a blend's corner copies through the Apron yet); the pipeline's host is marked so.
-    ter = build_wilderness_ter(host, "hill", 1, blend=False)
+    # The host's ground fades (step 271: ``build_outdoor_ter`` carries the blend's corner
+    # copies through the Apron), as the pipeline's does.
+    ter = build_wilderness_ter(host, "hill", 1)
     # Planned as the pipeline plans (random placement task 11: the raw layout
     # skipped ``align_to_grid`` and the entrance room's ``tunnel_wall``, so
     # whether its wall held a terrain cell was down to how the seed drew it).
@@ -67,7 +68,32 @@ def test_terrain_unchanged_outside_apron_and_mouth(built):
     assert len(cut) == 2
     corners = {np.ravel_multi_index(grid.ij(e.axis, r, c), before.shape)
                for r in (e.portal, e.portal + e.outward) for c in (e.cross, e.cross + 1)}
-    assert all(set(t) <= corners for t in cut)
+    # A fading notch quad's triangles are on its corners' copies (step 271).
+    gid = _grid_ids(ter, grid.nx, grid.ny)
+    assert all({int(gid[i]) for i in t} <= corners for t in cut)
+
+
+def test_blend_follows_the_apron(built):
+    """Step 271: the host's ground blend survives the merge. The merged TER is version
+    3, keeps the host's blend materials on the same polygons, and every fading quad's
+    corner copy sits on its grid vertex as the Apron left it, its weight kept; every
+    vertex is the neutral grey."""
+    host, ter, _dungeon, _e, merged = built
+    grid = od._host_grid(host, ter)
+    g = grid.nx * grid.ny
+    blends = {m.index for m in ter.materials if m.shader == SHADER_BLEND}
+    assert blends and ter.version == merged.version == 3
+    assert [m.name for m in merged.materials[:len(ter.materials)]] ==         [m.name for m in ter.materials]
+    gid = _grid_ids(ter, grid.nx, grid.ny)
+    copies = [k for k in range(g, len(ter.vertices)) if gid[k] >= 0]
+    assert copies
+    for k in copies:
+        v, w = merged.vertices[k], merged.vertices[int(gid[k])]
+        assert (v.x, v.y, v.z, v.nx, v.ny, v.nz) == (w.x, w.y, w.z, w.nx, w.ny, w.nz)
+        assert (v.su, v.sv) == (ter.vertices[k].su, ter.vertices[k].sv)
+    kept = merged.polygons[:len(ter.polygons) - 2]
+    assert sum(p.material in blends for p in kept) >=         sum(p.material in blends for p in ter.polygons) - 2
+    assert all(v.color == NEUTRAL_COLOR for v in merged.vertices)
 
 
 def test_tunnel_floor_meets_apron_flush(built):

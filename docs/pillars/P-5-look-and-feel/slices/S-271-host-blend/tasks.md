@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Blend the host
+- [x] 1. Blend the host
   - Card: [cards/01-host.md](cards/01-host.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (`build_outdoor_ter` and the host's blend only), its tests

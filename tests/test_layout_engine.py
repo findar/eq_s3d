@@ -135,12 +135,14 @@ _GOLDENS = {
     # and mouth columns and the Spawn unchanged; here and in WITH_INSTALL), and by S-269 task 1
     # (the scarp's end lanes join the scarp behind its face: two TER heights behind the face's
     # end move, at most 15.3 u, and the .zon's trees, re-drawn on the new ground; the Zone_Spec,
-    # the dungeon and every other entry unchanged; here and in WITH_INSTALL).
+    # the dungeon and every other entry unchanged; here and in WITH_INSTALL), and by S-271 task 1
+    # (the host's ground blend: the TER alone, version 3; with the blend off, the old bytes; here
+    # and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "cad80ffb6ce9a16644e439be48bfa1da65e0f292996d7b62da93c9ac1b184ab7"),
+        "6970f350be6cadb3528c883919b7f5775f077c52f1ae8d3619b383e588890ab5"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -170,7 +172,7 @@ _GOLDENS = {
 # zero cap); nothing moves in plan.
 WITH_INSTALL = {
     "temple_locks": "f5733bb41a4c35db5f949b5c2968f463d9b53cba20ff592823caeae073848366",
-    "outdoor_dungeon": "413a85a83b9857cb707185832e7495c10dd602f6d67d1f1c66baa2b0c76a942e",
+    "outdoor_dungeon": "a4260eae86c6d8af0ba2cf2c8980f36776a59f8b1f76675618e4533757da87e8",
 }
 
 

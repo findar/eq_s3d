@@ -291,10 +291,10 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
 
 
 def blends_ground(spec: ZoneSpec) -> bool:
-    """Whether ``spec``'s wilderness TER fades its ground (step 268): every plain
-    wilderness. An outdoor dungeon's host terrain doesn't yet: its build re-writes the
-    host's vertices without the second UV (``outdoor_dungeon.build_outdoor_ter``)."""
-    return "dungeon" not in (spec.wilderness or {})
+    """Whether ``spec``'s wilderness TER fades its ground (step 268): every wilderness,
+    and an outdoor dungeon's host since step 271 (``outdoor_dungeon.build_outdoor_ter``
+    carries the blend through the Apron)."""
+    return True
 
 
 def grid_heights(land: Landscape, kit: BiomeKit) -> np.ndarray:

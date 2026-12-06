@@ -228,14 +228,17 @@ def test_ter_round_trips(blend_build):
             for m in ter.materials]
 
 
-def test_outdoor_dungeon_hosts_do_not_blend_yet():
-    """An outdoor dungeon's host terrain keeps hard lines (its build re-writes the host's
-    vertices without the second UV: a follow-up)."""
+def test_outdoor_dungeon_hosts_blend():
+    """An outdoor dungeon's host terrain fades as a wilderness does (step 271:
+    ``outdoor_dungeon.build_outdoor_ter`` carries the blend through the Apron, checked in
+    ``test_entrance.py``)."""
     spec = wilderness_spec("blend", SEEDS[0])
+    plain = build_wilderness_ter(spec, "ter_blend", 2)
     spec.wilderness["dungeon"] = {}
     ter = build_wilderness_ter(spec, "ter_blend", 2)
-    assert ter.version == 2
-    assert not any(m.shader == SHADER_BLEND for m in ter.materials)
+    assert ter.version == 3
+    assert any(m.shader == SHADER_BLEND for m in ter.materials)
+    assert ter.to_bytes() == plain.to_bytes()
 
 
 def test_reads_back_as_stock_blend_reads():
