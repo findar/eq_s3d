@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Manifest mode
+- [x] 1. Manifest mode
   - Card: [cards/01-mode.md](cards/01-mode.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/builder.py (`texture_manifest`'s blend entries only), its tests
 
-- [ ] 2. Hard at a wall
+- [x] 2. Hard at a wall
   - Card: [cards/02-wall.md](cards/02-wall.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/wilderness/build.py (the blend's quad rule only), its tests

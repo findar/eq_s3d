@@ -24,9 +24,12 @@ from generators.wilderness.build import (
     NEUTRAL_COLOR,
     _grid_faces,
     _quad_materials,
+    WALL_DEGREES,
     blend_name,
     build_wilderness_ter,
+    grid_heights,
     landscape_for,
+    wall_quads,
     welded,
     wilderness_spec,
 )
@@ -59,10 +62,12 @@ def _shown(ter, poly, vertex):
 def test_every_ground_meeting_fades(blend_build):
     """Every quad where two ground layers meet carries a blend material with both
     textures, and the two quads show the same texture at both ends of the edge they
-    share (no hard line), but at the few quads with three layers at their corners."""
+    share (no hard line), but at the few quads with three layers at their corners. A
+    wall quad (over 75 degrees) takes no part: it cuts hard (step 272)."""
     spec, land, kit, ter = blend_build
     nx, ny = land.synth.heights.shape
-    qm = _quad_materials(land, kit, spec.seed)
+    qm = _quad_materials(land, kit, spec.seed).copy()
+    qm[wall_quads(grid_heights(land, kit), float(land.synth.resolution))] = "wall"
     order = [kit.ground[k].material for k in BLEND_ORDER]
     rank = {m: len(order) - i for i, m in enumerate(order)}
     tex = {m: spec.materials[m].texture for m in order if m in spec.materials}
@@ -113,6 +118,55 @@ def test_every_ground_meeting_fades(blend_build):
                 assert all(len(s) == 1 for s in gid.values()), ((li, lj), gid)
     assert meetings > 100
     assert three < meetings / 10
+
+
+def test_a_wall_cuts_hard(blend_build):
+    """Step 272 (S-247's design: "cut hard only where the face is a wall (over 75°)"): no
+    blend quad is steeper than 75 degrees, and a quad fades only towards a layer a gentle
+    quad round that corner shows, never one only a wall shows; the quads at a wall's foot
+    then keep a hard line."""
+    spec, land, kit, ter = blend_build
+    nx, ny = land.synth.heights.shape
+    h = grid_heights(land, kit)
+    res = float(land.synth.resolution)
+    wall = wall_quads(h, res)
+    assert wall.any()
+    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+    deg = np.degrees(np.arctan(np.maximum(np.hypot(hb - ha, hc - hb),
+                                          np.hypot(hc - hd, hd - ha)) / res))
+    assert np.array_equal(wall, deg > WALL_DEGREES)
+    qm = _quad_materials(land, kit, spec.seed)
+    order = [kit.ground[k].material for k in BLEND_ORDER]
+    rank = {m: len(order) - i for i, m in enumerate(order)}
+    faces = _grid_faces(ter, nx, ny)
+    blend = {m.index for m in ter.materials if m.shader == SHADER_BLEND}
+    on_blend = np.zeros(wall.shape, bool)
+    foot = 0
+    for i in range(nx - 1):
+        for j in range(ny - 1):
+            p = ter.polygons[faces[2 * (i * (ny - 1) + j)]]
+            on_blend[i, j] = p.material in blend
+            if qm[i, j] not in rank or wall[i, j]:
+                continue
+            for ci, cj in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
+                round_ = [(a, b) for a in (ci - 1, ci) for b in (cj - 1, cj)
+                          if 0 <= a < nx - 1 and 0 <= b < ny - 1 and qm[a, b] in rank]
+                gentle = max(rank[qm[q]] for q in round_ if not wall[q])
+                if max(rank[qm[q]] for q in round_) > gentle == rank[qm[i, j]]:
+                    foot += 1                   # a corner only a wall lends a layer to
+    assert not (on_blend & wall).any()
+    assert foot > 0
+    # Each blend quad fades only where a gentle quad round the corner shows another layer.
+    for i, j in zip(*np.nonzero(on_blend)):
+        t = 2 * (i * (ny - 1) + j)
+        for k in (t, t + 1):
+            p = ter.polygons[faces[k]]
+            for v, (gi, gj) in zip((p.v1, p.v2, p.v3), (divmod(g, ny) for g in _tri_grid(k, ny))):
+                if ter.vertices[v].su == 0.0:
+                    round_ = [(a, b) for a in (gi - 1, gi) for b in (gj - 1, gj)
+                              if 0 <= a < nx - 1 and 0 <= b < ny - 1]
+                    assert any(qm[q] in rank and not wall[q] and rank[qm[q]] > rank[qm[i, j]]
+                               for q in round_), (i, j, gi, gj)
 
 
 def _tri_grid(t: int, ny: int):

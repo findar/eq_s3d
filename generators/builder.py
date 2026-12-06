@@ -17,7 +17,7 @@ from pathlib import Path
 from collections import Counter
 from typing import Dict, List, Optional, Tuple
 
-from core.eqg import EqgZone
+from core.eqg import EqgZone, blend_textures
 from core.paths import OutputRoot
 from core.zon import ZonFile, ZonLight, ZonObject, ZonRegion
 from core.ter import TerFile
@@ -306,19 +306,28 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     for the trees' own bark/leaf generator, ``sites`` for the Structures'
     materials, ``decor`` for the Props' stock textures). A texture drawn from a recipe also
     records its ``texture_family`` and ``look_stats`` (interesting textures
-    spec Req 5.2)."""
+    spec Req 5.2). A ground blend (step 268) names both its textures in ``blend`` and
+    takes the mode of the material its first texture is (step 272)."""
     entries: Dict[str, dict] = {}
+    blend_first: Dict[str, str] = {}     # a blend's name -> its first texture's material
 
     def add(mesh: TerFile, mode_for) -> None:
         counts = Counter(p.material for p in mesh.polygons)
+        by_texture = {_diffuse_of(m): m.name for m in mesh.materials if not blend_textures(m)}
         for mat in mesh.materials:
             tex_set, surface, surface_class = surface_of(mat.name)
+            pair = blend_textures(mat)
+            first = by_texture.get(pair[0]) if pair else None
             e = entries.setdefault(mat.name, {
                 "material": mat.name, "texture": _diffuse_of(mat),
                 "texture_set": tex_set, "surface": surface,
                 "surface_class": surface_class, "polygons": 0,
-                "texture_mode": mode_for(mat.name),
+                "texture_mode": mode_for(first or mat.name),
             })
+            if pair:
+                e["blend"] = list(pair)
+                if first is not None:
+                    blend_first[mat.name] = first
             e["polygons"] += counts.get(mat.index, 0)
 
     add(ter, lambda n: modes.get(n, "procedural"))
@@ -348,7 +357,9 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     root = LIBRARY_DIR.parent.parent.parent
     for e in entries.values():
         if e["texture_mode"] == "library":
-            stem = library_pick(e["material"], e["surface_class"] or "")
+            # A blend names its first texture's PNG (its second is its own entry).
+            src = entries.get(blend_first.get(e["material"]), e)
+            stem = library_pick(src["material"], src["surface_class"] or "")
             if stem is not None:
                 e["library_png"] = (LIBRARY_DIR / f"{stem}.png").relative_to(root).as_posix()
     return [entries[k] for k in sorted(entries)]
