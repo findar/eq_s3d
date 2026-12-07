@@ -658,6 +658,7 @@ _TOKEN_EXEMPT_CLI_OPTIONS = {"--elemental-tint"}
 _ALLOWED_CLI_OPTIONS = {
     # geometry slice
     "--zone-type", "--rooms", "--size", "--verticality", "--locks", "--seed",
+    "--hidden-walls",  # walls a player walks through (step 329)
     "--edges",  # wilderness Rim declaration (wilderness spec task 2)
     "--trees",  # wilderness tree density (trees spec task 8)
     "--sites", "--inhabitant",  # Sites (wilderness POIs task 8, step 10 decision 6)
