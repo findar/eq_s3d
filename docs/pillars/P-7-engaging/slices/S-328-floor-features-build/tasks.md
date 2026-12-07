@@ -21,7 +21,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py (island and channel placement), generators/geometry.py (lavafall strip, island and footbridge), generators/room_features.py (`island`), their tests
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: docs/acceptance/S-328-floor-features-build.md, its row in docs/acceptance/README.md
@@ -29,6 +29,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 5. HUMAN: look
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Depends: 4
+  - Waiting on the user: walk [the acceptance file](../../../../acceptance/S-328-floor-features-build.md) (nothing of step 328 was looked at in 3D)
 
 - [ ] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)

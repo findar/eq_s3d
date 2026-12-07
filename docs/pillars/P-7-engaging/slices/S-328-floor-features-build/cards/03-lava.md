@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Tasks 1 and 2 first.
 
 ## Result
-✔ (this commit) · quick ✔ 5011 passed; lava, feature and traverse files in full 871 passed (the lava corner test on its rerun); gate and full: lead batch
+✔ f64c80f2 · quick ✔ 5011 passed; lava, feature and traverse files in full 871 passed (the lava corner test on its rerun); gate and full: lead batch
