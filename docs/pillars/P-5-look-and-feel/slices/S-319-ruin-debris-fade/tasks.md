@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fade the debris
+- [x] 1. Fade the debris
   - Card: [cards/01-fade.md](cards/01-fade.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (ruin bands), its tests
