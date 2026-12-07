@@ -93,10 +93,11 @@ def test_default_room_count_fits_every_sampled_seed():
 
 # Which seeds need the shrink moves with every change to the host: 17 (random placement task
 # 11), then 57 (step 35 task 13), then 37 alone of 0-59 once the zone grew to keep the
-# entrance gap (step 42 task 2). So the seeds are found, not pinned: every seed of 0-59 that
-# plans no fortress of 4 rooms unshrunk, and at least one must (else the shrink is dead code
-# in the default zone).
-SHRINK_SEEDS = range(60)
+# entrance gap (step 42 task 2), then 199 alone of 0-299 once built rooms were sized in whole
+# tiles (S-311), so the window moved from 0-59 to 150-209. So the seeds are found, not
+# pinned: every seed of the window that plans no fortress of 4 rooms unshrunk, and at least
+# one must (else the shrink is dead code in the default zone).
+SHRINK_SEEDS = range(150, 210)
 
 
 def _unshrunk_rooms(seed, monkeypatch):
@@ -116,7 +117,7 @@ def test_themed_dungeon_shrinks_rooms_to_plan(monkeypatch):
     rooms are shrunk to a size that plans. On each such seed every room asked for is kept and
     the Tunnel opens into the entrance room."""
     needs = [s for s in SHRINK_SEEDS if (_unshrunk_rooms(s, monkeypatch) or 0) < 4]
-    assert needs, "no seed of 0-59 needs the shrink"
+    assert needs, f"no seed of {SHRINK_SEEDS} needs the shrink"
     for seed in needs:
         spec = od.outdoor_dungeon_spec("fort", seed, room_count=4, dungeon_theme="fortress")
         assert len(spec.rooms) == 4, seed

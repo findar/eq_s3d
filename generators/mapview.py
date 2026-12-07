@@ -1418,7 +1418,8 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
 #: How each stair shape (``builder.stair_shape``) reads on the map.
 STAIR_LABEL = {"straight": "stair", "switchback": "switchback", "tower": "stair tower",
-               "spiral": "spiral", "water_column": "water column", "pit": "pit ramp"}
+               "spiral": "spiral", "water_column": "water column", "pit": "pit ramp",
+               "ladder": "ladder"}  # step 308: a ladder corridor is a stair shape too
 _STAIR_FILL = "#ffe082"
 
 

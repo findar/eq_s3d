@@ -88,13 +88,13 @@ GOLDENS = {
                "9a65f490592dcb078573ee8d4d227cf6f7158bb1776a329b274cf5e384282ae7"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "a9899507742ec4be4d56b47d7dd529ff8a8f470cb0aeb3426a3b7372c3b586be"),
+               "69e4fcc26f342f3210a600271b23d31cd8add9a1c38e1d46b0c6b49f973bf7ac"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "535c0c4223c57b5f894f487148ee4a68c38e1ca9a7aca2737a4cc6789faf3a36"),
+             "24997ccb2d35793ac71c3e9f5d0fab02166a4c14abac4d2ca9ad65dcddf78e36"),
 }
 
 

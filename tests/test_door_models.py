@@ -58,7 +58,7 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # The no-install hash recaptured after S-317 (floor variety: the room floor's .dds); it is test_layout_engine's temple_locks build.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "0694718b575af4da9f9cf82771e99ae2d774e45856e4cc0783740c04b22676c0")
+         "dc9187c2f7f1d95b9d7ddfbaeaf167c6f474437cd365b2d3d0e8b709f1c456a4")
 
 
 def _gated_spec(name="door"):
