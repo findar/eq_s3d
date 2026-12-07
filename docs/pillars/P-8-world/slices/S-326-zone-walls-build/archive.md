@@ -15,4 +15,15 @@
 6. **The lid and floor are always built with the walls, both wound down** (task 2): lid 770 u over the highest play ground, floor 200 u under the lowest ground less the water depth; the material is one constant (`library.HIDDEN_MATERIAL`, `Boundary.fx` over a clear texture) for the client check to swap.
 7. **Task 2 widened its Owns** to `generators/wilderness/rewrite.py` (a vista rim is sealed by its wall), `core/eqg.py` (the hidden material is left out of the GLB preview), `generators/builder.py` (packs the clear texture; task 3's file) and `tests/test_wilderness_biome_kit.py`.
 
+8. **A zone line is drawn on the maps at its wall** (task 3): the sidecar's `zoneline` wall cut to its gate's span, as a line and a `Zone line` label on the EQ map and a line on the SVG (`eqmap.zoneline_marks`, carried in `SiteMarks.zonelines`, so the pipeline needed no change). The outline needed no change: the flood stops at the walls.
+9. **Task 4 widened its Owns** to `web/index.html` and `web/src/api.ts`: each edge control offers `vista`, so the acceptance links can build one.
+
 ## Follow-ups
+
+- The 3D view can't show the hidden shell (it is left out of the GLB); a toggle that draws it would let a look check where the walls stand.
+- A zone line's road runs on 120 u past its wall; the S-324 design asks for 200 u or more (a wider gap ring, or the wall further in).
+- The walls must stand on the ground's grid lines (the walk gate parts welds only along an edge the wall crosses); a wall at any angle needs the ground cut, or the weld test run per crossing.
+- The zone line's EQEmu `zone_points` row (where it sends the player) is still not written.
+- A fence up a climbable slope (design item 4, Butcherblock) is not built.
+- The planner never picks a `vista` edge; only the edge controls do. The server's edge error still lists only mountain, river or zoneline (`server/app.py`).
+- The client check (task 5) decides `Boundary.fx` or `Alpha` for `library.HIDDEN_SHADER`, and whether the lid and floor are needed.

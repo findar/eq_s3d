@@ -15,7 +15,7 @@ export interface GenerateControls {
   // 0.5 to 3, a multiple of today's; 1 is the default (hall-length step 30).
   hall_length?: number;
   locks?: number;
-  // Wilderness only: side (N/E/S/W) -> mountain | river | zoneline.
+  // Wilderness only: side (N/E/S/W) -> mountain | river | zoneline | vista.
   edges?: Record<string, string>;
   // Wilderness only: tree density, none | sparse | normal | dense.
   trees?: string;
