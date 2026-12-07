@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cover the halls
+- [x] 1. Cover the halls
   - Card: [cards/01-halls.md](cards/01-halls.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py, the corridor and stair floor material in generators/geometry.py, their tests
