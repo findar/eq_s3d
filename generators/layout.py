@@ -74,9 +74,12 @@ BREACH_ROUNDS = 8
 BREACH_SPAN = 2.0
 # An intruder seated against its host (``LayoutGenerator._seat_intruders``; step 32
 # task 1): the turns tried (quarter turns, then mirrored), the grid step of the places
-# tried, in breach bounds, and how many of the best places are checked exactly.
+# tried, in breach bounds, and how many of the best places are checked exactly. The step
+# is a sixth of a bound (S-311; a third until then): a third stepped over the places that
+# give a pair its third breach often enough that a few units' change in the room sizes
+# cost raced graph moderate 16 four links over seeds 2001-2035.
 SEAT_TURNS = tuple((k, m) for m in (False, True) for k in range(4))
-SEAT_STEP = 1.0 / 3.0
+SEAT_STEP = 1.0 / 6.0
 SEAT_VERIFY = 16
 # How far past the room gap a seat may set an intruder room off a host room (step 187).
 SEAT_CONTACT = 0.5
@@ -1565,6 +1568,13 @@ class LayoutGenerator:
             semantics.cap_footprint(room, max(side, least), ENTRANCE_ASPECT)
             room.width, room.depth = max(room.width, least), max(room.depth, least)
 
+        # A built floor is set out in whole tiles wall to wall (S-311), so its rooms are
+        # sized to them here, before they are placed: the separation, the seats and the
+        # floors below all work on the sizes the mesh builds.
+        if themed:
+            self._size_built_rooms(spec, rooms, self._floors_to_be(spec, rooms, part),
+                                   entrance, envelope)
+
         # A stacked build (an engine gave rooms on more than one Level) runs
         # Job B in 3D from here: rooms on different Levels may overlap in plan,
         # floors sit at their Level, an edge across Levels is a stair.
@@ -1635,6 +1645,10 @@ class LayoutGenerator:
                                             thresholds=part.thresholds)
             else:
                 semantics.realize_semantics(spec, self.rng)
+            # Sized before the rooms were placed on the floors realized there (S-311); a
+            # floor that came out otherwise is sized here, before any corridor is routed.
+            self._size_built_rooms(spec, spec.rooms, [r.floor_material for r in spec.rooms],
+                                   entrance, envelope)
 
         # Resolve corridors that would cut through a third room by splitting the
         # edge A–B into A–C–B (C becomes a waypoint room; design option (a) for
@@ -3954,7 +3968,16 @@ class LayoutGenerator:
         spans = [self._link_span(rooms[i], rooms[j]) for i, j in edges
                  if assign[i] == assign[j] and assign[i] in pair
                  and semantics.body_height(self._pair_race(rooms[i], rooms[j])) == h]
-        return BREACH_SPAN * max(spans) if spans else 0.0
+        if not spans:
+            return 0.0
+        # A breach crosses at least the gap the two Districts' rooms keep apart (the wider
+        # race's corridor plus 1, :meth:`_room_gap`): a bound under it can never be met, and
+        # the pair keeps its Threshold alone (S-311: raced graph moderate 16 seed 2007's
+        # sanctum, its own halls 32 u, bound 64.7 u against the giants' 67 u gap). So the
+        # longest hall it is twice of is never shorter than that gap.
+        sides = [next((rooms[k] for k in mine if assign[k] == d), None) for d in sorted(pair)]
+        gap = self._room_gap(*sides) if len(sides) == 2 and None not in sides else 0.0
+        return BREACH_SPAN * max(max(spans), gap)
 
     def _fix_breach_bounds(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                            part) -> None:
@@ -4326,6 +4349,49 @@ class LayoutGenerator:
             range(n),
             key=lambda i: (rooms[i].center_x - cx) ** 2 + (rooms[i].center_y - cy) ** 2,
         )
+
+    def _floors_to_be(self, spec: ZoneSpec, rooms: List[RoomSpec], part) -> List[str]:
+        """Each room's floor material as ``semantics.realize_semantics`` will give it, read
+        before the rooms are placed (S-311): realized on a copy of the spec and the rooms,
+        which nothing keeps (it draws nothing from the rng)."""
+        import copy
+
+        trial = copy.deepcopy(spec)
+        trial.rooms = copy.deepcopy(list(rooms))
+        trial.regions, trial.lights = [], []
+        if part is not None:
+            semantics.realize_semantics(trial, random.Random(0), districts=trial.districts,
+                                        thresholds=part.thresholds)
+        else:
+            semantics.realize_semantics(trial, random.Random(0))
+        return [r.floor_material for r in trial.rooms]
+
+    def _size_built_rooms(self, spec: ZoneSpec, rooms: Sequence[RoomSpec], floors: Sequence[str],
+                          entrance: int, envelope) -> None:
+        """Size each room with a built floor (*floors*: each room's floor material) to whole
+        tiles of that floor across and deep (S-311, ``covered.whole_tiles``), about its
+        centre: the nearest whole tile count inside its race's bands (and an outdoor
+        dungeon's entrance caps), so a tile grid set out from one wall
+        (``covered.floor_grids``) meets the opposite wall in a whole tile too, and a band at
+        either is whole tiles. A natural floor keeps its size."""
+        from .covered import laid_tile, whole_tiles
+        from .textures.library import kind
+
+        for i, (room, floor) in enumerate(zip(rooms, floors)):
+            if not floor or kind(floor, "floor") != "built":
+                continue
+            lo, hi = 0.0, math.inf
+            if self.corridor_clearance:
+                lo, hi = semantics.room_bands(self._race_of(room))[0]
+            if envelope is not None and self.corridor_clearance:
+                hi = min(hi, ENVELOPE_SIDE_TOP * semantics.body_height(self.race))
+                if i == entrance:
+                    side = semantics.room_side(self.race, semantics.band_position("medium", self.size_shift))
+                    hi = min(hi, max(side, self.entrance_side))
+                    lo = max(lo, self.entrance_side)
+            tile = laid_tile(spec, floor)
+            room.width = whole_tiles(room.width, tile, lo, hi)
+            room.depth = whole_tiles(room.depth, tile, lo, hi)
 
     def _bias_rooms_by_role(self, rooms: List[RoomSpec]) -> None:
         """

@@ -121,6 +121,35 @@ def tile_of(spec: ZoneSpec, material: str) -> float:
     return float(density) if density else DEFAULT_TILE
 
 
+def laid_tile(spec: ZoneSpec, material: str) -> float:
+    """World units per tile of a floor *material* as it will be laid: its texel density
+    where it has one, else the theme profile's that ``builder.assign_texel_densities`` gives
+    it (S-311: the layout sizes a built room before the densities are set). A Texture_Mode
+    of ``placeholder`` later keeps 100 u; the room is sized for the textured build."""
+    m = spec.materials.get(material)
+    density = getattr(m, "texel_density", None) if m is not None else None
+    if density:
+        return float(density)
+    from .builder import surface_of, texel_density
+    from .textures.conformance import theme_for
+    tex_set, surface, surface_class = surface_of(material)
+    if surface_class != "floor":
+        return DEFAULT_TILE
+    return texel_density(theme_for(tex_set), surface)
+
+
+def whole_tiles(side: float, tile: float, lo: float = 0.0, hi: float = math.inf) -> float:
+    """*side* (u) as the nearest whole number of *tile*s within ``lo..hi`` (S-311): a laid
+    floor is set out in whole tiles from wall to wall, as stock's (guk, najena, akanon: both
+    opposite walls meet a whole tile 82% of the times one does). The other neighbour where
+    the nearest is outside the band; *side* itself where neither fits."""
+    n = side / tile
+    for k in sorted({math.floor(n), math.ceil(n)}, key=lambda k: (abs(k - n), k)):
+        if k >= 1 and lo - 1e-6 <= k * tile <= hi + 1e-6:
+            return k * tile
+    return side
+
+
 def _line_near(wall: float, sign: int, tile: float, want: float, tiles=BAND_TILES,
                within=(-math.inf, math.inf), origin: float = 0.0) -> Optional[float]:
     """The tile-grid line ``sign`` of *wall* (into the room) whose depth from it is nearest

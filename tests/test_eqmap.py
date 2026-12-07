@@ -609,11 +609,13 @@ def test_map_records_on_floor(world):
     mf = build_map_file(extract_outline(ter, world.safe_point), spec, "gen_1_abc")
     # The Floor_Region, independently of mapgeom: reachable Floor_Faces.
     surf = build_walk_surface(ter, AgentModel())
-    reach = np.zeros(len(ter.polygons), bool)
+    # The walk surface appends the floor pieces a low ceiling cuts after the mesh's faces
+    # (step 103): read the reached floor on its faces, the pieces counting as floor.
+    V, F = surf.verts, surf.faces
+    reach = np.zeros(len(F), bool)
     reach[list(flood_reachable(surf, seed_face_for(surf, world.safe_point)))] = True
-    region = floor_faces(ter) & reach
-    V = np.array([(v.x, v.y, v.z) for v in ter.vertices])
-    F = np.array([(p.v1, p.v2, p.v3) for p in ter.polygons])
+    floor = np.r_[floor_faces(ter), np.ones(len(F) - len(ter.polygons), bool)]
+    region = floor & reach
     pts = V[F[region]].reshape(-1, 3)
     lo, hi = pts.min(axis=0), pts.max(axis=0)
     for layer in mf.layers:

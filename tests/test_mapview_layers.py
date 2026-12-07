@@ -166,10 +166,11 @@ _PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race":
 
 
 def test_a_return_is_marked_from_the_layout_record(monkeypatch):
-    """Classic 24 seed 2892 with every cross link drawn to drop: District 0's pair keeps
-    two flush links, its Threshold ``corr_10`` and the breach ``corr_0`` (room_6-room_19),
-    each from a room 1 hop past where a link drops in: its returns (step 114,
-    ``_mark_returns``). The map marks those two and no other. (Seed 2085 until step 120
+    """Classic 24 seed 2936 with every cross link drawn to drop: a pair keeps two flush
+    links, its Threshold ``corr_26`` and the breach ``corr_3``, each from a room 1 hop past
+    where a link drops in: its returns (step 114, ``_mark_returns``). The map marks those
+    two and no other. (Seed 2892 until step 311, with ``corr_10`` and ``corr_0``: sized in
+    whole tiles, its rooms keep no return; seed 2085 until step 120
     task 1: seated on the rooms' final sizes, its intruders gained flush links, so neither
     is entered by drops alone; seed 2720 until step 149, whose judged breaches left District
     1 a flush one. Until step 295 room_6-room_19 was ``corr_25``, laid by ``_add_return``
@@ -179,12 +180,12 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
-    gen = L.LayoutGenerator("dungeon", seed=2892, engine="classic")
+    gen = L.LayoutGenerator("dungeon", seed=2936, engine="classic")
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     recorded = {f"corr_{r['edge']}" for r in gen.drop_returns}
-    assert recorded == {"corr_0", "corr_10"}
-    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {0: 1, 10: 1}
+    assert recorded == {"corr_3", "corr_26"}
+    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {3: 1, 26: 1}
     flagged = {c.id for c in spec.corridors if c.drop_return}
     assert flagged == recorded
     by = {r.id: r for r in spec.rooms}
@@ -196,13 +197,13 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
                    and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()
-    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_0", "corr_10"]
+    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_3", "corr_26"]
     from generators.zone_spec import ZoneSpec
     assert {c.id for c in ZoneSpec.from_dict(doc).corridors if c.drop_return} == recorded
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marked = [p.find(_NS + "title").text for p in _layers(root)["links"].iter(_NS + "polyline")
               if p.get("class") == "link link-return"]
-    assert sorted(marked) == ["return (corr_0)", "return (corr_10)"]
+    assert sorted(marked) == ["return (corr_26)", "return (corr_3)"]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "return (way back)" in rows
@@ -210,8 +211,9 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
 
 def test_a_threshold_return_is_marked_as_both(monkeypatch):
     """Step 120 (P-7-70): classic 16 seed 2083 with every cross link drawn to drop: the
-    Threshold ``corr_8`` is also its pair's return (step 114, ``_mark_returns``; ``corr_10``
-    before step 120 task 1 seated the intruder on the rooms' final sizes). The links layer draws
+    Threshold ``corr_10`` is also its pair's return (step 114, ``_mark_returns``; ``corr_10``
+    before step 120 task 1 seated the intruder on the rooms' final sizes, ``corr_8`` from then
+    until step 311 sized built rooms in whole tiles). The links layer draws
     it as a Threshold and, over that, as a dashed return; the key lists both."""
     from generators import layout as L
     from generators.districts import INTRUSION
@@ -221,14 +223,14 @@ def test_a_threshold_return_is_marked_as_both(monkeypatch):
         "t", room_count=16, districts=True, district_plan=_PLAN,
         district_relationship=INTRUSION, elevation=True)
     (cor,) = [c for c in spec.corridors if c.threshold and c.drop_return]
-    assert cor.id == "corr_8"
+    assert cor.id == "corr_10"
     assert link_kinds(spec)[cor.id] == ("threshold", "return")
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marks = [(p.get("class"), p.find(_NS + "title").text)
              for p in _layers(root)["links"].iter(_NS + "polyline")
              if p.find(_NS + "title").text.endswith(f"({cor.id})")]
-    assert marks == [("link link-threshold", "threshold (corr_8)"),
-                     ("link link-return", "return (corr_8)")]
+    assert marks == [("link link-threshold", "threshold (corr_10)"),
+                     ("link link-return", "return (corr_10)")]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "threshold" in rows and "return (way back)" in rows
@@ -575,6 +577,54 @@ def test_a_label_that_cannot_fit_goes_off_its_region_at_full_size():
     assert got == (13.0, 1)
     b = district_label_box(x, y, text)
     assert not (b[0] < 410 and 90 < b[2] and b[1] < 215 and 90 < b[3])
+
+
+def test_a_label_off_its_region_points_to_it():
+    """S-309-Req-1: a District label that no form fits on its region (graph 16-room intrusion,
+    seed 2003, in step 45's scan) has a leader line in its District's colour from its box to
+    its region's edge; a label on its region has none."""
+    from generators.mapview import _on_region, _region_distance
+    import numpy as np
+    spec = _districts_spec("graph", 16, "intrusion", 2003)
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
+    regions = {d: [[(a + s * x, b - s * y) for x, y in loop] for loop in loops]
+               for d, loops in _regions(root).items()}
+    leaders = {ln.get("data-district"): ln for ln in root.iter(_NS + "line") if ln.get("class") == "district-leader"}
+    assert leaders
+    for t, box in _label_boxes(root):
+        did = t.get("data-district")
+        loops = regions[int(did)]
+        lines = len(list(t.iter(_NS + "tspan"))) or 1
+        on = _on_region(float(t.get("x")), float(t.get("y")), t.get("aria-label"), loops,
+                        float(t.get("font-size")), lines)
+        assert (did in leaders) == (not on), did
+        if did in leaders:
+            ln = leaders[did]
+            x1, y1, x2, y2 = (float(ln.get(k)) for k in ("x1", "y1", "x2", "y2"))
+            assert box[0] - 0.1 <= x1 <= box[2] + 0.1 and box[1] - 0.1 <= y1 <= box[3] + 0.1
+            assert _region_distance(np.array([x2]), np.array([y2]), loops)[0] < 0.2
+            assert ln.get("stroke") == t.get("fill")
+
+
+def test_a_label_takes_a_yielding_labels_spot_before_it_leaves_its_region():
+    """S-309-Req-1: where only a lesser label (a room's depth number, which moves after) holds
+    the region's last spot, the District label takes that spot, on its region, still clear
+    of every label that does not yield; with nothing yielding it goes off its region."""
+    from generators.mapview import _place_label, _on_region, district_label_box
+    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
+    gap = (150.0, 140.0, 350.0, 160.0)                     # the one spot a label fits
+    gx0, gy0, gx1, gy1 = gap
+    others = [(0.0, 0.0, 720.0, gy0), (0.0, gy1, 720.0, 720.0), (0.0, gy0, gx0, gy1), (gx1, gy0, 720.0, gy1)]
+    depth = (245.0, 145.0, 255.0, 155.0)                   # a depth number in the gap
+    text = "District 1 — fortress"
+    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others + [depth], region, 720.0)
+    assert not _on_region(x, y, text, region, *got)        # nothing yields: off its region
+    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0, [depth])
+    b = district_label_box(x, y, text, *got)
+    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+    assert not any(hit(b, o) for o in others), b
+    assert _on_region(x, y, text, region, *got) and hit(b, depth)
 
 
 # District builds of step 45's scan (graph and classic, 12 to 30 rooms, intrusion/factional/

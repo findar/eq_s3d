@@ -130,8 +130,10 @@ def test_a_race_less_breach_may_climb_between_levels():
     graph 12, fortress + warren intrusion with no race, seeds 2000-2009: before step 114 about
     1 in 5 race-less zones had a stair breach (43 of 210); with step 116's floors 9 of these 10
     did, and 7 since step 245 lays a breach on one Level in a stair's place where one stands
-    (seed 2002: a 99.2 u stair breach is now a 2.4 u ramp). A single pinned seed moved with
-    every floor change, so the claim is held over ten."""
+    (seed 2002: a 99.2 u stair breach is now a 2.4 u ramp), and 5 since step 311 sized built
+    rooms in whole tiles (seeds 2004 and 2008 seat their warren with both breaches on one
+    Level). Every one of the ten keeps its three links. A single pinned seed moved with every
+    floor change, so the claim is held over ten."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
@@ -144,7 +146,10 @@ def test_a_race_less_breach_may_climb_between_levels():
         assert not any(d.race for d in spec.districts)
         cors = {c.id: c for c in spec.corridors}
         climbed += any(cors[cid].steps for cid in breach_hosts(spec))
-    assert climbed >= 7, climbed
+        by = {r.id: r for r in spec.rooms}
+        assert sum(by[c.from_room].district != by[c.to_room].district
+                   for c in spec.corridors) == INTRUSION_LINKS, seed
+    assert climbed >= 5, climbed
 
 
 def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
@@ -284,7 +289,7 @@ def test_a_breach_takes_another_wall():
             assert c.side in by[rid].open_walls
 
 
-@pytest.mark.parametrize("seed,count,how", [(2016, 16, "rehang"), (2030, 24, "door")])
+@pytest.mark.parametrize("seed,count,how", [(2021, 16, "rehang")])
 def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     """Step 169 (P-7-80): raced graph moderate. Seed 2037's fortress hub sat at the degree
     cap on four tree halls, so its only breach in reach was refused; it now hangs one hall of
@@ -293,7 +298,10 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     candidate met its own pair's link; that link's door now moves to another wall (since
     step 227 seed 2005's warren is seated by near floors and has its breach without, and
     24-room seed 2030 shows the door). Each pair has its breach, and the build keeps to the
-    degree cap."""
+    degree cap. Seed 2021 shows the hang since step 311 (whole tile rooms): seed 2016 builds
+    its breaches without one. Since step 311 no build shows the door: seed 2030 gets its
+    breach with no door moved (still [2, 3] links), and none of raced graph moderate 24
+    seeds 2000-2259 nor 16 seeds 2000-2099 moves one (1 of 24's seeds 2000-2059 before)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     last, used = LayoutGenerator._last_breach, []
@@ -430,8 +438,13 @@ def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
     moderate 16 seed 2002 a breach rerouted the Threshold's stair round itself past it and
     the Draw was refused at the corridors (``link_over_cap``); the next Draw built 2+2
     links. A link past the cap now counts as none, the pass takes the pair's next breach,
-    and the first Draw builds with both pairs at their three links."""
-    links, refused = _raced_links(monkeypatch, "moderate", 16, 2002)
+    and the first Draw builds with both pairs at their three links. Seed 2023 since step
+    311 (whole tile rooms): seed 2002's fortress-warren pair now builds two links, its seat
+    on the floors reaching no third, and no breach judged on it (nor on any raced graph
+    moderate 16 seed 2000-2059, moderate 24 or dramatic 16 seed 2000-2029) takes a link
+    past the cap; seed 2023's two stair breaches (774 u and 693 u on 267 u climbs) run the
+    longest of those seeds, both pairs at their three links on the first Draw."""
+    links, refused = _raced_links(monkeypatch, "moderate", 16, 2023)
     assert "link_over_cap" not in refused, refused
     assert len(links) == 2 and min(links.values()) == INTRUSION_LINKS, links
 
@@ -512,14 +525,18 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     that, and the pair keeps its breach. Step 299 (P-7-118): the seat now counts a stair
     past the bound, so the warren sits where the pass lays the pair's breach, room_10-room_7
     (a 203.6 u stair on an 85.9 u climb), with no room made; it runs within its 72.2 u bound
-    and its flights and landings in a line (220.0 u)."""
+    and its flights and landings in a line (220.0 u). Step 311 (whole tile rooms): the pair
+    now gets its third link, and its first stair breach, room_1-room_11 (273.2 u on a 78.7 u
+    climb), still runs past its 134.0 u bound and within it and its flights and landings in
+    a line (332.0 u)."""
     from scripts.grid_score import corridor_length
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 16, 2006)
-    assert sorted(links.values()) == [2, 3], links
+    assert sorted(links.values()) == [3, 3], links      # [2, 3] until step 311
     by = {r.id: r for r in spec.rooms}
-    # room_2-room_8, 698.7 u before step 279 and 268 u after it, until step 299
-    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_10", "room_7"}]
-    assert len(stair) == 1 and corridor_length(stair[0], by) <= 292.2, stair
+    # room_2-room_8, 698.7 u before step 279 and 268 u after it, until step 299; then
+    # room_10-room_7 (203.6 u within 292.2 u) until step 311
+    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_1", "room_11"}]
+    assert len(stair) == 1 and 134.0 < corridor_length(stair[0], by) <= 332.0, stair
 
 
 def test_a_seat_counts_its_own_threshold(monkeypatch):
@@ -627,7 +644,11 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     (room_5, 148.9 -> 88.9 u). The giant breach's pit (corr_18) then ends at the very door
     the warren's own pit (corr_0) used, its wall across corr_0's floor: ``corr_0: gap``.
     The conflict pass moves a stair off such a clash, and the move now keeps that route.
-    The Level stays down, and every corridor walks."""
+    The Level stays down, and every corridor walks. Seed 2004 since step 311 (whole tile
+    rooms): on seed 2016 the conflict pass now finds no route for the stair off the clash
+    and would drop corr_0, so the Level stays up (``_links_sound`` refuses the move). On
+    seed 2004 the warren's upper Level comes down 125 u (room_13, 207.0 -> 82.0 u), and the
+    giant breach's pit (corr_17) and the warren's own (corr_11) both end at room_13."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from analyzer.traverse import AgentModel, validate
@@ -638,11 +659,13 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
                                  "district_plan": [{"purpose": "fortress", "race": "giant"},
                                                    {"purpose": "warren", "race": "kobold"}]}, [])
     zp.name = "pitgap"
-    spec = plan_to_spec(zp, seed=2016, warnings=[])
+    spec = plan_to_spec(zp, seed=2004, warnings=[])
     by = {r.id: r for r in spec.rooms}
     cor = {c.id: c for c in spec.corridors}
-    assert cor["corr_0"].pit and cor["corr_18"].pit
-    assert by["room_5"].floor_z - by["room_2"].floor_z < 100.0     # 148.9 before step 226
+    assert cor["corr_11"].pit and cor["corr_17"].pit
+    assert {"room_13"} == ({cor["corr_11"].from_room, cor["corr_11"].to_room}
+                           & {cor["corr_17"].from_room, cor["corr_17"].to_room})
+    assert by["room_13"].floor_z - by["room_8"].floor_z < 100.0    # 210.1 left up
     eqg = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False).eqg_path
     report = validate(eqg, spec=spec, agent=AgentModel(), check_corridors=True)
     assert report.corridors_passed, [c for c in report.corridors if not c.connected]

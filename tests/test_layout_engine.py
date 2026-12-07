@@ -81,8 +81,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "cc4308f27cf392c7c07aa2cd41c27ac9a34ef078db0a06224586caf5961033ae",
-        "0694718b575af4da9f9cf82771e99ae2d774e45856e4cc0783740c04b22676c0"),
+        "eb398a9f897ad55c123a9dafac069cba837a1bddff89f4ad61db44de5694ef6f",
+        "dc9187c2f7f1d95b9d7ddfbaeaf167c6f474437cd365b2d3d0e8b709f1c456a4"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -199,7 +199,7 @@ _GOLDENS = {
 # drawing the plain tiled picture the build is the old hash.
 # Recaptured at the merge of S-317 and S-321 (both moved these builds: the floor .dds and the TER).
 WITH_INSTALL = {
-    "temple_locks": "9a4f6e390ba3e0025274441bbe90d17a7d43d2c6565df354b4d8ab6e827dad03",
+    "temple_locks": "d3d45efc7f26256456abaa404866de11adff30ad580c4cb522547a385d6a32b3",
     "outdoor_dungeon": "32d4f9827067d15857eaa2cf8f4fbf1b3b2891ddcd4832adf11257dc92f46d7c",
 }
 
