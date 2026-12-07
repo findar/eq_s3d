@@ -44,6 +44,15 @@ shaft is a way up and down, as in the client. The water is the ZoneSpec's
 ``RegionSpec(kind="water")`` volumes (:func:`water_volumes`); with none the report is
 unchanged.
 
+Climbs (ladders step 308)
+-------------------------
+A ladder is a marked model, not a ramp: the mesh under it is floor and an upright face. The
+two floors at a ladder's foot and top are linked both ways (:func:`find_climbs`), only where
+a ZON object whose model starts ``OBJ_LADDER`` stands at the spec's ``LadderSpec``, its length
+covering foot to top (its top within stock's overshoot band of the upper floor) and a body's
+room of floor at each end. A record alone links nothing. With no ladder the report is
+unchanged.
+
 Usage::
 
     python -m analyzer.traverse output/badseed.eqg
@@ -2360,6 +2369,144 @@ def find_swims(surf: WalkSurface, agent: AgentModel,
     return {u: sorted(v) for u, v in sorted(links.items())}
 
 
+# ---------------------------------------------------------------------------
+# Climbs (ladders step 308, S-308-Req-2; step 240's design "What the walk gate must learn")
+# ---------------------------------------------------------------------------
+
+#: A ladder's top over the upper floor it reaches, u: stock's dungeons, p10-p90 (step 240).
+CLIMB_OVERSHOOT = (-0.7, 1.3)
+#: How near the spec's record a placed ladder must stand, u (foot and top, in plan; foot in Z).
+CLIMB_TOL = 0.5
+#: The model-name mark the RoF2 client climbs by (step 240: both ``OBJ_LADDER`` and ``LADDER``
+#: are in its dll; a name starting ``OBJ_LADDER`` has both).
+LADDER_MARK = "OBJ_LADDER"
+#: A body's width beside a ladder, as a share of the agent's height (3 u for the 6 u player).
+CLIMB_BODY = 0.5
+#: Probe spacing along a ladder's ends, u.
+_CLIMB_STEP = 0.5
+
+
+def ladder_objects(placed: Sequence["Placed"]) -> List["Placed"]:
+    """The placed objects whose model is a ladder (its name starts ``LADDER_MARK``)."""
+    return [p for p in placed or () if p.model_name.upper().startswith(LADDER_MARK)]
+
+
+def ladders_key(placed: Sequence["Placed"]) -> tuple:
+    """What :func:`find_climbs` reads of the placed ladders: model, origin and turn, rounded."""
+    return tuple(sorted((p.model_name.lower(), round(p.x, 3), round(p.y, 3), round(p.z, 3),
+                         round(p.yaw, 4), round(p.pitch, 4), round(p.roll, 4), round(p.scale, 4))
+                        for p in ladder_objects(placed)))
+
+
+def _floor_under(surf: WalkSurface, P: np.ndarray, zlo: float, zhi: float) -> List[int]:
+    """The standable faces under any of the plan points ``P`` (N, 2) whose plane there lies in
+    ``zlo``..``zhi``."""
+    std = np.nonzero(surf.standable)[0]
+    if not len(std) or not len(P):
+        return []
+    T = surf.verts[surf.faces[std]]
+    lo, hi = P.min(axis=0), P.max(axis=0)
+    near = ((T[:, :, 0].max(axis=1) >= lo[0]) & (T[:, :, 0].min(axis=1) <= hi[0])
+            & (T[:, :, 1].max(axis=1) >= lo[1]) & (T[:, :, 1].min(axis=1) <= hi[1])
+            & (T[:, :, 2].max(axis=1) >= zlo) & (T[:, :, 2].min(axis=1) <= zhi))
+    idx = np.nonzero(near)[0]
+    found: set = set()
+    for x, y in P.tolist():
+        if not len(idx):
+            break
+        Ti = T[idx]
+        px, py = np.full(len(idx), x), np.full(len(idx), y)
+        inside = _in_tri_xy_batch(px, py, Ti)
+        z = _plane_z_at_batch(Ti, px, py)
+        found.update(std[idx[inside & (z >= zlo) & (z <= zhi)]].tolist())
+    return sorted(int(f) for f in found)
+
+
+def _probe_line(o: np.ndarray, u: np.ndarray, d0: float, d1: float) -> np.ndarray:
+    """Plan points from ``o`` along unit ``u``, ``d0`` to ``d1`` out, every ``_CLIMB_STEP``."""
+    ds = np.arange(d0, d1 + 1e-9, _CLIMB_STEP)
+    return o[None, :] + ds[:, None] * u[None, :]
+
+
+def climb_ends(surf: WalkSurface, agent: AgentModel, spec: Optional[ZoneSpec],
+               placed: Sequence["Placed"]) -> List[Tuple[str, List[int], List[int]]]:
+    """Each ladder the gate can climb: ``(corridor id, foot faces, top faces)``, one per
+    ``spec.ladders`` record that a placed ladder model proves (the module note): an object
+    whose model starts ``LADDER_MARK`` with its origin within ``CLIMB_TOL`` of the record's
+    foot, its length's top within ``CLIMB_TOL`` of the record's top in plan, a body's room of
+    floor in front of its foot (the floor within the step-up of the foot, probed out from the
+    slab a body and a half) and floor at its top (probed out from it each way a body's room
+    past the model, a floor its top stands ``CLIMB_OVERSHOOT`` over)."""
+    from analyzer.footprints import _rotation
+    records = list(getattr(spec, "ladders", None) or ())
+    objs = ladder_objects(placed)
+    if not records or not objs or not surf.standable.any():
+        return []
+    body = CLIMB_BODY * agent.player_height
+    out = []
+    for rec in records:
+        foot = np.asarray(rec.foot, np.float64)
+        for p in objs:
+            o = np.array([p.x, p.y, p.z], np.float64)
+            if (np.hypot(*(o[:2] - foot[:2])) > CLIMB_TOL
+                    or abs(o[2] - foot[2]) > CLIMB_TOL):
+                continue
+            v = np.stack([p.model.column(c) for c in ("x", "y", "z")], axis=1).astype(np.float64)
+            if not len(v):
+                continue
+            lo, hi = v.min(axis=0) * p.scale, v.max(axis=0) * p.scale
+            R = _rotation(p.yaw, p.pitch, p.roll)
+            top = o + R @ np.array([0.0, 0.0, hi[2]])
+            if np.hypot(*(top[:2] - np.asarray(rec.top[:2]))) > CLIMB_TOL:
+                continue
+            ax = R[:2, 0] / max(np.hypot(*R[:2, 0]), 1e-9)      # the rungs' way, in plan
+            back = R[:2, 1] / max(np.hypot(*R[:2, 1]), 1e-9)    # toward what it leans on
+            feet = _floor_under(surf, _probe_line(o[:2], -back, -lo[1] + 0.25, -lo[1] + 1.5 * body),
+                                o[2] - 1.0, o[2] + agent.max_step_up)
+            probes = [_probe_line(top[:2], back, hi[1] + 0.25, hi[1] + body),
+                      _probe_line(top[:2], -back, -lo[1] + 0.25, -lo[1] + body),
+                      _probe_line(top[:2], ax, hi[0] + 0.25, hi[0] + body),
+                      _probe_line(top[:2], -ax, -lo[0] + 0.25, -lo[0] + body)]
+            tops = _floor_under(surf, np.vstack(probes), top[2] - CLIMB_OVERSHOOT[1],
+                                top[2] - CLIMB_OVERSHOOT[0])
+            tops = [f for f in tops if f not in set(feet)]
+            if feet and tops:
+                out.append((rec.corridor, feet, tops))
+                break
+    return out
+
+
+def climb_links(surf: WalkSurface, agent: AgentModel, spec: Optional[ZoneSpec],
+                placed: Sequence["Placed"]) -> Dict[int, List[int]]:
+    """``{face: [faces]}``: every floor face at a proven ladder's foot linked to every one at
+    its top, both ways, whatever their walk components (:func:`find_climbs` keeps only links
+    between components). A ladder corridor's check reads these."""
+    links: Dict[int, set] = {}
+    for _cid, feet, tops in climb_ends(surf, agent, spec, placed):
+        for a in feet:
+            links.setdefault(a, set()).update(tops)
+        for b in tops:
+            links.setdefault(b, set()).update(feet)
+    return {u: sorted(v) for u, v in sorted(links.items())}
+
+
+def find_climbs(surf: WalkSurface, agent: AgentModel, spec: Optional[ZoneSpec],
+                placed: Sequence["Placed"]) -> Dict[int, List[int]]:
+    """The walk surface's climbs: ``{face: [faces]}``, two-way links between the floors at a
+    ladder's foot and top where they are different walk components (one link per pair, as
+    :func:`find_swims` keeps them). Empty with no proven ladder."""
+    comp = surf.component
+    links: Dict[int, set] = {}
+    for _cid, feet, tops in climb_ends(surf, agent, spec, placed):
+        a = next((f for f in feet if comp[f] >= 0), None)
+        for b in tops:
+            if a is not None and comp[b] >= 0 and comp[a] != comp[b]:
+                links.setdefault(a, set()).add(b)
+                links.setdefault(b, set()).add(a)
+                break
+    return {u: sorted(v) for u, v in sorted(links.items())}
+
+
 def merge_links(*links: Mapping[int, Sequence[int]]) -> Dict[int, List[int]]:
     """One link map from several (the drops, the swims): each face's targets, merged and
     sorted. A single non-empty map comes back as it was."""
@@ -3804,7 +3951,9 @@ def _genuinely_crossed_rooms(route, hw: float, spec: ZoneSpec,
 
 def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
                         agent: AgentModel, *,
-                        floors: Optional[_RoomFloors] = None) -> List[CorridorResult]:
+                        floors: Optional[_RoomFloors] = None,
+                        climbs: Optional[Mapping[int, Sequence[int]]] = None
+                        ) -> List[CorridorResult]:
     """Per-corridor floor-continuity verdicts (Requirement 5.2).
 
     For each corridor joining rooms A and B:
@@ -3822,6 +3971,10 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
 
     The result does NOT include corridor–corridor conflicts; those are attached
     by :func:`corridor_conflicts` so the two checks stay independent.
+
+    A ladder corridor (``CorridorSpec.ladder``, step 308) is judged by its climb: ``climbs``
+    (:func:`climb_links`, the ladders the ZON places) joins its floors with the walk, and
+    with none it has no way through.
     """
     rooms_by_id: Dict[str, RoomSpec] = {r.id: r for r in spec.rooms}
     results: List[CorridorResult] = []
@@ -3938,6 +4091,17 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
             reason = "no floor in from_room"
         elif not goal:
             reason = "no floor in to_room"
+        elif getattr(cor, "ladder", ""):
+            # A ladder (step 308): no walk joins its floors, the placed ladder does.
+            adj = _local_adjacency(surf, agent, region_faces)
+            for u, vs in (climbs or {}).items():
+                if u in faces_set:
+                    adj[u] = list(adj.get(u, ())) + [v for v in vs if v in faces_set]
+            reached = _flood_subset(adj, start)
+            if reached & goal:
+                connected = True
+            else:
+                reason = "ladder: no placed ladder joins its floors"
         elif getattr(cor, "shaft", False):
             # A water column (step 38 task 5): no walk joins its floors, the swim does. The
             # flood takes the swims (``pool_links``: floors one pool of the spec's water
@@ -3981,7 +4145,7 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
         # water column, which has no treads: its swim is its check.
         if (start and goal and not walled
                 and (is_staircase(cor) or bridged)
-                and not getattr(cor, "shaft", False)):
+                and not getattr(cor, "shaft", False) and not getattr(cor, "ladder", "")):
             chk = check_connector(surf, cor, rooms_by_id, agent,
                                   route=route, bridged=bridged)
             if not chk.ok:
@@ -5289,6 +5453,10 @@ class Shell:
     drops: Dict[int, List[int]] = field(default_factory=dict, repr=False)
     # The walk surface's two-way swims through water (``find_swims``): face -> faces.
     swims: Dict[int, List[int]] = field(default_factory=dict, repr=False)
+    # The walk surface's two-way climbs up placed ladders (``find_climbs``): face -> faces,
+    # and the placed ladders they were read from (``ladders_key``).
+    climbs: Dict[int, List[int]] = field(default_factory=dict, repr=False)
+    ladders: tuple = field(default=(), repr=False)
     # The TER this shell was made from, kept until ``mesh`` is first read (the
     # collidable triangles are only needed when there are placed models).
     ter: Optional[TerFile] = field(default=None, repr=False)
@@ -5327,9 +5495,12 @@ class Shell:
 
 def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = None,
                  check_corridors: bool = False, *, zone_name: str = "",
-                 bowl: Optional[BowlGateParams] = None, floor_only: bool = False) -> Shell:
+                 bowl: Optional[BowlGateParams] = None, floor_only: bool = False,
+                 ladders: Sequence["Placed"] = ()) -> Shell:
     """The room gate on ``ter`` without the placed models (:class:`Shell`): what
-    :func:`validate` computes before it judges the Props, in the same order. ``floor_only``:
+    :func:`validate` computes before it judges the Props, in the same order. ``ladders``: the
+    placed objects the climbs are proven by (:func:`find_climbs`; any placed list, only its
+    ladders are read): with none, no ladder is climbed. ``floor_only``:
     only the walk surface, its seed face and the faces reached (what judging Props reads,
     ``footprints.check_room_props``), without the rooms' and corridors' verdicts (S-112-Req-1:
     the room view's floor-cut check)."""
@@ -5375,7 +5546,10 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
     shell.drops = drops
     swims = find_swims(surf, agent, water_volumes(spec))
     shell.swims = swims
-    links = merge_links(drops, swims)
+    shell.ladders = ladders_key(ladders)
+    climbs = find_climbs(surf, agent, spec, ladders)
+    shell.climbs = climbs
+    links = merge_links(drops, swims, climbs)
     reachable, forward = directed_reach(surf, seed_face, links, flooded)
     shell.reachable = frozenset(reachable)
     if floor_only:
@@ -5423,7 +5597,8 @@ def shell_report(ter: TerFile, spec: ZoneSpec, agent: Optional[AgentModel] = Non
 
     if check_corridors:
         shell.checked_corridors = True
-        results = corridor_continuity(surf, spec, agent, floors=floors)
+        results = corridor_continuity(surf, spec, agent, floors=floors,
+                                      climbs=climb_links(surf, agent, spec, ladders))
         conflicts = corridor_conflicts(surf, spec, agent)
         shell.conflicts = conflicts
         # Attach the conflict reason to each corridor in a conflicting pair
@@ -5534,9 +5709,10 @@ def validate(eqg_path: str | Path,
             )
         spec = ZoneSpec.load(spec_path)
 
-    shell = shell_report(ter, spec, agent, check_corridors, zone_name=zone_name, bowl=bowl)
-    if shell.seed_face is not None and placed is None:
+    if placed is None:
         placed = placed_models(eqg_path)
+    shell = shell_report(ter, spec, agent, check_corridors, zone_name=zone_name, bowl=bowl,
+                         ladders=placed)
     return report_with_props(shell, spec, placed or ())
 
 

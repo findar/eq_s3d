@@ -137,7 +137,7 @@ def room_levels(spec: ZoneSpec) -> Dict[str, int]:
 
 
 #: A stair's shapes (``stair_shape``), as the Sidecar and the map name them.
-STAIR_SHAPES = ("straight", "switchback", "tower", "spiral", "water_column", "pit")
+STAIR_SHAPES = ("straight", "switchback", "tower", "spiral", "water_column", "pit", "ladder")
 
 
 def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
@@ -158,6 +158,8 @@ def stair_shape(c, rooms) -> Optional[Tuple[str, int, int, int]]:
     from .geometry import stair_layout
     from .shafts import shaft_fits
 
+    if getattr(c, "ladder", ""):
+        return ("ladder", 0, 0, 0)       # a ladder (step 308): no risers, flights or landings
     if c.bridge or abs(c.to_z - c.from_z) <= 0.01 or c.steps == 0:
         return None
     lay = stair_layout(c, rooms) if c.steps < 0 else None
@@ -212,6 +214,8 @@ def connector_record(spec: ZoneSpec) -> Dict[str, dict]:
             out[c.id]["over"] = c.bridge
         if name == "water_column":
             out[c.id]["feed"] = water_feed(c, rooms)
+        if name == "ladder":
+            out[c.id]["ladder"] = c.ladder        # its end: "ledge" or "hatch" (step 308)
     return out
 
 
@@ -304,7 +308,7 @@ def _diffuse_of(mat) -> Optional[str]:
 
 def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
                      dds_by_name: Optional[Dict[str, bytes]] = None,
-                     sites=None, decor=None) -> List[dict]:
+                     sites=None, decor=None, ladders=None) -> List[dict]:
     """The sidecar's Texture_Manifest (Req 5): one entry per material of the
     TER and of every packed tree, Structure and Prop model, sorted by name, with its
     polygon count and the Texture_Mode that drew its texture (``vegetation``
@@ -346,6 +350,9 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     if decor is not None:
         for fname in sorted(decor.models):
             add(decor.models[fname], lambda n: "decor")
+    if ladders:                          # the ladders' models (step 308): their own painting
+        for fname in sorted(ladders.models):
+            add(ladders.models[fname], lambda n: "ladder")
 
     if dds_by_name:
         from core.eqg import dds_to_rgb
@@ -486,15 +493,65 @@ def _sites_mesh(sites) -> Optional[tuple]:
     return ("sites", np.vstack(verts), np.vstack(faces), np.vstack(cols), np.vstack(norms))
 
 
-def _extra_meshes(veg, sites, decor=None) -> Optional[list]:
-    """The GLB's meshes beyond the terrain: trees, then Structures, then Props."""
+def _extra_meshes(veg, sites, decor=None, ladders=None) -> Optional[list]:
+    """The GLB's meshes beyond the terrain: trees, then Structures, then Props, then ladders."""
     meshes = list(_vegetation_meshes(veg) or [])
     site_mesh = _sites_mesh(sites)
     if site_mesh is not None:
         meshes.append(site_mesh)
     if decor is not None and decor.placed:
         meshes.append(decor.mesh())
+    if ladders:
+        meshes.append(ladders.mesh())
     return meshes or None
+
+
+class LadderBuild:
+    """The ladders a build places (step 308, ``generators.ladders``): ``models`` by archive file
+    name, ``textures`` (the wood and the slab's clear texture) and ``placed`` (the
+    ``analyzer.footprints.Placed`` the ZON holds, ``ladder_0000`` on). Falsy with none."""
+
+    def __init__(self, spec: ZoneSpec, seed: int):
+        from . import ladder as ladder_model
+        from . import ladders
+        self.models = ladders.models(spec)
+        self.placed = ladders.placed(spec, self.models)
+        self.textures = (ladder_model.ladder_textures(seed, spec.dungeon_theme or "")
+                         if self.placed else {})
+        self.records = list(spec.ladders or ())
+
+    def __bool__(self) -> bool:
+        return bool(self.placed)
+
+    def mesh(self) -> tuple:
+        """The GLB ``ladders`` mesh: every ladder's model turned (yaw, then its lean) and moved,
+        its wood in the wood texture's mean colour; the invisible slab left out."""
+        import numpy as np
+        from analyzer.footprints import _rotation
+        from core.eqg import dds_to_rgb
+        from core.ter import SHADER_ALPHA
+
+        verts, norms, faces, cols = [], [], [], []
+        base = 0
+        for p in self.placed:
+            m = p.model
+            v = np.array([[q.x, q.y, q.z] for q in m.vertices], dtype=np.float64)
+            n = np.array([[q.nx, q.ny, q.nz] for q in m.vertices], dtype=np.float64)
+            hidden = {x.index for x in m.materials if x.shader == SHADER_ALPHA}
+            f = np.array([[q.v1, q.v2, q.v3] for q in m.polygons if q.material not in hidden],
+                         dtype=np.int64).reshape(-1, 3)
+            wood = next((_diffuse_of(x) for x in m.materials if x.index not in hidden), None)
+            rgb = (_drawn_colour(self.textures[wood], dds_to_rgb)
+                   if wood in self.textures else (120, 90, 60))
+            col = np.full((len(v), 4), 255, dtype=np.uint8)
+            col[:, :3] = rgb
+            rot = _rotation(p.yaw, p.pitch, p.roll)
+            verts.append(v @ rot.T * p.scale + (p.x, p.y, p.z))
+            norms.append(n @ rot.T)
+            faces.append(f + base)
+            cols.append(col)
+            base += len(v)
+        return ("ladders", np.vstack(verts), np.vstack(faces), np.vstack(cols), np.vstack(norms))
 
 
 # ---------------------------------------------------------------------------
@@ -1125,8 +1182,9 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
     while out.placed:
         if shell is None:
             data = ter_bytes if ter_bytes is not None else ter.to_bytes()
+            from generators.ladders import placed as ladders_placed
             shell = out.shell = shell_report(TerFile.from_bytes(data, name=ter.name), spec,
-                                             None, True)
+                                             None, True, ladders=ladders_placed(spec))
             if shell.seed_face is None:
                 return 0
         now, found, cuts = verdict if verdict is not None else judge()
@@ -1274,6 +1332,12 @@ class ZoneBuilder:
 
         ter_filename = f"ter_{name}.ter"
 
+        # Ladders (step 308): a share of the short climbs, chosen once (a saved spec keeps
+        # its own, brought up to date), before the geometry builds their wells and ledges.
+        if self.spec.wilderness is None:
+            from . import ladders
+            ladders.choose(self.spec)
+
         # 1. Geometry → TER (named ter_<zone> per RoF2 convention).
         #    Route through the backend registry by zone type. First record
         #    each surface material's texel density in the spec (it decides
@@ -1314,10 +1378,12 @@ class ZoneBuilder:
         # Gates (the build is unchanged) or without an install (then with a warning).
         from generators.doors import doors_for
         door = doors_for(self.spec, warnings, importer_for=_importer)
+        # The ladders' models, placed as ZON objects (step 308).
+        lads = LadderBuild(self.spec, self._base_seed(name))
 
         # 2. Placement → ZON. The terrain is registered as the ZON's first model
         #    (RoF2 convention: ZON model[0] == "TER_<zone>.TER").
-        zon = self._build_zon(ter_filename, veg, sites, decor, door)
+        zon = self._build_zon(ter_filename, veg, sites, decor, door, lads)
 
         # 3. Assemble archive. Store the terrain under its ter_ filename.
         eqg = EqgZone(name)
@@ -1371,6 +1437,11 @@ class ZoneBuilder:
                 eqg.add_model(fname, decor.models[fname].to_bytes())
             for fname in sorted(decor.textures):
                 eqg.add_texture(fname, decor.textures[fname])
+        # The ladders' models and their wood (step 308).
+        for fname in sorted(lads.models):
+            eqg.add_model(fname, lads.models[fname].to_bytes())
+        for fname in sorted(lads.textures):
+            eqg.add_texture(fname, lads.textures[fname])
         # The Door models and their textures, copied from the install (export task 5;
         # one per model the doors rows name, step 55).
         if door is not None:
@@ -1433,7 +1504,8 @@ class ZoneBuilder:
             wild_meta["sites"] = dict(sites.report) if decor is None else decor.with_sites(sites.report)
         # The Texture_Manifest rides with every build (Req 5).
         side_meta = {**wild_meta,
-                     "textures": texture_manifest(ter, modes, veg, dds_by_name, sites, decor)}
+                     "textures": texture_manifest(ter, modes, veg, dds_by_name, sites, decor,
+                                                  lads)}
         if decor is not None:
             side_meta["decor"] = decor.summary()
             corridor_rows = decor.corridor_records(self.spec.corridors)
@@ -1457,6 +1529,10 @@ class ZoneBuilder:
         layout_meta = layout_sidecar(self.spec)
         if layout_meta is not None:
             side_meta["layout"] = layout_meta
+        # The ladders placed (step 308): advisory, as the stairs are; the SQL says nothing.
+        if lads:
+            from dataclasses import asdict
+            side_meta["ladders"] = [asdict(x) for x in lads.records]
 
         # 6. GLB preview — pass per-material base colours so the preview shows
         #    the real palette rather than arbitrary hues. The GLB path also
@@ -1471,7 +1547,7 @@ class ZoneBuilder:
                                    zone_type=self.spec.zone_type,
                                    extra=side_meta,
                                    root=root,
-                                   extra_meshes=_extra_meshes(veg, sites, decor),
+                                   extra_meshes=_extra_meshes(veg, sites, decor, lads),
                                    textures={m.index: dds_by_name[m.name]
                                              for m in ter.materials
                                              if m.name in dds_by_name},
@@ -1653,7 +1729,7 @@ class ZoneBuilder:
         return ter, box.name, warnings
 
     def _build_zon(self, ter_filename: str, veg=None, sites=None, decor=None,
-                   door=None) -> ZonFile:
+                   door=None, ladders=None) -> ZonFile:
         zon = ZonFile()
 
         # The terrain mesh is the ZON's first model (RoF2 convention):
@@ -1703,6 +1779,19 @@ class ZoneBuilder:
                 zon.objects.append(ZonObject(
                     name=f"decor_{i:04d}", model_id=prop_id[fname],
                     x=p.x, y=p.y, z=p.z, yaw=p.yaw, scale=p.scale,
+                ))
+
+        # The ladders (step 308): each model once after the Props', one object per ladder,
+        # leaning by its pitch and roll (``ladder.lean_angles``).
+        if ladders:
+            lad_id = {}
+            for fname in sorted(ladders.models):
+                lad_id[fname] = len(zon.models)
+                zon.models.append(fname[:-len(".mod")].upper() + ".MOD")
+            for p in ladders.placed:
+                zon.objects.append(ZonObject(
+                    name=p.name, model_id=lad_id[p.model_name], x=p.x, y=p.y, z=p.z,
+                    yaw=p.yaw, pitch=p.pitch, roll=p.roll, scale=p.scale,
                 ))
 
         # The Door models (export task 5, step 55): listed last, never placed. A door is a

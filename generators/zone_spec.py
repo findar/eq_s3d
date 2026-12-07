@@ -224,6 +224,13 @@ class CorridorSpec:
     # JSON carries it only when set.
     pit: bool = False
 
+    # A ladder (step 308): a planned stair built as a dry shaft in its own stairwell with a
+    # placed ladder model up it (``generators.ladders``): ``"ledge"`` (the ladder leans on the
+    # face under the upper square, its top at the lip) or ``"hatch"`` (the upper floor over
+    # the shaft, the ladder upright in a hole in it). "" for every other corridor; the JSON
+    # carries it only when set. Its placement is a ``LadderSpec`` in ``ZoneSpec.ladders``.
+    ladder: str = ""
+
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
     def floor_z(self) -> float:
@@ -246,6 +253,33 @@ class LightSpec:
     g: float = 0.6
     b: float = 0.2
     radius: float = 40.0
+
+
+@dataclass
+class LadderSpec:
+    """A placed ladder (step 308, ``generators.ladders``): advisory record of the ladder a
+    corridor is climbed by, as the builder places it. ``foot`` is the model's origin (the foot's
+    middle, on the lower floor) and ``top`` the middle of its top (``overshoot`` over the upper
+    floor); ``yaw``, ``lean`` (degrees, toward the wall) and ``model`` (its ZON model name,
+    ``OBJ_LADDER_<RACE>_<length>.MOD``) how it stands; ``end`` ``"ledge"`` or ``"hatch"``;
+    ``race`` whose scale it is built at, ``length`` its rails' length. The walk gate links its
+    foot and top only where a model so named stands at it (``analyzer.traverse.find_climbs``)."""
+    corridor: str
+    foot: Tuple[float, float, float]
+    top: Tuple[float, float, float]
+    yaw: float = 0.0
+    lean: float = 0.0
+    model: str = ""
+    end: str = "ledge"
+    race: str = ""
+    length: float = 0.0
+
+    @classmethod
+    def from_dict(cls, d: Dict[str, Any]) -> "LadderSpec":
+        d = dict(d)
+        d["foot"] = tuple(float(v) for v in d["foot"])
+        d["top"] = tuple(float(v) for v in d["top"])
+        return cls(**d)
 
 
 @dataclass
@@ -325,7 +359,7 @@ def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return", "shaft", "pit"):
+                "drop_return", "shaft", "pit", "ladder"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):
@@ -468,6 +502,10 @@ class ZoneSpec:
     # ``districts_reduced``, ...), which ``ZoneBuilder.build`` adds to the build's warnings, so a
     # rebuild or an edit of the saved spec keeps them. Left out of ``to_dict()`` while empty.
     notes: List[str] = field(default_factory=list)
+    # Ladders (step 308, ``generators.ladders``): ``None`` until the builder has chosen them
+    # (a spec from before step 308, or fresh from the layout), then the ladders placed, one
+    # per corridor whose ``ladder`` is set. Left out of ``to_dict()`` while ``None``.
+    ladders: Optional[List[LadderSpec]] = None
 
     # ------------------------------------------------------------------
     # Serialisation
@@ -504,6 +542,7 @@ class ZoneSpec:
             **({"hall_length": float(self.hall_length)} if self.hall_length != 1.0 else {}),
             **({"districts": [_district_dict(x) for x in self.districts]} if self.districts else {}),
             **({"notes": list(self.notes)} if self.notes else {}),
+            **({"ladders": [asdict(x) for x in self.ladders]} if self.ladders is not None else {}),
         }
 
     def save(self, path: str | Path) -> Path:
@@ -568,6 +607,8 @@ class ZoneSpec:
             spec.regions.append(RegionSpec(**rg))
         for g in d.get("gates", []):
             spec.gates.append(GateSpec(**g))
+        if d.get("ladders") is not None:
+            spec.ladders = [LadderSpec.from_dict(x) for x in d["ladders"]]
         for x in d.get("districts") or []:
             x = dict(x)
             x["room_ids"] = [str(r) for r in x.get("room_ids", [])]
