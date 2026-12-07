@@ -188,6 +188,30 @@ def test_a_pits_bed_meets_its_sides_edge_to_edge(specs):
                 assert ring and ring == feet, (seed, pool.stem, len(ring - feet), len(feet - ring))
 
 
+@pytest.mark.slow
+def test_a_lava_rooms_floor_keeps_its_corners_where_the_walls_have_them(specs):
+    """A lava room's floor is welded on its corners rounded to 0.0001 u but placed at the
+    corners' own positions: no two of the room's corners lie a hair apart. Rounded, they sat
+    up to 0.00005 u off the walls' corners on the same spot, which the gate's 0.01 u edge
+    key split into an open seam (the f10 hewn mine_delve case, seeds 1654615998, 577090037)."""
+    from scipy.spatial import cKDTree
+
+    from generators.geometry import MeshBuilder, _ensure_materials
+
+    for seed in (1, 6):
+        spec = specs[seed]
+        _ensure_materials(spec)
+        for room in (r for r in spec.rooms if r.id in {p.room for p in lava_pools(spec)}):
+            mb = MeshBuilder()
+            mb.add_room(room, spec)
+            used = sorted({i for p in mb.polygons for i in (p.v1, p.v2, p.v3)})
+            V = np.unique(np.array([(mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z) for i in used]), axis=0)
+            pairs = cKDTree(V).query_pairs(1e-4, output_type="ndarray").reshape(-1, 2)
+            # The pit's sides recompute a rim crossing to the last bit or two (1e-14 u): one point.
+            pairs = pairs[np.linalg.norm(V[pairs[:, 0]] - V[pairs[:, 1]], axis=1) > 1e-9]
+            assert len(pairs) == 0, (seed, room.id, V[pairs[:3, 0]], V[pairs[:3, 1]])
+
+
 @pytest.mark.gate
 @pytest.mark.slow
 @pytest.mark.parametrize("seed", SEEDS)

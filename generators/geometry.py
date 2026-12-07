@@ -2983,14 +2983,19 @@ class MeshBuilder:
         from .semantics import LAVA_MATERIAL, body_height, room_race
         uv = self._uv_scale[floor_mat]
         at: Dict[Tuple[float, float, float], int] = {}
+        exact: List[Tuple[float, float, float]] = []
 
         def vertex(p):
+            # Welded on the point rounded to 0.0001 u, but placed at the corner's own
+            # position: the rounded one sat a hair off the walls' corner on the same spot,
+            # which a 0.01 u key can split, an open seam to the gate (the f10 mine_delve case).
             key = (round(p[0], 4), round(p[1], 4), round(p[2], 4))
             k = at.get(key)
             if k is None:
                 k = at[key] = len(self.vertices)
-                self.vertices.append(Vertex(x=key[0], y=key[1], z=key[2], nx=0, ny=0, nz=1,
-                                            u=key[0] * uv, v=-key[1] * uv))
+                x, y, z = (float(c) for c in p)
+                exact.append((x, y, z))
+                self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
             return k
 
         pieces = [list(t) for t in tris]
@@ -3005,7 +3010,7 @@ class MeshBuilder:
         lava = spec.materials.get(LAVA_MATERIAL)
         lava_mat = self.material_id(lava) if lava is not None else floor_mat
         h = body_height(room_race(spec, room))
-        rim_pts = [(x, y, z) for (x, y, z) in at]
+        rim_pts = exact
         for pool in pools:
             rim = list(pool.rim)
             n = len(rim)
