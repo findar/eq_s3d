@@ -38,6 +38,13 @@ How it is drawn
     the PNG, the name and the colour: the same input gives the same bytes in
     any process.
 
+Floor variety (S-317)
+    A room floor's 64-pixel pack tile would come round every quarter of the
+    texture with the same blotch on it. ``floor_rgb`` breaks that repeat with
+    ``variety.vary``, seeded by the floor's name: a built picture's pieces take
+    each other's faces, tones and chips; a natural one is a patchwork of itself.
+    Walls, ceilings and wilderness ground keep the plain tiled picture.
+
 Covered floors (S-281)
     ``<set>_floor_covered_<ground>`` is a built floor with natural ground on it
     where a cause put it there (a breach dug into it, a ruin): the floor's own
@@ -350,6 +357,43 @@ def library_rgb(stem: str, base_color, size: int = 256,
     return tint(tile(png, size), base_color)
 
 
+def varied_rgb(stem: str, base_color, size: int, seed_name: str) -> np.ndarray:
+    """Pack texture *stem* in *base_color* with its repeat broken (``variety.vary``),
+    seeded by *seed_name*: a built picture's pieces shuffled, a natural one patched.
+    Read-only (memoised: a floor and its covered rows share it)."""
+    return _varied_cached(stem, tuple(int(c) for c in base_color), int(size), seed_name)
+
+
+@lru_cache(maxsize=256)
+def _varied_cached(stem: str, base_color: Tuple[int, int, int], size: int,
+                   seed_name: str) -> np.ndarray:
+    from .painters import seed_for
+    from .variety import vary
+
+    out = vary(library_rgb(stem, base_color, size), seed_for(seed_name),
+               natural=stem_kind(stem) == "natural", period=load_png(stem).shape[0])
+    out.flags.writeable = False
+    return out
+
+
+def is_room_floor(name: str, surface_class: str = "") -> bool:
+    """Whether Material_Name *name* is a room floor (``<set>_floor`` or a hand-built
+    ``floor``), not a covered one: what ``floor_rgb`` draws (S-317)."""
+    return (surface_class in ("", "floor") and (name == "floor" or name.endswith("_floor"))
+            and covered_parts(name) is None)
+
+
+def floor_rgb(name: str, base_color, size: int = 256) -> np.ndarray:
+    """Room floor *name*'s texture (S-317): its pack picture (``library_rgb``) with the
+    repeat of the pack's 64-pixel tile broken by ``variety.vary``, seeded by the name,
+    so every tile in the texture is its own and a covered floor of it (``covered_rgb``)
+    matches it tile for tile."""
+    stem = pick(name, "floor")
+    if stem is None:
+        raise ValueError(f"no library texture fits {name!r}")
+    return varied_rgb(stem, base_color, size, name)
+
+
 def cover_mask(size: int, cover: float, seed: int) -> np.ndarray:
     """A (size, size) float mask in [0, 1] that wraps at its edges: two octaves of
     tileable value noise (``COVER_PERIODS``) cut at the level that leaves *cover* of
@@ -376,22 +420,21 @@ def covered(built: np.ndarray, natural: np.ndarray, cover: float, seed: int) -> 
 
 
 def covered_rgb(name: str, base_color, size: int = 256, seed: int = 0) -> np.ndarray:
-    """Covered material *name*'s texture: its floor's own library texture (tinted to
+    """Covered material *name*'s texture: its floor's own picture (``floor_rgb``, in
     *base_color* as the plain floor is, so the two match tile for tile) under its
-    ground's picture, tinted to the ground's ``COVER_COLOURS``, at ``cover_share``."""
+    ground's picture, tinted to the ground's ``COVER_COLOURS`` and varied by *name*
+    (S-317), at ``cover_share``."""
     floor, ground = covered_parts(name)
-    stem = pick(floor, "floor")
-    if stem is None:
-        raise ValueError(f"no library texture fits {floor!r}")
-    built = library_rgb(stem, base_color, size)
-    natural = library_rgb(COVER_GROUNDS[ground], COVER_COLOURS[ground], size)
+    built = floor_rgb(floor, base_color, size)
+    natural = varied_rgb(COVER_GROUNDS[ground], COVER_COLOURS[ground], size, name)
     return covered(built, natural, cover_share(name), seed)
 
 
 class LibraryProvider(TextureProvider):
     """Texture_Mode ``library``: a pack texture picked by ``pick``. The factory
-    only hands it materials ``pick`` has an answer for. A covered floor is its
-    floor's texture with its ground drawn over (``covered_rgb``, seeded by the spec)."""
+    only hands it materials ``pick`` has an answer for. A room floor has its repeat
+    broken (``floor_rgb``, S-317); a covered floor is that floor's texture with its
+    ground drawn over (``covered_rgb``, seeded by the spec)."""
 
     name = "library"
 
@@ -404,5 +447,7 @@ class LibraryProvider(TextureProvider):
             raise ValueError(f"no library texture fits {spec.name!r}")
         if covered_parts(spec.name) is not None:
             return rgba_to_dds(covered_rgb(spec.name, spec.base_color, spec.size, spec.seed))
+        if is_room_floor(spec.name, spec.surface_class):
+            return rgba_to_dds(floor_rgb(spec.name, spec.base_color, spec.size))
         return rgba_to_dds(library_rgb(stem, spec.base_color, spec.size,
                                        recolour_of(spec.name, spec.surface_class)))
