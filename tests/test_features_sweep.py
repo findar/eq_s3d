@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from ai.expand import plan_to_spec  # noqa: E402
 from ai.schema import ZonePlan  # noqa: E402
 from analyzer.traverse import AgentModel  # noqa: E402
+from generators.room_features import NOT_SOLID  # noqa: E402
 from generators.builder import ZoneBuilder  # noqa: E402
 from generators.geometry import build_mesh  # noqa: E402
 from generators.pipeline import generate_validated  # noqa: E402
@@ -45,7 +46,8 @@ def _measure(walls, theme=""):
     for seed in (2, 4, 7, 10):
         spec = plan_to_spec(_plan(walls, theme), seed=seed)
         rows.append(measure_rooms(build_mesh(spec).to_ter("w11"), agent, floors_up=True, spec=spec))
-        solid.append(sum(any(f.kind != "dais" for f in r.features) for r in spec.rooms) / len(spec.rooms))
+        solid.append(sum(any(f.kind != "dais" and f.kind not in NOT_SOLID for f in r.features)
+                         for r in spec.rooms) / len(spec.rooms))   # a floor cut is no solid (step 328)
     return {"survey": median(r["with_free"] for r in rows), "solid": median(solid),
             "raised": median(r["raised"] for r in rows), "rise": median(r["rise"] for r in rows)}
 

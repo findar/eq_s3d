@@ -23,6 +23,7 @@ from typing import Dict, List, Optional, Tuple
 
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN
 from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
+from .room_features import PIT, SUNKEN
 from .routing import (angled, built_line, corridor_route, line_run, path_zs, split_path, strip_corners,
                       tunnel_for, winding_legs)
 
@@ -2954,7 +2955,7 @@ class MeshBuilder:
                         extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None
                         ) -> None:
         """``add_room``'s floor, ceiling and walls (an Outline room's or the box's)."""
-        pools = _room_lava(room, spec)
+        pools = _room_cuts(room, spec)
         if room.outline is not None:
             self.add_outline_room(room, spec, extra_doors, pools=pools)
             return
@@ -3193,6 +3194,8 @@ class MeshBuilder:
             # side's foot, split where the sides split, fanned from its middle (the ring is
             # convex, its extra points on the rim's edges) so no piece is a sliver.
             self._add_fan(bottom, pool.bed, floor_mat)
+            if pool.kind == "dry":
+                continue                    # a sunken floor or a pit (step 328): no sheet
             if pool.kind == "water":
                 # A flooded room's pool (step 318), a basin or a slime pool (step 328): its
                 # sheet, no vent.
@@ -3313,6 +3316,12 @@ class MeshBuilder:
         wall_mat = self.material_id(spec.materials[room.wall_material])
         floor_mat = self.material_id(spec.materials[room.floor_material])
         for feat in room.features:
+            if feat.kind == SUNKEN:
+                self._add_sunken_steps(feat, room, wall_mat, floor_mat)
+                continue
+            if feat.kind == PIT:
+                self._add_cut_ramp(feat, room, spec, wall_mat, floor_mat)
+                continue
             top = feat.height if feat.height > 0 else room.height
             self._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                             floor_mat if feat.kind == "dais" else wall_mat,
@@ -3369,6 +3378,62 @@ class MeshBuilder:
             for a, b in zip(pts, pts[1:] + pts[:1]):
                 self.polygons.append(Polygon(top_vertex(cx, cy), top_vertex(*a), top_vertex(*b), top_mat, 0))
 
+    def _add_sunken_steps(self, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
+        """A sunken floor's steps (step 328): down its ``steps_side`` from the rim, each a
+        closed block standing on its bed, the highest at the rim (``sunken_step_plans``). Its
+        hole, sides and bed are the floor's (``_room_cuts``)."""
+        depth = -feat.height
+        n = dais_steps(depth)
+        for k, plan in enumerate(sunken_step_plans(feat, n)):
+            self._add_solid(plan, room.floor_z - depth, room.floor_z - depth * (k + 1) / (n + 1),
+                            wall_mat, floor_mat, walkable=True)
+
+    def _add_cut_ramp(self, feat, room: RoomSpec, spec: ZoneSpec, wall_mat: int, floor_mat: int) -> None:
+        """A pit's ramp out (step 328): along its ``steps_side`` lane from the floor at the
+        rim (the high end, ``steps_side[1]``) down to the bed, in pieces that each fall no more
+        than ``MAX_SEG_RISE`` (LESSONS, "A ramp must be SUBDIVIDED"); its top is floor, its
+        side toward the pit's middle a wall from the bed up. Its outer side and high end lie
+        on the pit's own sides (``_room_cuts``)."""
+        from .semantics import body_height, room_race
+        lane = cut_ramp_lane(feat, body_height(room_race(spec, room)))
+        if lane is None:
+            return
+        (ax, ay), (bx, by), width, (nx, ny) = lane
+        z0, bed = room.floor_z, room.floor_z + feat.height
+        depth = z0 - bed
+        n = max(1, math.ceil(depth / MAX_SEG_RISE - 1e-9))
+        run = math.hypot(bx - ax, by - ay)
+        ux, uy = (bx - ax) / run, (by - ay) / run
+        top_uv, side_uv = self._uv_scale[floor_mat], self._uv_scale[wall_mat]
+        at: Dict[Tuple[float, float, float], int] = {}
+
+        def vertex(x, y, z):
+            k = at.get((x, y, z))
+            if k is None:
+                k = at[(x, y, z)] = len(self.vertices)
+                self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * top_uv, v=-y * top_uv))
+            return k
+
+        # The lane's outer edge (on the pit's side) and its inner edge, high end to low end.
+        outer = [(ax + ux * run * k / n, ay + uy * run * k / n) for k in range(n + 1)]
+        inner = [(x + nx * width, y + ny * width) for x, y in outer]
+        zs = [z0 - depth * k / n for k in range(n + 1)]
+        ccw = ux * ny - uy * nx > 0         # outer -> along -> inner turns left: counter-clockwise
+        for k in range(n):
+            q = [vertex(*outer[k], zs[k]), vertex(*outer[k + 1], zs[k + 1]),
+                 vertex(*inner[k + 1], zs[k + 1]), vertex(*inner[k], zs[k])]
+            if not ccw:
+                q = q[::-1]
+            self.polygons.append(Polygon(q[0], q[1], q[2], floor_mat, 0))
+            self.polygons.append(Polygon(q[0], q[2], q[3], floor_mat, 0))
+            # Its inner side: a wall from the bed up to the slope, facing the pit's middle.
+            (px, py), (qx, qy) = inner[k], inner[k + 1]
+            s0, s1 = run * k / n, run * (k + 1) / n
+            self._add_face([(px, py, bed), (qx, qy, bed), (qx, qy, zs[k + 1]), (px, py, zs[k])],
+                           [(s0 * side_uv, -bed * side_uv), (s1 * side_uv, -bed * side_uv),
+                            (s1 * side_uv, -zs[k + 1] * side_uv), (s0 * side_uv, -zs[k] * side_uv)],
+                           (nx, ny, 0.0), wall_mat)
+
     def _add_dais_steps(self, feat, room: RoomSpec, wall_mat: int, floor_mat: int) -> None:
         """Steps up the dais's ``steps_side``: each a closed block, the lowest furthest out. A
         dais within one step-up needs none."""
@@ -3424,7 +3489,7 @@ class MeshBuilder:
             return k
 
         if pools is None:
-            pools = _room_lava(room, spec)
+            pools = _room_cuts(room, spec)
         lava_tris: List[List[Tuple[float, float, float]]] = []
         for cell in outline.cells:
             pts = [outline.verts[i] for i in cell]
@@ -5619,6 +5684,72 @@ def _weld(c: float) -> float:
     188.36825000000002, saved 188.36825) can't tip it across a rounding boundary and change
     the mesh a partial rebuild compares (step 318: a water pool welds its room's floor)."""
     return round(struct.unpack("<f", struct.pack("<f", c))[0], 4)
+
+
+def _room_cuts(room: RoomSpec, spec: ZoneSpec) -> list:
+    """``room``'s pools (``_room_lava``) and its floor cuts (step 328: a sunken floor, a pit),
+    each a hole in its floor with sides down to a bed: a cut as a ``semantics.LavaPool`` of
+    kind ``dry`` (no sheet), its rim its plan, its bed its depth under the floor."""
+    from .room_features import CUT_KINDS
+    from .semantics import LavaPool
+    out = _room_lava(room, spec)
+    for k, feat in enumerate(room.features):
+        if feat.kind in CUT_KINDS and feat.height < 0:
+            bed = room.floor_z + feat.height
+            out.append(LavaPool(f"{feat.kind}_{k}", tuple(tuple(p) for p in feat.plan), bed, bed,
+                                room.id, "dry", feat.kind))
+    return out
+
+
+def sunken_step_plans(feat, n: int) -> List[List[Tuple[float, float]]]:
+    """The footprints of a sunken floor's ``n`` steps, highest first: inside its plan along
+    its ``steps_side``, the first against the rim (step 328)."""
+    xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    side = feat.steps_side[:1]
+    along_x = side in ("N", "S")
+    mid = ((x0 + x1) if along_x else (y0 + y1)) / 2
+    width = min(STEP_WIDTH, (x1 - x0 if along_x else y1 - y0) * 0.8)
+    c0, c1 = mid - width / 2, mid + width / 2
+    out = []
+    for k in range(n):
+        near, far = k * TREAD_DEPTH, (k + 1) * TREAD_DEPTH
+        if side == "N":
+            a0, a1 = y1 - far, y1 - near
+        elif side == "S":
+            a0, a1 = y0 + near, y0 + far
+        elif side == "E":
+            a0, a1 = x1 - far, x1 - near
+        else:
+            a0, a1 = x0 + near, x0 + far
+        out.append([(c0, a0), (c1, a0), (c1, a1), (c0, a1)] if along_x
+                   else [(a0, c0), (a1, c0), (a1, c1), (a0, c1)])
+    return out
+
+
+def cut_ramp_lane(feat, h: float):
+    """A pit's ramp lane (step 328): ((its high end on the rim), (its low end), its width,
+    the unit plan normal from its outer edge into the pit), along the pit's ``steps_side``
+    (``"SW"``: the south side, high at the west end), the length of that side, ``RAMP_WIDTH_H``
+    wide for a body ``h`` tall; None for a pit without one."""
+    from .room_layouts import RAMP_WIDTH_H
+    if len(feat.steps_side) != 2:
+        return None
+    xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    lane, high = feat.steps_side
+    if lane in ("N", "S"):
+        y = y0 if lane == "S" else y1
+        ends = ((x0, y), (x1, y)) if high == "W" else ((x1, y), (x0, y))
+        normal = (0.0, 1.0) if lane == "S" else (0.0, -1.0)
+        across = y1 - y0
+    else:
+        x = x0 if lane == "W" else x1
+        ends = ((x, y0), (x, y1)) if high == "S" else ((x, y1), (x, y0))
+        normal = (1.0, 0.0) if lane == "W" else (-1.0, 0.0)
+        across = x1 - x0
+    width = min(RAMP_WIDTH_H * h, across * 0.45)
+    return ends[0], ends[1], width, normal
 
 
 def _room_lava(room: RoomSpec, spec: ZoneSpec) -> list:

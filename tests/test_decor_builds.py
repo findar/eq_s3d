@@ -80,8 +80,11 @@ DECORATED = {
 # Recaptured again by S-311 task 1 (a built room sized in whole tiles of its floor): all five
 # tomb rooms resized to 28.1 u tiles (room_4 156.0 -> 140.5 u square, room_0 65.8 x 80.6 ->
 # 56.2 x 84.3 u), so the whole build moved with them.
+# Recaptured again by S-328 task 2 (floor cuts): room_2, a ritual chamber, takes a sunken floor
+# 7.38 u down with steps on its E side; with room_layouts._cut switched off the build is the old
+# hash.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "0429c60a48c6c7b2e1a00ad12edd1aaa17972ab9d87df558e097463b1ff9a305")
+        "41c5ec5fafbe45d3af354f802c2ec4a925f98e73d6b10ecca307d1a64bd1aca2")
 
 
 def _spec(fields, seed, decor, name="dec"):

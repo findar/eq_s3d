@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py, generators/geometry.py (`_add_lava` and pool code only), generators/room_layouts.py, analyzer/traverse.py (`check_outline` rims), generators/edits.py, ai/expand.py, rules/rooms/layouts.toml, generators/textures/ (`liquid_slime`), their tests
 
-- [ ] 2. Sunken floors and pits
+- [x] 2. Sunken floors and pits
   - Card: [cards/02-sunken.md](cards/02-sunken.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/room_features.py, generators/room_layouts.py, generators/geometry.py (the Feature builders beside `_add_dais_steps`), analyzer/traverse.py (`check_features`), rules/rooms/layouts.toml, their tests

@@ -18,6 +18,21 @@
    grotto pool took its dais's end). `textures/library.py` gains `slime` in `LIQUIDS` and `LIQUID_KINDS` (the water
    picture, tinted). Four room records re-recorded, one room each (a shrine, two forges, an ossuary takes a pool).
 
+5. **Floor cuts are recipe lines placed last** (task 2): `sunken` and `pit` lines in `layouts.toml`, which
+   `room_layouts.place` takes after every other line, the shared clutter too, so every solid draws as before (only a
+   room that takes a cut moves). A cut is a hole with sides down to a bed (`geometry._room_cuts`, a pool of kind `dry`
+   with no sheet); a sunken floor's steps are blocks on its bed, a pit's ramp a lane down one long side in pieces of at
+   most `MAX_SEG_RISE`. A sunken floor stops at 7.5 u (inside the gate's 8 u floor band). A room with a feature pool
+   takes no cut. A line may name `themes` (a guard post's pit only in an ice keep).
+6. **Owns (task 2):** `tests/test_features_sweep.py`'s f9 "solid" share skips cuts (`NOT_SOLID`: a cut is no solid);
+   `tests/test_decor_builds.py`'s tomb golden recaptured (room_2 takes a sunken floor; with `_cut` off it is the old
+   hash); `outdoor_tomb_goblin` room record re-recorded (its ritual chamber's sunken floor); `generators/topology/draw.py`'s
+   room plan gains colours for the two cuts (it indexed by kind and raised on one).
+
 ## Follow-ups
 
 - Adding a basin, a slime pool or a fissure by an edit: `ai/edits.py`'s `REGION_KINDS` names only water, lava and ice (taking any pool out works).
+- Cuts drop often (seeds 1-40 of tomb, wizard lair, cave, ice keep and fortress: 29 of 137 sunken asks and 18 of 55 pit
+  asks placed; a summoning hall's 4 of 44): a room's own solids (a pillar ring, a centre plinth) and its Spine leave no flat clear box at the
+  cut's share. Carving the cut before the solids in rooms whose recipe names one would place more.
+- A guard post's pit (ice keep) never fit in seeds 1-40 (4 asks, all dropped).
