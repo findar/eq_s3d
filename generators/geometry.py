@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import bisect
 import math
+import struct
 import random
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -3004,7 +3005,7 @@ class MeshBuilder:
         at: Dict[Tuple[float, float], int] = {}
 
         def vertex(x, y):
-            key = (round(x, 4), round(y, 4))
+            key = (_weld(x), _weld(y))
             k = at.get(key)
             if k is None:
                 k = at[key] = len(self.vertices)
@@ -3032,7 +3033,7 @@ class MeshBuilder:
         at: Dict[Tuple[float, float, float], int] = {}
 
         def vertex(p):
-            key = (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+            key = (_weld(p[0]), _weld(p[1]), _weld(p[2]))
             k = at.get(key)
             if k is None:
                 k = at[key] = len(self.vertices)
@@ -5448,6 +5449,14 @@ VENT_TOP_SHARE = 0.3        # the crater's radius over the base's
 VENT_CRATER = 0.3           # the crater's sheet under the lip (u)
 VENT_CRACK = 0.3            # the crack's share of its side's width
 VENT_PROUD = 0.05           # the crack stands this far off the rock (u)
+
+
+def _weld(c: float) -> float:
+    """A coordinate's weld key, to 4 places: of its float32 (what the TER stores), so the
+    last-place noise a saved spec's rounding takes off (an Outline's live vertex
+    188.36825000000002, saved 188.36825) can't tip it across a rounding boundary and change
+    the mesh a partial rebuild compares (step 318: a water pool welds its room's floor)."""
+    return round(struct.unpack("<f", struct.pack("<f", c))[0], 4)
 
 
 def _room_lava(room: RoomSpec, spec: ZoneSpec) -> list:

@@ -33,6 +33,12 @@
    `tests/test_resize.py` (ruin seed 1 -> 4), `tests/test_planner.py` (the double-add check on a 10-room graph, seed
    4); `tests/test_cave_purpose.py` asks a flooded gallery for its water region only when it floods;
    `tests/test_wind_route_mesh.py` skips a flooded corridor's non-collidable water when it counts floor faces.
+6. **A pit's weld keys round the float32** (task 1, `generators/geometry.py` `_weld`): `_add_lava` welded on
+   `round(x, 4)`, and a live spec's Outline vertex (188.36825000000002) rounds the other way from its saved copy
+   (188.36825), so a water pool's room rebuilt from its saved spec made another TER and the partial rebuild fell back
+   to full (`test_partial_rebuild` districted). Keyed on the float32 the TER stores, the two agree; lava rooms had
+   the same latent flaw. Recorded rooms re-recorded: `cave_graph` (a flooded gallery's pool replaces its dais),
+   `mine_delve_ogre_rough` (two floor cells 0.01 u).
 
 ## Follow-ups
 
@@ -44,3 +50,7 @@
   line (after `transitions.measure_winds`, in `ai/expand.py`).
 - **A resize keeps the water line** where it was (`resize._carry`), so a resize that moves a door's floor isn't
   checked against the rule.
+- **A centred water pool reads as ledges in the room survey.** `test_features_sweep.py::test_f9_themed_zones_stand_out_and_stay_under_the_ceiling[hewn-mine_delve]`
+  fails: its 4-seed median of raised rooms went from 0.056 to 0, because seed 4's sump (its relief floor the one
+  raised room) now holds a pool whose ledges are under the survey's 40 u room width. Left for the lead: a pool set
+  toward the room's far end (a sump's low end) would keep a dry floor at the doors wide enough to read as a room.
