@@ -115,6 +115,7 @@ The slice files keep their text as written.
 | [Step 281: Covered floors](S-281-covered-floors.md) | [step 281](../pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 308: Build ladders](S-308-build-ladders.md) | [step 308](../pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 317: Floor variety](S-317-floor-variety.md) | [step 317](../pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 318: Water below doors](S-318-water-below-doors.md) | [step 318](../pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 321: Mountain blend](S-321-mountain-blend.md) | [step 321](../pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 323: Spring curve](S-323-spring-curve.md) | [step 323](../pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 
