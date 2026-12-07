@@ -417,8 +417,9 @@ def test_a_resized_build_passes_the_gate(tmp_path, label, room, op):
 #: A sunken ruin's flooded rooms and a lava forge's forge rooms (each region kind a resize
 #: carries): label -> (ZonePlan fields, seed).
 REGION_PLANS = {
-    "ruin_s1": (dict(zone_type="dungeon", dungeon_theme="sunken_ruin", room_count=10,
-                     layout="graph"), 1),
+    # Seed 4: step 318 keeps a flood's water under every door, which leaves seed 1's rooms dry.
+    "ruin_s4": (dict(zone_type="dungeon", dungeon_theme="sunken_ruin", room_count=10,
+                     layout="graph"), 4),
     "forge_s2": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
                       layout="graph"), 2),
     "forge_s1": (dict(zone_type="dungeon", dungeon_theme="lava_forge", room_count=10,
@@ -443,10 +444,10 @@ def _pools(spec: ZoneSpec, rid: str) -> list:
 #: (label, room, op, anchor): bigger, smaller, and moved (a plan resize kept to one wall moves
 #: the room's middle, as an outdoor dungeon's entrance room's does).
 CARRIES = [
-    ("ruin_s1", "room_1", "widen_room", None),
-    ("ruin_s1", "room_1", "narrow_room", None),
-    ("ruin_s1", "room_6", "widen_room", "W"),
-    ("ruin_s1", "room_4", "taller_room", None),
+    ("ruin_s4", "room_1", "widen_room", None),
+    ("ruin_s4", "room_1", "narrow_room", None),
+    ("ruin_s4", "room_6", "widen_room", "W"),
+    ("ruin_s4", "room_4", "taller_room", None),
     ("forge_s2", "room_1", "widen_room", None),
     ("forge_s2", "room_6", "narrow_room", None),
     ("forge_s2", "room_1", "widen_room", "S"),

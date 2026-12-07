@@ -642,16 +642,16 @@ def _carry(old: ZoneSpec, spec: ZoneSpec, rid: str) -> list:
     under the floor to the ceiling) keeps its place in the box: its middle and its size scaled
     with the room's. A water column's region follows its stairwell."""
     from generators.layout import move_shaft_regions
-    from generators.semantics import FLOOD_FOOT, lava_pools, lava_stem
+    from generators.semantics import FLOOD_FOOT, has_pools, is_pool, lava_pools, lava_stem
     r0 = next(r for r in old.rooms if r.id == rid)
     r1 = next(r for r in spec.rooms if r.id == rid)
     (ox0, oy0, _), _ = r0.bounds
     (nx0, ny0, _), _ = r1.bounds
     kx, ky, kz = r1.width / r0.width, r1.depth / r0.depth, r1.height / r0.height
-    pools = lava_pools(old) if any(rg.kind == "lava" for rg in old.regions) else []
+    pools = lava_pools(old) if has_pools(old) else []
     stems = {p.stem for p in pools}
     for rg in spec.regions:
-        if rg.kind == "lava" and lava_stem(rg.id) in stems:
+        if is_pool(rg) and lava_stem(rg.id) in stems:
             continue
         if rg.id.startswith(("shaft_", "feed_")):
             continue        # a corridor's, not a room's (``move_shaft_regions``)
@@ -695,7 +695,7 @@ def _reseat(spec: ZoneSpec, hosts: Mapping[str, Sequence[str]]) -> str:
     build does (``semantics.settle_lava``: after the walls, with none of the room's Features
     standing), each pool's regions where its old ones were in the list. The id of the first
     room with no room left for its pool ("" when every pool fits)."""
-    from generators.semantics import lava_stem, place_lava
+    from generators.semantics import is_pool, lava_stem, place_lava
     extra: Dict[str, Any] = {}
     if spec.zone_type == "outdoor_dungeon":
         from generators.outdoor_dungeon import tunnel_doors
@@ -706,11 +706,12 @@ def _reseat(spec: ZoneSpec, hosts: Mapping[str, Sequence[str]]) -> str:
         room.features, room.pois = [], []
         for stem in hosts[room.id]:
             at = next(i for i, rg in enumerate(spec.regions)
-                      if rg.kind == "lava" and lava_stem(rg.id) == stem)
+                      if is_pool(rg) and lava_stem(rg.id) == stem)
+            kind = spec.regions[at].kind
             spec.regions = [rg for rg in spec.regions
-                            if not (rg.kind == "lava" and lava_stem(rg.id) == stem)]
+                            if not (is_pool(rg) and lava_stem(rg.id) == stem)]
             n = len(spec.regions)
-            if not place_lava(spec, room, stem, extra.get(room.id)):
+            if not place_lava(spec, room, stem, extra.get(room.id), kind):
                 return room.id
             new = spec.regions[n:]
             spec.regions = spec.regions[:at] + new + spec.regions[at:n]

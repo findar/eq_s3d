@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import bisect
 import math
+import struct
 import random
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
@@ -3056,6 +3057,53 @@ class MeshBuilder:
             for a, b in zip(pts, pts[1:] + pts[:1]):
                 self.polygons.append(Polygon(vertex(cx, cy), vertex(*a), vertex(*b), mat, FLAG_PASSABLE))
 
+    def _add_corridor_flood(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """A flooded room's water carried out into a corridor whose floor meets it under the
+        water (step 318, S-318-Req-1): the room is entered by water. Every up-facing floor
+        face the corridor added (from polygon ``start``) is cut at the water line
+        (``corridor_water_line``) and the part under it gets a flat, non-collidable water
+        surface, so the water runs up the corridor's slope to a shore where its floor rises
+        out (``semantics.flood_level`` keeps that shore inside the corridor)."""
+        from .semantics import FLOOD_MATERIAL
+        level = corridor_water_line(cor, spec)
+        if level is None or FLOOD_MATERIAL not in spec.materials:
+            return
+        mat = self.material_id(spec.materials[FLOOD_MATERIAL])
+        uv = self._uv_scale[mat]
+        V = self.vertices
+        pieces = []
+        for p in self.polygons[start:]:
+            if p.flags & FLAG_PASSABLE:
+                continue
+            tri = [(V[i].x, V[i].y, V[i].z) for i in (p.v1, p.v2, p.v3)]
+            if min(t[2] for t in tri) >= level - 1e-6:
+                continue
+            (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri
+            ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, cx - ax, cy - ay, cz - az
+            nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+            n = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if n < 1e-12 or nz / n < 0.5:
+                continue                    # walls, ceilings, slivers
+            piece = _below_level(tri, level)
+            if len(piece) >= 3:
+                pieces.append(piece)
+        at: Dict[Tuple[float, float], int] = {}
+
+        def vertex(x, y):
+            key = (_weld(x), _weld(y))
+            k = at.get(key)
+            if k is None:
+                k = at[key] = len(self.vertices)
+                self.vertices.append(Vertex(x=key[0], y=key[1], z=level, nx=0, ny=0, nz=1,
+                                            u=key[0] * uv, v=-key[1] * uv))
+            return k
+
+        for piece in pieces:
+            ids = [vertex(x, y) for x, y, _z in piece]
+            for k in range(1, len(ids) - 1):
+                if len({ids[0], ids[k], ids[k + 1]}) == 3:
+                    self.polygons.append(Polygon(ids[0], ids[k], ids[k + 1], mat, FLAG_PASSABLE))
+
     # ------------------------------------------------------------------
     # Primitive: a lava pool sunk in a room's floor (step 246, S-246-Req-1)
     # ------------------------------------------------------------------
@@ -3065,16 +3113,17 @@ class MeshBuilder:
         above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
         each pool's pit: rock sides from the floor's rim down to the bed, the bed, the
         passable lava sheet and its vent (``_add_vent``)."""
-        from .semantics import LAVA_MATERIAL, body_height, room_race
+        from .semantics import FLOOD_MATERIAL, LAVA_MATERIAL, body_height, room_race
         uv = self._uv_scale[floor_mat]
         at: Dict[Tuple[float, float, float], int] = {}
         exact: List[Tuple[float, float, float]] = []
 
         def vertex(p):
-            # Welded on the point rounded to 0.0001 u, but placed at the corner's own
-            # position: the rounded one sat a hair off the walls' corner on the same spot,
-            # which a 0.01 u key can split, an open seam to the gate (the f10 mine_delve case).
-            key = (round(p[0], 4), round(p[1], 4), round(p[2], 4))
+            # Welded on the point's float32 rounded to 0.0001 u (``_weld``), but placed at the
+            # corner's own position: the rounded one sat a hair off the walls' corner on the
+            # same spot, which a 0.01 u key can split, an open seam to the gate (the f10
+            # mine_delve case).
+            key = (_weld(p[0]), _weld(p[1]), _weld(p[2]))
             k = at.get(key)
             if k is None:
                 k = at[key] = len(self.vertices)
@@ -3094,6 +3143,8 @@ class MeshBuilder:
 
         lava = spec.materials.get(LAVA_MATERIAL)
         lava_mat = self.material_id(lava) if lava is not None else floor_mat
+        water = spec.materials.get(FLOOD_MATERIAL)
+        water_mat = self.material_id(water) if water is not None else floor_mat
         h = body_height(room_race(spec, room))
         rim_pts = exact
         for pool in pools:
@@ -3138,6 +3189,10 @@ class MeshBuilder:
             # side's foot, split where the sides split, fanned from its middle (the ring is
             # convex, its extra points on the rim's edges) so no piece is a sliver.
             self._add_fan(bottom, pool.bed, floor_mat)
+            if pool.kind == "water":
+                # A flooded room's pool (step 318): its sheet, no vent.
+                self._add_flat(rim, pool.surface, water_mat, FLAG_PASSABLE)
+                continue
             self._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
             self._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
                            floor_mat, lava_mat)
@@ -3522,6 +3577,7 @@ class MeshBuilder:
         self._trim_door_ends(doors, start)
         self._lay_corridor_grid(cor, spec, start)
         self._lay_door_sills(cor, spec, start)
+        self._add_corridor_flood(cor, spec, start)
         self._cover_hall(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
@@ -5487,6 +5543,42 @@ def room_water_line(room: RoomSpec, spec: ZoneSpec) -> Optional[float]:
     return None
 
 
+def corridor_water_line(cor: CorridorSpec, spec: ZoneSpec) -> Optional[float]:
+    """The water line a corridor is flooded to (step 318, S-318-Req-1): the highest water
+    line (``room_water_line``) of a room it opens into whose water stands over the
+    corridor's floor at that door, else None. The room is then entered by water."""
+    rooms = {r.id: r for r in spec.rooms}
+    best = None
+    for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+        room = rooms.get(rid)
+        if room is None:
+            continue
+        level = room_water_line(room, spec)
+        if level is None or (best is not None and level <= best):
+            continue
+        if any(e == end and floor < level for _c, e, *_rest, floor in _corridor_openings(room, spec, [cor])):
+            best = level
+    return best
+
+
+def _below_level(tri, level: float):
+    """The part of triangle ``tri`` ((x, y, z) corners) at or under ``level``: a polygon,
+    its corners in order, cut on each edge from its lesser end so two faces sharing an edge
+    get the same point; [] when none of it is under."""
+    out = []
+    n = len(tri)
+    for i in range(n):
+        p, q = tri[i], tri[(i + 1) % n]
+        pin, qin = p[2] <= level, q[2] <= level
+        if pin:
+            out.append(p)
+        if pin != qin:
+            a, b = (p, q) if (p[0], p[1], p[2]) < (q[0], q[1], q[2]) else (q, p)
+            t = (level - a[2]) / (b[2] - a[2])
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, level))
+    return out
+
+
 #: A lava pool's vent (step 246): its top this far over the room's floor, in H, so it shows
 #: over the rim, but no more than ``VENT_OVER_MAX`` (u): under a player's waist, so it is no
 #: wall where the pool reaches into a doorway's Throat; its base this share of the way from
@@ -5501,11 +5593,20 @@ VENT_CRACK = 0.3            # the crack's share of its side's width
 VENT_PROUD = 0.05           # the crack stands this far off the rock (u)
 
 
+def _weld(c: float) -> float:
+    """A coordinate's weld key, to 4 places: of its float32 (what the TER stores), so the
+    last-place noise a saved spec's rounding takes off (an Outline's live vertex
+    188.36825000000002, saved 188.36825) can't tip it across a rounding boundary and change
+    the mesh a partial rebuild compares (step 318: a water pool welds its room's floor)."""
+    return round(struct.unpack("<f", struct.pack("<f", c))[0], 4)
+
+
 def _room_lava(room: RoomSpec, spec: ZoneSpec) -> list:
-    """``room``'s lava pools (``semantics.lava_pools``), read from its regions."""
-    if not any(rg.kind == "lava" for rg in spec.regions):
+    """``room``'s pools (``semantics.lava_pools``), read from its regions: lava, and a flooded
+    room's water pool (step 318)."""
+    from .semantics import has_pools, lava_pools
+    if not has_pools(spec):
         return []
-    from .semantics import lava_pools
     return [p for p in lava_pools(spec) if p.room == room.id]
 
 

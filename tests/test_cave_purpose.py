@@ -92,8 +92,10 @@ def test_a_cave_dungeon(layout, rooms):
         assert [r.semantic_type for r in climax] == ["crystal_grotto"], where
         regions = {(g.id, g.kind) for g in spec.regions}
         for i, r in enumerate(spec.rooms):
+            # A gallery whose doors leave it too little water is dry (step 318).
             if r.semantic_type == "flooded_gallery":
-                assert (f"water_{i}", "water") in regions, (where, r.id)
+                wet = semantics.flood_level(r, spec) is not None
+                assert ((f"water_{i}", "water") in regions) == wet, (where, r.id)
 
         cold, bright = _mood(spec)
         f_cold, f_bright = _mood(_spec("fortress", layout, rooms, seed))

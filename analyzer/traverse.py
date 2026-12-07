@@ -3042,9 +3042,8 @@ def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
         if not faces_in(t) & reached:
             return fail(f"no walkable path from the core to throat {tuple(round(v, 1) for v in t)}")
 
-    from generators.semantics import lava_pools
-    rims = [p.rim for p in lava_pools(spec) if p.room == room.id] \
-        if any(rg.kind == "lava" for rg in spec.regions) else []
+    from generators.semantics import has_pools, lava_pools
+    rims = [p.rim for p in lava_pools(spec) if p.room == room.id] if has_pools(spec) else []
     seam = _open_seam(surf, room, faces, doors, slots, rims)
     if seam is not None:
         return fail(f"open seam at {seam}")
