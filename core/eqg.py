@@ -47,6 +47,10 @@ def _checked_parent(path: Path, root: Optional["OutputRoot"]) -> Path:
 #: moving procedural texture (``web/src/water.ts``); these flags make any glTF
 #: viewer show them as water too.
 PREVIEW_WATER = frozenset({"liquid_water"})
+#: Materials the client never draws, left out of the GLB preview: a railed well's
+#: clear panel (step 322, ``generators.geometry.RAIL_CLEAR``), collided with in the
+#: client, its rail drawn on it.
+PREVIEW_HIDDEN = frozenset({"rail_clear"})
 PREVIEW_WATER_ALPHA = 180        # of 255: the floor shows through
 PREVIEW_WATER_ROUGHNESS = 0.2    # glossy: the sun's highlight reads as a sheen
 
@@ -391,9 +395,11 @@ class EqgZone:
         verts = np.array(
             [[v.x, v.y, v.z] for v in ter.vertices], dtype=np.float32
         )
+        hidden = {m.index for m in ter.materials if m.name in PREVIEW_HIDDEN}
         faces = np.array(
-            [[p.v1, p.v2, p.v3] for p in ter.polygons], dtype=np.int32
-        )
+            [[p.v1, p.v2, p.v3] for p in ter.polygons if p.material not in hidden],
+            dtype=np.int32,
+        ).reshape(-1, 3)
         normals = np.array(
             [[v.nx, v.ny, v.nz] for v in ter.vertices], dtype=np.float32
         )
@@ -485,6 +491,8 @@ class EqgZone:
         scene = trimesh.Scene()
         scene.graph.update(frame_from=scene.graph.base_frame, frame_to="terrain")
         for mi in sorted(set(mats.tolist())):
+            if 0 <= mi < len(ter.materials) and ter.materials[mi].name in PREVIEW_HIDDEN:
+                continue
             sub = faces[mats == mi]
             used, inverse = np.unique(sub.ravel(), return_inverse=True)
             mesh = trimesh.Trimesh(vertices=verts[used], faces=inverse.reshape(-1, 3),

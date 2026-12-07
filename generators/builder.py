@@ -1442,6 +1442,13 @@ class ZoneBuilder:
             eqg.add_model(fname, lads.models[fname].to_bytes())
         for fname in sorted(lads.textures):
             eqg.add_texture(fname, lads.textures[fname])
+        # A railed well's panel is drawn clear (step 322, ``geometry.RAIL_CLEAR``).
+        from .geometry import RAIL_CLEAR, RAIL_CLEAR_TEXTURE
+        if any(m.name == RAIL_CLEAR for m in ter.materials):
+            import numpy as np
+            from .textures.dds import rgba_to_dds
+            eqg.add_texture(RAIL_CLEAR_TEXTURE, rgba_to_dds(np.zeros((8, 8, 3), np.uint8),
+                                                            np.zeros((8, 8), np.uint8)))
         # The Door models and their textures, copied from the install (export task 5;
         # one per model the doors rows name, step 55).
         if door is not None:

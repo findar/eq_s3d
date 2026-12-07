@@ -183,6 +183,39 @@ WELL_SHARE = _well_share()
 #: A railed well's panel over the higher lane's floor, in H (stock's 4-4.5 u).
 RAIL_H = 4.25 / DEFAULT_RACE_HEIGHT
 
+# Real rails (step 322, S-322-Req-1; the user, 2026-12-06: "rail should have
+# thickness, and it may be worth considering what it might take to make it look
+# like a real rail with gaps"). Stock builds a rail two ways (the step's survey):
+# posts under a top rail with open gaps (guardian's obj_leveltrd_rail: 6.7 u tall,
+# posts 1.1-1.75 u square, a 0.5 u top rail; lopingplains' fence 0.7 u pickets 0.9
+# u apart; feerrott2's river fence 1.9 u balusters 2.9 u apart), or one flat panel
+# the player collides with, its gaps drawn in an alpha texture (the ships' rails,
+# morellcastle, sarithcity, shipmvp: 56 faces of a clear "alpha" material, solid,
+# over the whole run). A well's rail is both: the panel stays (the collision the
+# client and the walk gate read) in a clear material (``RAIL_CLEAR``), and the rail
+# the player sees is drawn on it (``MeshBuilder._well_rail``): a thick top rail on
+# square balusters, gaps between them under a body's width, solid as stock's posts
+# (the format gate lets only a liquid surface be passable). Rail and panel slope
+# with the stair (``_rail_chains``): RAIL_H over the line through the treads' upper
+# corners, so a riser more at a tread's far end than before, where the panel
+# stepped and the gate could step round a step's corner between two of them.
+#: The top rail's depth across the well, in H (0.75 u for a human).
+RAIL_TOP_D_H = 0.75 / DEFAULT_RACE_HEIGHT
+#: Its flat sides' height, in H; over them a ridge, too steep to stand on.
+RAIL_TOP_SIDE_H = 0.15 / DEFAULT_RACE_HEIGHT
+#: The ridge's rise over half the depth (tan 61°: past the walk agent's 40° and
+#: steeper than 60°, so no check reads the cap as floor).
+RAIL_RIDGE = 1.8
+#: A baluster's side, in H (0.5 u for a human).
+RAIL_POST_H = 0.5 / DEFAULT_RACE_HEIGHT
+#: The widest gap between balusters, in H: 2.4 u for a human, under a body's
+#: width (``ladders.BODY_H``, 3 u), so no one squeezes through.
+RAIL_GAP_H = 0.4
+#: The clear material of a rail's panel (``SHADER_ALPHA`` over a clear texture,
+#: as a ladder's slab, step 242): collided with, never drawn.
+RAIL_CLEAR = "rail_clear"
+RAIL_CLEAR_TEXTURE = "rail_clear.dds"
+
 
 def well_pick(waypoints) -> str:
     """The well a Switchback or tower on this route draws, ``"walled"``,
@@ -663,6 +696,123 @@ def _well_spans(rec, um, eps: float = 1e-6):
         yield p, q, {k: [((fz, fz), (cz(um, p), cz(um, q)))
                          for va, vb, fz, cz in ps if va <= p + eps and vb >= q - eps]
                      for k, ps in sides.items()}
+
+
+def _shared_spans(rec, um, p, q, eps: float = 1e-6) -> set:
+    """The spans (as ``_well_spans`` gives them) over ``p..q`` of the pieces across
+    both lanes (a turning landing), rounded: what a lane meets of itself, which no
+    rail parts (step 322)."""
+    return {(round(fz, 6), round(cz(um, p), 6), round(cz(um, q), 6))
+            for ua, ub, va, vb, fz, cz in rec
+            if ua < um - eps and ub > um + eps and va <= p + eps and vb >= q - eps}
+
+
+def _rail_split(lo, hi, s0, s1, bands, eps: float = 1e-6):
+    """A piece of a well's plane (``_span_less``'s: bounds ``lo``, ``hi`` each its
+    (at s0, at s1) heights, linear over the stretch's s0..s1) split by the rail
+    ``bands``, each (z0, z1, sa, sb): its panel from z0 to z1 (each its (at 0, at 1)
+    heights, linear over the stretch) over sa..sb of it (step 322). Yields (lo, hi,
+    s0, s1, clear): ``clear`` the parts inside a band, the rest not."""
+    def lin(b, t0, t1, s):
+        return b[0] + (b[1] - b[0]) * (s - t0) / (t1 - t0)
+
+    rest = [(lo, hi, s0, s1)]
+    for z0, z1, sa, sb in bands:
+        kept = []
+        for plo, phi, t0, t1 in rest:
+            cuts = {t0, t1}
+            for s in (sa, sb):
+                if t0 < s < t1:
+                    cuts.add(s)
+            for b in (plo, phi):
+                for z in (z0, z1):
+                    d0 = b[0] - lin(z, 0.0, 1.0, t0)
+                    d1 = b[1] - lin(z, 0.0, 1.0, t1)
+                    if d0 * d1 < 0:
+                        cuts.add(t0 + (t1 - t0) * d0 / (d0 - d1))
+            cuts = sorted(cuts)
+            for c0, c1 in zip(cuts, cuts[1:]):
+                if c1 - c0 < 1e-9:
+                    continue
+                lo2 = (lin(plo, t0, t1, c0), lin(plo, t0, t1, c1))
+                hi2 = (lin(phi, t0, t1, c0), lin(phi, t0, t1, c1))
+                b0 = (lin(z0, 0.0, 1.0, c0), lin(z0, 0.0, 1.0, c1))
+                b1 = (lin(z1, 0.0, 1.0, c0), lin(z1, 0.0, 1.0, c1))
+                cm = (c0 + c1) / 2
+                mlo, mhi, m0, m1 = (sum(x) / 2 for x in (lo2, hi2, b0, b1))
+                parts = []
+                if sa - eps <= cm <= sb + eps and min(mhi, m1) - max(mlo, m0) > eps:
+                    up = (lo2, b0)[m0 > mlo]
+                    down = (hi2, b1)[m1 < mhi]
+                    yield up, down, c0, c1, True
+                    if m0 - mlo > eps:
+                        parts.append((lo2, (hi2, b0)[m0 < mhi]))
+                    if mhi - m1 > eps:
+                        parts.append(((lo2, b1)[m1 > mlo], hi2))
+                else:
+                    parts.append((lo2, hi2))
+                kept.extend((a, b, c0, c1) for a, b in parts)
+        rest = kept
+    for plo, phi, t0, t1 in rest:
+        yield plo, phi, t0, t1, False
+
+
+def _rail_chains(runs, rail: float):
+    """A well's rails from its railed stretches (step 322): ``runs`` each (w0, w1,
+    top, ceiling at w0, at w1) along the plane, ``top`` the higher floor. Runs end
+    to end whose floors are within ``rail`` of each other are one rail (a flight's
+    treads and its landing; a tower's storeys apart are not). Returns (chains,
+    line_of): each chain (its runs, vs, zs), its top on the line through ``vs``
+    and ``zs``: ``rail`` over the higher floor at each run's ends, the higher of
+    the two runs meeting there (the line through the treads' upper corners, so
+    the rail slopes with the stair and stands at least ``rail`` over every floor
+    it parts), under the ceiling; ``line_of`` each run's chain."""
+    order = sorted(range(len(runs)), key=lambda i: (runs[i][0], runs[i][2]))
+    groups: List[List[int]] = []
+    for i in order:
+        r = runs[i]
+        for g in groups:
+            last = runs[g[-1]]
+            if abs(last[1] - r[0]) < 1e-6 and abs(last[2] - r[2]) < rail:
+                g.append(i)
+                break
+        else:
+            groups.append([i])
+    chains, line_of = [], {}
+    for n, g in enumerate(groups):
+        ch = [runs[i] for i in g]
+        vs = [ch[0][0]] + [r[1] for r in ch]
+        zs = []
+        for k, v in enumerate(vs):
+            near = ch[max(k - 1, 0):k + 1]
+            line = max(r[2] for r in near) + rail
+            ceil = min(r[3] if abs(r[0] - v) < 1e-6 else r[4] for r in near)
+            zs.append(min(line, ceil))
+        chains.append((ch, vs, zs))
+        for i in g:
+            line_of[i] = n
+    return chains, line_of
+
+
+def _rail_line_at(vs, zs, v: float) -> float:
+    """The rail's line (``_rail_chains``) at ``v``, on past its ends as its end
+    stretches run."""
+    i = max(0, min(bisect.bisect_right(vs, v) - 1, len(vs) - 2))
+    dv = vs[i + 1] - vs[i]
+    t = (v - vs[i]) / dv if dv > 1e-12 else 0.0
+    return zs[i] + (zs[i + 1] - zs[i]) * t
+
+
+def _rail_run(hi, z1, eps: float = 1e-6):
+    """Where over a stretch (0..1) the room over a rail's top ``z1`` is open: the
+    ceiling ``hi`` (at 0, at 1) over it. (s0, s1), or None (step 322)."""
+    h0, h1 = hi[0] - z1, hi[1] - z1
+    if h0 > eps and h1 > eps:
+        return 0.0, 1.0
+    if h0 <= eps and h1 <= eps:
+        return None
+    s = h0 / (h0 - h1)
+    return (0.0, s) if h0 > h1 else (s, 1.0)
 
 
 # Safe wells (step 193, S-193-Req-1, P-2-70). EQEmu's server takes a fall's
@@ -4719,18 +4869,146 @@ class MeshBuilder:
         partly open well's past ``SAFE_FALL``, step 225), else from the floor.
         Elsewhere a lane's span faces a wall: the other lane's slab, its floor's
         edge or a rail (zero thick, a face to each lane). A piece across both
-        lanes (a turning landing) is open on the plane, so it counts on both."""
-        def lift(fa, fb):
+        lanes (a turning landing) is open on the plane, so it counts on both,
+        and is never railed (step 322: a railed well railed its own landing
+        across the middle, a 4.25 u wall the client can't step over between the
+        lanes; the walk gate, reading one floor face, didn't see it).
+
+        Step 322 (S-322-Req-1): the rail's panel (from the higher floor to
+        ``rail`` over it, where the lanes' spaces meet over it) is drawn clear
+        (``RAIL_CLEAR``), still collided with, and the rail the player sees is
+        built on it (``_well_rail``)."""
+        def lift(a, b, both):
+            fa, fb = a[0][0], b[0][0]
+            if a == b and (round(fa, 6), round(a[1][0], 6), round(a[1][1], 6)) in both:
+                return 0.0
             return rail if abs(fa - fb) > over + 1e-9 else 0.0
 
+        stretches, runs = [], []
         for p, q, spans in _well_spans(rec, um):
-            meet = [((max(a[0][0], b[0][0]) + lift(a[0][0], b[0][0]),) * 2,
-                     (min(a[1][0], b[1][0]), min(a[1][1], b[1][1])))
-                    for a in spans[-1] for b in spans[1]]
+            both = _shared_spans(rec, um, p, q)
+            pairs = []
+            for a in spans[-1]:
+                for b in spans[1]:
+                    top, up = max(a[0][0], b[0][0]), lift(a, b, both)
+                    hi = (min(a[1][0], b[1][0]), min(a[1][1], b[1][1]))
+                    run = _rail_run(hi, top + up) if up > 0 else None
+                    key = None
+                    if run is not None:
+                        key = len(runs)
+                        runs.append((p + (q - p) * run[0], p + (q - p) * run[1], top,
+                                     hi[0] + (hi[1] - hi[0]) * run[0],
+                                     hi[0] + (hi[1] - hi[0]) * run[1]))
+                    pairs.append((top, up, hi, run, key))
+            stretches.append((p, q, spans, pairs))
+        chains, line_of = _rail_chains(runs, rail)
+        clear = None
+        if runs:
+            from core.ter import SHADER_ALPHA
+            clear = self.material_id(MaterialSpec(RAIL_CLEAR, RAIL_CLEAR_TEXTURE,
+                                                  shader=SHADER_ALPHA))
+        for p, q, spans, pairs in stretches:
+            meet, bands = [], []
+            for top, up, hi, run, key in pairs:
+                if key is None:
+                    meet.append(((top + up,) * 2, hi))
+                    continue
+                vs, zs = chains[line_of[key]][1:]
+                z1 = (_rail_line_at(vs, zs, p), _rail_line_at(vs, zs, q))
+                meet.append((z1, hi))
+                bands.append(((top, top), z1) + run)
             for k in (-1, 1):
                 for lo, hi, s0, s1 in _span_less(spans[k], meet):
-                    w0, w1 = p + (q - p) * s0, p + (q - p) * s1
-                    self._well_face(along_x, um, w0, w1, lo, hi, k, wall_mat)
+                    for lo2, hi2, t0, t1, in_band in _rail_split(lo, hi, s0, s1, bands):
+                        w0, w1 = p + (q - p) * t0, p + (q - p) * t1
+                        self._well_face(along_x, um, w0, w1, lo2, hi2, k,
+                                        clear if in_band else wall_mat)
+        h = rail / RAIL_H
+        for ch, vs, zs in chains:
+            self._well_rail(um, along_x, ch, vs, zs, h, wall_mat)
+
+    def _well_rail(self, um, along_x, ch, vs, zs, h, wall_mat):
+        """The rail a player sees on a well's clear panel (step 322, S-322-Req-1):
+        one of ``_rail_chains``' rails, its stretches ``ch`` along the plane ``u =
+        um``, its ridge on the line ``vs``, ``zs``, at the race's H ``h``. Its top
+        rail is ``RAIL_TOP_D_H`` deep, with flat sides ``RAIL_TOP_SIDE_H`` high under
+        a ``RAIL_RIDGE`` ridge; square balusters (``RAIL_POST_H``) stand under it from
+        end to end, no gap wider than ``RAIL_GAP_H``. All of it is wall material and
+        solid; the clear panel in it stops a body at the gaps."""
+        d, side, post = RAIL_TOP_D_H * h, RAIL_TOP_SIDE_H * h, RAIL_POST_H * h
+        rise = RAIL_RIDGE * d / 2
+        tall = side + rise
+        self._rail_bar(um, along_x, vs, zs, d, tall, rise, wall_mat)
+        self._rail_posts(um, along_x, ch, vs, zs, post, RAIL_GAP_H * h, tall, side, wall_mat)
+
+    def _rail_quad(self, along_x, corners, out, mat):
+        """A solid face of a rail through ``corners`` ((u, v, z), three or four,
+        planar), wound to face ``out`` ((u, v, z), roughly)."""
+        pts = [(*_uv_to_xy(along_x, u, v), z) for u, v, z in corners]
+        o = (*_uv_to_xy(along_x, out[0], out[1]), out[2])
+        a, b, c = pts[:3]
+        e, f = [b[i] - a[i] for i in range(3)], [c[i] - a[i] for i in range(3)]
+        n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]]
+        if sum(n[i] * o[i] for i in range(3)) < 0:
+            pts, n = pts[::-1], [-x for x in n]
+        ln = math.sqrt(sum(x * x for x in n))
+        if ln < 1e-12:
+            return
+        n = tuple(x / ln for x in n)
+        base = len(self.polygons)
+        tri = len(pts) == 3
+        self.add_quad(*(pts + [pts[-1]] if tri else pts), normal=n, material=mat)
+        if tri:
+            del self.polygons[base + 1]
+
+    def _rail_bar(self, um, along_x, vs, zs, d, tall, rise, mat):
+        """A rail's top rail along ``vs`` (v), its ridge at ``zs``: per stretch its
+        two flat sides, two ridge slopes and underside, and a cap at each end."""
+        a, b = um - d / 2, um + d / 2
+        for v0, v1, z0, z1 in zip(vs, vs[1:], zs, zs[1:]):
+            if v1 - v0 < 1e-6:
+                continue
+            for u, s in ((a, -1.0), (b, 1.0)):
+                self._rail_quad(along_x, [(u, v0, z0 - tall), (u, v1, z1 - tall),
+                                          (u, v1, z1 - rise), (u, v0, z0 - rise)],
+                                (s, 0.0, 0.0), mat)
+                self._rail_quad(along_x, [(u, v0, z0 - rise), (u, v1, z1 - rise),
+                                          (um, v1, z1), (um, v0, z0)],
+                                (s, 0.0, 1.0), mat)
+            self._rail_quad(along_x, [(a, v0, z0 - tall), (b, v0, z0 - tall),
+                                      (b, v1, z1 - tall), (a, v1, z1 - tall)],
+                            (0.0, 0.0, -1.0), mat)
+        for v, z, s in ((vs[0], zs[0], -1.0), (vs[-1], zs[-1], 1.0)):
+            self._rail_quad(along_x, [(a, v, z - tall), (b, v, z - tall),
+                                      (b, v, z - rise), (a, v, z - rise)], (0.0, s, 0.0), mat)
+            self._rail_quad(along_x, [(a, v, z - rise), (b, v, z - rise), (um, v, z)],
+                            (0.0, s, 0.0), mat)
+
+    def _rail_posts(self, um, along_x, ch, vs, zs, post, gap, tall, side, mat):
+        """A rail's square balusters, ``post`` a side, from end to end of its
+        stretches ``ch`` with no gap over ``gap``: each from the floor it stands
+        on (the lower, where it straddles a riser) up into the top rail."""
+        v0, v1 = vs[0], vs[-1]
+        span = v1 - v0
+        if span <= post:
+            centres = [(v0 + v1) / 2]
+        else:
+            n = int(math.ceil((span - post) / (post + gap) - 1e-9)) + 1
+            centres = [v0 + post / 2 + (span - post) * i / (n - 1) for i in range(n)]
+        half = min(post, span) / 2
+        a, b = um - half, um + half
+        for c in centres:
+            p0, p1 = max(c - half, v0), min(c + half, v1)
+            base = min(r[2] for r in ch if r[0] < p1 - 1e-9 and r[1] > p0 + 1e-9)
+            top = max(_rail_line_at(vs, zs, p0), _rail_line_at(vs, zs, p1)) - tall + side / 2
+            if top - base < 1e-6:
+                continue
+            for u, out in ((a, (-1.0, 0.0, 0.0)), (b, (1.0, 0.0, 0.0))):
+                self._rail_quad(along_x, [(u, p0, base), (u, p1, base), (u, p1, top),
+                                          (u, p0, top)], out, mat)
+            for v, out in ((p0, (0.0, -1.0, 0.0)), (p1, (0.0, 1.0, 0.0))):
+                self._rail_quad(along_x, [(a, v, base), (b, v, base), (b, v, top),
+                                          (a, v, top)], out, mat)
 
     def _well_face(self, along_x, um, w0, w1, lo, hi, k, wall_mat):
         """A wall on the plane ``u = um`` over ``w0..w1`` (v), from ``lo`` to

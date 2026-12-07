@@ -30,6 +30,7 @@ from tests.pbt_helpers import scaled
 
 import analyzer.traverse as T
 from analyzer.traverse import AgentModel, build_walk_surface
+from core.ter import FLAG_PASSABLE
 from generators.geometry import (AUTO_STAIRS, MIN_LANE, RISER_CAP, TREAD_DEPTH,
                                  _overlap_area, _room_rects, build_mesh,
                                  lane_edges, stair_layout, stair_plan)
@@ -87,6 +88,7 @@ class Mesh:
         n = np.cross(self.tris[:, 1] - self.tris[:, 0],
                      self.tris[:, 2] - self.tris[:, 0])
         ln = np.linalg.norm(n, axis=1)
+        self.solid = np.array([not p.flags & FLAG_PASSABLE for p in self.ter.polygons], bool)
         ok = ln > 1e-9
         self.normals = np.zeros_like(n)
         self.normals[ok] = n[ok] / ln[ok, None]
@@ -1068,10 +1070,14 @@ def test_each_well_builds_and_passes_the_gate(well, args, kw, monkeypatch):
 @pytest.mark.parametrize("args,kw", WELL_SPECS)
 def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
     """A railed well's rail stands ``RAIL_H`` (4.25 u for a human, stock's 4-4.5
-    u) over the higher of the two floors it parts, no higher: across the plane
+    u) over the higher of the two floors it parts, no more than a riser higher
+    (step 322: it slopes with the stair): across the plane
     between the lanes, a step at knee height over the higher floor meets it
     everywhere, and where the lanes' spaces meet, a step just over the rail
-    crosses no wall."""
+    crosses no wall. Step 322: a turning landing (one floor across both lanes)
+    is never railed, so the walk turns from one lane to the other (a railed
+    well railed its landing across the middle before, which the client can't
+    step over); the gate walks the stair from end to end."""
     import generators.geometry as geo
     from generators.geometry import RAIL_H, corridor_body_h
     monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
@@ -1082,14 +1088,19 @@ def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
     assert 4.0 <= rail <= 4.5                   # a human's corridor
     mesh = Mesh(spec)
     um = lane_edges(lay)[1]
+    ax = 0 if lay.along_x else 1
+    across = ((mesh.floors[:, :, ax].min(axis=1) < um - 0.4)
+              & (mesh.floors[:, :, ax].max(axis=1) > um + 0.4))
     x0, y0, x1, y1 = lay.stairwell
     lo_v, hi_v = (y0, y1) if lay.along_x else (x0, x1)
-    over = blocked = 0
+    over = blocked = turns = 0
     for v in np.arange(lo_v + 0.37, hi_v, 0.9):
         a = np.array(_uv(lay, um - 0.4, v))
         b = np.array(_uv(lay, um + 0.4, v))
+        m = np.array(_uv(lay, um, v))
         fa = mesh.heights(a[None], mesh.floors)
         fb = mesh.heights(b[None], mesh.floors)
+        fm = mesh.heights(m[None], mesh.floors[across])
         ca = mesh.heights(a[None], mesh.ceils)
         cb = mesh.heights(b[None], mesh.ceils)
         for za in fa[1][0][fa[0][0]]:
@@ -1099,12 +1110,85 @@ def test_a_railed_well_is_a_rail_over_the_higher_lane(args, kw, monkeypatch):
                 lid_b = cb[1][0][cb[0][0] & (cb[1][0] > zb + 1e-6)].min()
                 if top + 1.0 >= min(lid_a, lid_b):
                     continue                # the lanes' spaces don't meet here
+                if abs(za - zb) < 1e-6 and np.any(fm[0][0] & (np.abs(fm[1][0] - za) < 1e-6)):
+                    assert not crosses_wall(mesh, a, b, za + 1.0), (v, za)
+                    turns += 1              # a turning landing: open
+                    continue
                 assert crosses_wall(mesh, a, b, top + 1.0), (v, za, zb)
                 blocked += 1
-                if top + rail + 1.0 < min(lid_a, lid_b) - 1e-6:
-                    assert not crosses_wall(mesh, a, b, top + rail + 1.0), (v, za, zb)
+                # Over a flight the rail slopes with the stair (step 322), up to a
+                # riser over ``rail`` at a tread's far end.
+                clear_z = top + rail + lay.plan.riser + 1.0
+                if clear_z < min(lid_a, lid_b) - 1e-6:
+                    assert not crosses_wall(mesh, a, b, clear_z), (v, za, zb)
                     over += 1
-    assert blocked and over
+    assert blocked and over and turns
+    assert_gate_passes(spec)
+
+
+@pytest.mark.parametrize("args,kw", WELL_SPECS)
+def test_a_real_rail_has_posts_and_gaps_the_gate_cant_cross(args, kw, monkeypatch):
+    """Step 322 (S-322-Req-1): a railed well's rail is drawn as a thick top rail on
+    square balusters with gaps between them, every gap under a body's width, all of
+    it solid; the panel in it (``RAIL_CLEAR``) is solid and never drawn. The
+    walk gate joins no floor of one lane to the other's across it (its seams and
+    its drops)."""
+    import generators.geometry as geo
+    from generators.geometry import (RAIL_CLEAR, RAIL_GAP_H, RAIL_POST_H, RAIL_TOP_D_H,
+                                     corridor_body_h)
+    from generators.ladders import BODY_H
+    monkeypatch.setattr(geo, "well_pick", lambda waypoints: "railed")
+    spec = stair_spec(*args, **kw)
+    cor = spec.corridors[0]
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    h = corridor_body_h(cor.height)
+    mesh = Mesh(spec)
+    ter = mesh.ter
+    um = lane_edges(lay)[1]
+    ax = 0 if lay.along_x else 1
+    clear = {m.index for m in ter.materials if m.name == RAIL_CLEAR}
+    assert len(clear) == 1
+    mat = np.array([p.material for p in ter.polygons])
+    # The panel: solid, on the plane, clear.
+    panel = np.isin(mat, list(clear))
+    assert panel.any() and mesh.solid[panel].all()
+    assert np.allclose(mesh.tris[panel][:, :, ax], um)
+    # The rail as drawn: solid faces off the plane, within the top rail's depth of it.
+    off = np.abs(mesh.tris[:, :, ax] - um)
+    drawn = mesh.solid & ~panel & (off.max(axis=1) > 1e-6)         & (off.max(axis=1) <= RAIL_TOP_D_H * h / 2 + 1e-6)
+    assert drawn.any()
+    # Balusters: the drawn faces' vertical sides across the plane (v-facing), in
+    # pairs a post apart; gaps between posts under a body's width.
+    raw = np.cross(mesh.tris[:, 1] - mesh.tris[:, 0], mesh.tris[:, 2] - mesh.tris[:, 0])
+    raw /= np.maximum(np.linalg.norm(raw, axis=1), 1e-12)[:, None]
+    vax = 1 - ax
+    sides = drawn & (np.abs(raw[:, vax]) > 0.99)
+    post = RAIL_POST_H * h
+    vs = sorted({round(float(t[0, vax]), 4) for t in mesh.tris[sides]
+                 if np.ptp(t[:, ax]) <= post + 1e-6})
+    assert len(vs) >= 4
+    gaps = [b - a for a, b in zip(vs, vs[1:]) if abs(b - a - post) > 1e-3]
+    assert gaps and max(gaps) <= RAIL_GAP_H * h + 1e-6 < BODY_H * h
+    # The gate: no seam and no drop joins a floor of one lane to the other's.
+    surf = build_walk_surface(ter, AGENT)
+    c = surf.centroids
+    x0, y0, x1, y1 = lay.stairwell
+
+    def lane(f):
+        tri = surf.verts[surf.faces[f]]
+        if not (x0 < c[f, 0] < x1 and y0 < c[f, 1] < y1):
+            return 0
+        if tri[:, ax].min() < um - 1e-6 and tri[:, ax].max() > um + 1e-6:
+            return 0                    # a turning landing, on both lanes
+        return -1 if c[f, ax] < um else 1
+
+    for f, nbrs in surf.adjacency.items():
+        for g in nbrs:
+            assert lane(f) * lane(g) >= 0, (f, g)
+    drops = T.find_drops(surf, AGENT, np.arange(len(surf.faces)))
+    for f, lows in drops.items():
+        for g in lows:
+            assert lane(f) * lane(g) >= 0, ("drop", f, g)
 
 
 TROLL = (26.0, 22.0)
