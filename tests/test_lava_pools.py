@@ -94,11 +94,13 @@ def specs():
 @pytest.mark.slow
 def test_every_forge_room_gets_a_sunk_pool(specs):
     """Over the sweep's seeds every forge room seats a pool (no ``lava_no_room`` note),
-    each region inside its pool's rim, from its bed to its surface, under the floor."""
+    each region inside its pool's rim, from its bed to its surface, under the floor. Step
+    328's glowing fissures (``fissure_<n>``, a step deep) are the forge's and the lava
+    galleries' floor features, not its pool: test_floor_pools reads them."""
     for seed, spec in specs.items():
         notes = [n for n in (spec.layout or {}).get("notes", []) if n.startswith("lava_no_room")]
         assert not notes, (seed, notes)
-        pools = lava_pools(spec)
+        pools = [p for p in lava_pools(spec) if p.form == "lava"]
         forge = {r.id for r in spec.rooms if r.semantic_type == "forge"}
         assert forge and {p.room for p in pools} == forge, (seed, forge)
         assert LAVA_MATERIAL in spec.materials

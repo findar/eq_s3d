@@ -577,11 +577,13 @@ def _in_room(region: Mapping[str, Any], room: Mapping[str, Any]) -> bool:
     """Whether ``region``'s centre is inside ``room``'s box: its footprint, and from just under
     its floor (a flood's foot; a lava pool's pit, step 246) to its ceiling, so a room stacked
     over another keeps its own."""
-    from generators.semantics import FLOOD_FOOT, LAVA_DEEPEST
+    from generators.semantics import FLOOD_FOOT, LAVA_DEEPEST, WATER_POOL_PREFIXES
     cx, cy, cz = (float(region.get(k) or 0.0) for k in ("center_x", "center_y", "center_z"))
     floor = float(room.get("floor_z") or 0.0)
     half_w, half_d = float(room.get("width") or 0.0) / 2.0, float(room.get("depth") or 0.0) / 2.0
-    foot = LAVA_DEEPEST if region.get("kind") == "lava" else FLOOD_FOOT
+    # A pool of any kind lies in a pit under the floor (steps 246, 318, 328).
+    pool = region.get("kind") == "lava" or str(region.get("id") or "").startswith(WATER_POOL_PREFIXES)
+    foot = LAVA_DEEPEST if pool else FLOOD_FOOT
     return (abs(cx - float(room.get("center_x") or 0.0)) <= half_w
             and abs(cy - float(room.get("center_y") or 0.0)) <= half_d
             and floor - foot <= cz <= floor + float(room.get("height") or 0.0))
@@ -594,7 +596,7 @@ def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) 
     (step 246: its pit and material too, so a full build; refused where none fits); ice is a
     pool volume in the room's middle (the ZON's regions alone). A room that has one of that
     kind is refused."""
-    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL, _add_room_region
+    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, _add_room_region
     room = _room(doc, op["target"])
     kind = op["kind"]
     regions = [dict(x) for x in doc.get("regions") or ()]
@@ -611,7 +613,7 @@ def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) 
         raise _Rejected(f"add_region: {room['id']} has no room for a {kind} pool")
     doc["regions"] = regions + [asdict(r) for r in spec.regions[n:]]
     changed = ["regions"]
-    for mat in (FLOOD_MATERIAL, LAVA_MATERIAL):
+    for mat in (FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL):
         if mat not in had and mat in spec.materials:
             doc["materials"] = {**(doc.get("materials") or {}), mat: asdict(spec.materials[mat])}
             if "materials" not in changed:
@@ -624,7 +626,8 @@ def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Rando
     """The regions in the room (of ``kind`` when named) taken out. Water's surface and a lava
     pool's pit go with their regions (a full build); the water or lava material goes when none
     is left to use it."""
-    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL
+    from generators.semantics import (FLOOD_MATERIAL, LAVA_MATERIAL, MIRE_PREFIX, SLIME_MATERIAL,
+                                      SLIME_PREFIX)
     room = _room(doc, op["target"])
     kind = op.get("kind")
     regions = [dict(x) for x in doc.get("regions") or ()]
@@ -644,6 +647,13 @@ def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Rando
             doc["materials"] = {k: v for k, v in doc["materials"].items() if k != mat}
             if "materials" not in changed:
                 changed.append("materials")
+    # Slime (step 328) goes when no slime pool or slimy flood is left to draw it.
+    slimy = lambda x: str(x.get("id") or "").startswith((SLIME_PREFIX, MIRE_PREFIX))
+    if (any(slimy(x) for x in gone) and SLIME_MATERIAL in (doc.get("materials") or {})
+            and not any(slimy(x) for x in doc["regions"])):
+        doc["materials"] = {k: v for k, v in doc["materials"].items() if k != SLIME_MATERIAL}
+        if "materials" not in changed:
+            changed.append("materials")
     kinds = sorted({str(x.get("kind")) for x in gone})
     return _Done(changed, f"took the {' and '.join(kinds)} out of {room['id']}", rooms=[room["id"]],
                  how=FULL if full else PARTIAL)
@@ -1616,7 +1626,7 @@ def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random)
     again. Refused for the entrance, a room a Bridge crosses, the last two rooms, or a removal
     that leaves a room the player can't walk to and back from (the walk gate's rule), or a lock
     whose key can't be had. A District keeps its links true (``_relink``)."""
-    from generators.semantics import FLOOD_MATERIAL
+    from generators.semantics import FLOOD_MATERIAL, MIRE_PREFIX, SLIME_MATERIAL, SLIME_PREFIX
     _room_kind_check(doc, "remove_room")
     rid = _room(doc, op["target"])["id"]
     spec = _spec(doc)
@@ -1664,6 +1674,9 @@ def _remove_room(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random)
         if (FLOOD_MATERIAL in spec.materials
                 and not any(x.kind == "water" for x in spec.regions)):
             del spec.materials[FLOOD_MATERIAL]
+        if (SLIME_MATERIAL in spec.materials
+                and not any(x.id.startswith((SLIME_PREFIX, MIRE_PREFIX)) for x in spec.regions)):
+            del spec.materials[SLIME_MATERIAL]
     spec.room_decor_seeds = {k: v for k, v in (spec.room_decor_seeds or {}).items() if k != rid}
     neighbours = []
     for r in spec.rooms:

@@ -324,8 +324,11 @@ def test_a_diagonal_lane_is_a_way_through(tmp_path, monkeypatch):
     Re-pinned by random placement task 11 (room sizes vary; seed 2096692951 has no dais now)
     and again by task 12 (the Spine to the Core moved seed 42's room_1): seed 191's room_7
     has the same shape, floor joined to the doors only corner to corner (64 cells), 35 of them
-    within 6 u of the dais. Of seeds 0-200 it has the most such cells beside a dais."""
+    within 6 u of the dais. Of seeds 0-200 it has the most such cells beside a dais. Built with
+    no floor feature pools (step 328), as the room was found: its crystal grotto's mirror pool
+    takes the far end the dais stood on."""
     monkeypatch.setattr("generators.layout.JITTER_PROFILES", frozenset())
+    monkeypatch.setattr("generators.semantics.FLOOR_POOLS", {})
     room, report, failures = _cave_graph(tmp_path, "flat", 19, 191, "room_7")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures

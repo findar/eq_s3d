@@ -13,7 +13,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.ter import FLAG_PASSABLE
 from generators.geometry import build_mesh
-from generators.semantics import FLOOD_MATERIAL, flood_level
+from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL, flood_level
 
 #: Step 318 keeps a flood's water under every door it meets, so a room that can't sink takes a
 #: pool instead: cave graph dramatic seed 23, sunken ruin graph seed 5 and sunken ruin classic
@@ -54,8 +54,9 @@ def test_water_fills_each_flooded_room(build):
     spec, ter = _built(*build)
     flooded = [r for r in spec.rooms if flood_level(r, spec) is not None]
     assert flooded, "the build has no flooded room to check"
-    mat = next(m.index for m in ter.materials if m.name == FLOOD_MATERIAL)
-    water = [p for p in ter.polygons if p.material == mat]
+    # A sump's flood may be slime (step 328): its sheet is the same flood.
+    mats = {m.index for m in ter.materials if m.name in (FLOOD_MATERIAL, SLIME_MATERIAL)}
+    water = [p for p in ter.polygons if p.material in mats]
     assert all(p.flags & FLAG_PASSABLE for p in water)
     V = np.array([(v.x, v.y, v.z) for v in ter.vertices])
     for room in flooded:

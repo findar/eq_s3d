@@ -146,7 +146,8 @@ def test_room_graph_builds_draw_recipe_textures_under_recipe(tmp_path, no_api_ke
     # S-241: the default draws rooms from the library; Recipe (``procedural``) still paints them.
     monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "procedural")
     spec, arc, side = _build(tmp_path, kind)
-    room = [e for e in side["textures"] if e["surface_class"]]
+    # Room surfaces; a pool's liquid (step 328) is no recipe's.
+    room = [e for e in side["textures"] if e["surface_class"] in ("floor", "wall", "ceiling")]
     assert room
     for e in room:
         recipe = resolve(e["material"])

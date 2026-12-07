@@ -1,0 +1,122 @@
+"""Pools of every kind (step 328 task 1, S-328-Req-1; S-320 design "The build").
+
+Step 246's pool grows into a family of floor cuts, each read back from its regions: a glowing
+fissure (lava, a step deep), a sunk water pool, a flush water basin and a slime pool, cut at
+the design's rates in its room types (``semantics.FLOOR_POOLS``). Every one keeps off the
+ways as the lava does, its rim cuts the room's grid, and the gate holds its rim's edges.
+"""
+from __future__ import annotations
+
+import functools
+
+import numpy as np
+import pytest
+
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from core.ter import FLAG_PASSABLE
+from generators.edits import apply_edits
+from generators.geometry import build_mesh
+from generators.pipeline import generate_validated
+from generators.semantics import (FISSURE_BED, FISSURE_SHEET, FISSURE_WIDTH, FLUSH_BED_MAX, LAVA_MATERIAL,
+                                  POOL_LEDGE, SLIME_MATERIAL, floor_pool_form, lava_pools)
+
+#: (theme, seed) builds that hold each form (graph 12 moderate): temple basins and a pool,
+#: a corrupted sanctum's slime and basins, a lava forge's fissures, a sunken ruin's slime sump.
+BUILDS = {"temple": 1, "corrupted_sanctum": 6, "lava_forge": 2, "sunken_ruin": 5}
+
+
+def _plan(theme: str, features: str = "normal") -> ZonePlan:
+    return ZonePlan(name="fp", zone_type="dungeon", room_count=12, layout="graph", dungeon_theme=theme,
+                    verticality="moderate", features=features).validate()
+
+
+@functools.lru_cache(maxsize=None)
+def _spec(theme: str, seed: int, features: str = "normal"):
+    return plan_to_spec(_plan(theme, features), seed=seed)
+
+
+@pytest.mark.parametrize("theme", sorted(BUILDS))
+def test_each_form_lies_as_designed(theme):
+    """Each pool's sheet and bed by its form: a fissure's 1 u and 2 u under the floor and under
+    2 u wide; a basin's bed a step down; a feature pool's sheet a ledge under the floor; slime
+    drawn with its own material; every pool's regions under its room's floor."""
+    spec = _spec(theme, BUILDS[theme])
+    rooms = {r.id: r for r in spec.rooms}
+    forms = set()
+    for p in lava_pools(spec):
+        floor = rooms[p.room].floor_z
+        forms.add(p.form)
+        assert p.bed < p.surface < floor, (p.stem, p.bed, p.surface, floor)
+        if p.form == "fissure":
+            assert p.kind == "lava"
+            assert p.surface == pytest.approx(floor - FISSURE_SHEET)
+            assert p.bed == pytest.approx(floor - FISSURE_BED)
+            xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
+            assert min(max(xs) - min(xs), max(ys) - min(ys)) <= FISSURE_WIDTH[1] + 1e-6, p.stem
+        elif p.form == "basin":
+            assert p.kind == "water" and floor - p.bed <= FLUSH_BED_MAX + 1e-9
+        elif p.form == "pool" and rooms[p.room].semantic_type not in ("sump", "flooded_gallery"):
+            assert p.surface == pytest.approx(floor - POOL_LEDGE)
+        elif p.form == "slime":
+            assert p.kind == "water" and SLIME_MATERIAL in spec.materials
+    want = {"temple": {"basin", "pool"}, "corrupted_sanctum": {"slime", "basin"},
+            "lava_forge": {"lava", "fissure"}, "sunken_ruin": {"slime"}}[theme]
+    assert want <= forms, forms
+
+
+def test_a_slime_pool_and_a_fissure_draw_their_own_sheets():
+    """A slime pool's sheet is ``liquid_slime`` and a fissure's ``liquid_lava``, both passable;
+    a fissure has no vent (no lava over the floor)."""
+    for theme, mat in (("corrupted_sanctum", SLIME_MATERIAL), ("lava_forge", LAVA_MATERIAL)):
+        spec = _spec(theme, BUILDS[theme])
+        mb = build_mesh(spec)
+        mid = next(i for i, m in enumerate(mb.materials) if m.name == mat)
+        sheets = [p for p in mb.polygons if p.material == mid]
+        assert sheets and all(p.flags & FLAG_PASSABLE for p in sheets)
+        if theme == "lava_forge":
+            V = np.array([(v.x, v.y, v.z) for v in mb.vertices])
+            rooms = {r.id: r for r in spec.rooms}
+            for pool in (p for p in lava_pools(spec) if p.form == "fissure"):
+                floor = rooms[pool.room].floor_z
+                xs, ys = [q[0] for q in pool.rim], [q[1] for q in pool.rim]
+                for poly in sheets:
+                    c = V[[poly.v1, poly.v2, poly.v3]].mean(axis=0)
+                    if min(xs) <= c[0] <= max(xs) and min(ys) <= c[1] <= max(ys):
+                        assert c[2] <= floor - FISSURE_SHEET + 1e-6, pool.stem
+
+
+def test_the_features_control_none_cuts_no_feature_pool():
+    """``features = none`` leaves every room's floor whole bar its Room_Type's own pool."""
+    spec = _spec("temple", 1, "none")
+    assert not lava_pools(spec)
+    assert floor_pool_form(spec, spec.rooms[0], 1, "none") is None
+
+
+def test_a_basin_comes_out_with_remove_region():
+    """An edit takes a basin out of its room as it takes out a flood (its pit under the
+    floor is the room's)."""
+    spec = _spec("temple", 1)
+    pool = next(p for p in lava_pools(spec) if p.form == "basin")
+    doc = spec.to_dict()
+    res = apply_edits(doc, [{"op": "remove_region", "target": pool.room, "kind": "water"}], 7, 1)
+    assert res.how is not None, res.notes
+    assert not any(str(rg["id"]).split("_")[:2] == pool.stem.split("_") for rg in res.doc["regions"])
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("theme", sorted(BUILDS))
+def test_every_pools_rim_is_held_by_the_gate(tmp_path, theme):
+    """S-328-Req-1: a build holding each form passes the walk gate on its first try, every
+    room holding a pool reached and its outline whole (``check_outline`` holds every pool's
+    rim, whatever its kind)."""
+    seed = BUILDS[theme]
+    plan = _plan(theme)
+    vb = generate_validated(lambda s: plan_to_spec(plan, seed=s), zone_type="dungeon", zone_id=f"fp_{theme}",
+                            seed=seed, output_dir=tmp_path, write_glb=False, max_attempts=1, failure_log=None,
+                            verticality="moderate")
+    pooled = {p.room for p in lava_pools(vb.spec)}
+    assert pooled
+    assert all(r.reachable for r in vb.report.rooms if r.room_id in pooled)
+    bad = [(o.room_id, o.reason) for o in vb.report.outlines if not o.ok]
+    assert not bad, bad

@@ -3029,11 +3029,11 @@ class MeshBuilder:
         The water line is read from the room's water region (realised content), never
         from its Room_Type, which is advisory: clearing advisory data must not change the
         mesh (M0 Property 14)."""
-        from .semantics import FLOOD_MATERIAL
         level = room_water_line(room, spec)
-        if level is None or FLOOD_MATERIAL not in spec.materials:
+        name = _flood_material(spec, [room])
+        if level is None or name is None:
             return
-        mat = self.material_id(spec.materials[FLOOD_MATERIAL])
+        mat = self.material_id(spec.materials[name])
         uv = self._uv_scale[mat]
         if room.outline is None:
             (x0, y0, _), (x1, y1, _) = room.bounds
@@ -3064,11 +3064,13 @@ class MeshBuilder:
         (``corridor_water_line``) and the part under it gets a flat, non-collidable water
         surface, so the water runs up the corridor's slope to a shore where its floor rises
         out (``semantics.flood_level`` keeps that shore inside the corridor)."""
-        from .semantics import FLOOD_MATERIAL
         level = corridor_water_line(cor, spec)
-        if level is None or FLOOD_MATERIAL not in spec.materials:
+        rooms = [r for r in spec.rooms if r.id in (cor.from_room, cor.to_room)
+                 and room_water_line(r, spec) == level]
+        name = _flood_material(spec, rooms)
+        if level is None or name is None:
             return
-        mat = self.material_id(spec.materials[FLOOD_MATERIAL])
+        mat = self.material_id(spec.materials[name])
         uv = self._uv_scale[mat]
         V = self.vertices
         pieces = []
@@ -3113,7 +3115,7 @@ class MeshBuilder:
         above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
         each pool's pit: rock sides from the floor's rim down to the bed, the bed, the
         passable lava sheet and its vent (``_add_vent``)."""
-        from .semantics import FLOOD_MATERIAL, LAVA_MATERIAL, body_height, room_race
+        from .semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, body_height, room_race
         uv = self._uv_scale[floor_mat]
         at: Dict[Tuple[float, float, float], int] = {}
         exact: List[Tuple[float, float, float]] = []
@@ -3145,6 +3147,8 @@ class MeshBuilder:
         lava_mat = self.material_id(lava) if lava is not None else floor_mat
         water = spec.materials.get(FLOOD_MATERIAL)
         water_mat = self.material_id(water) if water is not None else floor_mat
+        slime = spec.materials.get(SLIME_MATERIAL)
+        slime_mat = self.material_id(slime) if slime is not None else water_mat
         h = body_height(room_race(spec, room))
         rim_pts = exact
         for pool in pools:
@@ -3190,10 +3194,14 @@ class MeshBuilder:
             # convex, its extra points on the rim's edges) so no piece is a sliver.
             self._add_fan(bottom, pool.bed, floor_mat)
             if pool.kind == "water":
-                # A flooded room's pool (step 318): its sheet, no vent.
-                self._add_flat(rim, pool.surface, water_mat, FLAG_PASSABLE)
+                # A flooded room's pool (step 318), a basin or a slime pool (step 328): its
+                # sheet, no vent.
+                self._add_flat(rim, pool.surface, slime_mat if pool.form == "slime" else water_mat,
+                               FLAG_PASSABLE)
                 continue
             self._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
+            if pool.form != "lava":
+                continue                    # a fissure glows in its crack, with no vent
             self._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
                            floor_mat, lava_mat)
 
@@ -5541,6 +5549,18 @@ def room_water_line(room: RoomSpec, spec: ZoneSpec) -> Optional[float]:
                 and abs(rg.extent_x - room.width / 2) < 1e-3 and abs(rg.extent_y - room.depth / 2) < 1e-3):
             return rg.center_z + rg.extent_z
     return None
+
+
+def _flood_material(spec: ZoneSpec, rooms) -> Optional[str]:
+    """The material a flood in ``rooms`` is drawn with: slime where the water is a sump's
+    slime (``semantics.MIRE_PREFIX``, step 328), else water; None when the spec lacks it."""
+    from .semantics import FLOOD_MATERIAL, MIRE_PREFIX, SLIME_MATERIAL
+    for room in rooms:
+        for rg in spec.regions:
+            if (rg.id.startswith(MIRE_PREFIX) and abs(rg.center_x - room.center_x) < 1e-3
+                    and abs(rg.center_y - room.center_y) < 1e-3 and SLIME_MATERIAL in spec.materials):
+                return SLIME_MATERIAL
+    return FLOOD_MATERIAL if FLOOD_MATERIAL in spec.materials else None
 
 
 def corridor_water_line(cor: CorridorSpec, spec: ZoneSpec) -> Optional[float]:

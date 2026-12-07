@@ -10,7 +10,8 @@ from tests.pbt_helpers import scaled
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
-from generators.semantics import _THEME_PALETTES
+from generators.semantics import (FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, _THEME_PALETTES,
+                                  lava_pools)
 from generators.textures.conformance import grade, look_stats, out_of_band
 from generators.textures.painters import paint
 from generators.textures.recipes import load_recipes, resolve
@@ -65,6 +66,9 @@ def test_a_themes_colour_carries_over():
 def test_names_stay_readable_and_nothing_unused_is_packed():
     spec = _spec("temple", "rough", race="gnoll")
     used = {getattr(h, f"{s}_material") for h in spec.rooms + spec.corridors for s in ("floor", "wall", "ceiling")}
+    # A pool's liquid is used too (step 328: a temple's shrines take water pools).
+    used |= {LAVA_MATERIAL if p.kind == "lava" else SLIME_MATERIAL if p.form == "slime" else FLOOD_MATERIAL
+             for p in lava_pools(spec)}
     assert set(spec.materials) == used
     assert "gnoll_temple_rock_wall" in used
     for name, material in spec.materials.items():

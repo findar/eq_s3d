@@ -374,8 +374,9 @@ def _dress_rooms(spec, plan: ZonePlan, seed: int, extra_doors=None, overlay: str
         apply_walls(spec, load_styles()[plan.walls], seed, extra_doors=extra_doors)
     else:
         apply_walls_by_finish(spec, seed, extra_doors=extra_doors)
-    # Lava pools sit in the room's real floor, before its Features stand (step 246).
-    semantics.settle_lava(spec, extra_doors)
+    # Lava pools sit in the room's real floor, before its Features stand (step 246), and
+    # each room's floor feature pool with them (step 328: by the Features control).
+    semantics.settle_lava(spec, extra_doors, density=plan.features or "normal", seed=seed)
     apply_features(spec, "", seed, plan.features, extra_doors=extra_doors)
 
 

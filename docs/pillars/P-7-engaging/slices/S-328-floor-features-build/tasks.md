@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Pools of every kind
+- [x] 1. Pools of every kind
   - Card: [cards/01-pools.md](cards/01-pools.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py, generators/geometry.py (`_add_lava` and pool code only), generators/room_layouts.py, analyzer/traverse.py (`check_outline` rims), generators/edits.py, ai/expand.py, rules/rooms/layouts.toml, generators/textures/ (`liquid_slime`), their tests

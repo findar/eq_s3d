@@ -51,6 +51,8 @@ def test_y6_default_mode_repeats_at_the_profile_density(tmp_path, no_api_keys, k
     lengths = repeat_lengths(_build(tmp_path, spec, kind))
     assert lengths
     for name, length in lengths.items():
+        if surface_of(name)[2] not in ("floor", "wall", "ceiling"):
+            continue                     # a pool's liquid keeps its own repeat (step 328)
         surface = surface_of(name)[1]
         want = texel_density(theme, surface)
         assert spec.materials[name].texel_density == want
