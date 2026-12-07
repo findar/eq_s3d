@@ -577,6 +577,54 @@ def test_a_label_that_cannot_fit_goes_off_its_region_at_full_size():
     assert not (b[0] < 410 and 90 < b[2] and b[1] < 215 and 90 < b[3])
 
 
+def test_a_label_off_its_region_points_to_it():
+    """S-309-Req-1: a District label that no form fits on its region (graph 16-room intrusion,
+    seed 2003, in step 45's scan) has a leader line in its District's colour from its box to
+    its region's edge; a label on its region has none."""
+    from generators.mapview import _on_region, _region_distance
+    import numpy as np
+    spec = _districts_spec("graph", 16, "intrusion", 2003)
+    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
+    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
+    regions = {d: [[(a + s * x, b - s * y) for x, y in loop] for loop in loops]
+               for d, loops in _regions(root).items()}
+    leaders = {ln.get("data-district"): ln for ln in root.iter(_NS + "line") if ln.get("class") == "district-leader"}
+    assert leaders
+    for t, box in _label_boxes(root):
+        did = t.get("data-district")
+        loops = regions[int(did)]
+        lines = len(list(t.iter(_NS + "tspan"))) or 1
+        on = _on_region(float(t.get("x")), float(t.get("y")), t.get("aria-label"), loops,
+                        float(t.get("font-size")), lines)
+        assert (did in leaders) == (not on), did
+        if did in leaders:
+            ln = leaders[did]
+            x1, y1, x2, y2 = (float(ln.get(k)) for k in ("x1", "y1", "x2", "y2"))
+            assert box[0] - 0.1 <= x1 <= box[2] + 0.1 and box[1] - 0.1 <= y1 <= box[3] + 0.1
+            assert _region_distance(np.array([x2]), np.array([y2]), loops)[0] < 0.2
+            assert ln.get("stroke") == t.get("fill")
+
+
+def test_a_label_takes_a_yielding_labels_spot_before_it_leaves_its_region():
+    """S-309-Req-1: where only a lesser label (a room's depth number, which moves after) holds
+    the region's last spot, the District label takes that spot, on its region, still clear
+    of every label that does not yield; with nothing yielding it goes off its region."""
+    from generators.mapview import _place_label, _on_region, district_label_box
+    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
+    gap = (150.0, 140.0, 350.0, 160.0)                     # the one spot a label fits
+    gx0, gy0, gx1, gy1 = gap
+    others = [(0.0, 0.0, 720.0, gy0), (0.0, gy1, 720.0, 720.0), (0.0, gy0, gx0, gy1), (gx1, gy0, 720.0, gy1)]
+    depth = (245.0, 145.0, 255.0, 155.0)                   # a depth number in the gap
+    text = "District 1 — fortress"
+    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others + [depth], region, 720.0)
+    assert not _on_region(x, y, text, region, *got)        # nothing yields: off its region
+    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0, [depth])
+    b = district_label_box(x, y, text, *got)
+    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
+    assert not any(hit(b, o) for o in others), b
+    assert _on_region(x, y, text, region, *got) and hit(b, depth)
+
+
 # District builds of step 45's scan (graph and classic, 12 to 30 rooms, intrusion/factional/
 # rivals, 2 and 3 Districts, seeds 2000-2009) whose District labels covered another map
 # label before step 152 (4540 pairs in 475 of 480 builds: over the depth and role labels,
