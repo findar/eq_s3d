@@ -414,11 +414,13 @@ class RulePlanner:
         landscape = zone_type in SITES_ZONE_TYPES
         sites = _match_words(text, _SITES_WORDS, DEFAULT_SITES) if landscape else DEFAULT_SITES
         inhabitant = _match_words(text, _INHABITANT_WORDS, "") if landscape else ""
-        # A small settlement in the land (step 312) leans its Sites to camps: unless the prompt
-        # names who builds them, the camp builder does (the Inhabitant whose Weights give a camp
-        # the largest share, rules/sites/inhabitants.toml). A Sites phrase ("lots of camps",
-        # "no camps") says how many Sites, not who builds them, so it doesn't count.
-        if (landscape and not inhabitant and sites != "none"
+        # A small settlement in the land (step 312) leans its Sites to camps: when the prompt
+        # names no Inhabitant and no race at all, the camp builder builds them (the Inhabitant
+        # whose Weights give a camp the largest share, rules/sites/inhabitants.toml). A race the
+        # prompt names is never swapped for it, even one that isn't an Inhabitant ("a goblin
+        # village" keeps today's Inhabitant choice). A Sites phrase ("lots of camps", "no
+        # camps") says how many Sites, not who builds them, so it doesn't count.
+        if (landscape and not inhabitant and not dungeon_race and sites != "none"
                 and _names_a_small_settlement(_without_sites_phrases(shape))):
             inhabitant = _camp_builder()
         # Decor (only meaningful for the room-graph zone types).

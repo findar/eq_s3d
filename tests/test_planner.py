@@ -138,15 +138,18 @@ class TestRulePlanner:
 
     @pytest.mark.parametrize("prompt, before, after", [
         # Step 312 (P-1-43): a small settlement (village, hamlet, camp) in open country is a
-        # wilderness whose Sites lean to camps: the camp builder builds them unless the prompt
-        # names who does. Before is the plan at master 83f5b428, as (zone type, Inhabitant).
-        ("a forest with a goblin village", ("city", ""), ("wilderness", "orc")),
+        # wilderness whose Sites lean to camps: the camp builder builds them when the prompt
+        # names no Inhabitant and no race. Before is the plan at master 83f5b428, as (zone
+        # type, Inhabitant). A named race is never swapped for the camp builder, even one that
+        # isn't an Inhabitant: only the zone type moves.
+        ("a forest with a goblin village", ("city", ""), ("wilderness", "")),
         ("a village in the marshes", ("city", ""), ("wilderness", "orc")),
         ("an orc village on the plains", ("city", ""), ("wilderness", "orc")),
         ("a human village in the hills", ("city", ""), ("wilderness", "human")),
         ("a forest hamlet", ("wilderness", ""), ("wilderness", "orc")),
-        ("a plain with a goblin camp", ("wilderness", ""), ("wilderness", "orc")),
-        ("a goblin camp in the jungle", ("wilderness", ""), ("wilderness", "orc")),
+        ("a plain with a goblin camp", ("wilderness", ""), ("wilderness", "")),
+        ("a goblin camp in the jungle", ("wilderness", ""), ("wilderness", "")),
+        ("a kobold hamlet in the woodlands", ("wilderness", ""), ("wilderness", "")),
         # ... with a dungeon word too, the dungeon is under the land and the village its Sites.
         ("a forest village with a crypt", ("city", ""), ("outdoor_dungeon", "orc")),
         # ... a Sites phrase says how many, not who builds them.
