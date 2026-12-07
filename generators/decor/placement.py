@@ -2247,9 +2247,12 @@ class _Placer:
 
     def _pairs_mirror(self, pattern, props: List[Prop]) -> bool:
         """Whether each pair of a wall set (two spots at one place on opposite walls) stands
-        straight across the room: facing each other, or each the other's mirror image across
-        the room's middle (S-327: a shaped room's inner jog faced the far end wall's light,
-        20 u from the middle against 53 u, and a set read lopsided)."""
+        straight across the room: facing each other, each on the other's line out from its
+        wall, or each the other's mirror image across the room's middle (S-327: a shaped room's
+        inner jog faced the far end wall's light, 20 u from the middle against 53 u, and a set
+        read lopsided). Facing is judged on both lines, not by the yaws alone: in a tilted room
+        two walls a degree off its axes can face each other with their lights 7 u apart
+        sideways (the S-328 forge, mine_delve_ogre_rough room_7)."""
         centre, axes, _half = self.room.frame()
         loc = [axes @ np.array([p.x - centre[0], p.y - centre[1]]) for p in props]
         for i, ((ai, si), ti) in enumerate(pattern):
@@ -2257,7 +2260,10 @@ class _Placer:
                 (aj, sj), tj = pattern[j]
                 if aj != ai or sj != -si or abs(tj - ti) > 1e-9:
                     continue
-                facing = math.cos(props[i].yaw - props[j].yaw) < -0.999
+                a, b = props[i], props[j]
+                facing = (math.cos(a.yaw - b.yaw) < -0.999
+                          and all(abs((q.x - p.x) * math.sin(p.yaw) - (q.y - p.y) * math.cos(p.yaw)) <= 2 * SET_TOL
+                                  for p, q in ((a, b), (b, a))))
                 mirror = math.hypot(loc[i][ai] + loc[j][ai], loc[i][1 - ai] - loc[j][1 - ai]) <= 2 * SET_TOL
                 if not (facing or mirror):
                     return False
