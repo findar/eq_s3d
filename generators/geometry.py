@@ -2406,9 +2406,14 @@ def breach_rim_end(cor: CorridorSpec, spec: ZoneSpec) -> Optional[str]:
         return None
     host = breach_hosts(spec).get(cor.id)
     if host is not None:
-        return "from" if cor.from_room == host else "to"
-    (fx, fy), (tx, ty) = (cor.from_x, cor.from_y), (cor.to_x, cor.to_y)
-    return "from" if math.hypot(t.x - fx, t.y - fy) <= math.hypot(t.x - tx, t.y - ty) else "to"
+        end = "from" if cor.from_room == host else "to"
+    else:
+        (fx, fy), (tx, ty) = (cor.from_x, cor.from_y), (cor.to_x, cor.to_y)
+        end = "from" if math.hypot(t.x - fx, t.y - fy) <= math.hypot(t.x - tx, t.y - ty) else "to"
+    # A hidden wall in that door (step 329) keeps the host's hall whole: no broken rim.
+    if cor.hidden is not None and cor.hidden.end == end:
+        return None
+    return end
 
 
 def breach_drop(cor: CorridorSpec, spec: ZoneSpec, sloped: bool = True) -> float:
@@ -2773,6 +2778,45 @@ class MeshBuilder:
                                         ny=lerp(a.ny, b.ny), nz=lerp(a.nz, b.nz),
                                         u=lerp(a.u, b.u), v=lerp(a.v, b.v)))
         return k
+
+    def add_hidden_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> None:
+        """A hidden wall (step 329, ``CorridorSpec.hidden``): a panel filling the doorway of
+        ``cor`` on its ``hidden.end`` room (``hidden_door``), in that room's wall texture
+        (``register_hidden``), every face passable (``FLAG_PASSABLE``), so the client, the
+        server's map and the walk gate all walk through it. Two planes ``HIDDEN_DEPTH`` apart, as
+        Lower Guk's slabs are: one in the room's wall plane facing the room, its UVs the wall's,
+        so the wall reads unbroken; one in the corridor facing down it, reaching
+        ``HIDDEN_DEPTH * HIDDEN_GRADE`` past the doorway each way, under a ramp's floor and over
+        its ceiling as they start to slope. A one-way panel on a flat corridor (kind 2 of the
+        design's section 4) is the room's plane alone: from the corridor the client culls its
+        back, so it is an open doorway that way."""
+        door = hidden_door(cor, spec)
+        if door is None:
+            return
+        room, side, c0, c1, floor, top = door
+        mat = self.material_id(register_hidden(room, spec))
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+        out = 1.0 if side in ("E", "N") else -1.0
+        along_x = side in ("E", "W")
+
+        def pt(a: float, c: float, z: float) -> Tuple[float, float, float]:
+            return (a, c, z) if along_x else (c, a, z)
+
+        def plane_quad(a: float, n: float, lo: float, hi: float) -> None:
+            normal = (n, 0.0, 0.0) if along_x else (0.0, n, 0.0)
+            # CCW seen from the side the normal points to.
+            right = (-normal[1], normal[0])            # the viewer's right, (-normal) x up
+            r = right[1] if along_x else right[0]
+            first, second = (c0, c1) if r > 0 else (c1, c0)
+            self.add_quad(pt(a, first, lo), pt(a, second, lo), pt(a, second, hi), pt(a, first, hi),
+                          normal=normal, material=mat, flags=FLAG_PASSABLE)
+
+        plane_quad(plane, -out, floor, top)
+        one_sided = cor.hidden.way == "one_way" and not getattr(cor, "drop", 0)
+        if not one_sided:
+            reach = HIDDEN_DEPTH * HIDDEN_GRADE
+            plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach)
 
     def _covers_of(self, spec: ZoneSpec):
         """The spec's covered floors (``generators.covered``), worked out once per spec this
@@ -5898,6 +5942,10 @@ def build_mesh(spec: ZoneSpec) -> MeshBuilder:
         mb.add_room(room, spec)
     for cor in spec.corridors:
         mb.add_corridor(cor, spec)
+    # Hidden walls last (step 329), so a build with none keeps its bytes.
+    for cor in spec.corridors:
+        if cor.hidden is not None:
+            mb.add_hidden_wall(cor, spec)
 
     return mb
 
@@ -6089,6 +6137,53 @@ def sill_material(room: RoomSpec, cor: CorridorSpec, spec: ZoneSpec) -> Optional
         if (name and name != floor and (name in spec.materials or name == dressed)
                 and kind(name, "wall") == "built"):
             return name
+    return None
+
+
+#: A hidden wall's material is its room's wall material under this prefix (step 329): the
+#: format gate lets a passable face carry it (``rof2check.collision_policy``), and the builder
+#: packs it as the wall's own picture.
+HIDDEN_PREFIX = "hidden_"
+#: A hidden wall's two planes stand this far apart (u): Lower Guk's slabs (S-325 survey).
+HIDDEN_DEPTH = 2.0
+#: Its corridor-side plane reaches this share of HIDDEN_DEPTH past the doorway up and down: a
+#: ramp's floor and ceiling slope from the wall plane at most this steeply (``max_grade``).
+HIDDEN_GRADE = 0.5
+
+
+def hidden_material(room: RoomSpec) -> str:
+    """The material a hidden wall in ``room``'s wall takes: ``hidden_<its wall material>``."""
+    return HIDDEN_PREFIX + room.wall_material
+
+
+def register_hidden(room: RoomSpec, spec: ZoneSpec) -> MaterialSpec:
+    """``spec.materials[hidden_material(room)]``, added when it isn't there at the shader,
+    colour, description and texel density of ``room``'s wall, as ``register_sill`` adds a sill;
+    the builder draws it as the wall's own texture (``ZoneBuilder.build``)."""
+    name = hidden_material(room)
+    m = spec.materials.get(name)
+    if m is None:
+        wall = spec.materials[room.wall_material]
+        m = spec.add_material(name, f"{name}.dds", shader=wall.shader, color=wall.color,
+                              description=wall.description)
+        m.texel_density = wall.texel_density
+    return m
+
+
+def hidden_door(cor: CorridorSpec, spec: ZoneSpec):
+    """A hidden wall's doorway (``CorridorSpec.hidden``): ``(room, side, c0, c1, floor, top)``,
+    the doorway of ``cor`` in the wall of its ``hidden.end`` room as ``_corridor_openings``
+    reads it, or None (no panel, a room the spec lacks, or a doorway on no open wall)."""
+    h = cor.hidden
+    if h is None:
+        return None
+    rid = cor.from_room if h.end == "from" else cor.to_room
+    room = next((r for r in spec.rooms if r.id == rid), None)
+    if room is None:
+        return None
+    for c, end, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
+        if c is cor and end == h.end:
+            return room, side, c0, c1, floor, top
     return None
 
 

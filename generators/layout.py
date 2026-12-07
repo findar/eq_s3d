@@ -28,7 +28,7 @@ from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Seq
 
 from .zone_spec import (
     ZoneSpec, RoomSpec, CorridorSpec, LightSpec, RegionSpec, MaterialSpec,
-    GateSpec,
+    GateSpec, HiddenWall,
 )
 from core.ter import SHADER_OPAQUE
 
@@ -102,6 +102,27 @@ _Z90 = 1.2815515655446004          # the standard normal's 90th percentile
 DROP_LINTEL = 2.0
 #: Wall kept between a drop's opening and another door on that wall (u).
 DROP_PIER = 1.0
+
+# Hidden walls (step 329, the S-325 design sections 2 and 3): a panel in a corridor's doorway in
+# the room's wall texture that a player walks through (``CorridorSpec.hidden``). Where one goes,
+# first choice first: a secret room (a dead end's only corridor, the panel at the other room's
+# end), a loop shortcut, a second way to the climax, a District link that is not a Threshold.
+HIDDEN_PLACES = ("secret", "shortcut", "climax", "link")
+#: The plan's Hidden walls control (``ZonePlan.hidden_walls``): each place's share of its
+#: eligible corridors. ``few`` is the design's starting point (1 in 8 dead ends, 1 in 10 loop
+#: edges and links); ``none`` (the default until the user's first look, S-329 task 5) places
+#: none, so a build keeps its bytes.
+HIDDEN_LEVELS = ("none", "few", "many")
+HIDDEN_SHARES: Dict[str, Dict[str, float]] = {
+    "none": {},
+    "few": {"secret": 1 / 8, "shortcut": 1 / 10, "climax": 1 / 10, "link": 1 / 10},
+    "many": {"secret": 1 / 2, "shortcut": 1 / 3, "climax": 1 / 3, "link": 1 / 3},
+}
+#: A loop shortcut's way round, over its step through, at least: stock's 45 shortcuts run
+#: p10 3.8x, and its 40 panels "under 3x" are the class the survey couldn't trust.
+HIDDEN_WAY_ROUND = 3.0
+#: Wall kept between a hidden wall's doorway and another door on that wall (u), as a drop's.
+HIDDEN_PIER = 1.0
 
 # A style profile's corridor run for the graph placement, in corridor widths
 # (``LayoutContext.run_factor``; ``embed.RUN_FACTOR`` otherwise). Winding
@@ -531,6 +552,162 @@ def gate_key_rooms(first: int, depths: List[int], entrance: int, far: set,
     rest = sorted((i for i in range(len(depths)) if i not in forbidden and i != first),
                   key=lambda i: (i == entrance, depths[i], i))
     return [first] + rest
+
+
+# ---------------------------------------------------------------------------
+# Hidden walls (step 329, the S-325 design sections 2 and 3)
+# ---------------------------------------------------------------------------
+
+def _plain_link(cor) -> bool:
+    """A corridor a hidden wall may stand in: no stair, U-route, Bridge, water column, dug pit,
+    ladder, drop, Threshold or a drop's flush return (the design's "never on" list)."""
+    return not (cor.steps != 0 or cor.side or cor.bridge or cor.shaft or cor.pit or cor.ladder
+                or corridor_drop(cor) > 0 or cor.threshold or cor.drop_return)
+
+
+def _joined(spec: ZoneSpec, rooms: Sequence[RoomSpec]):
+    """``(index, corridors)``: room id -> index, and the corridors joining two of ``rooms``."""
+    index = {r.id: i for i, r in enumerate(rooms)}
+    return index, [c for c in spec.corridors
+                   if c.from_room in index and c.to_room in index and c.from_room != c.to_room]
+
+
+def hidden_candidates(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int
+                      ) -> List[Tuple[str, str, str, str]]:
+    """The corridors a hidden wall may stand in, each once as ``(place, corridor id, end,
+    secret room id or "")``, in ``HIDDEN_PLACES`` order then corridor order:
+
+    - ``secret``: the only corridor of a dead end (pacing role ``deadend``, one corridor) that
+      holds no gate's key; the panel at the other room's end, so the room lies behind it;
+    - ``shortcut``: another corridor inside one District; the panel at its ``from`` end for an
+      even corridor index, its ``to`` end for an odd one;
+    - ``climax``: one into the climax; the panel at the other room's end (a back door the
+      player finds from outside);
+    - ``link``: one joining two Districts whose pair has another link; the panel at the
+      host's end (the lower District id), so the host's hall looks whole.
+
+    Never one of the entrance room's, a gated corridor, one whose end room holds a gate's key
+    (the secret room's own way in included), or one that isn't ``_plain_link``."""
+    index, cors = _joined(spec, rooms)
+    degree: Dict[int, int] = {}
+    pairs: Dict[Tuple[int, int], int] = {}
+    for c in cors:
+        i, j = index[c.from_room], index[c.to_room]
+        degree[i] = degree.get(i, 0) + 1
+        degree[j] = degree.get(j, 0) + 1
+        di, dj = rooms[i].district, rooms[j].district
+        if di != dj:
+            key = (min(di, dj), max(di, dj))
+            pairs[key] = pairs.get(key, 0) + 1
+    locked = {g.corridor_id for g in spec.gates}
+    keyed = {index[g.key_room_id] for g in spec.gates if g.key_room_id in index}
+    out: Dict[str, list] = {p: [] for p in HIDDEN_PLACES}
+    for k, c in enumerate(cors):
+        i, j = index[c.from_room], index[c.to_room]
+        if entrance in (i, j) or c.id in locked or i in keyed or j in keyed or not _plain_link(c):
+            continue
+        a, b = rooms[i], rooms[j]
+        if a.district != b.district:
+            key = (min(a.district, b.district), max(a.district, b.district))
+            if pairs[key] > 1:
+                out["link"].append(("link", c.id, "from" if a.district == key[0] else "to", ""))
+            continue
+        dead = [(r, end) for r, m, end in ((b, j, "from"), (a, i, "to"))
+                if r.role == "deadend" and degree[m] == 1]
+        if dead:
+            r, end = dead[0]
+            out["secret"].append(("secret", c.id, end, r.id))
+        elif "climax" in (a.role, b.role):
+            out["climax"].append(("climax", c.id, "to" if a.role == "climax" else "from", ""))
+        else:
+            out["shortcut"].append(("shortcut", c.id, "from" if k % 2 == 0 else "to", ""))
+    return [x for p in HIDDEN_PLACES for x in out[p]]
+
+
+def hidden_doorway_clear(cor, end: str, spec: ZoneSpec) -> bool:
+    """Is ``cor``'s doorway at ``end`` on an open wall of its room, with ``HIDDEN_PIER`` of
+    wall between it and every other door on that wall (a shared doorway can't hold a panel)?"""
+    from .geometry import _corridor_openings
+    rid = cor.from_room if end == "from" else cor.to_room
+    room = next((r for r in spec.rooms if r.id == rid), None)
+    if room is None:
+        return False
+    openings = _corridor_openings(room, spec)
+    mine = [o for o in openings if o[0] is cor and o[1] == end]
+    if not mine:
+        return False
+    _c, _e, side, c0, c1, _top, _floor = mine[0]
+    return not any(o[0] is not cor and o[2] == side and o[3] < c1 + HIDDEN_PIER
+                   and o[4] > c0 - HIDDEN_PIER for o in openings)
+
+
+def hidden_ways(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int,
+                panels: Mapping[str, Tuple[str, str]], behind: Set[str]) -> bool:
+    """Is no hidden wall the only way (the S-325 design section 3)? With every corridor in
+    ``panels`` (corridor id -> ``(end, way)``) taken out, every room but those in ``behind``
+    (the secret rooms, which hold no key or climax) still reaches the entrance and is reached
+    from it, a drop walked one way (``gate_oneway``)."""
+    from collections import deque
+    index, cors = _joined(spec, rooms)
+    edges = [(index[c.from_room], index[c.to_room]) for c in cors]
+    oneway = gate_oneway(edges, [corridor_drop(c) for c in cors], [r.floor_z for r in rooms])
+    fwd: Dict[int, List[int]] = {}
+    back: Dict[int, List[int]] = {}
+    for k, c in enumerate(cors):
+        if c.id in panels:
+            continue
+        i, j = edges[k]
+        for u, v in ([oneway[k]] if k in oneway else [(i, j), (j, i)]):
+            fwd.setdefault(u, []).append(v)
+            back.setdefault(v, []).append(u)
+    need = {index[r.id] for r in rooms if r.id not in behind}
+    for adj in (fwd, back):
+        seen = {entrance}
+        q = deque([entrance])
+        while q:
+            for v in adj.get(q.popleft(), ()):
+                if v not in seen:
+                    seen.add(v)
+                    q.append(v)
+        if not need <= seen:
+            return False
+    return True
+
+
+def hidden_way_round(spec: ZoneSpec, rooms: Sequence[RoomSpec], cid: str,
+                     panels: Mapping[str, Tuple[str, str]]) -> float:
+    """Corridor ``cid``'s way round over its step through: the shortest walk between its two
+    rooms' middles over the other corridors (none in ``panels``), each step room middle to room
+    middle in plan, over the straight line between them; ``inf`` with no way round."""
+    import heapq
+    index, cors = _joined(spec, rooms)
+    edges = [(index[c.from_room], index[c.to_room]) for c in cors]
+    k0 = next(k for k, c in enumerate(cors) if c.id == cid)
+    a, b = edges[k0]
+
+    def dist(i: int, j: int) -> float:
+        p, q = rooms[i], rooms[j]
+        return math.hypot(p.center_x - q.center_x, p.center_y - q.center_y)
+    adj: Dict[int, List[int]] = {}
+    for k, (i, j) in enumerate(edges):
+        if k == k0 or cors[k].id in panels:
+            continue
+        adj.setdefault(i, []).append(j)
+        adj.setdefault(j, []).append(i)
+    best = {a: 0.0}
+    heap = [(0.0, a)]
+    while heap:
+        d, u = heapq.heappop(heap)
+        if u == b:
+            return d / max(dist(a, b), 1e-9)
+        if d > best.get(u, math.inf):
+            continue
+        for v in adj.get(u, ()):
+            nd = d + dist(u, v)
+            if nd < best.get(v, math.inf):
+                best[v] = nd
+                heapq.heappush(heap, (nd, v))
+    return math.inf
 
 
 def _box_gap_xy(p: Tuple[float, float], room: RoomSpec) -> float:
@@ -1048,6 +1225,8 @@ class LayoutGenerator:
         # A bearing placement's throats (``EngineResult.throats``, as room id
         # pairs), set per generate: the separation holds them (cave clumps task 3).
         self._throats: set = set()
+        # The plan's Hidden walls control (step 329, ``HIDDEN_LEVELS``): none by default.
+        self.hidden_walls = "none"
         if profile:
             import math
             base_area = _profile_mean(self.profile, ["geometry", "floor_area"], 2_000_000.0)
@@ -1803,6 +1982,9 @@ class LayoutGenerator:
         # salted rng, so a draw that takes none leaves the build as it was.
         if rooms:
             self._choose_shafts(spec, rooms[entrance].id)
+            # Hidden walls last (step 329), from their own salted rng, on the corridors as
+            # built, gated and shafted: a build with the control at none is the one it was.
+            self._place_hidden_walls(spec, rooms, entrance)
 
         return spec
 
@@ -5781,6 +5963,44 @@ class LayoutGenerator:
             if best[0] <= 0 or abs(got - h) < abs(best[0] - h) - 1e-9:
                 best = (got, end != first)
         return best
+
+    # ------------------------------------------------------------------
+    # Hidden walls (step 329, the S-325 design)
+    # ------------------------------------------------------------------
+
+    def _place_hidden_walls(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int) -> None:
+        """Choose the zone's hidden walls (``CorridorSpec.hidden``) at the plan's share
+        (``HIDDEN_SHARES[self.hidden_walls]``), from an rng salted off the zone seed
+        (``:hidden``), so nothing else draws differently.
+
+        Each corridor joining two rooms is eligible for one place (``hidden_candidates``), in
+        ``HIDDEN_PLACES`` order, and draws once. A drawn one takes its panel when its doorway is
+        on an open wall clear of every other door there (``hidden_doorway_clear``), a
+        shortcut's way round is at least ``HIDDEN_WAY_ROUND`` its step through
+        (``hidden_way_round``), and the panel is never the only way (``hidden_ways``): with
+        every panel's corridor taken out, every room but the ones behind a secret room's panel
+        still reaches, and is reached from, the entrance."""
+        shares = HIDDEN_SHARES.get(self.hidden_walls) or {}
+        if not shares:
+            return
+        rng = random.Random(f"{self.seed}:hidden")
+        taken: Dict[str, Tuple[str, str]] = {}
+        behind: Set[str] = set()
+        by_id = {c.id: c for c in spec.corridors}
+        for place, cid, end, secret in hidden_candidates(spec, rooms, entrance):
+            if rng.random() >= shares.get(place, 0.0):
+                continue
+            cor = by_id[cid]
+            if not hidden_doorway_clear(cor, end, spec):
+                continue
+            if place == "shortcut" and hidden_way_round(spec, rooms, cid, taken) < HIDDEN_WAY_ROUND:
+                continue
+            trial = {**taken, cid: (end, "both")}
+            hid = behind | ({secret} if secret else set())
+            if not hidden_ways(spec, rooms, entrance, trial, hid):
+                continue
+            taken, behind = trial, hid
+            cor.hidden = HiddenWall(end=end, way="both", place=place)
 
     @staticmethod
     def _strongly_connected(n: int, edges: List[Tuple[int, int]],

@@ -391,11 +391,11 @@ def _draws(seed: int, cid: str, race: str) -> Tuple[str, float]:
 
 
 def _plain(cor: CorridorSpec) -> bool:
-    """A corridor a ladder may take: no drop, Bridge, water column, dug pit, District seam or
-    wall-style change; a ramp also no rough walls, wind, path or angled run-out."""
+    """A corridor a ladder may take: no drop, Bridge, water column, dug pit, District seam,
+    wall-style change or hidden wall (step 329); a ramp also no rough walls, wind, path or angled run-out."""
     from .geometry import AUTO_STAIRS
     if (cor.shaft or cor.pit or cor.bridge or cor.drop > 0 or cor.threshold
-            or cor.transition is not None):
+            or cor.transition is not None or cor.hidden is not None):
         return False
     if cor.steps == AUTO_STAIRS:
         return True

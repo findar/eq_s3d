@@ -66,6 +66,9 @@ def surface_of(material: str) -> Tuple[str, str, Optional[str]]:
     if covered is not None:
         # A covered floor (S-281) is its floor's set and surface, so it tiles as the floor does.
         return surface_of(covered[0])[0], "floor", "floor"
+    base = hidden_base(material)
+    if base is not None:
+        return surface_of(base)            # a hidden wall is its wall (step 329)
     head, _, tail = material.rpartition("_")
     if material in _ROOM_SURFACES:
         return "", material, material
@@ -76,6 +79,15 @@ def surface_of(material: str) -> Tuple[str, str, Optional[str]]:
     if head == "liquid":
         return head, tail, "liquid"
     return head, tail, None
+
+
+def hidden_base(material: str) -> Optional[str]:
+    """The wall material a hidden wall's material (``geometry.HIDDEN_PREFIX``, step 329) is
+    drawn as, or None for any other material."""
+    from .geometry import HIDDEN_PREFIX
+    if material.startswith(HIDDEN_PREFIX) and len(material) > len(HIDDEN_PREFIX):
+        return material[len(HIDDEN_PREFIX):]
+    return None
 
 
 def texel_density(theme: str, surface: str) -> float:
@@ -361,7 +373,7 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
         for name, e in entries.items():
             # A covered floor's family is its floor's, the recipe its bare pixels are (S-285).
             painted = covered_recipes(name)
-            recipe = resolve(painted[0] if painted else name)
+            recipe = resolve(painted[0] if painted else (hidden_base(name) or name))
             if e["texture_mode"] == "procedural" and recipe and name in dds_by_name:
                 e["texture_family"] = recipe.family
                 stats = look_stats(dds_to_rgb(dds_by_name[name]))
@@ -374,7 +386,8 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
         if e["texture_mode"] == "library":
             # A blend names its first texture's PNG (its second is its own entry).
             src = entries.get(blend_first.get(e["material"]), e)
-            stem = library_pick(src["material"], src["surface_class"] or "")
+            stem = library_pick(hidden_base(src["material"]) or src["material"],
+                                src["surface_class"] or "")
             if stem is not None:
                 e["library_png"] = (LIBRARY_DIR / f"{stem}.png").relative_to(root).as_posix()
     # A covered floor names both its pictures, built then ground (S-285, as a blend names
@@ -1405,6 +1418,13 @@ class ZoneBuilder:
                 if dds is None:
                     raise StaleStages(f"{name}: the parent has no texture {mat_spec.texture}")
                 modes[mat_name] = saved.modes.get(mat_name, "procedural")
+                eqg.add_texture(mat_spec.texture, dds)
+                dds_by_name[mat_name] = dds
+                continue
+            wall = hidden_base(mat_name)
+            if wall in dds_by_name:
+                # A hidden wall is its wall's own picture (step 329), packed under its name.
+                dds, modes[mat_name] = dds_by_name[wall], modes[wall]
                 eqg.add_texture(mat_spec.texture, dds)
                 dds_by_name[mat_name] = dds
                 continue

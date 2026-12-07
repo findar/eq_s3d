@@ -124,6 +124,23 @@ class Transition:
 
 
 @dataclass
+class HiddenWall:
+    """A hidden wall (step 329, the S-325 design): a panel filling one of a corridor's
+    doorways, drawn in that room's wall texture, that a player walks through
+    (``geometry.MeshBuilder.add_hidden_wall``: every face passable).
+
+    ``end``: ``"from"`` or ``"to"``, the room whose doorway the panel fills; it stands in that
+    room's wall plane, so from inside the room the wall reads unbroken. ``way``: ``"both"`` (drawn
+    on both sides) or ``"one_way"``: over a drop, the drop's upper end (walked one way, as the
+    drop is); on a flat corridor, drawn from the ``end`` room's side only, so from the corridor
+    it is an open doorway (``layout.panel_arc``). ``place``: why it stands there (``secret``,
+    ``shortcut``, ``climax``, ``link`` or ``drop``), advisory."""
+    end: str
+    way: str = "both"
+    place: str = ""
+
+
+@dataclass
 class CorridorSpec:
     """
     A straight corridor connecting two rooms (or arbitrary points).
@@ -230,6 +247,10 @@ class CorridorSpec:
     # the shaft, the ladder upright in a hole in it). "" for every other corridor; the JSON
     # carries it only when set. Its placement is a ``LadderSpec`` in ``ZoneSpec.ladders``.
     ladder: str = ""
+
+    # A hidden wall in one of its doorways (step 329): None for every other corridor; the
+    # JSON carries it only when set.
+    hidden: Optional[HiddenWall] = None
 
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
@@ -359,7 +380,7 @@ def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return", "shaft", "pit", "ladder"):
+                "drop_return", "shaft", "pit", "ladder", "hidden"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):
@@ -598,6 +619,8 @@ class ZoneSpec:
             c = dict(c)
             if c.get("transition"):
                 c["transition"] = Transition(**c["transition"])
+            if c.get("hidden"):
+                c["hidden"] = HiddenWall(**c["hidden"])
             if c.get("path"):
                 c["path"] = [(float(x), float(y)) for x, y in c["path"]]
             spec.corridors.append(CorridorSpec(**c))
