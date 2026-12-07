@@ -22,7 +22,10 @@ from generators.textures.library import kind
 from generators.wilderness.biome import load_biome_kit
 from generators.wilderness.build import (
     BLEND_ORDER,
+    FOOT_LAYERS,
+    FOOT_REACH,
     NEUTRAL_COLOR,
+    UV_REPEAT,
     PATH_REGIONS,
     _grid_faces,
     _quad_materials,
@@ -170,6 +173,66 @@ def test_a_wall_cuts_hard(blend_build):
                               if 0 <= a < nx - 1 and 0 <= b < ny - 1]
                     assert any(qm[q] in rank and not wall[q] and rank[qm[q]] > rank[qm[i, j]]
                                for q in round_), (i, j, gi, gj)
+
+
+def test_a_wall_stands_on_dirt(blend_build):
+    """S-321-Req-1: grass never runs flat into a wall, as stock's never does (South
+    Karana's walls stand on dirt, the line on the crease): every grass or dry grass quad
+    is more than ``FOOT_REACH[0]`` quads from a wall, the dirt between cuts hard at the
+    wall (step 272) and the grass beyond it fades into the dirt (step 268)."""
+    spec, land, kit, ter = blend_build
+    nx, ny = land.synth.heights.shape
+    wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
+    qm = _quad_materials(land, kit, spec.seed)
+    soft = np.isin(qm, [kit.ground[k].material for k in FOOT_LAYERS])
+    dirt = kit.ground["dirt"].material
+    lo, hi = FOOT_REACH
+    near = np.zeros_like(wall)
+    for _ in range(lo):
+        pad = np.pad(near | wall, 1)
+        near = np.logical_or.reduce([pad[a:a + wall.shape[0], b:b + wall.shape[1]]
+                                     for a in range(3) for b in range(3)])
+    assert not (soft & near & ~wall).any()
+    assert ((qm == dirt) & near & ~wall).sum() > 20
+    faces = _grid_faces(ter, nx, ny)
+    names = [ter.materials[ter.polygons[faces[2 * q]].material].name
+             for q in range((nx - 1) * (ny - 1))]
+    faded = {n for n in names if n.endswith("2" + dirt)}
+    assert faded, "no grass fades into a wall's dirt"
+
+
+def test_a_wall_keeps_its_texture_shape(blend_build):
+    """S-321-Req-1: a wall's texture is laid in its own plane at the ground's repeat
+    (a box projection per triangle, as stock's cliffs read), so no wall triangle
+    stretches it more than sqrt(2) / sin(75 degrees) (1.46); laid flat on the map, as
+    before step 321, a 75-degree wall stretched it 3.9 times and the rim's 84-degree
+    walls 10 times. The ground keeps its planar UVs."""
+    _, land, kit, ter = blend_build
+    nx, ny = land.synth.heights.shape
+    wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
+    faces = _grid_faces(ter, nx, ny)
+    pos = np.column_stack([ter.column(k) for k in "xyz"])
+    uv = np.column_stack([ter.column("u"), ter.column("v")])
+    stretch = []
+    for q in np.nonzero(wall.ravel())[0]:
+        for t in (2 * q, 2 * q + 1):
+            p = ter.polygons[faces[t]]
+            a, b, c = pos[[p.v1, p.v2, p.v3]]
+            e1, e2 = b - a, c - a
+            n = np.cross(e1, e2)
+            x = e1 / np.linalg.norm(e1)
+            y = np.cross(n / np.linalg.norm(n), x)
+            frame = np.array([[e1 @ x, e1 @ y], [e2 @ x, e2 @ y]])
+            d = uv[[p.v2, p.v3]] - uv[p.v1]
+            s = np.linalg.svd(np.linalg.solve(frame, d), compute_uv=False)
+            stretch.append(s[0] / s[1])
+            assert s[0] * UV_REPEAT == pytest.approx(1.0)        # the ground's repeat
+    assert len(stretch) > 50
+    assert max(stretch) <= np.sqrt(2) / np.sin(np.radians(WALL_DEGREES)) + 1e-6
+    plain = np.ones(len(ter.polygons), bool)
+    plain[faces[np.repeat(np.nonzero(wall.ravel())[0] * 2, 2) + np.tile([0, 1], int(wall.sum()))]] = False
+    vi = np.unique(np.stack([ter.column(k) for k in ("v1", "v2", "v3")], 1)[plain])
+    assert np.allclose(uv[vi], pos[vi, :2] / UV_REPEAT)
 
 
 @pytest.mark.parametrize("seed", SEEDS)
