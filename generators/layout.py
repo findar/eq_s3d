@@ -7454,7 +7454,8 @@ class LayoutGenerator:
         (``embed.STRAIGHT_NEED``), so the corridor runs straight; None (the
         wall's midpoint) otherwise, and always without jitter. The same for
         both ends, so both doors land on one line."""
-        if (not (self._straight_doors or self._races_differ(room, toward))
+        if (not (self._straight_doors or self._races_differ(room, toward)
+                 or self._floods(room) or self._floods(toward))
                 or exit_x != self._exit_axis_x(toward, room)):
             return None
         from .topology.embed import STRAIGHT_NEED
@@ -7488,6 +7489,15 @@ class LayoutGenerator:
             if hi < lo:
                 return None
         return (lo + hi) / 2
+
+    @staticmethod
+    def _floods(room: RoomSpec) -> bool:
+        """Whether *room* is a flooded Room_Type (its region water): its links run straight
+        across the span they share (:meth:`_straight_across`, step 318), so a short Z jog
+        never holds it level with its neighbour and it can sink under its doors within the
+        grade (:meth:`_keep_flood_sinks`)."""
+        rt = semantics.ROOM_TYPES.get(room.semantic_type)
+        return rt is not None and rt.region == "water"
 
     def _races_differ(self, a: RoomSpec, b: RoomSpec) -> bool:
         """Whether *a* and *b* are sized by races of different H (a goblin room and a

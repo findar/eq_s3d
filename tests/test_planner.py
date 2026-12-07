@@ -483,7 +483,10 @@ class TestExpand:
         plan = ZonePlan(name="t", zone_type="dungeon", room_count=10, layout="graph",
                         dungeon_theme="sunken_ruin", regions=["water"])
         spec = plan_to_spec(plan, seed=4)
-        water = [r for r in spec.regions if r.kind == "water"]
+        from generators.semantics import is_pool, lava_pools
+        # A water pool (step 318) is several strip regions: count it once.
+        water = [r for r in spec.regions if r.kind == "water" and not is_pool(r)]
+        water += [p for p in lava_pools(spec) if p.kind == "water"]
         # All water regions should come from the semantic layer (ids prefixed
         # "water_"); none should be the expand._add_regions duplicate (also
         # "water_"), so just assert the count is reasonable (<= room count).
