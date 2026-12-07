@@ -1608,6 +1608,11 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     allowed = floor & inner & ~strips & ~grid.taken & ~grid.by_wall
     if room.role == "entrance":
         allowed &= ~grid.spine
+    if water and room.outline is not None:
+        # A water pool keeps off each door's throat to the Core (the outline gate walks
+        # them, ``analyzer.traverse``): a wide pool may reach past the door's strip.
+        for t in room.outline.throats:
+            allowed &= ~grid.rect(t)
     if not allowed.any():
         return False
     (x0, y0, _), (x1, y1, _) = room.bounds

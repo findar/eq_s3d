@@ -1736,6 +1736,9 @@ class LayoutGenerator:
 
         if envelope is not None:
             self._fit_floors(rooms, edges, entrance, envelope)
+        else:
+            # A flooded room keeps its sink under its doors (step 318), now the floors stand.
+            self._keep_flood_sinks(rooms, edges)
 
         self._shapes = {}
         # An intrusion zone's links may drop (district races Req 7, 8): chosen as the
@@ -5457,6 +5460,44 @@ class LayoutGenerator:
             for r, (lo, hi) in zip(rooms, bands):
                 r.floor_z = min(max(r.floor_z, lo), hi)
             self._relax_elevation(rooms, adj, entrance)
+
+    def _keep_flood_sinks(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]]) -> None:
+        """Sink each flooded room (a Room_Type whose region is water) under the floors of the
+        rooms it joins, by its water's depth and ``semantics.FLOOD_FREEBOARD`` (step 318,
+        S-318-Req-1). The semantic sink is a bias the elevation passes may undo (the relax
+        pulls a room into its neighbours' bands); here it is taken again once the floors stand,
+        so every door's corridor runs down into the water from a floor over it (entered by
+        water, ``semantics.flood_levels``). The room goes no lower than every edge's cap
+        (``_edge_cap``: its ramp's grade, a throat's level) and its Level's band allow; where
+        that stops short it goes as far as it can, and the semantic pass caps the water, or
+        sinks a pool in the floor (``semantics.settle_lava``). A neighbour that is flooded
+        too asks nothing of it (two pools at one floor). Only a flooded room moves."""
+        from collections import defaultdict
+        adj = defaultdict(list)
+        for i, j in edges:
+            adj[i].append(j)
+            adj[j].append(i)
+
+        def floods(r: RoomSpec) -> bool:
+            rt = semantics.ROOM_TYPES.get(r.semantic_type)
+            return rt is not None and rt.region == "water"
+
+        for i in sorted(adj):
+            room = rooms[i]
+            if not floods(room):
+                continue
+            race = (self._room_race or {}).get(room.id, self.race)
+            need = semantics.FLOOD_DEPTH_H * semantics.body_height(race) + semantics.FLOOD_FREEBOARD
+            dry = [m for m in adj[i] if not floods(rooms[m])]
+            if not dry:
+                continue
+            target = min(rooms[m].floor_z for m in dry) - need
+            lo = max(rooms[m].floor_z - self._edge_cap(rooms, i, m) for m in adj[i])
+            if self._stack is not None:
+                lo = max(lo, self._stack.band(i)[0])
+            new = max(target, lo)
+            if new < room.floor_z - 1e-9:
+                room.floor_z = new
 
     def _rooms_fit_envelope(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                             entrance: int, envelope: Envelope) -> bool:
