@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Keep water below doors
+- [x] 1. Keep water below doors
   - Card: [cards/01-level.md](cards/01-level.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (a room's water level), its tests
