@@ -108,6 +108,7 @@ GROUND: Dict[str, Optional[str]] = {
 }
 LIQUIDS: Dict[str, Optional[str]] = {
     "water": "floor_ground_water",
+    "slime": "floor_ground_water",         # tinted green by its colour (step 328)
 }
 
 #: Wilderness ground that shares its pack picture with another material but
@@ -161,7 +162,7 @@ GROUND_KINDS: Dict[str, str] = {
     "rock": "natural", "cliff": "natural", "rim": "natural",
     "water": "natural", "lava": "natural",
 }
-LIQUID_KINDS: Dict[str, str] = {"water": "natural", "lava": "natural"}
+LIQUID_KINDS: Dict[str, str] = {"water": "natural", "lava": "natural", "slime": "natural"}
 
 #: Every pack texture's kind, by file stem (doors, windows, roofs and timber are
 #: built; only the pack's ground and raw rock are natural).

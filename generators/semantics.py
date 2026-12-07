@@ -1213,9 +1213,9 @@ def settle_floods(spec: ZoneSpec) -> None:
     for region in spec.regions:
         key = (round(region.center_x, 3), round(region.center_y, 3))
         hit = flooded.get(key)
-        if region.kind == "water" and hit is not None:
+        if region.kind == "water" and hit is not None and not is_pool(region):
             _flood_region(region, *hit)
-        elif region.kind == "water" and key in dry and region.id.startswith("water_"):
+        elif region.kind == "water" and key in dry and region.id.startswith(("water_", MIRE_PREFIX)):
             continue
         keep.append(region)
     spec.regions[:] = keep
@@ -1235,10 +1235,16 @@ def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> boo
     step 246); False when the room has no room for one. Other kinds keep a pool volume in
     the room's middle."""
     if kind == "water":
-        region = RegionSpec(id=f"{kind}_{idx}", kind=kind, center_x=0.0, center_y=0.0, center_z=0.0)
+        # A sump's water may be slime (step 328): its flood's id says so (``MIRE_PREFIX``).
+        slime = sump_slime(spec, room)
+        region = RegionSpec(id=f"{MIRE_PREFIX if slime else kind + '_'}{idx}", kind=kind,
+                            center_x=0.0, center_y=0.0, center_z=0.0)
         _flood_region(region, room, _water_line(room, spec))
         spec.regions.append(region)
-        _add_flood_material(spec)
+        if slime:
+            _add_slime_material(spec)
+        else:
+            _add_flood_material(spec)
         return True
     if kind == "lava":
         return place_lava(spec, room, f"lava_{idx}")
@@ -1320,6 +1326,7 @@ class LavaPool:
     bed: float
     room: str
     kind: str = "lava"      # "water": a flooded room's sunk pool (``POOL_PREFIX``, step 318)
+    form: str = "lava"      # its stem's prefix (``pool_form``): lava, fissure, pool, basin, slime
 
 
 #: A water pool's regions (step 318): ``pool_<n>`` and ``pool_<n>_<k>``, kind ``water``,
@@ -1341,11 +1348,162 @@ POOL_CHANNEL_CHANCE = LAVA_CHANNEL_CHANCE
 #: player swims across, kept where a wider one leaves no way between the doors.
 POOL_MIN_WIDTH_H = 1.0
 
+# The lava set (step 328 task 3, S-328-Req-3; S-320 design "The build"): a lavafall down a
+# doorless wall into a forge's pool (mesh only, ``geometry._add_lavafall``), an island with a
+# footbridge in a big pool (``lava_islands``), and a channel under a corridor's Bridge.
+#: A forge pool's lavafall: this chance, where a doorless wall stands within this reach of the
+#: rim (H), this wide along the wall (H).
+LAVAFALL_CHANCE = 0.5
+LAVAFALL_REACH_H = 2.0
+LAVAFALL_WIDTH_H = (2.0, 4.0)
+#: A pool's island: in these rooms of these themes, at this chance, in a pool this share of
+#: the room's floor or more as built (the design's 0.35 is the share drawn; a built pool
+#: shrinks to keep the ways, 0.05 to 0.27 of the floor, so this is about its upper half);
+#: this across (H), with lava this wide round it (H) bar its footbridge, which is this wide
+#: (H) and lands toward the doors.
+ISLAND_ROOMS = ("forge", "vault")
+ISLAND_THEMES = ("lava_forge",)
+ISLAND_CHANCE = 0.3
+ISLAND_SHARE = 0.15
+ISLAND_ACROSS_H = (2.0, 3.5)
+ISLAND_MOAT_H = 1.0
+FOOTBRIDGE_H = 2.0
+#: The footbridge is drawn this far past the rim (u), then cut at the rim, so it ends on the
+#: floor's own edge; its deck is this thick (u).
+FOOTBRIDGE_LAND = 1.0
+FOOTBRIDGE_DECK = 1.0
+#: A forge a corridor's Bridge crosses: this chance its pool is a channel under the deck.
+CHANNEL_BRIDGE_CHANCE = 0.6
+
+
+# ---------------------------------------------------------------------------
+# Pools of every kind (step 328, S-328-Req-1; design: docs/pillars/P-7-engaging/slices/
+# S-320-floor-features/design.md "The build")
+# ---------------------------------------------------------------------------
+#
+# Step 246's pool grows into a family of floor cuts, each read back from its regions. A
+# pool's form is its stem's prefix: ``lava`` (step 246), ``fissure`` (a glowing crack, lava
+# 1 u down on a bed 2 u down: a step, never a hole), ``pool`` (sunk water: a flooded room's,
+# step 318, or a shrine's or a grotto's), ``basin`` (flush water, waded) and ``slime``
+# (water drawn green, flush or sunk). The rates are ``FLOOR_POOLS``.
+
+#: A flush water basin's regions (``basin_<n>``), a slime pool's (``slime_<n>``, kind water,
+#: ``SLIME_MATERIAL``) and a glowing fissure's (``fissure_<n>``, kind lava).
+BASIN_PREFIX = "basin_"
+SLIME_PREFIX = "slime_"
+FISSURE_PREFIX = "fissure_"
+#: The water pools' stems: read as pools (``is_pool``), never as a room's flood.
+WATER_POOL_PREFIXES = (POOL_PREFIX, BASIN_PREFIX, SLIME_PREFIX)
+#: A sump's flood drawn as slime (``sump_slime``): its region's id (kind water, whole room).
+MIRE_PREFIX = "mire_"
+#: Slime's sheet (``liquid_`` is a liquid surface class, so it may be passable). Slime has
+#: no EQG region of ours: it rides ``water``, so the player swims in it (S-320 open question).
+SLIME_MATERIAL = "liquid_slime"
+SLIME_COLOR = (92, 128, 36)
+
+#: A flush pool's sheet (a basin's, a flush slime pool's) this far under the floor, in H
+#: (stock: 1 u), and its bed, in H; each no deeper than its cap (u), so the bed is inside a
+#: step (``analyzer.traverse`` ``max_step_up``, 3 u): the player wades in and steps out.
+FLUSH_SHEET_H, FLUSH_SHEET_MAX = 0.15, 1.0
+FLUSH_BED_H, FLUSH_BED_MAX = 0.5, 2.5
+#: A glowing fissure's sheet and bed under the floor (u): a step, never a hole.
+FISSURE_SHEET = 1.0
+FISSURE_BED = 2.0
+#: A fissure's width (u) and length (H); it shortens to fit, never under ``FISSURE_MIN_H``.
+FISSURE_WIDTH = (1.5, 2.0)
+FISSURE_LENGTH_H = (4.0, 8.0)
+FISSURE_MIN_H = 3.0
+#: Fissures in a room that takes them (``FLOOR_POOLS``).
+FISSURE_COUNT = (1, 3)
+#: A sunk slime pool's bed under its sheet, in H (stock 8 to 22 u).
+SLIME_DEPTH_H = (1.5, 3.0)
+#: A flush slime pool's chance over a sunk one (stock: 5 flush, 3 sunk).
+SLIME_FLUSH_CHANCE = 0.6
+#: A feature pool's size across (u, stock p10 to p90) and its narrowest, in H; never more
+#: than ``FEATURE_POOL_SHARE`` of the room's floor.
+FEATURE_POOL_SIZE = {"pool": (16.0, 48.0), "basin": (12.0, 30.0), "slime": (12.0, 37.0)}
+FEATURE_POOL_MIN_H = {"pool": 2.0, "basin": 1.5, "slime": 1.5}
+FEATURE_POOL_SHARE = 0.3
+#: The themes whose collapsed galleries and caverns crack with lava (a lava District).
+LAVA_DISTRICTS = ("lava_forge",)
+#: Floor features cut as pools (S-320 design "The features, their themes and rates"):
+#: room type -> ((form, chance, themes), ...). An entry with themes holds only in them, and
+#: comes before the same form's entry for any theme. A room takes at most one form besides
+#: its Room_Type's own (a forge's lava). The chance scales with the Features control and
+#: the room's ``structure`` Scale, as a ``rules/rooms/layouts.toml`` line's does.
+FLOOR_POOLS: Dict[str, Tuple[Tuple[str, float, Tuple[str, ...]], ...]] = {
+    "forge":             (("fissure", 0.4, ()),),
+    "collapsed_gallery": (("fissure", 0.4, LAVA_DISTRICTS),),
+    "cavern":            (("fissure", 0.4, LAVA_DISTRICTS),),
+    "shrine":            (("pool", 0.15, ()), ("basin", 0.15, ())),
+    "inner_sanctum":     (("pool", 0.2, ()), ("basin", 0.3, ("corrupted_sanctum",)), ("basin", 0.2, ())),
+    "ossuary":           (("pool", 0.2, ("sunken_ruin",)), ("slime", 0.15, ("corrupted_sanctum",))),
+    "grotto":            (("pool", 0.25, ()),),
+    "crystal_grotto":    (("pool", 0.5, ()),),     # the mirror pool
+    "warren":            (("slime", 0.1, ()),),
+}
+#: A sump's water is slime this often in these themes (the sump's flood, or its pool).
+SUMP_SLIME = (0.4, ("sunken_ruin", "mine_delve"))
+
+
+def pool_form(stem: str) -> str:
+    """A pool's form, from its stem (``lava``, ``fissure``, ``pool``, ``basin``, ``slime``)."""
+    return stem.split("_", 1)[0]
+
 
 def is_pool(rg: RegionSpec) -> bool:
-    """Whether region ``rg`` is a pool sunk in a room's floor: lava (step 246) or a flooded
-    room's water pool (``POOL_PREFIX``, step 318)."""
-    return rg.kind == "lava" or (rg.kind == "water" and rg.id.startswith(POOL_PREFIX))
+    """Whether region ``rg`` is a pool sunk in a room's floor: lava (step 246: a pool, a
+    channel, a fissure) or a water pool (``WATER_POOL_PREFIXES``: step 318's, and step 328's
+    basins and slime)."""
+    return rg.kind == "lava" or (rg.kind == "water" and rg.id.startswith(WATER_POOL_PREFIXES))
+
+
+def _theme_of(spec: ZoneSpec, room: RoomSpec) -> str:
+    return room.room_theme or spec.dungeon_theme or ""
+
+
+def sump_slime(spec: ZoneSpec, room: RoomSpec) -> bool:
+    """Whether ``room``'s water is slime (``SUMP_SLIME``): a sump in a slimy theme, drawn
+    from the zone's seed and the room, so every pass agrees."""
+    chance, themes = SUMP_SLIME
+    if room.semantic_type != "sump" or _theme_of(spec, room) not in themes:
+        return False
+    return random.Random(f"slime:{spec.seed}:{room.id}").random() < chance
+
+
+def _add_slime_material(spec: ZoneSpec) -> None:
+    if SLIME_MATERIAL not in spec.materials:
+        spec.add_material(SLIME_MATERIAL, f"{SLIME_MATERIAL}.dds", shader=SHADER_ALPHA,
+                          color=SLIME_COLOR, description="thick green slime, still and scummed")
+
+
+def floor_pool_form(spec: ZoneSpec, room: RoomSpec, seed: int, density: str = "normal",
+                    scale: int = 5) -> Optional[str]:
+    """The floor feature pool ``room`` takes (``FLOOR_POOLS``), or None: one draw from the
+    seed and the room over its forms' chances, each scaled by the Features control and the
+    room's ``structure`` Scale (``scale``, 5 as written)."""
+    from .room_layouts import AS_WRITTEN, DENSITIES
+    options = FLOOR_POOLS.get(room.semantic_type)
+    if not options:
+        return None
+    theme = _theme_of(spec, room)
+    if spec.elemental_tint == "lava" and theme not in LAVA_DISTRICTS:
+        theme_lava = True
+    else:
+        theme_lava = theme in LAVA_DISTRICTS
+    k = DENSITIES.get(density, (1.0, 1.0))[0] * scale / AS_WRITTEN
+    seen, total = set(), 0.0
+    u = random.Random(f"floor:{seed}:{room.id}").random()
+    for form, chance, themes in options:
+        if form in seen:
+            continue
+        if themes and not (theme in themes or (themes == LAVA_DISTRICTS and theme_lava)):
+            continue
+        seen.add(form)
+        total += min(1.0, chance * k)
+        if u < min(total, 1.0):
+            return form
+    return None
 
 
 def has_pools(spec: ZoneSpec) -> bool:
@@ -1424,7 +1582,7 @@ def lava_pools(spec: ZoneSpec, strict: bool = True) -> List[LavaPool]:
         room = _host(spec, rim, top, strict)
         if room is None:
             continue
-        out.append(LavaPool(stem, tuple(rim), top, bed, room.id, boxes[0].kind))
+        out.append(LavaPool(stem, tuple(rim), top, bed, room.id, boxes[0].kind, pool_form(stem)))
     return out
 
 
@@ -1438,6 +1596,162 @@ def lava_slots(room: RoomSpec, spec: ZoneSpec) -> List[Tuple[float, float, float
             xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
             out.append((min(xs), min(ys), max(xs), max(ys)))
     return out
+
+
+def _poly_area(poly) -> float:
+    return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, list(poly[1:]) + [poly[0]])))
+
+
+def _floor_area(room: RoomSpec) -> float:
+    """``room``'s floor in plan (u²): its Outline's Cells, else its Box."""
+    if room.outline is None:
+        return room.width * room.depth
+    o = room.outline
+    return sum(_poly_area([o.verts[i] for i in cell]) for cell in o.cells)
+
+
+def _ray_exit(rim, c, d) -> Optional[Tuple[float, float]]:
+    """Where the ray from ``c`` (inside the convex ``rim``) along the unit ``d`` leaves it."""
+    best = None
+    n = len(rim)
+    for i in range(n):
+        a, b = rim[i], rim[(i + 1) % n]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        den = d[0] * ey - d[1] * ex
+        if abs(den) < 1e-12:
+            continue
+        t = ((a[0] - c[0]) * ey - (a[1] - c[1]) * ex) / den
+        u = ((a[0] - c[0]) * d[1] - (a[1] - c[1]) * d[0]) / den
+        if t > 1e-9 and -1e-9 <= u <= 1 + 1e-9 and (best is None or t < best):
+            best = t
+    return None if best is None else (c[0] + d[0] * best, c[1] + d[1] * best)
+
+
+def lava_islands(spec: ZoneSpec, room: RoomSpec) -> list:
+    """``room``'s islands (step 328, S-328-Req-3): for each of its lava pools that holds one,
+    (the ``island`` Feature, its ``footbridge`` Feature). Both are read from the pool and the
+    room, never stored, so an edit that moves or removes a pool moves or removes its island.
+
+    An island stands in a ``lava`` pool of a forge or vault in a lava forge (``ISLAND_ROOMS``,
+    ``ISLAND_THEMES``) whose pool is ``ISLAND_SHARE`` of its floor or more, at
+    ``ISLAND_CHANCE`` drawn from the pool's stem: ``ISLAND_ACROSS_H`` across, lava at least
+    ``ISLAND_MOAT_H`` round it and clear of the vent, its top floor at the room's height where
+    its footbridge lands. The footbridge is ``FOOTBRIDGE_H`` wide (at most the island's
+    width), straight from the island toward the nearest door to the rim and
+    ``FOOTBRIDGE_LAND`` onto the floor: its deck flush with the floor at both ends. An
+    island's and a footbridge's ``height`` is their top over the room's floor; the island's
+    ``steps_side`` names its pool's stem. The footbridge is cut at the rim: it ends on the
+    edge the floor stops at, so the two meet edge to edge and the gate holds its end."""
+    import math
+
+    import numpy as np
+
+    from .geometry import room_doors, vent_plan
+    from .room_features import FOOTBRIDGE, ISLAND, Feature, solid_plan
+    if room.semantic_type not in ISLAND_ROOMS or _theme_of(spec, room) not in ISLAND_THEMES:
+        return []
+    if not has_pools(spec):
+        return []
+    pools = [p for p in lava_pools(spec) if p.room == room.id and p.form == "lava"]
+    if not pools:
+        return []
+    h = body_height(room_race(spec, room))
+    floor = _floor_area(room)
+    extra = list(room.outline.extra_doors) if room.outline is not None else []
+    doors = room_doors(room, spec) + extra
+    (bx0, by0, _), (bx1, by1, _) = room.bounds
+    mids = []
+    for side, c0, c1 in doors:
+        c = (c0 + c1) / 2
+        mids.append({"S": (c, by0), "N": (c, by1), "W": (bx0, c), "E": (bx1, c)}[side])
+    out = []
+    for pool in pools:
+        rng = random.Random(f"island:{pool.stem}:{room.id}")
+        if rng.random() >= ISLAND_CHANCE or _poly_area(pool.rim) < ISLAND_SHARE * floor:
+            continue
+        across = rng.uniform(*ISLAND_ACROSS_H) * h
+        rim = list(pool.rim)
+        n = len(rim)
+        cx, cy = sum(p[0] for p in rim) / n, sum(p[1] for p in rim) / n
+        vent = vent_plan(pool.rim, h)
+        if vent is not None:
+            # Away from the vent: the island's middle moves off it along the vent's line.
+            (mx, my), rb, _rt = vent
+            dx, dy = cx - mx, cy - my
+            dl = math.hypot(dx, dy) or 1.0
+            need = rb + across / 2 + ISLAND_MOAT_H * h
+            if math.hypot(cx - mx, cy - my) < need:
+                cx, cy = mx + dx / dl * need, my + dy / dl * need
+        if not bool(_in_convex(rim, np.array([cx]), np.array([cy]))[0]):
+            continue
+        inner = min(_seg_dist_2d(cx, cy, rim[i], rim[(i + 1) % n]) for i in range(n))
+        across = min(across, 2 * (inner - ISLAND_MOAT_H * h))
+        if across < ISLAND_ACROSS_H[0] * h:
+            continue
+        # The footbridge: toward the nearest door, from the island's middle out past the rim.
+        target = min(mids, key=lambda m: math.hypot(m[0] - cx, m[1] - cy)) if mids else (bx0, by0)
+        dx, dy = target[0] - cx, target[1] - cy
+        dl = math.hypot(dx, dy)
+        if dl < 1e-6:
+            continue
+        d = (dx / dl, dy / dl)
+        exit_ = _ray_exit(rim, (cx, cy), d)
+        if exit_ is None:
+            continue
+        width = min(FOOTBRIDGE_H * h, across * 0.9)
+        ex, ey = exit_[0] + d[0] * FOOTBRIDGE_LAND, exit_[1] + d[1] * FOOTBRIDGE_LAND
+        if vent is not None:
+            (mx, my), rb, _rt = vent
+            if _seg_dist_2d(mx, my, (cx, cy), (ex, ey)) < rb + width / 2:
+                continue
+        top = room.outline.rise_at(ex, ey) if room.outline is not None and room.outline.lift else 0.0
+        nx, ny = -d[1] * width / 2, d[0] * width / 2
+        deck = [(cx - nx, cy - ny), (ex - nx, ey - ny), (ex + nx, ey + ny), (cx + nx, cy + ny)]
+        deck = _clip_convex(_hull(deck), rim)
+        if len(deck) < 3:
+            continue
+        island = Feature(ISLAND, solid_plan("cut", cx, cy, across, rng), height=round(top, 4),
+                         steps_side=pool.stem)
+        out.append((island, Feature(FOOTBRIDGE, deck, height=round(top, 4), steps_side=pool.stem)))
+    return out
+
+
+def _clip_convex(poly, clip) -> List[Tuple[float, float]]:
+    """``poly`` cut to the convex counter-clockwise ``clip`` (Sutherland-Hodgman)."""
+    out = list(poly)
+    n = len(clip)
+    for i in range(n):
+        a, b = clip[i], clip[(i + 1) % n]
+
+        def inside(p, a=a, b=b):
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0
+
+        def cross(p, q, a=a, b=b):
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            sp = ex * (p[1] - a[1]) - ey * (p[0] - a[0])
+            sq = ex * (q[1] - a[1]) - ey * (q[0] - a[0])
+            t = sp / (sp - sq)
+            return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+        src, out = out, []
+        for k in range(len(src)):
+            p, q = src[k], src[(k + 1) % len(src)]
+            if inside(q):
+                if not inside(p):
+                    out.append(cross(p, q))
+                out.append(q)
+            elif inside(p):
+                out.append(cross(p, q))
+        if not out:
+            return []
+    return out
+
+
+def _seg_dist_2d(px: float, py: float, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ll = dx * dx + dy * dy
+    t = 0.0 if ll < 1e-18 else max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / ll))
+    return ((px - a[0] - t * dx) ** 2 + (py - a[1] - t * dy) ** 2) ** 0.5
 
 
 def _in_convex(poly, xs, ys):
@@ -1539,9 +1853,11 @@ def _below_limit(spec: ZoneSpec, room: RoomSpec, box) -> float:
     return limit
 
 
-def _lava_grid(spec: ZoneSpec, room: RoomSpec, extra_doors=None):
+def _lava_grid(spec: ZoneSpec, room: RoomSpec, extra_doors=None, stem: str = ""):
     """The room's plan grid (``room_layouts.RoomGrid``) with what's there taken: Bridge
-    slots, Features and POIs (a room an edit adds lava to may be dressed already)."""
+    slots, Features and POIs (a room an edit adds lava to may be dressed already). The
+    room's other pools (not ``stem``) cut its floor as the built room's do (step 328: a
+    forge's fissures beside its lava)."""
     import numpy as np
     from scipy.ndimage import binary_dilation
     from .geometry import _bridge_slots, room_doors
@@ -1550,7 +1866,8 @@ def _lava_grid(spec: ZoneSpec, room: RoomSpec, extra_doors=None):
     doors = room_doors(room, spec, extra_doors)
     if room.outline is not None:
         doors += [tuple(d) for d in room.outline.extra_doors if tuple(d) not in doors]
-    grid = RoomGrid(room, doors, _bridge_slots(room, spec), h)
+    others = [p.rim for p in lava_pools(spec) if p.room == room.id and p.stem != stem]         if has_pools(spec) else []
+    grid = RoomGrid(room, doors, _bridge_slots(room, spec), h, others)
     for f in room.features:
         grid.taken |= grid.footprint(f.plan)
     for p in room.pois:
@@ -1618,6 +1935,36 @@ def _pool_depth(spec: ZoneSpec, room: RoomSpec, poly, h: float):
     return surface, bed
 
 
+def _flush_depth(spec: ZoneSpec, room: RoomSpec, poly, h: float):
+    """A flush pool's (surface, bed) over plan ``poly`` (a basin, a flush slime pool): the
+    sheet ``FLUSH_SHEET_H`` and the bed ``FLUSH_BED_H`` under the floor, each capped so the
+    bed is a step down; None when what lies under it is nearer."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    limit = _below_limit(spec, room, (min(xs), min(ys), max(xs), max(ys)))
+    surface = room.floor_z - min(FLUSH_SHEET_H * h, FLUSH_SHEET_MAX)
+    bed = room.floor_z - min(FLUSH_BED_H * h, FLUSH_BED_MAX)
+    return None if bed < limit else (surface, bed)
+
+
+def _fissure_depth(spec: ZoneSpec, room: RoomSpec, poly):
+    """A fissure's (surface, bed): ``FISSURE_SHEET`` and ``FISSURE_BED`` under the floor."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    limit = _below_limit(spec, room, (min(xs), min(ys), max(xs), max(ys)))
+    bed = room.floor_z - FISSURE_BED
+    return None if bed < limit else (room.floor_z - FISSURE_SHEET, bed)
+
+
+def _sunk_depth(spec: ZoneSpec, room: RoomSpec, poly, h: float, depth_h: float):
+    """``_pool_depth`` with the bed ``depth_h`` H under the sheet (a sunk slime pool)."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    limit = _below_limit(spec, room, (min(xs), min(ys), max(xs), max(ys)))
+    surface = room.floor_z - POOL_LEDGE
+    bed = max(surface - max(depth_h * h, POOL_MIN_DEPTH), limit)
+    if surface - bed < POOL_MIN_DEPTH - 1e-9 or room.floor_z - bed < LAVA_MIN_DROP - 1e-9:
+        return None
+    return surface, bed
+
+
 def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind: str = "lava") -> bool:
     """Seat a lava pool (or channel) named ``stem`` in ``room`` as it stands (design "The
     pool's shape"): its regions go on the spec, and ``LAVA_MATERIAL`` with them. False,
@@ -1625,15 +1972,23 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
 
     ``kind="water"``: a flooded room's water pool (step 318, a ``POOL_PREFIX`` stem): larger
     (``POOL_SHARE``), its sheet a ledge under the floor and its bed deep (``_pool_depth``),
-    its regions water, ``FLOOD_MATERIAL`` its sheet."""
+    its regions water, ``FLOOD_MATERIAL`` its sheet.
+
+    The stem's prefix is the pool's form (``pool_form``, step 328): ``fissure`` a thin glowing
+    crack a step deep; and in a room that doesn't flood, ``pool`` a sunk water pool, ``basin``
+    a flush one, ``slime`` a flush or sunk slime pool, each its own size (``FEATURE_POOL_SIZE``).
+    A ``slime`` stem in a flooded room is its water pool drawn as slime (``sump_slime``)."""
     import math
 
     import numpy as np
     from scipy.ndimage import binary_dilation, distance_transform_edt
     from .outline import _core_rect
-    from .room_layouts import CELL
+    from .room_layouts import BODY_RADIUS, CELL
 
+    form = pool_form(stem)
     water = kind == "water"
+    # A flooded room's pool (step 318), whatever its sheet is drawn as; else a feature pool.
+    feature = water and not _floods(room)
     rng = random.Random(f"lava:{stem}:{room.id}:{round(room.center_x, 1)}:{round(room.center_y, 1)}")
     channel = rng.random() < (POOL_CHANNEL_CHANCE if water else LAVA_CHANNEL_CHANCE)
     aspect = rng.uniform(*(LAVA_CHANNEL_ASPECT if channel else LAVA_POOL_ASPECT))
@@ -1642,8 +1997,33 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     drop_h = rng.uniform(*LAVA_SURFACE_H)
     phase = rng.uniform(0.0, 2 * math.pi / LAVA_POINTS)
     radii = [rng.uniform(1 - LAVA_JITTER, 1 + LAVA_JITTER) for _ in range(LAVA_POINTS)]
+    across = None           # a feature pool's size across (u)
+    flush = False
+    slime_h = 0.0
+    if feature:
+        # A water feature is a pool, never a channel (stock: 21 water channels to 100 pools).
+        channel = False
+        aspect = rng.uniform(*LAVA_POOL_ASPECT)
+        across = rng.uniform(*FEATURE_POOL_SIZE.get(form, FEATURE_POOL_SIZE["pool"]))
+        min_w = FEATURE_POOL_MIN_H.get(form, FEATURE_POOL_MIN_H["pool"])
+        flush = form == "basin" or (form == "slime" and rng.random() < SLIME_FLUSH_CHANCE)
+        slime_h = rng.uniform(*SLIME_DEPTH_H)
+    fissure_w = fissure_l = 0.0
+    if form == "fissure":
+        fissure_w = rng.uniform(*FISSURE_WIDTH)
+        fissure_l = rng.uniform(*FISSURE_LENGTH_H)
+    # A forge a Bridge crosses: its pool a channel under the deck (step 328), drawn last so
+    # every other room's pool draws as before.
+    decks, under_aspect = [], None
+    if not water and form == "lava":
+        from .geometry import bridge_layout
+        rooms_by_id = {r.id: r for r in spec.rooms}
+        decks = [bl for bl in (bridge_layout(c, rooms_by_id) for c in spec.corridors if c.bridge == room.id)
+                 if bl is not None]
+        if decks and rng.random() < CHANNEL_BRIDGE_CHANCE:
+            under_aspect = rng.uniform(*LAVA_CHANNEL_ASPECT)
 
-    grid, doors, h = _lava_grid(spec, room, extra_doors)
+    grid, doors, h = _lava_grid(spec, room, extra_doors, stem)
     floor = grid.floor
     if not floor.any():
         return False
@@ -1681,16 +2061,59 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     area = float(floor.sum()) * CELL * CELL
     angles = [phase + 2 * math.pi * k / LAVA_POINTS for k in range(LAVA_POINTS)]
     # A channel that finds no way through the room is tried as a pool.
-    aspects = [aspect, rng.uniform(*LAVA_POOL_ASPECT)] if channel else [aspect]
+    if form == "fissure":
+        aspects = [fissure_l * h / fissure_w]
+    else:
+        aspects = [aspect, rng.uniform(*LAVA_POOL_ASPECT)] if channel else [aspect]
+    # The narrowest the pool's regions may be across (u).
+    narrow = fissure_w * 0.5 if form == "fissure" else min_w * h
 
-    def search(where):
-        """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None."""
+    def sizes(asp):
+        """The pool's half lengths (along, across) to try, largest first."""
+        if form == "fissure":
+            a, b, scale = fissure_l * h / 2, fissure_w / 2, 1.0
+            while 2 * a * scale >= FISSURE_MIN_H * h:
+                yield a * scale, b
+                scale *= LAVA_SHRINK
+            return
+        if across is None:
+            a = math.sqrt(share * area * asp / math.pi)
+            b = a / asp
+        else:
+            a, b = across / 2 * math.sqrt(asp), across / 2 / math.sqrt(asp)
+            cap = math.sqrt(FEATURE_POOL_SHARE * area / (math.pi * a * b))
+            if cap < 1.0:
+                a, b = a * cap, b * cap
+        scale = 1.0
+        while 2 * b * scale >= min_w * h:
+            yield a * scale, b * scale
+            scale *= LAVA_SHRINK
+
+    def depth_of(poly):
+        if form == "fissure":
+            return _fissure_depth(spec, room, poly)
+        if water and (not feature or form == "pool"):
+            return _pool_depth(spec, room, poly, h)
+        if feature and flush:
+            return _flush_depth(spec, room, poly, h)
+        if feature:
+            return _sunk_depth(spec, room, poly, h, slime_h)
+        return _lava_depth(spec, room, poly, drop_h, h)
+
+    def search(where, line=None, axis=None, under=None, need=None, ways=None):
+        """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None.
+        ``line``: only middles in these cells, long along x (``axis``) or y, at the aspects
+        ``under``, reaching under the plan box ``need`` (a channel under a Bridge's deck);
+        ``ways``: (``joined``, its bare answer) to hold instead of the room's own."""
+        held, bare = ways if ways is not None else (joined, base)
         dist = distance_transform_edt(where)
 
         def centres(reach: float) -> list:
             # Up to LAVA_TRIES middles at least ``reach`` from what the lava keeps off, drawn
             # over the whole room (not only its widest spot, where a pool can cut the ways).
             ok = np.flatnonzero(dist.ravel() * CELL >= reach)
+            if line is not None:
+                ok = ok[line.ravel()[ok]]
             first = np.zeros(0, int)
             if far is not None:
                 # A water pool's farthest middles from the doors first, then the rest as lava's.
@@ -1701,40 +2124,59 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
             return [np.unravel_index(int(k), dist.shape) for k in np.concatenate([first, ok])]
 
-        for asp in aspects:
-            a = math.sqrt(share * area * asp / math.pi)
-            b = a / asp
-            scale = 1.0
-            while 2 * b * scale >= min_w * h:
-                for along_x in (True, False):
-                    sa, sb = (a * scale, b * scale) if along_x else (b * scale, a * scale)
+        for asp in (aspects if under is None else under):
+            for a, b in sizes(asp):
+                for along_x in ((True, False) if axis is None else (axis,)):
+                    sa, sb = (a, b) if along_x else (b, a)
                     for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
                         cx, cy = float(grid.xs[i]), float(grid.ys[j])
                         poly = _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
                                       for r, t in zip(radii, angles)])
+                        if need is not None and not (min(q[0] for q in poly) < need[2] and
+                                                     max(q[0] for q in poly) > need[0] and
+                                                     min(q[1] for q in poly) < need[3] and
+                                                     max(q[1] for q in poly) > need[1]):
+                            continue
                         cells = _in_convex(poly, grid.gx, grid.gy)
                         cells = binary_dilation(cells) if cells.any() else cells
                         if not cells.any() or (cells & ~where).any():
                             continue
                         if core_cells.any() and (core_cells & ~cells).sum() < LAVA_CORE_FREE * core_cells.sum():
                             continue
-                        if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
+                        if held(cells, core_cells) != bare or (stays and not grid.doors_stay_joined(cells)):
                             continue
                         # The regions' strips across its narrow way (along its length, so a
                         # channel's boxes run long): the pool as built, never under the narrowest.
                         boxes = _strips(poly, 1 if along_x else 0)
                         k = 1 if along_x else 0
                         if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
-                                         < min_w * h):
+                                         < narrow):
                             continue
-                        depth = _pool_depth(spec, room, poly, h) if water else                             _lava_depth(spec, room, poly, drop_h, h)
+                        depth = depth_of(poly)
                         if depth is None:
                             continue
                         return boxes, depth
-                scale *= LAVA_SHRINK
         return None
 
-    found = search(allowed)
+    found = None
+    for bl in (decks if under_aspect is not None else ()):
+        # Under the deck: its middle on the deck's line across the room, long along the
+        # Bridge, passing under the deck's slot, where only this channel may lie (the grid
+        # keeps every slot taken, as Features keep out of it).
+        line = np.abs((grid.gy if bl.along_x else grid.gx) - bl.cross) <= CELL
+        reach = max(1, int(np.ceil(BODY_RADIUS / CELL))) + 1
+        under_slot = binary_dilation(grid.rect(bl.slot), iterations=reach)
+        where = (floor & inner & ~strips & ~grid.by_wall) & (allowed | under_slot)
+        if room.role == "entrance":
+            where &= ~grid.spine
+        # Under a slot it may reach a door's Throat: each stays joined, as a water pool's does.
+        held = _wide_ways(grid, floor, strips, h, [floor & grid.rect(t) for t in room.outline.throats])             if room.outline is not None else joined
+        found = search(where, line, bl.along_x, [under_aspect], bl.slot,
+                       (held, held(np.zeros(floor.shape, bool), core_cells)))
+        if found is not None:
+            break
+    if found is None:
+        found = search(allowed)
     if found is None:
         return False
     boxes, (surface, bed) = found
@@ -1743,7 +2185,9 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             id=stem if k == 0 else f"{stem}_{k}", kind=kind,
             center_x=(bx0 + bx1) / 2, center_y=(by0 + by1) / 2, center_z=(bed + surface) / 2,
             extent_x=(bx1 - bx0) / 2, extent_y=(by1 - by0) / 2, extent_z=(surface - bed) / 2))
-    if water:
+    if water and form == "slime":
+        _add_slime_material(spec)
+    elif water:
         _add_flood_material(spec)
     elif LAVA_MATERIAL not in spec.materials:
         spec.add_material(LAVA_MATERIAL, f"{LAVA_MATERIAL}.dds", shader=SHADER_OPAQUE,
@@ -1751,30 +2195,48 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     return True
 
 
-def settle_lava(spec: ZoneSpec, extra_doors=None) -> None:
+def _free_stem(spec: ZoneSpec, prefix: str, k: int) -> str:
+    """``<prefix>_<k>``, ``k`` stepped by the room count past any stem already taken."""
+    stems = {lava_stem(rg.id) for rg in spec.regions if is_pool(rg)}
+    while f"{prefix}_{k}" in stems:
+        k += max(1, len(spec.rooms))
+    return f"{prefix}_{k}"
+
+
+def settle_lava(spec: ZoneSpec, extra_doors=None, density: Optional[str] = None,
+                seed: Optional[int] = None) -> None:
     """Re-seat every lava pool in its room as the room stands now: on its final floor (the
     layout moves floors after the semantic pass), or inside its Outline once its walls are
     drawn (``ai.expand._dress_rooms``). ``extra_doors``: ``{room id: {side: cuts}}``, doors
     no corridor makes. A room whose Room_Type asks for lava and has none yet (it had no
     room for it when the semantic pass ran) is tried again. A pool that doesn't fit is
-    dropped, with a ``lava_no_room`` note."""
-    def seat(room: RoomSpec, stem: str, kind: str) -> None:
-        if not place_lava(spec, room, stem, (extra_doors or {}).get(room.id), kind):
-            if spec.layout is not None:
-                if kind == "water":
-                    note = f"pool_no_room: {room.id} has no room for its water pool"
-                else:
-                    note = f"lava_no_room: {room.id} has no room for its lava pool"
-                notes = spec.layout.setdefault("notes", [])
-                if note not in notes:
-                    notes.append(note)
+    dropped, with a ``lava_no_room`` note.
+
+    ``density`` (the Features control, once the room is dressed: ``_dress_rooms``) also cuts
+    each room's floor feature pool (``floor_pool_form``, step 328), drawn from ``seed`` (the
+    spec's rooms seed, else its seed); one that doesn't fit is left out quietly, as a
+    Feature is. A feature pool already there is re-seated like any other."""
+    def seat(room: RoomSpec, stem: str, kind: str, quiet: bool = False) -> bool:
+        if place_lava(spec, room, stem, (extra_doors or {}).get(room.id), kind):
+            return True
+        if spec.layout is not None and not quiet:
+            if kind == "water":
+                note = f"pool_no_room: {room.id} has no room for its water pool"
+            else:
+                note = f"lava_no_room: {room.id} has no room for its lava pool"
+            notes = spec.layout.setdefault("notes", [])
+            if note not in notes:
+                notes.append(note)
+        return False
 
     hosts = set()
     for p in lava_pools(spec, strict=False):
         room = next(r for r in spec.rooms if r.id == p.room)
         spec.regions = [rg for rg in spec.regions if not (is_pool(rg) and lava_stem(rg.id) == p.stem)]
-        hosts.add(room.id)
-        seat(room, p.stem, p.kind)
+        own = p.form == "lava" or (p.kind == "water" and _floods(room))
+        if own:
+            hosts.add(room.id)          # the Room_Type's own pool (a feature pool is not)
+        seat(room, p.stem, p.kind, quiet=not own)
     # A flooded room its doors leave dry (``flood_levels``, step 318) holds a water pool.
     levels = None
     for i, room in enumerate(spec.rooms):
@@ -1786,14 +2248,31 @@ def settle_lava(spec: ZoneSpec, extra_doors=None) -> None:
                 levels = flood_levels(spec)
             if room.id in levels:
                 continue
-            prefix = POOL_PREFIX[:-1]
+            prefix = SLIME_PREFIX[:-1] if sump_slime(spec, room) else POOL_PREFIX[:-1]
         else:
             prefix = "lava"
-        stems = {lava_stem(rg.id) for rg in spec.regions if is_pool(rg)}
-        k = i
-        while f"{prefix}_{k}" in stems:
-            k += len(spec.rooms)
-        seat(room, f"{prefix}_{k}", rt.region)
+        seat(room, _free_stem(spec, prefix, i), rt.region)
+    if density is None or density == "none":
+        return
+    # Each room's floor feature pool (step 328): cut when the room is dressed.
+    if seed is None:
+        seed = spec.rooms_seed if spec.rooms_seed is not None else (spec.seed or 0)
+    records = (spec.layout or {}).get("rooms", {})
+    have: Dict[str, set] = {}
+    for p in lava_pools(spec):
+        have.setdefault(p.room, set()).add(p.form)
+    for i, room in enumerate(spec.rooms):
+        scale = (records.get(room.id, {}).get("scales") or {}).get("structure", 5)
+        form = floor_pool_form(spec, room, seed, density, scale)
+        if form is None or form in have.get(room.id, ()):
+            continue
+        if form == "fissure":
+            n = random.Random(f"fissures:{seed}:{room.id}").randint(*FISSURE_COUNT)
+            for _ in range(n):
+                if not seat(room, _free_stem(spec, "fissure", i), "lava", quiet=True):
+                    break
+        else:
+            seat(room, _free_stem(spec, form, i), "water", quiet=True)
 
 
 def _set_room_light(spec: ZoneSpec, room: RoomSpec, idx: int,

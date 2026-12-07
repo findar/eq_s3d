@@ -1278,9 +1278,12 @@ def _feature_solids(spec: Optional[ZoneSpec], agent: AgentModel):
     """Every solid Feature of ``spec`` as the triangles of its plan (S, 3, 2), fanned from its
     centre as the builder caps it, and each one's height band (S, 2): from a step under the
     room's floor (where the solid's foot stands) to its top (step 103)."""
+    from generators.room_features import NOT_SOLID
     tris, band = [], []
     for room in (spec.rooms if spec is not None else ()):
         for feat in room.features:
+            if feat.kind in NOT_SOLID:
+                continue                # a floor cut (step 328): no solid stands there
             ring = _solid_ring(feat.plan)
             cx, cy = sum(p[0] for p in ring) / len(ring), sum(p[1] for p in ring) / len(ring)
             top = room.floor_z + (feat.height if feat.height > 0 else room.height)
@@ -3042,8 +3045,11 @@ def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
         if not faces_in(t) & reached:
             return fail(f"no walkable path from the core to throat {tuple(round(v, 1) for v in t)}")
 
+    from generators.room_features import CUT_KINDS
     from generators.semantics import has_pools, lava_pools
     rims = [p.rim for p in lava_pools(spec) if p.room == room.id] if has_pools(spec) else []
+    # A floor cut's rim is held as a pool's is (step 328): its sides close it below the Box.
+    rims += [tuple(tuple(q) for q in f.plan) for f in room.features if f.kind in CUT_KINDS]
     seam = _open_seam(surf, room, faces, doors, slots, rims)
     if seam is not None:
         return fail(f"open seam at {seam}")
@@ -3335,8 +3341,13 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
       * ``"doors <a> and <b> are cut off from each other"``
       * ``"floor walled off at (x, y)"``: free floor no door can reach
       * ``"dais <n> can't be walked onto"``
+      * ``"sunken floor <n> can't be walked into"``, ``"pit <n> can't be walked into"``
+        (step 328: no reached floor on its bed)
+      * ``"island <n> can't be walked onto"`` (step 328: a lava pool's, ``lava_islands``)
       * ``"POI <purpose> can't be reached"``
     """
+    from generators.room_features import CUT_KINDS
+
     def fail(reason: str) -> OutlineResult:
         return OutlineResult(room.id, False, reason)
 
@@ -3422,10 +3433,20 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
     (x0, y0, z0), (x1, y1, z1) = room.bounds
     cents = cents if cents is not None else _StandCentroids(surf)
     pos, cen, in_xy = _box_strip(room, cents)     # its Box's x strip, in face order
-    own = cents.std[pos[in_xy & (cen[:, 2] >= z0 - 1) & (cen[:, 2] <= z1)]]
+    # A floor cut's bed lies under the floor (step 328): the walk reaches down to it.
+    cut = max((-f.height for f in room.features if f.kind in CUT_KINDS), default=0.0)
+    own = cents.std[pos[in_xy & (cen[:, 2] >= z0 - 1 - cut) & (cen[:, 2] <= z1)]]
     if len(own) == 0:
         return fail("POI can't be reached") if room.pois else OutlineResult(room.id, True)
-    low = own[surf.centroids[own, 2] <= z0 + agent.max_step_up / 2]
+    oz = surf.centroids[own, 2]
+    low = own[(oz >= z0 - 1) & (oz <= z0 + agent.max_step_up / 2)]
+    # A pool's island stands at the floor's height (step 328): the walk starts off the pools,
+    # so the island is reached over its footbridge or not at all.
+    from generators.semantics import lava_islands, lava_pools
+    islands = lava_islands(spec, room)
+    if islands:
+        for pool in (p for p in lava_pools(spec) if p.room == room.id):
+            low = low[~_in_plan(surf.centroids[low, :2], list(pool.rim))]
     reached = _local_reach(surf, agent, own, {int(f) for f in low})
 
     on = np.fromiter(reached, np.int64, len(reached))
@@ -3444,6 +3465,19 @@ def check_features(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec, agent: Age
             at = on[np.abs(c[:, 2] - (z0 + feat.height)) <= agent.max_step_up]
             if not _in_plan(surf.centroids[at, :2], feat.plan).any():
                 return fail(f"dais {k} can't be walked onto")
+        elif feat.kind in CUT_KINDS:
+            # Walked into: a reached floor on its bed, inside its plan.
+            c = surf.centroids[on]
+            at = on[np.abs(c[:, 2] - (z0 + feat.height)) <= agent.max_step_up / 2]
+            if not _in_plan(surf.centroids[at, :2], feat.plan).any():
+                name = "sunken floor" if feat.kind == "sunken" else feat.kind
+                return fail(f"{name} {k} can't be walked into")
+    # A pool's island (step 328) is walked onto over its footbridge: a reached floor on its top.
+    for k, (island, _deck) in enumerate(islands):
+        c = surf.centroids[on]
+        at = on[np.abs(c[:, 2] - (z0 + island.height)) <= agent.max_step_up / 2]
+        if not _in_plan(surf.centroids[at, :2], island.plan).any():
+            return fail(f"island {k} can't be walked onto")
     for poi in room.pois:
         if not stands_at(poi.x, poi.y, poi.z):
             return fail(f"POI {poi.purpose} can't be reached")
@@ -3591,13 +3625,17 @@ def outline_checks(surf: WalkSurface, spec: ZoneSpec, agent: AgentModel, *,
                    floors: Optional[_RoomFloors] = None) -> List[OutlineResult]:
     """Every shaped room's verdict, every room holding Features or POIs, and every corridor
     with a Transition; none for a build of plain empty Boxes."""
+    from generators.semantics import lava_islands
     floors = floors or _RoomFloors(surf, spec.rooms)
-    boxes = (_FaceBoxes(surf) if any(r.outline is not None or r.features or r.pois for r in spec.rooms)
+    # A pool's island (step 328) is judged as a Feature is.
+    islanded = {r.id for r in spec.rooms if lava_islands(spec, r)}
+    boxes = (_FaceBoxes(surf) if any(r.outline is not None or r.features or r.pois or r.id in islanded
+                                     for r in spec.rooms)
              else None)
     out = [check_outline(surf, r, spec, agent, floors=floors, boxes=boxes)
            for r in spec.rooms if r.outline is not None]
     out += [check_features(surf, r, spec, agent, boxes=boxes, cents=floors.centroids())
-            for r in spec.rooms if r.features or r.pois]
+            for r in spec.rooms if r.features or r.pois or r.id in islanded]
     shifts = [c for c in spec.corridors if c.transition is not None]
     if shifts:     # every face's box, once for all of them
         every = surf.verts[surf.faces]

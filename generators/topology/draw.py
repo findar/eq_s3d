@@ -767,7 +767,8 @@ def room_svg(room_box, outline, features, pois, *, title: str = "", scale: float
         return f"{_f((x - x0 + pad) * scale)},{_f((y1 - y + pad) * scale)}"
 
     parts = [outline_svg(outline, room_box, title=title, scale=scale).replace("</svg>", "")]
-    colours = {"dais": "#e6c88a", "pillar": "#444", "plinth": "#a0623c", "boulder": "#6d6d6d"}
+    colours = {"dais": "#e6c88a", "pillar": "#444", "plinth": "#a0623c", "boulder": "#6d6d6d",
+               "sunken": "#7f8fa6", "pit": "#2f2f3a"}       # the floor cuts (step 328)
     for f in sorted(features, key=lambda f: f.kind != "dais"):
         pts = " ".join(px(*p) for p in f.plan)
         parts.append(f'<polygon points="{pts}" fill="{colours[f.kind]}"><title>{_esc(f.kind)}</title></polygon>')

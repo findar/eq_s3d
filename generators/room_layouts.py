@@ -20,7 +20,8 @@ from typing import Dict, List, Optional, Sequence, Tuple
 import numpy as np
 from scipy.ndimage import binary_dilation, label
 
-from .room_features import BOULDER, DAIS, FEATURE_KINDS, PILLAR, PLINTH, POI, Feature, dais_plan, solid_plan
+from .room_features import (BOULDER, CUT_KINDS, DAIS, FEATURE_KINDS, PILLAR, PIT, PLINTH, POI, SUNKEN, Feature,
+                            dais_plan, solid_plan)
 from .semantics import ROOM_TYPES
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
@@ -54,6 +55,7 @@ class Ask:
     poi: str = ""                   # a POI this Feature carries
     by: str = "structure"           # the Scale that moves this line
     at_least: int = 0               # the line is there only from this value of it up
+    themes: Tuple[str, ...] = ()    # the line holds only in these themes (any when empty)
 
 
 @dataclass
@@ -75,6 +77,16 @@ def lava_rims(room, spec) -> List[Tuple[Tuple[float, float], ...]]:
     """``room``'s lava pools' rims (``semantics.lava_pools``): the holes its floor is cut by."""
     from .geometry import _room_lava
     return [p.rim for p in _room_lava(room, spec)]
+
+
+def pool_forms(room, spec) -> List[str]:
+    """The forms of ``room``'s pools (``semantics.pool_form``); a flooded room's water pool
+    reads ``flood`` whatever its sheet."""
+    from .geometry import _room_lava
+    from .semantics import ROOM_TYPES
+    rt = ROOM_TYPES.get(room.semantic_type)
+    floods = rt is not None and rt.region == "water"
+    return ["flood" if floods and p.kind == "water" else p.form for p in _room_lava(room, spec)]
 
 
 class RoomGrid:
@@ -499,17 +511,124 @@ def _steps_run(height: float) -> float:
     return dais_steps(height) * TREAD_DEPTH if height > RISER_CAP else 0.0
 
 
+# ---------------------------------------------------------------------------
+# Floor cuts: a sunken floor and a pit (step 328, S-328-Req-2; S-320 design "The build")
+# ---------------------------------------------------------------------------
+
+#: A sunken floor: this deep, in H, never past ``SUNKEN_DEEPEST`` (u: inside the gate's room
+#: floor band, ``analyzer.traverse.FLOOR_Z_TOL`` 8 u); this share of the room's floor, at
+#: least ``CUT_MIN_H`` across; steps down its side facing the doors (``dais_steps``).
+SUNKEN_DEPTH_H = (0.6, 1.3)
+SUNKEN_DEEPEST = 7.5
+SUNKEN_SHARE = (0.1, 0.25)
+SUNKEN_ASPECT = (1.0, 1.5)
+CUT_MIN_H = 2.0
+#: Floor left at a sunken floor's foot past its steps, in H.
+SUNKEN_FOOT_H = 1.5
+#: A pit: this deep, in H, long and wide (H); its ramp out runs the length of its side
+#: facing the doors, this wide (H), at a grade of at most ``PIT_GRADE`` (the layout's ramp
+#: grade, 0.5), so a long pit is the deep one.
+PIT_DEPTH_H = (2.0, 3.0)
+PIT_LONG_H = (4.0, 6.0)
+PIT_SHORT_H = (3.0, 4.0)
+PIT_GRADE = 0.5
+RAMP_WIDTH_H = 1.25
+#: A cut stands on floor flat within this (u): its steps and ramp meet the floor level.
+CUT_FLAT = 0.25
+CUT_SCALES = (1.0, 0.85, 0.7)
+
+
+def _door_facing(grid: RoomGrid) -> Tuple[str, str]:
+    """(the side facing the doors on the room's x axis, on its y axis)."""
+    fx, fy = _door_side(grid)
+    return ("W" if fx > 0 else "E"), ("S" if fy > 0 else "N")
+
+
+def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None) -> Optional[Feature]:
+    """A sunken floor or a pit (``ask.kind``) at the arrangement's spots, on flat floor clear
+    of the ways and the walls, cut no deeper than ``below(box)`` allows (what lies under the
+    room). Its steps (a sunken floor) or ramp (a pit) face the doors. None when none fits."""
+    from .geometry import TREAD_DEPTH, dais_steps
+    h = grid.h
+    wx, wy = _door_facing(grid)
+    fx, fy = _door_side(grid)
+    door_on_x = abs(fx) >= abs(fy)
+    area = float(grid.floor.sum()) * CELL * CELL
+    if ask.kind == SUNKEN:
+        share = rng.uniform(*SUNKEN_SHARE)
+        aspect = rng.uniform(*SUNKEN_ASPECT)
+        depth = min(rng.uniform(*SUNKEN_DEPTH_H) * h, SUNKEN_DEEPEST)
+        long = math.sqrt(share * area * aspect)
+        short = long / aspect
+    else:
+        long, short = rng.uniform(*PIT_LONG_H) * h, rng.uniform(*PIT_SHORT_H) * h
+        depth = rng.uniform(*PIT_DEPTH_H) * h
+    spots = _spots(grid, ask, 1, rng)
+    steep = _steep_floor(grid)
+    o = grid.room.outline
+    for scale in CUT_SCALES:
+        for x, y in spots:
+            for along_x in ((not door_on_x, door_on_x) if ask.kind == SUNKEN else (True, False)):
+                lx, ly = (long * scale, short * scale) if along_x else (short * scale, long * scale)
+                if min(lx, ly) < CUT_MIN_H * h:
+                    continue
+                if ask.kind == SUNKEN:
+                    side = wx if door_on_x else wy
+                    cut_depth = depth
+                    run = dais_steps(cut_depth) * TREAD_DEPTH
+                    if (lx if side in "EW" else ly) < run + SUNKEN_FOOT_H * h:
+                        continue
+                else:
+                    lane = wy if along_x else wx            # the long side facing the doors
+                    high = wx if along_x else wy            # its end toward the doors
+                    side = lane + high
+                    cut_depth = min(depth, PIT_GRADE * max(lx, ly))
+                    if cut_depth < PIT_DEPTH_H[0] * h - 1e-9 or min(lx, ly) < (RAMP_WIDTH_H + 1.5) * h:
+                        continue
+                box = (x - lx / 2, y - ly / 2, x + lx / 2, y + ly / 2)
+                cells = grid.rect(box)
+                if not cells.any() or (cells & steep).any():
+                    continue
+                if o is not None and o.lift:
+                    rises = [o.rise_at(px, py) for px in (box[0], x, box[2]) for py in (box[1], y, box[3])]
+                    if max(abs(r) for r in rises) > CUT_FLAT:
+                        continue
+                if below is not None and grid.z0 - cut_depth < below(box):
+                    continue
+                if not grid.clear_for(cells) or not grid.doors_stay_joined(cells):
+                    continue
+                plan = dais_plan(form, box, side[0], rng)
+                grid.taken |= cells
+                return Feature(ask.kind, plan, height=-round(cut_depth, 3), steps_side=side)
+    return None
+
+
 def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_height: float,
-          form: str, rng: random.Random, lava: Sequence = ()) -> Placed:
-    """Stand a recipe's Features in a finished room. Touches nothing else about it."""
+          form: str, rng: random.Random, lava: Sequence = (), below=None, theme: str = "",
+          cut_ok: bool = True) -> Placed:
+    """Stand a recipe's Features in a finished room. Touches nothing else about it.
+    ``below(box)``: the lowest a cut's bed may go there (``semantics._below_limit``);
+    ``theme``: the room's, which a line's ``themes`` name; ``cut_ok``: whether the room may
+    take a floor cut (a room with a floor feature pool takes no other, step 328)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
+    # Floor cuts go after every other line, the clutter too, so each solid draws as before.
+    asks = [a for a in asks if a.kind not in CUT_KINDS] + [a for a in asks if a.kind in CUT_KINDS]
     for ask in asks:
+        if ask.themes and theme not in ask.themes:
+            continue
         if ask.chance < 1.0 and rng.random() >= ask.chance:
             continue
         count = rng.randint(*ask.count)
         if count <= 0:
+            continue
+        if ask.kind in CUT_KINDS:
+            feat = _cut(grid, ask, form, rng, below) if cut_ok else None
+            if feat is None:
+                out.dropped.append(f"{ask.kind} at {ask.at}")
+            else:
+                out.features.append(feat)
             continue
         if ask.kind == DAIS:
             feat = _dais(grid, ask, form, rng)
@@ -610,7 +729,7 @@ def _asks(chk, raw, where: str) -> Tuple[Ask, ...]:
         return ()
     chk.keys(tbl, where, ("features",), required=("features",))
     lines = chk.array(tbl.get("features", []), where, "features", "[ { kind = \"pillar\", at = \"rows\" } ]") or []
-    allowed = ("kind", "at", "count", "poi", "by", "from") + tuple(_NUMBERS)
+    allowed = ("kind", "at", "count", "poi", "by", "from", "themes") + tuple(_NUMBERS)
     out = []
     for i, line in enumerate(lines):
         p = f"features[{i}]."
@@ -648,8 +767,13 @@ def _asks(chk, raw, where: str) -> Tuple[Ask, ...]:
         if not isinstance(least, int) or isinstance(least, bool) or not 0 <= least <= 10:
             chk.fail(where, p + "from", least, "a whole number from 0 to 10")
             least = 0
+        themes = t.get("themes", [])
+        if not (isinstance(themes, list) and all(isinstance(x, str) for x in themes)):
+            chk.fail(where, p + "themes", themes, "a list of theme names")
+            themes = []
         if kind in FEATURE_KINDS and at in ARRANGEMENTS:
-            out.append(Ask(kind, at, count=tuple(count), poi=poi, by=by, at_least=least, **values))
+            out.append(Ask(kind, at, count=tuple(count), poi=poi, by=by, at_least=least,
+                           themes=tuple(themes), **values))
     return tuple(out)
 
 
@@ -774,7 +898,7 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
     stream, so this moves nothing about the layout, and ``none`` adds nothing at all.
     ``layout.rooms`` records what each room took and what it dropped."""
     from .geometry import _bridge_slots, room_doors
-    from .semantics import body_height, lava_slots, room_race
+    from .semantics import _below_limit, body_height, lava_slots, room_race
 
     layouts = load_layouts()
     records = spec.layout["rooms"]
@@ -792,8 +916,11 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         # A lava pool's box is taken like a Bridge slot: nothing stands in the lava (step 246).
         slots = _bridge_slots(room, spec) + lava_slots(room, spec)
         lava = lava_rims(room, spec)        # and its floor stops at the rim: the Spine goes round
+        # A room with a floor feature pool (step 328: a basin, a fissure) takes no other cut.
+        cut_ok = not any(f not in ("lava", "flood") for f in pool_forms(room, spec))
         placed = place(room, doors, slots, _scaled(asks, density, record.get("scales")), height, form, rng,
-                       lava)
+                       lava, below=lambda box, room=room: _below_limit(spec, room, box),
+                       theme=room.room_theme or spec.dungeon_theme or "", cut_ok=cut_ok)
         room.features, room.pois = placed.features, placed.pois
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):
