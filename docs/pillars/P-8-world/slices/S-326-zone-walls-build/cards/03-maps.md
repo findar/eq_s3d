@@ -1,0 +1,16 @@
+# 3 — Maps and sidecar
+
+Index entry: [`tasks.md`](../tasks.md) task 3.
+
+## Goal
+[S-326-Req-3](../requirements.md#s-326-req-3). The map outlines the play area inside the walls, not the terrain's edge, with the zone line drawn at its wall; the sidecar's `invisible_walls` become polylines with heights.
+
+## Done when
+- [ ] The same seeds: the map's outline inside the walls (a test), each zone line at its wall; the sidecar's walls match the mesh's; the map and export tests in full.
+- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+
+## Pitfalls
+- [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
+- Task 2 first.
+
+## Result
