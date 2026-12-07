@@ -479,9 +479,10 @@ class TestExpand:
     def test_elemental_region_not_double_added(self):
         # A sunken_ruin theme emits water regions itself; the plan's water
         # region must not be added a second time by _add_regions.
-        plan = ZonePlan(name="t", zone_type="dungeon", room_count=6,
+        # A build whose flooded rooms keep their water under their doors (step 318).
+        plan = ZonePlan(name="t", zone_type="dungeon", room_count=10, layout="graph",
                         dungeon_theme="sunken_ruin", regions=["water"])
-        spec = plan_to_spec(plan, seed=1)
+        spec = plan_to_spec(plan, seed=4)
         water = [r for r in spec.regions if r.kind == "water"]
         # All water regions should come from the semantic layer (ids prefixed
         # "water_"); none should be the expand._add_regions duplicate (also

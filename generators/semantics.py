@@ -25,6 +25,7 @@ but intentionally generalised to high-fantasy / real-world analogues.
 from __future__ import annotations
 
 import colorsys
+import math
 import random
 import tomllib
 from dataclasses import dataclass, field
@@ -969,11 +970,86 @@ FLOOD_COLOR = (58, 104, 128)
 def flood_level(room: RoomSpec, spec: ZoneSpec) -> Optional[float]:
     """The water line of a room whose Room_Type floods it with water, else None. It is
     read from the room's floor as it stands, so the water follows a floor moved after
-    the semantic pass (``settle_floods``, the mesh's water surface)."""
+    the semantic pass (``settle_floods``, the mesh's water surface), and kept under every
+    floor it touches (``flood_levels``, step 318): None when that leaves the room dry."""
+    return flood_levels(spec).get(room.id)
+
+
+#: A dry floor beside a flooded room stands at least this far over its water (u, step 318):
+#: a door's floor the water stays under (a ledge), and the far end of a corridor the water
+#: runs up (its shore inside the corridor).
+FLOOD_FREEBOARD = 1.0
+#: Water capped shallower than this over the room's floor (u) is no flood: the room is dry.
+FLOOD_MIN_DEPTH = 1.0
+
+
+def _floods(room: RoomSpec) -> bool:
     rt = ROOM_TYPES.get(room.semantic_type)
-    if rt is None or rt.region != "water":
-        return None
-    return _water_line(room, spec)
+    return rt is not None and rt.region == "water"
+
+
+def flood_levels(spec: ZoneSpec) -> Dict[str, float]:
+    """Each flooded room's water line (room id -> line), kept under every floor it touches
+    (step 318, S-318-Req-1; the user, 2026-12-06: "the water level should never be above any
+    directly adjacent floor ... the entryway should either be some kind of water or a floor
+    and the rest of the room significantly below it").
+
+    A room's line starts at its race's depth (``_water_line``) and at each door
+    (``geometry._corridor_openings``) the water is one of:
+
+    * under the door's floor by ``FLOOD_FREEBOARD``: a ledge the room is entered from;
+    * over it and under the corridor's far end by ``FLOOD_FREEBOARD``: entered by water, the
+      mesh floods the corridor up to its shore (``geometry.corridor_water_line``);
+    * over it with the corridor's far end also under water in a flooded room at the same
+      line: the corridor joins two pools, flooded through.
+
+    Each line is the highest at or under its start that fits every door, lowered together
+    until they settle (a pool's partner may be lowered, or go dry); a room left under
+    ``FLOOD_MIN_DEPTH`` of water is dry (left out)."""
+    rooms = [r for r in spec.rooms if _floods(r)]
+    if not rooms:
+        return {}
+    level = {r.id: _water_line(r, spec) for r in rooms}
+    if not spec.corridors:
+        return level
+    from .geometry import _corridor_openings
+    doors = {}
+    for r in rooms:
+        doors[r.id] = []
+        for cor, end, *_rest, floor in _corridor_openings(r, spec):
+            far = cor.to_z if end == "from" else cor.from_z
+            other = cor.to_room if end == "from" else cor.from_room
+            doors[r.id].append((floor, far, other))
+    lift = FLOOD_FREEBOARD - 1e-9
+    floor_of = {r.id: r.floor_z for r in rooms}
+    for _ in range(4 * len(rooms) + 4):
+        moved = False
+        for rid in sorted(level):
+            w0 = level[rid]
+
+            def fits(w, rid=rid):
+                for f, far, other in doors[rid]:
+                    if w <= f - lift:
+                        continue                        # a ledge
+                    if f < w and far >= w + lift:
+                        continue                        # entered by water up to a shore
+                    if f < w and far < w and abs(level.get(other, math.inf) - w) < 1e-6:
+                        continue                        # two pools joined at one line
+                    return False
+                return True
+
+            lines = {w0} | {f - FLOOD_FREEBOARD for f, _far, _o in doors[rid]}                 | {far - FLOOD_FREEBOARD for _f, far, _o in doors[rid]}                 | {level[o] for _f, _far, o in doors[rid] if o in level}
+            # The least line is under every door's floor (a ledge at each), so one fits.
+            w = max(x for x in lines if x <= w0 + 1e-9 and fits(x))
+            if w < floor_of[rid] + FLOOD_MIN_DEPTH:
+                del level[rid]
+                moved = True
+            elif w < w0 - 1e-9:
+                level[rid] = w
+                moved = True
+        if not moved:
+            break
+    return level
 
 
 def _water_line(room: RoomSpec, spec: ZoneSpec) -> float:
@@ -991,19 +1067,107 @@ def _flood_region(region: RegionSpec, room: RoomSpec, level: float) -> None:
     region.extent_z = (level - bottom) / 2.0
 
 
+#: The steepest a corridor may slope once a flooded room sinks (rise / run): the layout's
+#: ``max_grade``, under the walk gate's 40 degrees.
+FLOOD_SINK_GRADE = 0.5
+
+
+def sink_floods(spec: ZoneSpec) -> None:
+    """Sink each flooded room that its doors meet too high for its water (step 318,
+    S-318-Req-1: "a floor and the rest of the room significantly below it"). The Room_Type's
+    sink (``RoomType.sink``) is a hint the elevation pass may undo, so a flooded room often
+    sits level with its doors and its water would stand over them. Here the room and its
+    corridors' ends at it go down by what its water needs: each door's corridor then runs down
+    into the water from a floor ``FLOOD_FREEBOARD`` over it (entered by water,
+    ``flood_levels``).
+
+    A room sinks only when every door is a plain ramp (no stair, Bridge, drop or U-route) that
+    stays within ``FLOOD_SINK_GRADE`` on the leg carrying its rise, no Bridge crosses it, the
+    sink is at most its type's own, and the room clears whatever lies below
+    (``_below_limit``); a door into another flooded room at the same floor (two pools) asks
+    for nothing. Else the room stays and ``flood_levels`` caps its water."""
+    if not spec.corridors:
+        return
+    from .routing import corridor_route
+    by_id = {r.id: r for r in spec.rooms}
+    for room in spec.rooms:
+        rt = ROOM_TYPES.get(room.semantic_type)
+        if rt is None or rt.region != "water" or rt.sink >= 0:
+            continue
+        if any(c.bridge == room.id for c in spec.corridors):
+            continue
+        h = body_height(room_race(spec, room))
+        depth = _water_line(room, spec) - room.floor_z
+        most = -rt.sink * SINK_PER_H * h
+        doors = [(c, "from") for c in spec.corridors if c.from_room == room.id]             + [(c, "to") for c in spec.corridors if c.to_room == room.id]
+        need = 0.0
+        for cor, end in doors:
+            far = cor.to_z if end == "from" else cor.from_z
+            other = by_id.get(cor.to_room if end == "from" else cor.from_room)
+            if other is not None and _floods(other) and abs(other.floor_z - room.floor_z) < 1e-6                     and abs(far - room.floor_z) < 1e-6:
+                continue                                    # two pools at one floor
+            need = max(need, room.floor_z + depth + FLOOD_FREEBOARD - far)
+        if need <= 1e-6 or need > most + 1e-6:
+            continue
+        new = room.floor_z - need
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        if new < _below_limit(spec, room, (x0, y0, x1, y1)):
+            continue
+        ok = True
+        for cor, end in doors:
+            if cor.steps or cor.bridge or getattr(cor, "drop", 0) or cor.side or cor.from_room == cor.to_room:
+                ok = False
+                break
+            route = corridor_route(cor, by_id)
+            pts = list(route.waypoints)
+            legs = [math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in zip(pts, pts[1:])]
+            k = route.carry if 0 <= route.carry < len(legs) else max(range(len(legs)), key=legs.__getitem__)
+            # The bend squares at the leg's inner ends (half a width each) stay level.
+            run = max(0.0, legs[k] - cor.width / 2 * ((k > 0) + (k < len(legs) - 1)))
+            far = cor.to_z if end == "from" else cor.from_z
+            if abs(far - new) > run * FLOOD_SINK_GRADE + 1e-6:
+                ok = False
+                break
+        if not ok:
+            continue
+        top = room.floor_z + room.height
+        for light in spec.lights:
+            if x0 <= light.x <= x1 and y0 <= light.y <= y1 and room.floor_z <= light.z <= top:
+                light.z -= need
+        for cor, end in doors:
+            if end == "from":
+                cor.from_z = new
+            else:
+                cor.to_z = new
+        room.floor_z = new
+
+
 def settle_floods(spec: ZoneSpec) -> None:
     """Re-seat each flooded room's water region on the room's final floor. The layout
     moves floors after the semantic pass (the relax after a split, ``_fit_floors``);
-    the water surface is built from the final floor, so the region follows it."""
-    flooded = {}
+    the water surface is built from the final floor, so the region follows it. The water
+    stands over no door's floor (``flood_level``, step 318); a room whose doors leave it
+    too little water is dry, its region dropped."""
+    sink_floods(spec)
+    flooded, dry = {}, set()
+    levels = flood_levels(spec)
     for room in spec.rooms:
-        level = flood_level(room, spec)
+        key = (round(room.center_x, 3), round(room.center_y, 3))
+        level = levels.get(room.id)
         if level is not None:
-            flooded[(round(room.center_x, 3), round(room.center_y, 3))] = (room, level)
+            flooded[key] = (room, level)
+        elif _floods(room):
+            dry.add(key)
+    keep = []
     for region in spec.regions:
-        hit = flooded.get((round(region.center_x, 3), round(region.center_y, 3)))
+        key = (round(region.center_x, 3), round(region.center_y, 3))
+        hit = flooded.get(key)
         if region.kind == "water" and hit is not None:
             _flood_region(region, *hit)
+        elif region.kind == "water" and key in dry and region.id.startswith("water_"):
+            continue
+        keep.append(region)
+    spec.regions[:] = keep
     settle_lava(spec)
 
 

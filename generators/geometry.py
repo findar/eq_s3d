@@ -2821,6 +2821,53 @@ class MeshBuilder:
             for a, b in zip(pts, pts[1:] + pts[:1]):
                 self.polygons.append(Polygon(vertex(cx, cy), vertex(*a), vertex(*b), mat, FLAG_PASSABLE))
 
+    def _add_corridor_flood(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """A flooded room's water carried out into a corridor whose floor meets it under the
+        water (step 318, S-318-Req-1): the room is entered by water. Every up-facing floor
+        face the corridor added (from polygon ``start``) is cut at the water line
+        (``corridor_water_line``) and the part under it gets a flat, non-collidable water
+        surface, so the water runs up the corridor's slope to a shore where its floor rises
+        out (``semantics.flood_level`` keeps that shore inside the corridor)."""
+        from .semantics import FLOOD_MATERIAL
+        level = corridor_water_line(cor, spec)
+        if level is None or FLOOD_MATERIAL not in spec.materials:
+            return
+        mat = self.material_id(spec.materials[FLOOD_MATERIAL])
+        uv = self._uv_scale[mat]
+        V = self.vertices
+        pieces = []
+        for p in self.polygons[start:]:
+            if p.flags & FLAG_PASSABLE:
+                continue
+            tri = [(V[i].x, V[i].y, V[i].z) for i in (p.v1, p.v2, p.v3)]
+            if min(t[2] for t in tri) >= level - 1e-6:
+                continue
+            (ax, ay, az), (bx, by, bz), (cx, cy, cz) = tri
+            ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, cx - ax, cy - ay, cz - az
+            nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+            n = math.sqrt(nx * nx + ny * ny + nz * nz)
+            if n < 1e-12 or nz / n < 0.5:
+                continue                    # walls, ceilings, slivers
+            piece = _below_level(tri, level)
+            if len(piece) >= 3:
+                pieces.append(piece)
+        at: Dict[Tuple[float, float], int] = {}
+
+        def vertex(x, y):
+            key = (round(x, 4), round(y, 4))
+            k = at.get(key)
+            if k is None:
+                k = at[key] = len(self.vertices)
+                self.vertices.append(Vertex(x=key[0], y=key[1], z=level, nx=0, ny=0, nz=1,
+                                            u=key[0] * uv, v=-key[1] * uv))
+            return k
+
+        for piece in pieces:
+            ids = [vertex(x, y) for x, y, _z in piece]
+            for k in range(1, len(ids) - 1):
+                if len({ids[0], ids[k], ids[k + 1]}) == 3:
+                    self.polygons.append(Polygon(ids[0], ids[k], ids[k + 1], mat, FLAG_PASSABLE))
+
     # ------------------------------------------------------------------
     # Primitive: a lava pool sunk in a room's floor (step 246, S-246-Req-1)
     # ------------------------------------------------------------------
@@ -3282,6 +3329,7 @@ class MeshBuilder:
         self._trim_door_ends(doors, start)
         self._lay_corridor_grid(cor, spec, start)
         self._lay_door_sills(cor, spec, start)
+        self._add_corridor_flood(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
 
@@ -5066,6 +5114,42 @@ def room_water_line(room: RoomSpec, spec: ZoneSpec) -> Optional[float]:
                 and abs(rg.extent_x - room.width / 2) < 1e-3 and abs(rg.extent_y - room.depth / 2) < 1e-3):
             return rg.center_z + rg.extent_z
     return None
+
+
+def corridor_water_line(cor: CorridorSpec, spec: ZoneSpec) -> Optional[float]:
+    """The water line a corridor is flooded to (step 318, S-318-Req-1): the highest water
+    line (``room_water_line``) of a room it opens into whose water stands over the
+    corridor's floor at that door, else None. The room is then entered by water."""
+    rooms = {r.id: r for r in spec.rooms}
+    best = None
+    for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+        room = rooms.get(rid)
+        if room is None:
+            continue
+        level = room_water_line(room, spec)
+        if level is None or (best is not None and level <= best):
+            continue
+        if any(e == end and floor < level for _c, e, *_rest, floor in _corridor_openings(room, spec, [cor])):
+            best = level
+    return best
+
+
+def _below_level(tri, level: float):
+    """The part of triangle ``tri`` ((x, y, z) corners) at or under ``level``: a polygon,
+    its corners in order, cut on each edge from its lesser end so two faces sharing an edge
+    get the same point; [] when none of it is under."""
+    out = []
+    n = len(tri)
+    for i in range(n):
+        p, q = tri[i], tri[(i + 1) % n]
+        pin, qin = p[2] <= level, q[2] <= level
+        if pin:
+            out.append(p)
+        if pin != qin:
+            a, b = (p, q) if (p[0], p[1], p[2]) < (q[0], q[1], q[2]) else (q, p)
+            t = (level - a[2]) / (b[2] - a[2])
+            out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, level))
+    return out
 
 
 #: A lava pool's vent (step 246): its top this far over the room's floor, in H, so it shows
