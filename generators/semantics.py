@@ -1291,6 +1291,9 @@ POOL_MIN_DEPTH = 6.0
 POOL_SHARE = (0.4, 0.6)
 #: A water pool is as often a long channel as a lava one is.
 POOL_CHANNEL_CHANCE = LAVA_CHANNEL_CHANCE
+#: A water pool may be this narrow, in H (a lava pool's is ``LAVA_MIN_WIDTH_H``): a pool a
+#: player swims across, kept where a wider one leaves no way between the doors.
+POOL_MIN_WIDTH_H = 1.0
 
 
 def is_pool(rg: RegionSpec) -> bool:
@@ -1585,6 +1588,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     channel = rng.random() < (POOL_CHANNEL_CHANCE if water else LAVA_CHANNEL_CHANCE)
     aspect = rng.uniform(*(LAVA_CHANNEL_ASPECT if channel else LAVA_POOL_ASPECT))
     share = rng.uniform(*(POOL_SHARE if water else LAVA_SHARE))
+    min_w = POOL_MIN_WIDTH_H if water else LAVA_MIN_WIDTH_H
     drop_h = rng.uniform(*LAVA_SURFACE_H)
     phase = rng.uniform(0.0, 2 * math.pi / LAVA_POINTS)
     radii = [rng.uniform(1 - LAVA_JITTER, 1 + LAVA_JITTER) for _ in range(LAVA_POINTS)]
@@ -1635,7 +1639,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
         a = math.sqrt(share * area * asp / math.pi)
         b = a / asp
         scale = 1.0
-        while found is None and 2 * b * scale >= LAVA_MIN_WIDTH_H * h:
+        while found is None and 2 * b * scale >= min_w * h:
             for along_x in (True, False):
                 sa, sb = (a * scale, b * scale) if along_x else (b * scale, a * scale)
                 for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
@@ -1655,7 +1659,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                     boxes = _strips(poly, 1 if along_x else 0)
                     k = 1 if along_x else 0
                     if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
-                                     < LAVA_MIN_WIDTH_H * h):
+                                     < min_w * h):
                         continue
                     depth = _pool_depth(spec, room, poly, h) if water else \
                         _lava_depth(spec, room, poly, drop_h, h)
