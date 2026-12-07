@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Size in whole tiles
+- [x] 1. Size in whole tiles
   - Card: [cards/01-size.md](cards/01-size.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py, generators/layout.py (a built room's width and depth only), their tests

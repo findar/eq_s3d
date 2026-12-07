@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Built rooms sized in whole tiles of their floor (`_size_built_rooms`, `covered.laid_tile`/`whole_tiles`); a breach bound never under its pair's room gap; seat grid a sixth of a bound; pinned tests and goldens moved | `f64a9d33` `d65cad8f` `aeb6e28e` `2a27dd08` `2cde9b8a` |
 
 ## Decisions
 
@@ -42,6 +43,9 @@
    before; its test moved to 16/s2023 (longest stair breaches, 3+3 links, no refusal), as 2002's fortress-warren
    pair now builds 2. The door move (step 169) shows on no 24-room seed 2000-2259 nor 16-room 2000-2099 (1 of 24's
    2000-2059 before, 2030, which now gets its breach without it); its case is dropped from the test.
+9. **Past the layout files** (task 1, `2cde9b8a`): the Theme Tomb golden recaptured (all five rooms resized to
+   28.1 u tiles); the outdoor fortress shrink is needed by no seed of 0-59 now (37 was), by 199 alone of 0-299, so
+   its found-not-pinned window is 150-209; 13 room recordings re-recorded.
 
 ## Follow-ups
 
