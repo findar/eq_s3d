@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: generators/room_features.py, generators/room_layouts.py, generators/geometry.py (the Feature builders beside `_add_dais_steps`), analyzer/traverse.py (`check_features`), rules/rooms/layouts.toml, their tests
 
-- [ ] 3. Lava set
+- [x] 3. Lava set
   - Card: [cards/03-lava.md](cards/03-lava.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py (island and channel placement), generators/geometry.py (lavafall strip, island and footbridge), generators/room_features.py (`island`), their tests

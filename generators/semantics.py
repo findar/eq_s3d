@@ -1302,6 +1302,33 @@ POOL_CHANNEL_CHANCE = LAVA_CHANNEL_CHANCE
 #: player swims across, kept where a wider one leaves no way between the doors.
 POOL_MIN_WIDTH_H = 1.0
 
+# The lava set (step 328 task 3, S-328-Req-3; S-320 design "The build"): a lavafall down a
+# doorless wall into a forge's pool (mesh only, ``geometry._add_lavafall``), an island with a
+# footbridge in a big pool (``lava_islands``), and a channel under a corridor's Bridge.
+#: A forge pool's lavafall: this chance, where a doorless wall stands within this reach of the
+#: rim (H), this wide along the wall (H).
+LAVAFALL_CHANCE = 0.5
+LAVAFALL_REACH_H = 2.0
+LAVAFALL_WIDTH_H = (2.0, 4.0)
+#: A pool's island: in these rooms of these themes, at this chance, in a pool this share of
+#: the room's floor or more as built (the design's 0.35 is the share drawn; a built pool
+#: shrinks to keep the ways, 0.05 to 0.27 of the floor, so this is about its upper half);
+#: this across (H), with lava this wide round it (H) bar its footbridge, which is this wide
+#: (H) and lands toward the doors.
+ISLAND_ROOMS = ("forge", "vault")
+ISLAND_THEMES = ("lava_forge",)
+ISLAND_CHANCE = 0.3
+ISLAND_SHARE = 0.15
+ISLAND_ACROSS_H = (2.0, 3.5)
+ISLAND_MOAT_H = 1.0
+FOOTBRIDGE_H = 2.0
+#: The footbridge is drawn this far past the rim (u), then cut at the rim, so it ends on the
+#: floor's own edge; its deck is this thick (u).
+FOOTBRIDGE_LAND = 1.0
+FOOTBRIDGE_DECK = 1.0
+#: A forge a corridor's Bridge crosses: this chance its pool is a channel under the deck.
+CHANNEL_BRIDGE_CHANCE = 0.6
+
 
 # ---------------------------------------------------------------------------
 # Pools of every kind (step 328, S-328-Req-1; design: docs/pillars/P-7-engaging/slices/
@@ -1523,6 +1550,162 @@ def lava_slots(room: RoomSpec, spec: ZoneSpec) -> List[Tuple[float, float, float
             xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
             out.append((min(xs), min(ys), max(xs), max(ys)))
     return out
+
+
+def _poly_area(poly) -> float:
+    return 0.5 * abs(sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(poly, list(poly[1:]) + [poly[0]])))
+
+
+def _floor_area(room: RoomSpec) -> float:
+    """``room``'s floor in plan (u²): its Outline's Cells, else its Box."""
+    if room.outline is None:
+        return room.width * room.depth
+    o = room.outline
+    return sum(_poly_area([o.verts[i] for i in cell]) for cell in o.cells)
+
+
+def _ray_exit(rim, c, d) -> Optional[Tuple[float, float]]:
+    """Where the ray from ``c`` (inside the convex ``rim``) along the unit ``d`` leaves it."""
+    best = None
+    n = len(rim)
+    for i in range(n):
+        a, b = rim[i], rim[(i + 1) % n]
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        den = d[0] * ey - d[1] * ex
+        if abs(den) < 1e-12:
+            continue
+        t = ((a[0] - c[0]) * ey - (a[1] - c[1]) * ex) / den
+        u = ((a[0] - c[0]) * d[1] - (a[1] - c[1]) * d[0]) / den
+        if t > 1e-9 and -1e-9 <= u <= 1 + 1e-9 and (best is None or t < best):
+            best = t
+    return None if best is None else (c[0] + d[0] * best, c[1] + d[1] * best)
+
+
+def lava_islands(spec: ZoneSpec, room: RoomSpec) -> list:
+    """``room``'s islands (step 328, S-328-Req-3): for each of its lava pools that holds one,
+    (the ``island`` Feature, its ``footbridge`` Feature). Both are read from the pool and the
+    room, never stored, so an edit that moves or removes a pool moves or removes its island.
+
+    An island stands in a ``lava`` pool of a forge or vault in a lava forge (``ISLAND_ROOMS``,
+    ``ISLAND_THEMES``) whose pool is ``ISLAND_SHARE`` of its floor or more, at
+    ``ISLAND_CHANCE`` drawn from the pool's stem: ``ISLAND_ACROSS_H`` across, lava at least
+    ``ISLAND_MOAT_H`` round it and clear of the vent, its top floor at the room's height where
+    its footbridge lands. The footbridge is ``FOOTBRIDGE_H`` wide (at most the island's
+    width), straight from the island toward the nearest door to the rim and
+    ``FOOTBRIDGE_LAND`` onto the floor: its deck flush with the floor at both ends. An
+    island's and a footbridge's ``height`` is their top over the room's floor; the island's
+    ``steps_side`` names its pool's stem. The footbridge is cut at the rim: it ends on the
+    edge the floor stops at, so the two meet edge to edge and the gate holds its end."""
+    import math
+
+    import numpy as np
+
+    from .geometry import room_doors, vent_plan
+    from .room_features import FOOTBRIDGE, ISLAND, Feature, solid_plan
+    if room.semantic_type not in ISLAND_ROOMS or _theme_of(spec, room) not in ISLAND_THEMES:
+        return []
+    if not has_pools(spec):
+        return []
+    pools = [p for p in lava_pools(spec) if p.room == room.id and p.form == "lava"]
+    if not pools:
+        return []
+    h = body_height(room_race(spec, room))
+    floor = _floor_area(room)
+    extra = list(room.outline.extra_doors) if room.outline is not None else []
+    doors = room_doors(room, spec) + extra
+    (bx0, by0, _), (bx1, by1, _) = room.bounds
+    mids = []
+    for side, c0, c1 in doors:
+        c = (c0 + c1) / 2
+        mids.append({"S": (c, by0), "N": (c, by1), "W": (bx0, c), "E": (bx1, c)}[side])
+    out = []
+    for pool in pools:
+        rng = random.Random(f"island:{pool.stem}:{room.id}")
+        if rng.random() >= ISLAND_CHANCE or _poly_area(pool.rim) < ISLAND_SHARE * floor:
+            continue
+        across = rng.uniform(*ISLAND_ACROSS_H) * h
+        rim = list(pool.rim)
+        n = len(rim)
+        cx, cy = sum(p[0] for p in rim) / n, sum(p[1] for p in rim) / n
+        vent = vent_plan(pool.rim, h)
+        if vent is not None:
+            # Away from the vent: the island's middle moves off it along the vent's line.
+            (mx, my), rb, _rt = vent
+            dx, dy = cx - mx, cy - my
+            dl = math.hypot(dx, dy) or 1.0
+            need = rb + across / 2 + ISLAND_MOAT_H * h
+            if math.hypot(cx - mx, cy - my) < need:
+                cx, cy = mx + dx / dl * need, my + dy / dl * need
+        if not bool(_in_convex(rim, np.array([cx]), np.array([cy]))[0]):
+            continue
+        inner = min(_seg_dist_2d(cx, cy, rim[i], rim[(i + 1) % n]) for i in range(n))
+        across = min(across, 2 * (inner - ISLAND_MOAT_H * h))
+        if across < ISLAND_ACROSS_H[0] * h:
+            continue
+        # The footbridge: toward the nearest door, from the island's middle out past the rim.
+        target = min(mids, key=lambda m: math.hypot(m[0] - cx, m[1] - cy)) if mids else (bx0, by0)
+        dx, dy = target[0] - cx, target[1] - cy
+        dl = math.hypot(dx, dy)
+        if dl < 1e-6:
+            continue
+        d = (dx / dl, dy / dl)
+        exit_ = _ray_exit(rim, (cx, cy), d)
+        if exit_ is None:
+            continue
+        width = min(FOOTBRIDGE_H * h, across * 0.9)
+        ex, ey = exit_[0] + d[0] * FOOTBRIDGE_LAND, exit_[1] + d[1] * FOOTBRIDGE_LAND
+        if vent is not None:
+            (mx, my), rb, _rt = vent
+            if _seg_dist_2d(mx, my, (cx, cy), (ex, ey)) < rb + width / 2:
+                continue
+        top = room.outline.rise_at(ex, ey) if room.outline is not None and room.outline.lift else 0.0
+        nx, ny = -d[1] * width / 2, d[0] * width / 2
+        deck = [(cx - nx, cy - ny), (ex - nx, ey - ny), (ex + nx, ey + ny), (cx + nx, cy + ny)]
+        deck = _clip_convex(_hull(deck), rim)
+        if len(deck) < 3:
+            continue
+        island = Feature(ISLAND, solid_plan("cut", cx, cy, across, rng), height=round(top, 4),
+                         steps_side=pool.stem)
+        out.append((island, Feature(FOOTBRIDGE, deck, height=round(top, 4), steps_side=pool.stem)))
+    return out
+
+
+def _clip_convex(poly, clip) -> List[Tuple[float, float]]:
+    """``poly`` cut to the convex counter-clockwise ``clip`` (Sutherland-Hodgman)."""
+    out = list(poly)
+    n = len(clip)
+    for i in range(n):
+        a, b = clip[i], clip[(i + 1) % n]
+
+        def inside(p, a=a, b=b):
+            return (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0]) >= 0
+
+        def cross(p, q, a=a, b=b):
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            sp = ex * (p[1] - a[1]) - ey * (p[0] - a[0])
+            sq = ex * (q[1] - a[1]) - ey * (q[0] - a[0])
+            t = sp / (sp - sq)
+            return (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+
+        src, out = out, []
+        for k in range(len(src)):
+            p, q = src[k], src[(k + 1) % len(src)]
+            if inside(q):
+                if not inside(p):
+                    out.append(cross(p, q))
+                out.append(q)
+            elif inside(p):
+                out.append(cross(p, q))
+        if not out:
+            return []
+    return out
+
+
+def _seg_dist_2d(px: float, py: float, a, b) -> float:
+    dx, dy = b[0] - a[0], b[1] - a[1]
+    ll = dx * dx + dy * dy
+    t = 0.0 if ll < 1e-18 else max(0.0, min(1.0, ((px - a[0]) * dx + (py - a[1]) * dy) / ll))
+    return ((px - a[0] - t * dx) ** 2 + (py - a[1] - t * dy) ** 2) ** 0.5
 
 
 def _in_convex(poly, xs, ys):
@@ -1754,7 +1937,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     import numpy as np
     from scipy.ndimage import binary_dilation, distance_transform_edt
     from .outline import _core_rect
-    from .room_layouts import CELL
+    from .room_layouts import BODY_RADIUS, CELL
 
     form = pool_form(stem)
     water = kind == "water"
@@ -1783,6 +1966,16 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     if form == "fissure":
         fissure_w = rng.uniform(*FISSURE_WIDTH)
         fissure_l = rng.uniform(*FISSURE_LENGTH_H)
+    # A forge a Bridge crosses: its pool a channel under the deck (step 328), drawn last so
+    # every other room's pool draws as before.
+    decks, under_aspect = [], None
+    if not water and form == "lava":
+        from .geometry import bridge_layout
+        rooms_by_id = {r.id: r for r in spec.rooms}
+        decks = [bl for bl in (bridge_layout(c, rooms_by_id) for c in spec.corridors if c.bridge == room.id)
+                 if bl is not None]
+        if decks and rng.random() < CHANNEL_BRIDGE_CHANCE:
+            under_aspect = rng.uniform(*LAVA_CHANNEL_ASPECT)
 
     grid, doors, h = _lava_grid(spec, room, extra_doors, stem)
     floor = grid.floor
@@ -1861,14 +2054,20 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             return _sunk_depth(spec, room, poly, h, slime_h)
         return _lava_depth(spec, room, poly, drop_h, h)
 
-    def search(where):
-        """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None."""
+    def search(where, line=None, axis=None, under=None, need=None, ways=None):
+        """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None.
+        ``line``: only middles in these cells, long along x (``axis``) or y, at the aspects
+        ``under``, reaching under the plan box ``need`` (a channel under a Bridge's deck);
+        ``ways``: (``joined``, its bare answer) to hold instead of the room's own."""
+        held, bare = ways if ways is not None else (joined, base)
         dist = distance_transform_edt(where)
 
         def centres(reach: float) -> list:
             # Up to LAVA_TRIES middles at least ``reach`` from what the lava keeps off, drawn
             # over the whole room (not only its widest spot, where a pool can cut the ways).
             ok = np.flatnonzero(dist.ravel() * CELL >= reach)
+            if line is not None:
+                ok = ok[line.ravel()[ok]]
             first = np.zeros(0, int)
             if far is not None:
                 # A water pool's farthest middles from the doors first, then the rest as lava's.
@@ -1879,21 +2078,26 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
             return [np.unravel_index(int(k), dist.shape) for k in np.concatenate([first, ok])]
 
-        for asp in aspects:
+        for asp in (aspects if under is None else under):
             for a, b in sizes(asp):
-                for along_x in (True, False):
+                for along_x in ((True, False) if axis is None else (axis,)):
                     sa, sb = (a, b) if along_x else (b, a)
                     for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
                         cx, cy = float(grid.xs[i]), float(grid.ys[j])
                         poly = _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
                                       for r, t in zip(radii, angles)])
+                        if need is not None and not (min(q[0] for q in poly) < need[2] and
+                                                     max(q[0] for q in poly) > need[0] and
+                                                     min(q[1] for q in poly) < need[3] and
+                                                     max(q[1] for q in poly) > need[1]):
+                            continue
                         cells = _in_convex(poly, grid.gx, grid.gy)
                         cells = binary_dilation(cells) if cells.any() else cells
                         if not cells.any() or (cells & ~where).any():
                             continue
                         if core_cells.any() and (core_cells & ~cells).sum() < LAVA_CORE_FREE * core_cells.sum():
                             continue
-                        if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
+                        if held(cells, core_cells) != bare or (stays and not grid.doors_stay_joined(cells)):
                             continue
                         # The regions' strips across its narrow way (along its length, so a
                         # channel's boxes run long): the pool as built, never under the narrowest.
@@ -1908,7 +2112,25 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                         return boxes, depth
         return None
 
-    found = search(allowed)
+    found = None
+    for bl in (decks if under_aspect is not None else ()):
+        # Under the deck: its middle on the deck's line across the room, long along the
+        # Bridge, passing under the deck's slot, where only this channel may lie (the grid
+        # keeps every slot taken, as Features keep out of it).
+        line = np.abs((grid.gy if bl.along_x else grid.gx) - bl.cross) <= CELL
+        reach = max(1, int(np.ceil(BODY_RADIUS / CELL))) + 1
+        under_slot = binary_dilation(grid.rect(bl.slot), iterations=reach)
+        where = (floor & inner & ~strips & ~grid.by_wall) & (allowed | under_slot)
+        if room.role == "entrance":
+            where &= ~grid.spine
+        # Under a slot it may reach a door's Throat: each stays joined, as a water pool's does.
+        held = _wide_ways(grid, floor, strips, h, [floor & grid.rect(t) for t in room.outline.throats])             if room.outline is not None else joined
+        found = search(where, line, bl.along_x, [under_aspect], bl.slot,
+                       (held, held(np.zeros(floor.shape, bool), core_cells)))
+        if found is not None:
+            break
+    if found is None:
+        found = search(allowed)
     if found is None:
         return False
     boxes, (surface, bed) = found

@@ -17,6 +17,10 @@ PILLAR, PLINTH, BOULDER, DAIS = "pillar", "plinth", "boulder", "dais"
 #: Floor cuts (step 328, S-320 design "The build"): a sunken floor with steps down one side,
 #: a pit with a ramp out, both cut into the floor (their ``height`` is minus their depth).
 SUNKEN, PIT = "sunken", "pit"
+#: A lava pool's island and its footbridge (step 328): read from the pool
+#: (``semantics.lava_islands``), never asked by a recipe; their ``height`` is their top over
+#: the room's floor.
+ISLAND, FOOTBRIDGE = "island", "footbridge"
 FEATURE_KINDS: Tuple[str, ...] = (PILLAR, PLINTH, BOULDER, DAIS, SUNKEN, PIT)
 #: Features cut into the floor: no solid stands there, the floor goes down.
 CUT_KINDS: Tuple[str, ...] = (SUNKEN, PIT)

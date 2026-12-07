@@ -29,6 +29,23 @@
    hash); `outdoor_tomb_goblin` room record re-recorded (its ritual chamber's sunken floor); `generators/topology/draw.py`'s
    room plan gains colours for the two cuts (it indexed by kind and raised on one).
 
+7. **The lava set** (task 3). A **lavafall** is mesh only (`geometry.lavafall_path`): a forge pool's, at 0.5 drawn from
+   its stem, a passable lava strip down the nearest doorless wall run within 2 H of the rim, 2 to 4 H wide, across the
+   floor and down the pit's side to the sheet. An **island** is read from its pool, never stored
+   (`semantics.lava_islands`): an edit that moves or removes the pool moves or removes it. It stands in a lava forge's
+   forge or vault pool at 0.3, its top floor, lava at least 1 H round it and clear of the vent, with a footbridge 2 H wide
+   toward the nearest door, cut at the rim so it ends on the floor's own edge (a landing past the rim left the slab's
+   sides under the floor: open seams). The gate walks onto it ("island <n> can't be walked onto"), its walk starting off
+   the room's pools: an island's top is at the floor's height, so starting from every floor-height face read it reached
+   with no footbridge at all. The island bar is on
+   the **built** pool, 0.15 of the floor: the design's 0.35 is the drawn share, and built pools come out at 0.05 to 0.27.
+   A **channel under a Bridge**: in a forge a corridor's Bridge crosses, at 0.6 (drawn after every other draw, so no
+   other pool moves) the pool is first tried as a channel on the deck's line across the room, long along the Bridge
+   and passing under its slot. Only this channel may lie under a slot (the grid keeps slots taken), and it keeps each
+   of the Outline's throats joined, as a water pool does (mine_delve 36's channel first cut one off).
+8. **Owns (task 3):** `analyzer/traverse.py` (`check_features` judges islands, `outline_checks` takes islanded rooms) is
+   task 2's file, widened here for the design's island check.
+
 ## Follow-ups
 
 - Adding a basin, a slime pool or a fissure by an edit: `ai/edits.py`'s `REGION_KINDS` names only water, lava and ice (taking any pool out works).
@@ -36,3 +53,6 @@
   asks placed; a summoning hall's 4 of 44): a room's own solids (a pillar ring, a centre plinth) and its Spine leave no flat clear box at the
   cut's share. Carving the cut before the solids in rooms whose recipe names one would place more.
 - A guard post's pit (ice keep) never fit in seeds 1-40 (4 asks, all dropped).
+- An island carries no POI yet (the design's hoard on the island, a treasure or boss POI), and the **Map**
+  (`generators/mapview.py`, `generators/topology/draw.py`) draws neither islands nor footbridges.
+- The steam emitter sidecar (vents within 16 u of lava): left out of this build, as asked.
