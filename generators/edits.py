@@ -1358,7 +1358,9 @@ def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
     facing walls (``_facing``); a stair (``stairs``), as the layout plans one across Levels
     (``LayoutGenerator._stair_candidates``), between the facing walls, then as a U out of the
     two walls facing each side. A stair where either room's race digs is flagged a pit ramp, as
-    the layout flags its own (``LayoutGenerator._dug``, step 218; S-306-Req-1)."""
+    the layout flags its own (``LayoutGenerator._dug``, step 218; S-306-Req-1); a short one that
+    fits straight on its leg builds as a dug straight ramp (``geometry._layout_dug_ramp``, step
+    304; S-310-Req-1)."""
     from generators.geometry import AUTO_STAIRS
     from generators.zone_spec import CorridorSpec
     tmpl = next((c for c in spec.corridors if a.id in (c.from_room, c.to_room)),
@@ -1432,9 +1434,10 @@ def _join_loop(doc: Dict[str, Any], why: str, pair: Optional[Tuple[str, str]] = 
         for a, b in pairs:
             if stairs and abs(a.floor_z - b.floor_z) < 1.0:
                 continue                    # a level pair takes no stair
-            # A digging race's stair (step 218) takes the first hall that holds its pit ramp;
-            # where none does, the first that fits, as a built stair (``LayoutGenerator``'s
-            # stair pass).
+            # A digging race's stair (step 218) takes the first hall that holds its pit ramp,
+            # or its dug straight ramp (step 304: ``stair_layout(...).pit`` names both, so a
+            # short climb is dug too, S-310-Req-1); where none does, the first that fits, as a
+            # built stair (``LayoutGenerator``'s stair pass).
             built = None
             for cor, side_a, side_b in _join_halls(spec, a, b, cid, stairs):
                 stage, note = _join_fits(spec, taken, a, b, cor, hill, side_a, side_b)
