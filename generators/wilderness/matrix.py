@@ -45,7 +45,7 @@ try:
         "plains", "river", "cliff", "mountain_rim", "lava", "zoneline_gap", "water"
     ]  # Req 2.2 — the v1 Node_Type set
     IntentTag = Literal["playable", "scenic"]  # Req 2.3
-    EdgeType = Literal["mountain", "river", "zoneline"]  # Req 3 — v1 connection types
+    EdgeType = Literal["mountain", "river", "zoneline", "vista"]  # Req 3; vista S-326
 except Exception:  # pragma: no cover - Literal exists on every supported Python
     NodeType = str  # type: ignore
     IntentTag = str  # type: ignore
@@ -56,7 +56,22 @@ NODE_TYPES: frozenset = frozenset(
     {"plains", "river", "cliff", "mountain_rim", "lava", "zoneline_gap", "water"}
 )
 INTENT_TAGS: frozenset = frozenset({"playable", "scenic"})
-EDGE_TYPES: frozenset = frozenset({"mountain", "river", "zoneline"})
+EDGE_TYPES: frozenset = frozenset({"mountain", "river", "zoneline", "vista"})
+
+#: How deep a ``vista`` edge's scenery runs into the zone, in matrix cells (S-326): the
+#: Karanas plain past its invisible wall. Stock's sides stand with the ground going on
+#: past them as scenery, a median 76% of the walkable ground inside (North Karana 71%,
+#: about 1100 u of grass past its west and east walls); the S-324 design asks 600 to
+#: 1200 u. Four cells build 640 u (``built_cell_size``). A small zone keeps at least
+#: half its cells across for play (:func:`vista_cells`).
+VISTA_CELLS: int = 4
+
+
+def vista_cells(n: int) -> int:
+    """How many cells deep a ``vista`` edge's scenery runs on a side ``n`` cells across:
+    :data:`VISTA_CELLS`, fewer on a small zone so both sides' scenery leaves at least
+    half the cells, and at least the perimeter ring."""
+    return max(1, min(VISTA_CELLS, n // 4))
 
 
 # ---------------------------------------------------------------------------
@@ -949,6 +964,30 @@ def _stranded_playable(
     ]
 
 
+def _vista_band(cells: Any, nx: int, ny: int, edges: List[EdgeConnection],
+                keep: set) -> None:
+    """Run each ``vista`` edge's scenery :func:`vista_cells` deep (S-326): the plains
+    cells of that side's inner rings, along its span, turn scenic and take the edge's
+    segment, so the bowl's band for the edge is the whole scenery the wall stands in
+    front of. Other kinds (a cliff, the lava, water) keep theirs, scenic already;
+    Spawn's ring and a Landform's cells (``keep``) stay playable. In place."""
+    for seg_idx, ec in enumerate(edges):
+        if ec.edge_type != "vista":
+            continue
+        across = nx if ec.side in ("E", "W") else ny
+        depth = vista_cells(across)
+        for (i, j) in _perimeter_cells_for_side(ec.side, nx, ny):
+            di, dj = {"N": (0, -1), "S": (0, 1), "E": (-1, 0), "W": (1, 0)}[ec.side]
+            for k in range(1, depth):
+                a, b = i + k * di, j + k * dj
+                if not (0 < a < nx - 1 and 0 < b < ny - 1) or (a, b) in keep:
+                    continue
+                c = cells[a, b]
+                if c.node_type == "plains" and c.intent == "playable":
+                    c.intent = "scenic"
+                    c.edge_segment = seg_idx
+
+
 def _ring1_cycle(nx: int, ny: int) -> List[Tuple[int, int]]:
     """The ring of cells one step inside the perimeter (index 1 .. n-2 on each
     side), as a cyclic clockwise walk. This is the corridor water channels hug
@@ -1248,6 +1287,13 @@ def build_matrix(
                 cell.intent = "playable"
                 cell.frozen = True
                 cell.frozen_z = ZONELINE_GAP_Z
+            elif ec.edge_type == "vista":
+                # S-326: the plain runs on past an invisible wall as scenery. Its
+                # ground is plains (shaped as the interior is, never frozen), scenic:
+                # the wall, not the land, seals it. The band runs ``vista_cells``
+                # deep (:func:`_vista_band`, after the interior is derived).
+                cell.node_type = "plains"
+                cell.intent = "scenic"
 
     # Cells the cliff band and lava patch must keep off (a Landform and its
     # approach). Empty without a Landform, so those draws are unchanged. Placed
@@ -1354,6 +1400,9 @@ def build_matrix(
     # R2.7 for any river-edge declaration; richer interior tributaries are a
     # wave-2/fast-follow concern, not this construction's job.
     _unify_water(cells, nx, ny, water_level)
+
+    # S-326: a vista edge's scenery band, inward from its perimeter ring.
+    _vista_band(cells, nx, ny, resolved_edges, spawn_clear | reserved | {spawn})
 
     # Property 5 post-condition: every playable cell reachable from Spawn.
     # Checked here, BEFORE user overrides, because an override may tag a
@@ -1674,6 +1723,7 @@ def _assert_construction_invariants(matrix: DesignMatrix) -> None:
     """
     nx, ny = matrix.shape
     rim_types = {"mountain_rim", "water", "zoneline_gap"}
+    seg_type = {k: e.edge_type for k, e in enumerate(matrix.edges)}
     for i in range(nx):
         for j in range(ny):
             c = matrix.cells[i, j]
@@ -1685,7 +1735,12 @@ def _assert_construction_invariants(matrix: DesignMatrix) -> None:
             if is_perimeter:
                 if c.edge_segment is None:
                     raise ValueError(f"perimeter cell ({i},{j}) has no edge_segment")
-                if c.node_type not in rim_types:
+                if seg_type.get(c.edge_segment) == "vista":
+                    if c.node_type != "plains" or c.intent != "scenic":
+                        raise ValueError(
+                            f"perimeter cell ({i},{j}) of a vista edge is "
+                            f"{c.node_type!r}/{c.intent!r}, not scenic plains")
+                elif c.node_type not in rim_types:
                     raise ValueError(
                         f"perimeter cell ({i},{j}) node_type {c.node_type!r} is not a Rim type"
                     )

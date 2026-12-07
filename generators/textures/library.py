@@ -77,6 +77,21 @@ TINT = 0.5
 ROOM_SURFACES = ("floor", "wall", "ceiling")
 VARIANTS = ("abandoned", "ruined")
 
+#: The one hidden material (S-326): a zone's invisible walls, lid and floor. Stock bounds
+#: every Classic-Velious outdoor zone with one solid material the client never draws
+#: (``M0000_MDF``, render method 0, no bitmap); an ``.eqg`` names such a material
+#: ``Boundary.fx`` (stock decor's invisible faces import as it), over a clear texture
+#: since every material needs a diffuse. The shader is this one constant so the client
+#: check (S-326 task 5) can swap it for ``Alpha`` over the same clear texture.
+HIDDEN_MATERIAL = "zone_shell"
+HIDDEN_SHADER = "Boundary.fx"
+HIDDEN_TEXTURE = "zone_shell.dds"
+
+
+def hidden_texture() -> bytes:
+    """:data:`HIDDEN_TEXTURE`'s DDS: 8 x 8, every texel clear."""
+    return rgba_to_dds(np.zeros((8, 8, 3), np.uint8), np.zeros((8, 8), np.uint8))
+
 #: Wilderness ground and liquid materials, by the tail of ``wild_<tail>`` or
 #: ``liquid_<tail>`` (biome kits in ``styles/biomes.json``).
 GROUND: Dict[str, Optional[str]] = {

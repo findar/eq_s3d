@@ -59,7 +59,7 @@ from generators.field.terrain import (
     _thermal_erosion,
     hydraulic_erosion,
 )
-from generators.wilderness.matrix import DesignMatrix, MatrixCell
+from generators.wilderness.matrix import DesignMatrix, MatrixCell, vista_cells
 
 # ---------------------------------------------------------------------------
 # Tunables (Open Decisions)
@@ -963,6 +963,35 @@ def _playable_interior_mask(node_type: "np.ndarray") -> "np.ndarray":
     return playable
 
 
+def _past_walls_mask(matrix: DesignMatrix, shape: Tuple[int, int], factor: int) -> "np.ndarray":
+    """Fine-cell mask of the ground past the invisible walls (S-326,
+    ``generators.wilderness.bowl.wall_lines``): a ``vista`` edge's scenery band, every fine
+    row of its depth (``matrix.vista_cells`` cells) whatever kind each cell took, and a
+    ``zoneline``'s gap ring. That ground is shaped and kept walkable as the interior is
+    (the plain, the road, go on), but it is not play area: the bowl gate does not ask that
+    Spawn reach it. A zoneline's whole ring is left out: its wall stands on the ring's
+    inner fine cell, whose ground in front climbs a mountain rim's flank at a corner; the
+    gate's zoneline check asks that the ring be reached in front of the wall. A river's
+    ring past its wall is water, never play area anyway."""
+    out = np.zeros(shape, dtype=bool)
+    for e in matrix.edges:
+        if e.edge_type == "vista":
+            k = vista_cells(matrix.nx if e.side in ("E", "W") else matrix.ny) * factor
+        elif e.edge_type == "zoneline":
+            k = factor
+        else:
+            continue
+        if e.side == "W":
+            out[:k, :] = True
+        elif e.side == "E":
+            out[-k:, :] = True
+        elif e.side == "S":
+            out[:, :k] = True
+        else:
+            out[:, -k:] = True
+    return out
+
+
 def synthesize_heightfield(
     matrix: DesignMatrix,
     *,
@@ -1031,7 +1060,7 @@ def synthesize_heightfield(
     #     (step 269), so the playable interior is read again after it.
     h, frozen_z, node_type, frozen_mask = _blend_scarp_back(h, node_type, frozen_mask, frozen_z,
                                                             resolution)
-    interior = _playable_interior_mask(node_type)
+    interior = _playable_interior_mask(node_type) & ~_past_walls_mask(matrix, node_type.shape, factor)
 
     return SynthResult(
         heights=h,

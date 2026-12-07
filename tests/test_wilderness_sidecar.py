@@ -1,7 +1,7 @@
 """Wilderness advisory data in the ``.zone.json`` sidecar (wilderness spec task 8).
 
 A wilderness build's sidecar carries the biome (and the fallback record when
-one fired), the edge declaration, the Invisible_Wall boxes, the damaging lava
+one fired), the edge declaration, the invisible walls (S-326: polylines), the damaging lava
 regions, per-region intent and the POI anchors. It is advisory only: none of it
 reaches the ``.eqg``, and room-graph sidecars gain no new key.
 """
@@ -41,9 +41,16 @@ def test_wilderness_sidecar_carries_the_advisory_data(karana):
     assert data["edge_connections"] == {
         "N": "zoneline", "E": "river", "S": "mountain", "W": "mountain"}
 
-    (wall,) = data["invisible_walls"]
-    assert wall["kind"] == "invisible_wall" and wall["side"] == "E"
-    assert all(lo < hi for lo, hi in zip(wall["min_xy"], wall["max_xy"]))
+    # S-326: a wall behind the zone line and one at the river's edge, as polylines with
+    # the ground's height, from the shell's floor to its lid.
+    walls = {w["side"]: w for w in data["invisible_walls"]}
+    assert {s: w["edge_type"] for s, w in walls.items()} == {"N": "zoneline", "E": "river"}
+    for w in walls.values():
+        assert w["kind"] == "invisible_wall" and len(w["points"]) >= 2
+        assert all(len(p) == 3 for p in w["points"])
+        assert w["bottom"] < min(p[2] for p in w["points"]) < w["top"]
+        assert (w["bottom"], w["top"]) == (data["invisible_shell"]["floor"],
+                                           data["invisible_shell"]["lid"])
 
     assert data["lava"], "seed 1337 places an interior lava patch"
     assert all(r["damaging"] is True for r in data["lava"])
@@ -51,7 +58,6 @@ def test_wilderness_sidecar_carries_the_advisory_data(karana):
     intent = {r["region_id"]: r["intent"] for r in data["region_intent"]}
     assert set(intent) == {r.id for r in spec.regions}
     assert intent["zoneline_N_0"] == "playable"
-    assert intent[wall["region_id"]] == "scenic"
     assert all(intent[r["region_id"]] == "scenic" for r in data["lava"])
 
     (spawn,) = [a for a in data["poi_anchors"] if a["is_spawn"]]

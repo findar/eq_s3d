@@ -440,6 +440,8 @@ def rim_is_sealed(matrix: DesignMatrix) -> bool:
             etype = seg_type.get(seg) if seg is not None else None
             if etype == "zoneline":
                 continue  # the deliberate leak
+            if etype == "vista":
+                continue  # sealed by its invisible wall (S-326), the plain runs on
             # Non-zoneline Rim cell: must remain a sealed Rim node type.
             if cell.node_type not in ("mountain_rim", "water"):
                 return False

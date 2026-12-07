@@ -1449,6 +1449,10 @@ class ZoneBuilder:
             from .textures.dds import rgba_to_dds
             eqg.add_texture(RAIL_CLEAR_TEXTURE, rgba_to_dds(np.zeros((8, 8, 3), np.uint8),
                                                             np.zeros((8, 8), np.uint8)))
+        # A zone's invisible shell is drawn clear (S-326, ``textures.library.HIDDEN_MATERIAL``).
+        from .textures.library import HIDDEN_MATERIAL, HIDDEN_TEXTURE, hidden_texture
+        if any(m.name == HIDDEN_MATERIAL for m in ter.materials):
+            eqg.add_texture(HIDDEN_TEXTURE, hidden_texture())
         # The Door models and their textures, copied from the install (export task 5;
         # one per model the doors rows name, step 55).
         if door is not None:
@@ -1637,11 +1641,13 @@ class ZoneBuilder:
                     "max_xy": [r.center_x + r.extent_x, r.center_y + r.extent_y]}
 
         out["edge_connections"] = {e.side: e.edge_type for e in land.bowl.edges}
-        out["invisible_walls"] = [
-            {"region_id": b.region_id, "side": b.side, **box(b.region_id),
-             "kind": "invisible_wall"}
-            for b in land.bowl.barriers if b.kind == "invisible_wall"
-        ]
+        # The invisible walls as the mesh has them (S-326): each a polyline on the ground
+        # with the ground's height at each point, and the wall's bottom and top (the
+        # shell's floor and lid, also given whole).
+        out["invisible_walls"] = [w.to_dict() for w in land.bowl.walls]
+        if land.bowl.walls:
+            out["invisible_shell"] = {"lid": round(land.bowl.lid, 3),
+                                      "floor": round(land.bowl.floor, 3)}
         out["lava"] = [
             {"region_id": b.region_id, **box(b.region_id), "damaging": True}
             for b in land.bowl.barriers if b.kind == "lava"

@@ -24,6 +24,7 @@ from core.pfs import PfsArchive
 from analyzer.rof2check import KNOWN_SHADERS
 from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, TerFile
 from generators.builder import ZoneBuilder
+from generators.textures.library import HIDDEN_MATERIAL
 
 def _classic(plan):
     """The plan on the classic engine: the goldens were recorded on it, and
@@ -72,8 +73,10 @@ GOLDEN = {
     # quads touch takes its first copy's place and weight; the other copies renumbered);
     # S-321 task 1: dirt at a wall's foot (those quads' and their blends' ids) and each wall
     # triangle on its own corner copies (more vertices, renumbered); positions unchanged; with
-    # wall_foot and wall_axes switched off, the old hash
-    "wilderness": "92dd2a95314814de277aedc7",
+    # wall_foot and wall_axes switched off, the old hash; S-326 task 2: the invisible shell
+    # appended after the ground (442 polygons on 884 vertices of their own, in the hidden
+    # material); with the shell left out, the old hash
+    "wilderness": "d92cb4fd32e28532c4572c94",
 }
 
 
@@ -154,7 +157,9 @@ def test_x2_room_graph_sets_and_surfaces(built, label):
 def test_x2_wilderness_keeps_its_names(built):
     _, arc, ter = built["wilderness"]
     names = {m.name for m in ter.materials}
-    assert names - {"liquid_water"} and all(n.startswith("wild_") for n in names - {"liquid_water"})
+    # The water and the invisible shell (S-326) are named for what they are, not the set.
+    shared = {"liquid_water", HIDDEN_MATERIAL}
+    assert names - shared and all(n.startswith("wild_") for n in names - shared)
     assert {n for n in arc.list_files() if n.endswith(".mod")} >= {"veg_broadleaf.mod"}
 
 
