@@ -77,8 +77,11 @@ DECORATED = {
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
+# Recaptured again by S-311 task 1 (a built room sized in whole tiles of its floor): all five
+# tomb rooms resized to 28.1 u tiles (room_4 156.0 -> 140.5 u square, room_0 65.8 x 80.6 ->
+# 56.2 x 84.3 u), so the whole build moved with them.
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "5e482065245f71e5da4f56188a0c0d29f8748bf66d0c59cec3e80b3db7d5c991")
+        "b01ccfb46c3335330cdc84e29655759c90f3e0a80cdfd4a2ab08ccca3ff67975")
 
 
 def _spec(fields, seed, decor, name="dec"):
