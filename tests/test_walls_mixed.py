@@ -35,7 +35,9 @@ from tests.conftest import gated_attempts, gated_key
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
-NAMED = {"rough": "59fee038da1d20218565b21a324288e5614592342883ec1d586c6d39f7d21b13", "hewn": "1490d25235891b5e2eadef1d12d835b8e10c6f65067fd0bcd68f20a6cc041ad9", "built": "64b490d0315cdd5ec9230244e9fad1658d08e4c0c2b4b46b41cd97a20b13176b"}
+# Recaptured by S-317 task 1 (floor variety): the room floor's .dds alone; with library.varied_rgb
+# drawing the plain tiled picture the build is the old hash.
+NAMED = {"rough": "fda70d0744bf0dd1e3212ef02a3ebecadaa0391bb13ff4de989dcca8525dd21e", "hewn": "b77731755329dfb5ea05f4c718062de0e254c2faac084f75bee8c0ee549c59cc", "built": "69d7353ec35c9dce851a18fa7876025d82d595dedb39ff541625cb4a08be04d1"}
 
 
 def _plan(**fields):

@@ -74,7 +74,7 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "4c9504f33d583e14d598208052dc6850079c85e0749563af378c9fdd90bc51d9",
+    ("od", 3): "3396d3639e28f2d53a25527e4912bf4bc0a5275ea5827f1212beecb11015b7e5",
 }
 
 
@@ -109,6 +109,8 @@ STEP9 = {
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
+# The od entries of STEP9 and STEP10 recaptured by S-317 task 1 (floor variety): the room floor's .dds alone; with library.varied_rgb
+# drawing the plain tiled picture the build is the old hash.
 STEP10 = {
     ("wild", 1955208177, "normal"): "134ac209969c329a7b45cd1732d109548390ed0dd5e443cbb565f26209fcffed",
     ("wild", 31337, "dense"): "c8cf9e9b10465efad5add0b344986040c4b61818c3b82d45a183336a7bf7e1da",
@@ -126,7 +128,7 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "b8685c13c9c839ae0e068386a7e99e59c990f421a3514e0891eab0a1846b0056",
+    ("od", 1001, "dense"): "c384849f5ae240466782ad45d1145c6fe184332d62c9fdbae12711bdbbb5fa4f",
 }
 
 
