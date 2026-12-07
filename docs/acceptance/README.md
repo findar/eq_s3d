@@ -113,6 +113,7 @@ The slice files keep their text as written.
 | [Step 248: Jittered ground](S-248-jittered-ground.md) | [step 248](../pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 268: Ground blend](S-268-ground-blend.md) | [step 268](../pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 281: Covered floors](S-281-covered-floors.md) | [step 281](../pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 323: Spring curve](S-323-spring-curve.md) | [step 323](../pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
