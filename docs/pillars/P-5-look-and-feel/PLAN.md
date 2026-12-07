@@ -131,6 +131,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 298 | [`S-298-seam-report-cost`](slices/S-298-seam-report-cost/tasks.md) | done 2026-12-06 | 2 | Seam report reuses the mesh |
 | 300 | [`S-300-fast-seam-check`](slices/S-300-fast-seam-check/tasks.md) | done 2026-12-06 | 2 | Seam check in numpy |
 | 301 | [`S-301-door-sill`](slices/S-301-door-sill/tasks.md) | done 2026-12-06 | 2 | A sill where the tile grid changes |
+| 311 | [`S-311-whole-tile-rooms`](slices/S-311-whole-tile-rooms/tasks.md) | in flight | — | Built rooms in whole tiles (P-5-157) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
