@@ -16,7 +16,8 @@ from generators.textures import library
 from generators.textures.base import TextureSpec
 from generators.textures.factory import generate_with_mode, get_provider
 from generators.textures.library import (GROUND, LIQUIDS, SURFACE_DEFAULTS, THEMES,
-                                         LibraryProvider, library_rgb, load_png, pick, tile)
+                                         LibraryProvider, floor_rgb, library_rgb, load_png, pick,
+                                         tile)
 from generators.textures.placeholder import placeholder_dds
 
 
@@ -36,7 +37,10 @@ def test_a_known_name_gets_its_png(name, surface_class, stem):
     assert pick(name, surface_class) == stem
     spec = TextureSpec(name=name, base_color=(120, 110, 100), surface_class=surface_class)
     rgb = dds_to_rgb(LibraryProvider().generate(spec))
-    assert np.array_equal(rgb, library_rgb(stem, (120, 110, 100)))
+    if surface_class == "floor":    # a room floor has its repeat broken (S-317)
+        assert np.array_equal(rgb, floor_rgb(name, (120, 110, 100)))
+    else:
+        assert np.array_equal(rgb, library_rgb(stem, (120, 110, 100)))
 
 
 @pytest.mark.parametrize("name, surface_class", [
@@ -166,11 +170,12 @@ def _built_floors():
 
 
 def _seam(rgb: np.ndarray, axis: int) -> float:
-    """Mean step across the texture's wrap on *axis* over the mean step between
-    neighbouring rows or columns inside it (a pack picture's grout makes its own
-    edge step more than 1)."""
+    """Mean step across the texture's wrap on *axis* over the biggest mean step
+    between two neighbouring rows (or columns) inside it: at most 1 when the edge is
+    just another row. (S-317: over the average step a patchwork ground, smoother inside
+    than the tiled pack picture, read the same edge as worse.)"""
     a = rgb.astype(np.float64)
-    inner = np.abs(np.diff(a, axis=axis)).mean()
+    inner = np.abs(np.diff(a, axis=axis)).mean(axis=(1 - axis, 2)).max()
     wrap = np.abs(np.take(a, 0, axis=axis) - np.take(a, -1, axis=axis)).mean()
     return wrap / max(inner, 1e-9)
 
@@ -181,8 +186,9 @@ def test_a_covered_floor_tiles_keeps_its_floor_and_is_built(ground):
     through a seeded mask: the picture tiles, a bare pixel is the plain floor's own,
     the ground takes about its share, the same seed gives the same bytes and another
     seed another picture, and the material is built."""
-    from generators.textures.library import (COVER_GROUNDS, cover_mask, cover_share,
-                                             covered_name, covered_parts, covered_rgb, kind)
+    from generators.textures.library import (COVER_COLOURS, COVER_GROUNDS, cover_mask, cover_share,
+                                             covered_name, covered_parts, covered_rgb, kind,
+                                             varied_rgb)
 
     floors = _built_floors()
     assert len(floors) >= 20 and "fortress_floor" in floors
@@ -193,10 +199,14 @@ def test_a_covered_floor_tiles_keeps_its_floor_and_is_built(ground):
         assert kind(name, "floor") == "built" and pick(name, "floor") == pick(floor, "floor")
         rgb = covered_rgb(name, colour, 256, seed=11)
         assert rgb.shape == (256, 256, 3) and rgb.dtype == np.uint8
-        plain = library_rgb(pick(floor, "floor"), colour)
-        ground_rgb = library_rgb(COVER_GROUNDS[ground], (90, 80, 70))
-        for axis in (0, 1):     # it wraps no worse than the two pictures it is made of
-            assert _seam(rgb, axis) <= 1.2 * max(_seam(plain, axis), _seam(ground_rgb, axis)), floor
+        plain = floor_rgb(floor, colour)
+        ground_rgb = varied_rgb(COVER_GROUNDS[ground], COVER_COLOURS[ground], 256, name)
+        for axis in (0, 1):
+            # The two pictures it is made of wrap (their edge is just another row), so
+            # it does, pixel for pixel through the wrapping mask; where the mask hides
+            # the floor's inside joints its own edge can read a little above them.
+            assert max(_seam(plain, axis), _seam(ground_rgb, axis)) <= 1.0, floor
+            assert _seam(rgb, axis) <= 1.2, floor
         mask = cover_mask(256, cover_share(name), 11)
         bare = mask == 0.0
         assert np.array_equal(rgb[bare], plain[bare])
