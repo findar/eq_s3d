@@ -186,6 +186,23 @@ def test_a_digging_races_joined_stair_is_dug():
         _sound(res.doc)
 
 
+def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
+    # Step 310 (S-310-Req-1, P-2-117): a joined stair too short for a pit (13u here) was a
+    # built flight under its pit flag; it builds as step 304's dug straight ramp now.
+    from generators import geometry as geo
+    plan = _plan(room_count=5, verticality="dramatic", dungeon_race="goblin")
+    small = plan_to_spec(plan, seed=1).to_dict()
+    res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
+    assert res.how == "full" and res.plan == {}, res.notes
+    spec = _spec(res.doc)
+    old = {c["id"] for c in small["corridors"]}
+    new = next(c for c in spec.corridors if c.id not in old)
+    assert new.steps < 0 and new.pit and 2 < abs(new.to_z - new.from_z) < 24, new
+    lay = geo.stair_layout(new, {r.id: r for r in spec.rooms})
+    assert lay.pit and lay.dug_ramp, lay
+    _sound(res.doc)
+
+
 def test_a_joined_loop_survives_a_replan():
     # Step 184 (S-184-Req-1, P-6-23): the applied op names the pair it joined, so a replan
     # (the same plan again, or "flatter") cuts the hall again; "no loops" drops it.
