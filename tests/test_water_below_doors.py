@@ -4,7 +4,9 @@ the same line (entered by water) up to a shore before its far end, or through to
 at the same line (``semantics.flood_levels``, ``geometry.corridor_water_line``).
 
 Before step 318 every flooded room's water (0.6 H over its floor) stood over the floor of the
-doors that met it flush: 178 of 178 water rooms over graph builds seeds 1-10 and 2001-2040."""
+doors that met it flush: 178 of 178 water rooms over graph builds seeds 1-10 and 2001-2040.
+A room that can't keep a whole-room flood under its doors keeps its water as a deep pool with a
+ledge at each door (``semantics.place_lava``, kind "water"), so every water room keeps water."""
 
 import functools
 
@@ -15,7 +17,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.ter import FLAG_PASSABLE
 from generators.geometry import _corridor_openings, build_mesh, corridor_water_line, room_water_line
-from generators.semantics import FLOOD_FREEBOARD, FLOOD_MATERIAL
+from generators.semantics import FLOOD_FREEBOARD, FLOOD_MATERIAL, ROOM_TYPES, lava_pools
 
 SETS = {"dungeon": {}, "cave": {"dungeon_theme": "cave"},
         "raced": {"districts": True, "district_relationship": "intrusion",
@@ -70,6 +72,21 @@ def test_no_water_stands_over_a_floor_it_touches(build, seed):
     room's water stands over a dry floor it touches."""
     spec = _spec(build, seed)
     assert water_over_dry_floor(spec) == []
+
+
+def dry_water_rooms(spec):
+    """Each water room with neither a flood nor a pool."""
+    pooled = {p.room for p in lava_pools(spec) if p.kind == "water"}
+    return [r.id for r in spec.rooms
+            if getattr(ROOM_TYPES.get(r.semantic_type), "region", None) == "water"
+            and room_water_line(r, spec) is None and r.id not in pooled]
+
+
+@pytest.mark.parametrize("build, seed", [_quick(b, s) for b in SETS for s in SEEDS])
+def test_every_water_room_keeps_its_water(build, seed):
+    """S-318 task 1 (lead review): a water room keeps water, a flood or a pool, as often as
+    before step 318 (every one)."""
+    assert dry_water_rooms(_spec(build, seed)) == []
 
 
 def test_seed_2031_room_4_is_entered_by_water():

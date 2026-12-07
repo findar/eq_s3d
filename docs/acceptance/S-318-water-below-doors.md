@@ -10,8 +10,9 @@ Waiting on your look ([task 3](../pillars/P-2-traversable/slices/S-318-water-bel
 A flooded room's water used to stand higher than the floor of the doorway you came in by, so it stopped in a flat
 wall of water across the door. Now the water never stands over a dry floor it touches. If the corridor slopes down
 into the room, the water runs up the corridor too, and you walk down into it from a dry floor (you come in by water).
-A room that sat level with its doors sinks a little, so its corridors slope down into it, where they can. Where they
-can't, the water is lower, under the door's floor, and a room left with almost no water has none.
+A flooded room now sits lower than its doors, so its corridors slope down into it, where they can. Where a door
+can't slope (a stair, a cave throat, a bend), the room keeps its water as a deep pool sunk in the floor, with a dry
+ledge at every door, like the lava pits of step 246.
 
 ## How to test
 
@@ -45,22 +46,22 @@ Seed 2012's `room_1` is a flooded gallery with two ways in, `corr_0` and `corr_1
 - [ ] **[MUST]** Are both corridors' top ends dry, with the water well below the next room's floor?
 - [ ] **[SHOULD]** Does the room still read as a flooded gallery (water over the whole floor, knee to waist deep)?
 
-## 318.3 A gallery left dry
+## 318.3 A gallery with a pool
 
-Seed 7's `room_9` is a flooded gallery whose two doors come in level with its floor. Water there would stand over
-both doorways, so it has none.
+Seed 7's `room_9` is a flooded gallery whose two doors come in level with its floor. Water over the whole floor would
+stand over both doorways, so its water is a deep pool sunk in the floor instead, with a dry ledge at each door.
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=cave&layout=graph&verticality=moderate&room_count=12&seed=7&generate=1)
 
-- [ ] **[MUST]** Is there no water in `room_9`, and none standing in its doorways?
-- [ ] **[SHOULD]** Does a dry room here look all right, or should the room have been sunk so it could keep its water?
-      (Tell the lead which you'd want.)
+- [ ] **[MUST]** Is there a pool of water in `room_9`, sunk below the floor?
+- [ ] **[MUST]** Is each doorway dry, with floor (a ledge) between it and the pool?
+- [ ] **[MUST]** Can you walk from one door to the other around the pool without swimming?
+- [ ] **[SHOULD]** Does it read as a flooded gallery (a big pool), not a small puddle?
 
 ## Known, not this step
 
-- Many flooded rooms are now dry: 113 of 167 in the measured caves, and about two in three in a sunken ruin. Their
-  doors go down to a lower room, are stairs or cave throats, or bend too tightly to slope. Letting the layout keep these rooms sunk, or
-  a deep pool with a ledge at the door, is a follow-up in the
+- Most cave water rooms (97 of 167 measured) hold a pool, not a whole-room flood: their doors are throats, angled
+  lines or stairs, which keep the room level. That is a follow-up in the
   [slice's archive](../pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md).
 - The water in a corridor is drawn but has no water region of its own yet: in the game you are "in water" only once
   you pass the room's doorway. That is a follow-up in the same archive.
@@ -74,7 +75,9 @@ both doorways, so it has none.
   `settle_floods`). Each door is a ledge (its floor at least `FLOOD_FREEBOARD`, 1 u, over the water), or under the
   water with the corridor's far end at least 1 u over it (entered by water), or under the water with the corridor
   running into another pool at the same line. A room left under `FLOOD_MIN_DEPTH` (1 u) of water is dry and its
-  water region is dropped. Before that, `sink_floods` lowers a flooded room level with its doors (and its corridors'
+  water region is dropped, and the room takes a pool (`place_lava` kind "water": a `pool_<n>` region, a 2 u ledge at
+  each door, 1.5 H deep) where it can't keep a whole-room flood. Before that, the layout keeps the room's sink
+  ([`generators/layout.py`](../../generators/layout.py) `_keep_flood_sinks`) and `sink_floods` lowers a flooded room level with its doors (and its corridors'
   ends) by what its water needs, when every door is a plain ramp (not a stair, cave throat or angled line) within
   grade 0.5 on its carrying leg, the sink is at most the room type's own, and nothing below is in the way.
 - The corridor's water: [`generators/geometry.py`](../../generators/geometry.py) `corridor_water_line` and
@@ -82,9 +85,8 @@ both doorways, so it has none.
   non-collidable water sheet over the part under it.
 - Measured over graph builds, 12 rooms, moderate, seeds 1-10 and 2001-2040 (dungeon, cave, raced giant fortress with
   goblin warren, and mine_delve then temple): rooms with water over a floor they touch, before 178 of 178 water
-  rooms (cave 167, mine/temple 11), after 0. After, 61 keep water (cave 54, mine/temple 7), the rest are dry. The
-  plain dungeon and the raced builds make no water rooms. Sunken ruin seeds 1-20 keep water in 20 of 65 rooms (graph
-  10), 17 of 85 (graph 14) and 35 of 106 (classic flat); cave dramatic 16 of 53.
+  rooms (cave 167, mine/temple 11), after 0. Every water room keeps water: cave 70 flooded and 97 pools, mine/temple
+  9 flooded and 2 pools. The plain dungeon and the raced builds make no water rooms.
 - 318.1: `room_4` (sump) sank from -7.5 to -8.35, its water at -4.75 (3.6 deep; was -3.9); `corr_2` rises to -3.75 at
   `room_2`.
 - Tests: [`tests/test_water_below_doors.py`](../../tests/test_water_below_doors.py).

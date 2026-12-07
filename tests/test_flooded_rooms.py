@@ -15,11 +15,12 @@ from core.ter import FLAG_PASSABLE
 from generators.geometry import build_mesh
 from generators.semantics import FLOOD_MATERIAL, flood_level
 
-#: Step 318 keeps a flood's water under every door it meets, leaving some rooms dry: cave
-#: graph dramatic seed 23 and sunken ruin graph seed 5 have none left, so seeds 26 and 2 stand in.
+#: Step 318 keeps a flood's water under every door it meets, so a room that can't sink takes a
+#: pool instead: cave graph dramatic seed 23, sunken ruin graph seed 5 and sunken ruin classic
+#: flat seed 7 have no whole-room flood left, so seeds 26, 2 and 8 stand in.
 BUILDS = [("cave", "graph", 731402518, 12, "moderate"), ("cave", "graph", 26, 12, "dramatic"),
           ("cave", "classic", 731402518, 12, "moderate"), ("sunken_ruin", "graph", 2, 14, "moderate"),
-          ("sunken_ruin", "classic", 7, 10, "flat")]
+          ("sunken_ruin", "classic", 8, 10, "flat")]
 
 
 @functools.lru_cache(maxsize=None)

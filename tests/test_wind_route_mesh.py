@@ -10,6 +10,7 @@ import pytest
 
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
+from core.ter import FLAG_PASSABLE
 from generators.geometry import MAX_SEG_RISE, MeshBuilder, _ensure_materials
 from generators.layout import ENTRY_MAX
 from generators.routing import strip_corners
@@ -39,6 +40,8 @@ def _floor_tris(spec, cor):
     mb.add_corridor(cor, spec)
     out = []
     for p in mb.polygons:
+        if p.flags & FLAG_PASSABLE:
+            continue        # a flooded corridor's water (step 318) is no floor
         vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
         if all(v.nz == 1 for v in vs):
             out.append([(v.x, v.y, v.z) for v in vs])

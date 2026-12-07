@@ -1515,7 +1515,7 @@ def _lava_grid(spec: ZoneSpec, room: RoomSpec, extra_doors=None):
     return grid, doors, h
 
 
-def _wide_ways(grid, floor, strips, h: float):
+def _wide_ways(grid, floor, strips, h: float, throats=()):
     """``joined(cells, core)``: which doors (and whether the Core) a corridor's clear width
     joins with ``cells`` lava: the floor ``LAVA_WAY_H`` from the lava and a body from the
     walls, each door's strip always open. As a tuple of component marks, renumbered in
@@ -1537,7 +1537,11 @@ def _wide_ways(grid, floor, strips, h: float):
         core_marks = set(np.unique(lab[core & free]).tolist()) - {0}
         names: Dict[int, int] = {}
         out = tuple(names.setdefault(m, len(names)) if m else -1 for m in marks)
-        return out + (tuple(sorted(names[m] for m in core_marks if m in names)),)
+        out += (tuple(sorted(names[m] for m in core_marks if m in names)),)
+        for t in throats:
+            # Whether the throat still reaches the Core.
+            out += (bool(set(np.unique(lab[t & free]).tolist()) & core_marks),)
+        return out
     return joined
 
 
@@ -1608,18 +1612,17 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     allowed = floor & inner & ~strips & ~grid.taken & ~grid.by_wall
     if room.role == "entrance":
         allowed &= ~grid.spine
-    if water and room.outline is not None:
-        # A water pool keeps off each door's throat to the Core (the outline gate walks
-        # them, ``analyzer.traverse``): a wide pool may reach past the door's strip.
-        for t in room.outline.throats:
-            allowed &= ~grid.rect(t)
     if not allowed.any():
         return False
     (x0, y0, _), (x1, y1, _) = room.bounds
     core = room.outline.core if room.outline is not None else \
         _core_rect((x0, y0, x1, y1), max([c1 - c0 for _s, c0, c1 in doors], default=0.0))
     core_cells = floor & grid.rect(core)
-    joined = _wide_ways(grid, floor, strips, h)
+    # A water pool keeps each of the Outline's throats (one per door, Tunnel or slot) joined
+    # as it was: the outline gate walks from the Core to every one (``analyzer.traverse``).
+    throats = [floor & grid.rect(t) for t in room.outline.throats] \
+        if water and room.outline is not None else []
+    joined = _wide_ways(grid, floor, strips, h, throats)
     base = joined(np.zeros(floor.shape, bool), core_cells)
     # A room already failing the grid's own pocket test (an odd Outline) is held to the
     # wide ways alone.
