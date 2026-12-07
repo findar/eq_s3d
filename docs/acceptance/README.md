@@ -118,6 +118,7 @@ The slice files keep their text as written.
 | [Step 321: Mountain blend](S-321-mountain-blend.md) | [step 321](../pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 322: Real rails](S-322-real-rails.md) | [step 322](../pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 323: Spring curve](S-323-spring-curve.md) | [step 323](../pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
+| [Step 326: Zone walls build](S-326-zone-walls-build.md) | [step 326](../pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | [P-8](../pillars/P-8-world/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

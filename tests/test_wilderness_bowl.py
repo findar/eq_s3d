@@ -284,3 +284,62 @@ def test_breached_mountain_rim_is_caught_as_bowl_leak(seed):
     assert not result.passed, (
         f"a breached bowl must not PASS (seed={seed}):\n{result.summary()}"
     )
+
+
+# ---------------------------------------------------------------------------
+# S-326: invisible walls on the uncut ground (vista, river, zone line)
+# ---------------------------------------------------------------------------
+@requires_build_matrix
+@pytest.mark.parametrize("seed, declared", [
+    (31337, {"N": "zoneline", "E": "vista"}),
+    (224, {"S": "zoneline", "W": "vista"}),
+    (7, {"E": "river", "N": "zoneline"}),
+])
+def test_walls_bound_the_play_area_and_the_ground_runs_on(seed, declared):
+    """S-326-Req-2: each walled side has one wall in the hidden material on the ground
+    uncut beneath it; the walk gate reaches every zone line in front of its wall and
+    nothing past any wall, while walkable ground runs on past each (the scenery); the
+    river's seal is the wall, not a region box; a zone line's region straddles its wall."""
+    from generators.textures.library import HIDDEN_MATERIAL
+    from generators.wilderness.bowl import (ZONELINE_FRONT, ZONELINE_PAST, _behind,
+                                            wall_id)
+    from generators.wilderness.matrix import EdgeConnection
+
+    edges = [EdgeConnection(side=s, edge_type=declared.get(s, "mountain"))
+             for s in ("N", "E", "S", "W")]
+    bowl, synth, matrix = _assemble("plains", edges, seed)
+    assert {w.side: w.edge_type for w in bowl.walls} == declared
+    assert not [r for r in bowl.regions if r.kind == "generic"]   # the APV box is retired
+    ter = build_bowl_ter(bowl, synth)
+    hidden = next(m.index for m in ter.materials if m.name == HIDDEN_MATERIAL)
+    assert sum(p.material == hidden for p in ter.polygons) == 2 * sum(
+        len(w.points) - 1 for w in bowl.walls) + 4
+
+    result = check_bowl(bowl, synth, matrix, ter=ter)
+    assert result.passed, result.summary()
+    surf = result.surface
+    std = np.nonzero(surf.standable)[0]
+    reached = np.isin(std, np.fromiter(result.reached, np.int64))
+    for w in bowl.walls:
+        past = _behind(surf.centroids[std], w)
+        assert past.any() and not (past & reached).any(), w.id
+        assert w.bottom < min(p[2] for p in w.points) and w.top > max(p[2] for p in w.points)
+    for side, etype in declared.items():
+        if etype != "zoneline":
+            continue
+        region = next(r for r in bowl.regions if r.kind == "zoneline" and f"_{side}_" in r.id)
+        wall = next(w for w in bowl.walls if w.id == wall_id(side, region_id_seg(region.id)))
+        x0, y0, _ = wall.points[0]
+        nx_, ny_ = wall.inward
+        if nx_:
+            lo, hi = region.center_x - region.extent_x, region.center_x + region.extent_x
+            front, back = (hi - x0, x0 - lo) if nx_ > 0 else (x0 - lo, hi - x0)
+        else:
+            lo, hi = region.center_y - region.extent_y, region.center_y + region.extent_y
+            front, back = (hi - y0, y0 - lo) if ny_ > 0 else (y0 - lo, hi - y0)
+        assert (front, back) == pytest.approx((ZONELINE_FRONT, ZONELINE_PAST))
+
+
+def region_id_seg(rid: str) -> int:
+    """The Rim segment index a bowl region id ends with (``zoneline_N_0`` -> 0)."""
+    return int(rid.rsplit("_", 1)[1])

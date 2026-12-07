@@ -17,6 +17,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import load_ter_from_eqg
 from generators.pipeline import DEFAULT_TIMEOUT_S, generate_validated
+from generators.textures.library import HIDDEN_MATERIAL
 from generators.wilderness.build import (
     _landscape,
     blend_name,
@@ -74,7 +75,9 @@ def test_wilderness_ter_has_a_material_per_region_kind():
     assert {"wild_plains", "wild_rim", "wild_zoneline", "wild_water"} <= names
     # Step 268: plus a blend material per pair of ground layers that meet
     blends = {m.name for m in ter.materials if m.shader == "Opaque_MPLBlendNoBump.fx"}
-    assert blends and names - blends == set(spec.materials)
+    # S-326: plus the hidden material of the walls behind the zone line and the river
+    assert HIDDEN_MATERIAL in names
+    assert blends and names - blends - {HIDDEN_MATERIAL} == set(spec.materials)
     assert all(any(b == blend_name(lo, hi) for lo in spec.materials for hi in spec.materials)
                for b in blends)
     assert {p.material for p in ter.polygons} == set(range(len(ter.materials)))

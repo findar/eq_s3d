@@ -279,3 +279,26 @@ def test_placeholder_shader_name_fails(tmp_path):
         bad.write_bytes(arc.to_bytes())
     msg = _failed(check_eqg(bad, spec), "material_indices")
     assert "<fixed-function>" in msg
+
+
+def test_a_passable_invisible_wall_fails(wooded):
+    """S-326: the zone line's wall is in the one hidden material, solid; a hidden face
+    that doesn't collide fails the collision policy, naming it."""
+    from core.ter import FLAG_PASSABLE
+    from generators.textures.library import HIDDEN_MATERIAL, HIDDEN_SHADER
+
+    data, _spec, _d = wooded
+    ter = TerFile.from_bytes(PfsArchive.from_bytes(data).get("ter_woods.ter"))
+    (hidden,) = [m for m in ter.materials if m.name == HIDDEN_MATERIAL]
+    assert hidden.shader == HIDDEN_SHADER
+    walls = [p for p in ter.polygons if p.material == hidden.index]
+    assert walls and not any(p.flags & FLAG_PASSABLE for p in walls)
+
+    def mutate(arc):
+        t = TerFile.from_bytes(arc.get("ter_woods.ter"))
+        k = next(i for i, p in enumerate(t.polygons) if p.material == hidden.index)
+        t.polygons[k].flags |= FLAG_PASSABLE
+        arc.add("ter_woods.ter", t.to_bytes())
+
+    msg = _failed(_check_mutated(wooded, mutate), "collision_policy")
+    assert HIDDEN_MATERIAL in msg and "must collide" in msg

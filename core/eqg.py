@@ -49,8 +49,9 @@ def _checked_parent(path: Path, root: Optional["OutputRoot"]) -> Path:
 PREVIEW_WATER = frozenset({"liquid_water"})
 #: Materials the client never draws, left out of the GLB preview: a railed well's
 #: clear panel (step 322, ``generators.geometry.RAIL_CLEAR``), collided with in the
-#: client, its rail drawn on it.
-PREVIEW_HIDDEN = frozenset({"rail_clear"})
+#: client, its rail drawn on it; a zone's invisible shell (S-326,
+#: ``generators.textures.library.HIDDEN_MATERIAL``).
+PREVIEW_HIDDEN = frozenset({"rail_clear", "zone_shell"})
 PREVIEW_WATER_ALPHA = 180        # of 255: the floor shows through
 PREVIEW_WATER_ROUGHNESS = 0.2    # glossy: the sun's highlight reads as a sheen
 

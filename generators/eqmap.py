@@ -272,14 +272,61 @@ class SiteLabel:
     z: float
 
 
+ZONELINE_COLOUR = (0, 160, 220)   # sky blue: a zone line drawn at its wall (S-326)
+ZONELINE_TEXT = "Zone line"
+
+
+@dataclass(frozen=True)
+class ZoneLineMark:
+    """One zone line as the maps draw it (S-326): the stretch of its invisible wall the
+    gap's ``ATP`` gate spans, at the gap's ground height."""
+    wall: str                                  # the wall's id (wall_<side>_<seg>)
+    x0: float
+    y0: float
+    x1: float
+    y1: float
+    z: float
+
+
 @dataclass(frozen=True)
 class SiteMarks:
-    """What the maps draw for a build's Sites (both the EQ map and the SVG)."""
+    """What the maps draw for a build's Sites (both the EQ map and the SVG), and its zone
+    lines at their walls (S-326)."""
     footprints: tuple[SiteFootprint, ...] = ()
     labels: tuple[SiteLabel, ...] = ()
+    zonelines: tuple[ZoneLineMark, ...] = ()
 
     def __bool__(self) -> bool:
-        return bool(self.footprints or self.labels)
+        return bool(self.footprints or self.labels or self.zonelines)
+
+
+def zoneline_marks(sidecar: dict) -> tuple[ZoneLineMark, ...]:
+    """Each zone line at its wall (S-326), from the sidecar: every ``invisible_walls`` entry
+    of ``edge_type`` ``zoneline``, cut to the span along it of the zone line's region (its
+    ``region_intent`` box on the same side), at the median ground height under that span."""
+    walls = [w for w in sidecar.get("invisible_walls") or [] if w.get("edge_type") == "zoneline"]
+    boxes = {r["region_id"]: r for r in sidecar.get("region_intent") or []
+             if r.get("kind") == "zoneline"}
+    out = []
+    for w in walls:
+        pts = np.asarray(w["points"], dtype=np.float64)
+        if len(pts) < 2:
+            continue
+        along = 1 if abs(pts[-1, 0] - pts[0, 0]) < abs(pts[-1, 1] - pts[0, 1]) else 0
+        lo, hi = pts[:, along].min(), pts[:, along].max()
+        box = next((b for rid, b in sorted(boxes.items())
+                    if rid.split("_")[1:2] == [w["side"]]), None)
+        if box is not None:
+            lo = max(lo, float(box["min_xy"][along]))
+            hi = min(hi, float(box["max_xy"][along]))
+            if hi <= lo:
+                continue
+        under = pts[(pts[:, along] >= lo) & (pts[:, along] <= hi)]
+        z = float(np.median((under if len(under) else pts)[:, 2]))
+        at = float(pts[0, 1 - along])
+        (x0, y0), (x1, y1) = (((at, lo), (at, hi)) if along == 1 else ((lo, at), (hi, at)))
+        out.append(ZoneLineMark(w["id"], x0, y0, x1, y1, z))
+    return tuple(out)
 
 
 def site_marks(eqg_path: Path | str, sidecar: dict) -> Optional[SiteMarks]:
@@ -292,10 +339,11 @@ def site_marks(eqg_path: Path | str, sidecar: dict) -> Optional[SiteMarks]:
     from analyzer.footprints import _hull, placed_from_zon, world_triangles
     from core.zon import ZonFile
 
+    zonelines = zoneline_marks(sidecar)
     block = sidecar.get("sites") or {}
     sites = block.get("sites") or []
     if not sites:
-        return None
+        return SiteMarks(zonelines=zonelines) if zonelines else None
     labels = tuple(SiteLabel(f"{s['inhabitant'].capitalize()} {s['kind']}",
                              float(s["x"]), float(s["y"]), float(s["z"])) for s in sites)
     arc = PfsArchive.from_file(Path(eqg_path))
@@ -312,7 +360,7 @@ def site_marks(eqg_path: Path | str, sidecar: dict) -> Optional[SiteMarks]:
         hull = _hull(tri[..., :2].reshape(-1, 2))
         footprints.append(SiteFootprint(p.name, float(p.z),
                                         tuple((float(x), float(y)) for x, y in hull)))
-    return SiteMarks(tuple(footprints), labels)
+    return SiteMarks(tuple(footprints), labels, zonelines)
 
 
 # ---------------------------------------------------------------------------
@@ -491,7 +539,9 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
 
     ``sites`` (wilderness / outdoor dungeon) adds each Structure's Footprint
     as a closed loop of ``L`` lines and a label at each Site, in
-    ``SITE_COLOUR``, in the band holding their ground.
+    ``SITE_COLOUR``, in the band holding their ground, and each zone line (S-326) as a
+    line along its wall over the gate's span with a ``Zone line`` label, in
+    ``ZONELINE_COLOUR``.
 
     ``props`` (room-decor Req 10.4) adds each floor Prop's Footprint as a
     closed loop of ``L`` lines in ``PROP_COLOUR``, in the band holding it.
@@ -541,6 +591,12 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
             layer = layers.get(_band_of(bands, lab.z), layers[main])
             x, y, mz = _map_point(lab.x, lab.y, lab.z + LABEL_LIFT)
             layer.labels.append(MapLabel(x, y, mz, *SITE_COLOUR, LABEL_SIZE, lab.text))
+        for zl in sites.zonelines:
+            layer = layers.get(_band_of(bands, zl.z), layers[main])
+            layer.lines.append(MapLine(*_map_point(zl.x0, zl.y0, zl.z),
+                                       *_map_point(zl.x1, zl.y1, zl.z), *ZONELINE_COLOUR))
+            x, y, mz = _map_point(0.5 * (zl.x0 + zl.x1), 0.5 * (zl.y0 + zl.y1), zl.z + LABEL_LIFT)
+            layer.labels.append(MapLabel(x, y, mz, *ZONELINE_COLOUR, LABEL_SIZE, ZONELINE_TEXT))
     if props:
         main = next((b.index for b in bands if b.offset == 0), bands[0].index)
         for fp in props.footprints:

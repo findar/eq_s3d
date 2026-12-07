@@ -493,6 +493,15 @@ def _check_collision_policy(ter: TerFile) -> FormatCheck:
     collidable = 0
     for i, p in enumerate(ter.polygons):
         passable = bool(p.flags & FLAG_PASSABLE)
+        mat = ter.materials[p.material] if 0 <= p.material < len(ter.materials) else None
+        if passable and mat is not None and mat.shader == SHADER_BOUNDARY:
+            # S-326: a material the client never draws is an invisible wall, lid or
+            # floor (stock's ``M0000_MDF``): it is only there to be collided with.
+            return _fail(
+                name,
+                f"polygon {i} is passable but material {p.material} {mat.name!r} is "
+                f"hidden ({SHADER_BOUNDARY}): an invisible wall must collide",
+            )
         if passable:
             mat_name = ""
             if 0 <= p.material < len(ter.materials):
