@@ -28,7 +28,8 @@ The causes:
 * **Abandoned** (task 3): an ``abandoned`` District beside a natural one (a link to another
   District's room with a natural floor) may wear ``dirt`` over every built floor it has, the
   ground crept in: drawn at ``ABANDONED_COVER`` from the zone's seed and the District's id.
-  A whole covered floor takes the place of any band in that room.
+  A whole covered floor takes the place of any band in that room. Its style carries on into
+  the corridors and stairs that wear that floor at its doors (S-316, :func:`hall_covers`).
 * **Collapse** (S-284 task 1): a ``collapsed_gallery`` room with a built floor (a built
   District's: a natural District's gallery is rock already), round each piece of its debris
   (its ``boulder`` Features, ``rules/rooms/layouts.toml``): a patch of ``rubble``, the
@@ -497,6 +498,30 @@ def abandoned_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     return out
 
 
+def hall_covers(spec: ZoneSpec, whole: Optional[Dict[str, List[Cover]]] = None) -> Dict[str, Cover]:
+    """Corridor id -> the covered floor its passage wears (S-316): a whole covered floor's
+    style carries on into its District's corridors and stairs. A corridor that meets a room
+    whose whole floor is covered (*whole*, :func:`abandoned_covers`), and whose own floor
+    there is that room's floor material, takes that room's cover over every face of that
+    material, its run and its stair alike. So the abandoned District's halls wear the dirt
+    its rooms do, and where one runs to another District's natural ground the change stands
+    at that room's door, a seam with its cause (``analyzer.floor_seams``); a corridor in
+    rock (a rough link's) keeps it."""
+    if whole is None:
+        whole = abandoned_covers(spec)
+    if not whole:
+        return {}
+    rooms = {r.id: r for r in spec.rooms}
+    out: Dict[str, Cover] = {}
+    for cor in spec.corridors:
+        for rid, mat in ((cor.from_room, cor.floor_material), (cor.to_room, _end_floor(cor, cor.to_room))):
+            room = rooms.get(rid)
+            if rid in whole and room is not None and mat == room.floor_material:
+                out[cor.id] = Cover(whole[rid][0].material, mat, whole[rid][0].ground, ABANDONED, cor.id)
+                break
+    return out
+
+
 def patch_rect(room: RoomSpec, plan, tile: float, origin: Origin = WORLD) -> Optional[Rect]:
     """The collapse patch round a Feature of footprint *plan*: its bounding box grown by
     ``PATCH_REACH``, out to the tile grid lines (*origin* plus whole tiles) past it, clipped
@@ -552,10 +577,11 @@ def floor_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 
 
 def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
-    """:func:`floor_covers`, with each covered material it names added to
-    ``spec.materials`` (once) at its floor's colour, shader and texel density."""
+    """:func:`floor_covers`, with each covered material it and :func:`hall_covers` name
+    added to ``spec.materials`` (once) at its floor's colour, shader and texel density."""
     covers = floor_covers(spec)
-    for cover in (c for cs in covers.values() for c in cs):
+    halls = hall_covers(spec, {rid: cs for rid, cs in covers.items() if cs and cs[0].cause == ABANDONED})
+    for cover in [c for cs in covers.values() for c in cs] + list(halls.values()):
         if cover.material in spec.materials:
             continue
         floor = spec.materials[cover.floor]
@@ -568,5 +594,5 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 
 __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "COLLAPSE",
            "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
-           "collapse_covers", "floor_covers", "floor_grids", "ground_of", "patch_rect",
+           "collapse_covers", "floor_covers", "floor_grids", "ground_of", "hall_covers", "patch_rect",
            "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]

@@ -782,3 +782,47 @@ def test_a_seam_in_a_rooms_middle_fails_the_check():
     assert turned
     off = [s for s in floor_seams(spec, mb) if s[0] == OFF]
     assert any(x0 + 10 < s[2][0] < x1 - 10 and y0 + 10 < s[2][1] < y1 - 10 for s in off), off
+
+
+def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
+    """S-316 (the user at 281.3: "keeping that same style flooring in the corridors and
+    stairs"): seed 2031's abandoned temple wears dirt over its whole floor; every corridor and
+    stair whose floor at one of its doors is that floor wears the same cover over each laid face
+    of it (none bare), runs and stairs alike, and a corridor in rock (the mine's link) keeps
+    it. Every seam where a covered hall meets natural ground has its cause."""
+    from generators import geometry as geo
+    from generators.covered import _end_floor, abandoned_covers, hall_covers
+
+    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    whole = abandoned_covers(spec)
+    halls = hall_covers(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    want = {c.id for c in spec.corridors
+            if any(rid in whole and mat == rooms[rid].floor_material
+                   for rid, mat in ((c.from_room, c.floor_material), (c.to_room, _end_floor(c, c.to_room))))}
+    assert want and set(halls) == want
+    assert any(c.steps for c in spec.corridors if c.id in halls)                 # a stair among them
+    assert all(c.id not in halls for c in spec.corridors
+               if kind(c.floor_material) == kind(_end_floor(c, c.to_room)) == "natural")   # rock keeps its rock
+    spans = {}
+    real = geo.MeshBuilder.add_corridor
+
+    def spy(self, cor, spec_):
+        a = len(self.polygons)
+        real(self, cor, spec_)
+        spans[cor.id] = (a, len(self.polygons))
+
+    import pytest as _pt
+    mp = _pt.MonkeyPatch()
+    mp.setattr(geo.MeshBuilder, "add_corridor", spy)
+    try:
+        mb = build_mesh(spec)
+    finally:
+        mp.undo()
+    names = {m.index: m.name for m in mb.materials}
+    for cid, cover in halls.items():
+        a, b = spans[cid]
+        up = [names[p.material] for p in mb.polygons[a:b] if mb._faces_up(p)]
+        assert cover.material in up, cid
+        assert cover.floor not in up, cid                                       # no bare laid face
+    assert not [s for s in floor_seams(spec, mb) if s.kind == OFF]

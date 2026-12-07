@@ -2782,6 +2782,23 @@ class MeshBuilder:
             self._covers_key, self._covers = key, register_covers(spec)
         return self._covers
 
+    def _cover_hall(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """A corridor or stair in a covered District's floor (S-316, ``covered.hall_covers``):
+        every up-facing face of that floor material it added (from polygon ``start``) takes
+        the cover, on the grid it was laid on (only the material changes)."""
+        key = id(spec)
+        if getattr(self, "_halls_key", None) != key:
+            from .covered import hall_covers
+            self._covers_of(spec)                    # registers the covered materials
+            self._halls_key, self._halls = key, hall_covers(spec)
+        cover = self._halls.get(cor.id)
+        if cover is None or cover.floor not in self._material_index:
+            return
+        old, new = self._material_index[cover.floor], self.material_id(spec.materials[cover.material])
+        for p in self.polygons[start:]:
+            if p.material == old and self._faces_up(p):
+                p.material = new
+
     def _cover_floor(self, room: RoomSpec, spec: ZoneSpec, start: int, floor_mat: int, covers) -> None:
         """Lay a room's covered floor (S-281): every up-facing ``floor_mat`` face from polygon
         ``start`` on is cut along its covers' rectangle edges (on the tile grid), and each
@@ -3500,6 +3517,7 @@ class MeshBuilder:
         self._trim_door_ends(doors, start)
         self._lay_corridor_grid(cor, spec, start)
         self._lay_door_sills(cor, spec, start)
+        self._cover_hall(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
 
