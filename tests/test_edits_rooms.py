@@ -317,7 +317,9 @@ def test_each_district_record_removed_in_turn_is_picked_again(docs):
     was (P-6-Req-2)."""
     fields = dict(zone_type="dungeon", room_count=18, layout="graph", districts=True,
                   district_relationship="intrusion")
-    doc = {**plan_to_spec(ZonePlan(name="rm_rec", **fields).validate(), seed=4).to_dict(),
+    # Seed 9: step 318's straight links into flooded galleries moved seed 4's floors, so its
+    # Threshold's far room became the only way back past a drop and can't be taken.
+    doc = {**plan_to_spec(ZonePlan(name="rm_rec", **fields).validate(), seed=9).to_dict(),
            "decor_layers": []}
     cors = {c["id"]: c for c in doc["corridors"]}
     taken = set()

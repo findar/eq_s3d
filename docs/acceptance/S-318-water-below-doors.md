@@ -86,7 +86,8 @@ stand over both doorways, so its water is a deep pool sunk in the floor instead,
 - Measured over graph builds, 12 rooms, moderate, seeds 1-10 and 2001-2040 (dungeon, cave, raced giant fortress with
   goblin warren, and mine_delve then temple): rooms with water over a floor they touch, before 178 of 178 water
   rooms (cave 167, mine/temple 11), after 0. Every water room keeps water: cave 70 flooded and 97 pools, mine/temple
-  9 flooded and 2 pools. The plain dungeon and the raced builds make no water rooms.
+  10 flooded and 1 pool. A pool lies toward the room's far end from its doors, and a flooded room's corridors run
+  straight where its walls allow, so it can sink. The plain dungeon and the raced builds make no water rooms.
 - 318.1: `room_4` (sump) sank from -7.5 to -8.35, its water at -4.75 (3.6 deep; was -3.9); `corr_2` rises to -3.75 at
   `room_2`.
 - Tests: [`tests/test_water_below_doors.py`](../../tests/test_water_below_doors.py).
