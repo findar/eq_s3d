@@ -39,6 +39,11 @@
    to full (`test_partial_rebuild` districted). Keyed on the float32 the TER stores, the two agree; lava rooms had
    the same latent flaw. Recorded rooms re-recorded: `cave_graph` (a flooded gallery's pool replaces its dais),
    `mine_delve_ogre_rough` (two floor cells 0.01 u).
+7. **A water pool lies toward the room's far end** (task 1, the coordinator's call after the f9 failure):
+   `place_lava` tries a water pool's 40 middles farthest from the doors first, then lava's spread-out draw, so a dry
+   floor stays at the doors. Seed 4's hewn mine_delve sump (flat, so it can't sink) reads as a room in the survey
+   again (191 floor cells, where a centred pool left none). Sweep unchanged: 178 of 178 water rooms keep water, 0 with
+   water over a floor they touch; walk gate passes on the 22 seeds above.
 
 ## Follow-ups
 
@@ -50,7 +55,10 @@
   line (after `transitions.measure_winds`, in `ai/expand.py`).
 - **A resize keeps the water line** where it was (`resize._carry`), so a resize that moves a door's floor isn't
   checked against the rule.
-- **A centred water pool reads as ledges in the room survey.** `test_features_sweep.py::test_f9_themed_zones_stand_out_and_stay_under_the_ceiling[hewn-mine_delve]`
-  fails: its 4-seed median of raised rooms went from 0.056 to 0, because seed 4's sump (its relief floor the one
-  raised room) now holds a pool whose ledges are under the survey's 40 u room width. Left for the lead: a pool set
-  toward the room's far end (a sump's low end) would keep a dry floor at the doors wide enough to read as a room.
+- **f9 hewn mine_delve still fails** (`test_features_sweep.py::test_f9_themed_zones_stand_out_and_stay_under_the_ceiling[hewn-mine_delve]`):
+  the 4-seed median of raised rooms is 0 (0.056 before step 318). On base the one raised room is seed 4's sump, whose
+  relief rises about 3 u at its far (east) end. Its far end is that raised floor, so the far-end pool takes the
+  survey's wide middle there: the room reads as a room, but only 3% of it is raised (8% needed). A centred pool
+  (0%), a pool on the low ground first (0%) and pool shares of 0.25-0.45 and 0.15-0.3 fail the same way. The sump
+  can't flood whole because a flat zone's edges allow no sink. Options: let a room type's sink apply in a flat zone,
+  or accept the measure.

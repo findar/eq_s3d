@@ -1627,59 +1627,68 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     # A room already failing the grid's own pocket test (an odd Outline) is held to the
     # wide ways alone.
     stays = grid.doors_stay_joined(np.zeros(floor.shape, bool))
-    dist = distance_transform_edt(allowed)
-
-    def centres(reach: float) -> list:
-        # Up to LAVA_TRIES middles at least ``reach`` from what the lava keeps off, drawn
-        # over the whole room (not only its widest spot, where a pool can cut the ways).
-        ok = np.flatnonzero(dist.ravel() * CELL >= reach)
-        if len(ok) > LAVA_TRIES:
-            ok = np.asarray(sorted(rng.sample(ok.tolist(), LAVA_TRIES)))
-        ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
-        return [np.unravel_index(int(k), dist.shape) for k in ok]
-
+    # A water pool lies toward the room's far end, away from its doors (a sump's low end),
+    # so a wide dry floor stays at the doors: the middles farthest from them are tried first.
+    far = None
+    if water:
+        far = distance_transform_edt(~strips).ravel() if strips.any() else np.zeros(floor.size)
     area = float(floor.sum()) * CELL * CELL
     angles = [phase + 2 * math.pi * k / LAVA_POINTS for k in range(LAVA_POINTS)]
     # A channel that finds no way through the room is tried as a pool.
     aspects = [aspect, rng.uniform(*LAVA_POOL_ASPECT)] if channel else [aspect]
-    found = None
-    for asp in aspects:
-        a = math.sqrt(share * area * asp / math.pi)
-        b = a / asp
-        scale = 1.0
-        while found is None and 2 * b * scale >= min_w * h:
-            for along_x in (True, False):
-                sa, sb = (a * scale, b * scale) if along_x else (b * scale, a * scale)
-                for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
-                    cx, cy = float(grid.xs[i]), float(grid.ys[j])
-                    poly = _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
-                                  for r, t in zip(radii, angles)])
-                    cells = _in_convex(poly, grid.gx, grid.gy)
-                    cells = binary_dilation(cells) if cells.any() else cells
-                    if not cells.any() or (cells & ~allowed).any():
-                        continue
-                    if core_cells.any() and (core_cells & ~cells).sum() < LAVA_CORE_FREE * core_cells.sum():
-                        continue
-                    if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
-                        continue
-                    # The regions' strips across its narrow way (along its length, so a
-                    # channel's boxes run long): the pool as built, never under the narrowest.
-                    boxes = _strips(poly, 1 if along_x else 0)
-                    k = 1 if along_x else 0
-                    if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
-                                     < min_w * h):
-                        continue
-                    depth = _pool_depth(spec, room, poly, h) if water else \
-                        _lava_depth(spec, room, poly, drop_h, h)
-                    if depth is None:
-                        continue
-                    found = (boxes, depth)
-                    break
-                if found is not None:
-                    break
-            scale *= LAVA_SHRINK
-        if found is not None:
-            break
+
+    def search(where):
+        """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None."""
+        dist = distance_transform_edt(where)
+
+        def centres(reach: float) -> list:
+            # Up to LAVA_TRIES middles at least ``reach`` from what the lava keeps off, drawn
+            # over the whole room (not only its widest spot, where a pool can cut the ways).
+            ok = np.flatnonzero(dist.ravel() * CELL >= reach)
+            first = np.zeros(0, int)
+            if far is not None:
+                # A water pool's farthest middles from the doors first, then the rest as lava's.
+                order = ok[np.argsort(-far[ok], kind="stable")]
+                first, ok = order[:LAVA_TRIES], np.sort(order[LAVA_TRIES:])
+            if len(ok) > LAVA_TRIES:
+                ok = np.asarray(sorted(rng.sample(ok.tolist(), LAVA_TRIES)))
+            ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
+            return [np.unravel_index(int(k), dist.shape) for k in np.concatenate([first, ok])]
+
+        for asp in aspects:
+            a = math.sqrt(share * area * asp / math.pi)
+            b = a / asp
+            scale = 1.0
+            while 2 * b * scale >= min_w * h:
+                for along_x in (True, False):
+                    sa, sb = (a * scale, b * scale) if along_x else (b * scale, a * scale)
+                    for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
+                        cx, cy = float(grid.xs[i]), float(grid.ys[j])
+                        poly = _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
+                                      for r, t in zip(radii, angles)])
+                        cells = _in_convex(poly, grid.gx, grid.gy)
+                        cells = binary_dilation(cells) if cells.any() else cells
+                        if not cells.any() or (cells & ~where).any():
+                            continue
+                        if core_cells.any() and (core_cells & ~cells).sum() < LAVA_CORE_FREE * core_cells.sum():
+                            continue
+                        if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
+                            continue
+                        # The regions' strips across its narrow way (along its length, so a
+                        # channel's boxes run long): the pool as built, never under the narrowest.
+                        boxes = _strips(poly, 1 if along_x else 0)
+                        k = 1 if along_x else 0
+                        if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
+                                         < min_w * h):
+                            continue
+                        depth = _pool_depth(spec, room, poly, h) if water else                             _lava_depth(spec, room, poly, drop_h, h)
+                        if depth is None:
+                            continue
+                        return boxes, depth
+                scale *= LAVA_SHRINK
+        return None
+
+    found = search(allowed)
     if found is None:
         return False
     boxes, (surface, bed) = found
