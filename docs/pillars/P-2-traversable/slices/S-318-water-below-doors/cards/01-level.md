@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 125's and step 139's archives (water feeds and sources).
 
 ## Result
-✔ 0aaec98c, 57ca2c70, f47fed4f · quick ✔ 4952 passed; gate and full: lead batch
+✔ 0aaec98c..44cb2cb7 (merged dda7b45b) · quick ✔ 4978 passed (1 fails on master too); gate and full: lead batch
