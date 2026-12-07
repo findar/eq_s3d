@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Survey and design
+- [x] 1. Survey and design
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/zone_wall_survey.py (new), docs/pillars/P-8-world/slices/S-324-zone-line-walls/design.md
