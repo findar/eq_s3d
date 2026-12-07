@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Band at the entry only
+- [x] 1. Band at the entry only
   - Card: [cards/01-entry.md](cards/01-entry.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (breach bands), the corridor floor material of a breach in generators/geometry.py, their tests
 
-- [ ] 2. Broken opening
+- [x] 2. Broken opening
   - Card: [cards/02-opening.md](cards/02-opening.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (a breach's opening into its host room), its tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-314-breach-entry.md, its row in docs/acceptance/README.md

@@ -188,10 +188,11 @@ def test_a_digging_races_joined_stair_is_dug():
 
 def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
     # Step 310 (S-310-Req-1, P-2-117): a joined stair too short for a pit (13u here) was a
-    # built flight under its pit flag; it builds as step 304's dug straight ramp now.
+    # built flight under its pit flag; it builds as step 304's dug straight ramp now. Seed 3
+    # (10 u): step 311's whole-tile rooms left seed 1's joined pair level.
     from generators import geometry as geo
     plan = _plan(room_count=5, verticality="dramatic", dungeon_race="goblin")
-    small = plan_to_spec(plan, seed=1).to_dict()
+    small = plan_to_spec(plan, seed=3).to_dict()
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     assert res.how == "full" and res.plan == {}, res.notes
     spec = _spec(res.doc)

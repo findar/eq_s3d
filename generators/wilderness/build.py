@@ -44,12 +44,14 @@ from core.ter import (
     TerFile,
     Vertex,
 )
+from generators.textures.library import HIDDEN_MATERIAL, HIDDEN_SHADER, HIDDEN_TEXTURE
 from generators.textures.library import kind as material_kind
 from generators.wilderness.biome import (BiomeKit, _edge_noise, ground_materials,
                                          load_biome_kit)
 from generators.wilderness.bowl import (
     BowlResult,
     _spawn_world_point,
+    add_shell,
     assemble_bowl,
     check_bowl,
 )
@@ -575,6 +577,13 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     if wet.any():
         add_water_surface(ter, wet, (ox, oy), res, water_level,
                           material=index[WATER_SURFACE_MATERIAL])
+    if land.bowl.walls:
+        # The invisible shell (S-326): walls, lid and floor in the one hidden material,
+        # after the ground and the water, the ground uncut beneath them.
+        mat = Material(index=len(ter.materials), name=HIDDEN_MATERIAL, shader=HIDDEN_SHADER)
+        mat.add_diffuse(HIDDEN_TEXTURE)
+        ter.materials.append(mat)
+        add_shell(ter, land.bowl, land.synth, material=mat.index)
     if ter.version >= 3:
         for v in ter.vertices:
             v.color = NEUTRAL_COLOR
@@ -910,12 +919,11 @@ def _sites(seed: int, edges: Tuple[Tuple[str, str], ...], biome: str, control: s
 
 def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
     """The walk surface and the faces reached from Spawn, flooded exactly as the
-    bowl gate floods them (Invisible_Walls honoured). ``flood`` is the bowl gate's own
+    bowl gate floods them (the invisible walls in the mesh, S-326). ``flood`` is the bowl gate's own
     ``(surface, reached)`` on this TER and agent (``check_bowl``), taken as it is."""
     if flood is not None and flood[0] is not None:
         return flood
-    from analyzer.traverse import _nearest_standable_face, build_walk_surface
-    from generators.wilderness.bowl import _flood_excluding, _invisible_wall_faces
+    from analyzer.traverse import _nearest_standable_face, build_walk_surface, flood_reachable
 
     land = landscape_for(spec)
     surf = build_walk_surface(welded(ter, *land.synth.heights.shape), agent, spec=spec)
@@ -924,7 +932,7 @@ def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
                                    xy_radius=float(land.synth.resolution) * 8.0)
     if seed is None:
         return surf, set()
-    return surf, _flood_excluding(surf, seed, _invisible_wall_faces(surf, land.bowl))
+    return surf, flood_reachable(surf, seed)
 
 
 def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:

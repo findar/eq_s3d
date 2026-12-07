@@ -16,7 +16,7 @@ from PIL import Image
 from ai.expand import plan_to_spec
 from ai.planner import make_plan
 from ai.schema import ZonePlan
-from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER,
+from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_HIDDEN, PREVIEW_LAVA_EMISSIVE, PREVIEW_WATER,
                       EqgZone, blend_textures, dds_to_rgb, is_preview_lava)
 from core.pfs import PfsArchive
 from core.ter import TerFile
@@ -99,7 +99,9 @@ def built(request, tmp_path_factory):
 def test_x7_each_material_carries_its_packed_texture(built):
     result, arc, ter, doc, blob = built
     prims = terrain_primitives(doc, blob)
-    assert set(prims) == {m.name for m in ter.materials if any(p.material == m.index for p in ter.polygons)}
+    # The preview leaves out what the client never draws (S-326: a zone's invisible shell).
+    assert set(prims) == {m.name for m in ter.materials
+                          if m.name not in PREVIEW_HIDDEN and any(p.material == m.index for p in ter.polygons)}
     for mat in ter.materials:
         if mat.name not in prims:
             continue
@@ -163,10 +165,11 @@ def test_blend_holds_both_textures_and_the_weight(built):
 def test_x7_triangles_and_uvs_equal_the_ter(built):
     _, _, ter, doc, blob = built
     prims = terrain_primitives(doc, blob)
-    assert sum(len(p[0]) for p in prims.values()) == len(ter.polygons)
+    hidden = {m.index for m in ter.materials if m.name in PREVIEW_HIDDEN}
+    assert sum(len(p[0]) for p in prims.values()) == sum(p.material not in hidden for p in ter.polygons)
     for mat in ter.materials:
         polys = [p for p in ter.polygons if p.material == mat.index]
-        if not polys:
+        if not polys or mat.name in PREVIEW_HIDDEN:
             continue
         want_pos = np.array([[[ter.vertices[i].x, ter.vertices[i].y, ter.vertices[i].z]
                               for i in (p.v1, p.v2, p.v3)] for p in polys])

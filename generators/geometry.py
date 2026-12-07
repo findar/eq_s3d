@@ -2356,6 +2356,74 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 DEFAULT_UV_SCALE = 0.01
 SEAM_END = 0.5      # a Seam stands at least this far from either end of its leg (u)
 OPENING_INTO_WALL = 0.5     # a frame's or breach's pieces reach this far past the corridor's walls (u)
+#: A breach's broken opening (S-314-Req-2): where its rim at the door it broke through stands
+#: (u): its face toward the room a little short of the wall plane (a range: each piece its
+#: own; never in the room, where it would stand across a throat or a prop's place), its back
+#: in the passage, past each end of the door behind the wall, and over the door's head into
+#: the wall above it.
+BREACH_RIM_IN = (-0.6, -0.05)
+BREACH_RIM_OUT = 2.0
+BREACH_RIM_BEHIND = 2.0
+BREACH_RIM_OVER = 3.0
+#: A broken jamb's courses: how many, and where the cuts between them may fall (a share of
+#: its height each); a broken head's hanging pieces: how many, and how low the deepest hangs
+#: (a share of what the gate's headroom spares).
+BREACH_COURSES = 3
+BREACH_HEAD_PIECES = (3, 5)
+BREACH_HEAD_DEEP = (0.5, 1.0)
+BREACH_HEAD_MARGIN = 0.5     # what hanging rock leaves over the gate's headroom (u)
+
+
+def breach_courses(z0: float, z1: float, rng: random.Random) -> List[Tuple[float, float]]:
+    """``BREACH_COURSES`` spans from *z0* to *z1*, cut at uneven heights: a broken jamb's
+    courses, each with its own face."""
+    cuts = sorted(z0 + (z1 - z0) * (k + rng.uniform(0.25, 0.75)) / BREACH_COURSES
+                  for k in range(BREACH_COURSES - 1))
+    zs = [z0] + cuts + [z1]
+    return list(zip(zs, zs[1:]))
+
+
+def breach_head(a: float, b: float, drop: float, rng: random.Random) -> List[Tuple[float, float, float]]:
+    """A broken head's rock hanging between *a* and *b* across the opening: ``(from, to,
+    how far below the head)`` pieces that tile the span at uneven widths, each hanging its own
+    depth no lower than *drop*; none where *drop* is under a unit (no headroom to spare)."""
+    if drop < 1.0:
+        return []
+    n = rng.randint(*BREACH_HEAD_PIECES)
+    cuts = sorted(rng.uniform(a, b) for _ in range(n - 1))
+    edges = [a] + cuts + [b]
+    return [(p, q, drop * rng.uniform(*BREACH_HEAD_DEEP)) for p, q in zip(edges, edges[1:]) if q - p > 1e-3]
+
+
+def breach_rim_end(cor: CorridorSpec, spec: ZoneSpec) -> Optional[str]:
+    """The end (``"from"`` or ``"to"``) of breach *cor* whose door it broke through, where its
+    broken rim stands (S-314-Req-2): an intrusion's at its host (``transitions.breach_hosts``);
+    another breach's at the door its line stands nearer (``transitions.draw_transition``
+    stands it at the finer room's, or a drop's flush end)."""
+    from .transitions import breach_hosts
+    t = cor.transition
+    if t is None:
+        return None
+    host = breach_hosts(spec).get(cor.id)
+    if host is not None:
+        return "from" if cor.from_room == host else "to"
+    (fx, fy), (tx, ty) = (cor.from_x, cor.from_y), (cor.to_x, cor.to_y)
+    return "from" if math.hypot(t.x - fx, t.y - fy) <= math.hypot(t.x - tx, t.y - ty) else "to"
+
+
+def breach_drop(cor: CorridorSpec, spec: ZoneSpec, sloped: bool = True) -> float:
+    """How far rock may hang below a breach's head (u): the corridor's height less the
+    headroom the walk gate asks of a Transition (``HEAD_H`` body heights of the race it was
+    cut for, at least ``LEAST_HEAD``) and ``BREACH_HEAD_MARGIN``; on its line (*sloped*) less
+    the rise a ramp's floor can make over the breach's depth too (half its depth at the
+    steepest grade). Its rim at the host's door stands on the door's flat floor."""
+    from .semantics import body_height, corridor_race
+    from .transitions import HEAD_H, LEAST_HEAD
+    h = body_height(corridor_race(spec, cor))
+    rise = 0.5 * cor.transition.depth if sloped else 0.0
+    return max(cor.height - max(HEAD_H * h, LEAST_HEAD) - BREACH_HEAD_MARGIN - rise, 0.0)
+
+
 # A corridor's end is cut at its door's wall plane (``_trim_door_ends``): the faces past it,
 # within this reach (u; the end stands 2 u in, an angled run-out's corner deeper); a floor
 # face only when it lies on the door's floor to this tolerance (u; step 252), a wall or
@@ -2715,6 +2783,23 @@ class MeshBuilder:
             self._covers_key, self._covers = key, register_covers(spec)
         return self._covers
 
+    def _cover_hall(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
+        """A corridor or stair in a covered District's floor (S-316, ``covered.hall_covers``):
+        every up-facing face of that floor material it added (from polygon ``start``) takes
+        the cover, on the grid it was laid on (only the material changes)."""
+        key = id(spec)
+        if getattr(self, "_halls_key", None) != key:
+            from .covered import hall_covers
+            self._covers_of(spec)                    # registers the covered materials
+            self._halls_key, self._halls = key, hall_covers(spec)
+        cover = self._halls.get(cor.id)
+        if cover is None or cover.floor not in self._material_index:
+            return
+        old, new = self._material_index[cover.floor], self.material_id(spec.materials[cover.material])
+        for p in self.polygons[start:]:
+            if p.material == old and self._faces_up(p):
+                p.material = new
+
     def _cover_floor(self, room: RoomSpec, spec: ZoneSpec, start: int, floor_mat: int, covers) -> None:
         """Lay a room's covered floor (S-281): every up-facing ``floor_mat`` face from polygon
         ``start`` on is cut along its covers' rectangle edges (on the tile grid), and each
@@ -3031,14 +3116,20 @@ class MeshBuilder:
         from .semantics import FLOOD_MATERIAL, LAVA_MATERIAL, body_height, room_race
         uv = self._uv_scale[floor_mat]
         at: Dict[Tuple[float, float, float], int] = {}
+        exact: List[Tuple[float, float, float]] = []
 
         def vertex(p):
+            # Welded on the point's float32 rounded to 0.0001 u (``_weld``), but placed at the
+            # corner's own position: the rounded one sat a hair off the walls' corner on the
+            # same spot, which a 0.01 u key can split, an open seam to the gate (the f10
+            # mine_delve case).
             key = (_weld(p[0]), _weld(p[1]), _weld(p[2]))
             k = at.get(key)
             if k is None:
                 k = at[key] = len(self.vertices)
-                self.vertices.append(Vertex(x=key[0], y=key[1], z=key[2], nx=0, ny=0, nz=1,
-                                            u=key[0] * uv, v=-key[1] * uv))
+                x, y, z = (float(c) for c in p)
+                exact.append((x, y, z))
+                self.vertices.append(Vertex(x=x, y=y, z=z, nx=0, ny=0, nz=1, u=x * uv, v=-y * uv))
             return k
 
         pieces = [list(t) for t in tris]
@@ -3055,7 +3146,7 @@ class MeshBuilder:
         water = spec.materials.get(FLOOD_MATERIAL)
         water_mat = self.material_id(water) if water is not None else floor_mat
         h = body_height(room_race(spec, room))
-        rim_pts = [(x, y, z) for (x, y, z) in at]
+        rim_pts = exact
         for pool in pools:
             rim = list(pool.rim)
             n = len(rim)
@@ -3487,6 +3578,7 @@ class MeshBuilder:
         self._lay_corridor_grid(cor, spec, start)
         self._lay_door_sills(cor, spec, start)
         self._add_corridor_flood(cor, spec, start)
+        self._cover_hall(cor, spec, start)
         if cor.transition is not None and cor.transition.material:
             self._add_opening(cor, spec)
 
@@ -3672,11 +3764,61 @@ class MeshBuilder:
                             t.z + cor.height - t.lintel, head, mat, mat)
             return
         rng = random.Random(f"{t.x:.2f},{t.y:.2f}")
-        for sign, reach in ((-1, t.jamb), (1, t.jamb * rng.uniform(0.3, 0.8))):
-            inner = [sign * (hw - reach * rng.uniform(0.4, 1.0)) for _ in range(2)] + [sign * (hw - reach)]
-            self._add_solid(plan([(lo, inner[0]), ((lo + hi) / 2, inner[2]), (hi, inner[1]),
-                                  (hi, sign * back), (lo, sign * back)]),
-                            foot, head, mat, mat)
+        reaches = ((-1, t.jamb), (1, t.jamb * rng.uniform(0.3, 0.8)))
+        drop = breach_drop(cor, spec)
+        # Broken, not cut (S-314-Req-2): each jamb in courses up its height, each course's face
+        # its own jag no farther in than the side's reach, and rock hanging from the head no
+        # lower than the gate's headroom leaves, so the way through is as wide and tall as before.
+        for sign, reach in reaches:
+            for z0, z1 in breach_courses(foot, head, rng):
+                inner = [sign * (hw - reach * rng.uniform(0.4, 1.0)) for _ in range(2)] + \
+                    [sign * (hw - reach * rng.uniform(0.7, 1.0))]
+                self._add_solid(plan([(lo, inner[0]), ((lo + hi) / 2, inner[2]), (hi, inner[1]),
+                                      (hi, sign * back), (lo, sign * back)]),
+                                z0, z1, mat, mat)
+        top = t.z + cor.height
+        for a, b, d in breach_head(-back, back, drop, rng):
+            self._add_solid(plan([(lo, a), (hi, a), (hi, b), (lo, b)]), top - d, head, mat, mat)
+        self._add_breach_rim(cor, spec, dict(reaches), breach_drop(cor, spec, sloped=False), mat, rng)
+
+    def _add_breach_rim(self, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float, mat: int,
+                        rng: random.Random) -> None:
+        """The breach's opening in the wall it broke through (:func:`breach_rim_end`), broken
+        (S-314-Req-2): rock standing in the opening just short of the wall plane, over the
+        door's clean cut (``BREACH_RIM_IN``). Each jamb in courses, each course in from the door's edge no farther than that
+        side's breach jamb reaches (``reaches``: -1 the low end of the door, 1 the high), and
+        rock hanging from the door's head no lower than ``drop``, so the door is as wide and
+        tall as the breach behind it lets the player through."""
+        t = cor.transition
+        end = breach_rim_end(cor, spec)
+        room = next((r for r in spec.rooms if r.id == (cor.from_room if end == "from" else cor.to_room)), None)
+        if room is None:
+            return
+        for _c, e, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
+            if e != end or (side in "EW") != t.along_x:
+                continue
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+            inward = -1.0 if side in "EN" else 1.0
+
+            def plan(points):
+                """(into the room, along the wall) to (x, y), the way round ``_add_solid`` expects."""
+                pts = [(plane + inward * u, v) if side in "EW" else (v, plane + inward * u) for u, v in points]
+                area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(pts, pts[1:] + pts[:1]))
+                return pts if area > 0 else pts[::-1]
+
+            foot, head = floor - 1.0, top + BREACH_RIM_OVER
+            out = -BREACH_RIM_OUT
+            for sign, edge in ((-1, c0), (1, c1)):
+                reach, behind = reaches[sign], edge + sign * BREACH_RIM_BEHIND
+                for z0, z1 in breach_courses(foot, head, rng):
+                    face = edge - sign * reach * rng.uniform(0.35, 1.0)
+                    into = rng.uniform(*BREACH_RIM_IN)
+                    self._add_solid(plan([(out, behind), (out, face), (into, face), (into, behind)]),
+                                    z0, z1, mat, mat)
+            for a, b, d in breach_head(c0 - BREACH_RIM_BEHIND, c1 + BREACH_RIM_BEHIND, drop, rng):
+                into = rng.uniform(*BREACH_RIM_IN)
+                self._add_solid(plan([(out, a), (out, b), (into, b), (into, a)]), top - d, head, mat, mat)
 
     @staticmethod
     def _seg_len(waypoints, k):

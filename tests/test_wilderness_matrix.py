@@ -270,7 +270,7 @@ def test_scaffolding_smoke():
         {"plains", "river", "cliff", "mountain_rim", "lava", "zoneline_gap", "water"}
     )
     assert INTENT_TAGS == frozenset({"playable", "scenic"})
-    assert EDGE_TYPES == frozenset({"mountain", "river", "zoneline"})
+    assert EDGE_TYPES == frozenset({"mountain", "river", "zoneline", "vista"})
 
     # A hand-built cell passes the shared cell assertion.
     assert_valid_cell(MatrixCell(node_type="plains", intent="playable"))
@@ -434,10 +434,11 @@ def test_property4_every_perimeter_cell_is_rim_typed_by_edge(inp):
         "mountain": "mountain_rim",
         "river": "water",
         "zoneline": "zoneline_gap",
+        "vista": "plains",          # S-326: the plain runs on past its invisible wall
     }
     seg_index = {ec.side: idx for idx, ec in enumerate(m.edges)}
 
-    rim_types = {"mountain_rim", "water", "zoneline_gap"}
+    rim_types = {"mountain_rim", "water", "zoneline_gap", "plains"}
     nx, ny = m.shape
     for i, j in perimeter_coords(m):
         cell = m.cell(i, j)
@@ -460,6 +461,10 @@ def test_property4_every_perimeter_cell_is_rim_typed_by_edge(inp):
         # declared-type mapping for the non-water types strictly, and allow a
         # `water` cell on any segment (water unification, Property 3).
         et = owning.edge_type
+        # A plains perimeter cell is a vista's scenery, never play area (S-326).
+        assert (cell.node_type == "plains") == (et == "vista")
+        if et == "vista":
+            assert cell.intent == "scenic"
         if cell.node_type != "water":
             assert cell.node_type == expected_node[et], (
                 f"perimeter cell ({i},{j}) on side {owning.side!r} (edge_type "

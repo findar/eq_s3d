@@ -60,10 +60,11 @@ def test_natural_ground_tilting_up_off_a_laid_floor_is_a_slope_seam():
 @pytest.mark.slow
 def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     """S-291-Req-1, on a real build: raced plan fortress (giant) and cave, intrusion, 20
-    rooms, moderate, seed 3002. The cave's ramp rises off the fortress's laid floor: every
+    rooms, moderate, seed 3001. The cave's ramp rises off the fortress's laid floor: every
     cell of that seam is on the slope break, and as a ramp starts at its door's wall plane
-    (step 256) the seam lies on the door line too, so it classes ``door``; no seam is ``off``."""
-    spec = _plan_spec(3002, rooms=20, relationship="intrusion", plan=CAVE_PLAN)
+    (step 256) the seam lies on the door line too, so it classes ``door``; no seam is ``off``.
+    (Seed 3002 until step 311, whose whole-tile rooms moved its cave off the fortress.)"""
+    spec = _plan_spec(3001, rooms=20, relationship="intrusion", plan=CAVE_PLAN)
     seams = floor_seams(spec, build_mesh(spec))
     assert not [s for s in seams if s.kind == OFF], seams
     ramp = [s for s in seams if s.materials == ["cave_floor", "fortress_floor"]]

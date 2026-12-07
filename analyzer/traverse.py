@@ -988,6 +988,57 @@ def _grid_lookup(grid, cells: np.ndarray):
     return np.where(found, start[k], 0), np.where(found, end[k], 0), ids
 
 
+def _standing_walls(T: np.ndarray, solid: np.ndarray, nz: np.ndarray, faces: np.ndarray,
+                    standable: np.ndarray):
+    """The walls that may stand on a floor's uncut ground (S-326): :func:`_seam_walls` of
+    the solid steep faces that share no vertex with a standable face. A wall welded to a
+    floor rises from that floor's own edge (the mesh folds there, and the step 83 seam test
+    reads the floors either side); one that shares none stands free on the ground, as
+    stock's invisible sides stand on the terrain running on uncut beneath them."""
+    floor_v = np.zeros(int(faces.max()) + 1 if len(faces) else 0, bool)
+    floor_v[faces[standable].ravel()] = True
+    free = solid & ~floor_v[faces].any(axis=1)
+    return _seam_walls(T, free, nz)
+
+
+def _boxes_near_walls(lo: np.ndarray, hi: np.ndarray, grid) -> np.ndarray:
+    """(N,) bool: does the XY box ``lo``..``hi`` (N, 2) touch a cell of the wall ``grid``
+    (:func:`_seam_walls`')? A summed-area table over the grid's cells, so each box is O(1)."""
+    keys = np.array(sorted(grid), np.int64).reshape(-1, 2)
+    if not len(keys) or not len(lo):
+        return np.zeros(len(lo), bool)
+    k0 = keys.min(axis=0)
+    shape = keys.max(axis=0) - k0 + 1
+    occ = np.zeros((shape[0] + 1, shape[1] + 1), np.int64)
+    occ[keys[:, 0] - k0[0] + 1, keys[:, 1] - k0[1] + 1] = 1
+    sat = occ.cumsum(0).cumsum(1)
+    c0 = np.clip(np.floor(lo / _WALL_CELL).astype(np.int64) - k0, 0, shape)
+    c1 = np.clip(np.floor(hi / _WALL_CELL).astype(np.int64) - k0 + 1, 0, shape)
+    c1 = np.maximum(c1, c0)
+    n = (sat[c1[:, 0], c1[:, 1]] - sat[c0[:, 0], c1[:, 1]]
+         - sat[c1[:, 0], c0[:, 1]] + sat[c0[:, 0], c0[:, 1]])
+    return n > 0
+
+
+def _welds_through_walls(tris: np.ndarray, pi: np.ndarray, pj: np.ndarray, eps: float,
+                         step: float, walls) -> np.ndarray:
+    """(N,) bool: of the welded floor pairs ``pi``-``pj`` (face indices into ``tris``), the
+    ones a standing wall (:func:`_standing_walls`) stands between (S-326): step 83's wall
+    test (:func:`_through_wall`) run on the shared edge or corner, where the faces touch.
+    Only pairs whose boxes reach a wall's cell are walked."""
+    out = np.zeros(len(pi), bool)
+    W, grid = walls
+    if not len(pi) or not len(W):
+        return out
+    TI, TJ = tris[pi], tris[pj]
+    lo = np.minimum(_min3(TI[:, :, :2]), _min3(TJ[:, :, :2]))
+    hi = np.maximum(_max3(TI[:, :, :2]), _max3(TJ[:, :, :2]))
+    k = np.nonzero(_boxes_near_walls(lo - SEAM_REACH, hi + SEAM_REACH, grid))[0]
+    if len(k):
+        out[k] = _through_wall(TI[k], TJ[k], eps, step, walls)
+    return out
+
+
 def _seam_joins(TI: np.ndarray, TJ: np.ndarray, eps: float, step: float,
                 walls=None) -> np.ndarray:
     """(N,) bool: do faces ``TI`` and ``TJ`` meet across a seam, by the scalar test the
@@ -1569,8 +1620,6 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     f_sorted = ent_f[order]
     p_sorted = ent_p[order]
     star = np.nonzero(np.arange(len(order)) != g_start)[0]
-    for a_pos, b_pos in zip(p_sorted[g_start[star]].tolist(), p_sorted[star].tolist()):
-        _union(a_pos, b_pos)
     # Every ordered pair of corners in one vertex's group, but a corner with itself.
     k = np.arange(int(g_size.sum()), dtype=np.int64) - np.repeat(np.cumsum(g_size) - g_size, g_size)
     src = np.repeat(np.arange(len(order), dtype=np.int64), g_size)
@@ -1578,6 +1627,36 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     mate = src != dst
     n_faces = np.int64(len(faces))
     vkeys = _sorted_unique(f_sorted[src[mate]] * n_faces + f_sorted[dst[mate]])
+    # A wall standing on uncut ground (S-326: no vertex shared with any floor, as stock's
+    # invisible sides stand on the terrain) parts the welded floors it stands across: each
+    # welded pair near one is walked over as step 83 walks a seam. With none, nothing is
+    # walked and the welds join as they always did.
+    tris = np.stack([a, b, c], axis=1)  # (F, 3, 3): per-face vertex positions
+    standing = _standing_walls(tris, solid, normals[:, 2], faces, standable)
+    weld_cut = np.zeros(0, np.int64)
+    if len(standing[0]) and len(vkeys):
+        wi, wj = vkeys // n_faces, vkeys % n_faces
+        up = wi < wj
+        wi, wj = wi[up], wj[up]
+        cut = _welds_through_walls(tris, wi, wj, agent.adjacency_eps, agent.max_step_up, standing)
+        if cut.any():
+            weld_cut = _sorted_unique(np.concatenate([wi[cut] * n_faces + wj[cut],
+                                                      wj[cut] * n_faces + wi[cut]]))
+            at = np.minimum(np.searchsorted(weld_cut, vkeys), len(weld_cut) - 1)
+            vkeys = vkeys[weld_cut[at] != vkeys]
+    if not len(weld_cut):
+        for a_pos, b_pos in zip(p_sorted[g_start[star]].tolist(), p_sorted[star].tolist()):
+            _union(a_pos, b_pos)
+    else:
+        # Some welds are cut: the faces join by the welds left, each as its own edge.
+        ka, kb = vkeys // n_faces, vkeys % n_faces
+        one = ka < kb
+        pos_arr0 = np.full(len(faces), -1, np.int64)
+        pos_arr0[std_idx] = np.arange(S, dtype=np.int64)
+        lab = _components(S, pos_arr0[ka[one]], pos_arr0[kb[one]])
+        least = np.full(int(lab.max()) + 1 if S else 0, S, np.int64)
+        np.minimum.at(least, lab, np.arange(S, dtype=np.int64))
+        parent[:] = least[lab].tolist()
 
     # 2) Footprint-contact adjacency across mesh seams (corridor->room joins
     #    where vertices don't coincide). Spatial hash on XY to keep it O(F).
@@ -1728,6 +1807,10 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
 
     surf = WalkSurface(verts, faces, normals, centroids, standable,
                        adjacency_lists, component, solid)
+    if len(weld_cut):
+        # The welds a standing wall cuts (S-326), ``i * F + j`` both ways, sorted: the
+        # local floods (``_local_adjacency``, ``_local_reach``) leave them out too.
+        surf.__dict__["_weld_cut"] = weld_cut
     # Kept for the local seam passes (step 132): nearly every pair ``_local_adjacency``
     # tests was tested here, with the same faces, walls and limits, so its answer is reused.
     if walls is not None:
@@ -3637,6 +3720,8 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
         weld_b.append(ent_p[d:][same])
     weld_a = np.concatenate(weld_a) if weld_a else np.zeros(0, np.int64)
     weld_b = np.concatenate(weld_b) if weld_b else np.zeros(0, np.int64)
+    keep = _welds_kept(surf, ids[weld_a], ids[weld_b])
+    weld_a, weld_b = weld_a[keep], weld_b[keep]
 
     # Faces already joined can't change what a flood reaches, so their seam needn't be
     # worked out; a shaped room's many welded floor faces would otherwise cost seconds.
@@ -3679,6 +3764,17 @@ def _local_adjacency(surf: WalkSurface, agent: AgentModel,
     k1 = np.searchsorted(src, ids, side="right").tolist()
     dst = dst.tolist()
     return {f: dst[a:b] for f, a, b in zip(ids.tolist(), k0, k1)}
+
+
+def _welds_kept(surf: WalkSurface, fa: np.ndarray, fb: np.ndarray) -> np.ndarray:
+    """(N,) bool: the welds ``fa``-``fb`` (face ids) no standing wall cuts (S-326,
+    ``build_walk_surface``'s ``_weld_cut``); all of them on a surface without one."""
+    cut = surf.__dict__.get("_weld_cut")
+    if cut is None or not len(fa):
+        return np.ones(len(fa), bool)
+    want = np.asarray(fa, np.int64) * np.int64(len(surf.faces)) + np.asarray(fb, np.int64)
+    at = np.minimum(np.searchsorted(cut, want), len(cut) - 1)
+    return cut[at] != want
 
 
 def _seam_pairs(surf: WalkSurface, agent: AgentModel, ids: np.ndarray, tris: np.ndarray,
@@ -3762,7 +3858,22 @@ def _local_reach(surf: WalkSurface, agent: AgentModel, face_subset: np.ndarray,
     np.not_equal(ent_v[1:], ent_v[:-1], out=run[1:])
     head = ent_p[np.nonzero(run)[0][np.cumsum(run) - 1]]
     weld = ~run
-    comp = _components(n, head[weld], ent_p[weld])
+    if "_weld_cut" in surf.__dict__:
+        # A standing wall cut some welds (S-326): every weld of the run, not just its
+        # star, so the cut ones can be left out.
+        weld_a, weld_b = [], []
+        for d in range(1, len(ent_v)):
+            same = ent_v[d:] == ent_v[:-d]
+            if not same.any():
+                break
+            weld_a.append(ent_p[:-d][same])
+            weld_b.append(ent_p[d:][same])
+        wa = np.concatenate(weld_a) if weld_a else np.zeros(0, np.int64)
+        wb = np.concatenate(weld_b) if weld_b else np.zeros(0, np.int64)
+        keep = _welds_kept(surf, ids[wa], ids[wb])
+        comp = _components(n, wa[keep], wb[keep])
+    else:
+        comp = _components(n, head[weld], ent_p[weld])
     si, sj = _seam_pairs(surf, agent, ids, surf.verts[tri_v], comp)
     if len(si):
         comp = _components(int(comp.max()) + 1, comp[si], comp[sj])[comp]

@@ -748,9 +748,16 @@ ORACLE_STEP_UP = 3.0
 
 def _region_tris(ter, region) -> np.ndarray:
     t = _ter(ter)
+    region = np.asarray(region, bool)
+    if len(region) > len(t.polygons):
+        # A region over the walk surface's faces: the floor pieces a low ceiling cuts
+        # (step 103) follow the mesh's faces.
+        from analyzer.traverse import AgentModel, build_walk_surface
+        surf = build_walk_surface(t, AgentModel())
+        return np.asarray(surf.verts, float)[np.asarray(surf.faces)[region]]
     V = np.array([[v.x, v.y, v.z] for v in t.vertices], dtype=float).reshape(-1, 3)
     F = np.array([[p.v1, p.v2, p.v3] for p in t.polygons], dtype=np.int64).reshape(-1, 3)
-    return V[F[np.asarray(region, bool)]]
+    return V[F[region]]
 
 
 def _region_edges(tris: np.ndarray):

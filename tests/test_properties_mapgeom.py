@@ -266,6 +266,9 @@ def _region(world, reachable_only: bool = True) -> np.ndarray:
     if not reachable_only:
         return floor
     surf = build_walk_surface(world.ter, AgentModel())
+    # The walk surface appends the floor pieces a low ceiling cuts after the mesh's
+    # faces (step 103): the region runs over its faces, the pieces counting as floor.
+    floor = np.r_[floor, np.ones(len(surf.faces) - len(floor), bool)]
     reach = np.zeros(len(floor), bool)
     reach[list(flood_reachable(surf, seed_face_for(surf, world.safe_point)))] = True
     return floor & reach

@@ -66,8 +66,9 @@ from analyzer.traverse import (
     reached_off_map_segments,
 )
 from core.ter import MAGIC_TERRAIN, Material, Polygon, TerFile, Vertex
-from generators.wilderness.matrix import DesignMatrix
+from generators.wilderness.matrix import DesignMatrix, vista_cells
 from generators.wilderness.synth import SynthResult
+from generators.wilderness.water import WATER_DEPTH
 from generators.zone_spec import RegionSpec
 
 # ---------------------------------------------------------------------------
@@ -103,6 +104,28 @@ REGION_EXTENT_PAD: float = 0.0
 #: ``zone_spec.RegionSpec`` default is 10 u; the bowl uses a taller box so the
 #: zoneline/lava/invisible-wall volumes clear the local relief.
 REGION_EXTENT_Z: float = 40.0
+
+# --- Invisible walls (S-326, the S-324 design "When our zones would use invisible walls")
+
+#: How far in from the terrain's outer vertex line each walled edge's wall stands, in
+#: fine cells per matrix cell of its band (``factor``): a ``river`` at the water's edge
+#: (its ring's inner line), a ``vista`` at its scenery band's inner line, a ``zoneline``
+#: one fine cell inside its gap ring, so the road runs on past the wall and the gap in
+#: front of it is still the zoneline's band. ``mountain`` has none: the slope seals it.
+WALLED_EDGES = ("river", "vista", "zoneline")
+
+#: Stock's lid stands a median 769 u over the ground and its floor a median 192 u under
+#: it (S-324 task 1); the design asks about 770 and 200. Both are in the hidden
+#: material, as stock's ``M0000_MDF`` shell is; the sides run from the floor to the lid.
+LID_OVER: float = 770.0
+FLOOR_UNDER: float = 200.0
+
+#: A zone line's ``ATP`` region as a gate across its wall (stock: a line in the open
+#: reaches a median 18 u, up to 70, into the play area, and runs on past the wall; the
+#: design asks 20 to 70 u in front, about 130 u along, 300 u tall from the ground).
+ZONELINE_FRONT: float = 50.0
+ZONELINE_PAST: float = 80.0
+ZONELINE_HEIGHT: float = 300.0
 
 
 # ---------------------------------------------------------------------------
@@ -154,6 +177,36 @@ class BarrierMetadata:
 
 
 @dataclass
+class ZoneWall:
+    """One invisible side (S-326): a straight wall on a grid line of the fine heightfield,
+    standing on the ground uncut beneath it, from the shell's floor (``bottom``) to its
+    lid (``top``). ``points`` are the grid vertices it stands on, ``(x, y, ground z)``,
+    end to end; ``inward`` is the unit XY normal toward the play area."""
+
+    id: str
+    side: str
+    edge_type: str
+    points: List[Tuple[float, float, float]]
+    bottom: float
+    top: float
+    inward: Tuple[float, float]
+
+    @property
+    def length(self) -> float:
+        (x0, y0, _), (x1, y1, _) = self.points[0], self.points[-1]
+        return float(np.hypot(x1 - x0, y1 - y0))
+
+    def to_dict(self) -> Dict[str, object]:
+        """The sidecar's ``invisible_walls`` entry: a polyline with the ground's height at
+        each point, and the wall's bottom and top."""
+        return {"id": self.id, "kind": "invisible_wall", "side": self.side,
+                "edge_type": self.edge_type,
+                "points": [[round(x, 3), round(y, 3), round(z, 3)] for x, y, z in self.points],
+                "bottom": round(self.bottom, 3), "top": round(self.top, 3),
+                "length": round(self.length, 3)}
+
+
+@dataclass
 class BowlResult:
     """The output of :func:`assemble_bowl`.
 
@@ -169,6 +222,11 @@ class BowlResult:
     regions: List[RegionSpec] = field(default_factory=list)
     edges: List[EdgeMetadata] = field(default_factory=list)
     barriers: List[BarrierMetadata] = field(default_factory=list)
+    # The invisible shell (S-326): its walls, and its lid and floor heights (``None``
+    # when no edge is walled, so a zone without walls is built as before).
+    walls: List[ZoneWall] = field(default_factory=list)
+    lid: Optional[float] = None
+    floor: Optional[float] = None
 
     def sidecar_metadata(self) -> Dict[str, object]:
         """The collected region metadata as plain data for the wave-5 sidecar."""
@@ -312,6 +370,97 @@ def _seal_mountain_by_slope(
     return lifted.astype(np.float32)
 
 
+def wall_id(side: str, seg_idx: int) -> str:
+    """The id of the invisible wall behind Rim segment ``seg_idx`` on ``side`` (S-326)."""
+    return f"wall_{side}_{seg_idx}"
+
+
+def wall_lines(synth: SynthResult, matrix: DesignMatrix) -> Dict[str, int]:
+    """Each walled side's grid line (S-326): side -> the fine vertex index its wall stands
+    on (an x index for W and E, a y index for S and N), ``k`` in from the outer vertex. A
+    ``river``'s wall stands on its ring's inner line (the water's edge, ``k`` = one matrix
+    cell), a ``vista``'s on its scenery band's, a ``zoneline``'s one fine cell inside its
+    gap ring: the road runs on past it and the gap in front of it is still the zoneline's
+    band (:func:`_segment_band`). The faces in front of a river's or a vista's wall then lie
+    outside its segment's band, and every face behind a wall inside it."""
+    nxf, nyf = np.asarray(synth.heights).shape
+    factor = max(1, int(round(matrix.cell_size / synth.resolution)))
+    out: Dict[str, int] = {}
+    for ec in matrix.edges:
+        if ec.edge_type == "river":
+            k = factor
+        elif ec.edge_type == "zoneline":
+            k = factor - 1
+        elif ec.edge_type == "vista":
+            k = vista_cells(matrix.nx if ec.side in ("E", "W") else matrix.ny) * factor
+        else:
+            continue
+        far = nxf - 1 if ec.side == "E" else nyf - 1
+        out[ec.side] = k if ec.side in ("W", "S") else far - k
+    return out
+
+
+def zone_walls(synth: SynthResult, matrix: DesignMatrix, heights: "np.ndarray"
+               ) -> Tuple[List[ZoneWall], Optional[float], Optional[float]]:
+    """The invisible shell (S-326): one straight wall per walled side on its grid line
+    (:func:`wall_lines`), running to the next walled side's line at each end (the two meet
+    at a corner) or else to the terrain's edge, and the shell's lid and floor heights.
+    ``([], None, None)`` when no side is walled. The lid is :data:`LID_OVER` over the
+    highest play ground, the floor :data:`FLOOR_UNDER` under the lowest ground (a water
+    bed sunk ``WATER_DEPTH`` under it); the walls run from the floor to the lid."""
+    lines = wall_lines(synth, matrix)
+    if not lines:
+        return [], None, None
+    h = np.asarray(heights, dtype=np.float64)
+    nxf, nyf = h.shape
+    res = float(synth.resolution)
+    ox, oy = synth.origin
+    play = np.asarray(synth.playable_interior_mask, dtype=bool)
+    lid = float((h[play] if play.any() else h).max()) + LID_OVER
+    floor = float(h.min()) - WATER_DEPTH - FLOOR_UNDER
+    walls: List[ZoneWall] = []
+    for seg_idx, ec in enumerate(matrix.edges):
+        if ec.side not in lines:
+            continue
+        L = lines[ec.side]
+        if ec.side in ("W", "E"):
+            run = range(lines.get("S", 0), lines.get("N", nyf - 1) + 1)
+            pts = [(ox + (L + 0.5) * res, oy + (j + 0.5) * res, float(h[L, j])) for j in run]
+            inward = (1.0, 0.0) if ec.side == "W" else (-1.0, 0.0)
+        else:
+            run = range(lines.get("W", 0), lines.get("E", nxf - 1) + 1)
+            pts = [(ox + (i + 0.5) * res, oy + (L + 0.5) * res, float(h[i, L])) for i in run]
+            inward = (0.0, 1.0) if ec.side == "S" else (0.0, -1.0)
+        walls.append(ZoneWall(id=wall_id(ec.side, seg_idx), side=ec.side,
+                              edge_type=ec.edge_type, points=pts, bottom=floor, top=lid,
+                              inward=inward))
+    return walls, lid, floor
+
+
+def _zoneline_gate(region: RegionSpec, wall: ZoneWall) -> RegionSpec:
+    """A zone line's ``ATP`` region as a gate across its wall (S-326): along the wall over
+    the gap's own span, from :data:`ZONELINE_FRONT` in front of the wall to
+    :data:`ZONELINE_PAST` past it, :data:`ZONELINE_HEIGHT` tall from the gap's ground."""
+    (x0, y0, _), (x1, y1, _) = wall.points[0], wall.points[-1]
+    nx_, ny_ = wall.inward
+    ground = region.center_z
+    if nx_:                                   # a W or E wall at x = x0
+        a, b = x0 - nx_ * ZONELINE_PAST, x0 + nx_ * ZONELINE_FRONT
+        lo_x, hi_x = min(a, b), max(a, b)
+        lo_y = max(region.center_y - region.extent_y, min(y0, y1))
+        hi_y = min(region.center_y + region.extent_y, max(y0, y1))
+    else:                                     # an S or N wall at y = y0
+        a, b = y0 - ny_ * ZONELINE_PAST, y0 + ny_ * ZONELINE_FRONT
+        lo_y, hi_y = min(a, b), max(a, b)
+        lo_x = max(region.center_x - region.extent_x, min(x0, x1))
+        hi_x = min(region.center_x + region.extent_x, max(x0, x1))
+    return RegionSpec(id=region.id, kind=region.kind,
+                      center_x=0.5 * (lo_x + hi_x), center_y=0.5 * (lo_y + hi_y),
+                      center_z=ground + 0.5 * ZONELINE_HEIGHT,
+                      extent_x=0.5 * (hi_x - lo_x), extent_y=0.5 * (hi_y - lo_y),
+                      extent_z=0.5 * ZONELINE_HEIGHT)
+
+
 def _realize_rim(
     synth: SynthResult,
     matrix: DesignMatrix,
@@ -353,33 +502,36 @@ def _realize_rim(
             continue
 
         if etype == "river":
-            # Req 3.5 / 13.1: the boundary water sits at Water_Level (frozen).
-            # Water is visual-only, so emit an Invisible_Wall that actually seals
-            # the edge — generic -> APV, flagged in the sidecar.
-            rid = f"invwall_{side}_{seg_idx}"
-            region = _region_from_cells(
-                seg_cells, heights, synth.origin, synth.resolution,
-                region_id=rid, kind="generic",
-            )
-            # Anchor the wall volume at Water_Level so it spans the visual edge.
-            region.center_z = water_level
-            regions.append(region)
-            edges.append(EdgeMetadata(side=side, edge_type="river", region_id=rid))
+            # Req 3.5 / 13.1, S-326: the boundary water sits at Water_Level (frozen)
+            # and is visual only; an invisible wall at the water's edge seals it as
+            # collision (:func:`zone_walls`; the old ``APV`` box, a generic volume the
+            # client doesn't collide with, is retired).
+            wid = wall_id(side, seg_idx)
+            edges.append(EdgeMetadata(side=side, edge_type="river", region_id=wid))
             barriers.append(
-                BarrierMetadata(kind="invisible_wall", region_id=rid, damaging=False, side=side)
+                BarrierMetadata(kind="invisible_wall", region_id=wid, damaging=False, side=side)
+            )
+
+        elif etype == "vista":
+            # S-326: the plain runs on past an invisible wall (:func:`zone_walls`).
+            wid = wall_id(side, seg_idx)
+            edges.append(EdgeMetadata(side=side, edge_type="vista", region_id=wid))
+            barriers.append(
+                BarrierMetadata(kind="invisible_wall", region_id=wid, damaging=False, side=side)
             )
 
         elif etype == "zoneline":
             # Req 3.6: flat walkable gap off-map -> RegionSpec(kind="zoneline")
-            # (ATP). Held flat by the synth freeze; reachability is proved by the
-            # wave-4 built-mesh gate (task 10).
+            # (ATP), a gate across the wall behind it (S-326, :func:`zone_walls`
+            # places both). Reachability is proved by the built-mesh gate.
             rid = f"zoneline_{side}_{seg_idx}"
-            region = _region_from_cells(
+            regions.append(_region_from_cells(
                 seg_cells, heights, synth.origin, synth.resolution,
                 region_id=rid, kind="zoneline",
-            )
-            regions.append(region)
+            ))
             edges.append(EdgeMetadata(side=side, edge_type="zoneline", region_id=rid))
+            barriers.append(BarrierMetadata(kind="invisible_wall", region_id=wall_id(side, seg_idx),
+                                            damaging=False, side=side))
 
         else:
             # Unknown edge type: record it so nothing is silently dropped. v1
@@ -506,12 +658,23 @@ def assemble_bowl(
 
     rim_regions, edges, rim_barriers = _realize_rim(synth, matrix, heights, agent)
     lava_regions, lava_barriers = _realize_lava(synth, heights)
+    # S-326: the invisible shell on the finished ground, and each zone line's region as a
+    # gate across the wall behind it.
+    walls, lid, floor = zone_walls(synth, matrix, heights)
+    by_side = {w.side: w for w in walls}
+    for k, r in enumerate(rim_regions):
+        side = r.id.split("_")[1] if r.kind == "zoneline" else None
+        if side in by_side:
+            rim_regions[k] = _zoneline_gate(r, by_side[side])
 
     return BowlResult(
         heights=heights,
         regions=rim_regions + lava_regions,
         edges=edges,
         barriers=rim_barriers + lava_barriers,
+        walls=walls,
+        lid=lid,
+        floor=floor,
     )
 
 
@@ -719,7 +882,54 @@ def build_bowl_ter(
             ter.polygons.append(Polygon(a, b, c, material=0, flags=0))
             ter.polygons.append(Polygon(a, c, d, material=0, flags=0))
 
+    if bowl.walls:
+        from generators.textures.library import HIDDEN_MATERIAL, HIDDEN_SHADER, HIDDEN_TEXTURE
+        hidden = Material(index=1, name=HIDDEN_MATERIAL, shader=HIDDEN_SHADER)
+        hidden.add_diffuse(HIDDEN_TEXTURE)
+        ter.materials.append(hidden)
+        add_shell(ter, bowl, synth, material=1)
     return ter
+
+
+def add_shell(ter: TerFile, bowl: BowlResult, synth: SynthResult, material: int) -> int:
+    """Append the bowl's invisible shell to ``ter`` (S-326) in ``material`` (the hidden
+    one): each wall as plumb quads between its grid points, from the shell's floor to its
+    lid, wound to face the play area, on vertices of its own (the ground runs on under it
+    uncut, as stock's does); then the lid and the floor over the whole terrain, both wound
+    down (the lid is a ceiling; the floor, under the ground, is never stood on: a player
+    who falls through meets it). Nothing when the bowl has no wall. Returns the polygons
+    added. The walls stand on the ground's grid lines, so the walk gate parts the welded
+    ground across them (``analyzer.traverse._standing_walls``)."""
+    if not bowl.walls:
+        return 0
+    added = 0
+
+    def quad(p, flags=0):
+        nonlocal added
+        k = len(ter.vertices)
+        for x, y, z in p:
+            ter.vertices.append(Vertex(x=float(x), y=float(y), z=float(z),
+                                       nx=0.0, ny=0.0, nz=1.0, u=0.0, v=0.0))
+        ter.polygons.append(Polygon(k, k + 1, k + 2, material=material, flags=flags))
+        ter.polygons.append(Polygon(k, k + 2, k + 3, material=material, flags=flags))
+        added += 2
+
+    lo, hi = bowl.floor, bowl.lid
+    for w in bowl.walls:
+        nx_, ny_ = w.inward
+        for (x0, y0, _), (x1, y1, _) in zip(w.points, w.points[1:]):
+            # Wound so the normal is (dy, -dx) of the bottom edge's run: face inward.
+            if (y1 - y0) * nx_ - (x1 - x0) * ny_ < 0:
+                x0, y0, x1, y1 = x1, y1, x0, y0
+            quad([(x0, y0, lo), (x1, y1, lo), (x1, y1, hi), (x0, y0, hi)])
+    nxf, nyf = np.asarray(bowl.heights).shape
+    res = float(synth.resolution)
+    ox, oy = synth.origin
+    xa, xb = ox + 0.5 * res, ox + (nxf - 0.5) * res
+    ya, yb = oy + 0.5 * res, oy + (nyf - 0.5) * res
+    for z in (hi, lo):
+        quad([(xa, ya, z), (xa, yb, z), (xb, yb, z), (xb, ya, z)])     # wound down
+    return added
 
 
 def _segment_band(
@@ -812,46 +1022,26 @@ def _playable_face_set(
     return out
 
 
-def _invisible_wall_faces(surf, bowl: BowlResult) -> set:
-    """Standable face indices the Invisible_Wall barriers exclude from the flood.
+def _behind(cen: "np.ndarray", wall: ZoneWall) -> "np.ndarray":
+    """(N,) bool: which XY points ``cen`` (N, >=2) lie past ``wall`` (S-326): on its outer
+    side, within its run."""
+    (x0, y0, _), (x1, y1, _) = wall.points[0], wall.points[-1]
+    nx_, ny_ = wall.inward
+    behind = (cen[:, 0] - x0) * nx_ + (cen[:, 1] - y0) * ny_ < 0.0
+    if nx_:
+        return behind & (cen[:, 1] >= min(y0, y1)) & (cen[:, 1] <= max(y0, y1))
+    return behind & (cen[:, 0] >= min(x0, x1)) & (cen[:, 0] <= max(x0, x1))
 
-    A ``river`` Edge_Connection seals by an Invisible_Wall ``RegionSpec`` (Req
-    3.5), NOT by mesh slope — the boundary water sits flush at ``Water_Level``,
-    so the walkable floor would otherwise run right onto it and the flood would
-    escape across the visible water edge. The design's seal mechanism is that
-    the Invisible_Wall "excludes the beyond-edge faces from adjacency": the gate
-    HONORS that here by dropping every standable face whose centroid XY lies
-    inside an invisible-wall region's footprint, so the flood stops at the wall
-    exactly as a player does. (Water is visual-only — no collision volume — so
-    the wall is the only thing that seals a river edge; a gate that ignored it
-    would wrongly report a leak the client never has.)
-    """
-    if np is None:  # pragma: no cover
-        raise RuntimeError("numpy is required for the bowl gate")
-    rects: List[Tuple[float, float, float, float]] = []
-    wall_ids = {b.region_id for b in bowl.barriers if b.kind == "invisible_wall"}
-    by_id = {r.id: r for r in bowl.regions}
-    for rid in wall_ids:
-        r = by_id.get(rid)
-        if r is None:
-            continue
-        rects.append((
-            r.center_x - r.extent_x, r.center_y - r.extent_y,
-            r.center_x + r.extent_x, r.center_y + r.extent_y,
-        ))
-    if not rects:
-        return set()
-    std_idx = np.nonzero(surf.standable)[0]
-    if len(std_idx) == 0:
-        return set()
-    cen = surf.centroids[std_idx]
-    walled: set = set()
-    for (x0, y0, x1, y1) in rects:
-        inside = ((cen[:, 0] >= x0) & (cen[:, 0] <= x1) &
-                  (cen[:, 1] >= y0) & (cen[:, 1] <= y1))
-        for k in np.nonzero(inside)[0]:
-            walled.add(int(std_idx[k]))
-    return walled
+
+def _past_walls(surf, reached: set, walls: List[ZoneWall]) -> List[Tuple[ZoneWall, int]]:
+    """For each invisible wall, how many reached standable faces lie past it (S-326,
+    :func:`_behind`). The river's seal was a region box the gate dropped faces inside (the
+    old ``APV`` Invisible_Wall); the wall itself is in the mesh now, so this is a check of
+    the flood, not a change to it."""
+    if not walls or not reached:
+        return [(w, 0) for w in walls]
+    cen = surf.centroids[np.fromiter(reached, dtype=np.int64)]
+    return [(w, int(_behind(cen, w).sum())) for w in walls]
 
 
 def _flood_excluding(surf, seed_face: int, exclude: set) -> set:
@@ -933,17 +1123,22 @@ def check_bowl(
         result.notes.append("no standable face under Spawn — the built mesh has no walkable floor")
         return result
 
-    # Honor the Invisible_Wall barriers (river-edge seal, Req 3.5): the flood
-    # cannot cross a wall, exactly as a player cannot. See _invisible_wall_faces.
-    walled = _invisible_wall_faces(surf, bowl)
-    if walled:
-        result.notes.append(f"{len(walled)} face(s) behind Invisible_Wall(s) excluded from the flood")
-    reached = _flood_excluding(surf, seed_face, walled)
+    # The invisible walls are in the mesh (S-326): the walk surface parts the ground
+    # across them as a player is stopped, so the flood is the plain one.
+    reached = flood_reachable(surf, seed_face)
     result.reachable_faces = len(reached)
     result.reached = reached
 
     # --- (1) interior reachability among PLAYABLE faces only ---------------
+    # The play area is inside the walls (S-326): a face past one is scenery, whatever
+    # cell its centroid falls in.
     playable_faces = _playable_face_set(surf, synth, matrix)
+    if bowl.walls and playable_faces:
+        idx = np.fromiter(playable_faces, dtype=np.int64)
+        past = np.zeros(len(idx), dtype=bool)
+        for w in bowl.walls:
+            past |= _behind(surf.centroids[idx], w)
+        playable_faces = set(idx[~past].tolist())
     result.playable_faces = len(playable_faces)
     # Group playable faces by owning fine cell so a stranded cell is NAMED.
     res = float(synth.resolution)
@@ -991,6 +1186,13 @@ def check_bowl(
                 result.leaks.append(BowlLeak(
                     segment_id=seg_id, side=side, edge_type=etype,
                 ))
+
+    # --- (4) nothing past a wall (S-326): no reached face behind any wall, within its run
+    for wall, n in _past_walls(surf, reached, bowl.walls):
+        if n:
+            result.leaks.append(BowlLeak(segment_id=wall.id, side=wall.side,
+                                         edge_type=wall.edge_type))
+            result.notes.append(f"{n} reached face(s) past invisible wall {wall.id}")
 
     result.passed = (
         not result.unreachable
