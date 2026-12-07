@@ -115,10 +115,12 @@ def _outline_group(outline: "OutlineSet", px, py) -> str:
 
 
 _SITE_STROKE = "#d08850"
+_ZONELINE_STROKE = "#00a0dc"
 
 
 def _sites_group(sites: "SiteMarks", px, py) -> str:
-    """Each Structure's Footprint as an outline, each Site as a marker and label."""
+    """Each Structure's Footprint as an outline, each Site as a marker and label, each zone
+    line (S-326) as a thick line along its wall."""
     parts = ['<g id="sites">']
     for fp in sites.footprints:
         pts = " ".join(f"{px(x):.1f},{py(y):.1f}" for x, y in fp.points)
@@ -130,6 +132,10 @@ def _sites_group(sites: "SiteMarks", px, py) -> str:
                      f'stroke="#0f0f16"><title>{_esc(lab.text)}</title></circle>')
         parts.append(f'<text class="site-label" x="{cx:.1f}" y="{cy - 8:.1f}" fill="#f0c090" '
                      f'font-size="10" font-family="sans-serif" text-anchor="middle">{_esc(lab.text)}</text>')
+    for zl in sites.zonelines:                 # S-326: each zone line at its wall
+        parts.append(f'<line class="zoneline" x1="{px(zl.x0):.1f}" y1="{py(zl.y0):.1f}" '
+                     f'x2="{px(zl.x1):.1f}" y2="{py(zl.y1):.1f}" stroke="{_ZONELINE_STROKE}" '
+                     f'stroke-width="4"><title>zone line ({_esc(zl.wall)})</title></line>')
     parts.append("</g>")
     return "".join(parts)
 
