@@ -81,8 +81,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "eb398a9f897ad55c123a9dafac069cba837a1bddff89f4ad61db44de5694ef6f",
-        "dc9187c2f7f1d95b9d7ddfbaeaf167c6f474437cd365b2d3d0e8b709f1c456a4"),
+        "0a176688f61c59a65ca9924526b59e6a9ec13c9d51fba2b39ee225d510d6c04f",
+        "5800fceeec34d81fe1435ef8d02d830fc311723a8d50356926d99cbc2ce3891a"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -198,8 +198,9 @@ _GOLDENS = {
 # The five room-graph .eqg goldens above and both here recaptured by S-317 task 1 (floor variety): the room floor's .dds alone; with library.varied_rgb
 # drawing the plain tiled picture the build is the old hash.
 # Recaptured at the merge of S-317 and S-321 (both moved these builds: the floor .dds and the TER).
+# temple_locks (Zone_Spec, both .eqg) recaptured by S-327 task 1: the troll's texture scale 1.24: its themed floors and walls repeat 1.24 x wider and its built rooms are whole tiles of the wider floor (S-311).
 WITH_INSTALL = {
-    "temple_locks": "d3d45efc7f26256456abaa404866de11adff30ad580c4cb522547a385d6a32b3",
+    "temple_locks": "b9943c623cb3112e731630c42aa19db48c92224ddc269b62b406a91963b7bd3c",
     "outdoor_dungeon": "32d4f9827067d15857eaa2cf8f4fbf1b3b2891ddcd4832adf11257dc92f46d7c",
 }
 

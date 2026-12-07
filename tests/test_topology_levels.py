@@ -90,11 +90,13 @@ GOLDENS = {
                     dungeon_theme="temple", verticality="flat"), 3,
                "69e4fcc26f342f3210a600271b23d31cd8add9a1c38e1d46b0c6b49f973bf7ac"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
-    # own warren; the hash is master's fortress hash, unchanged.
+    # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
+    # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
+    # tiles of the wider floor, S-311, so room sizes move).
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "24997ccb2d35793ac71c3e9f5d0fab02166a4c14abac4d2ca9ad65dcddf78e36"),
+             "27d129b0d0303d9941fa9908c49719842f68c1c128f6d0fcbe3f5308856890c7"),
 }
 
 

@@ -2353,6 +2353,10 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 
 # UV units per world unit when a material has no texel_density: one texture
 # repeat per 100 u (the box backend's scale before interesting textures).
+#: How near a covered floor's cut line a face's corner counts as on it (S-327): the layout
+#: rounds some wall and door corners to 0.001 u, so a cover's line a hair off one (a giant's
+#: 74.5 u tile grid, raced graph 16 seed 2005 room_3) cut slivers that left an open seam.
+COVER_CUT_EPS = 2e-3
 DEFAULT_UV_SCALE = 0.01
 SEAM_END = 0.5      # a Seam stands at least this far from either end of its leg (u)
 OPENING_INTO_WALL = 0.5     # a frame's or breach's pieces reach this far past the corridor's walls (u)
@@ -2855,7 +2859,7 @@ class MeshBuilder:
                 at.setdefault((round(q[0], 4), round(q[1], 4), round(q[2], 4)), i)
             pieces = [tri]
             for axis, c in cuts:
-                pieces = [half for piece in pieces for half in _split_convex(piece, axis, c)]
+                pieces = [half for piece in pieces for half in _split_convex(piece, axis, c, eps=COVER_CUT_EPS)]
             if len(pieces) == 1 and len(pieces[0]) == 3:
                 p.material = material_at(pieces[0])
                 out.append(p)

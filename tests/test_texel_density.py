@@ -101,3 +101,72 @@ def test_density_is_saved_with_the_spec_and_old_specs_still_load():
 def test_profile_densities_are_the_classic_ones():
     assert 12 <= texel_density("dungeon", "wall") <= 30
     assert 12 <= texel_density("city", "floor") <= 30
+
+
+RACED = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
+
+
+def test_texture_scale_by_race():
+    """S-327 (the S-315 design's rule): ``max(1, (H / 6) ** 0.75)``; small races clamp to 1."""
+    from generators.semantics import texture_scale
+
+    assert texture_scale("giant") == pytest.approx(2.65, abs=0.005)
+    assert texture_scale("dragon") == pytest.approx(2.56, abs=0.005)
+    assert texture_scale("ogre") == pytest.approx(1.36, abs=0.005)
+    assert texture_scale("troll") == pytest.approx(1.24, abs=0.005)
+    assert [texture_scale(r) for r in ("", "default", "goblin", "kobold", "froglok")] == [1.0] * 5
+
+
+def test_a_giant_district_scales_and_a_goblin_breach_does_not():
+    """S-327-Req-1: raced graph seed 2002 (fortress:giant, warren:goblin; 12 rooms,
+    moderate). The giant District's floor and wall repeat at the theme's density x 2.65
+    and draw the pack's big variants (``LARGE``); the goblin District's stay at the
+    theme's; every corridor between the two is the goblin's (its digger's), at x 1 and
+    the small-motif pictures, though it wears the fortress's look."""
+    from generators import semantics
+    from generators.textures.conformance import theme_for
+    from generators.textures.library import LARGE, pick
+    from generators.builder import assign_texel_densities
+
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": "moderate",
+                                 "layout": "graph", "districts": True,
+                                 "district_relationship": "intrusion", "district_plan": RACED}, [])
+    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    assign_texel_densities(spec)
+    rooms = {r.id: r for r in spec.rooms}
+
+    def scale(name):
+        tex_set, surface, _ = surface_of(name)
+        return spec.materials[name].texel_density / texel_density(theme_for(tex_set), surface)
+
+    races = {d.id: d.race for d in spec.districts}
+    giant = [r for r in spec.rooms if races[r.district] == "giant"]
+    goblin = [r for r in spec.rooms if races[r.district] == "goblin"]
+    assert giant and goblin
+    for r in giant:
+        for name in (r.floor_material, r.wall_material):
+            assert name.startswith("giant_"), name
+            assert scale(name) == pytest.approx(2.65, abs=0.005), name
+    built = {pick(r.wall_material, "wall") for r in giant} | {pick(r.floor_material, "floor") for r in giant}
+    assert not built & set(LARGE), built
+    # the fortress's small flagstones are a giant's big ones; its wall is big-motif already
+    assert pick("giant_fortress_floor", "floor") == LARGE[pick("fortress_floor", "floor")]
+    assert "floor_stone_pattern" in built and "wall_brick_stone_center" in built, built
+    for r in goblin:
+        assert scale(r.floor_material) == pytest.approx(1.0) and scale(r.wall_material) == pytest.approx(1.0)
+
+    breaches = [c for c in spec.corridors
+                if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant", "goblin"}]
+    assert breaches
+    fortress_look = 0
+    for c in breaches:
+        assert semantics.corridor_race(spec, c, rooms) == "goblin"
+        for name, surface in ((c.floor_material, "floor"), (c.wall_material, "wall")):
+            assert not name.startswith("giant_"), (c.id, name)
+            assert scale(name) == pytest.approx(1.0), (c.id, name)
+            assert pick(name, surface) == pick(name.split("_", 1)[1], surface), (c.id, name)
+        fortress_look += "fortress" in c.floor_material
+    assert fortress_look, [c.floor_material for c in breaches]
+    for c in spec.corridors:
+        if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant"}:
+            assert scale(c.floor_material) == pytest.approx(2.65, abs=0.005), (c.id, c.floor_material)

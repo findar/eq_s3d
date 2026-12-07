@@ -476,6 +476,50 @@ def race_scale(race: str) -> float:
     return body_height(race) / DEFAULT_RACE_HEIGHT
 
 
+#: How a builder's textures grow with its body (S-315 design "The rule", from stock's
+#: brick courses: giant and dragon 8.1 u against a human's 3.0 u): the UV density of
+#: every room-graph material is the theme's times ``texture_scale`` of its race.
+TEXTURE_SCALE_EXP = 0.75
+#: The ``race_scale`` from which the library takes the pack's big-motif variant of a
+#: small-motif texture (``textures.library.LARGE``): the ``great_hall`` threshold.
+LARGE_MOTIF_SCALE = 1.4
+
+
+def texture_scale(race: str) -> float:
+    """World units per texture repeat, as a multiple of a human's, for surfaces *race*
+    built: ``max(1, (H / 6) ** 0.75)`` (giant 2.65, dragon 2.56, ogre 1.36, troll 1.24;
+    small races clamp to 1: stock's dwarf and gnome bricks are human-sized)."""
+    return max(1.0, race_scale(race) ** TEXTURE_SCALE_EXP)
+
+
+def set_race(tex_set: str) -> str:
+    """The race word a Texture_Set starts with (``giant`` of ``giant_fortress``), else ""
+    (an un-raced set: a city's, or a zone with no race)."""
+    word = (tex_set or "").split("_", 1)[0]
+    return word if word in RACE_HEIGHT and word != "default" else ""
+
+
+def race_material(spec: ZoneSpec, name: str, race: str) -> str:
+    """Room-graph material *name* (``<set>_<surface>``) for surfaces *race* built: the
+    same look under *race*'s word (``giant_fortress_wall`` for a goblin:
+    ``goblin_fortress_wall``), added to ``spec.materials`` at *name*'s shader, colour and
+    description when it isn't there. *name* itself where the two scale alike
+    (``texture_scale``), and for a city, whose sets carry no race."""
+    tex_set, _, surface = name.rpartition("_")
+    if spec.zone_type == "city" or not tex_set:
+        return name
+    have = set_race(tex_set) or spec.dungeon_race
+    if texture_scale(race) == texture_scale(have):
+        return name
+    key = tex_set[len(set_race(tex_set)):].lstrip("_")
+    out = material_name(texture_set(spec.zone_type, race, key), surface)
+    if out not in spec.materials:
+        src = spec.materials[name]
+        spec.add_material(out, f"{out}.dds", shader=src.shader, color=src.color,
+                          description=src.description)
+    return out
+
+
 def band_position(size: Optional[str], shift: float = 0.0) -> float:
     """A Size_Class's position in the bands, after the Size control's shift,
     clamped to [0, 1]. An unknown or missing class is medium."""
@@ -2035,7 +2079,7 @@ def _realize_districted(spec: ZoneSpec, districts: Sequence[DistrictSpec],
 
     for room in spec.rooms:
         purpose, level = _district_palette(home(room))
-        _apply_district_materials(spec, room, purpose, level)
+        _apply_district_materials(spec, room, purpose, level, home(room).race)
 
     tint = spec.elemental_tint
     _, tint_rgb, tint_imult = _TINTS.get(tint, ("", None, 1.0))
@@ -2091,17 +2135,21 @@ def _clamp(rgb) -> Tuple[float, ...]:
 
 
 def _apply_district_materials(spec: ZoneSpec, room: RoomSpec, purpose: str,
-                              level: int) -> None:
+                              level: int, race: str = "") -> None:
     """Point the room at its District's floor/wall variants (registered on
-    first use). Ceiling keeps the shared material, as in ``_apply_materials``."""
+    first use), named by the room's own race (``room_race``: a giant District in a
+    goblin zone is ``giant_<purpose>_wall``; *race* "" is the zone's), so they scale as
+    their builders do (S-327, ``texture_scale``). Ceiling keeps the shared material, as in
+    ``_apply_materials``."""
     palette = PURPOSE_PALETTES.get(purpose)
     if not palette:
         return
     key = palette_key(purpose, level)
+    race = race or spec.dungeon_race
     for base in ("floor", "wall"):
         if base not in palette:
             continue
-        name = material_name(texture_set(spec.zone_type, spec.dungeon_race, key), base)
+        name = material_name(texture_set(spec.zone_type, race, key), base)
         if name not in spec.materials:
             color, desc = palette[base]
             if level:
