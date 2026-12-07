@@ -1081,9 +1081,9 @@ def sink_floods(spec: ZoneSpec) -> None:
     into the water from a floor ``FLOOD_FREEBOARD`` over it (entered by water,
     ``flood_levels``).
 
-    A room sinks only when every door is a plain ramp (no stair, Bridge, drop or U-route) that
-    stays within ``FLOOD_SINK_GRADE`` on the leg carrying its rise, no Bridge crosses it, the
-    sink is at most its type's own, and the room clears whatever lies below
+    A room sinks only when every door is a plain ramp (no stair, Bridge, drop, U-route, angled
+    line or cave throat) that stays within ``FLOOD_SINK_GRADE`` on the leg carrying its rise, no
+    Bridge crosses it, the sink is at most its type's own, and the room clears whatever lies below
     (``_below_limit``); a door into another flooded room at the same floor (two pools) asks
     for nothing. Else the room stays and ``flood_levels`` caps its water."""
     if not spec.corridors:
@@ -1115,12 +1115,17 @@ def sink_floods(spec: ZoneSpec) -> None:
             continue
         ok = True
         for cor, end in doors:
-            if cor.steps or cor.bridge or getattr(cor, "drop", 0) or cor.side or cor.from_room == cor.to_room:
+            # An angled corridor's line (``entry``) was graded on the floors as they stood.
+            if cor.steps or cor.bridge or getattr(cor, "drop", 0) or cor.side or cor.entry \
+                    or cor.from_room == cor.to_room:
                 ok = False
                 break
             route = corridor_route(cor, by_id)
             pts = list(route.waypoints)
             legs = [math.hypot(bx - ax, by - ay) for (ax, ay), (bx, by) in zip(pts, pts[1:])]
+            if sum(legs) <= cor.width + 1e-6:
+                ok = False                  # a cave's throat: its two rooms share one floor
+                break
             k = route.carry if 0 <= route.carry < len(legs) else max(range(len(legs)), key=legs.__getitem__)
             # The bend squares at the leg's inner ends (half a width each) stay level.
             run = max(0.0, legs[k] - cor.width / 2 * ((k > 0) + (k < len(legs) - 1)))
