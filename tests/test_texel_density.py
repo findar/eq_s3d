@@ -164,7 +164,8 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
         for name, surface in ((c.floor_material, "floor"), (c.wall_material, "wall")):
             assert not name.startswith("giant_"), (c.id, name)
             assert scale(name) == pytest.approx(1.0), (c.id, name)
-            assert pick(name, surface) == pick(name.split("_", 1)[1], surface), (c.id, name)
+            bare = name[len(semantics.set_race(name)):].lstrip("_")
+            assert pick(name, surface) == pick(bare, surface), (c.id, name)
         fortress_look += "fortress" in c.floor_material
     assert fortress_look, [c.floor_material for c in breaches]
     for c in spec.corridors:

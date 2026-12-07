@@ -12,9 +12,14 @@
    `builder.material_density` (the theme's density x the set's race scale), so a giant room is whole
    74.5 u tiles (S-311). A widening of Owns by one function in `generators/covered.py`; without it a
    giant room's far wall would cut a tile. This is what moves the raced room records and goldens.
-3. **A corridor gets its own race's material only where the texture scale differs** (task 1):
-   `semantics.race_material` keeps the room's name when the two races scale alike (goblin and
-   kobold), so a scale-1 zone builds byte-identical.
+3. **A race word goes in a material's name only where that race scales otherwise than the
+   zone's** (task 1, the lead's review): a District's materials (`_apply_district_materials`) and a
+   corridor's variant (`semantics.race_material`) take the zone's name when their race's
+   `texture_scale` equals the zone race's. The first cut named every District by its own race,
+   so a goblin+kobold zone (geometry unchanged) renamed `warren_*` to `kobold_warren_*`, and the
+   name seeds the floor's variety: its bytes moved. Now goblin+kobold and un-raced District zones
+   build the same specs as master (seeds 2001, 2008, graph 16), and the goblin warren beside giants
+   keeps `warren_*`.
 4. **A `_damaged` picture with no big form keeps its own** (task 1): `floor_tiles_tan_small_damaged`
    (the corrupted sanctum) has no large damaged tile in the pack; a giant's sanctum keeps it, at the
    race's density.
@@ -36,7 +41,20 @@
    `corr_3` alone; `test_intrusion` pits seed 2004 back to 2016 (the case as first found), the
    longer stair to room_10-room_11 (224.8 u within 134.0 + 204.0 u), and pinned link counts
    where the seat's count still equals what is built (2027 [3, 3], 2034 and 2019 [2, 3]). The
-   lead's rule says no seed swaps: these are listed for the lead to judge.
+   lead's rule says no seed swaps: these are listed for the lead to judge (the lead, at review:
+   "The re-pins are fine: they follow a real layout move, and each keeps its check").
+7. **The wall-seam measure's two misreads at Bridge shafts, fixed in `generators/transitions.py`**
+   (task 1, the lead's review; Owns widened). Raced graph 16 seeds 2006 and 2008 (giant fortress,
+   goblin warren and a third District; the giants' resized rooms moved every District's layout,
+   seed 2008's mine_delve rooms included) put Bridge shaft seams 33 u and 8.8 u off their door
+   lines. Seed 2006: `_raster_walls` sampled a triangle on an s-t grid that meets its third edge
+   only where s + t lands on 1, so a shaft end piece's outer edge (each of its triangles' long
+   side) was rastered in patches and the cells it missed read the shaft's side wall against
+   room_3's rough wall unbacked; the third edge is now sampled too. Seed 2008: the shaft's side
+   wall slopes up to room_15's wall plane, so for its last half cell it stands above the end
+   piece and a face-neighbour cell behind room_15's wall, which faces away into the room; a
+   face-neighbour pair where either cell lies behind the other's face (`_behind`) is no seam, as
+   they are never seen together. The shaft geometry itself is closed and needed no change.
 
 ## Follow-ups
 
@@ -48,9 +66,3 @@
    `BAND_RANGE` (20-40 u), which the band test allows as "one tile". Needs the user's eye at task 3.
 3. **A giant District's ceiling keeps the zone's scale** (task 1): the shared ceiling takes the zone's
    race (S-315 design); a giant District in a goblin zone has goblin-scaled ceiling rock.
-4. **Two Bridge shaft wall seams off their door lines on the moved layouts** (task 1, not fixed):
-   `test_transition_rules::test_every_wall_seam_in_a_district_zone_is_on_its_door_line` (slow)
-   fails at seed 2006 (corr_1 bridged over room_2, a seam 33 u off at room_3's east wall,
-   z 255-289) and seed 2008 (corr_8 bridged over room_12, its shaft reaching room_15's south
-   wall plane, 8.8 u off; all mine_delve, no race scale). Step 290's shaft-end case against a
-   third room; the giants' new room sizes made these layouts. For the lead's batch.

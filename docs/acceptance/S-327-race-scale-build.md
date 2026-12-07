@@ -57,7 +57,7 @@ Code: `generators/semantics.py` `texture_scale`, `set_race`, `race_material` and
 `generators/covered.py` `laid_tile`. Test: `tests/test_texel_density.py`
 `test_a_giant_district_scales_and_a_goblin_breach_does_not`.
 
-Rule: `texture_scale(race) = max(1, (H / 6) ** 0.75)`: giant 2.65, dragon 2.56, ogre 1.36, sarnak
+A material takes its builder's race word only where that race scales otherwise than the zone's (here the zone has no race, so the goblins' warren and hole keep the plain names, and a zone whose races all scale 1 builds as before). Rule: `texture_scale(race) = max(1, (H / 6) ** 0.75)`: giant 2.65, dragon 2.56, ogre 1.36, sarnak
 1.36, troll 1.24, every other race 1. Big-motif pictures from `race_scale` 1.4 (sarnak, ogre,
 giant, dragon).
 
@@ -67,8 +67,8 @@ Seed 2002 (fortress:giant, warren:goblin, intrusion, graph moderate 12):
 |---|---|---|---|
 | fortress rooms (giant) | giant_fortress_floor | floor_stone_pattern (was floor_stone_pattern_small) | 74.5 (was 28.1) |
 | fortress rooms (giant) | giant_fortress_wall | wall_brick_stone_center | 63.9 (was 24.1) |
-| warren rooms (goblin) | goblin_warren_rock_floor, _wall | floor_ground_dirt, wall_rock | 28.1, 24.1 |
-| corr_8, room_1 to room_4 (goblin) | goblin_fortress_floor, _wall | floor_stone_pattern_small, wall_brick_stone_center | 28.1, 24.1 |
+| warren rooms (goblin) | warren_rock_floor, _wall | floor_ground_dirt, wall_rock | 28.1, 24.1 |
+| corr_8, room_1 to room_4 (goblin) | fortress_floor, _wall | floor_stone_pattern_small, wall_brick_stone_center | 28.1, 24.1 |
 | corr_11, room_0 to room_1 (giant) | giant_fortress_floor, _wall | floor_stone_pattern, wall_brick_stone_center | 74.5, 63.9 |
 
 A built room is whole floor tiles across (S-311), so the giant rooms are whole 74.5 u tiles: room_0

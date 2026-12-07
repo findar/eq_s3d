@@ -501,8 +501,8 @@ def set_race(tex_set: str) -> str:
 
 def race_material(spec: ZoneSpec, name: str, race: str) -> str:
     """Room-graph material *name* (``<set>_<surface>``) for surfaces *race* built: the
-    same look under *race*'s word (``giant_fortress_wall`` for a goblin:
-    ``goblin_fortress_wall``), added to ``spec.materials`` at *name*'s shader, colour and
+    same look under *race*'s word, or the zone's where *race* scales as the zone's race does
+    (``giant_fortress_wall`` for a goblin in an un-raced zone: ``fortress_wall``), added to ``spec.materials`` at *name*'s shader, colour and
     description when it isn't there. *name* itself where the two scale alike
     (``texture_scale``), and for a city, whose sets carry no race."""
     tex_set, _, surface = name.rpartition("_")
@@ -511,6 +511,8 @@ def race_material(spec: ZoneSpec, name: str, race: str) -> str:
     have = set_race(tex_set) or spec.dungeon_race
     if texture_scale(race) == texture_scale(have):
         return name
+    if texture_scale(race) == texture_scale(spec.dungeon_race):
+        race = spec.dungeon_race          # the zone's name, as a District of it is named
     key = tex_set[len(set_race(tex_set)):].lstrip("_")
     out = material_name(texture_set(spec.zone_type, race, key), surface)
     if out not in spec.materials:
@@ -2137,15 +2139,20 @@ def _clamp(rgb) -> Tuple[float, ...]:
 def _apply_district_materials(spec: ZoneSpec, room: RoomSpec, purpose: str,
                               level: int, race: str = "") -> None:
     """Point the room at its District's floor/wall variants (registered on
-    first use), named by the room's own race (``room_race``: a giant District in a
-    goblin zone is ``giant_<purpose>_wall``; *race* "" is the zone's), so they scale as
-    their builders do (S-327, ``texture_scale``). Ceiling keeps the shared material, as in
+    first use), named by the room's own race where it scales textures otherwise than
+    the zone's (``texture_scale``: a giant District in a goblin zone is
+    ``giant_<purpose>_wall``, a kobold one ``goblin_<purpose>_wall``; *race* "" is the
+    zone's), so they scale as their builders do (S-327). Ceiling keeps the shared material, as in
     ``_apply_materials``."""
     palette = PURPOSE_PALETTES.get(purpose)
     if not palette:
         return
     key = palette_key(purpose, level)
     race = race or spec.dungeon_race
+    if texture_scale(race) == texture_scale(spec.dungeon_race):
+        # Scales as the zone's race: keeps the zone's name, so a zone with no race over
+        # 1 builds byte-identical (the name seeds the texture's variety).
+        race = spec.dungeon_race
     for base in ("floor", "wall"):
         if base not in palette:
             continue
