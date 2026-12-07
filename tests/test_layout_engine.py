@@ -192,7 +192,7 @@ _GOLDENS = {
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
 WITH_INSTALL = {
-    "temple_locks": "7a8b256c2a82097d7716b20afb412a1a42b014d7256e509c24bca1af50cd33f4",
+    "temple_locks": "60ba136f8f6b8ac0c38fa4fa7ac0801141a665ca82b8195edd6b6e88e14a6fc5",
     "outdoor_dungeon": "8a5f5422cb764b1148c59cfdbf1eb706469f2244a73214421628c7e5ca231ed2",
 }
 
