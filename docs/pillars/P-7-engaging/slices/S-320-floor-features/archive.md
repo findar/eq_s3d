@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Survey of floor features over 40 Classic-PoP dungeons (about one floor cut in ten rooms) and a design: pools of every liquid, sunken floors and pits, a ranked lava set | `f85be234`, `d874f551` |
 
 ## Decisions
 

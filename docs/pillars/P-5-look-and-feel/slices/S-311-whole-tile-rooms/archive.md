@@ -5,6 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | Built rooms sized in whole tiles of their floor (`_size_built_rooms`, `covered.laid_tile`/`whole_tiles`); a breach bound never under its pair's room gap; seat grid a sixth of a bound; pinned tests and goldens moved | `f64a9d33` `d65cad8f` `aeb6e28e` `2a27dd08` `2cde9b8a` |
+| lead | The map oracle reads the walk surface's cut pieces; two pins moved by this step (dug ramp seed 3, cave ramp seam seed 3001); a lava floor's corners kept exact (10 of 63 mine builds had an open seam, now 0), and `mine_delve_ogre_rough` re-recorded | `2f80bb4c`, `e7dfc906`, `3155e70a` |
 
 ## Decisions
 
@@ -62,3 +63,6 @@
 - **A few climbs grew** (raced moderate seeds 2001-2035): 24/s2023's links climb 440 u and 447 u (182-186 u
   before) and 16/s2006's Threshold 332 u (86 u before), while 16/s2007 and 24/s2006 lost theirs (335 u, 338-342 u
   before). Links over 100 u: 16 rooms 19 to 20, 24 rooms 14 to 10.
+- **A repeated slab breaks reachable-only** (lead, batch `c6a48746`): `test_properties_mapgeom::test_reachable_only`
+  fails on a slab world with one slab repeated four times, once the test's source changes (new Hypothesis examples);
+  it fails on `37ab8d82` too.

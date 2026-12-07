@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 31's and step 281's archives.
 
 ## Result
-✔ ac94f4f3 ff33e88f · quick ✔ 4941 passed (1 failed on the base too: test_edits_outdoor short joined climb); gate and full: lead batch
+✔ ac94f4f3 ff33e88f · quick ✔ 4941 passed (1 failed on the base too: test_edits_outdoor short joined climb); gate and full ✔ 7166 passed (lead batch `c6a48746`)

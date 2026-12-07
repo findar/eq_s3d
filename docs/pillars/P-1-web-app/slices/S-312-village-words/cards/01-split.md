@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 129's archive.
 
 ## Result
-✔ 7faf416c, babfdafe · quick ✔ 4906 passed; planner-importing files in full 930 passed; gate and full: lead batch
+✔ 7faf416c, babfdafe · quick ✔ 4906 passed; planner-importing files in full 930 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

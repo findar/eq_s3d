@@ -77,8 +77,8 @@ under another pillar that also served this one.
 | 238 | [`S-238-texture-record`](slices/S-238-texture-record/tasks.md) | done 2026-12-05 | 2 | A build records the texture mode that drew it |
 | 243 | [`S-243-texture-labels`](slices/S-243-texture-labels/tasks.md) | done 2026-12-05 | 2 | The texture choices described as they draw |
 | 253 | [`S-253-lava-light`](slices/S-253-lava-light/tasks.md) | done 2026-12-05 | 2 | A lava pool lights its pit in the preview |
-| 312 | [`S-312-village-words`](slices/S-312-village-words/tasks.md) | in flight | — | A village in open country plans a wilderness (P-1-43) |
-| 313 | [`S-313-race-homes-data`](slices/S-313-race-homes-data/tasks.md) | in flight | — | Race homes as rule data (P-1-24) |
+| 312 | [`S-312-village-words`](slices/S-312-village-words/tasks.md) | done 2026-12-07 | 2 | A village in open country plans a wilderness (P-1-43) |
+| 313 | [`S-313-race-homes-data`](slices/S-313-race-homes-data/tasks.md) | done 2026-12-07 | 2 | Race homes as rule data (P-1-24) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) (waves 2 and 5: the `zone_type` rename, the two modes, `from_controls`, the
 Controls panel; filed under P-2), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (the quality banner; P-7), [step 26](../P-5-look-and-feel/slices/S-26-winding-control/tasks.md) (the Winding slider;

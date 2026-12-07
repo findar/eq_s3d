@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A spring's fall curls over its lip downstream into the stream's line, no gap (20 of 20 springs kept) | `75092ded`, `60fdba36` |
+| 2 | Acceptance: [step 323](../../../../acceptance/S-323-spring-curve.md) | `ea7167c8` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 303's archive; step 152's archive.
 
 ## Result
-✔ 57a92057 · quick ✔ 4890 passed; map test files in full 670 passed; gate and full: lead batch
+✔ 57a92057 · quick ✔ 4890 passed; map test files in full 670 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

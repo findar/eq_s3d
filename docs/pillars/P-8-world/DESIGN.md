@@ -45,6 +45,15 @@ each defaults to `seed`, so a build naming none is byte-identical to before [ste
 failure with a random seed the pipeline rerolls only the stage it blames, at most twice per
 World (see P-2's design, "In the pipeline").
 
+## Edges and invisible walls
+
+Stock bounds an outdoor zone with an invisible `M0000_MDF` shell (a lid, a floor and sides standing across open ground),
+its zone lines about 18 u in front of it ([step 324](slices/S-324-zone-line-walls/design.md)). A wilderness builds the
+same ([step 326](slices/S-326-zone-walls-build/tasks.md)): a `vista` edge, side walls, a lid and a floor in one hidden
+material (`library.HIDDEN_SHADER`, `Boundary.fx` until the client check), the ground running on past them as scenery;
+a zone line's `ATP` box is a gate across its wall; the walk gate stops at a wall standing on uncut ground; the map
+outlines the play area inside the walls and draws each zone line on its wall.
+
 ## Not yet
 
 One zone per World; one dungeon per World; no zone lines. Since [step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md) every outdoor-dungeon

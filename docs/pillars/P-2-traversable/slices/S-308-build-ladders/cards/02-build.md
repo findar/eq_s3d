@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md) (ZON version 1, radians yaw first); [P-2-103](../../../OPEN.md#p-2-103) (the lean field).
 
 ## Result
-✔ d2e5853a · quick ✔ 4901 passed; gate and full: lead batch
+✔ d2e5853a · quick ✔ 4901 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

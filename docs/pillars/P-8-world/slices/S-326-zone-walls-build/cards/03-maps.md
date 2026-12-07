@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - Task 2 first.
 
 ## Result
-✔ b111916b · quick ✔ 4944 passed (1 failing on master too); gate and full: lead batch
+✔ b111916b · quick ✔ 4944 passed (1 failing on master too); gate and full ✔ 7166 passed (lead batch `c6a48746`)

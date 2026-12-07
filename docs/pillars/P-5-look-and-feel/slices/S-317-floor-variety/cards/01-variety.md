@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 3's archive (recipes); `generators/textures/recipes.py`.
 
 ## Result
-✔ 91074799, 3c34a6b4 · quick ✔ 4895 passed (4884 + the 11 recaptured goldens, rerun green); changed-module files in full 412 passed; gate and full: lead batch
+✔ 91074799, 3c34a6b4 · quick ✔ 4895 passed (4884 + the 11 recaptured goldens, rerun green); changed-module files in full 412 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

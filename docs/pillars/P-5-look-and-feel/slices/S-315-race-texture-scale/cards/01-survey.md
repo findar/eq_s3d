@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 31's archive (race scales); `generators/geometry.py` material density.
 
 ## Result
-✔ bf714cf1 · quick ✔ 4888 passed; gate and full: lead batch
+✔ bf714cf1 · quick ✔ 4888 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

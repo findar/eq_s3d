@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Village, hamlet, camp and encampment beside open country plan a wilderness of camps (an outdoor dungeon with a dungeon word); city, town, market, bazaar still plan a city; a named race is never swapped | `7faf416c`, `5df5de48`, `babfdafe`, `6349345d` |
 
 ## Decisions
 

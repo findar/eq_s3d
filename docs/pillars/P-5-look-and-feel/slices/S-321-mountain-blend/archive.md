@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A mountain rim's rock laid in the plane each triangle faces (UV stretch 10.0 to 1.01), a dirt strip where grass met the wall's foot | `a8bc688f` |
+| 2 | Acceptance: [step 321](../../../../acceptance/S-321-mountain-blend.md) | `02de7ad0` |
 
 ## Decisions
 

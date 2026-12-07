@@ -1,6 +1,6 @@
 # Requirements — S-312 Village words (roadmap step 312)
 
-> **STATUS: roadmap step 312, ready.** Drafted 2026-12-06 at master `087903d9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 312, done 2026-12-07.** Drafted 2026-12-06 at master `087903d9` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-1 Web app and controls](../../PLAN.md).
 
 ## Introduction

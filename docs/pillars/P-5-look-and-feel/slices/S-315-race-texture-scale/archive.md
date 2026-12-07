@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Survey of texel density by builder race and a design: `texture_scale = max(1, (H/6)^0.75)` and larger-motif textures from 1.4x human height; built in [step 327](../S-327-race-scale-build/tasks.md) | `bf714cf1`, `a2c306b4` |
 
 ## Decisions
 

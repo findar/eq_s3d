@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An abandoned District's covered floor carries into its laid corridors and stairs (8 of 8 corridors, 2 of 2 stairs over seeds 2001-2040) | `8192b264`, `faff271a` |
+| 2 | Acceptance: [step 316](../../../../acceptance/S-316-covered-halls.md) | `286e7244` |
 
 ## Decisions
 

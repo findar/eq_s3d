@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 83's archive (walls across seams); [S-324 design](../../S-324-zone-line-walls/design.md).
 
 ## Result
-✔ f4c9b50f · quick ✔ 4944 passed (1 failing on master too); gate and full: lead batch
+✔ f4c9b50f · quick ✔ 4944 passed (1 failing on master too); gate and full ✔ 7166 passed (lead batch `c6a48746`)

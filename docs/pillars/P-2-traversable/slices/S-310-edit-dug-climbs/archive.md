@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Step 304's dug straight ramp already takes an edit's short joined climb (the pit flag): 14 of 14 short climbs dug; a test pins it | `73c550e8`, `e795c7ce` |
 
 ## Decisions
 

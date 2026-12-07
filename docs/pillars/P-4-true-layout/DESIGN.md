@@ -50,6 +50,9 @@ labels stack as one block clear of the rest, dropping minor tags in tiny rooms (
 spot inside its room, or joins its label block ([step 160](slices/S-160-depth-numbers/tasks.md)). Where Districts' rooms stack,
 the upper District owns the spot, its room's edge included ([step 164](slices/S-164-stacked-districts/tasks.md)).
 
+A District label that can't fit its region pushes the depth numbers aside and, past that, sits off it with a leader
+line ([step 309](slices/S-309-district-labels-fit/tasks.md)); 73 of 1308 still do ([P-4-13](OPEN.md#p-4-13)).
+
 ## On the page
 
 [`web/src/artifacts.ts`](../../../web/src/artifacts.ts) Files panel: SVG, a 2× PNG drawn by the browser, the `.txt` layers, the

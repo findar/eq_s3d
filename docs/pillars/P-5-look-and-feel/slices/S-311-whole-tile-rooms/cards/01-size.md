@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 292's archive; step 296's archive (corridor grids follow the room).
 
 ## Result
-✔ f64a9d33 d65cad8f aeb6e28e 2a27dd08 2cde9b8a · quick ✔ 4890 passed; gate and full: lead batch
+✔ f64a9d33 d65cad8f aeb6e28e 2a27dd08 2cde9b8a · quick ✔ 4890 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

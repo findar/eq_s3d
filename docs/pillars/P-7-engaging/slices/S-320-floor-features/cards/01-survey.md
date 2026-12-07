@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 246's archive (lava pools).
 
 ## Result
-✔ f85be234 · quick ✔ 4888 passed; gate and full: lead batch
+✔ f85be234 · quick ✔ 4888 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

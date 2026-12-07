@@ -89,6 +89,12 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 - **Transitions**: where two rooms' styles meet, a corridor carries a Seam, Frame or Breach
   ([`transitions.toml`](../../../rules/rooms/transitions.toml)).
 
+Floor features beyond step 246's lava pool are designed in [step 320](slices/S-320-floor-features/design.md): pools of
+every liquid, sunken floors and pits (always with a ramp out) and a ranked lava set (steam, lavafalls, a channel under
+a Bridge, islands); not built yet. Hidden walls (drawn, passable panels, as in Mistmoore and Lower Guk) are designed in
+[step 325](slices/S-325-hidden-walls/design.md): on District links, ways to a climax or treasure room and loop
+shortcuts, one-way where a drop backs them ([P-7-5](OPEN.md#p-7-5)); not built yet.
+
 ## Landscapes
 
 The area is made first and what attaches to it is fitted after ([step 35](slices/S-35-outdoor-area/tasks.md)): the area's plan may read

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 268's archive; [blend by material](../../../../../LESSONS.md#design-calls-already-settled-dont-relitigate) (natural to natural fades).
 
 ## Result
-✔ a8bc688f · quick ✔ 4892 passed (the files importing build and ter in full, slow included: 1911 passed); gate and full: lead batch
+✔ a8bc688f · quick ✔ 4892 passed (the files importing build and ter in full, slow included: 1911 passed); gate and full ✔ 7166 passed (lead batch `c6a48746`)

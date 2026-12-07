@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Water never above a floor it touches (178 of 178 water rooms keep water, 0 over a door): the layout keeps a flooded room's sink, its corridors straightened to slope into the water; a deep pool with dry ledges, toward the far end, where a door can't slope | `0aaec98c` .. `ff0d1533` |
+| 2 | Acceptance: [step 318](../../../../acceptance/S-318-water-below-doors.md) | `f0155c72` |
 
 ## Decisions
 

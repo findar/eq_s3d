@@ -59,6 +59,16 @@ not a bug.
 - Diffuse only: [`core/ter.py`](../../../core/ter.py) can write `e_TextureNormal0`, but nothing calls `add_normal`.
 - The GLB preview carries each material's DDS and the TER's UVs; lava glows (emissive, [step 251](slices/S-251-glowing-lava/tasks.md)).
 
+A built (laid-tile) room is sized in whole tiles across, so covered bands on both opposite walls end in whole tiles
+([step 311](slices/S-311-whole-tile-rooms/tasks.md)). Library floors vary per tile (wear, stain, size and colour jitter,
+seeded by the material's name), so their repeat is hard to spot ([step 317](slices/S-317-floor-variety/tasks.md)).
+A breach passage takes its intruder's floor and walls from the host's door, its opening in the host's wall broken
+(jagged jambs, a ragged head) ([step 314](slices/S-314-breach-entry/tasks.md)); an abandoned District's covered floor
+carries into its laid corridors and stairs ([step 316](slices/S-316-covered-halls/tasks.md)); a ruin's debris is
+heaviest at its door and thins to a ragged edge ([step 319](slices/S-319-ruin-debris-fade/tasks.md)). Texture scale by
+builder race is designed in [step 315](slices/S-315-race-texture-scale/design.md) (`max(1, (H/6)^0.75)`, larger-motif
+textures from 1.4x a human's height) and built in [step 327](slices/S-327-race-scale-build/tasks.md).
+
 ## Walls ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls))
 
 A Graph room keeps its Box and draws an **Outline** inside it from Cells: Voronoi for `rough`,
@@ -129,6 +139,9 @@ the river, zoneline gaps, interior lava. The interior lava patch is drawn only w
 element is lava or its Purpose is `lava_forge` (`matrix.wants_lava`). A zone's extent comes from
 the plan's Size at stock's aspect (see P-7's design, "Landscapes"). Trees ([`generators/vegetation/`](../../../generators/vegetation)): procedural `.mod` per species (solid trunk, passable
 canopy), placed in groves on ground no steeper than 30°, clear of water, rim, Spawn and exits.
+
+A mountain rim's rock is laid in the plane each triangle faces (UV stretch 10 to 1.01), with a dirt strip where grass
+met the wall's foot ([step 321](slices/S-321-mountain-blend/tasks.md)).
 
 ## Notes from the removed cave pipeline
 

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A breach passage takes its intruder's floor and walls from the host's door (18 of 18 over raced seeds 2001-2010); the covered band only at the host's entry | `deddfbb8`, `ab1795a7` |
+| 2 | A breach opening looks broken: jagged jambs on 14 of 14, a ragged head on 12, walkable width and headroom kept | `ac94f4f3`, `ff33e88f`, `860f0570` |
+| 3 | Acceptance: [step 314](../../../../acceptance/S-314-breach-entry.md) | `d20c99a7` |
 
 ## Decisions
 

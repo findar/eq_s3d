@@ -103,6 +103,20 @@ outdoor Spawn.
   back. A drop's low legs may run beside the lower room: the gate's seam wall test, not a layout gap, keeps them
   apart ([step 91](slices/S-91-gate-residuals/tasks.md)).
 
+**Ladders** ([step 308](slices/S-308-build-ladders/tasks.md)): `generators/ladders.py` turns some plain climbs of 14 to 45 u
+(a ramp, or a planned stair) into a ladder with a ledge, hatch or dry-well end and the race's `OBJ_LADDER` model in its
+theme's wood, never the only way to any room; the gate's `traverse.find_climbs` climbs it. An edit's short joined climb
+by a digging race is step 304's dug ramp ([step 310](slices/S-310-edit-dug-climbs/tasks.md)).
+
+**Water stays below its doors** ([step 318](slices/S-318-water-below-doors/tasks.md)): a flooded room keeps its type's sink
+under its dry neighbours (its water depth plus 1 u, within each corridor's grade), its corridors straightened where the
+facing walls line up so they slope down into the water; where a door can't slope (a stair, a cave throat, an angled
+line) the water is a deep pool sunk in the floor toward the room's far end, with a 2 u dry ledge at every door.
+
+A well's rail is posts and a thick top rail with gaps, an invisible `RAIL_CLEAR` face across them stopping a body
+([step 322](slices/S-322-real-rails/tasks.md)); a spring's fall curls over its lip downstream into the stream's line
+([step 323](slices/S-323-spring-curve/tasks.md)).
+
 ## Landscapes
 
 Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md)'s close).

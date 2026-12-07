@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Already done in step 48 (`7a2599eb`): race homes are `rules/topology/themes.toml` `[races]`; checked against step 46's table | `56dfdcf8` |
 
 ## Decisions
 

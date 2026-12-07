@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 12's archive (zone lines).
 
 ## Result
-✔ 60baa7c2 · quick ✔ 4888 passed; gate and full: lead batch
+✔ 60baa7c2 · quick ✔ 4888 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

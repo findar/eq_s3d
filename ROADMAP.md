@@ -34,10 +34,9 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
 - **Steps 326 to 327**, opened 2026-12-07: [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md), [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md).
-- **Step 325**, opened 2026-12-06: [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md).
-- **Steps 321 to 324**, opened 2026-12-06: [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md), [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md), [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md), [zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/tasks.md).
-- **Steps 314 to 320**, opened 2026-12-06: [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md), [race texture scale](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/tasks.md), [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md), [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md), [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md), [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md), [floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md).
-- **Steps 308 to 313**, opened 2026-12-06: [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md), [district labels fit](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/tasks.md), [edit dug climbs](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/tasks.md), [whole tile rooms](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/tasks.md), [village words](docs/pillars/P-1-web-app/slices/S-312-village-words/tasks.md), [race homes data](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/tasks.md).
+- **Steps 321, 322 and 323**, opened 2026-12-06: [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md), [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md), [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md).
+- **Steps 314, 316, 317, 318 and 319**, opened 2026-12-06: [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md), [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md), [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md), [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md), [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md).
+- **Step 308**, opened 2026-12-06: [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md).
 - **Step 281**, opened 2026-12-06: [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
 - **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
@@ -374,25 +373,25 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 305 | [zone row sky](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/tasks.md) | P-3 | done 2026-12-06 |
 | 306 | [edit stair pits](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/tasks.md) | P-2 | done 2026-12-06 |
 | 307 | [mine door](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/tasks.md) | P-3 | done 2026-12-06 |
-| 308 | [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | P-2 | in flight |
-| 309 | [district labels fit](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/tasks.md) | P-4 | in flight |
-| 310 | [edit dug climbs](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/tasks.md) | P-2 | in flight |
-| 311 | [whole tile rooms](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/tasks.md) | P-5 | in flight |
-| 312 | [village words](docs/pillars/P-1-web-app/slices/S-312-village-words/tasks.md) | P-1 | in flight |
-| 313 | [race homes data](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/tasks.md) | P-1 | in flight |
-| 314 | [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) | P-5 | in flight |
-| 315 | [race texture scale](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/tasks.md) | P-5 | in flight |
-| 316 | [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md) | P-5 | in flight |
-| 317 | [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | P-5 | in flight |
-| 318 | [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) | P-2 | in flight |
-| 319 | [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) | P-5 | in flight |
-| 320 | [floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md) | P-7 | in flight |
-| 321 | [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | P-5 | in flight |
-| 322 | [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | P-2 | in flight |
-| 323 | [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | P-2 | in flight |
-| 324 | [zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/tasks.md) | P-8 | in flight |
-| 325 | [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md) | P-7 | in flight |
-| 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | in flight |
+| 308 | [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | P-2 | waiting on the user's look |
+| 309 | [district labels fit](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/tasks.md) | P-4 | done 2026-12-07 |
+| 310 | [edit dug climbs](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/tasks.md) | P-2 | done 2026-12-07 |
+| 311 | [whole tile rooms](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/tasks.md) | P-5 | done 2026-12-07 |
+| 312 | [village words](docs/pillars/P-1-web-app/slices/S-312-village-words/tasks.md) | P-1 | done 2026-12-07 |
+| 313 | [race homes data](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/tasks.md) | P-1 | done 2026-12-07 |
+| 314 | [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) | P-5 | waiting on the user's look |
+| 315 | [race texture scale](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/tasks.md) | P-5 | done 2026-12-07 |
+| 316 | [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md) | P-5 | waiting on the user's look |
+| 317 | [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | P-5 | waiting on the user's look |
+| 318 | [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) | P-2 | waiting on the user's look |
+| 319 | [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) | P-5 | waiting on the user's look |
+| 320 | [floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md) | P-7 | done 2026-12-07 |
+| 321 | [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | P-5 | waiting on the user's look |
+| 322 | [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | P-2 | waiting on the user's look |
+| 323 | [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | P-2 | waiting on the user's look |
+| 324 | [zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/tasks.md) | P-8 | done 2026-12-07 |
+| 325 | [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md) | P-7 | done 2026-12-07 |
+| 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | waiting on the user's look |
 | 327 | [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) | P-5 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
@@ -407,6 +406,15 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-325 hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md) | Hidden walls designed | `c6a48746` batch (3 commits) |
+| [S-324 zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/archive.md) | Stock's invisible zone walls measured | `c6a48746` batch (2 commits) |
+| [S-320 floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md) | Floor features designed | `c6a48746` batch (2 commits) |
+| [S-315 race texture scale](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/archive.md) | Texture scale by race designed | `c6a48746` batch (2 commits) |
+| [S-313 race homes data](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/archive.md) | Race homes as rule data | `c6a48746` batch (1 commits) |
+| [S-312 village words](docs/pillars/P-1-web-app/slices/S-312-village-words/archive.md) | A village in open country is a wilderness | `c6a48746` batch (4 commits) |
+| [S-311 whole tile rooms](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md) | Built rooms in whole tiles | `c6a48746` batch (6 commits) |
+| [S-310 edit dug climbs](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/archive.md) | Short edit climbs dug | `c6a48746` batch (2 commits) |
+| [S-309 district labels fit](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/archive.md) | District labels fit their regions | `c6a48746` batch (2 commits) |
 | [S-307 mine door](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/archive.md) | A mine's own wide door | `8282fca7` batch (3 commits) |
 | [S-306 edit stair pits](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/archive.md) | Edit-added stairs dug as pits | `8282fca7` batch (2 commits) |
 | [S-305 zone row sky](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/archive.md) | Zone row type, sky, fog and clip | `8282fca7` batch (2 commits) |

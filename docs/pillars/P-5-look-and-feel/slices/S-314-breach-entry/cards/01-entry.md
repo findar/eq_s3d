@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 281's archive; [blend by material](../../../../../LESSONS.md#design-calls-already-settled-dont-relitigate) (a breach is a cause, so a soft edge is right there).
 
 ## Result
-✔ deddfbb8 · quick ✔ 4940 passed (1 failed on the base too: test_edits_outdoor short joined climb); gate and full: lead batch
+✔ deddfbb8 · quick ✔ 4940 passed (1 failed on the base too: test_edits_outdoor short joined climb); gate and full ✔ 7166 passed (lead batch `c6a48746`)

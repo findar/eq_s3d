@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 46's archive.
 
 ## Result
-✔ already landed in step 48 (7a2599eb), no code change · test_planner 222 passed · quick ✔ 4888 passed; gate and full: lead batch
+✔ already landed in step 48 (7a2599eb), no code change · test_planner 222 passed · quick ✔ 4888 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

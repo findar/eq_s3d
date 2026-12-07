@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Library floors vary per tile (wear, stain, size and colour jitter) seeded by the material's name: repeat score 1.0 to 0.33-0.55, still tiling | `91074799`, `3c34a6b4` |
+| 2 | Acceptance: [step 317](../../../../acceptance/S-317-floor-variety.md) | `67b14e47` |
 
 ## Decisions
 

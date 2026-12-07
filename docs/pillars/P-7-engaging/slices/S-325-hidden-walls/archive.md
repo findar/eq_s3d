@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Survey of 120 passable panels in 25 zones (50 drawn on one side; Plane of Mischief's passable faces on solid ones) and a design: hidden walls on District links, climax and treasure ways and loop shortcuts, one-way over drops | `d8067dbc`, `6b0599a6`, `feb87e98` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 139's archive.
 
 ## Result
-✔ 75092ded · quick ✔ 4888 passed; test_shafts, test_level_sidecar_maps, test_partial_rebuild in full 95 passed; gate and full: lead batch
+✔ 75092ded · quick ✔ 4888 passed; test_shafts, test_level_sidecar_maps, test_partial_rebuild in full 95 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

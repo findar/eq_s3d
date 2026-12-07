@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A well's rail is posts and a thick top rail with gaps, an invisible `RAIL_CLEAR` face across them stopping a body; the turning landing's stray rail fixed | `f3bf926c` |
+| 2 | Acceptance: [step 322](../../../../acceptance/S-322-real-rails.md) | `25617aab` |
 
 ## Decisions
 
@@ -28,6 +30,6 @@
 - **Two byte goldens already fail on the base** (`dfb7f92d`, before this step: the same bytes with and without it,
   and neither build has a railed well): `test_decor_builds::test_a_tomb_build_keeps_its_bytes` now
   `4f5309b6…df3`, `test_door_models::test_no_install_build_is_the_build_before` now `0694718b…c0`. What moved
-  them is not traced here.
+  them is not traced here. (Step 317 moved them; the lead recaptured both in `e21bf639`.)
 - **Other rails are still flat walls**: a bridge deck's side rails (`MeshBuilder` deck rails) and the corridor deck
   could take the same rail.

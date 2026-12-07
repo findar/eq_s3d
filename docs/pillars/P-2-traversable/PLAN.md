@@ -111,7 +111,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 304 | [`S-304-dug-straight-ramp`](slices/S-304-dug-straight-ramp/tasks.md) | done 2026-12-06 | 2 | A digging race's short climb is dug |
 | 306 | [`S-306-edit-stair-pits`](slices/S-306-edit-stair-pits/tasks.md) | done 2026-12-06 | 2 | Edit-added stairs dug as pits |
 | 308 | [`S-308-build-ladders`](slices/S-308-build-ladders/tasks.md) | in flight | — | Ladders chosen, placed and climbed (P-2-100) |
-| 310 | [`S-310-edit-dug-climbs`](slices/S-310-edit-dug-climbs/tasks.md) | in flight | — | Short edit-joined climbs dug (P-2-117) |
+| 310 | [`S-310-edit-dug-climbs`](slices/S-310-edit-dug-climbs/tasks.md) | done 2026-12-07 | 2 | Short edit-joined climbs dug (P-2-117) |
 | 318 | [`S-318-water-below-doors`](slices/S-318-water-below-doors/tasks.md) | in flight | — | Water never above an adjacent floor (281.3) |
 | 322 | [`S-322-real-rails`](slices/S-322-real-rails/tasks.md) | in flight | — | A well's rail with posts and gaps (225) |
 | 323 | [`S-323-spring-curve`](slices/S-323-spring-curve/tasks.md) | in flight | — | A spring's fall curves into the stream (139.2) |

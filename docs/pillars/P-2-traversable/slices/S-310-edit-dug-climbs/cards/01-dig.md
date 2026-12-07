@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 304's and step 306's archives.
 
 ## Result
-✔ 73c550e8 · quick ✔ 4889 passed; edit test files in full 490 passed; gate and full: lead batch
+✔ 73c550e8 · quick ✔ 4889 passed; edit test files in full 490 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

@@ -1,6 +1,6 @@
 # Requirements — S-325 Hidden walls (roadmap step 325)
 
-> **STATUS: roadmap step 325, ready.** Drafted 2026-12-06 at master `c62bfaae` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 325, done 2026-12-07.** Drafted 2026-12-06 at master `c62bfaae` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

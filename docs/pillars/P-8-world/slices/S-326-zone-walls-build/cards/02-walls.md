@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 first (the gate must see the walls); step 12's archive (zone lines).
 
 ## Result
-✔ 910d56a6 · quick ✔ 4944 passed (1 failing on master too); gate and full: lead batch
+✔ 910d56a6 · quick ✔ 4944 passed (1 failing on master too); gate and full ✔ 7166 passed (lead batch `c6a48746`)

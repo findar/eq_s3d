@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A District label that can't fit pushes depth numbers aside and, past that, sits off its region with a leader line: off-region labels 208 to 73 of 1308 (traced), 185 to 61 (failed trace) | `57a92057`, `7872959f` |
 
 ## Decisions
 

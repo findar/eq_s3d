@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 6's archive (graph layout); step 31's archive (District links).
 
 ## Result
-✔ d8067dbc, 6b0599a6 · quick ✔ 4888 passed; gate and full: lead batch
+✔ d8067dbc, 6b0599a6 · quick ✔ 4888 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

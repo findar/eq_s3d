@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [Step 240's design](../../S-240-ladders/design.md); `generators/shafts.py` (the same pattern).
 
 ## Result
-✔ 6b0f43bc · quick ✔ 4901 passed; gate and full: lead batch
+✔ 6b0f43bc · quick ✔ 4901 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

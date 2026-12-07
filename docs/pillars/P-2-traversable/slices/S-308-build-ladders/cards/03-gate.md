@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - [Step 240's design](../../S-240-ladders/design.md#what-the-walk-gate-must-learn).
 
 ## Result
-✔ b01eebcf · quick ✔ 4901 passed; gate and full: lead batch
+✔ b01eebcf · quick ✔ 4901 passed; gate and full ✔ 7166 passed (lead batch `c6a48746`)

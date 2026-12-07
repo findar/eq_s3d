@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The walk gate stops at a wall standing on uncut ground (reach unchanged over step 83's 120 builds) | `f4c9b50f` |
+| 2 | A wilderness's invisible shell: a `vista` edge, side walls, lid and floor in one hidden material, the ground running on as scenery (play share 88.7-90.1%), a zone line's box a gate across its wall | `910d56a6` |
+| 3 | Maps outline the play area inside the walls, each zone line drawn on its wall; the sidecar's walls as polylines | `b111916b` |
+| 4 | Acceptance: [step 326](../../../../acceptance/S-326-zone-walls-build.md) | `c38736cd` |
 
 ## Decisions
 

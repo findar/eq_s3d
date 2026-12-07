@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 25 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 54 | 0 | 3 | 1 | 58 | 61 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 86 | 0 | 4 | 5 | 95 | 84 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 27 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 10 | 0 | 1 | 7 | 18 | 12 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 95 | 0 | 4 | 5 | 104 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 63 |
-| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 64 | 1 | 2 | 6 | 73 | 63 |
+| [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **263** | **1** | **16** | **24** | **304** | **352** |
+| **All** | **294** | **1** | **16** | **24** | **335** | **358** |
 
 ## Waiting on the user
 
@@ -43,14 +43,24 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-281 task 5](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | Step 281's covered floors: 281.3 passed and 281.1 and 281.2 failed in part (2026-12-06), fixes in steps [314](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) to [320](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md); 281.4 and 281.5 not looked at yet ([acceptance](docs/acceptance/S-281-covered-floors.md)) | P-5 |
-| [S-268 task 4](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | Step 268's ground blend: grass to dirt passed, grass and dirt to mountain rock failed (2026-12-06), fix in [step 321](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md); 268.2 and 268.3 not looked at yet ([acceptance](docs/acceptance/S-268-ground-blend.md)) | P-5 |
+| [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: the client check first (one wall in `Boundary.fx`, one in `Alpha`, walked into on the local server: does it block and draw nothing), then wilderness seeds 31337 and 7's edges in 3D ([acceptance](docs/acceptance/S-326-zone-walls-build.md)) | P-8 |
+| [S-323 task 3](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | Look at step 323's spring curve: seed 17 (30 rooms) corr_15's fall curving into the stream ([acceptance](docs/acceptance/S-323-spring-curve.md)) | P-2 |
+| [S-322 task 3](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | Look at step 322's real rails: a troll's part-open well and a giant's railed well, posts and gaps; the clear panel in the client ([acceptance](docs/acceptance/S-322-real-rails.md)) | P-2 |
+| [S-321 task 3](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | Look at step 321's mountain blend: wilderness seed 31337 where grass and dirt meet the mountain rock ([acceptance](docs/acceptance/S-321-mountain-blend.md)) | P-5 |
+| [S-319 task 3](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) | Look at step 319's ruin debris fade: seed 2005's debris heavy at room_3's door, thinning to a ragged edge ([acceptance](docs/acceptance/S-319-ruin-debris-fade.md)) | P-5 |
+| [S-318 task 3](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) | Look at step 318's water below doors: seed 2031 room 4 entered by a flooded corridor, a cave gallery's pool with dry ledges at its doors ([acceptance](docs/acceptance/S-318-water-below-doors.md)) | P-2 |
+| [S-317 task 3](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | Look at step 317's floor variety: seed 2031's temple floor and a fortress floor, the repeat hard to find ([acceptance](docs/acceptance/S-317-floor-variety.md)) | P-5 |
+| [S-316 task 3](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md) | Look at step 316's covered halls: seed 2031's abandoned temple halls and stairs carry its dirt-over-tiles floor ([acceptance](docs/acceptance/S-316-covered-halls.md)) | P-5 |
+| [S-314 task 4](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) | Look at step 314's breach entry: seed 2002's goblin tunnel from room_2 to room_7 is goblin rock all the way, and the hole into room_2 looks broken ([acceptance](docs/acceptance/S-314-breach-entry.md)) | P-5 |
+| [S-308 task 5](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | Look at step 308's ladders: a ledge ladder and a hatch ladder (dungeon, dramatic, 12 rooms, seeds 476 and 1012) ([acceptance](docs/acceptance/S-308-build-ladders.md)) | P-2 |
+| [S-281 task 5](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | Step 281's covered floors: 281.3 passed and 281.1 and 281.2 failed in part (2026-12-06), fixes landed in steps [314](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md), [316](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md), [318](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) and [319](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) (each waiting on its own look below), [317](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) varies the floors, [327](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) (in flight) scales a giant's textures; 281.4 and 281.5 not looked at yet ([acceptance](docs/acceptance/S-281-covered-floors.md)) | P-5 |
+| [S-268 task 4](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | Step 268's ground blend: grass to dirt passed, grass and dirt to mountain rock failed (2026-12-06), fix landed in [step 321](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md); 268.2 and 268.3 not looked at yet ([acceptance](docs/acceptance/S-268-ground-blend.md)) | P-5 |
 | [S-248 task 3](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) | Look at step 248's jittered ground: wilderness seeds 31337 and 224, ground lines wander, not grid steps ([acceptance](docs/acceptance/S-248-jittered-ground.md)) | P-5 |
 | [S-242 task 3](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md) | Try step 242's ladder test zone in the RoF2 test client on the local server: do the ladders climb, with and without the slab, upright and leaning ([acceptance](docs/acceptance/S-242-ladder-model.md)) | P-2 |
-| [S-225 task 3](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | Step 225's part open wells: the rail failed the look (2026-12-06), posts and gaps in [step 322](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) ([acceptance](docs/acceptance/S-225-part-open-wells.md)) | P-2 |
+| [S-225 task 3](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | Step 225's part open wells: the rail failed the look (2026-12-06), posts and gaps landed in [step 322](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) ([acceptance](docs/acceptance/S-225-part-open-wells.md)) | P-2 |
 | [S-224 task 3](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | Look at step 224's sharp pixels: a wilderness up close, crisp near and no shimmer far ([acceptance](docs/acceptance/S-224-sharp-pixels.md)) | P-5 |
 | [S-217 task 3](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | Look at step 217's near districts: the stairs between the giant and goblin parts are short goblin floors, not tall towers, and the warren sits close beside or under the fortress (seeds 2033, 2010, 2009) ([acceptance](docs/acceptance/S-217-near-districts.md)) | P-7 |
-| [S-139 task 3](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | Step 139's water sources: the stream's spring (139.2) passed (2026-12-06; its curve is [step 323](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md)); the seep from a lip (139.1, re-asks 125.2) still waits ([acceptance](docs/acceptance/S-139-water-sources.md)) | P-2 |
+| [S-139 task 3](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | Step 139's water sources: the stream's spring (139.2) passed (2026-12-06; its curve landed in [step 323](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md)); the seep from a lip (139.1, re-asks 125.2) still waits ([acceptance](docs/acceptance/S-139-water-sources.md)) | P-2 |
 | [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Step 126's stairs passed the look (2026-12-03); the walk checks up and down (126.1 to 126.3) wait on an in-game test ([acceptance](docs/acceptance/S-126-stair-followups.md)) | P-2 |
 | [S-125 task 3](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | Step 125's seep (125.2) failed the look; 125.1 passed. Waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s look ([acceptance](docs/acceptance/S-125-water-feeds.md)) | P-2 |
 | [S-117 task 5](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | Step 117's stair shapes: 117.1 and 117.3 settled by [step 140](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md)'s pass (2026-12-06); 117.2 waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s seep (139.1) ([acceptance](docs/acceptance/S-117-stair-shapes.md)) | P-2 |
@@ -149,7 +159,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | open | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
 | [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
-| [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24) | A race's home theme is set in code, not rule data | open | [step 46 archive](docs/pillars/P-1-web-app/slices/S-46-cli-planner/archive.md#follow-ups) |
 | [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25) | The panel doesn't show the rule set a description chose | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
 | [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28) | The page's plan types lag the server | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
 | [P-1-29](docs/pillars/P-1-web-app/OPEN.md#p-1-29) | The page hangs in a hidden Browser pane | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
@@ -160,10 +169,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-36](docs/pillars/P-1-web-app/OPEN.md#p-1-36) | Stale "only an edit sets it" comments | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-37](docs/pillars/P-1-web-app/OPEN.md#p-1-37) | The topology zone-type list has a third copy | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38) | Outdoor loop words pick the rule set | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
-| [P-1-43](docs/pillars/P-1-web-app/OPEN.md#p-1-43) | A village in the wilderness plans a city | open | [step 129 archive](docs/pillars/P-1-web-app/slices/S-129-city-words/archive.md#follow-ups) |
 | [P-1-44](docs/pillars/P-1-web-app/OPEN.md#p-1-44) | A texture-mode control on the page | open | [step 219 archive](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/archive.md#follow-ups) |
 | [P-1-50](docs/pillars/P-1-web-app/OPEN.md#p-1-50) | Texture override readout unchecked | open | [step 238 archive](docs/pillars/P-1-web-app/slices/S-238-texture-record/archive.md#follow-ups) |
 | [P-1-51](docs/pillars/P-1-web-app/OPEN.md#p-1-51) | Lava lights unchecked; no flicker | open | [step 253 archive](docs/pillars/P-1-web-app/slices/S-253-lava-light/archive.md#follow-ups) |
+| [P-1-52](docs/pillars/P-1-web-app/OPEN.md#p-1-52) | Camp lean for a named race | open | [step 312 archive](docs/pillars/P-1-web-app/slices/S-312-village-words/archive.md#follow-ups) |
+| [P-1-53](docs/pillars/P-1-web-app/OPEN.md#p-1-53) | Vista edges in words | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 
 ### P-2 Traversable
 
@@ -218,19 +228,24 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-96](docs/pillars/P-2-traversable/OPEN.md#p-2-96) | Seed 2016's pit unchecked in 3D | open | [step 231 archive](docs/pillars/P-2-traversable/slices/S-231-pit-gap/archive.md#follow-ups) |
 | [P-2-97](docs/pillars/P-2-traversable/OPEN.md#p-2-97) | Riftseekers' part-open railed well | open | [step 233 archive](docs/pillars/P-2-traversable/slices/S-233-railed-stock/archive.md#follow-ups) |
 | [P-2-98](docs/pillars/P-2-traversable/OPEN.md#p-2-98) | Uneven pits unchecked in 3D | open | [step 239 archive](docs/pillars/P-2-traversable/slices/S-239-uneven-pits/archive.md#follow-ups) |
-| [P-2-100](docs/pillars/P-2-traversable/OPEN.md#p-2-100) | Build ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-101](docs/pillars/P-2-traversable/OPEN.md#p-2-101) | Ladder climb unseen in the client | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-102](docs/pillars/P-2-traversable/OPEN.md#p-2-102) | NPC paths up ladders | open | [step 240 archive](docs/pillars/P-2-traversable/slices/S-240-ladders/archive.md#follow-ups) |
 | [P-2-103](docs/pillars/P-2-traversable/OPEN.md#p-2-103) | Ladder lean axis unconfirmed | open | [step 242 archive](docs/pillars/P-2-traversable/slices/S-242-ladder-model/archive.md#follow-ups) |
 | [P-2-107](docs/pillars/P-2-traversable/OPEN.md#p-2-107) | Breathing pit paths unchecked in 3D | open | [step 259 archive](docs/pillars/P-2-traversable/slices/S-259-kobold-paths/archive.md#follow-ups) |
 | [P-2-109](docs/pillars/P-2-traversable/OPEN.md#p-2-109) | Ramp runs unchecked in 3D | open | [step 260 archive](docs/pillars/P-2-traversable/slices/S-260-ramp-runs/archive.md#follow-ups) |
 | [P-2-111](docs/pillars/P-2-traversable/OPEN.md#p-2-111) | Re-spread line floors unchecked in 3D | open | [step 265 archive](docs/pillars/P-2-traversable/slices/S-265-inside-bends/archive.md#follow-ups) |
-| [P-2-112](docs/pillars/P-2-traversable/OPEN.md#p-2-112) | Builder passes the ladder's theme | open | [step 302 archive](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/archive.md#follow-ups) |
 | [P-2-113](docs/pillars/P-2-traversable/OPEN.md#p-2-113) | Metal ladder | open | [step 302 archive](docs/pillars/P-2-traversable/slices/S-302-ladder-wood/archive.md#follow-ups) |
 | [P-2-114](docs/pillars/P-2-traversable/OPEN.md#p-2-114) | Dug ramp label | open | [step 304 archive](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/archive.md#follow-ups) |
 | [P-2-115](docs/pillars/P-2-traversable/OPEN.md#p-2-115) | Dug ramp rough walls | open | [step 304 archive](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/archive.md#follow-ups) |
 | [P-2-116](docs/pillars/P-2-traversable/OPEN.md#p-2-116) | Steps 304 and 306 unchecked in 3D | open | [step 304 archive](docs/pillars/P-2-traversable/slices/S-304-dug-straight-ramp/archive.md#follow-ups) |
-| [P-2-117](docs/pillars/P-2-traversable/OPEN.md#p-2-117) | Short edit-joined dug climbs | open | [step 306 archive](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/archive.md#follow-ups) |
+| [P-2-118](docs/pillars/P-2-traversable/OPEN.md#p-2-118) | Ladders rare | open | [step 308 archive](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md#follow-ups) |
+| [P-2-119](docs/pillars/P-2-traversable/OPEN.md#p-2-119) | Dug race ladders | open | [step 308 archive](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md#follow-ups) |
+| [P-2-120](docs/pillars/P-2-traversable/OPEN.md#p-2-120) | Shell key ignores ladders | open | [step 308 archive](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md#follow-ups) |
+| [P-2-121](docs/pillars/P-2-traversable/OPEN.md#p-2-121) | Edit-dug ramps unchecked in 3D | open | [step 310 archive](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/archive.md#follow-ups) |
+| [P-2-122](docs/pillars/P-2-traversable/OPEN.md#p-2-122) | Cave pools over floods | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
+| [P-2-123](docs/pillars/P-2-traversable/OPEN.md#p-2-123) | Flooded corridor regions | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
+| [P-2-124](docs/pillars/P-2-traversable/OPEN.md#p-2-124) | Resize and the water line | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
+| [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -252,6 +267,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-21](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-21) | Door rows unchecked in the client | open | [step 264 archive](docs/pillars/P-3-rof2-eqemu/slices/S-264-door-rows/archive.md#follow-ups) |
 | [P-3-22](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-22) | Zone rows unchecked in the client | open | [step 305 archive](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/archive.md#follow-ups) |
 | [P-3-23](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-23) | Open mine doorways unchecked | open | [step 307 archive](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/archive.md#follow-ups) |
+| [P-3-24](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-24) | Steam emitters in the client | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
+| [P-3-25](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-25) | One-way panels in the client | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -261,7 +278,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
 | [P-4-11](docs/pillars/P-4-true-layout/OPEN.md#p-4-11) | Room label blocks moved off their rooms | open | [step 155 archive](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md#follow-ups) |
 | [P-4-12](docs/pillars/P-4-true-layout/OPEN.md#p-4-12) | Moved depth numbers crowd District labels and tags | open | [step 160 archive](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/archive.md#follow-ups) |
-| [P-4-13](docs/pillars/P-4-true-layout/OPEN.md#p-4-13) | District labels still off small regions | open | [step 303 archive](docs/pillars/P-4-true-layout/slices/S-303-small-region-labels/archive.md#follow-ups) |
+| [P-4-13](docs/pillars/P-4-true-layout/OPEN.md#p-4-13) | 73 District labels still off small regions (leader lines since step 309) | open | [step 303 archive](docs/pillars/P-4-true-layout/slices/S-303-small-region-labels/archive.md#follow-ups) |
+| [P-4-14](docs/pillars/P-4-true-layout/OPEN.md#p-4-14) | Ladders unmarked on maps | open | [step 308 archive](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md#follow-ups) |
+| [P-4-15](docs/pillars/P-4-true-layout/OPEN.md#p-4-15) | District leader lines unchecked | open | [step 309 archive](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/archive.md#follow-ups) |
+| [P-4-16](docs/pillars/P-4-true-layout/OPEN.md#p-4-16) | Repeated slab breaks reachable-only | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -358,10 +378,19 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-150](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-150) | Collapse patches and two-row bands unchecked | open | [step 284 archive](docs/pillars/P-5-look-and-feel/slices/S-284-cover-causes/archive.md#follow-ups) |
 | [P-5-154](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-154) | Steps 288-291 unchecked in 3D | open | [step 288 archive](docs/pillars/P-5-look-and-feel/slices/S-288-band-depth/archive.md#follow-ups), [step 289](docs/pillars/P-5-look-and-feel/slices/S-289-earth-recipe/archive.md#follow-ups) |
 | [P-5-155](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-155) | No real slope seam | open | [step 291 archive](docs/pillars/P-5-look-and-feel/slices/S-291-seam-gate/archive.md#follow-ups) |
-| [P-5-157](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-157) | Opposite-wall bands | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
 | [P-5-159](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-159) | Step 292 unchecked in 3D | open | [step 292 archive](docs/pillars/P-5-look-and-feel/slices/S-292-room-floor-grid/archive.md#follow-ups) |
 | [P-5-163](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-163) | Steps 296-297 unchecked in 3D | open | [step 296 archive](docs/pillars/P-5-look-and-feel/slices/S-296-corridor-floor-grid/archive.md#follow-ups), [step 297 archive](docs/pillars/P-5-look-and-feel/slices/S-297-outdoor-seams/archive.md#follow-ups) |
 | [P-5-165](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-165) | Door sill or bare | open | [step 301 archive](docs/pillars/P-5-look-and-feel/slices/S-301-door-sill/archive.md#follow-ups) |
+| [P-5-166](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-166) | Seat moves cost other pairs | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
+| [P-5-167](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-167) | Resize breaks whole tiles | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
+| [P-5-168](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-168) | Open seam in a raced mine forge | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
+| [P-5-169](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-169) | Library motif finer than stock | open | [step 315 archive](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/archive.md#follow-ups) |
+| [P-5-170](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-170) | Site textures by race | open | [step 315 archive](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/archive.md#follow-ups) |
+| [P-5-171](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-171) | Floors vary per build | open | [step 317 archive](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/archive.md#follow-ups) |
+| [P-5-172](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-172) | Larger floor repeat | open | [step 317 archive](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/archive.md#follow-ups) |
+| [P-5-173](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-173) | Wall and ground repeats | open | [step 317 archive](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/archive.md#follow-ups) |
+| [P-5-174](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-174) | Sheer mountain rims | open | [step 321 archive](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/archive.md#follow-ups) |
+| [P-5-175](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-175) | Apron wall UVs | open | [step 321 archive](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -457,6 +486,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-119](docs/pillars/P-7-engaging/OPEN.md#p-7-119) | Step 295 unchecked in 3D | open | [step 295 archive](docs/pillars/P-7-engaging/slices/S-295-seat-count-judge/archive.md#follow-ups) |
 | [P-7-120](docs/pillars/P-7-engaging/OPEN.md#p-7-120) | Seed 2004 pair 0-1 count | open | [step 299 archive](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/archive.md#follow-ups) |
 | [P-7-121](docs/pillars/P-7-engaging/OPEN.md#p-7-121) | Step 299 unchecked in 3D | open | [step 299 archive](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/archive.md#follow-ups) |
+| [P-7-122](docs/pillars/P-7-engaging/OPEN.md#p-7-122) | Door move untested | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
+| [P-7-123](docs/pillars/P-7-engaging/OPEN.md#p-7-123) | Taller raced links | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
+| [P-7-124](docs/pillars/P-7-engaging/OPEN.md#p-7-124) | Build floor features | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
+| [P-7-125](docs/pillars/P-7-engaging/OPEN.md#p-7-125) | Slime region | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
+| [P-7-126](docs/pillars/P-7-engaging/OPEN.md#p-7-126) | Build hidden walls | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
+| [P-7-127](docs/pillars/P-7-engaging/OPEN.md#p-7-127) | Hidden wall way-round class | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -465,6 +500,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-8-1](docs/pillars/P-8-world/OPEN.md#p-8-1) | Multi-zone worlds and zone lines | waiting | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md); [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-2](docs/pillars/P-8-world/OPEN.md#p-8-2) | The `door` Socket kind is reserved, never made | open | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
 | [P-8-3](docs/pillars/P-8-world/OPEN.md#p-8-3) | An exact Mouth Socket; several dungeons per World | open | [step 12 archive](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) |
+| [P-8-5](docs/pillars/P-8-world/OPEN.md#p-8-5) | Hidden wall material in the client | open | [step 324 archive](docs/pillars/P-8-world/slices/S-324-zone-line-walls/archive.md#follow-ups) |
+| [P-8-6](docs/pillars/P-8-world/OPEN.md#p-8-6) | Show the hidden shell | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
+| [P-8-7](docs/pillars/P-8-world/OPEN.md#p-8-7) | Road past a zone line | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
+| [P-8-8](docs/pillars/P-8-world/OPEN.md#p-8-8) | Walls off the grid | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
+| [P-8-9](docs/pillars/P-8-world/OPEN.md#p-8-9) | Zone points rows | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
+| [P-8-10](docs/pillars/P-8-world/OPEN.md#p-8-10) | Slope fences | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
 
 ### P-9 Engineering
 
@@ -490,11 +531,17 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-344 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+350 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-112](docs/pillars/P-2-traversable/OPEN.md#p-2-112): Builder passes the ladder's theme | `d2e5853a` ([step 308](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) task 2: the ladder takes the theme's wood) | P-2 |
+| [P-2-100](docs/pillars/P-2-traversable/OPEN.md#p-2-100): Build ladders | `6b0f43bc` ([step 308](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) tasks 1-3: ladders chosen, built and climbed by the gate) | P-2 |
+| [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24): A race's home theme is set in code, not rule data | `7a2599eb` ([step 313](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/tasks.md) task 1: step 48 had moved it) | P-1 |
+| [P-1-43](docs/pillars/P-1-web-app/OPEN.md#p-1-43): A village in the wilderness plans a city | `7faf416c` ([step 312](docs/pillars/P-1-web-app/slices/S-312-village-words/tasks.md) task 1: a small settlement plans a wilderness) | P-1 |
+| [P-5-157](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-157): Opposite-wall bands | `f64a9d33` ([step 311](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/tasks.md) task 1: built rooms sized in whole tiles) | P-5 |
+| [P-2-117](docs/pillars/P-2-traversable/OPEN.md#p-2-117): Short edit-joined dug climbs | `73c550e8` ([step 310](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/tasks.md) task 1: step 304's dug ramp takes it) | P-2 |
 | [P-1-35](docs/pillars/P-1-web-app/OPEN.md#p-1-35): The LLM planner ignores topology words | `a25252a2` ([step 89](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) task 2: the LLM plan takes the topology and rule-set words) | P-1 |
 | [P-1-32](docs/pillars/P-1-web-app/OPEN.md#p-1-32): W does nothing after Generate until the view is clicked | `3fd64c16` ([step 82](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) task 1: Generate blurs once a build loads) | P-1 |
 | [P-1-27](docs/pillars/P-1-web-app/OPEN.md#p-1-27): WASD acts while a header button has focus | `58dee53c` ([step 70](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) task 1: a focused header button holds the movement keys) | P-1 |

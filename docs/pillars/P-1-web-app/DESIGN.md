@@ -38,6 +38,11 @@ How the request side works now. Checked against the code at master `c3d9b99` (20
   (for example a prompt-planned zone type that isn't enabled is swapped for `dungeon` with
   `planned_zone_type` kept in the sidecar).
 
+A small settlement word (village, hamlet, camp, encampment) beside open country plans a wilderness whose Sites lean to
+camps when no race is named; city, town, market and bazaar still plan a city, and a named race is never swapped
+([step 312](slices/S-312-village-words/tasks.md)). A race's home theme is rule data, `rules/topology/themes.toml`
+`[races]` (step 48; checked in [step 313](slices/S-313-race-homes-data/tasks.md)).
+
 ## The vocabulary today
 
 | Axis | Field in code | Values |

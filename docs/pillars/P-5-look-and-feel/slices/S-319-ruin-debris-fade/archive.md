@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A ruin's debris is heaviest at its door and thins with distance (0.99 to 0.03 over 8 u bands), no straight edge | `552e80e3`, `5fc912c3` |
+| 2 | Acceptance: [step 319](../../../../acceptance/S-319-ruin-debris-fade.md) | `e37188cf` |
 
 ## Decisions
 

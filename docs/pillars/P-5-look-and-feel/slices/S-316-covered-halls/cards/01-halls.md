@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 281's archive.
 
 ## Result
-✔ 8192b264 · quick ✔ 4941 passed (1 failed on the base too: test_edits_outdoor short joined climb; test_server version went stale on a commit mid-run, passes alone); gate and full: lead batch
+✔ 8192b264 · quick ✔ 4941 passed (1 failed on the base too: test_edits_outdoor short joined climb; test_server version went stale on a commit mid-run, passes alone); gate and full ✔ 7166 passed (lead batch `c6a48746`)
