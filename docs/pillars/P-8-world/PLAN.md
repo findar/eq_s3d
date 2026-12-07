@@ -53,6 +53,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | Step | Spec | Status | Commits | What it did |
 |---|---|---|---|---|
 | 12 | [`zone-generator-world-sockets`](slices/S-12-world-sockets/tasks.md) | done 2026-11-13 | 59 | A build as stages off World Sockets (`root`, `hillside`, `ground`; `door` reserved), saved hand-offs, stage seeds and blame-based rerolls |
+| 324 | [`S-324-zone-line-walls`](slices/S-324-zone-line-walls/tasks.md) | in flight | — | Stock's invisible walls at zone lines |
 
 Also served by: [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) (point `site` Sockets, World version 2; P-7). [Step 12](slices/S-12-world-sockets/tasks.md) is filed here
 because its Socket model is the base this pillar builds on. It equally served P-6 (partial
