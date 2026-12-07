@@ -3,6 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 2.
 
 ## Done when
-- [ ] `docs/acceptance/S-327-race-scale-build.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): raced seed 2002: a giant fortress's bricks beside a goblin warren's Its row in `docs/acceptance/README.md`.
+- [x] `docs/acceptance/S-327-race-scale-build.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): raced seed 2002: a giant fortress's bricks beside a goblin warren's Its row in `docs/acceptance/README.md`.
 
 ## Result
+✔ 47aeaf1e · docs only; check_links clean
