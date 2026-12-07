@@ -1176,6 +1176,12 @@ def settle_floods(spec: ZoneSpec) -> None:
     settle_lava(spec)
 
 
+def _add_flood_material(spec: ZoneSpec) -> None:
+    if FLOOD_MATERIAL not in spec.materials:
+        spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
+                          color=FLOOD_COLOR, description="still dark cave water surface")
+
+
 def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> bool:
     """Flood the lower part of a room with an elemental region volume. Water fills the
     whole room to its water line and gets a visible surface (``FLOOD_MATERIAL``, built
@@ -1186,9 +1192,7 @@ def _add_room_region(spec: ZoneSpec, room: RoomSpec, kind: str, idx: int) -> boo
         region = RegionSpec(id=f"{kind}_{idx}", kind=kind, center_x=0.0, center_y=0.0, center_z=0.0)
         _flood_region(region, room, _water_line(room, spec))
         spec.regions.append(region)
-        if FLOOD_MATERIAL not in spec.materials:
-            spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds", shader=SHADER_ALPHA,
-                              color=FLOOD_COLOR, description="still dark cave water surface")
+        _add_flood_material(spec)
         return True
     if kind == "lava":
         return place_lava(spec, room, f"lava_{idx}")
@@ -1269,6 +1273,35 @@ class LavaPool:
     surface: float
     bed: float
     room: str
+    kind: str = "lava"      # "water": a flooded room's sunk pool (``POOL_PREFIX``, step 318)
+
+
+#: A water pool's regions (step 318): ``pool_<n>`` and ``pool_<n>_<k>``, kind ``water``,
+#: laid like a lava pool's (``place_lava``).
+POOL_PREFIX = "pool_"
+#: A water pool's sheet stands this far under the room's floor (u): a ledge a swimmer climbs
+#: out onto (the walk gate's swims take a lip within its 3 u step of the water line).
+POOL_LEDGE = 2.0
+#: Its bed this far under the sheet, in H (over a player's height: swum), at least
+#: ``POOL_MIN_DEPTH`` u.
+POOL_DEPTH_H = 1.5
+POOL_MIN_DEPTH = 6.0
+#: The share of the room's floor a water pool aims for: most of the room is the pool, the
+#: floor round it the ledge at the doors and the way between them.
+POOL_SHARE = (0.4, 0.6)
+#: A water pool is as often a long channel as a lava one is.
+POOL_CHANNEL_CHANCE = LAVA_CHANNEL_CHANCE
+
+
+def is_pool(rg: RegionSpec) -> bool:
+    """Whether region ``rg`` is a pool sunk in a room's floor: lava (step 246) or a flooded
+    room's water pool (``POOL_PREFIX``, step 318)."""
+    return rg.kind == "lava" or (rg.kind == "water" and rg.id.startswith(POOL_PREFIX))
+
+
+def has_pools(spec: ZoneSpec) -> bool:
+    """Whether any region in ``spec`` is a pool (``is_pool``)."""
+    return any(is_pool(rg) for rg in spec.regions)
 
 
 def lava_stem(region_id: str) -> str:
@@ -1301,7 +1334,7 @@ def _hull(points) -> List[Tuple[float, float]]:
 def _lava_groups(spec: ZoneSpec) -> Dict[str, List[RegionSpec]]:
     groups: Dict[str, List[RegionSpec]] = {}
     for rg in spec.regions:
-        if rg.kind == "lava":
+        if is_pool(rg):
             groups.setdefault(lava_stem(rg.id), []).append(rg)
     return groups
 
@@ -1342,14 +1375,14 @@ def lava_pools(spec: ZoneSpec, strict: bool = True) -> List[LavaPool]:
         room = _host(spec, rim, top, strict)
         if room is None:
             continue
-        out.append(LavaPool(stem, tuple(rim), top, bed, room.id))
+        out.append(LavaPool(stem, tuple(rim), top, bed, room.id, boxes[0].kind))
     return out
 
 
 def lava_slots(room: RoomSpec, spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
     """Each lava pool's plan box in ``room``: what Features and POIs keep out of."""
     out = []
-    if not any(rg.kind == "lava" for rg in spec.regions):
+    if not has_pools(spec):
         return out
     for p in lava_pools(spec):
         if p.room == room.id:
@@ -1518,10 +1551,28 @@ def _lava_depth(spec: ZoneSpec, room: RoomSpec, poly, drop_h: float, h: float):
     return room.floor_z - surface_drop, room.floor_z - total
 
 
-def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None) -> bool:
+def _pool_depth(spec: ZoneSpec, room: RoomSpec, poly, h: float):
+    """A water pool's (surface, bed) over plan ``poly`` (step 318): the sheet ``POOL_LEDGE``
+    under the floor, the bed ``POOL_DEPTH_H`` H under that, kept clear of whatever lies under
+    it (``_below_limit``); None when it can't sink ``POOL_MIN_DEPTH`` under the sheet and past
+    ``LAVA_MIN_DROP`` under the floor."""
+    xs, ys = [p[0] for p in poly], [p[1] for p in poly]
+    limit = _below_limit(spec, room, (min(xs), min(ys), max(xs), max(ys)))
+    surface = room.floor_z - POOL_LEDGE
+    bed = max(surface - max(POOL_DEPTH_H * h, POOL_MIN_DEPTH), limit)
+    if surface - bed < POOL_MIN_DEPTH - 1e-9 or room.floor_z - bed < LAVA_MIN_DROP - 1e-9:
+        return None
+    return surface, bed
+
+
+def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind: str = "lava") -> bool:
     """Seat a lava pool (or channel) named ``stem`` in ``room`` as it stands (design "The
     pool's shape"): its regions go on the spec, and ``LAVA_MATERIAL`` with them. False,
-    with nothing added, when even the smallest pool doesn't fit or can't sink."""
+    with nothing added, when even the smallest pool doesn't fit or can't sink.
+
+    ``kind="water"``: a flooded room's water pool (step 318, a ``POOL_PREFIX`` stem): larger
+    (``POOL_SHARE``), its sheet a ledge under the floor and its bed deep (``_pool_depth``),
+    its regions water, ``FLOOD_MATERIAL`` its sheet."""
     import math
 
     import numpy as np
@@ -1529,10 +1580,11 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None) -> b
     from .outline import _core_rect
     from .room_layouts import CELL
 
+    water = kind == "water"
     rng = random.Random(f"lava:{stem}:{room.id}:{round(room.center_x, 1)}:{round(room.center_y, 1)}")
-    channel = rng.random() < LAVA_CHANNEL_CHANCE
+    channel = rng.random() < (POOL_CHANNEL_CHANCE if water else LAVA_CHANNEL_CHANCE)
     aspect = rng.uniform(*(LAVA_CHANNEL_ASPECT if channel else LAVA_POOL_ASPECT))
-    share = rng.uniform(*LAVA_SHARE)
+    share = rng.uniform(*(POOL_SHARE if water else LAVA_SHARE))
     drop_h = rng.uniform(*LAVA_SURFACE_H)
     phase = rng.uniform(0.0, 2 * math.pi / LAVA_POINTS)
     radii = [rng.uniform(1 - LAVA_JITTER, 1 + LAVA_JITTER) for _ in range(LAVA_POINTS)]
@@ -1605,7 +1657,8 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None) -> b
                     if not boxes or (max(bx[k + 2] for bx in boxes) - min(bx[k] for bx in boxes)
                                      < LAVA_MIN_WIDTH_H * h):
                         continue
-                    depth = _lava_depth(spec, room, poly, drop_h, h)
+                    depth = _pool_depth(spec, room, poly, h) if water else \
+                        _lava_depth(spec, room, poly, drop_h, h)
                     if depth is None:
                         continue
                     found = (boxes, depth)
@@ -1620,10 +1673,12 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None) -> b
     boxes, (surface, bed) = found
     for k, (bx0, by0, bx1, by1) in enumerate(boxes):
         spec.regions.append(RegionSpec(
-            id=stem if k == 0 else f"{stem}_{k}", kind="lava",
+            id=stem if k == 0 else f"{stem}_{k}", kind=kind,
             center_x=(bx0 + bx1) / 2, center_y=(by0 + by1) / 2, center_z=(bed + surface) / 2,
             extent_x=(bx1 - bx0) / 2, extent_y=(by1 - by0) / 2, extent_z=(surface - bed) / 2))
-    if LAVA_MATERIAL not in spec.materials:
+    if water:
+        _add_flood_material(spec)
+    elif LAVA_MATERIAL not in spec.materials:
         spec.add_material(LAVA_MATERIAL, f"{LAVA_MATERIAL}.dds", shader=SHADER_OPAQUE,
                           color=LAVA_COLOR, description="molten lava, glowing orange crust")
     return True
@@ -1636,10 +1691,13 @@ def settle_lava(spec: ZoneSpec, extra_doors=None) -> None:
     no corridor makes. A room whose Room_Type asks for lava and has none yet (it had no
     room for it when the semantic pass ran) is tried again. A pool that doesn't fit is
     dropped, with a ``lava_no_room`` note."""
-    def seat(room: RoomSpec, stem: str) -> None:
-        if not place_lava(spec, room, stem, (extra_doors or {}).get(room.id)):
+    def seat(room: RoomSpec, stem: str, kind: str) -> None:
+        if not place_lava(spec, room, stem, (extra_doors or {}).get(room.id), kind):
             if spec.layout is not None:
-                note = f"lava_no_room: {room.id} has no room for its lava pool"
+                if kind == "water":
+                    note = f"pool_no_room: {room.id} has no room for its water pool"
+                else:
+                    note = f"lava_no_room: {room.id} has no room for its lava pool"
                 notes = spec.layout.setdefault("notes", [])
                 if note not in notes:
                     notes.append(note)
@@ -1647,19 +1705,28 @@ def settle_lava(spec: ZoneSpec, extra_doors=None) -> None:
     hosts = set()
     for p in lava_pools(spec, strict=False):
         room = next(r for r in spec.rooms if r.id == p.room)
-        spec.regions = [rg for rg in spec.regions
-                        if not (rg.kind == "lava" and lava_stem(rg.id) == p.stem)]
+        spec.regions = [rg for rg in spec.regions if not (is_pool(rg) and lava_stem(rg.id) == p.stem)]
         hosts.add(room.id)
-        seat(room, p.stem)
+        seat(room, p.stem, p.kind)
+    # A flooded room its doors leave dry (``flood_levels``, step 318) holds a water pool.
+    levels = None
     for i, room in enumerate(spec.rooms):
         rt = ROOM_TYPES.get(room.semantic_type)
-        if rt is None or rt.region != "lava" or room.id in hosts:
+        if rt is None or rt.region not in ("lava", "water") or room.id in hosts:
             continue
-        stems = {lava_stem(rg.id) for rg in spec.regions if rg.kind == "lava"}
+        if rt.region == "water":
+            if levels is None:
+                levels = flood_levels(spec)
+            if room.id in levels:
+                continue
+            prefix = POOL_PREFIX[:-1]
+        else:
+            prefix = "lava"
+        stems = {lava_stem(rg.id) for rg in spec.regions if is_pool(rg)}
         k = i
-        while f"lava_{k}" in stems:
+        while f"{prefix}_{k}" in stems:
             k += len(spec.rooms)
-        seat(room, f"lava_{k}")
+        seat(room, f"{prefix}_{k}", rt.region)
 
 
 def _set_room_light(spec: ZoneSpec, room: RoomSpec, idx: int,

@@ -2877,7 +2877,7 @@ class MeshBuilder:
         above) less its lava ``pools`` (``semantics.LavaPool``), on welded vertices, then
         each pool's pit: rock sides from the floor's rim down to the bed, the bed, the
         passable lava sheet and its vent (``_add_vent``)."""
-        from .semantics import LAVA_MATERIAL, body_height, room_race
+        from .semantics import FLOOD_MATERIAL, LAVA_MATERIAL, body_height, room_race
         uv = self._uv_scale[floor_mat]
         at: Dict[Tuple[float, float, float], int] = {}
 
@@ -2901,6 +2901,8 @@ class MeshBuilder:
 
         lava = spec.materials.get(LAVA_MATERIAL)
         lava_mat = self.material_id(lava) if lava is not None else floor_mat
+        water = spec.materials.get(FLOOD_MATERIAL)
+        water_mat = self.material_id(water) if water is not None else floor_mat
         h = body_height(room_race(spec, room))
         rim_pts = [(x, y, z) for (x, y, z) in at]
         for pool in pools:
@@ -2945,6 +2947,10 @@ class MeshBuilder:
             # side's foot, split where the sides split, fanned from its middle (the ring is
             # convex, its extra points on the rim's edges) so no piece is a sliver.
             self._add_fan(bottom, pool.bed, floor_mat)
+            if pool.kind == "water":
+                # A flooded room's pool (step 318): its sheet, no vent.
+                self._add_flat(rim, pool.surface, water_mat, FLAG_PASSABLE)
+                continue
             self._add_flat(rim, pool.surface, lava_mat, FLAG_PASSABLE)
             self._add_vent(pool, room.floor_z + min(VENT_OVER_H * h, VENT_OVER_MAX), h,
                            floor_mat, lava_mat)
@@ -5167,10 +5173,11 @@ VENT_PROUD = 0.05           # the crack stands this far off the rock (u)
 
 
 def _room_lava(room: RoomSpec, spec: ZoneSpec) -> list:
-    """``room``'s lava pools (``semantics.lava_pools``), read from its regions."""
-    if not any(rg.kind == "lava" for rg in spec.regions):
+    """``room``'s pools (``semantics.lava_pools``), read from its regions: lava, and a flooded
+    room's water pool (step 318)."""
+    from .semantics import has_pools, lava_pools
+    if not has_pools(spec):
         return []
-    from .semantics import lava_pools
     return [p for p in lava_pools(spec) if p.room == room.id]
 
 
