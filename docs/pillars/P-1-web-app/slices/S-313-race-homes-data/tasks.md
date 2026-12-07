@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Move the table
+- [x] 1. Move the table
   - Card: [cards/01-move.md](cards/01-move.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/expand.py, rules/topology/themes.toml (a `[races]` table), their tests
