@@ -30,6 +30,7 @@ from ai.schema import (
     DECOR_ZONE_TYPES, DEFAULT_DECOR, VALID_DECOR, decor_layers,
     MAX_DISTRICT_PROPOSALS, VALID_DISTRICT_RELATIONSHIPS, VALID_DUNGEON_THEMES,
     VALID_DUNGEON_RACES, VALID_ELEMENTAL_TINTS, HALL_MAX, HALL_MIN, WINDING_MAX,
+    VALID_HIDDEN_WALLS, HIDDEN_WALL_ZONE_TYPES,
 )
 from core.env import env_value
 from core.paths import (
@@ -259,7 +260,8 @@ def cmd_generate(args) -> None:
     # them takes the same defaults the page's do.
     for key in ("layout", "rule_set", "walls", "features", "finish", "structure", "clutter", "overlay",
                 "decor", "decor_seed", "decor_layers", "rooms_seed",
-                "winding", "hall_length", "dungeon_theme", "dungeon_race", "elemental_tint"):
+                "winding", "hall_length", "hidden_walls", "dungeon_theme", "dungeon_race",
+                "elemental_tint"):
         if getattr(args, key, None) is not None:
             controls[key] = getattr(args, key)
     # Districts (districts spec Req 4.3): only named when given, so a run without them
@@ -505,6 +507,9 @@ def build_parser() -> argparse.ArgumentParser:
                         f"run, {HALL_MIN:g} to {HALL_MAX:g} (default 1)")
     g.add_argument("--locks", type=_locks_arg, default=0,
                    help="Number of locked gates (0-5)")
+    g.add_argument("--hidden-walls", dest="hidden_walls", default=None, choices=VALID_HIDDEN_WALLS,
+                   help="Dungeon or city: walls a player walks through, hiding a secret room or a "
+                        "shortcut (default none)")
     g.add_argument("--seed", type=_seed_arg, default=None,
                    help="Random seed (0-2147483647)")
     g.add_argument("--edges", type=_edges_arg, default=None,
@@ -639,6 +644,9 @@ def main(argv: list[str] | None = None) -> None:
                          "dungeon, city or outdoor_dungeon")
     if len(getattr(args, "district_plan", None) or ()) > MAX_DISTRICT_PROPOSALS:
         parser.error(f"--district-theme names at most {MAX_DISTRICT_PROPOSALS} Districts")
+    if (getattr(args, "hidden_walls", None) not in (None, "none")
+            and canonical_zone_type(args.zone_type) not in HIDDEN_WALL_ZONE_TYPES):
+        parser.error("--hidden-walls only applies to --zone-type dungeon or city")
     # As --edges / --trees: a graph layout or a rule set on a zone type that
     # doesn't take them is a usage error (the default classic is a no-op).
     if canonical_zone_type(args.zone_type) not in LAYOUT_ZONE_TYPES:

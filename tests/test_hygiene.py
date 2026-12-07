@@ -613,6 +613,7 @@ _TOK_TARGET_SHORT = "tar" + "get_shortname"
 # (m-*, t-*, status, panel, …) and is not an input control.
 _ALLOWED_WEB_INPUT_IDS = {
     "zone-type", "rooms", "size", "verticality", "locks",  # geometry slice
+    "hidden-walls",  # walls a player walks through (step 329)
     "prompt", "seed",                                      # description + seed
     "edge-n", "edge-e", "edge-s", "edge-w",  # wilderness map edges (task 3)
     "trees",  # wilderness tree density (trees spec task 9)
