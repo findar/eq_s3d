@@ -130,12 +130,49 @@ class TestRulePlanner:
         ("a forest town with a temple", "city"),
         ("a city in the forest", "city"),
         ("a town in the rolling hills", "city"),
-        ("a village in the marshes", "city"),
         # ... but only as a whole word: "undercity" isn't a city word here.
         ("an undercity in the forest", "wilderness"),
     ])
     def test_a_city_word_in_open_country_is_a_city(self, prompt, zone_type):
         assert self.rp.plan(prompt).zone_type == zone_type
+
+    @pytest.mark.parametrize("prompt, before, after", [
+        # Step 312 (P-1-43): a small settlement (village, hamlet, camp) in open country is a
+        # wilderness whose Sites lean to camps: the camp builder builds them unless the prompt
+        # names who does. Before is the plan at master 83f5b428, as (zone type, Inhabitant).
+        ("a forest with a goblin village", ("city", ""), ("wilderness", "orc")),
+        ("a village in the marshes", ("city", ""), ("wilderness", "orc")),
+        ("an orc village on the plains", ("city", ""), ("wilderness", "orc")),
+        ("a human village in the hills", ("city", ""), ("wilderness", "human")),
+        ("a forest hamlet", ("wilderness", ""), ("wilderness", "orc")),
+        ("a plain with a goblin camp", ("wilderness", ""), ("wilderness", "orc")),
+        ("a goblin camp in the jungle", ("wilderness", ""), ("wilderness", "orc")),
+        # ... with a dungeon word too, the dungeon is under the land and the village its Sites.
+        ("a forest village with a crypt", ("city", ""), ("outdoor_dungeon", "orc")),
+        # ... a Sites phrase says how many, not who builds them.
+        ("lots of camps on the grassland", ("wilderness", ""), ("wilderness", "")),
+        ("a forest with no camps", ("wilderness", ""), ("wilderness", "")),
+        # A big settlement anywhere, or a settlement alone, is still a city.
+        ("a forest town with a temple", ("city", ""), ("city", "")),
+        ("a city in the forest", ("city", ""), ("city", "")),
+        ("a market town in the valley", ("city", ""), ("city", "")),
+        ("a village", ("city", ""), ("city", "")),
+        ("a goblin village", ("city", ""), ("city", "")),
+        ("a hamlet", ("dungeon", ""), ("city", "")),
+        # A camp alone names no settlement the city bucket knows.
+        ("a goblin camp", ("dungeon", ""), ("dungeon", "")),
+    ])
+    def test_a_small_settlement_in_open_country_is_a_wilderness_of_camps(self, prompt, before, after):
+        plan = self.rp.plan(prompt)
+        assert (plan.zone_type, plan.inhabitant) == after, f"before: {before}"
+
+    def test_the_camp_builder_is_the_inhabitant_that_favours_camps(self):
+        from ai.rule_planner import _camp_builder
+        from generators.sites.rules import load_sites
+        rules = load_sites()
+        builder = _camp_builder()
+        share = {i: rules.kind_chances("plains", i)["camp"] for i in rules.inhabitants}
+        assert builder == max(share, key=share.get) == "orc"
 
     def test_detects_wilderness(self):
         p = self.rp.plan("a sprawling forest with rolling hills")

@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Split village from city
+- [x] 1. Split village from city
   - Card: [cards/01-split.md](cards/01-split.md)
   - Type: agent · Size: S · Depends: —
   - Owns: ai/rule_planner.py, its tests

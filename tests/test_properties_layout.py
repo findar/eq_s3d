@@ -20,7 +20,8 @@ from hypothesis import strategies as st
 
 from ai.expand import plan_to_spec
 from ai.rule_planner import (RulePlanner, _LANDSCAPE, _OUTDOOR_DUNGEON_PHRASES, _ZONE_TYPE_WORDS,
-                             _names_a_city, _names_a_dungeon)
+                             _big_city_score, _names_a_big_city, _names_a_dungeon,
+                             _names_a_small_settlement)
 from ai.schema import ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, is_auto_stair,
                                  stair_layout)
@@ -991,22 +992,32 @@ def test_cave_words_mean_dungeon(prompt):
     outdoor_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["wilderness"])
     city_score = _bucket_score(text_lower, _ZONE_TYPE_WORDS["city"])
 
-    # (3a) A city word in open country is a city out in that land, whatever the scores
-    # (step 129, P-1-42). The predicates are the planner's own, so they can't drift.
+    # (3a) A big city word in open country is a city out in that land, whatever the scores
+    # (step 129, P-1-42; a small settlement isn't one since step 312, P-1-43). The predicates
+    # are the planner's own, so they can't drift.
     open_country = outdoor_score > 0 or _LANDSCAPE.search(text_lower) is not None
-    if open_country and _names_a_city(text_lower):
+    if open_country and _names_a_big_city(text_lower):
         assert zone_type == "city", (
             f"prompt {prompt!r} names a city in open country, but planner chose {zone_type!r}"
         )
         return
 
     # (3b) A dungeon word in open country is a dungeon under the land, an outdoor dungeon,
-    # whatever the scores (step 123, P-1-41), unless a city word is said. The predicates
-    # are the planner's own, so they can't drift.
-    if (city_score == 0 and _names_a_dungeon(text_lower)
-            and (outdoor_score > 0 or _LANDSCAPE.search(text_lower))):
+    # whatever the scores (step 123, P-1-41), unless a big city word is said (a small
+    # settlement is one of its Sites, step 312). The predicates are the planner's own, so they
+    # can't drift.
+    if _big_city_score(text_lower) == 0 and _names_a_dungeon(text_lower) and open_country:
         assert zone_type == "outdoor_dungeon", (
             f"prompt {prompt!r} names a dungeon in open country, but planner chose {zone_type!r}"
+        )
+        return
+
+    # (3c) A small settlement in open country is a wilderness with that settlement as its
+    # Sites, whatever the scores (step 312, P-1-43).
+    if open_country and _names_a_small_settlement(text_lower):
+        assert zone_type == "wilderness", (
+            f"prompt {prompt!r} names a small settlement in open country, but planner chose "
+            f"{zone_type!r}"
         )
         return
 
