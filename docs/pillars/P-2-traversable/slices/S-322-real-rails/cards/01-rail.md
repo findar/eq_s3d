@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 225's archive.
 
 ## Result
+✔ f3bf926c · quick ✔ 4934 passed; slow tests of the files importing geometry, builder, eqg: 749 passed, 2 failed (tomb and gated byte goldens, the same bytes on the base `dfb7f92d`: not this step); record_rooms and record_worlds --check clean; gate and full: lead batch
