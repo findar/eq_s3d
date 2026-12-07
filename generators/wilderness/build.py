@@ -29,6 +29,7 @@ from functools import lru_cache
 from typing import Dict, List, Mapping, Optional, Tuple
 
 import numpy as np
+from scipy.ndimage import distance_transform_cdt
 
 from analyzer.traverse import AgentModel, RoomResult, TraversalReport
 from core.ter import (
@@ -44,7 +45,8 @@ from core.ter import (
     Vertex,
 )
 from generators.textures.library import kind as material_kind
-from generators.wilderness.biome import BiomeKit, ground_materials, load_biome_kit
+from generators.wilderness.biome import (BiomeKit, _edge_noise, ground_materials,
+                                         load_biome_kit)
 from generators.wilderness.bowl import (
     BowlResult,
     _spawn_world_point,
@@ -184,9 +186,13 @@ def landscape_for(spec: ZoneSpec) -> Landscape:
 def _quad_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
     """Per fine quad, the TER material name its two triangles use (task 7:
     from the biome kit, by region kind, slope, height and moisture; the
-    boundaries' wander seeded from the zone's ``seed``, step 258)."""
-    return ground_materials(kit, land.synth.node_type, land.bowl.heights,
-                            land.synth.resolution, int(seed) & 0x7FFFFFFF)
+    boundaries' wander seeded from the zone's ``seed``, step 258), with the
+    grass at a wall's foot turned to dirt (step 321, :func:`wall_foot`)."""
+    out = ground_materials(kit, land.synth.node_type, land.bowl.heights,
+                           land.synth.resolution, int(seed) & 0x7FFFFFFF)
+    return wall_foot(out, kit, wall_quads(grid_heights(land, kit),
+                                          float(land.synth.resolution)),
+                     int(seed) & 0x7FFFFFFF)
 
 
 def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
@@ -263,6 +269,64 @@ def wall_quads(h: np.ndarray, res: float) -> np.ndarray:
     ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
     rise = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha))
     return rise > res * np.tan(np.radians(WALL_DEGREES))
+
+
+#: The ground layers a wall's foot turns to dirt (step 321): grass and dry grass. Mud
+#: by water and rock keep theirs; a region's material (cliff, river bed, zone line) is
+#: not a ground layer and keeps its own.
+FOOT_LAYERS = ("grass", "dry")
+
+#: How far the dirt at a wall's foot reaches, in quads from the wall (step 321): at
+#: least ``FOOT_REACH[0]``, out to ``FOOT_REACH[1]`` where the seeded edge noise
+#: (step 248's, its own salt) is high, so the band's outer line wanders as the other
+#: ground lines do rather than running as a stripe beside the wall.
+FOOT_REACH = (1, 2)
+FOOT_SALT = 9
+
+#: World units per texture repeat, on the ground (planar in x, y) and up a wall (step
+#: 321: in the wall's own plane, so the texture keeps its size and shape).
+UV_REPEAT = 128.0
+
+
+def wall_foot(quad_mat: np.ndarray, kit: BiomeKit, wall: np.ndarray,
+              seed: int = 0) -> np.ndarray:
+    """``quad_mat`` with each :data:`FOOT_LAYERS` quad within :data:`FOOT_REACH` quads
+    (corners count: a chessboard distance) of a ``wall`` quad (``wall_quads``) on the
+    kit's dirt (step 321), the reach wandering by ``seed``. Stock never runs grass
+    flat into a rock wall: South Karana's walls stand on a band of dirt (``drymud1``
+    against ``grydirt2``, the line on the crease) and North Karana's rock meets its
+    grass through its ``drymud`` set. The dirt then fades into the grass beside it
+    (step 268's blend) and cuts hard at the wall's crease (step 272). A copy; the
+    input is unchanged. Without a dirt layer or a wall, the input itself."""
+    if "dirt" not in kit.ground or not wall.any():
+        return quad_mat
+    dist = distance_transform_cdt(~wall, metric="chessboard")
+    lo, hi = FOOT_REACH
+    reach = lo + np.rint((_edge_noise(wall.shape, seed, FOOT_SALT) + 1) / 2 * (hi - lo))
+    soft = [kit.ground[k].material for k in FOOT_LAYERS if k in kit.ground]
+    foot = (dist <= reach) & ~wall & np.isin(quad_mat, soft)
+    if not foot.any():
+        return quad_mat
+    out = quad_mat.copy()
+    out[foot] = kit.ground["dirt"].material
+    return out
+
+
+def wall_axes(h: np.ndarray, res: float) -> np.ndarray:
+    """Per grid triangle (int, (nx-1, ny-1, 2): a quad's a-b-c, then its a-c-d, as
+    ``build_wilderness_ter`` splits it), the plane its texture is laid in: the one its
+    normal faces most (step 321, the box projection stock's cliffs read as). 0 when that
+    is x (laid in y and z), 1 when y (laid in x and z), -1 when it faces up more than
+    either (laid flat, as the ground is). A triangle's texture is then stretched at most
+    sqrt(3), and a wall's (over ``WALL_DEGREES``) at most sqrt(2) / sin(WALL_DEGREES)
+    (1.46: a wall facing 45 degrees between the axes at its least slope); laid flat, a
+    triangle at slope s stretches it 1 / cos(s): 10 on the rim's 84-degree walls."""
+    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+    out = []
+    for gx, gy in ((hb - ha, hc - hb), (hc - hd, hd - ha)):
+        gx, gy = np.abs(gx) / res, np.abs(gy) / res
+        out.append(np.where(np.maximum(gx, gy) <= 1.0, -1, np.where(gx >= gy, 0, 1)))
+    return np.stack(out, -1)
 
 
 def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
@@ -381,7 +445,8 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     biome kit. Same vertex frame and triangulation as ``build_bowl_ter`` (so
     the bowl gate's bands and Spawn line up), vectorised. Water quads also get
     a flat, passable surface at the water level (task 6, see ``water.py``). ``blend``:
-    whether the ground fades (step 268); ``blends_ground(spec)`` when None."""
+    whether the ground fades (step 268); ``blends_ground(spec)`` when None. A wall's
+    texture is laid in its own plane (step 321), on its own corner copies too."""
     land = landscape_for(spec)
     kit = load_biome_kit(spec.wilderness.get("biome", DEFAULT_BIOME))
     res = float(land.synth.resolution)
@@ -394,7 +459,8 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     quad_mat = _quad_materials(land, kit, spec.seed)
     if blend is None:
         blend = blends_ground(spec)
-    blend = ground_blend(quad_mat, kit, wall_quads(h, res)) if blend else None
+    wall = wall_quads(h, res)
+    blend = ground_blend(quad_mat, kit, wall) if blend else None
     if blend is not None and not blend.blended().any():
         blend = None
     # A blend needs version 3's second UV (step 268).
@@ -431,9 +497,9 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     nxs = (-gx / nlen).ravel().tolist()
     nys = (-gy / nlen).ravel().tolist()
     nzs = (1.0 / nlen).ravel().tolist()
-    # Planar UVs, one texture repeat per 128 u.
-    us = [x / 128.0 for x in xs]
-    vs = [y / 128.0 for y in ys]
+    # Planar UVs, one texture repeat per UV_REPEAT u.
+    us = [x / UV_REPEAT for x in xs]
+    vs = [y / UV_REPEAT for y in ys]
     ter.vertices = [Vertex(x=x, y=y, z=z, nx=a, ny=b, nz=c, u=u, v=v)
                     for x, y, z, a, b, c, u, v
                     in zip(xs, ys, zs, nxs, nys, nzs, us, vs)]
@@ -445,44 +511,66 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     c = ((qi + 1) * ny + qj + 1).ravel()
     d = (qi * ny + qj + 1).ravel()
     mats = np.array([index[m] for m in quad_mat.ravel()], dtype=np.int64)
+    # Triangles on their own copies of their corners (stock splits a vertex wherever its
+    # texture or its mapping changes), each copy keyed (grid vertex, material, tag): a
+    # fading quad's carry its weight in the second UV (step 268, tag the weight); a
+    # wall's carry its texture laid in its own plane (step 321, tag 2 + the axis its
+    # triangle faces). Copies with the same key are one.
+    tri = np.stack([np.stack([a, b, c], 1), np.stack([a, c, d], 1)], 1)   # (quads, 2, 3)
+    tri_mat = np.repeat(mats[:, None], 2, 1)
+    parts = []          # (flat triangle indices, quad * 2 + its triangle; each corner's tag)
     if blend is not None:
-        # Each fading quad on its blend material, on its own copies of its corners
-        # carrying the weight in the second UV (stock splits a vertex wherever its
-        # texture changes); copies with the same corner, material and weight are one.
         q = np.nonzero(blend.blended().ravel())[0]
         mats[q] = [index[blend_name(*p)] for p in blend.pair.ravel()[q]]
-        corner = np.stack([a[q], b[q], c[q], d[q]], 1)
+        tri_mat[q] = mats[q, None]
         w = blend.weight.reshape(-1, 4)[q].astype(np.int64)
-        key = np.stack([corner.ravel(), np.repeat(mats[q], 4), w.ravel()], 1)
+        parts.append((np.stack([2 * q, 2 * q + 1], 1).ravel(),
+                      np.stack([w[:, [0, 1, 2]], w[:, [0, 2, 3]]], 1).reshape(-1, 3)))
+    if wall.any():
+        # A wall quad's triangles, each laid in the plane it faces (one facing up stays
+        # on the grid's own vertices, laid flat).
+        axis = np.where(wall.ravel()[:, None], wall_axes(h, res).reshape(-1, 2), -1).ravel()
+        t = np.nonzero(axis >= 0)[0]
+        parts.append((t, np.repeat(2 + axis[t, None], 3, 1)))
+    if parts:
+        t = np.concatenate([p[0] for p in parts])
+        tag = np.concatenate([p[1] for p in parts])
+        flat, flat_mat = tri.reshape(-1, 3), tri_mat.ravel()
+        corner = flat[t]
+        key = np.stack([corner.ravel(), np.repeat(flat_mat[t], 3), tag.ravel()], 1)
         uniq, inv = np.unique(key, axis=0, return_inverse=True)
         # No vertex without a triangle, as stock has none (step 283): a grid vertex only
-        # fading quads touch becomes its first copy (the grid keeps its (i, j) index);
+        # split triangles touch becomes its first copy (the grid keeps its (i, j) index);
         # the other copies follow the grid, renumbered.
-        plain = np.ones(len(mats), dtype=bool)
-        plain[q] = False
+        plain = np.ones(len(flat), dtype=bool)
+        plain[t] = False
         used = np.zeros(nx * ny, dtype=bool)
-        used[np.concatenate([x[plain] for x in (a, b, c, d)])] = True
+        used[flat[plain].ravel()] = True
         g, first = np.unique(uniq[:, 0], return_index=True)
         fold = np.zeros(len(uniq), dtype=bool)
         fold[first[~used[g]]] = True
         to = np.empty(len(uniq), dtype=np.int64)
         to[fold] = uniq[fold, 0]
         to[~fold] = nx * ny + np.arange(int((~fold).sum()))
-        copies = to[inv.reshape(-1, 4)]
-        a, b, c, d = (x.copy() for x in (a, b, c, d))
-        a[q], b[q], c[q], d[q] = copies.T
-        for k, (gv, _m, wt) in enumerate(uniq.tolist()):
+        tri = flat.copy()
+        tri[t] = to[inv.reshape(corner.shape)]
+        for k, (gv, _m, tg) in enumerate(uniq.tolist()):
             v = ter.vertices[gv]
-            v = Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz,
-                       u=v.u, v=v.v, su=float(wt), sv=float(1 - wt))
+            if tg >= 2:
+                # A wall: the texture in the plane of the axis it faces, its top up (v
+                # grows down the image), at the ground's repeat; no second UV.
+                u = (v.y if tg == 2 else v.x) / UV_REPEAT
+                v = Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz,
+                           u=u, v=-v.z / UV_REPEAT)
+            else:
+                v = Vertex(x=v.x, y=v.y, z=v.z, nx=v.nx, ny=v.ny, nz=v.nz,
+                           u=v.u, v=v.v, su=float(tg), sv=float(1 - tg))
             if fold[k]:
                 ter.vertices[gv] = v
             else:
                 ter.vertices.append(v)
-    polys = []
-    for va, vb, vc, vd, m in zip(a.tolist(), b.tolist(), c.tolist(), d.tolist(), mats.tolist()):
-        polys.append(Polygon(va, vb, vc, material=m, flags=0))
-        polys.append(Polygon(va, vc, vd, material=m, flags=0))
+    polys = [Polygon(v1, v2, v3, material=m, flags=0)
+             for (v1, v2, v3), m in zip(tri.reshape(-1, 3).tolist(), tri_mat.ravel().tolist())]
     ter.polygons = polys
     if wet.any():
         add_water_surface(ter, wet, (ox, oy), res, water_level,
@@ -841,9 +929,12 @@ def _reached_faces(spec: ZoneSpec, ter: TerFile, agent: AgentModel, flood=None):
 
 def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:
     """For each TER vertex, the grid vertex it is: itself for the first ``nx * ny``, the
-    grid vertex at the same point for a fading quad's copy of a corner (step 268: a
-    vertex after the grid with a blend weight, ``su + sv == 1``), else -1 (a water
-    surface's, a Mouth's or a dungeon's vertex)."""
+    grid vertex at the same point for a fading quad's or a wall's copy of a corner (steps
+    268 and 321), else -1 (a water surface's, a Mouth's or a dungeon's vertex). A copy
+    sits exactly on its grid point and carries a blend weight (``su + sv == 1``), or is
+    a wall's: its grid vertex's own normal with its texture laid up the wall
+    (``v == -z / UV_REPEAT``). A water surface's or a Mouth's vertex has neither (a
+    Mouth's jamb is laid up its face too, but its normal is level)."""
     g = nx * ny
     out = np.arange(len(ter.vertices), dtype=np.int64)
     if len(out) <= g:
@@ -855,7 +946,10 @@ def _grid_ids(ter: TerFile, nx: int, ny: int) -> np.ndarray:
     inside = (i >= 0) & (i < nx) & (j >= 0) & (j < ny)
     k = np.where(inside, i * ny + j, 0)
     weighted = (ter.column("su") + ter.column("sv"))[g:] == 1.0
-    same = inside & weighted & (x[k] == x[g:]) & (y[k] == y[g:]) & (z[k] == z[g:])
+    n = [ter.column(c) for c in ("nx", "ny", "nz")]
+    wall = ((ter.column("v")[g:] == -z[g:] / UV_REPEAT)
+            & np.logical_and.reduce([c[k] == c[g:] for c in n]))
+    same = inside & (weighted | wall) & (x[k] == x[g:]) & (y[k] == y[g:]) & (z[k] == z[g:])
     out[g:] = np.where(same, k, -1)
     return out
 

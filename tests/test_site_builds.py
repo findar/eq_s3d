@@ -53,9 +53,12 @@ import generators.wilderness.build as wb
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
+# Every entry recaptured by S-321 task 1 (dirt at a wall's foot; each wall triangle's texture
+# laid in the plane it faces, on its own corner copies): the TER alone, every other entry
+# identical; with wall_foot and wall_axes switched off, the old bytes.
 STEP9 = {
-    ("wild", 1955208177): "6f55d0fb0735a53164f59c3fc0f23fe77dc9207ac0e2c37ada7d1c65af6a8fcf",
-    ("wild", 31337): "35a62faee45f32b508a77bfbbc1165a6cc0f2bf69c83cc52d8e76a9466ff5dca",
+    ("wild", 1955208177): "e500839ada0fb186517d1b48f56213ba3698d55f12679d2d99c4a475d90623c6",
+    ("wild", 31337): "d1646de8e7f8de133a220c1b8a8b504675def36e8ce234ee4f1350d1c4267db7",
 # Every entry of STEP9 and STEP10 recaptured by S-281 task 1 (the rim draws the pack's rock,
 # not masonry): wild_rim.dds alone; every other archive entry identical (the old picture
 # rebuilds the old bytes).
@@ -74,7 +77,7 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "3396d3639e28f2d53a25527e4912bf4bc0a5275ea5827f1212beecb11015b7e5",
+    ("od", 3): "9fa7677434c3305121a8147503ca3ef0b4b82eadf8cb0054e91bad1b8a797a72",
 }
 
 
@@ -111,9 +114,13 @@ STEP9 = {
 # switched off the build is the old hash.
 # The od entries of STEP9 and STEP10 recaptured by S-317 task 1 (floor variety): the room floor's .dds alone; with library.varied_rgb
 # drawing the plain tiled picture the build is the old hash.
+# Every entry recaptured by S-321 task 1 (dirt at a wall's foot; each wall triangle's texture
+# laid in the plane it faces, on its own corner copies): the TER alone, every other entry
+# identical; with wall_foot and wall_axes switched off, the old bytes.
+# The od entries recaptured at the merge of S-317 and S-321 (the floor .dds and the TER together).
 STEP10 = {
-    ("wild", 1955208177, "normal"): "134ac209969c329a7b45cd1732d109548390ed0dd5e443cbb565f26209fcffed",
-    ("wild", 31337, "dense"): "c8cf9e9b10465efad5add0b344986040c4b61818c3b82d45a183336a7bf7e1da",
+    ("wild", 1955208177, "normal"): "603c45e79e8472bfc0dd67be95d77f33cf988a6568a6c1572988b399a33c3b40",
+    ("wild", 31337, "dense"): "290369b26e99931feb78e2b08418ac0596a711ef6c93a50c95a15bf2eaf6329e",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5
@@ -128,7 +135,7 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "c384849f5ae240466782ad45d1145c6fe184332d62c9fdbae12711bdbbb5fa4f",
+    ("od", 1001, "dense"): "c6ed7e951a567e9e04b2cbc40f446f9f16cf2b4c7eb082f0f044d606b38e1d15",
 }
 
 

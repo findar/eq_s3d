@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fix the rock edge
+- [x] 1. Fix the rock edge
   - Card: [cards/01-rock.md](cards/01-rock.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/build.py (the ground blend toward rock), core/ter.py if the blend's write needs it, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-321-mountain-blend.md, its row in docs/acceptance/README.md

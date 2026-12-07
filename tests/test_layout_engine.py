@@ -107,11 +107,13 @@ _GOLDENS = {
     # task 1 (the World's points drawn by place: the .zon and site_ models alone), and by S-268
     # task 1 (the ground blend: the TER alone; the spec unchanged), and by S-272 task 2 (a wall
     # over 75 degrees cuts hard: the TER alone; the spec unchanged), and by S-283 task 1 (no
-    # unused vertex: a grid vertex only fading quads touch becomes its first copy; the TER alone).
+    # unused vertex: a grid vertex only fading quads touch becomes its first copy; the TER alone),
+    # and by S-321 task 1 (dirt at a wall's foot, each wall triangle laid in the plane it faces on
+    # its own corner copies: the TER alone; with wall_foot and wall_axes off, the old bytes).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "10a89f95e99e0521f8b0cb5206833e89967df16780e50af376558f0f73baee4c"),
+        "fe47f76b0c18feb32c47b83c6b9e220a2e4a37e084ad460532b07ecd97eb584a"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -148,12 +150,14 @@ _GOLDENS = {
     # the dungeon and every other entry unchanged; here and in WITH_INSTALL), and by S-271 task 1
     # (the host's ground blend: the TER alone, version 3; with the blend off, the old bytes; here
     # and in WITH_INSTALL), and by S-275 task 1 (no unused vertex in the merged TER: the TER
-    # alone; here and in WITH_INSTALL).
+    # alone; here and in WITH_INSTALL), and by S-321 task 1 (the host's dirt at a wall's foot and
+    # wall triangles laid in their own plane: the TER alone; with wall_foot and wall_axes off,
+    # the old bytes; here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "d7760234b260977c9cba9b73ddc916d3f92b4b70c353272a18112e8188e56620"),
+        "6fefe460e7a6ba486d12f2aca7f3bacb72a0928e3e7115c78b2c3c909b21540b"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -193,9 +197,10 @@ _GOLDENS = {
 # switched off the build is the old hash.
 # The five room-graph .eqg goldens above and both here recaptured by S-317 task 1 (floor variety): the room floor's .dds alone; with library.varied_rgb
 # drawing the plain tiled picture the build is the old hash.
+# Recaptured at the merge of S-317 and S-321 (both moved these builds: the floor .dds and the TER).
 WITH_INSTALL = {
     "temple_locks": "9a4f6e390ba3e0025274441bbe90d17a7d43d2c6565df354b4d8ab6e827dad03",
-    "outdoor_dungeon": "f8e2559e6090ad9ff20b462455e4d72e4c59e29adb99c0b109f7d35fd3ac4100",
+    "outdoor_dungeon": "32d4f9827067d15857eaa2cf8f4fbf1b3b2891ddcd4832adf11257dc92f46d7c",
 }
 
 
