@@ -33,6 +33,7 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
 - **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
+- **Steps 328 to 329**, opened 2026-12-07: [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md), [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md).
 - **Steps 326 to 327**, opened 2026-12-07: [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md), [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md).
 - **Steps 321, 322 and 323**, opened 2026-12-06: [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md), [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md), [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md).
 - **Steps 314, 316, 317, 318 and 319**, opened 2026-12-06: [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md), [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md), [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md), [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md), [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md).
@@ -393,6 +394,8 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 325 | [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md) | P-7 | done 2026-12-07 |
 | 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | waiting on the user's look |
 | 327 | [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) | P-5 | in flight |
+| 328 | [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | P-7 | in flight |
+| 329 | [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | P-7 | in flight |
 
 Before the specs, phases 0 to 3, the web app, layout, pacing and gating were built without one;
 they are listed in each pillar's `PLAN.md` "Slices" and in the history roadmap's
