@@ -114,7 +114,10 @@ The slice files keep their text as written.
 | [Step 268: Ground blend](S-268-ground-blend.md) | [step 268](../pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 281: Covered floors](S-281-covered-floors.md) | [step 281](../pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 308: Build ladders](S-308-build-ladders.md) | [step 308](../pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
+| [Step 314: Breach entry](S-314-breach-entry.md) | [step 314](../pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 316: Covered halls](S-316-covered-halls.md) | [step 316](../pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 317: Floor variety](S-317-floor-variety.md) | [step 317](../pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 319: Ruin debris fade](S-319-ruin-debris-fade.md) | [step 319](../pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 321: Mountain blend](S-321-mountain-blend.md) | [step 321](../pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 322: Real rails](S-322-real-rails.md) | [step 322](../pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
 | [Step 323: Spring curve](S-323-spring-curve.md) | [step 323](../pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | [P-2](../pillars/P-2-traversable/PLAN.md) |
