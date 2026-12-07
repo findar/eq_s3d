@@ -74,9 +74,12 @@ BREACH_ROUNDS = 8
 BREACH_SPAN = 2.0
 # An intruder seated against its host (``LayoutGenerator._seat_intruders``; step 32
 # task 1): the turns tried (quarter turns, then mirrored), the grid step of the places
-# tried, in breach bounds, and how many of the best places are checked exactly.
+# tried, in breach bounds, and how many of the best places are checked exactly. The step
+# is a sixth of a bound (S-311; a third until then): a third stepped over the places that
+# give a pair its third breach often enough that a few units' change in the room sizes
+# cost raced graph moderate 16 four links over seeds 2001-2035.
 SEAT_TURNS = tuple((k, m) for m in (False, True) for k in range(4))
-SEAT_STEP = 1.0 / 3.0
+SEAT_STEP = 1.0 / 6.0
 SEAT_VERIFY = 16
 # How far past the room gap a seat may set an intruder room off a host room (step 187).
 SEAT_CONTACT = 0.5
@@ -3962,7 +3965,16 @@ class LayoutGenerator:
         spans = [self._link_span(rooms[i], rooms[j]) for i, j in edges
                  if assign[i] == assign[j] and assign[i] in pair
                  and semantics.body_height(self._pair_race(rooms[i], rooms[j])) == h]
-        return BREACH_SPAN * max(spans) if spans else 0.0
+        if not spans:
+            return 0.0
+        # A breach crosses at least the gap the two Districts' rooms keep apart (the wider
+        # race's corridor plus 1, :meth:`_room_gap`): a bound under it can never be met, and
+        # the pair keeps its Threshold alone (S-311: raced graph moderate 16 seed 2007's
+        # sanctum, its own halls 32 u, bound 64.7 u against the giants' 67 u gap). So the
+        # longest hall it is twice of is never shorter than that gap.
+        sides = [next((rooms[k] for k in mine if assign[k] == d), None) for d in sorted(pair)]
+        gap = self._room_gap(*sides) if len(sides) == 2 and None not in sides else 0.0
+        return BREACH_SPAN * max(max(spans), gap)
 
     def _fix_breach_bounds(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
                            part) -> None:
