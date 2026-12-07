@@ -171,7 +171,8 @@ class _Graph:
     entrance: int
     edges: List[Tuple[int, int]]         # one per corridor joining two rooms, in corridor order
     edge_corr: List[str]                 # the corridor id of each edge
-    #: edge index -> (upper, lower) for a corridor with a ``drop`` (``layout.drop_arc``)
+    #: edge index -> (upper, lower) for a corridor with a ``drop`` (``layout.drop_arc``), or
+    #: the way a one-way hidden wall is found (``layout.panel_arc``, step 329)
     oneway: Dict[int, Tuple[int, int]] = field(default_factory=dict)
 
 
@@ -179,7 +180,8 @@ def gate_graph(doc: Mapping[str, Any]) -> _Graph:
     """The room graph the layout gated: rooms by index, the corridors joining two rooms as
     edges (in corridor order, as the layout made them), and the entrance (the room whose role is
     ``entrance``, else the shallowest). A corridor with a ``drop`` is one-way, from the room
-    whose ``floor_z`` is higher to the other (``layout.drop_arc``)."""
+    whose ``floor_z`` is higher to the other (``layout.drop_arc``); so is one whose hidden wall
+    is one way, from the side that sees a doorway (``layout.panel_arc``, step 329)."""
     rooms = _rooms(doc)
     ids = [str(r.get("id")) for r in rooms]
     index = {rid: i for i, rid in enumerate(ids)}
@@ -187,7 +189,7 @@ def gate_graph(doc: Mapping[str, Any]) -> _Graph:
     entrance = next((i for i, r in enumerate(rooms) if r.get("role") == "entrance"), None)
     if entrance is None:
         entrance = min(range(len(rooms)), key=lambda i: depths[i]) if rooms else 0
-    edges, corr, drops = [], [], []
+    edges, corr, drops, panels = [], [], [], []
     for c in doc.get("corridors") or ():
         a, b = index.get(c.get("from_room")), index.get(c.get("to_room"))
         if a is None or b is None or a == b:
@@ -195,8 +197,10 @@ def gate_graph(doc: Mapping[str, Any]) -> _Graph:
         edges.append((a, b))
         corr.append(str(c.get("id")))
         drops.append(_layout.corridor_drop(c))
+        panels.append(_layout.panel_arc(c, a, b))
     floors = [float(r.get("floor_z") or 0.0) for r in rooms]
-    return _Graph(ids, depths, entrance, edges, corr, _layout.gate_oneway(edges, drops, floors))
+    return _Graph(ids, depths, entrance, edges, corr,
+                  _layout.gate_oneway(edges, drops, floors, panels))
 
 
 def _directed_solvable(g: _Graph, gates: Sequence[Mapping[str, Any]]) -> bool:
@@ -241,9 +245,10 @@ def _reach(g: _Graph, gates: Sequence[Mapping[str, Any]], keyed: bool = True) ->
 
 def solvable(doc: Mapping[str, Any], gates: Optional[Sequence[Mapping[str, Any]]] = None) -> bool:
     """Every key before its lock: with ``gates`` (default: the spec's), the player reaches every
-    room the entrance reaches with no gates at all. With a drop corridor (one-way, step 31), every
-    state the player can reach (room, keys held) must still reach every such room: no key past a
-    drop with no way back to its lock."""
+    room the entrance reaches with no gates at all. With a drop corridor (one-way, step 31) or a
+    one-way hidden wall (step 329), every state the player can reach (room, keys held) must still
+    reach every such room: no key past a drop with no way back to its lock, none the player can
+    only fetch through a wall they can't see is there."""
     g = gate_graph(doc)
     if not g.ids:
         return True

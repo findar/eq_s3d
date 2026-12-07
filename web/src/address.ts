@@ -36,6 +36,7 @@ const FIELDS: [string, string, Kind][] = [
   ["winding", "winding", "number"],
   ["hall_length", "hall-length", "number"],
   ["locks", "locks", "int"],
+  ["hidden_walls", "hidden-walls", "select"],
   ["trees", "trees", "select"],
   ["inhabitant", "inhabitant", "select"],
   ["rule_set", "rule-set", "select"],

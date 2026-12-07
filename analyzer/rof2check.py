@@ -99,6 +99,11 @@ from analyzer.traverse import AgentModel
 #: honest for when liquids land.
 LIQUID_SURFACE_PREFIXES: Tuple[str, ...] = ("liquid_",)
 
+#: Material-name prefixes of a hidden wall (step 329, ``geometry.HIDDEN_PREFIX``): a panel in
+#: a room's wall texture that a player walks through, as stock's 120 walkable panels in 25
+#: zones are (the S-325 survey), so it MAY be passable too.
+HIDDEN_WALL_PREFIXES: Tuple[str, ...] = ("hidden_",)
+
 #: ``bounds_sane`` rejects any vertex coordinate whose magnitude reaches this.
 MAX_COORD: float = 30000.0
 
@@ -506,12 +511,13 @@ def _check_collision_policy(ter: TerFile) -> FormatCheck:
             mat_name = ""
             if 0 <= p.material < len(ter.materials):
                 mat_name = ter.materials[p.material].name.lower()
-            allowed = any(mat_name.startswith(pre) for pre in LIQUID_SURFACE_PREFIXES)
+            allowed = any(mat_name.startswith(pre)
+                          for pre in LIQUID_SURFACE_PREFIXES + HIDDEN_WALL_PREFIXES)
             if not allowed:
                 return _fail(
                     name,
                     f"polygon {i} is passable but material {p.material} "
-                    f"{mat_name!r} is not a liquid surface",
+                    f"{mat_name!r} is not a liquid surface or a hidden wall",
                 )
         else:
             collidable += 1

@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 first; P-7-5 (one-way gates).
 
 ## Result
+
+✔ 9a5e5d77 · quick ✔ 5018 passed; gate and full: lead batch

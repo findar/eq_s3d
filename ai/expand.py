@@ -196,6 +196,8 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     gen.rise_h = (rise_min, rise_max)
     # How the rooms join (step 73): "" leaves the engine's graph as drawn.
     gen.topology = plan.topology
+    # Hidden walls (step 329): none, the default, places none.
+    gen.hidden_walls = plan.hidden_walls
 
     spec = gen.generate(
         plan.name,
@@ -220,6 +222,9 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     # regions the plan requested (pvp/zoneline/generic).
     themed = bool(spec.dungeon_theme)
     _add_regions(spec, plan, rooms_seed, skip_elemental=themed)
+    # A zone line is never behind a hidden wall (step 329): its secret room's panel goes.
+    from generators.layout import unhide_zonelines
+    unhide_zonelines(spec)
 
     # Fold mood into material descriptions so textures pick it up.
     if plan.mood:
