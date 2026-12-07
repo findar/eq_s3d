@@ -16,4 +16,9 @@
    drawn as stone (`Source.back`), since nothing stands behind it there. A curl over the cross edge that then bent
    along the stream was not taken: it needs a twisted sheet, and the lip's end is where the water already leaves.
 
+3. **No spring is lost to the bigger curve** (task 1, sweep). Step 139's 160 plans (dungeon and cave, 30 rooms, seeds
+   1-40, moderate and dramatic) through the gate, base c62bfaae and branch: 52 columns, 20 streams, 20 springs both
+   times, 0 dropped for headroom; round 1.125 -> 2.25 u, fall 13.375 -> 12.25 u, headroom 14.875 -> 13.75 u (need 6 u),
+   the same for all 20 (9 u channels); gate reports identical. No shrink-to-fit added: none is short.
+
 ## Follow-ups

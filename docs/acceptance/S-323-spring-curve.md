@@ -52,7 +52,22 @@ Code: `generators/shafts.py` (`Source`, `spring_source`, `_source`, `SPRING_JUT`
 
 | Test | Build | Spring |
 |---|---|---|
-| 323.1 | dungeon, 30 rooms, seed 17 | corr_15's spring: before, lip 2.25 u out of the wall and 4.5 u along from the channel's head, the water rounding 1.1 u across the channel and falling 14.4 u at 2.25 u out from the wall. After, lip 4.5 u out of the wall (half the 9 u channel) and 4.5 u along, the water running along its top and rounding 2.25 u over its downstream end in 3 pieces, then falling 12.25 u into the channel at the water line, 4.5 u downstream of the head; 13.75 u of headroom under the lip over the channel's floor |
+| 323.1 | dungeon, 30 rooms, seed 17 | corr_15's spring: before, lip 2.25 u out of the wall and 4.5 u along from the channel's head, the water rounding 1.1 u across the channel and falling 13.4 u from the round's foot at 2.25 u out from the wall. After, lip 4.5 u out of the wall (half the 9 u channel) and 4.5 u along, the water running along its top and rounding 2.25 u over its downstream end in 3 pieces, then falling 12.25 u into the channel at the water line, 4.5 u downstream of the head; 13.75 u of headroom under the lip over the channel's floor |
+
+The sweep: [step 139's](S-139-water-sources.md) 160 plans (dungeon and cave, 30 rooms, seeds 1-40, moderate and
+dramatic) at their pinned seeds through the mesh gate (`shell_report` with corridors), before (c62bfaae) and after.
+
+| | Before | After |
+|---|---|---|
+| Water columns | 52 (32 seeps, 20 streams) | the same 52 |
+| Springs built | 20 of 20 | 20 of 20 (none dropped for headroom) |
+| Spring curve | 1.1 u, across the channel | 2.25 u, downstream |
+| Fall from the round's foot | 13.4 u | 12.25 u |
+| Headroom under the lip (need 6 u) | 14.9 u | 13.75 u |
+| Builds through the gate | 160 of 160 | 160 of 160, every report (rooms, corridors) the same as before |
+
+Every stream in the sweep is a 9 u channel with 16 u from the channel's floor to the lip's top, so all 20 springs
+measure the same.
 
 The fall is as wide as before (4.5 u), now across the channel from the wall instead of along it. The source is
 drawn in a frame turned a quarter from the leg's (`Source.along_x`), its back toward the channel's head drawn as
