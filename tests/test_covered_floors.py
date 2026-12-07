@@ -9,7 +9,8 @@ import pytest
 from analyzer.floor_seams import OFF, floor_seams
 from generators.builder import assign_texel_densities, surface_of
 from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, ROW_TILES, WORLD, band_rect, band_rows,
-                                breach_covers, floor_covers, floor_grids, tile_of)
+                                breach_covers, floor_covers, floor_grids, laid_tile, tile_of,
+                                whole_tiles)
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
@@ -122,7 +123,9 @@ def test_a_band_stays_near_stocks_depth(rooms):
     is the door row alone at the heavier cover, to the grid line nearest ``BAND_DEPTH`` at
     least half a tile in: within half a tile of it. S-292: a built floor's grid starts at its
     wall corner toward its bands, so a band at that wall is whole tiles deep (one 28.1 u tile),
-    and every band is 20-40 u deep or exactly one tile (step 288: 22 of 35)."""
+    and every band is 20-40 u deep or exactly one tile (step 288: 22 of 35). S-311: a built
+    room is whole tiles across, so a band on the far wall is whole tiles too (s2006 room_6's
+    north band was 37.9 u)."""
     from generators.textures.library import BAND_COVER, cover_share
 
     n = 0
@@ -136,8 +139,8 @@ def test_a_band_stays_near_stocks_depth(rooms):
             (x0, y0, _), (x1, y1, _) = next(r for r in spec.rooms if r.id == rid).bounds
             wall, o = {"S": (y0, grids[rid][1]), "N": (y1, grids[rid][1]),
                        "W": (x0, grids[rid][0]), "E": (x1, grids[rid][0])}[door[0]]
-            if wall == o:                                       # the grid starts at its wall
-                assert abs(deep / tile - round(deep / tile)) < 1e-6, (seed, rid, door, deep)
+            # S-311: the room is whole tiles across, so a band at either wall is whole tiles
+            assert abs(deep / tile - round(deep / tile)) < 1e-6, (seed, rid, door, deep, wall == o)
             if len(rows) == 2:
                 assert BAND_RANGE[0] - 1e-6 <= deep <= BAND_RANGE[1] + 1e-6, (seed, rid, door, deep)
             else:
@@ -163,6 +166,35 @@ def test_a_band_on_a_grid_from_its_wall_is_whole_tiles():
             for _row, r in rows:
                 across = r[3] - r[1] if side in "SN" else r[2] - r[0]
                 assert abs(across - tile) < 1e-6, (side, tile, r)
+
+
+def test_whole_tiles_rounds_to_the_nearest_inside_the_band():
+    """S-311: ``whole_tiles`` takes the nearest whole tile count, the other neighbour where
+    the nearest leaves the band, and the side itself where neither fits."""
+    assert whole_tiles(100.0, 28.1) == pytest.approx(4 * 28.1)
+    assert whole_tiles(80.0, 28.1) == pytest.approx(3 * 28.1)
+    assert whole_tiles(100.0, 28.1, hi=100.0) == pytest.approx(3 * 28.1)
+    assert whole_tiles(80.0, 28.1, lo=80.0) == pytest.approx(3 * 28.1)
+    assert whole_tiles(90.0, 28.1, lo=85.0, hi=95.0) == 90.0
+    assert whole_tiles(10.0, 28.1) == pytest.approx(28.1)
+
+
+@pytest.mark.parametrize("seed", [2001, 2006])
+def test_a_built_room_is_whole_tiles_across(seed):
+    """S-311 (stock: guk, najena, akanon lay a whole tile at both opposite walls 82% of the
+    times one wall has one): every built room's width and depth are whole tiles of its floor,
+    so the grid set out from one wall (``floor_grids``) meets the opposite wall on a line."""
+    spec = _spec(PLAN, seed)
+    built = 0
+    for room in spec.rooms:
+        if kind(room.floor_material) != "built":
+            continue
+        built += 1
+        tile = tile_of(spec, room.floor_material)
+        assert tile == laid_tile(spec, room.floor_material)
+        for side in (room.width, room.depth):
+            assert abs(side / tile - round(side / tile)) < 1e-6, (room.id, side, tile)
+    assert built
 
 
 def test_a_built_floor_is_laid_from_its_wall_corner():
