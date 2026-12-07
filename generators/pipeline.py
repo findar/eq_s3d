@@ -61,7 +61,8 @@ from typing import Callable, Collection, Dict, List, Mapping, Optional, Sequence
 
 from analyzer.rof2check import FormatReport, check_eqg
 from analyzer.traverse import (
-    AgentModel, OutlineResult, RoomResult, TraversalReport, load_ter_from_eqg, placed_models,
+    AgentModel, OutlineResult, RoomResult, TraversalReport, ladders_key, load_ter_from_eqg,
+    placed_models,
     report_with_props, shell_report, ter_bytes_from_eqg, validate,
 )
 from core.paths import OutputRoot
@@ -268,10 +269,16 @@ def _room_gate(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
         arc = PfsArchive.from_file(eqg_path)      # read once, for the TER and the ZON
     data, zone_name = ter_bytes_from_eqg(eqg_path, arc=arc)
     key = SHELLS.key(data, spec, agent)
+    # The placed models, read once: the ladders among them prove the shell's climbs (step 308),
+    # so a shell made with other ladders is not this build's.
+    placed_all = placed_models(eqg_path, arc=arc)
+    lkey = ladders_key(placed_all)
     shell = SHELLS.shell(key) if reuse else None
+    if shell is not None and shell.ladders != lkey:
+        shell = None
     made, judged = getattr(built, "shell", None), None
     if (shell is None and made is not None and built.ter_bytes == data
-            and repr(made.agent) == key[1]):
+            and repr(made.agent) == key[1] and made.ladders == lkey):
         shell, judged = made, built.judged
         shell.key = key
         if reuse:
@@ -279,11 +286,11 @@ def _room_gate(eqg_path: Path, spec: ZoneSpec, agent: Optional[AgentModel],
     if shell is None:
         if ter is None:
             ter = TerFile.from_bytes(data, name=zone_name)
-        shell = shell_report(ter, spec, agent, True, zone_name=zone_name)
+        shell = shell_report(ter, spec, agent, True, zone_name=zone_name, ladders=placed_all)
         shell.key = key
         if reuse:
             SHELLS.keep_shell(key, shell)
-    placed = placed_models(eqg_path, arc=arc) if shell.seed_face is not None else ()
+    placed = placed_all if shell.seed_face is not None else ()
     if judged is None or judged[0] != placed_key(placed):
         return report_with_props(shell, spec, placed, zone_name=zone_name)
     # The cut check judged these very Props on this shell: its findings, as report_with_props
