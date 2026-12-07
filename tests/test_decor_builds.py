@@ -77,8 +77,9 @@ DECORATED = {
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
+# Recaptured after S-317 (floor variety: the room floor's .dds).
 TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "5e482065245f71e5da4f56188a0c0d29f8748bf66d0c59cec3e80b3db7d5c991")
+        "4f5309b6c07bddb58831d5f808c710dfe46e6bd9daa1fb7cab156e94e3cf0df3")
 
 
 def _spec(fields, seed, decor, name="dec"):
