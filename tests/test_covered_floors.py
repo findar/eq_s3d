@@ -2,6 +2,7 @@
 ground drawn over it) where a cause put the ground there, laid in whole tiles on the floor's
 texture grid, with hard seams (step 278's design; ``generators/covered.py``)."""
 
+import math
 from collections import Counter
 
 import pytest
@@ -9,7 +10,7 @@ import pytest
 from analyzer.floor_seams import OFF, floor_seams
 from generators.builder import assign_texel_densities, surface_of
 from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, ROW_TILES, WORLD, band_rect, band_rows,
-                                breach_covers, floor_covers, floor_grids, laid_tile, tile_of,
+                                breach_covers, floor_covers, floor_grids, laid_tile, ruin_reach, tile_of,
                                 whole_tiles)
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
@@ -487,11 +488,78 @@ def test_a_ruined_districts_doors_to_natural_ground_have_rubble_bands(plan, rela
         side, c0, c1 = c.door
         tile = tile_of(spec, c.floor)
         (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
-        for v in vs:
+        for v in vs:        # S-319: within a tile's half-diagonal past the debris's reach
             along, depth = {"S": (v.x, v.y - y0), "N": (v.x, y1 - v.y),
                             "W": (v.y, v.x - x0), "E": (v.y, x1 - v.x)}[side]
-            assert depth <= BAND_TILES[1] * tile + 1e-3 and max(c0 - along, along - c1) <= 2 * tile + 1e-3
+            gap = math.hypot(max(c0 - along, along - c1, 0.0), depth)
+            assert gap <= ruin_reach(tile) + tile * math.sqrt(2) / 2 + 1e-3, (rid, c.corridor, gap)
     assert seen == want
+
+
+def test_a_ruins_debris_thins_away_from_its_door():
+    """S-319 (the user at 281.2: "go from heavier to less dense as it goes away"): the mine and
+    temple (sequential) and the warren and temple (intrusion), seeds 2001-2010. Each ruin's
+    tiles at the wall across its door wear the heavier cover; every debris tile lies on the
+    floor's grid, its middle within ``ruin_reach``; by whole grid tile in reach, the share under
+    debris falls from the door outward (each third of the reach less than the one nearer); and
+    no door's debris is one rectangle (a band with a straight edge)."""
+    from generators.covered import RUIN, _door_distance, _grid_lines
+    from generators.textures.library import BAND_COVER, cover_share
+
+    hits, tiles = [0, 0, 0], [0, 0, 0]
+    doors = 0
+    for (plan, relationship), seed in [(p, s) for p in ((MINE_TEMPLE, "sequential"), (WARREN_TEMPLE, "intrusion"))
+                                       for s in range(2001, 2011)]:
+        spec = _spec(plan, seed, relationship=relationship)
+        rooms = {r.id: r for r in spec.rooms}
+        grids = floor_grids(spec)
+        by_door = {}
+        for rid, cs in floor_covers(spec).items():
+            for c in cs:
+                if c.cause == RUIN:
+                    by_door.setdefault((rid, c.corridor, c.door), []).append(c)
+        for (rid, _cid, (side, c0, c1)), cs in by_door.items():
+            doors += 1
+            room = rooms[rid]
+            tile = tile_of(spec, room.floor_material)
+            ox, oy = grids[rid]
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
+            across, spans = ((1, 3), (0, 2)) if side in "SN" else ((0, 2), (1, 3))
+            at_door = [c for c in cs if wall in (c.rect[across[0]], c.rect[across[1]])
+                       and c.rect[spans[0]] < c1 and c.rect[spans[1]] > c0]
+            assert at_door and all(cover_share(c.material) == BAND_COVER for c in at_door), (seed, rid)
+            for c in cs:                                 # on the floor's grid, or the room's edge
+                for v, o, ends in ((c.rect[0], ox, (x0, x1)), (c.rect[1], oy, (y0, y1)),
+                                   (c.rect[2], ox, (x0, x1)), (c.rect[3], oy, (y0, y1))):
+                    assert v in ends or abs((v - o) / tile - round((v - o) / tile)) < 1e-6, (seed, rid, c.rect)
+            far = ruin_reach(tile)
+            reach = far + tile
+            if side in "SN":
+                xs = _grid_lines(max(x0, c0 - reach), min(x1, c1 + reach), ox, tile)
+                ys = (_grid_lines(y0, min(y1, y0 + reach), oy, tile) if side == "S"
+                      else _grid_lines(max(y0, y1 - reach), y1, oy, tile))
+            else:
+                ys = _grid_lines(max(y0, c0 - reach), min(y1, c1 + reach), oy, tile)
+                xs = (_grid_lines(x0, min(x1, x0 + reach), ox, tile) if side == "W"
+                      else _grid_lines(max(x0, x1 - reach), x1, ox, tile))
+            for i in range(len(xs) - 1):
+                for j in range(len(ys) - 1):
+                    mx, my = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
+                    d = _door_distance(room, side, c0, c1, mx, my)
+                    hit = any(c.rect[0] <= mx <= c.rect[2] and c.rect[1] <= my <= c.rect[3] for c in cs)
+                    assert d < far or not hit, (seed, rid, d)
+                    if d < far:
+                        k = min(2, int(3 * d / far))
+                        tiles[k] += 1
+                        hits[k] += hit
+            box = (min(c.rect[0] for c in cs), min(c.rect[1] for c in cs),
+                   max(c.rect[2] for c in cs), max(c.rect[3] for c in cs))
+            area = sum((c.rect[2] - c.rect[0]) * (c.rect[3] - c.rect[1]) for c in cs)
+            assert area < (box[2] - box[0]) * (box[3] - box[1]) - 1e-3, (seed, rid, "one rectangle: a band")
+    assert doors
+    share = [h / n for h, n in zip(hits, tiles)]
+    assert share[0] > share[1] > share[2] > 0, share
 
 
 def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(monkeypatch):

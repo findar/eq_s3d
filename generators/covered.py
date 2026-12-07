@@ -20,8 +20,11 @@ The causes:
   the door row alone, at the heavier cover: from the wall to the grid line nearest
   ``BAND_DEPTH`` at least half a tile in (``ROW_TILES``).
 * **Ruin** (task 3): a ``ruined`` District's room with a built floor, at each door whose
-  corridor floor there is natural (a rough link, a cave's): a band of ``rubble`` (rock over
-  its broken tiles), as a breach's. A door a breach band already covers keeps that one.
+  corridor floor there is natural (a rough link, a cave's): ``rubble`` (rock over its broken
+  tiles). Not a band (S-319): the debris gathers at the door and thins with distance from
+  it, each whole tile within :func:`ruin_reach` drawn on its own at :func:`ruin_density`, the
+  tiles at the wall across the door always at the heavier cover; so its edge is ragged
+  along the tile grid. A door a breach band already covers keeps that one.
 * **Abandoned** (task 3): an ``abandoned`` District beside a natural one (a link to another
   District's room with a natural floor) may wear ``dirt`` over every built floor it has, the
   ground crept in: drawn at ``ABANDONED_COVER`` from the zone's seed and the District's id.
@@ -79,6 +82,12 @@ ROW_TILES = (0.5, 2.0)
 #: How far a collapse patch reaches past its debris's footprint (u), before it is laid out
 #: to the tile grid: about half a band, a tile of rubble round the fallen rock.
 PATCH_REACH = BAND_DEPTH / 2
+#: A ruin's debris (S-319, the user at 281.2: "more localized to the door and go from heavier
+#: to less dense as it goes away"): a tile at the door is certain to wear it, and the chance
+#: falls off to none at ``RUIN_REACH`` (u), about two bands, or ``RUIN_TILES`` tiles where
+#: that is farther, so large tiles (a temple's 28.1 u) still thin over two rows, not one.
+RUIN_REACH = 2 * BAND_DEPTH
+RUIN_TILES = 2.5
 #: World units per texture repeat for a floor with no texel density (``geometry``'s
 #: ``DEFAULT_UV_SCALE``).
 DEFAULT_TILE = 100.0
@@ -234,6 +243,102 @@ def _band_covers(room: RoomSpec, floor: str, ground: str, cause: str, cor_id: st
             for row, rect in band_rows(room, side, c0, c1, tile, origin)]
 
 
+def _grid_lines(lo: float, hi: float, origin: float, tile: float) -> List[float]:
+    """*lo*, every grid line (*origin* plus whole tiles) strictly between, and *hi*."""
+    k0 = math.floor((lo - origin) / tile + 1e-9) + 1
+    out = [lo]
+    g = origin + k0 * tile
+    while g < hi - 1e-6:
+        if g > lo + 1e-6:
+            out.append(g)
+        g += tile
+    return out + [hi]
+
+
+def ruin_reach(tile: float) -> float:
+    """How far (u) a ruin's debris reaches from its door on a floor of *tile* u tiles."""
+    return max(RUIN_REACH, RUIN_TILES * tile)
+
+
+def ruin_density(dist: float, reach: float = RUIN_REACH) -> float:
+    """How likely a tile whose middle is *dist* (u) from a ruin's door wears debris (S-319):
+    certain at the door, falling off smoothly (a smoothstep) to none at *reach*
+    (:func:`ruin_reach`)."""
+    if dist >= reach:
+        return 0.0
+    t = 1.0 - max(dist, 0.0) / reach
+    return t * t * (3 - 2 * t)
+
+
+def _door_distance(room: RoomSpec, side: str, c0: float, c1: float, x: float, y: float) -> float:
+    """How far (x, y) is from the door spanning ``c0..c1`` on *side*'s wall."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    along, depth = {"S": (x, y - y0), "N": (x, y1 - y), "W": (y, x - x0), "E": (y, x1 - x)}[side]
+    return math.hypot(max(c0 - along, along - c1, 0.0), max(depth, 0.0))
+
+
+def _ruin_covers(room: RoomSpec, floor: str, ground: str, cor_id: str, door: Door, tile: float,
+                 origin: Origin, seed: int) -> List[Cover]:
+    """A ruin's debris at *door* (S-319): every whole tile of the floor's grid within
+    :func:`ruin_reach` of the door, each drawn on its own at :func:`ruin_density` of its middle's
+    distance from the door: debris or bare floor, and a second draw under that density gives
+    debris the heavier cover (``row`` 0), else the lighter (``row`` 1). The tiles of the row
+    at the wall across the door itself always wear the heavier cover, so the corridor's
+    natural floor meets debris, never a bare laid floor. Debris whose tiles came out one
+    rectangle (a band by chance: large tiles have few to draw) takes, at the lighter cover, the
+    likeliest tile in reach beside it until it is not, so its edge is never one straight line.
+    So the debris is heaviest at the door and thins to none, its edge ragged along the grid."""
+    side, c0, c1 = door
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    far = ruin_reach(tile)
+    reach = far + tile
+    if side in ("S", "N"):
+        ax = (max(x0, c0 - reach), min(x1, c1 + reach))
+        ay = (y0, min(y1, y0 + reach)) if side == "S" else (max(y0, y1 - reach), y1)
+    else:
+        ay = (max(y0, c0 - reach), min(y1, c1 + reach))
+        ax = (x0, min(x1, x0 + reach)) if side == "W" else (max(x0, x1 - reach), x1)
+    xs = _grid_lines(ax[0], ax[1], origin[0], tile)
+    ys = _grid_lines(ay[0], ay[1], origin[1], tile)
+    wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
+    cells: Dict[Tuple[int, int], Tuple[Rect, float]] = {}      # (i, j) -> (rect, density)
+    drawn: Dict[Tuple[int, int], int] = {}                       # (i, j) -> row
+    for i in range(len(xs) - 1):
+        for j in range(len(ys) - 1):
+            rect = (xs[i], ys[j], xs[i + 1], ys[j + 1])
+            if rect[2] - rect[0] <= 1e-6 or rect[3] - rect[1] <= 1e-6:
+                continue
+            if side in ("S", "N"):
+                lo, hi, a, b = rect[0], rect[2], rect[1], rect[3]
+            else:
+                lo, hi, a, b = rect[1], rect[3], rect[0], rect[2]
+            mx, my = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
+            p = ruin_density(_door_distance(room, side, c0, c1, mx, my), far)
+            if min(abs(a - wall), abs(b - wall)) < 1e-6 and lo < c1 - 1e-6 and hi > c0 + 1e-6:
+                cells[i, j] = (rect, p)
+                drawn[i, j] = 0
+                continue
+            if p <= 0.0:
+                continue
+            cells[i, j] = (rect, p)
+            draw = random.Random(f"{seed}:{room.id}:{cor_id}:{round(mx, 3)}:{round(my, 3)}:ruin")
+            if draw.random() < p:
+                drawn[i, j] = 0 if draw.random() < p else 1
+
+    def one_rectangle() -> bool:
+        ii, jj = [k[0] for k in drawn], [k[1] for k in drawn]
+        return len(drawn) == (max(ii) - min(ii) + 1) * (max(jj) - min(jj) + 1)
+
+    while drawn and one_rectangle():
+        beside = [k for k in cells if k not in drawn and cells[k][1] > 0.0
+                  and any((k[0] + di, k[1] + dj) in drawn for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
+        if not beside:
+            break
+        drawn[max(beside, key=lambda k: (cells[k][1], -k[0], -k[1]))] = 1
+    return [Cover(covered_name(floor, ground, THIN if row else ""), floor, ground, RUIN, cor_id,
+                  cells[k][0], door, row) for k, row in sorted(drawn.items())]
+
+
 def _doors(room: RoomSpec, spec: ZoneSpec, cor: CorridorSpec) -> List[Door]:
     from .geometry import _corridor_openings
     return [(side, c0, c1) for _c, _end, side, c0, c1, _top, _floor
@@ -344,8 +449,12 @@ def _bands(spec: ZoneSpec, doors: Dict[str, List[BandDoor]], grids: Dict[str, Or
         room = rooms[rid]
         tile = tile_of(spec, room.floor_material)
         for ground, cause, cor_id, door in ds:
-            bands = _band_covers(room, room.floor_material, ground, cause, cor_id, door, tile,
-                                 grids.get(rid, WORLD))
+            if cause == RUIN:
+                bands = _ruin_covers(room, room.floor_material, ground, cor_id, door, tile,
+                                     grids.get(rid, WORLD), spec.seed or 0)
+            else:
+                bands = _band_covers(room, room.floor_material, ground, cause, cor_id, door, tile,
+                                     grids.get(rid, WORLD))
             if bands:
                 out.setdefault(rid, []).extend(bands)
     return out
@@ -458,6 +567,6 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 
 
 __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "COLLAPSE",
-           "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
+           "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "collapse_covers", "floor_covers", "floor_grids", "ground_of", "patch_rect",
-           "register_covers", "ruin_covers", "tile_of", "WORLD"]
+           "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]
