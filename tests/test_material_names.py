@@ -56,10 +56,10 @@ CASES = {
 # The city and three dungeons again by S-301 task 1: corridor faces split on a door sill's line.
 GOLDEN = {
     "city": "2f74a4f49f68f496debcfb77",
-    "dungeon_gnoll_temple": "2343236edc7c1d935f26fc9f",
-    "dungeon_kobold_tomb_lava": "07a93d882a5c03658d2803a1",
+    "dungeon_gnoll_temple": "7fe4835a3293153d12a5b038",
+    "dungeon_kobold_tomb_lava": "ad229f35b7d9f7f4046b02d2",
     "dungeon_plain": "2f74a4f49f68f496debcfb77",
-    "dungeon_temple_no_race": "ae4c3811d0dc2fa752d64b83",
+    "dungeon_temple_no_race": "917836907bc415225b226292",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);

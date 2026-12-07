@@ -81,7 +81,7 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "cc4308f27cf392c7c07aa2cd41c27ac9a34ef078db0a06224586caf5961033ae",
+        "eb398a9f897ad55c123a9dafac069cba837a1bddff89f4ad61db44de5694ef6f",
         "712d566924139847446729d5b1c2e6c500c3dedcff01e81f59beb6a974994909"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
