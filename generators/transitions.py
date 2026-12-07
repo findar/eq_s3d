@@ -21,7 +21,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
-from .geometry import (OPENING_INTO_WALL, SEAM_END, MeshBuilder, bridge_layout, drop_end, slope_share, slope_z,
+from .geometry import (BREACH_RIM_BEHIND, BREACH_RIM_IN, BREACH_RIM_OUT, OPENING_INTO_WALL, SEAM_END,
+                       breach_rim_end, MeshBuilder, bridge_layout, drop_end, slope_share, slope_z,
                        stair_layout)
 from .routing import (ENTRY_RUN, Hold, corridor_route, entry_line, held_entry_line, hold_route, line_run, path_zs, route_footprint, route_seed, scaled_tunnel,
                       split_path, strip_corners, wind_leg, wind_route, wind_seed)
@@ -994,22 +995,31 @@ def _door_rooms(cor: CorridorSpec, spec: ZoneSpec) -> List[str]:
 def _doorways(spec: ZoneSpec):
     """Every doorway a wall's texture may change at: (corridor, room, axis, plane, c0, c1,
     depth), ``axis`` 0 for a plane that is an x and ``c0..c1`` its opening across; a room's
-    door (``room`` its id, ``depth`` 0), a frame's or breach's line (``room`` empty,
+    door (``room`` its id, ``depth`` 0; the door a breach broke through the depth its broken
+    rim stands each side of the plane, and its rim's reach past each end), a frame's or breach's line (``room`` empty,
     ``depth`` how far its pieces stand each side), or a Bridge tube's mouth into its shaft over
     the bridged room's wall (``room`` empty, ``depth`` 0; step 290), where the shaft's walls,
     the bridged room's, meet the corridor's."""
     out = []
     rooms = {r.id: r for r in spec.rooms}
+    rim = max(BREACH_RIM_IN[1], BREACH_RIM_OUT)
     for cor in spec.corridors:
         bl = bridge_layout(cor, rooms) if cor.bridge else None
         if bl is not None:
             for s, kind in zip((bl.s0, bl.s1), bl.ends):
                 if kind == "wall":
                     out.append((cor.id, "", 0 if bl.along_x else 1, s, bl.cross - bl.hw, bl.cross + bl.hw, 0.0))
-        for (axis, plane, _inward, c0, c1, _floor, _fits), rid in zip(MeshBuilder._door_planes(cor, spec),
-                                                                       _door_rooms(cor, spec)):
-            out.append((cor.id, rid, axis, plane, c0, c1, 0.0))
         t = cor.transition
+        doors = list(zip(MeshBuilder._door_planes(cor, spec), _door_rooms(cor, spec)))
+        # A breach's broken rim stands across the door it broke through (S-314-Req-2,
+        # ``MeshBuilder._add_breach_rim``): its pieces are the doorway, as its line's are.
+        end = breach_rim_end(cor, spec) if t is not None and t.form == BREACH else None
+        broken = None if end is None else (cor.from_room if end == "from" else cor.to_room)
+        for (axis, plane, _inward, c0, c1, _floor, _fits), rid in doors:
+            if rid == broken and axis == (0 if t.along_x else 1):
+                out.append((cor.id, rid, axis, plane, c0 - BREACH_RIM_BEHIND, c1 + BREACH_RIM_BEHIND, rim))
+            else:
+                out.append((cor.id, rid, axis, plane, c0, c1, 0.0))
         if t is not None and t.form in (FRAME, BREACH):
             across = t.y if t.along_x else t.x
             out.append((cor.id, "", 0 if t.along_x else 1, t.x if t.along_x else t.y,

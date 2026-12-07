@@ -348,3 +348,42 @@ def test_walls_back_to_back_are_no_seam():
     assert not _differ(wall + 2, other + 6)         # +y against -y
     assert _differ(wall + 6, other + 4)             # -y against -x: a jamb's corner
     assert not _differ(wall + 6, wall + 4)          # one material
+
+
+def test_a_breach_opening_is_broken_not_cut(monkeypatch):
+    """S-314 task 2 (the user at 281.1: the goblin breach's "doorway looks too clean"): raced
+    graph moderate 12, seed 2002 (giants' fortress, goblins' warren, intrusion). At the breach's
+    line and across its host's door each jamb stands in courses whose faces differ, no farther
+    in than that side's jamb reaches, rock hangs from the head no lower than the gate's
+    headroom leaves, and the gate walks the breach."""
+    from generators import geometry as geo
+    from generators.semantics import body_height, corridor_race
+    from generators.transitions import HEAD_H, LEAST_HEAD, breach_hosts
+
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": "moderate",
+                                 "layout": "graph", "districts": True, "district_relationship": "intrusion",
+                                 "district_plan": DISTRICT_PLAN}, [])
+    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    breaches = [c for c in spec.corridors if c.transition is not None and c.transition.form == "breach"]
+    assert any(c.id in breach_hosts(spec) for c in breaches)
+    rims = []
+    real = geo.MeshBuilder._add_breach_rim
+
+    def spy(self, cor, spec_, reaches, drop, mat, rng):
+        start = len(self.polygons)
+        real(self, cor, spec_, reaches, drop, mat, rng)
+        rims.append((cor, reaches, drop, self.polygons[start:], self.vertices))
+
+    monkeypatch.setattr(geo.MeshBuilder, "_add_breach_rim", spy)
+    surf = build_walk_surface(build_mesh(spec).to_ter("br"), AGENT)
+    assert {c.id for c, *_ in rims} == {c.id for c in breaches}
+    for cor, reaches, drop, polys, verts in rims:
+        h = body_height(corridor_race(spec, cor))
+        assert drop <= cor.height - max(HEAD_H * h, LEAST_HEAD) + 1e-6
+        zs = sorted({round(verts[i].z, 3) for p in polys for i in (p.v1, p.v2, p.v3)})
+        assert len(zs) > 6, (cor.id, zs)                       # courses and hanging rock: many heights
+        v = check_transition(surf, cor, spec, AGENT)
+        assert v.ok, f"{cor.id}: {v.reason}"
+    for jag in (geo.breach_courses(0.0, 18.0, random.Random(k)) for k in range(5)):
+        assert len(jag) == geo.BREACH_COURSES and jag[0][0] == 0.0 and jag[-1][1] == 18.0
+        assert len({round(b - a, 3) for a, b in jag}) == len(jag)          # uneven courses
