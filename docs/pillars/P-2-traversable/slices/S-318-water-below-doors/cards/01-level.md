@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 125's and step 139's archives (water feeds and sources).
 
 ## Result
-✔ 0aaec98c..26f55af9 (merged dda7b45b) · quick ✔ 4978 passed (1 fails on master too); f9 hewn mine_delve fails (archive Follow-ups); gate and full: lead batch
+✔ 0aaec98c..e629ab35 (master merged at 42509039) · quick ✔ 4991 passed; gate and full: lead batch
