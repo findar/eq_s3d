@@ -43,7 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-281 task 5](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | Look at step 281's covered floors: a goblin breach band in a fortress (seed 2002), a ruin band (2005), an abandoned temple's whole floor (2031) and the wilderness rim's rock ([acceptance](docs/acceptance/S-281-covered-floors.md)) | P-5 |
+| [S-281 task 5](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md) | Step 281's covered floors: 281.3 passed and 281.1 and 281.2 failed in part (2026-12-06), fixes in steps [314](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) to [320](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md); 281.4 and 281.5 not looked at yet ([acceptance](docs/acceptance/S-281-covered-floors.md)) | P-5 |
 | [S-268 task 4](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md) | Look at step 268's ground blend: wilderness seeds 224 (with a river) and 31337, ground fading between textures over one quad in the preview ([acceptance](docs/acceptance/S-268-ground-blend.md)) | P-5 |
 | [S-248 task 3](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) | Look at step 248's jittered ground: wilderness seeds 31337 and 224, ground lines wander, not grid steps ([acceptance](docs/acceptance/S-248-jittered-ground.md)) | P-5 |
 | [S-246 task 4](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | Look at step 246's lava pools: lava_forge seeds 4 and 16, lava sunk below the floor with a vent ([acceptance](docs/acceptance/S-246-lava-pools.md)) | P-5 |

@@ -132,6 +132,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 300 | [`S-300-fast-seam-check`](slices/S-300-fast-seam-check/tasks.md) | done 2026-12-06 | 2 | Seam check in numpy |
 | 301 | [`S-301-door-sill`](slices/S-301-door-sill/tasks.md) | done 2026-12-06 | 2 | A sill where the tile grid changes |
 | 311 | [`S-311-whole-tile-rooms`](slices/S-311-whole-tile-rooms/tasks.md) | in flight | — | Built rooms in whole tiles (P-5-157) |
+| 314 | [`S-314-breach-entry`](slices/S-314-breach-entry/tasks.md) | in flight | — | A breach dug by its intruder, floor changing at the entry (281.1) |
+| 315 | [`S-315-race-texture-scale`](slices/S-315-race-texture-scale/tasks.md) | in flight | — | Textures sized for a giant's builders (281.1) |
+| 316 | [`S-316-covered-halls`](slices/S-316-covered-halls/tasks.md) | in flight | — | A covered floor carried into corridors and stairs (281.3) |
+| 317 | [`S-317-floor-variety`](slices/S-317-floor-variety/tasks.md) | in flight | — | Floor texture repeats hard to spot (281.3) |
+| 319 | [`S-319-ruin-debris-fade`](slices/S-319-ruin-debris-fade/tasks.md) | in flight | — | Ruin debris heaviest at the door (281.2) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

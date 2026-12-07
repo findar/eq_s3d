@@ -1,0 +1,8 @@
+# 3 — Acceptance section
+
+Index entry: [`tasks.md`](../tasks.md) task 3.
+
+## Done when
+- [ ] `docs/acceptance/S-314-breach-entry.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): raced seed 2002 (fortress:giant, warren:goblin), rooms 2 and 7 and the breach openings Its row in `docs/acceptance/README.md`.
+
+## Result

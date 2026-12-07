@@ -112,6 +112,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 306 | [`S-306-edit-stair-pits`](slices/S-306-edit-stair-pits/tasks.md) | done 2026-12-06 | 2 | Edit-added stairs dug as pits |
 | 308 | [`S-308-build-ladders`](slices/S-308-build-ladders/tasks.md) | in flight | — | Ladders chosen, placed and climbed (P-2-100) |
 | 310 | [`S-310-edit-dug-climbs`](slices/S-310-edit-dug-climbs/tasks.md) | in flight | — | Short edit-joined climbs dug (P-2-117) |
+| 318 | [`S-318-water-below-doors`](slices/S-318-water-below-doors/tasks.md) | in flight | — | Water never above an adjacent floor (281.3) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;
