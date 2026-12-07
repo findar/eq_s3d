@@ -2355,10 +2355,12 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 DEFAULT_UV_SCALE = 0.01
 SEAM_END = 0.5      # a Seam stands at least this far from either end of its leg (u)
 OPENING_INTO_WALL = 0.5     # a frame's or breach's pieces reach this far past the corridor's walls (u)
-#: A breach's broken opening (S-314-Req-2): how its rim at the host's door stands across the
-#: wall plane (u): into the room (a range: each piece its own), back into the passage, past
-#: each end of the door behind the wall, and over the door's head into the wall above it.
-BREACH_RIM_IN = (0.6, 1.6)
+#: A breach's broken opening (S-314-Req-2): where its rim at the door it broke through stands
+#: (u): its face toward the room a little short of the wall plane (a range: each piece its
+#: own; never in the room, where it would stand across a throat or a prop's place), its back
+#: in the passage, past each end of the door behind the wall, and over the door's head into
+#: the wall above it.
+BREACH_RIM_IN = (-0.6, -0.05)
 BREACH_RIM_OUT = 2.0
 BREACH_RIM_BEHIND = 2.0
 BREACH_RIM_OVER = 3.0
@@ -3703,9 +3705,8 @@ class MeshBuilder:
     def _add_breach_rim(self, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float, mat: int,
                         rng: random.Random) -> None:
         """The breach's opening in the wall it broke through (:func:`breach_rim_end`), broken
-        (S-314-Req-2): rock standing across
-        the door's wall plane, a little into the room and the passage, over the door's clean
-        cut. Each jamb in courses, each course in from the door's edge no farther than that
+        (S-314-Req-2): rock standing in the opening just short of the wall plane, over the
+        door's clean cut (``BREACH_RIM_IN``). Each jamb in courses, each course in from the door's edge no farther than that
         side's breach jamb reaches (``reaches``: -1 the low end of the door, 1 the high), and
         rock hanging from the door's head no lower than ``drop``, so the door is as wide and
         tall as the breach behind it lets the player through."""
