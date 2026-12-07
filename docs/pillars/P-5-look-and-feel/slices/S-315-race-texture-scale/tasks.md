@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Survey and design
+- [x] 1. Survey and design
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/texel_survey.py (new), docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/design.md
