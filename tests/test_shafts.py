@@ -391,15 +391,32 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
              and max(z for *_, z in t) - min(z for *_, z in t) > 1.0]
     assert falls and max(z for t in falls for *_, z in t) == pytest.approx(line)
     # Step 139: the spring at its head, a small lip out of the corridor's wall over the
-    # channel, its water rounding off and falling into the channel at the water line.
+    # channel, its water rounding off and falling into the channel at the water line. Step
+    # 323 (S-323-Req-1): it rounds over the lip's downstream end, so the fall's top curls the
+    # way the stream runs (toward the mouth), and lands in the channel with no gap.
     sp = shafts.spring_source(lay, hw, cor.height)
     assert sp is not None and sp.fall_to == pytest.approx(line)
-    assert min(abs(sp.u0 - f.u_head), abs(sp.u1 - f.u_head)) < 1e-6
+    assert sp.along_x != lay.along_x and sp.wall == pytest.approx(f.u_head)
+    assert sp.toward == (1.0 if f.u_mouth > f.u_head else -1.0)
+    ve = shafts._frame(lay)[-1]                                  # the corridor's wall
+    assert min(abs(sp.u0 - ve), abs(sp.u1 - ve)) < 1e-6          # out of the corridor's wall
+    assert min(sp.u0, sp.u1) >= min(ve, f.v_in) - 1e-6 and max(sp.u0, sp.u1) <= max(ve, f.v_in) + 1e-6
+    land = sp.crest + sp.toward * sp.r
+    assert sp.r >= shafts.SOURCE_ROUND_MIN and (land - f.u_head) * sp.toward > 0
+    assert min(f.u_head, f.u_mouth) < land < max(f.u_head, f.u_mouth)
     assert sp.z - sp.r - f.floor >= AGENT.player_height        # no low ceiling over the channel
-    u = 0 if lay.along_x else 1
-    spill = [t for t in water if all(sp.u0 - 1e-6 <= q[u] <= sp.u1 + 1e-6 for q in t)
+    su, lv = (0, 1) if sp.along_x else (1, 0)
+    spill = [t for t in water if all(sp.u0 - 1e-6 <= q[su] <= sp.u1 + 1e-6 for q in t)
              and min(q[2] for q in t) >= line - 1e-6 and max(q[2] for q in t) > line + 1.0]
     assert spill and max(q[2] for t in spill for q in t) == pytest.approx(sp.z)
+    # The round's pieces step downstream from the crest to the landing, and the straight fall
+    # stands at the landing from the round's foot to the water line.
+    tilted = [t for t in spill if len({round(q[lv], 6) for q in t}) > 1
+              and min(q[2] for q in t) >= sp.z - sp.r - 1e-6]
+    assert {round(q[lv], 6) for t in tilted for q in t} >= {round(sp.crest, 6), round(land, 6)}
+    fall = [t for t in spill if all(abs(q[lv] - land) < 1e-6 for q in t)]
+    assert fall and min(q[2] for t in fall for q in t) == pytest.approx(line)
+    assert max(q[2] for t in fall for q in t) == pytest.approx(sp.z - sp.r)
     shell = T.shell_report(ter, spec, AGENT, check_corridors=True)
     assert shell.reachable_rooms == shell.total_rooms
     assert all(c.connected for c in shell.corridors), [
