@@ -9,4 +9,11 @@
 
 1. **Spring curve is step 323** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
 
+2. **The spring curls downstream** (task 1, `generators/shafts.py` `spring_source`). The lip stays in the corridor's
+   wall over the channel's head (4.5 u out, half the channel, 4.5 u along for a 9 u channel); its water runs over it
+   downstream and rounds 2.25 u (half the lip's run) over its downstream end, then falls straight to the water line
+   in the channel. The source's frame is turned a quarter (`Source.along_x` the cross axis) and its back at the head
+   drawn as stone (`Source.back`), since nothing stands behind it there. A curl over the cross edge that then bent
+   along the stream was not taken: it needs a twisted sheet, and the lip's end is where the water already leaves.
+
 ## Follow-ups
