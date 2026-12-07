@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Band at the entry only
+- [x] 1. Band at the entry only
   - Card: [cards/01-entry.md](cards/01-entry.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (breach bands), the corridor floor material of a breach in generators/geometry.py, their tests
