@@ -532,7 +532,8 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
         return None
     route = corridor_route(cor, rooms)
     carry = None if route.carry < 0 else route.carry
-    shaft = bool(getattr(cor, "shaft", False))
+    # A ladder (step 308, ``generators.ladders``) stands in a water column's dry shaft.
+    shaft = bool(getattr(cor, "shaft", False)) or bool(getattr(cor, "ladder", ""))
     # Step 178: a Switchback's or tower's well, at stock's share (a water
     # column frames its shaft on bare lanes, walled).
     well = "walled" if shaft else well_pick(route.waypoints)
@@ -553,7 +554,7 @@ def tower_stairwells(spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
     out = []
     for c in spec.corridors:
         lay = stair_layout(c, rooms)
-        if lay is not None and lay.tower and not (c.shaft and shaft_fits(lay)):
+        if lay is not None and lay.tower and not ((c.shaft or c.ladder) and shaft_fits(lay)):
             out.append(tuple(lay.stairwell))
     return out
 
@@ -3273,7 +3274,8 @@ class MeshBuilder:
             bridge=bridge_layout(cor, rooms) if cor.bridge else None, rough=cor.rough,
             seam=self._seam(cor, spec), winds=winding_legs(cor, rooms, tunnel_for(cor, spec)),
             path=built_line(cor, rooms, tunnel_for(cor, spec)) or None, angled=angled(cor),
-            shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)))
+            shaft=self._shaft_water(cor, spec), pit=bool(getattr(cor, "pit", False)),
+            ladder=self._ladder_leg(cor, spec, rooms))
         self._opening = None
         self._doors = ()
         self._shaft_wall = None
@@ -3392,12 +3394,29 @@ class MeshBuilder:
                 for k in range(1, len(out) - 1)]
 
     def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
-        """For a water column (``cor.shaft``): ``(water material or None,)``, else None."""
+        """For a water column (``cor.shaft``): ``(water material or None,)``; for a ladder
+        (``cor.ladder``, step 308): ``(None, its end, its race)``, its dry shaft; else None."""
+        if getattr(cor, "ladder", "") and cor.steps < 0:
+            from .ladders import ladder_race
+            return (None, cor.ladder, ladder_race(spec, cor))
         if not getattr(cor, "shaft", False):
             return None
         from .semantics import FLOOD_MATERIAL
         water = spec.materials.get(FLOOD_MATERIAL)
         return (self.material_id(water) if water is not None else None,)
+
+    @staticmethod
+    def _ladder_leg(cor: CorridorSpec, spec: ZoneSpec, rooms):
+        """For a ramp a ladder takes (``cor.ladder`` on a ``steps`` 0 corridor, step 308):
+        ``(its ladders.LegSite, its race)``, the carry leg built as its climb; else None."""
+        if not getattr(cor, "ladder", "") or cor.steps != 0:
+            return None
+        from . import ladders
+        race = ladders.ladder_race(spec, cor, rooms)
+        rec = ladders.ladder_of(spec, cor.id)
+        lean = rec.lean if rec is not None else ladders._draws(spec.seed or 0, cor.id, race)[1]
+        site = ladders.leg_site(cor, rooms, cor.ladder, lean, race)
+        return None if site is None else (site, race)
 
     def _bridged_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> Optional[int]:
         """The wall material of the room a Bridge crosses, or None (not a bridge). The shaft
@@ -3472,7 +3491,7 @@ class MeshBuilder:
 
     def _emit_route(self, waypoints, axes, carry, from_z, to_z, hw, height,
                     steps, floor_mat, wall_mat, ceiling_mat, avoid=(), bridge=None, rough=0.0, seam=None,
-                    winds=None, path=None, angled=False, shaft=None, pit=False):
+                    winds=None, path=None, angled=False, shaft=None, pit=False, ladder=None):
         """
         Shared multi-segment corridor builder. `waypoints` is an ordered list of
         (x, y) points (>= 2); each consecutive pair is one axis-aligned leg, and
@@ -3536,6 +3555,11 @@ class MeshBuilder:
             return (floor_mat, wall_mat, ceiling_mat, rough)
 
         for k in range(len(waypoints) - 1):
+            if ladder is not None and k == carry:
+                # A ramp a ladder takes (step 308): a ledge or a hatch, no climb in the mesh.
+                from .ladders import build_leg
+                build_leg(self, ladder[0], ladder[1], *look(k)[:3])
+                continue
             if (steps < 0 and k == carry
                     and abs(zs[k + 1] - zs[k]) > 0.01):
                 # A planned stair (steps == AUTO_STAIRS) on the carry leg.
@@ -4463,6 +4487,11 @@ class MeshBuilder:
         (``(water material or None,)``) builds it as a water column instead
         (``generators.shafts``, step 38 task 5), where its layout can hold one."""
         from . import shafts
+        if shaft is not None and len(shaft) > 1 and shafts.shaft_fits(lay):
+            from .ladders import build_well           # a ladder's dry shaft (step 308)
+            build_well(self, lay, hw, height, floor_mat, wall_mat, ceiling_mat, shaft[1],
+                       shaft[2])
+            return
         if shaft is not None and shafts.shaft_fits(lay):
             shafts.build_shaft(self, lay, hw, height, floor_mat, wall_mat,
                                ceiling_mat, shaft[0])
