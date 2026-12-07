@@ -1395,9 +1395,11 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                                   for m in lay[key]] + [scale_bar, note])
             depths = [f[-1] for labels in room_labels.values() if not labels.get("joined")
                       for f in labels["fixed"]]
-            lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=w,
-                                                     avoid=legend_box, others=others, h=h,
-                                                     yielding=depths))
+            # The map's size as the svg writes it (whole pixels): a label kept inside the
+            # unrounded width could stand past the drawn edge (S-327: 290.1 on a 290 map).
+            lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=float(f"{w:.0f}"),
+                                                     avoid=legend_box, others=others,
+                                                     h=float(f"{h:.0f}"), yielding=depths))
             dboxes = [district_label_box_of(dict(_ATTR_RE.findall(m.group(1))), m.group(2))
                       for m in _TEXT_RE.finditer(lay["districts"][-1])
                       if 'class="district-label"' in m.group(1)]

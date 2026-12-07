@@ -2234,11 +2234,34 @@ class _Placer:
                        for i, a in enumerate(first) for b in first[i + 1:]):
                     continue
                 save = self._save()
-                if all(self._put_wall(model, sz, faces, step, line, line.at, spacing) is not None
-                       for faces in spots):
+                props = []
+                for faces in spots:
+                    prop = self._put_wall(model, sz, faces, step, line, line.at, spacing)
+                    if prop is None:
+                        break
+                    props.append(prop)
+                if len(props) == len(spots) and self._pairs_mirror(pattern, props):
                     return True
                 self._restore(save)
         return False
+
+    def _pairs_mirror(self, pattern, props: List[Prop]) -> bool:
+        """Whether each pair of a wall set (two spots at one place on opposite walls) stands
+        straight across the room: facing each other, or each the other's mirror image across
+        the room's middle (S-327: a shaped room's inner jog faced the far end wall's light,
+        20 u from the middle against 53 u, and a set read lopsided)."""
+        centre, axes, _half = self.room.frame()
+        loc = [axes @ np.array([p.x - centre[0], p.y - centre[1]]) for p in props]
+        for i, ((ai, si), ti) in enumerate(pattern):
+            for j in range(i + 1, len(pattern)):
+                (aj, sj), tj = pattern[j]
+                if aj != ai or sj != -si or abs(tj - ti) > 1e-9:
+                    continue
+                facing = math.cos(props[i].yaw - props[j].yaw) < -0.999
+                mirror = math.hypot(loc[i][ai] + loc[j][ai], loc[i][1 - ai] - loc[j][1 - ai]) <= 2 * SET_TOL
+                if not (facing or mirror):
+                    return False
+        return True
 
     def _corner_set(self, model: Model, line: Line, step: str, k: int) -> bool:
         """Two opposite corners (``k`` 2) or all four, each light near the mirror image of the

@@ -102,20 +102,33 @@ def texel_density(theme: str, surface: str) -> float:
 def assign_texel_densities(spec: ZoneSpec) -> None:
     """Set ``texel_density`` on each room-graph surface material that a
     recipe (or the AI provider) will draw: the theme profile's median for its
-    surface. Placeholder-mode materials keep 100 u so their labels stay
-    readable; wilderness materials and any density already set are left as
-    they are (interesting textures spec Req 6)."""
-    from .textures.conformance import theme_for
+    surface, times its builder race's ``semantics.texture_scale`` (S-327: a
+    giant's bricks are 2.65 times a human's). Placeholder-mode materials keep
+    100 u so their labels stay readable; wilderness materials and any density
+    already set are left as they are (interesting textures spec Req 6)."""
     from .textures.factory import get_provider
 
     for name, mat in spec.materials.items():
-        tex_set, surface, surface_class = surface_of(name)
+        _, _, surface_class = surface_of(name)
         if mat.texel_density is not None or surface_class not in _ROOM_SURFACES:
             continue
         provider = get_provider(surface_class=surface_class, name=name)
         if provider.name == "placeholder":
             continue
-        mat.texel_density = texel_density(theme_for(tex_set), surface)
+        mat.texel_density = material_density(spec, name)
+
+
+def material_density(spec: ZoneSpec, name: str) -> float:
+    """World units per texture repeat of room-graph material *name* as
+    ``assign_texel_densities`` lays it: the theme profile's median for its
+    surface times ``semantics.texture_scale`` of its set's race word, else the
+    zone's race (S-315 design "The rule")."""
+    from . import semantics
+    from .textures.conformance import theme_for
+
+    tex_set, surface, _ = surface_of(name)
+    race = semantics.set_race(tex_set) or spec.dungeon_race
+    return texel_density(theme_for(tex_set), surface) * semantics.texture_scale(race)
 
 
 def shape_measures(spec: ZoneSpec) -> dict:

@@ -133,19 +133,18 @@ def tile_of(spec: ZoneSpec, material: str) -> float:
 
 def laid_tile(spec: ZoneSpec, material: str) -> float:
     """World units per tile of a floor *material* as it will be laid: its texel density
-    where it has one, else the theme profile's that ``builder.assign_texel_densities`` gives
-    it (S-311: the layout sizes a built room before the densities are set). A Texture_Mode
-    of ``placeholder`` later keeps 100 u; the room is sized for the textured build."""
+    where it has one, else the one ``builder.assign_texel_densities`` gives it (the theme
+    profile's at its race's scale, S-327; S-311: the layout sizes a built room before the
+    densities are set). A Texture_Mode of ``placeholder`` later keeps 100 u; the room is
+    sized for the textured build."""
     m = spec.materials.get(material)
     density = getattr(m, "texel_density", None) if m is not None else None
     if density:
         return float(density)
-    from .builder import surface_of, texel_density
-    from .textures.conformance import theme_for
-    tex_set, surface, surface_class = surface_of(material)
-    if surface_class != "floor":
+    from .builder import material_density, surface_of
+    if surface_of(material)[2] != "floor":
         return DEFAULT_TILE
-    return texel_density(theme_for(tex_set), surface)
+    return material_density(spec, material)
 
 
 def whole_tiles(side: float, tile: float, lo: float = 0.0, hi: float = math.inf) -> float:

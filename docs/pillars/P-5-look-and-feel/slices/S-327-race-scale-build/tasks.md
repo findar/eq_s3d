@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Scale by race
+- [x] 1. Scale by race
   - Card: [cards/01-scale.md](cards/01-scale.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py, generators/builder.py (`assign_texel_densities`), generators/layout.py (the corridor material pass only), generators/textures/library.py (`LARGE` and `pick`), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-327-race-scale-build.md, its row in docs/acceptance/README.md

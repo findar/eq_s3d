@@ -894,6 +894,11 @@ def _raster_walls(mesh: MeshBuilder, names: set, cell: float):
         s, t = np.meshgrid(np.arange(n1 + 1) / n1, np.arange(n2 + 1) / n2, indexing="ij")
         keep = s + t <= 1.0 + 1e-9
         pts = a + np.outer(s[keep], b - a) + np.outer(t[keep], c - a)
+        # The third edge (b to c) too: the grid meets it only where s + t lands on 1, so a
+        # quad's edge that is its triangles' long side was rastered in patches (S-327: a
+        # Bridge shaft's end piece missing from cells along its outer edge, seed 2006).
+        n3 = max(1, int(math.ceil(np.linalg.norm(c - b) / step)))
+        pts = np.vstack([pts, b + np.outer(np.arange(n3 + 1) / n3, c - b)])
         k = np.unique(_cell_key(np.floor(pts / cell).astype(np.int64)))
         keys.append(k)
         labels.append(np.full(len(k), p.material * 8 + eighth, dtype=np.int64))
@@ -931,6 +936,15 @@ def _backed(cell: int, la: int, lb: int, labels, both) -> bool:
     return not (at < len(both) and int(both[at]) == probe)
 
 
+def _behind(la: int, lb: int, step: int) -> bool:
+    """Two face-neighbour cells, ``la``'s and ``lb``'s one ``step`` on: either cell lies behind
+    the other's face (``lb`` facing on along ``step``, ``la`` facing back against it), so the
+    two faces are never seen together. A Bridge shaft's side wall sloping up to a door room's
+    wall plane stands a cell behind that room's wall above the shaft's end piece (S-327: raced
+    graph 16 seed 2008, corr_8 at room_15)."""
+    return _NORMAL_STEP.get(lb % 8) == step or _NORMAL_STEP.get(la % 8) == -step
+
+
 def _seam_cells(key, labels):
     """The cells a wall's texture changes in: one holding two labels that ``_differ`` (unless
     one is ``_backed`` by the other's material), or the lower of two face-neighbours, one
@@ -956,7 +970,7 @@ def _seam_cells(key, labels):
         at = np.clip(np.searchsorted(keys, nb), 0, len(keys) - 1)
         hit = (keys[at] == nb) & single & single[at] & (label[at] // 8 != label // 8)
         seam.update(k for k, la, lb in zip(keys[hit].tolist(), label[hit].tolist(), label[at][hit].tolist())
-                    if _differ(la, lb))
+                    if _differ(la, lb) and not _behind(la, lb, 1 << shift))
     mask, off = (1 << _KEY_BITS) - 1, _KEY_OFF
     return {((k >> (2 * _KEY_BITS)) - off, ((k >> _KEY_BITS) & mask) - off, (k & mask) - off) for k in seam}
 

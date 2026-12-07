@@ -7592,9 +7592,13 @@ class LayoutGenerator:
         """Hallways match the rooms they join (interesting textures task 9):
         each corridor takes its floor and wall material from the room it
         leaves, or the room it enters when that one is themed and the first
-        isn't. Rooms the layout inserted at crossings (no theme of their own)
-        then take their corridors' material. Shared materials nothing uses
-        any more are dropped, so no unused texture is packed."""
+        isn't. A corridor is its digger's (S-327): where its race
+        (``semantics.corridor_race``, the smaller of its rooms') scales
+        textures otherwise than the room's, it takes that look under its own
+        race (``semantics.race_material``), so a goblin breach into a giant
+        hall is goblin-scaled. Rooms the layout inserted at crossings (no theme
+        of their own) then take their corridors' material. Shared materials
+        nothing uses any more are dropped, so no unused texture is packed."""
         rooms = {r.id: r for r in spec.rooms}
 
         def themed(part) -> bool:
@@ -7604,8 +7608,9 @@ class LayoutGenerator:
             ends = [rooms.get(cor.from_room), rooms.get(cor.to_room)]
             src = next((r for r in ends if r is not None and themed(r)), None)
             if src is not None:
-                cor.floor_material = src.floor_material
-                cor.wall_material = src.wall_material
+                race = semantics.corridor_race(spec, cor, rooms)
+                cor.floor_material = semantics.race_material(spec, src.floor_material, race)
+                cor.wall_material = semantics.race_material(spec, src.wall_material, race)
         for room in spec.rooms:
             if themed(room):
                 continue

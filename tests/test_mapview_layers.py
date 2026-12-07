@@ -169,7 +169,9 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     """Classic 24 seed 2936 with every cross link drawn to drop: a pair keeps two flush
     links, its Threshold ``corr_26`` and the breach ``corr_3``, each from a room 1 hop past
     where a link drops in: its returns (step 114, ``_mark_returns``). The map marks those
-    two and no other. (Seed 2892 until step 311, with ``corr_10`` and ``corr_0``: sized in
+    two and no other. Since S-327 (the giants' rooms whole tiles of their 2.65 x floor) the
+    seed has one return, ``corr_3`` (its pair's Threshold ``corr_8`` and ``corr_1`` drop), and
+    the map marks it and no other. (Seed 2892 until step 311, with ``corr_10`` and ``corr_0``: sized in
     whole tiles, its rooms keep no return; seed 2085 until step 120
     task 1: seated on the rooms' final sizes, its intruders gained flush links, so neither
     is entered by drops alone; seed 2720 until step 149, whose judged breaches left District
@@ -184,8 +186,8 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     recorded = {f"corr_{r['edge']}" for r in gen.drop_returns}
-    assert recorded == {"corr_3", "corr_26"}
-    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {3: 1, 26: 1}
+    assert recorded == {"corr_3"}
+    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {3: 1}
     flagged = {c.id for c in spec.corridors if c.drop_return}
     assert flagged == recorded
     by = {r.id: r for r in spec.rooms}
@@ -197,13 +199,13 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
                    and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()
-    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_3", "corr_26"]
+    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_3"]
     from generators.zone_spec import ZoneSpec
     assert {c.id for c in ZoneSpec.from_dict(doc).corridors if c.drop_return} == recorded
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marked = [p.find(_NS + "title").text for p in _layers(root)["links"].iter(_NS + "polyline")
               if p.get("class") == "link link-return"]
-    assert sorted(marked) == ["return (corr_26)", "return (corr_3)"]
+    assert sorted(marked) == ["return (corr_3)"]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "return (way back)" in rows
@@ -213,7 +215,8 @@ def test_a_threshold_return_is_marked_as_both(monkeypatch):
     """Step 120 (P-7-70): classic 16 seed 2083 with every cross link drawn to drop: the
     Threshold ``corr_10`` is also its pair's return (step 114, ``_mark_returns``; ``corr_10``
     before step 120 task 1 seated the intruder on the rooms' final sizes, ``corr_8`` from then
-    until step 311 sized built rooms in whole tiles). The links layer draws
+    until step 311 sized built rooms in whole tiles, ``corr_10`` until S-327 sized the giants'
+    in whole tiles of their 2.65 x floor: ``corr_12`` since). The links layer draws
     it as a Threshold and, over that, as a dashed return; the key lists both."""
     from generators import layout as L
     from generators.districts import INTRUSION
@@ -223,27 +226,28 @@ def test_a_threshold_return_is_marked_as_both(monkeypatch):
         "t", room_count=16, districts=True, district_plan=_PLAN,
         district_relationship=INTRUSION, elevation=True)
     (cor,) = [c for c in spec.corridors if c.threshold and c.drop_return]
-    assert cor.id == "corr_10"
+    assert cor.id == "corr_12"
     assert link_kinds(spec)[cor.id] == ("threshold", "return")
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marks = [(p.get("class"), p.find(_NS + "title").text)
              for p in _layers(root)["links"].iter(_NS + "polyline")
              if p.find(_NS + "title").text.endswith(f"({cor.id})")]
-    assert marks == [("link link-threshold", "threshold (corr_10)"),
-                     ("link link-return", "return (corr_10)")]
+    assert marks == [("link link-threshold", "threshold (corr_12)"),
+                     ("link link-return", "return (corr_12)")]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "threshold" in rows and "return (way back)" in rows
 
 
 def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
-    """Classic 24 seed 2256 with every cross link drawn to drop: a District is entered by
+    """Classic 24 seed 2862 with every cross link drawn to drop: a District is entered by
     drops alone, so ``_add_return`` lays ``corr_26`` back out. With the drop that called for
     it refused (the strong-connection test fails the one trial after it is laid) the
     corridor is still laid, now a plain flush breach, so neither the record nor the spec nor
     the map calls it a return. (Seed 2892 until step 295, whose detour for a pair's later
     link lays its return in the breach pass; 2256 is the only seed from 2000 to 3200 where
-    ``_add_return`` still lays one.)"""
+    ``_add_return`` still lays one. Seed 2862 since S-327, the giants' rooms whole tiles of
+    their 2.65 x floor: now the only seed from 2000 to 3200 where it lays one, ``corr_26``.)"""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -264,7 +268,7 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
 
     monkeypatch.setattr(L.LayoutGenerator, "_add_return", spy_return)
     monkeypatch.setattr(L.LayoutGenerator, "_strongly_connected", staticmethod(refuse_after_return))
-    gen = L.LayoutGenerator("dungeon", seed=2256, engine="classic")
+    gen = L.LayoutGenerator("dungeon", seed=2862, engine="classic")
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     assert [r["edge"] for r in laid] == [26] and refused

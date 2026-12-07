@@ -240,11 +240,41 @@ SURFACE_DEFAULTS: Dict[str, Optional[str]] = {
 }
 
 
+#: A big builder's picture of a small-motif texture (S-315 design "The rule", S-327): the
+#: pack's variant with fewer, bigger bricks, tiles or planks, taken where the set's race
+#: is ``semantics.LARGE_MOTIF_SCALE`` times a human or more (sarnak, ogre, giant, dragon),
+#: as stock's Kael and Sleeper hold 2 bricks across where a human city holds 4-5. A
+#: ``_damaged`` picture with no big form (``floor_tiles_tan_small_damaged``) keeps its own.
+LARGE: Dict[str, str] = {
+    "wall_brick_small_stone": "wall_brick_stone_center",
+    "wall_brick_small_stone_depth": "wall_brick_stone_center_depth",
+    "wall_brick_small_sand": "wall_brick_sand_center",
+    "wall_brick_small_sand_depth": "wall_brick_sand_center_depth",
+    "floor_tiles_blue_small": "floor_tiles_blue_large",
+    "floor_tiles_sand_small": "floor_tiles_sand_large",
+    "floor_tiles_tan_small": "floor_tiles_tan_large",
+    "floor_stone_pattern_small": "floor_stone_pattern",
+    "floor_stone_pattern_small_depth": "floor_stone_pattern_depth",
+    "floor_wood_planks": "floor_wood_planks_wide",
+    "floor_wood_planks_damaged": "floor_wood_planks_wide_damaged",
+    "floor_wood_planks_depth": "floor_wood_planks_wide_depth",
+}
+
+
 def _png_path(stem: str) -> Path:
     return LIBRARY_DIR / f"{stem}.png"
 
 
+def _big_race(tex_set: str) -> bool:
+    """Whether *tex_set*'s race word names a builder big enough for ``LARGE``."""
+    from .. import semantics
+
+    race = semantics.set_race(tex_set)
+    return bool(race) and semantics.race_scale(race) >= semantics.LARGE_MOTIF_SCALE
+
+
 def _room_pick(tex_set: str, surface: str) -> Optional[str]:
+    big = _big_race(tex_set)
     variant = ""
     for v in VARIANTS:
         if tex_set == v or tex_set.endswith("_" + v):
@@ -254,6 +284,8 @@ def _room_pick(tex_set: str, surface: str) -> Optional[str]:
                   key=len, reverse=True)
     table = THEMES[keys[0]] if keys else {}
     stem = table[surface] if surface in table else SURFACE_DEFAULTS[surface]
+    if stem and big:
+        stem = LARGE.get(stem, stem)
     if stem and variant and _png_path(f"{stem}_damaged").is_file():
         stem = f"{stem}_damaged"
     return stem
