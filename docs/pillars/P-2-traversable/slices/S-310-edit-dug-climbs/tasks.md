@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Dig short edit climbs
+- [x] 1. Dig short edit climbs
   - Card: [cards/01-dig.md](cards/01-dig.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/edits.py (the joined stair's route only), tests/test_edits_outdoor.py
