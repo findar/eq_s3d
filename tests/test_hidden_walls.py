@@ -9,18 +9,20 @@ from analyzer.traverse import AgentModel, shell_report
 from core.ter import FLAG_PASSABLE
 from generators import layout as L
 from generators.geometry import HIDDEN_DEPTH, build_mesh, hidden_door
-from generators.zone_spec import CorridorSpec, HiddenWall, RoomSpec, ZoneSpec
+from generators.edits import solvable
+from generators.zone_spec import CorridorSpec, GateSpec, HiddenWall, RoomSpec, ZoneSpec
 
 
-def _pair(end: str = "to", way: str = "both"):
+def _pair(end: str = "to", way: str = "both", drop: float = 0.0):
     """Rooms ``a`` (the entrance) and ``b`` side by side, joined by ``corr_0`` with a hidden
     wall at its ``end``."""
     a = RoomSpec("a", 50.0, 50.0, width=100.0, depth=100.0, height=60.0, floor_z=0.0)
     b = RoomSpec("b", 210.0, 50.0, width=100.0, depth=100.0, height=60.0, floor_z=0.0)
     a.role, b.role = "entrance", "deadend"
     a.open_walls, b.open_walls = ["E"], ["W"]
-    cor = CorridorSpec("corr_0", 100.0, 50.0, 160.0, 50.0, width=14.0, height=20.0,
-                       from_room="a", to_room="b", hidden=HiddenWall(end=end, way=way, place="secret"))
+    cor = CorridorSpec("corr_0", 100.0, 50.0, 160.0, 50.0, to_z=drop, width=14.0, height=20.0,
+                       from_room="a", to_room="b", drop=drop,
+                       hidden=HiddenWall(end=end, way=way, place="drop" if drop else "secret"))
     spec = ZoneSpec(name="hidden", zone_type="dungeon", rooms=[a, b], corridors=[cor])
     spec.safe_point = (50.0, 50.0, 5.0)
     return spec
@@ -100,9 +102,121 @@ def test_a_panel_is_never_the_only_way(seed):
     behind = set()
     for cid, h in hidden.items():
         place, end, secret = cands[cid]
-        assert (h.place, h.end, h.way) == (place, end, "both")
+        assert h.place == place
+        if h.way == "both":
+            assert h.end == end
+        else:                           # one way: drawn from the room nearer the entrance
+            assert place in L.ONE_WAY_PLACES
         if secret:
             behind.add(secret)
     assert L.hidden_ways(spec, rooms, entrance, {k: (h.end, h.way) for k, h in hidden.items()}, behind)
     assert not L.hidden_ways(spec, rooms, entrance, {k: (h.end, h.way) for k, h in hidden.items()},
                              set()) or not behind
+
+
+# ---------------------------------------------------------------------------
+# One way (task 2, the S-325 design section 4)
+# ---------------------------------------------------------------------------
+
+def test_a_one_way_panel_on_a_flat_corridor_is_drawn_from_its_room_only():
+    """Kind 2: the room's plane alone, facing b; from the corridor the client culls its back."""
+    ter = build_mesh(_pair(way="one_way")).to_ter("hidden")
+    panel = _panel(ter)
+    assert len(panel) == 2 and all(p.flags & FLAG_PASSABLE for p in panel)
+    assert all(ter.vertices[i].x == 160.0 and ter.vertices[i].nx == 1.0
+               for p in panel for i in (p.v1, p.v2, p.v3))
+
+
+def test_a_one_way_panel_over_a_drop_stands_in_its_upper_end_both_ways():
+    """Kind 1: a drops 20 u into b; the panel fills a's door (the drop's upper end), drawn
+    both ways, and the gate still walks a -> b one way only."""
+    spec = _pair(end="from", way="one_way", drop=20.0)
+    room, side, *_ = hidden_door(spec.corridors[0], spec)
+    assert (room.id, side) == ("a", "E")
+    ter = build_mesh(spec).to_ter("hidden")
+    panel = _panel(ter)
+    assert len(panel) == 4
+    assert {round(ter.vertices[i].x, 6) for p in panel for i in (p.v1, p.v2, p.v3)} == {100.0, 100.0 + HIDDEN_DEPTH}
+    rooms = {r.room_id: r for r in shell_report(ter, spec, AgentModel()).rooms}
+    assert rooms["a"].reachable and rooms["b"].reachable is False      # dropped into, stranded
+
+
+def test_gate_oneway_takes_a_one_way_panel():
+    """``panel_arc``: found from the corridor's other room into its end's; a drop wins."""
+    spec = _pair(end="to", way="one_way")
+    assert L.panel_arc(spec.corridors[0], 0, 1) == (0, 1)
+    assert L.panel_arc(spec.to_dict()["corridors"][0], 0, 1) == (0, 1)
+    assert L.gate_oneway([(0, 1)], [0.0], [0.0, 0.0], [(1, 0)]) == {0: (1, 0)}
+    assert L.gate_oneway([(0, 1)], [12.0], [0.0, 0.0], [(1, 0)]) == {0: (0, 1)}
+    assert L.panel_arc(_pair().corridors[0], 0, 1) is None
+
+
+def test_solvable_refuses_a_key_fetched_only_through_a_wall_seen_from_the_wrong_side():
+    """e and k joined twice: corr_0 a one-way panel drawn from e's side (seen as wall from
+    e), corr_1 locked with its key in k. With the panel two-way the key is walked to; one way,
+    from e the player sees only wall and a locked door."""
+    e = RoomSpec("e", 50.0, 50.0, width=100.0, depth=100.0, height=60.0)
+    k = RoomSpec("k", 210.0, 50.0, width=100.0, depth=100.0, height=60.0)
+    e.role = "entrance"
+    cors = [CorridorSpec("corr_0", 100.0, 30.0, 160.0, 30.0, from_room="e", to_room="k",
+                         hidden=HiddenWall(end="from", way="one_way", place="shortcut")),
+            CorridorSpec("corr_1", 100.0, 70.0, 160.0, 70.0, from_room="e", to_room="k")]
+    gate = GateSpec("gate_0", "corr_1", 100.0, 70.0, 0.0, "k", 210.0, 50.0, 0.0)
+    spec = ZoneSpec(name="g", zone_type="dungeon", rooms=[e, k], corridors=cors, gates=[gate])
+    assert not solvable(spec.to_dict())
+    cors[0].hidden.way = "both"
+    assert solvable(spec.to_dict())
+
+
+@pytest.mark.parametrize("seed,raced", [(10, False), (13, False), (2003, True), (2007, True)])
+def test_every_one_way_panel_has_a_way_back(seed, raced):
+    """At ``many``: each one-way panel's corridor taken out of the graph the player finds
+    (``hidden_ways``' graph, the other panels as placed), whoever went through it still walks
+    back: its ``to`` room reaches its ``from`` room. Never a trap."""
+    from collections import deque
+    from generators.districts import INTRUSION
+    gen = L.LayoutGenerator("dungeon", seed=seed, engine="graph")
+    gen.hidden_walls = "many"
+    kw = dict(districts=True, district_plan=[{"purpose": "fortress", "race": "giant"},
+                                              {"purpose": "warren", "race": "goblin"}],
+              district_relationship=INTRUSION, elevation=True) if raced else {}
+    spec = gen.generate("t", room_count=12, **kw)
+    rooms = spec.rooms
+    index = {r.id: i for i, r in enumerate(rooms)}
+    by = {r.id: r for r in rooms}
+    ones = []
+    for c in spec.corridors:
+        if c.hidden is None or c.hidden.way != "one_way":
+            continue
+        mine = c.to_room if c.hidden.end == "to" else c.from_room
+        other = c.from_room if mine == c.to_room else c.to_room
+        if c.drop:                                   # walked down, as the drop is
+            lo = c.to_room if by[c.from_room].floor_z >= by[c.to_room].floor_z else c.from_room
+            ones.append({"corridor": c.id, "from": other if lo == mine else mine, "to": lo})
+        else:                                        # found from the other side
+            ones.append({"corridor": c.id, "from": other, "to": mine})
+    assert ones, "no one-way panel placed: the case proves nothing"
+    for rec in ones:
+        fwd = {}
+        for c in spec.corridors:
+            i, j = index[c.from_room], index[c.to_room]
+            if c.id == rec["corridor"]:
+                continue
+            if c.hidden is not None:
+                if c.hidden.way != "one_way" or c.drop:
+                    continue
+                arcs = [(i, j) if c.hidden.end == "to" else (j, i)]
+            elif c.drop:
+                arcs = [L.drop_arc(c.drop, i, j, rooms[i].floor_z, rooms[j].floor_z)]
+            else:
+                arcs = [(i, j), (j, i)]
+            for u, v in arcs:
+                fwd.setdefault(u, []).append(v)
+        start, goal = index[rec["to"]], index[rec["from"]]
+        seen, q = {start}, deque([start])
+        while q:
+            for v in fwd.get(q.popleft(), ()):
+                if v not in seen:
+                    seen.add(v)
+                    q.append(v)
+        assert goal in seen, rec

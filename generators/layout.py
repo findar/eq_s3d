@@ -107,7 +107,7 @@ DROP_PIER = 1.0
 # the room's wall texture that a player walks through (``CorridorSpec.hidden``). Where one goes,
 # first choice first: a secret room (a dead end's only corridor, the panel at the other room's
 # end), a loop shortcut, a second way to the climax, a District link that is not a Threshold.
-HIDDEN_PLACES = ("secret", "shortcut", "climax", "link")
+HIDDEN_PLACES = ("secret", "shortcut", "climax", "link", "drop")
 #: The plan's Hidden walls control (``ZonePlan.hidden_walls``): each place's share of its
 #: eligible corridors. ``few`` is the design's starting point (1 in 8 dead ends, 1 in 10 loop
 #: edges and links); ``none`` (the default until the user's first look, S-329 task 5) places
@@ -115,9 +115,15 @@ HIDDEN_PLACES = ("secret", "shortcut", "climax", "link")
 HIDDEN_LEVELS = ("none", "few", "many")
 HIDDEN_SHARES: Dict[str, Dict[str, float]] = {
     "none": {},
-    "few": {"secret": 1 / 8, "shortcut": 1 / 10, "climax": 1 / 10, "link": 1 / 10},
-    "many": {"secret": 1 / 2, "shortcut": 1 / 3, "climax": 1 / 3, "link": 1 / 3},
+    "few": {"secret": 1 / 8, "shortcut": 1 / 10, "climax": 1 / 10, "link": 1 / 10, "drop": 1 / 10},
+    "many": {"secret": 1 / 2, "shortcut": 1 / 3, "climax": 1 / 3, "link": 1 / 3, "drop": 1 / 3},
 }
+#: One way (the S-325 design section 4). A shortcut, climax or link panel is drawn from one
+#: side only (kind 2) at stock's share, 50 of its 120 walkable panels: a wall from the room
+#: nearer the entrance, an open doorway from the corridor, so the far side sees the way home.
+#: A drop's panel (kind 1) stands in its upper end: walked one way, as the drop is.
+ONE_WAY_SHARE = 50 / 120
+ONE_WAY_PLACES = ("shortcut", "climax", "link")
 #: A loop shortcut's way round, over its step through, at least: stock's 45 shortcuts run
 #: p10 3.8x, and its 40 panels "under 3x" are the class the survey couldn't trust.
 HIDDEN_WAY_ROUND = 3.0
@@ -355,16 +361,36 @@ def drop_arc(drop: float, a: int, b: int, za: float, zb: float) -> Optional[Tupl
 
 
 def gate_oneway(edges: List[Tuple[int, int]], drops: Sequence[float],
-                floors: Sequence[float]) -> Dict[int, Tuple[int, int]]:
+                floors: Sequence[float],
+                panels: Sequence[Optional[Tuple[int, int]]] = ()) -> Dict[int, Tuple[int, int]]:
     """The one-way edges of a room graph: edge index -> ``(upper, lower)`` (``drop_arc``) for
-    each edge whose corridor drops (``drops[k]``), ``floors`` by room index. Empty when no
-    corridor drops, and every gating helper then behaves as on the two-way graph."""
+    each edge whose corridor drops (``drops[k]``), ``floors`` by room index; else the arc a
+    one-way hidden wall leaves the player to find (``panels[k]``, ``panel_arc``: from the side
+    that sees an open doorway into the room whose side sees wall). Empty when no corridor drops
+    and no panel is one way, and every gating helper then behaves as on the two-way graph."""
     out: Dict[int, Tuple[int, int]] = {}
     for k, (i, j) in enumerate(edges):
         arc = drop_arc(drops[k] if k < len(drops) else 0.0, i, j, floors[i], floors[j])
+        if arc is None and k < len(panels):
+            arc = panels[k]
         if arc is not None:
             out[k] = arc
     return out
+
+
+def panel_arc(cor, a: int, b: int) -> Optional[Tuple[int, int]]:
+    """The way a one-way hidden wall on a flat corridor (kind 2 of the S-325 design section 4)
+    is found, rooms ``a`` (``from``) and ``b`` (``to``): ``(other room, its end's room)``. Drawn
+    from its end's room only, it is a wall there and an open doorway from the corridor, so the
+    player finds it only from the other side (both ways walk). None for every other corridor,
+    a ``CorridorSpec`` or a saved spec's dict; a panel over a drop is the drop's arc."""
+    h = cor.get("hidden") if isinstance(cor, Mapping) else getattr(cor, "hidden", None)
+    if not h or corridor_drop(cor) > 0:
+        return None
+    way, end = (h.get("way"), h.get("end")) if isinstance(h, Mapping) else (h.way, h.end)
+    if way != "one_way":
+        return None
+    return (a, b) if end == "to" else (b, a)
 
 
 def gate_adjacency(edges: List[Tuple[int, int]],
@@ -584,7 +610,9 @@ def hidden_candidates(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int
     - ``climax``: one into the climax; the panel at the other room's end (a back door the
       player finds from outside);
     - ``link``: one joining two Districts whose pair has another link; the panel at the
-      host's end (the lower District id), so the host's hall looks whole.
+      host's end (the lower District id), so the host's hall looks whole;
+    - ``drop``: a drop (one way, kind 1 of the design's section 4); the panel at its upper end,
+      so the player walks through the "wall" and drops, and from below the sill is out of reach.
 
     Never one of the entrance room's, a gated corridor, one whose end room holds a gate's key
     (the secret room's own way in included), or one that isn't ``_plain_link``."""
@@ -604,7 +632,13 @@ def hidden_candidates(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int
     out: Dict[str, list] = {p: [] for p in HIDDEN_PLACES}
     for k, c in enumerate(cors):
         i, j = index[c.from_room], index[c.to_room]
-        if entrance in (i, j) or c.id in locked or i in keyed or j in keyed or not _plain_link(c):
+        if entrance in (i, j) or c.id in locked or i in keyed or j in keyed:
+            continue
+        if corridor_drop(c) > 0 and _plain_link(dataclasses.replace(c, drop=0.0)):
+            upper = drop_arc(corridor_drop(c), i, j, rooms[i].floor_z, rooms[j].floor_z)[0]
+            out["drop"].append(("drop", c.id, "from" if upper == i else "to", ""))
+            continue
+        if not _plain_link(c):
             continue
         a, b = rooms[i], rooms[j]
         if a.district != b.district:
@@ -643,10 +677,12 @@ def hidden_doorway_clear(cor, end: str, spec: ZoneSpec) -> bool:
 
 def hidden_ways(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int,
                 panels: Mapping[str, Tuple[str, str]], behind: Set[str]) -> bool:
-    """Is no hidden wall the only way (the S-325 design section 3)? With every corridor in
-    ``panels`` (corridor id -> ``(end, way)``) taken out, every room but those in ``behind``
-    (the secret rooms, which hold no key or climax) still reaches the entrance and is reached
-    from it, a drop walked one way (``gate_oneway``)."""
+    """Is no hidden wall the only way, and no one-way one a trap (the S-325 design sections 3
+    and 4)? On the graph the player finds without them: each corridor in ``panels`` (corridor
+    id -> ``(end, way)``) taken out, but a one-way panel on a flat corridor kept the way it is
+    found (``panel_arc``), every room but those in ``behind`` (the secret rooms, which hold no
+    key or climax) still reaches the entrance and is reached from it, a drop walked one way
+    (``gate_oneway``). Whoever goes through a one-way panel can always walk back."""
     from collections import deque
     index, cors = _joined(spec, rooms)
     edges = [(index[c.from_room], index[c.to_room]) for c in cors]
@@ -654,10 +690,15 @@ def hidden_ways(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int,
     fwd: Dict[int, List[int]] = {}
     back: Dict[int, List[int]] = {}
     for k, c in enumerate(cors):
-        if c.id in panels:
-            continue
         i, j = edges[k]
-        for u, v in ([oneway[k]] if k in oneway else [(i, j), (j, i)]):
+        if c.id in panels:
+            end, way = panels[c.id]
+            if way != "one_way" or corridor_drop(c) > 0:
+                continue
+            arcs = [(i, j) if end == "to" else (j, i)]
+        else:
+            arcs = [oneway[k]] if k in oneway else [(i, j), (j, i)]
+        for u, v in arcs:
             fwd.setdefault(u, []).append(v)
             back.setdefault(v, []).append(u)
     need = {index[r.id] for r in rooms if r.id not in behind}
@@ -672,6 +713,32 @@ def hidden_ways(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int,
         if not need <= seen:
             return False
     return True
+
+
+def hidden_solvable(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int,
+                    panels: Mapping[str, Tuple[str, str]]) -> bool:
+    """Do the zone's gates stay solvable (``gate_solvable``) with the one-way panels in
+    ``panels`` read as ``gate_oneway`` reads them (``panel_arc``)? A two-way panel is an
+    ordinary edge there (the design's section 3); with no gate, True."""
+    if not spec.gates:
+        return True
+    index, cors = _joined(spec, rooms)
+    edges = [(index[c.from_room], index[c.to_room]) for c in cors]
+    arcs = []
+    for c, (i, j) in zip(cors, edges):
+        end, way = panels.get(c.id, ("", ""))
+        arcs.append(panel_arc({"hidden": {"end": end, "way": way}, "drop": corridor_drop(c)}, i, j)
+                    if c.id in panels else None)
+    oneway = gate_oneway(edges, [corridor_drop(c) for c in cors], [r.floor_z for r in rooms], arcs)
+    k_of = {c.id: k for k, c in enumerate(cors)}
+    locks: Dict[int, Set[str]] = {}
+    keys: Dict[int, Set[str]] = {}
+    for g in spec.gates:
+        if g.corridor_id in k_of:
+            locks.setdefault(k_of[g.corridor_id], set()).add(g.id)
+        if g.key_room_id in index:
+            keys.setdefault(index[g.key_room_id], set()).add(g.id)
+    return gate_solvable(edges, entrance, locks, keys, oneway)
 
 
 def hidden_way_round(spec: ZoneSpec, rooms: Sequence[RoomSpec], cid: str,
@@ -5987,20 +6054,31 @@ class LayoutGenerator:
         taken: Dict[str, Tuple[str, str]] = {}
         behind: Set[str] = set()
         by_id = {c.id: c for c in spec.corridors}
+        index = {r.id: i for i, r in enumerate(rooms)}
         for place, cid, end, secret in hidden_candidates(spec, rooms, entrance):
-            if rng.random() >= shares.get(place, 0.0):
+            # Every candidate draws its place and its way, so a refusal moves no other draw.
+            drawn, one = rng.random() < shares.get(place, 0.0), rng.random() < ONE_WAY_SHARE
+            if not drawn:
                 continue
             cor = by_id[cid]
+            way = "one_way" if place == "drop" else "both"
+            if one and place in ONE_WAY_PLACES:
+                # Kind 2: a wall from the room nearer the entrance (on a tie, its end as drawn).
+                way = "one_way"
+                a, b = rooms[index[cor.from_room]], rooms[index[cor.to_room]]
+                if a.graph_depth != b.graph_depth:
+                    end = "from" if a.graph_depth < b.graph_depth else "to"
             if not hidden_doorway_clear(cor, end, spec):
                 continue
             if place == "shortcut" and hidden_way_round(spec, rooms, cid, taken) < HIDDEN_WAY_ROUND:
                 continue
-            trial = {**taken, cid: (end, "both")}
+            trial = {**taken, cid: (end, way)}
             hid = behind | ({secret} if secret else set())
-            if not hidden_ways(spec, rooms, entrance, trial, hid):
+            if not (hidden_ways(spec, rooms, entrance, trial, hid)
+                    and hidden_solvable(spec, rooms, entrance, trial)):
                 continue
             taken, behind = trial, hid
-            cor.hidden = HiddenWall(end=end, way="both", place=place)
+            cor.hidden = HiddenWall(end=end, way=way, place=place)
 
     @staticmethod
     def _strongly_connected(n: int, edges: List[Tuple[int, int]],
