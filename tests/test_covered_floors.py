@@ -418,6 +418,31 @@ def test_every_dug_breach_into_a_built_room_has_its_band(seed, monkeypatch):
     assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
 
 
+@pytest.mark.parametrize("seed", [2001, 2002])
+def test_a_breach_passage_is_the_intruders_all_the_way(seed):
+    """S-314 task 1 (the user at 281.1: "if the goblins are intruding, the transition should
+    only be at the entryway"): a breach's passage wears its intruder's floor, walls and
+    ceiling (its set, in the breach's rough look), never its host's, so the only change of
+    floor is the host's band at its entry."""
+    spec = _spec(PLAN, seed)
+    rooms = {r.id: r for r in spec.rooms}
+
+    def set_of(name):
+        return name.replace("_rock_", "_").rsplit("_", 1)[0]
+
+    hosts = breach_hosts(spec)
+    assert hosts
+    for cid, host in hosts.items():
+        cor = next(c for c in spec.corridors if c.id == cid)
+        dug = rooms[cor.to_room if host == cor.from_room else cor.from_room]
+        for surface in ("floor", "wall", "ceiling"):
+            mine = getattr(cor, f"{surface}_material")
+            assert set_of(mine) == set_of(getattr(dug, f"{surface}_material")), (cid, surface, mine)
+            theirs = set_of(getattr(rooms[host], f"{surface}_material"))
+            assert set_of(mine) != theirs or theirs == set_of(getattr(dug, f"{surface}_material")), (cid, surface)
+        assert cor.transition is None or not cor.transition.floor_material
+
+
 def test_a_breach_between_built_rooms_stays_hard():
     """A temple's breach into a fortress: both floors laid, so no band (a hard seam)."""
     spec = _spec([{"purpose": "fortress", "race": "giant"}, {"purpose": "temple", "race": "human"}], 2002)

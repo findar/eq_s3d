@@ -390,6 +390,13 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
         style = min(ends_styles, key=lambda s: s.finish)
         if cor.id in breaches and style.name != ROUGH_STYLE:
             style = rough                        # a breach is rough-cut whatever it joins
+        if cor.id in breaches:
+            # The intruder dug it (S-314-Req-1): its passage is the intruder's ground and rock
+            # all the way, and the change is only at the host's entry, where the host's floor
+            # takes the breach's band (``covered``).
+            dug = rooms[cor.to_room if breaches[cor.id] == cor.from_room else cor.from_room]
+            cor.floor_material, cor.wall_material, cor.ceiling_material = (
+                dug.floor_material, dug.wall_material, dug.ceiling_material)
         plain = cor.steps == 0 and not cor.bridge
         if a is not None and b is not None:
             ends = [(rooms[i].semantic_type, records.get(i, {}).get("kind", rooms[i].kind))
