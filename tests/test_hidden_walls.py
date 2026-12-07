@@ -220,3 +220,110 @@ def test_every_one_way_panel_has_a_way_back(seed, raced):
                     seen.add(v)
                     q.append(v)
         assert goal in seen, rec
+
+
+# ---------------------------------------------------------------------------
+# Maps, sidecar and words (task 3, the S-325 design section 5)
+# ---------------------------------------------------------------------------
+
+def _traced(spec):
+    from generators.mapgeom import extract_outline
+    ter = build_mesh(spec).to_ter("hidden")
+    return extract_outline(ter, spec.safe_point, spec=spec)
+
+
+def test_the_in_game_map_draws_the_wall_across_a_panel():
+    """The EQ map keeps the secret: a line on b's west wall plane from y 43 to 57 at the
+    doorway's floor, in its band's wall colour; with no panel there is none."""
+    from generators.eqmap import build_map_file, world_to_map
+    spec = _pair()
+
+    def across(mf):
+        want = {world_to_map(160.0, 43.0, 0.0), world_to_map(160.0, 57.0, 0.0)}
+        return [ln for layer in mf.layers for ln in layer.lines
+                if {(ln.x1, ln.y1, ln.z1), (ln.x2, ln.y2, ln.z2)} == want]
+    outline = _traced(spec)
+    (line,) = across(build_map_file(outline, spec, "hidden"))
+    walls = {(ln.r, ln.g, ln.b) for layer in build_map_file(outline, spec, "hidden").layers
+             for ln in layer.lines}
+    assert len(walls) == 1 and (line.r, line.g, line.b) in walls
+    spec.corridors[0].hidden = None
+    assert not across(build_map_file(outline, spec, "hidden"))
+
+
+def test_the_map_view_has_a_hidden_walls_layer():
+    """A dashed line across the doorway, titled by its corridor; a one-way one an arrow."""
+    import xml.etree.ElementTree as ET
+    from generators.mapview import MAP_LAYERS, render_map_svg
+    assert ("hidden", "Hidden walls", True) in MAP_LAYERS
+    ns = "{http://www.w3.org/2000/svg}"
+    for way, arrows in (("both", 0), ("one_way", 1)):
+        spec = _pair(way=way)
+        root = ET.fromstring(render_map_svg(spec, outline=_traced(spec)))
+        (layer,) = [g for g in root.iter(ns + "g") if g.get("data-layer") == "hidden" and g.get("class") == "map-layer"]
+        assert layer.get("data-default") == "1"
+        lines = [e for e in layer.iter(ns + "line") if e.get("class") == "hidden-wall"]
+        assert len(lines) == 1 and "corr_0" in lines[0].find(ns + "title").text
+        assert len([e for e in layer.iter(ns + "polygon") if e.get("class") == "hidden-way"]) == arrows
+
+
+def test_the_sidecar_lists_the_panels(tmp_path):
+    """``hidden_walls`` in the sidecar is ``hidden_records``: one per panel, its doorway's
+    rectangle, a secret room's an advisory ``hidden`` gate; a zone with none has no key."""
+    import json
+    from generators.builder import ZoneBuilder
+    from generators.geometry import hidden_records
+    spec = _pair()
+    recs = hidden_records(spec)
+    assert recs == [{"corridor": "corr_0", "room": "b", "end": "to", "way": "both", "place": "secret",
+                     "rect": [160.0, 43.0, 0.0, 160.0, 57.0, 20.0], "gate": "hidden", "behind": ["a"]}]
+    res = ZoneBuilder(spec).build(tmp_path / "a", write_glb=False)
+    assert json.loads(res.sidecar_path.read_text())["hidden_walls"] == recs
+    one = hidden_records(_pair(way="one_way"))[0]
+    assert (one["from"], one["to"]) == ("a", "b")
+    spec.corridors[0].hidden = None
+    res = ZoneBuilder(spec).build(tmp_path / "b", write_glb=False)
+    assert "hidden_walls" not in json.loads(res.sidecar_path.read_text())
+
+
+@pytest.mark.parametrize("prompt,level", [
+    ("a goblin warren with secret passages", "few"),
+    ("a crypt with a hidden door or two", "few"),
+    ("a castle riddled with hidden walls", "many"),
+    ("a temple full of secret doors", "many"),
+    ("a mine with no secret passages", "none"),
+    ("a kobold dungeon", "none"),
+    ("a forest with secret passages", "none"),          # a wilderness has no rooms to hide
+])
+def test_words_set_the_share(prompt, level):
+    from ai.rule_planner import RulePlanner
+    plan = RulePlanner().plan(prompt)
+    assert plan.hidden_walls == level
+    assert ("hidden_walls" in plan.to_dict()) == (level != "none")
+
+
+def test_the_control_reaches_the_layout_and_the_server_checks_it():
+    from fastapi import HTTPException
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from server.app import _require_layout
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "layout": "graph",
+                                   "hidden_walls": "many"}, [])
+    spec = plan_to_spec(plan, seed=6, warnings=[])
+    assert any(c.hidden for c in spec.corridors)
+    with pytest.raises(ValueError):
+        ZonePlan(hidden_walls="lots").validate()
+    c = {"hidden_walls": " Few "}
+    _require_layout(c, "dungeon")
+    assert c["hidden_walls"] == "few"
+    for bad, zone in (({"hidden_walls": "lots"}, "dungeon"), ({"hidden_walls": "few"}, "wilderness")):
+        with pytest.raises(HTTPException):
+            _require_layout(bad, zone)
+
+
+def test_a_zone_line_is_never_behind_a_hidden_wall():
+    from generators.layout import unhide_zonelines
+    from generators.zone_spec import RegionSpec
+    spec = _pair()
+    spec.regions.append(RegionSpec("zoneline_0", "zoneline", 50.0, 50.0, 5.0))   # in a
+    assert unhide_zonelines(spec) == ["corr_0"] and spec.corridors[0].hidden is None

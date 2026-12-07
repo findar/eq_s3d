@@ -120,6 +120,15 @@
         <label class="field" title="How many locked gates bar the way, each with its key earlier on (0 to 5; 0 leaves the zone open)"><span>Locks</span>
           <input type="number" id="locks" min="0" max="5" step="1" value="0" />
         </label>
+        <!-- Dungeon and city (step 329): walls a player walks through, hiding a secret room
+             or a shortcut (generators/layout.py HIDDEN_SHARES). -->
+        <label class="field" title="Hidden walls: panels in a room's wall texture a player walks through, hiding a secret room or a shortcut; None, Few or Many"><span>Hidden walls</span>
+          <select id="hidden-walls">
+            <option value="none" selected>None</option>
+            <option value="few">Few</option>
+            <option value="many">Many</option>
+          </select>
+        </label>
         <!-- Dungeon only: split the rooms into 2-3 Districts, each with its own
              theme (districts spec Req 6.1). A build whose plan had them on
              ticks it (main.ts). -->

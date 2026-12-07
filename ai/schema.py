@@ -80,6 +80,10 @@ RULES_TOPOLOGY_DIR = Path(__file__).resolve().parent.parent / "rules" / "topolog
 
 
 VALID_FEATURES = ["none", "sparse", "normal", "dense"]
+# Hidden walls (step 329): how many of a room-graph zone's corridors end in a panel the player
+# walks through (``generators.layout.HIDDEN_SHARES``); none until the user's first look.
+VALID_HIDDEN_WALLS = ["none", "few", "many"]
+HIDDEN_WALL_ZONE_TYPES = ("dungeon", "city")
 
 
 SCALE_CONTROLS = ("finish", "structure", "clutter")
@@ -405,6 +409,8 @@ class ZonePlan:
     walls: str = ""                  # "" or one of available_wall_styles()
     # How much stands in a grown dungeon's rooms (rules/rooms/layouts.toml).
     features: str = "normal"         # one of VALID_FEATURES
+    # Hidden walls (step 329; dungeon and city): ``to_dict`` leaves it out at none.
+    hidden_walls: str = "none"       # one of VALID_HIDDEN_WALLS
     # Leans on each room's draw (rules/rooms/scales.toml): None is the rules alone, 0-10 multiplies in.
     finish: Optional[int] = None
     structure: Optional[int] = None
@@ -498,6 +504,10 @@ class ZonePlan:
         self.features = str(self.features or "normal").strip().lower()
         if self.features not in VALID_FEATURES:
             raise ValueError(f"features {self.features!r} is not one of: {', '.join(VALID_FEATURES)}")
+        self.hidden_walls = str(self.hidden_walls or "none").strip().lower()
+        if self.hidden_walls not in VALID_HIDDEN_WALLS:
+            raise ValueError(f"hidden_walls {self.hidden_walls!r} is not one of: "
+                             f"{', '.join(VALID_HIDDEN_WALLS)}")
         self.walls = str(self.walls or "").strip().lower()
         if self.walls:
             styles = available_wall_styles()
@@ -549,6 +559,8 @@ class ZonePlan:
             out.pop("hall_length", None)
         if not out.get("topology"):
             out.pop("topology", None)
+        if out.get("hidden_walls") == "none":
+            out.pop("hidden_walls", None)
         layers = out.pop("decor_layers", ())
         if layers:
             out["decor_layers"] = list(layers)

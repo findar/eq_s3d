@@ -1564,6 +1564,11 @@ class ZoneBuilder:
         if lads:
             from dataclasses import asdict
             side_meta["ladders"] = [asdict(x) for x in lads.records]
+        # The hidden walls (step 329): advisory, as gates are; only when the zone has some.
+        from .geometry import hidden_records
+        hidden = hidden_records(self.spec)
+        if hidden:
+            side_meta["hidden_walls"] = hidden
 
         # 6. GLB preview — pass per-material base colours so the preview shows
         #    the real palette rather than arbitrary hues. The GLB path also

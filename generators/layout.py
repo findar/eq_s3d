@@ -658,6 +658,28 @@ def hidden_candidates(spec: ZoneSpec, rooms: Sequence[RoomSpec], entrance: int
     return [x for p in HIDDEN_PLACES for x in out[p]]
 
 
+def unhide_zonelines(spec: ZoneSpec) -> List[str]:
+    """Take the panel off each secret room (``HiddenWall.place`` ``secret``) a zone line region
+    stands in (``RegionSpec`` of kind ``zoneline``, its middle in the room's box), placed after
+    the layout (``ai.expand._add_regions``): a zone line is never behind a hidden wall (the
+    S-325 design section 3). Returns the corridors it took a panel from."""
+    rooms = {r.id: r for r in spec.rooms}
+    lines = [g for g in spec.regions if g.kind == "zoneline"]
+    out = []
+    for cor in spec.corridors:
+        h = cor.hidden
+        if h is None or h.place != "secret" or not lines:
+            continue
+        room = rooms.get(cor.to_room if h.end == "from" else cor.from_room)
+        if room is None:
+            continue
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        if any(x0 <= g.center_x <= x1 and y0 <= g.center_y <= y1 for g in lines):
+            cor.hidden = None
+            out.append(cor.id)
+    return out
+
+
 def hidden_doorway_clear(cor, end: str, spec: ZoneSpec) -> bool:
     """Is ``cor``'s doorway at ``end`` on an open wall of its room, with ``HIDDEN_PIER`` of
     wall between it and every other door on that wall (a shared doorway can't hold a panel)?"""

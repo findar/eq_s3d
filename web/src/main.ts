@@ -725,6 +725,8 @@ async function doGenerate(mode: Mode) {
     const hallRaw = Number(($("hall-length") as HTMLInputElement).value);
     const hallLength = !on("hall-length") ? undefined
       : Number.isFinite(hallRaw) ? Math.min(3, Math.max(0.5, hallRaw)) : 1;
+    // Hidden walls (step 329): None is left out (the server's default).
+    const hiddenWalls = on("hidden-walls") ? sel("hidden-walls") : "none";
     const edges = on("edge-n") ? readEdges() : undefined;
     const trees = on("trees") ? sel("trees") : undefined;
     // Sites and who builds them: landscape only; "" is the biome's mix. With
@@ -773,6 +775,7 @@ async function doGenerate(mode: Mode) {
         ...(winding !== undefined ? { winding } : {}),
         ...(hallLength !== undefined ? { hall_length: hallLength } : {}),
         ...(locks !== undefined ? { locks } : {}),
+        ...(hiddenWalls !== "none" ? { hidden_walls: hiddenWalls } : {}),
         ...(edges ? { edges } : {}),
         ...(trees ? { trees } : {}),
         ...(sites ? { sites } : {}),
@@ -1444,6 +1447,7 @@ seedInput.addEventListener("keydown", (e) => {
 }
 
 for (const id of ["zone-type", "rooms", "size", "verticality", "winding", "hall-length", "locks",
+                  "hidden-walls",
                   "edge-n", "edge-e", "edge-s", "edge-w", "trees", "sites", "inhabitant",
                   "layout", "rule-set", ...SCALE_CONTROLS, "dungeon-theme", "dungeon-race",
                   "elemental-tint", "decor", "decor-layers", "decor-seed", "rooms-seed", "districts",

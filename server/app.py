@@ -61,6 +61,7 @@ from ai.schema import (
     SCALE_CONTROLS, VALID_FEATURES, ZonePlan, available_overlays, available_rule_sets, available_wall_styles,
     scale_control, VALID_SITES, available_inhabitants,
     DECOR_ZONE_TYPES, DEFAULT_DECOR, VALID_DECOR, decor_seed, rooms_seed,
+    HIDDEN_WALL_ZONE_TYPES, VALID_HIDDEN_WALLS,
 )
 
 logger = logging.getLogger("eq_s3d.server")
@@ -527,6 +528,16 @@ def _require_layout(c: dict[str, Any], zone_type: Optional[str]) -> None:
         if not isinstance(features, str) or features.strip().lower() not in VALID_FEATURES:
             raise HTTPException(400, f"features must be one of {', '.join(VALID_FEATURES)}")
         features = c["features"] = features.strip().lower()
+    # Hidden walls (step 329): none, few or many; a share only a dungeon's or city's layout reads.
+    if "hidden_walls" in c and c["hidden_walls"] is None:
+        c.pop("hidden_walls")
+    hidden = c.get("hidden_walls")
+    if hidden is not None:
+        if not isinstance(hidden, str) or hidden.strip().lower() not in VALID_HIDDEN_WALLS:
+            raise HTTPException(400, f"hidden_walls must be one of {', '.join(VALID_HIDDEN_WALLS)}")
+        hidden = c["hidden_walls"] = hidden.strip().lower()
+        if hidden != "none" and zone_type not in HIDDEN_WALL_ZONE_TYPES:
+            raise HTTPException(400, "hidden_walls only applies to zone_type dungeon or city")
     leans = []
     for name in SCALE_CONTROLS:
         if name in c:
@@ -812,7 +823,9 @@ def list_controls():
 
     ``topology_zone_types`` (step 98, P-1-37): the zone types whose layout reads the plan's
     topology (``generators.edits.TOPOLOGY_ZONE_TYPES``), where the page's plan readout shows
-    a Topology row. No control sets it: a prompt's words or an edit do."""
+    a Topology row. No control sets it: a prompt's words or an edit do.
+
+    ``hidden_walls`` (step 329): the Hidden walls control's levels, default and zone types."""
     from ai import schema
     from generators.decor.rules import layer_names
     from generators.edits import TOPOLOGY_ZONE_TYPES
@@ -835,6 +848,8 @@ def list_controls():
                          for name, desc in layer_names(schema.RULES_DECOR_DIR).items()],
         "words": {name: plain_words(name) for name in named},
         "topology_zone_types": list(TOPOLOGY_ZONE_TYPES),
+        "hidden_walls": {"values": list(VALID_HIDDEN_WALLS), "default": "none",
+                         "zone_types": list(HIDDEN_WALL_ZONE_TYPES)},
     }
 
 

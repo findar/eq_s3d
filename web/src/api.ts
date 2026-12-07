@@ -104,6 +104,8 @@ export interface ZonePlan {
   topology?: string;
   walls?: string;
   features?: string;
+  // Hidden walls (step 329): none | few | many; absent at none (ZonePlan.to_dict).
+  hidden_walls?: string;
   // The scale controls (rules/rooms/scales.toml): null is the rules alone, 0-10
   // leans on each room's draw; overlay "" is none.
   finish?: number | null;

@@ -28,6 +28,8 @@ export const SCALE_CONTROLS: readonly string[] = SCALE_FIELDS;
 export const CONTROL_ZONE_TYPES: Record<string, readonly string[]> = {
   rooms: ["dungeon", "city", "outdoor_dungeon"],
   locks: ["dungeon", "city", "outdoor_dungeon"],
+  // A dungeon's or city's layout (step 329, server HIDDEN_WALL_ZONE_TYPES).
+  "hidden-walls": ["dungeon", "city"],
   // A dungeon's rooms; a wilderness's or outdoor dungeon's whole area too (step 35 task 6).
   size: ["dungeon", "city", "wilderness", "outdoor_dungeon"],
   verticality: ["dungeon", "city", "outdoor_dungeon"],
@@ -172,6 +174,8 @@ export function planRows(plan: ZonePlan, sidecar: ZoneSidecar): [string, string]
       ? [["Rule set", ruleSetLabel(p, sidecar)] as [string, string]] : []),
     ...(p.walls ? [["Walls", p.walls] as [string, string]] : []),
     ...(p.features && p.layout === "graph" ? [["Features", p.features] as [string, string]] : []),
+    ...(p.hidden_walls && p.hidden_walls !== "none"
+      ? [["Hidden walls", p.hidden_walls] as [string, string]] : []),
     ...SCALE_FIELDS.flatMap((id) => p[id] != null && p[id] !== ""
       ? [[id[0].toUpperCase() + id.slice(1), String(p[id])] as [string, string]] : []),
   ];

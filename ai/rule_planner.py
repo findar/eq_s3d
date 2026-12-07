@@ -21,8 +21,8 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from .schema import (
-    DECOR_ZONE_TYPES, DEFAULT_SITES, DISTRICT_ZONE_TYPES, LAYOUT_ZONE_TYPES, SITES_ZONE_TYPES,
-    ZonePlan, available_rule_sets,
+    DECOR_ZONE_TYPES, DEFAULT_SITES, DISTRICT_ZONE_TYPES, HIDDEN_WALL_ZONE_TYPES, LAYOUT_ZONE_TYPES,
+    SITES_ZONE_TYPES, ZonePlan, available_rule_sets,
 )
 
 
@@ -309,6 +309,27 @@ _DECOR_WORDS = {
               "lots of furniture"],
 }
 
+# Hidden walls (step 329): "secret passages", "hidden walls" and the like set the share
+# (``ZonePlan.hidden_walls``); "many" or "lots of" before them asks for more, "no" for none.
+# Whole words; none of them leaves it at none, as before.
+_HIDDEN_NOUNS = (r"(?:secret\s+(?:passages?|doors?|walls?|ways?|rooms?|tunnels?)"
+                 r"|hidden\s+(?:passages?|doors?|walls?|ways?|rooms?)|false\s+walls?|illusory\s+walls?)")
+_HIDDEN_NONE = re.compile(rf"\b(?:no|without)\s+(?:any\s+)?{_HIDDEN_NOUNS}\b")
+_HIDDEN_MANY = re.compile(rf"\b(?:many|lots\s+of|full\s+of|riddled\s+with|plenty\s+of)\s+{_HIDDEN_NOUNS}\b")
+_HIDDEN_ANY = re.compile(rf"\b{_HIDDEN_NOUNS}\b")
+
+
+def match_hidden_walls(text: str) -> str:
+    """The Hidden walls share a lower-cased prompt names (``ai.schema.VALID_HIDDEN_WALLS``):
+    ``many`` for "many secret passages", "riddled with hidden walls"...; ``few`` for any
+    other naming of them; ``none`` for "no secret passages" or none named."""
+    if _HIDDEN_NONE.search(text):
+        return "none"
+    if _HIDDEN_MANY.search(text):
+        return "many"
+    return "few" if _HIDDEN_ANY.search(text) else "none"
+
+
 # Districts (districts spec Req 4.2, umbrella 23.9): a bundled contrasting-area
 # phrase turns Districts on, proposing one Purpose per named area and one
 # relationship. Each row: a regex (whole words, on the lower-cased prompt), the
@@ -446,6 +467,8 @@ class RulePlanner:
         topology = match_topology(text) if zone_type in _TOPOLOGY_ZONE_TYPES else ""
         # The layout engine (step 123): its own words, else "" (the default, as before).
         layout = _match_words(text, _LAYOUT_WORDS, "") if zone_type in LAYOUT_ZONE_TYPES else ""
+        # Hidden walls (step 329): a room-graph zone's secret passages.
+        hidden_walls = match_hidden_walls(text) if zone_type in HIDDEN_WALL_ZONE_TYPES else "none"
 
         return ZonePlan(
             name=name,
@@ -459,6 +482,7 @@ class RulePlanner:
             layout=layout,
             rule_set=rule_set,
             topology=topology,
+            hidden_walls=hidden_walls,
             regions=regions,
             locks=locks,
             dungeon_theme=dungeon_theme,

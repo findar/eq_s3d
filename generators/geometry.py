@@ -6187,6 +6187,54 @@ def hidden_door(cor: CorridorSpec, spec: ZoneSpec):
     return None
 
 
+def hidden_line(cor: CorridorSpec, spec: ZoneSpec):
+    """A hidden wall's line across its doorway, in plan, on its room's wall plane:
+    ``((x0, y0), (x1, y1), floor, top)``, or None (``hidden_door``)."""
+    door = hidden_door(cor, spec)
+    if door is None:
+        return None
+    room, side, c0, c1, floor, top = door
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+    if side in ("E", "W"):
+        return (plane, c0), (plane, c1), floor, top
+    return (c0, plane), (c1, plane), floor, top
+
+
+def hidden_records(spec: ZoneSpec) -> List[dict]:
+    """The sidecar's ``hidden_walls`` (step 329): one advisory record per hidden wall, in
+    corridor order: its corridor, the room whose wall it stands in (``end``), its ``way`` and
+    ``place``, its doorway ``rect`` (``[x0, y0, z0, x1, y1, z1]``, flat in its wall plane) and,
+    for a one-way one, ``from``/``to``: the way it is walked (a drop's, down) or found (one drawn
+    from one side: from the corridor's other room into its end's, ``layout.panel_arc``). A
+    secret room's panel is also an advisory gate of kind ``hidden`` (the S-325 design section
+    3): ``gate`` and ``behind``, the room it hides, which holds no key, climax or zone line."""
+    rooms = {r.id: r for r in spec.rooms}
+    out = []
+    for cor in spec.corridors:
+        h = cor.hidden
+        line = hidden_line(cor, spec) if h is not None else None
+        if line is None:
+            continue
+        (ax, ay), (bx, by), floor, top = line
+        rid = cor.from_room if h.end == "from" else cor.to_room
+        other = cor.to_room if h.end == "from" else cor.from_room
+        rec = {"corridor": cor.id, "room": rid, "end": h.end, "way": h.way, "place": h.place,
+               "rect": [round(min(ax, bx), 3), round(min(ay, by), 3), round(floor, 3),
+                        round(max(ax, bx), 3), round(max(ay, by), 3), round(top, 3)]}
+        if h.way == "one_way":
+            if getattr(cor, "drop", 0):
+                lower = drop_end(cor, rooms)
+                down = cor.to_room if lower == "to" else cor.from_room
+                rec["from"], rec["to"] = (other if down == rid else rid), down
+            else:
+                rec["from"], rec["to"] = other, rid
+        if h.place == "secret":
+            rec["gate"], rec["behind"] = "hidden", [other]
+        out.append(rec)
+    return out
+
+
 def register_sill(name: str, room: RoomSpec, spec: ZoneSpec) -> MaterialSpec:
     """``spec.materials[name]``, a sill material (``sill_material``), added when it isn't
     there at the shader, colour and texel density of ``room``'s wall (a set's rock wall and

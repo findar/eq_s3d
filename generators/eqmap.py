@@ -546,6 +546,9 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
     ``props`` (room-decor Req 10.4) adds each floor Prop's Footprint as a
     closed loop of ``L`` lines in ``PROP_COLOUR``, in the band holding it.
 
+    A hidden wall (step 329) gets its room's wall line straight across its doorway, in the
+    colour of the band holding its floor, so the map keeps the secret.
+
     Every stair (step 90) gets a label naming its shape (``STAIR_TEXT``) in
     ``STAIR_COLOUR``, size ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point,
     in every band its run crosses (step 102, ``stair_layers``), each lifted
@@ -573,6 +576,18 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
         layers[band].labels.append(MapLabel(x, y, mz, *rgb, LABEL_SIZE, text))
 
     main = next((b.index for b in bands if b.offset == 0), bands[0].index)
+    # A hidden wall (step 329) keeps its secret: the wall's line runs straight across its
+    # doorway, as stock's maps draw it across 113 of 120 walkable panels (the S-325 survey).
+    from generators.geometry import hidden_line
+    for cor in spec.corridors:
+        line = hidden_line(cor, spec) if cor.hidden is not None else None
+        if line is None:
+            continue
+        (ax, ay), (bx, by), floor, _top = line
+        index = _band_of(bands, floor)
+        layer = layers.get(index, layers[main])
+        r, g, b = colour.get(index, colour[main])
+        layer.lines.append(MapLine(*_map_point(ax, ay, floor), *_map_point(bx, by, floor), r, g, b))
     for st in stair_marks(spec):
         for index, z in stair_layers(st, bands) or [(main, st.z)]:
             x, y, mz = _map_point(st.x, st.y, z + LABEL_LIFT)
