@@ -14,7 +14,10 @@ dungeons).
 
 from __future__ import annotations
 
+import functools
 import re
+import tomllib
+from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 from .schema import (
@@ -40,7 +43,7 @@ _ZONE_TYPE_WORDS = {
                    "steppe", "steppes", "savanna", "savannah", "pasture",
                    "moor", "moors", "heath", "grassy", "open plain",
                    "rolling hills"],
-    "city": ["city", "town", "village", "market", "bazaar", "streets", "plaza"],
+    "city": ["city", "town", "village", "hamlet", "market", "bazaar", "streets", "plaza"],
     "dungeon": ["dungeon", "crypt", "catacomb", "ruin", "temple", "keep",
                 "fortress", "lair", "stronghold", "vault",
                 "cave", "cavern", "grotto", "tunnel", "underground", "mine"],
@@ -80,10 +83,34 @@ def _names_a_dungeon(text: str) -> bool:
     return re.search(rf"\b(?:{alts})(?:s|es)?\b", text) is not None
 
 
-def _names_a_city(text: str) -> bool:
-    """Whether *text* says a city word as a whole word (a plural counts): "undercity" doesn't."""
-    alts = "|".join(re.escape(w) for w in sorted(_ZONE_TYPE_WORDS["city"], key=len, reverse=True))
+# Small settlements (step 312, P-1-43): in open country a village, hamlet or camp is a Site out
+# in the land, not a city ("a forest with a goblin village" is a wilderness with camps). Said
+# without open country, a village or hamlet still plans a city (both stay in the city bucket
+# above); a camp was never a city word. Every other city word is a big settlement, a city
+# wherever it stands.
+_SMALL_SETTLEMENT_WORDS = ("village", "hamlet", "camp", "encampment")
+_BIG_CITY_WORDS = tuple(w for w in _ZONE_TYPE_WORDS["city"] if w not in _SMALL_SETTLEMENT_WORDS)
+
+
+def _names_any(words, text: str) -> bool:
+    """Whether *text* says one of *words* as a whole word (a plural counts)."""
+    alts = "|".join(re.escape(w) for w in sorted(words, key=len, reverse=True))
     return re.search(rf"\b(?:{alts})(?:s|es)?\b", text) is not None
+
+
+def _names_a_big_city(text: str) -> bool:
+    """Whether *text* says a big settlement word (city, town, market...) as a whole word."""
+    return _names_any(_BIG_CITY_WORDS, text)
+
+
+def _names_a_small_settlement(text: str) -> bool:
+    """Whether *text* says a small settlement word (village, hamlet, camp) as a whole word."""
+    return _names_any(_SMALL_SETTLEMENT_WORDS, text)
+
+
+def _big_city_score(text: str) -> int:
+    """The city bucket's score without its small settlement words (``str.count``, as scored)."""
+    return sum(text.count(w) for w in _BIG_CITY_WORDS)
 
 
 def _names_a_dungeon_or_race(text: str) -> bool:
@@ -387,6 +414,15 @@ class RulePlanner:
         landscape = zone_type in SITES_ZONE_TYPES
         sites = _match_words(text, _SITES_WORDS, DEFAULT_SITES) if landscape else DEFAULT_SITES
         inhabitant = _match_words(text, _INHABITANT_WORDS, "") if landscape else ""
+        # A small settlement in the land (step 312) leans its Sites to camps: when the prompt
+        # names no Inhabitant and no race at all, the camp builder builds them (the Inhabitant
+        # whose Weights give a camp the largest share, rules/sites/inhabitants.toml). A race the
+        # prompt names is never swapped for it, even one that isn't an Inhabitant ("a goblin
+        # village" keeps today's Inhabitant choice). A Sites phrase ("lots of camps", "no
+        # camps") says how many Sites, not who builds them, so it doesn't count.
+        if (landscape and not inhabitant and not dungeon_race and sites != "none"
+                and _names_a_small_settlement(_without_sites_phrases(shape))):
+            inhabitant = _camp_builder()
         # Decor (only meaningful for the room-graph zone types).
         decor = _match_words(text, _DECOR_WORDS, "") if zone_type in DECOR_ZONE_TYPES else ""
         # Districts (dungeon only; on any other zone type plan_to_spec ignores them
@@ -459,13 +495,18 @@ class RulePlanner:
         # alone doesn't count: "a forest with goblins" is a wilderness its Inhabitants build
         # Sites in.
         open_country = scores["wilderness"] > 0 or _LANDSCAPE.search(text) is not None
-        # A city in open country (step 129, P-1-42): a city word, said as a whole word, beside a
-        # wilderness or landscape word ("a city in the forest", "a forest town with a temple")
-        # is a city out in that land, whatever else the prompt names; the land is its setting.
-        if open_country and _names_a_city(text):
+        # A city in open country (step 129, P-1-42): a big city word, said as a whole word,
+        # beside a wilderness or landscape word ("a city in the forest", "a forest town with a
+        # temple") is a city out in that land, whatever else the prompt names; the land is its
+        # setting. A small settlement there is not a city (step 312, below).
+        if open_country and _names_a_big_city(text):
             return "city"
-        if scores["city"] == 0 and _names_a_dungeon(text) and open_country:
+        if _big_city_score(text) == 0 and _names_a_dungeon(text) and open_country:
             return "outdoor_dungeon"
+        # A small settlement in open country (step 312, P-1-43): "a forest with a goblin village"
+        # is a wilderness whose Sites are the settlement (plan() leans them to camps).
+        if open_country and _names_a_small_settlement(text):
+            return "wilderness"
         if best_score == 0 and _LANDSCAPE.search(text):
             best = "wilderness"
         if best == "dungeon" and _HILL.search(text) and _names_a_dungeon_or_race(text):
@@ -708,6 +749,28 @@ def match_hall_length(text: str) -> float:
     if _HALL_LONG_PHRASE.search(text):
         return _HALL_LONG
     return _match_words(text, _HALL_WORDS, 1.0)
+
+
+def _without_sites_phrases(text: str) -> str:
+    """*text* with every Sites phrase (``_SITES_WORDS``) taken out, on word boundaries."""
+    for words in _SITES_WORDS.values():
+        for w in words:
+            text = re.sub(rf"\b{re.escape(w)}\b", " ", text)
+    return text
+
+
+@functools.lru_cache(maxsize=1)
+def _camp_builder() -> str:
+    """The Inhabitant whose Site-kind Weights give a camp the largest share (read once)."""
+    path = Path(__file__).resolve().parent.parent / "rules" / "sites" / "inhabitants.toml"
+    with open(path, "rb") as f:
+        table = tomllib.load(f).get("inhabitants", {})
+
+    def share(name: str) -> float:
+        weights = table[name].get("weights", {})
+        total = sum(float(v) for v in weights.values())
+        return float(weights.get("camp", 1.0)) / total if total else 0.0
+    return max(sorted(table), key=share)
 
 
 def _match_words(text: str, mapping: dict, default):
