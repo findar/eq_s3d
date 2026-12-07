@@ -26,7 +26,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 27 | 0 | 4 | 2 | 33 | 21 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 25 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 54 | 0 | 3 | 1 | 58 | 61 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 8 | 0 | 1 | 7 | 16 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 4 | 0 | 0 | 1 | 5 | 11 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 58 | 1 | 2 | 6 | 67 | 63 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 2 | 0 | 0 | 1 | 3 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **267** | **1** | **16** | **24** | **308** | **348** |
+| **All** | **263** | **1** | **16** | **24** | **304** | **352** |
 
 ## Waiting on the user
 
@@ -105,7 +105,6 @@ These need a decision or a look; nothing else unblocks them.
 | [S-44 task 3](docs/pillars/P-1-web-app/slices/S-44-web-polish/tasks.md) | Look at step 44's web polish ([acceptance](docs/acceptance/S-44-web-polish.md)) | P-1 |
 | [S-47 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-47-zone-row/tasks.md) | Check step 47's zone row in the client ([acceptance](docs/acceptance/S-47-zone-row.md)) | P-3 |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Look at decor off by default in the browser (the Decor list on None, a page generate building bare rooms) | P-1 |
-| [P-1-21](docs/pillars/P-1-web-app/OPEN.md#p-1-21) | The map labels a District with its raw Purpose | open | [step 41 archive](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md#follow-ups) |
 | [P-3-1](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-1) | Load an exported zone in the RoF2 client and apply its SQL on an EQEmu server (never done) | P-3 |
 | [P-3-2](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-2), [P-3-3](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-3), [P-3-10](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-10) | In the client: door swing, object rotation direction, a hand-renamed export | P-3 |
 | [P-3-7](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-7) | Spawns: should the tool populate a zone at all? | P-3 |
@@ -155,15 +154,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
 | [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24) | A race's home theme is set in code, not rule data | open | [step 46 archive](docs/pillars/P-1-web-app/slices/S-46-cli-planner/archive.md#follow-ups) |
 | [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25) | The panel doesn't show the rule set a description chose | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
-| [P-1-27](docs/pillars/P-1-web-app/OPEN.md#p-1-27) | WASD acts while a header button has focus | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
 | [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28) | The page's plan types lag the server | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
 | [P-1-29](docs/pillars/P-1-web-app/OPEN.md#p-1-29) | The page hangs in a hidden Browser pane | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
 | [P-1-30](docs/pillars/P-1-web-app/OPEN.md#p-1-30) | Step 46's acceptance names the old race table | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
 | [P-1-31](docs/pillars/P-1-web-app/OPEN.md#p-1-31) | `scene.ts` widens the sidecar for `edit.tint` | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
-| [P-1-32](docs/pillars/P-1-web-app/OPEN.md#p-1-32) | W does nothing after Generate until the view is clicked | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
 | [P-1-33](docs/pillars/P-1-web-app/OPEN.md#p-1-33) | Prompt topology words don't set the `topology` field | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
 | [P-1-34](docs/pillars/P-1-web-app/OPEN.md#p-1-34) | The plan readout doesn't show the topology | open | [step 82 archive](docs/pillars/P-1-web-app/slices/S-82-page-words/archive.md#follow-ups) |
-| [P-1-35](docs/pillars/P-1-web-app/OPEN.md#p-1-35) | The LLM planner ignores topology words | open | [step 82 archive](docs/pillars/P-1-web-app/slices/S-82-page-words/archive.md#follow-ups) |
 | [P-1-36](docs/pillars/P-1-web-app/OPEN.md#p-1-36) | Stale "only an edit sets it" comments | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-37](docs/pillars/P-1-web-app/OPEN.md#p-1-37) | The topology zone-type list has a third copy | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38) | Outdoor loop words pick the rule set | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
@@ -497,11 +493,15 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-340 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+344 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-1-35](docs/pillars/P-1-web-app/OPEN.md#p-1-35): The LLM planner ignores topology words | `a25252a2` ([step 89](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) task 2: the LLM plan takes the topology and rule-set words) | P-1 |
+| [P-1-32](docs/pillars/P-1-web-app/OPEN.md#p-1-32): W does nothing after Generate until the view is clicked | `3fd64c16` ([step 82](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) task 1: Generate blurs once a build loads) | P-1 |
+| [P-1-27](docs/pillars/P-1-web-app/OPEN.md#p-1-27): WASD acts while a header button has focus | `58dee53c` ([step 70](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) task 1: a focused header button holds the movement keys) | P-1 |
+| [P-1-21](docs/pillars/P-1-web-app/OPEN.md#p-1-21): The map labels a District with its raw Purpose | `6c88f33f` ([step 45](docs/pillars/P-4-true-layout/slices/S-45-map-labels/tasks.md) task 1: Districts in plain words on the map; filed from the [step 41 archive](docs/pillars/P-1-web-app/slices/S-41-web-followups/archive.md#follow-ups)) | P-1 |
 | [P-3-18](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-18): mine_delve borrows cave's wide door | `3230e8b3` ([step 307](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/tasks.md) task 1: no mine door fits; the doorway left open; filed from the [step 173 archive](docs/pillars/P-3-rof2-eqemu/slices/S-173-theme-doors/archive.md#follow-ups)) | P-3 |
 | [P-2-91](docs/pillars/P-2-traversable/OPEN.md#p-2-91): Edit-added stairs never pits | `da2404d1` ([step 306](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/tasks.md) task 1: an edit's joined stair dug as a pit; filed from the [step 218 archive](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/archive.md#follow-ups)) | P-2 |
 | [P-3-4](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-4): Zone row sets only safe point and `underworld`; no `ztype`/sky mapping | `69aa34df` ([step 305](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/tasks.md) task 1: already done by steps 47 and 84; a cave's row pinned; filed from the [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md) ([step 17 decision 5](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md#decisions)); [umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)) | P-3 |
