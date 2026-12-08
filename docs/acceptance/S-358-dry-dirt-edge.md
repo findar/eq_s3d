@@ -63,14 +63,16 @@ before, and a square past the first reads its distance from a square up to `EDGE
 squares away, by two noise fields (`FOOT_WARP_SALTS`).
 
 Hard edges (two squares side by side that show different grounds at a corner they share), by pair,
-measured on `plan_to_spec(ZonePlan(zone_type="wilderness", size=...), seed)`, before and after:
+measured on `plan_to_spec(ZonePlan(zone_type="wilderness", size=...), seed)`. "Before" is master
+with [step 352](../pillars/P-9-engineering/slices/S-352-test-bars/tasks.md), which already took some
+(a square that gave way to the ground round it now fades between its corners' two grounds):
 
-| Zone | Before | After |
-|---|---|---|
-| 31337, small (358.1's link) | 65: dirt/grass 33, dirt/dry 20, cliff 8, dry/grass 4 | 36: dry/grass 36 |
-| 31337, default size | 121: dirt/grass 60, dirt/dry 50, cliff 11 | 80: dry/grass 80 |
-| 224, small | 60: dirt/dry 30, dirt/grass 16, cliff 12, dry/grass 2 | 20: dry/grass 20 |
-| 224, default size | 106: dirt/dry 57, dirt/grass 35, cliff 12, dry/grass 2 | 60: dry/grass 60 |
+| Zone | Before step 352 | Before (with 352) | After |
+|---|---|---|---|
+| 31337, small (358.1's link) | 65 | 51: dirt/grass 21, dirt/dry 18, cliff 8, dry/grass 4 | 36: dry/grass 36 |
+| 31337, default size | 121 | 107: dirt/grass 51, dirt/dry 45, cliff 11 | 80: dry/grass 80 |
+| 224, small | 60 | 40: dirt/dry 16, dirt/grass 10, cliff 12, dry/grass 2 | 20: dry/grass 20 |
+| 224, default size | 106 | 87: dirt/dry 44, dirt/grass 29, cliff 12, dry/grass 2 | 60: dry/grass 60 |
 
 Every edge left is grass against dry grass where both meet a third ground. With one fade per
 triangle that can't reach zero: any triangle mesh whose edge runs through three grounds holds a
