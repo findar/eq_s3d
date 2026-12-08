@@ -85,7 +85,7 @@ GOLDEN = {
     # its corners show (those quads' blend ids; positions unchanged); with that off, the old hash;
     # S-358 task 1: no quad shows three layers it can't fade between, the wall's dirt band
     # wanders (those quads' blend ids and corner copies; positions unchanged)
-    "wilderness": "b0785655bb8e5b1a0eae2c3a",
+    "wilderness": "3f3fb8292d133a0c9028fd3a",
 }
 
 
