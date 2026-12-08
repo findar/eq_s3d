@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 27 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 121 | 2 | 4 | 5 | 132 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 2 | 4 | 5 | 135 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 82 | 1 | 2 | 6 | 91 | 65 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 87 | 1 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **347** | **3** | **16** | **26** | **392** | **360** |
+| **All** | **356** | **3** | **16** | **26** | **401** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,9 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-346 task 4](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | Look at step 346's entryways: Z at seed 1, L at seed 3, giant at seed 2001; walk in from the zone-in in the game ([acceptance](docs/acceptance/S-346-entryways.md)) | P-7 |
+| [S-349 task 3](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | Look at step 349's prop facing: outdoor dungeon seed 2 room_4's throne; fortress seed 2 room_3's chests, room_0's stool and room_4's throne ([acceptance](docs/acceptance/S-349-prop-facing.md)) | P-5 |
+| [S-350 task 3](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | Look at step 350's breach throat: the goblin hole into room_2 (raced seed 2002) and room_1 (seed 2009 dramatic), straight into the wall ([acceptance](docs/acceptance/S-350-breach-throat.md)) | P-5 |
 | [S-336 task 3](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/tasks.md) | Look at step 336's breach break: raced seeds 2002 and 2004, the hole broken into the wall, no goblin band on giant tiles (the giant-tall strip is not fixed yet: P-5-198) ([acceptance](docs/acceptance/S-336-breach-break.md)) | P-5 |
 | [S-337 task 3](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/tasks.md) | Look at step 337's floor seam: seed 2031, no line between rooms 5 and 2, room 11's repeat harder to spot ([acceptance](docs/acceptance/S-337-floor-seam.md)) | P-5 |
 | [S-345 task 3](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | Look at step 345's tree feet and banks: 345.1 wilderness seed 31337 (size small), no square at a tree's foot; 345.2 seed 224 (size small, zoneline north, river east), steeper river banks ([acceptance](docs/acceptance/S-345-tree-feet-banks.md)) | P-5 |
@@ -250,6 +253,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-123](docs/pillars/P-2-traversable/OPEN.md#p-2-123) | Flooded corridor regions | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-124](docs/pillars/P-2-traversable/OPEN.md#p-2-124) | Resize and the water line | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
+| [P-2-126](docs/pillars/P-2-traversable/OPEN.md#p-2-126) | Grade cap broken on a flat city | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -428,6 +432,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-202](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-202) | Turning corridor's tiles jump at the door | open | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
 | [P-5-203](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-203) | Procedural mine floors meet on a line | open | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
 | [P-5-204](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-204) | Library texture edge-joint bar widened | open | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
+| [P-5-205](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-205) | Throne fronts on one stock use | open | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
+| [P-5-206](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-206) | Throne in front of the dais | open | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
+| [P-5-207](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-207) | Ordinary door throats | open | [step 350 archive](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -552,6 +559,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-146](docs/pillars/P-7-engaging/OPEN.md#p-7-146) | Entryway doors | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 | [P-7-147](docs/pillars/P-7-engaging/OPEN.md#p-7-147) | No see-through one-way wall word | open | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 | [P-7-148](docs/pillars/P-7-engaging/OPEN.md#p-7-148) | NPCs can't path one-way walls | open | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
+| [P-7-149](docs/pillars/P-7-engaging/OPEN.md#p-7-149) | Zone-in marker on the maps | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-150](docs/pillars/P-7-engaging/OPEN.md#p-7-150) | Edits and the entryway | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-151](docs/pillars/P-7-engaging/OPEN.md#p-7-151) | Entryway light | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-152](docs/pillars/P-7-engaging/OPEN.md#p-7-152) | Entryway slows builds (label search) | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-153](docs/pillars/P-7-engaging/OPEN.md#p-7-153) | Room corpus budget raised | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 
 ### P-8 World
 
