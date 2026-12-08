@@ -91,9 +91,16 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 
 Floor features beyond step 246's lava pool are designed in [step 320](slices/S-320-floor-features/design.md): pools of
 every liquid, sunken floors and pits (always with a ramp out) and a ranked lava set (steam, lavafalls, a channel under
-a Bridge, islands); not built yet. Hidden walls (drawn, passable panels, as in Mistmoore and Lower Guk) are designed in
+a Bridge, islands), built in [step 328](slices/S-328-floor-features-build/tasks.md): `semantics.pool_form` reads a
+pool's kind from its stem (`lava_`, `fissure_`, `pool_`, `basin_`, `slime_`) and every pool reader takes them all;
+`sunken` and `pit` Features cut the floor with steps or a ramp out; a forge can take a lavafall, an island with a
+footbridge or a channel under a Bridge (no steam emitters yet). Hidden walls (drawn, passable panels, as in Mistmoore and Lower Guk) are designed in
 [step 325](slices/S-325-hidden-walls/design.md): on District links, ways to a climax or treasure room and loop
-shortcuts, one-way where a drop backs them ([P-7-5](OPEN.md#p-7-5)); not built yet.
+shortcuts, one-way where a drop backs them ([P-7-5](OPEN.md#p-7-5)). Built in
+[step 329](slices/S-329-hidden-walls-build/tasks.md), off by default (`hidden_walls` none, few, many): a
+`CorridorSpec.hidden` panel is a 2 u slab of passable `hidden_` faces in the room's wall texture, placed secret room
+first, then loop shortcut, climax back way and District link; a one-way panel is drawn from one side or stands over a
+drop, `gate_oneway` and `solvable` read it, and only a secret room hides behind a panel alone.
 
 ## Landscapes
 

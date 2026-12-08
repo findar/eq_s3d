@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ 72460915 · quick ✔ 5018 passed; gate and full: lead batch
+✔ 72460915 · quick ✔ 5018 passed; gate and full ✔ 7223 passed (lead batch `7956c972`)

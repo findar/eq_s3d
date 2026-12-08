@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Textures scaled to the builder race: `texture_scale` (giant 2.65, dragon 2.56, ogre and sarnak 1.36, troll 1.24, others 1), race-named District sets where the scale differs, densities x the race scale, big-motif library picks from 1.4x, built rooms in whole scaled tiles, a mixed corridor at the smaller race's scale; the transition seam reader samples a triangle's third edge and skips a cell behind another's face | `3e462f8e`, `5033789b` |
+| 2 | Acceptance: [step 327](../../../../acceptance/S-327-race-scale-build.md) | `5cd73876` |
+| lead | A facing pair of wall lights stands on one line (`_pairs_mirror` compared yaws only; a tilted forge kept a pair 6.67 u off its line and an odd torch) | `a476c35c` |
 
 ## Decisions
 

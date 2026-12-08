@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 first (shared files).
 
 ## Result
-✔ 4f1ff745 · quick ✔ 5006 passed; feature and traverse files in full 672 passed; gate and full: lead batch
+✔ 4f1ff745 · quick ✔ 5006 passed; feature and traverse files in full 672 passed; gate and full ✔ 7223 passed (lead batch `7956c972`)

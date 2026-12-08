@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Hidden wall panels: a passable 2 u slab in the room's wall texture, placed at secret rooms, loop shortcuts, climax back ways and District links; off by default | `72460915` |
+| 2 | One-way panels (drawn one side, or over a drop), read by `gate_oneway` and `solvable`; never a trap | `9a5e5d77` |
+| 3 | The map line across a panel, the map view's Hidden walls layer, the sidecar's `hidden_walls`, prompt words and a control | `49a5d668`, `888dd16f`, `a9294715` |
+| 4 | Acceptance: [step 329](../../../../acceptance/S-329-hidden-walls-build.md) | `0fc05b70` |
 
 ## Decisions
 

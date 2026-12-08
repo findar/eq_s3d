@@ -67,7 +67,10 @@ A breach passage takes its intruder's floor and walls from the host's door, its 
 carries into its laid corridors and stairs ([step 316](slices/S-316-covered-halls/tasks.md)); a ruin's debris is
 heaviest at its door and thins to a ragged edge ([step 319](slices/S-319-ruin-debris-fade/tasks.md)). Texture scale by
 builder race is designed in [step 315](slices/S-315-race-texture-scale/design.md) (`max(1, (H/6)^0.75)`, larger-motif
-textures from 1.4x a human's height) and built in [step 327](slices/S-327-race-scale-build/tasks.md).
+textures from 1.4x a human's height) and built in [step 327](slices/S-327-race-scale-build/tasks.md): a District's
+materials carry its race word where its scale differs from the zone race's, `builder.material_density` multiplies the
+theme's density by that race's scale (a giant x2.65), the library swaps in the big-motif pictures from 1.4x, a built
+room is whole tiles of the scaled floor, and a corridor between two races takes the smaller race's scale.
 
 ## Walls ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls))
 

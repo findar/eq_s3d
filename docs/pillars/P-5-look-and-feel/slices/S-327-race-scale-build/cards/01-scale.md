@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [S-315 design](../../S-315-race-texture-scale/design.md); the follow-up that the pack's bricks are 3-11x finer than stock's.
 
 ## Result
-✔ 3e462f8e, 5033789b · quick ✔ 4993 passed; transition_rules and related files in full 575 passed; gate and full: lead batch
+✔ 3e462f8e, 5033789b · quick ✔ 4993 passed; transition_rules and related files in full 575 passed; gate and full ✔ 7223 passed (lead batch `7956c972`)

@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Pools of every kind: lava fissures, sunk water pools, flush basins and slime pools at the S-320 rates, read by every pool reader | `83d6c704` |
+| 2 | Sunken floors with steps and pits with a ramp out (48 and 22 over seeds 1-40), each walked in and out by the gate | `4f1ff745` |
+| 3 | The lava set: lavafalls, islands with a footbridge, channels under a Bridge | `f64c80f2` |
+| 4 | Acceptance: [step 328](../../../../acceptance/S-328-floor-features-build.md) | `d1f70128` |
 
 ## Decisions
 

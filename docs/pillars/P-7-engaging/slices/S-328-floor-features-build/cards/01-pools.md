@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [S-320 design](../../S-320-floor-features/design.md); step 246's archive (lava pools); step 318's archive (water pools, the `_weld` key).
 
 ## Result
-✔ 83d6c704 · quick ✔ 4998 passed; touched files in full 847 passed; gate and full: lead batch
+✔ 83d6c704 · quick ✔ 4998 passed; touched files in full 847 passed; gate and full ✔ 7223 passed (lead batch `7956c972`)

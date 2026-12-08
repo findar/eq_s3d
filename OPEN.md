@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 10 | 0 | 1 | 7 | 18 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 95 | 0 | 4 | 5 | 104 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 98 | 0 | 4 | 5 | 107 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 64 | 1 | 2 | 6 | 73 | 63 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 74 | 1 | 2 | 6 | 83 | 63 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **294** | **1** | **16** | **24** | **335** | **358** |
+| **All** | **307** | **1** | **16** | **24** | **348** | **358** |
 
 ## Waiting on the user
 
@@ -43,6 +43,9 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-329 task 5](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | Step 329's hidden walls: a secret room and a one-way panel in 3D, and walking through both in the game on the local server ([acceptance](docs/acceptance/S-329-hidden-walls-build.md)) | P-7 |
+| [S-328 task 5](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | Step 328's floor features: a lava forge (lavafall, island, fissures) and a temple (basin, sunken floor), pools and pits ([acceptance](docs/acceptance/S-328-floor-features-build.md)) | P-7 |
+| [S-327 task 3](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) | Step 327's race-sized textures: a giant fortress's big stones beside a goblin warren, the goblin hall, the one-tile dirt band ([acceptance](docs/acceptance/S-327-race-scale-build.md)) | P-5 |
 | [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: the client check first (one wall in `Boundary.fx`, one in `Alpha`, walked into on the local server: does it block and draw nothing), then wilderness seeds 31337 and 7's edges in 3D ([acceptance](docs/acceptance/S-326-zone-walls-build.md)) | P-8 |
 | [S-323 task 3](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | Look at step 323's spring curve: seed 17 (30 rooms) corr_15's fall curving into the stream ([acceptance](docs/acceptance/S-323-spring-curve.md)) | P-2 |
 | [S-322 task 3](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | Look at step 322's real rails: a troll's part-open well and a giant's railed well, posts and gaps; the clear panel in the client ([acceptance](docs/acceptance/S-322-real-rails.md)) | P-2 |
@@ -391,6 +394,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-173](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-173) | Wall and ground repeats | open | [step 317 archive](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/archive.md#follow-ups) |
 | [P-5-174](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-174) | Sheer mountain rims | open | [step 321 archive](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/archive.md#follow-ups) |
 | [P-5-175](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-175) | Apron wall UVs | open | [step 321 archive](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/archive.md#follow-ups) |
+| [P-5-176](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-176) | Raced city sets keep small pictures | open | [step 327 archive](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/archive.md#follow-ups) |
+| [P-5-177](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-177) | Giant breach band one tile deep | open | [step 327 archive](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/archive.md#follow-ups) |
+| [P-5-178](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-178) | District ceilings keep the zone scale | open | [step 327 archive](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -492,6 +498,16 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-125](docs/pillars/P-7-engaging/OPEN.md#p-7-125) | Slime region | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
 | [P-7-126](docs/pillars/P-7-engaging/OPEN.md#p-7-126) | Build hidden walls | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
 | [P-7-127](docs/pillars/P-7-engaging/OPEN.md#p-7-127) | Hidden wall way-round class | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
+| [P-7-128](docs/pillars/P-7-engaging/OPEN.md#p-7-128) | Edits can't add new pool kinds | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
+| [P-7-129](docs/pillars/P-7-engaging/OPEN.md#p-7-129) | Floor cuts rarely fit | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
+| [P-7-130](docs/pillars/P-7-engaging/OPEN.md#p-7-130) | Guard post pit never fits | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
+| [P-7-131](docs/pillars/P-7-engaging/OPEN.md#p-7-131) | Islands: no POI, not on the Map | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
+| [P-7-132](docs/pillars/P-7-engaging/OPEN.md#p-7-132) | Steam emitters not built | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
+| [P-7-133](docs/pillars/P-7-engaging/OPEN.md#p-7-133) | Mine_delve seed 30 walk gate | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
+| [P-7-134](docs/pillars/P-7-engaging/OPEN.md#p-7-134) | No hidden walls outdoors | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
+| [P-7-135](docs/pillars/P-7-engaging/OPEN.md#p-7-135) | Flat panels in rough rooms | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
+| [P-7-136](docs/pillars/P-7-engaging/OPEN.md#p-7-136) | Lock keys behind secret panels | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
+| [P-7-137](docs/pillars/P-7-engaging/OPEN.md#p-7-137) | Hidden walls unchecked in the client | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
 
 ### P-8 World
 
