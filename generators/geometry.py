@@ -3163,7 +3163,8 @@ class MeshBuilder:
         floor face left whole among them, take its new corners (``_close_cuts``), so no edge
         is left open. Where the weight changes fast the cut pieces are cut finer
         (``_refine_fade``, S-343), so the blend shows no bands. A ruin's fade reads its door on
-        *room*, and an abandoned floor's drifts their room's causes (a hall's with none)."""
+        *room*, and an abandoned floor's drifts their room's causes (a hall's with none); its
+        dirt falls with the walk from its source, read with each point's height (S-356)."""
         import numpy as np
         from .covered import FADE_CELL, FADE_PART, fade_amount, fade_distance
 
@@ -3173,20 +3174,20 @@ class MeshBuilder:
             return
         blends = sorted({self._blend_id(c, spec) for c in fades})
 
-        def per_blend(xs, ys):
+        def per_blend(xs, ys, zs=None):
             """Per blend, how much of its second picture shows (its fades' most) and how far
-            its nearest door is."""
+            its nearest door is; *zs*, the points' heights, read in a hall (S-356)."""
             xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
             mine = [[c for c in fades if self._material_index[c.material] == b] for b in blends]
-            return (np.array([np.max([fade_amount(spec, c, xs, ys, room) for c in cs], axis=0) for cs in mine]),
+            return (np.array([np.max([fade_amount(spec, c, xs, ys, room, zs) for c in cs], axis=0) for cs in mine]),
                     np.array([np.min([fade_distance(c, xs, ys, room) for c in cs], axis=0) for cs in mine]))
 
-        def nearest(xs, ys):
+        def nearest(xs, ys, zs=None):
             """Per point, the blend whose door is nearest, and the second picture showing: that
             blend's, thinned to none where another's door is as near (two spills of different
             grounds meet on bare floor, never on a line between them), whole where its door is
             ``FADE_PART`` nearer."""
-            show, dist = per_blend(xs, ys)
+            show, dist = per_blend(xs, ys, zs)
             k = np.argmin(dist, axis=0)
             top = np.take_along_axis(show, k[None], 0)[0]
             if len(blends) == 1:
@@ -3197,8 +3198,8 @@ class MeshBuilder:
             d = np.sort(dist, axis=0)
             return k, top * np.clip((d[1] - d[0] - 3 * FADE_CELL) / FADE_PART, 0.0, 1.0)
 
-        def amount(xs, ys):
-            return nearest(xs, ys)[1]
+        def amount(xs, ys, zs=None):
+            return nearest(xs, ys, zs)[1]
         scale = self._uv_scale[floor_mat]
 
         def grid(a: float, b: float) -> List[float]:
@@ -3236,7 +3237,7 @@ class MeshBuilder:
             sy = [q[1] for q in tri] + [y for _x in gx for y in [ya, *gy, yb]]
             sx += [x for _y in gy for x in (xa, xb)]
             sy += [y for y in gy for _x in (xa, xb)]
-            show = amount(sx, sy)
+            show = amount(sx, sy, sum(q[2] for q in tri) / 3)
             if not (gx or gy) or show.max() <= 1e-3 or show.min() >= 1 - 1e-3:
                 out.append(p)                # left whole: all bare, or all covered
                 continue
@@ -3259,15 +3260,15 @@ class MeshBuilder:
         # Each corner's weight (the fade showing most there), and each face's blend.
         faces = [q for q in self.polygons[start:] if q.material == floor_mat and self._faces_up(q)]
         used = sorted({i for q in faces for i in (q.v1, q.v2, q.v3)})
-        cover = amount([self.vertices[i].x for i in used], [self.vertices[i].y for i in used])
+        cover = amount(*([getattr(self.vertices[i], a) for i in used] for a in "xyz"))
         show = dict(zip(used, cover.tolist()))
         for i in used:
             self.vertices[i].su, self.vertices[i].sv = 1.0 - show[i], show[i]
         faces = [q for q in faces if max(show[q.v1], show[q.v2], show[q.v3]) > 1e-3]
         if not faces:
             return
-        mids = [[sum(getattr(self.vertices[i], a) for i in (q.v1, q.v2, q.v3)) / 3 for q in faces] for a in "xy"]
-        most = nearest(mids[0], mids[1])[0]
+        mids = [[sum(getattr(self.vertices[i], a) for i in (q.v1, q.v2, q.v3)) / 3 for q in faces] for a in "xyz"]
+        most = nearest(*mids)[0]
         for q, m in zip(faces, np.atleast_1d(most).tolist()):
             q.material = blends[m]
 
@@ -3447,7 +3448,7 @@ class MeshBuilder:
         def weigh(ids) -> None:
             new = [i for i in ids if i not in weight]
             if new:
-                w = amount([self.vertices[i].x for i in new], [self.vertices[i].y for i in new])
+                w = amount(*([getattr(self.vertices[i], a) for i in new] for a in "xyz"))
                 weight.update(zip(new, np.atleast_1d(w).tolist()))
 
         for _round in range(FADE_ROUNDS):
