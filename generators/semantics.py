@@ -1135,6 +1135,7 @@ def sink_floods(spec: ZoneSpec) -> None:
     if not spec.corridors:
         return
     from .routing import corridor_route
+    from .layout import slope_run
     by_id = {r.id: r for r in spec.rooms}
     for room in spec.rooms:
         rt = ROOM_TYPES.get(room.semantic_type)
@@ -1172,9 +1173,10 @@ def sink_floods(spec: ZoneSpec) -> None:
             if sum(legs) <= cor.width + 1e-6:
                 ok = False                  # a cave's throat: its two rooms share one floor
                 break
-            k = route.carry if 0 <= route.carry < len(legs) else max(range(len(legs)), key=legs.__getitem__)
-            # The bend squares at the leg's inner ends (half a width each) stay level.
-            run = max(0.0, legs[k] - cor.width / 2 * ((k > 0) + (k < len(legs) - 1)))
+            # The run the rise slopes over as built, the one measure every grade cap takes
+            # (``layout.slope_run``, step 260): a door's end stays flat to the wall plane
+            # (step 351: the whole leg let a 22 u ramp rise 12.1 u).
+            run = slope_run(route, cor.width)
             far = cor.to_z if end == "from" else cor.from_z
             if abs(far - new) > run * FLOOD_SINK_GRADE + 1e-6:
                 ok = False

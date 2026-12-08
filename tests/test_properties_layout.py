@@ -304,6 +304,11 @@ def test_gating_solvable(seed, zone_type, n, locks, semantic, expect_fallback):
 @example(seed=3, zone_type="dungeon", n=2, vert="dramatic", elevation=True,
          semantic={"dungeon_theme": "cave", "dungeon_race": "",
                    "elemental_tint": None})
+# P-2-126 (step 351 task 1): a flooded room's sink (``semantics.sink_floods``)
+# graded its doors on the whole leg, not the slope run the cap takes.
+@example(seed=0, zone_type="city", n=19, vert="flat", elevation=False,
+         semantic={"dungeon_theme": "mine_delve", "dungeon_race": "",
+                   "elemental_tint": None})
 def test_elevation_grade_cap(seed, zone_type, n, vert, elevation, semantic):
     """Feature: zone-generator-m0-hygiene, Property 7: Elevation grade cap.
 
