@@ -538,15 +538,50 @@ CUT_FLAT = 0.25
 CUT_SCALES = (1.0, 0.85, 0.7)
 
 
+def _box_plan(box: Tuple[float, float, float, float]) -> List[Tuple[float, float]]:
+    x0, y0, x1, y1 = box
+    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+
+
 def _door_facing(grid: RoomGrid) -> Tuple[str, str]:
     """(the side facing the doors on the room's x axis, on its y axis)."""
     fx, fy = _door_side(grid)
     return ("W" if fx > 0 else "E"), ("S" if fy > 0 else "N")
 
 
-def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None) -> Optional[Feature]:
+#: A cut's spots past its arrangement's own: this many cell centres where its box fits on
+#: clear floor, nearest the arrangement's spots (step 333: an arrangement's few spots mostly
+#: met the Spine, which runs through a room's middle between its doors).
+CUT_NEAREST = 8
+
+
+def _clear_spots(grid: RoomGrid, clear: np.ndarray, lx: float, ly: float,
+                 spots: Sequence[Tuple[float, float]]) -> List[Tuple[float, float]]:
+    """Cell centres where an ``lx`` by ``ly`` box centred there lies on ``clear`` cells only,
+    the ``CUT_NEAREST`` nearest the first of ``spots`` (the arrangement's best)."""
+    hx, hy = int(lx / 2 // CELL), int(ly / 2 // CELL)
+    nx, ny = clear.shape
+    if not spots or 2 * hx + 1 > nx or 2 * hy + 1 > ny:
+        return []
+    # A box centred on cell (i, j) covers cells i-hx..i+hx, j-hy..j+hy: it fits where none
+    # of them is blocked (a summed-area table of the blocked cells).
+    sat = np.pad(np.cumsum(np.cumsum(~clear, 0), 1), ((1, 0), (1, 0)))
+    kx, ky = 2 * hx + 1, 2 * hy + 1
+    blocked = sat[kx:, ky:] - sat[:-kx, ky:] - sat[kx:, :-ky] + sat[:-kx, :-ky]
+    fits = np.argwhere(blocked == 0) + (hx, hy)
+    if len(fits) == 0:
+        return []
+    px, py = spots[0]
+    d = np.hypot(grid.xs[fits[:, 0]] - px, grid.ys[fits[:, 1]] - py)
+    order = np.argsort(d, kind="stable")[:CUT_NEAREST]
+    return [(float(grid.xs[fits[k, 0]]), float(grid.ys[fits[k, 1]])) for k in order]
+
+
+def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None,
+         pois: Sequence[POI] = ()) -> Optional[Feature]:
     """A sunken floor or a pit (``ask.kind``) at the arrangement's spots, on flat floor clear
-    of the ways and the walls, cut no deeper than ``below(box)`` allows (what lies under the
+    of the ways and the walls and a body's radius from ``pois`` (those already placed: a
+    leading line's altar), cut no deeper than ``below(box)`` allows (what lies under the
     room). Its steps (a sunken floor) or ramp (a pit) face the doors. None when none fits."""
     from .geometry import TREAD_DEPTH, dais_steps
     h = grid.h
@@ -566,26 +601,32 @@ def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None) ->
     spots = _spots(grid, ask, 1, rng)
     steep = _steep_floor(grid)
     o = grid.room.outline
+    margin = max(1, int(round(WALL_MARGIN_H * h / CELL)))
+    inner = ~binary_dilation(np.pad(~grid.floor, 1, constant_values=True), iterations=margin)[1:-1, 1:-1]
+    clear = inner & ~grid.spine & ~grid.taken & ~steep
     for scale in CUT_SCALES:
-        for x, y in spots:
-            for along_x in ((not door_on_x, door_on_x) if ask.kind == SUNKEN else (True, False)):
-                lx, ly = (long * scale, short * scale) if along_x else (short * scale, long * scale)
-                if min(lx, ly) < CUT_MIN_H * h:
+        for along_x in ((not door_on_x, door_on_x) if ask.kind == SUNKEN else (True, False)):
+            lx, ly = (long * scale, short * scale) if along_x else (short * scale, long * scale)
+            if min(lx, ly) < CUT_MIN_H * h:
+                continue
+            if ask.kind == SUNKEN:
+                side = wx if door_on_x else wy
+                cut_depth = depth
+                run = dais_steps(cut_depth) * TREAD_DEPTH
+                if (lx if side in "EW" else ly) < run + SUNKEN_FOOT_H * h:
                     continue
-                if ask.kind == SUNKEN:
-                    side = wx if door_on_x else wy
-                    cut_depth = depth
-                    run = dais_steps(cut_depth) * TREAD_DEPTH
-                    if (lx if side in "EW" else ly) < run + SUNKEN_FOOT_H * h:
-                        continue
-                else:
-                    lane = wy if along_x else wx            # the long side facing the doors
-                    high = wx if along_x else wy            # its end toward the doors
-                    side = lane + high
-                    cut_depth = min(depth, PIT_GRADE * max(lx, ly))
-                    if cut_depth < PIT_DEPTH_H[0] * h - 1e-9 or min(lx, ly) < (RAMP_WIDTH_H + 1.5) * h:
-                        continue
+            else:
+                lane = wy if along_x else wx            # the long side facing the doors
+                high = wx if along_x else wy            # its end toward the doors
+                side = lane + high
+                cut_depth = min(depth, PIT_GRADE * max(lx, ly))
+                if cut_depth < PIT_DEPTH_H[0] * h - 1e-9 or min(lx, ly) < (RAMP_WIDTH_H + 1.5) * h:
+                    continue
+            # The arrangement's own spots, then the nearest where the box lies on clear floor.
+            for x, y in spots + _clear_spots(grid, clear, lx, ly, spots):
                 box = (x - lx / 2, y - ly / 2, x + lx / 2, y + ly / 2)
+                if _covers_poi(_box_plan(box), pois):
+                    continue
                 cells = grid.rect(box)
                 if not cells.any() or (cells & steep).any():
                     continue
@@ -613,22 +654,45 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
-    # Floor cuts go after every other line, the clutter too, so each solid draws as before.
-    asks = [a for a in asks if a.kind not in CUT_KINDS] + [a for a in asks if a.kind in CUT_KINDS]
-    for ask in asks:
+    # Floor cuts are carved before the solids, so the solids keep off them (step 333: placed
+    # last, a room's pillar ring and plinths left a cut no clear box), but after the lines
+    # that lead the recipe with its POI (a ritual chamber's altar dais, a summoning hall's
+    # altar plinth): the room's purpose stands first. Cuts draw from their own stream, a copy
+    # of the room's taken without drawing from it, so a room that takes no cut draws every
+    # solid as before; a cut is listed last, so no POI's Feature index moves.
+    cut_rng = random.Random(str(rng.getstate()))
+    cuts: List[Feature] = []
+    cut_drops: List[str] = []
+
+    def carve() -> None:
+        for ask in cut_asks:
+            if ask.themes and theme not in ask.themes:
+                continue
+            if ask.chance < 1.0 and cut_rng.random() >= ask.chance:
+                continue
+            if cut_rng.randint(*ask.count) <= 0:
+                continue
+            feat = _cut(grid, ask, form, cut_rng, below, out.pois) if cut_ok else None
+            if feat is None:
+                cut_drops.append(f"{ask.kind} at {ask.at}")
+            else:
+                cuts.append(feat)
+        cut_asks.clear()
+
+    cut_asks = [a for a in asks if a.kind in CUT_KINDS]
+    asks = [a for a in asks if a.kind not in CUT_KINDS]
+    lead = 0
+    while lead < len(asks) and asks[lead].poi and asks[lead].at != "on_dais":
+        lead += 1
+    for k, ask in enumerate(asks):
+        if k == lead:
+            carve()
         if ask.themes and theme not in ask.themes:
             continue
         if ask.chance < 1.0 and rng.random() >= ask.chance:
             continue
         count = rng.randint(*ask.count)
         if count <= 0:
-            continue
-        if ask.kind in CUT_KINDS:
-            feat = _cut(grid, ask, form, rng, below) if cut_ok else None
-            if feat is None:
-                out.dropped.append(f"{ask.kind} at {ask.at}")
-            else:
-                out.features.append(feat)
             continue
         if ask.kind == DAIS:
             feat = _dais(grid, ask, form, rng)
@@ -693,6 +757,9 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
                                         feature=len(out.features) - 1))
         if placed < count and ask.at not in ("scatter", "corners", "rows", "along_wall"):
             out.dropped.append(f"{count - placed} {ask.kind} at {ask.at}")
+    carve()
+    out.features += cuts
+    out.dropped += cut_drops
     return out
 
 
