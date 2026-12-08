@@ -147,6 +147,9 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-187"></a>P-5-187 | The per-vertex covered blend was not looked at in the RoF2 client (step 338) | [step 338 archive](slices/S-338-covered-fades/archive.md#follow-ups) | open | code: [`core/ter.py`](../../../core/ter.py) |
 | <a id="p-5-188"></a>P-5-188 | The fades raise the floor's face count (seed 2031's temple: about 1.6k to 11k faces) (step 338) | [step 338 archive](slices/S-338-covered-fades/archive.md#follow-ups) | open | code: [`generators/covered.py`](../../../generators/covered.py) |
 | <a id="p-5-189"></a>P-5-189 | A breach's dirt strip and a collapse's rubble patch still meet the tiles on the tile grid (S-281 covers) (step 338) | [step 338 archive](slices/S-338-covered-fades/archive.md#follow-ups) | open | code: [`generators/covered.py`](../../../generators/covered.py) |
+| <a id="p-5-190"></a>P-5-190 | 4 water columns are drawn 1.25 u off their swim box (dungeon and cave 30 rooms: seed 13 moderate corr_15, seed 16 dramatic corr_10): the build's stair layout (`_layout_stair` with its avoid list) differs from the `stair_layout` that `shaft_region` reads (step 344) | [step 344 archive](slices/S-344-column-top/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
+| <a id="p-5-191"></a>P-5-191 | The spring's fall into a stream's channel is still a flat sheet, and a seep's sheet off its lip is flat until it bends into the column (step 344) | [step 344 archive](slices/S-344-column-top/archive.md#follow-ups) | open | code: [`generators/shafts.py`](../../../generators/shafts.py) |
+| <a id="p-5-192"></a>P-5-192 | Lava regions still draw as boxes in the page's Regions overlay over the drawn lava (water regions no longer do) (step 344) | [step 344 archive](slices/S-344-column-top/archive.md#follow-ups) | open | code: [`web/src/scene.ts`](../../../web/src/scene.ts) |
 
 ## Fixed (dropped from the list)
 

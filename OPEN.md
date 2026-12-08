@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 7 | 21 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 108 | 0 | 4 | 5 | 117 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 111 | 0 | 4 | 5 | 120 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 75 | 1 | 2 | 6 | 84 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **327** | **1** | **16** | **25** | **369** | **360** |
+| **All** | **330** | **1** | **16** | **25** | **372** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-344 task 3](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | Look at step 344's column top: seed 17 corr_15 and seed 13 corr_6, the column round to its top with no box over it ([acceptance](docs/acceptance/S-344-column-top.md)) | P-5 |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([design](docs/pillars/P-9-engineering/slices/S-347-design-review/design.md)) | P-9 |
 | [S-333 task 3](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | Look at step 333's cut fit: a temple zone's sunken floor with its pillar ring round it, and a prison cell's pit ([acceptance](docs/acceptance/S-333-cut-fit.md)) | P-7 |
 | [S-334 task 3](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | Look at step 334's rock edge fade: wilderness seed 31337 (size small) where the dirt meets the mountain rock ([acceptance](docs/acceptance/S-334-rock-edge-fade.md)) | P-5 |
@@ -406,6 +407,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-187](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-187) | Covered blend unseen in the client | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
 | [P-5-188](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-188) | Fades raise face count | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
 | [P-5-189](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-189) | Breach strip meets tiles on the grid | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
+| [P-5-190](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-190) | Columns off their swim box | open | [step 344 archive](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/archive.md#follow-ups) |
+| [P-5-191](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-191) | Spring fall and seep sheet flat | open | [step 344 archive](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/archive.md#follow-ups) |
+| [P-5-192](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-192) | Lava regions draw as boxes | open | [step 344 archive](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
