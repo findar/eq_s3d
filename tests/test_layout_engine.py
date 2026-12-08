@@ -69,24 +69,24 @@ _GOLDENS = {
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "cb43401844ff442e526daa5068c8df1350066e88c159861fbc24c9666b7b52a8",
-        "520bf04a0314e89dc5eab74957b4fc17014bd6db87b807feebdbbef0b27823cd"),
+        "061f984a145a95a9b1dc254efe53c61c40a41cc3951cbe4d625b92bd7ebd99a1"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "7303f3ae8c8a8359ee8a17437b5cf01aefdbcc66ca6e2ba2e7a0003795d7fd7c"),
+        "239e01970931f73dd83cdeb3d09066dc5128355d65e19520acd9883605674e54"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "0a176688f61c59a65ca9924526b59e6a9ec13c9d51fba2b39ee225d510d6c04f",
-        "5800fceeec34d81fe1435ef8d02d830fc311723a8d50356926d99cbc2ce3891a"),
+        "ef4fa8031a97904e48b7b20cbbd126b6a10677673e9ece22e136c0b4d76e7fb5"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
-        "28b2b0542988ecf4b78f948defdacbef3c70409ea9f2c778337b28abdd8fcbdb"),
+        "976e18f2a6da4a3c12097f26f64f89612f2db4b6fac6a766f4d66598d434edd6"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -163,7 +163,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "4fa37be810d162b09262b5f8fe28adae0badbb1b7d90e45f40f33b2912d0a03b"),
+        "76f4efd3fb03697e15deaac6da6db7d557710355919046004af845be0a532fb1"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -205,9 +205,11 @@ _GOLDENS = {
 # drawing the plain tiled picture the build is the old hash.
 # Recaptured at the merge of S-317 and S-321 (both moved these builds: the floor .dds and the TER).
 # temple_locks (Zone_Spec, both .eqg) recaptured by S-327 task 1: the troll's texture scale 1.24: its themed floors and walls repeat 1.24 x wider and its built rooms are whole tiles of the wider floor (S-311).
+# Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
+# stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
 WITH_INSTALL = {
-    "temple_locks": "b9943c623cb3112e731630c42aa19db48c92224ddc269b62b406a91963b7bd3c",
-    "outdoor_dungeon": "4b8b150e2d90dbe236ee0bb474da7caba635283e661b3a96875bbabc6e77e454",
+    "temple_locks": "f3f565c25e69707d06d707e3986f6ae87930f326253adad5e64dac4baf6f993e",
+    "outdoor_dungeon": "195e97b18fc7d3d84a42d9d47c9604bafbcfda70a96af7fc03ea722059b93c63",
 }
 
 

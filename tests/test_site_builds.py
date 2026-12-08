@@ -83,7 +83,7 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "391c0d0e5c58ec8a9e63ad2cdd83daabd71a420ede4d5763d2ba1847af1828e8",
+    ("od", 3): "c17d47b39a525f8a6eaf71bac448cd4c372975d1693dade99c77f4e73ed1e496",
 }
 
 
@@ -126,6 +126,8 @@ STEP9 = {
 # The od entries recaptured at the merge of S-317 and S-321 (the floor .dds and the TER together).
 # The wild entries recaptured by S-334 task 1, as STEP9's: the TER alone.
 # Every entry recaptured by S-345 task 1, as STEP9's: the TER alone.
+# Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
+# stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
 STEP10 = {
     ("wild", 1955208177, "normal"): "e808de6993d80ae5bb63cfd1a91af91b4258c4d7b6b91a4664b247e510ebe8c1",
     ("wild", 31337, "dense"): "645fd88c7d04e82129f6d0e2416fda19c3856f4d789b203c0780cd8106a03589",
@@ -143,7 +145,7 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "144ff37034090829e4f719e0a6b018e830d4c0bc72282f750d7114bd25f67f02",
+    ("od", 1001, "dense"): "97e68052e77e4ad27bfa49d7f15230a5fed95b5fd79f3d76481a8245596ed90a",
 }
 
 

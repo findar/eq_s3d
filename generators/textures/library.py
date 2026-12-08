@@ -41,8 +41,10 @@ How it is drawn
 Floor variety (S-317)
     A room floor's 64-pixel pack tile would come round every quarter of the
     texture with the same blotch on it. ``floor_rgb`` breaks that repeat with
-    ``variety.vary``, seeded by the floor's name: a built picture's pieces take
-    each other's faces, tones and chips; a natural one is a patchwork of itself.
+    ``variety.vary``, seeded by its pack picture (S-337): a built picture's pieces
+    take each other's faces, tones and chips; a natural one is a patchwork of itself.
+    Two floors of one picture and colour (a mine's ``_floor`` and ``_rock_floor``,
+    both its dirt) are the same texture, so their pattern runs on across a Seam.
     Walls, ceilings and wilderness ground keep the plain tiled picture.
 
 Covered floors (S-281)
@@ -193,8 +195,10 @@ WHOLE_COVER = 0.25
 THIN, WHOLE = "thin", "whole"
 COVER_ROWS: Dict[str, float] = {"": BAND_COVER, THIN: BAND_BACK_COVER, WHOLE: WHOLE_COVER}
 #: Lattice periods (cells across the texture) of the cover mask's two octaves, and the
-#: soft rim's half-width in mask units (a pixel or two at these periods).
-COVER_PERIODS = (4, 16)
+#: soft rim's half-width in mask units (a pixel or two at these periods). Many small
+#: drifts, not a few big ones (S-337): at (4, 16) three or four blots a texture came
+#: round every repeat (28 u) as a lattice plain across a room.
+COVER_PERIODS = (16, 48)
 COVER_RIM = 0.015
 _COVERED = "_covered_"
 
@@ -433,13 +437,15 @@ def is_room_floor(name: str, surface_class: str = "") -> bool:
 
 def floor_rgb(name: str, base_color, size: int = 256) -> np.ndarray:
     """Room floor *name*'s texture (S-317): its pack picture (``library_rgb``) with the
-    repeat of the pack's 64-pixel tile broken by ``variety.vary``, seeded by the name,
-    so every tile in the texture is its own and a covered floor of it (``covered_rgb``)
-    matches it tile for tile."""
+    repeat of the pack's 64-pixel tile broken by ``variety.vary``, so every tile in the
+    texture is its own and a covered floor of it (``covered_rgb``) matches it tile for
+    tile. Seeded by the picture, not the name (S-337): two floors that draw one picture
+    in one colour are one texture, so where they meet (a Seam between a mine's dirt
+    floors) no line shows."""
     stem = pick(name, "floor")
     if stem is None:
         raise ValueError(f"no library texture fits {name!r}")
-    return varied_rgb(stem, base_color, size, name)
+    return varied_rgb(stem, base_color, size, stem)
 
 
 def cover_mask(size: int, cover: float, seed: int) -> np.ndarray:
