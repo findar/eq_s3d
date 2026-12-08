@@ -152,14 +152,15 @@ def test_a_band_stays_near_stocks_depth(rooms):
     north band was 37.9 u). S-331: a giant's 74.5 u tiles lay their band in 37.25 u half
     tiles (``band_step``), so every band is 20-40 u deep: none is one whole giant tile. S-336
     (the user at 331: "there should be no half giant tile"): a breach into the giants' 74.5 u
-    tiles lays no band at all; the bands are read on an ogre fortress (``BANDED``)."""
+    tiles lays no band at all; the bands are read on an ogre fortress (``BANDED``). S-360: its
+    spill fades from the hole instead (no rect, no line)."""
     from generators.textures.library import BAND_COVER, cover_share
 
     n = big = 0
     for seed in range(2001, 2011):
         giants = _spec(PLAN, seed, rooms)
         hosts = breach_hosts(giants)
-        assert not [c for cs in floor_covers(giants).values() for c in cs if c.corridor in hosts]
+        assert not [c for cs in floor_covers(giants).values() for c in cs if c.corridor in hosts and not c.second]
         spec = _spec(BANDED, seed, rooms)
         grids = floor_grids(spec)
         for rid, door, rows, deep, tile in _band_depths(spec):
@@ -937,6 +938,112 @@ def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
     assert np.isclose(far[0], top) and (np.diff(far) > 0).all(), far
     room = rooms["room_5"]
     assert np.isclose(source_distance(spec, mid[0], mid[1], room), top)
+
+
+def _source_curve(w, d, reach):
+    """S-356's fall, read in its own length (``SOURCE_FALL`` of a ruin's *reach*, so a giant's
+    floor falls over a giant's steps): near whole within a quarter of it of the source, under half
+    that by one and a half to two of it, under a quarter past four of it."""
+    from generators.covered import SOURCE_FALL
+
+    lam = SOURCE_FALL * reach
+    at = w[d < lam / 4].mean()
+    assert at > 0.75, at
+    mid, far = w[(d >= 1.5 * lam) & (d < 2 * lam)], w[d >= 4 * lam]
+    assert mid.size and mid.mean() < at / 2, (at, mid.mean())
+    assert not far.size or far.mean() < at / 4, (at, far.mean())
+
+
+@pytest.mark.parametrize("seed, verticality", [(2002, "moderate"), pytest.param(2009, "dramatic", marks=pytest.mark.slow)])
+def test_a_breach_onto_giant_tiles_spills_dirt_from_its_hole(seed, verticality, monkeypatch):
+    """S-360 (S-360-Req-1, after the user at 343.1: "the highest intensity is near sources of
+    dirt"): a goblin breach into the giants' 74.5 u tiles lays no band (S-336, the user at 331:
+    "there should be no half giant tile") but a fade of the intruder's ground from the hole, a dirt
+    source: heaviest at the hole, falling fast (``SOURCE_FALL``), none past a ruin's reach. Only
+    the host's floor wears it, the blend's faces within that reach of the hole, and the walk
+    gate reads the build as before."""
+    import numpy as np
+    from analyzer.traverse import report_with_props, shell_report
+    from generators.covered import BREACH, FADE_CELL, fade_amount, fade_distance
+
+    spec = _spec(PLAN, seed, verticality=verticality)
+    rooms = {r.id: r for r in spec.rooms}
+    covers = floor_covers(spec)
+    hosts = breach_hosts(spec)
+    fades = [(rid, c) for rid, cs in covers.items() for c in cs if c.cause == BREACH]
+    assert hosts and {(rid, c.corridor) for rid, c in fades} == {(h, cid) for cid, h in hosts.items()}
+    for rid, c in fades:
+        room = rooms[rid]
+        assert c.second and c.rect is None and c.ground in ("dirt", "rubble")
+        assert not [k for k in covers[rid] if not k.second]                       # no band
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
+        w, d = fade_amount(spec, c, X, Y, room).ravel(), fade_distance(c, X, Y, room).ravel()
+        _source_curve(w, d, ruin_reach(tile_of(spec, c.floor)))
+        assert w[d >= ruin_reach(tile_of(spec, c.floor))].max() < 1e-9
+    mb = _mesh(spec)
+    names = {m.index: m.name for m in mb.materials}
+    blend = {c.material for _r, c in fades}
+    for p in mb.polygons:
+        if names[p.material] in blend:
+            vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+            cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+            assert min(float(fade_distance(c, cx, cy, rooms[rid])) for rid, c in fades) <= ruin_reach(
+                tile_of(spec, fades[0][1].floor)) + FADE_CELL
+
+    def verdict(mesh):
+        rep = report_with_props(shell_report(mesh.to_ter("t"), spec, check_corridors=True), spec, [])
+        return (rep.reachable_rooms, [(r.room_id, r.reachable) for r in rep.rooms],
+                [(c.corridor_id, c.connected, c.reason) for c in rep.corridors],
+                [(o.room_id, o.ok, o.reason) for o in rep.outlines])
+
+    assert verdict(mb) == verdict(_mesh(spec, False, monkeypatch))
+
+
+def test_a_dug_basin_in_an_abandoned_floor_is_a_dirt_source(monkeypatch):
+    """S-360 (S-360-Req-1: a crack "that opens a built floor onto rock or earth"): seed 2031's
+    abandoned temple has a basin in room_5's floor (step 339), laid in its built room (a regular
+    outline), so no source: the temple's dirt is S-356's. Read as a dug pit (its room's outline
+    rough), it is one, as its door to the mine is: the walked distance is 0 in it and the plain
+    distance round it, a door of the room lies no farther than it is from the basin, and the dirt
+    falls from its rim as from the door. A room with no source in reach keeps only the drifts at
+    ``SOURCE_LOW``."""
+    import numpy as np
+    import generators.covered as cov
+    import generators.semantics as sem
+    from generators.covered import (SOURCE_LOW, _polygon_distance, abandoned_covers, fade_amount, floor_sources,
+                                    source_distance, source_doors)
+
+    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    rooms = {r.id: r for r in spec.rooms}
+    assert floor_sources(spec) == {}
+    assert [p.form for p in sem.lava_pools(spec) if p.room == "room_5"] == ["basin"]
+    cov._INNER.clear(), cov._SOURCES.clear()
+    monkeypatch.setattr(sem, "pool_outline", lambda spec, room: "rough" if room.id == "room_5" else "square")
+    try:
+        inner = floor_sources(spec)
+        assert list(inner) == ["room_5"]
+        (basin,) = inner["room_5"]
+        room = rooms["room_5"]
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
+        to_basin = _polygon_distance(X, Y, basin)
+        d = source_distance(spec, X, Y, room)
+        assert (to_basin == 0).any() and (d[to_basin == 0] == 0).all()
+        assert (d <= to_basin + 1e-9).all()
+        for a, b, dist, _z in source_doors(spec)[("room_5", "")]:
+            assert dist <= float(_polygon_distance(*np.add(a, b) / 2, basin)) + 1e-6
+        (cover,) = abandoned_covers(spec)["room_5"]
+        w = fade_amount(spec, cover, X, Y, room)
+        assert w[(to_basin > 0) & (to_basin < 2)].mean() > 0.75
+        _source_curve(w.ravel(), d.ravel(), ruin_reach(tile_of(spec, cover.floor)))
+        for rid in ("room_9", "room_11"):
+            r = rooms[rid]
+            (x0, y0, _), (x1, y1, _) = r.bounds
+            X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
+            assert fade_amount(spec, abandoned_covers(spec)[rid][0], X, Y, r).max() <= SOURCE_LOW + 1e-9
+    finally:
+        cov._INNER.clear(), cov._SOURCES.clear()
 
 
 TOMB_WARREN = [{"purpose": "tomb", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
