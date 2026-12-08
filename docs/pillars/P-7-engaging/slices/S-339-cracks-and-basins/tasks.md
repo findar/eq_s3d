@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cracks, basins and the channel
+- [x] 1. Cracks, basins and the channel
   - Card: [cards/01-shape.md](cards/01-shape.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py (pool and fissure placement), generators/geometry.py (`_add_lava` and pool code only), generators/room_layouts.py, rules/rooms/layouts.toml, docs/acceptance/S-328-floor-features-build.md (its 328.4 link only), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-339-cracks-and-basins.md, its row in docs/acceptance/README.md
