@@ -274,24 +274,57 @@ _SPOT_STEP = 4.0
 _REGION_STEP = 1.0
 
 
+def _region_edges(loops) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """The edges (x1, y1, x2, y2 arrays) of the region ``loops``, every loop closed."""
+    pts = [np.asarray(loop, dtype=float).reshape(-1, 2) for loop in loops]
+    a = np.concatenate(pts) if pts else np.zeros((0, 2))
+    b = np.concatenate([np.roll(p, -1, axis=0) for p in pts]) if pts else np.zeros((0, 2))
+    return a[:, 0], a[:, 1], b[:, 0], b[:, 1]
+
+
+def _region_inside(X, Y, loops) -> np.ndarray:
+    """Whether each point ``(X[i], Y[i])`` is inside the region ``loops`` (pixels, even-odd).
+
+    Step 353 (S-353-Req-1): by scanline, one row per distinct ``Y`` (a search grid has few):
+    the edges' crossings of that row, sorted, and each point's count of crossings to its
+    right by binary search, so the cost is rows x edges plus points x log(edges), not points
+    x edges. The crossings are the same sums as the even-odd test point by point."""
+    X, Y = np.asarray(X, dtype=float), np.asarray(Y, dtype=float)
+    x1, y1, x2, y2 = _region_edges(loops)
+    if not len(X) or not len(x1):
+        return np.zeros(len(X), dtype=bool)
+    rows, row_of = np.unique(Y, return_inverse=True)
+    ry = rows[:, None]
+    cross = (y1[None] > ry) != (y2[None] > ry)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        xs = x1[None] + (ry - y1[None]) * (x2 - x1)[None] / (y2 - y1)[None]
+    order = np.argsort(row_of, kind="stable")
+    starts = np.searchsorted(row_of[order], np.arange(len(rows) + 1))
+    inside = np.zeros(len(X), dtype=bool)
+    for k in range(len(rows)):                                     # a row at a time, not a point
+        hits = np.sort(xs[k][cross[k]])
+        i = order[starts[k]:starts[k + 1]]
+        # Crossings right of the point (px < xs): all less those at or left of it.
+        inside[i] = ((len(hits) - np.searchsorted(hits, X[i], side="right")) % 2).astype(bool)
+    return inside
+
+
 def _region_distance(X, Y, loops) -> np.ndarray:
     """How far (pixels) each point ``(X[i], Y[i])`` is from the region ``loops`` (pixels,
-    even-odd): 0 inside it, else the distance to its nearest edge."""
-    inside = np.zeros(len(X), dtype=bool)
-    near = np.full(len(X), np.inf)
-    for loop in loops:
-        a = np.asarray(loop, dtype=float)
-        b = np.roll(a, -1, axis=0)
-        x1, y1, x2, y2 = a[:, 0][None], a[:, 1][None], b[:, 0][None], b[:, 1][None]
-        px, py = X[:, None], Y[:, None]
-        cross = (y1 > py) != (y2 > py)
-        with np.errstate(divide="ignore", invalid="ignore"):
-            xs = x1 + (py - y1) * (x2 - x1) / (y2 - y1)
-        inside ^= (np.count_nonzero(cross & (px < xs), axis=1) % 2).astype(bool)
-        dx, dy = x2 - x1, y2 - y1
-        t = np.clip(((px - x1) * dx + (py - y1) * dy) / np.maximum(dx * dx + dy * dy, 1e-12), 0.0, 1.0)
-        near = np.minimum(near, np.hypot(px - (x1 + t * dx), py - (y1 + t * dy)).min(axis=1))
-    return np.where(inside, 0.0, near)
+    even-odd): 0 inside it (``_region_inside``), else the distance to its nearest edge."""
+    X, Y = np.asarray(X, dtype=float), np.asarray(Y, dtype=float)
+    out = np.zeros(len(X))
+    outside = np.flatnonzero(~_region_inside(X, Y, loops))
+    x1, y1, x2, y2 = (e[None] for e in _region_edges(loops))
+    dx, dy = x2 - x1, y2 - y1
+    ll = np.maximum(dx * dx + dy * dy, 1e-12)
+    step = max(1, 2_000_000 // max(1, x1.shape[1]))               # in chunks, to bound the memory
+    for k in range(0, len(outside), step):
+        i = outside[k:k + step]
+        px, py = X[i][:, None], Y[i][:, None]
+        t = np.clip(((px - x1) * dx + (py - y1) * dy) / ll, 0.0, 1.0)
+        out[i] = np.hypot(px - (x1 + t * dx), py - (y1 + t * dy)).min(axis=1) if x1.shape[1] else np.inf
+    return out
 
 
 def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: float,
@@ -332,12 +365,16 @@ def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: flo
     if not len(X):
         return None
     centre = (up - down) / 2                           # a label box's centre is this far over its baseline
-    off = np.minimum(_region_distance(X, Y - centre, loops), _region_distance(X, Y + down + 4.0, loops))
-    if on_region:
-        keep = off <= 0.0
-        X, Y, off = X[keep], Y[keep], off[keep]
+    on = _region_inside(X, Y - centre, loops) | _region_inside(X, Y + down + 4.0, loops)
+    if on_region or on.any():
+        # On its region a spot is 0 off it: only the spots on it are in the running, and no
+        # distance is needed (step 353).
+        X, Y = X[on], Y[on]
         if not len(X):
             return None
+        off = np.zeros(len(X))
+    else:
+        off = np.minimum(_region_distance(X, Y - centre, loops), _region_distance(X, Y + down + 4.0, loops))
     best = np.lexsort((X, Y, (X - x) ** 2 + (Y - y) ** 2, off))[0]
     return float(X[best]), float(Y[best])
 
@@ -734,21 +771,28 @@ def _grid_spot(seq, box, taken, reach: float, w: float, h: float):
     window = (x0 - reach - (bx1 - bx0), y0 - reach - (by1 - by0), x1 + reach + (bx1 - bx0),
               y1 + reach + (by1 - by0))
     near = np.asarray([o for o in taken if _overlaps(o, window)], dtype=float).reshape(-1, 4)
-    for r in rel:
-        if not len(near):
-            break
-        ok &= ~(((X + r[0])[:, None] < near[None, :, 2]) & (near[None, :, 0] < (X + r[2])[:, None])
-                & ((Y + r[1])[:, None] < near[None, :, 3]) & (near[None, :, 1] < (Y + r[3])[:, None])
-                ).any(axis=1)
     idx = np.flatnonzero(ok)
     if not len(idx):
         return None
     cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
     ccx, ccy = X[idx] + (bx0 + bx1) / 2, Y[idx] + (by0 + by1) / 2
-    for i in idx[np.lexsort((X[idx], Y[idx], (ccx - cx) ** 2 + (ccy - cy) ** 2, np.hypot(dx, dy)[idx]))]:
-        spot = _label_spot_boxes(seq, float(X[i]), float(Y[i]))      # as drawn, checked again
-        if _cover(spot, taken, w, h) == 0.0:
-            return spot
+    ranked = idx[np.lexsort((X[idx], Y[idx], (ccx - cx) ** 2 + (ccy - cy) ** 2, np.hypot(dx, dy)[idx]))]
+    # Nearest first, a chunk at a time (step 353): the first clear spot ends the search, so a
+    # block with room near its room never tests the whole map's spots against every box.
+    for k in range(0, len(ranked), 1024):
+        chunk = ranked[k:k + 1024]
+        clear = np.ones(len(chunk), dtype=bool)
+        cX, cY = X[chunk], Y[chunk]
+        for r in rel:
+            if not len(near):
+                break
+            clear &= ~(((cX + r[0])[:, None] < near[None, :, 2]) & (near[None, :, 0] < (cX + r[2])[:, None])
+                       & ((cY + r[1])[:, None] < near[None, :, 3]) & (near[None, :, 1] < (cY + r[3])[:, None])
+                       ).any(axis=1)
+        for i in chunk[clear]:
+            spot = _label_spot_boxes(seq, float(X[i]), float(Y[i]))  # as drawn, checked again
+            if _cover(spot, taken, w, h) == 0.0:
+                return spot
     return None
 
 
