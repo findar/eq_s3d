@@ -2361,6 +2361,24 @@ COVER_CUT_EPS = 2e-3
 #: A fade's blend material's shine (S-338), as every stock blend sets it (``e_fShininess0``;
 #: ``wilderness.build.BLEND_SHININESS``).
 BLEND_SHININESS = 12.0
+#: A fade's grid is refined where its weight changes fast (S-343, the user at 338.2: "there
+#: still seems to be some banding"): the blend is linear along each edge, so a fast change on
+#: the 6 u grid shows as bands at its lines. An edge of a faded face whose two ends' weights
+#: differ by more than ``FADE_STEP`` is halved (its two faces alike, so no T-junction), up to
+#: ``FADE_ROUNDS`` times, no edge shorter than ``FADE_MIN`` u.
+FADE_STEP = 0.1
+FADE_ROUNDS = 3
+FADE_MIN = 1.0
+#: A laid tile floor's lip where it ends against a natural floor at a door (S-343, the user at
+#: 338.2: "could we just add a slight lip to the floor to indicate where the tiled floor ends
+#: and the dirt floor begins?"): the tiles' edge raised ``LIP_H`` u over ``LIP_TOP`` u across
+#: the door, bevelled up and down over ``LIP_BEVEL`` u (a 27 degree slope, under the walk
+#: agent's 40), running ``LIP_OVER`` u past the opening each side. It is the floor itself, cut
+#: and lifted, so it stays closed and walkable; its top shows the bare tiles.
+LIP_H = 0.35
+LIP_BEVEL = 0.7
+LIP_TOP = 1.5
+LIP_OVER = 1.0
 #: A ``.ter`` version 3 vertex's colour where the mesh carries a blend: stock terrain's
 #: neutral grey (``wilderness.build.NEUTRAL_COLOR``).
 NEUTRAL_COLOR = 0xFF808080
@@ -2783,14 +2801,15 @@ class MeshBuilder:
         start = len(self.polygons)
         self._add_room_shell(room, spec, extra_doors)
         covers = self._covers_of(spec).get(room.id)
-        if covers:
-            floor_mat = self.material_id(spec.materials[room.floor_material])
-            hard = [c for c in covers if not c.second]
-            if hard:
-                self._cover_floor(room, spec, start, floor_mat, hard)
-            fades = [c for c in covers if c.second]
-            if fades:
-                self._fade_faces(start, floor_mat, spec, fades, room)
+        floor_mat = self.material_id(spec.materials[room.floor_material]) if covers else None
+        hard = [c for c in covers or () if not c.second]
+        if hard:
+            self._cover_floor(room, spec, start, floor_mat, hard)
+        lips = self._lay_lips(room, spec, start, covers or ())
+        fades = [c for c in covers or () if c.second]
+        if fades:
+            self._fade_faces(start, floor_mat, spec, fades, room)
+            self._bare_lips(room, start, lips)
         self._lay_floor_grid(room, spec, first, covers or ())
 
     def _lay_floor_grid(self, room: RoomSpec, spec: ZoneSpec, first: int, covers) -> None:
@@ -3117,7 +3136,9 @@ class MeshBuilder:
         middle, the rest stay bare; two blends meet on bare floor (``covered.FADE_PART``). A new corner keeps its face's plane, normal and texture
         grid, so the floor stays flush and its tiles run on; the faces beside a cut edge, a
         floor face left whole among them, take its new corners (``_close_cuts``), so no edge
-        is left open. A ruin's fade reads its door on *room*."""
+        is left open. Where the weight changes fast the cut pieces are cut finer
+        (``_refine_fade``, S-343), so the blend shows no bands. A ruin's fade reads its door on
+        *room*, and an abandoned floor's drifts their room's causes (a hall's with none)."""
         import numpy as np
         from .covered import FADE_CELL, FADE_PART, fade_amount, fade_distance
 
@@ -3206,6 +3227,7 @@ class MeshBuilder:
                         q = Polygon(ring[0], ring[a], ring[a + 1], p.material, p.flags)
                         pieces_of.add(id(q))
                         out.append(q)
+        out = self._refine_fade(out, pieces_of, amount, vertex)
         self.polygons[start:] = out
         if cut:
             self._close_cuts(start, floor_mat, cut, skip=pieces_of)
@@ -3223,6 +3245,210 @@ class MeshBuilder:
         most = nearest(mids[0], mids[1])[0]
         for q, m in zip(faces, np.atleast_1d(most).tolist()):
             q.material = blends[m]
+
+    def lip_doors(self, room: RoomSpec, spec: ZoneSpec) -> List[Tuple[str, float, float]]:
+        """The doors of *room* where its laid floor ends against a natural one (S-343): a built
+        floor, a corridor whose floor at this end is natural, and not a breach (a broken hole has
+        no laid edge). Each as ``(side, c0, c1)``."""
+        from .covered import _end_floor
+        from .textures.library import kind as material_kind
+        from .transitions import breach_hosts
+
+        if material_kind(room.floor_material, "floor") != "built":
+            return []
+        hosts = breach_hosts(spec, {r.id: r for r in spec.rooms})
+        cors = [c for c in spec.corridors if room.id in (c.from_room, c.to_room) and c.id not in hosts
+                and material_kind(_end_floor(c, room.id), "floor") == "natural"]
+        return [(side, c0, c1) for _c, _e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, cors)]
+
+    def _lay_lips(self, room: RoomSpec, spec: ZoneSpec, start: int, covers) -> None:
+        """Lift a lip on *room*'s floor at each of its ``lip_doors`` (S-343, ``LIP_H``): the
+        up-facing faces of its floor (and its covers') from polygon ``start`` on near the door
+        are cut on the lip's lines, across (at ``LIP_BEVEL`` and ``LIP_BEVEL + LIP_TOP`` and
+        their sum in from the wall) and along (``LIP_OVER`` and a bevel past each end of the
+        opening, kept a bevel off the room's other walls); the corners on its top are lifted by
+        ``LIP_H`` and show the bare tiles (weight 1), the faces between slope as its bevels. New
+        corners take their face's texture grid; the faces beside a cut take its corners
+        (``_close_cuts``). It is laid before the fades (``_fade_faces`` cuts and weighs the
+        lifted floor as any other), and returns each lip's top, ``(axis, wall, inward, top0,
+        top1)``, for ``_bare_lips``."""
+        tops: list = []
+        doors = self.lip_doors(room, spec)
+        if not doors:
+            return tops
+        floor_mat = self.material_id(spec.materials[room.floor_material])
+        mats = {floor_mat} | {self._material_index[c.material] for c in covers
+                              if c.material in self._material_index}
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        eps = 1e-4
+        for side, c0, c1 in doors:
+            axis = 0 if side in "EW" else 1                 # the axis the lip's depth runs along
+            wall = {"W": x0, "E": x1, "S": y0, "N": y1}[side]
+            inward = 1.0 if side in "WS" else -1.0
+            lo_wall, hi_wall = (y0, y1) if axis == 0 else (x0, x1)
+            top0 = max(c0 - LIP_OVER, lo_wall + LIP_BEVEL)
+            top1 = min(c1 + LIP_OVER, hi_wall - LIP_BEVEL)
+            if top1 - top0 < LIP_TOP:
+                continue
+            deep = 2 * LIP_BEVEL + LIP_TOP
+            depth_lines = [wall + inward * d for d in (LIP_BEVEL, LIP_BEVEL + LIP_TOP, deep)]
+            along_lines = [top0 - LIP_BEVEL, top0, top1, top1 + LIP_BEVEL]
+            dlo, dhi = sorted((wall, wall + inward * deep))
+            alo, ahi = along_lines[0], along_lines[-1]
+            at: Dict[Tuple[float, float, float], int] = {}
+            cut: List[Tuple[float, float, float]] = []
+            pieces_of: set = set()
+            out: List[Polygon] = []
+            for p in self.polygons[start:]:
+                ids = (p.v1, p.v2, p.v3)
+                vs = [self.vertices[i] for i in ids]
+                ds = [(v.x, v.y)[axis] for v in vs]
+                cs = [(v.y, v.x)[axis] for v in vs]
+                if (p.material not in mats or not self._faces_up(p) or max(ds) <= dlo + eps
+                        or min(ds) >= dhi - eps or max(cs) <= alo + eps or min(cs) >= ahi - eps
+                        or any(abs(v.z - room.floor_z) > 0.5 for v in vs)):
+                    out.append(p)
+                    continue
+                tri = [(v.x, v.y, v.z) for v in vs]
+                for i, q in zip(ids, tri):
+                    at.setdefault((round(q[0], 4), round(q[1], 4), round(q[2], 4)), i)
+                pieces = [tri]
+                for ax, lines in ((axis, depth_lines), (1 - axis, along_lines)):
+                    for c in lines:
+                        pieces = [h for piece in pieces for h in _split_convex(piece, ax, c, eps=COVER_CUT_EPS)]
+                if len(pieces) == 1:
+                    out.append(p)
+                    pieces_of.add(id(p))
+                    continue
+                (ax_, ay_), (bx_, by_), (cx_, cy_) = [(q[0], q[1]) for q in tri]
+                det = (by_ - cy_) * (ax_ - cx_) + (cx_ - bx_) * (ay_ - cy_)
+
+                def corner(q, vs=vs, ax_=ax_, ay_=ay_, bx_=bx_, by_=by_, cx_=cx_, cy_=cy_, det=det) -> int:
+                    key = (round(q[0], 4), round(q[1], 4), round(q[2], 4))
+                    k = at.get(key)
+                    if k is None:
+                        la = ((by_ - cy_) * (q[0] - cx_) + (cx_ - bx_) * (q[1] - cy_)) / det
+                        lb = ((cy_ - ay_) * (q[0] - cx_) + (ax_ - cx_) * (q[1] - cy_)) / det
+                        w = (la, lb, 1.0 - la - lb)
+                        mix = {f: sum(wk * getattr(v, f) for wk, v in zip(w, vs)) for f in ("u", "v", "su", "sv")}
+                        k = at[key] = len(self.vertices)
+                        self.vertices.append(Vertex(x=q[0], y=q[1], z=q[2], nx=vs[0].nx, ny=vs[0].ny, nz=vs[0].nz,
+                                                    color=vs[0].color, **mix))
+                        cut.append(tuple(q))
+                    return k
+
+                for piece in pieces:
+                    ring = [corner(q) for q in piece]
+                    for a in range(1, len(ring) - 1):
+                        if len({ring[0], ring[a], ring[a + 1]}) == 3:
+                            r = Polygon(ring[0], ring[a], ring[a + 1], p.material, p.flags)
+                            pieces_of.add(id(r))
+                            out.append(r)
+            if not pieces_of:
+                continue
+            self.polygons[start:] = out
+            if cut:
+                self._close_cuts(start, floor_mat, cut, skip=pieces_of)
+            # Every corner of the floor there rises by the lip's profile (whole on its top, sloping
+            # to none over each bevel), a function of where it is, not of which face it is in: a
+            # corner on another face's edge (a T-junction the floor already had) rises with that
+            # edge, so no crack opens.
+            lift = set()
+            for p in self.polygons[start:]:
+                if p.material in mats and self._faces_up(p):
+                    lift.update((p.v1, p.v2, p.v3))
+            lifted = False
+            for i in lift:
+                v = self.vertices[i]
+                d, c = inward * ((v.x, v.y)[axis] - wall), (v.y, v.x)[axis]
+                rise = min(d / LIP_BEVEL, 1.0, (deep - d) / LIP_BEVEL,
+                           (c - along_lines[0]) / LIP_BEVEL, (along_lines[-1] - c) / LIP_BEVEL)
+                if rise > eps and abs(v.z - room.floor_z) <= 0.5:
+                    v.z += LIP_H * rise
+                    lifted = True
+            if lifted:
+                tops.append((axis, wall, inward, top0, top1))
+        return tops
+
+    def _bare_lips(self, room: RoomSpec, start: int, tops) -> None:
+        """A lip's top shows the bare tiles (S-343): every corner of an up-facing face from
+        polygon ``start`` on that lies on one of *tops* (``_lay_lips``), lifted, takes weight 1
+        (the floor's own picture), so the tiles' edge reads clean between the dirt each side."""
+        eps = 1e-3
+        for axis, wall, inward, top0, top1 in tops:
+            for p in self.polygons[start:]:
+                if not self._faces_up(p):
+                    continue
+                for i in (p.v1, p.v2, p.v3):
+                    v = self.vertices[i]
+                    d, c = inward * ((v.x, v.y)[axis] - wall), (v.y, v.x)[axis]
+                    if (LIP_BEVEL - eps <= d <= LIP_BEVEL + LIP_TOP + eps and top0 - eps <= c <= top1 + eps
+                            and v.z > room.floor_z + LIP_H / 2):
+                        v.su, v.sv = 1.0, 0.0
+
+    def _refine_fade(self, out: List[Polygon], pieces_of: set, amount, vertex) -> List[Polygon]:
+        """Halve the edges of a fade's cut pieces (ids in *pieces_of*, among *out*) whose two
+        ends' weights (*amount*) differ by more than ``FADE_STEP`` (S-343), ``FADE_ROUNDS``
+        times at most and none below ``FADE_MIN`` u: a split edge is split in both its faces,
+        each face cut into two, three or four by its split edges (the corners' order kept), its
+        new corners made by *vertex* (on the face's plane, the cut list ``_close_cuts`` closes
+        the faces beside with). Returns *out* with the pieces replaced."""
+        import numpy as np
+
+        weight: Dict[int, float] = {}
+
+        def weigh(ids) -> None:
+            new = [i for i in ids if i not in weight]
+            if new:
+                w = amount([self.vertices[i].x for i in new], [self.vertices[i].y for i in new])
+                weight.update(zip(new, np.atleast_1d(w).tolist()))
+
+        for _round in range(FADE_ROUNDS):
+            pieces = [q for q in out if id(q) in pieces_of]
+            weigh({i for q in pieces for i in (q.v1, q.v2, q.v3)})
+            split: Dict[Tuple[int, int], int] = {}
+            for q in pieces:
+                for a, b in ((q.v1, q.v2), (q.v2, q.v3), (q.v3, q.v1)):
+                    key = (a, b) if a < b else (b, a)
+                    if key in split or abs(weight[a] - weight[b]) <= FADE_STEP:
+                        continue
+                    va, vb = self.vertices[a], self.vertices[b]
+                    if math.dist((va.x, va.y, va.z), (vb.x, vb.y, vb.z)) < 2 * FADE_MIN:
+                        continue
+                    split[key] = -1
+            if not split:
+                break
+            for key in split:
+                va, vb = self.vertices[key[0]], self.vertices[key[1]]
+                split[key] = vertex(((va.x + vb.x) / 2, (va.y + vb.y) / 2, (va.z + vb.z) / 2), va)
+            nxt: List[Polygon] = []
+            for q in out:
+                if id(q) not in pieces_of:
+                    nxt.append(q)
+                    continue
+                c = [q.v1, q.v2, q.v3]
+                m = [split.get((c[k], c[(k + 1) % 3]) if c[k] < c[(k + 1) % 3] else (c[(k + 1) % 3], c[k]))
+                     for k in range(3)]
+                cut = [k for k in range(3) if m[k] is not None]
+                if not cut:
+                    nxt.append(q)
+                    continue
+                if len(cut) == 3:
+                    tris = [(c[0], m[0], m[2]), (m[0], c[1], m[1]), (m[2], m[1], c[2]), (m[0], m[1], m[2])]
+                elif len(cut) == 1:
+                    k = cut[0]
+                    tris = [(c[k], m[k], c[(k + 2) % 3]), (m[k], c[(k + 1) % 3], c[(k + 2) % 3])]
+                else:
+                    k = next(j for j in range(3) if m[j] is None)       # the whole edge, c[k]..c[k+1]
+                    a, b, d = c[k], c[(k + 1) % 3], c[(k + 2) % 3]
+                    mb_, md = m[(k + 1) % 3], m[(k + 2) % 3]              # on b..d and d..a
+                    tris = [(a, b, mb_), (a, mb_, md), (mb_, d, md)]
+                for t in tris:
+                    r = Polygon(t[0], t[1], t[2], q.material, q.flags)
+                    pieces_of.add(id(r))
+                    nxt.append(r)
+            out = nxt
+        return out
 
     def _cover_floor(self, room: RoomSpec, spec: ZoneSpec, start: int, floor_mat: int, covers) -> None:
         """Lay a room's covered floor (S-281): every up-facing ``floor_mat`` face from polygon
@@ -3340,7 +3566,8 @@ class MeshBuilder:
                     self.vertices.append(Vertex(
                         x=float(pts[k][0]), y=float(pts[k][1]), z=float(pts[k][2]),
                         nx=va.nx, ny=va.ny, nz=va.nz,
-                        u=va.u + (vb.u - va.u) * tk, v=va.v + (vb.v - va.v) * tk))
+                        u=va.u + (vb.u - va.u) * tk, v=va.v + (vb.v - va.v) * tk,
+                        su=va.su + (vb.su - va.su) * tk, sv=va.sv + (vb.sv - va.sv) * tk))
                     inserts.setdefault(e, []).append((tk, idx))
             if not inserts:
                 out.append(p)
@@ -3363,7 +3590,8 @@ class MeshBuilder:
             self.vertices.append(Vertex(
                 x=sum(v.x for v in rv) / n, y=sum(v.y for v in rv) / n, z=sum(v.z for v in rv) / n,
                 nx=vs[0].nx, ny=vs[0].ny, nz=vs[0].nz,
-                u=sum(v.u for v in rv) / n, v=sum(v.v for v in rv) / n))
+                u=sum(v.u for v in rv) / n, v=sum(v.v for v in rv) / n,
+                su=sum(v.su for v in rv) / n, sv=sum(v.sv for v in rv) / n))
             for k in range(n):
                 out.append(Polygon(mid, ring[k], ring[(k + 1) % n], p.material, p.flags))
         self.polygons[start:] = out

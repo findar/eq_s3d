@@ -565,6 +565,108 @@ def test_a_ruined_districts_doors_to_natural_ground_have_a_spill(plan, relations
     assert seen == want
 
 
+def _lip_zones(mb, spec):
+    """Each lip's footprint (x0, y0, x1, y1), a little grown: its door's span and bevels."""
+    from generators.geometry import LIP_BEVEL, LIP_OVER, LIP_TOP
+
+    out = []
+    reach = 2 * LIP_BEVEL + LIP_TOP + 0.2
+    for r in spec.rooms:
+        (x0, y0, _), (x1, y1, _) = r.bounds
+        for side, c0, c1 in mb.lip_doors(r, spec):
+            lo, hi = c0 - LIP_OVER - LIP_BEVEL - 0.2, c1 + LIP_OVER + LIP_BEVEL + 0.2
+            if side in "EW":
+                w = x0 if side == "W" else x1
+                out.append((r, side, (w - reach, lo, w + reach, hi)))
+            else:
+                w = y0 if side == "S" else y1
+                out.append((r, side, (lo, w - reach, hi, w + reach)))
+    return out
+
+
+@pytest.mark.parametrize("seed", [2005, 2009])
+def test_a_spill_falls_stark_then_fast_with_no_band(seed):
+    """S-343 (the user at 338.2: "there still seems to be some banding ... i would expect the
+    transition from dirt to clean floor to be logarithmic where it's stark at first and quickly
+    fades"): the mine's spill into the ruined temple falls as an exponential from the door
+    (``spill_fall``: whole at it, about a third left a fifth of the reach in, under a tenth
+    half way, none at the reach), and the floor's grid is refined where it changes fast, so no
+    two neighbouring corners of a faded face (off a lip) differ by more than ``FADE_STEP``
+    unless their edge is already as short as the grid goes."""
+    import numpy as np
+    from generators.covered import SPILL_FALL, spill_fall
+    from generators.geometry import FADE_MIN, FADE_STEP
+
+    far = 60.0
+    w = spill_fall(np.array([0.0, SPILL_FALL * far, far / 2, far]), far)
+    assert w[0] == pytest.approx(1.0) and 0.3 < w[1] < 0.4 and w[2] < 0.1 and w[3] == 0.0
+    spec = _spec(MINE_TEMPLE, seed, relationship="sequential")
+    mb = build_mesh(spec)
+    names = {m.index: m.name for m in mb.materials}
+    blends = {c.material for cs in floor_covers(spec).values() for c in cs if c.second}
+    zones = [z for _r, _s, z in _lip_zones(mb, spec)]
+
+    def off_lip(v):
+        return not any(a <= v.x <= c and b <= v.y <= d for a, b, c, d in zones)
+
+    steps = []
+    for p in mb.polygons:
+        if names[p.material] not in blends:
+            continue
+        ids = (p.v1, p.v2, p.v3)
+        for a, b in ((ids[0], ids[1]), (ids[1], ids[2]), (ids[2], ids[0])):
+            va, vb = mb.vertices[a], mb.vertices[b]
+            if off_lip(va) and off_lip(vb) and math.dist((va.x, va.y, va.z), (vb.x, vb.y, vb.z)) >= 2 * FADE_MIN:
+                steps.append(abs(va.sv - vb.sv))
+    assert steps and max(steps) <= FADE_STEP + 1e-9, max(steps)
+
+
+def test_a_laid_floor_ends_against_natural_ground_with_a_lip():
+    """S-343 (the user at 338.2: "could we just add a slight lip to the floor to indicate where
+    the tiled floor ends and the dirt floor begins?"): seed 2005's ruined temple, room_3's door
+    to the mine. The room's floor is lifted ``LIP_H`` over the lip's top across the door, its
+    bevels no steeper than the walk agent climbs, its top the bare tiles (weight 1); the floor
+    stays closed (every lifted edge has a face each side)."""
+    import numpy as np
+    from generators.geometry import LIP_BEVEL, LIP_H, LIP_TOP
+
+    spec = _spec(MINE_TEMPLE, 2005, relationship="sequential")
+    mb = build_mesh(spec)
+    names = {m.index: m.name for m in mb.materials}
+    lips = _lip_zones(mb, spec)
+    assert any(r.id == "room_3" for r, _s, _z in lips)
+    for r, side, (a, b, c, d) in lips:
+        assert kind(r.floor_material) == "built"
+        faces = [p for p in mb.polygons if mb._faces_up(p)
+                 and any(a <= mb.vertices[i].x <= c and b <= mb.vertices[i].y <= d for i in (p.v1, p.v2, p.v3))
+                 and names[p.material].endswith(r.floor_material)]
+        (x0, y0, _), (x1, y1, _) = r.bounds
+        wall, axis = {"W": (x0, 0), "E": (x1, 0), "S": (y0, 1), "N": (y1, 1)}[side]
+        lo, hi = (b, d) if axis == 0 else (a, c)            # the zone's span along the wall
+
+        def on_top(v):
+            depth = abs((v.x, v.y)[axis] - wall)
+            return (LIP_BEVEL + 1e-3 < depth < LIP_BEVEL + LIP_TOP - 1e-3
+                    and lo + LIP_BEVEL + 0.3 < (v.y, v.x)[axis] < hi - LIP_BEVEL - 0.3)
+
+        top = [mb.vertices[i] for p in faces for i in (p.v1, p.v2, p.v3) if on_top(mb.vertices[i])]
+        assert top and all(abs(v.z - r.floor_z - LIP_H) < 0.1 for v in top), r.id
+        assert all(v.su == pytest.approx(1.0) for v in top
+                   for p in faces if names[p.material] != r.floor_material), r.id
+        for p in faces:
+            vs = [np.array([mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z]) for i in (p.v1, p.v2, p.v3)]
+            n = np.cross(vs[1] - vs[0], vs[2] - vs[0])
+            assert n[2] / np.linalg.norm(n) >= math.cos(math.radians(40)), r.id      # walkable
+        edges = Counter()
+        for p in faces:
+            for i, j in ((p.v1, p.v2), (p.v2, p.v3), (p.v3, p.v1)):
+                vi, vj = mb.vertices[i], mb.vertices[j]
+                edges[frozenset({(round(vi.x, 3), round(vi.y, 3), round(vi.z, 3)),
+                                 (round(vj.x, 3), round(vj.y, 3), round(vj.z, 3))})] += 1
+        lifted = [e for e, k in edges.items() if k == 1 and any(q[2] > r.floor_z + LIP_H / 2 for q in e)]
+        assert not lifted, (r.id, lifted[:3])                                         # closed
+
+
 def _picture_jumps(mb, faces):
     """The corners where *faces* (up-facing) beside one another show different pictures: at a
     corner a blend face shows its two by the corner's weight (su), a plain face its own. Corners
@@ -602,7 +704,7 @@ def test_a_ruins_spill_fades_from_its_door_with_no_line(seed):
     (version 3, stock's blend shader, the floor's and the ground's pictures)."""
     import numpy as np
     from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, TerFile
-    from generators.covered import fade_distance
+    from generators.covered import fade_distance, spill_fall
 
     spec = _spec(MINE_TEMPLE, seed, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
@@ -634,8 +736,10 @@ def test_a_ruins_spill_fades_from_its_door_with_no_line(seed):
         assert (show[d >= far] < 1e-3).all(), (seed, rid)
         thirds = [show[(d >= far * k / 3) & (d < far * (k + 1) / 3)].mean() for k in range(3)]
         assert thirds[0] > thirds[1] > thirds[2], (seed, rid, thirds)
-        middle = show[(d > far * 0.4) & (d < far * 0.6)]
-        assert middle.std() > 0.05, (seed, rid)                         # ragged, not a ring
+        # ragged, not a ring: where the fall is half way (S-343: near the door, it falls fast)
+        half = spill_fall(d, far)
+        middle = show[(half > 0.35) & (half < 0.65)]
+        assert middle.size and middle.std() > 0.05, (seed, rid)
     ter = TerFile.from_bytes(mb.to_ter("t").to_bytes())
     blend = next(m for m in ter.materials if m.name == doors[0][1].material)
     props = {q.name: q.value_s for q in blend.properties}

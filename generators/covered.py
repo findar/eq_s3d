@@ -27,7 +27,8 @@ The causes:
   corridor floor there is natural (a rough link, a cave's): the corridor's own ground spilled
   in over its broken tiles. A fade, not a band (S-338): the floor is a per-vertex blend
   (:func:`fade_name`) from the corridor's ground at the door to the bare tiles at
-  :func:`ruin_reach`, falling off as :func:`ruin_density` with a ragged noise edge
+  :func:`ruin_reach`, falling off as :func:`spill_fall` (S-343: stark, then quickly gone)
+  with a ragged noise edge
   (:func:`fade_amount`), so no line shows anywhere, the door's included: the spill is the
   cause that lets them blend (``docs/LESSONS.md``). A door a breach band already covers
   keeps that one.
@@ -127,9 +128,10 @@ FADE_CELL = 6.0
 #: this much (u) nearer than the other's and thinning to bare floor where they are even: they
 #: meet on bare floor, never on a line.
 FADE_PART = 12.0
-#: A ruin's ragged edge: how far (a share of cover) the noise moves the falloff where it is
-#: half way (none at the door, none past the reach).
-RUIN_RAG = 2.5
+#: A ruin's ragged edge (S-343): the noise stretches or shrinks the distance the spill falls
+#: over by up to ``exp(RUIN_RAG)``, less toward the reach (none at the door, none at the reach),
+#: so the edge wanders while the fall stays stark, then quick.
+RUIN_RAG = 0.5
 #: The noise a ruin's ragged edge is drawn from: lattice periods (u) of its two octaves and
 #: their weights.
 FADE_PERIODS = (40.0, 13.0)
@@ -155,6 +157,10 @@ DRIFT_WARP = (90.0, 22.0)                     # the warp's period and how far it
 DRIFT_LOBE = 0.28                             # how far the lobes move a room's field
 HALL_LOBE = 0.18                              # and a hall's (its cause holds every level)
 DRIFT_LEVELS = (0.35, 0.9)
+#: A ruin's spill over tiles (S-343, the user at 338.2: "stark at first and quickly fades"):
+#: an exponential fall from the door, whole at the door and down by ``1/e`` every
+#: ``SPILL_FALL`` share of :func:`ruin_reach`, none at the reach.
+SPILL_FALL = 0.2
 #: World units per texture repeat for a floor with no texel density (``geometry``'s
 #: ``DEFAULT_UV_SCALE``).
 DEFAULT_TILE = 100.0
@@ -319,14 +325,23 @@ def drift_cause(spec: ZoneSpec, xs, ys, room: Optional[RoomSpec] = None, seed: O
     return HALL_CAUSE + (cause - HALL_CAUSE) * ease, HALL_LOBE + (DRIFT_LOBE - HALL_LOBE) * ease
 
 
+def spill_fall(dist, reach: float):
+    """A spill's share of cover *dist* (u) from its door (S-343): an exponential fall, whole
+    at the door and down by ``1/e`` every ``SPILL_FALL`` share of *reach*, none at *reach*."""
+    lam = SPILL_FALL * reach
+    tail = math.exp(-reach / lam)
+    d = np.clip(np.asarray(dist, dtype=np.float64), 0.0, reach)
+    return np.clip((np.exp(-d / lam) - tail) / (1.0 - tail), 0.0, 1.0)
+
+
 def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] = None):
     """How much of fade *cover*'s second picture shows at world points (*xs*, *ys*), 0 (bare
     floor) to 1 (S-338). An abandoned floor's drifts (S-343): :func:`drift_cause` on *room*'s
     floor (a hall's or stair's with *room* ``None``) moved by :func:`drift_lobes` of the zone's
     seed and the floor, between ``DRIFT_LEVELS``: one field over the world, run on across the
-    doors. A ruin's spill at its door on *room*: :func:`ruin_density` of the distance from the
-    door, the noise moving its edge where it is half way (``RUIN_RAG``), so it is whole at
-    the door, none past :func:`ruin_reach`, and ragged between."""
+    doors. A ruin's spill at its door on *room*: :func:`spill_fall` of the distance from the
+    door, the noise stretching that distance (``RUIN_RAG``), so it is whole at the door, none
+    past :func:`ruin_reach`, and ragged between."""
     seed = spec.seed or 0
     if cover.cause == ABANDONED:
         drift = _seed_of(seed, cover.floor, "drift")
@@ -336,10 +351,9 @@ def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] =
     far = ruin_reach(tile_of(spec, cover.floor))
     xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
     dist = fade_distance(cover, xs, ys, room)
-    t = 1.0 - np.clip(dist / far, 0.0, 1.0)
-    base = t * t * (3 - 2 * t)
     n = fade_noise(xs, ys, _seed_of(seed, room.id, cover.corridor, "spill"))
-    return np.clip(base + RUIN_RAG * (n - 0.5) * 4 * base * (1 - base), 0.0, 1.0)
+    stretch = np.exp(RUIN_RAG * (2 * n - 1) * (1.0 - np.clip(dist / far, 0.0, 1.0)))
+    return spill_fall(dist * stretch, far)
 
 
 def _floor_kind(name: str) -> Optional[str]:
@@ -804,5 +818,5 @@ __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TIL
            "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "collapse_covers", "floor_covers", "floor_grids", "ground_of", "hall_covers", "patch_rect",
            "DRIFT_LEVELS", "FADE_CELL", "drift_cause", "drift_lobes", "drift_warp", "fade_amount", "fade_name", "fade_noise",
-           "walk_lines",
+           "spill_fall", "walk_lines",
            "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]
