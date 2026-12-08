@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fix the rise
+- [x] 1. Fix the rise
   - Card: [cards/01-rise.md](cards/01-rise.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_assign_elevation`, `_relax_elevation`, or whatever sets a flat city's floor heights), tests/test_properties_layout.py (the failing case pinned as an `@example`), their tests
