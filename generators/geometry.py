@@ -2805,7 +2805,7 @@ class MeshBuilder:
         hard = [c for c in covers or () if not c.second]
         if hard:
             self._cover_floor(room, spec, start, floor_mat, hard)
-        lips = self._lay_lips(room, spec, start, covers or ())
+        lips = self._lay_lips(room, spec, first, start, covers or ())
         fades = [c for c in covers or () if c.second]
         if fades:
             self._fade_faces(start, floor_mat, spec, fades, room)
@@ -3262,7 +3262,7 @@ class MeshBuilder:
                 and material_kind(_end_floor(c, room.id), "floor") == "natural"]
         return [(side, c0, c1) for _c, _e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, cors)]
 
-    def _lay_lips(self, room: RoomSpec, spec: ZoneSpec, start: int, covers) -> None:
+    def _lay_lips(self, room: RoomSpec, spec: ZoneSpec, first: int, start: int, covers) -> list:
         """Lift a lip on *room*'s floor at each of its ``lip_doors`` (S-343, ``LIP_H``): the
         up-facing faces of its floor (and its covers') from polygon ``start`` on near the door
         are cut on the lip's lines, across (at ``LIP_BEVEL`` and ``LIP_BEVEL + LIP_TOP`` and
@@ -3274,6 +3274,11 @@ class MeshBuilder:
         lifted floor as any other), and returns each lip's top, ``(axis, wall, inward, top0,
         top1)``, for ``_bare_lips``."""
         tops: list = []
+        # Only on a floor whose dirt fades (a ruin's spill, an abandoned floor's drifts): there
+        # the tiles' end against the dirt is what the eye looks for; a plain room keeps its
+        # door flush.
+        if not any(c.second for c in covers):
+            return tops
         doors = self.lip_doors(room, spec)
         if not doors:
             return tops
@@ -3296,6 +3301,16 @@ class MeshBuilder:
             along_lines = [top0 - LIP_BEVEL, top0, top1, top1 + LIP_BEVEL]
             dlo, dhi = sorted((wall, wall + inward * deep))
             alo, ahi = along_lines[0], along_lines[-1]
+            # Anything else with a corner where the floor rises (a Feature's foot, a flood's
+            # edge, another storey's floor) would not rise with it and open a seam: no lip there.
+            near = COVER_CUT_EPS          # the layout rounds wall and door corners to 0.001 u
+            if any(dlo + near < (v.x, v.y)[axis] < dhi - near and alo + near < (v.y, v.x)[axis] < ahi - near
+                   and abs(v.z - room.floor_z) < 1.0
+                   for p in self.polygons[first:]
+                   if not (p.material in mats and self._faces_up(p))
+                   or any(abs(self.vertices[i].z - room.floor_z) > 0.5 for i in (p.v1, p.v2, p.v3))
+                   for v in (self.vertices[i] for i in (p.v1, p.v2, p.v3))):
+                continue
             at: Dict[Tuple[float, float, float], int] = {}
             cut: List[Tuple[float, float, float]] = []
             pieces_of: set = set()
