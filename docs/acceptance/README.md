@@ -127,6 +127,7 @@ The slice files keep their text as written.
 | [Step 328: Floor features build](S-328-floor-features-build.md) | [step 328](../pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 329: Hidden walls build](S-329-hidden-walls-build.md) | [step 329](../pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 331: Giant bands](S-331-giant-bands.md) | [step 331](../pillars/P-5-look-and-feel/slices/S-331-giant-bands/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 339: Cracks and basins](S-339-cracks-and-basins.md) | [step 339](../pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

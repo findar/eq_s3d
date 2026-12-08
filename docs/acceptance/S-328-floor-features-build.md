@@ -72,15 +72,16 @@ green slime. The shrine **room_1** and the inner sanctum **room_6** each hold a 
 
 ## 328.4 A lava channel under a bridge
 
-A lava forge of 12 rooms. A corridor crosses high over the forge **room_6** on a bridge. The
+A lava forge of 12 rooms. A corridor crosses high over the forge **room_2** on a bridge. The
 forge's lava lies as a long channel under the bridge, running the same way, with thin glowing
-cracks beside it.
+cracks beside it. (Seed 2's channel lay hidden under its bridge; [step 339](S-339-cracks-and-basins.md)
+widened it, and it no longer fits there, so this test moved to seed 28.)
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=lava_forge&layout=graph&verticality=moderate&room_count=12&seed=2&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=lava_forge&layout=graph&verticality=moderate&room_count=12&seed=28&generate=1)
 
-- [ ] **[MUST]** Stand on the bridge in room_6 and look down. Is the lava channel right under you,
+- [ ] **[MUST]** Stand on the bridge in room_2 and look down. Is the lava channel right under you,
       running along the bridge?
-- [ ] **[MUST]** On room_6's floor, can you walk from each of its doors to every other one without
+- [ ] **[MUST]** On room_2's floor, can you walk from each of its doors to every other one without
       crossing the lava?
 - [ ] **[SHOULD]** Does it look like a river of lava the bridge was built to cross?
 
@@ -123,7 +124,7 @@ through `plan_to_spec` give the same rooms. Human height H = 6 u.
 | 328.2 | temple, seed 7 | room_10 (ritual chamber) | sunken floor | 6.67 u down |
 | 328.3 | corrupted_sanctum, seed 6 | room_2, room_4 (ossuaries) | slime `slime_2`, `slime_4` | sheet 2 u down |
 | 328.3 | corrupted_sanctum, seed 6 | room_1 (shrine), room_6 (inner sanctum) | basins `basin_1`, `basin_6` | sheet 0.9 u down |
-| 328.4 | lava_forge, seed 2 | room_6 (forge, bridged) | channel `lava_6`, fissures `fissure_6`, `fissure_18`, `fissure_30` | sheet 14.9 u down |
+| 328.4 | lava_forge, seed 28 (step 339) | room_2 (forge, bridged) | channel `lava_2`, fissures `fissure_2`, `fissure_14` | 6.6 u and 3.8 u past the deck's sides |
 | 328.5 | tomb, seed 6 | room_9 (collapsed gallery) | pit with a ramp | 13.18 u deep, ramp pieces at most 2.5 u rise |
 
 None of these was looked at in the 3D viewer by the agent that built them.
