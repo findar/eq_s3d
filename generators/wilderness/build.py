@@ -288,6 +288,11 @@ class GroundBlend:
 
     pair: np.ndarray      # (nx-1, ny-1) object: (low, high) material names, or None
     weight: np.ndarray    # (nx-1, ny-1, 4) float: corners a, b, c, d as the TER's quad
+    #: (nx-1, ny-1, 4) object: the layer each corner shows (None where no ground layer
+    #: does), for :func:`settle_blend`; None when not known.
+    shown: Optional[np.ndarray] = None
+    #: The layers by rank, the one that keeps its quads first (:func:`blend_order`).
+    order: Tuple[str, ...] = ()
 
     def blended(self) -> np.ndarray:
         """The quads that fade (bool, (nx-1, ny-1))."""
@@ -475,23 +480,40 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
         high = max(set(ranks), key=lambda r: (ranks.count(r), r))
         pair[i, j] = (name_of[int(rank[i, j])], name_of[high])
         weight[i, j] = np.where(other[i, j], 0.0, 1.0)
-    return GroundBlend(pair=pair, weight=weight)
+    shown = np.full((qx, qy, 4), None, dtype=object)
+    for r, m in name_of.items():
+        shown[corners == r] = m
+    return GroundBlend(pair=pair, weight=weight, shown=shown, order=tuple(order))
 
 
 def settle_blend(quad_mat: np.ndarray, blend: GroundBlend) -> Tuple[np.ndarray, GroundBlend]:
-    """``quad_mat`` and ``blend`` with each quad that shows another layer at all four
-    corners laid as that layer, plain (step 345: a lone quad gives way to the ground
-    round it, :data:`CORNER_SHARE`), so no material is left that no quad shows. Copies
-    when any quad moves."""
+    """``quad_mat`` and ``blend`` with each quad that shows other layers at all four
+    corners laid as the one it fades into (step 345: a lone quad gives way to the ground
+    round it, :data:`CORNER_SHARE`), so no material is left that no quad shows: plain
+    where every corner shows that layer, else fading from it into the layer its other
+    corners show, as :func:`ground_blend` fades any quad (S-352: laid plain, a quad with
+    two layers at its corners cut hard against its neighbour on the corners it did not
+    take). Copies when any quad moves."""
     gone = blend.blended() & (blend.weight.max(-1) == 0.0)
     if not gone.any():
         return quad_mat, blend
     out, pair, weight = quad_mat.copy(), blend.pair.copy(), blend.weight.copy()
+    rank = {m: len(blend.order) - i for i, m in enumerate(blend.order)}
     for i, j in zip(*np.nonzero(gone)):
-        out[i, j] = pair[i, j][1]
+        low = pair[i, j][1]
+        out[i, j] = low
         pair[i, j] = None
         weight[i, j] = 1.0
-    return out, GroundBlend(pair=pair, weight=weight)
+        if blend.shown is None:
+            continue
+        corners = blend.shown[i, j].tolist()
+        others = [m for m in corners if m is not None and m != low]
+        if not others:
+            continue
+        high = max(set(others), key=lambda m: (others.count(m), rank.get(m, 0)))
+        pair[i, j] = (low, high)
+        weight[i, j] = [1.0 if m == low else 0.0 for m in corners]
+    return out, GroundBlend(pair=pair, weight=weight, shown=blend.shown, order=blend.order)
 
 
 def _break_squares(vrank: np.ndarray, rank: np.ndarray, soft: set) -> np.ndarray:
