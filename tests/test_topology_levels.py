@@ -81,6 +81,8 @@ def _spec_hash(spec) -> str:
 # material moves on one corridor or its seam (classic_eq, warren, ogre; nothing else moves).
 # Recaptured by step 328 task 1: temple's shrines room_3 and room_4 take a sunk water pool and
 # a flush basin (``pool_3``, ``basin_4`` regions and their water material; nothing else moves).
+# Recaptured by step 339 task 1: both shrines are built rooms, so ``pool_3`` and ``basin_4`` are
+# rectangles (their regions alone move).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
@@ -90,7 +92,7 @@ GOLDENS = {
                "9a65f490592dcb078573ee8d4d227cf6f7158bb1776a329b274cf5e384282ae7"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "da7c7b43347854758af9605f4de4ad96db84270dcbc71fb99128ea4ec6366b09"),
+               "6333f1b0beb6260b0a6b79efb5e5e140b32b13fa3bdf90cd661adcf1bd540a47"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
