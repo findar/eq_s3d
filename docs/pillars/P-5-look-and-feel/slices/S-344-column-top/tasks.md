@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Round the top
+- [x] 1. Round the top
   - Card: [cards/01-top.md](cards/01-top.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/shafts.py (the column's top, the stream's lip into it, the water-line surface), web/src/water.ts and web/src/scene.ts only if the page draws the region box, core/eqg.py (the preview water) only if the GLB carries a square, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-344-column-top.md, its row in docs/acceptance/README.md
