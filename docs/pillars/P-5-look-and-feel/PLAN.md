@@ -148,6 +148,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 343 | [`S-343-dirt-drifts`](slices/S-343-dirt-drifts/tasks.md) | in flight | — | Dirt gathers by cause through every level; a lip and a fast fall at tile edges (338 look) |
 | 344 | [`S-344-column-top`](slices/S-344-column-top/tasks.md) | in flight | — | No square left at the water column's top (335 look) |
 | 345 | [`S-345-tree-feet-banks`](slices/S-345-tree-feet-banks/tasks.md) | in flight | — | No square under a tree; steeper riverbanks (248 look) |
+| 348 | [`S-348-hanging-props`](slices/S-348-hanging-props/tasks.md) | in flight | — | Ceiling Props hang points-down from the ceiling (110 look) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

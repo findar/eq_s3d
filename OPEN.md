@@ -62,13 +62,12 @@ These need a decision or a look; nothing else unblocks them.
 | [S-126 task 4](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md) | Step 126's stairs passed the look (2026-12-03); the walk checks up and down (126.1 to 126.3) wait on an in-game test ([acceptance](docs/acceptance/S-126-stair-followups.md)) | P-2 |
 | [S-125 task 3](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md) | Step 125's seep (125.2) failed the look; 125.1 passed. Waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s look ([acceptance](docs/acceptance/S-125-water-feeds.md)) | P-2 |
 | [S-117 task 5](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | Step 117's stair shapes: 117.1 and 117.3 settled by [step 140](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md)'s pass (2026-12-06); 117.2 waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s seep (139.1) ([acceptance](docs/acceptance/S-117-stair-shapes.md)) | P-2 |
-| [S-114 task 3](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | Look at step 114's raced drops: a raced return and a race-less stair breach ([acceptance](docs/acceptance/S-114-raced-drops.md)) | P-7 |
 | [S-112 task 4](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md) | Look at step 112's quick reroll and wall Props ([acceptance](docs/acceptance/S-112-reroll-walls.md)) | P-5 |
-| [S-110 task 4](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md) | Look at step 110's decor scale: big Props in a fortress and a cave ([acceptance](docs/acceptance/S-110-decor-scale.md)) | P-5 |
+| [S-110 task 4](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md) | Look at step 110's decor scale: 110.1 passed, 110.2 **failed** 2026-12-07 (a ceiling crystal points up on a pillar); fix in [step 348](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) ([acceptance](docs/acceptance/S-110-decor-scale.md)) | P-5 |
 | [S-109 task 4](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | Look at step 109's props kept: the outdoor dungeon's kept throne and a quick open ([acceptance](docs/acceptance/S-109-props-kept.md)) | P-5 |
 | [S-106 task 4](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | Look at step 106's decor data: the slab, the crate and city seed 11's climax ([acceptance](docs/acceptance/S-106-decor-data.md)) | P-5 |
 | [S-105 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | Look in the test client at step 105's doors: a giant's and a human's fortress door ([acceptance](docs/acceptance/S-105-door-fit.md)) | P-3 |
-| [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Look at step 102's stair labels: both maps agree, a label on each layer ([acceptance](docs/acceptance/S-102-stair-labels.md)) | P-2 |
+| [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Look at step 102's stair labels: 102.1 passed 2026-12-07; 102.2 (a label on each layer in the game) **held for an in-game look** ([acceptance](docs/acceptance/S-102-stair-labels.md)) | P-2 |
 | [S-100 task 4](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | Look at step 100's shown warm: an older build's room view and reroll ([acceptance](docs/acceptance/S-100-shown-warm.md)) | P-5 |
 | [S-99 task 4](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | Look at step 99's hill edits: a resized room under a hill, the entrance room's refusal, the depths ([acceptance](docs/acceptance/S-99-hill-edits.md)) | P-6 |
 | [S-98 task 4](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | Look at step 98's page tidy: an outdoor loop prompt's Topology line and loops, District names ([acceptance](docs/acceptance/S-98-page-tidy.md)) | P-1 |
@@ -501,6 +500,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-135](docs/pillars/P-7-engaging/OPEN.md#p-7-135) | Flat panels in rough rooms | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
 | [P-7-136](docs/pillars/P-7-engaging/OPEN.md#p-7-136) | Lock keys behind secret panels | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
 | [P-7-137](docs/pillars/P-7-engaging/OPEN.md#p-7-137) | Hidden walls unchecked in the client | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
+| [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138) | Drops are one-way falls | open | [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md) |
 
 ### P-8 World
 

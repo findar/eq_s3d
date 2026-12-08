@@ -116,6 +116,7 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-135"></a>P-7-135 | A hidden-wall panel in a rough rock room is flat at the room's bounds while the rock jambs meet its edges; needs a look in 3D (step 329) | [step 329 archive](slices/S-329-hidden-walls-build/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
 | <a id="p-7-136"></a>P-7-136 | An edit's `add_lock` could put a key behind a secret-room panel: `edits.solvable` reads one-way panels but not secret rooms (step 329) | [step 329 archive](slices/S-329-hidden-walls-build/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 | <a id="p-7-137"></a>P-7-137 | Unchecked in the client: a one-way panel's back culled, and both panel kinds walked through (step 329) | [step 329 archive](slices/S-329-hidden-walls-build/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
+| <a id="p-7-138"></a>P-7-138 | Drops are one-way falls: the user, 2026-12-07, on step 114: "i want drops that are way way because a character has to fall out". Check every drop reads as a fall a player can't climb back up (the gate treats it as one way) and its way back is elsewhere | [step 114 look](slices/S-114-raced-drops/cards/03-look.md) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
 
 ## Fixed (dropped from the list)
 
