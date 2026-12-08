@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from generators.textures import library as L
-from generators.textures.variety import joints, repeat_score, vary
+from generators.textures.variety import joints, landmark_share, repeat_score, vary
 
 COLOUR = (120, 110, 100)
 
@@ -21,6 +21,9 @@ FLOORS = ["floor", "city_corrupted_sanctum_abandoned_floor", "city_wizard_lair_r
 #: survey of 59 classic floor bitmaps: median 0.10, 75th percentile 0.23, laid floors to 0.60
 #: and 0.74).
 MAX_SCORE = 0.6
+#: The landmark share (``variety.landmark_share``) a covered floor stays under (S-337: 0.36
+#: to 0.42 with the old big blots, about 0.12 with many small drifts).
+MAX_LANDMARK = 0.2
 
 
 def _seam(rgb: np.ndarray, axis: int) -> float:
@@ -67,10 +70,16 @@ def test_the_joints_stay_where_the_art_put_them(floors):
         assert (a & b).sum() / max((a | b).sum(), 1) > 0.75, name
 
 
-def test_the_variety_is_seeded_by_the_floor_name():
+def test_the_variety_is_seeded_by_the_picture():
+    """S-337: two floors of one pack picture in one colour are one texture, so no line
+    shows where they meet (seed 2031's mine: ``_rock_floor`` into ``_floor`` across a
+    Seam, both its dirt); another picture varies its own way."""
     a = L.floor_rgb("temple_floor", COLOUR)
     assert np.array_equal(a, L.floor_rgb("temple_floor", COLOUR))
-    assert not np.array_equal(a, L.floor_rgb("gnoll_temple_floor", COLOUR))
+    assert L.pick("mine_delve_floor", "floor") == L.pick("mine_delve_rock_floor", "floor")
+    assert np.array_equal(L.floor_rgb("mine_delve_floor", COLOUR), L.floor_rgb("mine_delve_rock_floor", COLOUR))
+    assert L.pick("fortress_floor", "floor") != L.pick("temple_floor", "floor")
+    assert not np.array_equal(a, L.floor_rgb("fortress_floor", COLOUR))
     png = L.library_rgb("floor_tiles_tan_large", COLOUR)
     assert np.array_equal(vary(png, 3), vary(png, 3))
 
@@ -86,6 +95,8 @@ def test_a_covered_floor_breaks_its_ground_repeat_too():
         ground_rgb = L.varied_rgb(L.COVER_GROUNDS[ground], L.COVER_COLOURS[ground], 256, name)
         assert repeat_score(ground_rgb) < MAX_SCORE
         assert repeat_score(rgb) < MAX_SCORE
+        # S-337: many small drifts, no blot big enough to mark the repeat (was 0.36-0.42).
+        assert landmark_share(rgb) < MAX_LANDMARK, (name, landmark_share(rgb))
         for axis in (0, 1):
             assert _seam(ground_rgb, axis) <= 1.0 and _seam(rgb, axis) <= 1.0
 

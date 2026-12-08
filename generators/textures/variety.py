@@ -59,17 +59,24 @@ FACE_TONE = 0.08
 FACE_RIM = 1
 #: The patch lattice (cells across the texture) two faces are mixed through.
 FACE_PATCHES = 32
-#: Per piece: tone gain and red/blue warmth, each uniform in +-these.
+#: Per piece: tone gain and red/blue warmth, each uniform in +-these. The warmth
+#: stays slight (S-337: at +-0.025 the coolest few tiles read grey-green against
+#: the rest, and as the only odd ones out they marked the texture's repeat as a
+#: regular diagonal lattice).
 PIECE_TONE = 0.07
-PIECE_WARMTH = 0.025
+PIECE_WARMTH = 0.01
 #: The share of pieces with a chipped corner, and a chip's radius in pixels.
 CHIP_SHARE = 0.18
 CHIP_RADIUS = (1.5, 3.0)
 #: Wear: a fine scuff (4 to 16 pixels) of +-this tone over the whole picture.
 WEAR = 0.06
-#: Stains: how dark at their heart, and the share of the picture they touch.
+#: Stains: how dark at their heart, the share of the picture they touch, and the
+#: lattice periods (cells across the texture) of their two octaves. Small and
+#: many (S-337): a stain about the texture's own size is a landmark that comes
+#: round with every repeat.
 STAIN_DEPTH = 0.14
 STAIN_SHARE = 0.18
+STAIN_PERIODS = (6, 16)
 #: Natural patchwork: layers, patch lattice (cells across the texture) and
 #: how sharp the patches' edges are.
 PATCH_LAYERS = 6
@@ -82,6 +89,8 @@ SCORE_SKIP = 8
 #: Faces are scored alone only when they hold this share of the picture (else
 #: the whole picture is: a jointless or all-joint picture has no faces to judge).
 MIN_FACES = 0.1
+#: ``landmark_share``'s band: shapes 1 to this many cycles across the texture.
+LANDMARK_CYCLES = 3
 
 
 def _luma(rgb: np.ndarray) -> np.ndarray:
@@ -118,6 +127,21 @@ def repeat_score(rgb: np.ndarray, faces: bool = True) -> float:
     dx = np.minimum(np.arange(w), w - np.arange(w))[None, :]
     near = (dy < SCORE_SKIP) & (dx < SCORE_SKIP)
     return float(ac[~near].max())
+
+
+def landmark_share(rgb: np.ndarray) -> float:
+    """How much of *rgb*'s luminance variance lies in shapes a third of the texture
+    across or bigger (1 to ``LANDMARK_CYCLES`` cycles across it, S-337): blots that big
+    are few enough to know again, so they mark every repeat of the texture as a lattice
+    across a floor. ``repeat_score`` can't see that (it looks inside one texture). Before
+    S-337 a whole floor's dirt scored 0.36 to 0.49 here; a plain tiled floor ~0.02."""
+    lum = _luma(rgb)
+    power = np.abs(np.fft.fft2(lum - lum.mean())) ** 2
+    n = lum.shape[0]
+    k = np.minimum(np.arange(n), n - np.arange(n))
+    cycles = np.maximum(k[:, None], k[None, :])
+    total = float(power.sum())
+    return float(power[(cycles >= 1) & (cycles <= LANDMARK_CYCLES)].sum() / total) if total > 0 else 0.0
 
 
 # ---------------------------------------------------------------------------
@@ -343,7 +367,7 @@ def _stain(out: np.ndarray, rng: np.random.Generator) -> None:
     wear that differs everywhere (``WEAR``)."""
     size = out.shape[0]
     out *= (1.0 + (fbm(rng, base_period=16, octaves=3, size=size) - 0.5) * 2 * WEAR)[..., None]
-    n = 0.7 * _value_noise(size, 3, rng) + 0.3 * _value_noise(size, 12, rng)
+    n = 0.7 * _value_noise(size, STAIN_PERIODS[0], rng) + 0.3 * _value_noise(size, STAIN_PERIODS[1], rng)
     cut = float(np.quantile(n, 1.0 - STAIN_SHARE))
     s = np.clip((n - cut) / max(float(n.max()) - cut, 1e-6), 0, 1) ** 1.5
     out *= (1.0 - STAIN_DEPTH * s)[..., None] * np.array([1.0, 0.99, 0.97])
