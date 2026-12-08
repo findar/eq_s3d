@@ -253,6 +253,12 @@ class CorridorSpec:
     # JSON carries it only when set.
     hidden: Optional[HiddenWall] = None
 
+    # The entryway (step 346): the passage from the entrance room's wall to the zone-in's dead
+    # end, ``"z"`` or ``"l"`` its shape. It names no ``to_room`` and is never a room-graph
+    # edge; ``routing.corridor_route`` reads its exits from it (an L's dead end leaves square
+    # to its wall). "" for every other corridor; the JSON carries it only when set.
+    entryway: str = ""
+
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
     def floor_z(self) -> float:
@@ -381,7 +387,7 @@ def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return", "shaft", "pit", "ladder", "hidden"):
+                "drop_return", "shaft", "pit", "ladder", "hidden", "entryway"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):

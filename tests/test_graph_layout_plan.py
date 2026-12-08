@@ -17,6 +17,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan, available_rule_sets
 from generators import semantics
 from generators.builder import ZoneBuilder
+from generators.layout import room_links
 from generators.topology.graph import ROOM_KINDS
 from generators.zone_spec import ZoneSpec
 
@@ -215,7 +216,7 @@ def test_graph_sidecar_layout_block(tmp_path):
     assert lay["relations_broken"] is not None
     _check_shape(lay["shape"])
     # The shape is the built graph's: one edge per corridor pair.
-    pairs = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    pairs = {frozenset((c.from_room, c.to_room)) for c in room_links(spec)}
     assert lay["shape"]["cycle_rank"] == len(pairs) - len(spec.rooms) + 1
 
 

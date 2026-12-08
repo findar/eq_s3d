@@ -11,6 +11,7 @@ from generators import layout as L
 from generators.geometry import HIDDEN_DEPTH, build_mesh, hidden_door
 from generators.edits import solvable
 from generators.zone_spec import CorridorSpec, GateSpec, HiddenWall, RoomSpec, ZoneSpec
+from generators.layout import room_links
 
 
 def _pair(end: str = "to", way: str = "both", drop: float = 0.0):
@@ -250,7 +251,7 @@ def test_every_one_way_panel_has_a_way_back(seed, raced):
     assert ones, "no one-way panel placed: the case proves nothing"
     for rec in ones:
         fwd = {}
-        for c in spec.corridors:
+        for c in room_links(spec):
             i, j = index[c.from_room], index[c.to_room]
             if c.id == rec["corridor"]:
                 continue

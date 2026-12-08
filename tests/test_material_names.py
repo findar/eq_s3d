@@ -55,12 +55,14 @@ CASES = {
 # All five recaptured by S-252 task 1: corridor end floors cut at the door's wall plane (2 u x width less per flush door).
 # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
 # The city and three dungeons again by S-301 task 1: corridor faces split on a door sill's line.
+# The four dungeons again by S-346 task 2: the entryway's corridor and end wall (the city has
+# none, so it no longer hashes like the plain dungeon).
 GOLDEN = {
     "city": "2f74a4f49f68f496debcfb77",
-    "dungeon_gnoll_temple": "7fe4835a3293153d12a5b038",
-    "dungeon_kobold_tomb_lava": "ad229f35b7d9f7f4046b02d2",
-    "dungeon_plain": "2f74a4f49f68f496debcfb77",
-    "dungeon_temple_no_race": "917836907bc415225b226292",
+    "dungeon_gnoll_temple": "eadf15c892595fe8cbf64f39",
+    "dungeon_kobold_tomb_lava": "342c1844b0e7296944e45426",
+    "dungeon_plain": "8946de7eb8811b17cbeaebc1",
+    "dungeon_temple_no_race": "b709373ae1e671b2ebf4a2ee",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);

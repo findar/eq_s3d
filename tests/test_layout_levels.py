@@ -36,7 +36,7 @@ from analyzer.traverse import (AgentModel, _faces_in_room, build_walk_surface,
                                validate)
 from generators.builder import ZoneBuilder
 from generators.geometry import AUTO_STAIRS, MeshBuilder, build_mesh, stair_layout
-from generators.layout import LEVEL_VARIATION, LayoutGenerator
+from generators.layout import LEVEL_VARIATION, LayoutGenerator, room_links
 from generators.layout_engine import GraphEngine
 from generators.routing import corridor_route, plan_u_route
 from generators.topology import embed
@@ -172,7 +172,7 @@ def _connected(spec) -> bool:
             x = parent[x]
         return x
 
-    for c in spec.corridors:
+    for c in room_links(spec):
         parent[find(c.from_room)] = find(c.to_room)
     return len({find(r.id) for r in spec.rooms}) == 1
 
@@ -181,7 +181,7 @@ def test_v5_edges_across_levels_are_stairs(stacked):
     stairs = 0
     for gen, spec, levels in stacked:
         assert _connected(spec), spec.name
-        for c in spec.corridors:
+        for c in room_links(spec):
             across = levels[c.from_room] != levels[c.to_room]
             assert (c.steps == AUTO_STAIRS) == across, (spec.name, c.id)
             stairs += across

@@ -32,7 +32,7 @@ from generators.eqmap import (STAIR_COLOUR, STAIR_TEXT, build_map_file, map_to_w
 from generators.mapgeom import DepthBand, OutlineSet, Polyline
 from generators.geometry import AUTO_STAIRS, stair_layout
 from generators.mapview import render_map_svg
-from generators.layout import LayoutGenerator
+from generators.layout import LayoutGenerator, room_links
 from generators.layout_engine import GraphEngine
 from generators.pipeline import generate_validated
 from generators.topology.ruleset import load_rule_set
@@ -82,7 +82,7 @@ def test_stacked_sidecar_records_levels_connectors_and_share(stacked_build):
     assert len(set(lay["levels"].values())) > 1
     assert set(lay["connectors"]) == {c.id for c in spec.corridors}
     levels = lay["levels"]
-    for c in spec.corridors:
+    for c in room_links(spec):
         rec = lay["connectors"][c.id]
         extra = {"over"} if c.bridge else set()
         assert set(rec) == {"kind", "rise", "stair", "risers", "flights", "landings",

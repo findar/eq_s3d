@@ -211,7 +211,8 @@ def test_linear_and_fewer_loops_take_every_loop_out(server, text):
     out = _edit(client, zone, 1, text)
     linear = _replanned(root, zone, 1, out, "linear")
     assert spec_cycle_rank(linear) == 0 < spec_cycle_rank(v1)
-    assert len(linear["corridors"]) == len(linear["rooms"]) - 1
+    links = [c for c in linear["corridors"] if not c.get("entryway")]   # step 346's way in is no link
+    assert len(links) == len(linear["rooms"]) - 1
     assert _hashes(_dir(root, zone, 1)) == parent          # Undo opens these bytes
 
 

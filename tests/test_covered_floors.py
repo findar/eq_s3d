@@ -17,6 +17,7 @@ from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
 from generators.zone_spec import RoomSpec
+from generators.layout import room_links
 
 PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
 #: S-336 (the user at 331: "there should be no half giant tile"): a breach into the giants'
@@ -317,7 +318,7 @@ def test_a_far_door_where_the_grid_jumps_has_a_sill():
     names = {m.index: m.name for m in mb.materials}
     rise = DOOR_SILL_DEPTH * SILL_GRADE      # a ramp's foot
     sills = 0
-    for cor in spec.corridors:
+    for cor in room_links(spec):
         jumps = {(e, rid) for e, rid, _m in sill_ends(cor, spec, grids)}
         for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
             room = rooms[rid]

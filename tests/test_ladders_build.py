@@ -20,6 +20,7 @@ from core.zon import ZonFile
 from generators import ladder as model
 from generators import ladders
 from generators.builder import ZoneBuilder, connector_record
+from generators.layout import room_links
 from generators.zone_spec import ZoneSpec
 
 AGENT = T.AgentModel()
@@ -100,7 +101,7 @@ def test_a_ladder_is_never_the_only_way():
         while parent[a] != a:
             a = parent[a]
         return a
-    cors = sorted(spec.corridors, key=lambda c: c.id != "corr_11")
+    cors = sorted(room_links(spec), key=lambda c: c.id != "corr_11")
     for c in cors:
         a, b = root(c.from_room), root(c.to_room)
         if a != b:

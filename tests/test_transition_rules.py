@@ -15,6 +15,7 @@ from generators.topology.ruleset import RuleSetError
 from generators.transitions import TRANSITIONS_FILE, draw_transition, load_transitions
 from generators.wall_styles import load_styles
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
+from generators.layout import room_links
 
 AGENT = AgentModel()
 
@@ -194,7 +195,7 @@ def test_a_corridor_without_one_is_the_rougher_rooms():
     for seed in range(4):
         spec = _mixed(seed)
         records = spec.layout["rooms"]
-        for cor in spec.corridors:
+        for cor in room_links(spec):
             if cor.transition is None and cor.steps == 0 and not cor.bridge:
                 ends = (cor.from_room, cor.to_room)
                 rougher = min(ends, key=lambda i: records[i]["scales"]["finish"])

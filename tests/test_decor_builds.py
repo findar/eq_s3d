@@ -88,7 +88,7 @@ DECORATED = {
 # (was 7.38).
 # Recaptured at the merge of S-337 (floor variety seeded by the picture) over S-333 and S-336.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "6fe92b370352a6abf194042b56cdd870f70673c654ca8cc6a07a610ef593112b")
+        "8ab7bf98d849b2a0b8cf4eb59d0e5e71a2a59b65eaa00263d1855075200c9645")
 
 
 def _spec(fields, seed, decor, name="dec"):

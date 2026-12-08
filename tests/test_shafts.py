@@ -16,7 +16,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import shafts
 from generators.geometry import build_mesh, corridor_body_h, stair_layout
-from generators.layout import corridor_drop, drop_arc
+from generators.layout import corridor_drop, drop_arc, room_links
 from generators.zone_spec import CorridorSpec, ZoneSpec
 
 AGENT = T.AgentModel()
@@ -101,7 +101,7 @@ def _needs(spec: ZoneSpec) -> set:
 def _reach(spec: ZoneSpec, start: str, skip: set, back: bool) -> set:
     rooms = {r.id: r for r in spec.rooms}
     adj = {}
-    for c in spec.corridors:
+    for c in room_links(spec):
         if c.id in skip:
             continue
         arc = drop_arc(corridor_drop(c), c.from_room, c.to_room,

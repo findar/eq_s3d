@@ -11,6 +11,7 @@ from generators.builder import ZoneBuilder
 from generators.topology.ruleset import RuleSetError, load_theme_map
 from generators.wall_styles import WALLS_DIR, load_style, load_styles, style_for_finish
 from tests.conftest import gated_attempts, gated_key
+from generators.layout import room_links
 
 #: A plan naming a style, in master's bytes before finish chose a room's style, footer aside.
 # Recaptured once, deliberately, on 2026-11-28: the .zon is written as version 1
@@ -37,7 +38,7 @@ from tests.conftest import gated_attempts, gated_key
 # switched off the build is the old hash.
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
-NAMED = {"rough": "4bf3f2100a36bb4faf47b4be8a4e9b7c02563ec7fff20325aeba1c31bf1545d4", "hewn": "6dbca091786c139f44b4a90c628ac52bf31ceeec65ab1494c26c275d7e97dc16", "built": "7ae235a9821224590ff4fc4b49a4edc7a833faa1e13ca96e57304bdae2362638"}
+NAMED = {"rough": "620f0bbea7cb3d21fd236b4e95713db8e2492b8cbbb0ae36fbfa532c69e7ed06", "hewn": "85871f91fba3b420d22855c6320fc2bdc24a2286461eb168df084303a7737e2e", "built": "ead1b8210c3b520f0dec27bcb09d5957e4920f64c83f994cf9a6b5ee9ccdefe8"}
 
 
 def _plan(**fields):
@@ -103,7 +104,7 @@ def test_a_zone_mixes_styles_and_a_corridor_without_a_seam_is_the_rougher_rooms(
     assert spec.layout["walls"] == "rules"
     styles = load_styles()
     records = spec.layout["rooms"]
-    for cor in spec.corridors:
+    for cor in room_links(spec):
         if cor.steps or cor.bridge:
             assert cor.rough == 0
             continue

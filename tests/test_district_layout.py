@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from generators.districts import min_district_size
-from generators.layout import DistrictSplitError, LayoutGenerator
+from generators.layout import DistrictSplitError, LayoutGenerator, room_links
 from tests.pbt_helpers import solvable_walk
 
 LAYOUTS = ("classic", "graph")
@@ -35,7 +35,7 @@ def _districted(layout, seed, n, locks, **kw):
 def _adjacency(spec, same_district_only=False):
     district = {r.id: r.district for r in spec.rooms}
     adj = {r.id: set() for r in spec.rooms}
-    for c in spec.corridors:
+    for c in room_links(spec):
         if same_district_only and district[c.from_room] != district[c.to_room]:
             continue
         adj[c.from_room].add(c.to_room)
@@ -73,7 +73,7 @@ def _check_districts(spec, locks):
         assert _reach(inner, d.entrance_room, members) == members
 
     # Thresholds: exactly the cross-District corridors, one per District past 0.
-    cross = [c for c in spec.corridors
+    cross = [c for c in room_links(spec)
              if rooms[c.from_room].district != rooms[c.to_room].district]
     flagged = [c for c in spec.corridors if c.threshold]
     assert {c.id for c in cross} == {c.id for c in flagged}

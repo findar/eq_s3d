@@ -22,7 +22,9 @@ record_rooms = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(record_rooms)
 
 FILES = sorted(record_rooms.FIXTURES.glob("*.json"))
-CORPUS_MB = 5.0
+# 5.0 until S-346 task 2: every recorded dungeon gained its entryway corridor's context (13 of
+# them, the long passages' grids), 4.89 -> 5.48 MB.
+CORPUS_MB = 6.0
 
 
 def _corpus():

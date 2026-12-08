@@ -83,16 +83,20 @@ def _spec_hash(spec) -> str:
 # a flush basin (``pool_3``, ``basin_4`` regions and their water material; nothing else moves).
 # Recaptured by step 339 task 1: both shrines are built rooms, so ``pool_3`` and ``basin_4`` are
 # rectangles (their regions alone move).
+# All four recaptured by S-346 task 2: each gains its entryway corridor ``entry`` and the safe
+# point moves into it (classic_eq and warren: onto its wound line). The entrance room alone
+# changes (the new doorway: its open wall, an outline throat to it; ogre's plinths and their
+# guards step off it). Other rooms and links unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "118242cced88f2cebdf3e3f91c544f59af80d85bae897c40dcf3d6dfbc6e3547"),
+                   "b724d41594e3ce4fff75a18b792662ed8b43a0781c7f3e8677c97a49b531608a"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "9a65f490592dcb078573ee8d4d227cf6f7158bb1776a329b274cf5e384282ae7"),
+               "290ed9911ef41bb8765795bfdc2b1a23e56f71d1a226a94500357c57b06ed69d"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "6333f1b0beb6260b0a6b79efb5e5e140b32b13fa3bdf90cd661adcf1bd540a47"),
+               "c0537061d1421415690c68856494d3f1ff3de3ec16a20145cd22580a81656581"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -100,7 +104,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "27d129b0d0303d9941fa9908c49719842f68c1c128f6d0fcbe3f5308856890c7"),
+             "e8e21f8b41be1fffbbe3ba057bff973603ddcc10acd8bc2ecc5c84a3b9b7fa02"),
 }
 
 

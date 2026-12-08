@@ -379,6 +379,11 @@ def _dress_rooms(spec, plan: ZonePlan, seed: int, extra_doors=None, overlay: str
         apply_walls(spec, load_styles()[plan.walls], seed, extra_doors=extra_doors)
     else:
         apply_walls_by_finish(spec, seed, extra_doors=extra_doors)
+    # The walls wound the entryway's line (``CorridorSpec.path``): the safe point goes back on
+    # it (step 346), so the spec is final before the build.
+    from generators.layout import entryway_landing, entryway_of
+    if entryway_of(spec) is not None:
+        spec.safe_point = entryway_landing(spec)
     # Lava pools sit in the room's real floor, before its Features stand (step 246), and
     # each room's floor feature pool with them (step 328: by the Features control).
     semantics.settle_lava(spec, extra_doors, density=plan.features or "normal", seed=seed)
@@ -438,7 +443,9 @@ _ELEMENTAL_KINDS = {"water", "lava", "ice"}
 
 def _add_regions(spec: ZoneSpec, plan: ZonePlan, seed: int,
                  skip_elemental: bool = False) -> None:
-    """Place each requested region kind in a room (water/lava pools, etc.)."""
+    """Place each requested region kind in a room (water/lava pools, etc.); the first zone
+    line in the entryway's dead end where there is one."""
+    from generators.layout import entryway_of, entryway_zoneline
     if not plan.regions or not spec.rooms:
         return
     rng = random.Random(seed ^ 0x5EED)
@@ -458,6 +465,11 @@ def _add_regions(spec: ZoneSpec, plan: ZonePlan, seed: int,
                        for k in range(n)) and spec.layout is not None:
                 spec.layout.setdefault("notes", []).append(
                     f"lava_no_room: no room has room for lava_{j}")
+            continue
+        if (kind == "zoneline" and entryway_of(spec) is not None
+                and not any(rg.kind == "zoneline" for rg in spec.regions)):
+            # The first zone line fills the entryway's dead end, behind the safe point (step 346).
+            spec.regions.append(entryway_zoneline(spec, f"{kind}_{i}"))
             continue
         # Put the region in a room (cycle through rooms if more regions)
         room = spec.rooms[i % len(spec.rooms)]

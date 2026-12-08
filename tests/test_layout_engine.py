@@ -64,25 +64,28 @@ def _spec_hash(spec) -> str:
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
+# The three dungeons (Zone_Spec and .eqg) recaptured by S-346 task 2: each dungeon gains its
+# entryway (one more corridor, its end wall, the safe point and zone line moved into it); the
+# city and the outdoor builds have none and are unchanged.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "cb43401844ff442e526daa5068c8df1350066e88c159861fbc24c9666b7b52a8",
-        "061f984a145a95a9b1dc254efe53c61c40a41cc3951cbe4d625b92bd7ebd99a1"),
+        "14332d8625b1f7713afff871b6d4ce52d4329b86c2b759213c405e17ffb8eb63",
+        "25350584216e6034a1cf97b85909910a9c1f2b7b903ff68363a652d0aeaf746f"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
-        "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "239e01970931f73dd83cdeb3d09066dc5128355d65e19520acd9883605674e54"),
+        "06691f156d518dacf8637cf7f156d3c0638a66a57ca0ccd00a166a966bd34316",
+        "944542e0732d33d81889981f163dec0ab2e213c3a61234dab6d6a08f8eb29337"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "0a176688f61c59a65ca9924526b59e6a9ec13c9d51fba2b39ee225d510d6c04f",
-        "ef4fa8031a97904e48b7b20cbbd126b6a10677673e9ece22e136c0b4d76e7fb5"),
+        "44aa8dcc1e0f907bec13a48a89161a528aa5fd99bd717019267b327ea60cf13d",
+        "4a8ed3c823b35f4099649b7d87f0227409001726e77cae375427e8a9d079da96"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -208,7 +211,7 @@ _GOLDENS = {
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
 WITH_INSTALL = {
-    "temple_locks": "f3f565c25e69707d06d707e3986f6ae87930f326253adad5e64dac4baf6f993e",
+    "temple_locks": "544b454780eb573a47f7e536b1150e8467eb3a26029df313bccfcb3ef53b09cb",
     "outdoor_dungeon": "195e97b18fc7d3d84a42d9d47c9604bafbcfda70a96af7fc03ea722059b93c63",
 }
 

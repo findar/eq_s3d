@@ -32,6 +32,7 @@ def _layout_only(spec):
         c.pop("rough", None)
         c.pop("transition", None)
         c.pop("path", None)
+        c.pop("wind", None)
     for holder in d["rooms"] + d["corridors"]:
         for surface in ("floor", "wall", "ceiling"):
             holder.pop(f"{surface}_material", None)

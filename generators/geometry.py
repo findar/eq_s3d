@@ -3061,6 +3061,30 @@ class MeshBuilder:
             plane_quad(plane, -out, floor, top, room_flags)
             plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach, corridor_flags)
 
+    def add_end_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> None:
+        """The entryway's dead end (step 346, ``CorridorSpec.entryway``): a wall across its last
+        leg where it ends, corridor wide and floor to ceiling, in its wall material, facing back
+        down it, so the passage behind the player is closed. A corridor's legs end open, into
+        the room their door is cut in; this one ends in no room."""
+        route = corridor_route(cor, {r.id: r for r in spec.rooms})
+        (px, py), (qx, qy) = route.waypoints[-2], route.waypoints[-1]
+        along_x = route.axes[-1]
+        out = (1.0 if qx >= px else -1.0) if along_x else (1.0 if qy >= py else -1.0)
+        hw, lo, hi = cor.width / 2, cor.to_z, cor.to_z + cor.height
+        mat = self.material_id(spec.materials[cor.wall_material])
+        if along_x:
+            normal = (-out, 0.0, 0.0)
+            a, b = (qx, qy - hw), (qx, qy + hw)
+        else:
+            normal = (0.0, -out, 0.0)
+            a, b = (qx - hw, qy), (qx + hw, qy)
+        # CCW seen from the corridor: the viewer's right is (-normal) x up.
+        rx, ry = -normal[1], normal[0]
+        if (b[0] - a[0]) * rx + (b[1] - a[1]) * ry < 0:
+            a, b = b, a
+        self.add_quad((a[0], a[1], lo), (b[0], b[1], lo), (b[0], b[1], hi), (a[0], a[1], hi),
+                      normal=normal, material=mat)
+
     def _covers_of(self, spec: ZoneSpec):
         """The spec's covered floors (``generators.covered``), worked out once per spec this
         builder builds, their materials registered in ``spec.materials``."""
@@ -6979,6 +7003,10 @@ def build_mesh(spec: ZoneSpec) -> MeshBuilder:
     for cor in spec.corridors:
         if cor.hidden is not None:
             mb.add_hidden_wall(cor, spec)
+    # The entryway's dead end (step 346), after them: a build without one keeps its bytes.
+    for cor in spec.corridors:
+        if getattr(cor, "entryway", ""):
+            mb.add_end_wall(cor, spec)
 
     return mb
 
