@@ -38,7 +38,10 @@ from generators.layout import room_links
 # switched off the build is the old hash.
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
-NAMED = {"rough": "620f0bbea7cb3d21fd236b4e95713db8e2492b8cbbb0ae36fbfa532c69e7ed06", "hewn": "85871f91fba3b420d22855c6320fc2bdc24a2286461eb168df084303a7737e2e", "built": "ead1b8210c3b520f0dec27bcb09d5957e4920f64c83f994cf9a6b5ee9ccdefe8"}
+# All three recaptured by S-355 task 1 (every door meets its room's wall: its Cells floor whole, a
+# collar each, no sliver by the Box's side): the rooms' Outlines; with outline.py and wall_styles.py
+# as on master the build is the old hash.
+NAMED = {"rough": "7368aedf82f5c25e2669127b33e5d4318af2c29dd21589774f0b86042327cd57", "hewn": "007d15a33c666e0cf046fd466d013a5672b58e7bd51c7207a02c78ae90357e01", "built": "beb24d33083a85764f68599c8fbead8e3df1f97207f44203e1d4d69b4b684858"}
 
 
 def _plan(**fields):
