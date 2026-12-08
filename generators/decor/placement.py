@@ -59,7 +59,10 @@ matches), and per Group member.
   348);
 - **columns** (catalogue ``column``: a floor model stock stands floor to ceiling, WARRENSTALAG200's
   pinched dripstone) take the scale that puts their top ``COLUMN_EMBED`` into the ceiling over
-  their plan, within ``COLUMN_SCALE`` of stock's, and stand nowhere that can't (step 348);
+  their plan, within ``COLUMN_SCALE`` of stock's, and stand nowhere that can't (step 348). Both
+  their ends are buried as deep as stock sinks their foot (``_column_sink``: SLCSTALAG404, a
+  spindle pointed at both ends, shows only its body), and a column or a ceiling Prop keeps its
+  plan ``HANG_WALL_GAP`` off every wall at the size it takes (S-357-Req-1);
 - **Groups** are placed whole or dropped whole (Req 6.3): the anchor at its arrangement, its
   members round it, in a row with it, beside it or stacked on it (raised).
 
@@ -111,7 +114,7 @@ from scipy.sparse.csgraph import connected_components
 from generators.decor.catalogue import UNKNOWN, WALL_SIDES, Catalogue, Model
 from generators.decor.rules import (BARE, DEFAULT_CONTROL, MOUNTS_FILLING, NEUTRAL, DecorRules, Group, Line,
                                     draw_count)
-from generators.room_context import STEP_UP, RoomContext, WallFace
+from generators.room_context import STEP_UP, WALL_STEP, RoomContext, WallFace
 
 #: The share of a breached host room's non-light recipe lines drawn from the intruder (task 8).
 SPILL_SHARE = 3                     # one line in every 3
@@ -228,6 +231,10 @@ FLIP_SHARE = 0.5
 COLUMN_SHARE = 0.5
 COLUMN_EMBED = 1.0
 COLUMN_SCALE = (0.5, 2.0)
+#: A column or a ceiling Prop keeps its whole plan this far (u) off every wall face (S-357-Req-1:
+#: cave seed 17's grotto stood SLCSTALAG404, fitted to the ceiling after its spot was picked at
+#: stock's size, 0.3 u into the back wall, a dark spindle flat on it from floor to ceiling).
+HANG_WALL_GAP = 1.0
 #: Defaults for a model the survey never saw placed: height of a wall Prop over the floor.
 WALL_HEIGHT = {"light": 5.5, "hanging": 8.0}
 DEFAULT_WALL_HEIGHT = 6.0
@@ -444,6 +451,17 @@ def _column(model: Model) -> bool:
     """Whether stock stands this floor model floor to ceiling (catalogue ``column``, step 348)."""
     c = model.column or {}
     return int(c.get("n", 0)) > 0 and float(c.get("share", 0.0)) >= COLUMN_SHARE
+
+
+def _column_sink(sz: Size) -> float:
+    """How deep (model units) stock sinks a column's foot under the floor: its bottom under its
+    origin less stock's height of its origin over the floor (``observed.over`` p50), at stock's
+    scale; 0 where stock stands it on its bottom (S-357-Req-1: SLCSTALAG404 is a spindle pointed
+    at both ends, and stock's one placement sinks its foot 7.5 u, so only its body shows; stood
+    on its point it ended in the air). A column buries both its ends this deep."""
+    if sz.over is None or sz.scale <= 0:
+        return 0.0
+    return max(0.0, (sz.below - sz.over) / sz.scale)
 
 
 def rescaled(sz: Size, scale: float) -> Size:
@@ -1655,6 +1673,34 @@ class Room:
         behind = np.einsum("cqk,qk->cq", rel, m) < -WALL_FLUSH
         return bool((close & behind).any())
 
+    def wall_gap(self, plan: np.ndarray) -> float:
+        """The least distance (u) from a plan polygon's edges to the room's wall faces, each read
+        as a stretch of wall ``WALL_STEP`` long through its middle: negative where the plan is
+        in a wall, inf with no wall face near (S-357-Req-1)."""
+        if not len(self.wall_xy):
+            return math.inf
+        plan = np.asarray(plan, dtype=np.float64)
+        pts = []
+        for a, b in zip(plan, np.roll(plan, -1, axis=0)):
+            k = max(1, int(math.ceil(float(np.hypot(*(b - a))) / EDGE_STEP)))
+            pts.append(a + (b - a) * (np.arange(k)[:, None] / k))
+        pts = np.vstack(pts)
+        reach = WALL_STEP + HANG_WALL_GAP
+        lo, hi = pts.min(axis=0) - reach, pts.max(axis=0) + reach
+        k = np.nonzero(((self.wall_xy >= lo) & (self.wall_xy <= hi)).all(axis=1))[0]
+        if not len(k):
+            return math.inf
+        xy, n = self.wall_xy[k], self.wall_n[k]
+        rel = pts[:, None, :] - xy[None, :, :]
+        off = np.einsum("pqk,qk->pq", rel, n)
+        along = np.abs(rel[..., 0] * -n[:, 1] + rel[..., 1] * n[:, 0]) - WALL_STEP / 2
+        # Beside a face's stretch, the distance to its end; behind it, past its end, nothing.
+        # More than ``WALL_STEP`` behind a face is past the wall, not in it: the far side of a
+        # spur of wall the room wraps round (cave seed 2's room_4, its faces 8 u behind).
+        d = np.where(along <= 0, off, np.hypot(off, along))
+        d = np.where(off < -WALL_STEP, np.inf, d)
+        return float(d.min())
+
     def plan_of(self, x: float, y: float, yaw: float, w: float, d: float, outline=None) -> np.ndarray:
         """A blocking floor Prop's plan polygon: its mesh outline when measured (task 23), else
         its rectangle's corners."""
@@ -1898,9 +1944,15 @@ class _Placer:
         ``sz``, or a column's at the scale that reaches the ceiling here (``_column_fit``)."""
         r = self.room
         column = _column(model) and r.ceiling is not None
+        sink = 0.0
         if column:
-            sz = self._column_fit(sz, x, y, yaw)
-            if sz is None:
+            fit = self._column_fit(sz, x, y, yaw)
+            if fit is None:
+                return None
+            sz, sink = fit
+            # Clear of the walls at the size it takes here: its spot was picked at stock's
+            # size, and fitted larger it reached into the wall (S-357-Req-1).
+            if r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < HANG_WALL_GAP:
                 return None
         cells = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
         if cells is None:
@@ -1927,7 +1979,7 @@ class _Placer:
             if outline is not None else r.rect_cells(x, y, yaw, sz.w, sz.d)
         under = r.floor[under] if under is not None else fl
         under = under[~np.isnan(under)]
-        z = float(under.min() if len(under) else fl.min()) + sz.below + LIFT
+        z = float(under.min() if len(under) else fl.min()) + sz.below + LIFT - sink
         if r.ceiling is not None:
             ce = r.ceiling[cells]
             ce = ce[~np.isnan(ce)]
@@ -1990,15 +2042,19 @@ class _Placer:
                 return True
         return False
 
-    def _column_fit(self, sz: Size, x, y, yaw) -> Optional[Size]:
-        """A column's size at the scale that puts its top ``COLUMN_EMBED`` into the ceiling over
-        its plan from the lowest floor under it (step 348), read again at that scale's plan; None
-        where that scale is outside ``COLUMN_SCALE`` of stock's or no floor is under it. Where no
-        ceiling is over it, ``sz``."""
+    def _column_fit(self, sz: Size, x, y, yaw) -> Optional[Tuple[Size, float]]:
+        """(size, sink): a column's size at the scale that puts its top ``COLUMN_EMBED`` into the
+        ceiling over its plan from the lowest floor under it (step 348), read again at that
+        scale's plan, with both its ends buried as deep as stock sinks its foot
+        (``_column_sink``, S-357-Req-1); ``sink`` is that depth at its scale (u). None where that
+        scale is outside ``COLUMN_SCALE`` of stock's or no floor is under it. Where no ceiling is
+        over it, ``sz`` and its stock sink."""
         r = self.room
         got = sz
+        sink = _column_sink(sz)
         length = (sz.h + sz.below) / sz.scale
-        if length <= 0:
+        shown = length - 2 * sink
+        if shown <= 0:
             return None
         for _ in range(2):
             cells = r.rect_cells(x, y, yaw, got.w, got.d, 0.25)
@@ -2009,12 +2065,12 @@ class _Placer:
             if not len(fl):
                 return None
             if not len(ce):
-                return sz
-            scale = (float(ce.max()) + COLUMN_EMBED - float(fl.min()) - LIFT) / length
+                return sz, sink * sz.scale
+            scale = (float(ce.max()) + COLUMN_EMBED - float(fl.min()) - LIFT) / shown
             if not COLUMN_SCALE[0] * sz.scale <= scale <= COLUMN_SCALE[1] * sz.scale:
                 return None
             got = rescaled(sz, scale)
-        return got
+        return got, sink * got.scale
 
     def _backed(self, model: Model, sz: Size, spots, at: str) -> List[Tuple[float, float, float]]:
         """``spots`` with a ``BACKED_KINDS`` model turned to put its back to a wall where its
@@ -2262,6 +2318,9 @@ class _Placer:
             # so a Prop that fits draws as it always did.
             plan = r.rect_cells(x, y, yaw, sz.w, sz.d)
             if plan is None or not (r.ok & room)[plan].all():
+                continue
+            # Its whole plan clear of the walls: the grid's cells reach the wall (S-357-Req-1).
+            if r.wall_gap(_SiteBounds.corners(x, y, yaw, sz.w, sz.d)) < HANG_WALL_GAP:
                 continue
             r.ceiling_props.append((x, y))
             # Flush with the ceiling over its spot: its top, or turned over (a model drawn

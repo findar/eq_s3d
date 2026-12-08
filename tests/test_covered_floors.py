@@ -756,13 +756,13 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
     dirt in temple"): seed 2031's ``abandoned`` temple (beside the mine) drew its whole floor
     covered: every built-floored room of it wears drifts of dirt, its bare floor faded into its
     dirt-over-tiles picture (the heavier cover); each room shows bare and dirty floor both (S-343:
-    nearly clean somewhere, more dirt than tile somewhere), the
-    rooms in different shares (not one picture everywhere), every corner's weight the drift
-    field's there, and no two floor faces show different pictures where they meet. With the
+    nearly clean somewhere, dirty somewhere; S-356: more dirt than tile only near a source, the
+    drifts at ``SOURCE_LOW`` past it), the rooms in different shares of the drifts (not one
+    picture everywhere), every corner's weight the drift field's there, and no two floor faces show different pictures where they meet. With the
     draw at 0 nothing is covered, and seed 2001's abandoned temple drew none."""
     import numpy as np
     import generators.covered as cov
-    from generators.covered import ABANDONED, fade_amount, fade_name
+    from generators.covered import ABANDONED, SOURCE_LOW, fade_amount, fade_name, ruin_reach, source_distance
     from generators.textures.library import BAND_COVER, cover_share, covered_name
 
     spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
@@ -788,7 +788,10 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
         own = {n for n, _ in _floor_faces(mb, rooms[rid])}
         assert c.material in own and own <= {c.floor, c.material}, rid
         seen = [0.0 if n == c.floor else 1.0 - v.su for n, vs_ in _floor_faces(mb, rooms[rid]) for v in vs_]
-        assert min(seen) < 0.05 and max(seen) > 0.5, (rid, min(seen), max(seen))
+        sourced = source_distance(spec, *zip(*[(v.x, v.y) for _n, vs_ in _floor_faces(mb, rooms[rid])
+                                               for v in vs_]), rooms[rid]).min() < ruin_reach(tile_of(spec, c.floor))
+        assert min(seen) < 0.05 and (max(seen) > 0.5 if sourced else 0.1 < max(seen) <= SOURCE_LOW + 1e-6), (
+            rid, min(seen), max(seen))
         assert not _picture_jumps(mb, faces), rid
         (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
         vs = [mb.vertices[i] for p in faces if names[p.material] == c.material for i in (p.v1, p.v2, p.v3)]
@@ -797,7 +800,7 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
         want = fade_amount(spec, c, np.array([v.x for v in vs]), np.array([v.y for v in vs]), rooms[rid])
         assert vs and np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), rid
         X, Y = np.meshgrid(np.arange(x0 + 1, x1, 2.0), np.arange(y0 + 1, y1, 2.0))
-        shares.append((fade_amount(spec, c, X.ravel(), Y.ravel(), rooms[rid]) > 0.5).mean())
+        shares.append((fade_amount(spec, c, X.ravel(), Y.ravel(), rooms[rid]) > SOURCE_LOW / 2).mean())
     assert min(shares) > 0.05 and max(shares) < 0.95 and max(shares) - min(shares) > 0.2, shares
     assert all(n.startswith("temple_abandoned_floor") for n, _ in _covered_faces(mb))
     monkeypatch.setattr(cov, "ABANDONED_COVER", 0.0)
@@ -810,11 +813,13 @@ def test_drifts_lie_where_dirt_gathers():
     """S-343 (the user at 338.1: "the dirt looks patchy at time"): seed 2031's abandoned
     temple. Each room's drifts lie by cause: heavier along its walked lines between doors and
     against its walls than in its open middle; their edges are a few soft lobes (no dirt or
-    clean patch under 64 u² on a 1 u raster, more than two in a room); and at a door the room's
-    field is the hall's, so the drifts run on across it."""
+    clean patch under 64 u² on a 1 u raster, more than two in a room, read at half the drifts'
+    weight, ``SOURCE_LOW``, S-356); and at a door the room's field is the hall's, so the drifts
+    run on across it."""
     import numpy as np
     from scipy import ndimage
-    from generators.covered import WALK_REACH, WALL_REACH, abandoned_covers, drift_cause, fade_amount, walk_lines
+    from generators.covered import (SOURCE_LOW, WALK_REACH, WALL_REACH, abandoned_covers, drift_cause, fade_amount,
+                                    walk_lines)
 
     spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
@@ -837,7 +842,7 @@ def test_drifts_lie_where_dirt_gathers():
         if open_.any():
             assert cause[on_line & (edge > 3 * WALL_REACH)].mean() > cause[open_].mean() + 0.2, rid
             assert cause[edge < 2].mean() > cause[open_].mean() + 0.2, rid
-        dirt = fade_amount(spec, c, X, Y, room) > 0.5
+        dirt = fade_amount(spec, c, X, Y, room) > SOURCE_LOW / 2
         small = 0
         for mask in (dirt, ~dirt):
             lab, n = ndimage.label(mask)
@@ -851,10 +856,11 @@ def test_drifts_lie_where_dirt_gathers():
 def test_every_level_of_a_covered_stair_has_its_dirt():
     """S-343 (the user at 338.1: "There is partial dirt in stair towers , only on one level"):
     seed 2031's abandoned temple has two stair towers; every level of each (every landing and
-    flight, read in 4 u bands of height) wears dirt, the same field down the tower, none bare."""
+    flight, read in 4 u bands of height) wears dirt, the same field down the tower, none bare; at
+    the drifts' low weight away from a source (S-356, ``SOURCE_LOW``)."""
     import numpy as np
     from generators import geometry as geo
-    from generators.covered import hall_covers
+    from generators.covered import SOURCE_LOW, hall_covers
 
     spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
     halls = hall_covers(spec)
@@ -886,8 +892,51 @@ def test_every_level_of_a_covered_stair_has_its_dirt():
             w = np.mean([v.sv for v in vs]) if names[p.material] == cover.material else 0.0
             levels.setdefault(round(np.mean([v.z for v in vs]) / 4), []).append(w)
         assert len(levels) > 10, cor.id
-        assert min(np.mean(ws) for ws in levels.values()) > 0.3, (cor.id, sorted(
+        assert min(np.mean(ws) for ws in levels.values()) > 0.3 * SOURCE_LOW, (cor.id, sorted(
             (k, round(float(np.mean(ws)), 2)) for k, ws in levels.items()))
+
+
+def test_an_abandoned_floors_dirt_is_heaviest_at_its_source():
+    """S-356 (the user at 343.1: "we need to blend so that the highest intensity is near sources
+    of dirt, which would be unfinished caves, and then rapidly fade to significantly lower levels
+    like a logarithmic curve"): seed 2031's abandoned temple takes its dirt from one source, room_5's
+    door to the mine. Walked from it, the dirt is near whole at the door, down by half within
+    16 u, and at most ``SOURCE_LOW`` (the drifts' low weight) past a ruin's reach; room_9, three
+    doors away, is no longer evenly dark. The walked distance runs on through the doors and down
+    a stair tower's flights (each lower flight farther), the same at a door from both sides."""
+    import numpy as np
+    from generators.covered import (SOURCE_LOW, abandoned_covers, fade_amount, hall_covers, ruin_reach, source_distance,
+                                    source_doors)
+
+    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    rooms = {r.id: r for r in spec.rooms}
+    whole = abandoned_covers(spec)
+    doors = source_doors(spec)
+    assert [rid for (rid, cid), ds in doors.items() if rid and min(d for *_x, d, _z in ds) == 0] == ["room_5"]
+    w, d = [], []
+    for rid, (c,) in whole.items():
+        (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+        X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
+        w.append(fade_amount(spec, c, X, Y, rooms[rid]).ravel())
+        d.append(source_distance(spec, X, Y, rooms[rid]).ravel())
+        if rid == "room_9":
+            assert w[-1].mean() < 0.25 and w[-1].max() <= SOURCE_LOW + 1e-9, w[-1].mean()
+    w, d = np.concatenate(w), np.concatenate(d)
+    reach = ruin_reach(tile_of(spec, next(iter(whole.values()))[0].floor))
+    at = w[d < 4].mean()
+    assert at > 0.75, at
+    assert w[(d >= 12) & (d < 16)].mean() < at / 2
+    assert w[d > reach].max() <= SOURCE_LOW + 1e-9
+    # Down a stair tower from the source room: each lower level farther, its dirt no heavier.
+    halls = hall_covers(spec, whole)
+    tower = next(c for c in spec.corridors if c.id in halls and c.steps and "room_5" in (c.from_room, c.to_room))
+    (a, b, top, z), = [e for e in doors[("", tower.id)] if e[2] < 100]
+    mid = np.add(a, b) / 2
+    zs = z - np.arange(0.0, 40.0, 4.0)
+    far = source_distance(spec, np.full(zs.shape, mid[0]), np.full(zs.shape, mid[1]), None, tower.id, zs)
+    assert np.isclose(far[0], top) and (np.diff(far) > 0).all(), far
+    room = rooms["room_5"]
+    assert np.isclose(source_distance(spec, mid[0], mid[1], room), top)
 
 
 TOMB_WARREN = [{"purpose": "tomb", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
@@ -1109,6 +1158,7 @@ def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
         # so they run on across the door), each corner's weight the field's there.
         assert cover.material in drift and cover.material in up, cid
         vs =[mb.vertices[i] for p in ups if names[p.material] == cover.material for i in (p.v1, p.v2, p.v3)]
-        want = fade_amount(spec, cover, np.array([v.x for v in vs]), np.array([v.y for v in vs]))
+        want = fade_amount(spec, cover, np.array([v.x for v in vs]), np.array([v.y for v in vs]), None,
+                           np.array([v.z for v in vs]))                 # a hall reads heights (S-356)
         assert np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), cid
     assert not [s for s in floor_seams(spec, mb) if s.kind == OFF]

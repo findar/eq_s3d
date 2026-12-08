@@ -353,12 +353,11 @@ def test_a_column_is_drawn_as_falling_water_not_a_box():
     def on_oval(v, ex, ey):
         return math.hypot((v[0] - cx) / ex, (v[1] - cy) / ey)
 
-    flats = [t for t in water if inside(t, box) and max(q[2] for q in t) - min(q[2] for q in t) < 1e-6
-             and t[0][2] > zp + 1]
-    ztop = max(t[0][2] for t in flats)
+    tops = {(round(q[0], 6), round(q[1], 6), round(q[2], 6)) for t in water if inside(t, box)
+            for q in t if q[2] > zp + shafts.COLUMN_SKIRT_H + 1 and abs(on_oval(q, ax, ay) - 1) < 1e-4}
+    ztop = max(q[2] for q in tops)
     assert ztop < shafts.water_line(lay) - 1.0
-    cap = rim([t for t in flats if abs(t[0][2] - ztop) < 1e-6])
-    assert len(cap) == shafts.COLUMN_SIDES and all(abs(on_oval(v, ax, ay) - 1) < 1e-4 for v in cap)
+    assert len({q for q in tops if q[2] == ztop}) == shafts.COLUMN_SIDES
     pour = [t for t in water if inside(t, box) and 0.05 < abs(normal(t)[2]) < 0.99
             and min(q[2] for q in t) >= ztop - 1e-6]
     assert pour and max(q[2] for t in pour for q in t) == pytest.approx(shafts.water_line(lay))
@@ -367,6 +366,55 @@ def test_a_column_is_drawn_as_falling_water_not_a_box():
     edge = [v for v in rim([t for t in water if inside(t, well) and all(abs(q[2] - zp) < 1e-6 for q in t)])
             if min(abs(v[0] - well[0]), abs(v[0] - well[2]), abs(v[1] - well[1]), abs(v[1] - well[3])) > 1e-4]
     assert edge and all(on_oval(v, ax + reach, ay + reach) <= 1 + 1e-4 for v in edge)
+
+
+@pytest.mark.parametrize("rooms, seed, cid", [(30, 17, "corr_15"), (12, 13, "corr_6")])
+def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
+    """Step 354 (S-354-Req-1; the user on step 344: "the furthest edge should connect to the
+    fall"): the stream (seed 17 corr_15) or seep (seed 13 corr_6) feeding a column runs into it
+    as one surface. Over the column's top ring the pour is closed but for its lip's line: no
+    open edge, no flat cap at the ring, and the pour's faces reach the ring's far side."""
+    from core.ter import FLAG_PASSABLE
+    spec = spec_copy(rooms=rooms, seed=seed)
+    cor = next(c for c in spec.corridors if c.id == cid)
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    box = shafts.column_rect(lay)
+    ter = build_mesh(spec).to_ter(spec.name)
+    V = [(v.x, v.y, v.z) for v in ter.vertices]
+    key = lambda q: (round(q[0], 5), round(q[1], 5), round(q[2], 5))
+    water = {tuple(sorted(key(V[i]) for i in (p.v1, p.v2, p.v3))) for p in ter.polygons
+             if p.flags & FLAG_PASSABLE}
+    inside = [t for t in water if all(box[0] - 1e-5 <= x <= box[2] + 1e-5 and box[1] - 1e-5 <= y <= box[3] + 1e-5
+                                      for x, y, _ in t)]
+    # The column's top ring is the ellipse in its box (the leg side SHEET_GAP in): the highest
+    # row on it is ztop; the pour runs from its lip (the highest water there) down to it.
+    x0, y0, x1, y1 = box
+    if lay.along_x:
+        y0, y1 = (y0 + shafts.SHEET_GAP, y1) if lay.side > 0 else (y0, y1 - shafts.SHEET_GAP)
+    else:
+        x0, x1 = (x0 + shafts.SHEET_GAP, x1) if lay.side > 0 else (x0, x1 - shafts.SHEET_GAP)
+    cx, cy, ax, ay = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    tilted = [t for t in inside if max(q[2] for q in t) - min(q[2] for q in t) > 1e-5]
+    lip = max(q[2] for t in tilted for q in t)
+    on = {}
+    for q in {q for t in tilted for q in t}:
+        if abs(math.hypot((q[0] - cx) / ax, (q[1] - cy) / ay) - 1) < 1e-4:
+            on[q[2]] = on.get(q[2], 0) + 1
+    ztop = max(z for z, n in on.items() if n == shafts.COLUMN_SIDES)       # a whole ring
+    pour = [t for t in tilted if min(q[2] for q in t) >= ztop]
+    assert lip - ztop > 1.0
+    assert not [t for t in inside if all(q[2] == ztop for q in t)]                     # no cap
+    # The pour and the band of the column under its ring close round each other.
+    top = pour + [t for t in tilted if max(q[2] for q in t) == ztop]
+    edges = {}
+    for t in top:
+        for e in ((t[0], t[1]), (t[1], t[2]), (t[0], t[2])):
+            edges[e] = edges.get(e, 0) + 1
+    open_ = [e for e, n in edges.items() if n == 1 and max(e[0][2], e[1][2]) > ztop + 1e-5
+             and not (e[0][2] == lip and e[1][2] == lip)]
+    assert not open_, open_[:4]
+    ring = {q for t in pour for q in t if q[2] == ztop}
+    assert len(ring) == shafts.COLUMN_SIDES                  # the pour reaches the whole ring
 
 
 def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():

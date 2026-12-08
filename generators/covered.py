@@ -41,7 +41,9 @@ The causes:
   pattern of dirty and clean floor, not one picture repeating every tile. The drifts lie
   where dirt gathers (S-343, :func:`drift_cause`): along the walked lines between a room's
   doors, against its walls and in its corners, thinner in the open, every level of a stair
-  alike, their edges a few soft lobes (:func:`drift_lobes`). Its style carries
+  alike, their edges a few soft lobes (:func:`drift_lobes`). The dirt is heaviest at its
+  source (S-356, :func:`source_share`), a door to natural ground, and falls fast with the walk
+  from it, through the doors and down the stairs, to the drifts at ``SOURCE_LOW``. Its style carries
   on into the corridors and stairs that wear that floor at its doors (S-316,
   :func:`hall_covers`), the drifts running on across the door.
 * **Collapse** (S-284 task 1): a ``collapsed_gallery`` room with a built floor (a built
@@ -161,6 +163,17 @@ DRIFT_LEVELS = (0.35, 0.9)
 #: an exponential fall from the door, whole at the door and down by ``1/e`` every
 #: ``SPILL_FALL`` share of :func:`ruin_reach`, none at the reach.
 SPILL_FALL = 0.2
+#: An abandoned floor's dirt by source (S-356, the user at 343.1: "the highest intensity is near
+#: sources of dirt, which would be unfinished caves, and then rapidly fade to significantly lower
+#: levels like a logarithmic curve"): whole at a door to natural ground, falling as a spill
+#: does (:func:`spill_fall`, faster: ``SOURCE_FALL``) with the walked distance
+#: (:func:`source_distance`), to the drifts at ``SOURCE_LOW`` of their weight, so no room far from its cave is evenly dark. A stair's drop
+#: counts ``STAIR_WALK`` times over in the walk (a flight's run to its rise, about).
+SOURCE_LOW = 0.3
+STAIR_WALK = 2.0
+#: How fast the source's dirt falls: down by ``1/e`` every this share of a ruin's reach (about
+#: 7 u on a temple's floor, half within about 12 u with the ragged edge), faster than a ruin's spill.
+SOURCE_FALL = 0.12
 #: World units per texture repeat for a floor with no texel density (``geometry``'s
 #: ``DEFAULT_UV_SCALE``).
 DEFAULT_TILE = 100.0
@@ -325,18 +338,143 @@ def drift_cause(spec: ZoneSpec, xs, ys, room: Optional[RoomSpec] = None, seed: O
     return HALL_CAUSE + (cause - HALL_CAUSE) * ease, HALL_LOBE + (DRIFT_LOBE - HALL_LOBE) * ease
 
 
-def spill_fall(dist, reach: float):
+def spill_fall(dist, reach: float, fall: float = SPILL_FALL):
     """A spill's share of cover *dist* (u) from its door (S-343): an exponential fall, whole
-    at the door and down by ``1/e`` every ``SPILL_FALL`` share of *reach*, none at *reach*."""
-    lam = SPILL_FALL * reach
+    at the door and down by ``1/e`` every *fall* share of *reach* (``SPILL_FALL``), none at
+    *reach*."""
+    lam = fall * reach
     tail = math.exp(-reach / lam)
     d = np.clip(np.asarray(dist, dtype=np.float64), 0.0, reach)
     return np.clip((np.exp(-d / lam) - tail) / (1.0 - tail), 0.0, 1.0)
 
 
-def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] = None):
+def _door_segment(room: RoomSpec, side: str, c0: float, c1: float):
+    """The world ends of the door spanning ``c0..c1`` on *room*'s *side* wall."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    if side in ("S", "N"):
+        y = y0 if side == "S" else y1
+        return (c0, y), (c1, y)
+    x = x0 if side == "W" else x1
+    return (x, c0), (x, c1)
+
+
+def _segment_distance(xs, ys, a, b):
+    """How far world points (*xs*, *ys*) are from the segment *a*-*b*."""
+    (ax, ay), (bx, by) = a, b
+    dx, dy = bx - ax, by - ay
+    ll = dx * dx + dy * dy
+    t = np.clip(((xs - ax) * dx + (ys - ay) * dy) / ll, 0.0, 1.0) if ll > 1e-12 else 0.0
+    return np.hypot(xs - (ax + t * dx), ys - (ay + t * dy))
+
+
+#: Spec -> its doors' walked distances from the nearest dirt source (:func:`source_doors`).
+_SOURCES: Dict[tuple, dict] = {}
+
+
+def source_doors(spec: ZoneSpec) -> Dict[Tuple[str, str], list]:
+    """Where an abandoned floor's dirt comes from (S-356, the user at 343.1: "the highest
+    intensity is near sources of dirt, which would be unfinished caves"): ``(room id, "")``
+    for a covered room and ``("", corridor id)`` for a covered hall (:func:`hall_covers`) ->
+    its doors as ``(a, b, dist, z)``: the door's span and its walked distance (u) from the
+    nearest source. A source is a door where the floor beyond is natural ground (a rough
+    link's, a cave's): a covered room's door whose corridor floor there is natural, or a
+    covered hall's end in a natural-floored room. The distance is walked through the doors:
+    across a room from door to door, along a hall from end to end (its run, a stair's drop
+    counted ``STAIR_WALK`` times); each door also carries its floor's height ``z``. A floor no
+    source reaches has its doors at ``inf``."""
+    import heapq
+
+    rooms = {r.id: r for r in spec.rooms}
+    key = (id(spec), spec.seed, tuple((r.id, r.bounds) for r in spec.rooms),
+           tuple((c.id, c.from_room, c.to_room, c.width, c.from_z, c.to_z) for c in spec.corridors))
+    if key in _SOURCES:
+        return _SOURCES[key]
+    whole = abandoned_covers(spec)
+    halls = hall_covers(spec, whole)
+    nodes = []                                     # (room id, corridor id, a, b, source, z)
+    for cor in spec.corridors:
+        for rid in (cor.from_room, cor.to_room):
+            room = rooms.get(rid)
+            if room is None or (rid not in whole and cor.id not in halls):
+                continue
+            natural = _floor_kind(_end_floor(cor, rid)) == "natural" or (
+                rid not in whole and _floor_kind(room.floor_material) == "natural")
+            z = cor.from_z if rid == cor.from_room else cor.to_z
+            for door in _doors(room, spec, cor):
+                nodes.append((rid, cor.id, *_door_segment(room, *door), natural, z))
+    near = {}                                      # node -> [(node, length)]
+    for i, (ri, ci, ai, bi, _s, zi) in enumerate(nodes):
+        for j, (rj, cj, aj, bj, _t, zj) in enumerate(nodes[i + 1:], i + 1):
+            length = None
+            if ri == rj and ri in whole:           # across a covered room
+                length = float(min(_segment_distance(np.float64(p[0]), np.float64(p[1]), *seg)
+                                   for p, seg in ((ai, (aj, bj)), (bi, (aj, bj)), (aj, (ai, bi)), (bj, (ai, bi)))))
+            elif ci == cj and ci in halls and ri != rj:      # along a covered hall
+                mi, mj = np.add(ai, bi) / 2, np.add(aj, bj) / 2
+                length = math.hypot(math.hypot(*(mi - mj)), STAIR_WALK * (zi - zj))
+            if length is not None:
+                near.setdefault(i, []).append((j, length))
+                near.setdefault(j, []).append((i, length))
+    dist = [0.0 if n[4] else math.inf for n in nodes]
+    heap = [(0.0, i) for i, n in enumerate(nodes) if n[4]]
+    while heap:
+        d, i = heapq.heappop(heap)
+        if d > dist[i]:
+            continue
+        for j, length in near.get(i, ()):
+            if d + length < dist[j]:
+                dist[j] = d + length
+                heapq.heappush(heap, (d + length, j))
+    out: Dict[Tuple[str, str], list] = {}
+    for (rid, cid, a, b, _s, z), d in zip(nodes, dist):
+        if rid in whole:
+            out.setdefault((rid, ""), []).append((a, b, d, z))
+        if cid in halls:
+            out.setdefault(("", cid), []).append((a, b, d, z))
+    if len(_SOURCES) > 64:
+        _SOURCES.clear()
+    _SOURCES[key] = out
+    return out
+
+
+def source_distance(spec: ZoneSpec, xs, ys, room: Optional[RoomSpec] = None, corridor: str = "", zs=None):
+    """How far (u) world points (*xs*, *ys*) on *room*'s floor (a covered hall's, *corridor*,
+    with *room* ``None``) are walked from the nearest dirt source (S-356,
+    :func:`source_doors`): through the nearest of its doors, ``inf`` where none reaches. In a
+    hall the points' heights *zs* count as a stair's drop does (``STAIR_WALK``), so a stair
+    tower's lower flights, under its top door, lie as far as their walk down."""
+    xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+    out = np.full(np.broadcast(xs, ys).shape, np.inf)
+    for a, b, d, z in source_doors(spec).get((room.id, "") if room is not None else ("", corridor), ()):
+        if math.isfinite(d):
+            flat = _segment_distance(xs, ys, a, b)
+            if room is None and zs is not None:
+                flat = np.hypot(flat, STAIR_WALK * (np.asarray(zs, dtype=np.float64) - z))
+            out = np.minimum(out, flat + d)
+    return out
+
+
+def source_share(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] = None, zs=None):
+    """How much of an abandoned floor's dirt is its source's (S-356): :func:`spill_fall` of the
+    walked distance from the nearest source (:func:`source_distance`) over a ruin's reach,
+    whole at the source and down by ``1/e`` every ``SOURCE_FALL`` share of it, the noise of the
+    floor's one field stretching the distance (``RUIN_RAG``) so the edge is ragged, the same
+    over the room and its halls; 0 on a floor no source reaches."""
+    xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+    far = ruin_reach(tile_of(spec, cover.floor))
+    dist = source_distance(spec, xs, ys, room, cover.corridor, zs)
+    near = np.isfinite(dist)
+    dist = np.where(near, dist, far)
+    n = fade_noise(xs, ys, _seed_of(spec.seed or 0, cover.floor, "source"))
+    stretch = np.exp(RUIN_RAG * (2 * n - 1) * (1.0 - np.clip(dist / far, 0.0, 1.0)))
+    return np.where(near, spill_fall(dist * stretch, far, SOURCE_FALL), 0.0)
+
+
+def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] = None, zs=None):
     """How much of fade *cover*'s second picture shows at world points (*xs*, *ys*), 0 (bare
-    floor) to 1 (S-338). An abandoned floor's drifts (S-343): :func:`drift_cause` on *room*'s
+    floor) to 1 (S-338). An abandoned floor's dirt (S-356): whole at its source, falling fast
+    (:func:`source_share`, the points' heights *zs* read in a hall) to its drifts at
+    ``SOURCE_LOW``. The drifts (S-343): :func:`drift_cause` on *room*'s
     floor (a hall's or stair's with *room* ``None``) moved by :func:`drift_lobes` of the zone's
     seed and the floor, between ``DRIFT_LEVELS``: one field over the world, run on across the
     doors. A ruin's spill at its door on *room*: :func:`spill_fall` of the distance from the
@@ -347,7 +485,9 @@ def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] =
         drift = _seed_of(seed, cover.floor, "drift")
         lobes = drift_lobes(xs, ys, drift)
         cause, lobe = drift_cause(spec, xs, ys, room, drift)
-        return _smooth(*DRIFT_LEVELS, cause + lobe * 2 * (lobes - 0.5))
+        drifts = _smooth(*DRIFT_LEVELS, cause + lobe * 2 * (lobes - 0.5))
+        near = source_share(spec, cover, xs, ys, room, zs)
+        return near + (1.0 - near) * SOURCE_LOW * drifts
     far = ruin_reach(tile_of(spec, cover.floor))
     xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
     dist = fade_distance(cover, xs, ys, room)
@@ -818,5 +958,5 @@ __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TIL
            "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "collapse_covers", "floor_covers", "floor_grids", "ground_of", "hall_covers", "patch_rect",
            "DRIFT_LEVELS", "FADE_CELL", "drift_cause", "drift_lobes", "drift_warp", "fade_amount", "fade_name", "fade_noise",
-           "spill_fall", "walk_lines",
+           "spill_fall", "walk_lines", "SOURCE_LOW", "source_distance", "source_doors", "source_share",
            "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]

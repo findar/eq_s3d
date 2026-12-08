@@ -3,6 +3,7 @@
 Index entry: [`tasks.md`](../tasks.md) task 2.
 
 ## Done when
-- [ ] `docs/acceptance/S-354-pour-join.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): seed 17 corr_15 and seed 13 corr_6: the pour running into the column Its row in `docs/acceptance/README.md`.
+- [x] `docs/acceptance/S-354-pour-join.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): seed 17 corr_15 and seed 13 corr_6: the pour running into the column Its row in `docs/acceptance/README.md`.
 
 ## Result
+✔ 7bbaccdd · quick ✔ 5135 passed; gate and full: lead batch

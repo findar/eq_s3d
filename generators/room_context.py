@@ -33,7 +33,9 @@ Spine, so decor lights it on its walls only. Stairs and Bridges have none
 
 Grids are stored by rows of the plan grid's X index (``grid[i][j]`` is the cell at
 ``origin + (i, j) * cell``). In JSON a height row is run-length coded (``[value, count]``
-pairs, ``null`` for no floor), and a mask row is a string of ``#`` (set) and ``.``.
+pairs, ``null`` for no floor), and a mask row is a string of ``#`` (set) and ``.``. A mask
+that is exactly the cells with floor (a corridor's Spine, a room reached all over) is the
+string ``"floor"`` in place of its rows (S-352: the corpus kept each twice).
 """
 
 from __future__ import annotations
@@ -158,9 +160,10 @@ class RoomContext:
             "scales": {k: int(v) for k, v in self.scales.items()},
             "box": _rr(self.box),
             "grid": {"cell": _r(self.cell), "origin": _rr(self.origin), "size": list(self.floor.shape),
-                     "floor": _heights_out(self.floor), "reached": _mask_out(self.reached),
+                     "floor": _heights_out(self.floor),
+                     "reached": _mask_out(self.reached, self.floor),
                      "ceiling": None if self.ceiling is None else _heights_out(self.ceiling),
-                     "spine": _mask_out(self.spine)},
+                     "spine": _mask_out(self.spine, self.floor)},
             "walls": [w.to_list() for w in self.walls],
             "doors": [d.to_dict() for d in self.doors],
             "features": [_clean(f) for f in self.features],
@@ -174,14 +177,15 @@ class RoomContext:
             raise ValueError(f"RoomContext version {d.get('version')!r}; this reads {VERSION}")
         g = d["grid"]
         shape = tuple(g["size"])
+        floor = _heights_in(g["floor"], shape)
         return cls(
             id=d["id"], source=d["source"], zone_type=d["zone_type"], theme=d["theme"], race=d["race"],
             room_type=d["room_type"], kind=d["kind"], style=d["style"], seed=d["seed"],
             body_height=d["body_height"], scales=dict(d["scales"]), box=tuple(d["box"]),
             cell=g["cell"], origin=tuple(g["origin"]),
-            floor=_heights_in(g["floor"], shape), reached=_mask_in(g["reached"], shape),
+            floor=floor, reached=_mask_in(g["reached"], floor),
             ceiling=None if g["ceiling"] is None else _heights_in(g["ceiling"], shape),
-            spine=_mask_in(g["spine"], shape),
+            spine=_mask_in(g["spine"], floor),
             walls=[WallFace(*w) for w in d["walls"]],
             doors=[Door.from_dict(x) for x in d["doors"]],
             features=[dict(f) for f in d["features"]], pois=[dict(p) for p in d["pois"]],
@@ -274,11 +278,21 @@ def _heights_in(rows: Sequence[Sequence], shape) -> np.ndarray:
     return out
 
 
-def _mask_out(m: np.ndarray) -> List[str]:
+#: A mask's JSON form when it is exactly the cells with floor (``_mask_out``).
+FLOOR_MASK = "floor"
+
+
+def _mask_out(m: np.ndarray, floor: np.ndarray) -> Any:
+    """A mask's rows, or :data:`FLOOR_MASK` when it is exactly ``floor``'s cells."""
+    if np.array_equal(m, ~np.isnan(floor)):
+        return FLOOR_MASK
     return ["".join(row) for row in np.where(m, "#", ".")]
 
 
-def _mask_in(rows: Sequence[str], shape) -> np.ndarray:
+def _mask_in(rows: Any, floor: np.ndarray) -> np.ndarray:
+    if rows == FLOOR_MASK:
+        return ~np.isnan(floor)
+    shape = floor.shape
     out = np.zeros(shape, bool)
     for i, row in enumerate(rows):
         out[i] = np.frombuffer(row.encode("ascii"), dtype=np.uint8) == ord("#")

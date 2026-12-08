@@ -180,12 +180,14 @@ def _seam(rgb: np.ndarray, axis: int) -> float:
     return wrap / max(inner, 1e-9)
 
 
-#: How far a tiled picture's edge may step past its biggest inside step (S-337): where the
-#: art's own joint lies on the wrap, the edge is one of its joint rows, and each joint row's
-#: step moves with the tones of the tiles beside it; with the variety seeded by the picture
-#: (S-337) the blue small tiles' edge joint tops its siblings by 0.86 %, and in 8 of 40 seeds
-#: by 0.1 to 0.8 %. A real break steps several times the biggest inside row.
-EDGE_JOINT = 0.01
+def _art_joint(art: np.ndarray, axis: int) -> bool:
+    """Whether the wrap of *art* (a pack picture, unvaried: no seed) is one of its joint
+    rows: it steps as much as the art's biggest row inside, so the art's own joint lies on
+    the edge."""
+    a = art.astype(np.float64)
+    inner = np.abs(np.diff(a, axis=axis)).mean(axis=(1 - axis, 2)).max()
+    wrap = np.abs(np.take(a, 0, axis=axis) - np.take(a, -1, axis=axis)).mean()
+    return wrap >= inner
 
 
 @pytest.mark.parametrize("ground", ["dirt", "rubble"])
@@ -213,7 +215,16 @@ def test_a_covered_floor_tiles_keeps_its_floor_and_is_built(ground):
             # The two pictures it is made of wrap (their edge is just another row), so
             # it does, pixel for pixel through the wrapping mask; where the mask hides
             # the floor's inside joints its own edge can read a little above them.
-            assert max(_seam(plain, axis), _seam(ground_rgb, axis)) <= 1.0 + EDGE_JOINT, floor
+            assert _seam(ground_rgb, axis) <= 1.0, floor
+            # The floor is judged on its art, seed-free (S-352): the pack picture's edge is
+            # just another of its rows. The variety (``variety.vary``) wraps every field, so
+            # the varied floor's edge is the art's: just another row, or where the art's own
+            # joint lies on the edge, one of its joint rows, which then steps by the tones
+            # of the tiles beside it as each joint row inside does (S-337: the blue small
+            # tiles' edge joint is the biggest of its four).
+            art = library_rgb(pick(floor, "floor"), colour, 256)
+            assert _seam(art, axis) <= 1.0, floor
+            assert _seam(plain, axis) <= 1.0 or _art_joint(art, axis), floor
             assert _seam(rgb, axis) <= 1.2, floor
         mask = cover_mask(256, cover_share(name), 11)
         bare = mask == 0.0
