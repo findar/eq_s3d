@@ -309,6 +309,11 @@ def test_gating_solvable(seed, zone_type, n, locks, semantic, expect_fallback):
 @example(seed=0, zone_type="city", n=19, vert="flat", elevation=False,
          semantic={"dungeon_theme": "mine_delve", "dungeon_race": "",
                    "elemental_tint": None})
+# Step 351 task 1: a troll's climb across Levels is a dug ramp (step 304), whose
+# plan holds ramp sections, not risers; it keeps the ramp grade cap.
+@example(seed=29, zone_type="dungeon", n=29, vert="dramatic", elevation=False,
+         semantic={"dungeon_theme": "temple", "dungeon_race": "troll",
+                   "elemental_tint": None})
 def test_elevation_grade_cap(seed, zone_type, n, vert, elevation, semantic):
     """Feature: zone-generator-m0-hygiene, Property 7: Elevation grade cap.
 
@@ -371,6 +376,15 @@ def test_elevation_grade_cap(seed, zone_type, n, vert, elevation, semantic):
         # corridor is a ramp or flat and keeps the grade cap.
         if is_auto_stair(c):
             sl = stair_layout(c, rooms_by_id)
+            if sl is not None and sl.dug_ramp:
+                # A digging race's one-flight climb is a dug ramp (step 304):
+                # no risers, sections under MAX_SEG_RISE, and the ramp grade
+                # cap on the span between the wall planes (``plan.run``).
+                assert (sl.plan.rise <= sl.plan.run * 0.5 + 0.01
+                        and sl.plan.riser <= MAX_SEG_RISE + 1e-6), (
+                    f"dug ramp {c.id}: rise {sl.plan.rise:.4f} over {sl.plan.run:.4f}, "
+                    f"section {sl.plan.riser:.4f}; seed={seed}, n={n}, verticality={vert!r}")
+                continue
             assert sl is not None and sl.plan.riser <= RISER_CAP + 1e-6 and not sl.cramped, (
                 f"stair {c.id}: riser {sl.plan.riser if sl else None}, cramped "
                 f"{sl.cramped if sl else None}; seed={seed}, n={n}, verticality={vert!r}")
