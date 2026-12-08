@@ -1,6 +1,6 @@
 # Requirements — S-106 Decor data (roadmap step 106)
 
-> **STATUS: roadmap step 106, ready.** Drafted 2026-11-30 at master `cc881d35` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 106, done 2026-12-08.** Drafted 2026-11-30 at master `cc881d35` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 Look and feel](../../PLAN.md).
 
 ## Introduction

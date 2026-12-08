@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A reroll judges its room's floor alone first: at once after a show 3.1 to 0.75 s | `f4c69a09` |
+| 2 | A wall Prop that cuts floor is moved along the wall first | `bb327c18` |
+| 3 | Acceptance: [step 112](../../../../acceptance/S-112-reroll-walls.md) | `a1b94cf8` |
 
 ## Decisions
 

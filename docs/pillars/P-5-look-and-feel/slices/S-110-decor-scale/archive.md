@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Five BLOCK models tagged by what they are; `open_ground` screened at stock scale | `be47b95b` |
+| 2 | Bands pass at stock scale (big Props refused at the fit check, none shrunk); sky only from faces stock doesn't draw; a room's left-out corner is the room's | `ce9bf4c3`, `197525c8` |
+| 3 | Acceptance: [step 110](../../../../acceptance/S-110-decor-scale.md) | `bcab66b7` |
 
 ## Decisions
 
