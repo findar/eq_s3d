@@ -38,6 +38,7 @@ export class FirstPersonControls {
 
   private startPos = new THREE.Vector3(0, 0, 50);
   private startYaw = 0;
+  private startPitch = 0;
 
   // Movement speeds in EQ units/sec (character ≈ 6 units tall)
   walkSpeed = 120;
@@ -88,9 +89,10 @@ export class FirstPersonControls {
   /** Set the camera start position and the yaw it should face, and move the
    *  camera there unless `move` is false (another version of the same zone
    *  keeps the camera where it is; Reset View goes to the new start). */
-  setStart(pos: THREE.Vector3, lookYaw = 0, move = true): void {
+  setStart(pos: THREE.Vector3, lookYaw = 0, move = true, lookPitch = 0): void {
     this.startPos.copy(pos);
     this.startYaw = lookYaw;
+    this.startPitch = lookPitch;   // a look focus tilts down to what it frames (S-342)
     if (move) this.reset();
   }
 
@@ -98,7 +100,7 @@ export class FirstPersonControls {
   reset(): void {
     this.camera.position.copy(this.startPos);
     this.yaw = this.startYaw;
-    this.pitch = 0;
+    this.pitch = this.startPitch;
     this._applyOrientation();
   }
 

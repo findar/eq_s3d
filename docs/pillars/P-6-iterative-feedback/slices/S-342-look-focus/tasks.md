@@ -6,22 +6,22 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Focus links
+- [x] 1. Focus links
   - Card: [cards/01-focus.md](cards/01-focus.md)
   - Type: agent · Size: M · Depends: —
   - Owns: web/src/address.ts, web/src/main.ts, web/src/scene.ts, web/src/panel.ts (a focus toggle), docs/acceptance/README.md (the link format: add `focus=`), their tests
 
-- [ ] 2. Feature gallery
+- [x] 2. Feature gallery
   - Card: [cards/02-gallery.md](cards/02-gallery.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/feature_gallery.py, server/app.py (a gallery route only), web/src/ (a gallery mode in its own new file), their tests
 
-- [ ] 3. Pre-built look links
+- [x] 3. Pre-built look links
   - Card: [cards/03-warm.md](cards/03-warm.md)
   - Type: agent · Size: S · Depends: —
   - Owns: scripts/warm_looks.py, server/app.py (reading a warmed build for a link), their tests
 
-- [ ] 4. Acceptance section
+- [x] 4. Acceptance section
   - Card: [cards/04-acceptance.md](cards/04-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: docs/acceptance/S-342-look-focus.md, its row in docs/acceptance/README.md

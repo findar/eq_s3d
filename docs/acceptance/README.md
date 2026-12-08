@@ -133,6 +133,7 @@ The slice files keep their text as written.
 | [Step 347: Design review](S-347-design-review.md) | [step 347](../pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | [P-9](../pillars/P-9-engineering/PLAN.md) |
 | [Step 339: Cracks and basins](S-339-cracks-and-basins.md) | [step 339](../pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 333: Cut fit](S-333-cut-fit.md) | [step 333](../pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 342: Look focus](S-342-look-focus.md) | [step 342](../pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
@@ -170,6 +171,12 @@ The file:
      A wilderness or outdoor dungeon link always carries `size=small` (the user, 2026-12-07:
      "anytime we want to test wilderness zones we should use the smallest possible size since it
      takes significant time to navigate"), with a seed picked at that size.
+     be a link (a page feature, the client), the bullet says what to open instead. When the
+     test looks at one room, corridor or region, the link ends with `&focus=<id>`
+     (`focus=room_2`, `focus=corr_3`, `focus=lava_6`, or a point `focus=x,y,z`): the page
+     still builds the whole zone, then starts you at that thing with the rest hidden. The
+     **Focus** and **Show neighbours** boxes under Overlays bring the rest back
+     ([step 342](S-342-look-focus.md)).
    - **Checks**: checkboxes, each one a yes/no question. Mark each **[MUST]** or **[SHOULD]**.
 5. **Known, not this step**: things you may notice that belong to another item, each linked.
 6. **Reference** (in a collapsed `<details>` block): the request bodies, measurements and the

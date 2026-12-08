@@ -8,10 +8,11 @@ import {
   type RebuildParams, type ZoneSidecar, type ZoneVersionEntry, type ControlListing,
   setWords, wordsFor, textureModeWords, textureReadout,
 } from "./api";
-import { ZoneScene } from "./scene";
+import { ZoneScene, focusView } from "./scene";
 import { FirstPersonControls, typingTarget } from "./controls";
 import {
   CONTROL_ZONE_TYPES, SCALE_CONTROLS, planRows, syncReadouts, usesControl, watchControlWrites,
+  makeFocusToggles,
 } from "./panel";
 import {
   showArtifacts, loadMapSvg, mapLayers, hasEqView, applyMapLayers, mapLayerState,
@@ -23,6 +24,7 @@ import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
 import { applyAddress, rebuildQuery, withSeed } from "./address";
+import { openGallery } from "./gallery";
 
 // The two generation modes, chosen explicitly by the Describe | Controls
 // switch (or which field's Enter fired) — the server no longer infers it from
@@ -113,6 +115,30 @@ function showToggle(id: string, on: boolean): void {
 treesToggle.addEventListener("change", () =>
   zoneScene.setVegetationVisible(treesToggle.checked)
 );
+
+// ---- Look focus (S-342) ----
+// A link's focus= (address.ts) frames one room, corridor, region or point of the build
+// and hides the rest (scene.ts focusView); the Overlays' Focus and Show neighbours rows
+// turn it off or widen it. An id the build lacks leaves the view whole, with a note.
+let focusTarget: string | null = null;
+const focusToggles = makeFocusToggles(document, $("t-labels").closest("label") as HTMLElement);
+function applyLookFocus(moveCamera: boolean): void {
+  focusToggles.row.hidden = !focusTarget;
+  focusToggles.name.textContent = focusTarget ?? "";
+  const view = focusTarget && currentSidecar && focusToggles.on.checked
+    ? focusView(currentSidecar, focusTarget) : null;
+  if (focusTarget && currentSidecar && focusToggles.on.checked && !view) {
+    const div = document.createElement("div");
+    div.className = "warning";
+    div.textContent = `Focus: this build has no room, corridor or region "${focusTarget}"; the whole zone shows.`;
+    warningsEl.appendChild(div);
+    console.warn("[focus]", div.textContent);
+  }
+  const start = zoneScene.setFocus(view, focusToggles.neighbours.checked);
+  if (start) controls.setStart(start.pos, start.yaw, moveCamera, start.pitch);
+}
+focusToggles.on.addEventListener("change", () => applyLookFocus(focusToggles.on.checked));
+focusToggles.neighbours.addEventListener("change", () => applyLookFocus(false));
 
 // ---- Build identity ----
 // The backend runs without auto-reload, so code changed after it started is
@@ -885,7 +911,7 @@ async function runGenerate(params: GenerateParams, link?: URLSearchParams): Prom
     // view was clicked (P-1-32, S-82-Req-1). Give the keys back to the view.
     if (document.activeElement === generateBtn) generateBtn.blur();
     addressNotes = [];   // shown with this build; the next one starts clean
-    if (link) history.replaceState(null, "", withSeed(link, result.seed));
+    if (link) history.replaceState(null, "", withSeed(link, result.seed, focusTarget));
     await refreshVersions(result.id);
     console.info(
       `[generate] seed=${result.seed} zone_type=${result.zone_type} rooms=${result.rooms} ` +
@@ -1079,6 +1105,7 @@ async function showBuild(
 
   statusEl.textContent = `v${result.version} · seed ${result.seed} · ` +
     `${result.polygons.toLocaleString()} polys`;
+  applyLookFocus(!keepCamera);   // a link's focus= frames its room (S-342)
   return true;
 }
 
@@ -1619,8 +1646,12 @@ animate();
 // generate=1, or with no address at all (so the viewport isn't empty), generate
 // one; an address without generate=1 only fills the page.
 Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
+  // A feature gallery (S-342, gallery.ts) covers the page and builds nothing.
+  const gallery = new URLSearchParams(location.search).get("gallery");
+  if (gallery) { openGallery(gallery); return; }
   const req = applyAddress(location.search, promptInput, seedInput);
   addressNotes = req.notes;
+  focusTarget = req.focus;
   if (req.notes.length) {
     renderWarnings([]);
     for (const n of req.notes) console.warn("[address]", n);

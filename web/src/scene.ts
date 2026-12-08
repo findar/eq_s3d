@@ -80,6 +80,193 @@ export function lavaPoolLights(
   return out.slice(0, Math.max(0, max));
 }
 
+// Look focus (step 342, S-342-Req-1): a look link's `focus=` names a room, a corridor,
+// a region or a point. The whole zone is still built (joins between rooms are what a look
+// so often checks); the view frames that one thing and clips the rest away (the GLB is one
+// terrain mesh, so a clip box is how "the other rooms" hide). Boxes are [x0, y0, z0, x1,
+// y1, z1] in the sidecar's (uncentred) frame.
+export type Box6 = [number, number, number, number, number, number];
+
+/** How far under a room's floor its box reaches (a sunk pool, a pit, a fissure). */
+export const FOCUS_BELOW = 80;
+/** How far over a room's floor its box reaches when no room stands over it. */
+export const FOCUS_ABOVE = 260;
+/** What a corridor's box and a point's box take round their own extent. */
+export const FOCUS_PAD = 60;
+export const FOCUS_POINT_HALF = 150;
+/** The camera's height over the focused floor. */
+export const FOCUS_EYE = 40;
+
+export interface FocusView {
+  kind: "room" | "corridor" | "region" | "point";
+  id: string;                          // as asked
+  room: string | null;                 // the room it is in (a region's, a point's), or its own
+  target: [number, number, number];    // what the camera looks at
+  box: Box6;                           // what stays drawn
+  neighbours: string[];                // the rooms joined to it, sorted
+  wideBox: Box6;                       // `box` grown over the neighbours' rooms
+  eye: [number, number, number];
+  yaw: number;                         // radians about Z, 0 facing +X
+  pitch: number;                       // radians, below the horizon negative
+}
+
+type FocusSidecar = Pick<ZoneSidecar, "rooms" | "regions" | "layout"> & {
+  corridors?: { id: string; from_room: string; to_room: string }[];
+};
+
+const union = (a: Box6, b: Box6): Box6 => [Math.min(a[0], b[0]), Math.min(a[1], b[1]),
+  Math.min(a[2], b[2]), Math.max(a[3], b[3]), Math.max(a[4], b[4]), Math.max(a[5], b[5])];
+const overlapsXY = (a: Box6, b: Box6) => a[0] < b[3] && b[0] < a[3] && a[1] < b[4] && b[1] < a[4];
+
+/** A room's plan rectangle: its outline rings' bounds, else (a classic layout, a city) a
+ *  disc about its centre half the way to the nearest other room (highlightRooms' rule). */
+function roomPlan(sc: FocusSidecar, id: string): [number, number, number, number] | null {
+  const room = (sc.rooms ?? []).find((r) => r.id === id);
+  if (!room) return null;
+  const pts = (sc.layout?.rooms?.[id]?.outline ?? []).flat().filter((p) => p.length >= 2);
+  if (pts.length >= 3) {
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+    return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+  }
+  let nearest = Infinity;
+  for (const r of sc.rooms ?? []) {
+    if (r.id !== id) nearest = Math.min(nearest, Math.hypot(r.center[0] - room.center[0], r.center[1] - room.center[1]));
+  }
+  const rad = Math.max(30, Math.min(120, Number.isFinite(nearest) ? nearest * 0.45 : 80));
+  return [room.center[0] - rad, room.center[1] - rad, room.center[0] + rad, room.center[1] + rad];
+}
+
+/** A room's box: its plan, from FOCUS_BELOW under its floor (or half way to a room under
+ *  it) to FOCUS_ABOVE over it (or just under the floor of a room over it). */
+export function roomBox(sc: FocusSidecar, id: string): Box6 | null {
+  const plan = roomPlan(sc, id);
+  const room = (sc.rooms ?? []).find((r) => r.id === id);
+  if (!plan || !room) return null;
+  const floor = room.center[2];
+  let lo = floor - FOCUS_BELOW, hi = floor + FOCUS_ABOVE;
+  const flat: Box6 = [plan[0], plan[1], 0, plan[2], plan[3], 0];
+  for (const r of sc.rooms ?? []) {
+    if (r.id === id) continue;
+    const p = roomPlan(sc, r.id);
+    if (!p || !overlapsXY(flat, [p[0], p[1], 0, p[2], p[3], 0])) continue;
+    const z = r.center[2];
+    if (z > floor + 1) hi = Math.min(hi, z - 2);
+    else if (z < floor - 1) lo = Math.max(lo, (z + floor) / 2);
+  }
+  return [plan[0], plan[1], lo, plan[2], plan[3], hi];
+}
+
+/** The rooms joined to `id` by a corridor (the sidecar's corridors, else the layout's edges). */
+export function roomNeighbours(sc: FocusSidecar, id: string): string[] {
+  const out = new Set<string>();
+  const pairs: [string, string][] = sc.corridors?.length
+    ? sc.corridors.map((c) => [c.from_room, c.to_room])
+    : (sc.layout?.edges ?? []).map((e) => [e[0], e[1]]);
+  for (const [a, b] of pairs) {
+    if (a === id) out.add(b);
+    else if (b === id) out.add(a);
+  }
+  out.delete(id);
+  return [...out].sort();
+}
+
+/** The room whose box holds the point (the one whose floor is nearest under it), or null. */
+function roomAt(sc: FocusSidecar, p: number[]): string | null {
+  let best: string | null = null, bestDz = Infinity;
+  for (const r of sc.rooms ?? []) {
+    const b = roomBox(sc, r.id);
+    if (!b || p[0] < b[0] || p[0] > b[3] || p[1] < b[1] || p[1] > b[4] || p[2] < b[2] || p[2] > b[5]) continue;
+    const dz = Math.abs(p[2] - r.center[2]);
+    if (dz < bestDz) { best = r.id; bestDz = dz; }
+  }
+  return best;
+}
+
+/** The regions a focus id names: a region's own name, its name past the kind prefix
+ *  (`ALV_lava_6` is `lava_6`), or its stem (`lava_6` holds `ALV_lava_6_1`). */
+export function focusRegions(sc: FocusSidecar, id: string) {
+  return (sc.regions ?? []).filter((r) => r.name === id || r.name.replace(/^[A-Z]{2,4}_/, "") === id
+    || lavaStem(r.name) === id);
+}
+
+/** Where the camera stands to frame `target` in `box`: south of it (-Y, as a build's start
+ *  faces north) inside the box, FOCUS_EYE over `floor`, facing it and tilted down to it. */
+function frame(box: Box6, target: [number, number, number], floor: number, back?: number) {
+  const depth = box[4] - box[1];
+  const y = Math.max(box[1] + Math.min(20, depth * 0.1), target[1] - (back ?? Math.max(60, depth * 0.42)));
+  const eye: [number, number, number] = [target[0], Math.min(y, target[1] - 1),
+    Math.min(floor + FOCUS_EYE, box[5] - 4)];
+  const dx = target[0] - eye[0], dy = target[1] - eye[1];
+  const yaw = Math.atan2(dy, dx);
+  const pitch = Math.max(-0.7, Math.min(0.2, Math.atan2(target[2] - eye[2], Math.hypot(dx, dy))));
+  return { eye, yaw, pitch };
+}
+
+/** What a `focus=` value frames in this build, or null when the build has no such room,
+ *  corridor or region (a point always frames). */
+export function focusView(sc: FocusSidecar, focus: string): FocusView | null {
+  const grow = (box: Box6, rooms: string[]) =>
+    rooms.reduce((b, r) => { const rb = roomBox(sc, r); return rb ? union(b, rb) : b; }, box);
+  const point = focus.split(",").map(Number);
+  if (point.length === 3 && point.every(Number.isFinite)) {
+    const [x, y, z] = point;
+    const h = FOCUS_POINT_HALF;
+    const room = roomAt(sc, point);
+    const own: Box6 = [x - h, y - h, z - FOCUS_BELOW, x + h, y + h, z + FOCUS_ABOVE];
+    const box = room ? union(own, roomBox(sc, room)!) : own;
+    const neighbours = room ? roomNeighbours(sc, room) : [];
+    return { kind: "point", id: focus, room, target: [x, y, z], box, neighbours,
+      wideBox: grow(box, neighbours), ...frame(box, [x, y, z], z) };
+  }
+  const own = (sc.rooms ?? []).find((r) => r.id === focus);
+  if (own) {
+    const box = roomBox(sc, focus)!;
+    const target: [number, number, number] = [(box[0] + box[3]) / 2, (box[1] + box[4]) / 2, own.center[2]];
+    const neighbours = roomNeighbours(sc, focus);
+    return { kind: "room", id: focus, room: focus, target, box, neighbours,
+      wideBox: grow(box, neighbours), ...frame(box, target, own.center[2]) };
+  }
+  const corr = (sc.corridors ?? []).find((c) => c.id === focus);
+  if (corr) {
+    const a = (sc.rooms ?? []).find((r) => r.id === corr.from_room);
+    const b = (sc.rooms ?? []).find((r) => r.id === corr.to_room);
+    if (!a || !b) return null;
+    const P = FOCUS_PAD;
+    const box: Box6 = [Math.min(a.center[0], b.center[0]) - P, Math.min(a.center[1], b.center[1]) - P,
+      Math.min(a.center[2], b.center[2]) - FOCUS_BELOW, Math.max(a.center[0], b.center[0]) + P,
+      Math.max(a.center[1], b.center[1]) + P, Math.max(a.center[2], b.center[2]) + FOCUS_ABOVE];
+    const target: [number, number, number] = [(a.center[0] + b.center[0]) / 2,
+      (a.center[1] + b.center[1]) / 2, (a.center[2] + b.center[2]) / 2];
+    const neighbours = [a.id, b.id].sort();
+    return { kind: "corridor", id: focus, room: null, target, box, neighbours,
+      wideBox: grow(box, neighbours), ...frame(box, target, Math.min(a.center[2], b.center[2])) };
+  }
+  const regions = focusRegions(sc, focus);
+  if (regions.length) {
+    let reg: Box6 | null = null;
+    for (const r of regions) {
+      const rb: Box6 = [r.center[0] - r.extent[0], r.center[1] - r.extent[1], r.center[2] - r.extent[2],
+        r.center[0] + r.extent[0], r.center[1] + r.extent[1], r.center[2] + r.extent[2]];
+      reg = reg ? union(reg, rb) : rb;
+    }
+    const r = reg!;
+    const target: [number, number, number] = [(r[0] + r[3]) / 2, (r[1] + r[4]) / 2, r[5]];
+    const room = roomAt(sc, target);
+    const roomB = room ? roomBox(sc, room) : null;
+    const h = FOCUS_POINT_HALF;
+    const box = roomB ? union(roomB, r)
+      : union(r, [target[0] - h, target[1] - h, r[2] - 20, target[0] + h, target[1] + h, r[5] + FOCUS_ABOVE]);
+    const floor = room ? (sc.rooms ?? []).find((x) => x.id === room)!.center[2] : r[5];
+    const neighbours = room ? roomNeighbours(sc, room) : [];
+    return { kind: "region", id: focus, room, target, box, neighbours,
+      // Back far enough to take the whole pool in: past its own south end, then its span again.
+      wideBox: grow(box, neighbours),
+      ...frame(box, target, Math.max(floor, r[5]),
+        (r[4] - r[1]) / 2 + Math.max(100, Math.max(r[3] - r[0], r[4] - r[1]))) };
+  }
+  return null;
+}
+
 /** A mesh's material(s) as a list (three allows one or an array). */
 function materialsOf(mesh: THREE.Mesh): THREE.Material[] {
   const m = mesh.material;
@@ -190,6 +377,8 @@ export class ZoneScene {
   // The GLB's `vegetation` node (wilderness trees), or null when it has none.
   private vegetation: THREE.Object3D | null = null;
   private loader = new GLTFLoader();
+  // The look focus (setFocus), kept across a rebuild's overlays.
+  private focus: { view: FocusView; neighbours: boolean } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -386,6 +575,7 @@ export class ZoneScene {
     // sidecar's rooms[]; no geometry or backend data is touched.
     for (const r of sidecar.rooms ?? []) {
       const sprite = this.makeLabelSprite(r.id);
+      sprite.name = r.id;   // a focus shows only its own rooms' labels
       sprite.position.set(
         r.center[0] + offset.x,
         r.center[1] + offset.y,
@@ -393,6 +583,62 @@ export class ZoneScene {
       );
       this.labelGroup.add(sprite);
     }
+    // A focus outlives a rebuild: the new overlays take its clip and hide as well.
+    this.applyFocus();
+  }
+
+  /** Frame one thing (focusView) and hide the rest: every drawn material is clipped to
+   *  the view's box (`wideBox` with `neighbours`), only its rooms' labels show and the
+   *  light and region markers (the wireframe domes among them) hide. Null clears it. Returns the camera's start in the
+   *  centred frame, or null. */
+  setFocus(view: FocusView | null, neighbours = false):
+    { pos: THREE.Vector3; yaw: number; pitch: number } | null {
+    this.focus = view ? { view, neighbours } : null;
+    this.applyFocus();
+    if (!view) return null;
+    const o: THREE.Vector3 = this.zoneGroup.userData.offset ?? new THREE.Vector3();
+    return { pos: new THREE.Vector3(view.eye[0] + o.x, view.eye[1] + o.y, view.eye[2] + o.z),
+      yaw: view.yaw, pitch: view.pitch };
+  }
+
+  private applyFocus(): void {
+    const f = this.focus;
+    const o: THREE.Vector3 = this.zoneGroup.userData.offset ?? new THREE.Vector3();
+    let planes: THREE.Plane[] = [];
+    if (f) {
+      const b = f.neighbours ? f.view.wideBox : f.view.box;
+      // A plane keeps the side its normal faces: x >= x0, x <= x1, and so on.
+      planes = [
+        new THREE.Plane(new THREE.Vector3(1, 0, 0), -(b[0] + o.x)),
+        new THREE.Plane(new THREE.Vector3(-1, 0, 0), b[3] + o.x),
+        new THREE.Plane(new THREE.Vector3(0, 1, 0), -(b[1] + o.y)),
+        new THREE.Plane(new THREE.Vector3(0, -1, 0), b[4] + o.y),
+        new THREE.Plane(new THREE.Vector3(0, 0, 1), -(b[2] + o.z)),
+        new THREE.Plane(new THREE.Vector3(0, 0, -1), b[5] + o.z),
+      ];
+    }
+    this.renderer.localClippingEnabled = planes.length > 0;
+    for (const g of [this.zoneGroup, this.lightGroup, this.regionGroup, this.gateGroup,
+      this.highlightGroup]) {
+      g.traverse((obj) => {
+        for (const mat of materialsOf(obj as THREE.Mesh)) {
+          if ((mat.clippingPlanes?.length ?? 0) === planes.length && !planes.length) continue;
+          mat.clippingPlanes = planes.length ? planes : null;
+          mat.needsUpdate = true;
+        }
+      });
+    }
+    // The markers stand in the way of the look: the lights' spheres and wireframe domes and
+    // the regions' boxes hide while a focus is on (the Lights and Regions toggles still rule
+    // without one); the lock and key markers stay, clipped like the rest.
+    for (const g of [this.lightGroup, this.regionGroup]) {
+      for (const obj of g.children) obj.visible = !f;
+    }
+    // Labels: the focused room's own (a region or a point has none of its own), and the
+    // neighbours' when they show.
+    const shown = f ? new Set([f.view.kind === "room" ? f.view.id : "",
+      ...(f.neighbours ? f.view.neighbours : [])]) : null;
+    for (const s of this.labelGroup.children) s.visible = !shown || shown.has(s.name);
   }
 
   /**

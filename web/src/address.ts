@@ -18,6 +18,11 @@
 // One field rides at the body's top level, not in `controls`, and keeps its name here:
 //   textures=library                    the Textures field (S-223): recipe or library
 //                                       (either mode: Describe's box mirrors it, S-229)
+//
+// One key is not a build input: where to look once the build is in (S-342):
+//   focus=room_2                        a room, corridor (corr_3) or region (lava_6) id, or
+//   focus=120,-40,0                     a point x,y,z: the view frames it and hides the rest
+//                                       (scene.ts focusView); the rebuilt link keeps it
 
 type Kind = "select" | "int" | "number" | "check";
 
@@ -54,7 +59,7 @@ const FIELDS: [string, string, Kind][] = [
 ];
 const SIDES = ["N", "E", "S", "W"];
 const DISTRICT_SLOTS = [1, 2, 3];
-const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan", "textures"]);
+const TOP_KEYS = new Set(["mode", "seed", "prompt", "generate", "edges", "district_plan", "textures", "focus"]);
 // The top-level request fields the Controls panel shows: request key -> element id.
 const TOP_FIELDS: [string, string][] = [["textures", "textures"]];
 
@@ -110,6 +115,16 @@ export interface AddressRequest {
   generate: boolean;
   any: boolean;                         // the address carried any key at all
   notes: string[];                      // a value refused, in words naming its key
+  focus: string | null;                 // what to frame once the build is in (S-342), or null
+}
+
+// A focus value: an id (room_2, corr_3, lava_6) or a point x,y,z; null when it is neither.
+const FOCUS_ID = /^[A-Za-z][A-Za-z0-9_]*$/;
+const FOCUS_POINT = /^-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?,-?\d+(?:\.\d+)?$/;
+export function parseFocus(raw: string): string | null {
+  // No `$` trap here: JS's `$` without the m flag matches only at the very end.
+  const v = raw.replace(/\s+/g, "");
+  return FOCUS_ID.test(v) || FOCUS_POINT.test(v) ? v : null;
 }
 
 // Fill the page from the address. Call once the lists are filled (/api/controls,
@@ -176,13 +191,22 @@ export function applyAddress(
       if (r) refuse("district_plan", entry, `District ${n}'s race: ${r}`);
     });
   }
+  let focus: string | null = null;
+  const f = q.get("focus");
+  if (f !== null) {
+    focus = parseFocus(f);
+    if (focus === null) {
+      notes.push(`Address: focus=${JSON.stringify(f)} isn't a room, corridor or region id ` +
+        "(room_2, corr_3, lava_6) or a point x,y,z; the whole zone shows.");
+    }
+  }
   for (const key of q.keys()) {
     if (!TOP_KEYS.has(key) && !FIELDS.some(([k]) => k === key)) {
       notes.push(`Address: unknown key ${JSON.stringify(key)}; ignored.`);
     }
   }
   const g = q.get("generate");
-  return { mode, generate: g === "1" || g === "true", any: [...q.keys()].length > 0, notes };
+  return { mode, generate: g === "1" || g === "true", any: [...q.keys()].length > 0, notes, focus };
 }
 
 // The link that rebuilds what is being sent: the mode and each control that
@@ -223,11 +247,13 @@ export function rebuildQuery(
 }
 
 // The query with the build's seed and generate=1, as the page's own address:
-// opening (or reloading) the link fills the page and builds the same zone.
-export function withSeed(q: URLSearchParams, seed: number): string {
+// opening (or reloading) the link fills the page and builds the same zone. A
+// `focus` (S-342) rides along, so the link opens on the same room.
+export function withSeed(q: URLSearchParams, seed: number, focus: string | null = null): string {
   const out = new URLSearchParams(q);
   out.set("seed", String(seed));
   out.set("generate", "1");
+  if (focus) out.set("focus", focus);
   // ":" and "," stay readable (edges, district_plan); both are legal in a query.
   return `${location.pathname}?${out.toString().replace(/%3A/gi, ":").replace(/%2C/gi, ",")}`;
 }

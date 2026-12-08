@@ -137,6 +137,39 @@ export function watchControlWrites(
   }
 }
 
+// ---- The look focus (S-342) ----
+
+export interface FocusToggles { row: HTMLElement; on: HTMLInputElement; neighbours: HTMLInputElement;
+  name: HTMLElement }
+
+/** The Overlays' focus rows, made once and put after `after` (the Room IDs toggle's row):
+ *  "Focus <id>" (off shows the whole zone) and "Show neighbours" (the rooms joined to it).
+ *  Hidden until a link names a focus. */
+export function makeFocusToggles(doc: Document, after: HTMLElement): FocusToggles {
+  const row = doc.createElement("div");
+  row.id = "focus-row";
+  row.hidden = true;
+  const toggle = (id: string, checked: boolean, title: string) => {
+    const label = doc.createElement("label");
+    label.className = "toggle";
+    label.title = title;
+    const box = doc.createElement("input");
+    box.type = "checkbox";
+    box.id = id;
+    box.checked = checked;
+    label.append(box);
+    row.append(label);
+    return { label, box };
+  };
+  const f = toggle("t-focus", true, "Frame only what the link's focus= names; off shows the whole zone");
+  const name = doc.createElement("b");
+  f.label.append(" Focus ", name);
+  const n = toggle("t-neighbours", false, "Also show the rooms joined to it");
+  n.label.append(" Show neighbours");
+  after.after(row);
+  return { row, on: f.box, neighbours: n.box, name };
+}
+
 // ---- The plan readout ----
 
 /** The rule set a graph layout grew by: the plan's own (a description's words
