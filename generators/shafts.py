@@ -39,7 +39,9 @@ are boxes), but the water drawn in it is a fall, not a glass block (``_waterfall
 section that wanders and ripples down, its texture streaking down it, and flares into a foam
 skirt on the pool at its foot. **Its top** (step 344, S-344-Req-1): round all the way up; what
 feeds it pours into its round top (``_pour``: a stream curls over its lip, a seep's sheet bends
-in), and the pool round its foot is round too. Nothing square is drawn over it: the page never
+out), and the pool round its foot is round too. **The join** (step 354, S-354-Req-1): the pour
+is one sheet with the fall, from its lip's line to the column's whole top ring, so its far edge
+is the column's far side; no cap under it. Nothing square is drawn over it: the page never
 draws a water region's box (``web/src/scene.ts`` ``overlayRegions``).
 """
 
@@ -93,8 +95,11 @@ COLUMN_ROW = 6.0
 COLUMN_BLEND = 1.0
 #: The pour (step 344): what feeds the column (a stream over its lip, a seep's sheet) turns
 #: into its round top over this share of the box's side in height, in this many rows: a
-#: stream's water curls over the lip from level to straight down, a seep's sheet bends in.
+#: stream's water curls over the lip from level to straight down, a seep's sheet bends out.
+#: Since step 354 the pour reaches the column's far side (the box's whole depth from its lip):
+#: a stream's curl throws its water that far, a seep's upright sheet needs the longer drop.
 COLUMN_POUR = 0.5
+COLUMN_POUR_SEEP = 1.0
 COLUMN_POUR_ROWS = 4
 #: The pool round the foot is an ellipse (``POOL_REACH`` past the column's), cut by the
 #: shaft's walls; its edge is drawn in this many pieces per side of the column.
@@ -545,13 +550,9 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
         pour = (_uv_to_xy(along_x, 0.0, -side), True)
     elif seep is not None:
         pour = (_uv_to_xy(along_x, 0.0, side), False)
-    head, ztop = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE,
-                            pour)
+    _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE, pour)
     if seep is not None:
         _source(mb, seep, wall_mat, water_mat, FLAG_PASSABLE)
-    if pour is not None:
-        # The column's top under the pour: its round section, seen from either side.
-        _disc(mb, head, ztop, water_mat, FLAG_PASSABLE, up=True, down=True)
     spring = spring_source(lay, hw, height) if stream else None
     if spring is not None:
         _source(mb, spring, wall_mat, water_mat, FLAG_PASSABLE)
@@ -651,13 +652,6 @@ class _Column:
             out.append((self.cx + self.ax * math.cos(th) * f, self.cy + self.ay * math.sin(th) * f))
         return out
 
-    def half(self, dx: float, dy: float):
-        """The ring's indices facing axis direction (dx, dy), from one side round to the other
-        (``COLUMN_SIDES / 2 + 1`` of them, the two ends on the box's other axis)."""
-        n = COLUMN_SIDES
-        k0 = round(math.atan2(dy, dx) / (2 * math.pi / n)) % n
-        return [(k0 + j) % n for j in range(-n // 4, n // 4 + 1)]
-
 
 def _ray_out(cx, cy, dx, dy, rect) -> float:
     """How far a ray from (cx, cy) along unit (dx, dy) runs to leave ``rect`` (inside it)."""
@@ -728,84 +722,61 @@ def _disc(mb, pts, z, mat, passable, up=True, down=False) -> None:
             mb.polygons.append(Polygon(*tri, mat, passable))
 
 
-def _patch(mb, rows, mat, passable, uv) -> None:
-    """A sheet of quads through the grid ``rows`` (each a row of (x, y, z) across the sheet, top
-    row first), seen from either side; its normals across the grid, its UVs running across
-    (``u``, by arc length) and down (``v``, as ``_sheet``'s, so the texture streams down)."""
-    from core.ter import Polygon, Vertex
-    nr, nc = len(rows), len(rows[0])
-
-    def sub(p, q):
-        return (p[0] - q[0], p[1] - q[1], p[2] - q[2])
-
-    def cross(a, b):
-        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
-
-    norms = []
-    for r in range(nr):
-        row = []
-        for c in range(nc):
-            across = sub(rows[r][min(c + 1, nc - 1)], rows[r][max(c - 1, 0)])
-            down = sub(rows[min(r + 1, nr - 1)][c], rows[max(r - 1, 0)][c])
-            n = cross(across, down)
-            k = math.sqrt(sum(q * q for q in n)) or 1.0
-            row.append(tuple(q / k for q in n))
-        norms.append(row)
-    for sgn in (1, -1):
-        base = len(mb.vertices)
-        for r, row in enumerate(rows):
-            arc = 0.0
-            for c, (x, y, z) in enumerate(row):
-                if c:
-                    arc += math.hypot(x - row[c - 1][0], y - row[c - 1][1])
-                nx, ny, nz = norms[r][c]
-                mb.vertices.append(Vertex(x=x, y=y, z=z, nx=sgn * nx, ny=sgn * ny, nz=sgn * nz,
-                                          u=arc * uv * sgn, v=-z * uv * COLUMN_STREAK))
-        for r in range(nr - 1):
-            for c in range(nc - 1):
-                a, b = (r, c), (r, c + 1)
-                d, e = (r + 1, c), (r + 1, c + 1)
-                for tri in ((a, b, e), (a, e, d)):
-                    p = [rows[i][j] for i, j in tri]
-                    g = cross(sub(p[1], p[0]), sub(p[2], p[0]))
-                    if sum(q * q for q in g) < 1e-12:
-                        continue
-                    n = [sum(norms[i][j][k] for i, j in tri) for k in range(3)]
-                    if sgn * sum(g[k] * n[k] for k in range(3)) < 0:
-                        tri = (tri[0], tri[2], tri[1])
-                    mb.polygons.append(Polygon(*(base + i * nc + j for i, j in tri), mat, passable))
-
-
-def _pour(mb, shape, ring, col, d, level: bool, drop: float, mat, passable, uv) -> None:
-    """The pour (step 344, S-344-Req-1): what feeds a column turning into its round top
-    ``ring`` (``shape``'s top ring, at ``shape.top``). Its lip is the pillar's box edge
-    (``col``) toward axis direction ``d``, ``drop`` over the top, as wide as the box; each
-    point of the ring's half facing ``d`` takes the lip's point beside it, so the pour's ends
-    run straight along the box's sides into the ring's and nothing is left square. With
-    ``level`` (a stream) the water leaves the lip level and curls over to straight down; else
-    (a seep's sheet) it leaves straight down and bends in."""
+def _pour(mb, shape, ring, col, d, level: bool, drop: float, mat, passable, uv, cut=None):
+    """The pour (step 344, S-344-Req-1; joined in step 354, S-354-Req-1): what feeds a column
+    becoming its round top ``ring`` (``shape``'s top ring, at ``shape.top``), one sheet with the
+    fall. Its lip is the pillar's box edge (``col``) toward axis direction ``d``, ``drop`` over
+    the top, as wide as the box. Every point of the WHOLE ring takes the lip's point beside it
+    and the water runs from there to it, so the pour is a tube from the lip's line to the ring:
+    its far edge is the column's far side (the fall starts from the pour, no cap under it), its
+    near side hangs under the lip, and its sides close where the two meet. With ``level`` (a
+    stream) the water leaves the lip level and curls over to straight down; else (a seep's
+    sheet) it leaves straight down and bends out. Either way it meets the column upright.
+    With ``cut``, a height between the lip and the top, the pour has a row there too and
+    returns it (the swim's surface where the water line passes inside the pour), else None."""
     dx, dy = d
     lx, ly = -dy, dx
     cx, cy = shape.cx, shape.cy
     reach = _ray_out(cx, cy, dx, dy, col)
-    idx = shape.half(dx, dy)
-    ends = [ring[k] for k in idx]
     lips = []
-    for x, y in ends:
+    for x, y in ring:
         lat = (x - cx) * lx + (y - cy) * ly
         lips.append((cx + dx * reach + lx * lat, cy + dy * reach + ly * lat))
     z1 = shape.top
     z0 = z1 + drop
+    steps = [j / COLUMN_POUR_ROWS for j in range(COLUMN_POUR_ROWS + 1)]
+    at = None
+    if cut is not None and z1 + 1e-6 < cut < z0 - 1e-6:
+        f = (z0 - cut) / drop                        # the share of the drop above the cut
+        at = 2 / math.pi * math.acos(1 - f) if level else f
+        steps = sorted(set(steps) | {at})
     rows = []
-    for j in range(COLUMN_POUR_ROWS + 1):
-        s = j / COLUMN_POUR_ROWS
+    for s in steps:
         if level:
             a, b = math.sin(s * math.pi / 2), 1 - math.cos(s * math.pi / 2)
         else:
             a, b = (1 - math.cos(math.pi * s)) / 2, s
         rows.append([(px + (qx - px) * a, py + (qy - py) * a, z0 - drop * b)
-                     for (px, py), (qx, qy) in zip(lips, ends)])
-    _patch(mb, rows, mat, passable, uv)
+                     for (px, py), (qx, qy) in zip(lips, ring)])
+    # Outward normals across the closed rows (CCW from above) and down them; the lip's row is
+    # a line, so where its neighbours meet there it takes the next row's.
+    n = len(ring)
+    norms = []
+    for r, row in enumerate(rows):
+        nrm = []
+        for k in range(n):
+            a_, b_ = row[(k - 1) % n], row[(k + 1) % n]
+            p, q = rows[max(r - 1, 0)][k], rows[min(r + 1, len(rows) - 1)][k]
+            ac = (b_[0] - a_[0], b_[1] - a_[1], b_[2] - a_[2])
+            dn = (q[0] - p[0], q[1] - p[1], q[2] - p[2])
+            nrm.append((dn[1] * ac[2] - dn[2] * ac[1], dn[2] * ac[0] - dn[0] * ac[2],
+                        dn[0] * ac[1] - dn[1] * ac[0]))
+        norms.append(nrm)
+    for r in range(len(rows) - 2, -1, -1):
+        norms[r] = [m if sum(c * c for c in m) > 1e-12 else norms[r + 1][k]
+                    for k, m in enumerate(norms[r])]
+    _sheet(mb, rows, mat, passable, uv, normals=norms)
+    return None if at is None else [(x, y) for x, y, _ in rows[steps.index(at)]]
 
 
 def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=None):
@@ -814,8 +785,9 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
     pillar's box, whose radius wanders and ripples down the fall, inside the box (the leg side
     ``SHEET_GAP`` off the leg's edge); the fall's texture streams down it. ``pour``, (axis
     direction, level) or None: what feeds it comes in at ``top`` over the box's edge that way
-    and pours into the column's round top ``COLUMN_POUR`` of the box's side lower
-    (``_pour``; step 344). At its foot a foam skirt flares out over ``COLUMN_SKIRT_H`` onto
+    and pours into the column's round top ``COLUMN_POUR`` of the box's side lower (a seep's
+    sheet ``COLUMN_POUR_SEEP``), one sheet with the fall from its lip to the column's far side
+    (``_pour``; steps 344 and 354). At its foot a foam skirt flares out over ``COLUMN_SKIRT_H`` onto
     the pool (``COLUMN_SKIRT`` wider, kept in the pool), and the pool rings it: an ellipse
     ``POOL_REACH`` past the column's, cut by the shaft's walls. Where the water line passes
     inside the column, the swim's surface there is the column's section. The swim region
@@ -836,7 +808,8 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
     zp = lo + POOL_DEPTH
     drop = 0.0
     if pour is not None:
-        drop = min(COLUMN_POUR * min(x1 - x0, y1 - y0), max(0.0, (top - zp - COLUMN_SKIRT_H) / 2))
+        share = COLUMN_POUR if pour[1] else COLUMN_POUR_SEEP
+        drop = min(share * min(x1 - x0, y1 - y0), max(0.0, (top - zp - COLUMN_SKIRT_H) / 2))
     ztop = top - drop
     shape = _Column(box, ztop, f"{x0:.3f},{y0:.3f},{x1:.3f},{y1:.3f},{lo:.3f},{top:.3f}")
     zs = min(ztop, zp + COLUMN_SKIRT_H)
@@ -856,7 +829,14 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
     _sheet(mb, rows, water_mat, passable, uv)
     top_ring = [(x, y) for x, y, _ in rows[0]]
     if pour is not None and drop > 1e-9:
-        _pour(mb, shape, top_ring, col, pour[0], pour[1], drop, water_mat, passable, uv)
+        section = _pour(mb, shape, top_ring, col, pour[0], pour[1], drop, water_mat, passable,
+                        uv, cut=w)
+        if section is not None:
+            # A seep's sheet bends out under the water line: the swim's surface is its section.
+            _disc(mb, section, w, water_mat, passable)
+    elif pour is not None:
+        # No room to pour (a column under the skirt's height): its top is its round section.
+        _disc(mb, top_ring, ztop, water_mat, passable, up=True, down=True)
     # The swim's surface at the water line, where it passes inside the column: its section.
     if lo < w < ztop - 1e-9:
         at = min(range(len(heights)), key=lambda i: abs(heights[i] - w))

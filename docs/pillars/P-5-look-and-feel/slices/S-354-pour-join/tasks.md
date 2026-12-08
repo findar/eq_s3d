@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Join the pour
+- [x] 1. Join the pour
   - Card: [cards/01-join.md](cards/01-join.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/shafts.py (`_pour`, the column's top rows), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-354-pour-join.md, its row in docs/acceptance/README.md
