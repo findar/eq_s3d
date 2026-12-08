@@ -70,8 +70,8 @@ def _shown(ter, poly, vertex):
 def test_every_ground_meeting_fades(blend_build):
     """Where two ground layers meet, each quad keeps its own layer as its first texture
     (plain only where every corner shows it, else a blend), and the two quads show the
-    same texture at both ends of the edge they share (no hard line), but at the few
-    edges where three layers meet round a corner. A
+    same texture at both ends of the edge they share (no hard line), but at a vertex
+    where three layers meet (held or shown round it). A
     wall quad (over 75 degrees) takes no part: it cuts hard (step 272). The rock of a
     cliff or the mountain rim is a layer too (S-334-Req-1: the user's "still see a clear
     delineation" was dirt cut hard against a 20 to 30 degree cliff, seed 31337)."""
@@ -94,6 +94,22 @@ def test_every_ground_meeting_fades(blend_build):
         for t in (2 * (i * (ny - 1) + j), 2 * (i * (ny - 1) + j) + 1):
             p = ter.polygons[faces[t]]
             out |= {_shown(ter, p, k) for k in (p.v1, p.v2, p.v3)}
+        return out
+
+    def layers_at(g):
+        """The ground layers round grid vertex ``g``: the layer each gentle ground quad
+        round it holds and the texture each shows there (a wall quad takes no part)."""
+        gi, gj = divmod(g, ny)
+        out = set()
+        for qi in (gi - 1, gi):
+            for qj in (gj - 1, gj):
+                if not (0 <= qi < nx - 1 and 0 <= qj < ny - 1) or qm[qi, qj] not in rank:
+                    continue
+                out.add(tex[qm[qi, qj]])
+                for t in (2 * (qi * (ny - 1) + qj), 2 * (qi * (ny - 1) + qj) + 1):
+                    p = ter.polygons[faces[t]]
+                    out |= {_shown(ter, p, k) for k, v in zip((p.v1, p.v2, p.v3),
+                                                              _tri_grid(t, ny)) if v == g}
         return out
 
     rock_regions = {kit.regions[k].material for k in ROCK_REGIONS}
@@ -128,8 +144,12 @@ def test_every_ground_meeting_fades(blend_build):
                             if g in shared:
                                 gid.setdefault(g, set()).add(_shown(ter, p, k))
                 # Only where three layers meet round a corner can one of them not reach
-                # both quads (each fades between two textures at most).
-                three += not all(len(s) == 1 for s in gid.values())
+                # both quads (each fades between two textures at most): with two layers
+                # alone there, both quads show the vertex's one layer.
+                for g, s in gid.items():
+                    if len(s) > 1:
+                        three += 1
+                        assert len(layers_at(g)) > 2, ((li, lj), (hi, hj), g, gid)
     assert meetings > 100
     assert three < meetings / 10
     assert faded > meetings      # most meetings fade on both sides
