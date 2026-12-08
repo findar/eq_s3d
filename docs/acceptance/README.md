@@ -163,6 +163,9 @@ The file:
    - **The link**, as its own bullet, always labelled the same way:
      `- [Link to test](http://localhost:5180/?mode=controls&...&generate=1)`. When a test can't
      be a link (a page feature, the client), the bullet says what to open instead.
+     A wilderness or outdoor dungeon link always carries `size=small` (the user, 2026-12-07:
+     "anytime we want to test wilderness zones we should use the smallest possible size since it
+     takes significant time to navigate"), with a seed picked at that size.
    - **Checks**: checkboxes, each one a yes/no question. Mark each **[MUST]** or **[SHOULD]**.
 5. **Known, not this step**: things you may notice that belong to another item, each linked.
 6. **Reference** (in a collapsed `<details>` block): the request bodies, measurements and the

@@ -21,7 +21,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). This test works on the 
 
 A small plains zone with a river on its east edge and a zone line to the north.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&edges=N:zoneline,E:river&seed=224&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=wilderness&size=small&edges=N:zoneline,E:river&seed=224&generate=1)
 
 - [ ] **[MUST]** Press **Q** to sink down to the grass near the start and look at it from very close. Are the
       pixels crisp little squares, not a soft blur?
