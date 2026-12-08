@@ -2270,6 +2270,36 @@ def get_zone_file(zone_id: str, version: str, filename: str,
 
 
 # ---------------------------------------------------------------------------
+# Feature galleries (step 342, S-342-Req-2; scripts/feature_gallery.py)
+# ---------------------------------------------------------------------------
+
+def _gallery_dir() -> Path:
+    """Where scripts/feature_gallery.py writes its galleries: beside ``output/web``."""
+    return OUTPUT_DIR.parent / "gallery"
+
+
+@app.api_route("/api/gallery/{name}", methods=["GET", "HEAD"])
+@app.api_route("/api/gallery/{name}/{filename}", methods=["GET", "HEAD"])
+def get_gallery(name: str, filename: Optional[str] = None):
+    """A gallery's ``gallery.json`` (its tiles), or one tile's ``.glb``. Each segment one safe
+    path component, a tile a ``.glb``, inside the gallery folder (else 400); missing, 404."""
+    parts = (name,) + ((filename,) if filename is not None else ())
+    if not all(_safe_segment(seg) for seg in parts):
+        return Response(status_code=400)
+    if filename is not None and not filename.lower().endswith(".glb"):
+        return Response(status_code=400)
+    root = _gallery_dir().resolve()
+    folder = (root / name).resolve()
+    candidate = (folder / (filename or "gallery.json")).resolve()
+    if folder.parent != root or candidate.parent != folder:
+        return Response(status_code=400)
+    if not candidate.is_file():
+        return Response(status_code=404)
+    return FileResponse(str(candidate), media_type="model/gltf-binary" if filename
+                        else "application/json")
+
+
+# ---------------------------------------------------------------------------
 # The Export (step 17 Req 1.2, 4): a build renamed for a zone it takes over
 # ---------------------------------------------------------------------------
 #

@@ -24,6 +24,7 @@ import { drawSockets } from "./sockets";
 import { RoomView } from "./roomview";
 import { initQuality, QUALITY_REASONS, reasonWords, showQuality } from "./quality";
 import { applyAddress, rebuildQuery, withSeed } from "./address";
+import { openGallery } from "./gallery";
 
 // The two generation modes, chosen explicitly by the Describe | Controls
 // switch (or which field's Enter fired) — the server no longer infers it from
@@ -1645,6 +1646,9 @@ animate();
 // generate=1, or with no address at all (so the viewport isn't empty), generate
 // one; an address without generate=1 only fills the page.
 Promise.all([refreshZoneTypes(), refreshControls()]).finally(() => {
+  // A feature gallery (S-342, gallery.ts) covers the page and builds nothing.
+  const gallery = new URLSearchParams(location.search).get("gallery");
+  if (gallery) { openGallery(gallery); return; }
   const req = applyAddress(location.search, promptInput, seedInput);
   addressNotes = req.notes;
   focusTarget = req.focus;
