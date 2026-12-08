@@ -141,6 +141,7 @@ The slice files keep their text as written.
 | [Step 336: Breach break](S-336-breach-break.md) | [step 336](../pillars/P-5-look-and-feel/slices/S-336-breach-break/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 337: Floor seam](S-337-floor-seam.md) | [step 337](../pillars/P-5-look-and-feel/slices/S-337-floor-seam/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 346: Entryways](S-346-entryways.md) | [step 346](../pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 349: Prop facing](S-349-prop-facing.md) | [step 349](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

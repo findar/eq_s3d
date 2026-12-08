@@ -191,6 +191,12 @@ class Model:
     #: stock placements on a floor, and the ``share`` of them whose top reaches the ceiling
     #: (WARRENSTALAG200, a dripstone column). None for models not measured.
     column: Optional[Mapping[str, Any]] = None
+    #: Which side of a floor model is its front (``scripts/prop_catalogue.py front``, step 349):
+    #: ``side`` (``-x``, ``+x``, ``-y`` or ``+y`` of the model's own frame), read from stock's
+    #: placements by a wall (the side away from it; ``n`` of them, their ``share`` agreeing) or,
+    #: where those don't settle it, from where a seat's back stands (``by``: ``wall`` or
+    #: ``mesh``). None: unmeasured, its front is +x (step 10's decision 10).
+    front: Optional[Mapping[str, Any]] = None
 
     @property
     def placed_total(self) -> int:
@@ -437,6 +443,16 @@ def _share(chk: _Checker, key: str, entry: Mapping[str, Any], fld: str) -> Optio
     return None
 
 
+def _front(chk: _Checker, key: str, entry: Mapping[str, Any]) -> Optional[Mapping[str, Any]]:
+    v = entry.get("front")
+    if v is None:
+        return None
+    if isinstance(v, dict) and v.get("side") in WALL_SIDES:
+        return dict(v)
+    chk.fail(key, "front", v, "{side: -x|+x|-y|+y, ...} (run scripts/prop_catalogue.py front)")
+    return None
+
+
 def load(catalogue: Path = DECOR_DIR / CATALOGUE_FILE, tags: Path = DECOR_DIR / TAGS_FILE) -> Catalogue:
     """Load the catalogue and its reviews, checked strictly: raises ``RuleSetError`` naming
     every bad value by file, entry and field, in either file."""
@@ -466,7 +482,7 @@ def load(catalogue: Path = DECOR_DIR / CATALOGUE_FILE, tags: Path = DECOR_DIR / 
             tags=merge(prop, reviews.get(key, {}), kinds, accept),
             open_ground=_open_ground(c_chk, key, e), wall_side=_wall_side(c_chk, key, e),
             outline=_outline(c_chk, key, e), hang=_share(c_chk, key, e, "hang"),
-            column=_share(c_chk, key, e, "column"))
+            column=_share(c_chk, key, e, "column"), front=_front(c_chk, key, e))
     errors: list[CheckError] = c_chk.errors + t_chk.errors
     if errors:
         raise RuleSetError(errors)

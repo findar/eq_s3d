@@ -11,7 +11,8 @@ Two builds, as the pipeline leaves them (gate off, the install needed):
 - the outdoor dungeon of ``tests/test_decor_cut_drop.py`` (5 rooms, Decor normal, seed 2), whose
   build leaves one Prop of ``room_4`` out for cutting floor, and whose ground has Sites. Its spec
   is pinned (``fixtures/decor_cut_floor_spec.json``, as that test pins it): step 38 task 2's
-  bigger stairwells moved seed 2's layout, and its build no longer cuts a Prop;
+  bigger stairwells moved seed 2's layout, and its build no longer cuts a Prop. Since step 349
+  the spec also pins room_4's own decor seed (19), whose throne cuts the neck the old one did;
 - a fortress-then-cave dungeon with Districts (``tests/test_district_decor.py``'s), one room
   keeping a decor seed of its own.
 
@@ -56,6 +57,8 @@ decor_room = _script("decor_room")
 CUT = ("rt_cut", "outdoor_dungeon", 2)          # its build cuts one Prop of room_4
 CUT_ROOM = "room_4"
 CUT_SPEC = ROOT / "tests" / "fixtures" / "decor_cut_floor_spec.json"   # its pinned spec
+#: CUT_ROOM's own decor seed, pinned in the spec (step 349): a reroll with it is the build's draw.
+CUT_SEED = json.loads(CUT_SPEC.read_text(encoding="utf-8"))["room_decor_seeds"][CUT_ROOM]
 DISTRICTED = ("rt_dd", "dungeon", 3)
 OWN_SEED = ("room_2", 4242)                     # the districted build's one room seed
 
@@ -251,7 +254,7 @@ def test_decor_room_on_a_build_gives_its_props(builds, tmp_path, which, room):
     decor_room.main([str(build_dir / f"{which}.rooms.json"), "--room", room, "--out", str(tmp_path)])
     rep = json.loads((tmp_path / f"{which}_{room}.decor.json").read_text(encoding="utf-8"))
     _same(rep["props"], _built_props(side)[room], (which, room))
-    assert rep["room_seed"] == (OWN_SEED[1] if which == DISTRICTED[0] else None)
+    assert rep["room_seed"] == (OWN_SEED[1] if which == DISTRICTED[0] else CUT_SEED)
     if which == CUT[0]:
         assert rep["cut"] == 1
 
@@ -263,7 +266,7 @@ def test_a_reroll_drops_a_prop_that_cuts_floor(builds, client, tmp_path):
     _root, out = builds
     name = CUT[0]
     build_dir, side = out[name]
-    seed = side["decor"]["seed"]
+    seed = CUT_SEED
     want = _built_props(side)[CUT_ROOM]
     rep = _view(client, name, CUT_ROOM, decor_seed=seed)
     assert rep["room_seed"] == seed
@@ -289,7 +292,7 @@ def test_opening_the_view_warms_the_floor_for_the_first_reroll(builds, client):
     check = build._check
     assert check, "the warm made the build's cut check"
     assert footprints._FLOORS.of(check.shell.surface, check.shell.reachable)._fs is not None
-    rep = _view(client, name, CUT_ROOM, decor_seed=out[name][1]["decor"]["seed"])
+    rep = _view(client, name, CUT_ROOM, decor_seed=CUT_SEED)
     assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
 
 
@@ -315,7 +318,7 @@ def test_the_servers_start_warms_the_newest_build(builds, client, monkeypatch):
     assert footprints._FLOORS.of(build._check.shell.surface, build._check.shell.reachable)._fs is not None
     meshes = room_view.meshes_for(EQ)
     assert set(room_view.built_keys(side)) <= set(meshes._cache)
-    rep = _view(client, name, CUT_ROOM, decor_seed=side["decor"]["seed"])
+    rep = _view(client, name, CUT_ROOM, decor_seed=CUT_SEED)
     assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
 
 
@@ -350,7 +353,7 @@ def test_showing_a_build_warms_its_room_view(builds, client, monkeypatch):
     assert client.post("/api/room_warm", json={"zone": name, "version": "v1"}).status_code == 202
     app_module._SHOWN_WARM[(name, "v1")].join(600)
     assert app_module._ROOM_WARM[(name, "v1")] is warm, "a warm build is warmed once"
-    rep = _view(client, name, CUT_ROOM, decor_seed=side["decor"]["seed"])
+    rep = _view(client, name, CUT_ROOM, decor_seed=CUT_SEED)
     assert rep["cut"] == 1 and len(_cut_drops(rep["drops"])) == 1
     assert client.post("/api/room_warm", json={"zone": "../x", "version": 1}).status_code == 400
     assert client.post("/api/room_warm", json={"zone": name, "version": "1x"}).status_code == 400

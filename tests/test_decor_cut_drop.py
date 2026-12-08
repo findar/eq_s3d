@@ -3,7 +3,8 @@ one or a Group's member with its whole Group), and drops it only when no other
 spot its line allows keeps it (the user, 2026-11-29: "Drop the prop for now").
 
 The pinned outdoor dungeon (5 rooms, Decor normal, seed 2) placed a Prop (the boss POI's
-throne) on a neck of room_4 that cut 136 u^2 of floor off from the entrance, and the gate
+throne) on a neck of room_4 that cut 136 u^2 of floor (step 349: CDTHRONE101 at room_4's
+pinned decor seed 19, 120 u^2) off from the entrance, and the gate
 failed ``footprint_cut``. The build judges its Props with the gate's own test
 (``builder.drop_cutting_props``): that one is now tried at the next spots round its POI and
 kept at the first that cuts nothing; with no spot to try (``placement.MOVE_TRIES`` 0) it drops,
@@ -30,7 +31,12 @@ from generators.zone_spec import ZoneSpec
 
 FIXTURE = Path(__file__).parent / "fixtures" / "decor_cut_floor_spec.json"
 ROOM = "room_4"
-THRONE = "SLTHRONE101"                      # the Prop that cut floor where it was drawn
+#: The Prop that cuts floor where it is drawn. Step 349 turned the boss's throne to face the way in
+#: and kept it off the plinth, so SLTHRONE101 no longer cut at the room's own seed: the spec pins
+#: room_4's decor seed (19), whose CDTHRONE101 cuts the same neck.
+THRONE = "CDTHRONE101"
+#: room_4's own decor seed, as the spec pins it: a reroll with it is the build's draw of the room.
+ROOM_SEED = json.loads(FIXTURE.read_text(encoding="utf-8"))["room_decor_seeds"][ROOM]
 
 pytestmark = [pytest.mark.slow,
               pytest.mark.skipif(not os.environ.get("EQ_PATH"),
@@ -61,7 +67,7 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path):
     eq = eq_path_from_env()
     build = load_build(vb.build_dir, "cutfloor")
     want = [(p["key"], p["x"], p["y"], p["z"]) for p in rec["props"]]
-    for seed in (None, side["decor"]["seed"]):
+    for seed in (None, ROOM_SEED):
         _glb, rep = view_room(build, ROOM, eq_path=eq, room_seed=seed)
         got = [(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]]
         assert [g[0] for g in got] == [w[0] for w in want], seed
@@ -81,7 +87,7 @@ def test_a_prop_that_cuts_floor_is_moved(tmp_path):
         for local in (True, False):
             room_view.CutCheck.LOCAL = local
             calls.clear()
-            _glb, rep = view_room(build, ROOM, eq_path=eq, room_seed=side["decor"]["seed"])
+            _glb, rep = view_room(build, ROOM, eq_path=eq, room_seed=ROOM_SEED)
             got.append(([(p["key"], p["x"], p["y"], p["z"]) for p in rep["props"]], rep["drops"], len(calls)))
     finally:
         footprints.check_room_props = real

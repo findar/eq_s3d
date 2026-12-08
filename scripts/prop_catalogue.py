@@ -1002,6 +1002,183 @@ def hang_report(cat: dict) -> None:
                 print(f"  {k:<24} n={r['n']:<4} share={r['share']:.2f}")
 
 
+# --- front: which side of a floor model is its front (step 349) ------------------------------------
+#
+# Placement turns a floor model's +X to the way it should face (step 10's decision 10), but models
+# aren't all drawn facing +X: SLTHRONE101 faces -Y, so a throne turned to the way in sat sideways
+# or backwards to it. ``front`` measures each floor model of a ``FRONT_KINDS`` kind two ways:
+# - ``wall``: for every stock placement with a wall within its half-plan plus ``FRONT_WALL_REACH``,
+#   the side of the model (its own frame) toward the nearest wall is its back (as ``wallside``);
+# - ``mesh``, for a seat (``SEAT_KINDS``): the side its back stands on, where the mean of its
+#   vertices over ``SEAT_BACK_OVER`` of its height lies more than ``SEAT_BACK_SHIFT`` of its plan's
+#   size off the mean of those under it (a chair's back rises over its seat).
+# A seat whose mesh settles it takes the mesh; otherwise ``FRONT_MIN_N`` or more wall placements
+# agreeing at ``FRONT_MIN_SHARE`` or more settle it; otherwise the model gets no ``front`` (+x).
+# It writes ``front`` = {side, by, n, share}.
+
+FRONT_KINDS = ("throne", "chair", "couch", "bench", "chest", "crate", "box", "shelf", "bookcase", "rack",
+               "dresser", "desk", "altar", "bed")
+SEAT_KINDS = ("throne", "chair", "couch")
+FRONT_WALL_REACH = 4.0
+FRONT_MIN_N = 3
+FRONT_MIN_SHARE = 0.6
+SEAT_BACK_OVER = 0.6
+SEAT_BACK_SHIFT = 0.15
+OPPOSITE = {"+x": "-x", "-x": "+x", "+y": "-y", "-y": "+y"}
+
+
+def front_keys(cat: dict) -> list:
+    """The entries ``front`` measures: every floor model (whatever its ``use``) of a
+    ``FRONT_KINDS`` kind, after ``tags.toml``, skeletal ones aside."""
+    from generators.decor.catalogue import load as load_merged
+
+    merged = load_merged().models
+    return sorted(k for k in cat["models"] if k in merged and merged[k].animation != "skeletal"
+                  and merged[k].tags.mount == "floor" and merged[k].tags.kind in FRONT_KINDS)
+
+
+def _zone_backs(args) -> dict:
+    """{key: [back side]} for the wanted floor models' placements by a wall in one zone, in a worker."""
+    from scipy.spatial import cKDTree
+
+    from core.ter import FLAG_PASSABLE
+    from decor_survey import placements
+    from dungeon_topology_survey import _samples
+    from outdoor_dungeon_survey import load_mesh
+
+    eq_path, zone, names, half = args
+    objs = [o for o in placements(Path(eq_path), zone) if o.name in names]
+    if not objs:
+        return {}
+    try:
+        mesh = load_mesh(Path(eq_path), zone)
+    except Exception:  # noqa: BLE001 - no terrain: nothing to measure against
+        return {}
+    v = np.array([(p.x, p.y, p.z) for p in mesh.vertices], dtype=np.float64)
+    f = np.array([(p.v1, p.v2, p.v3) for p in mesh.polygons if not p.flags & FLAG_PASSABLE],
+                 dtype=np.int64).reshape(-1, 3)
+    tri = v[f]
+    n = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    a = np.linalg.norm(n, axis=1)
+    ok = a > 1e-9
+    tri, n = tri[ok], n[ok] / a[ok, None]
+    tri = tri[np.abs(n[:, 2]) < 0.7]
+    if not len(tri):
+        return {}
+    p = np.array([(o.x, o.y, o.z + 2.0) for o in objs])      # a little over the floor it stands on
+    reach = np.array([half[names[o.name]] * max(o.scale, 1e-6) + FRONT_WALL_REACH for o in objs])
+    lo, hi = tri.min(axis=1), tri.max(axis=1)
+    r = float(reach.max())
+    near = np.zeros(len(tri), bool)
+    for q in np.unique(np.round(p / r), axis=0) * r:          # the placements' neighbourhoods, coarsely
+        near |= np.all((lo <= q + 2 * r) & (hi >= q - 2 * r), axis=1)
+    if not near.any():
+        return {}
+    tree = cKDTree(_samples(tri[near], SIDE_STEP))
+    pts = tree.data
+    out = defaultdict(list)
+    for o, q, rr in zip(objs, p, reach):
+        dist, k = tree.query(q, distance_upper_bound=rr)
+        if not np.isfinite(dist):
+            continue
+        dx, dy = pts[k, 0] - o.x, pts[k, 1] - o.y
+        if np.hypot(dx, dy) < 0.05:
+            continue
+        out[names[o.name]].append(_side_of(dx, dy, o.yaw))
+    return dict(out)
+
+
+def _seat_backs(keys) -> dict:
+    """{key: back side or None} from each seat model's own vertices, in a worker."""
+    from generators.decor.stock import NotImportable
+
+    importer = _SCREEN["importer"]
+    out = {}
+    for key in keys:
+        try:
+            ter = importer.get(key).ter
+        except NotImportable:
+            continue
+        v = np.array([(q.x, q.y, q.z) for q in ter.vertices], dtype=np.float64).reshape(-1, 3)
+        if len(v) < 4:
+            continue
+        z0, z1 = v[:, 2].min(), v[:, 2].max()
+        up = v[:, 2] > z0 + SEAT_BACK_OVER * (z1 - z0)
+        if not up.any() or up.all():
+            out[key] = None
+            continue
+        shift = v[up, :2].mean(axis=0) - v[~up, :2].mean(axis=0)
+        size = np.ptp(v[:, :2], axis=0)
+        rel = shift / np.maximum(size, 1e-6)
+        i = int(np.argmax(np.abs(rel)))
+        out[key] = (("+x" if rel[0] > 0 else "-x") if i == 0 else ("+y" if rel[1] > 0 else "-y")) \
+            if abs(rel[i]) > SEAT_BACK_SHIFT else None
+    importer._files.clear()
+    importer._wlds.clear()
+    importer._models.clear()
+    return out
+
+
+def fronts(cat: dict, eq_path: Path, out: Path | None = OUT, jobs: int | None = None) -> dict:
+    """Measure ``front_keys`` and write each entry's ``front`` where it settles; every other entry
+    loses its own. Only that field changes."""
+    from decor_survey import model_index
+    from generators.decor.catalogue import load as load_merged
+
+    keys = front_keys(cat)
+    wanted = set(keys)
+    merged = load_merged().models
+    seats = [k for k in keys if merged[k].tags.kind in SEAT_KINDS]
+    half = {k: max(cat["models"][k]["measured"]["w"], cat["models"][k]["measured"]["d"]) / 2 for k in keys}
+    by_zone = defaultdict(dict)
+    for (zone, name), k in model_index(cat).items():
+        if k in wanted:
+            by_zone[zone][name] = k
+    votes = defaultdict(list)
+    by_archive = defaultdict(list)
+    for k in seats:
+        by_archive[cat["models"][k]["source"]["archive"]].append(k)
+    mesh = {}
+    with ProcessPoolExecutor(jobs, initializer=_screen_init, initargs=(str(eq_path),)) as pool:
+        for got in pool.map(_zone_backs, [(str(eq_path), z, by_zone[z], {k: half[k] for k in by_zone[z].values()})
+                                          for z in sorted(by_zone)]):
+            for k, rows in got.items():
+                votes[k] += rows
+        for got in pool.map(_seat_backs, sorted(by_archive.values(), key=len, reverse=True)):
+            mesh.update(got)
+    for key, entry in cat["models"].items():
+        entry.pop("front", None)
+        if key not in wanted:
+            continue
+        rows = votes.get(key, [])
+        count = Counter(rows)
+        back, n = count.most_common(1)[0] if rows else (None, 0)
+        share = round(n / len(rows), 2) if rows else 0.0
+        if mesh.get(key):
+            # share: the wall placements that agree with the mesh (their back to the wall)
+            agree = round(count[mesh[key]] / len(rows), 2) if rows else 0.0
+            entry["front"] = {"side": OPPOSITE[mesh[key]], "by": "mesh", "n": len(rows), "share": agree}
+        elif len(rows) >= FRONT_MIN_N and share >= FRONT_MIN_SHARE:
+            entry["front"] = {"side": OPPOSITE[back], "by": "wall", "n": len(rows), "share": share}
+    if out is not None:
+        write(cat, out)
+    return cat
+
+
+def front_report(cat: dict) -> None:
+    rows = {k: e["front"] for k, e in cat["models"].items() if "front" in e}
+    print(f"front: {len(rows)} models settled; by side:",
+          dict(Counter(r["side"] for r in rows.values()).most_common()),
+          "by:", dict(Counter(r["by"] for r in rows.values()).most_common()))
+    mesh = [r for r in rows.values() if r["by"] == "mesh" and r["n"] >= FRONT_MIN_N]
+    print(f"  seats by mesh with {FRONT_MIN_N}+ wall placements: {len(mesh)}, the wall agreeing at "
+          f"{FRONT_MIN_SHARE}+ in {sum(1 for r in mesh if r['share'] >= FRONT_MIN_SHARE)}, under 0.3 in "
+          f"{sum(1 for r in mesh if r['share'] < 0.3)}")
+    for k, r in sorted(rows.items()):
+        if r["side"] != "+x":
+            print(f"  {k:<24} {r['side']} by {r['by']} n={r['n']} share={r['share']:.2f}")
+
+
 def screen_report(cat: dict) -> None:
     from generators.decor.catalogue import load as load_merged
 
@@ -1812,6 +1989,11 @@ def main(argv=None) -> int:
     hg.add_argument("--eq-path", type=Path, required=True)
     hg.add_argument("--catalogue", type=Path, default=OUT)
     hg.add_argument("--jobs", type=int, default=None)
+    fr = sub.add_parser("front", help="measure which side of each floor model is its front, from "
+                                      "stock by a wall and a seat's back (writes only front)")
+    fr.add_argument("--eq-path", type=Path, required=True)
+    fr.add_argument("--catalogue", type=Path, default=OUT)
+    fr.add_argument("--jobs", type=int, default=None)
     sh = sub.add_parser("sheet", help="write the local HTML review sheet")
     sh.add_argument("--eq-path", type=Path, required=True)
     sh.add_argument("--out", type=Path, default=ROOT / "output" / "prop_sheet")
@@ -1844,6 +2026,10 @@ def main(argv=None) -> int:
     elif args.cmd == "hang":
         cat = hangs(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)
         hang_report(cat)
+        print(f"wrote {args.catalogue}")
+    elif args.cmd == "front":
+        cat = fronts(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)
+        front_report(cat)
         print(f"wrote {args.catalogue}")
     elif args.cmd == "sheet":
         page = write_sheet(args.eq_path, args.out, args.catalogue, args.tags, args.all, args.jobs)
