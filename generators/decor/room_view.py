@@ -253,12 +253,12 @@ def _diffuse(mat) -> Optional[str]:
 def prop_part(p: Prop, meshes: Meshes) -> Tuple[Part, bool]:
     """One Prop's model scaled, turned and moved (or its box: then True)."""
     mesh = meshes.get(p.key)
-    if mesh is None:
-        return _box(p.x, p.y, p.z, p.yaw, p.w, p.d, p.h, CATEGORY_RGB.get(p.category, (200, 0, 200)),
-                    p.below), True
+    if mesh is None:                        # turned over (step 348): its top is its bottom
+        return _box(p.x, p.y, p.z, p.yaw, p.w, p.d, p.top, CATEGORY_RGB.get(p.category, (200, 0, 200)),
+                    p.h if p.roll else p.below), True
     v, f, col = mesh
-    c, s = math.cos(p.yaw), math.sin(p.yaw)
-    rot = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+    from analyzer.footprints import _rotation
+    rot = _rotation(p.yaw, 0.0, p.roll)
     return ((v * p.scale) @ rot.T + (p.x, p.y, p.z), np.vstack([f, f[:, ::-1]]), col), False
 
 
@@ -832,7 +832,7 @@ class CutCheck:
 
         def placed_new() -> list:
             return [Placed(f"view_{n:04d}", f, self._model(f, imported), f32(p.x), f32(p.y), f32(p.z),
-                           f32(p.yaw), 0.0, 0.0, f32(p.scale)) for n, (f, p) in enumerate(pairs)]
+                           f32(p.yaw), 0.0, f32(p.roll), f32(p.scale)) for n, (f, p) in enumerate(pairs)]
 
         def judge():
             placed = others[:at] + placed_new() + others[at:]

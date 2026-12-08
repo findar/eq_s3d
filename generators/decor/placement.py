@@ -49,7 +49,14 @@ matches), and per Group member.
 - **once a room** (task 22): a kind the rules' ``once`` names stands at most once in a room;
   a line asking for it again takes its next kind;
 - **ceiling** Props hang where the ceiling is at least the model's length plus ``HEAD_HEIGHT``
-  over the floor, so they never block (Req 6.2);
+  over the floor, so they never block (Req 6.2), flush with the ceiling over their spot. A model
+  drawn standing that stock turns upside down to hang (catalogue ``hang``: POECRYST503's crystals
+  on their base, PERSTAL3) hangs turned over (``roll`` half a turn), its base to the ceiling and
+  its points down; one drawn hanging (SLCSTALAG400) hangs as drawn, its top to the ceiling (step
+  348);
+- **columns** (catalogue ``column``: a floor model stock stands floor to ceiling, WARRENSTALAG200's
+  pinched dripstone) take the scale that puts their top ``COLUMN_EMBED`` into the ceiling over
+  their plan, within ``COLUMN_SCALE`` of stock's, and stand nowhere that can't (step 348);
 - **Groups** are placed whole or dropped whole (Req 6.3): the anchor at its arrangement, its
   members round it, in a row with it, beside it or stacked on it (raised).
 
@@ -198,6 +205,15 @@ EDGE_STEP = 1.0
 #: hung flush it stands that much further out than stock ever shows it, so a wall line takes
 #: such a model only when its kind has nothing stock hangs flush (task 14).
 WALL_EMBED = 1.5
+#: A ceiling model stock turns upside down in at least this share of its hanging placements
+#: (catalogue ``hang``) hangs turned over: its ``roll`` is half a turn (step 348).
+FLIP_SHARE = 0.5
+#: A floor model whose upright stock placements reach the ceiling in at least this share
+#: (catalogue ``column``) stands floor to ceiling, its top this far (u) into the ceiling over its
+#: plan, at a scale within ``COLUMN_SCALE`` of stock's (its ``observed.scale`` p50; step 348).
+COLUMN_SHARE = 0.5
+COLUMN_EMBED = 1.0
+COLUMN_SCALE = (0.5, 2.0)
 #: Defaults for a model the survey never saw placed: height of a wall Prop over the floor.
 WALL_HEIGHT = {"light": 5.5, "hanging": 8.0}
 DEFAULT_WALL_HEIGHT = 6.0
@@ -265,16 +281,27 @@ class Prop:
     #: A floor or raised Prop's plan as the gate reads it (the catalogue's ``outline``, scaled,
     #: about the middle of its plan), for ``check``; None: its measured rectangle. Not written out.
     outline: Optional[Tuple[Tuple[float, float], ...]] = field(default=None, compare=False, repr=False)
+    #: Its turn about its own X axis (radians), after which it's turned by its yaw: half a turn
+    #: hangs a ceiling model drawn standing upside down (catalogue ``hang``, step 348). ``h`` and
+    #: ``below`` stay the model's own, so turned over its top is ``below`` over its origin.
+    roll: float = 0.0
 
     @property
     def light(self) -> bool:
         return self.category == "light"
 
+    @property
+    def top(self) -> float:
+        """Its top's height over its origin (scaled), turned as it stands."""
+        return self.below if self.roll else self.h
+
     def to_dict(self) -> dict:
         out = asdict(self)
         out.pop("outline", None)
-        for k in ("x", "y", "z", "yaw", "scale", "w", "d", "h", "below"):
+        for k in ("x", "y", "z", "yaw", "scale", "w", "d", "h", "below", "roll"):
             out[k] = round(float(out[k]), 3)
+        if not out["roll"]:
+            out.pop("roll")
         return out
 
 
@@ -372,6 +399,26 @@ def _sunk(model: Model) -> bool:
 
 def _blocking(model: Model) -> bool:
     return model.tags.collision != "passable"
+
+
+def _flipped(model: Model) -> bool:
+    """Whether stock hangs this ceiling model upside down (catalogue ``hang``, step 348)."""
+    h = model.hang or {}
+    return int(h.get("n", 0)) > 0 and float(h.get("share", 0.0)) >= FLIP_SHARE
+
+
+def _column(model: Model) -> bool:
+    """Whether stock stands this floor model floor to ceiling (catalogue ``column``, step 348)."""
+    c = model.column or {}
+    return int(c.get("n", 0)) > 0 and float(c.get("share", 0.0)) >= COLUMN_SHARE
+
+
+def rescaled(sz: Size, scale: float) -> Size:
+    """``sz`` at ``scale`` instead of its own: every length scaled by the ratio."""
+    f = scale / sz.scale
+    return replace(sz, w=sz.w * f, d=sz.d * f, h=sz.h * f, below=sz.below * f, scale=scale,
+                   back=None if sz.back is None else sz.back * f,
+                   outline=None if sz.outline is None else tuple((px * f, py * f) for px, py in sz.outline))
 
 
 # ---------------------------------------------------------------------------
@@ -1768,12 +1815,12 @@ class _Placer:
         return sz.outline if self.room.site is None else None
 
     def _prop(self, model: Model, sz: Size, x, y, z, yaw, mount, blocks, step, line: Line, at: str,
-              poi=None, group=None) -> Prop:
+              poi=None, group=None, roll: float = 0.0) -> Prop:
         t = model.tags
         p = Prop(model.key, t.kind, t.category, mount, t.set, float(x), float(y), float(z),
                  float(yaw) % (2 * math.pi), sz.scale, sz.w, sz.d, sz.h, sz.below, blocks, step,
                  _where(line), at, poi, group,
-                 self._outline(sz) if mount in ("floor", "raised") else None)
+                 self._outline(sz) if mount in ("floor", "raised") else None, roll)
         self.out.props.append(p)
         self.chooser.bind(model)
         return p
@@ -1782,9 +1829,15 @@ class _Placer:
 
     def _floor_ok(self, model: Model, sz: Size, x, y, yaw, allow: Optional[np.ndarray] = None,
                   dressing: bool = False, group: Optional[int] = None):
-        """(cells, z, blocked mask, blocks) if the model can stand here, else None. ``allow``: Feature
-        cells it may stand on (a dais); ``dressing``: it may stand in a Throat."""
+        """(cells, z, blocked mask, blocks, size) if the model can stand here, else None. ``allow``:
+        Feature cells it may stand on (a dais); ``dressing``: it may stand in a Throat. ``size`` is
+        ``sz``, or a column's at the scale that reaches the ceiling here (``_column_fit``)."""
         r = self.room
+        column = _column(model) and r.ceiling is not None
+        if column:
+            sz = self._column_fit(sz, x, y, yaw)
+            if sz is None:
+                return None
         cells = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
         if cells is None:
             return None
@@ -1814,7 +1867,10 @@ class _Placer:
         if r.ceiling is not None:
             ce = r.ceiling[cells]
             ce = ce[~np.isnan(ce)]
-            if len(ce) and float(ce.min()) < z + sz.h + 0.5:
+            if column:                      # its top into the ceiling over all of it
+                if len(ce) and float(ce.max()) > z + sz.h:
+                    return None
+            elif len(ce) and float(ce.min()) < z + sz.h + 0.5:
                 return None
         foot = r.footprint(x, y, yaw, sz.w, sz.d, outline)
         if foot is None:
@@ -1851,7 +1907,33 @@ class _Placer:
             blocked, as_read = r.blocked | mask, r.as_read | mask
             if r.problems(blocked) or r.problems(as_read):
                 return None
-        return cells, z, (blocked, as_read), blocks
+        return cells, z, (blocked, as_read), blocks, sz
+
+    def _column_fit(self, sz: Size, x, y, yaw) -> Optional[Size]:
+        """A column's size at the scale that puts its top ``COLUMN_EMBED`` into the ceiling over
+        its plan from the lowest floor under it (step 348), read again at that scale's plan; None
+        where that scale is outside ``COLUMN_SCALE`` of stock's or no floor is under it. Where no
+        ceiling is over it, ``sz``."""
+        r = self.room
+        got = sz
+        length = (sz.h + sz.below) / sz.scale
+        if length <= 0:
+            return None
+        for _ in range(2):
+            cells = r.rect_cells(x, y, yaw, got.w, got.d, 0.25)
+            if cells is None:
+                return None
+            ce, fl = r.ceiling[cells], r.floor[cells]
+            ce, fl = ce[~np.isnan(ce)], fl[~np.isnan(fl)]
+            if not len(fl):
+                return None
+            if not len(ce):
+                return sz
+            scale = (float(ce.max()) + COLUMN_EMBED - float(fl.min()) - LIFT) / length
+            if not COLUMN_SCALE[0] * sz.scale <= scale <= COLUMN_SCALE[1] * sz.scale:
+                return None
+            got = rescaled(sz, scale)
+        return got
 
     def _put_floor(self, model, sz, spots, step, line, at, allow=None, poi=None, group=None,
                    mount="floor") -> Optional[Prop]:
@@ -1859,7 +1941,7 @@ class _Placer:
             got = self._floor_ok(model, sz, x, y, yaw, allow, step == "dressing", group)
             if got is None:
                 continue
-            cells, z, blocked, blocks = got
+            cells, z, blocked, blocks, sz = got
             self.room.occupied[cells] = True
             if self.room.site is not None:
                 self.room.site.add(x, y, yaw, sz.w, sz.d, group)
@@ -2072,8 +2154,12 @@ class _Placer:
             if plan is None or not (r.ok & room)[plan].all():
                 continue
             r.ceiling_props.append((x, y))
-            z = float(r.ceiling[i, j]) - sz.h
-            return self._prop(model, sz, x, y, z, yaw, "ceiling", False, step, line, at)
+            # Flush with the ceiling over its spot: its top, or turned over (a model drawn
+            # standing: catalogue ``hang``) its bottom, which is then its top (step 348).
+            flip = _flipped(model)
+            z = float(r.ceiling[i, j]) - (sz.below if flip else sz.h)
+            return self._prop(model, sz, x, y, z, yaw, "ceiling", False, step, line, at,
+                              roll=math.pi if flip else 0.0)
         return None
 
     # -- one item of a line ---------------------------------------------------------
@@ -2700,10 +2786,10 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
         got = mover._floor_ok(model, sz, x, y, yaw, allow, dressing)
         if got is None:
             continue
-        cells, z, blocked, blocks = got
+        cells, z, blocked, blocks, fit = got
         r.occupied[cells] = True                            # the next spot not on this one
         out.append(replace(p, x=float(x), y=float(y), z=float(z), yaw=float(yaw) % (2 * math.pi),
-                           blocks=blocks))
+                           blocks=blocks, scale=fit.scale, w=fit.w, d=fit.d, h=fit.h, below=fit.below))
     return out
 
 
@@ -2835,7 +2921,7 @@ def group_moves(context: RoomContext, props: Sequence[Prop], i: int, catalogue: 
                 got = mover._floor_ok(models[k], sz, qx, qy, qyaw, None, dressing, gid)
                 if got is None:
                     break
-                cells, z, blocked, blocks = got
+                cells, z, blocked, blocks, sz = got
                 r.occupied[cells] = True
                 if r.site is not None:
                     r.site.add(qx, qy, qyaw, sz.w, sz.d, gid)
@@ -2849,7 +2935,8 @@ def group_moves(context: RoomContext, props: Sequence[Prop], i: int, catalogue: 
                 if got is None:
                     break
                 blocks = got
-            moved.append((k, replace(q, x=float(qx), y=float(qy), z=float(z), yaw=float(qyaw), blocks=blocks)))
+            moved.append((k, replace(q, x=float(qx), y=float(qy), z=float(z), yaw=float(qyaw), blocks=blocks,
+                                     scale=sz.scale, w=sz.w, d=sz.d, h=sz.h, below=sz.below)))
         ok = len(moved) == len(members)
         r.occupied, r.blocked, r.as_read = save[0], save[1], save[2]
         del r.plans[save[3]:]
