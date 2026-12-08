@@ -290,6 +290,100 @@ def test_floor_props_stand_on_reached_floor_off_spine_throats_and_features(decor
     assert n > 500
 
 
+PLINTH = [[26.0, 30.0], [34.0, 30.0], [34.0, 38.0], [26.0, 38.0]]
+
+
+def _plinth_room(seed):
+    return box_room(kind="entrance", seed=seed,
+                    features=[{"kind": "plinth", "plan": PLINTH, "height": 3.0}],
+                    pois=[{"purpose": "guard", "name": "", "x": 24.0, "y": 34.0, "z": 0.0, "feature": 0},
+                          {"purpose": "treasure", "name": "", "x": 4.0, "y": 46.0, "z": 0.0, "feature": None}])
+
+
+def test_floor_props_keep_their_whole_plan_off_a_feature(rules, fixture, decorated, hand):
+    """S-349-Req-2 (the user's look at 106.2, fortress seed 2: "chairs in room 0 and 4 clip into
+    the center spot"): the grid reads a Feature by its cells' middles (2 u), so a stool's or a
+    throne's plan reached up to a cell into a plinth. A floor Prop's whole plan now keeps
+    ``FEATURE_GAP`` off every Feature it doesn't stand on, read exactly."""
+    from generators.decor.placement import FEATURE_GAP, _plans_meet, _SiteBounds
+    rooms = [(c, place(c, rules, fixture, "dense"), "dense") for c in map(_plinth_room, range(1, 13))]
+    n = 0
+    for c, d, _ in decorated + hand + rooms:
+        for p in d.props:
+            if p.mount != "floor":
+                continue
+            plan = _SiteBounds.corners(p.x, p.y, p.yaw, p.w, p.d)
+            for f in c.features:
+                if f["kind"] == "dais":     # floor a Prop stands on or by; the cells keep it off
+                    continue
+                n += 1
+                assert not _plans_meet(plan, np.asarray(f["plan"], float), FEATURE_GAP - 1e-6), (c.id, p, f)
+    assert n > 50
+    assert any(p.poi == 0 for _c, d, _ in rooms for p in d.props if p.mount == "floor")    # the guard's seat
+
+
+def test_a_models_own_front_faces_the_way_its_spot_does(rules):
+    """S-349-Req-1 (the user's look at 109.1: "throne is backwards to the entryway"): SLTHRONE101
+    is drawn facing -Y, and placement turned +X to the way a Prop should face. A spot's facing
+    less the model's front (catalogue ``front``) is its yaw: along a wall its front faces the
+    room and its back stands half its own depth off the wall."""
+    import random
+    from dataclasses import replace
+    from generators.decor.placement import WALL_GAP, _Placer
+    from generators.decor.rules import Line
+    m = _model("SHELF_Y", "shelf", "floor", NEUTRAL)
+    m = replace(m, measured={"w": 2.0, "d": 6.0, "h": 6.0, "below": 0.0}, front={"side": "-y", "by": "wall"})
+    cat = Catalogue(models={m.key: m}, kinds=dict(KINDS), sets=(NEUTRAL,))
+    line = Line(("shelf",), "", "along_wall", (1, 1), 1.0, "", 0, KINDS["shelf"], ("rooms.toml", "test", "props[0]"))
+    ctx = box_room()
+    n = 0
+    for seed in range(8):
+        pl = _Placer(ctx, rules, cat, random.Random(seed))
+        sz = size_of(m)
+        assert sz.front == pytest.approx(-math.pi / 2) and sz.deep == pytest.approx(6.0)
+        p = pl._put_floor(m, sz, pl.floor_spots("along_wall", sz), "prop", line, "along_wall")
+        if p is None:
+            continue
+        n += 1
+        facing = p.yaw + sz.front
+        # the wall it backs on: facing the way it faces, its back half its depth plus the gap off it
+        assert any(math.cos(facing - math.atan2(w.ny, w.nx)) > 0.999 and
+                   abs((p.x - w.x) * w.nx + (p.y - w.y) * w.ny - (sz.deep / 2 + WALL_GAP)) < 1e-6
+                   for w in ctx.walls), p
+    assert n >= 4
+
+
+def test_a_throne_faces_the_way_in_and_a_chest_backs_onto_its_wall(rules):
+    """S-349-Req-1 (the user's looks at 109.1 and 106.2: "throne is backwards to the entryway",
+    "chests are front facing a wall"): a boss's seat ``behind`` its POI faces the way in from
+    wherever it finds room, and a treasure's chest by a corner turns its back to the wall, not
+    its front to the POI in the corner."""
+    from dataclasses import replace
+    from generators.decor.placement import BACK_REACH, FRONT_ANGLES, _Mover
+    throne = replace(_model("THRONE_Y", "throne", "floor", NEUTRAL), front={"side": "-y", "by": "mesh"})
+    chest = _model("CHEST_X", "chest", "floor", NEUTRAL)
+    cat = Catalogue(models={throne.key: throne, chest.key: chest}, kinds=dict(KINDS), sets=(NEUTRAL,))
+    thrones = chests = 0
+    for seed in range(1, 25):
+        c = box_room(room_type="throne", kind="deep", h=40.0, seed=seed,
+                     pois=[{"purpose": "boss", "name": "", "x": 30.0 + seed % 12 - 6, "y": 40.0, "z": 0.0, "feature": None},
+                           {"purpose": "treasure", "name": "", "x": 4.0, "y": 46.0, "z": 0.0, "feature": None}])
+        d = place(c, rules, cat, "normal")
+        door = _Mover(c, None, None)._door_xy((30.0, 40.0))
+        for p in d.props:
+            facing = p.yaw + FRONT_ANGLES[(cat.models[p.key].front or {}).get("side", "+x")]
+            if p.kind == "throne":
+                thrones += 1
+                assert math.cos(facing - math.atan2(door[1] - p.y, door[0] - p.x)) > 0.999, (seed, p)
+            if p.kind == "chest" and p.mount == "floor":
+                w = min((w for w in c.walls if (p.x - w.x) * w.nx + (p.y - w.y) * w.ny > 0),
+                        key=lambda w: math.hypot(p.x - w.x, p.y - w.y))
+                if math.hypot(p.x - w.x, p.y - w.y) <= p.w / 2 + BACK_REACH:
+                    chests += 1
+                    assert math.cos(facing - math.atan2(w.ny, w.nx)) > 0.999, (seed, p)
+    assert thrones >= 8 and chests >= 4
+
+
 def test_wall_props_hang_on_a_wall_clear_of_doors_at_stock_height(decorated, hand):
     n = 0
     for c, d, _ in decorated + hand:

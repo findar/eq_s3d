@@ -22,15 +22,18 @@ matches), and per Group member.
 
 - **floor** Props stand on reached floor, inside the room, off the Spine, every Throat and door
   clear zone, and off Features, except a recipe's ``on_dais`` line and a POI's Dressing when the
-  POI stands on a dais (Req 6.1). A footprint is the model's plan (``measured`` w along its own
-  X, d along Y), turned by its yaw. Its floor may rise at most ``FLAT`` across it; it stands at
+  POI stands on a dais (Req 6.1); its whole plan keeps ``FEATURE_GAP`` off every other Feature,
+  read exactly, not by cell middles (S-349-Req-2). A footprint is the model's plan (``measured``
+  w along its own X, d along Y), turned by its yaw. Its floor may rise at most ``FLAT`` across it; it stands at
   the lowest floor under its body. It must fit under the ceiling. In a room, what the Prop
   covers and stands over is its **mesh outline** (catalogue ``outline``, task 23): the plan hull
   of its collidable triangles, the plan the gate reads it by, so a round model neither sinks
   into floor beyond its rectangle's corner nor counts the floor between its body and a wall as
   its own (the gate cuts that off). The rectangle still keeps Props apart; Sites keep it too;
 - **along the wall** (``along_wall``, ``corners``, ``by_door``, ``rows``): backed to a wall face,
-  its back half a plan-depth off it, turned so its front faces the room;
+  its back half a plan-depth off it, turned so its front faces the room; elsewhere a
+  ``BACKED_KINDS`` model (chest, crate, shelf...) whose back is within ``BACK_REACH`` of a wall
+  turns its back to it (step 349);
 - **wall** Props hang on a wall face at the height stock uses for the model (observed ``over``,
   its p50), the side of the model stock puts to a wall turned to it (catalogue ``wall_side``,
   measured on stock's placements) and its back flush with the face (its own reach to that side
@@ -61,8 +64,11 @@ matches), and per Group member.
   members round it, in a row with it, beside it or stacked on it (raised).
 
 **Yaw** is step 10's decision 10: radians counter-clockwise from +X, and a model's front faces
-+X at yaw 0. An along-wall floor Prop's yaw is its wall's into-room normal, so its back (-X)
-is to the wall. A wall Prop turns its measured side to the wall instead: stock differs by model
++X at yaw 0, unless the catalogue's ``front`` says it is drawn facing another side (step 349:
+SLTHRONE101 faces -Y); a spot says the way the Prop should face and its yaw is that less the
+model's front (``Size.front``). An along-wall floor Prop faces its wall's into-room normal, so
+its back is to the wall. A seat ``behind`` a POI (a boss's throne) faces the way in, and so
+does a ``BACKED_KINDS`` model in a POI's Dressing. A wall Prop turns its measured side to the wall instead: stock differs by model
 (TORCHPOINT has the wall at its -X, WALLTORCH200 at +X, GKTORCH701 at +Y), and a model stock
 never hangs keeps -X.
 
@@ -179,6 +185,14 @@ GROUP_TRIES = 8
 FALLBACKS = 2
 #: Gap between a Prop's back and its wall (u), and between neighbours in a row or Group.
 WALL_GAP = 0.5
+#: Gap between a floor Prop's plan and a Feature it doesn't stand on (u, S-349-Req-2).
+FEATURE_GAP = 0.5
+#: Kinds that stand back to a wall, front to the room (S-349-Req-1): off a wall spot, one whose
+#: back is within ``BACK_REACH`` (u) of a wall turns its back to it (``_Placer._backed``).
+BACKED_KINDS = frozenset({"chest", "crate", "box", "shelf", "bookcase", "rack", "dresser"})
+BACK_REACH = 3.0
+#: The floor spots that stand a Prop back to a wall already.
+WALL_AT = ("along_wall", "corners", "by_door", "rows")
 GAP = 1.0
 #: The gap the gate surely leaves open between two blocking Props' plans: any gap from 5.83 u
 #: (``analyzer.footprints``: 2 x the half-width plus a raster step's diagonal). A nearer gap
@@ -360,6 +374,24 @@ class Size:
     back: Optional[float] = None
     #: Its plan as the gate reads it, scaled (catalogue ``outline``, task 23); None: unmeasured.
     outline: Optional[Tuple[Tuple[float, float], ...]] = None
+    #: The way its front faces in its own frame (radians CCW from +X; catalogue ``front``, step
+    #: 349): 0 for most, half a turn for a model drawn facing -X. A spot's facing less this is
+    #: its yaw.
+    front: float = 0.0
+
+    @property
+    def deep(self) -> float:
+        """Its plan's depth front to back (u)."""
+        return self.w if abs(math.sin(self.front)) < 0.5 else self.d
+
+    @property
+    def wide(self) -> float:
+        """Its plan's width side to side (u)."""
+        return self.d if abs(math.sin(self.front)) < 0.5 else self.w
+
+
+#: A model's front side as an angle in its own frame (radians CCW from +X).
+FRONT_ANGLES = {"+x": 0.0, "+y": math.pi / 2, "-x": math.pi, "-y": -math.pi / 2}
 
 
 def size_of(model: Model) -> Size:
@@ -388,7 +420,8 @@ def size_of(model: Model) -> Size:
                 scale=s, over=float(over[1]) if over and len(over) > 1 else None,
                 wall=float(wall[1]) if wall and len(wall) > 1 else None, side=side, back=back,
                 outline=tuple((px * s, py * s) for px, py in model.outline)
-                if getattr(model, "outline", None) else None)
+                if getattr(model, "outline", None) else None,
+                front=FRONT_ANGLES[(getattr(model, "front", None) or {}).get("side", "+x")])
 
 
 def _sunk(model: Model) -> bool:
@@ -479,6 +512,28 @@ def _polygon_distance(gx, gy, plan) -> np.ndarray:
 def _polygon_depth(gx, gy, plan) -> np.ndarray:
     """Each point's plan distance in from a polygon's edge (0 outside it)."""
     return np.where(_in_polygon(gx, gy, plan), _polygon_edge_distance(gx, gy, plan), 0.0)
+
+
+def _plans_meet(a: np.ndarray, b: np.ndarray, gap: float = 0.0) -> bool:
+    """Whether two plan polygons overlap or come within ``gap`` of each other (S-349-Req-2: a
+    Prop's plan against a Feature's, exactly, where the grid reads only cell middles)."""
+    a, b = np.asarray(a, dtype=np.float64), np.asarray(b, dtype=np.float64)
+    if (a.min(axis=0) > b.max(axis=0) + gap).any() or (b.min(axis=0) > a.max(axis=0) + gap).any():
+        return False
+    if _in_polygon(a[:, 0], a[:, 1], b).any() or _in_polygon(b[:, 0], b[:, 1], a).any():
+        return True
+    if gap > 0 and (_polygon_edge_distance(a[:, 0], a[:, 1], b).min() < gap or
+                    _polygon_edge_distance(b[:, 0], b[:, 1], a).min() < gap):
+        return True
+    # Edges crossing with no corner inside the other (two bars in a plus).
+    p, r = a, np.roll(a, -1, axis=0) - a
+    q, s = b, np.roll(b, -1, axis=0) - b
+    rxs = r[:, None, 0] * s[None, :, 1] - r[:, None, 1] * s[None, :, 0]
+    qp = q[None, :, :] - p[:, None, :]
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = (qp[..., 0] * s[None, :, 1] - qp[..., 1] * s[None, :, 0]) / rxs
+        u = (qp[..., 0] * r[:, None, 1] - qp[..., 1] * r[:, None, 0]) / rxs
+    return bool(((rxs != 0) & (t >= 0) & (t <= 1) & (u >= 0) & (u <= 1)).any())
 
 
 def _frame_angle(phi: np.ndarray, mean: float) -> float:
@@ -816,6 +871,12 @@ class Room:
             if f.get("kind") == "dais":
                 self.dais |= m
             self.feature |= m
+        #: Each Feature's plan, exact: a floor Prop's plan keeps ``FEATURE_GAP`` off every one it
+        #: may not stand on (S-349-Req-2), where the cells read only their middles and let a
+        #: plan reach most of a cell into a plinth (fortress seed 2: a stool, a throne).
+        self.feature_plans: List[Optional[np.ndarray]] = [
+            np.asarray(f["plan"], dtype=np.float64) if len(f.get("plan") or ()) >= 3 else None
+            for f in ctx.features]
         #: The floor round the daises (the gate reads it under them too), and the dais cells a
         #: head or more over it (under those, it's floor a player stands on in the gate's view).
         self.under_dais: Optional[float] = None
@@ -1788,6 +1849,8 @@ class _Placer:
         self.chooser = _Chooser(catalogue, rules, ctx, rng)
         self.out = Decorated(ctx.id, sets=self.chooser.sets)
         self.groups = 0
+        #: Each placed Prop's ``Size.front`` (by ``id``), so a row or a Group's member faces as it does.
+        self.fronts: Dict[int, float] = {}
 
     # -- state, for Groups' all-or-nothing ---------------------------------------
 
@@ -1821,6 +1884,7 @@ class _Placer:
                  float(yaw) % (2 * math.pi), sz.scale, sz.w, sz.d, sz.h, sz.below, blocks, step,
                  _where(line), at, poi, group,
                  self._outline(sz) if mount in ("floor", "raised") else None, roll)
+        self.fronts[id(p)] = sz.front
         self.out.props.append(p)
         self.chooser.bind(model)
         return p
@@ -1847,7 +1911,7 @@ class _Placer:
         off = keep[cells] | r.feature[cells]
         if allow is not None:
             off = keep[cells] | (r.feature[cells] & ~allow[cells])
-        if off.any():
+        if off.any() or self._on_feature(x, y, yaw, sz, allow):
             return None
         if r.site is not None and not r.site.fits(x, y, yaw, sz.w, sz.d, group):
             return None
@@ -1909,6 +1973,23 @@ class _Placer:
                 return None
         return cells, z, (blocked, as_read), blocks, sz
 
+    def _on_feature(self, x, y, yaw, sz: Size, allow: Optional[np.ndarray] = None) -> bool:
+        """Whether a floor Prop's plan (its whole w x d, what's seen) comes within ``FEATURE_GAP``
+        of a Feature that stands up out of the floor: a plinth, a pillar, a centrepiece
+        (S-349-Req-2). A dais is floor raised a step or so, which a Prop may stand on (its line
+        or Dressing allowing) or at the foot of; the cells keep a Prop's middle off one it may
+        not stand on, as before, and a plinth on a dais still counts."""
+        r = self.room
+        plan = None
+        for k, fp in enumerate(r.feature_plans):
+            if fp is None or self.ctx.features[k].get("kind") == "dais":
+                continue
+            if plan is None:
+                plan = _SiteBounds.corners(x, y, float(yaw) % (2 * math.pi), sz.w, sz.d)
+            if _plans_meet(plan, fp, FEATURE_GAP):
+                return True
+        return False
+
     def _column_fit(self, sz: Size, x, y, yaw) -> Optional[Size]:
         """A column's size at the scale that puts its top ``COLUMN_EMBED`` into the ceiling over
         its plan from the lowest floor under it (step 348), read again at that scale's plan; None
@@ -1935,9 +2016,30 @@ class _Placer:
             got = rescaled(sz, scale)
         return got
 
+    def _backed(self, model: Model, sz: Size, spots, at: str) -> List[Tuple[float, float, float]]:
+        """``spots`` with a ``BACKED_KINDS`` model turned to put its back to a wall where its
+        back is within ``BACK_REACH`` of one (S-349-Req-1: a treasure chest by its POI in a
+        corner faced the POI, its front to the wall): it faces the nearest wall face's
+        into-room normal. Wall spots (``along_wall`` and the rest) face so already; a spot far
+        from any wall keeps its facing."""
+        r = self.room
+        if model.tags.kind not in BACKED_KINDS or at in WALL_AT or not len(r.wall_xy):
+            return list(spots)
+        out = []
+        reach = sz.deep / 2 + BACK_REACH
+        for x, y, yaw in spots:
+            d = np.hypot(r.wall_xy[:, 0] - x, r.wall_xy[:, 1] - y)
+            ahead = (x - r.wall_xy[:, 0]) * r.wall_n[:, 0] + (y - r.wall_xy[:, 1]) * r.wall_n[:, 1] > 0
+            d = np.where(ahead, d, np.inf)
+            k = int(np.argmin(d))
+            if d[k] <= reach:
+                yaw = math.atan2(r.wall_n[k, 1], r.wall_n[k, 0]) - sz.front
+            out.append((x, y, yaw))
+        return out
+
     def _put_floor(self, model, sz, spots, step, line, at, allow=None, poi=None, group=None,
                    mount="floor") -> Optional[Prop]:
-        for x, y, yaw in spots:
+        for x, y, yaw in self._backed(model, sz, spots, at):
             got = self._floor_ok(model, sz, x, y, yaw, allow, step == "dressing", group)
             if got is None:
                 continue
@@ -2032,7 +2134,7 @@ class _Placer:
         if at == "far_end":
             dx, dy = self._door_xy()
             cells = self._noisy(cells, -np.hypot(px - dx, py - dy), 8.0)[:TRIES]
-            return [(r.xs[i], r.ys[j], math.atan2(dy - r.ys[j], dx - r.xs[i])) for i, j in cells]
+            return [(r.xs[i], r.ys[j], math.atan2(dy - r.ys[j], dx - r.xs[i]) - sz.front) for i, j in cells]
         # scatter (and anything else on the floor)
         order = self.rng.sample(range(len(cells)), min(len(cells), TRIES * 2))
         return [(r.xs[cells[k, 0]], r.ys[cells[k, 1]], self.rng.uniform(0, 2 * math.pi)) for k in order]
@@ -2049,23 +2151,31 @@ class _Placer:
 
     def wall_spots_floor(self, at: str, sz: Size) -> List[Tuple[float, float, float]]:
         out = []
-        off = sz.w / 2 + WALL_GAP
+        off = sz.deep / 2 + WALL_GAP
         for f in self._faces(at)[:TRIES * 2]:
             w = f.face
-            out.append((w.x + w.nx * off, w.y + w.ny * off, math.atan2(w.ny, w.nx)))
+            out.append((w.x + w.nx * off, w.y + w.ny * off, math.atan2(w.ny, w.nx) - sz.front))
         return out
 
+    def _front_of(self, p: Prop) -> float:
+        """The way placed Prop ``p``'s model front faces in its own frame (``Size.front``)."""
+        return getattr(self, "fronts", {}).get(id(p), 0.0)
+
     def row_spots(self, prev: Prop, sz: Size) -> List[Tuple[float, float, float]]:
-        """Next to ``prev`` along its own Y (a row), either side. After a blocking Prop the gap
-        is ``ROW_GAP_BLOCKING``: two round models a step apart shut the floor between their
-        curves off from the room, a pocket in neither one's plan that the gate fails (task 14:
-        braziers 1 u apart in a row, 68-76 u^2 each)."""
-        step = (prev.d + sz.d) / 2 + (ROW_GAP_BLOCKING if prev.blocks else GAP)
-        c, s = math.cos(prev.yaw), math.sin(prev.yaw)
+        """Next to ``prev`` across the way it faces (a row), either side, facing as it does.
+        After a blocking Prop the gap is ``ROW_GAP_BLOCKING``: two round models a step apart shut
+        the floor between their curves off from the room, a pocket in neither one's plan that the
+        gate fails (task 14: braziers 1 u apart in a row, 68-76 u^2 each)."""
+        pf = self._front_of(prev)
+        p_wide, p_deep = (prev.d, prev.w) if abs(math.sin(pf)) < 0.5 else (prev.w, prev.d)
+        step = (p_wide + sz.wide) / 2 + (ROW_GAP_BLOCKING if prev.blocks else GAP)
+        facing = prev.yaw + pf
+        c, s = math.cos(facing), math.sin(facing)
         sides = [1, -1] if self.rng.random() < 0.5 else [-1, 1]
         # keep the back in line with prev's back
-        back = (sz.w - prev.w) / 2
-        return [(prev.x - s * step * k + c * back, prev.y + c * step * k + s * back, prev.yaw) for k in sides]
+        back = (sz.deep - p_deep) / 2
+        return [(prev.x - s * step * k + c * back, prev.y + c * step * k + s * back, facing - sz.front)
+                for k in sides]
 
     # -- wall -------------------------------------------------------------------
 
@@ -2463,11 +2573,12 @@ class _Placer:
         """Spots round the anchor (``round``: facing it, spread about it; ``beside``: at its sides)."""
         out = []
         reach = max(a.w, a.d) / 2 + max(sz.w, sz.d) / 2 + (0.3 if at == "round" else GAP)
+        facing = a.yaw + self._front_of(a)
         if at == "beside":
-            base = [a.yaw + math.pi / 2, a.yaw - math.pi / 2]
+            base = [facing + math.pi / 2, facing - math.pi / 2]
             self.rng.shuffle(base)
-            angles = base + [a.yaw + math.pi / 2 + self.rng.uniform(-0.6, 0.6) for _ in range(4)]
-            angles += [a.yaw - math.pi / 2 + self.rng.uniform(-0.6, 0.6) for _ in range(4)]
+            angles = base + [facing + math.pi / 2 + self.rng.uniform(-0.6, 0.6) for _ in range(4)]
+            angles += [facing - math.pi / 2 + self.rng.uniform(-0.6, 0.6) for _ in range(4)]
         else:
             start = self.rng.uniform(0, 2 * math.pi)
             angles = [start + 2 * math.pi * (k + t / 4) / max(n, 1) for t in range(4)]
@@ -2475,8 +2586,8 @@ class _Placer:
         for ang in angles:
             # a footprint's reach along this way (rectangles are wider on the diagonal)
             x, y = a.x + math.cos(ang) * reach, a.y + math.sin(ang) * reach
-            yaw = math.atan2(a.y - y, a.x - x) if at == "round" else a.yaw
-            out.append((x, y, yaw))
+            yaw = math.atan2(a.y - y, a.x - x) if at == "round" else facing
+            out.append((x, y, yaw - sz.front))
         return out
 
     def _stack(self, a: Prop, model: Model, sz: Size, step, line, gid) -> Optional[Prop]:
@@ -2554,14 +2665,14 @@ class _Placer:
             faces = sorted((f for f in r.faces if not f.door), key=lambda f: math.hypot(f.face.x - px, f.face.y - py))
             return self._put_wall(model, sz, faces[:TRIES * 2], "dressing", line, line.at,
                                   _spacing(self.ctx) * ROOM_LIGHT_GAP, poi=k), "no spot"
-        spots, allow = self._dress_spots(poi, sz, line.at, t)
+        spots, allow = self._dress_spots(poi, sz, line.at, t, model.tags.kind)
         got = self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
         if got is None:     # every ring spot on the walkway: the nearest floor off it
-            got = self._put_floor(model, sz, self._dress_off_way(poi, sz, line.at, t, allow), "dressing", line,
-                                  line.at, allow, poi=k)
+            got = self._put_floor(model, sz, self._dress_off_way(poi, sz, line.at, t, allow, model.tags.kind),
+                                  "dressing", line, line.at, allow, poi=k)
         return got, "no spot"
 
-    def _dress_spots(self, poi: dict, sz: Size, at: str, t: int):
+    def _dress_spots(self, poi: dict, sz: Size, at: str, t: int, kind: str = ""):
         """The floor spots a POI's Dressing of size ``sz`` is tried at (rings round the POI, as
         its ``at`` asks; ``t``: its count on its line), and the Feature cells it may stand on."""
         r = self.room
@@ -2588,14 +2699,25 @@ class _Placer:
                 angs = [self.rng.uniform(0, 2 * math.pi) for _ in range(4)]
             for ang in angs:
                 x, y = px + math.cos(ang) * reach, py + math.sin(ang) * reach
-                if at == "flank":
-                    yaw = away + math.pi            # facing the way in, as the POI does
-                else:
-                    yaw = math.atan2(py - y, px - x)
-                spots.append((x, y, yaw))
+                spots.append((x, y, self._dress_facing(at, kind, x, y, px, py, dx, dy, away) - sz.front))
         return spots, allow
 
-    def _dress_off_way(self, poi: dict, sz: Size, at: str, t: int, allow) -> List[Tuple[float, float, float]]:
+    @staticmethod
+    def _dress_facing(at: str, kind: str, x, y, px, py, dx, dy, away) -> float:
+        """The way a POI's Dressing at (x, y) faces: a Flank the way the POI does (away + half a
+        turn, toward the way in); a seat ``behind`` a POI (a boss's throne) the way in itself, the
+        door's middle at (dx, dy), from wherever it found room (S-349-Req-1: off the walkway it
+        faced the POI, its back to the door); a ``BACKED_KINDS`` model (a treasure's chest) the
+        way in too, its front to the room, not to a POI in a corner (``_backed`` then turns one
+        by a wall to back onto it); the rest the POI."""
+        if at == "flank":
+            return away + math.pi
+        if (at == "behind" or kind in BACKED_KINDS) and math.hypot(dx - x, dy - y) > 1e-6:
+            return math.atan2(dy - y, dx - x)
+        return math.atan2(py - y, px - x)
+
+    def _dress_off_way(self, poi: dict, sz: Size, at: str, t: int, allow, kind: str = ""
+                       ) -> List[Tuple[float, float, float]]:
         """Where every ring spot of ``_dress_spots`` failed: free floor off the walkway, nearest
         the POI first, from the rings' nearest reach out to ``DRESS_FAR`` past their farthest.
         A Flank takes its own side of the way in where that side has any. No draws from the
@@ -2620,7 +2742,8 @@ class _Placer:
                 near = own
         order = np.nonzero(near)[0]
         order = order[np.argsort(dist[order], kind="stable")][:TRIES]
-        return [(float(x[i]), float(y[i]), away + math.pi if at == "flank" else math.atan2(py - y[i], px - x[i]))
+        return [(float(x[i]), float(y[i]),
+                 self._dress_facing(at, kind, float(x[i]), float(y[i]), px, py, dx, dy, away) - sz.front)
                 for i in order]
 
     # -- a corridor --------------------------------------------------------------------
@@ -2769,16 +2892,16 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
         return _wall_moves(mover, props, i, model, sz, catalogue, n)
     if dressing:
         t = sum(1 for q in props[:i] if (q.step, q.line, q.poi) == (p.step, p.line, p.poi))
-        spots, allow = mover._dress_spots(pois[p.poi], sz, p.at, t)
+        spots, allow = mover._dress_spots(pois[p.poi], sz, p.at, t, model.tags.kind)
         # Then off the walkway, as placing it does when its rings fail (S-167-Req-1).
-        spots = spots + mover._dress_off_way(pois[p.poi], sz, p.at, t, allow)
+        spots = spots + mover._dress_off_way(pois[p.poi], sz, p.at, t, allow, model.tags.kind)
     else:
         allow = r.dais if p.at == "on_dais" else None
         spots = mover.floor_spots(p.at, sz, allow)
         if p.at not in ("along_wall", "corners", "by_door", "rows", "on_dais", "centre", "far_end"):
             spots = spots + _rest_of_floor(mover, spots, allow)
     out: List[Prop] = []
-    for x, y, yaw in spots:
+    for x, y, yaw in mover._backed(model, sz, spots, p.at):
         if len(out) >= n:
             break
         if math.hypot(x - p.x, y - p.y) < r.cell:          # where it stood

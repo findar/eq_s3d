@@ -86,8 +86,12 @@ DECORATED = {
 # Recaptured again by S-333 task 1 (cuts carved before the solids, on their own stream): room_1,
 # a ritual chamber, now takes a sunken floor 6.6 u down (steps W), and room_2's is 6.04 u down
 # (was 7.38).
+# Recaptured again by S-349 task 1 (Props face by their model's measured front; Features read
+# exactly): the Props of room_3 and room_4 moved, no other room's. room_4's ETHRONE301 turns to face the way
+# in (yaw 0.23 -> 1.29) and its chests back onto walls; room_3's TCHESTS305s turn to back onto the
+# wall and its bones and rubble stand 2 u clear of a Feature.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "acf75930758396d1a1c49747fec3d1d6b425c0e48c4234092cbb46957b118951")
+        "b327d73e69d4050a49d1f02c57c948037ad0cb3347f4e3cf17cf861057f5db66")
 
 
 def _spec(fields, seed, decor, name="dec"):
