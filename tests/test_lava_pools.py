@@ -230,3 +230,21 @@ def test_lava_forges_pass_the_gate_first_try(tmp_path, seed):
     assert lava_pools(vb.spec), seed
     assert all(r.reachable for r in vb.report.rooms), seed
     assert all(o.ok for o in vb.report.outlines), [(o.room_id, o.reason) for o in vb.report.outlines if not o.ok]
+
+
+def test_a_lava_pool_keeps_an_l_rooms_inner_throat_joined_to_its_core():
+    """Step 330 (P-7-133): a lava pool keeps each Outline throat joined to its Core, as a
+    water pool does (step 318). Mine_delve seed 30's room_6 is an L whose inner throat, a
+    5 u neck between its leg and its Core, lay wholly under its pool: the gate read "no
+    walkable path from the core to throat (191.2, 62.7, 211.4, 68.0)" on every build."""
+    from analyzer.traverse import AgentModel, build_walk_surface, check_outline
+
+    plan = ZonePlan(name="p7133", zone_type="dungeon", room_count=12, layout="graph",
+                    dungeon_theme="mine_delve", verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=30)
+    room = next(r for r in spec.rooms if r.id == "room_6")
+    assert room.outline is not None and len(room.outline.throats) == 4
+    assert any(p.room == room.id for p in lava_pools(spec))
+    agent = AgentModel()
+    v = check_outline(build_walk_surface(build_mesh(spec).to_ter("p7133"), agent), room, spec, agent)
+    assert v.ok, v.reason

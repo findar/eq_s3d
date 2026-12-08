@@ -2044,10 +2044,11 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     core = room.outline.core if room.outline is not None else \
         _core_rect((x0, y0, x1, y1), max([c1 - c0 for _s, c0, c1 in doors], default=0.0))
     core_cells = floor & grid.rect(core)
-    # A water pool keeps each of the Outline's throats (one per door, Tunnel or slot) joined
-    # as it was: the outline gate walks from the Core to every one (``analyzer.traverse``).
+    # Every pool keeps each of the Outline's throats (one per door, Tunnel or slot) joined as
+    # it was: the outline gate walks from the Core to every one (``analyzer.traverse``). Water
+    # only until step 330: a lava pool cut an L's inner throat off its Core (mine_delve 30).
     throats = [floor & grid.rect(t) for t in room.outline.throats] \
-        if water and room.outline is not None else []
+        if room.outline is not None else []
     joined = _wide_ways(grid, floor, strips, h, throats)
     base = joined(np.zeros(floor.shape, bool), core_cells)
     # A room already failing the grid's own pocket test (an odd Outline) is held to the
