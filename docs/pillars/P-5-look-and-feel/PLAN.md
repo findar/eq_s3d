@@ -151,6 +151,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 348 | [`S-348-hanging-props`](slices/S-348-hanging-props/tasks.md) | in flight | — | Ceiling Props hang points-down from the ceiling (110 look) |
 | 349 | [`S-349-prop-facing`](slices/S-349-prop-facing/tasks.md) | in flight | — | Thrones face the way in, chests face the room, chairs clear the centre (106, 109 looks) |
 | 350 | [`S-350-breach-throat`](slices/S-350-breach-throat/tasks.md) | in flight | — | A goblin breach breaks straight into a giant room's wall: no giant-tall strip (331, 217 looks) |
+| 354 | [`S-354-pour-join`](slices/S-354-pour-join/tasks.md) | in flight | — | The stream runs into the water column as one sheet (344 look) |
+| 355 | [`S-355-door-shape`](slices/S-355-door-shape/tasks.md) | in flight | — | A link never reshapes its room: no giant strip, no lip (350 look) |
+| 356 | [`S-356-dirt-sources`](slices/S-356-dirt-sources/tasks.md) | in flight | — | Dirt heavy at its sources, a fast log fall elsewhere (343 look) |
+| 357 | [`S-357-wall-spindle`](slices/S-357-wall-spindle/tasks.md) | in flight | — | No dark spindle stuck to a cave wall (348 look) |
+| 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | in flight | — | Dirt fades into dry grass, no square edge (345 look) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
