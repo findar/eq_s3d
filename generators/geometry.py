@@ -2809,7 +2809,8 @@ class MeshBuilder:
         fades = [c for c in covers or () if c.second]
         if fades:
             self._fade_faces(start, floor_mat, spec, fades, room)
-            self._bare_lips(room, start, lips)
+            self._bare_lips(room, start, lips, floor_mat,
+                            {self._material_index[c.material] for c in fades if c.material in self._material_index})
         self._lay_floor_grid(room, spec, first, covers or ())
 
     def _lay_floor_grid(self, room: RoomSpec, spec: ZoneSpec, first: int, covers) -> None:
@@ -3370,11 +3371,14 @@ class MeshBuilder:
                 tops.append((axis, wall, inward, top0, top1))
         return tops
 
-    def _bare_lips(self, room: RoomSpec, start: int, tops) -> None:
+    def _bare_lips(self, room: RoomSpec, start: int, tops, floor_mat: int, blends) -> None:
         """A lip's top shows the bare tiles (S-343): every corner of an up-facing face from
         polygon ``start`` on that lies on one of *tops* (``_lay_lips``), lifted, takes weight 1
-        (the floor's own picture), so the tiles' edge reads clean between the dirt each side."""
+        (the floor's own picture), so the tiles' edge reads clean between the dirt each side;
+        a face of one of the *blends* left showing none of its second picture there takes the
+        bare floor's material ``floor_mat`` again."""
         eps = 1e-3
+        touched = []
         for axis, wall, inward, top0, top1 in tops:
             for p in self.polygons[start:]:
                 if not self._faces_up(p):
@@ -3385,6 +3389,10 @@ class MeshBuilder:
                     if (LIP_BEVEL - eps <= d <= LIP_BEVEL + LIP_TOP + eps and top0 - eps <= c <= top1 + eps
                             and v.z > room.floor_z + LIP_H / 2):
                         v.su, v.sv = 1.0, 0.0
+                        touched.append(p)
+        for p in touched:
+            if p.material in blends and max(self.vertices[i].sv for i in (p.v1, p.v2, p.v3)) <= 1e-3:
+                p.material = floor_mat
 
     def _refine_fade(self, out: List[Polygon], pieces_of: set, amount, vertex) -> List[Polygon]:
         """Halve the edges of a fade's cut pieces (ids in *pieces_of*, among *out*) whose two
