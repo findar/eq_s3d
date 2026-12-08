@@ -22,9 +22,11 @@ from generators.room_features import FOOTBRIDGE, ISLAND, Feature
 from generators.semantics import LAVA_MATERIAL, body_height, lava_islands, lava_pools, room_race
 
 AGENT = AgentModel()
-#: (theme, seed, room) builds (graph 12 moderate): an island, a channel under a Bridge.
+#: (theme, seed, room) builds (graph 12 moderate): an island, a channel under a Bridge (seed
+#: 2's room_6 until step 339: its channel lay hidden under the deck, and one seen past the
+#: deck doesn't fit there).
 ISLAND_AT = ("lava_forge", 5, "room_7")
-CHANNEL_AT = ("lava_forge", 2, "room_6")
+CHANNEL_AT = ("lava_forge", 28, "room_2")
 
 
 def _plan(theme: str) -> ZonePlan:
@@ -118,7 +120,7 @@ def test_a_lavafall_is_lava_and_changes_no_collision(monkeypatch):
 
 def test_a_channel_lies_under_the_bridge():
     """In a forge a Bridge crosses, the pool lies long along the deck, on its line, under its
-    slot."""
+    slot, showing past the deck on both sides (step 339)."""
     theme, seed, rid = CHANNEL_AT
     spec = _spec(theme, seed)
     rooms = {r.id: r for r in spec.rooms}
@@ -132,6 +134,8 @@ def test_a_channel_lies_under_the_bridge():
     assert abs(mid - bl.cross) <= 3.0
     sx0, sy0, sx1, sy1 = bl.slot
     assert min(xs) < sx1 and max(xs) > sx0 and min(ys) < sy1 and max(ys) > sy0
+    lo, hi = (min(ys), max(ys)) if bl.along_x else (min(xs), max(xs))
+    assert lo < bl.cross - bl.hw and hi > bl.cross + bl.hw
 
 
 @pytest.mark.slow

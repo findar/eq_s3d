@@ -685,8 +685,8 @@ def _hosts(spec: ZoneSpec, rid: str, pools: list, affected: Sequence[str]) -> Di
             xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
             limit = _below_limit(spec, rooms[p.room], (min(xs), min(ys), max(xs), max(ys)))
             reseat = p.bed < limit - 1e-6
-        if reseat:
-            hosts.setdefault(p.room, []).append(p.stem)
+        if reseat and p.stem not in hosts.get(p.room, ()):
+            hosts.setdefault(p.room, []).append(p.stem)     # a crack's pieces share one (step 339)
     return hosts
 
 

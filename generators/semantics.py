@@ -1374,6 +1374,15 @@ FOOTBRIDGE_LAND = 1.0
 FOOTBRIDGE_DECK = 1.0
 #: A forge a corridor's Bridge crosses: this chance its pool is a channel under the deck.
 CHANNEL_BRIDGE_CHANCE = 0.6
+#: The channel shows past each side of the deck by this share of the slot's open margin (at
+#: most an H), so it is seen from the deck (step 339); its half width is tried at these
+#: multiples of the deck's and that (its rim's jitter can take some), and it is never
+#: shorter than this many times its width.
+CHANNEL_SHOW = 0.5
+CHANNEL_UNDER_GROW = (1.25, 1.12, 1.0)
+CHANNEL_UNDER_ASPECT = 2.0
+#: It runs under at least this share of the slot's length.
+CHANNEL_UNDER_SLOT = 0.6
 
 
 # ---------------------------------------------------------------------------
@@ -1415,6 +1424,42 @@ FISSURE_LENGTH_H = (4.0, 8.0)
 FISSURE_MIN_H = 3.0
 #: Fissures in a room that takes them (``FLOOR_POOLS``).
 FISSURE_COUNT = (1, 3)
+# A fissure is a crack (step 339, S-339-Req-1; the user, 2026-12-07: "cracks would be good to
+# be more naturally shaped like a crack vs a straight line"): a jagged line of straight pieces,
+# each turning off the last, narrowing to both ends, now and then forked. Each piece is a
+# convex pool of its own (its regions ``<stem>_<j>s<k>``, ``fissure_segment``), the hull of
+# two squares at its ends, so every pool reader reads it as before; the pieces of one crack
+# share its stem and overlap at their joints, where the mesh leaves out their inner sides.
+#: A crack's pieces, and how far each turns off the last (degrees, either way).
+FISSURE_SEGMENTS = (3, 5)
+FISSURE_KINK = (15.0, 45.0)
+#: A crack zigzags: the next turn goes back the other way this often.
+FISSURE_ZIGZAG = 0.7
+#: Its width at its two ends, a share of its widest (in its middle).
+FISSURE_TAPER = 0.35
+#: A fork: this chance, off an inner joint, this share of the crack's length, turned this far
+#: off the crack (degrees), starting this share of the crack's width there.
+FISSURE_FORK_CHANCE = 0.35
+FISSURE_FORK_LENGTH = (0.25, 0.45)
+FISSURE_FORK_ANGLE = (30.0, 60.0)
+FISSURE_FORK_WIDTH = 0.7
+#: The most region boxes a crack's pieces lay along their length, all told.
+FISSURE_MAX_BOXES = 32
+#: A giant's forge cuts its lava straight (the user, 2026-12-07: "straight line would be
+#: interesting in a room a giant might be working with lava"): a channel of one width along a
+#: wall's line, in these rooms of this race.
+STRAIGHT_CUT_RACES = ("giant",)
+STRAIGHT_CUT_ROOMS = ("forge",)
+#: A feature pool's outline follows how its room is built (step 339, S-339-Req-2; the user,
+#: 2026-12-07: "in more well shaped districts the basins would be uniformly shaped and less
+#: well shaped would also carry that over (hand dug pit"): the room's wall style's form
+#: (``room_layouts.FORM_OF_COMPLEX``, as its solids take). A built room's is regular, a
+#: rectangle this often, else round on this many points; a rough room's an uneven dug pit, this
+#: many points each this uneven; a hewn room's the jittered ellipse it always was.
+BUILT_RECT_CHANCE = 0.6
+BUILT_ROUND_POINTS = 16
+DUG_POINTS = (7, 9)
+DUG_JITTER = 0.3
 #: A sunk slime pool's bed under its sheet, in H (stock 8 to 22 u).
 SLIME_DEPTH_H = (1.5, 3.0)
 #: A flush slime pool's chance over a sunk one (stock: 5 flush, 3 sunk).
@@ -1449,6 +1494,15 @@ SUMP_SLIME = (0.4, ("sunken_ruin", "mine_delve"))
 def pool_form(stem: str) -> str:
     """A pool's form, from its stem (``lava``, ``fissure``, ``pool``, ``basin``, ``slime``)."""
     return stem.split("_", 1)[0]
+
+
+def pool_outline(spec: ZoneSpec, room: RoomSpec) -> Optional[str]:
+    """The form a feature pool's outline takes in ``room`` (step 339): its wall style's
+    (``room_layouts.FORM_OF_COMPLEX`` of its record's complex: ``square`` built, ``cut``
+    hewn, ``rough``), or None when the room has no record."""
+    from .room_layouts import FORM_OF_COMPLEX
+    record = ((spec.layout or {}).get("rooms") or {}).get(room.id) or {}
+    return FORM_OF_COMPLEX.get(record.get("complex"))
 
 
 def is_pool(rg: RegionSpec) -> bool:
@@ -1571,19 +1625,37 @@ def lava_pools(spec: ZoneSpec, strict: bool = True) -> List[LavaPool]:
     not a pool sunk under a room's floor (a floor-up box from before step 246) is no pool.
     ``strict=False`` also finds a pool whose room's floor moved over or under it."""
     out = []
-    for stem, boxes in _lava_groups(spec).items():
-        corners = [(b.center_x + sx * b.extent_x, b.center_y + sy * b.extent_y)
-                   for b in boxes for sx in (-1, 1) for sy in (-1, 1)]
-        rim = _hull(corners)
-        if len(rim) < 3:
-            continue
-        top = max(b.center_z + b.extent_z for b in boxes)
-        bed = min(b.center_z - b.extent_z for b in boxes)
-        room = _host(spec, rim, top, strict)
-        if room is None:
-            continue
-        out.append(LavaPool(stem, tuple(rim), top, bed, room.id, boxes[0].kind, pool_form(stem)))
+    for stem, group in _lava_groups(spec).items():
+        # A crack's pieces (step 339) are a pool each, under the crack's one stem.
+        pieces: Dict[int, List[RegionSpec]] = {}
+        for b in group:
+            pieces.setdefault(fissure_segment(b.id, stem), []).append(b)
+        for _j, boxes in sorted(pieces.items()):
+            corners = [(b.center_x + sx * b.extent_x, b.center_y + sy * b.extent_y)
+                       for b in boxes for sx in (-1, 1) for sy in (-1, 1)]
+            rim = _hull(corners)
+            if len(rim) < 3:
+                continue
+            top = max(b.center_z + b.extent_z for b in boxes)
+            bed = min(b.center_z - b.extent_z for b in boxes)
+            room = _host(spec, rim, top, strict)
+            if room is None:
+                continue
+            out.append(LavaPool(stem, tuple(rim), top, bed, room.id, boxes[0].kind, pool_form(stem)))
     return out
+
+
+def fissure_segment(region_id: str, stem: str) -> int:
+    """Which piece of its crack a pool region is (step 339): ``<stem>_<j>s<k>`` is piece
+    ``j``'s box ``k``; ``<stem>`` and ``<stem>_<k>`` are piece 0's (every other pool's)."""
+    rest = region_id[len(stem) + 1:]
+    head, sep, _k = rest.partition("s")
+    return int(head) if sep and head.isdigit() else 0
+
+
+def pool_stems(pools) -> List[str]:
+    """Each stem in ``pools`` once, in order: a crack's pieces share theirs (step 339)."""
+    return list(dict.fromkeys(p.stem for p in pools))
 
 
 def lava_slots(room: RoomSpec, spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
@@ -1808,6 +1880,103 @@ def _strips(poly, axis: int):
         if hi - lo < 0.5:
             continue
         out.append((lo, a, hi, b) if axis == 1 else (a, lo, b, hi))
+    return out
+
+
+def straight_cut(spec: ZoneSpec, room: RoomSpec) -> bool:
+    """Whether ``room``'s fissures are straight cuts (step 339): a giant's forge."""
+    return (room.semantic_type in STRAIGHT_CUT_ROOMS
+            and (room_race(spec, room) or "").lower() in STRAIGHT_CUT_RACES)
+
+
+def crack_path(rng: random.Random, width: float, length: float, straight: bool = False):
+    """A crack's pieces about the origin, long along +x (step 339): ``[(a, b, wa, wb)]``, each
+    piece from ``a`` to ``b`` and its width at each end. A jagged line of
+    ``FISSURE_SEGMENTS`` pieces ``length`` long in all, each turning ``FISSURE_KINK`` off the
+    last (zigzagging back ``FISSURE_ZIGZAG`` of the time), ``width`` wide in its middle and
+    ``FISSURE_TAPER`` of that at its ends; at ``FISSURE_FORK_CHANCE`` a fork off an inner
+    joint. ``straight``: one piece of one width (a giant's cut)."""
+    import math
+    if straight:
+        return [((-length / 2, 0.0), (length / 2, 0.0), width, width)]
+    n = rng.randint(*FISSURE_SEGMENTS)
+    runs = [rng.uniform(0.7, 1.3) for _ in range(n)]
+    total = sum(runs)
+    runs = [r * length / total for r in runs]
+    heading, sign = 0.0, rng.choice((-1.0, 1.0))
+    headings, pts = [], [(0.0, 0.0)]
+    for k, run in enumerate(runs):
+        if k:
+            if rng.random() < FISSURE_ZIGZAG:
+                sign = -sign
+            heading += sign * math.radians(rng.uniform(*FISSURE_KINK))
+        headings.append(heading)
+        x, y = pts[-1]
+        pts.append((x + run * math.cos(heading), y + run * math.sin(heading)))
+
+    def wide(s: float) -> float:
+        return width * (FISSURE_TAPER + (1 - FISSURE_TAPER) * math.sin(math.pi * min(max(s, 0.0), 1.0)))
+
+    along = [0.0]
+    for run in runs:
+        along.append(along[-1] + run)
+    widths = [wide(s / length) for s in along]
+    out = [(pts[k], pts[k + 1], widths[k], widths[k + 1]) for k in range(n)]
+    if n >= 3 and rng.random() < FISSURE_FORK_CHANCE:
+        j = rng.randint(1, n - 1)
+        off = headings[j - 1] + rng.choice((-1.0, 1.0)) * math.radians(rng.uniform(*FISSURE_FORK_ANGLE))
+        fork = rng.uniform(*FISSURE_FORK_LENGTH) * length
+        w0, w1 = widths[j] * FISSURE_FORK_WIDTH, width * FISSURE_TAPER
+        legs = 2 if fork > length / n else 1
+        a = pts[j]
+        for k in range(legs):
+            h = off + (k and rng.choice((-1.0, 1.0)) * math.radians(rng.uniform(*FISSURE_KINK)) * 0.5)
+            b = (a[0] + fork / legs * math.cos(h), a[1] + fork / legs * math.sin(h))
+            out.append((a, b, w0 + (w1 - w0) * k / legs, w0 + (w1 - w0) * (k + 1) / legs))
+            a = b
+    # About the origin: the middle of its extent.
+    xs = [q[0] for a, b, _wa, _wb in out for q in (a, b)]
+    ys = [q[1] for a, b, _wa, _wb in out for q in (a, b)]
+    mx, my = (min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2
+    return [((a[0] - mx, a[1] - my), (b[0] - mx, b[1] - my), wa, wb) for a, b, wa, wb in out]
+
+
+def crack_pieces(path, cx: float, cy: float, turn: float, scale: float = 1.0, spacing: float = 0.0):
+    """``crack_path``'s pieces laid at (cx, cy), turned ``turn`` radians and their lengths
+    scaled by ``scale``: ``[(rim, boxes)]``, each piece's convex rim (the hull of a square at
+    each end, as wide across the piece as the crack is there) and its region boxes (x0, y0,
+    x1, y1): those two squares and others between, at most ``spacing`` apart (their side when
+    0), so the rim read back from the boxes (``lava_pools``) is the rim drawn. A piece along an
+    axis at one width is one box."""
+    import math
+    c, s = math.cos(turn), math.sin(turn)
+
+    def at(p):
+        return (cx + scale * (p[0] * c - p[1] * s), cy + scale * (p[0] * s + p[1] * c))
+
+    out = []
+    for a, b, wa, wb in path:
+        pa, pb = at(a), at(b)
+        dx, dy = pb[0] - pa[0], pb[1] - pa[1]
+        run = math.hypot(dx, dy)
+        if run < 1e-9:
+            continue
+        k = abs(dx) / run + abs(dy) / run           # a square this wide across the piece
+        sa, sb = wa / k, wb / k
+        if abs(wa - wb) < 1e-9 and (abs(dx) < 1e-6 or abs(dy) < 1e-6):
+            half = sa / 2
+            boxes = [(min(pa[0], pb[0]) - half, min(pa[1], pb[1]) - half,
+                      max(pa[0], pb[0]) + half, max(pa[1], pb[1]) + half)]
+        else:
+            gap = max(spacing, 1.5 * min(sa, sb))
+            n = max(1, math.ceil(run / gap - 1e-9))
+            boxes = []
+            for i in range(n + 1):
+                t = i / n
+                x, y, half = pa[0] + dx * t, pa[1] + dy * t, (sa + (sb - sa) * t) / 2
+                boxes.append((x - half, y - half, x + half, y + half))
+        rim = _hull([(bx[i], bx[j]) for bx in boxes for i in (0, 2) for j in (1, 3)])
+        out.append((rim, boxes))
     return out
 
 
@@ -2061,6 +2230,33 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
         far = distance_transform_edt(~strips).ravel() if strips.any() else np.zeros(floor.size)
     area = float(floor.sum()) * CELL * CELL
     angles = [phase + 2 * math.pi * k / LAVA_POINTS for k in range(LAVA_POINTS)]
+    # A feature pool's outline by how its room is built (step 339, ``pool_outline``): a built
+    # room's basin regular, a rough room's an uneven dug pit, a hewn room's as before.
+    outline = pool_outline(spec, room) if feature else None
+    shaped = random.Random(f"outline:{stem}:{room.id}")
+    if outline == "square":
+        outline = "rect" if shaped.random() < BUILT_RECT_CHANCE else "round"
+    dug_n = shaped.randint(*DUG_POINTS)
+    dug_phase = shaped.uniform(0.0, 2 * math.pi)
+    dug_radii = [shaped.uniform(1 - DUG_JITTER, 1 + DUG_JITTER) for _ in range(dug_n)]
+    dug_angles = [dug_phase + 2 * math.pi * k / dug_n for k in range(dug_n)]
+
+    def outline_at(cx: float, cy: float, sa: float, sb: float):
+        """The pool's rim about (cx, cy), half lengths (sa, sb) along x and y."""
+        if outline == "rect":
+            k = math.sqrt(math.pi) / 2          # the ellipse's area
+            return [(cx - sa * k, cy - sb * k), (cx + sa * k, cy - sb * k),
+                    (cx + sa * k, cy + sb * k), (cx - sa * k, cy + sb * k)]
+        if outline == "round":
+            return _hull([(cx + sa * math.cos(2 * math.pi * k / BUILT_ROUND_POINTS),
+                           cy + sb * math.sin(2 * math.pi * k / BUILT_ROUND_POINTS))
+                          for k in range(BUILT_ROUND_POINTS)])
+        if outline == "rough":
+            return _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
+                          for r, t in zip(dug_radii, dug_angles)])
+        return _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
+                      for r, t in zip(radii, angles)])
+
     # A channel that finds no way through the room is tried as a pool.
     if form == "fissure":
         aspects = [fissure_l * h / fissure_w]
@@ -2101,11 +2297,13 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             return _sunk_depth(spec, room, poly, h, slime_h)
         return _lava_depth(spec, room, poly, drop_h, h)
 
-    def search(where, line=None, axis=None, under=None, need=None, ways=None):
+    def search(where, line=None, axis=None, under=None, need=None, ways=None, fixed=None, cover=None):
         """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None.
         ``line``: only middles in these cells, long along x (``axis``) or y, at the aspects
         ``under``, reaching under the plan box ``need`` (a channel under a Bridge's deck);
-        ``ways``: (``joined``, its bare answer) to hold instead of the room's own."""
+        ``ways``: (``joined``, its bare answer) to hold instead of the room's own. ``fixed``:
+        the half lengths to try instead of ``sizes``; ``cover``: (lo, hi) the pool's span
+        across its length must reach past (a channel showing either side of a deck)."""
         held, bare = ways if ways is not None else (joined, base)
         dist = distance_transform_edt(where)
 
@@ -2126,13 +2324,21 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             return [np.unravel_index(int(k), dist.shape) for k in np.concatenate([first, ok])]
 
         for asp in (aspects if under is None else under):
-            for a, b in sizes(asp):
+            for a, b in (sizes(asp) if fixed is None else fixed):
                 for along_x in ((True, False) if axis is None else (axis,)):
                     sa, sb = (a, b) if along_x else (b, a)
                     for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
                         cx, cy = float(grid.xs[i]), float(grid.ys[j])
-                        poly = _hull([(cx + sa * r * math.cos(t), cy + sb * r * math.sin(t))
-                                      for r, t in zip(radii, angles)])
+                        poly = outline_at(cx, cy, sa, sb)
+                        if cover is not None:
+                            k = 1 if along_x else 0
+                            if min(q[k] for q in poly) > cover[0] or max(q[k] for q in poly) < cover[1]:
+                                continue
+                            # And runs under the slot, not past its end (step 339).
+                            lo, hi = (need[0], need[2]) if along_x else (need[1], need[3])
+                            run = (min(max(q[1 - k] for q in poly), hi) - max(min(q[1 - k] for q in poly), lo))
+                            if run < CHANNEL_UNDER_SLOT * (hi - lo):
+                                continue
                         if need is not None and not (min(q[0] for q in poly) < need[2] and
                                                      max(q[0] for q in poly) > need[0] and
                                                      min(q[1] for q in poly) < need[3] and
@@ -2159,6 +2365,10 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                         return boxes, depth
         return None
 
+    if form == "fissure":
+        return _seat_crack(spec, room, stem, grid, allowed, core_cells, joined, base, stays,
+                           fissure_w, fissure_l * h, h, rng)
+
     found = None
     for bl in (decks if under_aspect is not None else ()):
         # Under the deck: its middle on the deck's line across the room, long along the
@@ -2172,8 +2382,20 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             where &= ~grid.spine
         # Under a slot it may reach a door's Throat: each stays joined, as a water pool's does.
         held = _wide_ways(grid, floor, strips, h, [floor & grid.rect(t) for t in room.outline.throats])             if room.outline is not None else joined
+        # Wide enough to show past the deck on both sides, in the slot's open margins (step
+        # 339: a channel no wider than the deck lay hidden under it, lava_forge seed 2), and
+        # as long as the room lets it be, shorter down to ``CHANNEL_UNDER_ASPECT``.
+        show = min(bl.margin, h) * CHANNEL_SHOW
+        a_cap = ((x1 - x0) if bl.along_x else (y1 - y0)) / 2 - LAVA_BANK_H * h
+        fixed = []
+        for b in [(bl.hw + show) * k for k in CHANNEL_UNDER_GROW]:
+            a = min(b * under_aspect, a_cap)
+            while a >= CHANNEL_UNDER_ASPECT * b:
+                fixed.append((a, b))
+                a *= LAVA_SHRINK
         found = search(where, line, bl.along_x, [under_aspect], bl.slot,
-                       (held, held(np.zeros(floor.shape, bool), core_cells)))
+                       (held, held(np.zeros(floor.shape, bool), core_cells)), fixed,
+                       (bl.cross - bl.hw - show, bl.cross + bl.hw + show)) if fixed else None
         if found is not None:
             break
     if found is None:
@@ -2194,6 +2416,77 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
         spec.add_material(LAVA_MATERIAL, f"{LAVA_MATERIAL}.dds", shader=SHADER_OPAQUE,
                           color=LAVA_COLOR, description="molten lava, glowing orange crust")
     return True
+
+
+def _seat_crack(spec: ZoneSpec, room: RoomSpec, stem: str, grid, allowed, core_cells, joined, base,
+                stays: bool, width: float, length: float, h: float, rng: random.Random) -> bool:
+    """A fissure seated in ``room`` as a crack (step 339, ``crack_path``): its pieces' cells all
+    in ``allowed``, the Core kept free and the ways joined as a pool keeps them
+    (``place_lava``), tried at up to ``LAVA_TRIES`` middles at two turns, shortened by
+    ``LAVA_SHRINK`` down to ``FISSURE_MIN_H``. A giant's forge cuts it straight, along one of
+    the room's axes (``straight_cut``). Its regions: piece ``j``'s box ``k`` is
+    ``<stem>_<j>s<k>`` (piece 0's ``<stem>`` and ``<stem>_<k>``, as any pool's)."""
+    import math
+
+    import numpy as np
+    from scipy.ndimage import binary_dilation, distance_transform_edt
+    from .room_layouts import CELL
+    straight = straight_cut(spec, room)
+    shape = random.Random(f"crack:{stem}:{room.id}")
+    path = crack_path(shape, width, length, straight)
+    base_turn = (shape.choice((0.0, math.pi / 2)) if straight
+                 else shape.uniform(0.0, math.pi))
+    turns = (base_turn, base_turn + math.pi / 2)
+    full = sum(math.dist(a, b) for a, b, _wa, _wb in path)
+    spacing = full / FISSURE_MAX_BOXES
+    dist = distance_transform_edt(allowed)
+    ok = np.flatnonzero(dist.ravel() * CELL >= width)
+    if len(ok) > LAVA_TRIES:
+        ok = np.asarray(sorted(rng.sample(ok.tolist(), LAVA_TRIES)))
+    ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
+    centres = [np.unravel_index(int(k), dist.shape) for k in ok]
+    scale = 1.0
+    while length * scale >= FISSURE_MIN_H * h - 1e-9:
+        for i, j in centres:
+            cx, cy = float(grid.xs[i]), float(grid.ys[j])
+            for turn in turns:
+                pieces = crack_pieces(path, cx, cy, turn, scale, spacing)
+                if not pieces:
+                    continue
+                # Every corner on an allowed cell: a piece can be thinner than a cell, or
+                # reach past the grid, where its cells alone don't show it.
+                corners = np.asarray([q for rim, _b in pieces for q in rim])
+                ix = np.floor((corners[:, 0] - grid.x0) / CELL).astype(int)
+                iy = np.floor((corners[:, 1] - grid.y0) / CELL).astype(int)
+                if ((ix < 0) | (iy < 0) | (ix >= allowed.shape[0]) | (iy >= allowed.shape[1])).any()                         or not allowed[ix, iy].all():
+                    continue
+                cells = np.zeros(allowed.shape, bool)
+                for rim, _boxes in pieces:
+                    cells |= _in_convex(rim, grid.gx, grid.gy)
+                cells = binary_dilation(cells) if cells.any() else cells
+                if not cells.any() or (cells & ~allowed).any():
+                    continue
+                if core_cells.any() and (core_cells & ~cells).sum() < LAVA_CORE_FREE * core_cells.sum():
+                    continue
+                if joined(cells, core_cells) != base or (stays and not grid.doors_stay_joined(cells)):
+                    continue
+                depth = _fissure_depth(spec, room, [q for rim, _b in pieces for q in rim])
+                if depth is None:
+                    continue
+                surface, bed = depth
+                for jp, (_rim, boxes) in enumerate(pieces):
+                    for k, (bx0, by0, bx1, by1) in enumerate(boxes):
+                        rid = (stem if k == 0 else f"{stem}_{k}") if jp == 0 else f"{stem}_{jp}s{k}"
+                        spec.regions.append(RegionSpec(
+                            id=rid, kind="lava",
+                            center_x=(bx0 + bx1) / 2, center_y=(by0 + by1) / 2, center_z=(bed + surface) / 2,
+                            extent_x=(bx1 - bx0) / 2, extent_y=(by1 - by0) / 2, extent_z=(surface - bed) / 2))
+                if LAVA_MATERIAL not in spec.materials:
+                    spec.add_material(LAVA_MATERIAL, f"{LAVA_MATERIAL}.dds", shader=SHADER_OPAQUE,
+                                      color=LAVA_COLOR, description="molten lava, glowing orange crust")
+                return True
+        scale *= LAVA_SHRINK
+    return False
 
 
 def _free_stem(spec: ZoneSpec, prefix: str, k: int) -> str:
@@ -2231,13 +2524,23 @@ def settle_lava(spec: ZoneSpec, extra_doors=None, density: Optional[str] = None,
         return False
 
     hosts = set()
+    rooms = {r.id: r for r in spec.rooms}
+    first: Dict[str, LavaPool] = {}
     for p in lava_pools(spec, strict=False):
-        room = next(r for r in spec.rooms if r.id == p.room)
-        spec.regions = [rg for rg in spec.regions if not (is_pool(rg) and lava_stem(rg.id) == p.stem)]
-        own = p.form == "lava" or (p.kind == "water" and _floods(room))
-        if own:
+        first.setdefault(p.stem, p)     # a crack's pieces (step 339) are seated as one
+    owns = {stem: p.form == "lava" or (p.kind == "water" and _floods(rooms[p.room]))
+            for stem, p in first.items()}
+    # Each room's own pool first, with its feature pools lifted out (step 339): a forge's
+    # fissures, seated after its lava, no longer keep its lava (a channel under a Bridge) off
+    # the floor they took.
+    spec.regions = [rg for rg in spec.regions if not (is_pool(rg) and owns.get(lava_stem(rg.id)) is False)]
+    for stem in sorted(first, key=lambda st: not owns[st]):
+        p = first[stem]
+        room = rooms[p.room]
+        spec.regions = [rg for rg in spec.regions if not (is_pool(rg) and lava_stem(rg.id) == stem)]
+        if owns[stem]:
             hosts.add(room.id)          # the Room_Type's own pool (a feature pool is not)
-        seat(room, p.stem, p.kind, quiet=not own)
+        seat(room, stem, p.kind, quiet=not owns[stem])
     # A flooded room its doors leave dry (``flood_levels``, step 318) holds a water pool.
     levels = None
     for i, room in enumerate(spec.rooms):

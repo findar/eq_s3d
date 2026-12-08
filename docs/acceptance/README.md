@@ -131,6 +131,7 @@ The slice files keep their text as written.
 | [Step 338: Covered fades](S-338-covered-fades.md) | [step 338](../pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 334: Rock edge fade](S-334-rock-edge-fade.md) | [step 334](../pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 347: Design review](S-347-design-review.md) | [step 347](../pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | [P-9](../pillars/P-9-engineering/PLAN.md) |
+| [Step 339: Cracks and basins](S-339-cracks-and-basins.md) | [step 339](../pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
