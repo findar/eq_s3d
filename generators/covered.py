@@ -21,6 +21,8 @@ The causes:
   ``BAND_DEPTH`` at least half a tile in (``ROW_TILES``). A tile wider than ``BAND_RANGE``
   (a giant's 74.5 u, S-331) lays its band on its own grid of half tiles (:func:`band_step`),
   where the big pictures have their joints, so the band stays in range and ends on a line.
+  A breach into such a floor lays no band at all (S-336, the user at 331: "there should be no
+  half giant tile"): the rubble at the hole's foot is its spill.
 * **Ruin** (task 3): a ``ruined`` District's room with a built floor, at each door whose
   corridor floor there is natural (a rough link, a cave's): ``rubble`` (rock over its broken
   tiles). Not a band (S-319): the debris gathers at the door and thins with distance from
@@ -486,6 +488,11 @@ def _bands(spec: ZoneSpec, doors: Dict[str, List[BandDoor]], grids: Dict[str, Or
             if cause == RUIN:
                 bands = _ruin_covers(room, room.floor_material, ground, cor_id, door, tile,
                                      grids.get(rid, WORLD), spec.seed or 0)
+            elif cause == BREACH and band_step(tile) < tile:
+                # A breach into a floor of tiles wider than a band (a giant's): no band of the
+                # intruder's ground laid in part tiles (the user at 331: "there should be no
+                # half giant tile"); the rubble at the hole's foot is its spill (S-336).
+                continue
             else:
                 bands = _band_covers(room, room.floor_material, ground, cause, cor_id, door, tile,
                                      grids.get(rid, WORLD))

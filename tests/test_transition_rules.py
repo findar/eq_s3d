@@ -425,21 +425,20 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     axis = 0 if side in "EW" else 1
     plane = room.bounds[0][axis] if side in "WS" else room.bounds[1][axis]
     wall = mb.material_id(spec.materials[room.wall_material])
-    edges = []
+    # The brick's edge round the hole: the edges of its faces in the wall plane over the door
+    # that no other such face shares.
+    count = Counter()
     for p in mb.polygons:
         vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
         if p.material != wall or any(abs((v.x, v.y)[axis] - plane) > 1e-3 for v in vs):
             continue
-        pts = [((v.y, v.x)[axis], v.z) for v in vs]
-        for (a0, z0), (a1, z1) in zip(pts, pts[1:] + pts[:1]):
-            # An edge lying along the door's head over the door, or up a jamb beside it.
-            if abs(z0 - top) < 1e-3 and abs(z1 - top) < 1e-3 and min(a0, a1) < c1 - 0.5 and max(a0, a1) > c0 + 0.5:
-                edges.append(("head", a0, a1))
-            for c in (c0, c1):
-                if (abs(a0 - c) < 1e-3 and abs(a1 - c) < 1e-3 and max(z0, z1) > floor + geo.BREACH_SILL + 0.5
-                        and min(z0, z1) < top - 0.5):
-                    edges.append(("jamb", z0, z1))
-    assert not edges, edges
+        pts = [(round((v.y, v.x)[axis], 3), round(v.z, 3)) for v in vs]
+        count.update(tuple(sorted(e)) for e in zip(pts, pts[1:] + pts[:1]))
+    rim = [e for e, k in count.items() if k == 1 and all(c0 + 1e-3 < a < c1 - 1e-3 for a, _z in e)]
+    head = [e for e in rim if min(z for _a, z in e) >= top - 3.0]
+    assert len({z for e in head for _a, z in e}) >= 4, head          # a ragged head, many heights
+    assert not [e for e in head if e[0][1] == e[1][1] == top and abs(e[0][0] - e[1][0]) > 3.0], head
+    assert max(z for e in head for _a, z in e) > top + 1.0           # the brick broke back over it
     assert spills and len(spills[0]) >= 3 * geo.BREACH_SPILL_LUMPS[0]
     for p in spills[0]:
         a, b, c = (mb.vertices[i] for i in (p.v1, p.v2, p.v3))

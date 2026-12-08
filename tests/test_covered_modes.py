@@ -22,7 +22,8 @@ from generators.textures.procedural import (ProceduralProvider, RecipeProvider, 
                                             recipe_rgb)
 from generators.textures.recipes import COVER_RECIPES, covered_recipes, resolve
 
-PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
+# A human fortress: a breach into the giants' 74.5 u tiles lays no band (S-336).
+PLAN = [{"purpose": "fortress", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
 
 
 def _spec(seed=2001):

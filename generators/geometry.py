@@ -2390,12 +2390,14 @@ BREACH_BACKED = 0.4
 #: floor (u): below it the room's floor ends at the wall plane, so a break there would open
 #: a slot under the wall.
 BREACH_SILL = 1.5
-#: The rubble spilled at a breach's foot (S-336-Req-1): how many lumps, how far they reach
-#: into the room past the wall plane and back into the passage (u), how wide each is, and how
-#: high the tallest stands (u): low, so the way through stays walkable.
+BREACH_BESIDE = 2.0      # a wall within this far (u) past a door's end stands beside it
+#: The rubble spilled at a breach's foot (S-336-Req-1): how many lumps, how far back into the
+#: passage they lie (u) and how far they keep off the wall plane and the passage's walls
+#: (u), how wide each is, and how high the tallest stands (u): low, so the way through stays
+#: walkable.
 BREACH_SPILL_LUMPS = (8, 12)
-BREACH_SPILL_IN = 5.0
-BREACH_SPILL_OUT = 3.0
+BREACH_SPILL_OUT = 4.0
+BREACH_SPILL_GAP = 0.2
 BREACH_SPILL_SIZE = (2.4, 4.4)
 BREACH_SPILL_HIGH = (0.5, 1.4)
 BREACH_SPILL_SLOPE = 0.7     # a lump's rise over its run at most (35 degrees: under the walk gate's 40)
@@ -2412,14 +2414,17 @@ def breach_outline(c0: float, c1: float, z_bot: float, top: float, ins, outs, rn
     to ``c1 - ins[2]`` across, up to ``top - ins[1]``) and stays within ``outs`` of the cut.
     A corner is broken across (its point off both edges), never square. Each point's share of
     its edge's range wanders from the last one's (``BREACH_WANDER``), so the break runs on in
-    lumps, not spikes. Below ``sill`` (a height) no point stands out past the cut's ends."""
+    lumps, not spikes, turning back off either end of its range. Below ``sill`` (a height) no point stands out past the cut's ends."""
     in_l, in_t, in_r = ins
     out_l, out_t, out_r = outs
     share = [rng.uniform(0.3, 1.0)]
 
     def off(inn: float, out: float) -> float:
         """How far in (out, below 0) the next point stands: its share of ``-out..inn``."""
-        share[0] = min(max(share[0] + rng.uniform(-BREACH_WANDER, BREACH_WANDER), 0.0), 1.0)
+        # Reflected, not clamped, at the range's ends: a clamped walk sticks at one end and
+        # lays a level run of points there (a lintel at the full drop).
+        s = share[0] + rng.uniform(-BREACH_WANDER, BREACH_WANDER)
+        share[0] = -s if s < 0.0 else (2.0 - s if s > 1.0 else s)
         return -out + share[0] * (inn + out)
 
     def side(edge: float, sign: float, inn: float, out: float, z: float) -> float:
@@ -2434,7 +2439,8 @@ def breach_outline(c0: float, c1: float, z_bot: float, top: float, ins, outs, rn
     for z, nxt in zip(zs[1:], zs[2:] + [top - in_t]):
         low.append(min(max(z + rng.uniform(-0.4, 0.4) * BREACH_JAG[0], low[-1] + 0.05), max(nxt - 0.05, low[-1] + 0.05)))
     vs, v = [], c1 - in_r - rng.uniform(0.2, 1.0) * BREACH_JAG[0]
-    while v > c0 + in_l + 1e-3:
+    # A head with no room to break either way (no headroom to spare) stays the cut's.
+    while v > c0 + in_l + 1e-3 and max(in_t, out_t) >= 1.0:
         vs.append(v)
         v -= rng.uniform(*BREACH_JAG)
     pts = [(side(c1, 1.0, in_r, out_r, z), z) for z in zs]
@@ -2470,13 +2476,13 @@ def breach_slant(front: List[Tuple[float, float]], m: int, c0: float, c1: float,
 
 
 def breach_backed(pts: List[Tuple[float, float]], m: int, c0: float, c1: float, top: float, rocks,
-                  sill: Optional[float] = None, margin: float = BREACH_BACKED) -> List[Tuple[float, float]]:
+                  margin: float = BREACH_BACKED) -> List[Tuple[float, float]]:
     """The broken brick's outline *pts* (:func:`breach_outline`, ``m`` points a side) where it
     stands into the door only as far as the rock behind it does, less ``margin`` (u): each
     side's point no farther in than the least the rock outlines in *rocks* (``(points, m)``
     each) stand in at its height, each head point no lower than they hang at its place
-    along, each corner not in at all. So no brick stands in the hole on its own. Below
-    ``sill`` a side's point stays off the cut's ends, as :func:`breach_outline` keeps it."""
+    along, each corner not in at all, and no point past the cut's ends. So no brick stands in
+    the hole on its own."""
     def across(z: float, pts_r, m_r, high: bool) -> float:
         side = pts_r[:m_r + 1] if high else pts_r[len(pts_r) - m_r - 1:][::-1]
         zs, vs = [p[1] for p in side], [p[0] for p in side]
@@ -2500,11 +2506,11 @@ def breach_backed(pts: List[Tuple[float, float]], m: int, c0: float, c1: float, 
     out = []
     for k, (v, z) in enumerate(pts):
         if k < m:
-            v = max(v, max(across(z, p, mr, True) for p, mr in rocks) + margin)
-            v = v if sill is None or z >= sill else min(v, c1)
+            # Never past the cut's end: brick backed off rock that stands barely in would
+            # stand out over the wall beside the door, a sliver with open edges (S-336).
+            v = min(max(v, max(across(z, p, mr, True) for p, mr in rocks) + margin), c1)
         elif n - m <= k:
-            v = min(v, min(across(z, p, mr, False) for p, mr in rocks) - margin)
-            v = v if sill is None or z >= sill else max(v, c0)
+            v = max(min(v, min(across(z, p, mr, False) for p, mr in rocks) - margin), c0)
         elif k == m:
             v, z = max(v, c1), max(z, top)
         elif k == n - m - 1:
@@ -2646,6 +2652,10 @@ class MeshBuilder:
         self._material_index: Dict[str, int] = {}
         self.materials: List[Material] = []
         self._uv_scale: Dict[int, float] = {}   # material index -> UV per world unit
+        # Each breach's rock at the door it broke through (S-336), for the host's broken wall
+        # (``add_breach_break``): corridor id -> (room, side, c0, c1, top, floor, reaches,
+        # drop, the rock's outlines, points a side, its rng).
+        self._breach_rims: Dict[str, tuple] = {}
 
     # ------------------------------------------------------------------
     # Material resolution
@@ -4164,22 +4174,19 @@ class MeshBuilder:
     def _add_breach_rim(self, cor: CorridorSpec, spec: ZoneSpec, reaches, drop: float, mat: int,
                         rng: random.Random) -> None:
         """The breach's hole in the wall it broke through (:func:`breach_rim_end`), broken
-        (S-314-Req-2, S-336-Req-1). The room's wall round the door is broken back on a ragged
-        line (:meth:`_break_wall`): its brick ends there, through a broken thickness
-        (``BREACH_BRICK``), up to ``BREACH_RIM_BEHIND`` past each end of the door and
-        ``BREACH_RIM_OVER`` over its head, or standing into the hole. Behind it the intruder's
-        rock fills the break and stands into the door on its own ragged line, its back
-        ``BREACH_RIM_OUT`` into the passage. Neither stands in the room, and neither comes in
-        from the door's edge farther than that side's breach jamb reaches (``reaches``: -1 the
-        low end, 1 the high) nor down from its head lower than ``drop``, so the door is as wide
-        and tall as the breach behind it lets the player through. Rubble lies at its foot
-        (:meth:`_add_breach_spill`)."""
+        (S-314-Req-2, S-336-Req-1): the intruder's rock stands in the door just behind the
+        wall plane (``BREACH_SET_BACK``) on a ragged outline, its back ``BREACH_RIM_OUT``
+        into the passage and its own (:func:`breach_slant`), so no face through the hole is
+        square to the wall. It comes in from the door's edge no farther than that side's
+        breach jamb reaches (``reaches``: -1 the low end, 1 the high) nor down from its head
+        lower than ``drop``, so the door is as wide and tall as the breach behind it lets the
+        player through. Rubble of the passage's floor lies at its foot (:meth:`_add_breach_spill`); the room's
+        wall is broken round it once every corridor is built (:meth:`add_breach_break`)."""
         t = cor.transition
         end = breach_rim_end(cor, spec)
         room = next((r for r in spec.rooms if r.id == (cor.from_room if end == "from" else cor.to_room)), None)
         if room is None:
             return
-        others = _door_openings(room, spec)
         for _c, e, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
             if e != end or (side in "EW") != t.along_x:
                 continue
@@ -4192,37 +4199,83 @@ class MeshBuilder:
             def world(u, a, z, plane=plane, inward=inward, axis=axis):
                 return (plane + inward * u, a, z) if axis == 0 else (a, plane + inward * u, z)
 
-            # The break stays clear of any other door in this wall.
-            a0, a1 = c0 - BREACH_RIM_BEHIND, c1 + BREACH_RIM_BEHIND
-            for d0, d1, _top in others.get(side, ()):
-                if d1 <= c0 + 1e-6:
-                    a0 = max(a0, min(d1 + OPENING_INTO_WALL, c0))
-                elif d0 >= c1 - 1e-6:
-                    a1 = min(a1, max(d0 - OPENING_INTO_WALL, c1))
             foot, head = floor - 1.0, top + BREACH_RIM_OVER
             ins = (reaches[-1], drop, reaches[1])
             centre = ((c0 + c1) / 2, (floor + top) / 2)
             rock, m_r = breach_outline(c0, c1, foot, top, ins, (0.0, 0.0, 0.0), rng)
             rock_rear = breach_slant(rock, m_r, c0, c1, top, ins, (0.0, 0.0, 0.0), rng)
-            rock_front = BREACH_RIM_IN[1]
-            wall = self._break_wall(room, spec, axis, plane, inward, (a0, a1, floor, head))
-            if wall is not None:
-                wall_mat, uv, slots = wall
-                # Brick breaks back from the door, or stands into it only where the rock behind
-                # it stands farther in: brick alone in the hole would be a thin post (the user
-                # at 314).
-                outs, sill = (c0 - a0, BREACH_RIM_OVER, a1 - c1), floor + BREACH_SILL
-                front, m = breach_outline(c0, c1, floor, top, ins, outs, rng, sill)
-                rear = breach_slant(front, m, c0, c1, top, ins, outs, rng, sill)
-                front = breach_backed(front, m, c0, c1, top, ((rock, m_r), (rock_rear, m_r)), sill)
-                rear = breach_backed(rear, m, c0, c1, top, ((rock, m_r), (rock_rear, m_r)), sill)
-                depth = rng.uniform(*BREACH_BRICK)
-                self._add_broken_piece(world, n_in, 0.0, -depth, (a0, a1, floor, head), front, rear, m,
-                                       wall_mat, centre, front_uv=uv, slots=slots)
-                rock_front = -BREACH_SET_BACK
-            self._add_broken_piece(world, n_in, rock_front, -BREACH_RIM_OUT, (a0, a1, foot, head), rock, rock_rear,
+            self._add_broken_piece(world, n_in, -BREACH_SET_BACK, -BREACH_RIM_OUT,
+                                   (c0 - BREACH_RIM_BEHIND, c1 + BREACH_RIM_BEHIND, foot, head), rock, rock_rear,
                                    m_r, mat, centre)
-            self._add_breach_spill(world, c0, c1, floor, ins, mat, rng)
+            if abs(t.z - floor) <= 0.3:           # on a ramp the passage's floor leaves the door's
+                # in the passage's own floor, so its ground runs on under the loose rock
+                self._add_breach_spill(world, c0, c1, floor, ins,
+                                       self.material_id(spec.materials[cor.floor_material]), rng)
+            self._breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
+                                         random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
+
+    def add_breach_break(self, cor: CorridorSpec, spec: ZoneSpec) -> None:
+        """The host's wall broken round a breach's hole (S-336-Req-1), after every corridor
+        is built (``build_mesh``): the room's wall over the door is taken out
+        (:meth:`_break_wall`) and stands again on a ragged line, broken back over the door's
+        head up to ``BREACH_RIM_OVER``, standing into the door only where the rock behind it
+        (:meth:`_add_breach_rim`) stands ``BREACH_BACKED`` farther in, so no brick stands in
+        the hole on its own (the user at 314: "a thin brick post standing alone"); through a
+        broken thickness of ``BREACH_BRICK``, its faces through it slanting. It stays within
+        the door's ends along the wall: there the room's wall and floor meet as they did, so
+        every seam stays closed."""
+        rim = self._breach_rims.get(cor.id)
+        if rim is None:
+            return
+        room, side, c0, c1, top, floor, ins, rocks, m_r, rng = rim
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+        inward = -1.0 if side in "EN" else 1.0
+        axis = 0 if side in "EW" else 1
+        n_in = (inward, 0.0, 0.0) if axis == 0 else (0.0, inward, 0.0)
+
+        def world(u, a, z):
+            return (plane + inward * u, a, z) if axis == 0 else (a, plane + inward * u, z)
+
+        head = top + BREACH_RIM_OVER
+        wall = self._break_wall(room, spec, axis, plane, inward, (c0, c1, floor, head))
+        if wall is None:
+            return
+        wall_mat, uv, slots = wall
+        # A side with no wall of the room's beside it (the door fills the end of a strip of
+        # floor as wide as it) breaks no brick in past the door's end: a lip of it there would
+        # stand as a thin post on the strip's corner.
+        beside = (self._wall_beside(axis, plane, inward, wall_mat, c0, -1.0, floor, top),
+                  self._wall_beside(axis, plane, inward, wall_mat, c1, 1.0, floor, top))
+        ins = (ins[0] if beside[0] else 0.0, ins[1], ins[2] if beside[1] else 0.0)
+        outs, backing = (0.0, BREACH_RIM_OVER, 0.0), tuple((r, m_r) for r in rocks)
+        front, m = breach_outline(c0, c1, floor, top, ins, outs, rng)
+        rear = breach_slant(front, m, c0, c1, top, ins, outs, rng)
+        front, rear = breach_backed(front, m, c0, c1, top, backing), breach_backed(rear, m, c0, c1, top, backing)
+        self._add_broken_piece(world, n_in, 0.0, -rng.uniform(*BREACH_BRICK), (c0, c1, floor, head), front, rear,
+                               m, wall_mat, ((c0 + c1) / 2, (floor + top) / 2), front_uv=uv, slots=slots)
+
+    def _wall_beside(self, axis: int, plane: float, inward: float, mat: int, edge: float, sign: float,
+                     z0: float, z1: float, reach: float = BREACH_BESIDE) -> bool:
+        """Whether a face of material ``mat`` in the wall plane, facing into the room, stands
+        beyond ``edge`` along it (``sign`` the way out) within ``reach`` (u), between ``z0``
+        and ``z1``."""
+        verts = self.vertices
+        for p in self.polygons:
+            if p.material != mat:
+                continue
+            vs = (verts[p.v1], verts[p.v2], verts[p.v3])
+            if any(abs((v.x if axis == 0 else v.y) - plane) > 1e-3 for v in vs):
+                continue
+            al = [sign * ((v.y if axis == 0 else v.x) - edge) for v in vs]
+            zs = [v.z for v in vs]
+            if max(al) <= 0.05 or min(al) >= reach or max(zs) <= z0 + 1e-6 or min(zs) >= z1 - 1e-6:
+                continue
+            ux, uy, uz = vs[1].x - vs[0].x, vs[1].y - vs[0].y, vs[1].z - vs[0].z
+            wx, wy, wz = vs[2].x - vs[0].x, vs[2].y - vs[0].y, vs[2].z - vs[0].z
+            if (uy * wz - uz * wy, uz * wx - ux * wz)[axis] * inward > 1e-9:
+                return True
+        return False
 
     def _break_wall(self, room: RoomSpec, spec: ZoneSpec, axis: int, plane: float, inward: float, box):
         """Take the room's wall out of ``box`` (``(a0, a1, z0, z1)`` along it, in the plane
@@ -4349,19 +4402,21 @@ class MeshBuilder:
 
     def _add_breach_spill(self, world, c0: float, c1: float, floor: float, ins, mat: int,
                           rng: random.Random) -> None:
-        """Rubble at a breach's foot (S-336-Req-1): low lumps of its rock across the wall
-        plane, up to ``BREACH_SPILL_IN`` into the room and ``BREACH_SPILL_OUT`` back into the
-        passage, heaped at the door's ends with a smaller one or two across its middle, each a
-        faceted cone no taller than ``BREACH_SPILL_HIGH`` so the way over it stays walkable."""
+        """Rubble at a breach's foot (S-336-Req-1): low lumps of its rock on the passage's
+        floor from just behind the wall plane to ``BREACH_SPILL_OUT`` back, heaped at the
+        door's ends with a smaller one or two across its middle, each a faceted cone no
+        taller than ``BREACH_SPILL_HIGH`` and no steeper than ``BREACH_SPILL_SLOPE``, so the
+        way over it stays walkable. None stands in the room (where a throat, a prop's place
+        or a floor's seams are judged) or past the passage's walls."""
         scale = self._uv_scale[mat]
         n = rng.randint(*BREACH_SPILL_LUMPS)
         for k in range(n):
             # Most heap against the foot of each side of the hole, the biggest at the wall,
-            # smaller ones spread across the door's middle and out into the room.
-            u = rng.triangular(-BREACH_SPILL_OUT, BREACH_SPILL_IN, 0.5)
-            near = 1.0 - 0.5 * abs(u) / BREACH_SPILL_IN
+            # smaller ones spread across the door's middle.
+            u = -rng.triangular(BREACH_SPILL_GAP, BREACH_SPILL_OUT, BREACH_SPILL_GAP)
+            near = 1.0 - 0.5 * abs(u) / BREACH_SPILL_OUT
             if k < n - 2:
-                a = c0 + ins[0] * rng.uniform(-0.2, 1.3) if k % 2 == 0 else c1 - ins[2] * rng.uniform(-0.2, 1.3)
+                a = c0 + ins[0] * rng.uniform(0.0, 1.3) if k % 2 == 0 else c1 - ins[2] * rng.uniform(0.0, 1.3)
                 r = rng.uniform(*BREACH_SPILL_SIZE) / 2 * near
             else:
                 a, r = rng.uniform(c0 + ins[0], c1 - ins[2]), BREACH_SPILL_SIZE[0] / 2 * rng.uniform(0.6, 1.0)
@@ -4371,7 +4426,8 @@ class MeshBuilder:
             for j in range(sides):
                 ang = turn + 2 * math.pi * (j + rng.uniform(-0.25, 0.25)) / sides
                 rr = r * rng.uniform(0.7, 1.15)
-                rim.append((u + rr * math.cos(ang), min(max(a + rr * math.sin(ang), c0 - 1.0), c1 + 1.0)))
+                rim.append((min(max(u + rr * math.cos(ang), -BREACH_SPILL_OUT), -BREACH_SPILL_GAP),
+                            min(max(a + rr * math.sin(ang), c0 + BREACH_SPILL_GAP), c1 - BREACH_SPILL_GAP)))
             top_u, top_a = u + rng.uniform(-0.3, 0.3) * r, a + rng.uniform(-0.3, 0.3) * r
             # No face steeper than a walkable slope: the peak no higher than BREACH_SPILL_SLOPE
             # times its least reach to the lump's edge (the foot is sunk 0.05 u in the floor).
@@ -6677,6 +6733,9 @@ def build_mesh(spec: ZoneSpec) -> MeshBuilder:
         mb.add_room(room, spec)
     for cor in spec.corridors:
         mb.add_corridor(cor, spec)
+    # A breach's host wall is broken once every corridor stands (S-336).
+    for cor in spec.corridors:
+        mb.add_breach_break(cor, spec)
     # Hidden walls last (step 329), so a build with none keeps its bytes.
     for cor in spec.corridors:
         if cor.hidden is not None:

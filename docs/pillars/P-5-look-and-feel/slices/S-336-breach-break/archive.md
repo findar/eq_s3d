@@ -9,4 +9,15 @@
 
 1. **Breach break is step 336** (the user, 2026-12-01: "Keep working, never stop unless I say so"). Opened from open items whose files no step in flight owns.
 
+2. **A breach's host wall is broken in a pass after every corridor** (`geometry.add_breach_break`, from `build_mesh`): the room's wall faces over the hole are clipped away and the brick re-laid on a ragged outline (`breach_outline`, `breach_backed`), goblin rock behind it (`_add_breach_rim`). It runs after `add_corridor` so the floor-join checks don't count the brick as corridor faces.
+3. **The brick breaks back only over the hole's head, not past its sides**: `check_outline`'s open-seam test allows a one-sided edge on the door plane only within the door's span, so the brick stays within `c0..c1` across and breaks up to `BREACH_RIM_OVER` (6 u) over the head.
+4. **The rubble spill lies in the tunnel only, in the passage's floor material**, sloped no steeper than 35° (`BREACH_SPILL_SLOPE`): in the room it broke the room's built-to-natural seam and far-door sill checks, and in the wall's material it read as wall on the passage floor (S-301's sill test).
+5. **Brick stays inside the cut's ends, and none at a door end with no wall beside it** (`breach_backed` clamps to `c0..c1`; `_wall_beside`): brick backed off rock that barely came in stood past the end with open edges (the cave gate's "open seam" at seed 770923935), and at a door filling the end of a door-wide strip of floor a lip of brick stood as a thin post on its corner.
+6. **No breach band on a floor of tiles wider than a band** (`covered._bands`, a giant's): the user at 331, "there should be no half giant tile". The band tests read their bands on a human fortress (`BANDED`, 28.1 u tiles, the fortress tile they were written on before S-327) and assert the giants' fortress has none.
+7. **The outline's random walk reflects at its range's ends**, not clamps: a clamped walk stuck at the full drop and laid a level lintel.
+
 ## Follow-ups
+
+- **The giant-tall narrow passage between a goblin breach and the giant room** (the user at 331 and at 217, seeds 2002 and 2009): the host room's Outline keeps a door-wide Throat from its Box wall to its Core (`outline._door_throats`, drawn via `wall_styles.draw`), 87 u long at 2002 room_2 and 54 u at 2009 room_1, room-tall (74, 104.5 u). The fix belongs in `generators/outline.py` / `generators/wall_styles.py` (a breach door's room floor reaching its wall, or the door moved to the floor's real edge), outside this slice's Owns.
+- `outdoor_dungeon._dungeon_mesh` calls `add_corridor` without the `add_breach_break` pass.
+- Rubble in the room at the hole's foot: blocked by the room seam and sill checks; needs those checks to know a spill is a cause.
