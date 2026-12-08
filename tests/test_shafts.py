@@ -5,6 +5,7 @@ room a lock needs; choosing one changes nothing but that corridor, its water and
 material."""
 
 import dataclasses
+import math
 from collections import deque
 from functools import lru_cache
 
@@ -257,7 +258,8 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
     water = [tri(p) for p in ter.polygons if p.flags & FLAG_PASSABLE]
     line = [t for t in water if all(abs(z - top) < 1e-6 for _, _, z in t)
             and within(t, lay.stairwell)]
-    assert len(line) == 2 and all(within(t, (cx0, cy0, cx1, cy1)) for t in line)
+    # The swim's surface is the column's section there (step 335): a fan, inside the pillar.
+    assert len(line) == shafts.COLUMN_SIDES and all(within(t, (cx0, cy0, cx1, cy1)) for t in line)
     falls = [t for t in water if within(t, (cx0, cy0, cx1, cy1))
              and max(z for _, _, z in t) - min(z for _, _, z in t) > 1.0]
     # A seep: the pillar falls from its source's round under the ceiling (step 139).
@@ -271,6 +273,64 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
             and max(z for _, _, z in t) - min(z for _, _, z in t) < 1e-6
             and max(z for _, _, z in t) < hi]
     assert flat and all(abs(z - (lo + shafts.POOL_DEPTH)) < 1e-6 for t in flat for _, _, z in t)
+
+
+def test_a_column_is_drawn_as_falling_water_not_a_box():
+    """Step 335 (S-335-Req-1; the user on step 323: "the column in the room itself doesn't seem
+    natural as it's perfectly flat"): dungeon, 30 rooms, seed 17, corr_15. The column's sides
+    face ``COLUMN_SIDES`` ways round, not four; its radius wanders down the fall (its rows'
+    mean radii differ); every point of it stays inside the swim region's box, which is still
+    ``column_rect``; and at its foot a skirt flares out past the box onto the pool, tilted."""
+    from core.ter import FLAG_PASSABLE
+    spec = spec_copy(rooms=30, seed=17)
+    cor = next(c for c in spec.corridors if c.id == "corr_15")
+    lay = stair_layout(cor, {r.id: r for r in spec.rooms})
+    box = shafts.column_rect(lay)
+    rg = next(r for r in spec.regions if r.id == f"shaft_{cor.id}")
+    assert (rg.center_x - rg.extent_x, rg.center_y - rg.extent_y,
+            rg.center_x + rg.extent_x, rg.center_y + rg.extent_y) == pytest.approx(box)
+    lo = min(cor.from_z, cor.to_z)
+    zp = lo + shafts.POOL_DEPTH
+    ter = build_mesh(spec).to_ter(spec.name)
+    V = [(v.x, v.y, v.z) for v in ter.vertices]
+    water = [[V[i] for i in (p.v1, p.v2, p.v3)] for p in ter.polygons if p.flags & FLAG_PASSABLE]
+
+    def inside(t, r, pad=1e-6):
+        return all(r[0] - pad <= x <= r[2] + pad and r[1] - pad <= y <= r[3] + pad for x, y, _ in t)
+
+    def normal(t):
+        a, b, c = t
+        e1 = [b[i] - a[i] for i in range(3)]
+        e2 = [c[i] - a[i] for i in range(3)]
+        n = (e1[1] * e2[2] - e1[2] * e2[1], e1[2] * e2[0] - e1[0] * e2[2], e1[0] * e2[1] - e1[1] * e2[0])
+        k = sum(q * q for q in n) ** 0.5
+        return tuple(q / k for q in n)
+
+    # The fall: upright faces inside the box over the skirt.
+    falls = [t for t in water if inside(t, box) and min(q[2] for q in t) >= zp + shafts.COLUMN_SKIRT_H - 1e-6
+             and abs(normal(t)[2]) < 0.05]
+    assert falls
+    facing = {round(math.degrees(math.atan2(n[1], n[0])) / 5) for n in map(normal, falls)}
+    assert len(facing) > 2 * shafts.COLUMN_SIDES          # both ways round, not a box's 8
+    # Its radius wanders: the rows' points (off the square top) lie at different radii.
+    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
+    top = shafts.water_line(lay) - shafts.COLUMN_BLEND * min(box[2] - box[0], box[3] - box[1])
+    by_z = {}
+    for t in falls:
+        for x, y, z in t:
+            if z < top:
+                by_z.setdefault(round(z, 4), set()).add((round(x, 6), round(y, 6)))
+    means = [sum(math.hypot(x - cx, y - cy) for x, y in pts) / len(pts) for pts in by_z.values()]
+    assert len(means) >= 5 and max(means) - min(means) > 0.02 * max(means)
+    # Nothing drawn of the fall leaves the box (the swim fills it).
+    shaft_water = [t for t in water if inside(t, shafts.shaft_rect(lay))
+                   and min(q[2] for q in t) > zp + shafts.COLUMN_SKIRT_H + 1e-6
+                   and max(q[2] for q in t) < shafts.water_line(lay) - 1e-6]
+    assert all(inside(t, box) for t in shaft_water)
+    # The skirt: tilted faces round the foot, reaching past the box onto the pool.
+    skirt = [t for t in water if 0.05 < abs(normal(t)[2]) < 0.99 and inside(t, shafts.shaft_rect(lay))
+             and zp - 1e-6 <= min(q[2] for q in t) and max(q[2] for q in t) <= zp + shafts.COLUMN_SKIRT_H + 1e-6]
+    assert skirt and any(not inside(t, box) for t in skirt)
 
 
 def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():
