@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 345, 337 and 346 archives; never loosen another check to pass these.
 
 ## Result
-✔ 159c83cf · quick ✔ 5133 passed; gate and full: lead batch
+✔ 159c83cf · quick ✔ 5133 passed; gate ✔ 815 passed; full ✔ 7333 passed (lead batch `2db70742`)

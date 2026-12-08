@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The three loosened bars back: the ground blend's three-layer check (a quad that gives way fades between its corners' two layers; hard vertices seed 224 9 to 0, 31337 5 to 0), the floor wrap judged on the art, seed-free (`EDGE_JOINT` gone), the room corpus 5.47 to 4.69 MB under its 5.0 MB budget | `159c83cf`, `fbfb8f8f`, `94f8f0c2` |
 
 ## Decisions
 

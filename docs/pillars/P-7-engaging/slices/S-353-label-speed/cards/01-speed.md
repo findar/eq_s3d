@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 346's archive; LESSONS "Performance".
 
 ## Result
-✔ 12f7777d · District label search raced 2001-2010 33.1 → 0.7 s (2003 6.83 → 0.10 s), 50 Maps byte-identical, mapview files 715 passed · quick ✔ 5134 passed; gate and full: lead batch
+✔ 12f7777d · District label search raced 2001-2010 33.1 → 0.7 s (2003 6.83 → 0.10 s), 50 Maps byte-identical, mapview files 715 passed · quick ✔ 5134 passed; gate ✔ 815 passed; full ✔ 7333 passed (lead batch `2db70742`)

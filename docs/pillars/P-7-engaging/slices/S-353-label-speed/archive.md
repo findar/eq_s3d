@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The Map's label searches run by row and nearest first: District label search raced 2001-2010 33.1 to 0.7 s (2003 6.83 to 0.10 s), 50 Maps byte-identical | `12f7777d` |
 
 ## Decisions
 
