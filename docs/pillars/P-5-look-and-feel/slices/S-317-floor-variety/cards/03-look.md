@@ -5,3 +5,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 **Type: human. Agents never tick this.** It waits on the user and blocks only the close; other work goes on meanwhile.
 
 ## Result
+✘ failed, the user, 2026-12-07, seed 2031 (screenshot: two stone floors meeting on a visible straight line): "317: can still spot the seam between room 5and2". Fix: [step 337](../../S-337-floor-seam/tasks.md).

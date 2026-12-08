@@ -142,6 +142,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 331 | [`S-331-giant-bands`](slices/S-331-giant-bands/tasks.md) | in flight | — | Giant breach bands and ceilings (P-5-177, P-5-178) |
 | 334 | [`S-334-rock-edge-fade`](slices/S-334-rock-edge-fade/tasks.md) | in flight | — | Dirt and grass fade into mountain rock (321 failed look) |
 | 335 | [`S-335-water-column-shape`](slices/S-335-water-column-shape/tasks.md) | in flight | — | A water column looks like falling water (323 failed look) |
+| 336 | [`S-336-breach-break`](slices/S-336-breach-break/tasks.md) | in flight | — | A breach hole looks broken (314 failed look) |
+| 337 | [`S-337-floor-seam`](slices/S-337-floor-seam/tasks.md) | in flight | — | No seam between floors of one material (317 failed look) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
