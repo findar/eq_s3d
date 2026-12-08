@@ -25,7 +25,7 @@ from ai.rule_planner import (RulePlanner, _LANDSCAPE, _OUTDOOR_DUNGEON_PHRASES, 
 from ai.schema import ZonePlan
 from generators.geometry import (MAX_SEG_RISE, RISER_CAP, build_mesh, is_auto_stair,
                                  stair_layout)
-from generators.layout import LayoutGenerator
+from generators.layout import LayoutGenerator, room_links
 from generators.zone_spec import ZoneSpec
 
 from .pbt_helpers import (
@@ -350,7 +350,7 @@ def test_elevation_grade_cap(seed, zone_type, n, vert, elevation, semantic):
     # is the band shift plan_to_spec applied via _SIZE_SHIFT.
     rooms_by_id = {r.id: r for r in spec.rooms}
 
-    for c in spec.corridors:
+    for c in room_links(spec):
         a = rooms_by_id.get(c.from_room)
         b = rooms_by_id.get(c.to_room)
         # Corridors in this layout always join two real rooms; if that ever
@@ -634,7 +634,7 @@ def test_flush_openings(seed, zone_type, n, verticality):
 
     rooms_by_id = {r.id: r for r in spec.rooms}
 
-    for c in spec.corridors:
+    for c in room_links(spec):
         from_room = rooms_by_id.get(c.from_room)
         to_room = rooms_by_id.get(c.to_room)
         # The layout always wires corridors between two real rooms; guard the

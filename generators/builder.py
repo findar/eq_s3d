@@ -1361,6 +1361,11 @@ class ZoneBuilder:
 
         ter_filename = f"ter_{name}.ter"
 
+        # The safe point in the entryway (step 346), on its centreline as the walls wound it.
+        from .layout import entryway_landing, entryway_of
+        if entryway_of(self.spec) is not None:
+            self.spec.safe_point = entryway_landing(self.spec)
+
         # Ladders (step 308): a share of the short climbs, chosen once (a saved spec keeps
         # its own, brought up to date), before the geometry builds their wells and ledges.
         if self.spec.wilderness is None:

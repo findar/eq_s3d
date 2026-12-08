@@ -11,6 +11,7 @@ from generators.builder import ZoneBuilder
 from generators.topology.ruleset import RuleSetError, load_theme_map
 from generators.wall_styles import WALLS_DIR, load_style, load_styles, style_for_finish
 from tests.conftest import gated_attempts, gated_key
+from generators.layout import room_links
 
 #: A plan naming a style, in master's bytes before finish chose a room's style, footer aside.
 # Recaptured once, deliberately, on 2026-11-28: the .zon is written as version 1
@@ -35,7 +36,8 @@ from tests.conftest import gated_attempts, gated_key
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
-NAMED = {"rough": "56c583d84d66676bb6518365d2687bdc345322c66fec9010d6b9b8d2205d4f5e", "hewn": "fd0697d92b4c9f30c01b09974a46eb51fbc41d8fb1c995224eb7831ac7218f70", "built": "1b8557d5a2a1108bc3067d70938ecf159e0a3e9b1b15e4385f663694b5860553"}
+# All three again by S-346 task 2: the dungeon's entryway corridor and its end wall.
+NAMED = {"rough": "150b13beeb2a8fcfa9680a56f95cc0742f8246eba26db9b7f69b94493a877da0", "hewn": "36c317eb3dad1d22a73cb09e4feed2abf57c6b445a4aa366dead00013012e6ab", "built": "96923fb1a408fd454d5025a5528c9e2cb27ca2b848d2c279270d0d8fb398f3c5"}
 
 
 def _plan(**fields):
@@ -101,7 +103,7 @@ def test_a_zone_mixes_styles_and_a_corridor_without_a_seam_is_the_rougher_rooms(
     assert spec.layout["walls"] == "rules"
     styles = load_styles()
     records = spec.layout["rooms"]
-    for cor in spec.corridors:
+    for cor in room_links(spec):
         if cor.steps or cor.bridge:
             assert cor.rough == 0
             continue

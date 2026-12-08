@@ -527,7 +527,7 @@ def _under_drop(w: WallFace, sills: Mapping[str, Sequence[Tuple[float, float, fl
 def _door_leads(room, spec, extra: Mapping[str, list]) -> List[Tuple[str, float, float, int]]:
     """Each opening on ``room``'s walls with the graph depth of where it leads (S-151):
     ``(side, c0, c1, depth)``, a corridor's other room's ``graph_depth``, or -1 for an outdoor
-    dungeon's Tunnel (``extra``), the way in from outside."""
+    dungeon's Tunnel (``extra``) or a dungeon's entryway (step 346), the way in from outside."""
     from generators.geometry import _corridor_openings
     rooms = {r.id: r for r in spec.rooms}
     out = []
@@ -535,6 +535,8 @@ def _door_leads(room, spec, extra: Mapping[str, list]) -> List[Tuple[str, float,
         other = rooms.get(cor.to_room if end == "from" else cor.from_room)
         if other is not None:
             out.append((side, c0, c1, int(other.graph_depth)))
+        elif getattr(cor, "entryway", ""):
+            out.append((side, c0, c1, -1))      # the entryway (step 346): the way in from the zone-in
     for side, cuts in extra.items():
         out.extend((side, c0, c1, -1) for c0, c1, _top in cuts)
     return out

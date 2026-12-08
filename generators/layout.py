@@ -131,6 +131,29 @@ HIDDEN_WAY_ROUND = 3.0
 #: Wall kept between a hidden wall's doorway and another door on that wall (u), as a drop's.
 HIDDEN_PIER = 1.0
 
+# The entryway (step 346, the S-346 design "How the layout should place one"): the zone-in at
+# the dead end of a short Z or L passage out of the entrance room, as stock's dungeons start
+# (task 1's survey: Z and L are 19 of 34 stock passages, about evenly split). Sizes in the
+# entrance room's race's body heights H.
+ENTRY_ZONE_TYPES = frozenset({"dungeon"})
+ENTRY_SHAPES = ("z", "l")
+#: The passage's whole length, wall to dead end (stock p25 20 H, p50 31 H).
+ENTRY_LENGTH_H = (20.0, 45.0)
+#: A Z's jog, as a share of its length (stock's small Zs: High Keep 0.57, the Hole 0.49,
+#: Nagafen's Lair 0.38, Blackburrow 0.26); the two stubs share the rest evenly.
+ENTRY_JOG_SHARE = (0.25, 0.55)
+#: An L's two legs (stock 7 to 23 H: Najena, Droga, Cazic-Thule, Ikkinz).
+ENTRY_L_LEG_H = (7.0, 23.0)
+#: The player lands this share of the length in from the dead end (stock: 23 % median, p25 11 %),
+#: and never nearer it than ``ENTRY_LAND_MIN_H`` (a zone line fills ``ENTRY_ZONELINE_H``).
+ENTRY_LAND = 0.15
+ENTRY_LAND_MIN_H = 3.0
+ENTRY_ZONELINE_H = 2.0
+# Where nothing fits at the drawn length, the entryway is tried this much shorter (its legs
+# in proportion), then at the band's floor.
+ENTRY_SHORTER = (0.75, 0.5)
+
+
 # A style profile's corridor run for the graph placement, in corridor widths
 # (``LayoutContext.run_factor``; ``embed.RUN_FACTOR`` otherwise). Winding
 # tunnels task 9: a cave's legs come out near the stock tunnels' span
@@ -798,6 +821,83 @@ def hidden_way_round(spec: ZoneSpec, rooms: Sequence[RoomSpec], cid: str,
                 best[v] = nd
                 heapq.heappush(heap, (nd, v))
     return math.inf
+
+
+# ---------------------------------------------------------------------------
+# The entryway (step 346)
+# ---------------------------------------------------------------------------
+
+def room_links(spec: ZoneSpec) -> List[CorridorSpec]:
+    """The spec's corridors but its entryway (step 346): the ones joining two rooms."""
+    return [c for c in spec.corridors if not getattr(c, "entryway", "")]
+
+
+def entryway_of(spec: ZoneSpec) -> Optional[CorridorSpec]:
+    """The spec's entryway (``CorridorSpec.entryway``), or None."""
+    return next((c for c in spec.corridors if getattr(c, "entryway", "")), None)
+
+
+def _entry_line(spec: ZoneSpec, cor: CorridorSpec) -> List[Tuple[float, float]]:
+    """The entryway's centreline, wall to dead end: its route line once the walls wound it
+    (``CorridorSpec.path``), else its route's legs."""
+    if len(cor.path or ()) >= 2:
+        return [(float(x), float(y)) for x, y in cor.path]
+    rooms = {r.id: r for r in spec.rooms}
+    return [(float(x), float(y)) for x, y in corridor_route(cor, rooms).waypoints]
+
+
+def entryway_landing(spec: ZoneSpec, cor: Optional[CorridorSpec] = None
+                     ) -> Tuple[float, float, float]:
+    """Where the player lands in the entryway (the safe point): on its centreline
+    ``ENTRY_LAND`` of its length in from the dead end, ``ENTRY_LAND_MIN_H`` H at the least,
+    5 u over its floor, as the room's was."""
+    cor = cor or entryway_of(spec)
+    line = _entry_line(spec, cor)
+    h = semantics.body_height(semantics.corridor_race(spec, cor))
+    total = sum(math.dist(p, q) for p, q in zip(line, line[1:]))
+    back = max(ENTRY_LAND * total, ENTRY_LAND_MIN_H * h)
+    for p, q in zip(reversed(line[:-1]), reversed(line[1:])):
+        d = math.dist(p, q)
+        if back <= d:
+            t = back / d if d > 0 else 0.0
+            x, y = q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t
+            return (round(x, 4), round(y, 4), cor.to_z + 5.0)
+        back -= d
+    return (line[0][0], line[0][1], cor.to_z + 5.0)
+
+
+def entryway_zoneline(spec: ZoneSpec, region_id: str, cor: Optional[CorridorSpec] = None
+                      ) -> RegionSpec:
+    """A zone line filling the entryway's dead end: corridor wide, ``ENTRY_ZONELINE_H`` H deep
+    against its end wall, floor to ceiling, so it lies behind the safe point. Unrounded, so its
+    far face is the end wall's plane exactly."""
+    cor = cor or entryway_of(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    route = corridor_route(cor, rooms)
+    (px, py), (qx, qy) = route.waypoints[-2], route.waypoints[-1]
+    d = math.dist((px, py), (qx, qy)) or 1.0
+    ux, uy = (qx - px) / d, (qy - py) / d
+    h = semantics.body_height(semantics.corridor_race(spec, cor, rooms))
+    half = ENTRY_ZONELINE_H * h / 2
+    hw, hz = cor.width / 2, cor.height / 2
+    return RegionSpec(id=region_id, kind="zoneline",
+                      center_x=qx - ux * half, center_y=qy - uy * half,
+                      center_z=cor.to_z + hz,
+                      extent_x=half if route.axes[-1] else hw,
+                      extent_y=hw if route.axes[-1] else half, extent_z=hz)
+
+
+def entryway_record(spec: ZoneSpec, cor: Optional[CorridorSpec] = None) -> Dict[str, Any]:
+    """The sidecar's ``entryway`` (advisory): its corridor, shape, legs, length and width (u),
+    and the entrance room's wall it leaves by."""
+    from .routing import entry_wall
+    cor = cor or entryway_of(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    wps = corridor_route(cor, rooms).waypoints
+    legs = [round(math.dist(p, q), 1) for p, q in zip(wps, wps[1:])]
+    return {"corridor": cor.id, "shape": cor.entryway, "legs": legs,
+            "length": round(sum(legs), 1), "width": round(cor.width, 1),
+            "room": cor.from_room, "wall": entry_wall(cor, rooms[cor.from_room])}
 
 
 def _box_gap_xy(p: Tuple[float, float], room: RoomSpec) -> float:
@@ -2056,7 +2156,7 @@ class LayoutGenerator:
             part.ceiling_material = shared.get(part.ceiling_material, part.ceiling_material)
         self._match_corridors_to_rooms(spec, shared)
 
-        # Safe point in the entrance room.
+        # Safe point in the entrance room (an entryway's moves it, below).
         if rooms:
             e = rooms[entrance]
             spec.safe_point = (e.center_x, e.center_y, e.floor_z + 5.0)
@@ -2075,6 +2175,14 @@ class LayoutGenerator:
             # Hidden walls last (step 329), from their own salted rng, on the corridors as
             # built, gated and shafted: a build with the control at none is the one it was.
             self._place_hidden_walls(spec, rooms, entrance)
+            # The entryway last (step 346), from its own salted rng, on everything as built:
+            # gating, shafts, drops and hidden walls never see it. A dungeon's only.
+            if self.zone_type in ENTRY_ZONE_TYPES and envelope is None:
+                cor = self._add_entryway(spec, rooms, entrance, shared)
+                if cor is not None:
+                    spec.safe_point = entryway_landing(spec, cor)
+                    if self.layout_record is not None:
+                        self.layout_record["entryway"] = entryway_record(spec, cor)
 
         return spec
 
@@ -6106,6 +6214,153 @@ class LayoutGenerator:
                 continue
             taken, behind = trial, hid
             cor.hidden = HiddenWall(end=end, way=way, place=place)
+
+    def _add_entryway(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
+                      shared: Mapping[str, str]) -> Optional[CorridorSpec]:
+        """The entryway (step 346): a Z or L passage out of a free wall of the entrance room to
+        the zone-in's dead end (``CorridorSpec.entryway``), or None where none fits.
+
+        Everything is drawn first, from an rng salted off the zone seed (``:entry``), so no
+        other draw moves: its shape (``ENTRY_SHAPES``, half and half), its length
+        (``ENTRY_LENGTH_H``) and legs (a Z's jog ``ENTRY_JOG_SHARE`` of it, at least a corridor
+        width and 1 u, the stubs even; an L's two legs in ``ENTRY_L_LEG_H``), at the entrance
+        room's race's corridor width and height, level at its floor, and which way it turns.
+        The walls with no door yet are tried, the one facing farthest from the layout's middle
+        first; on each the drawn turn, then the mirror, then the other shape the same way; with
+        no fit, the doorway slid half its free run along the wall either way, then all again
+        ``ENTRY_SHORTER`` and then at the band's floor (legs in proportion, an L's each in
+        ``ENTRY_L_LEG_H``). The
+        first whose whole footprint (``routing.route_footprint``) clears every room (but its
+        own room at its stub) and every corridor and stairwell by half a corridor width is
+        kept: its room's wall opened, its materials its room's."""
+        e = rooms[entrance]
+        race = self._race_of(e)
+        h = semantics.body_height(race)
+        width, height = self._corridor_dims(e, e)
+        hw = width / 2
+        rng = random.Random(f"{self.seed}:entry")
+        first = ENTRY_SHAPES[0] if rng.random() < 0.5 else ENTRY_SHAPES[1]
+        length = rng.uniform(*ENTRY_LENGTH_H) * h
+        jog = max(length * rng.uniform(*ENTRY_JOG_SHARE), width + 1.0)
+        lo = max(ENTRY_L_LEG_H[0] * h, length - ENTRY_L_LEG_H[1] * h)
+        hi = min(ENTRY_L_LEG_H[1] * h, length - ENTRY_L_LEG_H[0] * h)
+        leg = rng.uniform(lo, hi)
+        turn = 1.0 if rng.random() < 0.5 else -1.0
+        by_id = {r.id: r for r in spec.rooms}
+        mid_x = sum(r.center_x for r in rooms) / len(rooms)
+        mid_y = sum(r.center_y for r in rooms) / len(rooms)
+        out = {"E": (1.0, 0.0), "W": (-1.0, 0.0), "N": (0.0, 1.0), "S": (0.0, -1.0)}
+        away = (e.center_x - mid_x, e.center_y - mid_y)
+        walls = sorted((w for w in "ENWS" if w not in e.open_walls),
+                       key=lambda w: -(out[w][0] * away[0] + out[w][1] * away[1]))
+        taken = self._entry_taken(spec, by_id)
+        zlo, zhi = e.floor_z, e.floor_z + height
+        other = ENTRY_SHAPES[1] if first == ENTRY_SHAPES[0] else ENTRY_SHAPES[0]
+        floor_len = ENTRY_LENGTH_H[0] * h
+        # Shorter tries keep the drawn proportions, down to the band's floor; no new draws.
+        scales = [1.0] + [k for k in ENTRY_SHORTER if length * k > floor_len] + [floor_len / length]
+        tries = [(shape, k) for k in dict.fromkeys(scales) for shape in (first, other)]
+        for shape, k in tries:
+            for wall in walls:
+                along = e.depth if wall in "EW" else e.width
+                if along < width + 2 * HIDDEN_PIER + 2.0:
+                    continue
+                # The doorway at the wall's middle, else slid half its free run either way.
+                free = max(along / 2 - hw - HIDDEN_PIER - 1.0, 0.0)
+                for sign, slide in [(s, f) for f in (0.0, 0.5, -0.5) for s in (turn, -turn)]:
+                    run = length * k
+                    l_leg = min(max(leg * k, ENTRY_L_LEG_H[0] * h), run - ENTRY_L_LEG_H[0] * h)
+                    cor = self._entry_cor(e, wall, shape, run, max(jog * k, width + 1.0), l_leg,
+                                          sign, width, height, offset=slide * free)
+                    pieces = route_footprint(corridor_route(cor, by_id), hw)
+                    padded = [(x0 - hw, y0 - hw, x1 + hw, y1 + hw) for x0, y0, x1, y1 in pieces]
+                    if self._entry_clashes(spec, e, pieces, padded, taken, zlo, zhi):
+                        continue
+                    floor = shared.get(e.floor_material, e.floor_material)
+                    wall_mat = shared.get(e.wall_material, e.wall_material)
+                    cor.floor_material = semantics.race_material(spec, floor, race)
+                    cor.wall_material = semantics.race_material(spec, wall_mat, race)
+                    cor.ceiling_material = shared.get("ceiling", cor.ceiling_material)
+                    e.open_walls.append(wall)
+                    spec.corridors.append(cor)
+                    return cor
+        return None
+
+    @staticmethod
+    def _entry_cor(e: RoomSpec, wall: str, shape: str, length: float, jog: float, leg: float,
+                   sign: float, width: float, height: float, offset: float = 0.0) -> CorridorSpec:
+        """The entryway's corridor out of ``e``'s ``wall``, ``offset`` along it from its middle
+        (to the ``sign`` side when positive): a Z (stubs and a ``jog`` to the ``sign`` side) or
+        an L (``leg`` out, the rest across to the ``sign`` side), ``length`` long from the wall."""
+        nx, ny = {"E": (1.0, 0.0), "W": (-1.0, 0.0), "N": (0.0, 1.0), "S": (0.0, -1.0)}[wall]
+        tx, ty = -ny * sign, nx * sign
+        inset = 2.0
+        fx = e.center_x + nx * (e.width / 2 - inset) + tx * offset
+        fy = e.center_y + ny * (e.depth / 2 - inset) + ty * offset
+        if shape == "z":
+            run, across = length - jog, jog
+        else:
+            run, across = leg, length - leg
+        return CorridorSpec(id="entry", from_x=fx, from_y=fy,
+                            to_x=fx + nx * (run + inset) + tx * across,
+                            to_y=fy + ny * (run + inset) + ty * across,
+                            from_z=e.floor_z, to_z=e.floor_z, width=width, height=height,
+                            from_room=e.id, to_room="", entryway=shape)
+
+    @staticmethod
+    def _entry_taken(spec: ZoneSpec, by_id: Mapping[str, RoomSpec]) -> list:
+        """Every corridor's legs, bends and stairwell, in plan, each with its two room ids and
+        the corridor's tube heights (its lowest floor, its highest ceiling)."""
+        out = []
+        for c in spec.corridors:
+            ends = {c.from_room, c.to_room}
+            tube = (min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height)
+            out.extend((tuple(r), ends, tube)
+                       for r in route_footprint(corridor_route(c, by_id), c.width / 2))
+            lay = stair_layout(c, by_id)
+            if lay is not None and lay.stairwell is not None:
+                out.append((tuple(lay.stairwell), ends, tube))
+        return out
+
+    def _entry_clashes(self, spec: ZoneSpec, e: RoomSpec, pieces, padded, taken,
+                       zlo: float, zhi: float) -> bool:
+        """Does the entryway's footprint (``pieces``, ``padded`` by its clearance) come near a
+        room (its own only past its stub; a room over or under it with the Slab between is
+        clear, ``_z_clear``), a corridor or a stairwell not over or under it with the Slab
+        between (one that shares no room with it on the gate's ``CONFLICT_CELL`` grid too), or
+        leave the Envelope?"""
+        def hit(a, b) -> bool:
+            return (min(a[2], b[2]) - max(a[0], b[0]) > _TOUCH
+                    and min(a[3], b[3]) - max(a[1], b[1]) > _TOUCH)
+        for r in spec.rooms:
+            (x0, y0, _), (x1, y1, _) = r.bounds
+            box = (x0, y0, x1, y1)
+            if r is e:
+                if any(hit(p, box) for k, p in enumerate(padded) if k != 0):
+                    return True
+                continue
+            if any(hit(p, box) for p in padded) and not self._z_clear(zlo, zhi, r):
+                return True
+        def cells(r):
+            return (math.floor(r[0] / CONFLICT_CELL), math.floor(r[1] / CONFLICT_CELL),
+                    math.floor((r[2] - _TOUCH) / CONFLICT_CELL),
+                    math.floor((r[3] - _TOUCH) / CONFLICT_CELL))
+        from .topology.embed import SLAB
+        for t, ends, (tlo, thi) in taken:
+            if zlo >= thi + SLAB - 1e-6 or zhi + SLAB <= tlo + 1e-6:
+                # Over or under it with the Slab between: the gate's corridor_conflicts
+                # passes a pair whose floors are a tube's height and more apart.
+                continue
+            for p, q in zip(padded, pieces):
+                if hit(p, t):
+                    return True
+                if e.id not in ends:
+                    # The gate compares two corridors that share no room cell by cell
+                    # (``analyzer.traverse.corridor_conflicts``): apart in plan, one cell clashes.
+                    a, b = cells(q), cells(t)
+                    if a[0] <= b[2] and b[0] <= a[2] and a[1] <= b[3] and b[1] <= a[3]:
+                        return True
+        return self._envelope is not None and not all(self._envelope.covers(*p) for p in pieces)
 
     @staticmethod
     def _strongly_connected(n: int, edges: List[Tuple[int, int]],

@@ -4140,6 +4140,9 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
     The result does NOT include corridor–corridor conflicts; those are attached
     by :func:`corridor_conflicts` so the two checks stay independent.
 
+    The entryway (``CorridorSpec.entryway``, step 346) joins its room to no room: its goal is
+    the floor at its dead end, under a point a quarter of its width in from the end.
+
     A ladder corridor (``CorridorSpec.ladder``, step 308) is judged by its climb: ``climbs``
     (:func:`climb_links`, the ladders the ZON places) joins its floors with the walk, and
     with none it has no way through.
@@ -4152,7 +4155,8 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
     for cor in spec.corridors:
         a = rooms_by_id.get(cor.from_room)
         b = rooms_by_id.get(cor.to_room)
-        if a is None or b is None:
+        entry = bool(getattr(cor, "entryway", "")) and a is not None and b is None
+        if (a is None or b is None) and not entry:
             # A corridor to a point that isn't a room: no room floor to join.
             results.append(CorridorResult(
                 cor.id, cor.from_room, cor.to_room, False,
@@ -4163,7 +4167,12 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
         route = corridor_route(cor, rooms_by_id)
         leg_rects = route_footprint(route, hw + agent.adjacency_eps)
         fp_a = _room_footprint(a)
-        fp_b = _room_footprint(b)
+        if entry:
+            # The entryway (step 346): from its room to the floor at its dead end.
+            ex, ey = cor.to_x, cor.to_y
+            fp_b = (ex - hw, ey - hw, ex + hw, ey + hw)
+        else:
+            fp_b = _room_footprint(b)
         include = leg_rects + [fp_a, fp_b]
         # A winding leg (winding-tunnels task 3) strays off its straight footprint: each run of
         # its centreline, grown by the same margin, holds its floor. A corridor with a ``path``
@@ -4218,7 +4227,16 @@ def corridor_continuity(surf: WalkSurface, spec: ZoneSpec,
         faces_set = {int(f) for f in region_faces}
 
         start = {int(f) for f in floors(a)} & faces_set
-        goal = {int(f) for f in floors(b)} & faces_set
+        if entry:
+            # The floor under a point a quarter-width in from the dead end, along its last leg.
+            (px, py), (qx, qy) = route.waypoints[-2], route.waypoints[-1]
+            d = math.hypot(qx - px, qy - py) or 1.0
+            at = np.array([qx - (qx - px) / d * hw / 2, qy - (qy - py) / d * hw / 2,
+                           cor.to_z + 1.0], dtype=np.float64)
+            f_end = _nearest_standable_face(surf, at, hw)
+            goal = ({int(f_end)} if f_end is not None else set()) & faces_set
+        else:
+            goal = {int(f) for f in floors(b)} & faces_set
 
         connected = False
         reason = ""

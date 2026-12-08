@@ -207,6 +207,8 @@ def room_graph(spec) -> Dict[str, Set[str]]:
     """
     adj: Dict[str, Set[str]] = {r.id: set() for r in spec.rooms}
     for c in spec.corridors:
+        if getattr(c, "entryway", ""):
+            continue                    # the way in from the zone-in (step 346), not a link
         a, b = c.from_room, c.to_room
         adj.setdefault(a, set())
         adj.setdefault(b, set())

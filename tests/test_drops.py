@@ -17,7 +17,7 @@ from analyzer.traverse import AgentModel, build_walk_surface, find_drops, shell_
 from generators import layout as L
 from generators.districts import INTRUSION
 from generators.geometry import build_mesh, door_sills, drop_end
-from generators.layout import LayoutGenerator, gate_oneway
+from generators.layout import LayoutGenerator, gate_oneway, room_links
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
@@ -113,8 +113,9 @@ def _intrusion(seed, layout="classic", rooms=16):
 
 def _directed(spec):
     idx = {r.id: k for k, r in enumerate(spec.rooms)}
-    edges = [(idx[c.from_room], idx[c.to_room]) for c in spec.corridors]
-    drops = [c.drop for c in spec.corridors]
+    links = room_links(spec)
+    edges = [(idx[c.from_room], idx[c.to_room]) for c in links]
+    drops = [c.drop for c in links]
     return edges, gate_oneway(edges, drops, [r.floor_z for r in spec.rooms])
 
 
@@ -127,7 +128,7 @@ def test_intrusion_drops(layout):
     for seed in range(2000, 2012):
         gen, spec = _intrusion(seed, layout)
         by = {r.id: r for r in spec.rooms}
-        for c in spec.corridors:
+        for c in room_links(spec):
             a, b = by[c.from_room], by[c.to_room]
             if a.district == b.district:
                 assert not c.drop
@@ -146,9 +147,9 @@ def test_intrusion_drops(layout):
             assert c.drop + c.height <= lower.height - L.DROP_LINTEL + 1e-6
         edges, oneway = _directed(spec)
         assert LayoutGenerator._strongly_connected(len(spec.rooms), edges, oneway)
-        flush = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in spec.corridors
+        flush = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in room_links(spec)
                  if not c.drop}
-        pairs = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in spec.corridors}
+        pairs = {frozenset((by[c.from_room].district, by[c.to_room].district)) for c in room_links(spec)}
         assert pairs <= flush           # every pair keeps a flush link (a return, if need be)
     assert placed >= 1 and placed <= 0.3 * cross
 

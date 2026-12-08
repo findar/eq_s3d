@@ -200,6 +200,14 @@ def exit_axis_x(acx: float, acy: float, ahw: float, ahd: float,
     return abs(bcx - acx) >= abs(bcy - acy)
 
 
+def entry_wall(cor: CorridorSpec, room: RoomSpec) -> str:
+    """The wall of ``room`` (``"N"``, ``"S"``, ``"E"`` or ``"W"``) the entryway ``cor`` leaves
+    by (step 346): the one its ``from`` point stands nearest."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    x, y = cor.from_x, cor.from_y
+    return min((abs(x1 - x), "E"), (abs(x - x0), "W"), (abs(y1 - y), "N"), (abs(y - y0), "S"))[1]
+
+
 def corridor_route(cor: CorridorSpec, rooms: Mapping[str, RoomSpec]) -> Route:
     """Plan the route for a built corridor spec.
 
@@ -216,7 +224,13 @@ def corridor_route(cor: CorridorSpec, rooms: Mapping[str, RoomSpec]) -> Route:
                             cor.side, cor.width)
     a = rooms.get(cor.from_room)
     b = rooms.get(cor.to_room)
-    if a is not None and b is not None:
+    if getattr(cor, "entryway", "") and a is not None:
+        # The entryway (step 346): out square through its wall, and its dead end leaves along
+        # that axis (a Z) or across it (an L). Two rooms' exits share one axis
+        # (``exit_axis_x`` is symmetric), so an L between rooms is never planned.
+        exit_from_x = entry_wall(cor, a) in "EW"
+        exit_to_x = exit_from_x if cor.entryway == "z" else not exit_from_x
+    elif a is not None and b is not None:
         ahw, ahd = a.width / 2, a.depth / 2
         bhw, bhd = b.width / 2, b.depth / 2
         # True = this opening is on an E/W wall → its stub runs along X.

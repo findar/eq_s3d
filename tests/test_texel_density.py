@@ -20,6 +20,7 @@ from core.pfs import PfsArchive
 from core.ter import TerFile
 from generators.builder import ZoneBuilder, surface_of, texel_density
 from generators.zone_spec import MaterialSpec, ZoneSpec
+from generators.layout import room_links
 
 SPECS = {
     "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="tex7"), seed=7),
@@ -157,7 +158,7 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
     for r in goblin:
         assert scale(r.floor_material) == pytest.approx(1.0) and scale(r.wall_material) == pytest.approx(1.0)
 
-    breaches = [c for c in spec.corridors
+    breaches = [c for c in room_links(spec)
                 if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant", "goblin"}]
     assert breaches
     fortress_look = 0
@@ -170,7 +171,7 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
             assert pick(name, surface) == pick(bare, surface), (c.id, name)
         fortress_look += "fortress" in c.floor_material
     assert fortress_look, [c.floor_material for c in breaches]
-    for c in spec.corridors:
+    for c in room_links(spec):
         if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant"}:
             assert scale(c.floor_material) == pytest.approx(2.65, abs=0.005), (c.id, c.floor_material)
 

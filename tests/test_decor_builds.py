@@ -86,8 +86,9 @@ DECORATED = {
 # Recaptured again by S-333 task 1 (cuts carved before the solids, on their own stream): room_1,
 # a ritual chamber, now takes a sunken floor 6.6 u down (steps W), and room_2's is 6.04 u down
 # (was 7.38).
+# Recaptured again by S-346 task 2: the tomb gains its entryway passage and end wall.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "acf75930758396d1a1c49747fec3d1d6b425c0e48c4234092cbb46957b118951")
+        "05ba31e07d8d5c096d21a80294d141ff217a63de15cc521d288fbc15f613c7f7")
 
 
 def _spec(fields, seed, decor, name="dec"):

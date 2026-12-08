@@ -17,7 +17,7 @@ from generators.districts import (
     INTRUSION, INTRUSION_LINKS, RELATIONSHIPS, assign_district_purposes, CONTRASTS,
     partition_districts, pick_breaches,
 )
-from generators.layout import DistrictSplitError, LayoutGenerator
+from generators.layout import DistrictSplitError, LayoutGenerator, room_links
 from generators.transitions import BREACH, breach_hosts
 from generators.zone_spec import CorridorSpec, DistrictSpec, RoomSpec, ZoneSpec
 from tests.pbt_helpers import scaled
@@ -47,12 +47,12 @@ def test_new_breaches_fill_most_pairs(layout):
                             district_relationship=INTRUSION)
         by = {r.id: r for r in spec.rooms}
         per = Counter()
-        for c in spec.corridors:
+        for c in room_links(spec):
             a, b = by[c.from_room], by[c.to_room]
             if a.district != b.district:
                 per[frozenset((a.district, b.district))] += 1
                 inner = [LayoutGenerator._hall_span(by[x.from_room], by[x.to_room])
-                         for x in spec.corridors
+                         for x in room_links(spec)
                          if {by[x.from_room].district, by[x.to_room].district} <= {a.district, b.district}]
                 assert LayoutGenerator._hall_span(a, b) <= BREACH_SPAN * max(inner) * 1.5
         pairs += len(per)
@@ -148,7 +148,7 @@ def test_a_race_less_breach_may_climb_between_levels():
         climbed += any(cors[cid].steps for cid in breach_hosts(spec))
         by = {r.id: r for r in spec.rooms}
         assert sum(by[c.from_room].district != by[c.to_room].district
-                   for c in spec.corridors) == INTRUSION_LINKS, seed
+                   for c in room_links(spec)) == INTRUSION_LINKS, seed
     assert climbed >= 5, climbed
 
 
@@ -179,7 +179,7 @@ def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
     assert any(kept)
     by = {r.id: r for r in spec.rooms}
     links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
-                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+                    for c in room_links(spec) if by[c.from_room].district != by[c.to_room].district)
     assert links and min(links.values()) >= 2, links
     assert breach_hosts(spec)
 
@@ -262,7 +262,7 @@ def test_the_conflict_pass_keeps_the_breaches_laid(monkeypatch):
         assert new <= kept
     by = {r.id: r for r in spec.rooms}
     links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
-                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+                    for c in room_links(spec) if by[c.from_room].district != by[c.to_room].district)
     assert len(links) == 2 and min(links.values()) >= 2, links
 
 
@@ -324,11 +324,11 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     assert how in used, used
     by = {r.id: r for r in spec.rooms}
     links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
-                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+                    for c in room_links(spec) if by[c.from_room].district != by[c.to_room].district)
     assert len(links) == 2 and min(links.values()) >= 2, links
     cap = LayoutGenerator("dungeon", seed=seed, engine="graph")._breach_degree_cap(
         len(spec.rooms), len(spec.districts))
-    deg = Counter(r for c in spec.corridors for r in (c.from_room, c.to_room))
+    deg = Counter(r for c in room_links(spec) for r in (c.from_room, c.to_room))
     # A 24-room build has no degree cap (``_breach_degree_cap`` is None).
     assert cap is None or max(deg.values()) <= cap, deg
 
@@ -352,7 +352,7 @@ def test_a_pair_out_of_reach_gets_its_breach(plan, layout, vert, n, seed):
     spec = plan_to_spec(zp, seed=seed, warnings=[])
     by = {r.id: r for r in spec.rooms}
     links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
-                    for c in spec.corridors if by[c.from_room].district != by[c.to_room].district)
+                    for c in room_links(spec) if by[c.from_room].district != by[c.to_room].district)
     assert links and min(links.values()) >= 2, links
 
 
@@ -381,7 +381,7 @@ def test_a_breach_stair_is_bounded_as_built(monkeypatch):
     bounds = gens[-1]._fixed_bounds
     by = {r.id: r for r in spec.rooms}
     links = Counter()
-    for c in spec.corridors:
+    for c in room_links(spec):
         pair = frozenset((by[c.from_room].district, by[c.to_room].district))
         if len(pair) == 2:
             links[pair] += 1
@@ -426,7 +426,7 @@ def _raced_spec(monkeypatch, verticality: str, rooms: int, seed: int):
     spec = plan_to_spec(zp, seed=seed, warnings=[])
     by = {r.id: r for r in spec.rooms}
     links = Counter()
-    for c in spec.corridors:
+    for c in room_links(spec):
         pair = frozenset((by[c.from_room].district, by[c.to_room].district))
         if len(pair) == 2:
             links[pair] += 1
@@ -473,7 +473,7 @@ def test_an_intruder_climbs_its_own_storeys(monkeypatch):
     by = {r.id: r for r in spec.rooms}
     goblin = [r for r in spec.rooms if r.district == 1]
     storey = max(r.height for r in goblin) + SLAB + LEVEL_VARIATION
-    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in spec.corridors
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in room_links(spec)
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) <= storey, (rises, storey)
     floors = [r.floor_z for r in goblin]
@@ -493,7 +493,7 @@ def test_an_intruder_level_no_link_holds_climbs_its_own_storey(monkeypatch):
     links, _refused, spec = _raced_build(monkeypatch, "dramatic", 16, 2027)
     by = {r.id: r for r in spec.rooms}
     storey = max(r.height for r in spec.rooms if r.district == 1) + SLAB + LEVEL_VARIATION
-    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in spec.corridors
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in room_links(spec)
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) <= storey, (rises, storey)
     assert sorted(links.values()) == [3, 3], links      # [2, 3] until S-327
@@ -513,7 +513,7 @@ def test_a_seat_stands_by_another_levels_rooms(monkeypatch):
     (``test_a_seat_counts_a_stair_past_the_bound``'s count reads 2 for it too)."""
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 24, 2034)
     by = {r.id: r for r in spec.rooms}
-    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in spec.corridors
+    rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in room_links(spec)
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) < 100.0, rises        # 610.1 before step 232
     assert sorted(links.values()) == [2, 3], links      # [3, 3] until S-327
@@ -638,7 +638,7 @@ def test_a_stair_breach_gives_way_to_one_on_a_level(monkeypatch):
     the third link is a ramp beside the other two, and the pair keeps its three links."""
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 12, 2016)
     by = {r.id: r for r in spec.rooms}
-    cross = [c for c in spec.corridors if by[c.from_room].district != by[c.to_room].district]
+    cross = [c for c in room_links(spec) if by[c.from_room].district != by[c.to_room].district]
     rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in cross]
     assert rises and max(rises) < 20.0, rises          # 269.5 before step 245
     assert not any(c.steps for c in cross), [c.id for c in cross if c.steps]
@@ -723,7 +723,7 @@ def test_breaches_keep_to_the_degree_band(monkeypatch):
         spec = LayoutGenerator("dungeon", seed=2003, engine="graph").generate(
             "t", room_count=16, districts=True, district_plan=PLAN, district_relationship=INTRUSION)
         by = {r.id: r.district for r in spec.rooms}
-        return sum(by[c.from_room] != by[c.to_room] for c in spec.corridors)
+        return sum(by[c.from_room] != by[c.to_room] for c in room_links(spec))
 
     assert links(0) < links(None)       # at cap 0 no room can take a new breach
 
@@ -831,7 +831,7 @@ def test_intrusion_layout(layout, seed):
     spec = gen.generate("t", room_count=16, districts=True, district_plan=PLAN,
                         district_relationship=INTRUSION)
     by = {r.id: r for r in spec.rooms}
-    cross = [c for c in spec.corridors if by[c.from_room].district != by[c.to_room].district]
+    cross = [c for c in room_links(spec) if by[c.from_room].district != by[c.to_room].district]
     per = Counter(frozenset((by[c.from_room].district, by[c.to_room].district)) for c in cross)
     assert max(per.values()) >= 2 and max(per.values()) <= INTRUSION_LINKS
     assert sum(c.threshold for c in cross) == len(spec.districts) - 1 == len(per)

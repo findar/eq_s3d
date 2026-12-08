@@ -211,7 +211,9 @@ def _doors(spec: ZoneSpec, cids: Sequence[str]) -> Dict[Tuple[str, str], Tuple[s
     for c in spec.corridors:
         if c.id in cids:
             for end in ("from", "to"):
-                room = rooms[getattr(c, f"{end}_room")]
+                room = rooms.get(getattr(c, f"{end}_room"))
+                if room is None:
+                    continue                    # the entryway's dead end (step 346)
                 if room.id not in openings:
                     openings[room.id] = geo._corridor_openings(room, spec)
                 for c2, end2, side, c0, c1, *_ in openings[room.id]:
@@ -315,11 +317,14 @@ def _scaled(doc: Mapping[str, Any], rid: str, op: str, s: float, before: _Before
         c = by_id[cid]
         off, far_off = moves.get((cid, end), (0.0, 0.0))
         along = "y" if side in "EW" else "x"
-        if side in "EW":
-            setattr(c, f"{end}_x", getattr(c, f"{end}_x") + (dw if side == "E" else -dw) + sx)
-        else:
-            setattr(c, f"{end}_y", getattr(c, f"{end}_y") + (dd if side == "N" else -dd) + sy)
-        setattr(c, f"{end}_{along}", getattr(c, f"{end}_{along}") + off)
+        # The entryway (step 346) goes with its wall whole, its dead end with it.
+        ends = (end, "to") if getattr(c, "entryway", "") and end == "from" else (end,)
+        for e in ends:
+            if side in "EW":
+                setattr(c, f"{e}_x", getattr(c, f"{e}_x") + (dw if side == "E" else -dw) + sx)
+            else:
+                setattr(c, f"{e}_y", getattr(c, f"{e}_y") + (dd if side == "N" else -dd) + sy)
+            setattr(c, f"{e}_{along}", getattr(c, f"{e}_{along}") + off)
         if far_off:
             far = "to" if end == "from" else "from"
             setattr(c, f"{far}_{along}", getattr(c, f"{far}_{along}") + far_off)

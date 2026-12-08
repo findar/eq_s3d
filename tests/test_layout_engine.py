@@ -64,25 +64,28 @@ def _spec_hash(spec) -> str:
 # floor, wall and ceiling faces split on the sill's line, and the floor's materials there; with
 # geometry's _lay_door_sills
 # switched off the build is the old hash.
+# The three dungeons (Zone_Spec and .eqg) recaptured by S-346 task 2: each dungeon gains its
+# entryway (one more corridor, its end wall, the safe point and zone line moved into it); the
+# city and the outdoor builds have none and are unchanged.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "cb43401844ff442e526daa5068c8df1350066e88c159861fbc24c9666b7b52a8",
-        "520bf04a0314e89dc5eab74957b4fc17014bd6db87b807feebdbbef0b27823cd"),
+        "14332d8625b1f7713afff871b6d4ce52d4329b86c2b759213c405e17ffb8eb63",
+        "09320c982684c6a76aaed8319b99f82ef6e0a5cb5dadf71d6befa006d5a01620"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
-        "cdd9513050d466df626a3d88dd99b151481e62d3ccc34c95689ef3dd8fc94a4c",
-        "7303f3ae8c8a8359ee8a17437b5cf01aefdbcc66ca6e2ba2e7a0003795d7fd7c"),
+        "06691f156d518dacf8637cf7f156d3c0638a66a57ca0ccd00a166a966bd34316",
+        "4e18686edd1633efabebda06dd09ed57c72c1809153abc27d72e4824912dfa1c"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "0a176688f61c59a65ca9924526b59e6a9ec13c9d51fba2b39ee225d510d6c04f",
-        "5800fceeec34d81fe1435ef8d02d830fc311723a8d50356926d99cbc2ce3891a"),
+        "44aa8dcc1e0f907bec13a48a89161a528aa5fd99bd717019267b327ea60cf13d",
+        "49fe9b3a4f7868a79df2e296099f903afbcac94ad8f2ec8a712c867db6d515d5"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -202,8 +205,9 @@ _GOLDENS = {
 # drawing the plain tiled picture the build is the old hash.
 # Recaptured at the merge of S-317 and S-321 (both moved these builds: the floor .dds and the TER).
 # temple_locks (Zone_Spec, both .eqg) recaptured by S-327 task 1: the troll's texture scale 1.24: its themed floors and walls repeat 1.24 x wider and its built rooms are whole tiles of the wider floor (S-311).
+# temple_locks recaptured by S-346 task 2: its entryway passage (see _GOLDENS).
 WITH_INSTALL = {
-    "temple_locks": "b9943c623cb3112e731630c42aa19db48c92224ddc269b62b406a91963b7bd3c",
+    "temple_locks": "e1c4d02f56ebd2a37b2d5751e827ced32fa18ae6ffb55391245e04585b9f4900",
     "outdoor_dungeon": "2ad669c5bc039a335502d46bfb145309c09c4ff1076240cb7be3404b6b86bc28",
 }
 

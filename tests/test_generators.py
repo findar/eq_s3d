@@ -15,6 +15,7 @@ from generators.builder import ZoneBuilder
 from core.pfs import PfsArchive
 from core.ter import TerFile
 from core.zon import ZonFile
+from generators.layout import room_links
 
 
 class TestZoneSpec:
@@ -221,12 +222,12 @@ class TestTinyKeepLayout:
     def test_single_room(self):
         spec = LayoutGenerator(zone_type="dungeon", seed=1).generate("z", room_count=1)
         assert len(spec.rooms) == 1
-        assert len(spec.corridors) == 0
+        assert len(room_links(spec)) == 0
 
     def test_two_rooms_one_corridor(self):
         spec = LayoutGenerator(zone_type="dungeon", seed=1).generate("z", room_count=2)
         assert len(spec.rooms) == 2
-        assert len(spec.corridors) == 1
+        assert len(room_links(spec)) == 1
 
 
 class TestPacing:
@@ -263,7 +264,8 @@ class TestPacing:
         assert max(r.graph_depth for r in spec.rooms) >= 2
 
     def test_safe_point_at_entrance(self):
-        spec = LayoutGenerator(zone_type="dungeon", seed=7).generate("z", room_count=10)
+        # A city has no entryway (step 346): its safe point is the entrance room's middle.
+        spec = LayoutGenerator(zone_type="city", seed=7).generate("z", room_count=10)
         entrance = next(r for r in spec.rooms if r.role == "entrance")
         sx, sy, _sz = spec.safe_point
         assert abs(sx - entrance.center_x) < 1.0
@@ -806,7 +808,7 @@ class TestCorridorRouting:
             spec = LayoutGenerator(zone_type="dungeon", seed=seed).generate(
                 "cov", room_count=9)
             rooms = {r.id: r for r in spec.rooms}
-            for cor in spec.corridors:
+            for cor in room_links(spec):
                 a, b = rooms[cor.from_room], rooms[cor.to_room]
                 mb = MeshBuilder()
                 from generators.geometry import _ensure_materials
@@ -949,7 +951,7 @@ class TestCorridorRouting:
                 "cw", room_count=9)
             _ensure_materials(spec)
             rooms = {r.id: r for r in spec.rooms}
-            for cor in spec.corridors:
+            for cor in room_links(spec):
                 a, b = rooms[cor.from_room], rooms[cor.to_room]
                 mb = MeshBuilder()
                 mb.add_corridor(cor, spec)

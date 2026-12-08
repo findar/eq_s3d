@@ -43,6 +43,7 @@ from tests.test_envelope import _boxes, _disc, _inside_exactly
 from tests.test_properties_layout import _connected
 from tests.test_ruleset_classic_eq import SHAPE_BANDS as CLASSIC_BANDS
 from tests.test_ruleset_warren import BANDS as WARREN_BANDS, SHAPES as WARREN_SHAPES
+from generators.layout import room_links
 
 THEMES = st.sampled_from(["", "temple"])     # classic_eq, classic_eq + temple
 TOUCH = 1e-6
@@ -225,7 +226,7 @@ def _built_shape(spec, record):
     corridors build (Job B's, not the grammar's)."""
     n = len(spec.rooms)
     adj = {r.id: set() for r in spec.rooms}
-    for c in spec.corridors:
+    for c in room_links(spec):
         adj[c.from_room].add(c.to_room)
         adj[c.to_room].add(c.from_room)
     pairs = sum(len(v) for v in adj.values()) // 2
@@ -628,7 +629,7 @@ def test_jittered_facing_rooms_get_a_straight_corridor(seed):
     spec = _controls_spec(seed, 14, "cave", "moderate")
     rooms = {r.id: r for r in spec.rooms}
     checked = 0
-    for cor in spec.corridors:
+    for cor in room_links(spec):
         a, b = rooms[cor.from_room], rooms[cor.to_room]
         ax = exit_axis_x(a.center_x, a.center_y, a.width / 2, a.depth / 2,
                          b.center_x, b.center_y, b.width / 2, b.depth / 2)
@@ -666,7 +667,7 @@ def test_cave_rooms_open_into_each_other_through_throats(seed, n, theme, vertica
     spec = _controls_spec(seed, n, theme, verticality)
     rooms = {r.id: r for r in spec.rooms}
     throats = 0
-    for cor in spec.corridors:
+    for cor in room_links(spec):
         a, b = rooms[cor.from_room], rooms[cor.to_room]
         route = corridor_route(cor, rooms)
         line = cor.path or list(route.waypoints)

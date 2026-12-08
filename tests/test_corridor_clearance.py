@@ -49,6 +49,7 @@ from tests.pbt_helpers import build_settings, scaled
 from tests.strategies import (
     box_zone_types, room_counts_wide, seeds, verticality_all,
 )
+from generators.layout import room_links
 
 # _wall_point's inset: a corridor starts this far inside its room's wall.
 DOOR_INSET = 2.0
@@ -310,7 +311,7 @@ def stair_or_ramp_violations(spec, gen):
     from generators.geometry import RISER_CAP, is_auto_stair, stair_layout
     rooms = {r.id: r for r in spec.rooms}
     out = []
-    for c in spec.corridors:
+    for c in room_links(spec):
         if is_auto_stair(c):
             sl = stair_layout(c, rooms)
             if sl is None or sl.plan.riser > RISER_CAP + 1e-6 or sl.cramped:

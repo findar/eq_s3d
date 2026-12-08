@@ -22,6 +22,7 @@ from ai.rule_planner import RulePlanner
 from ai.schema import ZonePlan
 from generators.eqmap import (STAIR_TEXT, build_map_file, format_map_layer, map_to_world,
                               parse_map_layer, stair_marks)
+from generators.layout import room_links
 from generators.mapgeom import DepthBand, OutlineSet, Polyline
 from generators.mapview import MAP_LAYERS, render_map_svg
 from generators.semantics import room_race
@@ -195,7 +196,7 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
         assert not ret.drop and by[ret.from_room].district != by[ret.to_room].district
         # Every other link of its pair drops: the intruder's only flush way out.
         pair = {by[ret.from_room].district, by[ret.to_room].district}
-        assert all(c.drop for c in spec.corridors if c is not ret
+        assert all(c.drop for c in room_links(spec) if c is not ret
                    and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()

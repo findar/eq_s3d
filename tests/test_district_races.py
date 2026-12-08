@@ -10,7 +10,7 @@ import pytest
 
 from generators import semantics
 from generators.districts import district_races
-from generators.layout import LayoutGenerator
+from generators.layout import LayoutGenerator, room_links
 from generators.zone_spec import DistrictSpec, ZoneSpec
 
 GIANT_GOBLIN = [{"purpose": "fortress", "race": "giant"},
@@ -60,7 +60,7 @@ def test_district_rooms_and_corridors_take_their_race(layout, seed):
         (s0, s1), (h0, h1) = semantics.room_bands(race[r.district])
         assert s0 - 1e-6 <= min(r.width, r.depth) and max(r.width, r.depth) <= s1 + 1e-6
         assert h0 - 1e-6 <= r.height <= h1 + 1e-6
-    for c in spec.corridors:
+    for c in room_links(spec):
         a, b = rooms[c.from_room], rooms[c.to_room]
         small = min((race[a.district], race[b.district]), key=semantics.body_height)
         assert (c.width, c.height) == pytest.approx(semantics.corridor_size(small))
@@ -101,7 +101,7 @@ def _halls(spec):
     by = {r.id: r for r in spec.rooms}
     race = {d.id: d.race for d in spec.districts}
     out = {}
-    for c in spec.corridors:
+    for c in room_links(spec):
         a, b = by[c.from_room], by[c.to_room]
         if a.district == b.district:
             out.setdefault(race[a.district], []).append(c)
@@ -236,7 +236,7 @@ def test_a_stacked_giant_district_keeps_its_halls_in_bounds():
     by = {r.id: r for r in spec.rooms}
     longest = max(math.hypot(by[c.from_room].center_x - by[c.to_room].center_x,
                              by[c.from_room].center_y - by[c.to_room].center_y)
-                  for c in spec.corridors)
+                  for c in room_links(spec))
     assert longest < 2000.0             # a giant hall runs ~500 u (task 5); it ran 27,488
 
 
@@ -259,7 +259,7 @@ def test_a_cave_giant_districts_halls_keep_to_stocks_longest():
     spec = plan_to_spec(plan, seed=1096090184, warnings=[])
     by = {r.id: r for r in spec.rooms}
     h = {d.id: semantics.body_height(d.race) for d in spec.districts if d.race}
-    for c in spec.corridors:
+    for c in room_links(spec):
         a, b = by[c.from_room], by[c.to_room]
         if a.district in h or b.district in h:
             cap = HALL_CAP_H * max(h.get(a.district, 0.0), h.get(b.district, 0.0))
@@ -286,7 +286,7 @@ def test_a_throat_between_districts_of_different_h_is_not_snapped_back():
     by = {r.id: r for r in spec.rooms}
     h0 = semantics.body_height(spec.dungeon_race or None)
     h = {d.id: semantics.body_height(d.race) if d.race else h0 for d in spec.districts}
-    for c in spec.corridors:
+    for c in room_links(spec):
         a, b = by[c.from_room], by[c.to_room]
         cap = HALL_CAP_H * max(h[a.district], h[b.district])
         assert LayoutGenerator._hall_span(a, b) <= 1.02 * cap, c.id
@@ -333,7 +333,7 @@ def test_goblin_links_keep_goblin_lengths(layout, rooms, seed):
     spec = plan_to_spec(plan, seed=seed, warnings=[])
     by = {r.id: r for r in spec.rooms}
     goblin = []
-    for c in spec.corridors:
+    for c in room_links(spec):
         a, b = by[c.from_room], by[c.to_room]
         if a.district == b.district:
             continue
