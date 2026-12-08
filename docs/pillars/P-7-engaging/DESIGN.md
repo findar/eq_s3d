@@ -81,6 +81,10 @@ A pair whose every link but one drops into its intruder marks that flush link as
 labels only), and a stair breach across Levels is laid in a zone with no District race too
 ([step 114](slices/S-114-raced-drops/tasks.md)).
 
+The Map's label searches (`mapview._free_spot`) test the region a row at a time, measure distance only off it and
+try room labels nearest first in chunks, so a label lands where it did at a fraction of the cost (raced seeds
+2001-2010 33.1 to 0.7 s, [step 353](slices/S-353-label-speed/tasks.md)).
+
 ## What a room holds ([`room_layouts.py`](../../../generators/room_layouts.py), [`room_scales.py`](../../../generators/room_scales.py), [`transitions.py`](../../../generators/transitions.py), [`rules/rooms/`](../../../rules/rooms))
 
 - **Scales**: Finish (its wall style), Structure and Clutter, each a Weights array over 0–10

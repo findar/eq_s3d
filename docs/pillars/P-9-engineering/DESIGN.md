@@ -39,6 +39,14 @@ rooms ([step 162](slices/S-162-seat-speed/tasks.md)), and a room grid's wall ban
 ([step 172](slices/S-172-separate-speed/tasks.md)); an intruder's seat grid is worked in x and y parts, its clash tests packed
 ([step 179](slices/S-179-seat-speed-2/tasks.md)).
 
+Three bars loosened in the 2026-12-08 batch are back ([step 352](slices/S-352-test-bars/tasks.md)): the ground blend
+lets a shared edge's vertex show two textures only where the ground quads round it hold or show three layers
+(`test_every_ground_meeting_fades`; [step 358](../P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) also
+takes a seam on a quad whose corners show three); a library floor's wrap is judged on the art, seed-free
+(`EDGE_JOINT` gone): the pack picture's wrap steps no more than its biggest row, and the varied floor's too except
+where the art's own joint lies on the edge (`_art_joint`); and the room corpus keeps its 5.0 MB budget, a Spine or
+reached mask that is exactly the floor's cells written once as `"floor"` (`room_context`).
+
 ## Reproducibility
 
 Seeds are 31-bit; stable sub-seeds use `zlib.crc32` of their parts, never Python's salted
