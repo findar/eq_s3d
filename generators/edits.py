@@ -467,7 +467,8 @@ def _resize(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _
     fits: rejected. Under a hill (an outdoor dungeon, step 99) each size tried also keeps to
     the hill (``_hill_check``) and the walls are drawn again with the Tunnel's door
     (``_redress``); the entrance room grows or shrinks in plan from the wall the Tunnel meets
-    (step 175)."""
+    (step 175). A zone line in the entryway goes with it as the passage moves with its wall
+    (``_carry_entry_zonelines``, S-361-Req-1)."""
     from generators.resize import OPS, resize_room
     check = dress = anchor = None
     if doc.get("zone_type") == "outdoor_dungeon":
@@ -478,11 +479,42 @@ def _resize(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _
                       anchor=anchor)
     if not res.applied:
         raise _Rejected(res.notes[0])
+    _carry_entry_zonelines(doc, res.doc)
     doc.clear()
     doc.update(res.doc)
     changed = ["width", "depth"] if OPS[op["op"]][2] == "plan" else ["height"]
     return _Done(changed, "; ".join(res.notes), rooms=res.affected["rooms"],
                  corridors=res.affected["corridors"], how=FULL)
+
+
+def _entry_dict(doc: Mapping[str, Any]) -> Optional[Mapping[str, Any]]:
+    """The entryway's corridor in a saved spec dict (step 346), or None."""
+    return next((c for c in doc.get("corridors") or () if c.get("entryway")), None)
+
+
+def _carry_entry_zonelines(old: Mapping[str, Any], new: Dict[str, Any]) -> None:
+    """A resize that moved the entryway with its wall (``resize``, step 346) takes the zone
+    lines filling its dead end (``layout.entryway_zoneline``) along by the same move, so the
+    zone line stays behind the safe point, not left in the room or the rock (S-361-Req-1)."""
+    a, b = _entry_dict(old), _entry_dict(new)
+    if a is None or b is None:
+        return
+    dx, dy = float(b["to_x"]) - float(a["to_x"]), float(b["to_y"]) - float(a["to_y"])
+    dz = float(b.get("to_z") or 0.0) - float(a.get("to_z") or 0.0)
+    if max(abs(dx), abs(dy), abs(dz)) < 1e-9:
+        return
+    from generators.routing import corridor_route, route_footprint
+    spec = _spec(old)
+    cor = _layout.entryway_of(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    pieces = list(route_footprint(corridor_route(cor, rooms), cor.width / 2))
+    for rg in new.get("regions") or ():
+        cx, cy = float(rg.get("center_x") or 0.0), float(rg.get("center_y") or 0.0)
+        if rg.get("kind") == "zoneline" and any(
+                x0 - 0.01 <= cx <= x1 + 0.01 and y0 - 0.01 <= cy <= y1 + 0.01
+                for x0, y0, x1, y1 in pieces):
+            rg["center_x"], rg["center_y"] = cx + dx, cy + dy
+            rg["center_z"] = float(rg.get("center_z") or 0.0) + dz
 
 
 def _verticality(plan: Optional[Mapping[str, Any]]) -> Optional[str]:
@@ -1155,13 +1187,15 @@ def _reach_room(spec: ZoneSpec, anchor, rng: random.Random, rid: str, cid: str,
 def _ring(spec: ZoneSpec, anchor, rng: random.Random):
     """What a search round ``anchor`` tries: its corridor template, width, gaps, the sizes drawn
     from its District's rooms and the walls in a drawn order (``None``: the zone has no
-    corridor to copy)."""
-    cors = [c for c in spec.corridors if anchor.id in (c.from_room, c.to_room)]
-    if not cors and not spec.corridors:
+    corridor to copy). The entryway (step 346) is no hall between rooms: it is neither copied nor
+    counted in the gaps (S-361-Req-1)."""
+    links = _layout.room_links(spec)
+    cors = [c for c in links if anchor.id in (c.from_room, c.to_room)]
+    if not cors and not links:
         return None
-    tmpl = cors[0] if cors else spec.corridors[0]
+    tmpl = cors[0] if cors else links[0]
     w = tmpl.width
-    runs = [abs(c.to_x - c.from_x) + abs(c.to_y - c.from_y) - 2 * _INSET for c in spec.corridors
+    runs = [abs(c.to_x - c.from_x) + abs(c.to_y - c.from_y) - 2 * _INSET for c in links
             if c.from_room != c.to_room]
     gap = max(2.0 * w, _median(runs, 3.0 * w))
     gaps = [gap, gap * 1.5, max(2.0 * w, gap * 0.6)]
@@ -1466,8 +1500,8 @@ def _join_halls(spec: ZoneSpec, a, b, cid: str, stairs: bool):
     304; S-310-Req-1)."""
     from generators.geometry import AUTO_STAIRS
     from generators.zone_spec import CorridorSpec
-    tmpl = next((c for c in spec.corridors if a.id in (c.from_room, c.to_room)),
-                spec.corridors[0])
+    links = _layout.room_links(spec) or spec.corridors      # never the entryway (step 346)
+    tmpl = next((c for c in links if a.id in (c.from_room, c.to_room)), links[0])
     w = tmpl.width
     steps = AUTO_STAIRS if stairs else 0
     pit = stairs and _dug(spec, a, b)
@@ -1653,7 +1687,8 @@ def _relink(spec: ZoneSpec, gone) -> List[str]:
         kept.append(d)
         ids = {r.id for r in members}
         if d.id != 0 and (d.entrance_room not in ids or d.threshold_corridor not in cors):
-            links = [c for c in spec.corridors if (c.from_room in ids) != (c.to_room in ids)]
+            links = [c for c in _layout.room_links(spec)       # the entryway leads outside
+                     if (c.from_room in ids) != (c.to_room in ids)]
             if links:
                 def inner(c):
                     return rooms[c.from_room if c.from_room in ids else c.to_room]
