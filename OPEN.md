@@ -27,7 +27,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 27 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 64 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 2 | 4 | 5 | 135 | 85 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 87 | 1 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **356** | **3** | **16** | **26** | **401** | **360** |
+| **All** | **355** | **4** | **16** | **26** | **401** | **360** |
 
 ## Waiting on the user
 
@@ -253,7 +253,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-123](docs/pillars/P-2-traversable/OPEN.md#p-2-123) | Flooded corridor regions | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-124](docs/pillars/P-2-traversable/OPEN.md#p-2-124) | Resize and the water line | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
-| [P-2-126](docs/pillars/P-2-traversable/OPEN.md#p-2-126) | Grade cap broken on a flat city | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-2-126](docs/pillars/P-2-traversable/OPEN.md#p-2-126) | Grade cap broken on a flat city | in flight | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
