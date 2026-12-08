@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Survey stock entryways
+- [x] 1. Survey stock entryways
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/ (a survey script), docs/pillars/P-7-engaging/slices/S-346-entryways/design.md, their tests
