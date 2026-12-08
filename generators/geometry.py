@@ -2415,7 +2415,8 @@ def breach_outline(c0: float, c1: float, z_bot: float, top: float, ins, outs, rn
     to ``c1 - ins[2]`` across, up to ``top - ins[1]``) and stays within ``outs`` of the cut.
     A corner is broken across (its point off both edges), never square. Each point's share of
     its edge's range wanders from the last one's (``BREACH_WANDER``), so the break runs on in
-    lumps, not spikes, turning back off either end of its range. Below ``sill`` (a height) no point stands out past the cut's ends."""
+    lumps, not spikes, turning back off either end of its range. Below ``sill`` (a height) no
+    point stands out past the cut's ends."""
     in_l, in_t, in_r = ins
     out_l, out_t, out_r = outs
     share = [rng.uniform(0.3, 1.0)]
@@ -2438,7 +2439,8 @@ def breach_outline(c0: float, c1: float, z_bot: float, top: float, ins, outs, rn
     # The low end's points at heights of their own, in the same order.
     low = zs[:1]
     for z, nxt in zip(zs[1:], zs[2:] + [top - in_t]):
-        low.append(min(max(z + rng.uniform(-0.4, 0.4) * BREACH_JAG[0], low[-1] + 0.05), max(nxt - 0.05, low[-1] + 0.05)))
+        low.append(min(max(z + rng.uniform(-0.4, 0.4) * BREACH_JAG[0], low[-1] + 0.05),
+                       max(nxt - 0.05, low[-1] + 0.05)))
     # The head's points stand a jag at least in from each end, so the break by a corner is
     # no narrower than a jag (a sliver there stood as a thin post of brick, S-336).
     vs, v = [], c1 - in_r - rng.uniform(1.0, 1.5) * BREACH_JAG[0]
@@ -4212,8 +4214,10 @@ class MeshBuilder:
                                    m_r, mat, centre)
             if abs(t.z - floor) <= 0.3:           # on a ramp the passage's floor leaves the door's
                 # in the passage's own floor, so its ground runs on under the loose rock
+                line = t.x if t.along_x else t.y
                 self._add_breach_spill(world, c0, c1, floor, ins,
-                                       self.material_id(spec.materials[cor.floor_material]), rng)
+                                       self.material_id(spec.materials[cor.floor_material]), rng,
+                                       line_u=(line - plane) * inward)
             self._breach_rims[cor.id] = (room, side, c0, c1, top, floor, ins, (rock, rock_rear), m_r,
                                          random.Random(f"{t.x:.2f},{t.y:.2f},wall"))
 
@@ -4415,15 +4419,24 @@ class MeshBuilder:
             run += step
 
     def _add_breach_spill(self, world, c0: float, c1: float, floor: float, ins, mat: int,
-                          rng: random.Random) -> None:
+                          rng: random.Random, line_u: Optional[float] = None) -> None:
         """Rubble at a breach's foot (S-336-Req-1): low lumps of its rock on the passage's
         floor from just behind the wall plane to ``BREACH_SPILL_OUT`` back, heaped at the
         door's ends with a smaller one or two across its middle, each a faceted cone no
         taller than ``BREACH_SPILL_HIGH`` and no steeper than ``BREACH_SPILL_SLOPE``, so the
         way over it stays walkable. None stands in the room (where a throat, a prop's place
-        or a floor's seams are judged) or past the passage's walls."""
+        or a floor's seams are judged) or past the passage's walls. No lump's foot lies on the
+        breach's own line (``line_u``, its ``u``), where the walk gate holds every edge to two
+        faces (a lump's foot has one)."""
         scale = self._uv_scale[mat]
         n = rng.randint(*BREACH_SPILL_LUMPS)
+
+        def off_line(u: float) -> float:
+            if line_u is None or abs(u - line_u) >= BREACH_SPILL_GAP / 2:
+                return u
+            deeper = line_u - BREACH_SPILL_GAP / 2
+            return deeper if deeper >= -BREACH_SPILL_OUT else line_u + BREACH_SPILL_GAP / 2
+
         for k in range(n):
             # Most heap against the foot of each side of the hole, the biggest at the wall,
             # smaller ones spread across the door's middle.
@@ -4440,7 +4453,7 @@ class MeshBuilder:
             for j in range(sides):
                 ang = turn + 2 * math.pi * (j + rng.uniform(-0.25, 0.25)) / sides
                 rr = r * rng.uniform(0.7, 1.15)
-                rim.append((min(max(u + rr * math.cos(ang), -BREACH_SPILL_OUT), -BREACH_SPILL_GAP),
+                rim.append((off_line(min(max(u + rr * math.cos(ang), -BREACH_SPILL_OUT), -BREACH_SPILL_GAP)),
                             min(max(a + rr * math.sin(ang), c0 + BREACH_SPILL_GAP), c1 - BREACH_SPILL_GAP)))
             top_u, top_a = u + rng.uniform(-0.3, 0.3) * r, a + rng.uniform(-0.3, 0.3) * r
             # No face steeper than a walkable slope: the peak no higher than BREACH_SPILL_SLOPE
