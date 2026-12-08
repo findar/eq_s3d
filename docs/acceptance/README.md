@@ -144,6 +144,7 @@ The slice files keep their text as written.
 | [Step 349: Prop facing](S-349-prop-facing.md) | [step 349](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 350: Breach throat](S-350-breach-throat.md) | [step 350](../pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 343: Dirt drifts](S-343-dirt-drifts.md) | [step 343](../pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 358: Dry dirt edge](S-358-dry-dirt-edge.md) | [step 358](../pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 354: Pour join](S-354-pour-join.md) | [step 354](../pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 357: Wall spindle](S-357-wall-spindle.md) | [step 357](../pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 356: Dirt sources](S-356-dirt-sources.md) | [step 356](../pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |

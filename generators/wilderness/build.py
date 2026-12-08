@@ -322,6 +322,11 @@ FOOT_LAYERS = ("grass", "dry")
 #: ground lines do rather than running as a stripe beside the wall.
 FOOT_REACH = (1, 2)
 FOOT_SALT = 9
+#: The salts of the warp that wanders the foot band's outer line off the grid (step
+#: 358, as :func:`rock_edge` wanders rock's): a straight wall stood on a band whose
+#: edge ran straight along the grid with square steps where the reach changed (the
+#: user, 2026-12-08: "i do notice these when dirt touches dry ground").
+FOOT_WARP_SALTS = (12, 13)
 
 #: World units per texture repeat, on the ground (planar in x, y) and up a wall (step
 #: 321: in the wall's own plane, so the texture keeps its size and shape).
@@ -345,8 +350,17 @@ def wall_foot(quad_mat: np.ndarray, kit: BiomeKit, wall: np.ndarray,
     dist = distance_transform_cdt(~wall, metric="chessboard")
     lo, hi = FOOT_REACH
     reach = lo + np.rint((_edge_noise(wall.shape, seed, FOOT_SALT) + 1) / 2 * (hi - lo))
+    # The band's outer line wanders (step 358): a quad past the least reach reads its
+    # distance from a quad up to EDGE_WANDER quads away (two smooth noise fields), so
+    # the line leaves the grid as step 248's ground lines do.
+    shape = wall.shape
+    i, j = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
+    si = np.clip(np.rint(i + EDGE_WANDER * _edge_noise(shape, seed, FOOT_WARP_SALTS[0])),
+                 0, shape[0] - 1).astype(np.int64)
+    sj = np.clip(np.rint(j + EDGE_WANDER * _edge_noise(shape, seed, FOOT_WARP_SALTS[1])),
+                 0, shape[1] - 1).astype(np.int64)
     soft = [kit.ground[k].material for k in FOOT_LAYERS if k in kit.ground]
-    foot = (dist <= reach) & ~wall & np.isin(quad_mat, soft)
+    foot = ((dist <= lo) | (dist[si, sj] <= reach)) & ~wall & np.isin(quad_mat, soft)
     if not foot.any():
         return quad_mat
     out = quad_mat.copy()
@@ -446,6 +460,75 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
     if built:
         raise ValueError(f"ground_blend: {built} not natural; a built material never "
                          "blends (S-278)")
+    vrank, rank, name_of = _vertex_layers(quad_mat, kit, order, wall)
+    qx, qy = quad_mat.shape
+    # Corners a (i, j), b (i+1, j), c (i+1, j+1), d (i, j+1): build_wilderness_ter's.
+    corners = np.stack([vrank[:-1, :-1], vrank[1:, :-1], vrank[1:, 1:], vrank[:-1, 1:]], -1)
+    own = rank[..., None]
+    other = (corners != own) & (own > 0)
+    pair = np.full((qx, qy), None, dtype=object)
+    weight = np.ones((qx, qy, 4), dtype=np.float64)
+    family = _layer_families(kit)
+    fam = {r: family.get(m, m) for r, m in name_of.items()}
+    for i, j in zip(*np.nonzero(other.any(-1))):
+        shown = corners[i, j].tolist()
+        own = int(rank[i, j])
+        layers = sorted(set(shown))
+        if len(layers) == 1:
+            # Another layer at every corner: settle_blend lays the quad as it.
+            low, high, as_ = own, layers[0], shown
+        else:
+            # Two layers at its corners, or (where three layers meet, which a blend of two
+            # textures cannot show: step 358) the two that leave the corners they don't
+            # show to the layer most like them (dry grass for grass, dirt for mud). The
+            # quad fades from its own layer if it is one of them, else from the one more
+            # corners show (a tie to the higher); settle_blend lays it as that.
+            best = None
+            for x, p in enumerate(layers):
+                for q in layers[x + 1:]:
+                    as_ = [t if t in (p, q) else
+                           max((p, q), key=lambda u: (fam[u] == fam[t], u)) for t in shown]
+                    unlike = sum(fam[t] != fam[a] for t, a in zip(shown, as_))
+                    wrong = sum(t != a for t, a in zip(shown, as_))
+                    key = (unlike, wrong, own not in (p, q), -max(p, q), -min(p, q))
+                    if best is None or key < best[0]:
+                        best = (key, p, q, as_)
+            _, p, q, as_ = best
+            low = own if own in (p, q) else max((p, q), key=lambda u: (as_.count(u), u))
+            high = q if low == p else p
+        pair[i, j] = (name_of[low], name_of[high])
+        weight[i, j] = np.where(np.array(as_) == low, 1.0, 0.0)
+    shown = np.full((qx, qy, 4), None, dtype=object)
+    for r, m in name_of.items():
+        shown[corners == r] = m
+    return GroundBlend(pair=pair, weight=weight, shown=shown, order=tuple(order))
+
+
+def _layer_families(kit: BiomeKit) -> Dict[str, str]:
+    """Each fading material's family, by material name (step 358): the grasses (grass,
+    dry grass), the earths (dirt, mud, the path) and the rocks (:func:`rock_layers`).
+    Where three layers meet round one quad, the one its blend can't show is shown as
+    one of its own family."""
+    out = {}
+    for k in ("grass", "dry"):
+        if k in kit.ground:
+            out[kit.ground[k].material] = "grass"
+    for k in ("dirt", "mud"):
+        if k in kit.ground:
+            out[kit.ground[k].material] = "earth"
+    for k in PATH_REGIONS:
+        if k in kit.regions:
+            out[kit.regions[k].material] = "earth"
+    for m in rock_layers(kit)[0]:
+        out[m] = "rock"
+    return out
+
+
+def _vertex_layers(quad_mat: np.ndarray, kit: BiomeKit, order: List[str],
+                   wall: Optional[np.ndarray]) -> Tuple[np.ndarray, np.ndarray, Dict[int, str]]:
+    """Per grid vertex, the rank of the layer it shows (int, (nx, ny)); per quad, its
+    own rank (0 for a wall or a material that never fades); and each rank's material
+    (:func:`ground_blend`'s vertex rule)."""
     rank_of = {m: len(order) - i for i, m in enumerate(order)}      # higher keeps
     name_of = {r: m for m, r in rank_of.items()}
     qx, qy = quad_mat.shape
@@ -468,34 +551,99 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
         shared = np.where(held & (r > shared), r, shared)
     vrank = np.where(shared > 0, shared, vrank)
     vrank = _break_squares(vrank, rank, {rank_of[m] for m in soft if m in rank_of})
-    # Corners a (i, j), b (i+1, j), c (i+1, j+1), d (i, j+1): build_wilderness_ter's.
-    corners = np.stack([vrank[:-1, :-1], vrank[1:, :-1], vrank[1:, 1:], vrank[:-1, 1:]], -1)
-    own = rank[..., None]
-    other = (corners != own) & (own > 0)
-    pair = np.full((qx, qy), None, dtype=object)
-    weight = np.ones((qx, qy, 4), dtype=np.float64)
-    for i, j in zip(*np.nonzero(other.any(-1))):
-        ranks = corners[i, j][other[i, j]].tolist()
-        # The layer most of the other corners show; a tie goes to the higher.
-        high = max(set(ranks), key=lambda r: (ranks.count(r), r))
-        pair[i, j] = (name_of[int(rank[i, j])], name_of[high])
-        weight[i, j] = np.where(other[i, j], 0.0, 1.0)
-    shown = np.full((qx, qy, 4), None, dtype=object)
-    for r, m in name_of.items():
-        shown[corners == r] = m
-    return GroundBlend(pair=pair, weight=weight, shown=shown, order=tuple(order))
+    vrank = _two_layers(vrank, rank)
+    return vrank, rank, name_of
+
+
+def _quad_excess(vrank: np.ndarray, rank: np.ndarray, i: int, j: int) -> int:
+    """How many layers past two quad ``(i, j)``'s corners show (0 for a quad that never
+    fades: a wall or a material outside the blend)."""
+    if rank[i, j] <= 0:
+        return 0
+    return max(0, len({int(vrank[i, j]), int(vrank[i + 1, j]), int(vrank[i + 1, j + 1]),
+                       int(vrank[i, j + 1])}) - 2)
+
+
+def _two_layers(vrank: np.ndarray, rank: np.ndarray) -> np.ndarray:
+    """``vrank`` (a layer rank per grid vertex) with no fading quad showing more than two
+    layers at its corners (step 358). A blend material fades between two textures, so a
+    quad whose corners show three (grass and dry grass meeting the dirt at a wall's foot
+    in steps) showed one of them as the wrong layer, cut hard against the quad beside
+    it: the user's "squares ... when dirt touches dry ground" (2026-12-08). One corner,
+    or two, of such a quad take, each of the layers the quads round it hold, the ones
+    that leave the fewest layers over two in the quads round them, a move made only when
+    it lowers that count (so it ends): the fewest corners moved, then the layers more
+    quads round them hold, then the higher, then their place. A copy when any moves."""
+    qx, qy = rank.shape
+    out = vrank
+
+    def around(v):
+        return [(a, b) for a in (v[0] - 1, v[0]) for b in (v[1] - 1, v[1])
+                if 0 <= a < qx and 0 <= b < qy]
+
+    def excess(quads) -> int:
+        return sum(_quad_excess(out, rank, a, b) for a, b in quads)
+
+    for _ in range(8):
+        corners = np.stack([out[:-1, :-1], out[1:, :-1], out[1:, 1:], out[:-1, 1:]], -1)
+        s = np.sort(corners, -1)
+        bad = ((1 + (np.diff(s, axis=-1) != 0).sum(-1)) > 2) & (rank > 0)
+        if not bad.any():
+            break
+        if out is vrank:
+            out = vrank.copy()
+        changed = False
+        for i, j in zip(*np.nonzero(bad)):
+            i, j = int(i), int(j)
+            if _quad_excess(out, rank, i, j) == 0:
+                continue
+            verts = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            options = {v: sorted({int(rank[q]) for q in around(v)} - {0, int(out[v])})
+                       for v in verts}
+            moves = [((v,), (g,)) for v in verts for g in options[v]]
+            moves += [((v, w), (g, h)) for x, v in enumerate(verts) for w in verts[x + 1:]
+                      for g in options[v] for h in options[w]]
+            best = None
+            for vs, gs in moves:
+                quads = sorted({q for v in vs for q in around(v)})
+                before = excess(quads)
+                was = [int(out[v]) for v in vs]
+                for v, g in zip(vs, gs):
+                    out[v] = g
+                after = excess(quads)
+                for v, g in zip(vs, was):
+                    out[v] = g
+                if after >= before:
+                    continue
+                held = sum(int(rank[q]) == g for v, g in zip(vs, gs) for q in around(v))
+                key = (after - before, len(vs), -held, tuple(-g for g in gs), vs)
+                if best is None or key < best[0]:
+                    best = (key, vs, gs)
+            if best is not None:
+                for v, g in zip(best[1], best[2]):
+                    out[v] = g
+                changed = True
+        if not changed:
+            break
+    return out
 
 
 def settle_blend(quad_mat: np.ndarray, blend: GroundBlend) -> Tuple[np.ndarray, GroundBlend]:
     """``quad_mat`` and ``blend`` with each quad that shows other layers at all four
     corners laid as the one it fades into (step 345: a lone quad gives way to the ground
-    round it, :data:`CORNER_SHARE`), so no material is left that no quad shows: plain
-    where every corner shows that layer, else fading from it into the layer its other
-    corners show, as :func:`ground_blend` fades any quad (S-352: laid plain, a quad with
+    round it, :data:`CORNER_SHARE`): plain where every corner shows that layer, else
+    fading from it into the layer its other corners show (S-352: laid plain, a quad with
     two layers at its corners cut hard against its neighbour on the corners it did not
-    take). Copies when any quad moves."""
-    gone = blend.blended() & (blend.weight.max(-1) == 0.0)
-    if not gone.any():
+    take). A quad that fades from a layer other than its own (its own at none of its
+    corners, step 358: :func:`ground_blend` fades it between the two its corners show) is
+    laid as the layer it fades from. So no material is left that no quad shows. Copies
+    when any quad moves."""
+    blended = blend.blended()
+    gone = blended & (blend.weight.max(-1) == 0.0)
+    moved = np.zeros_like(blended)
+    for i, j in zip(*np.nonzero(blended & ~gone)):
+        moved[i, j] = blend.pair[i, j][0] != quad_mat[i, j]
+    if not gone.any() and not moved.any():
         return quad_mat, blend
     out, pair, weight = quad_mat.copy(), blend.pair.copy(), blend.weight.copy()
     rank = {m: len(blend.order) - i for i, m in enumerate(blend.order)}
@@ -513,6 +661,8 @@ def settle_blend(quad_mat: np.ndarray, blend: GroundBlend) -> Tuple[np.ndarray, 
         high = max(set(others), key=lambda m: (others.count(m), rank.get(m, 0)))
         pair[i, j] = (low, high)
         weight[i, j] = [1.0 if m == low else 0.0 for m in corners]
+    for i, j in zip(*np.nonzero(moved)):
+        out[i, j] = pair[i, j][0]
     return out, GroundBlend(pair=pair, weight=weight, shown=blend.shown, order=blend.order)
 
 

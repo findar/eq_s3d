@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fade dirt into dry grass
+- [x] 1. Fade dirt into dry grass
   - Card: [cards/01-fade.md](cards/01-fade.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/build.py (the ground blend, its corner rule and layer order), generators/wilderness/synth.py only if the dirt's own outline is the cause, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-358-dry-dirt-edge.md, its row in docs/acceptance/README.md
