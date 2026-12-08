@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hide the seam
+- [x] 1. Hide the seam
   - Card: [cards/01-seam.md](cards/01-seam.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/textures/ (the floor painters and their seeds), the floor UVs in generators/geometry.py only if the line is a UV phase break, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-337-floor-seam.md, its row in docs/acceptance/README.md
