@@ -702,6 +702,61 @@ def _clamp_rivers_below_banks(h: "np.ndarray", node_type: "np.ndarray") -> "np.n
 # ===========================================================================
 
 
+#: A river's bank (step 345): the least height above Water_Level of the plains one and
+#: two fine cells from the water (a ``water`` or ``river`` cell), so the ground stands
+#: clear of the water and drops to it over the last cell: 6 u over 40 u is 8.5 degrees,
+#: about a player's height, well under the walk gate's 40. Before, the plains met the
+#: water at whatever height the noise left (the bank's slope a median 4 to 5 degrees,
+#: and the shore often under the water's surface). Higher banks (10 u and 14 u) rose
+#: past the zone's dry-grass line and turned the bank's grass dry (90 of the 268 bank
+#: quads at seed 224, small). The user, 2026-12-07: "we may want to make riverbanks
+#: slightly steeper".
+BANK_RISE: Tuple[float, ...] = (6.0, 8.0)
+#: Fine cells past the bank's top over which the lift fades back to the ground's own
+#: height, so the bank never stands as a levee with a step behind it.
+BANK_FADE_CELLS: int = 4
+
+
+def _cells_from(mask: "np.ndarray", reach: int) -> "np.ndarray":
+    """Per cell, the number of 4-neighbour steps to the nearest ``mask`` cell, capped
+    at ``reach + 1``. Unlike :func:`_distance_to_frozen` it never wraps round the grid's
+    edge (a water edge on one side must not reach the opposite side)."""
+    dist = np.where(mask, 0, reach + 1).astype(np.int64)
+    within = mask.copy()
+    for step in range(1, reach + 1):
+        grow = within.copy()
+        grow[1:, :] |= within[:-1, :]
+        grow[:-1, :] |= within[1:, :]
+        grow[:, 1:] |= within[:, :-1]
+        grow[:, :-1] |= within[:, 1:]
+        dist = np.where(grow & ~within, step, dist)
+        within = grow
+    return dist
+
+
+def _shape_banks(h: "np.ndarray", node_type: "np.ndarray",
+                 water_level: float) -> "np.ndarray":
+    """``h`` with the plains beside water raised into a bank (step 345): a plains cell
+    ``d`` cells from water (``d`` = 1, 2) stands at least ``BANK_RISE[d - 1]`` over
+    Water_Level, and past the top the lift fades out over :data:`BANK_FADE_CELLS`, so
+    the ground behind slopes back down to its own height. Ground already higher keeps
+    its height, and nothing is lowered. The water's own cells are untouched (frozen)."""
+    wet = np.isin(node_type, ("water", "river"))
+    if not wet.any():
+        return h
+    top = len(BANK_RISE)
+    reach = top + BANK_FADE_CELLS
+    d = _cells_from(wet, reach)
+    plains = (node_type == "plains") & (d >= 1) & (d <= reach)
+    rise = np.asarray(BANK_RISE, dtype=np.float64)
+    want = water_level + rise[np.clip(d, 1, top) - 1]
+    # Full lift up to the top, then fading linearly to none at ``reach + 1``.
+    w = np.clip((reach + 1 - d) / float(BANK_FADE_CELLS + 1), 0.0, 1.0)
+    w = np.where(d <= top, 1.0, w)
+    lift = np.maximum(want - h, 0.0) * w
+    return np.where(plains, h + lift, h).astype(np.float32)
+
+
 def _neutralize_frozen(h: "np.ndarray", frozen_mask: "np.ndarray") -> "np.ndarray":
     """Replace every frozen cell with a smooth fill of its NON-frozen interior
     neighbourhood, so an erosion pass never sees the extreme frozen heights.
@@ -1055,6 +1110,8 @@ def synthesize_heightfield(
     h = _enforce_walkable_interior(h, interior, resolution)
     h = reclamp_rim(h, frozen_mask, frozen_z)  # a final re-clamp (walkable could
     #                                             nudge a cell adjacent to frozen)
+    # (5b) A river's banks stand clear of the water (step 345).
+    h = _shape_banks(h, node_type, float(matrix.water_level))
     # (6) A scarp's back blends from its face's top into the hill (step 266).
     #     Its ends join the scarp where the flank would cut a hole behind them
     #     (step 269), so the playable interior is read again after it.
