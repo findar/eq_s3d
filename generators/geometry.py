@@ -2390,6 +2390,7 @@ BREACH_BACKED = 0.4
 #: floor (u): below it the room's floor ends at the wall plane, so a break there would open
 #: a slot under the wall.
 BREACH_SILL = 1.5
+BREACH_LEDGE = 0.5       # a broken side stands in no more than this per u of height under it
 BREACH_SNAP = 1e-3       # a wall corner this near (u) a broken wall's cut line is on it
 BREACH_BESIDE = 2.0      # a wall within this far (u) past a door's end stands beside it
 #: The rubble spilled at a breach's foot (S-336-Req-1): how many lumps, how far back into the
@@ -2523,6 +2524,22 @@ def breach_backed(pts: List[Tuple[float, float]], m: int, c0: float, c1: float, 
         else:
             z = max(z, max(down(v, p, mr) for p, mr in rocks) + margin)
         out.append((v, z))
+    return out
+
+
+def breach_no_ledge(pts: List[Tuple[float, float]], m: int, slope: float = BREACH_LEDGE) -> List[Tuple[float, float]]:
+    """*pts* (:func:`breach_outline`, ``m`` points a side) with no side's point standing in
+    past the one over it by more than ``slope`` times the height between them: each lower
+    point moved out to that, so no face round the hole looks up as a ledge (a floor of the
+    break's material beside a door's floor, S-301's sill check). An overhang stays."""
+    out = list(pts)
+    n = len(out)
+    for k in range(m - 2, -1, -1):                       # the high side, top down
+        (v, z), (v1, z1) = out[k], out[k + 1]
+        out[k] = (max(v, v1 - slope * (z1 - z)), z)
+    for k in range(n - m + 1, n):                        # the low side, top down
+        (v, z), (v1, z1) = out[k], out[k - 1]
+        out[k] = (min(v, v1 + slope * (z1 - z)), z)
     return out
 
 
@@ -4392,6 +4409,7 @@ class MeshBuilder:
         scale = self._uv_scale[mat]
         back_n = (-n_in[0], -n_in[1], -n_in[2])
         flat = front_uv or (lambda a, z: (a * scale, -z * scale))
+        front, rear = breach_no_ledge(front, m), breach_no_ledge(rear, m)
         for tri in _ring_triangles(front, m, box):
             self._put_tri([world(u_front, a, z) for a, z in tri], [flat(a, z) for a, z in tri], n_in, mat, slots)
         for tri in _ring_triangles(rear, m, box):

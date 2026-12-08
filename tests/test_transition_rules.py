@@ -414,9 +414,9 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     spills = []
     real = geo.MeshBuilder._add_breach_spill
 
-    def spy(self, *args):
+    def spy(self, *args, **kwargs):
         start = len(self.polygons)
-        real(self, *args)
+        real(self, *args, **kwargs)
         spills.append(self.polygons[start:])
 
     monkeypatch.setattr(geo.MeshBuilder, "_add_breach_spill", spy)
