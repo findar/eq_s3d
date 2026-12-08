@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fix both
+- [x] 1. Fix both
   - Card: [cards/01-fix.md](cards/01-fix.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py, generators/semantics.py, analyzer/traverse.py (only where the cause is), their tests
