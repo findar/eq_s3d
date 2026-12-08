@@ -164,13 +164,15 @@ class Placed:
     yaw: float     # degrees
     scale: float
     name: str
+    #: Its tilt (degrees, the second rotation): past 90 and under 270 it's upside down (step 348).
+    tilt: float = 0.0
 
 
 def placements(eq_path: Path, zone: str) -> list:
     """Every 0x15 instance in the zone's ``objects.wld``: name, object name, flags and a
-    reference, then x, y, z, three rotations (512ths of a turn, yaw first) and the
-    scale (the second of three floats; the first is always 0). As
-    ``room_feature_survey.placed_objects``, plus yaw and scale."""
+    reference, then x, y, z, three rotations (512ths of a turn, yaw first, then the tilt:
+    half a turn hangs a model upside down) and the scale (the second of three floats; the
+    first is always 0). As ``room_feature_survey.placed_objects``, plus yaw, tilt and scale."""
     path = eq_path / f"{zone}.s3d"
     if not path.exists():
         return []
@@ -185,12 +187,12 @@ def placements(eq_path: Path, zone: str) -> list:
         size, frag = struct.unpack_from("<II", data, pos)
         if frag == 0x15:
             _name, obj, _flags, _ref = struct.unpack_from("<iiIi", data, pos + 8)
-            x, y, z, yaw, _p, _r, _s0, scale = struct.unpack_from("<8f", data, pos + 24)
+            x, y, z, yaw, tilt, _r, _s0, scale = struct.unpack_from("<8f", data, pos + 24)
             name = ""
             if obj < 0:
                 name = strings[-obj:strings.find(b"\0", -obj)].decode("latin1")
             out.append(Placed(x, y, z, yaw * 360.0 / 512.0, scale,
-                              name.replace("_ACTORDEF", "").upper()))
+                              name.replace("_ACTORDEF", "").upper(), (tilt * 360.0 / 512.0) % 360.0))
         pos += 8 + size
     return out
 

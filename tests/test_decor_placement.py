@@ -602,11 +602,59 @@ def test_ceiling_props_hang_clear_of_head_height(decorated, hand):
                 continue
             n += 1
             i, j = _cell(c, p.x, p.y)
-            assert p.z - p.below >= c.floor[i, j] + HEAD_HEIGHT - 1e-6
-            assert abs(p.z + p.h - c.ceiling[i, j]) < 1e-6
+            bottom = p.h if p.roll else p.below     # turned over, its top is its bottom (step 348)
+            assert p.z - bottom >= c.floor[i, j] + HEAD_HEIGHT - 1e-6
+            assert abs(p.z + p.top - c.ceiling[i, j]) < 1e-6
             assert not p.blocks
     assert n > 0
 
+
+def test_a_model_drawn_standing_hangs_turned_over_flush_with_the_ceiling(rules):
+    """S-348-Req-1 (the user's look at step 110, cave seed 17's crystal grotto): POECRYST503 is
+    crystals drawn standing on their base, and stock turns it upside down to hang it (catalogue
+    ``hang``); it hung as drawn, its points up and its base in the air under the ceiling. Turned
+    over, its base is flush with the ceiling and its points hang down. SLCSTALAG400 is drawn
+    hanging, point down, and hangs as it is."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import _Placer
+    from generators.decor.rules import Line
+    cat = load_catalogue()
+    line = Line(("crystal",), "", "ceiling", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
+    ctx = box_room(w=60.0, d=60.0, h=60.0)
+    for key, turned in (("POECRYST503", True), ("SLCSTALAG400", False)):
+        m = cat.models[key]
+        sz = size_of(m)
+        p = _Placer(ctx, rules, cat, random.Random(1))._put_ceiling(m, sz, "prop", line, "ceiling")
+        assert p is not None, key
+        assert p.roll == (math.pi if turned else 0.0), key
+        assert p.z + p.top == pytest.approx(60.0), key       # flush with the ceiling
+        bottom = p.z - (p.h if p.roll else p.below)
+        assert bottom < p.z + p.top - (sz.h + sz.below) + 1e-6, key
+        assert p.to_dict().get("roll", 0.0) == round(p.roll, 3), key
+
+
+def test_a_column_reaches_the_ceiling_over_it(rules):
+    """S-348-Req-1 (the same look): WARRENSTALAG200, a pinched dripstone column stock stands
+    floor to ceiling (catalogue ``column``), stood at stock's scale in a 60 u cave and stopped
+    11 u short of the ceiling. It takes the scale that puts its top into the ceiling over all of
+    its plan; where that scale is past ``COLUMN_SCALE`` of stock's, it stands nowhere."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import COLUMN_EMBED, COLUMN_SCALE, _column, _Placer
+    cat = load_catalogue()
+    m = cat.models["WARRENSTALAG200"]
+    assert _column(m)
+    sz = size_of(m)
+    ctx = box_room(w=80.0, d=80.0, h=60.0)
+    got = _Placer(ctx, rules, cat, random.Random(1))._floor_ok(m, sz, 30.0, 50.0, 0.0)
+    assert got is not None
+    _cells, z, _blocked, _blocks, fit = got
+    assert fit.scale > sz.scale
+    assert z + fit.h >= 60.0 and z + fit.h <= 60.0 + COLUMN_EMBED + 0.1
+    assert fit.w == pytest.approx(sz.w * fit.scale / sz.scale)
+    tall = box_room(w=80.0, d=80.0, h=(sz.h + sz.below) * COLUMN_SCALE[1] + 20.0)
+    assert _Placer(tall, rules, cat, random.Random(1))._floor_ok(m, sz, 30.0, 50.0, 0.0) is None
 
 def test_groups_are_placed_whole(decorated, hand):
     """Every Group a room holds has its anchor and at least one member (every shipped Group's

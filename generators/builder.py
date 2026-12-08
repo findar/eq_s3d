@@ -698,6 +698,7 @@ def _at_origin(prop, model: TerFile):
     if prop.mount == "wall":
         return prop
     cx, cy = _plan_centre(model)
+    cy *= math.cos(prop.roll)               # turned over (step 348), its plan is mirrored in Y
     c, s = math.cos(prop.yaw), math.sin(prop.yaw)
     return replace(prop, x=prop.x - (c * cx - s * cy) * prop.scale,
                    y=prop.y - (s * cx + c * cy) * prop.scale)
@@ -817,6 +818,7 @@ class DecorBuild:
         out = []
         for k, (fname, p) in enumerate(f for f in self.placed if f[1].light):
             fx, fy, fz = _flame(self.models[fname])
+            fy, fz = fy * math.cos(p.roll), fz * math.cos(p.roll)    # turned over (step 348)
             c, s = math.cos(p.yaw), math.sin(p.yaw)
             out.append(ZonLight(
                 name=f"decor_light_{k:04d}",
@@ -914,10 +916,10 @@ class DecorBuild:
             parts[fname] = (v, n, f[~np.isin(mat_of, list(hidden))], col)
         verts, norms, faces, cols = [], [], [], []
         base = 0
+        from analyzer.footprints import _rotation
         for fname, p in self.placed:
             v, n, f, col = parts[fname]
-            c, s = np.cos(p.yaw), np.sin(p.yaw)
-            rot = np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
+            rot = _rotation(p.yaw, 0.0, p.roll)     # a roll turns a hanging model over (step 348)
             verts.append(v @ rot.T * p.scale + (p.x, p.y, p.z))
             norms.append(n @ rot.T)
             faces.append(f + base)
@@ -1162,7 +1164,7 @@ def drop_cutting_props(spec: ZoneSpec, ter: TerFile, out: "DecorBuild", imported
 
     def placed_now():
         return [Placed(f"decor_{i:04d}", f, model(f), f32(p.x), f32(p.y), f32(p.z), f32(p.yaw),
-                       0.0, 0.0, f32(p.scale))
+                       0.0, f32(p.roll), f32(p.scale))
                 for i, (f, p) in enumerate(out.placed)]
 
     def judge():
@@ -1251,6 +1253,7 @@ def moved_props(ctx, room: list, i: int, catalogue, imported: dict, salt: str, m
         if p.mount == "wall":
             return p
         cx, cy = _plan_centre(imported[f].ter)
+        cy *= math.cos(p.roll)
         c, s = math.cos(p.yaw), math.sin(p.yaw)
         return replace(p, x=p.x + (c * cx - s * cy) * p.scale, y=p.y + (s * cx + c * cy) * p.scale)
 
@@ -1829,7 +1832,7 @@ class ZoneBuilder:
             for i, (fname, p) in enumerate(decor.placed):
                 zon.objects.append(ZonObject(
                     name=f"decor_{i:04d}", model_id=prop_id[fname],
-                    x=p.x, y=p.y, z=p.z, yaw=p.yaw, scale=p.scale,
+                    x=p.x, y=p.y, z=p.z, yaw=p.yaw, roll=p.roll, scale=p.scale,
                 ))
 
         # The ladders (step 308): each model once after the Props', one object per ladder,

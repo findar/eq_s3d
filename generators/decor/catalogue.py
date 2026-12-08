@@ -182,6 +182,15 @@ class Model:
     #: about the middle of its plan (where placement centres it), counter-clockwise. None when
     #: unmeasured (wall, ceiling, skeletal) or when nothing of it collides.
     outline: Optional[Tuple[Tuple[float, float], ...]] = None
+    #: How stock hangs a ceiling model (``scripts/prop_catalogue.py hang``, step 348): ``n``
+    #: stock placements hanging from a ceiling, and the ``share`` of them stock turns upside
+    #: down (a model drawn standing, like POECRYST503's crystals on their base). None for
+    #: models that aren't ceiling Mounts.
+    hang: Optional[Mapping[str, Any]] = None
+    #: Whether stock stands a floor model floor to ceiling (``hang``, step 348): ``n`` upright
+    #: stock placements on a floor, and the ``share`` of them whose top reaches the ceiling
+    #: (WARRENSTALAG200, a dripstone column). None for models not measured.
+    column: Optional[Mapping[str, Any]] = None
 
     @property
     def placed_total(self) -> int:
@@ -417,6 +426,17 @@ def _wall_side(chk: _Checker, key: str, entry: Mapping[str, Any]) -> Optional[Ma
     return None
 
 
+def _share(chk: _Checker, key: str, entry: Mapping[str, Any], fld: str) -> Optional[Mapping[str, Any]]:
+    """``hang`` or ``column``: {n >= 0, 0 <= share <= 1}, or None."""
+    v = entry.get(fld)
+    if v is None:
+        return None
+    if isinstance(v, dict) and isinstance(v.get("n"), int) and v["n"] >= 0             and isinstance(v.get("share"), (int, float)) and 0 <= v["share"] <= 1:
+        return dict(v)
+    chk.fail(key, fld, v, "{n >= 0, 0 <= share <= 1} (run scripts/prop_catalogue.py hang)")
+    return None
+
+
 def load(catalogue: Path = DECOR_DIR / CATALOGUE_FILE, tags: Path = DECOR_DIR / TAGS_FILE) -> Catalogue:
     """Load the catalogue and its reviews, checked strictly: raises ``RuleSetError`` naming
     every bad value by file, entry and field, in either file."""
@@ -445,7 +465,8 @@ def load(catalogue: Path = DECOR_DIR / CATALOGUE_FILE, tags: Path = DECOR_DIR / 
             textures=tuple(e.get("textures", ())),
             tags=merge(prop, reviews.get(key, {}), kinds, accept),
             open_ground=_open_ground(c_chk, key, e), wall_side=_wall_side(c_chk, key, e),
-            outline=_outline(c_chk, key, e))
+            outline=_outline(c_chk, key, e), hang=_share(c_chk, key, e, "hang"),
+            column=_share(c_chk, key, e, "column"))
     errors: list[CheckError] = c_chk.errors + t_chk.errors
     if errors:
         raise RuleSetError(errors)

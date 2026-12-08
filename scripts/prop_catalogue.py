@@ -39,6 +39,7 @@ Usage::
     python scripts/prop_catalogue.py screen --eq-path F:\everquest_rof2
     python scripts/prop_catalogue.py wallside --eq-path F:\everquest_rof2
     python scripts/prop_catalogue.py outline --eq-path F:\everquest_rof2
+    python scripts/prop_catalogue.py hang --eq-path F:\everquest_rof2
     python scripts/prop_catalogue.py sheet --eq-path F:\everquest_rof2 --out output/prop_sheet
 
 ``tag`` (task 3) proposes every entry's Tags with a confidence and a reason (``auto_tags``);
@@ -75,7 +76,7 @@ from site_survey import WLD_PASSABLE, _frags, _name, measure_model  # noqa: E402
 OUT = ROOT / "rules" / "decor" / "catalogue.json"
 FORMAT = 1
 #: Fields later tasks own; a rebuild carries them over by key.
-KEPT = ("observed", "tags", "open_ground", "wall_side", "outline")
+KEPT = ("observed", "tags", "open_ground", "wall_side", "outline", "hang", "column")
 #: ``<zone>_obj.s3d``, ``<zone>_obj2.s3d`` and ``<zone>_2_obj.s3d`` all serve ``<zone>``.
 OBJ_ARCHIVE = re.compile(r"(.+?)(_2)?_obj(\d*)\.s3d", re.IGNORECASE)
 MAX_AREA = 1.0e6     # u^2 of surface past which the footprint raster isn't drawn
@@ -901,6 +902,106 @@ def wall_side_report(cat: dict) -> None:
               f"standoff={r['standoff']} back={r['back']}")
 
 
+# --- hang: which way stock hangs a ceiling model, and which floor models reach the ceiling (step 348) --
+#
+# A ceiling model is drawn either way up: SLCSTALAG400's point is at its bottom, so stock hangs it as
+# it is, while POECRYST503 (crystals on a base) and PERSTAL3 are drawn standing and stock turns them
+# upside down (the WLD tilt, half a turn) to hang them. ``hang`` measures it: for every stock
+# placement of a ceiling model, its real top (its bottom when stock turns it over) against the
+# ceiling over it; a placement hangs when that top is within ``decor_survey.CEIL_GAP`` of the
+# ceiling or through it and its bottom is clear of the floor. It writes ``hang`` = {n: the hanging
+# placements, share: those stock turns upside down}. A floor model of a ``COLUMN_KINDS`` kind
+# (WARRENSTALAG200, a pinched dripstone column) may stand floor to ceiling: for its upright stock
+# placements on the floor it writes ``column`` = {n, share: those whose top reaches the ceiling}.
+
+#: The floor kinds ``hang`` asks of whether stock stands them floor to ceiling.
+COLUMN_KINDS = ("stalactite", "pillar")
+
+
+def hang_keys(cat: dict) -> tuple:
+    """(ceiling keys, column keys) ``hang`` measures: every model (whatever its ``use``) whose
+    Mount, after ``tags.toml``, is ceiling; and every floor one of a ``COLUMN_KINDS`` kind."""
+    from generators.decor.catalogue import load as load_merged
+
+    merged = load_merged().models
+    ok = [k for k in cat["models"] if k in merged and merged[k].animation != "skeletal"]
+    return (sorted(k for k in ok if merged[k].tags.mount == "ceiling"),
+            sorted(k for k in ok if merged[k].tags.mount == "floor" and merged[k].tags.kind in COLUMN_KINDS))
+
+
+def _zone_hangs(args) -> dict:
+    """{key: [(flipped, hangs, on_floor, reaches)]} for the wanted placements in one zone, in a worker."""
+    from decor_survey import CEIL_GAP, FLOOR_TOL, HEAD, Surfaces, placements
+    from outdoor_dungeon_survey import load_mesh
+    from wall_survey import sky_faces
+
+    eq_path, zone, names, sizes = args
+    objs = [o for o in placements(Path(eq_path), zone) if o.name in names]
+    if not objs:
+        return {}
+    try:
+        surf = Surfaces(load_mesh(Path(eq_path), zone), floors_up=False, sky=sky_faces(Path(eq_path), zone))
+    except Exception:  # noqa: BLE001 - no terrain: nothing to measure against
+        return {}
+    p = np.array([(o.x, o.y, o.z) for o in objs], float)
+    s = np.array([o.scale if o.scale > 0 else 1.0 for o in objs])
+    hb = np.array([sizes[names[o.name]] for o in objs], float)
+    flip = np.array([90.0 < o.tilt < 270.0 for o in objs])
+    top = np.where(flip, p[:, 2] + hb[:, 1] * s, p[:, 2] + hb[:, 0] * s)
+    bot = np.where(flip, p[:, 2] - hb[:, 0] * s, p[:, 2] - hb[:, 1] * s)
+    floor = surf.floor.below(np.c_[p[:, :2], np.maximum(bot, p[:, 2])])
+    ceil = surf.ceil.above(np.c_[p[:, :2], np.where(np.isfinite(floor), floor, p[:, 2])], HEAD, surf.lid)
+    gap = ceil - top
+    reaches = np.isfinite(gap) & (gap <= CEIL_GAP)
+    on_floor = np.isfinite(floor) & (np.minimum(bot, p[:, 2]) - floor <= FLOOR_TOL)
+    out = defaultdict(list)
+    for o, f, r, fl in zip(objs, flip, reaches, on_floor):
+        out[names[o.name]].append((bool(f), bool(r and not fl), bool(fl and not f), bool(r)))
+    return dict(out)
+
+
+def hangs(cat: dict, eq_path: Path, out: Path | None = OUT, jobs: int | None = None) -> dict:
+    """Measure ``hang_keys`` on stock and write each entry's ``hang`` or ``column``; every other
+    entry loses its own. Only those fields change."""
+    from decor_survey import model_index, size_of
+
+    ceiling, columns = hang_keys(cat)
+    wanted = set(ceiling) | set(columns)
+    sizes = {k: size_of(cat["models"][k])[:2] for k in wanted}
+    by_zone = defaultdict(dict)
+    for (zone, name), k in model_index(cat).items():
+        if k in wanted:
+            by_zone[zone][name] = k
+    rows = defaultdict(list)
+    with ProcessPoolExecutor(jobs) as pool:
+        for got in pool.map(_zone_hangs, [(str(eq_path), z, by_zone[z], sizes) for z in sorted(by_zone)]):
+            for k, r in got.items():
+                rows[k] += r
+    for key, entry in cat["models"].items():
+        entry.pop("hang", None)
+        entry.pop("column", None)
+        r = rows.get(key, [])
+        if key in ceiling:
+            hung = [f for f, h, _fl, _r in r if h]
+            entry["hang"] = {"n": len(hung), "share": round(sum(hung) / len(hung), 2) if hung else 0.0}
+        elif key in columns:
+            stood = [rc for _f, _h, fl, rc in r if fl]
+            entry["column"] = {"n": len(stood), "share": round(sum(stood) / len(stood), 2) if stood else 0.0}
+    if out is not None:
+        write(cat, out)
+    return cat
+
+
+def hang_report(cat: dict) -> None:
+    for fld in ("hang", "column"):
+        rows = {k: e[fld] for k, e in cat["models"].items() if fld in e}
+        print(f"{fld}: {len(rows)} models, {sum(1 for r in rows.values() if r['n'])} measured on stock, "
+              f"{sum(1 for r in rows.values() if r['n'] and r['share'] >= 0.5)} at a share of 0.5 or more")
+        for k, r in sorted(rows.items(), key=lambda kv: (-kv[1]["share"], -kv[1]["n"])):
+            if r["n"]:
+                print(f"  {k:<24} n={r['n']:<4} share={r['share']:.2f}")
+
+
 def screen_report(cat: dict) -> None:
     from generators.decor.catalogue import load as load_merged
 
@@ -1706,6 +1807,11 @@ def main(argv=None) -> int:
     ol.add_argument("--eq-path", type=Path, required=True)
     ol.add_argument("--catalogue", type=Path, default=OUT)
     ol.add_argument("--jobs", type=int, default=None)
+    hg = sub.add_parser("hang", help="measure which way stock hangs each ceiling model and which "
+                                     "floor columns reach the ceiling (writes only hang and column)")
+    hg.add_argument("--eq-path", type=Path, required=True)
+    hg.add_argument("--catalogue", type=Path, default=OUT)
+    hg.add_argument("--jobs", type=int, default=None)
     sh = sub.add_parser("sheet", help="write the local HTML review sheet")
     sh.add_argument("--eq-path", type=Path, required=True)
     sh.add_argument("--out", type=Path, default=ROOT / "output" / "prop_sheet")
@@ -1734,6 +1840,10 @@ def main(argv=None) -> int:
     elif args.cmd == "outline":
         cat = outlines(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)
         outline_report(cat)
+        print(f"wrote {args.catalogue}")
+    elif args.cmd == "hang":
+        cat = hangs(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)
+        hang_report(cat)
         print(f"wrote {args.catalogue}")
     elif args.cmd == "sheet":
         page = write_sheet(args.eq_path, args.out, args.catalogue, args.tags, args.all, args.jobs)
