@@ -223,11 +223,11 @@ FACET_CUTS = {"blob": ((0.20, 0.32), None), "cut": ((0.18, 0.28), None),
               "ell": ((0.12, 0.22), (0.42, 0.55))}
 
 Door = Tuple[str, float, float]             # side (N/S/E/W), c0, c1 along that wall
-#: A breach's door (S-350-Req-1: a smaller race's passage broken into the room): the room's own
-#: wall stands on the door's plane this far (u) past each end of it, as the room's floor does,
-#: this deep, so the hole is broken through a stretch of wall, not the end of a strip of floor
-#: (``_breach_collar``).
-BREACH_COLLAR = 6.0
+#: A door (S-355-Req-1; a breach's first, S-350-Req-1): the room's own wall stands on the
+#: door's plane this far (u) past each end of it, as the room's floor does, this deep, so the
+#: corridor meets a stretch of the room's wall, not the end of a door-wide strip of floor
+#: (``_door_collar``).
+DOOR_COLLAR = 6.0
 #: The narrowest way a player walks through: the gate's body (``analyzer.traverse.BODY_RADIUS``
 #: 2 u either side). A link to the Core, or growth from one Cell to the next, needs this much.
 LINK_MIN = 4.0
@@ -629,13 +629,13 @@ def _door_throats(box: Rect, door: Door, core: Rect) -> List[Rect]:
     return [stem] + _link(stem, core, w)
 
 
-def _breach_collar(box: Rect, door: Door) -> Rect:
-    """The floor kept along a breach's door (S-350-Req-1): ``BREACH_COLLAR`` past each end
-    of it along the wall and as deep in, so the room's wall stands on the door's plane either
-    side of the hole and no wander pulls it in at the door's end."""
+def _door_collar(box: Rect, door: Door) -> Rect:
+    """The floor kept along a door (S-355-Req-1): ``DOOR_COLLAR`` past each end of it along
+    the wall and as deep in, so the room's wall stands on the door's plane either side of it
+    and no wander pulls it in at the door's end."""
     x0, y0, x1, y1 = box
     side, c0, c1 = door
-    a0, a1, d = c0 - BREACH_COLLAR, c1 + BREACH_COLLAR, BREACH_COLLAR
+    a0, a1, d = c0 - DOOR_COLLAR, c1 + DOOR_COLLAR, DOOR_COLLAR
     if side == "N":
         return (a0, y1 - d, a1, y1)
     if side == "S":
@@ -645,12 +645,25 @@ def _breach_collar(box: Rect, door: Door) -> Rect:
     return (x0, a0, x0 + d, a1)
 
 
-def _door_point(box: Rect, door: Door) -> Tuple[float, float]:
-    """The middle of ``door`` on its wall."""
-    x0, y0, x1, y1 = box
-    side, c0, c1 = door
-    m = (c0 + c1) / 2
-    return {"N": (m, y1), "S": (m, y0), "E": (x1, m), "W": (x0, m)}[side]
+def _rect_reach(rects: Sequence[Rect], cx: float, cy: float, hx: float, hy: float) -> float:
+    """How far (``cx``, ``cy``) lies from the nearest of ``rects``, on the scale of a Box
+    ``hx`` by ``hy`` from its centre to its sides (``_score``'s)."""
+    return min(math.hypot(max(r[0] - cx, 0.0, cx - r[2]) / hx, max(r[1] - cy, 0.0, cy - r[3]) / hy)
+               for r in rects)
+
+
+def _owners(polys, pts: np.ndarray) -> np.ndarray:
+    """For each of ``pts``, the index of the convex polygon among ``polys`` it lies in (either
+    winding), or -1."""
+    out = np.full(len(pts), -1)
+    for k, poly in enumerate(polys):
+        a = np.asarray(poly, dtype=np.float64)
+        b = np.roll(a, -1, axis=0)
+        cross = ((b[:, 0] - a[:, 0])[None, :] * (pts[:, 1:2] - a[:, 1][None, :])
+                 - (b[:, 1] - a[:, 1])[None, :] * (pts[:, 0:1] - a[:, 0][None, :]))
+        inside = (cross >= -1e-6).all(axis=1) | (cross <= 1e-6).all(axis=1)
+        out[(out < 0) & inside] = k
+    return out
 
 
 def _weld(polys) -> Tuple[list, list]:
@@ -1700,7 +1713,7 @@ def _score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> floa
 
 def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: str,
                  cell_size: float, fill: float, shape: str, rng: random.Random,
-                 relax: int = 0, wobble: float = 0.0, breaches: Sequence[Door] = ()) -> Outline:
+                 relax: int = 0, wobble: float = 0.0) -> Outline:
     """A room's Outline inside ``box``: Core and Throats first, then neighbouring
     Cells in the order ``shape`` asks for until the floor reaches ``fill`` of the
     Box, then any hole filled. Doors may need more floor than ``fill``. A ``facet``
@@ -1709,16 +1722,18 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     Box's straight side. No body-wide slit of wall is left between floors, nor a
     dead-end finger or sharp corner of floor no body fits in (step 39).
 
-    A door in ``breaches`` (S-350-Req-1: a smaller race's passage broken into the room)
-    meets the room's real wall, not the end of a door-wide strip: the floor along it is
-    kept (``_breach_collar``), and Cells join as early near it as round the Box's centre,
-    so the room's body reaches the wall there."""
+    A door meets the room's real wall, not the end of a door-wide strip (S-355-Req-1; a
+    breach's first, S-350-Req-1): the floor along it is kept (``_door_collar``), and Cells
+    join as early near it as round the Box's centre, so the room's body reaches the wall
+    there. Nor does a door's floor hold the wall out by a sliver no body fits in beside it."""
     x0, y0, x1, y1 = box
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
     core = _core_rect(box, door_width)
     throats: List[Rect] = []
+    door_ways: List[Rect] = []    # each door's own Throats, its way to the Core
     for door in doors:
-        throats += _door_throats(box, door, core)
+        door_ways += _door_throats(box, door, core)
+    throats += door_ways
     for s in slots:
         throats += [s] + _link(s, core, max(door_width, 6.0))
 
@@ -1726,11 +1741,27 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         rects = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1)) for t in rects]
         # A Throat's side next to the Box's is on it: the strip between would be a Cell too
         # thin for its fan to keep its winding (step 95: a door 0.011 u in from the Box's corner).
-        return [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
-                 x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
+        rects = [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
+                  x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
+        # A strip under a body (``LINK_MIN``) between a Throat's side and the Box's is floor
+        # no one walks, which growth leaves out, so the wall beside the door's floor steps in
+        # by it: a lip the link made in the room's wall (S-355-Req-1: 2009 dramatic room_1's
+        # W wall, 2 u in past its door). It is floor too, and the Throat keeps its own side,
+        # so a door's end stays a vertex its wall's jamb meets (moved, it left open seams).
+        gaps = []
+        for t in rects:
+            if SLIVER <= t[0] - x0 < LINK_MIN:
+                gaps.append((x0, t[1], t[0], t[3]))
+            if SLIVER <= x1 - t[2] < LINK_MIN:
+                gaps.append((t[2], t[1], x1, t[3]))
+            if SLIVER <= t[1] - y0 < LINK_MIN:
+                gaps.append((t[0], y0, t[2], t[1]))
+            if SLIVER <= y1 - t[3] < LINK_MIN:
+                gaps.append((t[0], t[3], t[2], y1))
+        return rects + gaps
 
     throats = in_box(throats)
-    collars = in_box([_breach_collar(box, door) for door in breaches])
+    collars = in_box([_door_collar(box, door) for door in doors])
 
     if complex == "voronoi":
         polys = _voronoi_cells(box, cell_size, relax, rng)
@@ -1742,6 +1773,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     else:
         raise ValueError(f"complex {complex!r}: expected one of {COMPLEXES}")
     forced_rects = [core] + throats + collars
+    whole = polys       # the Cells before the forced rects cut them
     for r in forced_rects:
         cut = []
         for poly in polys:
@@ -1780,22 +1812,36 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     if complex == "facet":
         centres = [_Pt(c) for c in cen]
         chosen |= np.array([_in_convex(middle, p) for p in centres])
-        # A breach's door in a cut corner keeps that corner: no growth reaches it, so the
-        # door would stand at the end of its Throat out past the cut (S-350-Req-1).
-        for corner in corners:
-            if any(len(cut) >= 3 and _area(cut) > SNAP for cut in (_clip(corner, c)[0] for c in collars)):
-                chosen |= np.array([_in_convex(corner, p) or _in_convex(corner[::-1], p) for p in centres])
+    # A Cell the Core, a Throat or a collar reaches into is floor whole (S-355-Req-1): the
+    # rest of it, left out, was a door-wide strip of floor to the door (2009 dramatic room_1's
+    # N door, 67 u long, as tall as the room), a nub where a collar stood past the floor's
+    # edge (its W door, 1.8 u into the Cross's empty corner), or a notch beside a Throat; and
+    # a door in a facet room's cut corner keeps that corner, or it would stand at the end of
+    # its Throat out past the cut.
+    owner = _owners(whole, cen)
+    chosen |= np.isin(owner, np.unique(owner[chosen & (owner >= 0)]))
 
     wide = (x1 - x0) >= (y1 - y0)
     su, sv = rng.choice((-1, 1)), rng.choice((-1, 1))
     jitter = JITTER[complex]
     hx, hy = (x1 - x0) / 2, (y1 - y0) / 2
-    # A breach's door is a second centre: Cells by it score by how far they lie from its
-    # middle, on the scale of the Box's, so the room's floor grows out to its wall there.
-    points = [_door_point(box, door) for door in breaches]
-    scores = [(min([_score(shape, (cx - (x0 + x1) / 2) / hx, (cy - (y0 + y1) / 2) / hy, wide, su, sv)]
-                   + [math.hypot((cx - bx) / hx, (cy - by) / hy) for bx, by in points])
-               + jitter * rng.random()) for cx, cy in cen]
+    # Each door's way to the Core is a second centre: Cells by it score by how far they lie
+    # from it, on the scale of the Box's, so the room's floor grows out round it to its wall
+    # and no door-wide strip of floor is left between the door and the room (S-355-Req-1).
+    # A piece scores as the whole Cell it was cut from, and joins with the rest of it (``grow``):
+    # the forced rects' lines cut a Cell into strips, and strips taken one by one left fins of
+    # wall between them (2009 dramatic room_1, 4 and 12 u wide, as tall as the room).
+    pieces: Dict[int, List[int]] = {}
+    for k, o in enumerate(owner):
+        if o >= 0:
+            pieces.setdefault(int(o), []).append(k)
+    reach = [math.inf] * len(cells)
+    if door_ways:
+        by_whole = [_rect_reach(door_ways, *np.mean(np.asarray(p), axis=0), hx, hy) for p in whole]
+        reach = [by_whole[o] if o >= 0 else _rect_reach(door_ways, cx, cy, hx, hy)
+                 for o, (cx, cy) in zip(owner, cen)]
+    scores = [(min(_score(shape, (cx - (x0 + x1) / 2) / hx, (cy - (y0 + y1) / 2) / hy, wide, su, sv), far)
+               + jitter * rng.random()) for (cx, cy), far in zip(cen, reach)]
     target = 0.0 if complex == "facet" else max(fill, FILL_FLOOR) * box_area
     seeds = chosen.copy()
 
@@ -1806,10 +1852,18 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         frontier = {n for k in np.nonzero(chosen)[0] for n in links[k] if not chosen[n] and not banned[n]}
         while area < target and frontier:
             k = min(frontier, key=lambda f: (scores[f], f))
-            frontier.discard(k)
-            chosen[k] = True
-            area += float(areas[k])
-            frontier |= {n for n in links[k] if not chosen[n] and not banned[n]}
+            # The rest of its Cell joins with it, as far as ``links`` reach within the Cell.
+            kin = set(pieces.get(int(owner[k]), ())) if owner[k] >= 0 else set()
+            stack = [k]
+            while stack:
+                j = stack.pop()
+                if chosen[j] or banned[j]:
+                    continue
+                frontier.discard(j)
+                chosen[j] = True
+                area += float(areas[j])
+                frontier |= {n for n in links[j] if not chosen[n] and not banned[n]}
+                stack += [n for n in links[j] if n in kin and not chosen[n]]
 
     grow(neighbours)
     # Growth can reach a Cell through a sliver no player fits through, stranding floor the
