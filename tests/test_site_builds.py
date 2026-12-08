@@ -56,9 +56,12 @@ import generators.wilderness.build as wb
 # Every entry recaptured by S-321 task 1 (dirt at a wall's foot; each wall triangle's texture
 # laid in the plane it faces, on its own corner copies): the TER alone, every other entry
 # identical; with wall_foot and wall_axes switched off, the old bytes.
+# Every wild entry and od 3 recaptured by S-334 task 1 (the ground fades into a cliff's and the
+# rim's rock under a wall, the rock's edge wandering): the TER alone; with rock_edge and
+# ROCK_REGIONS switched off, the old bytes.
 STEP9 = {
-    ("wild", 1955208177): "e500839ada0fb186517d1b48f56213ba3698d55f12679d2d99c4a475d90623c6",
-    ("wild", 31337): "d1646de8e7f8de133a220c1b8a8b504675def36e8ce234ee4f1350d1c4267db7",
+    ("wild", 1955208177): "32d700bee8aa0d2241cd3c667062bff722dc86e54149204271dc00b334f6e0a6",
+    ("wild", 31337): "9c35064b343df9dcd9f722a76bcc40523cddd0dad0e7adf3aa4539ebf959d83b",
 # Every entry of STEP9 and STEP10 recaptured by S-281 task 1 (the rim draws the pack's rock,
 # not masonry): wild_rim.dds alone; every other archive entry identical (the old picture
 # rebuilds the old bytes).
@@ -77,7 +80,7 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "9fa7677434c3305121a8147503ca3ef0b4b82eadf8cb0054e91bad1b8a797a72",
+    ("od", 3): "6a20597d283d3f91608997701e545aa47838bc41a5f34358271d7b252bfd8206",
 }
 
 
@@ -118,9 +121,10 @@ STEP9 = {
 # laid in the plane it faces, on its own corner copies): the TER alone, every other entry
 # identical; with wall_foot and wall_axes switched off, the old bytes.
 # The od entries recaptured at the merge of S-317 and S-321 (the floor .dds and the TER together).
+# The wild entries recaptured by S-334 task 1, as STEP9's: the TER alone.
 STEP10 = {
-    ("wild", 1955208177, "normal"): "603c45e79e8472bfc0dd67be95d77f33cf988a6568a6c1572988b399a33c3b40",
-    ("wild", 31337, "dense"): "290369b26e99931feb78e2b08418ac0596a711ef6c93a50c95a15bf2eaf6329e",
+    ("wild", 1955208177, "normal"): "098d6b125ca00708b99ae2580ee77543bcd1aca6339b32801f6f4db836dabaa8",
+    ("wild", 31337, "dense"): "520fada9be2bd7e4b14fdd7c642f8cd6568018937ffe0beb36c64f0e200338fc",
     # Recaptured by world-sockets task 20 (the spec reads the placed hill's landscape), and by
     # site-sockets task 7 (Sites keep off the dungeon's rooms, not the hill), and by
     # random placement task 11 (room footprints in stock's proportions), and by step 35 task 5

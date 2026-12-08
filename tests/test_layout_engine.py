@@ -109,11 +109,13 @@ _GOLDENS = {
     # over 75 degrees cuts hard: the TER alone; the spec unchanged), and by S-283 task 1 (no
     # unused vertex: a grid vertex only fading quads touch becomes its first copy; the TER alone),
     # and by S-321 task 1 (dirt at a wall's foot, each wall triangle laid in the plane it faces on
-    # its own corner copies: the TER alone; with wall_foot and wall_axes off, the old bytes).
+    # its own corner copies: the TER alone; with wall_foot and wall_axes off, the old bytes), and
+    # by S-334 task 1 (the ground fades into a cliff's and the rim's rock under a wall, the rock's
+    # edge wandering: the TER alone; with rock_edge and ROCK_REGIONS off, the old bytes).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "fe47f76b0c18feb32c47b83c6b9e220a2e4a37e084ad460532b07ecd97eb584a"),
+        "b4a5d06ebb9cb66259e4a268a7810d5cee6288f9bb798a97f23cf4300dd0d558"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -152,12 +154,13 @@ _GOLDENS = {
     # and in WITH_INSTALL), and by S-275 task 1 (no unused vertex in the merged TER: the TER
     # alone; here and in WITH_INSTALL), and by S-321 task 1 (the host's dirt at a wall's foot and
     # wall triangles laid in their own plane: the TER alone; with wall_foot and wall_axes off,
-    # the old bytes; here and in WITH_INSTALL).
+    # the old bytes; here and in WITH_INSTALL), and by S-334 task 1 (the host's ground fades into
+    # rock under a wall: the TER alone; here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "6fefe460e7a6ba486d12f2aca7f3bacb72a0928e3e7115c78b2c3c909b21540b"),
+        "7969979022ac6c5079840dd1dd41f547fd002397056ba157a7256439ccf10879"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -201,7 +204,7 @@ _GOLDENS = {
 # temple_locks (Zone_Spec, both .eqg) recaptured by S-327 task 1: the troll's texture scale 1.24: its themed floors and walls repeat 1.24 x wider and its built rooms are whole tiles of the wider floor (S-311).
 WITH_INSTALL = {
     "temple_locks": "b9943c623cb3112e731630c42aa19db48c92224ddc269b62b406a91963b7bd3c",
-    "outdoor_dungeon": "32d4f9827067d15857eaa2cf8f4fbf1b3b2891ddcd4832adf11257dc92f46d7c",
+    "outdoor_dungeon": "2ad669c5bc039a335502d46bfb145309c09c4ff1076240cb7be3404b6b86bc28",
 }
 
 
