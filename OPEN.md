@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 2 | 4 | 5 | 135 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 130 | 2 | 4 | 5 | 141 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 87 | 1 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **355** | **4** | **16** | **26** | **401** | **360** |
+| **All** | **361** | **4** | **16** | **26** | **407** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-343 task 4](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | Look at step 343's dirt drifts: 343.1 seed 2031 rooms 8, 9 and 11 and both stair towers, every level; 343.2 seed 2005 room_3's east door, the lip and the stark-then-fast spill, no bands ([acceptance](docs/acceptance/S-343-dirt-drifts.md)) | P-5 |
 | [S-346 task 4](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | Look at step 346's entryways: Z at seed 1, L at seed 3, giant at seed 2001; walk in from the zone-in in the game ([acceptance](docs/acceptance/S-346-entryways.md)) | P-7 |
 | [S-349 task 3](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | Look at step 349's prop facing: outdoor dungeon seed 2 room_4's throne; fortress seed 2 room_3's chests, room_0's stool and room_4's throne ([acceptance](docs/acceptance/S-349-prop-facing.md)) | P-5 |
 | [S-350 task 3](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | Look at step 350's breach throat: the goblin hole into room_2 (raced seed 2002) and room_1 (seed 2009 dramatic), straight into the wall ([acceptance](docs/acceptance/S-350-breach-throat.md)) | P-5 |
@@ -435,6 +436,12 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-205](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-205) | Throne fronts on one stock use | open | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
 | [P-5-206](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-206) | Throne in front of the dais | open | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
 | [P-5-207](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-207) | Ordinary door throats | open | [step 350 archive](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/archive.md#follow-ups) |
+| [P-5-208](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-208) | Lip only at fading built-room doors | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
+| [P-5-209](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-209) | Refined fades raise face count | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
+| [P-5-210](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-210) | Steep drift edge steps | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
+| [P-5-211](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-211) | Warren drifts keep small patches | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
+| [P-5-212](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-212) | WFC for cracked or missing tiles | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
+| [P-5-213](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-213) | Drifts and lip unseen in the client | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
