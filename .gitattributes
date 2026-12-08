@@ -8,3 +8,4 @@
 *.s3d binary
 *.dds binary
 *.glb binary
+docs/acceptance/README.md merge=union
