@@ -2390,6 +2390,7 @@ BREACH_BACKED = 0.4
 #: floor (u): below it the room's floor ends at the wall plane, so a break there would open
 #: a slot under the wall.
 BREACH_SILL = 1.5
+BREACH_SNAP = 1e-3       # a wall corner this near (u) a broken wall's cut line is on it
 BREACH_BESIDE = 2.0      # a wall within this far (u) past a door's end stands beside it
 #: The rubble spilled at a breach's foot (S-336-Req-1): how many lumps, how far back into the
 #: passage they lie (u) and how far they keep off the wall plane and the passage's walls
@@ -4296,7 +4297,11 @@ class MeshBuilder:
                 continue
             al = [v.y if axis == 0 else v.x for v in vs]
             zs = [v.z for v in vs]
-            if max(al) <= a0 + 1e-6 or min(al) >= a1 - 1e-6 or max(zs) <= z0 + 1e-6 or min(zs) >= z1 - 1e-6:
+            # A face that only meets the box (its corner on the door's end, as the room's
+            # wall is cut there to within a rounding) is not in it: clipped, it left slivers
+            # the walk surface reads as an open seam (S-336).
+            if (max(al) <= a0 + BREACH_SNAP or min(al) >= a1 - BREACH_SNAP or max(zs) <= z0 + BREACH_SNAP
+                    or min(zs) >= z1 - BREACH_SNAP):
                 continue
             ux, uy, uz = vs[1].x - vs[0].x, vs[1].y - vs[0].y, vs[1].z - vs[0].z
             wx, wy, wz = vs[2].x - vs[0].x, vs[2].y - vs[0].y, vs[2].z - vs[0].z
@@ -4327,6 +4332,9 @@ class MeshBuilder:
         for i in hits:
             p = self.polygons[i]
             poly = [((v.y if axis == 0 else v.x), v.z) for v in (verts[p.v1], verts[p.v2], verts[p.v3])]
+            # A corner a rounding off a cut line is on it, so no clip leaves a sliver.
+            poly = [(next((c for c in (a0, a1) if abs(a - c) <= BREACH_SNAP), a),
+                     next((c for c in (z0, z1) if abs(z - c) <= BREACH_SNAP), z)) for a, z in poly]
             for planes in outside:
                 part = poly
                 for k, at, sign in planes:
@@ -4347,10 +4355,14 @@ class MeshBuilder:
 
     def _put_tri(self, pts, uvs, normal, mat: int, slots=None, flags: int = 0) -> None:
         """One triangle facing ``normal`` (its corners turned to face it), in a freed slot
-        (``slots``, :meth:`_break_wall`) while one is left, else appended."""
+        (``slots``, :meth:`_break_wall`) while one is left, else appended. A triangle of no
+        area (an outline's point on its box's edge pairs with itself) is left out: the walk
+        surface reads one as an open seam at the wall's foot."""
         (ax, ay, az), (bx, by, bz), (cx, cy, cz) = pts
         n = ((by - ay) * (cz - az) - (bz - az) * (cy - ay), (bz - az) * (cx - ax) - (bx - ax) * (cz - az),
              (bx - ax) * (cy - ay) - (by - ay) * (cx - ax))
+        if n[0] * n[0] + n[1] * n[1] + n[2] * n[2] < 1e-12:
+            return
         if n[0] * normal[0] + n[1] * normal[1] + n[2] * normal[2] < 0:
             pts, uvs = [pts[0], pts[2], pts[1]], [uvs[0], uvs[2], uvs[1]]
         base = len(self.vertices)

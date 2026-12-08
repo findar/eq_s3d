@@ -19,9 +19,9 @@ from generators.zone_spec import RoomSpec
 
 PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
 #: S-336 (the user at 331: "there should be no half giant tile"): a breach into the giants'
-#: 74.5 u tiles lays no band, so the band's own shape is read on a human fortress's 28.1 u tiles,
-#: the fortress tile these tests were written on before giants grew (S-327).
-BANDED = [{"purpose": "fortress", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
+#: 74.5 u tiles lays no band, so the band's own shape is read on an ogre fortress's 38.1 u
+#: tiles, the largest a band lays whole; it is breached at every seed these tests read.
+BANDED = [{"purpose": "fortress", "race": "ogre"}, {"purpose": "warren", "race": "goblin"}]
 _BUILT = {}
 
 
@@ -150,7 +150,7 @@ def test_a_band_stays_near_stocks_depth(rooms):
     north band was 37.9 u). S-331: a giant's 74.5 u tiles lay their band in 37.25 u half
     tiles (``band_step``), so every band is 20-40 u deep: none is one whole giant tile. S-336
     (the user at 331: "there should be no half giant tile"): a breach into the giants' 74.5 u
-    tiles lays no band at all; the bands are read on a human fortress (``BANDED``)."""
+    tiles lays no band at all; the bands are read on an ogre fortress (``BANDED``)."""
     from generators.textures.library import BAND_COVER, cover_share
 
     n = big = 0

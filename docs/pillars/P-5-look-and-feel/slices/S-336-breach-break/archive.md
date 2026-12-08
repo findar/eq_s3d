@@ -13,8 +13,9 @@
 3. **The brick breaks back only over the hole's head, not past its sides**: `check_outline`'s open-seam test allows a one-sided edge on the door plane only within the door's span, so the brick stays within `c0..c1` across and breaks up to `BREACH_RIM_OVER` (6 u) over the head.
 4. **The rubble spill lies in the tunnel only, in the passage's floor material**, sloped no steeper than 35° (`BREACH_SPILL_SLOPE`): in the room it broke the room's built-to-natural seam and far-door sill checks, and in the wall's material it read as wall on the passage floor (S-301's sill test).
 5. **Brick stays inside the cut's ends, and none at a door end with no wall beside it** (`breach_backed` clamps to `c0..c1`; `_wall_beside`): brick backed off rock that barely came in stood past the end with open edges (the cave gate's "open seam" at seed 770923935), and at a door filling the end of a door-wide strip of floor a lip of brick stood as a thin post on its corner.
-6. **No breach band on a floor of tiles wider than a band** (`covered._bands`, a giant's): the user at 331, "there should be no half giant tile". The band tests read their bands on a human fortress (`BANDED`, 28.1 u tiles, the fortress tile they were written on before S-327) and assert the giants' fortress has none.
-7. **The outline's random walk reflects at its range's ends**, not clamps: a clamped walk stuck at the full drop and laid a level lintel.
+6. **No breach band on a floor of tiles wider than a band** (`covered._bands`, a giant's): the user at 331, "there should be no half giant tile". The band tests read their bands on an ogre fortress (`BANDED`, 38.1 u tiles, the largest a band lays whole, breached at every seed they read; a human one has no breach at 16 rooms, seed 2002) and assert the giants' fortress has none.
+7. **A wall face that only meets the break's box is not clipped, and a corner within `BREACH_SNAP` (0.001 u) of a cut line is on it**: the room's wall is cut at the door's end to within a rounding, and clipping it there left slivers the walk surface read as an open seam (ogre fortress 16 rooms, sweep seed 3). Zero-area triangles are left out too.
+8. **The outline's random walk reflects at its range's ends**, not clamps: a clamped walk stuck at the full drop and laid a level lintel.
 
 ## Follow-ups
 
