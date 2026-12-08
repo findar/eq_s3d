@@ -252,6 +252,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--theme", default="", help="the dungeon theme (dungeon_theme)")
     ap.add_argument("--seeds", default="1-40")
     ap.add_argument("--max", type=int, default=12, help="the most tiles")
+    ap.add_argument("--per-seed", type=int, default=1, help="the most tiles one seed gives (spread over seeds)")
     ap.add_argument("--rooms", type=int, default=12, help="room_count")
     ap.add_argument("--verticality", default="moderate")
     ap.add_argument("--name", default=None, help="the gallery's name (default <kind>_<theme>)")
@@ -280,7 +281,7 @@ def main(argv: list[str] | None = None) -> int:
         sc = json.loads((build_dir / f"{got.id}.zone.json").read_text(encoding="utf-8"))
         hits = find(sc, args.kind)
         print(f"  seed {seed}: {got.id} {time.monotonic() - t:5.1f}s, {len(hits)} {args.kind}", flush=True)
-        for hit in hits:
+        for hit in hits[:max(1, args.per_seed)]:
             if len(tiles) >= args.max:
                 break
             file = f"s{seed}_{re.sub(r'[^A-Za-z0-9_]', '_', hit['focus'])}.glb"
