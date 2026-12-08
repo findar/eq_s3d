@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Survey and design
+- [x] 1. Survey and design
   - Card: [cards/01-survey.md](cards/01-survey.md)
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/ (a survey script), docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/design.md, their tests
