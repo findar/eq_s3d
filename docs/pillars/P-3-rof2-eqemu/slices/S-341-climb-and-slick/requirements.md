@@ -1,6 +1,6 @@
 # Requirements — S-341 Climb and slick (roadmap step 341)
 
-> **STATUS: roadmap step 341, ready.** Drafted 2026-12-07 at master `14545313` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 341, done 2026-12-08.** Drafted 2026-12-07 at master `14545313` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-3 Usable in RoF2 and EQEmu](../../PLAN.md).
 
 ## Introduction

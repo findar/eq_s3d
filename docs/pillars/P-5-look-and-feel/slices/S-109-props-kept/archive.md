@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The room view's warms give way to a room being drawn: open at once after a show 0.60 to 0.29 s | `7d0eb597` |
+| 2 | A Prop that cuts floor is moved (up to 3 spots) before it is dropped | `3f495e83` |
+| 3 | Acceptance: [step 109](../../../../acceptance/S-109-props-kept.md) | `a297ec47` |
 
 ## Decisions
 

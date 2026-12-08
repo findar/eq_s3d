@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ f032ae1f be8a5683 · quick ✔ 4042 passed; gate and full: lead batch. Retag moves 94 of 300 builds, with the scale 280; TOMB recaptured; GENMETCRATE700 0.5 → 0.25. Band fix ✔ d1f8c8c4 · quick ✔ 4042 passed; test_decor_bands ✔ 213 passed; dungeon furniture median 0.167 → 0.111
+✔ f032ae1f be8a5683 · quick ✔ 4042 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`). Retag moves 94 of 300 builds, with the scale 280; TOMB recaptured; GENMETCRATE700 0.5 → 0.25. Band fix ✔ d1f8c8c4 · quick ✔ 4042 passed; test_decor_bands ✔ 213 passed; dungeon furniture median 0.167 → 0.111

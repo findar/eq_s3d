@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A seated intruder's flush link marked as its drop return (2 to 13 of 630 raced zones); stair breaches in race-less zones (43 to 185 of 210) | `0fc79870`, `f89cf04a` |
+| 2 | Acceptance: [step 114](../../../../acceptance/S-114-raced-drops.md) | `36d3184c` |
 
 ## Decisions
 

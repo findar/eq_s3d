@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Survey (`scripts/climb_slick_survey.py`) and design: a climb is marked by its model alone, a slick floor by a region (`.s3d` `DRN__` `_S_`, `.eqg` `ASL`), 0-12 % of an icy zone's floor | `50c135b1` |
 
 ## Decisions
 

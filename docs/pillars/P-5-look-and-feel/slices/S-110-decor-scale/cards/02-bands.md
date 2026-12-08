@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ ce9bf4c3 197525c8 · quick ✔ 4065 passed; gate and full: lead batch. Bands pass before and after (per room median dungeon 3.60 → 4.00, city 6.75 → 7.75); 229 of 1231 first tries refused no spot, 170 by models 20 u or more, none shrunk; lid tested on city 11, dungeon 1, kurn and qeynos2
+✔ ce9bf4c3 197525c8 · quick ✔ 4065 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`). Bands pass before and after (per room median dungeon 3.60 → 4.00, city 6.75 → 7.75); 229 of 1231 first tries refused no spot, 170 by models 20 u or more, none shrunk; lid tested on city 11, dungeon 1, kurn and qeynos2

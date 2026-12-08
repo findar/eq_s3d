@@ -72,7 +72,7 @@ under another pillar that also served this one.
 | 115 | [`S-115-landscape-words`](slices/S-115-landscape-words/tasks.md) | done 2026-12-02 | 2 | Landscape words (P-1-40) |
 | 123 | [`S-123-prompt-words`](slices/S-123-prompt-words/tasks.md) | done 2026-12-02 | 3 | Outdoor dungeon words; layout words (P-1-9, P-1-41) |
 | 129 | [`S-129-city-words`](slices/S-129-city-words/tasks.md) | done 2026-12-02 | 2 | A city word beside a wilderness word (P-1-42) |
-| 223 | [`S-223-texture-control`](slices/S-223-texture-control/tasks.md) | in flight | — | The page chooses a build's textures |
+| 223 | [`S-223-texture-control`](slices/S-223-texture-control/tasks.md) | done 2026-12-08 | 4 | The page chooses a build's textures |
 | 229 | [`S-229-texture-reach`](slices/S-229-texture-reach/tasks.md) | done 2026-12-04 | 2 | Textures from Describe mode and the CLI, named in the readout |
 | 238 | [`S-238-texture-record`](slices/S-238-texture-record/tasks.md) | done 2026-12-05 | 2 | A build records the texture mode that drew it |
 | 243 | [`S-243-texture-labels`](slices/S-243-texture-labels/tasks.md) | done 2026-12-05 | 2 | The texture choices described as they draw |

@@ -68,3 +68,8 @@ to the EQEmu columns as of 2026-11-16:
   The server falls back to no pathing and no water there.
 - `.s3d` / WLD output: we read the Classic–PoP format but write only `.eqg`.
 - Spawns, loot, factions, zone lines.
+
+Climbs and slick floors ([step 341](slices/S-341-climb-and-slick/design.md)): stock marks a ladder by its model alone
+(`.s3d` `LADDERCALLBACK` actors, `OBJ_LADDER` models in `.eqg`; no polygon flag, shader or region), which our ladders
+already carry. A slick floor is a region, never the surface (`.s3d` `DRN__` with `_S_`, `.eqg` `ASL`), 0-12 % of an
+icy zone's floor; builds write none yet ([P-3-27](OPEN.md#p-3-27)).

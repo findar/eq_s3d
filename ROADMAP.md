@@ -27,27 +27,20 @@ checkout (see [`AGENTS.md`](AGENTS.md), "Trackers").
 - **Steps 75 to 81**, opened 2026-12-01: [rule gaps](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/tasks.md), [decor readers](docs/pillars/P-5-look-and-feel/slices/S-76-decor-readers/tasks.md), [page readout](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md), [district map](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md), [floor fingers](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md), [edit tint](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md), [split sweeps](docs/pillars/P-9-engineering/slices/S-81-split-sweeps/tasks.md).
 - **Steps 82 to 88**, opened 2026-12-01: [page and words](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md), [headroom and seams](docs/pillars/P-2-traversable/slices/S-83-headroom-seams/tasks.md), [zone row and doors](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md), [room edits](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md), [outdoor follow-ups](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md), [spec readers and warm](docs/pillars/P-5-look-and-feel/slices/S-87-spec-readers-warm/tasks.md), [speed and tidy](docs/pillars/P-9-engineering/slices/S-88-speed-tidy/tasks.md).
 - **Steps 89 to 95**, opened 2026-12-01: [planner follow-ups](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md), [stair maps](docs/pillars/P-2-traversable/slices/S-90-stair-maps/tasks.md), [gate residuals](docs/pillars/P-2-traversable/slices/S-91-gate-residuals/tasks.md), [room view speed](docs/pillars/P-5-look-and-feel/slices/S-92-room-view-speed/tasks.md), [outdoor edits](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md), [approach and tunnel](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/tasks.md), [steady tests](docs/pillars/P-9-engineering/slices/S-95-steady-tests/tasks.md).
-- **Steps 96 to 102**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md), [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md), [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md), [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md).
-- **Steps 103 to 109**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md), [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md), [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md).
-- **Steps 110 to 117**, opened 2026-12-01: [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md), [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md), [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md).
+- **Steps 96, 97, 98, 99, 101 and 102**, opened 2026-12-01: [cheaper trees](docs/pillars/P-9-engineering/slices/S-96-cheaper-trees/tasks.md), [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md), [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md), [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md), [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md), [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md).
+- **Steps 103, 104, 105, 107 and 108**, opened 2026-12-01: [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md), [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md), [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md), [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md), [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md).
+- **Steps 111, 113, 115, 116 and 117**, opened 2026-12-01: [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md), [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md), [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md), [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md), [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md).
 - **Steps 125 to 129**, opened 2026-12-02: [water feeds](docs/pillars/P-2-traversable/slices/S-125-water-feeds/tasks.md), [stair follow-ups](docs/pillars/P-2-traversable/slices/S-126-stair-followups/tasks.md), [gate speed](docs/pillars/P-9-engineering/slices/S-127-gate-speed/tasks.md), [level partners](docs/pillars/P-2-traversable/slices/S-128-level-partners/tasks.md), [city words](docs/pillars/P-1-web-app/slices/S-129-city-words/tasks.md).
 - **Step 139**, opened 2026-12-03: [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md).
-- **Step 140**, opened 2026-12-03: [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md).
-- **Steps 334 to 358**, opened 2026-12-07 and 2026-12-08: [rock edge fade](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md), [water column shape](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md), [breach break](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/tasks.md), [floor seam](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/tasks.md), [covered fades](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md), [cracks and basins](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md), [hidden wall ends](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md), [climb and slick](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/tasks.md), [look focus](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md), [dirt drifts](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md), [column top](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md), [tree feet and banks](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md), [entryways](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md), [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md), [hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md), [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md), [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md), [grade cap](docs/pillars/P-2-traversable/slices/S-351-grade-cap/tasks.md), [test bars](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md), [label speed](docs/pillars/P-7-engaging/slices/S-353-label-speed/tasks.md), [pour join](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md), [door shape](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md), [dirt sources](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md), [wall spindle](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md), [dry dirt edge](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md).
-- **Steps 330 to 333**, opened 2026-12-07: [gate residuals](docs/pillars/P-2-traversable/slices/S-330-gate-residuals/tasks.md), [giant bands](docs/pillars/P-5-look-and-feel/slices/S-331-giant-bands/tasks.md), [edit pools and locks](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md), [cut fit](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md).
-- **Steps 328 to 329**, opened 2026-12-07: [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md), [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md).
-- **Steps 326 to 327**, opened 2026-12-07: [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md), [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md).
-- **Steps 321, 322 and 323**, opened 2026-12-06: [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md), [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md), [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md).
-- **Steps 314, 316, 317, 318 and 319**, opened 2026-12-06: [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md), [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md), [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md), [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md), [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md).
-- **Step 308**, opened 2026-12-06: [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md).
+- **Steps 334, 335, 338, 339, 340, 342, 343, 344, 345, 346, 347, 349, 350, 352, 353, 354, 355, 356, 357 and 358**, opened 2026-12-07 and 2026-12-08: [rock edge fade](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md), [water column shape](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md), [covered fades](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md), [cracks and basins](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md), [hidden wall ends](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md), [look focus](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md), [dirt drifts](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md), [column top](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md), [tree feet and banks](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md), [entryways](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md), [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md), [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md), [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md), [test bars](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md), [label speed](docs/pillars/P-7-engaging/slices/S-353-label-speed/tasks.md), [pour join](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md), [door shape](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md), [dirt sources](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md), [wall spindle](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md), [dry dirt edge](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md).
+- **Steps 331 and 333**, opened 2026-12-07: [giant bands](docs/pillars/P-5-look-and-feel/slices/S-331-giant-bands/tasks.md), [cut fit](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md).
+- **Step 326**, opened 2026-12-07: [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md).
+- **Step 323**, opened 2026-12-06: [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md).
 - **Step 281**, opened 2026-12-06: [covered floors](docs/pillars/P-5-look-and-feel/slices/S-281-covered-floors/tasks.md).
 - **Step 268**, opened 2026-12-05: [ground blend](docs/pillars/P-5-look-and-feel/slices/S-268-ground-blend/tasks.md).
-- **Step 248**, opened 2026-12-05: [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md).
-- **Step 246**, opened 2026-12-05: [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md).
 - **Step 242**, opened 2026-12-05: [ladder model](docs/pillars/P-2-traversable/slices/S-242-ladder-model/tasks.md).
 - **Steps 231 to 231**, opened 2026-12-03: [pit gap](docs/pillars/P-2-traversable/slices/S-231-pit-gap/tasks.md).
-- **Steps 223 to 226**, opened 2026-12-04: [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md), [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
-- **Step 217**, opened 2026-12-04: [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md).
+- **Steps 224, 225 and 226**, opened 2026-12-04: [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md), [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md), [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md).
 
 ## Next
 
@@ -168,21 +161,21 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 97 | [gate readings](docs/pillars/P-2-traversable/slices/S-97-gate-readings/tasks.md) | P-2 | done 2026-12-01 |
 | 98 | [page tidy](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | P-1 | waiting on the user's look |
 | 99 | [hill edits](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | P-6 | waiting on the user's look |
-| 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | waiting on the user's look |
+| 100 | [shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/tasks.md) | P-5 | done 2026-12-08 |
 | 101 | [tunnel bar](docs/pillars/P-7-engaging/slices/S-101-tunnel-bar/tasks.md) | P-7 | done 2026-12-01 |
 | 102 | [stair labels](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | P-2 | waiting on the user's look |
 | 103 | [cut faces](docs/pillars/P-2-traversable/slices/S-103-cut-faces/tasks.md) | P-2 | done 2026-12-02 |
 | 104 | [hill words](docs/pillars/P-1-web-app/slices/S-104-hill-words/tasks.md) | P-1 | done 2026-12-02 |
 | 105 | [door fit](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | P-3 | waiting on the user's look |
-| 106 | [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | P-5 | waiting on the user's look |
+| 106 | [decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/tasks.md) | P-5 | done 2026-12-08 |
 | 107 | [deep scarps](docs/pillars/P-7-engaging/slices/S-107-deep-scarps/tasks.md) | P-7 | done 2026-12-02 |
 | 108 | [record bearing](docs/pillars/P-2-traversable/slices/S-108-record-bearing/tasks.md) | P-2 | done 2026-12-02 |
-| 109 | [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | P-5 | waiting on the user's look |
-| 110 | [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md) | P-5 | waiting on the user's look |
+| 109 | [props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/tasks.md) | P-5 | done 2026-12-08 |
+| 110 | [decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/tasks.md) | P-5 | done 2026-12-08 |
 | 111 | [altars and refusal](docs/pillars/P-7-engaging/slices/S-111-altars-refusal/tasks.md) | P-7 | done 2026-12-02 |
-| 112 | [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md) | P-5 | waiting on the user's look |
+| 112 | [reroll and walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/tasks.md) | P-5 | done 2026-12-08 |
 | 113 | [draw speed](docs/pillars/P-9-engineering/slices/S-113-draw-speed/tasks.md) | P-9 | done 2026-12-02 |
-| 114 | [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | P-7 | waiting on the user's look |
+| 114 | [raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/tasks.md) | P-7 | done 2026-12-08 |
 | 115 | [landscape words](docs/pillars/P-1-web-app/slices/S-115-landscape-words/tasks.md) | P-1 | done 2026-12-02 |
 | 116 | [elevation bias](docs/pillars/P-2-traversable/slices/S-116-elevation-bias/tasks.md) | P-2 | done 2026-12-02 |
 | 117 | [stair shapes](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | P-2 | waiting on the user's look |
@@ -208,7 +201,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 137 | [hand-count down](docs/pillars/P-2-traversable/slices/S-137-handcount-down/tasks.md) | P-2 | done 2026-12-03 |
 | 138 | [outline speed](docs/pillars/P-9-engineering/slices/S-138-outline-speed/tasks.md) | P-9 | done 2026-12-03 |
 | 139 | [water sources](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md) | P-2 | waiting on the user's look |
-| 140 | [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | P-2 | waiting on the user's look |
+| 140 | [stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md) | P-2 | done 2026-12-08 |
 | 141 | [site band split](docs/pillars/P-9-engineering/slices/S-141-site-band-split/tasks.md) | P-9 | done 2026-12-03 |
 | 142 | [seat heights](docs/pillars/P-7-engaging/slices/S-142-seat-heights/tasks.md) | P-7 | done 2026-12-03 |
 | 143 | [stairwell band](docs/pillars/P-2-traversable/slices/S-143-stairwell-band/tasks.md) | P-2 | done 2026-12-03 |
@@ -285,13 +278,13 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 214 | [unstacked cap](docs/pillars/P-7-engaging/slices/S-214-unstacked-cap/tasks.md) | P-7 | done 2026-12-04 |
 | 215 | [batched contains](docs/pillars/P-9-engineering/slices/S-215-batched-contains/tasks.md) | P-9 | done 2026-12-04 |
 | 216 | [big race wells](docs/pillars/P-2-traversable/slices/S-216-big-race-wells/tasks.md) | P-2 | done 2026-12-04 |
-| 217 | [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | P-7 | waiting on the user's look |
+| 217 | [near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/tasks.md) | P-7 | done 2026-12-08 |
 | 218 | [pit ramps](docs/pillars/P-2-traversable/slices/S-218-pit-ramps/tasks.md) | P-2 | done 2026-12-05 |
 | 219 | [library textures](docs/pillars/P-5-look-and-feel/slices/S-219-library-textures/tasks.md) | P-5 | done 2026-12-05 |
 | 220 | [last narrows](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/tasks.md) | P-6 | done 2026-12-04 |
 | 221 | [feature check](docs/pillars/P-9-engineering/slices/S-221-feature-check/tasks.md) | P-9 | done 2026-12-04 |
 | 222 | [dense trees](docs/pillars/P-9-engineering/slices/S-222-dense-trees/tasks.md) | P-9 | done 2026-12-04 |
-| 223 | [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | P-1 | waiting on the user's look |
+| 223 | [texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/tasks.md) | P-1 | done 2026-12-08 |
 | 224 | [sharp pixels](docs/pillars/P-5-look-and-feel/slices/S-224-sharp-pixels/tasks.md) | P-5 | waiting on the user's look |
 | 225 | [part open wells](docs/pillars/P-2-traversable/slices/S-225-part-open-wells/tasks.md) | P-2 | waiting on the user's look |
 | 226 | [shared levels](docs/pillars/P-7-engaging/slices/S-226-shared-levels/tasks.md) | P-7 | done 2026-12-04 |
@@ -314,9 +307,9 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 243 | [texture labels](docs/pillars/P-1-web-app/slices/S-243-texture-labels/tasks.md) | P-1 | done 2026-12-05 |
 | 244 | [grid batch](docs/pillars/P-9-engineering/slices/S-244-grid-batch/tasks.md) | P-9 | done 2026-12-05 |
 | 245 | [giant third link](docs/pillars/P-7-engaging/slices/S-245-giant-third-link/tasks.md) | P-7 | done 2026-12-05 |
-| 246 | [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | P-5 | waiting on the user's look |
+| 246 | [lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/tasks.md) | P-5 | done 2026-12-08 |
 | 247 | [texture transitions](docs/pillars/P-5-look-and-feel/slices/S-247-texture-transitions/tasks.md) | P-5 | done 2026-12-05 |
-| 248 | [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) | P-5 | waiting on the user's look |
+| 248 | [jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/tasks.md) | P-5 | done 2026-12-08 |
 | 249 | [door-line seams](docs/pillars/P-5-look-and-feel/slices/S-249-door-line-seams/tasks.md) | P-5 | done 2026-12-05 |
 | 250 | [resize regions](docs/pillars/P-6-iterative-feedback/slices/S-250-resize-regions/tasks.md) | P-6 | done 2026-12-05 |
 | 251 | [glowing lava](docs/pillars/P-5-look-and-feel/slices/S-251-glowing-lava/tasks.md) | P-5 | done 2026-12-05 |
@@ -376,50 +369,50 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 305 | [zone row sky](docs/pillars/P-3-rof2-eqemu/slices/S-305-zone-row-sky/tasks.md) | P-3 | done 2026-12-06 |
 | 306 | [edit stair pits](docs/pillars/P-2-traversable/slices/S-306-edit-stair-pits/tasks.md) | P-2 | done 2026-12-06 |
 | 307 | [mine door](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/tasks.md) | P-3 | done 2026-12-06 |
-| 308 | [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | P-2 | waiting on the user's look |
+| 308 | [build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) | P-2 | done 2026-12-08 |
 | 309 | [district labels fit](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/tasks.md) | P-4 | done 2026-12-07 |
 | 310 | [edit dug climbs](docs/pillars/P-2-traversable/slices/S-310-edit-dug-climbs/tasks.md) | P-2 | done 2026-12-07 |
 | 311 | [whole tile rooms](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/tasks.md) | P-5 | done 2026-12-07 |
 | 312 | [village words](docs/pillars/P-1-web-app/slices/S-312-village-words/tasks.md) | P-1 | done 2026-12-07 |
 | 313 | [race homes data](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/tasks.md) | P-1 | done 2026-12-07 |
-| 314 | [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) | P-5 | waiting on the user's look |
+| 314 | [breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/tasks.md) | P-5 | done 2026-12-08 |
 | 315 | [race texture scale](docs/pillars/P-5-look-and-feel/slices/S-315-race-texture-scale/tasks.md) | P-5 | done 2026-12-07 |
-| 316 | [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md) | P-5 | waiting on the user's look |
-| 317 | [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | P-5 | waiting on the user's look |
-| 318 | [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) | P-2 | waiting on the user's look |
-| 319 | [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) | P-5 | waiting on the user's look |
+| 316 | [covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/tasks.md) | P-5 | done 2026-12-08 |
+| 317 | [floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/tasks.md) | P-5 | done 2026-12-08 |
+| 318 | [water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/tasks.md) | P-2 | done 2026-12-08 |
+| 319 | [ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/tasks.md) | P-5 | done 2026-12-08 |
 | 320 | [floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/tasks.md) | P-7 | done 2026-12-07 |
-| 321 | [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | P-5 | waiting on the user's look |
-| 322 | [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | P-2 | waiting on the user's look |
+| 321 | [mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | P-5 | done 2026-12-08 |
+| 322 | [real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/tasks.md) | P-2 | done 2026-12-08 |
 | 323 | [spring curve](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | P-2 | waiting on the user's look |
 | 324 | [zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/tasks.md) | P-8 | done 2026-12-07 |
 | 325 | [hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/tasks.md) | P-7 | done 2026-12-07 |
 | 326 | [zone walls build](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | P-8 | waiting on the user's look |
-| 327 | [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) | P-5 | waiting on the user's look |
-| 328 | [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | P-7 | waiting on the user's look |
-| 329 | [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | P-7 | waiting on the user's look |
-| 330 | [gate residuals](docs/pillars/P-2-traversable/slices/S-330-gate-residuals/tasks.md) | P-2 | in flight |
+| 327 | [race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/tasks.md) | P-5 | done 2026-12-08 |
+| 328 | [floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) | P-7 | done 2026-12-08 |
+| 329 | [hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | P-7 | done 2026-12-08 |
+| 330 | [gate residuals](docs/pillars/P-2-traversable/slices/S-330-gate-residuals/tasks.md) | P-2 | done 2026-12-08 |
 | 331 | [giant bands](docs/pillars/P-5-look-and-feel/slices/S-331-giant-bands/tasks.md) | P-5 | in flight |
-| 332 | [edit pools and locks](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md) | P-7 | in flight |
+| 332 | [edit pools and locks](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md) | P-7 | done 2026-12-08 |
 | 333 | [cut fit](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | P-7 | in flight |
 | 334 | [rock edge fade](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | P-5 | in flight |
 | 335 | [water column shape](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md) | P-5 | in flight |
-| 336 | [breach break](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/tasks.md) | P-5 | in flight |
-| 337 | [floor seam](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/tasks.md) | P-5 | in flight |
+| 336 | [breach break](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/tasks.md) | P-5 | done 2026-12-08 |
+| 337 | [floor seam](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/tasks.md) | P-5 | done 2026-12-08 |
 | 338 | [covered fades](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md) | P-5 | in flight |
 | 339 | [cracks and basins](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | P-7 | in flight |
 | 340 | [hidden wall ends](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md) | P-7 | in flight |
-| 341 | [climb and slick](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/tasks.md) | P-3 | in flight |
+| 341 | [climb and slick](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/tasks.md) | P-3 | done 2026-12-08 |
 | 342 | [look focus](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md) | P-6 | in flight |
 | 343 | [dirt drifts](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | P-5 | in flight |
 | 344 | [column top](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | P-5 | in flight |
 | 345 | [tree feet and banks](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | P-5 | in flight |
 | 346 | [entryways](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | P-7 | in flight |
 | 347 | [design review](docs/pillars/P-9-engineering/slices/S-347-design-review/tasks.md) | P-9 | in flight |
-| 348 | [hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | P-5 | in flight |
+| 348 | [hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | P-5 | done 2026-12-08 |
 | 349 | [prop facing](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | P-5 | in flight |
 | 350 | [breach throat](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | P-5 | in flight |
-| 351 | [grade cap](docs/pillars/P-2-traversable/slices/S-351-grade-cap/tasks.md) | P-2 | in flight |
+| 351 | [grade cap](docs/pillars/P-2-traversable/slices/S-351-grade-cap/tasks.md) | P-2 | done 2026-12-08 |
 | 352 | [test bars](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) | P-9 | in flight |
 | 353 | [label speed](docs/pillars/P-7-engaging/slices/S-353-label-speed/tasks.md) | P-7 | in flight |
 | 354 | [pour join](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | P-5 | in flight |
@@ -440,6 +433,35 @@ slice that closes from now on adds one row here.
 
 | Slice | What landed | Merge |
 |---|---|---|
+| [S-351 grade cap](docs/pillars/P-2-traversable/slices/S-351-grade-cap/archive.md) | A flooded room's sink within the grade cap | `df5af516` batch (3 commits) |
+| [S-348 hanging props](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/archive.md) | Ceiling Props hang; columns reach the ceiling | `90823c9a` batch (5 commits) |
+| [S-341 climb and slick](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md) | How stock marks climbs and slick floors | `90823c9a` batch (2 commits) |
+| [S-337 floor seam](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md) | No seam between floors of one picture | `90823c9a` batch (5 commits) |
+| [S-336 breach break](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md) | A breach breaks its host's wall | `90823c9a` batch (9 commits) |
+| [S-332 edit pools locks](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/archive.md) | Edits add every pool kind; no key behind a panel | `90823c9a` batch (2 commits) |
+| [S-330 gate residuals](docs/pillars/P-2-traversable/slices/S-330-gate-residuals/archive.md) | A lava pool keeps an L room's throat joined | `90823c9a` batch (2 commits) |
+| [S-329 hidden walls build](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md) | Hidden wall panels, one-way too | `90823c9a` batch (7 commits) |
+| [S-328 floor features build](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md) | Pools of every kind, sunken floors, pits, the lava set | `90823c9a` batch (5 commits) |
+| [S-327 race scale build](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/archive.md) | Textures scaled to the builder race | `90823c9a` batch (6 commits) |
+| [S-322 real rails](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md) | A well's rail with posts and gaps | `90823c9a` batch (2 commits) |
+| [S-321 mountain blend](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/archive.md) | Mountain rock laid in its own plane | `90823c9a` batch (3 commits) |
+| [S-319 ruin debris fade](docs/pillars/P-5-look-and-feel/slices/S-319-ruin-debris-fade/archive.md) | Ruin debris fades from the door | `90823c9a` batch (4 commits) |
+| [S-318 water below doors](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md) | Water kept below its doors | `90823c9a` batch (17 commits) |
+| [S-317 floor variety](docs/pillars/P-5-look-and-feel/slices/S-317-floor-variety/archive.md) | Library floors vary per tile | `90823c9a` batch (5 commits) |
+| [S-316 covered halls](docs/pillars/P-5-look-and-feel/slices/S-316-covered-halls/archive.md) | Covered floors carried into halls and stairs | `90823c9a` batch (4 commits) |
+| [S-314 breach entry](docs/pillars/P-5-look-and-feel/slices/S-314-breach-entry/archive.md) | A breach entered from its host's door, broken open | `90823c9a` batch (7 commits) |
+| [S-308 build ladders](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md) | Ladders chosen, built and climbed | `90823c9a` batch (5 commits) |
+| [S-248 jittered ground](docs/pillars/P-5-look-and-feel/slices/S-248-jittered-ground/archive.md) | Ground lines wander off the grid | `90823c9a` batch (3 commits) |
+| [S-246 lava pools](docs/pillars/P-5-look-and-feel/slices/S-246-lava-pools/archive.md) | Lava sunk in pools and channels | `90823c9a` batch (6 commits) |
+| [S-223 texture control](docs/pillars/P-1-web-app/slices/S-223-texture-control/archive.md) | The page picks a build's textures | `90823c9a` batch (3 commits) |
+| [S-217 near districts](docs/pillars/P-7-engaging/slices/S-217-near-districts/archive.md) | An intruding District near its host's floors | `90823c9a` batch (4 commits) |
+| [S-140 stair walls](docs/pillars/P-2-traversable/slices/S-140-stair-walls/archive.md) | A turning stair's divider wall and wider lanes | `90823c9a` batch (9 commits) |
+| [S-114 raced drops](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md) | Drop returns and race-less stair breaches | `90823c9a` batch (5 commits) |
+| [S-112 reroll walls](docs/pillars/P-5-look-and-feel/slices/S-112-reroll-walls/archive.md) | A quick reroll; wall Props move | `90823c9a` batch (4 commits) |
+| [S-110 decor scale](docs/pillars/P-5-look-and-feel/slices/S-110-decor-scale/archive.md) | BLOCK tags; decor bands at stock scale | `90823c9a` batch (5 commits) |
+| [S-109 props kept](docs/pillars/P-5-look-and-feel/slices/S-109-props-kept/archive.md) | A Prop that cuts floor moves; the warm gives way | `90823c9a` batch (4 commits) |
+| [S-106 decor data](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/archive.md) | Props at stock scale; sky read only where there is some | `90823c9a` batch (7 commits) |
+| [S-100 shown warm](docs/pillars/P-5-look-and-feel/slices/S-100-shown-warm/archive.md) | A shown build warms its room view | `90823c9a` batch (4 commits) |
 | [S-325 hidden walls](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md) | Hidden walls designed | `c6a48746` batch (3 commits) |
 | [S-324 zone line walls](docs/pillars/P-8-world/slices/S-324-zone-line-walls/archive.md) | Stock's invisible zone walls measured | `c6a48746` batch (2 commits) |
 | [S-320 floor features](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md) | Floor features designed | `c6a48746` batch (2 commits) |

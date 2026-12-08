@@ -1,6 +1,6 @@
 # Requirements — S-348 Hanging props (roadmap step 348)
 
-> **STATUS: roadmap step 348, ready.** Drafted 2026-12-07 at master `97848baf` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 348, done 2026-12-08.** Drafted 2026-12-07 at master `97848baf` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

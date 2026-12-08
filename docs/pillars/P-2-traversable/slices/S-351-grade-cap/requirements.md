@@ -1,6 +1,6 @@
 # Requirements — S-351 Grade cap (roadmap step 351)
 
-> **STATUS: roadmap step 351, ready.** Drafted 2026-12-08 at master `b6ef8473` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 351, done 2026-12-08.** Drafted 2026-12-08 at master `b6ef8473` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

@@ -84,7 +84,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 101 | [`S-101-tunnel-bar`](slices/S-101-tunnel-bar/tasks.md) | done 2026-12-01 | 3 | Cap the run; docs (P-7-59, P-7-61, P-7-65) |
 | 107 | [`S-107-deep-scarps`](slices/S-107-deep-scarps/tasks.md) | done 2026-12-02 | 2 | Shallow under a scarp (P-7-67) |
 | 111 | [`S-111-altars-refusal`](slices/S-111-altars-refusal/tasks.md) | done 2026-12-02 | 3 | Shrine altars; pin the refusal (P-7-68, P-7-69) |
-| 114 | [`S-114-raced-drops`](slices/S-114-raced-drops/tasks.md) | in flight | — | Returns and breaches (P-7-43, P-7-44) |
+| 114 | [`S-114-raced-drops`](slices/S-114-raced-drops/tasks.md) | done 2026-12-08 | 4 | Returns and breaches (P-7-43, P-7-44) |
 | 120 | [`S-120-breach-marks`](slices/S-120-breach-marks/tasks.md) | done 2026-12-02 | 3 | A breach survives; return marks (P-7-7, P-7-70) |
 | 133 | [`S-133-raceless-seats`](slices/S-133-raceless-seats/tasks.md) | done 2026-12-03 | 2 | Seat race-less intruders (P-7-72) |
 | 142 | [`S-142-seat-heights`](slices/S-142-seat-heights/tasks.md) | done 2026-12-03 | 2 | Seat intruders where breaches survive the heights (P-7-74) |
@@ -98,7 +98,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 203 | [`S-203-breach-stair-bound`](slices/S-203-breach-stair-bound/tasks.md) | done 2026-12-04 | 2 | A breach stair bounded as built (P-7-83) |
 | 208 | [`S-208-judge-hall-cap`](slices/S-208-judge-hall-cap/tasks.md) | done 2026-12-04 | 2 | The breach judge sees the hall cap (P-7-88) |
 | 214 | [`S-214-unstacked-cap`](slices/S-214-unstacked-cap/tasks.md) | done 2026-12-04 | 2 | The hall cap judged on every build (P-7-90) |
-| 217 | [`S-217-near-districts`](slices/S-217-near-districts/tasks.md) | in flight | — | An intruding District sits near the rooms it breaks into |
+| 217 | [`S-217-near-districts`](slices/S-217-near-districts/tasks.md) | done 2026-12-08 | 4 | An intruding District sits near the rooms it breaks into |
 | 226 | [`S-226-shared-levels`](slices/S-226-shared-levels/tasks.md) | done 2026-12-04 | 2 | An intruder's own storeys on shared Levels; near breaches |
 | 227 | [`S-227-near-seats`](slices/S-227-near-seats/tasks.md) | done 2026-12-04 | 2 | An intruder is seated where its breaches climb little |
 | 232 | [`S-232-seat-under-levels`](slices/S-232-seat-under-levels/tasks.md) | done 2026-12-05 | 3 | A seat reads heights, not plan only; any new graph change undoes a floor move |
@@ -113,9 +113,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 299 | [`S-299-seat-count-low`](slices/S-299-seat-count-low/tasks.md) | done 2026-12-06 | 2 | Seat count sees later links |
 | 320 | [`S-320-floor-features`](slices/S-320-floor-features/tasks.md) | done 2026-12-07 | 2 | More floor features like the lava pool (281.3) |
 | 325 | [`S-325-hidden-walls`](slices/S-325-hidden-walls/tasks.md) | done 2026-12-07 | 2 | Drawn walls a player walks through (Mistmoore, Lower Guk) |
-| 328 | [`S-328-floor-features-build`](slices/S-328-floor-features-build/tasks.md) | in flight | — | Pools of every kind, sunken floors, pits, the lava set (S-320 design) |
-| 329 | [`S-329-hidden-walls-build`](slices/S-329-hidden-walls-build/tasks.md) | in flight | — | Passable wall panels, one-way too (S-325 design) |
-| 332 | [`S-332-edit-pools-locks`](slices/S-332-edit-pools-locks/tasks.md) | in flight | — | Edits add every pool kind; no key behind a panel (P-7-128, P-7-136) |
+| 328 | [`S-328-floor-features-build`](slices/S-328-floor-features-build/tasks.md) | done 2026-12-08 | 6 | Pools of every kind, sunken floors, pits, the lava set (S-320 design) |
+| 329 | [`S-329-hidden-walls-build`](slices/S-329-hidden-walls-build/tasks.md) | done 2026-12-08 | 6 | Passable wall panels, one-way too (S-325 design) |
+| 332 | [`S-332-edit-pools-locks`](slices/S-332-edit-pools-locks/tasks.md) | done 2026-12-08 | 2 | Edits add every pool kind; no key behind a panel (P-7-128, P-7-136) |
 | 333 | [`S-333-cut-fit`](slices/S-333-cut-fit/tasks.md) | in flight | — | Sunken floors and pits placed more often (P-7-129, P-7-130) |
 | 339 | [`S-339-cracks-and-basins`](slices/S-339-cracks-and-basins/tasks.md) | in flight | — | Cracks shaped like cracks, basins by District finish, the bridge channel (328 look) |
 | 340 | [`S-340-hidden-wall-ends`](slices/S-340-hidden-wall-ends/tasks.md) | in flight | — | One-way walls solid once passed, back doors hidden at both ends, one-way in the map (329 look) |

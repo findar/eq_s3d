@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 328 and 329 archives.
 
 ## Result
-✔ 3d1bc673 · quick ✔ 5051 passed; gate and full: lead batch
+✔ 3d1bc673 · quick ✔ 5051 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)

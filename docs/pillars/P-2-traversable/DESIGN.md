@@ -117,6 +117,13 @@ A well's rail is posts and a thick top rail with gaps, an invisible `RAIL_CLEAR`
 ([step 322](slices/S-322-real-rails/tasks.md)); a spring's fall curls over its lip downstream into the stream's line
 ([step 323](slices/S-323-spring-curve/tasks.md)).
 
+A turning stair's two lanes are split by a 5 u wall at stock's 12.2 u lanes where its leg holds them
+([step 140](slices/S-140-stair-walls/tasks.md)); where no route holds that, the lanes fold down to stock's narrowest,
+10 u, side by side with no wall, a walled stairwell that overlaps a room or leg tries the wall-less one first, and a
+water column's stair lays no wall. A flooded room's sink grades each door on the slope run every grade cap takes
+(`layout.slope_run`, [step 351](slices/S-351-grade-cap/tasks.md)), and a lava pool or fissure keeps every Outline
+throat joined to its room's Core, as a water pool does ([step 330](slices/S-330-gate-residuals/tasks.md)).
+
 ## Landscapes
 
 Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md)'s close).
