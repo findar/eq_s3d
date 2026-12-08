@@ -150,6 +150,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 345 | [`S-345-tree-feet-banks`](slices/S-345-tree-feet-banks/tasks.md) | in flight | — | No square under a tree; steeper riverbanks (248 look) |
 | 348 | [`S-348-hanging-props`](slices/S-348-hanging-props/tasks.md) | in flight | — | Ceiling Props hang points-down from the ceiling (110 look) |
 | 349 | [`S-349-prop-facing`](slices/S-349-prop-facing/tasks.md) | in flight | — | Thrones face the way in, chests face the room, chairs clear the centre (106, 109 looks) |
+| 350 | [`S-350-breach-throat`](slices/S-350-breach-throat/tasks.md) | in flight | — | A goblin breach breaks straight into a giant room's wall: no giant-tall strip (331, 217 looks) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
