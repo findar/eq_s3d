@@ -43,7 +43,6 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-329 task 5](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) | Step 329's hidden walls: a secret room and a one-way panel in 3D, and walking through both in the game on the local server ([acceptance](docs/acceptance/S-329-hidden-walls-build.md)) | P-7 |
 | [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: the client check first (one wall in `Boundary.fx`, one in `Alpha`, walked into on the local server: does it block and draw nothing), then wilderness seeds 31337 and 7's edges in 3D ([acceptance](docs/acceptance/S-326-zone-walls-build.md)) | P-8 |
 | [S-323 task 3](docs/pillars/P-2-traversable/slices/S-323-spring-curve/tasks.md) | Look at step 323's spring curve: seed 17 (30 rooms) corr_15's fall curving into the stream: **failed** 2026-12-07 (the curl reads well, the column is a flat box); fix in [step 335](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md) ([acceptance](docs/acceptance/S-323-spring-curve.md)) | P-2 |
 | [S-321 task 3](docs/pillars/P-5-look-and-feel/slices/S-321-mountain-blend/tasks.md) | Look at step 321's mountain blend: wilderness seed 31337 where grass and dirt meet the mountain rock: **failed** 2026-12-07 (dirt meets rock on a stepped hard line); fix in [step 334](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) ([acceptance](docs/acceptance/S-321-mountain-blend.md)) | P-5 |
