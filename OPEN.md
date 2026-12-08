@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 130 | 2 | 4 | 5 | 141 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 4 | 4 | 5 | 141 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 87 | 1 | 2 | 6 | 96 | 65 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 3 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **361** | **4** | **16** | **26** | **407** | **360** |
+| **All** | **357** | **8** | **16** | **26** | **407** | **360** |
 
 ## Waiting on the user
 
@@ -425,14 +425,14 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-194](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-194) | SLCSTALAG404 column on one stock use | open | [step 348 archive](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/archive.md#follow-ups) |
 | [P-5-195](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-195) | 3x3 pocket keeps a square | open | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
 | [P-5-196](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-196) | South and west banks stay flat | open | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
-| [P-5-197](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-197) | Ground blend test lost its three-layer check | open | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
+| [P-5-197](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-197) | Ground blend test lost its three-layer check | in flight | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
 | [P-5-198](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-198) | Breach throat a giant-tall strip | in flight | [step 336 archive](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md#follow-ups) |
 | [P-5-199](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-199) | Outdoor dungeons skip the breach break | open | [step 336 archive](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md#follow-ups) |
 | [P-5-200](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-200) | No rubble inside the room at a breach | open | [step 336 archive](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md#follow-ups) |
 | [P-5-201](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-201) | Brick wedges over breach corners | in flight | [step 336 archive](docs/pillars/P-5-look-and-feel/slices/S-336-breach-break/archive.md#follow-ups) |
 | [P-5-202](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-202) | Turning corridor's tiles jump at the door | open | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
 | [P-5-203](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-203) | Procedural mine floors meet on a line | open | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
-| [P-5-204](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-204) | Library texture edge-joint bar widened | open | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
+| [P-5-204](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-204) | Library texture edge-joint bar widened | in flight | [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups) |
 | [P-5-205](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-205) | Throne fronts on one stock use | open | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
 | [P-5-206](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-206) | Throne in front of the dais | open | [step 349 archive](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/archive.md#follow-ups) |
 | [P-5-207](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-207) | Ordinary door throats | open | [step 350 archive](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/archive.md#follow-ups) |
@@ -569,8 +569,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-149](docs/pillars/P-7-engaging/OPEN.md#p-7-149) | Zone-in marker on the maps | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 | [P-7-150](docs/pillars/P-7-engaging/OPEN.md#p-7-150) | Edits and the entryway | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 | [P-7-151](docs/pillars/P-7-engaging/OPEN.md#p-7-151) | Entryway light | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
-| [P-7-152](docs/pillars/P-7-engaging/OPEN.md#p-7-152) | Entryway slows builds (label search) | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
-| [P-7-153](docs/pillars/P-7-engaging/OPEN.md#p-7-153) | Room corpus budget raised | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-152](docs/pillars/P-7-engaging/OPEN.md#p-7-152) | Entryway slows builds (label search) | in flight | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-153](docs/pillars/P-7-engaging/OPEN.md#p-7-153) | Room corpus budget raised | in flight | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 
 ### P-8 World
 

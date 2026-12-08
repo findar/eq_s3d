@@ -120,6 +120,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 339 | [`S-339-cracks-and-basins`](slices/S-339-cracks-and-basins/tasks.md) | in flight | — | Cracks shaped like cracks, basins by District finish, the bridge channel (328 look) |
 | 340 | [`S-340-hidden-wall-ends`](slices/S-340-hidden-wall-ends/tasks.md) | in flight | — | One-way walls solid once passed, back doors hidden at both ends, one-way in the map (329 look) |
 | 346 | [`S-346-entryways`](slices/S-346-entryways/tasks.md) | in flight | — | A Z or L entryway from the zone-in to the first room |
+| 353 | [`S-353-label-speed`](slices/S-353-label-speed/tasks.md) | in flight | — | Builds as fast as before entryways: the Map label search (P-7-152) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
