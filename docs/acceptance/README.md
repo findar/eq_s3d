@@ -161,7 +161,12 @@ The file:
      see.
    - **The link**, as its own bullet, always labelled the same way:
      `- [Link to test](http://localhost:5180/?mode=controls&...&generate=1)`. When a test can't
-     be a link (a page feature, the client), the bullet says what to open instead.
+     be a link (a page feature, the client), the bullet says what to open instead. When the
+     test looks at one room, corridor or region, the link ends with `&focus=<id>`
+     (`focus=room_2`, `focus=corr_3`, `focus=lava_6`, or a point `focus=x,y,z`): the page
+     still builds the whole zone, then starts you at that thing with the rest hidden. The
+     **Focus** and **Show neighbours** boxes under Overlays bring the rest back
+     ([step 342](S-342-look-focus.md)).
    - **Checks**: checkboxes, each one a yes/no question. Mark each **[MUST]** or **[SHOULD]**.
 5. **Known, not this step**: things you may notice that belong to another item, each linked.
 6. **Reference** (in a collapsed `<details>` block): the request bodies, measurements and the
