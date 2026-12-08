@@ -34,7 +34,9 @@ MAX_TEXT = 2000
 
 VERTICALITY = ("flat", "moderate", "dramatic")
 TOPOLOGY = ("linear", "branching", "looped")
-REGION_KINDS = ("water", "lava", "ice")
+#: An edit's region kinds: a flood, a lava pool and an ice volume, and step 328's floor pools
+#: (a flush water basin, a slime pool, a glowing lava fissure; ``generators.edits``).
+REGION_KINDS = ("water", "lava", "ice", "basin", "slime", "fissure")
 
 
 # ---------------------------------------------------------------------------
@@ -522,10 +524,26 @@ def _lock(c, spec_doc, last):
     return None
 
 
+#: Step 328's floor pools, by their words; read before water's and lava's, so a "slime pool"
+#: is slime and a "lava fissure" a fissure.
+_POOL_WORDS = (
+    ("slime", r"slime|slimy|ooze|sludge|scum"),
+    ("basin", r"basins?|wading pool|font"),
+    ("fissure", r"fissures?|cracks?|crevices?|rifts?"),
+)
+
+
+def _pool_kind(t: str) -> Optional[str]:
+    return next((kind for kind, words in _POOL_WORDS if re.search(rf"\b(?:{words})\b", t)), None)
+
+
 def _region(c, spec_doc, last):
     t = c.text
     m = re.search(r"\b(?:drain|dry(?: out| up)?|unflood|remove the (water|lava|ice)|"
                   r"no more (water|lava|ice)|thaw|defrost)\b", t)
+    gone = m or re.search(r"\b(?:remove|take away|take out|get rid of|no more|fill in)\b", t)
+    if gone and _pool_kind(t):
+        return _with_target({"op": "remove_region", "kind": _pool_kind(t)}, _target(c, last))
     if m:
         kind = m.group(1) or m.group(2) or ("ice" if re.search(r"\b(?:thaw|defrost)\b", t) else None)
         if kind is None and re.search(r"\b(?:drain|dry|unflood)", t):
@@ -534,6 +552,8 @@ def _region(c, spec_doc, last):
         if kind:
             op["kind"] = kind
         return _with_target(op, _target(c, last))
+    if _pool_kind(t):
+        return _with_target({"op": "add_region", "kind": _pool_kind(t)}, _target(c, last))
     if re.search(r"\b(?:flood\w*|water|underwater|pool|submerge\w*|wet)\b", t):
         return _with_target({"op": "add_region", "kind": "water"}, _target(c, last))
     if re.search(r"\b(?:lava|magma|molten|fire pit)\b", t):

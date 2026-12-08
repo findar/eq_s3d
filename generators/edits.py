@@ -10,10 +10,12 @@ the notes, and how the next version is built.
     set_purpose      the room's ``semantic_type``                        partial
     reroll_room      ``room_decor_seeds[room]`` (a drawn seed)           partial
     reroll_decor     ``decor_seed`` (drawn), clearing room decor seeds   partial
-    add_region       ``regions`` (+ the water material for water)        full (water),
-    remove_region    ``regions`` (- the water material, none left)       else partial
+    add_region       ``regions`` (+ a liquid's material); a basin,       full (water,
+                     a slime pool or a fissure too (``POOL_KINDS``)      lava, a pool),
+    remove_region    ``regions`` (- a liquid's material, none left)      else partial
     set_decor_level  ``decor``                                           partial
-    add_lock         ``gates`` (the layout's gating rule)                partial
+    add_lock         ``gates`` (the layout's gating rule; no key behind  partial
+                     a secret room's panel, ``behind_panels``)
     remove_lock      ``gates``                                           partial
     regenerate       none: a new zone from the parent's request,         full
                      at ``EditResult.seed``
@@ -61,7 +63,7 @@ from generators.rebuild import room_seeds_after
 from generators.zone_spec import ZoneSpec
 
 __all__ = ["EditResult", "FULL", "PARTIAL", "REPLAYED", "RESIZE_OPS", "UNSUPPORTED", "apply_edits",
-           "gate_graph", "lasting_ops", "replay_edits", "solvable"]
+           "behind_panels", "gate_graph", "lasting_ops", "replay_edits", "solvable"]
 
 PARTIAL = "partial"
 FULL = "full"
@@ -248,14 +250,53 @@ def solvable(doc: Mapping[str, Any], gates: Optional[Sequence[Mapping[str, Any]]
     room the entrance reaches with no gates at all. With a drop corridor (one-way, step 31) or a
     one-way hidden wall (step 329), every state the player can reach (room, keys held) must still
     reach every such room: no key past a drop with no way back to its lock, none the player can
-    only fetch through a wall they can't see is there."""
+    only fetch through a wall they can't see is there. No key lies behind a secret room's panel
+    (``behind_panels``, step 332): the player is never sent through a wall to find one."""
     g = gate_graph(doc)
     if not g.ids:
         return True
     gates = list(doc.get("gates") or ()) if gates is None else list(gates)
+    # No key behind a secret room's panel (step 329): the player may never find it.
+    behind = {g.ids[i] for i in behind_panels(doc, g)}
+    if any(gt.get("key_room_id") in behind for gt in gates):
+        return False
     if g.oneway:
         return _directed_solvable(g, gates)
     return _reach(g, gates) == _reach(g, gates, keyed=False)
+
+
+def _secret_panel(cor: Mapping[str, Any]) -> bool:
+    """Whether corridor ``cor`` (a saved spec's dict) holds a secret room's hidden wall
+    (``HiddenWall.place`` ``secret``, step 329)."""
+    h = cor.get("hidden")
+    place = h.get("place") if isinstance(h, Mapping) else getattr(h, "place", None)
+    return place == "secret"
+
+
+def behind_panels(doc: Mapping[str, Any], g: Optional[_Graph] = None) -> Set[int]:
+    """The rooms (``gate_graph`` indices) a player reaches only through a secret room's hidden
+    wall (step 329): the rooms the entrance reaches, gates aside, less those it still reaches
+    with every secret panel's corridor taken out. A secret room is a place a key may not go
+    (step 332, S-332-Req-2)."""
+    g = gate_graph(doc) if g is None else g
+    secret = {str(c.get("id")) for c in doc.get("corridors") or () if _secret_panel(c)}
+    if not g.ids or not secret:
+        return set()
+
+    def reach(skip: Set[str]) -> Set[int]:
+        seen, stack = {g.entrance}, [g.entrance]
+        while stack:
+            u = stack.pop()
+            for (a, b), cid in zip(g.edges, g.edge_corr):
+                if cid in skip or u not in (a, b):
+                    continue
+                v = b if u == a else a
+                if v not in seen:
+                    seen.add(v)
+                    stack.append(v)
+        return seen
+
+    return reach(set()) - reach(secret)
 
 
 def _tree(g: _Graph):
@@ -307,6 +348,9 @@ def _add_lock(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) ->
         child = a if parent.get(a) == b else b if parent.get(b) == a else None
         if child is not None:
             locked_far |= _layout.gate_subtree(children, child)
+    # Nor behind a secret room's panel (step 332): the player is never sent through a wall
+    # they can't see is there to find a key.
+    locked_far |= behind_panels(doc, g)
     key = _layout.gate_key_room(g.depths, g.entrance, far, locked_far)
     tier = max((int(x.get("tier") or 0) for x in gates), default=-1) + 1
     taken = {x.get("id") for x in gates}
@@ -594,28 +638,74 @@ def _in_room(region: Mapping[str, Any], room: Mapping[str, Any]) -> bool:
             and floor - foot <= cz <= floor + float(room.get("height") or 0.0))
 
 
+#: The floor pools an edit adds (step 328's forms, step 332): op kind -> the region kind its
+#: regions take. Each is seated as the build seats one (``semantics.place_lava``), on the
+#: room as it stands; a fissure is ``semantics.FISSURE_COUNT`` cracks, as a room draws them.
+POOL_KINDS = {"basin": "water", "slime": "water", "fissure": "lava"}
+#: Each floor pool in an edit's notes.
+POOL_NAMES = {"basin": "a basin", "slime": "a slime pool", "fissure": "a fissure"}
+
+
+def _edit_kind(region: Mapping[str, Any]) -> str:
+    """The op kind ``region`` answers to: its pool form for a basin, a slime pool (or a sump's
+    slime flood) and a fissure (step 328), else its region kind."""
+    from generators.semantics import BASIN_PREFIX, FISSURE_PREFIX, MIRE_PREFIX, SLIME_PREFIX
+    rid = str(region.get("id") or "")
+    if rid.startswith(BASIN_PREFIX):
+        return "basin"
+    if rid.startswith((SLIME_PREFIX, MIRE_PREFIX)):
+        return "slime"
+    if rid.startswith(FISSURE_PREFIX):
+        return "fissure"
+    return str(region.get("kind"))
+
+
 def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """A region of ``kind`` in the room, as the semantic pass puts one (``semantics
     ._add_room_region``): water floods the whole room to its race's water line and gets the
     water surface (a new material and mesh, so a full build); lava is a pool sunk in the floor
     (step 246: its pit and material too, so a full build; refused where none fits); ice is a
     pool volume in the room's middle (the ZON's regions alone). A room that has one of that
-    kind is refused."""
-    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, _add_room_region
+    kind is refused.
+
+    A floor pool (``POOL_KINDS``, step 332) is cut as the build cuts a room's feature pool
+    (``semantics.place_lava``): a flush basin, a slime pool, or a fissure's glowing cracks; a
+    full build. A room takes one feature pool (as a room's draw gives it): one that holds a
+    basin, a slime pool or a fissure already is refused, and so is a basin or a slime pool in
+    a room with water."""
+    from generators.semantics import (FISSURE_COUNT, FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL,
+                                      _add_room_region, _free_stem, place_lava)
     room = _room(doc, op["target"])
     kind = op["kind"]
     regions = [dict(x) for x in doc.get("regions") or ()]
-    if any(x.get("kind") == kind and _in_room(x, room) for x in regions):
-        raise _Rejected(f"add_region: {room['id']} already has {kind}")
+    here = [x for x in regions if _in_room(x, room)]
+    pool = kind in POOL_KINDS
+    if any((_edit_kind(x) if pool else x.get("kind")) == kind for x in here):
+        raise _Rejected(f"add_region: {room['id']} already has {POOL_NAMES.get(kind, kind)}")
+    if pool:
+        other = next((_edit_kind(x) for x in here if _edit_kind(x) in POOL_KINDS), None)
+        if other is None and POOL_KINDS[kind] == "water" and any(x.get("kind") == "water" for x in here):
+            other = "water"
+        if other is not None:
+            raise _Rejected(f"add_region: {room['id']} already has {POOL_NAMES.get(other, other)}")
     spec = ZoneSpec.from_dict({k: v for k, v in doc.items() if k != "decor_layers"})
-    taken = {str(x.get("id")) for x in regions}
-    idx = 0
-    while f"{kind}_{idx}" in taken:
-        idx += 1
     had = set(spec.materials)
     n = len(spec.regions)
-    if not _add_room_region(spec, next(r for r in spec.rooms if r.id == room["id"]), kind, idx):
-        raise _Rejected(f"add_region: {room['id']} has no room for a {kind} pool")
+    i, live = next((i, r) for i, r in enumerate(spec.rooms) if r.id == room["id"])
+    if pool:
+        count = rng.randint(*FISSURE_COUNT) if kind == "fissure" else 1
+        for _ in range(count):
+            if not place_lava(spec, live, _free_stem(spec, kind, i), kind=POOL_KINDS[kind]):
+                break
+        if len(spec.regions) == n:
+            raise _Rejected(f"add_region: {room['id']} has no room for {POOL_NAMES[kind]}")
+    else:
+        taken = {str(x.get("id")) for x in regions}
+        idx = 0
+        while f"{kind}_{idx}" in taken:
+            idx += 1
+        if not _add_room_region(spec, live, kind, idx):
+            raise _Rejected(f"add_region: {room['id']} has no room for a {kind} pool")
     doc["regions"] = regions + [asdict(r) for r in spec.regions[n:]]
     changed = ["regions"]
     for mat in (FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL):
@@ -623,43 +713,41 @@ def _add_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) 
             doc["materials"] = {**(doc.get("materials") or {}), mat: asdict(spec.materials[mat])}
             if "materials" not in changed:
                 changed.append("materials")
-    return _Done(changed, f"{room['id']} now has {kind}", rooms=[room["id"]],
-                 how=FULL if kind in ("water", "lava") else PARTIAL)
+    return _Done(changed, f"{room['id']} now has {POOL_NAMES.get(kind, kind)}", rooms=[room["id"]],
+                 how=FULL if kind in ("water", "lava") or pool else PARTIAL)
 
 
 def _remove_region(doc: Dict[str, Any], op: Mapping[str, Any], rng: random.Random) -> _Done:
     """The regions in the room (of ``kind`` when named) taken out. Water's surface and a lava
-    pool's pit go with their regions (a full build); the water or lava material goes when none
-    is left to use it."""
-    from generators.semantics import (FLOOD_MATERIAL, LAVA_MATERIAL, MIRE_PREFIX, SLIME_MATERIAL,
-                                      SLIME_PREFIX)
+    pool's pit go with their regions (a full build); a material goes when nothing left draws
+    it. A floor pool's kind (``POOL_KINDS``) takes out only that pool; water drains every water
+    region (a basin and a slime pool too), and lava takes out every lava one (fissures too)."""
+    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL
     room = _room(doc, op["target"])
     kind = op.get("kind")
     regions = [dict(x) for x in doc.get("regions") or ()]
-    gone = [x for x in regions if _in_room(x, room) and (kind is None or x.get("kind") == kind)]
+    gone = [x for x in regions if _in_room(x, room)
+            and (kind is None or x.get("kind") == kind or _edit_kind(x) == kind)]
     if not gone:
         raise _Rejected(f"remove_region: {room['id']} has no {kind or 'region'}")
     ids = {id(x) for x in gone}
     doc["regions"] = [x for x in regions if id(x) not in ids]
     changed = ["regions"]
-    full = False
-    for liquid, mat in (("water", FLOOD_MATERIAL), ("lava", LAVA_MATERIAL)):
-        if not any(x.get("kind") == liquid for x in gone):
-            continue
-        full = True
-        if (mat in (doc.get("materials") or {})
-                and not any(x.get("kind") == liquid for x in doc["regions"])):
+    full = any(x.get("kind") in ("water", "lava") for x in gone)
+    # Each liquid's material goes when no region left draws it: slime (step 328) a slime pool
+    # or a sump's slime flood, water every other water region, lava every lava one.
+    draws = {
+        FLOOD_MATERIAL: lambda x: x.get("kind") == "water" and _edit_kind(x) != "slime",
+        SLIME_MATERIAL: lambda x: _edit_kind(x) == "slime",
+        LAVA_MATERIAL: lambda x: x.get("kind") == "lava",
+    }
+    for mat, uses in draws.items():
+        if (any(uses(x) for x in gone) and mat in (doc.get("materials") or {})
+                and not any(uses(x) for x in doc["regions"])):
             doc["materials"] = {k: v for k, v in doc["materials"].items() if k != mat}
             if "materials" not in changed:
                 changed.append("materials")
-    # Slime (step 328) goes when no slime pool or slimy flood is left to draw it.
-    slimy = lambda x: str(x.get("id") or "").startswith((SLIME_PREFIX, MIRE_PREFIX))
-    if (any(slimy(x) for x in gone) and SLIME_MATERIAL in (doc.get("materials") or {})
-            and not any(slimy(x) for x in doc["regions"])):
-        doc["materials"] = {k: v for k, v in doc["materials"].items() if k != SLIME_MATERIAL}
-        if "materials" not in changed:
-            changed.append("materials")
-    kinds = sorted({str(x.get("kind")) for x in gone})
+    kinds = sorted({_edit_kind(x) if _edit_kind(x) == kind else str(x.get("kind")) for x in gone})
     return _Done(changed, f"took the {' and '.join(kinds)} out of {room['id']}", rooms=[room["id"]],
                  how=FULL if full else PARTIAL)
 

@@ -22,7 +22,7 @@ from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators.builder import ZoneBuilder
 from generators.decor.stock import eq_path_from_env
-from generators.edits import FULL, PARTIAL, apply_edits, gate_graph, solvable
+from generators.edits import FULL, PARTIAL, apply_edits, behind_panels, gate_graph, solvable
 from generators.layout import LayoutGenerator
 from generators.rebuild import saved_stages
 from generators.zone_spec import ZoneSpec
@@ -161,6 +161,56 @@ def test_region_ops_change_only_the_regions(docs, label):
     assert doc == before
 
 
+@pytest.mark.parametrize("label", ["graph", "city"])
+def test_each_pool_kind_is_added_and_taken_out(docs, label):
+    """S-332-Req-1: a basin, a slime pool and a fissure, each cut as the build cuts a room's
+    feature pool (step 328), a full build; taking it out gives the spec back. A room takes one
+    feature pool, so a second is refused."""
+    from generators.edits import POOL_KINDS, _edit_kind, _in_room
+    from generators.semantics import FLOOD_MATERIAL, LAVA_MATERIAL, SLIME_MATERIAL, is_pool
+    doc = docs[label]
+    before = copy.deepcopy(doc)
+    room = _not_entrance(doc)
+    box = next(r for r in doc["rooms"] if r["id"] == room)
+    mats = {"basin": FLOOD_MATERIAL, "slime": SLIME_MATERIAL, "fissure": LAVA_MATERIAL}
+    for kind in POOL_KINDS:
+        res = apply_edits(doc, [{"op": "add_region", "target": room, "kind": kind}], 7, 1)
+        assert res.how == FULL and res.affected_rooms == [room], (kind, res.notes)
+        assert _diff(doc, res.doc) == {"regions", "materials"}
+        new = res.doc["regions"][len(doc["regions"]):]
+        assert new and res.doc["regions"][:len(doc["regions"])] == doc["regions"]
+        spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
+        assert all(_edit_kind(x) == kind and x["kind"] == POOL_KINDS[kind] and _in_room(x, box)
+                   for x in new), kind
+        assert all(is_pool(rg) for rg in spec.regions[len(doc["regions"]):])
+        assert set(res.doc["materials"]) - set(doc["materials"]) == {mats[kind]}
+        # Taken out by its kind: the spec again.
+        out = apply_edits(res.doc, [{"op": "remove_region", "target": room, "kind": kind}], 7, 2)
+        assert out.how == FULL and out.doc == doc, (kind, out.notes)
+        for other in POOL_KINDS:
+            again = apply_edits(res.doc, [{"op": "add_region", "target": room, "kind": other}], 7, 2)
+            assert again.how is None and "already has" in again.notes[0], (kind, other)
+    # Draining a room takes its basin and its slime with it.
+    slimy = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "slime"}], 7, 1).doc
+    assert apply_edits(slimy, [{"op": "remove_region", "target": room, "kind": "water"}],
+                       7, 2).doc == doc
+    assert doc == before
+
+
+@pytest.mark.parametrize("label", ["graph", "city"])
+def test_pool_kinds_are_new_regions_on_their_own(docs, label):
+    """A room holding a feature pool refuses water (it has some) as it refuses a second pool,
+    and a flooded room refuses a basin or slime."""
+    doc = docs[label]
+    room = _not_entrance(doc)
+    wet = apply_edits(doc, [{"op": "add_region", "target": room, "kind": "water"}], 7, 1).doc
+    for kind in ("basin", "slime"):
+        res = apply_edits(wet, [{"op": "add_region", "target": room, "kind": kind}], 7, 2)
+        assert res.how is None and res.notes == [f"add_region: {room} already has water"]
+    res = apply_edits(doc, [{"op": "remove_region", "target": room, "kind": "fissure"}], 7, 1)
+    assert res.how is None and res.notes == [f"remove_region: {room} has no fissure"]
+
+
 def test_set_verticality_asks_for_a_replan_of_the_plan(docs):
     doc = docs["graph"]
     every = [r["id"] for r in doc["rooms"]]
@@ -262,6 +312,52 @@ def test_an_unsolvable_lock_is_rejected(docs, monkeypatch):
     res = apply_edits(doc, [{"op": "add_lock", "target": room}], 7, 1)
     assert res.how is None and res.doc == doc
     assert "keeps every key before its lock" in res.notes[0]
+
+
+@pytest.fixture(scope="module")
+def secret_doc():
+    """A dungeon with a secret room behind a hidden wall (step 329, ``hidden_walls`` many)."""
+    spec = plan_to_spec(ZonePlan(name="ed_secret", zone_type="dungeon", room_count=12,
+                                 hidden_walls="many").validate(), seed=2)
+    doc = {**spec.to_dict(), "decor_layers": []}
+    g = gate_graph(doc)
+    behind = {g.ids[i] for i in behind_panels(doc, g)}
+    assert behind, "the fixture needs a secret room"
+    return doc, behind
+
+
+def test_add_lock_never_seats_a_key_behind_a_secret_panel(secret_doc):
+    """S-332-Req-2: no ``add_lock`` puts its key behind a secret room's panel, and
+    ``solvable`` refuses a key there. The secret room is made the shallowest (so the
+    layout's key rule alone would pick it) to show the rule bites."""
+    doc, behind = secret_doc
+    shallow = copy.deepcopy(doc)
+    for r in shallow["rooms"]:
+        if r["id"] in behind:
+            r["graph_depth"] = 0
+    g = gate_graph(shallow)
+    parent, _order, children = edits_mod._tree(g)
+    bites = placed = 0
+    for d in (doc, shallow):
+        for room in g.ids:
+            res = apply_edits(d, [{"op": "add_lock", "target": room}], 7, 1)
+            if res.how is None:
+                continue
+            placed += 1
+            assert res.doc["gates"][-1]["key_room_id"] not in behind, room
+            assert solvable(res.doc)
+            far = edits_mod._layout.gate_subtree(children, g.ids.index(room))
+            bites += d is shallow and g.ids[edits_mod._layout.gate_key_room(
+                g.depths, g.entrance, far, set())] in behind
+        # Every room locked in one edit: still no key behind it.
+        res = apply_edits(d, [{"op": "add_lock", "target": r} for r in g.ids], 7, 1)
+        assert res.applied and not any(x["key_room_id"] in behind for x in res.doc["gates"])
+    assert placed >= 4 and bites >= 1
+    # A key moved behind the panel: not solvable.
+    res = apply_edits(doc, [{"op": "add_lock", "target": _not_entrance(doc)}], 7, 1)
+    moved = copy.deepcopy(res.doc)
+    moved["gates"][-1]["key_room_id"] = sorted(behind)[0]
+    assert solvable(res.doc) and not solvable(moved)
 
 
 def test_solvable_sees_a_deadlock(docs):
