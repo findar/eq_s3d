@@ -155,7 +155,9 @@ def test_no_floor_under_a_lava_region_and_the_lava_is_passable(specs):
 @pytest.mark.slow
 def test_a_pits_bed_meets_its_sides_edge_to_edge(specs):
     """Floor joins task 2 (S-252-Req-1): every edge round a pit's bed is the foot of one of its
-    side faces and every side's foot an edge of the bed, end to end (no T-junction)."""
+    side faces and every side's foot an edge of the bed, end to end (no T-junction). A crack's
+    pieces (step 339) overlap at their joints, open to each other there: each is judged where
+    it lies under no other piece, round the stretch of its rim outside them."""
     from generators.geometry import MeshBuilder, _ensure_materials
 
     def key(v):
@@ -171,22 +173,42 @@ def test_a_pits_bed_meets_its_sides_edge_to_edge(specs):
             mb = MeshBuilder()
             mb.add_room(room, spec)
             for pool in mine:
-                bed_edges, feet = {}, set()
+                kin = [q.rim for q in mine if q.stem == pool.stem and q is not pool]
+
+                def under_kin(x, y, kin=kin):
+                    return any(_inside(r, x, y, tol=1e-4) for r in kin)
+
+                bed_edges, feet, every = {}, set(), set()
                 for p in mb.polygons:
                     vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
                     at_bed = [abs(v.z - pool.bed) < 1e-6 for v in vs]
                     if all(at_bed):
-                        if not _inside(pool.rim, sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3,
-                                       tol=-1e-6):
+                        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+                        if not _inside(pool.rim, cx, cy, tol=-1e-6):
+                            continue
+                        every |= {frozenset((key(a), key(b))) for a, b in zip(vs, vs[1:] + vs[:1])}
+                        if under_kin(cx, cy):
                             continue
                         for a, b in zip(vs, vs[1:] + vs[:1]):
                             e = frozenset((key(a), key(b)))
                             bed_edges[e] = bed_edges.get(e, 0) + 1
                     elif sum(at_bed) == 2 and all(abs(v.nz) < 1e-9 for v in vs):
                         a, b = (v for v, on in zip(vs, at_bed) if on)
-                        if _inside(pool.rim, (a.x + b.x) / 2, (a.y + b.y) / 2, tol=-1e-6):
+                        mx, my = (a.x + b.x) / 2, (a.y + b.y) / 2
+                        if _inside(pool.rim, mx, my, tol=-1e-6) and not under_kin(mx, my):
                             feet.add(frozenset((key(a), key(b))))
                 ring = {e for e, k in bed_edges.items() if k == 1}
+                if kin:
+                    # Round the rim only, outside the other pieces.
+                    def exposed(e):
+                        (ax, ay, _az), (bx, by, _bz) = tuple(e)
+                        mx, my = (ax + bx) / 2, (ay + by) / 2
+                        return not _inside(pool.rim, mx, my, tol=1e-4) and not under_kin(mx, my)
+                    ring = {e for e in ring if exposed(e)}
+                    # Every bed edge out in the open has its side, and every side stands on
+                    # an edge of a bed (beside a joint, the bed's piece under the other).
+                    assert ring <= feet <= every, (seed, pool.stem, len(ring - feet), len(feet - every))
+                    continue
                 assert ring and ring == feet, (seed, pool.stem, len(ring - feet), len(feet - ring))
 
 

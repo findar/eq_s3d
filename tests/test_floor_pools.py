@@ -36,6 +36,20 @@ def _spec(theme: str, seed: int, features: str = "normal"):
     return plan_to_spec(_plan(theme, features), seed=seed)
 
 
+def _narrowest(rim) -> float:
+    """The convex ``rim``'s least width across (over its edges' directions)."""
+    pts = np.asarray(rim)
+    best = np.inf
+    for a, b in zip(pts, np.roll(pts, -1, axis=0)):
+        d = b - a
+        n = np.hypot(*d)
+        if n < 1e-9:
+            continue
+        off = (pts - a) @ np.array([-d[1], d[0]]) / n
+        best = min(best, off.max() - off.min())
+    return float(best)
+
+
 @pytest.mark.parametrize("theme", sorted(BUILDS))
 def test_each_form_lies_as_designed(theme):
     """Each pool's sheet and bed by its form: a fissure's 1 u and 2 u under the floor and under
@@ -52,8 +66,8 @@ def test_each_form_lies_as_designed(theme):
             assert p.kind == "lava"
             assert p.surface == pytest.approx(floor - FISSURE_SHEET)
             assert p.bed == pytest.approx(floor - FISSURE_BED)
-            xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
-            assert min(max(xs) - min(xs), max(ys) - min(ys)) <= FISSURE_WIDTH[1] + 1e-6, p.stem
+            # Each piece of a crack (step 339) is under the widest across, at any turn.
+            assert _narrowest(p.rim) <= FISSURE_WIDTH[1] + 1e-6, p.stem
         elif p.form == "basin":
             assert p.kind == "water" and floor - p.bed <= FLUSH_BED_MAX + 1e-9
         elif p.form == "pool" and rooms[p.room].semantic_type not in ("sump", "flooded_gallery"):

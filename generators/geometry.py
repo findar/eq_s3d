@@ -3204,6 +3204,8 @@ class MeshBuilder:
             rim = list(pool.rim)
             n = len(rim)
             bottom: List[Tuple[float, float]] = []      # the bed's ring: every side's foot
+            # A crack's other pieces (step 339): its sides inside one are open to it.
+            kin = [list(q.rim) for q in pools if q.stem == pool.stem and q is not pool]
             for i in range(n):
                 a, b = rim[i], rim[(i + 1) % n]
                 dx, dy = b[0] - a[0], b[1] - a[1]
@@ -3232,6 +3234,9 @@ class MeshBuilder:
                         continue
                     p, q = along(t0), along(t1)
                     bottom.append(p)
+                    mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+                    if any(_strictly_inside(mid, k) for k in kin):
+                        continue
                     hp, hq = on[t0], on[t1]
                     s0, s1 = t0 * run, t1 * run
                     self._add_face([(p[0], p[1], pool.bed), (p[0], p[1], hp), (q[0], q[1], hq), (q[0], q[1], pool.bed)],
@@ -6161,6 +6166,20 @@ def _ear_clip(loop) -> Optional[list]:
         elif abs(_side(a, b, c)) > 1e-9:
             return None
     return out
+
+
+def _strictly_inside(pt, rim, eps: float = 1e-4) -> bool:
+    """Whether plan point ``pt`` lies inside the convex counter-clockwise ``rim``, at least
+    ``eps`` from each of its edges."""
+    n = len(rim)
+    for i in range(n):
+        (ax, ay), (bx, by) = rim[i], rim[(i + 1) % n]
+        run = math.hypot(bx - ax, by - ay)
+        if run < 1e-12:
+            continue
+        if ((bx - ax) * (pt[1] - ay) - (by - ay) * (pt[0] - ax)) / run < eps:
+            return False
+    return True
 
 
 def _tri_less_rim(tri, rim, shrunk: bool = False) -> list:
