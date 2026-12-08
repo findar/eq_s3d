@@ -15,3 +15,5 @@
 6. **Widened Owns** (task 1): the wild and outdoor dungeon goldens in `tests/test_site_builds.py`, `tests/test_layout_engine.py` and `tests/test_material_names.py` (the TER alone moved; with `rock_edge` and `ROCK_REGIONS` switched off, the old bytes), as step 321's decision 6.
 
 ## Follow-ups
+
+- **A wall's hard line turns with the wall's cells.** The cut at a wall (over 75 degrees) sits on the wall quads' bottom edge, the crease; where a wall turns a corner on the grid, that line turns with it (8 stepping meetings per rim, its corners). A diagonal wall would step all along; that is the rim's shape (`generators/wilderness/bowl.py`), not its paint.
