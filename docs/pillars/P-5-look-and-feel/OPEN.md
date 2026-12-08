@@ -171,6 +171,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-211"></a>P-5-211 | Warren and temple drifts keep some small patches (16 to 13 over seeds 2001-2040, against 16 to 5 in mine and temple) (step 343) | [step 343 archive](slices/S-343-dirt-drifts/archive.md#follow-ups) | open | code: [`generators/covered.py`](../../../generators/covered.py) |
 | <a id="p-5-212"></a>P-5-212 | Wave function collapse may still suit choosing which tiles are cracked or missing (the user asked about it at 338.1) (step 343) | [step 343 archive](slices/S-343-dirt-drifts/archive.md#follow-ups) | open | code: [`generators/covered.py`](../../../generators/covered.py) |
 | <a id="p-5-213"></a>P-5-213 | The dirt drifts and the 0.35 u lip are not looked at or walked in the RoF2 client (step 343) | [step 343 archive](slices/S-343-dirt-drifts/archive.md#follow-ups) | open | code: [`core/ter.py`](../../../core/ter.py) |
+| <a id="p-5-214"></a>P-5-214 | A seep's pour holds the swim's surface inside it: the water line lies inside every seep's longer pour, drawn as a flat lens-shaped fan; if it reads as a disc through the sheet, drop it or draw it only from above (step 354) | [step 354 archive](slices/S-354-pour-join/archive.md#follow-ups) | open | code: [`generators/shafts.py`](../../../generators/shafts.py) |
 
 ## Fixed (dropped from the list)
 

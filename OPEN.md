@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 127 | 5 | 4 | 5 | 141 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 5 | 4 | 5 | 142 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 3 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **356** | **9** | **16** | **26** | **407** | **360** |
+| **All** | **357** | **9** | **16** | **26** | **408** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-354 task 3](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | Look at step 354's pour join: the stream at seed 17 corr_15 and the seep at seed 13 corr_6 run into the column as one sheet ([acceptance](docs/acceptance/S-354-pour-join.md)) | P-5 |
 | [S-343 task 4](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | Look at step 343's dirt drifts: 343.2 passed, 343.1 **failed** 2026-12-08 (even dirt everywhere, room_9 too dark; strongest at its sources, then a fast log fall); fix in [step 356](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) ([acceptance](docs/acceptance/S-343-dirt-drifts.md)) | P-5 |
 | [S-346 task 4](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | Look at step 346's entryways: Z at seed 1, L at seed 3, giant at seed 2001; walk in from the zone-in in the game ([acceptance](docs/acceptance/S-346-entryways.md)) | P-7 |
 | [S-349 task 3](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | Look at step 349's prop facing: 349.1 passed 2026-12-08; 349.2 better, **held for an in-game look**; 349.3 (fortress seed 2 room_0's stool, room_4's throne) still to look at ([acceptance](docs/acceptance/S-349-prop-facing.md)) | P-5 |
@@ -433,6 +434,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-211](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-211) | Warren drifts keep small patches | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
 | [P-5-212](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-212) | WFC for cracked or missing tiles | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
 | [P-5-213](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-213) | Drifts and lip unseen in the client | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
+| [P-5-214](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-214) | Seep swim surface inside the pour | open | [step 354 archive](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
