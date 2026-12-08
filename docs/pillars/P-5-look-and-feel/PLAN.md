@@ -156,6 +156,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 356 | [`S-356-dirt-sources`](slices/S-356-dirt-sources/tasks.md) | in flight | — | Dirt heavy at its sources, a fast log fall elsewhere (343 look) |
 | 357 | [`S-357-wall-spindle`](slices/S-357-wall-spindle/tasks.md) | in flight | — | No dark spindle stuck to a cave wall (348 look) |
 | 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | in flight | — | Dirt fades into dry grass, no square edge (345 look) |
+| 359 | [`S-359-sunk-stalagmites`](slices/S-359-sunk-stalagmites/tasks.md) | in flight | — | Stalagmites sunk as stock sinks them; columns back |
+| 360 | [`S-360-breach-dirt`](slices/S-360-breach-dirt/tasks.md) | in flight | — | A breach, crack or collapse is a dirt source |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
