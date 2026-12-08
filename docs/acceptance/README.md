@@ -137,6 +137,7 @@ The slice files keep their text as written.
 | [Step 344: Column top](S-344-column-top.md) | [step 344](../pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 348: Hanging props](S-348-hanging-props.md) | [step 348](../pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 340: Hidden wall ends](S-340-hidden-wall-ends.md) | [step 340](../pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 346: Entryways](S-346-entryways.md) | [step 346](../pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
