@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 first (shared files).
 
 ## Result
+
+✔ dfcca0c6, 0fc4d3c8, b19575e2 · quick ✔ 5106 passed; gate and full: lead batch (spill step 0.30 → 0.10 at seed 2005, 0.41 → 0.11 at 2009; lip 0.35 u)

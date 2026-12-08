@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 338's archive (blend grid, `_fade_faces`).
 
 ## Result
+
+✔ 867d45d5 · quick ✔ 5106 passed; gate and full: lead batch (seed 2031 tower: 21 of 27 levels bare → every level 0.45-0.62; small patches 16 → 5 mine/temple, 16 → 13 warren/temple)

@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Drifts by cause
+- [x] 1. Drifts by cause
   - Card: [cards/01-drifts.md](cards/01-drifts.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (drift and spill weights), generators/geometry.py (`_fade_faces` and the floor's blend grid only), their tests
 
-- [ ] 2. Lip and fall
+- [x] 2. Lip and fall
   - Card: [cards/02-lip.md](cards/02-lip.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/geometry.py (a tile floor's edge lip and the blend grid), generators/covered.py (the spill's fall curve), analyzer/traverse.py only if the lip needs a step rule, their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-343-dirt-drifts.md, its row in docs/acceptance/README.md
