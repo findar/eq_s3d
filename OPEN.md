@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 5 | 4 | 5 | 142 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 130 | 5 | 4 | 5 | 144 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 3 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **357** | **9** | **16** | **26** | **408** | **360** |
+| **All** | **359** | **9** | **16** | **26** | **410** | **360** |
 
 ## Waiting on the user
 
@@ -435,6 +435,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-212](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-212) | WFC for cracked or missing tiles | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
 | [P-5-213](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-213) | Drifts and lip unseen in the client | open | [step 343 archive](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/archive.md#follow-ups) |
 | [P-5-214](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-214) | Seep swim surface inside the pour | open | [step 354 archive](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/archive.md#follow-ups) |
+| [P-5-215](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-215) | Varied tile edge joint unbounded | open | [step 352 archive](docs/pillars/P-9-engineering/slices/S-352-test-bars/archive.md#follow-ups) |
+| [P-5-216](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-216) | Two-layer ground quads not seen in 3D | open | [step 352 archive](docs/pillars/P-9-engineering/slices/S-352-test-bars/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
