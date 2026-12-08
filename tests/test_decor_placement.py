@@ -735,7 +735,7 @@ def test_a_column_reaches_the_ceiling_over_it(rules):
     its plan; where that scale is past ``COLUMN_SCALE`` of stock's, it stands nowhere."""
     import random
     from generators.decor.catalogue import load as load_catalogue
-    from generators.decor.placement import COLUMN_EMBED, COLUMN_SCALE, _column, _Placer
+    from generators.decor.placement import COLUMN_EMBED, COLUMN_SCALE, _column, _column_sink, _Placer
     cat = load_catalogue()
     m = cat.models["WARRENSTALAG200"]
     assert _column(m)
@@ -745,10 +745,64 @@ def test_a_column_reaches_the_ceiling_over_it(rules):
     assert got is not None
     _cells, z, _blocked, _blocks, fit = got
     assert fit.scale > sz.scale
-    assert z + fit.h >= 60.0 and z + fit.h <= 60.0 + COLUMN_EMBED + 0.1
+    deep = _column_sink(sz) * fit.scale         # both ends buried as stock sinks its foot (S-357)
+    assert z + fit.h >= 60.0 and z + fit.h <= 60.0 + COLUMN_EMBED + deep + 0.1
     assert fit.w == pytest.approx(sz.w * fit.scale / sz.scale)
     tall = box_room(w=80.0, d=80.0, h=(sz.h + sz.below) * COLUMN_SCALE[1] + 20.0)
     assert _Placer(tall, rules, cat, random.Random(1))._floor_ok(m, sz, 30.0, 50.0, 0.0) is None
+
+
+def test_a_spindle_column_buries_its_points_and_keeps_off_the_wall(rules):
+    """S-357-Req-1 (the user's look at step 348, cave seed 17's grotto): SLCSTALAG404 is a
+    spindle pointed at both ends, a column on its one stock placement, which sinks its foot
+    7.5 u. Fitted to the ceiling after its spot by the wall was picked at stock's size, it stood
+    on its point 0.3 u into the back wall: a dark spindle flat on the wall, ending in the air.
+    Both its ends are now buried as deep as stock sinks its foot, and at the size it takes its
+    plan keeps ``HANG_WALL_GAP`` off the wall, or it stands nowhere there."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import COLUMN_EMBED, HANG_WALL_GAP, _column, _column_sink, _Placer
+    cat = load_catalogue()
+    m = cat.models["SLCSTALAG404"]
+    assert _column(m)
+    sz = size_of(m)
+    sink = _column_sink(sz)
+    assert sink == pytest.approx(7.55, abs=0.05)
+    ctx = box_room(w=80.0, d=80.0, h=60.0)
+    placer = _Placer(ctx, rules, cat, random.Random(1))
+    got = placer._floor_ok(m, sz, 40.0, 50.0, 0.0)
+    assert got is not None
+    _cells, z, _blocked, _blocks, fit = got
+    assert z - fit.below <= -sink * fit.scale + 0.1                 # its foot's point under the floor
+    assert z + fit.h >= 60.0 + COLUMN_EMBED + sink * fit.scale - 0.1  # its top's point in the ceiling
+    for gap in (0.0, HANG_WALL_GAP - 0.2):                          # by the E wall, at x = 80
+        assert placer._floor_ok(m, sz, 80.0 - fit.w / 2 - gap, 50.0, 0.0) is None
+    assert placer._floor_ok(m, sz, 80.0 - fit.w / 2 - HANG_WALL_GAP - 1.0, 50.0, 0.0) is not None
+
+
+def test_ceiling_props_hang_clear_of_the_walls(rules):
+    """S-357-Req-1: a ceiling Prop's whole plan keeps ``HANG_WALL_GAP`` off every wall; the
+    grid's cells reach the wall, so a plan over them alone could hang flat on it."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import HANG_WALL_GAP, _Placer
+    from generators.decor.rules import Line
+    cat = load_catalogue()
+    line = Line(("stalactite",), "", "ceiling", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
+    m = cat.models["SLCSTALAG402"]
+    n = 0
+    for seed in range(40):
+        ctx = box_room(w=24.0, d=24.0, h=80.0)
+        placer = _Placer(ctx, rules, cat, random.Random(seed))
+        p = placer._put_ceiling(m, size_of(m), "prop", line, "ceiling")
+        if p is None:
+            continue
+        n += 1
+        c, s = math.cos(p.yaw), math.sin(p.yaw)
+        for a, b in ((-p.w / 2, -p.d / 2), (p.w / 2, -p.d / 2), (p.w / 2, p.d / 2), (-p.w / 2, p.d / 2)):
+            x, y = p.x + c * a - s * b, p.y + s * a + c * b
+            assert min(x, y, 24.0 - x, 24.0 - y) >= HANG_WALL_GAP - 1e-6, (seed, x, y)
+    assert n > 0
 
 def test_groups_are_placed_whole(decorated, hand):
     """Every Group a room holds has its anchor and at least one member (every shipped Group's

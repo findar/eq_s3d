@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Find and fix the spindle
+- [x] 1. Find and fix the spindle
   - Card: [cards/01-spindle.md](cards/01-spindle.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py, rules/decor/catalogue.json, generators/geometry.py (only if the spindle is geometry), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-357-wall-spindle.md, its row in docs/acceptance/README.md
