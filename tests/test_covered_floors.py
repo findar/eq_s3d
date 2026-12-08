@@ -1,6 +1,7 @@
 """Covered floors (S-281): a built floor takes a covered material (its picture with natural
 ground drawn over it) where a cause put the ground there, laid in whole tiles on the floor's
-texture grid, with hard seams (step 278's design; ``generators/covered.py``)."""
+texture grid, with hard seams (step 278's design; ``generators/covered.py``); a ruin's spill
+and an abandoned floor's drifts fade instead, a per-vertex blend with no line (S-338)."""
 
 import math
 from collections import Counter
@@ -507,113 +508,147 @@ def _floor_faces(mb, room):
 
 @pytest.mark.parametrize("plan, relationship, seed", [(MINE_TEMPLE, "sequential", 2005),
                                                       (WARREN_TEMPLE, "intrusion", 2005)])
-def test_a_ruined_districts_doors_to_natural_ground_have_rubble_bands(plan, relationship, seed):
-    """S-281 task 3: each door of a ``ruined`` District's built room whose corridor floor is
-    natural there has a rubble band within the band's depth of it; nothing else is covered."""
-    from generators.covered import RUIN, _end_floor, _level
+def test_a_ruined_districts_doors_to_natural_ground_have_a_spill(plan, relationship, seed):
+    """S-281 task 3, S-338: each door of a ``ruined`` District's built room whose corridor
+    floor is natural there has a spill: a fade of that corridor floor into the room's bare
+    floor (its blend named ``<ground>2<floor>``); nothing else is covered, and every corner
+    that shows it (its weight above nothing; the weight is per corner) lies in the room within
+    its reach of a door."""
+    from generators.covered import RUIN, _end_floor, _level, fade_name, ground_of
 
     spec = _spec(plan, seed, relationship=relationship)
     rooms = {r.id: r for r in spec.rooms}
+    cors = {c.id: c for c in spec.corridors}
     want = {(r.id, c.id) for r in spec.rooms if _level(spec, r) == 2 and kind(r.floor_material) == "built"
             for c in spec.corridors if r.id in (c.from_room, c.to_room)
             and kind(_end_floor(c, r.id)) == "natural"}
     covers = floor_covers(spec)
     assert want and {(rid, c.corridor) for rid, cs in covers.items() for c in cs} == want
-    assert all(c.cause == RUIN and c.ground == "rubble"
-               and c.material.endswith("_floor_covered_rubble" + ("_thin" if c.row else ""))
-               for cs in covers.values() for c in cs)
+    for rid, cs in covers.items():
+        for c in cs:
+            ground = _end_floor(cors[c.corridor], rid)
+            assert (c.cause, c.rect, c.second, c.ground) == (RUIN, None, ground, ground_of(ground))
+            assert c.material == fade_name(ground, c.floor) and c.material not in spec.materials
     mb = build_mesh(spec)
+    names = {m.index: m.name for m in mb.materials}
+    blends = {c.material for cs in covers.values() for c in cs}
     seen = set()
-    for name, vs in _covered_faces(mb):
-        cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
-        hit = [(rid, c) for rid, cs in covers.items() for c in cs if c.material == name
-               and c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3 and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3]
-        assert hit
-        rid, c = hit[0]
-        seen.add((rid, c.corridor))
-        side, c0, c1 = c.door
-        tile = tile_of(spec, c.floor)
-        (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
-        for v in vs:        # S-319: within a tile's half-diagonal past the debris's reach
-            along, depth = {"S": (v.x, v.y - y0), "N": (v.x, y1 - v.y),
-                            "W": (v.y, v.x - x0), "E": (v.y, x1 - v.x)}[side]
-            gap = math.hypot(max(c0 - along, along - c1, 0.0), depth)
-            assert gap <= ruin_reach(tile) + tile * math.sqrt(2) / 2 + 1e-3, (rid, c.corridor, gap)
+    for p in mb.polygons:
+        if names[p.material] not in blends:
+            continue
+        showing = [v for v in (mb.vertices[i] for i in (p.v1, p.v2, p.v3)) if v.sv > 1e-3]
+        assert showing, names[p.material]          # a blend face shows its spill somewhere
+        for v in showing:                          # and every corner showing it is near its door
+            near = []
+            for rid, cs in covers.items():
+                (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+                for c in cs:
+                    side, c0, c1 = c.door
+                    along, depth = {"S": (v.x, v.y - y0), "N": (v.x, y1 - v.y),
+                                    "W": (v.y, v.x - x0), "E": (v.y, x1 - v.x)}[side]
+                    gap = math.hypot(max(c0 - along, along - c1, 0.0), max(depth, 0.0))
+                    if c.material == names[p.material] \
+                            and x0 - 1e-3 <= v.x <= x1 + 1e-3 and y0 - 1e-3 <= v.y <= y1 + 1e-3 \
+                            and gap <= ruin_reach(tile_of(spec, c.floor)) + 1e-3:
+                        near.append((rid, c.corridor))
+            assert near, (names[p.material], v.x, v.y, v.sv)
+            seen.update(near)
     assert seen == want
 
 
-def test_a_ruins_debris_thins_away_from_its_door():
-    """S-319 (the user at 281.2: "go from heavier to less dense as it goes away"): the mine and
-    temple (sequential) and the warren and temple (intrusion), seeds 2001-2010. Each ruin's
-    tiles at the wall across its door wear the heavier cover; every debris tile lies on the
-    floor's grid, its middle within ``ruin_reach``; by whole grid tile in reach, the share under
-    debris falls from the door outward (each third of the reach less than the one nearer); and
-    no door's debris is one rectangle (a band with a straight edge)."""
-    from generators.covered import RUIN, _door_distance, _grid_lines
-    from generators.textures.library import BAND_COVER, cover_share
+def _picture_jumps(mb, faces):
+    """The corners where *faces* (up-facing) beside one another show different pictures: at a
+    corner a blend face shows its two by the corner's weight (su), a plain face its own. Corners
+    are matched by position, as the faces may hold their own copies."""
+    from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1
 
-    hits, tiles = [0, 0, 0], [0, 0, 0]
-    doors = 0
-    for (plan, relationship), seed in [(p, s) for p in ((MINE_TEMPLE, "sequential"), (WARREN_TEMPLE, "intrusion"))
-                                       for s in range(2001, 2011)]:
-        spec = _spec(plan, seed, relationship=relationship)
-        rooms = {r.id: r for r in spec.rooms}
-        grids = floor_grids(spec)
-        by_door = {}
-        for rid, cs in floor_covers(spec).items():
-            for c in cs:
-                if c.cause == RUIN:
-                    by_door.setdefault((rid, c.corridor, c.door), []).append(c)
-        for (rid, _cid, (side, c0, c1)), cs in by_door.items():
-            doors += 1
-            room = rooms[rid]
-            tile = tile_of(spec, room.floor_material)
-            ox, oy = grids[rid]
-            (x0, y0, _), (x1, y1, _) = room.bounds
-            wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
-            across, spans = ((1, 3), (0, 2)) if side in "SN" else ((0, 2), (1, 3))
-            at_door = [c for c in cs if wall in (c.rect[across[0]], c.rect[across[1]])
-                       and c.rect[spans[0]] < c1 and c.rect[spans[1]] > c0]
-            assert at_door and all(cover_share(c.material) == BAND_COVER for c in at_door), (seed, rid)
-            for c in cs:                                 # on the floor's grid, or the room's edge
-                for v, o, ends in ((c.rect[0], ox, (x0, x1)), (c.rect[1], oy, (y0, y1)),
-                                   (c.rect[2], ox, (x0, x1)), (c.rect[3], oy, (y0, y1))):
-                    assert v in ends or abs((v - o) / tile - round((v - o) / tile)) < 1e-6, (seed, rid, c.rect)
-            far = ruin_reach(tile)
-            reach = far + tile
-            if side in "SN":
-                xs = _grid_lines(max(x0, c0 - reach), min(x1, c1 + reach), ox, tile)
-                ys = (_grid_lines(y0, min(y1, y0 + reach), oy, tile) if side == "S"
-                      else _grid_lines(max(y0, y1 - reach), y1, oy, tile))
-            else:
-                ys = _grid_lines(max(y0, c0 - reach), min(y1, c1 + reach), oy, tile)
-                xs = (_grid_lines(x0, min(x1, x0 + reach), ox, tile) if side == "W"
-                      else _grid_lines(max(x0, x1 - reach), x1, ox, tile))
-            for i in range(len(xs) - 1):
-                for j in range(len(ys) - 1):
-                    mx, my = (xs[i] + xs[i + 1]) / 2, (ys[j] + ys[j + 1]) / 2
-                    d = _door_distance(room, side, c0, c1, mx, my)
-                    hit = any(c.rect[0] <= mx <= c.rect[2] and c.rect[1] <= my <= c.rect[3] for c in cs)
-                    assert d < far or not hit, (seed, rid, d)
-                    if d < far:
-                        k = min(2, int(3 * d / far))
-                        tiles[k] += 1
-                        hits[k] += hit
-            box = (min(c.rect[0] for c in cs), min(c.rect[1] for c in cs),
-                   max(c.rect[2] for c in cs), max(c.rect[3] for c in cs))
-            area = sum((c.rect[2] - c.rect[0]) * (c.rect[3] - c.rect[1]) for c in cs)
-            assert area < (box[2] - box[0]) * (box[3] - box[1]) - 1e-3, (seed, rid, "one rectangle: a band")
+    pics = {}
+    for m in mb.materials:
+        p = {q.name: q.value_s for q in m.properties}
+        pics[m.index] = (p.get(PROP_DIFFUSE), p.get(PROP_DIFFUSE1))
+    at = {}
+    for p in faces:
+        a, b = pics[p.material]
+        for i in (p.v1, p.v2, p.v3):
+            v = mb.vertices[i]
+            show = {a: 1.0} if b is None else {a: v.su, b: 1.0 - v.su}
+            at.setdefault((round(v.x, 3), round(v.y, 3), round(v.z, 2)), []).append(show)
+    jumps = []
+    for key, shows in at.items():
+        for s in shows[1:]:
+            if sum(abs(s.get(t, 0) - shows[0].get(t, 0)) for t in set(s) | set(shows[0])) / 2 > 0.05:
+                jumps.append(key)
+                break
+    return jumps
+
+
+@pytest.mark.parametrize("seed", [2005, 2009])
+def test_a_ruins_spill_fades_from_its_door_with_no_line(seed):
+    """S-338 (the user at 319: "still see a sharp line where texture breaks"): the mine and
+    the ruined temple, seeds 2005 and 2009. At each ruin door the room's floor shows the
+    corridor's own ground whole across the opening, so the corridor's floor runs on into the
+    room; from there it thins to bare tiles by the reach, heavier nearer the door (each third
+    of the reach less than the one nearer) and ragged (corners at one distance differ); no two
+    floor faces show different pictures where they meet; the ``.ter`` carries the weights
+    (version 3, stock's blend shader, the floor's and the ground's pictures)."""
+    import numpy as np
+    from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, TerFile
+    from generators.covered import fade_distance
+
+    spec = _spec(MINE_TEMPLE, seed, relationship="sequential")
+    rooms = {r.id: r for r in spec.rooms}
+    mb = build_mesh(spec)
+    names = {m.index: m.name for m in mb.materials}
+    doors = [(rid, c) for rid, cs in floor_covers(spec).items() for c in cs]
     assert doors
-    share = [h / n for h, n in zip(hits, tiles)]
-    assert share[0] > share[1] > share[2] > 0, share
+    for rid, c in doors:
+        room = rooms[rid]
+        (x0, y0, z0), (x1, y1, _) = room.bounds
+        far = ruin_reach(tile_of(spec, c.floor))
+        faces = [p for p in mb.polygons if mb._faces_up(p) and names[p.material] in (c.floor, c.material)
+                 and all(abs(mb.vertices[i].z - z0) < 1.0 and x0 - 1e-3 <= mb.vertices[i].x <= x1 + 1e-3
+                         and y0 - 1e-3 <= mb.vertices[i].y <= y1 + 1e-3 for i in (p.v1, p.v2, p.v3))]
+        assert not _picture_jumps(mb, faces), (seed, rid)
+        corners = {}
+        for p in faces:
+            for i in (p.v1, p.v2, p.v3):
+                v = mb.vertices[i]
+                show = 1.0 - v.su if names[p.material] == c.material else 0.0
+                corners[(round(v.x, 3), round(v.y, 3))] = show
+        pts = np.array(list(corners))
+        show = np.array(list(corners.values()))
+        d = fade_distance(c, pts[:, 0], pts[:, 1], room)
+        side, c0, c1 = c.door
+        along = pts[:, 0] if side in "SN" else pts[:, 1]
+        at_door = (d < 1e-3) & (along > c0 + 1e-3) & (along < c1 - 1e-3)
+        assert at_door.any() and (show[at_door] > 0.99).all(), (seed, rid)
+        assert (show[d >= far] < 1e-3).all(), (seed, rid)
+        thirds = [show[(d >= far * k / 3) & (d < far * (k + 1) / 3)].mean() for k in range(3)]
+        assert thirds[0] > thirds[1] > thirds[2], (seed, rid, thirds)
+        middle = show[(d > far * 0.4) & (d < far * 0.6)]
+        assert middle.std() > 0.05, (seed, rid)                         # ragged, not a ring
+    ter = TerFile.from_bytes(mb.to_ter("t").to_bytes())
+    blend = next(m for m in ter.materials if m.name == doors[0][1].material)
+    props = {q.name: q.value_s for q in blend.properties}
+    assert ter.version >= 3 and blend.shader == SHADER_BLEND
+    assert (props[PROP_DIFFUSE], props[PROP_DIFFUSE1]) == (spec.materials[doors[0][1].floor].texture,
+                                                           spec.materials[doors[0][1].second].texture)
+    su = ter.column("su")
+    assert ((su > 1e-3) & (su < 1 - 1e-3)).any()
 
 
 def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(monkeypatch):
-    """S-281 task 3: seed 2031's ``abandoned`` temple (beside the mine) drew its whole floor
-    covered: every built-floored room of it, each floor face, at a quarter cover; with the
+    """S-281 task 3, S-338 (the user at 316: "all the texture is the same and it is missing any
+    dirt in temple"): seed 2031's ``abandoned`` temple (beside the mine) drew its whole floor
+    covered: every built-floored room of it wears drifts of dirt, its bare floor faded into its
+    dirt-over-tiles picture (the heavier cover); each room shows bare and dirty floor both, the
+    rooms in different shares (not one picture everywhere), every corner's weight the drift
+    field's there, and no two floor faces show different pictures where they meet. With the
     draw at 0 nothing is covered, and seed 2001's abandoned temple drew none."""
+    import numpy as np
     import generators.covered as cov
-    from generators.textures.library import WHOLE_COVER, cover_share
+    from generators.covered import ABANDONED, fade_amount, fade_name
+    from generators.textures.library import BAND_COVER, cover_share, covered_name
 
     spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
     rooms = {r.id: r for r in spec.rooms}
@@ -621,12 +656,26 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
     built = {i for i in temple.room_ids if kind(rooms[i].floor_material) == "built"}
     covers = floor_covers(spec)
     assert built and set(covers) == built
-    assert all(len(cs) == 1 and cs[0].rect is None and cs[0].ground == "dirt"
-               and cover_share(cs[0].material) == WHOLE_COVER for cs in covers.values())
+    for cs in covers.values():
+        (c,) = cs
+        assert (c.cause, c.rect, c.ground, c.second) == (ABANDONED, None, "dirt", covered_name(c.floor, "dirt"))
+        assert c.material == fade_name(c.second, c.floor) and cover_share(c.second) == BAND_COVER
     mb = build_mesh(spec)
+    names = {m.index: m.name for m in mb.materials}
+    shares = []
     for rid in built:
-        faces = list(_floor_faces(mb, rooms[rid]))
-        assert faces and all(n == covers[rid][0].material for n, _ in faces), rid
+        c = covers[rid][0]
+        faces = [p for p in mb.polygons if mb._faces_up(p) and names[p.material] in (c.floor, c.material)
+                 and all(abs(mb.vertices[i].z - rooms[rid].floor_z) < 1.0 for i in (p.v1, p.v2, p.v3))]
+        assert {n for n, _ in _floor_faces(mb, rooms[rid])} == {c.floor, c.material}, rid
+        assert not _picture_jumps(mb, faces), rid
+        vs = [mb.vertices[i] for p in faces if names[p.material] == c.material for i in (p.v1, p.v2, p.v3)]
+        want = fade_amount(spec, c, np.array([v.x for v in vs]), np.array([v.y for v in vs]))
+        assert np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), rid
+        (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+        X, Y = np.meshgrid(np.arange(x0 + 1, x1, 2.0), np.arange(y0 + 1, y1, 2.0))
+        shares.append((fade_amount(spec, c, X.ravel(), Y.ravel()) > 0.5).mean())
+    assert min(shares) > 0.05 and max(shares) < 0.95 and max(shares) - min(shares) > 0.2, shares
     assert all(n.startswith("temple_abandoned_floor") for n, _ in _covered_faces(mb))
     monkeypatch.setattr(cov, "ABANDONED_COVER", 0.0)
     assert floor_covers(spec) == {}
@@ -840,10 +889,19 @@ def test_a_covered_districts_corridors_and_stairs_wear_its_cover():
         mb = build_mesh(spec)
     finally:
         mp.undo()
+    import numpy as np
+    from generators.covered import fade_amount
+
     names = {m.index: m.name for m in mb.materials}
+    drift = {cs[0].material: cs[0] for cs in whole.values()}
     for cid, cover in halls.items():
         a, b = spans[cid]
-        up = [names[p.material] for p in mb.polygons[a:b] if mb._faces_up(p)]
-        assert cover.material in up, cid
-        assert cover.floor not in up, cid                                       # no bare laid face
+        ups = [p for p in mb.polygons[a:b] if mb._faces_up(p)]
+        up = {names[p.material] for p in ups}
+        # S-338: the hall wears its rooms' drifts (the same blend, the same field over the world,
+        # so they run on across the door), each corner's weight the field's there.
+        assert cover.material in drift and cover.material in up, cid
+        vs =[mb.vertices[i] for p in ups if names[p.material] == cover.material for i in (p.v1, p.v2, p.v3)]
+        want = fade_amount(spec, cover, np.array([v.x for v in vs]), np.array([v.y for v in vs]))
+        assert np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), cid
     assert not [s for s in floor_seams(spec, mb) if s.kind == OFF]

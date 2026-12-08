@@ -22,22 +22,34 @@ The causes:
   (a giant's 74.5 u, S-331) lays its band on its own grid of half tiles (:func:`band_step`),
   where the big pictures have their joints, so the band stays in range and ends on a line.
 * **Ruin** (task 3): a ``ruined`` District's room with a built floor, at each door whose
-  corridor floor there is natural (a rough link, a cave's): ``rubble`` (rock over its broken
-  tiles). Not a band (S-319): the debris gathers at the door and thins with distance from
-  it, each whole tile within :func:`ruin_reach` drawn on its own at :func:`ruin_density`, the
-  tiles at the wall across the door always at the heavier cover; so its edge is ragged
-  along the tile grid. A door a breach band already covers keeps that one.
+  corridor floor there is natural (a rough link, a cave's): the corridor's own ground spilled
+  in over its broken tiles. A fade, not a band (S-338): the floor is a per-vertex blend
+  (:func:`fade_name`) from the corridor's ground at the door to the bare tiles at
+  :func:`ruin_reach`, falling off as :func:`ruin_density` with a ragged noise edge
+  (:func:`fade_amount`), so no line shows anywhere, the door's included: the spill is the
+  cause that lets them blend (``docs/LESSONS.md``). A door a breach band already covers
+  keeps that one.
 * **Abandoned** (task 3): an ``abandoned`` District beside a natural one (a link to another
   District's room with a natural floor) may wear ``dirt`` over every built floor it has, the
   ground crept in: drawn at ``ABANDONED_COVER`` from the zone's seed and the District's id.
-  A whole covered floor takes the place of any band in that room. Its style carries on into
-  the corridors and stairs that wear that floor at its doors (S-316, :func:`hall_covers`).
+  A whole covered floor takes the place of any band in that room. It is a fade too (S-338):
+  the bare tiles blend into the dirt-over-tiles picture by drifts of dirt
+  (:func:`fade_amount`), one field over the world, so each room and hall wears its own
+  pattern of dirty and clean floor, not one picture repeating every tile. Its style carries
+  on into the corridors and stairs that wear that floor at its doors (S-316,
+  :func:`hall_covers`), the drifts running on across the door.
 * **Collapse** (S-284 task 1): a ``collapsed_gallery`` room with a built floor (a built
   District's: a natural District's gallery is rock already), round each piece of its debris
   (its ``boulder`` Features, ``rules/rooms/layouts.toml``): a patch of ``rubble``, the
   boulder's footprint grown by ``PATCH_REACH`` and laid out to the tile grid, so its edge is
   a closed hard seam on the grid (step 278's "loop"). A gallery whose debris line drew no
   boulder has nothing to gather round and stays plain.
+
+A fade's :class:`Cover` names its blend (``material``, never in ``spec.materials``: it has
+no texture of its own) and the material its second picture is (``second``); the mesh cuts
+the floor under it on a ``FADE_CELL`` grid and gives each corner its weight
+(``geometry.MeshBuilder._fade_faces``), and the ``.ter`` carries it as stock's
+``Opaque_MPLBlendNoBump`` blend.
 
 Everything here is read from the spec as built (rooms, corridors, materials, Districts), so
 the mesh (``geometry.MeshBuilder.add_room``) and the tests agree, and an edit that moves a
@@ -55,10 +67,13 @@ from __future__ import annotations
 
 import math
 import random
+import zlib
 from dataclasses import dataclass
 from typing import Dict, List, Optional, Tuple
 
-from .textures.library import THIN, WHOLE, covered_name, kind as material_kind, pick as library_pick
+import numpy as np
+
+from .textures.library import THIN, covered_name, kind as material_kind, pick as library_pick
 from .zone_spec import CorridorSpec, RoomSpec, ZoneSpec
 
 BREACH, RUIN, ABANDONED, COLLAPSE = "breach", "ruin", "abandoned", "collapse"
@@ -98,6 +113,25 @@ PATCH_REACH = BAND_DEPTH / 2
 #: that is farther, so large tiles (a temple's 28.1 u) still thin over two rows, not one.
 RUIN_REACH = 2 * BAND_DEPTH
 RUIN_TILES = 2.5
+#: A fade (S-338, the user at 319: "still see a sharp line where texture breaks"; at 316:
+#: "all the texture is the same and it is missing any dirt"): the grid (u) a faded floor is
+#: cut on, each corner its own weight; fine enough that a drift's edge reads ragged.
+FADE_CELL = 6.0
+#: Where two fades of different second pictures reach one floor (two spills of different
+#: ground at two doors), each holds the floor nearer its own door, whole where its door is
+#: this much (u) nearer than the other's and thinning to bare floor where they are even: they
+#: meet on bare floor, never on a line.
+FADE_PART = 12.0
+#: A ruin's ragged edge: how far (a share of cover) the noise moves the falloff where it is
+#: half way (none at the door, none past the reach).
+RUIN_RAG = 2.5
+#: The noise a fade's edge and drifts are drawn from: lattice periods (u) of its two octaves
+#: and their weights.
+FADE_PERIODS = (40.0, 13.0)
+FADE_OCTAVES = (0.7, 0.3)
+#: An abandoned floor's drifts: the noise between these levels fades from bare tiles to the
+#: dirt-over-tiles picture (about half the floor wears dirt, a third of it thick).
+DRIFT_LEVELS = (0.42, 0.56)
 #: World units per texture repeat for a floor with no texel density (``geometry``'s
 #: ``DEFAULT_UV_SCALE``).
 DEFAULT_TILE = 100.0
@@ -113,7 +147,8 @@ Door = Tuple[str, float, float]               # side, c0, c1 along it
 class Cover:
     """A covered stretch of a room's floor: ``material`` over ``rect`` (``None``: the whole
     floor), for ``cause`` at ``corridor``'s door (``""`` for a whole floor); a band's
-    ``row`` is 0 at the door, 1 behind it."""
+    ``row`` is 0 at the door, 1 behind it. A fade (S-338) has a ``second``: the material its
+    blend fades the bare floor into, ``material`` the blend's name (:func:`fade_name`)."""
     material: str
     floor: str
     ground: str
@@ -122,6 +157,79 @@ class Cover:
     rect: Optional[Rect] = None
     door: Optional[Tuple[str, float, float]] = None      # side, c0, c1 along it
     row: int = 0
+    second: str = ""
+
+
+def fade_name(second: str, floor: str) -> str:
+    """The blend material fading bare *floor* into *second* (S-338): ``<second>2<floor>``,
+    as a host ground's blend is named (step 268), read as its floor (built) by its tail."""
+    return f"{second}2{floor}"
+
+
+def _seed_of(*parts) -> int:
+    return zlib.crc32(":".join(str(p) for p in parts).encode()) & 0x7FFFFFFF
+
+
+def _lattice(ix, iy, seed: int):
+    """A repeatable value in 0..1 per lattice point (integer arrays *ix*, *iy*)."""
+    h = (ix.astype(np.int64) * 374761393 + iy.astype(np.int64) * 668265263 + seed * 69069) & 0xFFFFFFFF
+    h = ((h ^ (h >> 13)) * 1274126177) & 0xFFFFFFFF
+    h ^= h >> 16
+    return (h & 0xFFFFFF) / float(0xFFFFFF)
+
+
+def fade_noise(xs, ys, seed: int):
+    """Smooth value noise in 0..1 at world points (*xs*, *ys*), ``FADE_PERIODS`` octaves
+    weighted ``FADE_OCTAVES``, from *seed*: one field over the world, so a fade drawn from
+    it runs on across a door."""
+    xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+    out = np.zeros(np.broadcast(xs, ys).shape)
+    for k, (period, weight) in enumerate(zip(FADE_PERIODS, FADE_OCTAVES)):
+        fx, fy = xs / period, ys / period
+        ix, iy = np.floor(fx), np.floor(fy)
+        tx, ty = fx - ix, fy - iy
+        tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+        s = seed + 7919 * k
+        a, b = _lattice(ix, iy, s), _lattice(ix + 1, iy, s)
+        c, d = _lattice(ix, iy + 1, s), _lattice(ix + 1, iy + 1, s)
+        out += weight * ((a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty)
+    return out
+
+
+def _smooth(lo: float, hi: float, v):
+    t = np.clip((np.asarray(v, dtype=np.float64) - lo) / (hi - lo), 0.0, 1.0)
+    return t * t * (3 - 2 * t)
+
+
+def fade_distance(cover: Cover, xs, ys, room: Optional[RoomSpec] = None):
+    """How far (u) world points (*xs*, *ys*) are from fade *cover*'s door on *room* (a ruin's);
+    0 everywhere for a fade with no door (an abandoned floor's drifts)."""
+    xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+    if cover.door is None:
+        return np.zeros(np.broadcast(xs, ys).shape)
+    side, c0, c1 = cover.door
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    along, depth = {"S": (xs, ys - y0), "N": (xs, y1 - ys), "W": (ys, xs - x0), "E": (ys, x1 - xs)}[side]
+    return np.hypot(np.maximum(np.maximum(c0 - along, along - c1), 0.0), np.maximum(depth, 0.0))
+
+
+def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] = None):
+    """How much of fade *cover*'s second picture shows at world points (*xs*, *ys*), 0 (bare
+    floor) to 1 (S-338). An abandoned floor's drifts: :func:`fade_noise` of the zone's seed
+    and the floor, between ``DRIFT_LEVELS`` (the same field in its rooms and halls). A ruin's
+    spill at its door on *room*: :func:`ruin_density` of the distance from the door, the
+    noise moving its edge where it is half way (``RUIN_RAG``), so it is whole at the door, none
+    past :func:`ruin_reach`, and ragged between."""
+    seed = spec.seed or 0
+    if cover.cause == ABANDONED:
+        return _smooth(*DRIFT_LEVELS, fade_noise(xs, ys, _seed_of(seed, cover.floor, "drift")))
+    far = ruin_reach(tile_of(spec, cover.floor))
+    xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+    dist = fade_distance(cover, xs, ys, room)
+    t = 1.0 - np.clip(dist / far, 0.0, 1.0)
+    base = t * t * (3 - 2 * t)
+    n = fade_noise(xs, ys, _seed_of(seed, room.id, cover.corridor, "spill"))
+    return np.clip(base + RUIN_RAG * (n - 0.5) * 4 * base * (1 - base), 0.0, 1.0)
 
 
 def _floor_kind(name: str) -> Optional[str]:
@@ -311,66 +419,10 @@ def _door_distance(room: RoomSpec, side: str, c0: float, c1: float, x: float, y:
     return math.hypot(max(c0 - along, along - c1, 0.0), max(depth, 0.0))
 
 
-def _ruin_covers(room: RoomSpec, floor: str, ground: str, cor_id: str, door: Door, tile: float,
-                 origin: Origin, seed: int) -> List[Cover]:
-    """A ruin's debris at *door* (S-319): every whole tile of the floor's grid within
-    :func:`ruin_reach` of the door, each drawn on its own at :func:`ruin_density` of its middle's
-    distance from the door: debris or bare floor, and a second draw under that density gives
-    debris the heavier cover (``row`` 0), else the lighter (``row`` 1). The tiles of the row
-    at the wall across the door itself always wear the heavier cover, so the corridor's
-    natural floor meets debris, never a bare laid floor. Debris whose tiles came out one
-    rectangle (a band by chance: large tiles have few to draw) takes, at the lighter cover, the
-    likeliest tile in reach beside it until it is not, so its edge is never one straight line.
-    So the debris is heaviest at the door and thins to none, its edge ragged along the grid."""
-    side, c0, c1 = door
-    (x0, y0, _), (x1, y1, _) = room.bounds
-    far = ruin_reach(tile)
-    reach = far + tile
-    if side in ("S", "N"):
-        ax = (max(x0, c0 - reach), min(x1, c1 + reach))
-        ay = (y0, min(y1, y0 + reach)) if side == "S" else (max(y0, y1 - reach), y1)
-    else:
-        ay = (max(y0, c0 - reach), min(y1, c1 + reach))
-        ax = (x0, min(x1, x0 + reach)) if side == "W" else (max(x0, x1 - reach), x1)
-    xs = _grid_lines(ax[0], ax[1], origin[0], tile)
-    ys = _grid_lines(ay[0], ay[1], origin[1], tile)
-    wall = {"S": y0, "N": y1, "W": x0, "E": x1}[side]
-    cells: Dict[Tuple[int, int], Tuple[Rect, float]] = {}      # (i, j) -> (rect, density)
-    drawn: Dict[Tuple[int, int], int] = {}                       # (i, j) -> row
-    for i in range(len(xs) - 1):
-        for j in range(len(ys) - 1):
-            rect = (xs[i], ys[j], xs[i + 1], ys[j + 1])
-            if rect[2] - rect[0] <= 1e-6 or rect[3] - rect[1] <= 1e-6:
-                continue
-            if side in ("S", "N"):
-                lo, hi, a, b = rect[0], rect[2], rect[1], rect[3]
-            else:
-                lo, hi, a, b = rect[1], rect[3], rect[0], rect[2]
-            mx, my = (rect[0] + rect[2]) / 2, (rect[1] + rect[3]) / 2
-            p = ruin_density(_door_distance(room, side, c0, c1, mx, my), far)
-            if min(abs(a - wall), abs(b - wall)) < 1e-6 and lo < c1 - 1e-6 and hi > c0 + 1e-6:
-                cells[i, j] = (rect, p)
-                drawn[i, j] = 0
-                continue
-            if p <= 0.0:
-                continue
-            cells[i, j] = (rect, p)
-            draw = random.Random(f"{seed}:{room.id}:{cor_id}:{round(mx, 3)}:{round(my, 3)}:ruin")
-            if draw.random() < p:
-                drawn[i, j] = 0 if draw.random() < p else 1
-
-    def one_rectangle() -> bool:
-        ii, jj = [k[0] for k in drawn], [k[1] for k in drawn]
-        return len(drawn) == (max(ii) - min(ii) + 1) * (max(jj) - min(jj) + 1)
-
-    while drawn and one_rectangle():
-        beside = [k for k in cells if k not in drawn and cells[k][1] > 0.0
-                  and any((k[0] + di, k[1] + dj) in drawn for di, dj in ((1, 0), (-1, 0), (0, 1), (0, -1)))]
-        if not beside:
-            break
-        drawn[max(beside, key=lambda k: (cells[k][1], -k[0], -k[1]))] = 1
-    return [Cover(covered_name(floor, ground, THIN if row else ""), floor, ground, RUIN, cor_id,
-                  cells[k][0], door, row) for k, row in sorted(drawn.items())]
+def _ruin_fade(floor: str, ground: str, cor_id: str, door: Door) -> Cover:
+    """A ruin's spill at *door* (S-338): the corridor's own floor *ground* (a natural material)
+    faded into the bare *floor* from the door out (:func:`fade_amount`)."""
+    return Cover(fade_name(ground, floor), floor, ground_of(ground), RUIN, cor_id, None, door, 0, ground)
 
 
 def _doors(room: RoomSpec, spec: ZoneSpec, cor: CorridorSpec) -> List[Door]:
@@ -428,7 +480,7 @@ def _end_floor(cor: CorridorSpec, room_id: str) -> str:
 def _ruin_doors(spec: ZoneSpec, taken=()) -> Dict[str, List[BandDoor]]:
     """Room id -> its ruin doors (task 3): each door of a ``ruined`` District's built room
     whose corridor floor is natural there, but those in *taken* ((room, corridor) pairs a
-    breach band holds)."""
+    breach band holds); the ground is that corridor floor's material (S-338: it spills in)."""
     from .semantics import VARIANTS
     ruined = VARIANTS.index("ruined")
     out: Dict[str, List[BandDoor]] = {}
@@ -441,7 +493,7 @@ def _ruin_doors(spec: ZoneSpec, taken=()) -> Dict[str, List[BandDoor]]:
             if _floor_kind(_end_floor(cor, room.id)) != "natural":
                 continue
             for door in _doors(room, spec, cor):
-                out.setdefault(room.id, []).append(("rubble", RUIN, cor.id, door))
+                out.setdefault(room.id, []).append((_end_floor(cor, room.id), RUIN, cor.id, door))
     return out
 
 
@@ -484,8 +536,7 @@ def _bands(spec: ZoneSpec, doors: Dict[str, List[BandDoor]], grids: Dict[str, Or
         tile = tile_of(spec, room.floor_material)
         for ground, cause, cor_id, door in ds:
             if cause == RUIN:
-                bands = _ruin_covers(room, room.floor_material, ground, cor_id, door, tile,
-                                     grids.get(rid, WORLD), spec.seed or 0)
+                bands = [_ruin_fade(room.floor_material, ground, cor_id, door)]
             else:
                 bands = _band_covers(room, room.floor_material, ground, cause, cor_id, door, tile,
                                      grids.get(rid, WORLD))
@@ -526,9 +577,15 @@ def abandoned_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
             continue
         for room in mine:
             if _floor_kind(room.floor_material) == "built":
-                out[room.id] = [Cover(covered_name(room.floor_material, "dirt", WHOLE), room.floor_material,
-                                      "dirt", ABANDONED)]
+                out[room.id] = [_drift(room.floor_material)]
     return out
+
+
+def _drift(floor: str, corridor: str = "") -> Cover:
+    """An abandoned floor's drifts of dirt (S-338): bare *floor* faded into its dirt-over-tiles
+    picture (the heavier cover, ``covered_name``'s door row) by :func:`fade_amount`."""
+    second = covered_name(floor, "dirt")
+    return Cover(fade_name(second, floor), floor, "dirt", ABANDONED, corridor, second=second)
 
 
 def hall_covers(spec: ZoneSpec, whole: Optional[Dict[str, List[Cover]]] = None) -> Dict[str, Cover]:
@@ -550,7 +607,7 @@ def hall_covers(spec: ZoneSpec, whole: Optional[Dict[str, List[Cover]]] = None) 
         for rid, mat in ((cor.from_room, cor.floor_material), (cor.to_room, _end_floor(cor, cor.to_room))):
             room = rooms.get(rid)
             if rid in whole and room is not None and mat == room.floor_material:
-                out[cor.id] = Cover(whole[rid][0].material, mat, whole[rid][0].ground, ABANDONED, cor.id)
+                out[cor.id] = _drift(mat, cor.id)
                 break
     return out
 
@@ -611,14 +668,17 @@ def floor_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 
 def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
     """:func:`floor_covers`, with each covered material it and :func:`hall_covers` name
-    added to ``spec.materials`` (once) at its floor's colour, shader and texel density."""
+    added to ``spec.materials`` (once) at its floor's colour, shader and texel density. A
+    fade's blend has no picture of its own: its ``second`` is added where it is a covered one
+    (a ruin's second is its corridor's floor, there already)."""
     covers = floor_covers(spec)
     halls = hall_covers(spec, {rid: cs for rid, cs in covers.items() if cs and cs[0].cause == ABANDONED})
     for cover in [c for cs in covers.values() for c in cs] + list(halls.values()):
-        if cover.material in spec.materials:
+        name = cover.second or cover.material
+        if name in spec.materials:
             continue
         floor = spec.materials[cover.floor]
-        m = spec.add_material(cover.material, f"{cover.material}.dds", shader=floor.shader,
+        m = spec.add_material(name, f"{name}.dds", shader=floor.shader,
                               color=floor.color,
                               description=f"{cover.ground} over {floor.description or cover.floor}")
         m.texel_density = floor.texel_density
@@ -628,4 +688,5 @@ def register_covers(spec: ZoneSpec) -> Dict[str, List[Cover]]:
 __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TILES", "BREACH", "band_step", "COLLAPSE",
            "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "collapse_covers", "floor_covers", "floor_grids", "ground_of", "hall_covers", "patch_rect",
+           "DRIFT_LEVELS", "FADE_CELL", "fade_amount", "fade_name", "fade_noise",
            "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]

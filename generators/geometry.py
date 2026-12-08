@@ -2358,6 +2358,12 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 #: rounds some wall and door corners to 0.001 u, so a cover's line a hair off one (a giant's
 #: 74.5 u tile grid, raced graph 16 seed 2005 room_3) cut slivers that left an open seam.
 COVER_CUT_EPS = 2e-3
+#: A fade's blend material's shine (S-338), as every stock blend sets it (``e_fShininess0``;
+#: ``wilderness.build.BLEND_SHININESS``).
+BLEND_SHININESS = 12.0
+#: A ``.ter`` version 3 vertex's colour where the mesh carries a blend: stock terrain's
+#: neutral grey (``wilderness.build.NEUTRAL_COLOR``).
+NEUTRAL_COLOR = 0xFF808080
 DEFAULT_UV_SCALE = 0.01
 SEAM_END = 0.5      # a Seam stands at least this far from either end of its leg (u)
 OPENING_INTO_WALL = 0.5     # a frame's or breach's pieces reach this far past the corridor's walls (u)
@@ -2569,7 +2575,13 @@ class MeshBuilder:
         self._add_room_shell(room, spec, extra_doors)
         covers = self._covers_of(spec).get(room.id)
         if covers:
-            self._cover_floor(room, spec, start, self.material_id(spec.materials[room.floor_material]), covers)
+            floor_mat = self.material_id(spec.materials[room.floor_material])
+            hard = [c for c in covers if not c.second]
+            if hard:
+                self._cover_floor(room, spec, start, floor_mat, hard)
+            fades = [c for c in covers if c.second]
+            if fades:
+                self._fade_faces(start, floor_mat, spec, fades, room)
         self._lay_floor_grid(room, spec, first, covers or ())
 
     def _lay_floor_grid(self, room: RoomSpec, spec: ZoneSpec, first: int, covers) -> None:
@@ -2834,8 +2846,9 @@ class MeshBuilder:
 
     def _cover_hall(self, cor: CorridorSpec, spec: ZoneSpec, start: int) -> None:
         """A corridor or stair in a covered District's floor (S-316, ``covered.hall_covers``):
-        every up-facing face of that floor material it added (from polygon ``start``) takes
-        the cover, on the grid it was laid on (only the material changes)."""
+        every up-facing face of that floor material it added (from polygon ``start``) wears
+        the District's drifts of dirt (S-338, ``_fade_faces``), on the grid it was laid on, the
+        drifts running on from its rooms across the door."""
         key = id(spec)
         if getattr(self, "_halls_key", None) != key:
             from .covered import hall_covers
@@ -2844,10 +2857,146 @@ class MeshBuilder:
         cover = self._halls.get(cor.id)
         if cover is None or cover.floor not in self._material_index:
             return
-        old, new = self._material_index[cover.floor], self.material_id(spec.materials[cover.material])
-        for p in self.polygons[start:]:
-            if p.material == old and self._faces_up(p):
-                p.material = new
+        self._fade_faces(start, self._material_index[cover.floor], spec, [cover])
+
+    def _blend_id(self, cover, spec: ZoneSpec) -> int:
+        """The index of fade *cover*'s blend material (S-338), registering it if new: stock's
+        per-vertex blend (``SHADER_BLEND``) of its floor's picture and its ``second``'s, laid
+        at its floor's texel density. It is no ``spec.materials`` entry: both its pictures
+        are its two materials' own."""
+        if cover.material in self._material_index:
+            return self._material_index[cover.material]
+        from core.ter import PROP_DIFFUSE1, PROP_FALLBACK, SHADER_BLEND, MaterialProperty
+        floor = self.material_id(spec.materials[cover.floor])
+        second = spec.materials[cover.second]
+        idx = len(self.materials)
+        mat = Material(index=idx, name=cover.material, shader=SHADER_BLEND)
+        mat.add_diffuse(spec.materials[cover.floor].texture)
+        mat.properties += [MaterialProperty.string(PROP_DIFFUSE1, second.texture),
+                           MaterialProperty.string(PROP_FALLBACK, spec.materials[cover.floor].texture)]
+        mat.add_shininess(BLEND_SHININESS)
+        self.materials.append(mat)
+        self._material_index[cover.material] = idx
+        self._uv_scale[idx] = self._uv_scale[floor]
+        return idx
+
+    def _fade_faces(self, start: int, floor_mat: int, spec: ZoneSpec, fades, room: Optional[RoomSpec] = None
+                    ) -> None:
+        """Fade the up-facing ``floor_mat`` faces from polygon ``start`` on into *fades*' second
+        pictures (S-338, ``covered.fade_amount``): each face is cut on the world's
+        ``covered.FADE_CELL`` grid (but a face the fades leave all bare or all covered, at its
+        corners and at the grid's points in it), every corner takes its weight (the second UV:
+        1 the bare floor, 0 the second picture) from the fades of the blend whose door is
+        nearest, and a face any corner of which shows a fade takes the blend nearest its
+        middle, the rest stay bare; two blends meet on bare floor (``covered.FADE_PART``). A new corner keeps its face's plane, normal and texture
+        grid, so the floor stays flush and its tiles run on; the faces beside a cut edge, a
+        floor face left whole among them, take its new corners (``_close_cuts``), so no edge
+        is left open. A ruin's fade reads its door on *room*."""
+        import numpy as np
+        from .covered import FADE_CELL, FADE_PART, fade_amount, fade_distance
+
+        polys = self.polygons[start:]
+        picked = [p.material == floor_mat and self._faces_up(p) for p in polys]
+        if not any(picked):
+            return
+        blends = sorted({self._blend_id(c, spec) for c in fades})
+
+        def per_blend(xs, ys):
+            """Per blend, how much of its second picture shows (its fades' most) and how far
+            its nearest door is."""
+            xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
+            mine = [[c for c in fades if self._material_index[c.material] == b] for b in blends]
+            return (np.array([np.max([fade_amount(spec, c, xs, ys, room) for c in cs], axis=0) for cs in mine]),
+                    np.array([np.min([fade_distance(c, xs, ys, room) for c in cs], axis=0) for cs in mine]))
+
+        def nearest(xs, ys):
+            """Per point, the blend whose door is nearest, and the second picture showing: that
+            blend's, thinned to none where another's door is as near (two spills of different
+            grounds meet on bare floor, never on a line between them), whole where its door is
+            ``FADE_PART`` nearer."""
+            show, dist = per_blend(xs, ys)
+            k = np.argmin(dist, axis=0)
+            top = np.take_along_axis(show, k[None], 0)[0]
+            if len(blends) == 1:
+                return k, top
+            # Bare within a face's reach of the line where the doors are even (the difference
+            # moves at most two units a unit, so 3 cells clears a cell's diagonal): a face there
+            # has no corner showing either, and the two blends never share a showing corner.
+            d = np.sort(dist, axis=0)
+            return k, top * np.clip((d[1] - d[0] - 3 * FADE_CELL) / FADE_PART, 0.0, 1.0)
+
+        def amount(xs, ys):
+            return nearest(xs, ys)[1]
+        scale = self._uv_scale[floor_mat]
+
+        def grid(a: float, b: float) -> List[float]:
+            return [k * FADE_CELL for k in range(int(math.floor(a / FADE_CELL)) + 1,
+                                                 int(math.ceil(b / FADE_CELL)))]
+
+        at: Dict[Tuple[float, float, float], int] = {}
+        cut: List[Tuple[float, float, float]] = []
+        out: List[Polygon] = []
+        pieces_of: set = set()               # ids of the cut faces' pieces
+
+        def vertex(q, face: Vertex) -> int:
+            key = (round(q[0], 4), round(q[1], 4), round(q[2], 4))
+            k = at.get(key)
+            if k is None:
+                k = at[key] = len(self.vertices)
+                self.vertices.append(Vertex(x=q[0], y=q[1], z=q[2], nx=face.nx, ny=face.ny, nz=face.nz,
+                                            u=face.u + (q[0] - face.x) * scale,
+                                            v=face.v - (q[1] - face.y) * scale))
+                cut.append(tuple(q))
+            return k
+
+        for p, k in zip(polys, picked):
+            if not k:
+                out.append(p)
+                continue
+            ids = (p.v1, p.v2, p.v3)
+            tri = [(self.vertices[i].x, self.vertices[i].y, self.vertices[i].z) for i in ids]
+            for i, q in zip(ids, tri):
+                at.setdefault((round(q[0], 4), round(q[1], 4), round(q[2], 4)), i)
+            xa, xb = min(q[0] for q in tri), max(q[0] for q in tri)
+            ya, yb = min(q[1] for q in tri), max(q[1] for q in tri)
+            gx, gy = grid(xa, xb), grid(ya, yb)
+            sx = [q[0] for q in tri] + [x for x in gx for _y in [ya, *gy, yb]]
+            sy = [q[1] for q in tri] + [y for _x in gx for y in [ya, *gy, yb]]
+            sx += [x for _y in gy for x in (xa, xb)]
+            sy += [y for y in gy for _x in (xa, xb)]
+            show = amount(sx, sy)
+            if not (gx or gy) or show.max() <= 1e-3 or show.min() >= 1 - 1e-3:
+                out.append(p)                # left whole: all bare, or all covered
+                continue
+            pieces = [tri]
+            for axis, lines in ((0, gx), (1, gy)):
+                for c in lines:
+                    pieces = [half for piece in pieces for half in _split_convex(piece, axis, c, eps=COVER_CUT_EPS)]
+            face = self.vertices[p.v1]
+            for piece in pieces:
+                ring = [vertex(q, face) for q in piece]
+                for a in range(1, len(ring) - 1):
+                    if len({ring[0], ring[a], ring[a + 1]}) == 3:
+                        q = Polygon(ring[0], ring[a], ring[a + 1], p.material, p.flags)
+                        pieces_of.add(id(q))
+                        out.append(q)
+        self.polygons[start:] = out
+        if cut:
+            self._close_cuts(start, floor_mat, cut, skip=pieces_of)
+        # Each corner's weight (the fade showing most there), and each face's blend.
+        faces = [q for q in self.polygons[start:] if q.material == floor_mat and self._faces_up(q)]
+        used = sorted({i for q in faces for i in (q.v1, q.v2, q.v3)})
+        cover = amount([self.vertices[i].x for i in used], [self.vertices[i].y for i in used])
+        show = dict(zip(used, cover.tolist()))
+        for i in used:
+            self.vertices[i].su, self.vertices[i].sv = 1.0 - show[i], show[i]
+        faces = [q for q in faces if max(show[q.v1], show[q.v2], show[q.v3]) > 1e-3]
+        if not faces:
+            return
+        mids = [[sum(getattr(self.vertices[i], a) for i in (q.v1, q.v2, q.v3)) / 3 for q in faces] for a in "xy"]
+        most = nearest(mids[0], mids[1])[0]
+        for q, m in zip(faces, np.atleast_1d(most).tolist()):
+            q.material = blends[m]
 
     def _cover_floor(self, room: RoomSpec, spec: ZoneSpec, start: int, floor_mat: int, covers) -> None:
         """Lay a room's covered floor (S-281): every up-facing ``floor_mat`` face from polygon
@@ -2928,10 +3077,12 @@ class MeshBuilder:
         if cut:
             self._close_cuts(start, floor_mat, cut)
 
-    def _close_cuts(self, start: int, floor_mat: int, cut) -> None:
+    def _close_cuts(self, start: int, floor_mat: int, cut, skip=None) -> None:
         """A floor cut where it meets a wall leaves a new corner on the wall face's foot: each
         face from polygon ``start`` on that isn't the floor takes the corners ``cut`` that lie
-        inside its edges, so it shares every edge with the floor again (no open seam)."""
+        inside its edges, so it shares every edge with the floor again (no open seam). The
+        floor is the up-facing ``floor_mat`` faces, or the faces in *skip* (ids: a fade's cut
+        pieces, S-338, so a floor face it left whole takes their corners too)."""
         import numpy as np
 
         pts = np.asarray(cut, dtype=np.float64)
@@ -2940,7 +3091,7 @@ class MeshBuilder:
         for p in self.polygons[start:]:
             ids = (p.v1, p.v2, p.v3)
             vs = [self.vertices[i] for i in ids]
-            if p.material == floor_mat and self._faces_up(p):
+            if (id(p) in skip) if skip is not None else (p.material == floor_mat and self._faces_up(p)):
                 out.append(p)
                 continue
             xyz = np.array([(v.x, v.y, v.z) for v in vs])
@@ -5720,10 +5871,17 @@ class MeshBuilder:
     # ------------------------------------------------------------------
 
     def to_ter(self, name: str, version: int = 2) -> TerFile:
-        """Emit a TerFile from the accumulated geometry."""
-        ter = TerFile(name=name, magic=MAGIC_TERRAIN, version=version)
+        """Emit a TerFile from the accumulated geometry. A mesh with a fade's blend (S-338)
+        is version 3 at least, whose vertices carry the blend's weight (the second UV) and
+        stock terrain's neutral colour."""
+        from core.ter import SHADER_BLEND
+        blend = any(m.shader == SHADER_BLEND for m in self.materials)
+        ter = TerFile(name=name, magic=MAGIC_TERRAIN, version=max(version, 3) if blend else version)
         ter.materials = list(self.materials)
         ter.vertices  = list(self.vertices)
+        if blend:
+            for v in ter.vertices:
+                v.color = NEUTRAL_COLOR
         ter.polygons  = list(self.polygons)
         return ter
 
