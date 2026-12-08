@@ -134,6 +134,7 @@ The slice files keep their text as written.
 | [Step 339: Cracks and basins](S-339-cracks-and-basins.md) | [step 339](../pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 333: Cut fit](S-333-cut-fit.md) | [step 333](../pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 342: Look focus](S-342-look-focus.md) | [step 342](../pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
+| [Step 344: Column top](S-344-column-top.md) | [step 344](../pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

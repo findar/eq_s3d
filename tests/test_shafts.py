@@ -312,7 +312,7 @@ def test_a_column_is_drawn_as_falling_water_not_a_box():
     assert falls
     facing = {round(math.degrees(math.atan2(n[1], n[0])) / 5) for n in map(normal, falls)}
     assert len(facing) > 2 * shafts.COLUMN_SIDES          # both ways round, not a box's 8
-    # Its radius wanders: the rows' points (off the square top) lie at different radii.
+    # Its radius wanders: the rows' points (under the top, where it eases in) lie at different radii.
     cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
     top = shafts.water_line(lay) - shafts.COLUMN_BLEND * min(box[2] - box[0], box[3] - box[1])
     by_z = {}
@@ -331,6 +331,42 @@ def test_a_column_is_drawn_as_falling_water_not_a_box():
     skirt = [t for t in water if 0.05 < abs(normal(t)[2]) < 0.99 and inside(t, shafts.shaft_rect(lay))
              and zp - 1e-6 <= min(q[2] for q in t) and max(q[2] for q in t) <= zp + shafts.COLUMN_SKIRT_H + 1e-6]
     assert skirt and any(not inside(t, box) for t in skirt)
+    # Step 344 (S-344-Req-1; the user on step 335: "the top of the water column being a sharp
+    # square"): no square anywhere. The column's top is the ellipse in its box, the stream
+    # pours into it over the lip (tilted water between the top and the water line), and the
+    # pool's edge is round: every point of it off a wall lies on or inside its ellipse.
+    x0, y0, x1, y1 = box
+    if lay.along_x:
+        y0, y1 = (y0 + shafts.SHEET_GAP, y1) if lay.side > 0 else (y0, y1 - shafts.SHEET_GAP)
+    else:
+        x0, x1 = (x0 + shafts.SHEET_GAP, x1) if lay.side > 0 else (x0, x1 - shafts.SHEET_GAP)
+    cx, cy, ax, ay = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+
+    def rim(tris):
+        key = lambda q: (round(q[0], 6), round(q[1], 6))
+        edges = {}
+        for ks in {tuple(sorted(map(key, t))) for t in tris}:
+            for e in ((ks[0], ks[1]), (ks[1], ks[2]), (ks[0], ks[2])):
+                edges[e] = edges.get(e, 0) + 1
+        return {v for e, n in edges.items() if n == 1 for v in e}
+
+    def on_oval(v, ex, ey):
+        return math.hypot((v[0] - cx) / ex, (v[1] - cy) / ey)
+
+    flats = [t for t in water if inside(t, box) and max(q[2] for q in t) - min(q[2] for q in t) < 1e-6
+             and t[0][2] > zp + 1]
+    ztop = max(t[0][2] for t in flats)
+    assert ztop < shafts.water_line(lay) - 1.0
+    cap = rim([t for t in flats if abs(t[0][2] - ztop) < 1e-6])
+    assert len(cap) == shafts.COLUMN_SIDES and all(abs(on_oval(v, ax, ay) - 1) < 1e-4 for v in cap)
+    pour = [t for t in water if inside(t, box) and 0.05 < abs(normal(t)[2]) < 0.99
+            and min(q[2] for q in t) >= ztop - 1e-6]
+    assert pour and max(q[2] for t in pour for q in t) == pytest.approx(shafts.water_line(lay))
+    reach = shafts.POOL_REACH * min(box[2] - box[0], box[3] - box[1])
+    well = shafts.shaft_rect(lay)
+    edge = [v for v in rim([t for t in water if inside(t, well) and all(abs(q[2] - zp) < 1e-6 for q in t)])
+            if min(abs(v[0] - well[0]), abs(v[0] - well[2]), abs(v[1] - well[1]), abs(v[1] - well[3])) > 1e-4]
+    assert edge and all(on_oval(v, ax + reach, ay + reach) <= 1 + 1e-4 for v in edge)
 
 
 def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():
@@ -447,8 +483,10 @@ def test_a_stream_feeds_a_column_from_the_level_run_at_its_top():
                    for x, y, _ in t)
 
     assert any(inside(t, f.rect) and all(abs(z - line) < 1e-6 for *_, z in t) for t in water)
+    # The pillar's water falls from the water line: since step 344 the stream pours over its
+    # lip there, its first rows sloping gently (so any face not flat, not only a steep one).
     falls = [t for t in water if inside(t, (cx0, cy0, cx1, cy1))
-             and max(z for *_, z in t) - min(z for *_, z in t) > 1.0]
+             and max(z for *_, z in t) - min(z for *_, z in t) > 0.1]
     assert falls and max(z for t in falls for *_, z in t) == pytest.approx(line)
     # Step 139: the spring at its head, a small lip out of the corridor's wall over the
     # channel, its water rounding off and falling into the channel at the water line. Step
