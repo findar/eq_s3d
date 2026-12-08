@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Carve first
+- [x] 1. Carve first
   - Card: [cards/01-carve.md](cards/01-carve.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/room_layouts.py, generators/room_features.py, rules/rooms/layouts.toml, their tests
