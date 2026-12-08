@@ -22,7 +22,8 @@ The causes:
   (a giant's 74.5 u, S-331) lays its band on its own grid of half tiles (:func:`band_step`),
   where the big pictures have their joints, so the band stays in range and ends on a line.
   A breach into such a floor lays no band at all (S-336, the user at 331: "there should be no
-  half giant tile"): the rubble at the hole's foot is its spill.
+  half giant tile"): its spill fades from the hole instead (S-360, :func:`_breach_fade`),
+  heaviest there and falling fast, as a dirt source's does.
 * **Ruin** (task 3): a ``ruined`` District's room with a built floor, at each door whose
   corridor floor there is natural (a rough link, a cave's): the corridor's own ground spilled
   in over its broken tiles. A fade, not a band (S-338): the floor is a per-vertex blend
@@ -43,7 +44,9 @@ The causes:
   doors, against its walls and in its corners, thinner in the open, every level of a stair
   alike, their edges a few soft lobes (:func:`drift_lobes`). The dirt is heaviest at its
   source (S-356, :func:`source_share`), a door to natural ground, and falls fast with the walk
-  from it, through the doors and down the stairs, to the drifts at ``SOURCE_LOW``. Its style carries
+  from it, through the doors and down the stairs, to the drifts at ``SOURCE_LOW``. A crack,
+  dug basin or fallen debris in its floor, or a door onto a ruin's broken floor, is a source too
+  (S-360, :func:`floor_sources`). Its style carries
   on into the corridors and stairs that wear that floor at its doors (S-316,
   :func:`hall_covers`), the drifts running on across the door.
 * **Collapse** (S-284 task 1): a ``collapsed_gallery`` room with a built floor (a built
@@ -174,6 +177,14 @@ STAIR_WALK = 2.0
 #: How fast the source's dirt falls: down by ``1/e`` every this share of a ruin's reach (about
 #: 7 u on a temple's floor, half within about 12 u with the ragged edge), faster than a ruin's spill.
 SOURCE_FALL = 0.12
+#: What opens a built floor onto rock or earth inside it (S-360, the user at 343.1: "the highest
+#: intensity is near sources of dirt, which would be unfinished caves"): step 339's crack (a
+#: ``fissure``), a basin dug as a rough pit (``DUG_POOLS``, its room's outline ``DUG_OUTLINE``:
+#: a laid basin in a built room is tiled, no opening onto earth) and a collapsed gallery's
+#: debris (``DEBRIS``). Each is a source as a door to natural ground is.
+SOURCE_POOLS = ("fissure",)
+DUG_POOLS = ("basin",)
+DUG_OUTLINE = "rough"
 #: World units per texture repeat for a floor with no texel density (``geometry``'s
 #: ``DEFAULT_UV_SCALE``).
 DEFAULT_TILE = 100.0
@@ -367,8 +378,66 @@ def _segment_distance(xs, ys, a, b):
     return np.hypot(xs - (ax + t * dx), ys - (ay + t * dy))
 
 
-#: Spec -> its doors' walked distances from the nearest dirt source (:func:`source_doors`).
+#: Spec -> its doors' walked distances from the nearest dirt source (:func:`source_doors`),
+#: and its covered rooms' sources in their floors (:func:`floor_sources`).
 _SOURCES: Dict[tuple, dict] = {}
+_INNER: Dict[tuple, dict] = {}
+
+
+def _sources_key(spec: ZoneSpec) -> tuple:
+    return (id(spec), spec.seed, tuple((r.id, r.bounds) for r in spec.rooms),
+            tuple((c.id, c.from_room, c.to_room, c.width, c.from_z, c.to_z) for c in spec.corridors),
+            tuple((g.id, g.center_x, g.center_y, g.extent_x, g.extent_y) for g in spec.regions or ()))
+
+
+def _ruined_floor(spec: ZoneSpec, room: RoomSpec) -> bool:
+    """Whether *room* is a ``ruined`` District's built floor: its tiles broken (S-360)."""
+    from .semantics import VARIANTS
+    return _floor_kind(room.floor_material) == "built" and _level(spec, room) == VARIANTS.index("ruined")
+
+
+def floor_sources(spec: ZoneSpec) -> Dict[str, List[List[Tuple[float, float]]]]:
+    """Covered room id -> the places in its floor that open it onto rock or earth (S-360,
+    S-360-Req-1), each a plan polygon: a crack in it (``SOURCE_POOLS``, step 339's pools, their
+    rims), a basin dug as a rough pit (``DUG_POOLS``, ``DUG_OUTLINE``) and a collapsed gallery's debris (its ``DEBRIS`` Features'
+    footprints). Each is a dirt source as a door to natural ground is (:func:`source_doors`)."""
+    key = _sources_key(spec)
+    if key in _INNER:
+        return _INNER[key]
+    from . import semantics
+
+    whole = abandoned_covers(spec)
+    rooms = {r.id: r for r in spec.rooms}
+    out: Dict[str, List[List[Tuple[float, float]]]] = {}
+    if whole and semantics.has_pools(spec):
+        for p in semantics.lava_pools(spec):
+            if p.room in whole and (p.form in SOURCE_POOLS or (
+                    p.form in DUG_POOLS and semantics.pool_outline(spec, rooms[p.room]) == DUG_OUTLINE)):
+                out.setdefault(p.room, []).append([tuple(q) for q in p.rim])
+    for room in spec.rooms:
+        if room.id in whole and room.semantic_type == COLLAPSED:
+            for f in room.features:
+                if f.kind == DEBRIS and f.plan and len(f.plan) >= 3:
+                    out.setdefault(room.id, []).append([(float(q[0]), float(q[1])) for q in f.plan])
+    if len(_INNER) > 64:
+        _INNER.clear()
+    _INNER[key] = out
+    return out
+
+
+def _polygon_distance(xs, ys, poly) -> np.ndarray:
+    """How far world points (*xs*, *ys*) are from plan polygon *poly*: 0 inside it."""
+    xs, ys = np.broadcast_arrays(np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64))
+    d = np.full(xs.shape, np.inf)
+    inside = np.zeros(xs.shape, bool)
+    n = len(poly)
+    for i in range(n):
+        (ax, ay), (bx, by) = poly[i], poly[(i + 1) % n]
+        d = np.minimum(d, _segment_distance(xs, ys, (ax, ay), (bx, by)))
+        if ay != by:
+            x_at = ax + (ys - ay) * (bx - ax) / (by - ay)
+            inside ^= ((ay > ys) != (by > ys)) & (xs < x_at)
+    return np.where(inside, 0.0, d)
 
 
 def source_doors(spec: ZoneSpec) -> Dict[Tuple[str, str], list]:
@@ -377,31 +446,47 @@ def source_doors(spec: ZoneSpec) -> Dict[Tuple[str, str], list]:
     for a covered room and ``("", corridor id)`` for a covered hall (:func:`hall_covers`) ->
     its doors as ``(a, b, dist, z)``: the door's span and its walked distance (u) from the
     nearest source. A source is a door where the floor beyond is natural ground (a rough
-    link's, a cave's): a covered room's door whose corridor floor there is natural, or a
-    covered hall's end in a natural-floored room. The distance is walked through the doors:
+    link's, a cave's, a breach's): a covered room's door whose corridor floor there is
+    natural, or a covered hall's end in a natural-floored room. S-360: a door onto a
+    ``ruined`` District's broken floor is one too (a covered room's door through a corridor
+    that isn't covered, or a covered hall's end in that room), and so is each crack, dug basin or
+    fallen debris in a covered room's floor (:func:`floor_sources`): a door in that room lies
+    as far as it is from the nearest one. The distance is walked through the doors:
     across a room from door to door, along a hall from end to end (its run, a stair's drop
     counted ``STAIR_WALK`` times); each door also carries its floor's height ``z``. A floor no
     source reaches has its doors at ``inf``."""
     import heapq
 
     rooms = {r.id: r for r in spec.rooms}
-    key = (id(spec), spec.seed, tuple((r.id, r.bounds) for r in spec.rooms),
-           tuple((c.id, c.from_room, c.to_room, c.width, c.from_z, c.to_z) for c in spec.corridors))
+    key = _sources_key(spec)
     if key in _SOURCES:
         return _SOURCES[key]
     whole = abandoned_covers(spec)
     halls = hall_covers(spec, whole)
-    nodes = []                                     # (room id, corridor id, a, b, source, z)
+    inner = floor_sources(spec)
+    nodes = []                                     # (room id, corridor id, a, b, start, z)
     for cor in spec.corridors:
         for rid in (cor.from_room, cor.to_room):
             room = rooms.get(rid)
             if room is None or (rid not in whole and cor.id not in halls):
                 continue
+            other = rooms.get(cor.to_room if rid == cor.from_room else cor.from_room)
             natural = _floor_kind(_end_floor(cor, rid)) == "natural" or (
                 rid not in whole and _floor_kind(room.floor_material) == "natural")
+            broken = (rid not in whole and _ruined_floor(spec, room)) or (
+                rid in whole and cor.id not in halls and other is not None and _ruined_floor(spec, other))
             z = cor.from_z if rid == cor.from_room else cor.to_z
             for door in _doors(room, spec, cor):
-                nodes.append((rid, cor.id, *_door_segment(room, *door), natural, z))
+                a, b = _door_segment(room, *door)
+                start = 0.0 if natural or broken else math.inf
+                if rid in whole:
+                    for poly in inner.get(rid, ()):
+                        ring = list(poly) + [poly[0]]
+                        near = min(float(_segment_distance(np.float64(p[0]), np.float64(p[1]), a, b)) for p in poly)
+                        near = min([near] + [float(_segment_distance(np.float64(e[0]), np.float64(e[1]), *seg))
+                                             for e in (a, b) for seg in zip(ring, ring[1:])])
+                        start = min(start, near)
+                nodes.append((rid, cor.id, a, b, start, z))
     near = {}                                      # node -> [(node, length)]
     for i, (ri, ci, ai, bi, _s, zi) in enumerate(nodes):
         for j, (rj, cj, aj, bj, _t, zj) in enumerate(nodes[i + 1:], i + 1):
@@ -415,8 +500,9 @@ def source_doors(spec: ZoneSpec) -> Dict[Tuple[str, str], list]:
             if length is not None:
                 near.setdefault(i, []).append((j, length))
                 near.setdefault(j, []).append((i, length))
-    dist = [0.0 if n[4] else math.inf for n in nodes]
-    heap = [(0.0, i) for i, n in enumerate(nodes) if n[4]]
+    dist = [n[4] for n in nodes]
+    heap = [(d, i) for i, d in enumerate(dist) if math.isfinite(d)]
+    heapq.heapify(heap)
     while heap:
         d, i = heapq.heappop(heap)
         if d > dist[i]:
@@ -442,9 +528,14 @@ def source_distance(spec: ZoneSpec, xs, ys, room: Optional[RoomSpec] = None, cor
     with *room* ``None``) are walked from the nearest dirt source (S-356,
     :func:`source_doors`): through the nearest of its doors, ``inf`` where none reaches. In a
     hall the points' heights *zs* count as a stair's drop does (``STAIR_WALK``), so a stair
-    tower's lower flights, under its top door, lie as far as their walk down."""
+    tower's lower flights, under its top door, lie as far as their walk down. On a room's floor
+    a crack, dug basin or debris in it (:func:`floor_sources`, S-360) is a source of its own: 0 in
+    it, its plain distance round it."""
     xs, ys = np.asarray(xs, dtype=np.float64), np.asarray(ys, dtype=np.float64)
     out = np.full(np.broadcast(xs, ys).shape, np.inf)
+    if room is not None:
+        for poly in floor_sources(spec).get(room.id, ()):           # a crack, a basin, debris (S-360)
+            out = np.minimum(out, _polygon_distance(xs, ys, poly))
     for a, b, d, z in source_doors(spec).get((room.id, "") if room is not None else ("", corridor), ()):
         if math.isfinite(d):
             flat = _segment_distance(xs, ys, a, b)
@@ -479,7 +570,8 @@ def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] =
     seed and the floor, between ``DRIFT_LEVELS``: one field over the world, run on across the
     doors. A ruin's spill at its door on *room*: :func:`spill_fall` of the distance from the
     door, the noise stretching that distance (``RUIN_RAG``), so it is whole at the door, none
-    past :func:`ruin_reach`, and ragged between."""
+    past :func:`ruin_reach`, and ragged between. A breach's spill (S-360, :func:`_breach_fade`)
+    falls the same way at a source's rate, ``SOURCE_FALL``."""
     seed = spec.seed or 0
     if cover.cause == ABANDONED:
         drift = _seed_of(seed, cover.floor, "drift")
@@ -493,7 +585,7 @@ def fade_amount(spec: ZoneSpec, cover: Cover, xs, ys, room: Optional[RoomSpec] =
     dist = fade_distance(cover, xs, ys, room)
     n = fade_noise(xs, ys, _seed_of(seed, room.id, cover.corridor, "spill"))
     stretch = np.exp(RUIN_RAG * (2 * n - 1) * (1.0 - np.clip(dist / far, 0.0, 1.0)))
-    return spill_fall(dist * stretch, far)
+    return spill_fall(dist * stretch, far, SOURCE_FALL if cover.cause == BREACH else SPILL_FALL)
 
 
 def _floor_kind(name: str) -> Optional[str]:
@@ -689,6 +781,15 @@ def _ruin_fade(floor: str, ground: str, cor_id: str, door: Door) -> Cover:
     return Cover(fade_name(ground, floor), floor, ground_of(ground), RUIN, cor_id, None, door, 0, ground)
 
 
+def _breach_fade(floor: str, ground: str, cor_id: str, door: Door) -> Cover:
+    """A breach's spill on a floor of tiles too big for a band (S-360, S-360-Req-1): the
+    intruder's *ground* over the bare *floor* (its covered picture, the heavier cover), heaviest
+    at the hole and falling fast from it (:func:`fade_amount`, ``SOURCE_FALL``), as a source's
+    dirt does; a fade, so no part tile is cut (the user at 331)."""
+    second = covered_name(floor, ground)
+    return Cover(fade_name(second, floor), floor, ground, BREACH, cor_id, None, door, 0, second)
+
+
 def _doors(room: RoomSpec, spec: ZoneSpec, cor: CorridorSpec) -> List[Door]:
     from .geometry import _corridor_openings
     return [(side, c0, c1) for _c, _end, side, c0, c1, _top, _floor
@@ -804,8 +905,9 @@ def _bands(spec: ZoneSpec, doors: Dict[str, List[BandDoor]], grids: Dict[str, Or
             elif cause == BREACH and band_step(tile) < tile:
                 # A breach into a floor of tiles wider than a band (a giant's): no band of the
                 # intruder's ground laid in part tiles (the user at 331: "there should be no
-                # half giant tile"); the rubble at the hole's foot is its spill (S-336).
-                continue
+                # half giant tile"); its spill fades from the hole instead, a dirt source
+                # (S-360), with no line to cut a tile.
+                bands = [_breach_fade(room.floor_material, ground, cor_id, door)]
             else:
                 bands = _band_covers(room, room.floor_material, ground, cause, cor_id, door, tile,
                                      grids.get(rid, WORLD))
@@ -958,5 +1060,5 @@ __all__ = ["ABANDONED", "ABANDONED_COVER", "BAND_DEPTH", "BAND_RANGE", "BAND_TIL
            "COLLAPSED", "DEBRIS", "PATCH_REACH", "ROW_TILES", "RUIN", "RUIN_REACH", "RUIN_TILES", "Cover", "abandoned_covers", "band_rect", "band_rows", "breach_covers",
            "collapse_covers", "floor_covers", "floor_grids", "ground_of", "hall_covers", "patch_rect",
            "DRIFT_LEVELS", "FADE_CELL", "drift_cause", "drift_lobes", "drift_warp", "fade_amount", "fade_name", "fade_noise",
-           "spill_fall", "walk_lines", "SOURCE_LOW", "source_distance", "source_doors", "source_share",
+           "spill_fall", "walk_lines", "SOURCE_LOW", "SOURCE_POOLS", "DUG_POOLS", "floor_sources", "source_distance", "source_doors", "source_share",
            "register_covers", "ruin_covers", "ruin_density", "ruin_reach", "tile_of", "WORLD"]
