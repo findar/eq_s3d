@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Both ends and the map
+- [x] 1. Both ends and the map
   - Card: [cards/01-ends.md](cards/01-ends.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_place_hidden_walls`, `gate_oneway`), generators/geometry.py (the panel slab only), generators/mapview.py, generators/eqmap.py, web/src/ (the map layer), generators/edits.py (`solvable`), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-340-hidden-wall-ends.md, its row in docs/acceptance/README.md

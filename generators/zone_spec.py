@@ -130,11 +130,12 @@ class HiddenWall:
     (``geometry.MeshBuilder.add_hidden_wall``: every face passable).
 
     ``end``: ``"from"`` or ``"to"``, the room whose doorway the panel fills; it stands in that
-    room's wall plane, so from inside the room the wall reads unbroken. ``way``: ``"both"`` (drawn
-    on both sides) or ``"one_way"``: over a drop, the drop's upper end (walked one way, as the
-    drop is); on a flat corridor, drawn from the ``end`` room's side only, so from the corridor
-    it is an open doorway (``layout.panel_arc``). ``place``: why it stands there (``secret``,
-    ``shortcut``, ``climax``, ``link`` or ``drop``), advisory."""
+    room's wall plane, so from inside the room the wall reads unbroken. ``way``: ``"both"`` or
+    ``"one_way"``: over a drop, the drop's upper end (walked one way, as the drop is); on a flat
+    corridor, walked from the other room into the ``end`` room only (``layout.panel_arc``), the
+    wall from both sides and solid on its far face (step 340). ``place``: why it stands there
+    (``secret``, ``shortcut``, ``climax``, ``link`` or ``drop``); a ``shortcut`` or ``climax``
+    one is a back door, with a panel in both its doorways (``geometry.hidden_ends``)."""
     end: str
     way: str = "both"
     place: str = ""

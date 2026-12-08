@@ -1378,7 +1378,8 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             has_sites=bool(sites),
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
-            has_stairs=bool(lay["stairs"]), has_hidden=bool(lay["hidden"]))
+            has_stairs=bool(lay["stairs"]), has_hidden=bool(lay["hidden"]),
+            has_one_way=any('class="hidden-way"' in m for m in lay["hidden"]))
         # The rooms' depth numbers first (step 160), each inside its own room, clear of the
         # map's other labels, the legend and each other.
         by_size = [r.id for r in sorted(spec.rooms, key=lambda r: r.width * r.depth)]
@@ -1498,37 +1499,48 @@ _DOOR_SPOT = "#e0a458"
 _DROP_FILL = "#ff7043"
 #: A hidden wall's line on the layered map (step 329).
 _HIDDEN_STROKE = "#ffd54f"
+#: A one-way hidden wall's line and arrow (step 340), apart from the two-way ones.
+_ONE_WAY_STROKE = "#ff4fb8"
 
 
 def _hidden_marks(spec: ZoneSpec, px, py) -> List[str]:
-    """The Hidden walls layer (step 329): each panel a dashed line across its doorway with a
-    title naming its corridor, place and way; a one-way one also an arrow across its middle,
-    pointing the way it is walked or found (``geometry.hidden_records``' ``from``/``to``)."""
-    from .geometry import hidden_line, hidden_records
-    by_cor = {c.id: c for c in spec.corridors}
+    """The Hidden walls layer (step 329): each panel (both of a back door's, step 340) a dashed
+    line across its doorway with a title naming its corridor, place and way. A one-way one
+    (step 340: the user couldn't see it on step 329's map) is drawn in its own colour
+    (``_ONE_WAY_STROKE``), wider, with an arrow through its middle the way the player passes
+    (``geometry.hidden_records``' ``from``/``to``): into its room where the way goes in, out of
+    it where the way comes out."""
+    from .geometry import hidden_records
     rooms = {r.id: r for r in spec.rooms}
     out = []
     for rec in hidden_records(spec):
-        (ax, ay), (bx, by), _floor, _top = hidden_line(by_cor[rec["corridor"]], spec)
-        x0, y0, x1, y1 = px(ax), py(ay), px(bx), py(by)
-        title = f'hidden wall ({rec["corridor"]}): {rec["place"]}, {rec["way"].replace("_", " ")}'
+        x0, y0, _z0, x1, y1, _z1 = rec["rect"]
+        x0, y0, x1, y1 = px(x0), py(y0), px(x1), py(y1)
+        one = "to" in rec
+        way = (f'one way, {rec["from"]} to {rec["to"]}' if one else rec["way"].replace("_", " "))
+        title = f'hidden wall ({rec["corridor"]}, {rec["room"]}): {rec["place"]}, {way}'
+        stroke, width = (_ONE_WAY_STROKE, 4) if one else (_HIDDEN_STROKE, 3)
         out.append(f'<line class="hidden-wall" x1="{x0:.1f}" y1="{y0:.1f}" x2="{x1:.1f}" y2="{y1:.1f}" '
-                   f'stroke="{_HIDDEN_STROKE}" stroke-width="3" stroke-dasharray="3 2" '
+                   f'stroke="{stroke}" stroke-width="{width}" stroke-dasharray="3 2" '
                    f'stroke-linecap="round"><title>{_esc(title)}</title></line>')
-        if "to" not in rec:
+        if not one:
             continue
-        # Across the wall, toward the room it is walked or found into (its box's middle side).
+        # Across the wall: toward its room's middle where the way goes into it, away from it
+        # where the way comes out of it.
         mx, my = (x0 + x1) / 2, (y0 + y1) / 2
-        dest = rooms[rec["to"]]
-        tx, ty = px(dest.center_x), py(dest.center_y)
+        room = rooms[rec["room"]]
+        tx, ty = px(room.center_x), py(room.center_y)
         nx, ny = (0.0, 1.0) if abs(y1 - y0) < abs(x1 - x0) else (1.0, 0.0)
-        if (tx - mx) * nx + (ty - my) * ny < 0:
+        if ((tx - mx) * nx + (ty - my) * ny < 0) == (rec["room"] == rec["to"]):
             nx, ny = -nx, -ny
         ux, uy = -ny, nx
-        tip = (mx + nx * 7, my + ny * 7)
-        base = ((mx - nx * 2 + ux * 4, my - ny * 2 + uy * 4), (mx - nx * 2 - ux * 4, my - ny * 2 - uy * 4))
+        tail, tip = (mx - nx * 8, my - ny * 8), (mx + nx * 11, my + ny * 11)
+        base = ((mx + nx * 3 + ux * 6, my + ny * 3 + uy * 6), (mx + nx * 3 - ux * 6, my + ny * 3 - uy * 6))
         pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in (tip, *base))
-        out.append(f'<polygon class="hidden-way" points="{pts}" fill="{_HIDDEN_STROKE}" stroke="#0f0f16" '
+        out.append(f'<line class="hidden-way-shaft" x1="{tail[0]:.1f}" y1="{tail[1]:.1f}" '
+                   f'x2="{mx + nx * 3:.1f}" y2="{my + ny * 3:.1f}" stroke="{_ONE_WAY_STROKE}" '
+                   f'stroke-width="2.5"><title>{_esc(title)}</title></line>')
+        out.append(f'<polygon class="hidden-way" points="{pts}" fill="{_ONE_WAY_STROKE}" stroke="#0f0f16" '
                    f'stroke-width="0.8"><title>{_esc(title)}</title></polygon>')
     return out
 
@@ -1594,7 +1606,8 @@ def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_
                     districts: List[Tuple[str, str]], has_drops: bool, races: List[str],
                     links: List[str], has_mixed: bool,
                     has_stairs: bool = False,
-                    has_hidden: bool = False) -> Tuple[str, Tuple[float, float, float, float]]:
+                    has_hidden: bool = False,
+                    has_one_way: bool = False) -> Tuple[str, Tuple[float, float, float, float]]:
     """The layered map's key, top right: one ``<g class="legend-row" data-layer=KEY>`` per row,
     placed by ``transform`` (row ``i`` at ``16 i``), so the map dialog can drop the rows of a
     hidden layer and restack the rest; ``base`` rows (room roles, walls) always show (walls
@@ -1627,7 +1640,10 @@ def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_
     if has_drops:
         rows.append(("links", box(_DROP_FILL), "drop (one way, u)"))
     if has_hidden:      # step 329
-        rows.append(("hidden", line(_HIDDEN_STROKE, 3, ' stroke-dasharray="3 2"'), "hidden wall (arrow: one way)"))
+        rows.append(("hidden", line(_HIDDEN_STROKE, 3, ' stroke-dasharray="3 2"'), "hidden wall"))
+    if has_one_way:     # step 340
+        rows.append(("hidden", line(_ONE_WAY_STROKE, 4, ' stroke-dasharray="3 2"'),
+                     "one-way hidden wall (arrow: way through)"))
     if has_stairs:      # step 90: each stair is labelled by its shape (``_stair_labels``)
         rows.append(("stairs", box(_STAIR_FILL), "stair (by its shape)"))
     if has_mixed:

@@ -2422,7 +2422,7 @@ def breach_rim_end(cor: CorridorSpec, spec: ZoneSpec) -> Optional[str]:
         (fx, fy), (tx, ty) = (cor.from_x, cor.from_y), (cor.to_x, cor.to_y)
         end = "from" if math.hypot(t.x - fx, t.y - fy) <= math.hypot(t.x - tx, t.y - ty) else "to"
     # A hidden wall in that door (step 329) keeps the host's hall whole: no broken rim.
-    if cor.hidden is not None and cor.hidden.end == end:
+    if end in hidden_ends(cor):
         return None
     return end
 
@@ -2804,36 +2804,53 @@ class MeshBuilder:
         Lower Guk's slabs are: one in the room's wall plane facing the room, its UVs the wall's,
         so the wall reads unbroken; one in the corridor facing down it, reaching
         ``HIDDEN_DEPTH * HIDDEN_GRADE`` past the doorway each way, under a ramp's floor and over
-        its ceiling as they start to slope. A one-way panel on a flat corridor (kind 2 of the
-        design's section 4) is the room's plane alone: from the corridor the client culls its
-        back, so it is an open doorway that way."""
-        door = hidden_door(cor, spec)
-        if door is None:
-            return
-        room, side, c0, c1, floor, top = door
-        mat = self.material_id(register_hidden(room, spec))
-        (x0, y0, _), (x1, y1, _) = room.bounds
-        plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
-        out = 1.0 if side in ("E", "N") else -1.0
-        along_x = side in ("E", "W")
+        its ceiling as they start to slope. A back door (``hidden_ends``, step 340) has one in
+        each of its doorways.
 
-        def pt(a: float, c: float, z: float) -> Tuple[float, float, float]:
-            return (a, c, z) if along_x else (c, a, z)
+        A one-way panel on a flat corridor (step 340, the user on step 329: "a one way wall
+        usually looks like a solid wall once you pass through") is the same slab, the wall
+        from both sides, walked one way only (``layout.panel_arc``: from the corridor's other
+        room into its ``end`` room's): the plane facing the side the player comes from is
+        passable, the plane facing the side they come out on is solid (``flags`` 0), so once
+        through, the wall behind them is a wall. Both are the wall's texture, so neither side
+        sees through. A panel over a drop is walked one way by the drop and stays passable."""
+        h = cor.hidden
+        one_way = h.way == "one_way" and not getattr(cor, "drop", 0)
+        for end in hidden_ends(cor):
+            door = hidden_door(cor, spec, end)
+            if door is None:
+                continue
+            room, side, c0, c1, floor, top = door
+            mat = self.material_id(register_hidden(room, spec))
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+            out = 1.0 if side in ("E", "N") else -1.0
+            along_x = side in ("E", "W")
 
-        def plane_quad(a: float, n: float, lo: float, hi: float) -> None:
-            normal = (n, 0.0, 0.0) if along_x else (0.0, n, 0.0)
-            # CCW seen from the side the normal points to.
-            right = (-normal[1], normal[0])            # the viewer's right, (-normal) x up
-            r = right[1] if along_x else right[0]
-            first, second = (c0, c1) if r > 0 else (c1, c0)
-            self.add_quad(pt(a, first, lo), pt(a, second, lo), pt(a, second, hi), pt(a, first, hi),
-                          normal=normal, material=mat, flags=FLAG_PASSABLE)
+            def pt(a: float, c: float, z: float, along_x=along_x) -> Tuple[float, float, float]:
+                return (a, c, z) if along_x else (c, a, z)
 
-        plane_quad(plane, -out, floor, top)
-        one_sided = cor.hidden.way == "one_way" and not getattr(cor, "drop", 0)
-        if not one_sided:
+            def plane_quad(a: float, n: float, lo: float, hi: float, flags: int,
+                           along_x=along_x, c0=c0, c1=c1, pt=pt) -> None:
+                normal = (n, 0.0, 0.0) if along_x else (0.0, n, 0.0)
+                # CCW seen from the side the normal points to.
+                right = (-normal[1], normal[0])            # the viewer's right, (-normal) x up
+                r = right[1] if along_x else right[0]
+                first, second = (c0, c1) if r > 0 else (c1, c0)
+                self.add_quad(pt(a, first, lo), pt(a, second, lo), pt(a, second, hi),
+                              pt(a, first, hi), normal=normal, material=mat, flags=flags)
+
+            # One way: into the end room through its doorway (the room's plane is the far
+            # one), out of the other room through its doorway (the corridor's plane is).
+            room_flags = corridor_flags = FLAG_PASSABLE
+            if one_way:
+                if end == h.end:
+                    room_flags = 0
+                else:
+                    corridor_flags = 0
             reach = HIDDEN_DEPTH * HIDDEN_GRADE
-            plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach)
+            plane_quad(plane, -out, floor, top, room_flags)
+            plane_quad(plane + out * HIDDEN_DEPTH, out, floor - reach, top + reach, corridor_flags)
 
     def _covers_of(self, spec: ZoneSpec):
         """The spec's covered floors (``generators.covered``), worked out once per spec this
@@ -6709,27 +6726,48 @@ def register_hidden(room: RoomSpec, spec: ZoneSpec) -> MaterialSpec:
     return m
 
 
-def hidden_door(cor: CorridorSpec, spec: ZoneSpec):
+#: Hidden-wall places that are a back door into a room (step 340): a loop shortcut, a second
+#: way to the climax. The user, on step 329: "if it's a backdoor into the room it should be
+#: disguised on both ends of the corridor". A secret room's, a District link's and a drop's
+#: panel stays at its one end.
+HIDDEN_BACK_DOORS = ("shortcut", "climax")
+
+
+def hidden_ends(cor) -> Tuple[str, ...]:
+    """The doorways of ``cor`` its hidden wall fills (step 340): both (``"from"``, ``"to"``)
+    for a back door (``HIDDEN_BACK_DOORS``), else its ``end`` alone; none without one."""
+    h = getattr(cor, "hidden", None)
+    if h is None:
+        return ()
+    if h.place in HIDDEN_BACK_DOORS:
+        return ("from", "to")
+    return (h.end,)
+
+
+def hidden_door(cor: CorridorSpec, spec: ZoneSpec, end: Optional[str] = None):
     """A hidden wall's doorway (``CorridorSpec.hidden``): ``(room, side, c0, c1, floor, top)``,
-    the doorway of ``cor`` in the wall of its ``hidden.end`` room as ``_corridor_openings``
-    reads it, or None (no panel, a room the spec lacks, or a doorway on no open wall)."""
+    the doorway of ``cor`` at ``end`` (default its ``hidden.end``) in that room's wall as
+    ``_corridor_openings`` reads it, or None (no panel, a room the spec lacks, or a doorway on
+    no open wall)."""
     h = cor.hidden
     if h is None:
         return None
-    rid = cor.from_room if h.end == "from" else cor.to_room
+    end = end or h.end
+    rid = cor.from_room if end == "from" else cor.to_room
     room = next((r for r in spec.rooms if r.id == rid), None)
     if room is None:
         return None
-    for c, end, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
-        if c is cor and end == h.end:
+    for c, e, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
+        if c is cor and e == end:
             return room, side, c0, c1, floor, top
     return None
 
 
-def hidden_line(cor: CorridorSpec, spec: ZoneSpec):
-    """A hidden wall's line across its doorway, in plan, on its room's wall plane:
-    ``((x0, y0), (x1, y1), floor, top)``, or None (``hidden_door``)."""
-    door = hidden_door(cor, spec)
+def hidden_line(cor: CorridorSpec, spec: ZoneSpec, end: Optional[str] = None):
+    """A hidden wall's line across its doorway at ``end`` (default its ``hidden.end``), in
+    plan, on its room's wall plane: ``((x0, y0), (x1, y1), floor, top)``, or None
+    (``hidden_door``)."""
+    door = hidden_door(cor, spec, end)
     if door is None:
         return None
     room, side, c0, c1, floor, top = door
@@ -6741,36 +6779,40 @@ def hidden_line(cor: CorridorSpec, spec: ZoneSpec):
 
 
 def hidden_records(spec: ZoneSpec) -> List[dict]:
-    """The sidecar's ``hidden_walls`` (step 329): one advisory record per hidden wall, in
-    corridor order: its corridor, the room whose wall it stands in (``end``), its ``way`` and
-    ``place``, its doorway ``rect`` (``[x0, y0, z0, x1, y1, z1]``, flat in its wall plane) and,
-    for a one-way one, ``from``/``to``: the way it is walked (a drop's, down) or found (one drawn
-    from one side: from the corridor's other room into its end's, ``layout.panel_arc``). A
-    secret room's panel is also an advisory gate of kind ``hidden`` (the S-325 design section
-    3): ``gate`` and ``behind``, the room it hides, which holds no key, climax or zone line."""
+    """The sidecar's ``hidden_walls`` (step 329): one advisory record per panel, in corridor
+    order then ``hidden_ends`` order (a back door's two, step 340): its corridor, the room whose
+    wall it stands in and its ``end`` there, the wall's ``way`` and ``place``, its doorway
+    ``rect`` (``[x0, y0, z0, x1, y1, z1]``, flat in its wall plane) and, for a one-way one,
+    ``from``/``to``: the way the corridor is walked (a drop's, down; else from the corridor's
+    other room into its ``hidden.end`` room's, ``layout.panel_arc``), the same on both of a
+    back door's panels. A secret room's panel is also an advisory gate of kind ``hidden`` (the
+    S-325 design section 3): ``gate`` and ``behind``, the room it hides, which holds no key,
+    climax or zone line."""
     rooms = {r.id: r for r in spec.rooms}
     out = []
     for cor in spec.corridors:
         h = cor.hidden
-        line = hidden_line(cor, spec) if h is not None else None
-        if line is None:
-            continue
-        (ax, ay), (bx, by), floor, top = line
-        rid = cor.from_room if h.end == "from" else cor.to_room
-        other = cor.to_room if h.end == "from" else cor.from_room
-        rec = {"corridor": cor.id, "room": rid, "end": h.end, "way": h.way, "place": h.place,
-               "rect": [round(min(ax, bx), 3), round(min(ay, by), 3), round(floor, 3),
-                        round(max(ax, bx), 3), round(max(ay, by), 3), round(top, 3)]}
-        if h.way == "one_way":
-            if getattr(cor, "drop", 0):
-                lower = drop_end(cor, rooms)
-                down = cor.to_room if lower == "to" else cor.from_room
-                rec["from"], rec["to"] = (other if down == rid else rid), down
-            else:
-                rec["from"], rec["to"] = other, rid
-        if h.place == "secret":
-            rec["gate"], rec["behind"] = "hidden", [other]
-        out.append(rec)
+        for end in hidden_ends(cor):
+            line = hidden_line(cor, spec, end)
+            if line is None:
+                continue
+            (ax, ay), (bx, by), floor, top = line
+            rid = cor.from_room if end == "from" else cor.to_room
+            mine = cor.from_room if h.end == "from" else cor.to_room
+            other = cor.to_room if h.end == "from" else cor.from_room
+            rec = {"corridor": cor.id, "room": rid, "end": end, "way": h.way, "place": h.place,
+                   "rect": [round(min(ax, bx), 3), round(min(ay, by), 3), round(floor, 3),
+                            round(max(ax, bx), 3), round(max(ay, by), 3), round(top, 3)]}
+            if h.way == "one_way":
+                if getattr(cor, "drop", 0):
+                    lower = drop_end(cor, rooms)
+                    down = cor.to_room if lower == "to" else cor.from_room
+                    rec["from"], rec["to"] = (other if down == mine else mine), down
+                else:
+                    rec["from"], rec["to"] = other, mine
+            if h.place == "secret":
+                rec["gate"], rec["behind"] = "hidden", [other]
+            out.append(rec)
     return out
 
 

@@ -37,8 +37,8 @@ from . import semantics
 from .envelope import Envelope, EnvelopeFitError
 from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
-from .geometry import (AUTO_STAIRS, LEG_TOUCH, MIN_LANE, MeshBuilder, _overlap_depth, digs,
-                       bridge_layout, stair_layout)
+from .geometry import (AUTO_STAIRS, HIDDEN_BACK_DOORS, LEG_TOUCH, MIN_LANE, MeshBuilder,
+                       _overlap_depth, digs, bridge_layout, stair_layout)
 from .routing import corridor_route, exit_axis_x, plan_route, plan_u_route, route_footprint
 from .zone_types import STYLE_PROFILE
 
@@ -118,10 +118,11 @@ HIDDEN_SHARES: Dict[str, Dict[str, float]] = {
     "few": {"secret": 1 / 8, "shortcut": 1 / 10, "climax": 1 / 10, "link": 1 / 10, "drop": 1 / 10},
     "many": {"secret": 1 / 2, "shortcut": 1 / 3, "climax": 1 / 3, "link": 1 / 3, "drop": 1 / 3},
 }
-#: One way (the S-325 design section 4). A shortcut, climax or link panel is drawn from one
-#: side only (kind 2) at stock's share, 50 of its 120 walkable panels: a wall from the room
-#: nearer the entrance, an open doorway from the corridor, so the far side sees the way home.
-#: A drop's panel (kind 1) stands in its upper end: walked one way, as the drop is.
+#: One way (the S-325 design section 4). A shortcut, climax or link panel is one way at
+#: stock's share, 50 of its 120 walkable panels: walked from the far side into the room nearer
+#: the entrance only, the way home (step 340: the wall from both sides, solid on its far face
+#: once through, ``geometry.MeshBuilder.add_hidden_wall``). A drop's panel (kind 1) stands in
+#: its upper end: walked one way, as the drop is.
 ONE_WAY_SHARE = 50 / 120
 ONE_WAY_PLACES = ("shortcut", "climax", "link")
 #: A loop shortcut's way round, over its step through, at least: stock's 45 shortcuts run
@@ -365,8 +366,8 @@ def gate_oneway(edges: List[Tuple[int, int]], drops: Sequence[float],
                 panels: Sequence[Optional[Tuple[int, int]]] = ()) -> Dict[int, Tuple[int, int]]:
     """The one-way edges of a room graph: edge index -> ``(upper, lower)`` (``drop_arc``) for
     each edge whose corridor drops (``drops[k]``), ``floors`` by room index; else the arc a
-    one-way hidden wall leaves the player to find (``panels[k]``, ``panel_arc``: from the side
-    that sees an open doorway into the room whose side sees wall). Empty when no corridor drops
+    one-way hidden wall is walked (``panels[k]``, ``panel_arc``: into its ``end`` room, its far
+    face solid behind the player, step 340). Empty when no corridor drops
     and no panel is one way, and every gating helper then behaves as on the two-way graph."""
     out: Dict[int, Tuple[int, int]] = {}
     for k, (i, j) in enumerate(edges):
@@ -379,11 +380,11 @@ def gate_oneway(edges: List[Tuple[int, int]], drops: Sequence[float],
 
 
 def panel_arc(cor, a: int, b: int) -> Optional[Tuple[int, int]]:
-    """The way a one-way hidden wall on a flat corridor (kind 2 of the S-325 design section 4)
-    is found, rooms ``a`` (``from``) and ``b`` (``to``): ``(other room, its end's room)``. Drawn
-    from its end's room only, it is a wall there and an open doorway from the corridor, so the
-    player finds it only from the other side (both ways walk). None for every other corridor,
-    a ``CorridorSpec`` or a saved spec's dict; a panel over a drop is the drop's arc."""
+    """The way a one-way hidden wall on a flat corridor is walked, rooms ``a`` (``from``) and
+    ``b`` (``to``): ``(other room, its end's room)``. Step 340: the wall from both sides, its
+    plane facing the way in passable and its far face solid (``geometry.MeshBuilder
+    .add_hidden_wall``), so once through, the wall behind is a wall. None for every other
+    corridor, a ``CorridorSpec`` or a saved spec's dict; a panel over a drop is the drop's arc."""
     h = cor.get("hidden") if isinstance(cor, Mapping) else getattr(cor, "hidden", None)
     if not h or corridor_drop(cor) > 0:
         return None
@@ -6064,7 +6065,8 @@ class LayoutGenerator:
 
         Each corridor joining two rooms is eligible for one place (``hidden_candidates``), in
         ``HIDDEN_PLACES`` order, and draws once. A drawn one takes its panel when its doorway is
-        on an open wall clear of every other door there (``hidden_doorway_clear``), a
+        on an open wall clear of every other door there (``hidden_doorway_clear``; a back
+        door's two doorways, ``geometry.HIDDEN_BACK_DOORS``, step 340), a
         shortcut's way round is at least ``HIDDEN_WAY_ROUND`` its step through
         (``hidden_way_round``), and the panel is never the only way (``hidden_ways``): with
         every panel's corridor taken out, every room but the ones behind a secret room's panel
@@ -6085,12 +6087,15 @@ class LayoutGenerator:
             cor = by_id[cid]
             way = "one_way" if place == "drop" else "both"
             if one and place in ONE_WAY_PLACES:
-                # Kind 2: a wall from the room nearer the entrance (on a tie, its end as drawn).
+                # Walked into the room nearer the entrance, the way home (on a tie, its end
+                # as drawn).
                 way = "one_way"
                 a, b = rooms[index[cor.from_room]], rooms[index[cor.to_room]]
                 if a.graph_depth != b.graph_depth:
                     end = "from" if a.graph_depth < b.graph_depth else "to"
-            if not hidden_doorway_clear(cor, end, spec):
+            # A back door is disguised at both its doorways (step 340, ``hidden_ends``).
+            ends = ("from", "to") if place in HIDDEN_BACK_DOORS else (end,)
+            if not all(hidden_doorway_clear(cor, e, spec) for e in ends):
                 continue
             if place == "shortcut" and hidden_way_round(spec, rooms, cid, taken) < HIDDEN_WAY_ROUND:
                 continue

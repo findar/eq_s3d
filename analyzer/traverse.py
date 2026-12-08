@@ -1445,6 +1445,20 @@ def _add_pieces(verts: np.ndarray, faces: np.ndarray, pieces: np.ndarray,
     return verts, np.concatenate([faces, vid.astype(faces.dtype)])
 
 
+#: A hidden wall's material prefix (``generators.geometry.HIDDEN_PREFIX``, step 329).
+_HIDDEN_PREFIX = "hidden_"
+
+
+def _hidden_faces(ter, n: int) -> np.ndarray:
+    """(n,) bool: which of ``ter``'s polygons are a hidden wall's (``_HIDDEN_PREFIX``
+    material); none for a mesh with no materials to read."""
+    mats = getattr(ter, "materials", None) or ()
+    ids = [i for i, m in enumerate(mats) if str(getattr(m, "name", "")).startswith(_HIDDEN_PREFIX)]
+    if not ids or not isinstance(ter, TerFile) or n != len(ter.polygons):
+        return np.zeros(n, bool)
+    return np.isin(ter.column("material"), ids)
+
+
 def build_walk_surface(ter: TerFile, agent: AgentModel, *,
                        skip_passable: bool = True,
                        floors_up: bool = True,
@@ -1522,6 +1536,12 @@ def build_walk_surface(ter: TerFile, agent: AgentModel, *,
     # faces of their own after the mesh's (vertices likewise), so a face index under the
     # mesh's count is still its polygon.
     solid = (~passable if skip_passable else np.ones(len(faces), bool)) & ~shown
+    # A hidden wall's faces (step 340) are never a wall to the walk: a one-way panel's far
+    # face collides, so a player can't walk back through it, and the gate reads the panel
+    # open as it read every panel at step 329. Which way it is walked is the layout's room
+    # graph's (``layout.panel_arc``, ``gate_oneway``, ``hidden_ways``), as its placement is.
+    if skip_passable:
+        solid &= ~_hidden_faces(ter, len(faces))
     # With ``spec``, floor running on inside a solid Feature drops out the same way (step 103).
     low, pieces, parent = _low_headroom(np.stack([a, b, c], axis=1), nz, standable, solid, agent,
                                         _feature_solids(spec if cut_solids else None, agent))

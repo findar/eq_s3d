@@ -174,7 +174,7 @@ class _Graph:
     edges: List[Tuple[int, int]]         # one per corridor joining two rooms, in corridor order
     edge_corr: List[str]                 # the corridor id of each edge
     #: edge index -> (upper, lower) for a corridor with a ``drop`` (``layout.drop_arc``), or
-    #: the way a one-way hidden wall is found (``layout.panel_arc``, step 329)
+    #: the way a one-way hidden wall is walked (``layout.panel_arc``, steps 329 and 340)
     oneway: Dict[int, Tuple[int, int]] = field(default_factory=dict)
 
 
@@ -183,7 +183,7 @@ def gate_graph(doc: Mapping[str, Any]) -> _Graph:
     edges (in corridor order, as the layout made them), and the entrance (the room whose role is
     ``entrance``, else the shallowest). A corridor with a ``drop`` is one-way, from the room
     whose ``floor_z`` is higher to the other (``layout.drop_arc``); so is one whose hidden wall
-    is one way, from the side that sees a doorway (``layout.panel_arc``, step 329)."""
+    is one way, the way it is walked (``layout.panel_arc``, steps 329 and 340)."""
     rooms = _rooms(doc)
     ids = [str(r.get("id")) for r in rooms]
     index = {rid: i for i, rid in enumerate(ids)}
