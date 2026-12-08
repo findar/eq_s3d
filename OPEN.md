@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 113 | 0 | 4 | 5 | 122 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 75 | 1 | 2 | 6 | 84 | 65 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 80 | 1 | 2 | 6 | 89 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **332** | **1** | **16** | **25** | **374** | **360** |
+| **All** | **337** | **1** | **16** | **25** | **379** | **360** |
 
 ## Waiting on the user
 
@@ -530,6 +530,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-139](docs/pillars/P-7-engaging/OPEN.md#p-7-139) | Sunken floors cost pillars | open | [step 333 archive](docs/pillars/P-7-engaging/slices/S-333-cut-fit/archive.md#follow-ups) |
 | [P-7-140](docs/pillars/P-7-engaging/OPEN.md#p-7-140) | Few lava channels under bridges | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-141](docs/pillars/P-7-engaging/OPEN.md#p-7-141) | Fissure width not raced | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
+| [P-7-142](docs/pillars/P-7-engaging/OPEN.md#p-7-142) | Four zones' entryways unread | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-143](docs/pillars/P-7-engaging/OPEN.md#p-7-143) | Straight entryways | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-144](docs/pillars/P-7-engaging/OPEN.md#p-7-144) | Entryway headroom | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-145](docs/pillars/P-7-engaging/OPEN.md#p-7-145) | Stair entryways | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-146](docs/pillars/P-7-engaging/OPEN.md#p-7-146) | Entryway doors | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 
 ### P-8 World
 
