@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Covered floors back
+- [x] 1. Covered floors back
   - Card: [cards/01-back.md](cards/01-back.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py, the corridor and stair floor material in generators/geometry.py, generators/semantics.py if the abandoned state is lost there, their tests
 
-- [ ] 2. Fade from the door
+- [x] 2. Fade from the door
   - Card: [cards/02-fade.md](cards/02-fade.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (ruin bands and the door spill), generators/textures/ (the blend's mask) only where the fade needs it, their tests
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-338-covered-fades.md, its row in docs/acceptance/README.md
