@@ -139,6 +139,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 319 | [`S-319-ruin-debris-fade`](slices/S-319-ruin-debris-fade/tasks.md) | in flight | — | Ruin debris heaviest at the door (281.2) |
 | 321 | [`S-321-mountain-blend`](slices/S-321-mountain-blend/tasks.md) | in flight | — | Grass and dirt against mountain rock (268.1) |
 | 327 | [`S-327-race-scale-build`](slices/S-327-race-scale-build/tasks.md) | in flight | — | Textures scaled to the builder race (S-315 design) |
+| 331 | [`S-331-giant-bands`](slices/S-331-giant-bands/tasks.md) | in flight | — | Giant breach bands and ceilings (P-5-177, P-5-178) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

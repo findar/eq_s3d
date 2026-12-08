@@ -115,6 +115,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 318 | [`S-318-water-below-doors`](slices/S-318-water-below-doors/tasks.md) | in flight | — | Water never above an adjacent floor (281.3) |
 | 322 | [`S-322-real-rails`](slices/S-322-real-rails/tasks.md) | in flight | — | A well's rail with posts and gaps (225) |
 | 323 | [`S-323-spring-curve`](slices/S-323-spring-curve/tasks.md) | in flight | — | A spring's fall curves into the stream (139.2) |
+| 330 | [`S-330-gate-residuals`](slices/S-330-gate-residuals/tasks.md) | in flight | — | Mine_delve seed 30 and a raced forge seam (P-7-133, P-5-168) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

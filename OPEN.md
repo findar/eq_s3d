@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 98 | 0 | 4 | 5 | 107 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 74 | 1 | 2 | 6 | 83 | 63 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 72 | 1 | 2 | 6 | 81 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **307** | **1** | **16** | **24** | **348** | **358** |
+| **All** | **305** | **1** | **16** | **24** | **346** | **360** |
 
 ## Waiting on the user
 
@@ -494,9 +494,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-121](docs/pillars/P-7-engaging/OPEN.md#p-7-121) | Step 299 unchecked in 3D | open | [step 299 archive](docs/pillars/P-7-engaging/slices/S-299-seat-count-low/archive.md#follow-ups) |
 | [P-7-122](docs/pillars/P-7-engaging/OPEN.md#p-7-122) | Door move untested | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
 | [P-7-123](docs/pillars/P-7-engaging/OPEN.md#p-7-123) | Taller raced links | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
-| [P-7-124](docs/pillars/P-7-engaging/OPEN.md#p-7-124) | Build floor features | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
 | [P-7-125](docs/pillars/P-7-engaging/OPEN.md#p-7-125) | Slime region | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
-| [P-7-126](docs/pillars/P-7-engaging/OPEN.md#p-7-126) | Build hidden walls | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
 | [P-7-127](docs/pillars/P-7-engaging/OPEN.md#p-7-127) | Hidden wall way-round class | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
 | [P-7-128](docs/pillars/P-7-engaging/OPEN.md#p-7-128) | Edits can't add new pool kinds | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
 | [P-7-129](docs/pillars/P-7-engaging/OPEN.md#p-7-129) | Floor cuts rarely fit | open | [step 328 archive](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/archive.md#follow-ups) |
@@ -547,11 +545,13 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-350 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+352 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-7-126](docs/pillars/P-7-engaging/OPEN.md#p-7-126): Build hidden walls | `d565704b` ([step 329](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/tasks.md) built: panels, one way, maps and words) | P-7 |
+| [P-7-124](docs/pillars/P-7-engaging/OPEN.md#p-7-124): Build floor features | `0a4f50f4` ([step 328](docs/pillars/P-7-engaging/slices/S-328-floor-features-build/tasks.md) built: pools of every kind, sunken floors and pits, the lava set) | P-7 |
 | [P-2-112](docs/pillars/P-2-traversable/OPEN.md#p-2-112): Builder passes the ladder's theme | `d2e5853a` ([step 308](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) task 2: the ladder takes the theme's wood) | P-2 |
 | [P-2-100](docs/pillars/P-2-traversable/OPEN.md#p-2-100): Build ladders | `6b0f43bc` ([step 308](docs/pillars/P-2-traversable/slices/S-308-build-ladders/tasks.md) tasks 1-3: ladders chosen, built and climbed by the gate) | P-2 |
 | [P-1-24](docs/pillars/P-1-web-app/OPEN.md#p-1-24): A race's home theme is set in code, not rule data | `7a2599eb` ([step 313](docs/pillars/P-1-web-app/slices/S-313-race-homes-data/tasks.md) task 1: step 48 had moved it) | P-1 |
