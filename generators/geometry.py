@@ -2439,9 +2439,11 @@ def breach_outline(c0: float, c1: float, z_bot: float, top: float, ins, outs, rn
     low = zs[:1]
     for z, nxt in zip(zs[1:], zs[2:] + [top - in_t]):
         low.append(min(max(z + rng.uniform(-0.4, 0.4) * BREACH_JAG[0], low[-1] + 0.05), max(nxt - 0.05, low[-1] + 0.05)))
-    vs, v = [], c1 - in_r - rng.uniform(0.2, 1.0) * BREACH_JAG[0]
+    # The head's points stand a jag at least in from each end, so the break by a corner is
+    # no narrower than a jag (a sliver there stood as a thin post of brick, S-336).
+    vs, v = [], c1 - in_r - rng.uniform(1.0, 1.5) * BREACH_JAG[0]
     # A head with no room to break either way (no headroom to spare) stays the cut's.
-    while v > c0 + in_l + 1e-3 and max(in_t, out_t) >= 1.0:
+    while v > c0 + in_l + BREACH_JAG[0] and max(in_t, out_t) >= 1.0:
         vs.append(v)
         v -= rng.uniform(*BREACH_JAG)
     pts = [(side(c1, 1.0, in_r, out_r, z), z) for z in zs]

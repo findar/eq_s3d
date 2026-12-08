@@ -15,7 +15,7 @@
 5. **Brick stays inside the cut's ends, and none at a door end with no wall beside it** (`breach_backed` clamps to `c0..c1`; `_wall_beside`): brick backed off rock that barely came in stood past the end with open edges (the cave gate's "open seam" at seed 770923935), and at a door filling the end of a door-wide strip of floor a lip of brick stood as a thin post on its corner.
 6. **No breach band on a floor of tiles wider than a band** (`covered._bands`, a giant's): the user at 331, "there should be no half giant tile". The band tests read their bands on an ogre fortress (`BANDED`, 38.1 u tiles, the largest a band lays whole, breached at every seed they read; a human one has no breach at 16 rooms, seed 2002) and assert the giants' fortress has none.
 7. **A wall face that only meets the break's box is not clipped, and a corner within `BREACH_SNAP` (0.001 u) of a cut line is on it**: the room's wall is cut at the door's end to within a rounding, and clipping it there left slivers the walk surface read as an open seam (ogre fortress 16 rooms, sweep seed 3). Zero-area triangles are left out too.
-8. **The outline's random walk reflects at its range's ends**, not clamps: a clamped walk stuck at the full drop and laid a level lintel.
+8. **The outline's random walk reflects at its range's ends**, not clamps: a clamped walk stuck at the full drop and laid a level lintel. Its head's points stand a jag (`BREACH_JAG[0]`) in from each end, so the break by a corner is never a sliver of brick.
 
 ## Follow-ups
 
