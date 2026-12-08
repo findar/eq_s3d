@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Bands and ceilings
+- [x] 1. Bands and ceilings
   - Card: [cards/01-bands.md](cards/01-bands.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/covered.py (band depth), generators/builder.py (ceiling density), generators/semantics.py if the ceiling's material needs a race word, their tests

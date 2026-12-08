@@ -2615,14 +2615,30 @@ def _clamp(rgb) -> Tuple[float, ...]:
     return tuple(max(0.0, min(1.0, c)) for c in rgb)
 
 
+def _apply_race_ceiling(spec: ZoneSpec, room: RoomSpec, race: str) -> None:
+    """Roof *room* with the zone's shared ceiling under *race*'s word (S-331): the same rock
+    (shader, colour, description), registered on first use, so ``builder.material_density``
+    scales it by *race*'s ``texture_scale`` as it does the room's floor and walls."""
+    shared = material_name(texture_set(spec.zone_type, spec.dungeon_race), "ceiling")
+    src = spec.materials.get(shared)
+    if src is None or room.ceiling_material not in ("ceiling", shared):
+        return
+    name = material_name(texture_set(spec.zone_type, race), "ceiling")
+    if name not in spec.materials:
+        spec.add_material(name, f"{name}.dds", shader=src.shader, color=src.color,
+                          description=src.description)
+    room.ceiling_material = name
+
+
 def _apply_district_materials(spec: ZoneSpec, room: RoomSpec, purpose: str,
                               level: int, race: str = "") -> None:
     """Point the room at its District's floor/wall variants (registered on
     first use), named by the room's own race where it scales textures otherwise than
     the zone's (``texture_scale``: a giant District in a goblin zone is
     ``giant_<purpose>_wall``, a kobold one ``goblin_<purpose>_wall``; *race* "" is the
-    zone's), so they scale as their builders do (S-327). Ceiling keeps the shared material, as in
-    ``_apply_materials``."""
+    zone's), so they scale as their builders do (S-327). The ceiling is the shared rock, as in
+    ``_apply_materials``, but under the room's race word where it scales otherwise
+    (``giant_dungeon_ceiling``, S-331): a giant's hall is roofed at the giants' scale."""
     palette = PURPOSE_PALETTES.get(purpose)
     if not palette:
         return
@@ -2632,6 +2648,8 @@ def _apply_district_materials(spec: ZoneSpec, room: RoomSpec, purpose: str,
         # Scales as the zone's race: keeps the zone's name, so a zone with no race over
         # 1 builds byte-identical (the name seeds the texture's variety).
         race = spec.dungeon_race
+    else:
+        _apply_race_ceiling(spec, room, race)
     for base in ("floor", "wall"):
         if base not in palette:
             continue
