@@ -144,6 +144,7 @@ The slice files keep their text as written.
 | [Step 349: Prop facing](S-349-prop-facing.md) | [step 349](../pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 350: Breach throat](S-350-breach-throat.md) | [step 350](../pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 343: Dirt drifts](S-343-dirt-drifts.md) | [step 343](../pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 357: Wall spindle](S-357-wall-spindle.md) | [step 357](../pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
