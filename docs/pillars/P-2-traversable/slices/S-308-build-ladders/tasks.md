@@ -26,7 +26,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1, 2, 3
   - Owns: docs/acceptance/S-308-build-ladders.md, its row in docs/acceptance/README.md
 
-- [ ] 5. HUMAN: look
+- [x] 5. HUMAN: look
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Depends: 4
 
