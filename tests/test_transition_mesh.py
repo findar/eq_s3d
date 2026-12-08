@@ -156,12 +156,20 @@ def test_a_breach_has_uneven_jambs_and_a_flush_floor():
 
 
 def test_a_breach_has_no_lintel():
+    """A frame carries a flat lintel; a breach's head is broken rock (S-314, S-336): over the
+    clear way its underside stands at many heights, none a level span across it."""
     spec = _spec(_breach())
     mb = _build(spec)
     mat = mb.material_id(spec.materials["past_wall"])
-    spans = [mb.vertices[i].y for p in mb.polygons if p.material == mat for i in (p.v1, p.v2, p.v3)
-             if mb.vertices[i].z < 30.0]
-    assert not any(-1.0 < y < 1.0 for y in spans)
+    low = {}
+    for p in mb.polygons:
+        if p.material != mat:
+            continue
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        if all(abs(v.x - 100.0) <= 1.5 + 1e-6 and abs(v.y) < 9.0 - 2.5 and 2.0 < v.z for v in vs):
+            for v in vs:
+                low[round(v.y, 2)] = min(low.get(round(v.y, 2), 99.0), round(v.z, 2))
+    assert len(set(low.values())) >= 3, low
 
 
 def test_a_stair_takes_its_frame_at_a_door_with_no_seam():

@@ -384,6 +384,67 @@ def test_a_breach_opening_is_broken_not_cut(monkeypatch):
         assert len(zs) > 6, (cor.id, zs)                       # courses and hanging rock: many heights
         v = check_transition(surf, cor, spec, AGENT)
         assert v.ok, f"{cor.id}: {v.reason}"
-    for jag in (geo.breach_courses(0.0, 18.0, random.Random(k)) for k in range(5)):
-        assert len(jag) == geo.BREACH_COURSES and jag[0][0] == 0.0 and jag[-1][1] == 18.0
-        assert len({round(b - a, 3) for a, b in jag}) == len(jag)          # uneven courses
+    for k in range(20):                    # S-336: a ragged outline holds the clear way, within its bounds
+        ins, outs = (3.0, 2.5, 1.5), (2.0, 6.0, 2.0)
+        pts, m = geo.breach_outline(0.0, 18.0, 0.0, 15.0, ins, outs, random.Random(k), sill=1.5)
+        assert len(pts) >= 2 * m + 2
+        for v, z in pts:
+            assert -outs[0] - 1e-9 <= v <= 18.0 + outs[2] + 1e-9 and z <= 15.0 + outs[1] + 1e-9
+            assert not (ins[0] + 1e-9 < v < 18.0 - ins[2] - 1e-9 and z < 15.0 - ins[1] - 1e-9)   # the clear way
+            assert z >= 1.5 or 0.0 <= v <= 18.0                                               # no slot under the wall
+        assert len({round(v, 3) for v, z in pts[:m]}) > 1 and len({round(z, 3) for v, z in pts[m:len(pts) - m]}) > 1
+
+
+def test_a_breach_breaks_its_host_wall(monkeypatch):
+    """S-336 (the user at 314: the hole into room_2 "still a clean square cut", "a thin brick
+    post standing alone at its edge"): raced graph moderate 12, seed 2002. The fortress wall
+    round the goblins' hole is broken back on a ragged line, not cut on the door's rectangle:
+    no face of its brick in the wall plane ends on the door's head or jambs; no brick stands in
+    the hole but where rock stands farther in behind it; rubble lies at its foot no steeper
+    than a walkable slope; and the gate walks the breach."""
+    from generators import geometry as geo
+    from generators.transitions import breach_hosts
+
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": "moderate",
+                                 "layout": "graph", "districts": True, "district_relationship": "intrusion",
+                                 "district_plan": DISTRICT_PLAN}, [])
+    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    cor = next(c for c in spec.corridors if c.id in breach_hosts(spec))
+    room = next(r for r in spec.rooms if r.id == breach_hosts(spec)[cor.id])
+    spills = []
+    real = geo.MeshBuilder._add_breach_spill
+
+    def spy(self, *args, **kwargs):
+        start = len(self.polygons)
+        real(self, *args, **kwargs)
+        spills.append(self.polygons[start:])
+
+    monkeypatch.setattr(geo.MeshBuilder, "_add_breach_spill", spy)
+    mb = build_mesh(spec)
+    (_c, _e, side, c0, c1, top, floor), = [o for o in geo._corridor_openings(room, spec, [cor])]
+    axis = 0 if side in "EW" else 1
+    plane = room.bounds[0][axis] if side in "WS" else room.bounds[1][axis]
+    wall = mb.material_id(spec.materials[room.wall_material])
+    # The brick's edge round the hole: the edges of its faces in the wall plane over the door
+    # that no other such face shares.
+    count = Counter()
+    for p in mb.polygons:
+        vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+        if p.material != wall or any(abs((v.x, v.y)[axis] - plane) > 1e-3 for v in vs):
+            continue
+        pts = [(round((v.y, v.x)[axis], 3), round(v.z, 3)) for v in vs]
+        count.update(tuple(sorted(e)) for e in zip(pts, pts[1:] + pts[:1]))
+    rim = [e for e, k in count.items() if k == 1 and all(c0 + 1e-3 < a < c1 - 1e-3 for a, _z in e)]
+    head = [e for e in rim if min(z for _a, z in e) >= top - 3.0]
+    assert len({z for e in head for _a, z in e}) >= 4, head          # a ragged head, many heights
+    assert not [e for e in head if e[0][1] == e[1][1] == top and abs(e[0][0] - e[1][0]) > 3.0], head
+    assert max(z for e in head for _a, z in e) > top + 1.0           # the brick broke back over it
+    assert spills and len(spills[0]) >= 3 * geo.BREACH_SPILL_LUMPS[0]
+    for p in spills[0]:
+        a, b, c = (mb.vertices[i] for i in (p.v1, p.v2, p.v3))
+        n = ((b.y - a.y) * (c.z - a.z) - (b.z - a.z) * (c.y - a.y), (b.z - a.z) * (c.x - a.x) - (b.x - a.x) * (c.z - a.z),
+             (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x))
+        assert abs(n[2]) / max(sum(x * x for x in n) ** 0.5, 1e-12) >= 0.8 - 1e-9           # no steeper than ~37 degrees
+    surf = build_walk_surface(mb.to_ter("br"), AGENT)
+    v = check_transition(surf, cor, spec, AGENT)
+    assert v.ok, v.reason

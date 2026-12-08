@@ -19,6 +19,10 @@ from generators.transitions import breach_hosts
 from generators.zone_spec import RoomSpec
 
 PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
+#: S-336 (the user at 331: "there should be no half giant tile"): a breach into the giants'
+#: 74.5 u tiles lays no band, so the band's own shape is read on an ogre fortress's 38.1 u
+#: tiles, the largest a band lays whole; it is breached at every seed these tests read.
+BANDED = [{"purpose": "fortress", "race": "ogre"}, {"purpose": "warren", "race": "goblin"}]
 _BUILT = {}
 
 
@@ -145,12 +149,17 @@ def test_a_band_stays_near_stocks_depth(rooms):
     and every band is 20-40 u deep or exactly one tile (step 288: 22 of 35). S-311: a built
     room is whole tiles across, so a band on the far wall is whole tiles too (s2006 room_6's
     north band was 37.9 u). S-331: a giant's 74.5 u tiles lay their band in 37.25 u half
-    tiles (``band_step``), so every band is 20-40 u deep: none is one whole giant tile."""
+    tiles (``band_step``), so every band is 20-40 u deep: none is one whole giant tile. S-336
+    (the user at 331: "there should be no half giant tile"): a breach into the giants' 74.5 u
+    tiles lays no band at all; the bands are read on an ogre fortress (``BANDED``)."""
     from generators.textures.library import BAND_COVER, cover_share
 
     n = big = 0
     for seed in range(2001, 2011):
-        spec = _spec(PLAN, seed, rooms)
+        giants = _spec(PLAN, seed, rooms)
+        hosts = breach_hosts(giants)
+        assert not [c for cs in floor_covers(giants).values() for c in cs if c.corridor in hosts]
+        spec = _spec(BANDED, seed, rooms)
         grids = floor_grids(spec)
         for rid, door, rows, deep, tile in _band_depths(spec):
             n += 1
@@ -174,7 +183,7 @@ def test_a_band_stays_near_stocks_depth(rooms):
                 assert ROW_TILES[0] * step - 1e-6 <= deep <= ROW_TILES[1] * step + 1e-6, (seed, rid, door, deep)
                 if step <= BAND_DEPTH:
                     assert abs(deep - BAND_DEPTH) <= step / 2 + 1e-6, (seed, rid, door, deep)
-    assert n and big            # the giants' fortress has breach bands on its 74.5 u tiles
+    assert n and not big        # the giants' fortress lays no breach band (above)
 
 
 def test_a_band_on_a_grid_from_its_wall_is_whole_tiles():
@@ -224,7 +233,7 @@ def test_a_built_floor_is_laid_from_its_wall_corner():
     """S-292: every up-facing face of a built room's floor (and its covered floor) maps its
     UVs from the room's grid corner (``floor_grids``, one of its wall corners), so a whole
     tile meets the walls there; a natural room's floor keeps the world's grid."""
-    spec = _spec(PLAN, 2001)
+    spec = _spec(BANDED, 2001)
     mb = build_mesh(spec)
     grids = floor_grids(spec)
     names = {m.index: m.name for m in mb.materials}
@@ -402,7 +411,7 @@ def test_every_dug_breach_into_a_built_room_has_its_band(seed, monkeypatch):
     face lies within the band's depth of its door, and the walk gate reads the build as before."""
     from analyzer.traverse import report_with_props, shell_report
 
-    spec = _spec(PLAN, seed)
+    spec = _spec(BANDED, seed)
     rooms = {r.id: r for r in spec.rooms}
     covers = floor_covers(spec)
     want = set()
@@ -753,7 +762,7 @@ def test_a_bands_door_row_is_more_covered_than_the_row_behind(rooms, seed, monke
     from analyzer.traverse import report_with_props, shell_report
     from generators.textures.library import BAND_BACK_COVER, BAND_COVER, cover_share
 
-    spec = _spec(PLAN, seed, rooms)
+    spec = _spec(BANDED, seed, rooms)
     rooms = {r.id: r for r in spec.rooms}
     covers = floor_covers(spec)
     bands = {}
