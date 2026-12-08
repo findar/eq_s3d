@@ -34,8 +34,8 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 4 | 2 | 6 | 91 | 70 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **342** | **12** | **16** | **26** | **396** | **383** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 16 | 0 | 2 | 1 | 19 | 64 |
+| **All** | **343** | **12** | **16** | **26** | **397** | **383** |
 
 ## Waiting on the user
 
@@ -55,6 +55,7 @@ These need a decision or a look; nothing else unblocks them.
 | [S-340 task 3](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md) | Look at step 340's hidden wall ends: one-way walls look like wall from both sides, back doors hidden at both ends, the map's pink one-way walls (340.4 on the local EQEmu server) ([acceptance](docs/acceptance/S-340-hidden-wall-ends.md)) | P-7 |
 | [S-344 task 3](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | Look at step 344's column top: **failed** 2026-12-08 (the stream's pour doesn't run smoothly into the round column; its far edge should meet the fall); fix in [step 354](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) ([acceptance](docs/acceptance/S-344-column-top.md)) | P-5 |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([design](docs/pillars/P-9-engineering/slices/S-347-design-review/design.md)) | P-9 |
+| [P-9-82](docs/pillars/P-9-engineering/OPEN.md#p-9-82) | Plan-to-spec slow on raced seeds | open | [step 353 archive](docs/pillars/P-7-engaging/slices/S-353-label-speed/archive.md#follow-ups) |
 | [S-333 task 3](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | Look at step 333's cut fit: a temple zone's sunken floor with its pillar ring round it, and a prison cell's pit ([acceptance](docs/acceptance/S-333-cut-fit.md)) | P-7 |
 | [S-334 task 3](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | Look at step 334's rock edge fade: 334.1 passed 2026-12-08; 334.2 (seed 224, size small, river and zone line) still to look at ([acceptance](docs/acceptance/S-334-rock-edge-fade.md)) | P-5 |
 | [S-339 task 3](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | Look at step 339's cracks and basins: jagged cracks, a giant forge's straight cut, basins by wall style ([acceptance](docs/acceptance/S-339-cracks-and-basins.md)) | P-7 |
