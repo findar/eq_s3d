@@ -36,8 +36,11 @@ Sidecar says which (``builder.connector_record``).
 
 **The fall's shape** (step 335, S-335-Req-1). The swim region is the pillar's box (EQ regions
 are boxes), but the water drawn in it is a fall, not a glass block (``_waterfall``): a rounded
-section that meets its feed square at the top, then wanders and ripples down, its texture
-streaking down it, and flares into a foam skirt on the pool at its foot.
+section that wanders and ripples down, its texture streaking down it, and flares into a foam
+skirt on the pool at its foot. **Its top** (step 344, S-344-Req-1): round all the way up; what
+feeds it pours into its round top (``_pour``: a stream curls over its lip, a seep's sheet bends
+in), and the pool round its foot is round too. Nothing square is drawn over it: the page never
+draws a water region's box (``web/src/scene.ts`` ``overlayRegions``).
 """
 
 from __future__ import annotations
@@ -79,15 +82,23 @@ SHEET_GAP = 0.25
 # The column's drawn shape (step 335, S-335-Req-1; the user on step 323: "the column in the
 # room itself doesn't seem natural as it's perfectly flat"). The swim region stays the box
 # (`shaft_region`); the water drawn inside it is a rounded fall.
-#: The column's section has this many sides (its points on the box's diagonals too).
+#: The column's section has this many sides (a multiple of 4: its points on the box's axes, so
+#: a half of it faces each side squarely).
 COLUMN_SIDES = 12
 #: A row of the column this often down its height (u).
 COLUMN_ROW = 6.0
-#: At its top the section is a superellipse of this exponent (a rounded square: the box's side
-#: meets the sheet or the stream that feeds it); it rounds to an ellipse (exponent 2) over this
-#: share of the box's side down from the top.
-COLUMN_SQUARE = 8.0
+#: The section is the ellipse in the box all the way up (step 344, S-344-Req-1; the user on
+#: step 335: "the top of the water column being a sharp square"); its wander and ripple ease
+#: in over this share of the box's side down from the top, so the top ring is the ellipse.
 COLUMN_BLEND = 1.0
+#: The pour (step 344): what feeds the column (a stream over its lip, a seep's sheet) turns
+#: into its round top over this share of the box's side in height, in this many rows: a
+#: stream's water curls over the lip from level to straight down, a seep's sheet bends in.
+COLUMN_POUR = 0.5
+COLUMN_POUR_ROWS = 4
+#: The pool round the foot is an ellipse (``POOL_REACH`` past the column's), cut by the
+#: shaft's walls; its edge is drawn in this many pieces per side of the column.
+POOL_ROUND = 4
 #: The radius wanders this share either way down the fall (two slow waves, `COLUMN_BOW_WAVE`
 #: u long), and each point ripples this share more; the widest stays inside the box.
 COLUMN_BOW = 0.08
@@ -527,11 +538,20 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
     # for one; a stream's pillar from the water line.
     seep = None if stream else seep_source(lay, height)
     fall = water_line(lay) if stream else (top if seep is None else seep.fall_to)
-    head = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE)
+    # What feeds it pours into its round top (step 344): a stream over its lip at the leg's
+    # edge, from level; a seep's sheet at the pillar's far face, from upright.
+    pour = None
+    if stream:
+        pour = (_uv_to_xy(along_x, 0.0, -side), True)
+    elif seep is not None:
+        pour = (_uv_to_xy(along_x, 0.0, side), False)
+    head, ztop = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE,
+                            pour)
     if seep is not None:
         _source(mb, seep, wall_mat, water_mat, FLAG_PASSABLE)
-        # The pillar's top under the round: its rounded square, seen from either side.
-        _disc(mb, head, fall, water_mat, FLAG_PASSABLE, up=True, down=True)
+    if pour is not None:
+        # The column's top under the pour: its round section, seen from either side.
+        _disc(mb, head, ztop, water_mat, FLAG_PASSABLE, up=True, down=True)
     spring = spring_source(lay, hw, height) if stream else None
     if spring is not None:
         _source(mb, spring, wall_mat, water_mat, FLAG_PASSABLE)
@@ -595,11 +615,11 @@ def _feed_run(mb, lay, f: Feed, hw: float, height: float, mats) -> None:
 class _Column:
     """The drawn shape of a waterfall's pillar (step 335, ``_waterfall``): a ring of
     ``COLUMN_SIDES`` points round the pillar's centre at each height, inside the pillar's box
-    (``column_rect``, its leg side ``SHEET_GAP`` in). At the top the ring is the box's rounded
-    square (``COLUMN_SQUARE``), so the water meets what feeds it (a seep's sheet, a stream's
-    mouth) along a side; over ``COLUMN_BLEND`` of the box's side it rounds to an ellipse, and
-    from there its radius wanders (``COLUMN_BOW``) and ripples (``COLUMN_RIPPLE``) down the
-    height, never past the box."""
+    (``column_rect``, its leg side ``SHEET_GAP`` in), on the box's axes and every
+    ``360 / COLUMN_SIDES`` degrees between. The ring is the ellipse in the box all the way up
+    (step 344: no square top); down from the top its radius wanders (``COLUMN_BOW``) and
+    ripples (``COLUMN_RIPPLE``), easing in over ``COLUMN_BLEND`` of the box's side, never past
+    the box."""
 
     def __init__(self, box, top: float, seed: str):
         import random
@@ -612,7 +632,7 @@ class _Column:
         self.phase = [rng.uniform(0, 2 * math.pi) for _ in range(3)]
         self.lam = [rng.uniform(*COLUMN_BOW_WAVE) for _ in range(2)]
         self.rng = rng
-        self.angles = [math.pi / 4 + 2 * math.pi * k / COLUMN_SIDES for k in range(COLUMN_SIDES)]
+        self.angles = [2 * math.pi * k / COLUMN_SIDES for k in range(COLUMN_SIDES)]
 
     def bow(self, z: float, th: float) -> float:
         """The radius's slow wander at height ``z`` toward angle ``th``: within ``COLUMN_BOW``."""
@@ -623,17 +643,20 @@ class _Column:
     def ring(self, z: float, ripple=None):
         """The ring's points (x, y) at height ``z``; ``ripple`` one jitter in [-1, 1] a point."""
         t = min(1.0, max(0.0, (self.top - z) / self.blend)) if self.blend > 0 else 1.0
-        t = t * t * (3 - 2 * t)                      # eased: square at the top, round below
-        p = COLUMN_SQUARE + (2.0 - COLUMN_SQUARE) * t
+        t = t * t * (3 - 2 * t)                      # eased: the plain ellipse at the top
         out = []
         for k, th in enumerate(self.angles):
-            c, s = math.cos(th), math.sin(th)
-            ex = math.copysign(abs(c) ** (2 / p), c)
-            ey = math.copysign(abs(s) ** (2 / p), s)
             wob = self.bow(z, th) + (COLUMN_RIPPLE * ripple[k] if ripple else 0.0)
             f = 1.0 + t * ((1.0 + wob) / (1.0 + COLUMN_BOW + COLUMN_RIPPLE) - 1.0)
-            out.append((self.cx + self.ax * ex * f, self.cy + self.ay * ey * f))
+            out.append((self.cx + self.ax * math.cos(th) * f, self.cy + self.ay * math.sin(th) * f))
         return out
+
+    def half(self, dx: float, dy: float):
+        """The ring's indices facing axis direction (dx, dy), from one side round to the other
+        (``COLUMN_SIDES / 2 + 1`` of them, the two ends on the box's other axis)."""
+        n = COLUMN_SIDES
+        k0 = round(math.atan2(dy, dx) / (2 * math.pi / n)) % n
+        return [(k0 + j) % n for j in range(-n // 4, n // 4 + 1)]
 
 
 def _ray_out(cx, cy, dx, dy, rect) -> float:
@@ -705,15 +728,98 @@ def _disc(mb, pts, z, mat, passable, up=True, down=False) -> None:
             mb.polygons.append(Polygon(*tri, mat, passable))
 
 
-def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable) -> None:
+def _patch(mb, rows, mat, passable, uv) -> None:
+    """A sheet of quads through the grid ``rows`` (each a row of (x, y, z) across the sheet, top
+    row first), seen from either side; its normals across the grid, its UVs running across
+    (``u``, by arc length) and down (``v``, as ``_sheet``'s, so the texture streams down)."""
+    from core.ter import Polygon, Vertex
+    nr, nc = len(rows), len(rows[0])
+
+    def sub(p, q):
+        return (p[0] - q[0], p[1] - q[1], p[2] - q[2])
+
+    def cross(a, b):
+        return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+    norms = []
+    for r in range(nr):
+        row = []
+        for c in range(nc):
+            across = sub(rows[r][min(c + 1, nc - 1)], rows[r][max(c - 1, 0)])
+            down = sub(rows[min(r + 1, nr - 1)][c], rows[max(r - 1, 0)][c])
+            n = cross(across, down)
+            k = math.sqrt(sum(q * q for q in n)) or 1.0
+            row.append(tuple(q / k for q in n))
+        norms.append(row)
+    for sgn in (1, -1):
+        base = len(mb.vertices)
+        for r, row in enumerate(rows):
+            arc = 0.0
+            for c, (x, y, z) in enumerate(row):
+                if c:
+                    arc += math.hypot(x - row[c - 1][0], y - row[c - 1][1])
+                nx, ny, nz = norms[r][c]
+                mb.vertices.append(Vertex(x=x, y=y, z=z, nx=sgn * nx, ny=sgn * ny, nz=sgn * nz,
+                                          u=arc * uv * sgn, v=-z * uv * COLUMN_STREAK))
+        for r in range(nr - 1):
+            for c in range(nc - 1):
+                a, b = (r, c), (r, c + 1)
+                d, e = (r + 1, c), (r + 1, c + 1)
+                for tri in ((a, b, e), (a, e, d)):
+                    p = [rows[i][j] for i, j in tri]
+                    g = cross(sub(p[1], p[0]), sub(p[2], p[0]))
+                    if sum(q * q for q in g) < 1e-12:
+                        continue
+                    n = [sum(norms[i][j][k] for i, j in tri) for k in range(3)]
+                    if sgn * sum(g[k] * n[k] for k in range(3)) < 0:
+                        tri = (tri[0], tri[2], tri[1])
+                    mb.polygons.append(Polygon(*(base + i * nc + j for i, j in tri), mat, passable))
+
+
+def _pour(mb, shape, ring, col, d, level: bool, drop: float, mat, passable, uv) -> None:
+    """The pour (step 344, S-344-Req-1): what feeds a column turning into its round top
+    ``ring`` (``shape``'s top ring, at ``shape.top``). Its lip is the pillar's box edge
+    (``col``) toward axis direction ``d``, ``drop`` over the top, as wide as the box; each
+    point of the ring's half facing ``d`` takes the lip's point beside it, so the pour's ends
+    run straight along the box's sides into the ring's and nothing is left square. With
+    ``level`` (a stream) the water leaves the lip level and curls over to straight down; else
+    (a seep's sheet) it leaves straight down and bends in."""
+    dx, dy = d
+    lx, ly = -dy, dx
+    cx, cy = shape.cx, shape.cy
+    reach = _ray_out(cx, cy, dx, dy, col)
+    idx = shape.half(dx, dy)
+    ends = [ring[k] for k in idx]
+    lips = []
+    for x, y in ends:
+        lat = (x - cx) * lx + (y - cy) * ly
+        lips.append((cx + dx * reach + lx * lat, cy + dy * reach + ly * lat))
+    z1 = shape.top
+    z0 = z1 + drop
+    rows = []
+    for j in range(COLUMN_POUR_ROWS + 1):
+        s = j / COLUMN_POUR_ROWS
+        if level:
+            a, b = math.sin(s * math.pi / 2), 1 - math.cos(s * math.pi / 2)
+        else:
+            a, b = (1 - math.cos(math.pi * s)) / 2, s
+        rows.append([(px + (qx - px) * a, py + (qy - py) * a, z0 - drop * b)
+                     for (px, py), (qx, qy) in zip(lips, ends)])
+    _patch(mb, rows, mat, passable, uv)
+
+
+def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=None):
     """The pillar's water (step 335, S-335-Req-1): falling water, not a box. A rounded column
-    (``_Column``) from the shaft's floor to ``top``, seen from either side: the rounded square of
-    the pillar's box at the top, an ellipse below whose radius wanders and ripples down the
-    fall, inside the box (the leg side ``SHEET_GAP`` off the leg's edge); the fall's texture
-    streams down it. At its foot a foam skirt flares out over ``COLUMN_SKIRT_H`` onto the pool
-    (``COLUMN_SKIRT`` wider, kept in the pool), and the pool rings it, inside the stairwell. The
-    swim's surface at the water line is the column's section there. The swim region stays the
-    box (``shaft_region``)."""
+    (``_Column``) from the shaft's floor to its top, seen from either side: the ellipse in the
+    pillar's box, whose radius wanders and ripples down the fall, inside the box (the leg side
+    ``SHEET_GAP`` off the leg's edge); the fall's texture streams down it. ``pour``, (axis
+    direction, level) or None: what feeds it comes in at ``top`` over the box's edge that way
+    and pours into the column's round top ``COLUMN_POUR`` of the box's side lower
+    (``_pour``; step 344). At its foot a foam skirt flares out over ``COLUMN_SKIRT_H`` onto
+    the pool (``COLUMN_SKIRT`` wider, kept in the pool), and the pool rings it: an ellipse
+    ``POOL_REACH`` past the column's, cut by the shaft's walls. Where the water line passes
+    inside the column, the swim's surface there is the column's section. The swim region
+    stays the box (``shaft_region``). Returns the top ring and its height."""
     x0, y0, x1, y1 = col
     # The leg-side face stands SHEET_GAP into the shaft, off the leg wall's plane.
     if along_x:
@@ -726,15 +832,19 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable) -> Non
     else:
         x1 -= SHEET_GAP
     box = (x0, y0, x1, y1)
-    shape = _Column(box, top, f"{x0:.3f},{y0:.3f},{x1:.3f},{y1:.3f},{lo:.3f},{top:.3f}")
     w = water_line(lay)
     zp = lo + POOL_DEPTH
-    zs = min(top, zp + COLUMN_SKIRT_H)
+    drop = 0.0
+    if pour is not None:
+        drop = min(COLUMN_POUR * min(x1 - x0, y1 - y0), max(0.0, (top - zp - COLUMN_SKIRT_H) / 2))
+    ztop = top - drop
+    shape = _Column(box, ztop, f"{x0:.3f},{y0:.3f},{x1:.3f},{y1:.3f},{lo:.3f},{top:.3f}")
+    zs = min(ztop, zp + COLUMN_SKIRT_H)
     # The rows: COLUMN_ROW apart from the top down, plus the water line and the skirt's top.
-    span = top - lo
+    span = ztop - lo
     count = max(1, math.ceil(span / COLUMN_ROW - 1e-9))
-    zs_rows = {round(top - span * k / count, 6) for k in range(count + 1)}
-    zs_rows |= {round(z, 6) for z in (w, zs) if lo < z < top}
+    zs_rows = {round(ztop - span * k / count, 6) for k in range(count + 1)}
+    zs_rows |= {round(z, 6) for z in (w, zs) if lo < z < ztop}
     heights = sorted(zs_rows, reverse=True)
     rng = shape.rng
     rows = []
@@ -744,16 +854,27 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable) -> Non
         rows.append([(x, y, z) for x, y in shape.ring(z, jitter)])
     uv = mb._uv_scale.get(water_mat, 0.01)
     _sheet(mb, rows, water_mat, passable, uv)
-    # The swim's surface at the water line: the column's section there.
-    if lo < w <= top + 1e-9:
+    top_ring = [(x, y) for x, y, _ in rows[0]]
+    if pour is not None and drop > 1e-9:
+        _pour(mb, shape, top_ring, col, pour[0], pour[1], drop, water_mat, passable, uv)
+    # The swim's surface at the water line, where it passes inside the column: its section.
+    if lo < w < ztop - 1e-9:
         at = min(range(len(heights)), key=lambda i: abs(heights[i] - w))
         _disc(mb, [(x, y) for x, y, _ in rows[at]], w, water_mat, passable)
-    # The pool: as far round the foot as before (inside the stairwell).
+    # The pool: round the foot, as far as before (inside the stairwell), its edge an ellipse.
     cx0, cy0, cx1, cy1 = col
     reach = POOL_REACH * min(cx1 - cx0, cy1 - cy0)
     wx0, wy0, wx1, wy1 = shaft_rect(lay)
     pool = (max(wx0, cx0 - reach), max(wy0, cy0 - reach), min(wx1, cx1 + reach),
             min(wy1, cy1 + reach))
+    scx, scy = shape.cx, shape.cy
+    oval = (shape.ax + reach, shape.ay + reach)
+
+    def pool_r(ux, uy):
+        """How far the pool's edge lies from the column's centre along unit (ux, uy)."""
+        e = 1.0 / math.sqrt((ux / oval[0]) ** 2 + (uy / oval[1]) ** 2)
+        return min(e, _ray_out(scx, scy, ux, uy, pool))
+
     # The skirt never reaches the leg's edge (the pool's own edge there is the pillar's).
     keep = list(pool)
     if along_x:
@@ -763,14 +884,13 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable) -> Non
     # The skirt: from the column's ring at zs out to its foot on the pool, a bell in
     # COLUMN_SKIRT_ROWS pieces.
     head = next(r for r, z in zip(rows, heights) if abs(z - round(zs, 6)) < 1e-6) \
-        if zs < top else rows[0]
-    scx, scy = shape.cx, shape.cy
+        if zs < ztop else rows[0]
     foot = []
     for x, y, _ in head:
         dx, dy = x - scx, y - scy
         r0 = math.hypot(dx, dy) or 1e-9
         ux, uy = dx / r0, dy / r0
-        reach_r = _ray_out(scx, scy, ux, uy, keep) - COLUMN_SKIRT_GAP
+        reach_r = min(pool_r(ux, uy), _ray_out(scx, scy, ux, uy, keep)) - COLUMN_SKIRT_GAP
         r1 = max(r0, min(r0 * COLUMN_SKIRT * (1 + 0.15 * rng.uniform(-1, 1)), reach_r))
         foot.append((r0, r1, ux, uy))
     sk_rows, sk_norms = [], []
@@ -788,30 +908,34 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable) -> Non
         sk_norms.append(nrm)
     if zs > zp + 1e-9:
         _sheet(mb, sk_rows, water_mat, passable, uv, normals=sk_norms)
-    # The pool's ring: from the skirt's foot out to the pool's edge, along rays from the
-    # column's centre (the pool's corners on rays of their own).
+    # The pool's ring: from the skirt's foot out to the pool's round edge.
     inner = [(x, y) for x, y, _ in sk_rows[-1]]
-    _pool_ring(mb, inner, (scx, scy), pool, zp, water_mat, passable)
-    return [(x, y) for x, y, _ in rows[0]]
+    _pool_ring(mb, inner, (scx, scy), pool, oval, zp, water_mat, passable)
+    return top_ring, ztop
 
 
-def _pool_ring(mb, inner, centre, pool, z, mat, passable) -> None:
+def _pool_ring(mb, inner, centre, pool, oval, z, mat, passable) -> None:
     """The flat ring at height ``z`` between the closed ring ``inner`` (CCW from above, round
-    ``centre``) and the rectangle ``pool`` round it, facing up."""
+    ``centre``) and the pool's edge round it: the ellipse of half-axes ``oval`` on ``centre``,
+    cut by the rectangle ``pool`` (the shaft's walls and the leg's edge), facing up. Each of
+    the ring's wedges takes ``POOL_ROUND`` pieces of the edge, and a corner of ``pool`` inside
+    the ellipse (where two walls meet) is a point of its own."""
     from core.ter import Polygon, Vertex
     uv = mb._uv_scale.get(mat, 0.01)
     cx, cy = centre
     n = len(inner)
     corners = [(pool[0], pool[1]), (pool[2], pool[1]), (pool[2], pool[3]), (pool[0], pool[3])]
+    corners = [c for c in corners
+               if ((c[0] - cx) / oval[0]) ** 2 + ((c[1] - cy) / oval[1]) ** 2 <= 1.0 + 1e-9]
 
     def ang(p):
         return math.atan2(p[1] - cy, p[0] - cx)
 
-    def out(p):
-        dx, dy = p[0] - cx, p[1] - cy
-        r = math.hypot(dx, dy) or 1e-9
-        d = _ray_out(cx, cy, dx / r, dy / r, pool)
-        return (cx + dx / r * d, cy + dy / r * d)
+    def edge(th):
+        ux, uy = math.cos(th), math.sin(th)
+        e = 1.0 / math.sqrt((ux / oval[0]) ** 2 + (uy / oval[1]) ** 2)
+        d = min(e, _ray_out(cx, cy, ux, uy, pool))
+        return (cx + ux * d, cy + uy * d)
 
     def tri(a, b, c):
         area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
@@ -824,12 +948,12 @@ def _pool_ring(mb, inner, centre, pool, z, mat, passable) -> None:
 
     for k in range(n):
         a, b = inner[k], inner[(k + 1) % n]
-        oa, ob = out(a), out(b)
         lo_a, wedge = ang(a), (ang(b) - ang(a)) % (2 * math.pi)
-        mid = sorted((c for c in corners if 1e-9 < (ang(c) - lo_a) % (2 * math.pi) < wedge - 1e-9),
-                     key=lambda c: (ang(c) - lo_a) % (2 * math.pi))
-        chain = [oa] + mid + [ob]
+        offs = {wedge * i / POOL_ROUND for i in range(POOL_ROUND + 1)}
+        offs |= {(ang(c) - lo_a) % (2 * math.pi) for c in corners
+                 if 1e-9 < (ang(c) - lo_a) % (2 * math.pi) < wedge - 1e-9}
+        chain = [c for o in sorted(offs) for c in [edge(lo_a + o)]]
         # Fan the outer chain from a, then close with b.
         for p, q in zip(chain, chain[1:]):
             tri(a, p, q)
-        tri(a, ob, b)
+        tri(a, chain[-1], b)

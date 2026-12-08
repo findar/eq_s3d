@@ -14,6 +14,13 @@ const REGION_COLORS: Record<string, number> = {
   generic: 0x808080,
 };
 
+/** The sidecar's regions the Regions overlay draws as boxes: all but water (step 344,
+ *  S-344-Req-1). A water region is a box (EQ's are), but its water is drawn in the mesh, a
+ *  round fall or a pool's surface; a box over it reads as a square block of water. */
+export function overlayRegions<T extends { kind: string }>(regions: readonly T[]): T[] {
+  return regions.filter((r) => r.kind !== "water");
+}
+
 // The tint of the rooms an accepted edit touched.
 const HIGHLIGHT = 0x4dd0e1;
 
@@ -334,8 +341,8 @@ export class ZoneScene {
       this.lightGroup.add(radius);
     }
 
-    // Regions — translucent coloured boxes
-    for (const reg of sidecar.regions) {
+    // Regions — translucent coloured boxes (never water's: overlayRegions)
+    for (const reg of overlayRegions(sidecar.regions)) {
       const color = REGION_COLORS[reg.kind] ?? REGION_COLORS.generic;
       const box = new THREE.Mesh(
         new THREE.BoxGeometry(reg.extent[0] * 2, reg.extent[1] * 2, reg.extent[2] * 2),
