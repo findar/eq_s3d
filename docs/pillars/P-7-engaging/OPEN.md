@@ -125,6 +125,8 @@ IDs are `P-7-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-7-144"></a>P-7-144 | Entryway headroom: stock's median is 3.1 H, our corridors 2.5 H (step 346) | [step 346 archive](slices/S-346-entryways/archive.md#follow-ups) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
 | <a id="p-7-145"></a>P-7-145 | Stair entryways: 8 of 34 stock passages climb 12 u or more (caves, Kael, Chardok); ours are level (step 346) | [step 346 archive](slices/S-346-entryways/archive.md#follow-ups) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
 | <a id="p-7-146"></a>P-7-146 | A door or gate on the entryway, as 7 of 34 stock ones have (the EQEmu `doors` table) (step 346) | [step 346 archive](slices/S-346-entryways/archive.md#follow-ups) | open | code: [`generators/layout.py`](../../../generators/layout.py) |
+| <a id="p-7-147"></a>P-7-147 | A prompt can't ask for a see-through one-way hidden wall (step 329's kind): no field, and the prompt words live in `ai/` (step 340) | [step 340 archive](slices/S-340-hidden-wall-ends/archive.md#follow-ups) | open | code: [`ai/schema.py`](../../../ai/schema.py) |
+| <a id="p-7-148"></a>P-7-148 | The server's map keeps a one-way hidden wall's solid face, so NPCs can't path through it either way (step 340) | [step 340 archive](slices/S-340-hidden-wall-ends/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
 
 ## Fixed (dropped from the list)
 

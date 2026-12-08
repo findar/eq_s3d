@@ -27,6 +27,7 @@ IDs are `P-3-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-3-26"></a>P-3-26 | The slide on a slick (`ASL`/`_S_`) region is unseen in our test client, stock (Velketor's ramps) or built: a human check for the slick build step (step 341) | [step 341 archive](slices/S-341-climb-and-slick/archive.md#follow-ups) | open | code: [`analyzer/rof2check.py`](../../../analyzer/rof2check.py) |
 | <a id="p-3-27"></a>P-3-27 | The slick build step: `ASL_` boxes over ice ramps, ledges and some level ice floor in ice-tinted zones, 0-12 % of the floor (the step 341 design's build step outline) (step 341) | [step 341 archive](slices/S-341-climb-and-slick/archive.md#follow-ups) | open | code: [`generators/builder.py`](../../../generators/builder.py) |
 | <a id="p-3-28"></a>P-3-28 | The other `DRN__` flag letters (`_N_`, 194 in Cabilis East and Cazic-Thule; `__1`; `__D`) are unexplained by any source read; the server's `awater` types them Ice (step 341) | [step 341 archive](slices/S-341-climb-and-slick/archive.md#follow-ups) | open | code: [`core/zon.py`](../../../core/zon.py) |
+| <a id="p-3-29"></a>P-3-29 | Whether the RoF2 client lets a player pass a solid face from behind is unknown: if it collides from both sides, a one-way hidden wall blocks both ways and needs another build (acceptance 340.4 on the local EQEmu server) (step 340) | [step 340 archive](../P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) | waiting | code: [`generators/geometry.py`](../../../generators/geometry.py) |
 
 ## Fixed (dropped from the list)
 

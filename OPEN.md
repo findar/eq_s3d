@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 27 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 7 | 21 | 12 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 113 | 0 | 4 | 5 | 122 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 80 | 1 | 2 | 6 | 89 | 65 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 82 | 1 | 2 | 6 | 91 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **337** | **1** | **16** | **25** | **379** | **360** |
+| **All** | **339** | **1** | **16** | **26** | **382** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-340 task 3](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md) | Look at step 340's hidden wall ends: one-way walls look like wall from both sides, back doors hidden at both ends, the map's pink one-way walls (340.4 on the local EQEmu server) ([acceptance](docs/acceptance/S-340-hidden-wall-ends.md)) | P-7 |
 | [S-348 task 3](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | Look at step 348's hanging props: 348.1 cave seed 29 room_4 (crystals hang points down), 348.2 cave seed 17 (columns reach the ceiling) ([acceptance](docs/acceptance/S-348-hanging-props.md)) | P-5 |
 | [S-344 task 3](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | Look at step 344's column top: seed 17 corr_15 and seed 13 corr_6, the column round to its top with no box over it ([acceptance](docs/acceptance/S-344-column-top.md)) | P-5 |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([design](docs/pillars/P-9-engineering/slices/S-347-design-review/design.md)) | P-9 |
@@ -272,6 +273,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-26](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-26) | Slick slide unseen in the client | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-27](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-27) | Slick regions build | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-28](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-28) | Unexplained DRN letters | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
+| [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -535,6 +537,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-144](docs/pillars/P-7-engaging/OPEN.md#p-7-144) | Entryway headroom | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 | [P-7-145](docs/pillars/P-7-engaging/OPEN.md#p-7-145) | Stair entryways | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
 | [P-7-146](docs/pillars/P-7-engaging/OPEN.md#p-7-146) | Entryway doors | open | [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups) |
+| [P-7-147](docs/pillars/P-7-engaging/OPEN.md#p-7-147) | No see-through one-way wall word | open | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
+| [P-7-148](docs/pillars/P-7-engaging/OPEN.md#p-7-148) | NPCs can't path one-way walls | open | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 
 ### P-8 World
 
