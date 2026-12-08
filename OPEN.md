@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 113 | 0 | 4 | 5 | 122 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 116 | 0 | 4 | 5 | 125 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 82 | 1 | 2 | 6 | 91 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **339** | **1** | **16** | **26** | **382** | **360** |
+| **All** | **342** | **1** | **16** | **26** | **385** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-345 task 3](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | Look at step 345's tree feet and banks: 345.1 wilderness seed 31337 (size small), no square at a tree's foot; 345.2 seed 224 (size small, zoneline north, river east), steeper river banks ([acceptance](docs/acceptance/S-345-tree-feet-banks.md)) | P-5 |
 | [S-340 task 3](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/tasks.md) | Look at step 340's hidden wall ends: one-way walls look like wall from both sides, back doors hidden at both ends, the map's pink one-way walls (340.4 on the local EQEmu server) ([acceptance](docs/acceptance/S-340-hidden-wall-ends.md)) | P-7 |
 | [S-348 task 3](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/tasks.md) | Look at step 348's hanging props: 348.1 cave seed 29 room_4 (crystals hang points down), 348.2 cave seed 17 (columns reach the ceiling) ([acceptance](docs/acceptance/S-348-hanging-props.md)) | P-5 |
 | [S-344 task 3](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) | Look at step 344's column top: seed 17 corr_15 and seed 13 corr_6, the column round to its top with no box over it ([acceptance](docs/acceptance/S-344-column-top.md)) | P-5 |
@@ -415,6 +416,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-192](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-192) | Lava regions draw as boxes | open | [step 344 archive](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/archive.md#follow-ups) |
 | [P-5-193](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-193) | Upside-down props unseen in the client | open | [step 348 archive](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/archive.md#follow-ups) |
 | [P-5-194](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-194) | SLCSTALAG404 column on one stock use | open | [step 348 archive](docs/pillars/P-5-look-and-feel/slices/S-348-hanging-props/archive.md#follow-ups) |
+| [P-5-195](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-195) | 3x3 pocket keeps a square | open | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
+| [P-5-196](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-196) | South and west banks stay flat | open | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
+| [P-5-197](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-197) | Ground blend test lost its three-layer check | open | [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
