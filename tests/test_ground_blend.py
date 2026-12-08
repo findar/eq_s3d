@@ -34,6 +34,8 @@ from generators.wilderness.build import (
     WALL_DEGREES,
     blend_order,
     ground_blend,
+    settle_blend,
+    synthesize_landscape,
     build_wilderness_ter,
     grid_heights,
     landscape_for,
@@ -251,13 +253,16 @@ def test_a_wall_keeps_its_texture_shape(blend_build):
 def test_a_path_fades_into_the_ground(seed):
     """Step 274 (S-247's design table: a path over ground takes "the same blend, the path
     as the second texture"): the zone line's road keeps its quads, and every gentle ground
-    quad beside it fades from its own texture into the road's."""
+    quad beside it, as laid (``_shown_materials``: since step 358 a quad whose own layer
+    shows at none of its corners is laid as the layer it fades from), fades from its own
+    texture into the road's."""
     spec = wilderness_spec("blend", seed, {"N": "zoneline"})
     land = landscape_for(spec)
     kit = load_biome_kit("plains")
     ter = build_wilderness_ter(spec, "ter_blend", 2)
     nx, ny = land.synth.heights.shape
-    qm = _quad_materials(land, kit, spec.seed)
+    laid = _quad_materials(land, kit, spec.seed)
+    qm = _shown_materials(land, kit, spec.seed)
     wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
     road = kit.regions[PATH_REGIONS[0]].material
     ground = {kit.ground[k].material for k in BLEND_ORDER}
@@ -278,7 +283,7 @@ def test_a_path_fades_into_the_ground(seed):
         assert _textures(mat)[PROP_DIFFUSE] == spec.materials[qm[i, j]].texture
     assert any(_textures(mat_at(i, j))[PROP_DIFFUSE1] == spec.materials[road].texture
                for i, j in beside)
-    for i, j in zip(*np.nonzero(qm == road)):
+    for i, j in zip(*np.nonzero(laid == road)):
         assert mat_at(i, j).name == road                # the road keeps its quads
 
 
@@ -488,3 +493,51 @@ def test_no_lone_square(shape):
     # The patch still shows somewhere unless it was a single quad.
     shown = {p for p in blend.pair.ravel() if p is not None}
     assert shape == "lone" or shown
+
+def _hard_pairs(qm, blend, ok):
+    """Per pair of textures, how many edges between two ``ok`` quads show different ones
+    at a shared corner (a hard line), from the blend as laid."""
+    nx, ny = qm.shape
+    shown = np.empty((nx, ny, 4), dtype=object)
+    for i in range(nx):
+        for j in range(ny):
+            p = blend.pair[i, j]
+            for k in range(4):
+                shown[i, j, k] = qm[i, j] if p is None else p[0 if blend.weight[i, j, k] else 1]
+    out = {}
+    # Corners a (i, j), b (i+1, j), c (i+1, j+1), d (i, j+1).
+    for (di, dj), ks in (((1, 0), ((1, 0), (2, 3))), ((0, 1), ((3, 0), (2, 1)))):
+        for i in range(nx - di):
+            for j in range(ny - dj):
+                if not (ok[i, j] and ok[i + di, j + dj]):
+                    continue
+                for k1, k2 in ks:
+                    a, b = shown[i, j, k1], shown[i + di, j + dj, k2]
+                    if a != b:
+                        key = tuple(sorted((a, b)))
+                        out[key] = out.get(key, 0) + 1
+                        break
+    return out
+
+
+@pytest.mark.parametrize("zone", ["small", "default"])
+@pytest.mark.parametrize("seed", SEEDS)
+def test_dirt_fades_into_dry_grass(seed, zone):
+    """S-358-Req-1 (the user, 2026-12-08, seed 31337 small: "i do notice these when dirt
+    touches dry ground"): no hard line between natural grounds of two families (dirt or
+    mud against grass or dry grass, or either against rock). A quad whose corners show
+    three layers (grass and dry grass meeting the dirt at a wall's foot) can fade between
+    two of them only, so it shows the third as one of its own family: grass against dry
+    grass is the only hard line left, and only there."""
+    from generators.wilderness.matrix import draw_zone_extent
+
+    land = synthesize_landscape(seed, None, "plains", None,
+                                draw_zone_extent("small", seed) if zone == "small" else None)
+    kit = load_biome_kit("plains")
+    wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
+    qm, blend = settle_blend(*(lambda q: (q, ground_blend(q, kit, wall)))(
+        _quad_materials(land, kit, seed)))
+    ok = np.isin(qm, blend_order(kit)) & ~wall
+    hard = _hard_pairs(qm, blend, ok)
+    grasses = tuple(sorted(kit.ground[k].material for k in ("dry", "grass")))
+    assert set(hard) <= {grasses}, hard

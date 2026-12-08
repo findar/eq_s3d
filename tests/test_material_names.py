@@ -80,8 +80,10 @@ GOLDEN = {
     # material); with the shell left out, the old hash; S-334 task 1: the ground fades into a
     # cliff's and the rim's rock under a wall (those quads' blend ids, their corner copies;
     # positions unchanged); with rock_edge and ROCK_REGIONS off, the old hash; S-345 task 1:
-    # no lone square of ground (those quads' blend ids and corner copies; positions unchanged)
-    "wilderness": "2fb3530f9adbecf7a2ad713b",
+    # no lone square of ground (those quads' blend ids and corner copies; positions unchanged);
+    # S-358 task 1: no quad shows three layers it can't fade between, the wall's dirt band
+    # wanders (those quads' blend ids and corner copies; positions unchanged)
+    "wilderness": "3f3fb8292d133a0c9028fd3a",
 }
 
 
