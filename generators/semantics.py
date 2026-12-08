@@ -1381,6 +1381,8 @@ CHANNEL_BRIDGE_CHANCE = 0.6
 CHANNEL_SHOW = 0.5
 CHANNEL_UNDER_GROW = (1.25, 1.12, 1.0)
 CHANNEL_UNDER_ASPECT = 2.0
+#: It runs under at least this share of the slot's length.
+CHANNEL_UNDER_SLOT = 0.6
 
 
 # ---------------------------------------------------------------------------
@@ -2332,6 +2334,11 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                             k = 1 if along_x else 0
                             if min(q[k] for q in poly) > cover[0] or max(q[k] for q in poly) < cover[1]:
                                 continue
+                            # And runs under the slot, not past its end (step 339).
+                            lo, hi = (need[0], need[2]) if along_x else (need[1], need[3])
+                            run = (min(max(q[1 - k] for q in poly), hi) - max(min(q[1 - k] for q in poly), lo))
+                            if run < CHANNEL_UNDER_SLOT * (hi - lo):
+                                continue
                         if need is not None and not (min(q[0] for q in poly) < need[2] and
                                                      max(q[0] for q in poly) > need[0] and
                                                      min(q[1] for q in poly) < need[3] and
@@ -2445,6 +2452,13 @@ def _seat_crack(spec: ZoneSpec, room: RoomSpec, stem: str, grid, allowed, core_c
             for turn in turns:
                 pieces = crack_pieces(path, cx, cy, turn, scale, spacing)
                 if not pieces:
+                    continue
+                # Every corner on an allowed cell: a piece can be thinner than a cell, or
+                # reach past the grid, where its cells alone don't show it.
+                corners = np.asarray([q for rim, _b in pieces for q in rim])
+                ix = np.floor((corners[:, 0] - grid.x0) / CELL).astype(int)
+                iy = np.floor((corners[:, 1] - grid.y0) / CELL).astype(int)
+                if ((ix < 0) | (iy < 0) | (ix >= allowed.shape[0]) | (iy >= allowed.shape[1])).any()                         or not allowed[ix, iy].all():
                     continue
                 cells = np.zeros(allowed.shape, bool)
                 for rim, _boxes in pieces:
