@@ -6,8 +6,8 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 [S-329-Req-2](../requirements.md#s-329-req-2). The design's section 4: one-way panels (drawn one side only, over a drop where stock puts them), read by `gate_oneway` and `solvable`, never a trap (every room still reachable and leavable).
 
 ## Done when
-- [ ] One-way panels over the same seeds (counts), each with a way back (a test); the solvability and edits tests in full; goldens recaptured with what moved named.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [x] One-way panels over the same seeds (counts), each with a way back (a test); the solvability and edits tests in full; goldens recaptured with what moved named.
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.

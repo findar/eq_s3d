@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An intruder's Levels past its host's climb its own storeys, and a storey up from the host's top Level clears its rooms (seed 2033's 238 u stair link gone) | `ac9489dd`, `828ed6de` |
+| 2 | Acceptance: [step 217](../../../../acceptance/S-217-near-districts.md) | `81cac7a0` |
 
 ## Decisions
 

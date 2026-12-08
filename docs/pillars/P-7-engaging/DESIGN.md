@@ -77,6 +77,10 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 - **Drops**: 1 in 10 links between Districts is a one-way drop (6–80 u); the gate needs strong
   connectivity.
 
+A pair whose every link but one drops into its intruder marks that flush link as its drop return (`drop_returns`,
+labels only), and a stair breach across Levels is laid in a zone with no District race too
+([step 114](slices/S-114-raced-drops/tasks.md)).
+
 ## What a room holds ([`room_layouts.py`](../../../generators/room_layouts.py), [`room_scales.py`](../../../generators/room_scales.py), [`transitions.py`](../../../generators/transitions.py), [`rules/rooms/`](../../../rules/rooms))
 
 - **Scales**: Finish (its wall style), Structure and Clutter, each a Weights array over 0–10
@@ -101,6 +105,10 @@ shortcuts, one-way where a drop backs them ([P-7-5](OPEN.md#p-7-5)). Built in
 `CorridorSpec.hidden` panel is a 2 u slab of passable `hidden_` faces in the room's wall texture, placed secret room
 first, then loop shortcut, climax back way and District link; a one-way panel is drawn from one side or stands over a
 drop, `gate_oneway` and `solvable` read it, and only a secret room hides behind a panel alone.
+
+An edit adds or takes out each pool kind (basin, slime, fissure) as the build seats a room's feature pool, one per
+room, a basin or slime pool refused in a room with water; an added lock keeps its key out of rooms reached only
+through a secret room's hidden wall ([step 332](slices/S-332-edit-pools-locks/tasks.md)).
 
 ## Landscapes
 
