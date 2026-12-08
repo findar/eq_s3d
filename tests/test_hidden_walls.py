@@ -62,17 +62,21 @@ def test_the_panel_fills_the_doorway_in_the_walls_texture():
     assert _check_collision_policy(ter).passed
 
 
-def test_the_walk_gate_walks_through_a_panel():
+@pytest.mark.parametrize("way", ["both", "one_way"])
+def test_the_walk_gate_walks_through_a_panel(way):
     """The flood and corridor continuity pass through the panel (b reached, corr_0
-    connected); the same panel made solid shuts b off, so it does fill the doorway."""
+    connected), a one-way one's solid far face too (step 340: the room graph holds its way);
+    the same panel made a plain solid wall shuts b off, so it does fill the doorway."""
     agent = AgentModel()
-    spec = _pair()
+    spec = _pair(way=way)
     ter = build_mesh(spec).to_ter("hidden")
     shell = shell_report(ter, spec, agent, True)
     assert all(r.reachable for r in shell.rooms)
     assert all(c.connected for c in shell.corridors)
+    wall = next(i for i, m in enumerate(ter.materials) if m.name == spec.rooms[1].wall_material)
     for p in _panel(ter):
         p.flags &= ~FLAG_PASSABLE
+        p.material = wall
     rooms = {r.room_id: r for r in shell_report(ter, spec, agent).rooms}
     assert rooms["a"].reachable and not rooms["b"].reachable
 
@@ -118,13 +122,61 @@ def test_a_panel_is_never_the_only_way(seed):
 # One way (task 2, the S-325 design section 4)
 # ---------------------------------------------------------------------------
 
-def test_a_one_way_panel_on_a_flat_corridor_is_drawn_from_its_room_only():
-    """Kind 2: the room's plane alone, facing b; from the corridor the client culls its back."""
+def _planes(ter):
+    """A panel's faces by plane: x -> (passable, facing +x) of each face there."""
+    out = {}
+    for p in _panel(ter):
+        x = round(ter.vertices[p.v1].x, 6)
+        out.setdefault(x, set()).add((bool(p.flags & FLAG_PASSABLE), ter.vertices[p.v1].nx > 0))
+    return out
+
+
+def test_a_one_way_panel_is_the_wall_from_both_sides_and_solid_once_through():
+    """Step 340 (the user: "a one way wall usually looks like a solid wall once you pass
+    through"): walked a -> b into b, the slab's two planes both drawn in b's wall: the one
+    facing the corridor (the way in) passable, the one facing b (the far face) solid."""
     ter = build_mesh(_pair(way="one_way")).to_ter("hidden")
-    panel = _panel(ter)
-    assert len(panel) == 2 and all(p.flags & FLAG_PASSABLE for p in panel)
-    assert all(ter.vertices[i].x == 160.0 and ter.vertices[i].nx == 1.0
-               for p in panel for i in (p.v1, p.v2, p.v3))
+    assert _planes(ter) == {160.0 - HIDDEN_DEPTH: {(True, False)}, 160.0: {(False, True)}}
+    assert _check_collision_policy(ter).passed
+    # Its end at a (walked b -> a, into a): the plane facing the corridor passable, a's solid.
+    ter = build_mesh(_pair(end="from", way="one_way")).to_ter("hidden")
+    assert _planes(ter) == {100.0: {(False, False)}, 100.0 + HIDDEN_DEPTH: {(True, True)}}
+    # Two ways: both planes passable.
+    assert _planes(build_mesh(_pair()).to_ter("hidden")) == {
+        160.0 - HIDDEN_DEPTH: {(True, False)}, 160.0: {(True, True)}}
+
+
+@pytest.mark.parametrize("way", ["both", "one_way"])
+def test_a_back_door_is_disguised_at_both_ends(way):
+    """Step 340 (the user: "if it's a backdoor into the room it should be disguised on both
+    ends of the corridor"): a shortcut's panel fills a's door and b's. One way a -> b (``end``
+    b): through a's door from a, through b's from the corridor; solid behind each."""
+    from generators.eqmap import build_map_file, world_to_map
+    from generators.geometry import hidden_ends, hidden_records
+    spec = _pair(way=way)
+    spec.corridors[0].hidden.place = "shortcut"
+    assert hidden_ends(spec.corridors[0]) == ("from", "to")
+    ter = build_mesh(spec).to_ter("hidden")
+    planes = _planes(ter)
+    if way == "both":
+        assert planes == {100.0: {(True, False)}, 100.0 + HIDDEN_DEPTH: {(True, True)},
+                          160.0 - HIDDEN_DEPTH: {(True, False)}, 160.0: {(True, True)}}
+    else:
+        assert planes == {100.0: {(True, False)}, 100.0 + HIDDEN_DEPTH: {(False, True)},
+                          160.0 - HIDDEN_DEPTH: {(True, False)}, 160.0: {(False, True)}}
+    recs = hidden_records(spec)
+    assert [(r["room"], r["end"]) for r in recs] == [("a", "from"), ("b", "to")]
+    if way == "one_way":
+        assert all((r["from"], r["to"]) == ("a", "b") for r in recs)
+    outline = _traced(spec)
+    lines = {((ln.x1, ln.y1), (ln.x2, ln.y2)) for layer in build_map_file(outline, spec, "h").layers
+             for ln in layer.lines}
+    for x in (100.0, 160.0):
+        ends = [world_to_map(x, 43.0, 0.0)[:2], world_to_map(x, 57.0, 0.0)[:2]]
+        assert tuple(ends) in lines or tuple(ends[::-1]) in lines
+    # A secret room's panel stays at its one end.
+    spec.corridors[0].hidden.place = "secret"
+    assert len(hidden_records(spec)) == 1
 
 
 def test_a_one_way_panel_over_a_drop_stands_in_its_upper_end_both_ways():
@@ -254,7 +306,7 @@ def test_the_in_game_map_draws_the_wall_across_a_panel():
 def test_the_map_view_has_a_hidden_walls_layer():
     """A dashed line across the doorway, titled by its corridor; a one-way one an arrow."""
     import xml.etree.ElementTree as ET
-    from generators.mapview import MAP_LAYERS, render_map_svg
+    from generators.mapview import _ONE_WAY_STROKE, MAP_LAYERS, render_map_svg
     assert ("hidden", "Hidden walls", True) in MAP_LAYERS
     ns = "{http://www.w3.org/2000/svg}"
     for way, arrows in (("both", 0), ("one_way", 1)):
@@ -264,7 +316,17 @@ def test_the_map_view_has_a_hidden_walls_layer():
         assert layer.get("data-default") == "1"
         lines = [e for e in layer.iter(ns + "line") if e.get("class") == "hidden-wall"]
         assert len(lines) == 1 and "corr_0" in lines[0].find(ns + "title").text
-        assert len([e for e in layer.iter(ns + "polygon") if e.get("class") == "hidden-way"]) == arrows
+        arrow = [e for e in layer.iter(ns + "polygon") if e.get("class") == "hidden-way"]
+        assert len(arrow) == arrows
+        # Step 340: a one-way one in its own colour and legend row, its arrow pointing a -> b
+        # (b lies east of the wall, so the tip is right of the line).
+        one = way == "one_way"
+        assert (lines[0].get("stroke") == _ONE_WAY_STROKE) == one
+        rows = [t.text for t in root.iter(ns + "text") if t.text and "hidden wall" in t.text]
+        assert any(r.startswith("one-way hidden wall") for r in rows) == one
+        if one:
+            tip_x = float(arrow[0].get("points").split()[0].split(",")[0])
+            assert tip_x > float(lines[0].get("x1"))
 
 
 def test_the_sidecar_lists_the_panels(tmp_path):
