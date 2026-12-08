@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hang them right
+- [x] 1. Hang them right
   - Card: [cards/01-hang.md](cards/01-hang.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py (ceiling placement and the Prop's up axis), generators/decor/ catalogue or rules/ data for which Props hang, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-348-hanging-props.md, its row in docs/acceptance/README.md
