@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 130 | 5 | 4 | 5 | 144 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 133 | 5 | 4 | 5 | 147 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 3 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **359** | **9** | **16** | **26** | **410** | **360** |
+| **All** | **362** | **9** | **16** | **26** | **413** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-357 task 3](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | Look at step 357's wall spindle: cave seed 17 room_4's wall above the pool (no spindle), and cave seed 7 room_4's free-standing column ([acceptance](docs/acceptance/S-357-wall-spindle.md)) | P-5 |
 | [S-354 task 3](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | Look at step 354's pour join: the stream at seed 17 corr_15 and the seep at seed 13 corr_6 run into the column as one sheet ([acceptance](docs/acceptance/S-354-pour-join.md)) | P-5 |
 | [S-343 task 4](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | Look at step 343's dirt drifts: 343.2 passed, 343.1 **failed** 2026-12-08 (even dirt everywhere, room_9 too dark; strongest at its sources, then a fast log fall); fix in [step 356](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) ([acceptance](docs/acceptance/S-343-dirt-drifts.md)) | P-5 |
 | [S-346 task 4](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | Look at step 346's entryways: Z at seed 1, L at seed 3, giant at seed 2001; walk in from the zone-in in the game ([acceptance](docs/acceptance/S-346-entryways.md)) | P-7 |
@@ -437,6 +438,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-214](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-214) | Seep swim surface inside the pour | open | [step 354 archive](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/archive.md#follow-ups) |
 | [P-5-215](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-215) | Varied tile edge joint unbounded | open | [step 352 archive](docs/pillars/P-9-engineering/slices/S-352-test-bars/archive.md#follow-ups) |
 | [P-5-216](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-216) | Two-layer ground quads not seen in 3D | open | [step 352 archive](docs/pillars/P-9-engineering/slices/S-352-test-bars/archive.md#follow-ups) |
+| [P-5-217](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-217) | Floor stalagmites not sunk like stock | open | [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups) |
+| [P-5-218](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-218) | Fewer cave columns fit | open | [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups) |
+| [P-5-219](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-219) | Wall props dark without light | open | [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
