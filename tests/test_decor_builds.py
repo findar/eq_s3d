@@ -83,8 +83,11 @@ DECORATED = {
 # Recaptured again by S-328 task 2 (floor cuts): room_2, a ritual chamber, takes a sunken floor
 # 7.38 u down with steps on its E side; with room_layouts._cut switched off the build is the old
 # hash.
-TOMB = (dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "41c5ec5fafbe45d3af354f802c2ec4a925f98e73d6b10ecca307d1a64bd1aca2")
+# Recaptured again by S-333 task 1 (cuts carved before the solids, on their own stream): room_1,
+# a ritual chamber, now takes a sunken floor 6.6 u down (steps W), and room_2's is 6.04 u down
+# (was 7.38).
+TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
+        "acf75930758396d1a1c49747fec3d1d6b425c0e48c4234092cbb46957b118951")
 
 
 def _spec(fields, seed, decor, name="dec"):

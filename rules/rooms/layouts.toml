@@ -19,7 +19,9 @@
 #
 # Floor cuts (step 328): `sunken` is a sunken floor 0.6 to 1.3 H down with steps on its side
 # facing the doors, `pit` a pit 2 to 3 H deep with a ramp out up its side facing the doors.
-# A cut is placed after every other line (the clutter too), so the solids stand as they did.
+# A cut is carved before the solids (step 333), after only the lines leading the recipe with a
+# POI (an altar dais), so the solids keep off it; it takes its arrangement's spot, else the
+# nearest clear floor its box fits.
 #
 # What doesn't fit is dropped and recorded: the way through always stays clear. Stock zones
 # keep most rooms bare of solids and put about a quarter of a room's floor up as a low dais
