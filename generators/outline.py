@@ -223,6 +223,11 @@ FACET_CUTS = {"blob": ((0.20, 0.32), None), "cut": ((0.18, 0.28), None),
               "ell": ((0.12, 0.22), (0.42, 0.55))}
 
 Door = Tuple[str, float, float]             # side (N/S/E/W), c0, c1 along that wall
+#: A breach's door (S-350-Req-1: a smaller race's passage broken into the room): the room's own
+#: wall stands on the door's plane this far (u) past each end of it, as the room's floor does,
+#: this deep, so the hole is broken through a stretch of wall, not the end of a strip of floor
+#: (``_breach_collar``).
+BREACH_COLLAR = 6.0
 #: The narrowest way a player walks through: the gate's body (``analyzer.traverse.BODY_RADIUS``
 #: 2 u either side). A link to the Core, or growth from one Cell to the next, needs this much.
 LINK_MIN = 4.0
@@ -622,6 +627,30 @@ def _door_throats(box: Rect, door: Door, core: Rect) -> List[Rect]:
         m = (core[0] + core[2]) / 2
         stem = (m - w / 2, c0, x1, c1) if side == "E" else (x0, c0, m + w / 2, c1)
     return [stem] + _link(stem, core, w)
+
+
+def _breach_collar(box: Rect, door: Door) -> Rect:
+    """The floor kept along a breach's door (S-350-Req-1): ``BREACH_COLLAR`` past each end
+    of it along the wall and as deep in, so the room's wall stands on the door's plane either
+    side of the hole and no wander pulls it in at the door's end."""
+    x0, y0, x1, y1 = box
+    side, c0, c1 = door
+    a0, a1, d = c0 - BREACH_COLLAR, c1 + BREACH_COLLAR, BREACH_COLLAR
+    if side == "N":
+        return (a0, y1 - d, a1, y1)
+    if side == "S":
+        return (a0, y0, a1, y0 + d)
+    if side == "E":
+        return (x1 - d, a0, x1, a1)
+    return (x0, a0, x0 + d, a1)
+
+
+def _door_point(box: Rect, door: Door) -> Tuple[float, float]:
+    """The middle of ``door`` on its wall."""
+    x0, y0, x1, y1 = box
+    side, c0, c1 = door
+    m = (c0 + c1) / 2
+    return {"N": (m, y1), "S": (m, y0), "E": (x1, m), "W": (x0, m)}[side]
 
 
 def _weld(polys) -> Tuple[list, list]:
@@ -1671,14 +1700,19 @@ def _score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> floa
 
 def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: str,
                  cell_size: float, fill: float, shape: str, rng: random.Random,
-                 relax: int = 0, wobble: float = 0.0) -> Outline:
+                 relax: int = 0, wobble: float = 0.0, breaches: Sequence[Door] = ()) -> Outline:
     """A room's Outline inside ``box``: Core and Throats first, then neighbouring
     Cells in the order ``shape`` asks for until the floor reaches ``fill`` of the
     Box, then any hole filled. Doors may need more floor than ``fill``. A ``facet``
     room is its middle polygon instead, however much floor that is. Then each wall
     vertex off a Throat moves inward by up to ``wobble``, so no wall keeps to the
     Box's straight side. No body-wide slit of wall is left between floors, nor a
-    dead-end finger or sharp corner of floor no body fits in (step 39)."""
+    dead-end finger or sharp corner of floor no body fits in (step 39).
+
+    A door in ``breaches`` (S-350-Req-1: a smaller race's passage broken into the room)
+    meets the room's real wall, not the end of a door-wide strip: the floor along it is
+    kept (``_breach_collar``), and Cells join as early near it as round the Box's centre,
+    so the room's body reaches the wall there."""
     x0, y0, x1, y1 = box
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
     core = _core_rect(box, door_width)
@@ -1687,11 +1721,16 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         throats += _door_throats(box, door, core)
     for s in slots:
         throats += [s] + _link(s, core, max(door_width, 6.0))
-    throats = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1)) for t in throats]
-    # A Throat's side next to the Box's is on it: the strip between would be a Cell too thin
-    # for its fan to keep its winding (step 95: a door 0.011 u in from the Box's corner).
-    throats = [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
-                x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in throats]
+
+    def in_box(rects: List[Rect]) -> List[Rect]:
+        rects = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1)) for t in rects]
+        # A Throat's side next to the Box's is on it: the strip between would be a Cell too
+        # thin for its fan to keep its winding (step 95: a door 0.011 u in from the Box's corner).
+        return [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
+                 x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
+
+    throats = in_box(throats)
+    collars = in_box([_breach_collar(box, door) for door in breaches])
 
     if complex == "voronoi":
         polys = _voronoi_cells(box, cell_size, relax, rng)
@@ -1702,7 +1741,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         polys = [middle] + corners
     else:
         raise ValueError(f"complex {complex!r}: expected one of {COMPLEXES}")
-    forced_rects = [core] + throats
+    forced_rects = [core] + throats + collars
     for r in forced_rects:
         cut = []
         for poly in polys:
@@ -1741,12 +1780,21 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     if complex == "facet":
         centres = [_Pt(c) for c in cen]
         chosen |= np.array([_in_convex(middle, p) for p in centres])
+        # A breach's door in a cut corner keeps that corner: no growth reaches it, so the
+        # door would stand at the end of its Throat out past the cut (S-350-Req-1).
+        for corner in corners:
+            if any(len(cut) >= 3 and _area(cut) > SNAP for cut in (_clip(corner, c)[0] for c in collars)):
+                chosen |= np.array([_in_convex(corner, p) or _in_convex(corner[::-1], p) for p in centres])
 
     wide = (x1 - x0) >= (y1 - y0)
     su, sv = rng.choice((-1, 1)), rng.choice((-1, 1))
     jitter = JITTER[complex]
-    scores = [(_score(shape, (cx - (x0 + x1) / 2) / ((x1 - x0) / 2),
-                      (cy - (y0 + y1) / 2) / ((y1 - y0) / 2), wide, su, sv)
+    hx, hy = (x1 - x0) / 2, (y1 - y0) / 2
+    # A breach's door is a second centre: Cells by it score by how far they lie from its
+    # middle, on the scale of the Box's, so the room's floor grows out to its wall there.
+    points = [_door_point(box, door) for door in breaches]
+    scores = [(min([_score(shape, (cx - (x0 + x1) / 2) / hx, (cy - (y0 + y1) / 2) / hy, wide, su, sv)]
+                   + [math.hypot((cx - bx) / hx, (cy - by) / hy) for bx, by in points])
                + jitter * rng.random()) for cx, cy in cen]
     target = 0.0 if complex == "facet" else max(fill, FILL_FLOOR) * box_area
     seeds = chosen.copy()

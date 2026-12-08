@@ -477,3 +477,50 @@ def test_contains_grid_is_contains(complex):
         got = o.contains_grid(gx, gy)
         assert got.dtype == bool and got.shape == (len(gx), len(gy))
         assert np.array_equal(got.ravel(), want)
+
+
+def _strip_depths(o, box, door, step=1.0):
+    """Depths (u) from a door's wall, to half the Box, at which the floor round the door's
+    middle is no wider than the door (+1 u): a door-wide strip there."""
+    x0, y0, x1, y1 = box
+    side, c0, c1 = door
+    along = np.arange((x0 if side in "NS" else y0) + 0.05, (x1 if side in "NS" else y1) - 0.05, 0.25)
+    k = int(np.argmin(np.abs(along - (c0 + c1) / 2)))
+    half = ((y1 - y0) if side in "NS" else (x1 - x0)) / 2
+    out = []
+    for d in np.arange(step, half, step):
+        at = {"N": y1 - d, "S": y0 + d, "E": x1 - d, "W": x0 + d}[side]
+        pts = np.c_[along, np.full_like(along, at)] if side in "NS" else np.c_[np.full_like(along, at), along]
+        inside = o.contains(pts)
+        if not inside[k]:
+            out.append(float(d))
+            continue
+        lo, hi = k, k
+        while lo > 0 and inside[lo - 1]:
+            lo -= 1
+        while hi < len(along) - 1 and inside[hi + 1]:
+            hi += 1
+        if along[hi] - along[lo] <= c1 - c0 + 1.0:
+            out.append(float(d))
+    return out
+
+
+@pytest.mark.parametrize("complex", COMPLEXES)
+@pytest.mark.parametrize("shape", SHAPES)
+def test_a_breach_meets_the_rooms_wall(complex, shape):
+    """S-350-Req-1 (the user at 331: "i would expect the goblin passage to go right into the
+    wall not have a narrow path connecting it as tall as a giant"): a breach's door near a
+    Box's corner, where the room's floor need not reach, meets the room's own wall. No depth
+    from the wall to half the Box has a door-wide strip of floor round it, and the floor
+    stands along the wall past each of its ends, so the wall there stays on the door's plane."""
+    from generators.outline import BREACH_COLLAR
+    box = (-160.0, -110.0, 160.0, 110.0)
+    for seed in range(8):
+        for door in (("N", 110.0, 128.0), ("W", -95.0, -77.0), ("E", 20.0, 38.0)):
+            o = draw_outline(box, [door], [], complex=complex, cell_size=CELL[complex], fill=0.7, shape=shape,
+                             rng=random.Random(seed), wobble=WOBBLE[complex], breaches=[door])
+            assert not _strip_depths(o, box, door), (seed, door)
+            side, c0, c1 = door
+            for a in (c0 - BREACH_COLLAR + 0.5, c1 + BREACH_COLLAR - 0.5):
+                at = {"N": (a, 109.5), "S": (a, -109.5), "E": (159.5, a), "W": (-159.5, a)}[side]
+                assert o.contains(np.array([at])).all(), (seed, door, at)
