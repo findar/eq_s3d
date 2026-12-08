@@ -650,7 +650,8 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
     """S-281 task 3, S-338 (the user at 316: "all the texture is the same and it is missing any
     dirt in temple"): seed 2031's ``abandoned`` temple (beside the mine) drew its whole floor
     covered: every built-floored room of it wears drifts of dirt, its bare floor faded into its
-    dirt-over-tiles picture (the heavier cover); each room shows bare and dirty floor both, the
+    dirt-over-tiles picture (the heavier cover); each room shows bare and dirty floor both (S-343:
+    nearly clean somewhere, more dirt than tile somewhere), the
     rooms in different shares (not one picture everywhere), every corner's weight the drift
     field's there, and no two floor faces show different pictures where they meet. With the
     draw at 0 nothing is covered, and seed 2001's abandoned temple drew none."""
@@ -676,20 +677,112 @@ def test_an_abandoned_district_beside_a_natural_one_may_wear_the_cover_whole(mon
         c = covers[rid][0]
         faces = [p for p in mb.polygons if mb._faces_up(p) and names[p.material] in (c.floor, c.material)
                  and all(abs(mb.vertices[i].z - rooms[rid].floor_z) < 1.0 for i in (p.v1, p.v2, p.v3))]
-        assert {n for n, _ in _floor_faces(mb, rooms[rid])} == {c.floor, c.material}, rid
+        # S-343: a small room its walked lines cross wears a little dirt nearly everywhere, so
+        # "bare and dirty both" is read on the corners' weights: nearly clean somewhere, more
+        # dirt than tile somewhere.
+        own = {n for n, _ in _floor_faces(mb, rooms[rid])}
+        assert c.material in own and own <= {c.floor, c.material}, rid
+        seen = [0.0 if n == c.floor else 1.0 - v.su for n, vs_ in _floor_faces(mb, rooms[rid]) for v in vs_]
+        assert min(seen) < 0.05 and max(seen) > 0.5, (rid, min(seen), max(seen))
         assert not _picture_jumps(mb, faces), rid
-        vs = [mb.vertices[i] for p in faces if names[p.material] == c.material for i in (p.v1, p.v2, p.v3)]
-        want = fade_amount(spec, c, np.array([v.x for v in vs]), np.array([v.y for v in vs]))
-        assert np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), rid
         (x0, y0, _), (x1, y1, _) = rooms[rid].bounds
+        vs = [mb.vertices[i] for p in faces if names[p.material] == c.material for i in (p.v1, p.v2, p.v3)]
+        vs = [v for v in vs if x0 - 1e-3 <= v.x <= x1 + 1e-3 and y0 - 1e-3 <= v.y <= y1 + 1e-3   # its own,
+              and v.z < rooms[rid].floor_z + 0.2]                       # off a lip's bare top (S-343)
+        want = fade_amount(spec, c, np.array([v.x for v in vs]), np.array([v.y for v in vs]), rooms[rid])
+        assert vs and np.allclose([1.0 - v.su for v in vs], want, atol=1e-6), rid
         X, Y = np.meshgrid(np.arange(x0 + 1, x1, 2.0), np.arange(y0 + 1, y1, 2.0))
-        shares.append((fade_amount(spec, c, X.ravel(), Y.ravel()) > 0.5).mean())
+        shares.append((fade_amount(spec, c, X.ravel(), Y.ravel(), rooms[rid]) > 0.5).mean())
     assert min(shares) > 0.05 and max(shares) < 0.95 and max(shares) - min(shares) > 0.2, shares
     assert all(n.startswith("temple_abandoned_floor") for n, _ in _covered_faces(mb))
     monkeypatch.setattr(cov, "ABANDONED_COVER", 0.0)
     assert floor_covers(spec) == {}
     monkeypatch.undo()
     assert floor_covers(_spec(MINE_TEMPLE, 2001, relationship="sequential")) == {}
+
+
+def test_drifts_lie_where_dirt_gathers():
+    """S-343 (the user at 338.1: "the dirt looks patchy at time"): seed 2031's abandoned
+    temple. Each room's drifts lie by cause: heavier along its walked lines between doors and
+    against its walls than in its open middle; their edges are a few soft lobes (no dirt or
+    clean patch under 64 u² on a 1 u raster, more than two in a room); and at a door the room's
+    field is the hall's, so the drifts run on across it."""
+    import numpy as np
+    from scipy import ndimage
+    from generators.covered import WALK_REACH, WALL_REACH, abandoned_covers, drift_cause, fade_amount, walk_lines
+
+    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    rooms = {r.id: r for r in spec.rooms}
+    whole = abandoned_covers(spec)
+    assert whole
+    for rid, (c,) in whole.items():
+        room = rooms[rid]
+        (x0, y0, _), (x1, y1, _) = room.bounds
+        X, Y = np.meshgrid(np.arange(x0 + 0.5, x1, 1.0), np.arange(y0 + 0.5, y1, 1.0))
+        cause, _lobe = drift_cause(spec, X, Y, room)
+        edge = np.minimum(np.minimum(X - x0, x1 - X), np.minimum(Y - y0, y1 - Y))
+        lines = walk_lines(spec, room)
+        assert lines, rid
+        gap = np.full(X.shape, np.inf)                 # how far from the nearest walked line
+        for (ax, ay), (bx, by), ha, hb in lines:
+            t = np.clip(((X - ax) * (bx - ax) + (Y - ay) * (by - ay)) / max((bx - ax) ** 2 + (by - ay) ** 2, 1e-9), 0, 1)
+            gap = np.minimum(gap, np.hypot(X - ax - t * (bx - ax), Y - ay - t * (by - ay)))
+        on_line = gap < 2.0
+        open_ = (edge > 3 * WALL_REACH) & (gap > 3 * WALK_REACH)
+        if open_.any():
+            assert cause[on_line & (edge > 3 * WALL_REACH)].mean() > cause[open_].mean() + 0.2, rid
+            assert cause[edge < 2].mean() > cause[open_].mean() + 0.2, rid
+        dirt = fade_amount(spec, c, X, Y, room) > 0.5
+        small = 0
+        for mask in (dirt, ~dirt):
+            lab, n = ndimage.label(mask)
+            small += int((np.asarray(ndimage.sum(mask, lab, range(1, n + 1))) < 64).sum()) if n else 0
+        assert small <= 2, (rid, small)
+        for (ax, ay), _b, ha, _hb in lines:
+            if ha > 0:
+                assert np.isclose(drift_cause(spec, ax, ay, room)[0], drift_cause(spec, ax, ay)[0]), rid
+
+
+def test_every_level_of_a_covered_stair_has_its_dirt():
+    """S-343 (the user at 338.1: "There is partial dirt in stair towers , only on one level"):
+    seed 2031's abandoned temple has two stair towers; every level of each (every landing and
+    flight, read in 4 u bands of height) wears dirt, the same field down the tower, none bare."""
+    import numpy as np
+    from generators import geometry as geo
+    from generators.covered import hall_covers
+
+    spec = _spec(MINE_TEMPLE, 2031, relationship="sequential")
+    halls = hall_covers(spec)
+    towers = [c for c in spec.corridors if c.id in halls and c.steps]
+    assert len(towers) == 2
+    spans = {}
+    real = geo.MeshBuilder.add_corridor
+
+    def spy(self, cor, spec_):
+        a = len(self.polygons)
+        real(self, cor, spec_)
+        spans[cor.id] = (a, len(self.polygons))
+
+    mp = pytest.MonkeyPatch()
+    mp.setattr(geo.MeshBuilder, "add_corridor", spy)
+    try:
+        mb = build_mesh(spec)
+    finally:
+        mp.undo()
+    names = {m.index: m.name for m in mb.materials}
+    for cor in towers:
+        cover = halls[cor.id]
+        a, b = spans[cor.id]
+        levels = {}
+        for p in mb.polygons[a:b]:
+            if not mb._faces_up(p) or names[p.material] not in (cover.floor, cover.material):
+                continue
+            vs = [mb.vertices[i] for i in (p.v1, p.v2, p.v3)]
+            w = np.mean([v.sv for v in vs]) if names[p.material] == cover.material else 0.0
+            levels.setdefault(round(np.mean([v.z for v in vs]) / 4), []).append(w)
+        assert len(levels) > 10, cor.id
+        assert min(np.mean(ws) for ws in levels.values()) > 0.3, (cor.id, sorted(
+            (k, round(float(np.mean(ws)), 2)) for k, ws in levels.items()))
 
 
 TOMB_WARREN = [{"purpose": "tomb", "race": "human"}, {"purpose": "warren", "race": "goblin"}]
