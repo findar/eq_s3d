@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Shape the column
+- [x] 1. Shape the column
   - Card: [cards/01-shape.md](cards/01-shape.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/shafts.py (the column's drawn mesh only; `column_rect` and `shaft_region` keep the swim box), generators/textures/ if the fall needs its own animated material, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-335-water-column-shape.md, its row in docs/acceptance/README.md
