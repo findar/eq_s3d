@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Face and clear
+- [x] 1. Face and clear
   - Card: [cards/01-face.md](cards/01-face.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py (facing and the centre spot's clearance), rules/ or generators/decor/ catalogue data (each model's front axis), their tests
