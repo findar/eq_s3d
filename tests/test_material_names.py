@@ -75,8 +75,10 @@ GOLDEN = {
     # triangle on its own corner copies (more vertices, renumbered); positions unchanged; with
     # wall_foot and wall_axes switched off, the old hash; S-326 task 2: the invisible shell
     # appended after the ground (442 polygons on 884 vertices of their own, in the hidden
-    # material); with the shell left out, the old hash
-    "wilderness": "d92cb4fd32e28532c4572c94",
+    # material); with the shell left out, the old hash; S-334 task 1: the ground fades into a
+    # cliff's and the rim's rock under a wall (those quads' blend ids, their corner copies;
+    # positions unchanged); with rock_edge and ROCK_REGIONS off, the old hash
+    "wilderness": "17c6de628c953d89d1c16d69",
 }
 
 

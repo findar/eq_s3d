@@ -27,10 +27,12 @@ from generators.wilderness.build import (
     NEUTRAL_COLOR,
     UV_REPEAT,
     PATH_REGIONS,
+    ROCK_REGIONS,
     _grid_faces,
     _quad_materials,
     WALL_DEGREES,
     blend_name,
+    blend_order,
     ground_blend,
     build_wilderness_ter,
     grid_heights,
@@ -69,12 +71,14 @@ def test_every_ground_meeting_fades(blend_build):
     """Every quad where two ground layers meet carries a blend material with both
     textures, and the two quads show the same texture at both ends of the edge they
     share (no hard line), but at the few quads with three layers at their corners. A
-    wall quad (over 75 degrees) takes no part: it cuts hard (step 272)."""
+    wall quad (over 75 degrees) takes no part: it cuts hard (step 272). The rock of a
+    cliff or the mountain rim is a layer too (S-334-Req-1: the user's "still see a clear
+    delineation" was dirt cut hard against a 20 to 30 degree cliff, seed 31337)."""
     spec, land, kit, ter = blend_build
     nx, ny = land.synth.heights.shape
     qm = _quad_materials(land, kit, spec.seed).copy()
     qm[wall_quads(grid_heights(land, kit), float(land.synth.resolution))] = "wall"
-    order = [kit.ground[k].material for k in BLEND_ORDER]
+    order = blend_order(kit)
     rank = {m: len(order) - i for i, m in enumerate(order)}
     tex = {m: spec.materials[m].texture for m in order if m in spec.materials}
     faces = _grid_faces(ter, nx, ny)
@@ -93,7 +97,8 @@ def test_every_ground_meeting_fades(blend_build):
             out.add(max(near, key=rank.get))
         return out
 
-    meetings = three = 0
+    rock_regions = {kit.regions[k].material for k in ROCK_REGIONS}
+    meetings = three = rocky = 0
     for (di, dj) in ((1, 0), (0, 1)):
         for i in range(nx - 1 - di):
             for j in range(ny - 1 - dj):
@@ -101,15 +106,20 @@ def test_every_ground_meeting_fades(blend_build):
                 if a == b or a not in rank or b not in rank:
                     continue
                 meetings += 1
+                rocky += bool({a, b} & rock_regions)
                 (li, lj), (hi, hj) = sorted(((i, j), (i + di, j + dj)),
                                             key=lambda q: rank[qm[q]])
                 low, high = qm[li, lj], qm[hi, hj]
                 mat = ter.materials[poly(li, lj).material]
                 assert mat.shader == SHADER_BLEND, (li, lj)
                 assert _textures(mat)[PROP_DIFFUSE] == tex[low]
-                if len(layers_at(li, lj) | {low}) > 2:
+                shown = layers_at(li, lj) | {low}
+                if len(shown) > 2:
                     three += 1
                     continue
+                # The layer its other corners show: the neighbour's, unless a higher one
+                # round the quad covers every corner (a lone grass quad in dirt, S-334).
+                high = (shown - {low}).pop()
                 assert mat.name == blend_name(low, high)
                 assert _textures(mat)[PROP_DIFFUSE1] == tex[high]
                 # The shared edge's two grid vertices show one texture on both sides.
@@ -124,6 +134,7 @@ def test_every_ground_meeting_fades(blend_build):
                 assert all(len(s) == 1 for s in gid.values()), ((li, lj), gid)
     assert meetings > 100
     assert three < meetings / 10
+    assert rocky > 20
 
 
 def test_a_wall_cuts_hard(blend_build):
@@ -142,7 +153,7 @@ def test_a_wall_cuts_hard(blend_build):
                                           np.hypot(hc - hd, hd - ha)) / res))
     assert np.array_equal(wall, deg > WALL_DEGREES)
     qm = _quad_materials(land, kit, spec.seed)
-    order = [kit.ground[k].material for k in BLEND_ORDER]
+    order = blend_order(kit)
     rank = {m: len(order) - i for i, m in enumerate(order)}
     faces = _grid_faces(ter, nx, ny)
     blend = {m.index for m in ter.materials if m.shader == SHADER_BLEND}

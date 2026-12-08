@@ -46,8 +46,8 @@ from core.ter import (
 )
 from generators.textures.library import HIDDEN_MATERIAL, HIDDEN_SHADER, HIDDEN_TEXTURE
 from generators.textures.library import kind as material_kind
-from generators.wilderness.biome import (BiomeKit, _edge_noise, ground_materials,
-                                         load_biome_kit)
+from generators.wilderness.biome import (EDGE_WANDER, BiomeKit, _edge_noise,
+                                         ground_materials, load_biome_kit)
 from generators.wilderness.bowl import (
     BowlResult,
     _spawn_world_point,
@@ -189,12 +189,16 @@ def _quad_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
     """Per fine quad, the TER material name its two triangles use (task 7:
     from the biome kit, by region kind, slope, height and moisture; the
     boundaries' wander seeded from the zone's ``seed``, step 258), with the
-    grass at a wall's foot turned to dirt (step 321, :func:`wall_foot`)."""
+    grass at a wall's foot turned to dirt (step 321, :func:`wall_foot`), and the line
+    where the ground meets rock under a wall wandering off the grid (step 334,
+    :func:`rock_edge`), the grass at that rock's foot turned to dirt as at a wall's, so
+    grass fades into dirt and dirt into rock, never three layers at one quad."""
     out = ground_materials(kit, land.synth.node_type, land.bowl.heights,
                            land.synth.resolution, int(seed) & 0x7FFFFFFF)
-    return wall_foot(out, kit, wall_quads(grid_heights(land, kit),
-                                          float(land.synth.resolution)),
-                     int(seed) & 0x7FFFFFFF)
+    wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
+    out = rock_edge(out, kit, wall, int(seed) & 0x7FFFFFFF)
+    rock = np.isin(out, rock_layers(kit)[0])
+    return wall_foot(out, kit, wall | rock, int(seed) & 0x7FFFFFFF)
 
 
 def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
@@ -214,6 +218,14 @@ def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
 #: full extent and fade out into the grass round them. Region materials (cliff, rim,
 #: river bed, lava) never blend; a path (:data:`PATH_REGIONS`) does.
 BLEND_ORDER = ("rock", "dirt", "mud", "dry", "grass")
+
+#: The kit's region kinds that are rock, ranked between the path and the ground layers:
+#: a scenic cliff's outcrop and the mountain rim (step 334). The ground fades into their
+#: rock as it does into the ground's own rock wherever the face is under a wall
+#: (stock's ``drockgrass`` faces, South Karana's grass climbing its rock at 11 to 49
+#: degrees); a wall (over :data:`WALL_DEGREES`) still cuts hard. Water, river bed and
+#: lava keep their hard line.
+ROCK_REGIONS = ("cliff", "mountain_rim")
 
 #: The kit's region kinds that are a path over ground, ranked above every ground layer:
 #: the zone line's packed dirt road (step 274, S-247's design table: "the same blend,
@@ -298,8 +310,10 @@ def wall_foot(quad_mat: np.ndarray, kit: BiomeKit, wall: np.ndarray,
     flat into a rock wall: South Karana's walls stand on a band of dirt (``drymud1``
     against ``grydirt2``, the line on the crease) and North Karana's rock meets its
     grass through its ``drymud`` set. The dirt then fades into the grass beside it
-    (step 268's blend) and cuts hard at the wall's crease (step 272). A copy; the
-    input is unchanged. Without a dirt layer or a wall, the input itself."""
+    (step 268's blend) and cuts hard at the wall's crease (step 272). ``_quad_materials``
+    passes rock under a wall in ``wall`` too (step 334), so the grass at rock's foot
+    turns to dirt that fades into it. A copy; the input is unchanged. Without a dirt
+    layer or a wall, the input itself."""
     if "dirt" not in kit.ground or not wall.any():
         return quad_mat
     dist = distance_transform_cdt(~wall, metric="chessboard")
@@ -311,6 +325,55 @@ def wall_foot(quad_mat: np.ndarray, kit: BiomeKit, wall: np.ndarray,
         return quad_mat
     out = quad_mat.copy()
     out[foot] = kit.ground["dirt"].material
+    return out
+
+
+#: The salts of :func:`rock_edge`'s warp along x and y (step 248's edge noise).
+ROCK_SALTS = (10, 11)
+
+
+def rock_layers(kit: BiomeKit) -> Tuple[List[str], List[str]]:
+    """The kit's rock materials (its :data:`ROCK_REGIONS` and its ground rock) and its
+    other ground layers (the soft ones), by material name."""
+    rock = ([kit.regions[k].material for k in ROCK_REGIONS if k in kit.regions]
+            + [kit.ground[k].material for k in ("rock",) if k in kit.ground])
+    soft = [kit.ground[k].material for k in BLEND_ORDER
+            if k in kit.ground and kit.ground[k].material not in rock]
+    return rock, soft
+
+
+def rock_edge(quad_mat: np.ndarray, kit: BiomeKit, wall: np.ndarray,
+              seed: int = 0) -> np.ndarray:
+    """``quad_mat`` with the line where soft ground meets rock (:func:`rock_layers`)
+    wandering up to ``EDGE_WANDER`` quads off the grid (step 334), as step 248 wanders
+    the ground's own lines: a gentle quad of either takes the material of a quad near
+    it (two smooth noise fields, :data:`ROCK_SALTS`) when that quad is gentle soft
+    ground or rock too, one of the two is rock, and no wall lies between them. A cliff
+    or the rim's top is a region laid on the grid's cells, so without this its edge
+    steps along them. Walls, water, lava and the path keep theirs. A copy; the input
+    is unchanged."""
+    rock, soft = rock_layers(kit)
+    is_rock = np.isin(quad_mat, rock) & ~wall
+    ok = (is_rock | np.isin(quad_mat, soft)) & ~wall
+    if not is_rock.any() or not (ok & ~is_rock).any():
+        return quad_mat
+    shape = quad_mat.shape
+    i, j = np.meshgrid(np.arange(shape[0]), np.arange(shape[1]), indexing="ij")
+    si = np.clip(np.rint(i + EDGE_WANDER * _edge_noise(shape, seed, ROCK_SALTS[0])),
+                 0, shape[0] - 1).astype(np.int64)
+    sj = np.clip(np.rint(j + EDGE_WANDER * _edge_noise(shape, seed, ROCK_SALTS[1])),
+                 0, shape[1] - 1).astype(np.int64)
+    # Walls in the box from a quad to its source (a summed-area table).
+    sat = np.zeros((shape[0] + 1, shape[1] + 1), dtype=np.int64)
+    sat[1:, 1:] = wall.astype(np.int64).cumsum(0).cumsum(1)
+    i0, i1 = np.minimum(i, si), np.maximum(i, si) + 1
+    j0, j1 = np.minimum(j, sj), np.maximum(j, sj) + 1
+    walls_between = sat[i1, j1] - sat[i0, j1] - sat[i1, j0] + sat[i0, j0]
+    take = ok & ok[si, sj] & (is_rock | is_rock[si, sj]) & (walls_between == 0)
+    if not take.any():
+        return quad_mat
+    out = quad_mat.copy()
+    out[take] = quad_mat[si, sj][take]
     return out
 
 
@@ -331,10 +394,20 @@ def wall_axes(h: np.ndarray, res: float) -> np.ndarray:
     return np.stack(out, -1)
 
 
+def blend_order(kit: BiomeKit) -> List[str]:
+    """The materials that fade, by material name, the one that keeps its quads first:
+    the path (:data:`PATH_REGIONS`), the rock regions (:data:`ROCK_REGIONS`), then the
+    ground layers (:data:`BLEND_ORDER`)."""
+    return list(dict.fromkeys(
+        [kit.regions[k].material for k in PATH_REGIONS + ROCK_REGIONS if k in kit.regions]
+        + [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground]))
+
+
 def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
                  wall: Optional[np.ndarray] = None) -> GroundBlend:
     """The :class:`GroundBlend` of per-quad materials ``quad_mat`` in ``kit``: its ground
-    layers, and a path (:data:`PATH_REGIONS`) over them (step 274). A
+    layers, a path (:data:`PATH_REGIONS`) over them (step 274), and the rock of a cliff
+    or the mountain rim (:data:`ROCK_REGIONS`, step 334). A
     ``wall`` quad (``wall_quads``) neither fades nor lends its layer to the corners
     round it, so the change at a wall is a hard line (step 272).
 
@@ -342,8 +415,7 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
     material (tile, flagstone, planks) never fades into ground, so one here raises
     ``ValueError`` rather than blend by mistake (``docs/LESSONS.md``, "A texture blend
     respects what the two materials are")."""
-    order = ([kit.regions[k].material for k in PATH_REGIONS if k in kit.regions]
-             + [kit.ground[k].material for k in BLEND_ORDER if k in kit.ground])
+    order = blend_order(kit)
     built = [m for m in order if material_kind(m, "ground") != "natural"]
     if built:
         raise ValueError(f"ground_blend: {built} not natural; a built material never "
@@ -556,8 +628,11 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
         to[~fold] = nx * ny + np.arange(int((~fold).sum()))
         tri = flat.copy()
         tri[t] = to[inv.reshape(corner.shape)]
+        # Each copy from its grid vertex as laid, not as a copy folded into it before
+        # (step 334: a wall's copy folded first would lend a fading copy its wall UV).
+        grid = ter.vertices[:nx * ny]
         for k, (gv, _m, tg) in enumerate(uniq.tolist()):
-            v = ter.vertices[gv]
+            v = grid[gv]
             if tg >= 2:
                 # A wall: the texture in the plane of the axis it faces, its top up (v
                 # grows down the image), at the ground's repeat; no second UV.
