@@ -1741,27 +1741,26 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         rects = [(max(t[0], x0), max(t[1], y0), min(t[2], x1), min(t[3], y1)) for t in rects]
         # A Throat's side next to the Box's is on it: the strip between would be a Cell too
         # thin for its fan to keep its winding (step 95: a door 0.011 u in from the Box's corner).
-        rects = [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
-                  x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
-        # A strip under a body (``LINK_MIN``) between a Throat's side and the Box's is floor
-        # no one walks, which growth leaves out, so the wall beside the door's floor steps in
-        # by it: a lip the link made in the room's wall (S-355-Req-1: 2009 dramatic room_1's
-        # W wall, 2 u in past its door). It is floor too, and the Throat keeps its own side,
-        # so a door's end stays a vertex its wall's jamb meets (moved, it left open seams).
-        gaps = []
-        for t in rects:
-            if SLIVER <= t[0] - x0 < LINK_MIN:
-                gaps.append((x0, t[1], t[0], t[3]))
-            if SLIVER <= x1 - t[2] < LINK_MIN:
-                gaps.append((t[2], t[1], x1, t[3]))
-            if SLIVER <= t[1] - y0 < LINK_MIN:
-                gaps.append((t[0], y0, t[2], t[1]))
-            if SLIVER <= y1 - t[3] < LINK_MIN:
-                gaps.append((t[0], t[3], t[2], y1))
-        return rects + gaps
+        return [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
+                 x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
 
     throats = in_box(throats)
     collars = in_box([_door_collar(box, door) for door in doors])
+    # A strip under a body (``LINK_MIN``) between a Throat's or collar's side and the Box's is
+    # floor no one walks, which growth leaves out, so the wall beside the door's floor steps in
+    # by it: a lip the link made in the room's wall (S-355-Req-1: 2009 dramatic room_1's W
+    # wall, 2 u in past its door). It is floor too, kept as a collar is (not a Throat), and the
+    # Throat keeps its own side, so a door's end stays a vertex its wall's jamb meets (moved,
+    # it left open seams).
+    for t in throats + collars:
+        if SLIVER <= t[0] - x0 < LINK_MIN:
+            collars.append((x0, t[1], t[0], t[3]))
+        if SLIVER <= x1 - t[2] < LINK_MIN:
+            collars.append((t[2], t[1], x1, t[3]))
+        if SLIVER <= t[1] - y0 < LINK_MIN:
+            collars.append((t[0], y0, t[2], t[1]))
+        if SLIVER <= y1 - t[3] < LINK_MIN:
+            collars.append((t[0], t[3], t[2], y1))
 
     if complex == "voronoi":
         polys = _voronoi_cells(box, cell_size, relax, rng)

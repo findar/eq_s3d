@@ -588,7 +588,7 @@ def test_a_label_off_its_region_points_to_it():
     """S-309-Req-1: a District label that no form fits on its region (graph 16-room intrusion,
     seed 2003, in step 45's scan) has a leader line in its District's colour from its box to
     its region's edge; a label on its region has none."""
-    from generators.mapview import _on_region, _region_distance
+    from generators.mapview import _district_leader, _on_region, _region_distance
     import numpy as np
     spec = _districts_spec("graph", 16, "intrusion", 2003)
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
@@ -603,7 +603,11 @@ def test_a_label_off_its_region_points_to_it():
         lines = len(list(t.iter(_NS + "tspan"))) or 1
         on = _on_region(float(t.get("x")), float(t.get("y")), t.get("aria-label"), loops,
                         float(t.get("font-size")), lines)
-        assert (did in leaders) == (not on), did
+        # Off its region, a label has a leader unless its box already meets the region
+        # (``_district_leader``'s None, within 2 px): S-355's Outlines set seed 2003's District 1
+        # label just touching its region.
+        meets = not on and _district_leader(box, loops) is None
+        assert (did in leaders) == (not on and not meets), did
         if did in leaders:
             ln = leaders[did]
             x1, y1, x2, y2 = (float(ln.get(k)) for k in ("x1", "y1", "x2", "y2"))

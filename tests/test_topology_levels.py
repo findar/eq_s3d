@@ -87,16 +87,19 @@ def _spec_hash(spec) -> str:
 # point moves into it (classic_eq and warren: onto its wound line). The entrance room alone
 # changes (the new doorway: its open wall, an outline throat to it; ogre's plinths and their
 # guards step off it). Other rooms and links unchanged.
+# All four recaptured by S-355 task 1: every door meets its room's wall (a collar of floor, whole
+# Cells), so room outlines move, and the POIs, features and fills that sit on them (warren drops
+# one). Corridors, links and the rest of the layout unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "b724d41594e3ce4fff75a18b792662ed8b43a0781c7f3e8677c97a49b531608a"),
+                   "7393be5a01e4111221b76bd360cc7f93af6c996cef5e9fe207f60d246e613549"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "290ed9911ef41bb8765795bfdc2b1a23e56f71d1a226a94500357c57b06ed69d"),
+               "de1107028bbd7a51d086b71d0e9781ab49b2cb872ce519ba3924d2113ce6db81"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "c0537061d1421415690c68856494d3f1ff3de3ec16a20145cd22580a81656581"),
+               "b8055e1c031b45cc301df663ff7e39eda2951fbb145ec33b873d1c278802bdba"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -104,7 +107,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "e8e21f8b41be1fffbbe3ba057bff973603ddcc10acd8bc2ecc5c84a3b9b7fa02"),
+             "1252620bd6a0ae218c3af90c21c31c584b1d6da5ca8cb163e771a75c9156fa93"),
 }
 
 

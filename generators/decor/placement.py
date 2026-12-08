@@ -2434,8 +2434,12 @@ class _Placer:
             d = axes @ np.array([f.face.nx, f.face.ny])
             loc = axes @ np.array([f.face.x - centre[0], f.face.y - centre[1]])
             for a in (0, 1):
-                if abs(d[a]) >= SIDE_ALIGN:     # its into-room normal points back along the axis
-                    out.setdefault((a, -1 if d[a] > 0 else 1), []).append((float(loc[1 - a]), f))
+                side = -1 if d[a] > 0 else 1
+                # its into-room normal points back along the axis, from that end's half of the
+                # room: a shaped room's inner jog facing the same way is not that end's wall
+                # (S-355: warren_kobold_rough room_0's row of three torches took one 98 u off it)
+                if abs(d[a]) >= SIDE_ALIGN and loc[a] * side > 0:
+                    out.setdefault((a, side), []).append((float(loc[1 - a]), f))
         return {k: (np.array([t for t, _ in v]), [f for _, f in v]) for k, v in out.items()}
 
     def _wall_patterns(self, k: int, half: np.ndarray):
@@ -2522,6 +2526,14 @@ class _Placer:
                 mirror = math.hypot(loc[i][ai] + loc[j][ai], loc[i][1 - ai] - loc[j][1 - ai]) <= 2 * SET_TOL
                 if not (facing or mirror):
                     return False
+        # A row along one wall is evenly spaced along it: each spot takes the face nearest it, up
+        # to a set tolerance off, so two can drift apart (S-355: warren_kobold_rough room_0's row
+        # of three torches stood 35 u and 42 u apart along a bending wall).
+        (a0, s0), _t = pattern[0]
+        if len(pattern) >= 3 and all(side == (a0, s0) for side, _ in pattern):
+            along = np.sort([q[1 - a0] for q in loc])
+            if np.ptp(np.diff(along)) > 2 * SET_TOL:
+                return False
         return True
 
     def _corner_set(self, model: Model, line: Line, step: str, k: int) -> bool:

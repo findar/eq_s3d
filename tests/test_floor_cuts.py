@@ -25,8 +25,9 @@ AGENT = AgentModel()
 H = 40.0
 
 #: (theme, seed) builds holding a cut (graph 12 moderate): a tomb's pit, two of a tomb's
-#: sunken floors, a cave's pit.
-BUILDS = (("tomb", 6), ("tomb", 8), ("cave", 2))
+#: sunken floors, a cave's pits (seed 2's one until S-355, whose Outlines left it none; seed 6
+#: is the first cave with one).
+BUILDS = (("tomb", 6), ("tomb", 8), ("cave", 6))
 
 
 def _hand(features):

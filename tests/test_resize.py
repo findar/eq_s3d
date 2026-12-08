@@ -489,11 +489,12 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
     assert all(rg in res.doc["regions"] for rg in others)
 
 
-#: Lava forge seed 4, room_1 narrowed 25%: past 13% its pool has no place left that keeps the
+#: Lava forge seed 4, room_4 narrowed 25%: past 18% its pool has no place left that keeps the
 #: ways between its doors open (step 255). Seed 1's room_4 until step 311, whose whole tile
-#: rooms left that pool room to narrow the full 25%.
-POOL_CLAMP = ("narrowed room_1 by 13% of the 25% asked, corr_1's door slid 5 u west along the "
-              "S wall; any more and room_1's lava pool would no longer fit")
+#: rooms left that pool room to narrow the full 25%; seed 4's room_1 until S-355, whose doors'
+#: Cells, floor whole, left its pool room to narrow the full 25% too.
+POOL_CLAMP = ("narrowed room_4 by 18% of the 25% asked, corr_8's door slid 5 u west along the "
+              "S wall; any more and room_4's lava pool would no longer fit")
 
 
 def test_a_pool_that_no_longer_fits_clamps_the_narrow():
@@ -501,20 +502,20 @@ def test_a_pool_that_no_longer_fits_clamps_the_narrow():
     # the note names the pool as what stops it.
     doc = _region_doc("forge_s4")
     before = copy.deepcopy(doc)
-    res = resize_room(doc, "room_1", "narrow_room", 0.25)
+    res = resize_room(doc, "room_4", "narrow_room", 0.25)
     assert doc == before
     assert res.applied and res.notes == [POOL_CLAMP]
     old, new = _spec(doc), _spec(res.doc)
-    r0 = next(r for r in old.rooms if r.id == "room_1")
-    r1 = next(r for r in new.rooms if r.id == "room_1")
-    assert r1.width == pytest.approx(r0.width * 0.87) and r1.depth == pytest.approx(r0.depth * 0.87)
+    r0 = next(r for r in old.rooms if r.id == "room_4")
+    r1 = next(r for r in new.rooms if r.id == "room_4")
+    assert r1.width == pytest.approx(r0.width * 0.82) and r1.depth == pytest.approx(r0.depth * 0.82)
     (x0, y0, _), (x1, y1, _) = r1.bounds
-    pools = _pools(new, "room_1")
-    assert [p.stem for p in pools] == [p.stem for p in _pools(old, "room_1")]
+    pools = _pools(new, "room_4")
+    assert [p.stem for p in pools] == [p.stem for p in _pools(old, "room_4")]
     for p in pools:
         assert all(x0 <= x <= x1 and y0 <= y <= y1 for x, y in p.rim)
         assert p.bed < p.surface < r1.floor_z
-    edit = apply_edits(doc, [{"op": "narrow_room", "target": "room_1", "by": 0.25}], 7, 1)
+    edit = apply_edits(doc, [{"op": "narrow_room", "target": "room_4", "by": 0.25}], 7, 1)
     assert not edit.rejected and POOL_CLAMP in edit.notes
 
 
@@ -524,7 +525,7 @@ def test_a_narrow_clamped_to_its_pool_passes_the_gate(tmp_path):
         pytest.skip("EQ_PATH is not set (no EQ install to read)")
     from generators.pipeline import generate_validated
     doc = _region_doc("forge_s4")
-    res = resize_room(doc, "room_1", "narrow_room", 0.25)
+    res = resize_room(doc, "room_4", "narrow_room", 0.25)
     assert res.applied and res.notes == [POOL_CLAMP], res.notes
     text = json.dumps({k: v for k, v in res.doc.items() if k != "decor_layers"})
     vb = generate_validated(lambda s: ZoneSpec.from_dict(json.loads(text)),

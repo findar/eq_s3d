@@ -3238,8 +3238,15 @@ class MeshBuilder:
             sx += [x for _y in gy for x in (xa, xb)]
             sy += [y for y in gy for _x in (xa, xb)]
             show = amount(sx, sy, sum(q[2] for q in tri) / 3)
-            if not (gx or gy) or show.max() <= 1e-3 or show.min() >= 1 - 1e-3:
+            if show.max() <= 1e-3 or show.min() >= 1 - 1e-3:
                 out.append(p)                # left whole: all bare, or all covered
+                continue
+            if not (gx or gy):
+                # No grid line through it, but faded: whole, yet a piece the refinement may cut
+                # where its weight changes fast (S-355: seed 2005's temple room_3, a 3.25 u
+                # edge by its spill door stepping 0.16, left uncut).
+                pieces_of.add(id(p))
+                out.append(p)
                 continue
             pieces = [tri]
             for axis, lines in ((0, gx), (1, gy)):
