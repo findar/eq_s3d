@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Tighten the three
+- [x] 1. Tighten the three
   - Card: [cards/01-tighten.md](cards/01-tighten.md)
   - Type: agent · Size: M · Depends: —
   - Owns: tests/test_ground_blend.py, tests/test_library_textures.py, tests/test_room_context.py, scripts/record_rooms.py and generators/room_context.py (only what the recordings keep), generators/wilderness/build.py and generators/textures/ only if a test shows a real defect
