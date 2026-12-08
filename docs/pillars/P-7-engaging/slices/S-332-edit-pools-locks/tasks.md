@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Edits
+- [x] 1. Edits
   - Card: [cards/01-edits.md](cards/01-edits.md)
   - Type: agent · Size: M · Depends: —
   - Owns: ai/edits.py (`REGION_KINDS` and words), generators/edits.py (pools and `solvable`), their tests
