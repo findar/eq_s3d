@@ -5,3 +5,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 **Type: human. Agents never tick this.** It waits on the user and blocks only the close; other work goes on meanwhile.
 
 ## Result
+✘ failed, the user, 2026-12-07, seed 17 corr_15 (screenshot: from the upper floor the column still reads as a square block, its top a square slab): "335: we did not address the issue, which is the top of the water column being a sharp square." Fix: [step 344](../../S-344-column-top/tasks.md).
