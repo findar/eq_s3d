@@ -130,6 +130,7 @@ The slice files keep their text as written.
 | [Step 335: Water column shape](S-335-water-column-shape.md) | [step 335](../pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 338: Covered fades](S-338-covered-fades.md) | [step 338](../pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 334: Rock edge fade](S-334-rock-edge-fade.md) | [step 334](../pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 345: Tree feet and banks](S-345-tree-feet-banks.md) | [step 345](../pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
