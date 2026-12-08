@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 1 | 3 | 1 | 64 | 64 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 136 | 5 | 4 | 5 | 150 | 85 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 138 | 5 | 4 | 5 | 152 | 85 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 3 | 2 | 6 | 96 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
-| **All** | **365** | **9** | **16** | **26** | **416** | **360** |
+| **All** | **367** | **9** | **16** | **26** | **418** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-358 task 3](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) | Look at step 358's dry dirt edge: wilderness seed 31337 (size small), the dirt at the mountain's foot fading into the dry grass ([acceptance](docs/acceptance/S-358-dry-dirt-edge.md)) | P-5 |
 | [S-356 task 3](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) | Look at step 356's dirt sources: seed 2031, dirt heavy at room_5's door to the mine cave and light elsewhere (rooms 8, 9, 11, the stair towers) ([acceptance](docs/acceptance/S-356-dirt-sources.md)) | P-5 |
 | [S-357 task 3](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | Look at step 357's wall spindle: cave seed 17 room_4's wall above the pool (no spindle), and cave seed 7 room_4's free-standing column ([acceptance](docs/acceptance/S-357-wall-spindle.md)) | P-5 |
 | [S-354 task 3](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | Look at step 354's pour join: the stream at seed 17 corr_15 and the seep at seed 13 corr_6 run into the column as one sheet ([acceptance](docs/acceptance/S-354-pour-join.md)) | P-5 |
@@ -445,6 +446,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-220](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-220) | More dirt sources (cracks, breaches) | open | [step 356 archive](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/archive.md#follow-ups) |
 | [P-5-221](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-221) | Stair walk estimated for dirt | open | [step 356 archive](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/archive.md#follow-ups) |
 | [P-5-222](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-222) | Ruin spill and source dirt rates differ | open | [step 356 archive](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/archive.md#follow-ups) |
+| [P-5-223](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-223) | Grass / dry grass seam at the dirt | open | [step 358 archive](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/archive.md#follow-ups) |
+| [P-5-224](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-224) | Dirt band at a wall's foot narrow | open | [step 358 archive](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
