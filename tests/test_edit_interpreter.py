@@ -224,6 +224,13 @@ PHRASES = [
     ("flood the vault", [{"op": "add_region", "target": "room_5", "kind": "water"}]),
     ("add lava to room 9", [{"op": "add_region", "target": "room_9", "kind": "lava"}]),
     ("drain the vault", [{"op": "remove_region", "target": "room_5", "kind": "water"}]),
+    # Step 328's floor pools (step 332): read before water's and lava's words.
+    ("add a basin to the vault", [{"op": "add_region", "target": "room_5", "kind": "basin"}]),
+    ("put a slime pool in room 9", [{"op": "add_region", "target": "room_9", "kind": "slime"}]),
+    ("add lava fissures to room 9", [{"op": "add_region", "target": "room_9", "kind": "fissure"}]),
+    ("remove the slime from the vault", [{"op": "remove_region", "target": "room_5", "kind": "slime"}]),
+    ("drain the basin in room 9", [{"op": "remove_region", "target": "room_9", "kind": "basin"}]),
+    ("no more fissures in room 9", [{"op": "remove_region", "target": "room_9", "kind": "fissure"}]),
     ("add two rooms off the entrance", [{"op": "add_room", "target": "room_0", "count": 2}]),
     ("add a room", [{"op": "add_room", "count": 1}]),
     ("remove room 7", [{"op": "remove_room", "target": "room_7"}]),

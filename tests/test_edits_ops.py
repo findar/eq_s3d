@@ -125,8 +125,36 @@ def test_region_ops_change_only_the_regions_and_undo_gives_the_parent_back(serve
 
 
 @pytest.mark.slow
+@pytest.mark.parametrize("kind", ["basin", "slime", "fissure"])
+def test_each_pool_kind_is_built_and_taken_out_again(server, kind):
+    """S-332-Req-1: a basin, a slime pool or a fissure (step 328's floor pools) added by an
+    edit is built in full and kept by the build; taking it out gives the parent's spec and
+    zone back byte for byte."""
+    from generators.edits import POOL_KINDS, _edit_kind
+    client, root, zone = server
+    v1 = _json(root, zone, 1, "spec")
+    parent = _hashes(_dir(root, zone, 1))
+    room = _plain_room(v1)["id"]
+    out = _edit(client, zone, 1, [{"op": "add_region", "target": room, "kind": kind}])
+    assert out["applied"] and out["how"] == "full", out["notes"]
+    added = _json(root, zone, out["version"], "spec")
+    assert _diff(v1, added) == {"regions", "materials"}
+    box = next(r for r in added["rooms"] if r["id"] == room)
+    mine = [x for x in added["regions"] if _in_room(x, box)]
+    assert mine and {(_edit_kind(x), x["kind"]) for x in mine} == {(kind, POOL_KINDS[kind])}
+    assert _eqg(root, zone, out["version"]) != _eqg(root, zone, 1)
+    assert _hashes(_dir(root, zone, 1)) == parent          # Undo opens these bytes
+
+    back = _edit(client, zone, out["version"],
+                 [{"op": "remove_region", "target": room, "kind": kind}])
+    assert back["applied"] and back["how"] == "full", back["notes"]
+    assert _json(root, zone, back["version"], "spec") == v1
+    assert _eqg(root, zone, back["version"]) == _eqg(root, zone, 1)
+
+
+@pytest.mark.slow
 @pytest.mark.parametrize("op, field, reason", [
-    ({"op": "add_region", "kind": "pvp"}, "invalid", "is not one of: water, lava, ice"),
+    ({"op": "add_region", "kind": "pvp"}, "invalid", "is not one of: water, lava, ice, basin, slime, fissure"),
     ({"op": "add_region"}, "invalid", "missing parameter kind"),
     ({"op": "remove_region"}, "rejected", "has no region"),
     ({"op": "remove_region", "kind": "lava"}, "rejected", "has no lava"),
