@@ -173,3 +173,26 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
     for c in spec.corridors:
         if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant"}:
             assert scale(c.floor_material) == pytest.approx(2.65, abs=0.005), (c.id, c.floor_material)
+
+
+def test_a_giant_districts_ceiling_is_at_the_giants_scale():
+    """S-331-Req-2: raced graph seed 2002 (fortress:giant, warren:goblin). A giant room is
+    roofed with the zone's shared rock under the giants' word (``giant_dungeon_ceiling``),
+    repeating at the theme's ceiling density x 2.65 and drawing the same picture; a goblin
+    room keeps the shared ceiling at x 1."""
+    from generators.builder import assign_texel_densities
+    from generators.textures.library import pick
+
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": "moderate",
+                                 "layout": "graph", "districts": True,
+                                 "district_relationship": "intrusion", "district_plan": RACED}, [])
+    spec = plan_to_spec(zp, seed=2002, warnings=[])
+    assign_texel_densities(spec)
+    races = {d.id: d.race for d in spec.districts}
+    base = texel_density("dungeon", "ceiling")
+    for r in spec.rooms:
+        name = r.ceiling_material
+        want = 2.65 if races[r.district] == "giant" else 1.0
+        assert name == ("giant_dungeon_ceiling" if want > 1 else "dungeon_ceiling"), (r.id, name)
+        assert spec.materials[name].texel_density / base == pytest.approx(want, abs=0.005), (r.id, name)
+        assert pick(name, "ceiling") == pick("dungeon_ceiling", "ceiling")
