@@ -1,6 +1,6 @@
 # Requirements — S-318 Water below doors (roadmap step 318)
 
-> **STATUS: roadmap step 318, ready.** Drafted 2026-12-06 at master `83f5b428` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 318, done 2026-12-08.** Drafted 2026-12-06 at master `83f5b428` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction

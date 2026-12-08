@@ -81,7 +81,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 136 | [`S-136-column-count`](slices/S-136-column-count/tasks.md) | done 2026-12-03 | 2 | Water columns back to their share (P-2-58) |
 | 137 | [`S-137-handcount-down`](slices/S-137-handcount-down/tasks.md) | done 2026-12-03 | 2 | A hand-count stair's full headroom walked down (P-2-57) |
 | 139 | [`S-139-water-sources`](slices/S-139-water-sources/tasks.md) | in flight | — | A seep and a spring with a visible source (the user's look at step 125, P-5-74) |
-| 140 | [`S-140-stair-walls`](slices/S-140-stair-walls/tasks.md) | in flight | — | A turning stair's divider wall and lane width; 117.3's spiral link (the user's look at step 117) |
+| 140 | [`S-140-stair-walls`](slices/S-140-stair-walls/tasks.md) | done 2026-12-08 | 5 | A turning stair's divider wall and lane width; 117.3's spiral link (the user's look at step 117) |
 | 143 | [`S-143-stairwell-band`](slices/S-143-stairwell-band/tasks.md) | done 2026-12-03 | 2 | A water column checked at its own height band (step 136's follow-up) |
 | 177 | [`S-177-open-wells`](slices/S-177-open-wells/tasks.md) | done 2026-12-03 | 2 | Stock stair wells surveyed (P-2-65) |
 | 178 | [`S-178-built-wells`](slices/S-178-built-wells/tasks.md) | done 2026-12-04 | 2 | Railed and open stair wells (P-2-66) |
@@ -110,13 +110,13 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 302 | [`S-302-ladder-wood`](slices/S-302-ladder-wood/tasks.md) | done 2026-12-06 | 2 | Ladders in the zone's wood |
 | 304 | [`S-304-dug-straight-ramp`](slices/S-304-dug-straight-ramp/tasks.md) | done 2026-12-06 | 2 | A digging race's short climb is dug |
 | 306 | [`S-306-edit-stair-pits`](slices/S-306-edit-stair-pits/tasks.md) | done 2026-12-06 | 2 | Edit-added stairs dug as pits |
-| 308 | [`S-308-build-ladders`](slices/S-308-build-ladders/tasks.md) | in flight | — | Ladders chosen, placed and climbed (P-2-100) |
+| 308 | [`S-308-build-ladders`](slices/S-308-build-ladders/tasks.md) | done 2026-12-08 | 6 | Ladders chosen, placed and climbed (P-2-100) |
 | 310 | [`S-310-edit-dug-climbs`](slices/S-310-edit-dug-climbs/tasks.md) | done 2026-12-07 | 2 | Short edit-joined climbs dug (P-2-117) |
-| 318 | [`S-318-water-below-doors`](slices/S-318-water-below-doors/tasks.md) | in flight | — | Water never above an adjacent floor (281.3) |
-| 322 | [`S-322-real-rails`](slices/S-322-real-rails/tasks.md) | in flight | — | A well's rail with posts and gaps (225) |
+| 318 | [`S-318-water-below-doors`](slices/S-318-water-below-doors/tasks.md) | done 2026-12-08 | 4 | Water never above an adjacent floor (281.3) |
+| 322 | [`S-322-real-rails`](slices/S-322-real-rails/tasks.md) | done 2026-12-08 | 4 | A well's rail with posts and gaps (225) |
 | 323 | [`S-323-spring-curve`](slices/S-323-spring-curve/tasks.md) | in flight | — | A spring's fall curves into the stream (139.2) |
-| 330 | [`S-330-gate-residuals`](slices/S-330-gate-residuals/tasks.md) | in flight | — | Mine_delve seed 30 and a raced forge seam (P-7-133, P-5-168) |
-| 351 | [`S-351-grade-cap`](slices/S-351-grade-cap/tasks.md) | in flight | — | Every corridor's rise within the grade cap, flat cities too (P-2-126) |
+| 330 | [`S-330-gate-residuals`](slices/S-330-gate-residuals/tasks.md) | done 2026-12-08 | 2 | Mine_delve seed 30 and a raced forge seam (P-7-133, P-5-168) |
+| 351 | [`S-351-grade-cap`](slices/S-351-grade-cap/tasks.md) | done 2026-12-08 | 2 | Every corridor's rise within the grade cap, flat cities too (P-2-126) |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (the gate's adjacency made sound; filed under P-9), [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (the gate
 learns stairs and bridges and stands on floors only; P-7), [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (Outline floors and Throats;

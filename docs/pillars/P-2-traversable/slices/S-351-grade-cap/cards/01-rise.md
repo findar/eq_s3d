@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Lessons: "Bound elevation by the corridor run, and clamp loop edges too".
 
 ## Result
-✔ a0c38612 · case rise 12.1 -> 9.6 u (cap 11.18); grade cap thorough 1 passed; first try 40/40 = 40/40; goldens and records unmoved; quick ✔ 5128 passed; gate and full: lead batch
+✔ a0c38612 · case rise 12.1 -> 9.6 u (cap 11.18); grade cap thorough 1 passed; first try 40/40 = 40/40; goldens and records unmoved; quick ✔ 5128 passed; gate ✔ 815 passed; full ✔ 7312 passed + 11 re-run alone (lead batch `df5af516`)

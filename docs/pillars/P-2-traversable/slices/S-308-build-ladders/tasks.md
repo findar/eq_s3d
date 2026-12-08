@@ -30,7 +30,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Card: [cards/05-look.md](cards/05-look.md)
   - Type: human · Depends: 4
 
-- [ ] 6. Close
+- [x] 6. Close
   - Card: [cards/06-close.md](cards/06-close.md)
   - Type: agent · Size: S · Depends: 1, 2, 3, 4, 5
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
