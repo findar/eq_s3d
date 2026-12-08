@@ -1,0 +1,123 @@
+"""
+tests/test_warm_looks.py
+------------------------
+Pre-built look links (step 342, S-342-Req-3): ``scripts/warm_looks.py`` turns a look link into
+the generate body the page sends, with ``warm``; the server keeps that build under its warm key
+and answers the same request (the user opening the link) from it, while a different seed, an
+unpinned seed or a build whose files are gone builds afresh.
+"""
+
+from __future__ import annotations
+
+import shutil
+import time
+
+from fastapi.testclient import TestClient
+
+import server.app as app_mod
+from scripts import warm_looks
+
+LINK = ("http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&room_count=4"
+        "&districts=1&district_plan=fortress:giant,,warren&edges=N:river&winding=0.5"
+        "&textures=library&seed=2002&generate=1&focus=room_2")
+
+
+def test_a_link_reads_as_the_page_body():
+    body = warm_looks.link_body(LINK)
+    assert body["mode"] == "controls" and body["seed"] == 2002 and body["warm"] is True
+    assert body["textures"] == "library"
+    c = body["controls"]
+    assert c["zone_type"] == "dungeon" and c["room_count"] == 4 and c["winding"] == 0.5
+    assert c["districts"] is True and c["edges"] == {"N": "river"}
+    assert c["district_plan"] == [{"purpose": "fortress", "race": "giant"}, {"purpose": ""},
+                                  {"purpose": "warren"}]
+    assert "focus" not in c and "generate" not in c
+    described = warm_looks.link_body("http://x/?mode=describe&prompt=a%20crypt&seed=3&generate=1")
+    assert described == {"mode": "prompt", "warm": True, "seed": 3, "prompt": "a crypt"}
+
+
+class _Stop(Exception):
+    pass
+
+
+def _key(body: dict, monkeypatch) -> str:
+    """The warm key the server takes for ``body``, before any build."""
+    got: list[str] = []
+
+    def grab(key):
+        got.append(key)
+        raise _Stop
+
+    monkeypatch.setattr(app_mod, "warm_answer", grab)
+    try:
+        app_mod._generate(app_mod.GenerateRequest(**body), "gen_key", 1)
+    except _Stop:
+        return got[0]
+    raise AssertionError("no warm key taken")
+
+
+def test_the_script_body_meets_the_page_body(monkeypatch):
+    """What the page sends for a link (doGenerate: every control that applies, defaults
+    spelled out) and what the script sends share the warm key, so the warm build answers."""
+    link = ("http://h/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate"
+            "&room_count=12&districts=1&district_relationship=intrusion"
+            "&district_plan=fortress:giant,warren:goblin&seed=2002&generate=1")
+    page = {"mode": "controls", "seed": 2002, "controls": {
+        "zone_type": "dungeon", "room_count": 12, "size": "", "verticality": "moderate",
+        "winding": 1, "hall_length": 1, "locks": 0, "layout": "graph", "rule_set": "",
+        "finish": "", "structure": "", "clutter": "", "overlay": "", "dungeon_theme": "",
+        "dungeon_race": "", "decor": "none", "districts": True,
+        "district_relationship": "intrusion",
+        "district_plan": [{"purpose": "fortress", "race": "giant"},
+                          {"purpose": "warren", "race": "goblin"}]}}
+    assert _key(warm_looks.link_body(link), monkeypatch) == _key(page, monkeypatch)
+    wild = "http://h/?mode=controls&zone_type=wilderness&edges=N:zoneline,E:vista&seed=31337&generate=1"
+    wpage = {"mode": "controls", "seed": 31337, "controls": {
+        "zone_type": "wilderness", "size": "", "decor": "none", "trees": "normal",
+        "sites": "normal", "inhabitant": "",
+        "edges": {"N": "zoneline", "E": "vista", "S": "mountain", "W": "mountain"}}}
+    assert _key(warm_looks.link_body(wild), monkeypatch) == _key(wpage, monkeypatch)
+    assert _key({**page, "seed": 2003}, monkeypatch) != _key(page, monkeypatch)
+
+
+def test_the_waiting_rows_name_their_acceptance_files(tmp_path):
+    open_md = tmp_path / "OPEN.md"
+    open_md.write_text("# Open\n\n## Waiting on the user\n\n| ID | Item |\n|---|---|\n"
+                       "| x | a look ([acceptance](docs/acceptance/S-314-breach-entry.md)) |\n\n"
+                       "## Next\n\n([acceptance](docs/acceptance/S-317-floor-variety.md))\n",
+                       encoding="utf-8")
+    files = warm_looks.waiting_files(open_md)
+    assert [f.name for f in files] == ["S-314-breach-entry.md"]
+    assert warm_looks.look_links(files[0]) and all("generate=1" in u for u in warm_looks.look_links(files[0]))
+
+
+def test_a_warmed_build_answers_the_same_request(tmp_path, monkeypatch):
+    monkeypatch.setattr(app_mod, "OUTPUT_DIR", tmp_path / "web")
+    monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
+    client = TestClient(app_mod.app)
+    body = {"mode": "controls", "seed": 7,
+            "controls": {"zone_type": "dungeon", "room_count": 3, "layout": "classic"}}
+
+    t = time.monotonic()
+    warmed = client.post("/api/generate", json={**body, "warm": True})
+    built = time.monotonic() - t
+    assert warmed.status_code == 200, warmed.text
+    w = warmed.json()
+    assert len(list((tmp_path / "warm").glob("*.json"))) == 1
+    assert "warm" not in (tmp_path / "web" / w["id"] / "v1" / f"{w['id']}.request.json").read_text()
+
+    # The page's own body spells a default out (size ""): the resolved plan is the same.
+    t = time.monotonic()
+    again = client.post("/api/generate", json={**body, "controls": {**body["controls"], "size": ""}})
+    assert again.status_code == 200 and again.json() == w
+    assert time.monotonic() - t < built
+
+    other = client.post("/api/generate", json={**body, "seed": 8}).json()
+    assert other["id"] != w["id"]
+    unpinned = {k: v for k, v in body.items() if k != "seed"}
+    assert client.post("/api/generate", json={**unpinned, "warm": True}).json()["id"] != w["id"]
+    assert len(list((tmp_path / "warm").glob("*.json"))) == 1     # only a pinned seed keeps
+
+    shutil.rmtree(tmp_path / "web" / w["id"])                     # its build gone: built again
+    fresh = client.post("/api/generate", json=body).json()
+    assert fresh["id"] != w["id"] and not list((tmp_path / "warm").glob("*.json"))

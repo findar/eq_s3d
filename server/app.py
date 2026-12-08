@@ -37,7 +37,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
 from core.env import env_value
 from core.paths import OutputRoot, assert_output_allowed, new_zone_id
@@ -681,6 +681,11 @@ class GenerateRequest(BaseModel):
     textures: Optional[StrictStr] = Field(
         default=None, description="Textures: \"\" (default), recipe or library")
 
+    # Keep this build for its look link (step 342, S-342-Req-3; scripts/warm_looks.py): a
+    # later generate with the same inputs and the same pinned seed is answered from it.
+    warm: Optional[StrictBool] = Field(
+        default=None, description="Keep this pinned-seed build so the same request opens it")
+
     # Legacy flat fields (mode absent -> inferred), kept for back-compat with
     # pre-mode clients. ``zone_type`` is preferred over the legacy ``theme``;
     # both are mapped forward (Req 11.1, 11.2). ``rooms`` is StrictInt so a
@@ -882,7 +887,7 @@ def _saved_request(req: GenerateRequest, mode: str) -> dict:
     pipeline adds the seeds it built with: the body's fields, with ``controls`` as sent but
     for its stage seeds (the pipeline writes the resolved ones at the top level, where a
     resend applies them the same way)."""
-    body = req.model_dump(exclude_none=True)
+    body = req.model_dump(exclude_none=True, exclude={"warm"})
     body["mode"] = mode
     if "controls" in body:
         body["controls"] = {k: v for k, v in body["controls"].items()
@@ -915,6 +920,66 @@ def _build_versions(factory, pipeline: dict, partial: Optional[tuple], edited: O
         return build_spec(parent_dir, spec_doc, stages=use_stages, generate=generate_validated,
                           **pipeline)
     return generate_validated(factory, **pipeline)
+
+
+# ---------------------------------------------------------------------------
+# Warmed look links (step 342, S-342-Req-3)
+# ---------------------------------------------------------------------------
+#
+# scripts/warm_looks.py sends each waiting look link's generate ahead with ``warm``: the
+# build is kept under a key of what decides it, and a later generate with the same key
+# (the user opening the link) is answered from that build at once. The key is the resolved
+# plan (so a body that spells a default out and one that leaves it out meet), the pinned
+# seed and stage seeds, the Textures choice and override, and the running source's
+# fingerprint (code changed since: no answer, it builds again). Only a new zone with a
+# pinned seed takes part; an unpinned seed is fresh every time, as it must be.
+
+
+def _warm_dir() -> Path:
+    """Where the warmed builds' answers are kept: beside ``output/web``."""
+    return OUTPUT_DIR.parent / "warm"
+
+
+def warm_key(*, mode: str, plan: Optional[dict], prompt: Optional[str], planner: Optional[str],
+             landscape: dict, req: GenerateRequest, override: str) -> str:
+    """The warm key of one generate (see above): a sha1 of its deciding inputs."""
+    resolved = {k: v for k, v in (plan or {}).items() if k != "name"}
+    if resolved.get("decor") == "":
+        resolved["decor"] = DEFAULT_DECOR   # "" builds as the default (pipeline); the page sends it
+    doc = {
+        "fp": BUILD_INFO["source_fingerprint"], "mode": mode,
+        # A prompt's plan is the planner's to make, so the prompt itself is the input.
+        "plan": None if mode == "prompt" else resolved,
+        "prompt": (prompt or "").strip() if mode == "prompt" else None,
+        "planner": planner if mode == "prompt" else None,
+        "landscape": landscape, "seed": req.seed, "decor_seed": req.decor_seed,
+        "rooms_seed": req.rooms_seed, "textures": TEXTURE_CHOICES.get(req.textures or "", ""),
+        "override": override,
+    }
+    return hashlib.sha1(json.dumps(doc, sort_keys=True, default=str).encode()).hexdigest()
+
+
+def warm_answer(key: str) -> Optional["GenerateResponse"]:
+    """The kept answer for ``key`` while its build is still on disk, else None (a stale
+    entry, its build deleted, is dropped)."""
+    entry = _warm_dir() / f"{key}.json"
+    if not entry.is_file():
+        return None
+    try:
+        answer = GenerateResponse.model_validate_json(entry.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    glb = OUTPUT_DIR / answer.id / f"v{answer.version}" / f"{answer.id}.glb"
+    if not glb.is_file():
+        entry.unlink(missing_ok=True)
+        return None
+    return answer
+
+
+def _warm_keep(key: str, answer: "GenerateResponse") -> None:
+    d = _warm_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    (d / f"{key}.json").write_text(answer.model_dump_json(), encoding="utf-8")
 
 
 def _generate(req: GenerateRequest, zone_id: str, version: int, *,
@@ -960,6 +1025,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     planner_name = None
     warnings: list[str] = []
     planned_zone_type: Optional[str] = None
+    landscape: dict = {}       # a controls build's Rim, trees and Sites (the warm key's)
 
     if mode == "prompt":
         # Prompt-driven: the planner derives the full spec. A missing/blank
@@ -1070,6 +1136,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         edges = _require_edges(c, canonical_zone_type(raw_zone_type))
         trees = _require_trees(c, canonical_zone_type(raw_zone_type))
         sites_source = _require_sites(c, canonical_zone_type(raw_zone_type))
+        landscape = {"edges": edges, "trees": trees, "sites": sites_source}
         _require_layout(c, canonical_zone_type(raw_zone_type))
         _require_content(c, canonical_zone_type(raw_zone_type))
         _require_decor(c, canonical_zone_type(raw_zone_type), req.decor_seed)
@@ -1115,6 +1182,15 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
                **({"texture_override": override} if override else {}),
                **({"planned_zone_type": planned_zone_type} if planned_zone_type else {}),
                **({"edits": kept_edits} if kept_edits else {})}
+    # A warmed look link (step 342): the same new pinned-seed build kept earlier answers now.
+    key = None
+    if (req.seed is not None and version == 1 and saved is None and partial is None
+            and edited is None and not kept_edits):
+        key = warm_key(mode=mode, plan=plan_dict, prompt=req.prompt, planner=planner_name,
+                       landscape=landscape, req=req, override=override)
+        kept = warm_answer(key)
+        if kept is not None:
+            return kept
     pipeline = dict(
         zone_type=zone_type,
         zone_id=zone_id,
@@ -1164,7 +1240,7 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
     # that merged list.
     base = f"/api/zones/{zone_id}/v{version}"
     quality = quality_summary(vb.quality) if vb.quality is not None else None
-    return GenerateResponse(
+    answer = GenerateResponse(
         id=zone_id,
         version=version,
         mode=mode,
@@ -1192,6 +1268,9 @@ def _generate(req: GenerateRequest, zone_id: str, version: int, *,
         textures=req.textures or "",
         texture_override=override,
     )
+    if key is not None and req.warm:
+        _warm_keep(key, answer)
+    return answer
 
 
 # ---------------------------------------------------------------------------
