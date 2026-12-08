@@ -77,7 +77,10 @@ def test_wilderness_ter_has_a_material_per_region_kind():
     blends = {m.name for m in ter.materials if m.shader == "Opaque_MPLBlendNoBump.fx"}
     # S-326: plus the hidden material of the walls behind the zone line and the river
     assert HIDDEN_MATERIAL in names
-    assert blends and names - blends - {HIDDEN_MATERIAL} == set(spec.materials)
+    # Every spec material shows: plain, or (since step 345, a ground layer whose every quad
+    # fades) only as a blend's first texture.
+    assert blends and names - blends - {HIDDEN_MATERIAL} <= set(spec.materials)
+    assert set(spec.materials) <= names | {b.split("2")[0] for b in blends}
     assert all(any(b == blend_name(lo, hi) for lo in spec.materials for hi in spec.materials)
                for b in blends)
     assert {p.material for p in ter.polygons} == set(range(len(ter.materials)))

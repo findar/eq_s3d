@@ -30,8 +30,8 @@ from generators.wilderness.build import (
     ROCK_REGIONS,
     _grid_faces,
     _quad_materials,
+    _shown_materials,
     WALL_DEGREES,
-    blend_name,
     blend_order,
     ground_blend,
     build_wilderness_ter,
@@ -68,15 +68,16 @@ def _shown(ter, poly, vertex):
 
 
 def test_every_ground_meeting_fades(blend_build):
-    """Every quad where two ground layers meet carries a blend material with both
-    textures, and the two quads show the same texture at both ends of the edge they
-    share (no hard line), but at the few quads with three layers at their corners. A
+    """Where two ground layers meet, each quad keeps its own layer as its first texture
+    (plain only where every corner shows it, else a blend), and the two quads show the
+    same texture at both ends of the edge they share (no hard line), but at the few
+    edges where three layers meet round a corner. A
     wall quad (over 75 degrees) takes no part: it cuts hard (step 272). The rock of a
     cliff or the mountain rim is a layer too (S-334-Req-1: the user's "still see a clear
     delineation" was dirt cut hard against a 20 to 30 degree cliff, seed 31337)."""
     spec, land, kit, ter = blend_build
     nx, ny = land.synth.heights.shape
-    qm = _quad_materials(land, kit, spec.seed).copy()
+    qm = _shown_materials(land, kit, spec.seed).copy()
     qm[wall_quads(grid_heights(land, kit), float(land.synth.resolution))] = "wall"
     order = blend_order(kit)
     rank = {m: len(order) - i for i, m in enumerate(order)}
@@ -87,18 +88,16 @@ def test_every_ground_meeting_fades(blend_build):
     def poly(i, j):
         return ter.polygons[faces[2 * (i * (ny - 1) + j)]]
 
-    def layers_at(i, j):
-        """The ground layers a quad's corners show (the highest round each corner); with
-        the quad's own, more than two is a quad three layers meet at."""
-        out = set()
-        for ci, cj in ((i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)):
-            near = [qm[a, b] for a in (ci - 1, ci) for b in (cj - 1, cj)
-                    if 0 <= a < nx - 1 and 0 <= b < ny - 1 and qm[a, b] in rank]
-            out.add(max(near, key=rank.get))
+    def shown_at(i, j):
+        """The textures quad (i, j) shows at its corners (its own included)."""
+        out = {tex[qm[i, j]]}
+        for t in (2 * (i * (ny - 1) + j), 2 * (i * (ny - 1) + j) + 1):
+            p = ter.polygons[faces[t]]
+            out |= {_shown(ter, p, k) for k in (p.v1, p.v2, p.v3)}
         return out
 
     rock_regions = {kit.regions[k].material for k in ROCK_REGIONS}
-    meetings = three = rocky = 0
+    meetings = three = rocky = faded = 0
     for (di, dj) in ((1, 0), (0, 1)):
         for i in range(nx - 1 - di):
             for j in range(ny - 1 - dj):
@@ -107,21 +106,18 @@ def test_every_ground_meeting_fades(blend_build):
                     continue
                 meetings += 1
                 rocky += bool({a, b} & rock_regions)
-                (li, lj), (hi, hj) = sorted(((i, j), (i + di, j + dj)),
-                                            key=lambda q: rank[qm[q]])
-                low, high = qm[li, lj], qm[hi, hj]
-                mat = ter.materials[poly(li, lj).material]
-                assert mat.shader == SHADER_BLEND, (li, lj)
-                assert _textures(mat)[PROP_DIFFUSE] == tex[low]
-                shown = layers_at(li, lj) | {low}
-                if len(shown) > 2:
-                    three += 1
-                    continue
-                # The layer its other corners show: the neighbour's, unless a higher one
-                # round the quad covers every corner (a lone grass quad in dirt, S-334).
-                high = (shown - {low}).pop()
-                assert mat.name == blend_name(low, high)
-                assert _textures(mat)[PROP_DIFFUSE1] == tex[high]
+                # Each quad's material: plain when every corner shows its own layer, else
+                # its own layer fading into the one its other corners show (since step
+                # 345 a vertex shows a soft layer only where two of its quads hold it,
+                # so a lone quad may give way to the ground round it entirely).
+                for q in ((i, j), (i + di, j + dj)):
+                    mat = ter.materials[poly(*q).material]
+                    assert _textures(mat)[PROP_DIFFUSE] == tex[qm[q]], q
+                    faded += mat.shader == SHADER_BLEND
+                    if mat.shader != SHADER_BLEND:
+                        assert shown_at(*q) == {tex[qm[q]]}, q
+                li, lj = i, j
+                hi, hj = i + di, j + dj
                 # The shared edge's two grid vertices show one texture on both sides.
                 shared = set(corners(li, lj)) & set(corners(hi, hj))
                 gid = {}
@@ -131,9 +127,12 @@ def test_every_ground_meeting_fades(blend_build):
                         for k, g in zip((p.v1, p.v2, p.v3), _tri_grid(t, ny)):
                             if g in shared:
                                 gid.setdefault(g, set()).add(_shown(ter, p, k))
-                assert all(len(s) == 1 for s in gid.values()), ((li, lj), gid)
+                # Only where three layers meet round a corner can one of them not reach
+                # both quads (each fades between two textures at most).
+                three += not all(len(s) == 1 for s in gid.values())
     assert meetings > 100
     assert three < meetings / 10
+    assert faded > meetings      # most meetings fade on both sides
     assert rocky > 20
 
 
@@ -182,7 +181,9 @@ def test_a_wall_cuts_hard(blend_build):
                 if ter.vertices[v].su == 0.0:
                     round_ = [(a, b) for a in (gi - 1, gi) for b in (gj - 1, gj)
                               if 0 <= a < nx - 1 and 0 <= b < ny - 1]
-                    assert any(qm[q] in rank and not wall[q] and rank[qm[q]] > rank[qm[i, j]]
+                    # Another layer (higher, or since step 345 a lower one where the
+                    # quad's own layer is too thin at that corner to show).
+                    assert any(qm[q] in rank and not wall[q] and qm[q] != qm[i, j]
                                for q in round_), (i, j, gi, gj)
 
 
@@ -442,3 +443,48 @@ def test_a_built_material_never_blends():
         table[key] = replace(table[key], material="city_temple_floor")
         with pytest.raises(ValueError, match="city_temple_floor"):
             ground_blend(qm, replace(kit, **{field: table}))
+
+
+def _full_quads(blend, qm, kit):
+    """Per quad, the material it shows at all four corners (None where it fades)."""
+    out = np.array(qm, dtype=object)
+    for i, j in zip(*np.nonzero(blend.blended())):
+        low, high = blend.pair[i, j]
+        w = blend.weight[i, j]
+        out[i, j] = low if w.min() == 1.0 else (high if w.max() == 0.0 else None)
+    return out
+
+
+@pytest.mark.parametrize("shape", ["lone", "plus", "pair", "pocket"])
+def test_no_lone_square(shape):
+    """S-345-Req-1 (the user, 2026-12-07: a square patch of dirt at a tree's foot, one
+    quad, its straight edges against the grass): no soft layer shows in full at one quad
+    alone, its fade starting on all four of its edges. A lone quad gives way to the
+    ground round it, a pair fades across their shared edge, a plus keeps at most three
+    corners of its middle quad, and a pocket of grass two quads by three in dry grass
+    shows as a soft blot."""
+    kit = load_biome_kit("plains")
+    grass, dry, dirt = (kit.ground[k].material for k in ("grass", "dry", "dirt"))
+    qm = np.full((9, 9), grass, dtype=object)
+    if shape == "lone":
+        qm[4, 4] = dirt
+    elif shape == "plus":
+        for i, j in ((4, 4), (3, 4), (5, 4), (4, 3), (4, 5)):
+            qm[i, j] = dry
+    elif shape == "pair":
+        qm[4, 4] = qm[5, 4] = dirt
+    else:
+        qm[:] = dry
+        qm[3:5, 3:6] = grass
+    blend = ground_blend(qm, kit)
+    full = _full_quads(blend, qm, kit)
+    for i in range(1, 8):
+        for j in range(1, 8):
+            m = full[i, j]
+            if m is None:
+                continue
+            beside = [full[i - 1, j], full[i + 1, j], full[i, j - 1], full[i, j + 1]]
+            assert m in beside or all(b == m for b in beside), (shape, i, j, m)
+    # The patch still shows somewhere unless it was a single quad.
+    shown = {p for p in blend.pair.ravel() if p is not None}
+    assert shape == "lone" or shown

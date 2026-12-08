@@ -201,6 +201,14 @@ def _quad_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
     return wall_foot(out, kit, wall | rock, int(seed) & 0x7FFFFFFF)
 
 
+def _shown_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
+    """:func:`_quad_materials` as the blended TER lays them (:func:`settle_blend`): a
+    quad that shows another layer at all four corners counts as that layer."""
+    qm = _quad_materials(land, kit, seed)
+    wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
+    return settle_blend(qm, ground_blend(qm, kit, wall))[0]
+
+
 def _wet_quads(land: Landscape, kit: BiomeKit) -> np.ndarray:
     """Quads that get the visual water plane: none if the kit has no water."""
     wet = water_quad_mask(land.synth.node_type)
@@ -239,6 +247,17 @@ PATH_REGIONS = ("zoneline_gap",)
 #: face is a wall (over 75°)"); gentler slope breaks still blend.
 WALL_DEGREES = 75.0
 
+#: How many of the (up to 4) quads round a grid vertex a soft ground layer
+#: (:data:`CORNER_SHARE_LAYERS`) must hold for the vertex to show it (step 345). With 1
+#: (step 268's "highest wins") a lone quad of dry grass or dirt showed at all four of its
+#: corners, a full square with its fade starting on its straight edges (the user,
+#: 2026-12-07, at a tree's foot); with 2 a lone quad gives way to the ground round it, a
+#: pair of quads shows as a soft blot across their shared edge, and a patch's convex
+#: corners round off, so the layer's outline leaves the grid. A path and rock keep their
+#: quads (1): their extent is what was laid out.
+CORNER_SHARE = 2
+CORNER_SHARE_LAYERS = ("dirt", "mud", "dry", "grass")
+
 #: A version 3 vertex's colour: stock terrain's neutral grey (``0xFF808080`` on most
 #: vertices of every stock ``.ter`` version 3 zone, every shader).
 NEUTRAL_COLOR = 0xFF808080
@@ -258,7 +277,9 @@ class GroundBlend:
     """Which quads fade, from the per-quad materials (``ground_materials``).
 
     Each grid vertex shows the highest :data:`BLEND_ORDER` ground layer among the
-    quads round it; a ground quad whose corners all show its own layer stays plain.
+    quads round it that holds enough of them (:data:`CORNER_SHARE`, step 345; where
+    none does, the highest); a ground quad whose corners all show its own layer stays
+    plain.
     Any other ground quad fades over its own width from its own layer (``low``) to the
     layer most of its other corners show (``high``): ``weight`` is 1 at a corner that
     shows ``low`` and 0 at one that shows anything else (``e_TextureDiffuse0`` and
@@ -428,10 +449,20 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
         rank[quad_mat == m] = r
     if wall is not None:
         rank[wall] = 0
-    # A vertex's layer: the highest ground rank among the (up to 4) quads round it.
+    # A vertex's layer: the highest rank among the (up to 4) quads round it that holds
+    # enough of them (:data:`CORNER_SHARE`); where none does, the highest there is.
     pad = np.zeros((qx + 2, qy + 2), dtype=np.int64)
     pad[1:-1, 1:-1] = rank
-    vrank = np.maximum.reduce([pad[:-1, :-1], pad[1:, :-1], pad[:-1, 1:], pad[1:, 1:]])
+    round_ = [pad[:-1, :-1], pad[1:, :-1], pad[:-1, 1:], pad[1:, 1:]]
+    vrank = np.maximum.reduce(round_)
+    shared = np.zeros_like(vrank)
+    soft = {kit.ground[k].material for k in CORNER_SHARE_LAYERS if k in kit.ground}
+    for m, r in rank_of.items():
+        need = CORNER_SHARE if m in soft else 1
+        held = sum((q == r).astype(np.int64) for q in round_) >= need
+        shared = np.where(held & (r > shared), r, shared)
+    vrank = np.where(shared > 0, shared, vrank)
+    vrank = _break_squares(vrank, rank, {rank_of[m] for m in soft if m in rank_of})
     # Corners a (i, j), b (i+1, j), c (i+1, j+1), d (i, j+1): build_wilderness_ter's.
     corners = np.stack([vrank[:-1, :-1], vrank[1:, :-1], vrank[1:, 1:], vrank[:-1, 1:]], -1)
     own = rank[..., None]
@@ -445,6 +476,81 @@ def ground_blend(quad_mat: np.ndarray, kit: BiomeKit,
         pair[i, j] = (name_of[int(rank[i, j])], name_of[high])
         weight[i, j] = np.where(other[i, j], 0.0, 1.0)
     return GroundBlend(pair=pair, weight=weight)
+
+
+def settle_blend(quad_mat: np.ndarray, blend: GroundBlend) -> Tuple[np.ndarray, GroundBlend]:
+    """``quad_mat`` and ``blend`` with each quad that shows another layer at all four
+    corners laid as that layer, plain (step 345: a lone quad gives way to the ground
+    round it, :data:`CORNER_SHARE`), so no material is left that no quad shows. Copies
+    when any quad moves."""
+    gone = blend.blended() & (blend.weight.max(-1) == 0.0)
+    if not gone.any():
+        return quad_mat, blend
+    out, pair, weight = quad_mat.copy(), blend.pair.copy(), blend.weight.copy()
+    for i, j in zip(*np.nonzero(gone)):
+        out[i, j] = pair[i, j][1]
+        pair[i, j] = None
+        weight[i, j] = 1.0
+    return out, GroundBlend(pair=pair, weight=weight)
+
+
+def _break_squares(vrank: np.ndarray, rank: np.ndarray, soft: set) -> np.ndarray:
+    """``vrank`` (a layer rank per grid vertex) with each lone square broken (step 345).
+    A quad whose four corners show one soft layer while none of the four quads beside it
+    along its edges does shows that layer in full with its fade starting on its four
+    straight edges: a square on the grid (the user, 2026-12-07: a patch of dirt at a
+    tree's foot, exactly one quad). One of its corners then shows the ground a quad
+    round it holds instead, so the patch keeps three corners, a ragged blot with a diagonal side: the
+    corner with the fewest of that layer's vertices beside it, then the fewest of its
+    quads, a tie going by the corner's place. Repeated while a break makes another square
+    (a corner moves once at most, so it ends). A wall quad (rank 0) is no square. A copy
+    when any is broken."""
+    out = vrank
+    nvx, nvy = vrank.shape
+    moved = np.zeros(vrank.shape, dtype=bool)
+    for _ in range(8):
+        pad = np.full((nvx + 2, nvy + 2), -1, dtype=np.int64)
+        pad[1:-1, 1:-1] = out
+        a, b, c, d = out[:-1, :-1], out[1:, :-1], out[1:, 1:], out[:-1, 1:]
+        full = (a == b) & (a == c) & (a == d) & np.isin(a, list(soft)) & (rank > 0)
+        fpad = np.zeros((full.shape[0] + 2, full.shape[1] + 2), dtype=np.int64)
+        fpad[1:-1, 1:-1] = np.where(full, a, -1)
+        same = np.zeros_like(full)
+        for di, dj in ((0, 1), (2, 1), (1, 0), (1, 2)):
+            same |= fpad[di:di + full.shape[0], dj:dj + full.shape[1]] == np.where(full, a, -2)
+        lone = full & ~same
+        if not lone.any():
+            break
+        if out is vrank:
+            out = vrank.copy()
+        changed = False
+        for i, j in zip(*np.nonzero(lone)):
+            i, j = int(i), int(j)
+            r = int(out[i, j])
+            corners = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            if any(out[v] != r for v in corners):
+                continue      # a neighbour's square already took a corner
+            options = []
+            for k, (vi, vj) in enumerate(corners):
+                # The ground a quad round the corner holds, so the fade it gains reads a
+                # layer that is there (never one only a wall or a farther quad has).
+                q = rank[max(vi - 1, 0):vi + 1, max(vj - 1, 0):vj + 1].ravel().tolist()
+                ground = [x for x in q if x > 0 and x != r]
+                if not ground or moved[vi, vj]:
+                    continue
+                # The corner's two neighbours off the quad, along the grid.
+                di, dj = (-1 if k in (0, 3) else 1), (-1 if k in (0, 1) else 1)
+                beside = int(pad[vi + 1 + di, vj + 1] == r) + int(pad[vi + 1, vj + 1 + dj] == r)
+                g = max(set(ground), key=lambda x: (ground.count(x), x))
+                options.append(((beside, q.count(r), (i * 7 + j * 13 + k) % 4), (vi, vj), g))
+            if options:
+                _, (vi, vj), g = min(options)
+                out[vi, vj] = g
+                moved[vi, vj] = True
+                changed = True
+        if not changed:
+            break
+    return out
 
 
 def blends_ground(spec: ZoneSpec) -> bool:
@@ -493,7 +599,7 @@ def wilderness_spec(name: str, seed: int, edges: Optional[Mapping[str, str]] = N
                     seed=seed, wilderness=payload)
     spec.ambient_light = kit.ambient_light
     kit_mats = kit.materials()
-    for mat_name in sorted(set(_quad_materials(land, kit, seed).ravel())):
+    for mat_name in sorted(set(_shown_materials(land, kit, seed).ravel())):
         m = kit_mats[mat_name]
         spec.materials[mat_name] = MaterialSpec(
             name=mat_name, texture=f"{mat_name}.dds", color=m.color,
@@ -535,12 +641,17 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
         blend = blends_ground(spec)
     wall = wall_quads(h, res)
     blend = ground_blend(quad_mat, kit, wall) if blend else None
+    if blend is not None:
+        quad_mat, blend = settle_blend(quad_mat, blend)
     if blend is not None and not blend.blended().any():
         blend = None
     # A blend needs version 3's second UV (step 268).
     ter = TerFile(name=ter_name, magic=MAGIC_TERRAIN,
                   version=ter_version if blend is None else max(ter_version, 3))
-    names = sorted(set(quad_mat.ravel()) | ({WATER_SURFACE_MATERIAL} if wet.any() else set()))
+    # A material only blend quads use (their first texture) gets no plain entry: stock
+    # leaves no material unused (step 345: a quad can fade from rock with none plain).
+    plain = quad_mat if blend is None else quad_mat[~blend.blended()]
+    names = sorted(set(plain.ravel()) | ({WATER_SURFACE_MATERIAL} if wet.any() else set()))
     index = {n: i for i, n in enumerate(names)}
 
     def texture(n: str) -> str:
@@ -584,7 +695,7 @@ def build_wilderness_ter(spec: ZoneSpec, ter_name: str, ter_version: int,
     b = ((qi + 1) * ny + qj).ravel()
     c = ((qi + 1) * ny + qj + 1).ravel()
     d = (qi * ny + qj + 1).ravel()
-    mats = np.array([index[m] for m in quad_mat.ravel()], dtype=np.int64)
+    mats = np.array([index.get(m, -1) for m in quad_mat.ravel()], dtype=np.int64)
     # Triangles on their own copies of their corners (stock splits a vertex wherever its
     # texture or its mapping changes), each copy keyed (grid vertex, material, tag): a
     # fading quad's carry its weight in the second UV (step 268, tag the weight); a

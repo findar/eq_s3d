@@ -95,3 +95,29 @@ def test_water_shows_in_the_glb_preview(tmp_path):
     image = np.asarray(water.visual.material.baseColorTexture.convert("RGB"))
     base = spec.materials[WATER_SURFACE_MATERIAL].color
     assert np.array_equal(image, library_rgb("floor_ground_water", base))
+
+
+def test_a_river_bank_stands_clear_of_the_water(river_build):
+    """S-345-Req-2 (the user, 2026-12-07: "we may want to make riverbanks slightly
+    steeper"): the plains one and two cells from the water stand at least
+    ``BANK_RISE`` above it, so the ground drops to the water over the last cell (before,
+    the shore often lay under the water's surface), and every bank quad stays under the
+    walk gate's slope cap."""
+    from generators.wilderness.build import landscape_for
+    from generators.wilderness.synth import BANK_RISE, _cells_from
+
+    spec, _ = river_build
+    land = landscape_for(spec)
+    node, h = land.synth.node_type, land.synth.heights
+    d = _cells_from(np.isin(node, ("water", "river")), len(BANK_RISE))
+    for k, rise in enumerate(BANK_RISE, 1):
+        bank = (node == "plains") & (d == k)
+        assert bank.any()
+        assert (h[bank] >= spec.water_level + rise - 1e-3).all(), k
+    res = float(land.synth.resolution)
+    soft = np.isin(node, ("plains", "water", "river"))
+    q = ((node[:-1, :-1] == "plains") & (d[:-1, :-1] <= len(BANK_RISE) + 1)
+         & soft[1:, :-1] & soft[1:, 1:] & soft[:-1, 1:])     # no rim or cliff corner
+    ha, hb, hc, hd = h[:-1, :-1], h[1:, :-1], h[1:, 1:], h[:-1, 1:]
+    rise = np.maximum(np.hypot(hb - ha, hc - hb), np.hypot(hc - hd, hd - ha))
+    assert np.degrees(np.arctan(rise[q] / res)).max() < AgentModel().walkable_slope_deg
