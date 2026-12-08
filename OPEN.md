@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 23 | 0 | 4 | 2 | 29 | 27 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 59 | 0 | 3 | 1 | 63 | 64 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 10 | 0 | 1 | 7 | 18 | 12 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 7 | 21 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 98 | 0 | 4 | 5 | 107 | 85 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 15 | 0 | 0 | 1 | 16 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 72 | 1 | 2 | 6 | 81 | 65 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 108 | 0 | 4 | 5 | 117 | 85 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 75 | 1 | 2 | 6 | 84 | 65 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 13 | 0 | 2 | 0 | 15 | 64 |
-| **All** | **305** | **1** | **16** | **24** | **346** | **360** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 0 | 2 | 1 | 18 | 64 |
+| **All** | **327** | **1** | **16** | **25** | **369** | **360** |
 
 ## Waiting on the user
 
@@ -43,6 +43,11 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([design](docs/pillars/P-9-engineering/slices/S-347-design-review/design.md)) | P-9 |
+| [S-333 task 3](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | Look at step 333's cut fit: a temple zone's sunken floor with its pillar ring round it, and a prison cell's pit ([acceptance](docs/acceptance/S-333-cut-fit.md)) | P-7 |
+| [S-334 task 3](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | Look at step 334's rock edge fade: wilderness seed 31337 (size small) where the dirt meets the mountain rock ([acceptance](docs/acceptance/S-334-rock-edge-fade.md)) | P-5 |
+| [S-339 task 3](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | Look at step 339's cracks and basins: jagged cracks, a giant forge's straight cut, basins by wall style ([acceptance](docs/acceptance/S-339-cracks-and-basins.md)) | P-7 |
+| [S-342 task 5](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/tasks.md) | Look at step 342's look focus: focus links, the feature gallery, warm look links ([acceptance](docs/acceptance/S-342-look-focus.md)) | P-6 |
 | [S-326 task 5](docs/pillars/P-8-world/slices/S-326-zone-walls-build/tasks.md) | Step 326's zone walls: the client check first (one wall in `Boundary.fx`, one in `Alpha`, walked into on the local server: does it block and draw nothing), then wilderness seeds 31337 and 7's edges in 3D ([acceptance](docs/acceptance/S-326-zone-walls-build.md)) | P-8 |
 | [S-338 task 4](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/tasks.md) | Look at step 338's covered fades: **failed in part** 2026-12-07 (338.2 much better, still banded; 338.1 dirt on one stair level only, patchy); fix in [step 343](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) ([acceptance](docs/acceptance/S-338-covered-fades.md)) | P-5 |
 | [S-335 task 3](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/tasks.md) | Look at step 335's water column: **failed** 2026-12-07 (the top is still a sharp square); fix in [step 344](docs/pillars/P-5-look-and-feel/slices/S-344-column-top/tasks.md) ([acceptance](docs/acceptance/S-335-water-column-shape.md)) | P-5 |
@@ -262,6 +267,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-23](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-23) | Open mine doorways unchecked | open | [step 307 archive](docs/pillars/P-3-rof2-eqemu/slices/S-307-mine-door/archive.md#follow-ups) |
 | [P-3-24](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-24) | Steam emitters in the client | open | [step 320 archive](docs/pillars/P-7-engaging/slices/S-320-floor-features/archive.md#follow-ups) |
 | [P-3-25](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-25) | One-way panels in the client | open | [step 325 archive](docs/pillars/P-7-engaging/slices/S-325-hidden-walls/archive.md#follow-ups) |
+| [P-3-26](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-26) | Slick slide unseen in the client | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
+| [P-3-27](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-27) | Slick regions build | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
+| [P-3-28](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-28) | Unexplained DRN letters | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -388,6 +396,16 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-177](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-177) | Giant breach band one tile deep | open | [step 327 archive](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/archive.md#follow-ups) |
 | [P-5-178](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-178) | District ceilings keep the zone scale | open | [step 327 archive](docs/pillars/P-5-look-and-feel/slices/S-327-race-scale-build/archive.md#follow-ups) |
 | [P-5-179](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-179) | City roofs render as sky | open | [step 106 look](docs/pillars/P-5-look-and-feel/slices/S-106-decor-data/cards/04-look.md) |
+| [P-5-180](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-180) | Giant halls keep the zone ceiling | open | [step 331 archive](docs/pillars/P-5-look-and-feel/slices/S-331-giant-bands/archive.md#follow-ups) |
+| [P-5-181](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-181) | Wall line steps at grid corners | open | [step 334 archive](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/archive.md#follow-ups) |
+| [P-5-182](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-182) | Falls don't animate | open | [step 335 archive](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/archive.md#follow-ups) |
+| [P-5-183](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-183) | Swim box wider than the column | open | [step 335 archive](docs/pillars/P-5-look-and-feel/slices/S-335-water-column-shape/archive.md#follow-ups) |
+| [P-5-184](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-184) | Close spills meet on a line | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
+| [P-5-185](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-185) | Room view skips the blend | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
+| [P-5-186](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-186) | Abandoned door to rock keeps a line | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
+| [P-5-187](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-187) | Covered blend unseen in the client | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
+| [P-5-188](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-188) | Fades raise face count | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
+| [P-5-189](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-189) | Breach strip meets tiles on the grid | open | [step 338 archive](docs/pillars/P-5-look-and-feel/slices/S-338-covered-fades/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -409,6 +427,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-39](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-39) | Pool clamp not the largest share | open | [step 255 archive](docs/pillars/P-6-iterative-feedback/slices/S-255-narrow-clamp/archive.md#follow-ups) |
 | [P-6-40](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-40) | Height edits pass no reference grid | open | [step 258 archive](docs/pillars/P-5-look-and-feel/slices/S-258-local-redraw/archive.md#follow-ups) |
 | [P-6-41](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-41) | Points need the reference heights on edit | open | [step 267 archive](docs/pillars/P-5-look-and-feel/slices/S-267-points-by-place/archive.md#follow-ups) |
+| [P-6-42](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-42) | Warm rerun and prune | open | [step 342 archive](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/archive.md#follow-ups) |
+| [P-6-43](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-43) | S-45 link fails the gate | open | [step 342 archive](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/archive.md#follow-ups) |
+| [P-6-44](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-44) | Gallery tiles plain | open | [step 342 archive](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/archive.md#follow-ups) |
+| [P-6-45](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-45) | Focus start in an L room | open | [step 342 archive](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
@@ -498,6 +520,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-136](docs/pillars/P-7-engaging/OPEN.md#p-7-136) | Lock keys behind secret panels | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
 | [P-7-137](docs/pillars/P-7-engaging/OPEN.md#p-7-137) | Hidden walls unchecked in the client | open | [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups) |
 | [P-7-138](docs/pillars/P-7-engaging/OPEN.md#p-7-138) | Drops are one-way falls | open | [step 114 look](docs/pillars/P-7-engaging/slices/S-114-raced-drops/cards/03-look.md) |
+| [P-7-139](docs/pillars/P-7-engaging/OPEN.md#p-7-139) | Sunken floors cost pillars | open | [step 333 archive](docs/pillars/P-7-engaging/slices/S-333-cut-fit/archive.md#follow-ups) |
+| [P-7-140](docs/pillars/P-7-engaging/OPEN.md#p-7-140) | Few lava channels under bridges | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
+| [P-7-141](docs/pillars/P-7-engaging/OPEN.md#p-7-141) | Fissure width not raced | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 
 ### P-8 World
 
@@ -534,6 +559,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-75](docs/pillars/P-9-engineering/OPEN.md#p-9-75) | Other grid reads on the old path | open | [step 234 archive](docs/pillars/P-9-engineering/slices/S-234-grid-clear/archive.md#follow-ups) |
 | [P-9-76](docs/pillars/P-9-engineering/OPEN.md#p-9-76) | First footprint check still 0.36 s | open | [step 235 archive](docs/pillars/P-9-engineering/slices/S-235-tree-coverage/archive.md#follow-ups) |
 | [P-9-78](docs/pillars/P-9-engineering/OPEN.md#p-9-78) | contains_grid: spans by division | open | [step 244 archive](docs/pillars/P-9-engineering/slices/S-244-grid-batch/archive.md#follow-ups) |
+| [P-9-79](docs/pillars/P-9-engineering/OPEN.md#p-9-79) | Docs disagree with the code | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
+| [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Design review proposals | waiting | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
