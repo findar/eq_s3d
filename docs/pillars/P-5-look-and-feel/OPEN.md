@@ -136,6 +136,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-176"></a>P-5-176 | A raced city's texture sets carry no race word (`city_<key>`), so a giant city's UVs scale but `library.pick` keeps the small-motif pictures (step 327) | [step 327 archive](slices/S-327-race-scale-build/archive.md#follow-ups) | open | code: [`generators/semantics.py`](../../../generators/semantics.py) |
 | <a id="p-5-177"></a>P-5-177 | A breach band in a giant room is one whole 74.5 u tile, past `BAND_RANGE` (20-40 u); bands are whole tiles (step 327) | [step 327 archive](slices/S-327-race-scale-build/archive.md#follow-ups) | open | code: [`generators/covered.py`](../../../generators/covered.py) |
 | <a id="p-5-178"></a>P-5-178 | A giant District's shared ceiling keeps the zone race's scale (goblin-scaled rock over giant halls) (step 327) | [step 327 archive](slices/S-327-race-scale-build/archive.md#follow-ups) | open | code: [`generators/builder.py`](../../../generators/builder.py) |
+| <a id="p-5-179"></a>P-5-179 | City roofs render as sky: the user, 2026-12-07, on step 106: "i think cities are rendering all roofs as sky, this doens't look great we will need to address city gneration in the future". A city's buildings show the sky where their roofs should be; a later pass on city generation | [step 106 look](slices/S-106-decor-data/cards/04-look.md) | open | code: [`generators/builder.py`](../../../generators/builder.py) |
 
 ## Fixed (dropped from the list)
 
