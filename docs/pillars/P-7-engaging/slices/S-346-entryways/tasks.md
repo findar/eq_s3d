@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: scripts/ (a survey script), docs/pillars/P-7-engaging/slices/S-346-entryways/design.md, their tests
 
-- [ ] 2. Build the entryway
+- [x] 2. Build the entryway
   - Card: [cards/02-build.md](cards/02-build.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the entrance room's way in), generators/geometry.py (only if the passage needs a new piece), generators/builder.py (the safe point), their tests
