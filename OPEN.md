@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 135 | 20 | 5 | 5 | 165 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 136 | 20 | 5 | 5 | 166 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 5 | 2 | 6 | 92 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **349** | **28** | **17** | **27** | **421** | **423** |
+| **All** | **350** | **28** | **17** | **27** | **422** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-384 task 3](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md) | Look at step 384's set tidy: mine delve seed 39's forge stands; fortress seed 2 room_0's stools stay clear of the torch ([acceptance](docs/acceptance/S-384-set-tidy.md)) | P-5 |
 | [S-383 task 3](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) | Look at step 383's grid notches: grid rooms keep their notches by their doors, no strip or lip ([acceptance](docs/acceptance/S-383-grid-notches.md)) | P-5 |
 | [S-382 task 3](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) | Look at step 382's low roofs: no rock or prop nearly touches a roof, and cave bosses keep a stalagmite or rock behind them ([acceptance](docs/acceptance/S-382-low-roof-decor.md)) | P-5 |
 | [S-381 task 3](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | Look at step 381's typed room sets: the forge stands with its anvil, the barracks has its bunks, the laboratory its desk ([acceptance](docs/acceptance/S-381-typed-room-sets.md)) | P-5 |
@@ -451,6 +452,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-257](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-257) | Forge set misses a blocked far end | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-258](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-258) | Cave boss backdrop is a rubble chip | open | [step 382 archive](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/archive.md#follow-ups) |
 | [P-5-259](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-259) | Voronoi blobs fill to a Box | in flight ([step 385](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md)) | [step 383 archive](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/archive.md#follow-ups) |
+| [P-5-260](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-260) | Expected counts high for typed rooms | open | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
