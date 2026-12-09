@@ -57,6 +57,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 174 | [`S-174-district-hulls`](slices/S-174-district-hulls/tasks.md) | done 2026-12-03 | 2 | District regions apart, labels off the legend (P-4-2) |
 | 303 | [`S-303-small-region-labels`](slices/S-303-small-region-labels/tasks.md) | done 2026-12-06 | 2 | District labels fit small regions |
 | 309 | [`S-309-district-labels-fit`](slices/S-309-district-labels-fit/tasks.md) | done 2026-12-07 | 2 | The last District labels on their regions (P-4-13) |
+| 375 | [`S-375-map-key`](slices/S-375-map-key/tasks.md) | in flight | — | The Map's key stays clear of rooms and names the Districts (67 look) |
 
 Also served by: [step 7](../P-7-engaging/slices/S-7-dungeon-verticality/tasks.md) (a map band per stacked Level; P-7), [step 13](../P-7-engaging/slices/S-13-site-sockets/tasks.md) (the SVG carries its frame
 for Socket markers; P-7), [step 18](../P-6-iterative-feedback/slices/S-18-edits/tasks.md) (edit tint overlay; P-6), [step 31](../P-7-engaging/slices/S-31-district-races/tasks.md) (map layers, EQ-map view;

@@ -521,8 +521,12 @@ def test_no_lone_square(shape):
     assert shape == "lone" or shown
 
 def _hard_pairs(qm, blend, ok):
-    """Per pair of textures, how many edges between two ``ok`` quads show different ones
-    at a shared corner (a hard line), from the blend as laid."""
+    """Per set of textures, how many edges between two ``ok`` quads show different ones
+    at a shared corner (a hard line), from the blend as laid. A line is keyed by every
+    texture the two quads show (step 367), not only the two at the corner that differs:
+    a seam between grass and dry grass whose quads fade into dirt reads as the dirt
+    against the grass (the user, 2026-12-08: "one additional case where it connects to
+    green grass"), and keyed by its corner alone it passed as grass against dry grass."""
     nx, ny = qm.shape
     shown = np.empty((nx, ny, 4), dtype=object)
     for i in range(nx):
@@ -540,24 +544,32 @@ def _hard_pairs(qm, blend, ok):
                 for k1, k2 in ks:
                     a, b = shown[i, j, k1], shown[i + di, j + dj, k2]
                     if a != b:
-                        key = tuple(sorted((a, b)))
+                        key = tuple(sorted(set(shown[i, j]) | set(shown[i + di, j + dj])))
                         out[key] = out.get(key, 0) + 1
                         break
     return out
 
 
+@pytest.mark.parametrize("edges", [None, "N=zoneline,E=river"])
 @pytest.mark.parametrize("zone", ["small", "default"])
 @pytest.mark.parametrize("seed", SEEDS)
-def test_dirt_fades_into_dry_grass(seed, zone):
+def test_dirt_fades_into_dry_grass(seed, zone, edges):
     """S-358-Req-1 (the user, 2026-12-08, seed 31337 small: "i do notice these when dirt
     touches dry ground"): no hard line between natural grounds of two families (dirt or
-    mud against grass or dry grass, or either against rock). A quad whose corners show
-    three layers (grass and dry grass meeting the dirt at a wall's foot) can fade between
-    two of them only, so it shows the third as one of its own family: grass against dry
-    grass is the only hard line left, and only there."""
+    mud against grass or dry grass, or either against rock). S-367-Req-1 (the user,
+    2026-12-08: "one additional case where it connects to green grass"; seed 224 small
+    with a river, "i see some texture sharpness in these spots"): nor where two layers of
+    one family both meet a third (grass and dry grass the dirt; dirt and mud, or dirt and
+    the road, the grass). Each line is keyed by every texture its two quads show, so a
+    grass / dry grass seam whose quads fade into dirt counts as dirt. Since step 367 a
+    patch meets one layer of a family all round (``ground_fringe``): no seam is left, but
+    where the road, the dirt and the mud all meet (three earths, at a river's mouth under
+    the zone line), none of them a grass."""
+    from generators.wilderness.build import parse_edges
     from generators.wilderness.matrix import draw_zone_extent
 
-    land = synthesize_landscape(seed, None, "plains", None,
+    land = synthesize_landscape(seed, parse_edges(edges) if edges else None,
+                                "plains", None,
                                 draw_zone_extent("small", seed) if zone == "small" else None)
     kit = load_biome_kit("plains")
     wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
@@ -565,5 +577,8 @@ def test_dirt_fades_into_dry_grass(seed, zone):
         _quad_materials(land, kit, seed)))
     ok = np.isin(qm, blend_order(kit)) & ~wall
     hard = _hard_pairs(qm, blend, ok)
-    grasses = tuple(sorted(kit.ground[k].material for k in ("dry", "grass")))
-    assert set(hard) <= {grasses}, hard
+    earths = {kit.ground[k].material for k in ("dirt", "mud")} | {
+        kit.regions[k].material for k in PATH_REGIONS}
+    assert all(set(k) <= earths for k in hard), hard
+    if edges is None:
+        assert not hard, hard
