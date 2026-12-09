@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 9 | 23 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 125 | 10 | 5 | 5 | 145 | 103 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 11 | 5 | 5 | 145 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 81 | 9 | 2 | 6 | 98 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **353** | **20** | **17** | **27** | **417** | **387** |
+| **All** | **352** | **21** | **17** | **27** | **417** | **387** |
 
 ## Waiting on the user
 
@@ -432,7 +432,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-232](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-232) | Sparse dungeon lights vs stock | open | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 | [P-5-233](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-233) | Column skirt and pool piece counts | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
 | [P-5-234](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-234) | No surface at a column's swim top | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
-| [P-5-235](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-235) | Cave mouth looks cut, not natural | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
+| [P-5-235](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-235) | Cave mouth looks cut, not natural | in flight ([step 374](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md)) | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
