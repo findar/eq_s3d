@@ -104,6 +104,16 @@ debris = { value = 0.15, override = true }
 plant = { value = 1.25, override = true }
 bare = { value = 0.2, override = true }
 
+# A dungeon: fewer lights, the count kept in its debris and furniture (S-355; the user, 349.3:
+# "we have too many braziers in room4"). Its Normal sweep (seeds 0-80) read light .480 and wall
+# Props .375, over the bands' .45 and .37; light 0.64, debris 1.44 and furniture 1.21 (0.8, 1.2
+# and 1.1 blended with the default) read light .417, wall .300, Props a room 3.60, debris .300,
+# furniture .136. Dressing (a boss's flanking braziers) is not weighted.
+[weights.zone_types.dungeon]
+light = 0.64
+debris = 1.44
+furniture = 1.21
+
 # A natural cave: fewer lights, more lying about.
 [weights.zone_types.outdoor_dungeon]
 light = 0.6
