@@ -69,6 +69,8 @@ def _spec_hash(spec) -> str:
 # city and the outdoor builds have none and are unchanged.
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
+# Recaptured at the merge of S-363 and S-367: wilderness and outdoor_dungeon take S-367's terrain (one ground
+# kind round each patch), temple_locks keeps S-363's lights.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -125,7 +127,7 @@ _GOLDENS = {
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "22e6bf6d6801dea46667ca77a6b55ba39461310b3df20b0f20e989c1f0389695"),
+        "b4d3d944cd185241f62af0b6ec26acbc2e179346c248fae86eeaab0b3c5e2f16"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -174,7 +176,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "6dbd76568ea06369304886a2fa388004e3f39e60fa877ef04b2e8a83813f37ac"),
+        "7c5869a0684539a522264cd734f7f24b19b327a98fd439744f5dcce59aa796bb"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -222,7 +224,7 @@ _GOLDENS = {
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 WITH_INSTALL = {
     "temple_locks": "1cb341cb4464c5bf9e7f3818de56881c1e94df82865eac8fcff359c34dd66316",
-    "outdoor_dungeon": "654e88db6541f4b9cc3eaee07ebba5dfedeec31efe117e95e9f2a2eb7c89ce22",
+    "outdoor_dungeon": "75d4719d33f339352467a901ceef8e9cbf9c66f4442d872e5342d853c84f5d15",
 }
 
 
