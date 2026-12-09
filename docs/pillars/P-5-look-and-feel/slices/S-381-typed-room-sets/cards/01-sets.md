@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 380's archive (its measure scripts in `s380/`); step 355's (the furniture trim) and 377's (the swap).
 
 ## Result
+✔ 310227f6 · quick ✔ 5190 passed; decor files in full 495 passed; gate and full: lead batch

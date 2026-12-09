@@ -24,3 +24,15 @@
    Free floor was never short: the missed forge rooms had 1364-5540 u^2 free.
 
 ## Follow-ups
+
+- **A typed room's Props per room rose past a plain chamber's**: with the set in every room (bare ones too) and the
+  chamber trim off it, a barracks reads 6.33-9.07 Props per room (plain chamber 5.74), a forge 6.47-7.30, a
+  laboratory 7.43 (seeds 1-40). A war city barracks can hold eight beds (its theme's furniture 2). The theme
+  Weights may want a look once the user has seen it.
+- **`DecorRules.expected` and `topology_rules.py draw-decor` don't know the defining set**: they still blend the
+  kind's Weights into it and leave it out of bare rooms, so a typed room's expected count reads low.
+- **A forge's second set drops as "no model"**: a lava forge's set count can draw 2 (Structure over 5), and the forge
+  is held once a room, so the second drops (3 of 30 lava forges). Harmless; a count cap on once-kinds would quiet it.
+- **One mine forge in 27 still has none** (mine delve seed 39 room_3): every far-end spot cuts the way between its
+  doors. The set could try the rest of the room after its far end.
+- Not seen in 3D by the worker: every count is from placement on the build's contexts.
