@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 22 | 0 | 4 | 2 | 28 | 28 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 9 | 23 | 12 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 11 | 5 | 5 | 145 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 81 | 9 | 2 | 6 | 98 | 72 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 83 | 9 | 2 | 6 | 100 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **352** | **21** | **17** | **27** | **417** | **387** |
+| **All** | **355** | **21** | **17** | **27** | **420** | **387** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-370 task 3](docs/pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) | Look at step 370's view lights: cave seed 17 room_4's crystals lit by the room's light, plain seed 1 room_0 lit warm by its own light ([acceptance](docs/acceptance/S-370-view-lights.md)) | P-7 |
 | [S-368 task 3](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) | Look at step 368's seep arc: seed 13 corr_6, the water arcs off the lip into the column, no flat disc; seed 17 corr_15, the stream still joins ([acceptance](docs/acceptance/S-368-seep-arc.md)) | P-5 |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall, 346.4 walking in from the zone-in, 90.2 the map window's stair labels ([90](docs/acceptance/S-90-stair-maps.md), [346](docs/acceptance/S-346-entryways.md), [363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
 | [S-359 task 3](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | Look at step 359's sunk stalagmites: 359.3 passed 2026-12-08; 359.1, 359.2 (columns) and 359.4 (too many rocks for the room at normal decor) **failed**; fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-359-sunk-stalagmites.md)) | P-5 |
@@ -268,6 +269,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-28](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-28) | Unexplained DRN letters | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 90, 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
+| [P-3-31](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-31) | GLB extra meshes load as metal | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -616,6 +618,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-160](docs/pillars/P-7-engaging/OPEN.md#p-7-160) | Basin not symmetric | in flight ([step 371](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-161](docs/pillars/P-7-engaging/OPEN.md#p-7-161) | Bridges over liquid rooms | open | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
 | [P-7-162](docs/pillars/P-7-engaging/OPEN.md#p-7-162) | Types and features from rules | in flight ([step 372](docs/pillars/P-7-engaging/slices/S-372-rule-features/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
+| [P-7-163](docs/pillars/P-7-engaging/OPEN.md#p-7-163) | Room view lights and metal | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
+| [P-7-164](docs/pillars/P-7-engaging/OPEN.md#p-7-164) | View light swap pops | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 | [P-5-204](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-204): Library texture edge-joint bar widened | `fbfb8f8f` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: the floor wrap judged on the art, seed-free; filed from the [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups)) | P-5 |
 | [P-5-197](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-197): Ground blend test lost its three-layer check | `159c83cf` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: the three-layer check back, a quad that gives way fades between its corners' two layers; filed from the [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups)) | P-5 |
 | [P-7-136](docs/pillars/P-7-engaging/OPEN.md#p-7-136): Lock keys behind secret panels | `3d1bc673` ([step 332](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md) task 1: no key behind a secret panel; filed from the [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups)) | P-7 |
