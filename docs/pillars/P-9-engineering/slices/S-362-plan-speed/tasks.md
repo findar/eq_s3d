@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Faster plan to spec
+- [x] 1. Faster plan to spec
   - Card: [cards/01-speed.md](cards/01-speed.md)
   - Type: agent · Size: M · Depends: —
   - Owns: ai/planner.py, ai/expand.py, generators/layout.py (only the stage profiled as slow), their tests

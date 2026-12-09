@@ -1728,7 +1728,13 @@ def _harmonics(rng: random.Random, amp: float, ks) -> Tuple[Tuple[float, float, 
 
 
 def _wave(h, t: float) -> float:
-    return sum(a * math.sin(k * t + p) for k, a, p in h)
+    # A plain loop, not ``sum`` over a generator: the same additions in the same order
+    # (so the same floats), without a generator per call (step 362: a pit's draw calls
+    # this millions of times on a raced plan).
+    s = 0
+    for k, a, p in h:
+        s += a * math.sin(k * t + p)
+    return s
 
 
 def _door_gap(t: float) -> float:
@@ -1799,16 +1805,33 @@ class _PitDraw:
         tide = self._tide(t)
         return 0.0 if tide is None else (1.0 - tide[0]) * tide[1]
 
+    def _ledge(self, t, rough, now=None):
+        """:meth:`ledge` given the wall's radius ``rough`` at ``t`` (and :meth:`ledge0`'s
+        ``now``, when the caller has it)."""
+        if now is None:
+            now = self.ledge0(t)
+        room = min(max(0.0, self.wide - self.width), max(0.0, rough - now - self.keep))
+        tide = self._tide(t)
+        if tide is None:
+            return now - max(0.0, now - self.floor) * 0.0 + room * 0.0
+        u, e = tide
+        return now - max(0.0, now - self.floor) * (u * e) + room * ((1.0 - u) * e)
+
     def ledge(self, t):
-        now = self.ledge0(t)
-        room = min(max(0.0, self.wide - self.width), max(0.0, self.rough(t) - now - self.keep))
-        return now - max(0.0, now - self.floor) * self.squeeze(t) + room * self.swell(t)
+        return self._ledge(t, self.rough(t))
 
     def inner(self, t):
-        return self.rough(t) - self.ledge(t)
+        return self.inner_rough(t)[0]
+
+    def inner_rough(self, t):
+        """(:meth:`inner`, :meth:`rough`) at ``t``, the wall's wave summed once (step
+        362: the same floats as each alone)."""
+        rough = self.rough(t)
+        return rough - self._ledge(t, rough), rough
 
     def walk(self, t):
-        return (self.inner(t) + self.lip_base + self.rough(t)) / 2
+        inner, rough = self.inner_rough(t)
+        return (inner + self.lip_base + rough) / 2
 
     def walk0(self, t):
         """The walk line the lap-periodic draw gives (no narrowing)."""
@@ -1835,6 +1858,12 @@ def _pit_angles(draw: _PitDraw, first: float) -> List[float]:
     return sorted(out)
 
 
+def _knot_walk(draw: _PitDraw, knot) -> float:
+    """``draw.walk(t)`` at a section ``knot`` (``_pit_sections``'s, on ``draw``'s span):
+    the same expression of the inner edge and wall the knot holds (step 362)."""
+    return (knot[2] + draw.lip_base + knot[4]) / 2
+
+
 def _pit_sections(draw: _PitDraw, half: float, first: float, turns: int, lo: float,
                   hi: float, angles):
     """The pit's sections over ``turns`` laps (``StairLayout.pit_knots``), or None
@@ -1843,9 +1872,27 @@ def _pit_sections(draw: _PitDraw, half: float, first: float, turns: int, lo: flo
     draw = replace(draw, span=(first, end))
     ts = [a + 2 * math.pi * k for k in range(turns) for a in angles] + [2 * math.pi * turns]
     cum = [0.0]
+    # Each angle's wall radius and lap-periodic ledge drawn once, for its climb rate and
+    # its section both, and each rate once (step 362): :meth:`_PitDraw.rate`'s and
+    # :meth:`_PitDraw.inner_rough`'s own expressions, so the same floats.
+    parts, rates = {}, {}
+
+    def part(t):
+        got = parts.get(t)
+        if got is None:
+            got = parts[t] = (draw.rough(t), draw.ledge0(t))
+        return got
+
+    def rate(t):
+        r = rates.get(t)
+        if r is None:
+            rough, now = part(t)
+            r = rates[t] = (draw.grade * (1.0 + _wave(draw.wg, t))
+                            * ((2 * rough - now + draw.lip_base) / 2))
+        return r
     for a, b in zip(ts, ts[1:]):
         if a >= first - 1e-9 and b <= end + 1e-9:
-            cum.append(cum[-1] + (draw.rate(a) + draw.rate(b)) / 2 * (b - a))
+            cum.append(cum[-1] + (rate(a) + rate(b)) / 2 * (b - a))
         else:
             cum.append(cum[-1])
     total = cum[ts.index(min(ts, key=lambda t: abs(t - end)))]
@@ -1855,7 +1902,8 @@ def _pit_sections(draw: _PitDraw, half: float, first: float, turns: int, lo: flo
     out = []
     for t, c in zip(ts, cum):
         z = lo + c * scale if t <= end + 1e-9 else hi
-        rr = draw.rough(t)
+        rr, now = part(t)
+        inner = rr - draw._ledge(t, rr, now)
         gap = _door_gap(t)
         if gap <= first + 1e-9:
             bump = 2 * half
@@ -1865,7 +1913,7 @@ def _pit_sections(draw: _PitDraw, half: float, first: float, turns: int, lo: flo
             bump = 0.0
         ro = min(_square_radius(half, t), rr + bump)
         lip = draw.lip_at(t) if t > first + 1e-9 and z - lo > RISER_CAP else 0.0
-        out.append((t, z, draw.inner(t), ro, rr, lip))
+        out.append((t, z, inner, ro, rr, lip))
     return out
 
 
@@ -1957,9 +2005,12 @@ def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
             end = 2 * math.pi * turns - first
             draw = replace(draw, span=(first, end))
             ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
-            run = sum(math.hypot(draw.walk(a[0]) * math.cos(a[0]) - draw.walk(b[0]) * math.cos(b[0]),
-                                 draw.walk(a[0]) * math.sin(a[0]) - draw.walk(b[0]) * math.sin(b[0]))
-                      for a, b in zip(ramp, ramp[1:]))
+            # Each section's walk line from its knot (step 362): :meth:`_PitDraw.walk`
+            # of the knot's inner edge and wall, drawn on this same span.
+            ws = [_knot_walk(draw, k) for k in ramp]
+            run = sum(math.hypot(wa * math.cos(a[0]) - wb * math.cos(b[0]),
+                                 wa * math.sin(a[0]) - wb * math.sin(b[0]))
+                      for a, b, wa, wb in zip(ramp, ramp[1:], ws, ws[1:]))
             return draw, half, first, n_lap, turns, tuple(knots), run, len(ramp) - 1
         void *= PIT_GROW
     return None
@@ -2014,8 +2065,8 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
     cost, placement, side, a2, rect = pick
     centre = (a2, c + side * (hw + half))
     sign = 1 if z1 >= z0 else -1
-    reach = 2 * max(lane / 2, max(max(draw.walk(k[0]) - k[2], k[3] - draw.walk(k[0]))
-                                  for k in knots[:n_lap]))
+    reach = 2 * max(lane / 2, max(max(w - k[2], k[3] - w)
+                                  for k, w in ((k, _knot_walk(draw, k)) for k in knots[:n_lap])))
     pplan = StairPlan(rise, sections, rise / sections, run / sections, run, True, 1, 0.0,
                       (sections,))
     lay = StairLayout(plan=pplan, lane=lane, side=side, placement=placement, stairwell=rect,
@@ -2027,7 +2078,7 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
     ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
     if sign < 0:
         ramp = ramp[::-1]
-    pts = [pit_point(lay, k[0], draw.walk(k[0])) for k in ramp]
+    pts = [pit_point(lay, k[0], _knot_walk(draw, k)) for k in ramp]
     path = ([lay.start, _uv_to_xy(along_x, a2 - d * lane / 2, c)] + pts
             + [_uv_to_xy(along_x, a2 + d * lane / 2, c), lay.end])
     cum = [0.0]
