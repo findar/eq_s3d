@@ -22,7 +22,6 @@ output is byte-for-byte the plain schematic
 
 from __future__ import annotations
 
-import copy
 import html
 import math
 import re
@@ -195,47 +194,6 @@ def _room_loops(r) -> List[List[Tuple[float, float]]]:
              (r.center_x + hw, r.center_y + hd), (r.center_x - hw, r.center_y + hd)]]
 
 
-# A District label's box (13 px bold sans with a 3 px halo): about 8 px a character, 12 px
-# above its baseline and 4 below. The legend is kept clear of it by ``_place_label``.
-_LABEL_CHAR = 8.0
-_LABEL_UP, _LABEL_DOWN, _LABEL_GAP = 12.0, 4.0, 4.0
-
-
-# The forms a District label tries, in turn, to sit on its own region (step 303,
-# S-303-Req-1): its font size (pixels) and lines. Full size on one line, a smaller size,
-# then two lines ("District 2" over its Purpose), full size and smaller.
-_LABEL_SIZE = 13.0
-_LABEL_FORMS = ((13.0, 1), (11.0, 1), (13.0, 2), (11.0, 2))
-_LINE_LEAD = 1.15          # a two-line label's second baseline, in ems under its first
-
-
-def district_label_lines(text: str, lines: int = 1) -> List[str]:
-    """A District label's text on ``lines`` lines (step 303): two lines split it at its dash
-    ("District 2" over "tomb"); a name without one stays on one line."""
-    if lines == 2 and " — " in text:
-        return text.split(" — ", 1)
-    return [text]
-
-
-def district_label_box(x: float, y: float, text: str, size: float = _LABEL_SIZE,
-                       lines: int = 1) -> Tuple[float, float, float, float]:
-    """The box (x0, y0, x1, y1, pixels) a District label drawn at ``(x, y)`` (centred, its
-    first baseline at ``y``) covers, at font ``size`` on ``lines`` lines (step 303;
-    ``district_label_lines``)."""
-    k = size / _LABEL_SIZE
-    rows = district_label_lines(text, lines)
-    half = _LABEL_CHAR * k * max(len(r) for r in rows) / 2 + 2
-    return (x - half, y - _LABEL_UP * k, x + half, y + _LABEL_DOWN * k + (len(rows) - 1) * _LINE_LEAD * size)
-
-
-def district_label_box_of(attrs: dict, body: str) -> Tuple[float, float, float, float]:
-    """The box of a drawn District label, from its ``<text>``'s attributes and markup: its
-    size, its name (``aria-label``) and its lines (one per ``<tspan>``)."""
-    name = html.unescape(attrs.get("aria-label") or re.sub(r"<[^>]+>", "", body))
-    return district_label_box(float(attrs["x"]), float(attrs["y"]), name,
-                              float(attrs.get("font-size", _LABEL_SIZE)), max(1, body.count("<tspan")))
-
-
 def _overlaps(a, b) -> bool:
     return a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
 
@@ -265,13 +223,6 @@ def label_boxes(markup: Sequence[str]) -> List[Tuple[float, float, float, float]
         text = html.unescape(re.sub(r"<[^>]+>", "", body))
         out.append(text_box(dict(_ATTR_RE.findall(m.group(1))), text))
     return out
-
-
-# The spacing (pixels) of the spots a crowded label tries (``_free_spot``).
-_SPOT_STEP = 4.0
-# Finer (step 303) for the spots on its own region, which are few: a small region's
-# clear spot can be narrower than ``_SPOT_STEP``.
-_REGION_STEP = 1.0
 
 
 def _region_edges(loops) -> Tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
@@ -327,196 +278,6 @@ def _region_distance(X, Y, loops) -> np.ndarray:
     return out
 
 
-def _free_spot(x: float, y: float, text: str, obstacles, loops, w: float, h: float,
-               size: float = _LABEL_SIZE, lines: int = 1, on_region: bool = False
-               ) -> Optional[Tuple[float, float]]:
-    """Where a crowded District label goes (step 152, S-152-Req-1): of the spots on a grid
-    ``_SPOT_STEP`` apart through ``(x, y)`` whose label box lies on the ``w`` by ``h`` map and
-    covers none of ``obstacles``, one on its own region (``loops``, pixels: the box's centre,
-    or the point just under its box that a label over the region's top edge has, inside
-    it) nearest ``(x, y)``; where none is, the one nearest the region, unless ``on_region``
-    (step 303). None when no such spot is clear. The label is drawn at font ``size`` on
-    ``lines`` lines (``district_label_box``)."""
-    s = _REGION_STEP if on_region else _SPOT_STEP
-    x, y = round(x, 1), round(y, 1)                   # as the label is written, so it stays clear
-    _x0, up, half, down = district_label_box(0.0, 0.0, text, size, lines)
-    up = -up
-    lo_x, hi_x, lo_y, hi_y = half, w - half, up, h - down
-    if on_region:                                     # only spots whose centre or under-point can be on it
-        pts = [p for loop in loops for p in loop]
-        lo_x, hi_x = max(lo_x, min(p[0] for p in pts)), min(hi_x, max(p[0] for p in pts))
-        lo_y = max(lo_y, min(p[1] for p in pts) - down - 4.0)
-        hi_y = min(hi_y, max(p[1] for p in pts) + (up - down) / 2)
-    kx = np.arange(np.ceil((lo_x - x) / s), np.floor((hi_x - x) / s) + 1)
-    ky = np.arange(np.ceil((lo_y - y) / s), np.floor((hi_y - y) / s) + 1)
-    if not len(kx) or not len(ky):
-        return None
-    X, Y = np.meshgrid(x + kx * s, y + ky * s)
-    X, Y = X.ravel(), Y.ravel()
-    if obstacles:
-        o = np.asarray(obstacles, dtype=float)
-        clear = np.ones(len(X), dtype=bool)
-        for k in range(0, len(o), 64):                # in chunks, to bound the memory
-            c = o[k:k + 64]
-            clear &= ~((X[:, None] - half < c[None, :, 2]) & (c[None, :, 0] < X[:, None] + half)
-                       & (Y[:, None] - up < c[None, :, 3])
-                       & (c[None, :, 1] < Y[:, None] + down)).any(axis=1)
-        X, Y = X[clear], Y[clear]
-    if not len(X):
-        return None
-    centre = (up - down) / 2                           # a label box's centre is this far over its baseline
-    on = _region_inside(X, Y - centre, loops) | _region_inside(X, Y + down + 4.0, loops)
-    if on_region or on.any():
-        # On its region a spot is 0 off it: only the spots on it are in the running, and no
-        # distance is needed (step 353).
-        X, Y = X[on], Y[on]
-        if not len(X):
-            return None
-        off = np.zeros(len(X))
-    else:
-        off = np.minimum(_region_distance(X, Y - centre, loops), _region_distance(X, Y + down + 4.0, loops))
-    best = np.lexsort((X, Y, (X - x) ** 2 + (Y - y) ** 2, off))[0]
-    return float(X[best]), float(Y[best])
-
-
-def _on_region(x: float, y: float, text: str, loops, size: float = _LABEL_SIZE, lines: int = 1) -> bool:
-    """Whether a District label drawn at ``(x, y)`` sits on its region ``loops`` (pixels), as
-    ``_free_spot`` judges it: its box's centre, or the point just under its box, inside."""
-    b = district_label_box(x, y, text, size, lines)
-    return bool(_region_distance(np.array([(b[0] + b[2]) / 2, x]), np.array([(b[1] + b[3]) / 2, b[3] + 4.0]),
-                                 loops).min() <= 0.0)
-
-
-def _place_label(x: float, y: float, text: str, region_bottom: float, w: float,
-                 avoid: Optional[Tuple[float, float, float, float]],
-                 taken: Sequence[Tuple[float, float, float, float]] = (),
-                 others: Sequence[Tuple[float, float, float, float]] = (),
-                 region: Optional[Sequence[Sequence[Tuple[float, float]]]] = None,
-                 h: float = float("inf"),
-                 yielding: Sequence[Tuple[float, float, float, float]] = ()
-                 ) -> Tuple[float, float, Tuple[float, int]]:
-    """Where a District label goes (step 32 task 3, step 45), and its form (font size and
-    lines: full size on one line, but where step 303 fits it smaller): over its region's top edge,
-    kept inside the map's width. Where that would cover the legend (``avoid``, its box): just
-    under the legend while that is still above the region's bottom, else just left of the
-    legend, else (a legend too wide for the label to fit beside it) just under the legend
-    anyway, which never covers it.
-
-    ``taken`` (step 48, P-4-6): the boxes of the labels already placed. A label that would
-    cover one of them, or the legend, moves to the nearest spot just beside one of those
-    boxes (under, over, left or right of it, inside the map's width) that covers none
-    (``_clear_of``).
-
-    ``others`` (step 152, S-152-Req-1): the boxes of the map's other labels (room ids, stairs,
-    tags, drop heights...; ``label_boxes``), kept clear the same way. Given ``region`` (the
-    label's own region's loops, pixels) and the map's height ``h``, a label that would cover
-    any of these takes the nearest clear spot on its own region, where none fits the clear
-    spot nearest its region (``_free_spot``), and only where the map has no clear spot one
-    just beside a box. Since step 303 the spot over the region's top edge is kept only when
-    it is on the region (``_on_region``): kept inside the map's width, it can leave it.
-
-    Step 303 (S-303-Req-1): before it leaves its region, a crowded label tries each of
-    ``_LABEL_FORMS`` in turn (full size, smaller, then on two lines) and takes the first
-    that has a clear spot on its own region, the nearest; only where none has one does it
-    go, full size, to the clear spot nearest its region.
-
-    ``yielding`` (step 309, S-309-Req-1): the boxes of lesser labels that may give up their
-    spot (the rooms' depth numbers, which move elsewhere in their room after, or join their
-    room's label block). They are kept clear like ``others`` while any form has a clear spot
-    on the region; only where none has does the label try the forms again over them, before
-    it leaves its region."""
-    half = district_label_box(0.0, 0.0, text)[2]
-
-    def inside(x: float) -> float:
-        return min(max(x, half + 2), w - half - 2)
-
-    x, y = _legend_clear(inside(x), y, text, region_bottom, avoid, inside, half)
-    full = (_LABEL_SIZE, 1)
-    fixed = ([avoid] if avoid is not None else []) + list(taken) + list(others)
-    obstacles = fixed + list(yielding)
-    if (not any(_overlaps(district_label_box(x, y, text), o) for o in obstacles)
-            and (region is None or _on_region(x, y, text, region))):
-        return x, y, full
-    if region is not None:
-        # Step 303 (S-303-Req-1): the first form that has a clear spot on its own region;
-        # step 309: then the same over the labels that yield.
-        for keep in ((obstacles, fixed) if yielding else (obstacles,)):
-            for size, lines in _LABEL_FORMS:
-                if lines > 1 and len(district_label_lines(text, lines)) == 1:
-                    continue
-                spot = _free_spot(x, y, text, keep, region, w, h, size, lines, on_region=True)
-                if spot is not None:
-                    return spot[0], spot[1], (size, lines)
-        spot = _free_spot(x, y, text, obstacles, region, w, h)
-        if spot is not None:
-            return spot[0], spot[1], full
-    return (*_clear_of(x, y, text, obstacles, inside, half), full)
-
-
-def _legend_clear(x: float, y: float, text: str, region_bottom: float,
-                  avoid: Optional[Tuple[float, float, float, float]], inside, half: float
-                  ) -> Tuple[float, float]:
-    """A label's spot kept off the legend's box ``avoid`` (``_place_label``, step 45)."""
-    if avoid is None or not _overlaps(district_label_box(x, y, text), avoid):
-        return x, y
-    below = avoid[3] + _LABEL_UP + _LABEL_GAP
-    if below <= region_bottom:
-        return x, below
-    left = inside(avoid[0] - _LABEL_GAP - half)
-    if not _overlaps(district_label_box(left, y, text), avoid):
-        return left, y
-    return x, below
-
-
-def _clear_of(x: float, y: float, text: str, obstacles: Sequence[Tuple[float, float, float, float]],
-              inside, half: float) -> Tuple[float, float]:
-    """The spot nearest ``(x, y)`` whose label box covers none of ``obstacles``: under, over,
-    left or right of one of them (kept inside the map's width, its top on the map), else
-    (none clear) moved down past every box it meets until it meets none, which always ends:
-    each move goes below a box, and there are finitely many."""
-    def clear(cx: float, cy: float) -> bool:
-        b = district_label_box(cx, cy, text)
-        return b[1] >= 0 and not any(_overlaps(b, o) for o in obstacles)
-
-    spots = []
-    for o in obstacles:
-        spots += [(x, o[3] + _LABEL_UP + _LABEL_GAP), (x, o[1] - _LABEL_DOWN - _LABEL_GAP),
-                  (inside(o[0] - _LABEL_GAP - half), y), (inside(o[2] + _LABEL_GAP + half), y)]
-    spots = [s for s in spots if clear(*s)]
-    if spots:
-        return min(spots, key=lambda s: ((s[0] - x) ** 2 + (s[1] - y) ** 2, s[1], s[0]))
-    while True:
-        b = district_label_box(x, y, text)
-        hit = [o for o in obstacles if _overlaps(b, o)]
-        if not hit:
-            return x, y
-        y = max(o[3] for o in hit) + _LABEL_UP + _LABEL_GAP
-
-
-def _district_leader(box, loops) -> Optional[Tuple[float, float, float, float]]:
-    """A leader line (x1, y1, x2, y2, pixels) from a District label set off its region
-    (step 309, S-309-Req-1) to the region ``loops``: from the region's point nearest the
-    label's box centre to the box's point nearest that, so the label reads as the region's.
-    None when the box already meets the region there."""
-    cx, cy = (box[0] + box[2]) / 2, (box[1] + box[3]) / 2
-    best = None
-    for loop in loops:
-        for (x1, y1), (x2, y2) in zip(loop, loop[1:] + loop[:1]):
-            dx, dy = x2 - x1, y2 - y1
-            t = min(1.0, max(0.0, ((cx - x1) * dx + (cy - y1) * dy) / max(dx * dx + dy * dy, 1e-12)))
-            qx, qy = x1 + t * dx, y1 + t * dy
-            d = (qx - cx) ** 2 + (qy - cy) ** 2
-            if best is None or d < best[0]:
-                best = (d, qx, qy)
-    if best is None:
-        return None
-    _d, qx, qy = best
-    ex, ey = min(max(qx, box[0]), box[2]), min(max(qy, box[1]), box[3])
-    if (ex - qx) ** 2 + (ey - qy) ** 2 < 4.0:
-        return None
-    return ex, ey, qx, qy
-
-
 def _region_path(region, px, py) -> str:
     return " ".join("M " + " L ".join(f"{px(x):.1f} {py(y):.1f}" for x, y in loop) + " Z"
                     for loop in region.loops)
@@ -540,25 +301,15 @@ def district_pieces(spec: ZoneSpec) -> dict:
     return pieces
 
 
-def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 0.0,
-                     avoid: Optional[Tuple[float, float, float, float]] = None,
-                     others: Sequence[Tuple[float, float, float, float]] = (),
-                     h: float = float("inf"),
-                     yielding: Sequence[Tuple[float, float, float, float]] = ()) -> str:
+def _districts_group(spec: ZoneSpec, px, py) -> str:
     """One region per District (``mapgeom.district_regions``: its rooms and its own
     corridors, grown a little, with the other Districts' rooms cut out, so it never covers
-    them), a light fill per District id (districts spec Req 6.2). Only drawn for a zone of two
-    or more Districts. ``labelled`` (the layered map) also names each District ("District 2 —
-    tomb") over its region's top edge, kept clear of the legend's box ``avoid`` and of the
-    labels placed before it, in a map ``w`` wide (``_place_label``). ``others`` (step 152): the
-    boxes of the map's other labels, which the District labels keep off too, each moving
-    inside its own region where it fits, on a map ``h`` tall. ``yielding`` (step 309): the
-    boxes of lesser labels a crowded District label may take the spot of (``_place_label``)."""
+    them), a light fill per District id (districts spec Req 6.2), its name ("District 2 —
+    tomb") its tooltip. Only drawn for a zone of two or more Districts. The map writes no
+    name over them: the key names each beside its colour (step 375, S-375-Req-2)."""
     from .mapgeom import district_regions
     regions = district_regions(district_pieces(spec))
     parts = ['<g id="districts">']
-    labels: List[str] = []
-    taken: List[Tuple[float, float, float, float]] = []     # the labels placed so far
     for d in spec.districts:
         region = regions.get(d.id)
         if region is None:
@@ -569,31 +320,6 @@ def _districts_group(spec: ZoneSpec, px, py, labelled: bool = False, w: float = 
                      f'fill="{colour}" fill-opacity="0.12" fill-rule="evenodd" stroke="{colour}" '
                      f'stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="8 4" '
                      f'stroke-linejoin="round"><title>{name}</title></path>')
-        if labelled:
-            text = district_label(d.id, d.purpose)
-            lx = px(region.top[0])
-            ly = max(12.0, py(region.top[1]) - 6)
-            bottom = max(py(y) for loop in region.loops for _x, y in loop)
-            loops = [[(px(x), py(y)) for x, y in loop] for loop in region.loops]
-            lx, ly, (size, nlines) = _place_label(lx, ly, text, bottom, w, avoid, taken, others, loops, h, yielding)
-            lx, ly = round(lx, 1), round(ly, 1)
-            box = district_label_box(lx, ly, text, size, nlines)
-            taken.append(box)
-            leader = None if _on_region(lx, ly, text, loops, size, nlines) else _district_leader(box, loops)
-            if leader is not None:
-                # Step 309: a label still off its region points to it.
-                labels.append(f'<line class="district-leader" data-district="{d.id}" x1="{leader[0]:.1f}" '
-                              f'y1="{leader[1]:.1f}" x2="{leader[2]:.1f}" y2="{leader[3]:.1f}" stroke="{colour}" '
-                              f'stroke-opacity="0.8" stroke-width="1.2"/>')
-            rows = district_label_lines(text, nlines)
-            dy = f' dy="{_LINE_LEAD * size:.2f}"'
-            body = name if len(rows) == 1 else "".join(
-                f'<tspan x="{lx:.1f}"{dy if i else ""}>{_esc(row)}</tspan>' for i, row in enumerate(rows))
-            labels.append(f'<text class="district-label" data-district="{d.id}" x="{lx:.1f}" y="{ly:.1f}" '
-                          f'fill="{colour}" font-size="{size:g}" font-weight="bold" font-family="sans-serif" '
-                          f'text-anchor="middle" stroke="#0f0f16" stroke-width="3" paint-order="stroke" '
-                          f'aria-label="{name}">{body}</text>')
-    parts += labels
     parts.append("</g>")
     return "".join(parts)
 
@@ -986,16 +712,12 @@ def _label_block(lab: dict):
 def _emit_room_labels(spec: ZoneSpec, room_labels: dict, lay: dict, legend_box, extra: Sequence[str],
                       w: float, h: float) -> None:
     """Place every room's labels (``_place_room_labels``, the smallest room first, kept off
-    the map's other labels, the District labels, the legend and every depth label) and add
-    them to their layers, in the rooms' order, with a leader line to a block set far off. A
-    depth number that joined its block (step 160) is placed with it (``_label_block``)."""
+    the map's other labels, the legend and every depth label) and add them to their layers,
+    in the rooms' order, with a leader line to a block set far off. A depth number that
+    joined its block (step 160) is placed with it (``_label_block``)."""
     order = sorted((r for r in spec.rooms if r.id in room_labels),
                    key=lambda r: (r.width * r.depth))
-    obstacles = label_boxes([m for key in lay if key != "districts" for m in lay[key]] + list(extra))
-    for m in _TEXT_RE.finditer("".join(lay["districts"])):      # a District label: its own box
-        a = dict(_ATTR_RE.findall(m.group(1)))
-        if a.get("class") == "district-label":
-            obstacles.append(district_label_box_of(a, m.group(2)))
+    obstacles = label_boxes([m for key in lay for m in lay[key]] + list(extra))
     if legend_box is not None:
         obstacles.append(legend_box)
     for r in spec.rooms:
@@ -1153,11 +875,13 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
     def put(layer: str, s: str) -> None:
         (lay[layer] if layered else parts).append(s)
 
-    parts.append(
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" '
-        f'viewBox="0 0 {w:.0f} {h:.0f}"{frame_attrs(padding - min_x * scale, padding + max_y * scale, scale)}>'
-    )
-    parts.append(f'<rect x="0" y="0" width="{w:.0f}" height="{h:.0f}" fill="#0f0f16"/>')
+    def head(w: float, h: float) -> List[str]:
+        # The layered map's key can grow it (step 375): written again once it is placed.
+        return [f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.0f}" height="{h:.0f}" '
+                f'viewBox="0 0 {w:.0f} {h:.0f}"{frame_attrs(padding - min_x * scale, padding + max_y * scale, scale)}>',
+                f'<rect x="0" y="0" width="{w:.0f}" height="{h:.0f}" fill="#0f0f16"/>']
+
+    parts += head(w, h)
 
     # ---- True outline (under every schematic annotation) ----
     if outline is not None:
@@ -1165,9 +889,9 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
 
     # ---- District hulls (after the outline, under the corridors and rooms) ----
     has_districts = len(spec.districts) >= 2
-    # (The layered map's are drawn with the legend, which their labels keep clear of.)
-    if has_districts and not layered:
-        parts.append(_districts_group(spec, px, py))
+    # (The layered map's are its Districts layer; the key names them, step 375.)
+    if has_districts:
+        put("districts", _districts_group(spec, px, py))
 
     rooms_by_id = {r.id: r for r in spec.rooms}
     # ---- Corridors (drawn first, under the rooms) ----
@@ -1419,51 +1143,54 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
     if layered:
         from .eqmap import zone_in_mark
         zone_in = zone_in_mark(spec) is not None
-        legend, legend_box = _layered_legend(
-            w, has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
+        rows = _layered_legend_rows(
+            has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
             has_sites=bool(sites),
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]), has_hidden=bool(lay["hidden"]),
             has_one_way=any('class="hidden-way"' in m for m in lay["hidden"]), has_zone_in=zone_in)
+        # The key first (step 375, S-375-Req-1): in a corner clear of every room, corridor and
+        # label drawn so far, else beside the zone, the map grown to hold it. The labels placed
+        # after (depth numbers, the rooms' other labels, the zone-in) keep clear of it.
+        bw, bh = _legend_size(rows)
+        marks, segs = _key_obstacles(spec, px, py, scale, outline, ways_in, sites, drops)
+        fixed_labels = label_boxes([m for key in lay for m in lay[key]] + [scale_bar, note])
+        room_text = [f[-1] for labels in room_labels.values() for f in labels["fixed"]]
+        spot = _key_spot(bw, bh, w, h, marks + fixed_labels + room_text, segs)
+        if spot is None:
+            kx, ky, w, h = _key_margin(bw, bh, w, h, marks + fixed_labels, segs)
+        else:
+            kx, ky = spot
+        legend, legend_box = _layered_legend(rows, kx, ky)
+        # What the labels keep clear of: the key and its gap.
+        key_room = (legend_box[0] - _KEY_GAP, legend_box[1] - _KEY_GAP,
+                    legend_box[2] + _KEY_GAP, legend_box[3] + _KEY_GAP)
         # The rooms' depth numbers first (step 160), each inside its own room, clear of the
         # map's other labels, the legend and each other.
         by_size = [r.id for r in sorted(spec.rooms, key=lambda r: r.width * r.depth)]
-        depth_obstacles = label_boxes([m for key in lay if key != "districts" for m in lay[key]]
-                                      + [scale_bar, note]) + [b for b in (legend_box,) if b is not None]
-        unplaced = copy.deepcopy(room_labels) if has_districts else None
-        _place_depth_numbers(by_size, room_labels, depth_obstacles, w, h)
-        if has_districts:
-            # Every other label on the map (step 152): the layers', the scale bar's, the note's,
-            # and the rooms' depth numbers (step 160: placed above), which yield their spot
-            # to a District label that has no other on its region (step 309). The rooms'
-            # other labels are placed after, round the District labels (step 155).
-            others = label_boxes([m for key, _label, _on in MAP_LAYERS if key != "districts"
-                                  for m in lay[key]] + [scale_bar, note])
-            depths = [f[-1] for labels in room_labels.values() if not labels.get("joined")
-                      for f in labels["fixed"]]
-            # The map's size as the svg writes it (whole pixels): a label kept inside the
-            # unrounded width could stand past the drawn edge (S-327: 290.1 on a 290 map).
-            lay["districts"].append(_districts_group(spec, px, py, labelled=True, w=float(f"{w:.0f}"),
-                                                     avoid=legend_box, others=others,
-                                                     h=float(f"{h:.0f}"), yielding=depths))
-            dboxes = [district_label_box_of(dict(_ATTR_RE.findall(m.group(1))), m.group(2))
-                      for m in _TEXT_RE.finditer(lay["districts"][-1])
-                      if 'class="district-label"' in m.group(1)]
-            if any(_overlaps(d, b) for d in dboxes for b in depths):
-                # A depth number gave up its spot: every one is placed again round the
-                # District labels (in its room, else joining its room's label block).
-                room_labels.clear()
-                room_labels.update(unplaced)
-                _place_depth_numbers(by_size, room_labels, depth_obstacles + dboxes, w, h)
-        _emit_room_labels(spec, room_labels, lay, legend_box, [scale_bar, note], w, h)
+        _place_depth_numbers(by_size, room_labels, fixed_labels + [key_room], w, h)
+        _emit_room_labels(spec, room_labels, lay, key_room, [scale_bar, note], w, h)
         # The zone-in last (step 364), its label clear of every label placed above.
         if zone_in:
-            taken = label_boxes([m for key in lay if key != "districts" for m in lay[key]] + [scale_bar, note])
-            taken += [district_label_box_of(dict(_ATTR_RE.findall(m.group(1))), m.group(2))
-                      for m in _TEXT_RE.finditer("".join(lay["districts"]))
-                      if 'class="district-label"' in m.group(1)]
-            lay["entrance"] += _zone_in_marks(spec, px, py, taken + [legend_box], w, h)
+            taken = label_boxes([m for key in lay for m in lay[key]] + [scale_bar, note])
+            lay["entrance"] += _zone_in_marks(spec, px, py, taken + [key_room], w, h)
+        # A label that found no clear spot but over the key (none has yet): the key goes
+        # beside the zone instead, clear of every label as placed.
+        every_label = label_boxes([m for key in lay for m in lay[key]] + [scale_bar, note])
+        # ... and the leader lines from labels set far off, and the zone-in's ring.
+        drawn = "".join(m for key in lay for m in lay[key])
+        leaders = [[float(a[k]) for k in ("x1", "y1", "x2", "y2")] + [1.0]
+                   for a in (dict(_ATTR_RE.findall(m.group(1)))
+                             for m in re.finditer(r'<line class="label-leader"([^>]*)/>', drawn))]
+        rings = [(float(a["cx"]) - 6, float(a["cy"]) - 6, float(a["cx"]) + 6, float(a["cy"]) + 6)
+                 for a in (dict(_ATTR_RE.findall(m.group(1)))
+                           for m in re.finditer(r'<g class="zone-in"[^>]*><circle([^>]*)/>', drawn))]
+        segs = np.vstack([segs, np.asarray(leaders, dtype=float).reshape(-1, 5)])
+        if not _key_clear(legend_box, marks + every_label + rings, segs):
+            kx, ky, w, h = _key_margin(bw, bh, w, h, marks + every_label + rings, segs)
+            legend, legend_box = _layered_legend(rows, kx, ky)
+        parts[:2] = head(w, h)
         # In MAP_LAYERS order, so the later ones read over the earlier.
         for key, label, on in MAP_LAYERS:
             if lay[key]:
@@ -1703,19 +1430,16 @@ def _legend(w: float, h: float, has_gates: bool, has_outline: bool = False, has_
     return "".join(parts)
 
 
-def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_doors: bool, has_sites: bool, has_props: bool,
-                    districts: List[Tuple[str, str]], has_drops: bool, races: List[str],
-                    links: List[str], has_mixed: bool,
-                    has_stairs: bool = False,
-                    has_hidden: bool = False,
-                    has_one_way: bool = False,
-                    has_zone_in: bool = False) -> Tuple[str, Tuple[float, float, float, float]]:
-    """The layered map's key, top right: one ``<g class="legend-row" data-layer=KEY>`` per row,
-    placed by ``transform`` (row ``i`` at ``16 i``), so the map dialog can drop the rows of a
-    hidden layer and restack the rest; ``base`` rows (room roles, walls) always show (walls
-    and ledges only ``has_outline``). The box
-    (``legend-box``) fits every row; the dialog resizes it to the rows it keeps (never larger).
-    Returns the markup and that box (x0, y0, x1, y1), which the District labels keep clear of."""
+def _layered_legend_rows(*, has_outline: bool = True, has_gates: bool, has_doors: bool, has_sites: bool,
+                         has_props: bool, districts: List[Tuple[str, str]], has_drops: bool, races: List[str],
+                         links: List[str], has_mixed: bool,
+                         has_stairs: bool = False,
+                         has_hidden: bool = False,
+                         has_one_way: bool = False,
+                         has_zone_in: bool = False) -> List[Tuple[str, str, str]]:
+    """The layered map's key rows, (layer, swatch markup, label) each: ``base`` rows (room
+    roles, walls) always show (walls and ledges only ``has_outline``). Each District is named
+    here, beside its colour (step 375, S-375-Req-2: the map itself no longer names them)."""
     rows: List[Tuple[str, str, str]] = []           # (layer, swatch markup, label)
 
     def box(colour: str) -> str:
@@ -1761,18 +1485,149 @@ def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_
     if has_zone_in:     # step 364: the ring and dot ``_zone_in_marks`` draws
         rows.append(("entrance", f'<circle cx="5" cy="5" r="4" fill="none" stroke="{_WAY_IN}" stroke-width="1.5"/>'
                                  f'<circle cx="5" cy="5" r="1.5" fill="{_WAY_IN}"/>', ZONE_IN_LABEL))
+    return rows
 
-    bw = max(118, 30 + 6 * max(len(label) for _, _, label in rows))
-    lx, ly = w - bw, 14
-    bx, by, bh = float(f"{lx - 8:.0f}"), float(f"{ly - 8:.0f}"), float(f"{len(rows) * 16 + 8:.0f}")
+
+def _legend_size(rows) -> Tuple[float, float]:
+    """The key's box (width, height, pixels) for ``rows``: 16 px a row, about 6 px a
+    character of its longest label (10 px sans), never under 118 wide."""
+    return float(max(118, 30 + 6 * max(len(label) for _, _, label in rows))), float(len(rows) * 16 + 8)
+
+
+def _layered_legend(rows, bx: float, by: float) -> Tuple[str, Tuple[float, float, float, float]]:
+    """The layered map's key, its box's top left at (``bx``, ``by``; whole pixels): one
+    ``<g class="legend-row" data-layer=KEY>`` per row, placed by ``transform`` (row ``i`` at
+    ``16 i`` under the box's top, plus 8), so the map dialog can drop the rows of a hidden
+    layer and restack the rest from the box's top. The box (``legend-box``) fits every row;
+    the dialog resizes it to the rows it keeps (never larger). Returns the markup and that box
+    (x0, y0, x1, y1), which every label keeps clear of."""
+    bw, bh = _legend_size(rows)
+    bx, by = float(round(bx)), float(round(by))
+    lx, ly = bx + 8, by + 8
     parts = ['<g id="legend" font-family="sans-serif" font-size="10" fill="#cdd6db">',
-             f'<rect class="legend-box" x="{lx - 8:.0f}" y="{ly - 8:.0f}" width="{bw}" '
-             f'height="{len(rows) * 16 + 8:.0f}" rx="4" fill="#0a0a12" fill-opacity="0.75" stroke="#2a2a38"/>']
+             f'<rect class="legend-box" x="{bx:.0f}" y="{by:.0f}" width="{bw:.0f}" '
+             f'height="{bh:.0f}" rx="4" fill="#0a0a12" fill-opacity="0.75" stroke="#2a2a38"/>']
     for i, (layer, swatch, label) in enumerate(rows):
         parts.append(f'<g class="legend-row" data-layer="{layer}" transform="translate({lx:.0f} {ly + i * 16:.0f})">'
                      f'{swatch}<text x="16" y="9">{_esc(label)}</text></g>')
     parts.append("</g>")
     return "".join(parts), (bx, by, bx + bw, by + bh)
+
+
+# The key's clearance (step 375, S-375-Req-1): pixels kept between it and anything it must
+# not cover, and between it and the map's edges (8 at the sides, 6 at the top and bottom, as
+# the key has always sat top right).
+_KEY_GAP = 4.0
+_KEY_SIDE, _KEY_END = 8.0, 6.0
+
+
+def _segments_hit(segs: np.ndarray, box) -> bool:
+    """Whether any segment (rows x1, y1, x2, y2, half width) comes within its half width of
+    ``box`` (x0, y0, x1, y1): the box grown by it, clipped against each (Liang-Barsky)."""
+    if not len(segs):
+        return False
+    x1, y1, x2, y2, hw = segs.T
+    bx0, by0, bx1, by1 = box[0] - hw, box[1] - hw, box[2] + hw, box[3] + hw
+    dx, dy = x2 - x1, y2 - y1
+    t0, t1 = np.zeros(len(segs)), np.ones(len(segs))
+    ok = np.ones(len(segs), dtype=bool)
+    for p, q in ((-dx, x1 - bx0), (dx, bx1 - x1), (-dy, y1 - by0), (dy, by1 - y1)):
+        flat = p == 0
+        ok &= ~(flat & (q < 0))
+        with np.errstate(divide="ignore", invalid="ignore"):
+            r = np.where(flat, 0.0, q / np.where(flat, 1.0, p))
+        t0 = np.where(~flat & (p < 0), np.maximum(t0, r), t0)
+        t1 = np.where(~flat & (p > 0), np.minimum(t1, r), t1)
+    return bool((ok & (t0 <= t1)).any())
+
+
+def _key_clear(box, boxes, segs) -> bool:
+    """Whether the key's ``box``, grown by ``_KEY_GAP``, covers none of ``boxes`` and comes
+    near none of ``segs`` (``_segments_hit``)."""
+    g = (box[0] - _KEY_GAP, box[1] - _KEY_GAP, box[2] + _KEY_GAP, box[3] + _KEY_GAP)
+    o = np.asarray(boxes, dtype=float).reshape(-1, 4)
+    if ((g[0] < o[:, 2]) & (o[:, 0] < g[2]) & (g[1] < o[:, 3]) & (o[:, 1] < g[3])).any():
+        return False
+    return not _segments_hit(segs, g)
+
+
+# How far apart (pixels) the spots the key tries along the map's edges are.
+_KEY_STEP = 8.0
+
+
+def _key_spot(bw: float, bh: float, w: float, h: float, boxes, segs) -> Optional[Tuple[float, float]]:
+    """Where the key goes on a ``w`` by ``h`` map (step 375, S-375-Req-1): the first corner,
+    top right (where it always sat), top left, bottom right, bottom left, whose box clears
+    every room, corridor and label (``boxes``, ``segs``: ``_key_clear``); else the first spot
+    ``_KEY_STEP`` apart along the right edge, the left, the top and the bottom (each from its
+    top or right end) that does. None when none is."""
+    x0, x1 = _KEY_SIDE, float(round(w - bw - _KEY_SIDE))
+    y0, y1 = _KEY_END, float(round(h - bh - _KEY_END))
+    if x1 < x0 or y1 < y0:
+        return None
+    down = [y0 + _KEY_STEP * i for i in range(1, int((y1 - y0) // _KEY_STEP) + 1)]
+    left = [x1 - _KEY_STEP * i for i in range(1, int((x1 - x0) // _KEY_STEP) + 1)]
+    spots = ([(x1, y0), (x0, y0), (x1, y1), (x0, y1)] + [(x1, y) for y in down] + [(x0, y) for y in down]
+             + [(x, y0) for x in left] + [(x, y1) for x in left])
+    for bx, by in spots:
+        if _key_clear((bx, by, bx + bw, by + bh), boxes, segs):
+            return float(bx), float(by)
+    return None
+
+
+def _key_obstacles(spec: ZoneSpec, px, py, scale: float, outline, ways_in, sites, drops):
+    """What the layered map's key must not cover but its labels (step 375): each room's box
+    (the box round its walls), the gates' and drops' marks, as boxes; and, as segments with a
+    half width, each corridor along its built route at its full width (and, without walls,
+    the straight line the map draws it as), the traced walls, the ways in, and the Sites'
+    Footprints. Returns (boxes, segments array (x1, y1, x2, y2, half width))."""
+    boxes: List[Tuple[float, float, float, float]] = []
+    segs: List[Tuple[float, float, float, float, float]] = []
+
+    def path(points, hw: float) -> None:
+        for (ax, ay), (bx, by) in zip(points, points[1:]):
+            segs.append((ax, ay, bx, by, hw))
+
+    rooms_by_id = {r.id: r for r in spec.rooms}
+    for r in spec.rooms:
+        pts = [(px(x), py(y)) for loop in _room_loops(r) for x, y in loop]
+        boxes.append((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)))
+    for c in spec.corridors:
+        cw = c.width * scale
+        route = [(px(x), py(y)) for x, y in corridor_path(c, rooms_by_id, tunnel_for(c, spec))]
+        # Its real width, or the widest line a layer draws along it (a Threshold's).
+        path(route, max(cw / 2, (max(1.0, cw * 0.25) * 2.5 + 1) / 2))
+        if outline is None:
+            path([(px(c.from_x), py(c.from_y)), (px(c.to_x), py(c.to_y))], (max(2.0, cw) * 1.5 + 2) / 2)
+    if outline is not None:
+        for pl in outline.polylines:
+            path([(px(x), py(y)) for x, y, _z in pl.points], 1.5)
+    for way in ways_in:
+        path([(px(way["apron_centre"][0]), py(way["apron_centre"][1])),
+              (px(way["mouth"]["centre"][0]), py(way["mouth"]["centre"][1]))], 16.0)
+    if sites:
+        for fp in sites.footprints:
+            pts = [(px(p[0]), py(p[1])) for p in fp.points]
+            path(pts + pts[:1], 1.5)
+        for lab in sites.labels:
+            boxes.append((px(lab.x) - 6, py(lab.y) - 6, px(lab.x) + 6, py(lab.y) + 6))
+    for g in spec.gates:
+        for x, y in ((g.lock_x, g.lock_y), (g.key_x, g.key_y)):
+            boxes.append((px(x) - 7, py(y) - 7, px(x) + 7, py(y) + 7))
+        path([(px(g.key_x), py(g.key_y)), (px(g.lock_x), py(g.lock_y))], 0.6)
+    for c in drops:
+        for x, y in ((c.from_x, c.from_y), (c.to_x, c.to_y)):
+            boxes.append((px(x) - 6, py(y) - 6, px(x) + 6, py(y) + 6))
+    return boxes, np.asarray(segs, dtype=float).reshape(-1, 5)
+
+
+def _key_margin(bw: float, bh: float, w: float, h: float, boxes, segs) -> Tuple[float, float, float, float]:
+    """The key's spot outside the drawn zone, and the map's size grown to hold it (step 375):
+    right of everything drawn (``boxes``, ``segs``), at the top. Returns (x, y, w, h)."""
+    right = max([b[2] for b in boxes] + ([float((np.maximum(segs[:, 0], segs[:, 2]) + segs[:, 4]).max())]
+                                         if len(segs) else []), default=0.0)
+    bx = float(math.ceil(right + _KEY_GAP + 1))
+    return bx, _KEY_END, max(w, bx + bw + _KEY_SIDE), max(h, _KEY_END * 2 + bh)
 
 
 def _scale_bar(scale: float, padding: int, h: float) -> str:
