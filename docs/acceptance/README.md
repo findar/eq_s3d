@@ -157,6 +157,7 @@ The slice files keep their text as written.
 | [Step 370: View lights](S-370-view-lights.md) | [step 370](../pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 369: Entry turns](S-369-entry-turns.md) | [step 369](../pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 367: Green dirt corner](S-367-green-dirt-corner.md) | [step 367](../pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 372: Rule features](S-372-rule-features.md) | [step 372](../pillars/P-7-engaging/slices/S-372-rule-features/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
