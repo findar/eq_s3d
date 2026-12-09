@@ -38,7 +38,9 @@ from generators.layout import room_links
 # switched off the build is the old hash.
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
-NAMED = {"rough": "620f0bbea7cb3d21fd236b4e95713db8e2492b8cbbb0ae36fbfa532c69e7ed06", "hewn": "85871f91fba3b420d22855c6320fc2bdc24a2286461eb168df084303a7737e2e", "built": "ead1b8210c3b520f0dec27bcb09d5957e4920f64c83f994cf9a6b5ee9ccdefe8"}
+# Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
+# a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
+NAMED = {"rough": "00607f08101b5c73a89bec3c347f1d151f2028661d4df10d98328b0458157dae", "hewn": "4b4884aa90482150b6f2072184bfddd8cc73b50be9371dbec2a08fe8f218b287", "built": "ffefde2fadfcc44bde4ad46cb5e32a6336e78f762e1b6e66d64196b011ca8750"}
 
 
 def _plan(**fields):

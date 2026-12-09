@@ -587,6 +587,109 @@ class LadderBuild:
 #: A light-bearing Prop's ZON light: warm, a torch's reach (Req 9.1).
 PROP_LIGHT_RGB = (1.0, 0.6, 0.25)
 PROP_LIGHT_RADIUS = 30.0
+#: The entryway's light (step 363, S-363-Req-1), from stock's zone-ins (35 Classic to PoP
+#: dungeons on .s3d with a landing, their ``lights.wld``; 27 land in a light's reach): the
+#: nearest light 25 u from the landing (p50 of those), 9.8 u over its floor (p50; Kael's
+#: giants 44.7), reaching 70 u (p50). Ours stands on the passage's centreline
+#: ``ENTRY_LIGHT_AHEAD`` u on from the landing toward the first room, ``ENTRY_LIGHT_UP`` H over
+#: its floor (at least 1 H under its ceiling), reaching ``ENTRY_LIGHT_RADIUS``, in the first
+#: room's colour.
+ENTRY_LIGHT_AHEAD = 20.0
+ENTRY_LIGHT_UP = 1.6
+ENTRY_LIGHT_RADIUS = 70.0
+#: A room's fill light (step 363, S-363-Req-2): where a room's Props stand out of every
+#: light's reach, one more light over them in the room's own colour. The ones within
+#: ``FILL_REACH`` u in plan (stock's p50 reach) of the first one left share a light at their
+#: middle, reaching the farthest by ``FILL_MARGIN`` u and never less than ``FILL_MIN`` (stock's
+#: p10 reach at a landing). Stock lights nearly every chamber (23 of 36 dungeons all of them).
+FILL_REACH = 70.0
+FILL_MARGIN = 5.0
+FILL_MIN = 50.0
+
+
+def room_light_rgb(spec: ZoneSpec, room) -> Tuple[float, float, float]:
+    """The colour of *room*'s own light (the one at its middle, as ``semantics`` tints it),
+    else a light-bearing Prop's."""
+    for lt in spec.lights:
+        if abs(lt.x - room.center_x) < 1.0 and abs(lt.y - room.center_y) < 1.0:
+            return (lt.r, lt.g, lt.b)
+    return PROP_LIGHT_RGB
+
+
+def entry_light(spec: ZoneSpec) -> Optional[ZonLight]:
+    """The entryway's light (S-363-Req-1): on its centreline ``ENTRY_LIGHT_AHEAD`` u on from
+    the landing toward the first room, ``ENTRY_LIGHT_UP`` H over its floor and at least 1 H
+    under its ceiling, in the first room's colour; None for a zone with no entryway. Never
+    geometry: a ZON light only."""
+    import math
+    from . import semantics
+    from .layout import ENTRY_LAND, ENTRY_LAND_MIN_H, _entry_line, entryway_of
+
+    cor = entryway_of(spec)
+    if cor is None:
+        return None
+    line = _entry_line(spec, cor)                     # wall to dead end
+    h = semantics.body_height(semantics.corridor_race(spec, cor))
+    total = sum(math.dist(p, q) for p, q in zip(line, line[1:]))
+    # The landing is ``entryway_landing``'s, this far back from the dead end; the light is
+    # further on toward the wall.
+    back = min(total, max(ENTRY_LAND * total, ENTRY_LAND_MIN_H * h) + ENTRY_LIGHT_AHEAD)
+    x, y = line[0]
+    for p, q in zip(reversed(line[:-1]), reversed(line[1:])):
+        d = math.dist(p, q)
+        if back <= d:
+            t = back / d if d > 0 else 0.0
+            x, y = q[0] + (p[0] - q[0]) * t, q[1] + (p[1] - q[1]) * t
+            break
+        back -= d
+    up = max(0.0, min(ENTRY_LIGHT_UP * h, cor.height - h))
+    room = next((r for r in spec.rooms if r.id == cor.from_room), None)
+    r, g, b = room_light_rgb(spec, room) if room is not None else PROP_LIGHT_RGB
+    return ZonLight(name="entry_light", x=round(x, 4), y=round(y, 4), z=cor.to_z + up,
+                    r=r, g=g, b=b, radius=ENTRY_LIGHT_RADIUS)
+
+
+def prop_middle(p) -> Tuple[float, float, float]:
+    """A Prop's middle: its plan origin, halfway up what it spans (``z - below`` to ``z + h``;
+    turned over, ``z - h`` to ``z + below``)."""
+    half = (p.below - p.h) / 2 if p.roll else (p.h - p.below) / 2
+    return (p.x, p.y, p.z + half)
+
+
+def fill_lights(spec: ZoneSpec, rooms, lights) -> List[ZonLight]:
+    """The rooms' fill lights (S-363-Req-2): for each ``(RoomContext, Decorated, _)`` of
+    ``rooms`` that is a room of *spec*, its Props whose middle (:func:`prop_middle`) no light of
+    *lights* (or a fill light before it) reaches, a light over the ones within ``FILL_REACH``
+    of the first left, at their middle and at least 1 H over the floor, under 3/4 of the room's
+    height, reaching each by ``FILL_MARGIN`` (``FILL_MIN`` at the least)."""
+    import math
+    from . import semantics
+
+    by_id = {r.id: r for r in spec.rooms}
+    reach = [((lt.x, lt.y, lt.z), lt.radius) for lt in lights]
+    out: List[ZonLight] = []
+    for ctx, d, _ in rooms:
+        room = by_id.get(ctx.id)
+        if ctx.source != "room" or room is None:
+            continue
+        dark = [m for m in (prop_middle(p) for p in d.props)
+                if not any(math.dist(m, c) <= r for c, r in reach)]
+        h = semantics.body_height(semantics.room_race(spec, room))
+        rgb = room_light_rgb(spec, room)
+        while dark:
+            first = dark[0]
+            near = [m for m in dark if math.dist(m[:2], first[:2]) <= FILL_REACH]
+            x = sum(m[0] for m in near) / len(near)
+            y = sum(m[1] for m in near) / len(near)
+            z = sum(m[2] for m in near) / len(near)
+            z = min(max(z, room.floor_z + h), room.floor_z + 0.75 * room.height)
+            c = (round(x, 4), round(y, 4), round(z, 4))
+            radius = round(max(FILL_MIN, max(math.dist(c, m) for m in near) + FILL_MARGIN), 4)
+            out.append(ZonLight(name=f"decor_fill_{len(out):04d}", x=c[0], y=c[1], z=c[2],
+                                r=rgb[0], g=rgb[1], b=rgb[2], radius=radius))
+            reach.append((c, radius))
+            dark = [m for m in dark if math.dist(m, c) > radius]
+    return out
 #: The warning a build gives when it wanted Props but has no install to copy them from.
 NO_INSTALL = "decor_none:no_install (EQ_PATH unset or missing), built with Decor none"
 
@@ -1865,9 +1968,15 @@ class ZoneBuilder:
                 r=light.r, g=light.g, b=light.b,
                 radius=light.radius,
             ))
+        # The entryway's light by the landing (step 363, S-363-Req-1).
+        entry = entry_light(self.spec)
+        if entry is not None:
+            zon.lights.append(entry)
         # One more per light-bearing Prop; the room's own light stays (Req 9.1).
         if decor is not None:
             zon.lights.extend(decor.lights())
+            # A fill light over a room's Props no light reaches (S-363-Req-2).
+            zon.lights.extend(fill_lights(self.spec, decor.rooms, zon.lights))
 
         for region in self.spec.regions:
             prefix = _REGION_PREFIX.get(region.kind, "APV")

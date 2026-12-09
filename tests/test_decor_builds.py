@@ -90,8 +90,10 @@ DECORATED = {
 # Recaptured again by S-359 task 1 (a floor Prop sunk as deep as stock sinks it): room_1's
 # BHROCK1 (z 3.32 -> 0.05) and room_4's BHROCK3 (101.05 -> 97.06) sit down in the floor; nothing
 # else moved.
+# Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`); with it and the
+# fill lights switched off the build is the old hash.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "530d6f7fc3184c329b1c79da9192094c3a81904d16863fdd08a7a3b1437e7ee1")
+        "410c774c970ab882787cdba464815e3c40227ef08e15af4a0e24f3d69bd042be")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -435,6 +437,12 @@ def test_decor_seed_changes_only_props(tmp_path):
     assert [r.get("props") for r in side_a["rooms"]] != [r.get("props") for r in side_b["rooms"]]
 
 
+def _own_lights(spec) -> list:
+    """The ZON's lights before any Prop's: the rooms' own, then the entryway's (step 363)."""
+    from generators.layout import entryway_of
+    return [l.id for l in spec.lights] + (["entry_light"] if entryway_of(spec) else [])
+
+
 @pytest.mark.slow
 @needs_install
 @pytest.mark.parametrize("label", sorted(DECORATED))
@@ -446,7 +454,7 @@ def test_light_one_zon_light_per_light_bearing_prop(decorated, label):
     lit = [p for p in _rows(side) if p["category"] == "light"]
     assert lit, "no light-bearing Prop placed"
     names = [l.name for l in zon.lights]
-    assert [n for n in names if not n.startswith("decor_light_")] == [l.id for l in spec.lights]
+    assert [n for n in names if not n.startswith("decor_")] == _own_lights(spec)
     extra = [l for l in zon.lights if l.name.startswith("decor_light_")]
     assert len(extra) == len(lit) == side["decor"]["lights"]
     for light, p in zip(extra, lit):
@@ -741,4 +749,4 @@ def test_light_none_adds_no_lights(decorated):
     """With Decor ``none`` the ZON lights are the rooms' own."""
     spec, result = decorated["dungeon", "none"]
     _arc, zon, _side = _loaded(result)
-    assert [l.name for l in zon.lights] == [l.id for l in spec.lights]
+    assert [l.name for l in zon.lights] == _own_lights(spec)

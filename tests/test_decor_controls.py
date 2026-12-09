@@ -9,7 +9,7 @@ Reqs 10.1-10.4).
   decor seed through the plan, the CLI, the server (``/api/controls`` lists the
   values) and prompt words.
 - P10: a decor seed changes only Props: the ZON's ``decor_*`` objects and
-  ``decor_light_*`` lights and the Prop models and their textures. Every other
+  ``decor_light_*`` and ``decor_fill_*`` lights and the Prop models and their textures. Every other
   archive entry, and everything else in the ZON, is byte-identical.
 - Floor Props' Footprints on the EQ map, Props on the web map, read back from the
   built ``.eqg`` and sidecar.
@@ -255,7 +255,7 @@ def _not_props(zon: ZonFile) -> dict:
             for o in zon.objects if not o.name.startswith("decor_")]
     used = {zon.models[o.model_id] for o in zon.objects if not o.name.startswith("decor_")}
     return {"objects": objs, "regions": [dataclasses.asdict(r) for r in zon.regions],
-            "lights": [dataclasses.asdict(l) for l in zon.lights if not l.name.startswith("decor_light_")],
+            "lights": [dataclasses.asdict(l) for l in zon.lights if not l.name.startswith("decor_")],
             "models": [m for m in zon.models if m in used or m.lower().endswith(".ter")]}
 
 
