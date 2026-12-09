@@ -239,6 +239,10 @@ debris = 1.36
 # seeds 0-80 under four roll salts, on its .15 ceiling. The chamber's and entrance's tables
 # trimmed (chamber 0.25, 0.5 blended; entrance 0.5) and the six kinds' debris up 1.36 (1.17
 # blended; the chamber 1.96, 1.4), so the count stays: what lies about, not what's laid out.
+# S-381: the trim is a plain chamber's. A typed room's defining set (its own recipe's first line,
+# a Group it always takes: a barracks' bunks, a forge's forge and anvil, a laboratory's desk, a
+# storeroom's crate pile) reads its Weights without its kind's, and stands even in a bare room
+# (generators/decor/placement.py, "Defining set"); the rest of a typed chamber keeps the trim.
 [weights.kinds.chamber]
 furniture = 0.25
 container = 0.64

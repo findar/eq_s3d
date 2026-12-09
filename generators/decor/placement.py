@@ -111,6 +111,15 @@ always made for the rest. A spilled line takes its models from the intruder's Se
 models at their own size: the intruder's race picks them) and its count from the intruder's
 weights, at the host room's Scales; the room's condition and its once-a-room kinds hold across
 both. The host keeps its walls, Scales, lights, POI Dressing and bare draw.
+
+**Defining set** (S-381-Req-1): a typed room's own recipe's first line, when it is a Group the
+room always takes (a forge's forge and anvil, a barracks' bunks, a laboratory's desk), says what
+the room is. It is placed right after the Dressing, before any filler, and in a room the bare
+draw leaves with its Dressing only (``defining_set``): at least one, its count read without the
+room kind's Weights (step 355's chamber table trim aims at plain chambers' tables, not a
+barracks' bunks), its anchor tried only where its whole plan lies on free floor
+(``_set_spots``), smaller anchors after the drawn one, and a member with a count range standing
+with as few as its low count. Never spilled.
 """
 
 from __future__ import annotations
@@ -2589,6 +2598,13 @@ class _Placer:
             else:
                 prev = got
 
+    def defining(self, line: Line, factor: float) -> None:
+        """The room's defining set (module doc): its line's count, at least one while its
+        ``factor`` is above 0, each a whole Group or a drop."""
+        n = max(draw_count(line, factor, self._roll("group", line)), 1 if factor > 0 else 0)
+        for _ in range(n):
+            self.group(line, self.rules.groups[line.group], "group", defining=True)
+
     # -- lights as a set (task 22) -------------------------------------------------------
 
     def light_set(self, model: Model, line: Line, step: str, n: int) -> None:
@@ -2783,22 +2799,34 @@ class _Placer:
 
     # -- Groups -----------------------------------------------------------------------
 
-    def group(self, line: Line, g: Group, step: str) -> None:
+    def _draw(self, line: Line, g: Group, step: str, anchor: Optional[Model] = None):
+        """The Group's members and models, each member's count drawn (``anchor``: that model
+        for the anchor, the members keeping to its culture); None, and a drop, when a member
+        has no model. The room's state is left as it was."""
         save = self._save()
         drawn = []
         for m in g.members:
             n = self.rng.randint(*m.count)
             if n <= 0:
                 continue
-            model = self.chooser.choose(m.kinds, m.mount)
+            model = anchor if anchor is not None and not drawn else self.chooser.choose(m.kinds, m.mount)
             if model is None:
                 self.out.drops.append(Drop(step, _where(line), _what(line),
                                            f"no model for member {'|'.join(m.kinds)}"))
                 self._restore(save)
-                return
+                return None
             self.chooser.bind(model)            # the members keep to the anchor's culture
             drawn.append((m, model, self.chooser.most(model, n)))
         self._restore(save)
+        return drawn
+
+    def group(self, line: Line, g: Group, step: str, defining: bool = False) -> None:
+        drawn = self._draw(line, g, step)
+        if drawn is None:
+            return
+        if defining:
+            self._defining_group(line, g, step, drawn)
+            return
         anchor_m, anchor_model, _ = drawn[0]
         asz = size_of(anchor_model)
         gid = self.groups
@@ -2812,6 +2840,57 @@ class _Placer:
                 return
             self._restore(save)
         self.out.drops.append(Drop(step, _where(line), _what(line), "no spot"))
+
+    def _defining_group(self, line: Line, g: Group, step: str, drawn) -> None:
+        """A defining set (module doc): its anchor at up to ``TRIES`` spots where its whole plan
+        lies on free floor (``_set_spots``), then the anchor kind's smaller models the same way,
+        each with its members redrawn to its culture; a member with a count range may stand
+        with as few as its low count. S-381: a forge's far end was the free cells nearest the
+        far wall, where no forge's plan fits (all 18 drawn lava forge and mine forge sets
+        dropped), and a barracks' bunks dropped whole when one more bed found no room in the
+        row."""
+        anchor_m, first, _ = drawn[0]
+        gid = self.groups
+        for k, model in enumerate([first] + self.chooser.smaller(anchor_m.kinds, anchor_m.mount, first)):
+            if k:
+                drawn = self._draw(line, g, step, anchor=model)
+                if drawn is None:
+                    return
+            asz = size_of(model)
+            for spot in self._set_spots(line.at, asz):
+                save = self._save()
+                a = self._put_floor(model, asz, [spot], step, line, line.at, group=gid)
+                if a is not None and self._members(a, drawn[1:], step, line, gid, fewer=True):
+                    self.groups += 1
+                    return
+                self._restore(save)
+        self.out.drops.append(Drop(step, _where(line), _what(line), "no spot"))
+
+    def _set_spots(self, at: str, sz: Size) -> List[Tuple[float, float, float]]:
+        """A defining set's anchor spots: in its arrangement's order, the first ``TRIES`` where
+        the anchor's whole plan lies on free floor. ``far_end`` reads the whole free floor,
+        farthest from the way in first (its own nearest ``TRIES`` cells all lie by the far
+        wall, where a plan as deep as a forge's reaches off the floor)."""
+        r = self.room
+        free = r.ok & ~r.keep & ~r.occupied & ~r.feature
+        if at == "far_end":
+            cells = self._free()
+            if not len(cells):
+                return []
+            dx, dy = self._door_xy()
+            px, py = r.xs[cells[:, 0]], r.ys[cells[:, 1]]
+            cells = self._noisy(cells, -np.hypot(px - dx, py - dy), 8.0)
+            spots = ((r.xs[i], r.ys[j], math.atan2(dy - r.ys[j], dx - r.xs[i]) - sz.front) for i, j in cells)
+        else:
+            spots = iter(self.floor_spots(at, sz))
+        out = []
+        for x, y, yaw in spots:
+            plan = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
+            if plan is not None and free[plan].all():
+                out.append((x, y, yaw))
+                if len(out) >= TRIES:
+                    break
+        return out
 
     def _centre_fits(self, sz: Size) -> List[Tuple[float, float, float]]:
         """A centre group's anchor spots: of the spots ``floor_spots`` draws near the middle,
@@ -2829,7 +2908,9 @@ class _Placer:
                 out.append((x, y, yaw))
         return out[:GROUP_TRIES]
 
-    def _members(self, a: Prop, drawn, step, line, gid) -> bool:
+    def _members(self, a: Prop, drawn, step, line, gid, fewer: bool = False) -> bool:
+        """The anchor's members placed; False when one finds no spot. ``fewer`` (a defining
+        set): a member stops at the first that finds none once its low count stands."""
         prev = a
         for m, model, n in drawn:
             sz = size_of(model)
@@ -2848,6 +2929,8 @@ class _Placer:
                 else:
                     got = self._put_floor(model, sz, self._round(a, sz, m.at, k, n), step, line, m.at, group=gid)
                 if got is None:
+                    if fewer and k >= m.count[0]:
+                        break
                     return False
         return True
 
@@ -3168,6 +3251,18 @@ def _salt(ctx: RoomContext, decor_seed: Optional[int] = None) -> str:
     return f"decor/{int(seed)}/{ctx.source}/{ctx.id}"
 
 
+def defining_set(rules: DecorRules, context: RoomContext) -> Optional[Line]:
+    """The room's defining set (module doc): its room type's own recipe's first line, when that
+    is a Group it always takes; None for any other room, a corridor or a Site."""
+    if context.source != "room" or not context.room_type:
+        return None
+    own = rules.types.get(context.room_type)
+    if own is None or not own.lines:
+        return None
+    first = own.lines[0]
+    return first if first.group and first.chance >= 1.0 else None
+
+
 def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: Optional[Catalogue] = None,
           control: str = DEFAULT_CONTROL, decor_seed: Optional[int] = None,
           may_be_bare: bool = True, spill: Optional[Spill] = None) -> Decorated:
@@ -3199,10 +3294,16 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
         return p.out
     p.dressing()
     p.out.bare = rng.random() < weights[BARE] and may_be_bare
+    first = defining_set(rules, context)
+    if first is not None:
+        # Its kind's Weights left out (module doc, "Defining set"); the control and Scales kept.
+        own = rules.weights_for(context.zone_type, context.race, context.theme, "", context.room_type,
+                                control, context.source)
+        p.defining(first, rules.factor(first, own, context.scales))
     if p.out.bare:
         return p.out
     lines = [ln for recipe in rules.recipe_for(context.room_type, context.kind, context.source, context.zone_type)
-             for ln in recipe.lines]
+             for ln in recipe.lines if ln is not first]
     groups = [ln for ln in lines if ln.group]
     debris = [ln for ln in lines if not ln.group and ln.category == "debris"]
     single = [ln for ln in lines if not ln.group and ln.category != "debris"]
