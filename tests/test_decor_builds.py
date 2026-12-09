@@ -390,8 +390,9 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     moved the cave's rooms; seed 2 has no dais now): seed 8's room_17, a dais room where the
     fallback runs. Re-pinned by S-355 task 1 (every door meets its room's wall; seed 8's dais
     moved to room_2, where the fallback doesn't run): seed 0's room_16, the first seed's dais room
-    where it runs."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_16")
+    where it runs. Re-pinned by S-385 task 1 (a voronoi room's corner cut by its doors' floor; seed
+    0's room_16 has no dais now): seed 0's room_13, the first seed's dais room where it runs."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_13")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
