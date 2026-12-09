@@ -31,11 +31,11 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 2 | 0 | 1 | 11 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 126 | 11 | 5 | 5 | 147 | 103 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 20 | 0 | 0 | 1 | 21 | 30 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 9 | 2 | 6 | 102 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **360** | **23** | **17** | **27** | **427** | **387** |
+| **All** | **362** | **23** | **17** | **27** | **429** | **387** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-373 task 3](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md) | Look at step 373's edit flash: seed 80 classic (80.1's edit) and plain seed 1: the tint flashes and fades within about 2 s, no box in a doorway, the notes name what changed ([acceptance](docs/acceptance/S-373-edit-flash.md)) | P-6 |
 | [S-372 task 3](docs/pillars/P-7-engaging/slices/S-372-rule-features/tasks.md) | Read step 372's design (room types from the rewrite rules, features from one recipe table) and answer its six open questions ([design](docs/pillars/P-7-engaging/slices/S-372-rule-features/design.md)) ([acceptance](docs/acceptance/S-372-rule-features.md)) | P-7 |
 | [S-369 task 3](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | Look at step 369's entry turns: plain seeds 1 and 3 and raced 2001 take different routes (straight, L, Z, U or winding, some with cut bends), each joined to room_0 and walkable ([acceptance](docs/acceptance/S-369-entry-turns.md)) | P-7 |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall, 346.4 walking in from the zone-in, 90.2 the map window's stair labels ([90](docs/acceptance/S-90-stair-maps.md), [346](docs/acceptance/S-346-entryways.md), [363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
@@ -458,6 +459,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-44](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-44) | Gallery tiles plain | open | [step 342 archive](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/archive.md#follow-ups) |
 | [P-6-45](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-45) | Focus start in an L room | open | [step 342 archive](docs/pillars/P-6-iterative-feedback/slices/S-342-look-focus/archive.md#follow-ups) |
 | [P-6-46](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-46) | Edits with cut entryways | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
+| [P-6-47](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-47) | Graph hall tint runs into rooms | open | [step 373 archive](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/archive.md#follow-ups) |
+| [P-6-48](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-48) | Door-only hall flashes nothing | open | [step 373 archive](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
