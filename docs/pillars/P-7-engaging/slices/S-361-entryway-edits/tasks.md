@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Edits know the entryway
+- [x] 1. Edits know the entryway
   - Card: [cards/01-edits.md](cards/01-edits.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/edits.py, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-361-entryway-edits.md, its row in docs/acceptance/README.md
@@ -19,6 +19,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 - [ ] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2
+  - Waiting on the user: [acceptance](../../../../acceptance/S-361-entryway-edits.md)
 
 - [ ] 4. Close
   - Card: [cards/04-close.md](cards/04-close.md)
