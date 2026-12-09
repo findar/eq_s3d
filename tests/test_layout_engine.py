@@ -169,12 +169,14 @@ _GOLDENS = {
     # host's lone squares of ground: the TER alone; here and in WITH_INSTALL), and by S-352 task 1
     # (the host's quads that give way fade between their corners' two layers: the TER alone; here
     # and in WITH_INSTALL), and by S-358 task 1 (the host's three-layer quads and its wall's dirt
-    # band: the TER alone; here and in WITH_INSTALL).
+    # band: the TER alone; here and in WITH_INSTALL), and by S-374 task 1 (the natural Mouth: its
+    # arch, rock face, jambs and flare: the TER alone; with outdoor_dungeon._rim returning None,
+    # the old bytes; here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "6dbd76568ea06369304886a2fa388004e3f39e60fa877ef04b2e8a83813f37ac"),
+        "0efb24164a216a0a9fa92682341e49a503ce1a5ec75e018905081dabc783bc9e"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -222,7 +224,7 @@ _GOLDENS = {
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 WITH_INSTALL = {
     "temple_locks": "1cb341cb4464c5bf9e7f3818de56881c1e94df82865eac8fcff359c34dd66316",
-    "outdoor_dungeon": "654e88db6541f4b9cc3eaee07ebba5dfedeec31efe117e95e9f2a2eb7c89ce22",
+    "outdoor_dungeon": "88a1fcedda97460912d9599a6be802d78ec26b0f1b94bd183176a6e764167ed1",
 }
 
 

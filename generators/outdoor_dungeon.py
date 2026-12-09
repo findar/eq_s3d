@@ -71,7 +71,7 @@ import numpy as np
 from analyzer.footprints import CLEAR_WIDTH as FOOTPRINT_CLEAR_WIDTH
 from core.ter import MAGIC_TERRAIN, Material, Polygon, TerFile, Vertex
 from generators.envelope import Envelope, EnvelopeFitError
-from generators.geometry import MeshBuilder, _ensure_materials
+from generators.geometry import DEFAULT_UV_SCALE, MeshBuilder, _ensure_materials
 from generators import semantics
 from generators.layout import LayoutGenerator
 from generators.routing import corridor_route, route_footprint
@@ -146,6 +146,25 @@ MOUTH_RATIO_RANGE: Tuple[float, float] = (0.25, 1.97)
 #: A portal too tall to keep the Rock_Cover is tried this share of the way down to the
 #: Tunnel's height at a time, then at the Tunnel's height.
 MOUTH_HEIGHT_STEPS: Tuple[float, ...] = (1.0, 0.5)
+
+#: The natural Mouth (step 374, the user at look 72: "the cut in the cave works but we should
+#: try and make it look more natural"): a wide Mouth's opening is an uneven arch, not a box.
+#: Each side has a low point and a shoulder, RIM_LIFT of the height up, that lean in by
+#: RIM_LEAN of the width; the roof's three points stand RIM_ACROSS of the way across and hang
+#: up to RIM_DROP of the height under it (one, the crown, reaches it). The rim stands out past
+#: the portal by RIM_LIP of a cell (low point, shoulder, roof: the roof overhangs the floor),
+#: the rock face around it bulges out by RIM_BROW of a cell, the corners where the face meets
+#: the jambs come in by up to RIM_JAMB of a cell and each jamb folds in about as far. The
+#: flare grows into the arch from the Tunnel's square end, each row's points RIM_WOBBLE times
+#: their share. Drawn from the Entrance, so a spec builds the same mouth every time.
+RIM_LIFT: Tuple[Tuple[float, float], ...] = ((0.3, 0.48), (0.68, 0.86))
+RIM_LEAN: Tuple[Tuple[float, float], ...] = ((0.03, 0.09), (0.09, 0.18))
+RIM_ACROSS: Tuple[Tuple[float, float], ...] = ((0.22, 0.32), (0.42, 0.58), (0.68, 0.78))
+RIM_DROP: float = 0.18
+RIM_LIP: Tuple[Tuple[float, float], ...] = ((0.0, 0.05), (0.05, 0.15), (0.18, 0.3))
+RIM_BROW: Tuple[Tuple[float, float], ...] = ((0.05, 0.15), (0.1, 0.25), (0.2, 0.35))
+RIM_JAMB: float = 0.25
+RIM_WOBBLE: Tuple[float, float] = (0.6, 1.4)
 
 #: The kinds of way in (step 35 Req 6): the Mouth, and the cliff opening (task 12).
 KIND_MOUTH = "mouth"
@@ -2257,11 +2276,12 @@ def _face(ter: TerFile, pts, normal, material: int, uv_scale: float = 1.0 / 128.
     if np.dot(np.cross(b - a, c - a), normal) < 0:
         b, c = c, b
     base = len(ter.vertices)
+    level = math.hypot(normal[0], normal[1]) or 1.0     # 1 but on a natural Mouth's facets
     for x, y, z in (a, b, c):
         if abs(normal[2]) > 0.5:
             u, v = x * uv_scale, y * uv_scale
         else:
-            u, v = (-x * normal[1] + y * normal[0]) * uv_scale, -z * uv_scale
+            u, v = (-x * normal[1] + y * normal[0]) / level * uv_scale, -z * uv_scale
         ter.vertices.append(Vertex(x=float(x), y=float(y), z=float(z), nx=normal[0],
                                    ny=normal[1], nz=normal[2], u=float(u), v=float(v)))
     ter.polygons.append(Polygon(base, base + 1, base + 2, material=material, flags=0))
@@ -2303,6 +2323,155 @@ def _zip(top: list, bottom: list, key: int) -> List[tuple]:
     return tris
 
 
+def _zip_keyed(top: list, tkeys: list, bottom: list, bkeys: list) -> List[tuple]:
+    """:func:`_zip` with each point's place along its chain given apart (``tkeys``,
+    ``bkeys``): the flare's rows, matched by where each point stands on the outline."""
+    i = j = 0
+    tris = []
+    while i < len(top) - 1 or j < len(bottom) - 1:
+        if j < len(bottom) - 1 and (i == len(top) - 1 or bkeys[j + 1] <= tkeys[i + 1]):
+            tris.append((top[i], bottom[j], bottom[j + 1]))
+            j += 1
+        else:
+            tris.append((top[i], bottom[j], top[i + 1]))
+            i += 1
+    return tris
+
+
+def _zip_unfolded(top: list, bottom: list, key: int) -> List[tuple]:
+    """:func:`_zip` for chains that can run steeply (a natural Mouth's face, step 374): the
+    step it would take is taken only when its triangle, seen along the run (``key`` across,
+    height up), turns the way the strip does; else the other chain steps, so no triangle
+    folds back over its neighbours. On two chains a horizontal line apart, :func:`_zip`."""
+    def turn(a, b, c):
+        return ((b[key] - a[key]) * (c[2] - a[2]) - (c[key] - a[key]) * (b[2] - a[2]))
+
+    i = j = 0
+    tris = []
+    while i < len(top) - 1 or j < len(bottom) - 1:
+        down = j < len(bottom) - 1 and (i == len(top) - 1 or bottom[j + 1][key] <= top[i + 1][key])
+        if down and i < len(top) - 1 and turn(top[i], bottom[j], bottom[j + 1]) <= 0 \
+                and turn(top[i], bottom[j], top[i + 1]) > 0:
+            down = False
+        elif not down and j < len(bottom) - 1 and turn(top[i], bottom[j], top[i + 1]) <= 0 \
+                and turn(top[i], bottom[j], bottom[j + 1]) > 0:
+            down = True
+        if down:
+            tris.append((top[i], bottom[j], bottom[j + 1]))
+            j += 1
+        else:
+            tris.append((top[i], bottom[j], top[i + 1]))
+            i += 1
+    return tris
+
+
+def _facing(tri, hint) -> Tuple[float, float, float]:
+    """The unit normal of triangle ``tri`` on the side ``hint`` points to (``hint`` itself
+    for a sliver)."""
+    a, b, c = (np.asarray(p, dtype=np.float64) for p in tri)
+    n = np.cross(b - a, c - a)
+    length = float(np.linalg.norm(n))
+    if length < 1e-9:
+        return tuple(float(v) for v in hint)
+    n /= length
+    if float(np.dot(n, hint)) < 0:
+        n = -n
+    return (float(n[0]), float(n[1]), float(n[2]))
+
+
+@dataclass(frozen=True)
+class _Rim:
+    """A natural Mouth's shape (step 374; ``RIM_*``), drawn from its Entrance. The opening's
+    outline runs from the floor's low corner up, over and down to its high corner through
+    seven points, each at ``params`` along the rectangle's outline (0-1 up the low side, 1-2
+    across the roof, 2-3 down the high side), coming in ``lean`` of the width (the sides),
+    hanging ``drop`` of the height (the roof) and standing ``lip`` u out past the portal.
+    Over each, the rock face's ring point stands ``lift`` of the way up to the terrain's edge
+    and ``brow`` u out; ``edge`` is how far (u) each of its ends (the face's corner on a jamb,
+    ``edge_lift`` of the way up it) comes into the notch, and ``jamb`` each jamb's fold:
+    where along the cell (share), how high under its top edge (share) and how far in (u)."""
+    key: str
+    params: Tuple[float, ...]
+    lean: Tuple[float, ...]
+    drop: Tuple[float, ...]
+    lip: Tuple[float, ...]
+    lift: Tuple[float, ...]
+    brow: Tuple[float, ...]
+    edge: Tuple[float, float]
+    edge_lift: Tuple[float, float]
+    jamb: Tuple[Tuple[float, float, float], ...]
+
+    @property
+    def keys(self) -> List[float]:
+        """Every point's place on the outline, the floor's two corners included."""
+        return [0.0, *self.params, 3.0]
+
+
+def _rim(grid: _Grid, e: Entrance, g: MouthGeometry) -> Optional[_Rim]:
+    """``e``'s natural Mouth (:class:`_Rim`), or None for one cut square: the one-cell Mouth,
+    and a Mouth with no flare to grow the arch from."""
+    if e.mouth is None or abs(g.portal - g.throat) < 1e-9:
+        return None
+    key = f"rim:{e.room_id}:{e.axis}:{e.outward}:{e.cross}:{e.portal}"
+    rng = random.Random(key)
+    res = grid.res
+
+    def u(span):
+        return rng.uniform(*span)
+
+    low, shoulder = (u(RIM_LIFT[0]), u(RIM_LIFT[0])), (u(RIM_LIFT[1]), u(RIM_LIFT[1]))
+    across = [u(s) for s in RIM_ACROSS]
+    crown = rng.randrange(3)
+    hang = [0.0 if k == crown else rng.uniform(0.05, RIM_DROP) for k in range(3)]
+    params = (low[0], shoulder[0], *(1.0 + x for x in across), 3.0 - shoulder[1], 3.0 - low[1])
+    lean = (u(RIM_LEAN[0]), u(RIM_LEAN[1]), 0.0, 0.0, 0.0, u(RIM_LEAN[1]), u(RIM_LEAN[0]))
+    drop = (0.0, 0.0, *hang, 0.0, 0.0)
+    tier = (0, 1, 2, 2, 2, 1, 0)
+    lip = tuple(u(RIM_LIP[k]) * res for k in tier)
+    brow = tuple(u(RIM_BROW[k]) * res for k in tier)
+    lift = tuple(rng.uniform(0.35, 0.6) for _ in tier)
+    edge_lift = (rng.uniform(0.35, 0.6), rng.uniform(0.35, 0.6))
+    # A corner comes in no further than RIM_JAMB of a cell, nor 0.6 of its cheek (none
+    # where the opening's edge is on the jamb's column).
+    # A face corner comes in no further than RIM_JAMB of a cell, nor 0.6 of its cheek (not at
+    # all where the opening's edge is on the jamb's column); a jamb folds in no further than
+    # its cheek, or a tenth of a cell where it has none, so it stands clear of the opening.
+    c0, c1 = grid.coord(1 - e.axis, g.cols[0]), grid.coord(1 - e.axis, g.cols[1])
+    cheeks = [max(0.0, g.opening[0] - c0), max(0.0, c1 - g.opening[1])]
+    edge = tuple(rng.uniform(0.3, 1.0) * min(RIM_JAMB * res, 0.6 * cheek) for cheek in cheeks)
+    jamb = tuple((rng.uniform(0.3, 0.45), rng.uniform(0.3, 0.5),
+                  rng.uniform(0.4, 1.0) * min(RIM_JAMB * res, max(cheek, 0.1 * res)))
+                 for cheek in cheeks)
+    return _Rim(key, params, lean, drop, lip, lift, brow, edge, edge_lift, jamb)
+
+
+def _rim_row(rim: _Rim, e: Entrance, t: float, lo: float, hi: float, floor: float,
+             height: float, share: float, wobble: Optional[Tuple[float, ...]] = None,
+             lip: bool = False) -> List[Tuple[float, float, float]]:
+    """The outline of a row of the flare at run ``t``, ``lo``-``hi`` wide and ``height``
+    tall over ``floor``: the floor's corners and ``rim``'s seven points, grown ``share`` of
+    the way from the square end to the arch (each point ``wobble`` times that), out by their
+    lips at the portal (``lip``)."""
+    ax, width = e.axis, hi - lo
+    caps = (RIM_LEAN[0][1], RIM_LEAN[1][1], 0.0, 0.0, 0.0, RIM_LEAN[1][1], RIM_LEAN[0][1])
+
+    def pt(r, c, zz):
+        return (r, c, zz) if ax == 0 else (c, r, zz)
+
+    out = [pt(t, lo, floor)]
+    for k, p in enumerate(rim.params):
+        f = share * (1.0 if wobble is None else wobble[k])
+        if p <= 1.0:
+            c, zz = lo + min(f * rim.lean[k], caps[k]) * width, p * height
+        elif p >= 2.0:
+            c, zz = hi - min(f * rim.lean[k], caps[k]) * width, (3.0 - p) * height
+        else:
+            c, zz = lo + (p - 1.0) * width, (1.0 - min(f * rim.drop[k], RIM_DROP)) * height
+        out.append(pt(t + e.outward * rim.lip[k] if lip else t, c, floor + zz))
+    out.append(pt(t, hi, floor))
+    return out
+
+
 def _mouth_pieces(grid: _Grid, z: np.ndarray, e: Entrance) -> List[tuple]:
     """The Mouth's triangles as ``(points, normal, "floor" | "wall")``, in the order
     ``build_outdoor_ter`` adds them: the notch's floor, its two jambs (the low column's
@@ -2336,6 +2505,9 @@ def _mouth_pieces(grid: _Grid, z: np.ndarray, e: Entrance) -> List[tuple]:
     near = [cols[0]] + ([a] if g.cheeks[0] else []) + ([b] if g.cheeks[1] else []) + [cols[-1]]
     for tri in _zip([pt(run, c, fl) for c in near], [pt(run_out, c, fl) for c in cols], cross):
         pieces.append((tri, up, "floor"))
+    rim = _rim(grid, e, g)
+    if rim is not None:
+        return pieces + _natural_pieces(grid, z, e, g, rim)
     # The jambs, each facing into the notch.
     for c, cheek, sign in ((cols[0], g.cheeks[0], 1.0), (cols[-1], g.cheeks[1], -1.0)):
         n = tuple(sign * k for k in across)
@@ -2358,6 +2530,57 @@ def _mouth_pieces(grid: _Grid, z: np.ndarray, e: Entrance) -> List[tuple]:
         bottom += [pt(run, b, fl), pt(run, cols[-1], fl)]
     for tri in _zip(top, bottom, cross):
         pieces.append((tri, outward, "wall"))
+    return pieces
+
+
+def _natural_pieces(grid: _Grid, z: np.ndarray, e: Entrance, g: MouthGeometry,
+                    rim: _Rim) -> List[tuple]:
+    """A natural Mouth's jambs and rock face (step 374), after its floor in
+    :func:`_mouth_pieces`. Each jamb folds into the notch about a point inside it; the face
+    runs from the terrain's edge down to a ring of points bulging out around the opening,
+    then on down to the opening's arch (:func:`_rim_row`, the flare's end). The ring's ends
+    are the face's corners on the jambs, which come into the notch a little. Every outer
+    edge is the terrain's, the floor's or the flare's, as the square cut's are."""
+    ax, out, m = e.axis, e.outward, e.portal
+    lo, hi = g.cols
+    a, b = g.opening
+    fl = e.floor
+    run, run_out = grid.coord(ax, m), grid.coord(ax, m + out)
+    cross = 1 - ax
+
+    def pt(r, c, zz):
+        return (r, c, zz) if ax == 0 else (c, r, zz)
+
+    cols = [grid.coord(cross, c) for c in range(lo, hi + 1)]
+    tops = [float(z[grid.ij(ax, m, k)]) for k in range(lo, hi + 1)]
+    outward = tuple(float(out) if k == ax else 0.0 for k in range(2)) + (0.0,)
+    across = tuple(1.0 if k == cross else 0.0 for k in range(2)) + (0.0,)
+    pieces = []
+    corners = []
+    for side, (c, crest, sign) in enumerate(((cols[0], tops[0], 1.0), (cols[-1], tops[-1], -1.0))):
+        corner = pt(run, c + sign * rim.edge[side], fl + rim.edge_lift[side] * (crest - fl))
+        corners.append(corner)
+        # The jamb: base, the face's corner, its top and its foot, fanned about the fold.
+        along, high, depth = rim.jamb[side]
+        under = crest - (crest - fl) * along
+        fold = pt(run + out * along * grid.res, c + sign * depth, fl + high * (under - fl))
+        base, top, foot = pt(run, c, fl), pt(run, c, crest), pt(run_out, c, fl)
+        n = tuple(sign * k for k in across)
+        for tri in ((base, corner, fold), (corner, top, fold), (top, foot, fold),
+                    (foot, base, fold)):
+            pieces.append((tri, _facing(tri, n), "wall"))
+    arch = _rim_row(rim, e, run, a, b, fl, g.heights[1], 1.0, lip=True)
+    ring = [corners[0]]
+    for k, p in enumerate(arch[1:-1]):
+        c = p[cross]
+        edge = float(np.interp(c, cols, tops))
+        ring.append(pt(run + out * rim.brow[k], c, p[2] + rim.lift[k] * (edge - p[2])))
+    ring.append(corners[1])
+    inner = (([pt(run, cols[0], fl)] if g.cheeks[0] else []) + arch
+             + ([pt(run, cols[-1], fl)] if g.cheeks[1] else []))
+    edge_pts = [pt(run, c, zz) for c, zz in zip(cols, tops)]
+    for tri in _zip_unfolded(edge_pts, ring, cross) + _zip_unfolded(ring, inner, cross):
+        pieces.append((tri, _facing(tri, outward), "wall"))
     return pieces
 
 
@@ -2508,7 +2731,7 @@ def _dungeon_mesh(dungeon: ZoneSpec, e: Entrance, grid: _Grid) -> MeshBuilder:
     mb._add_straight_leg(fx, fy, e.room_floor, tx, ty, z_throat, e.axis == 0,
                          (c1 - c0) / 2.0, e.height, 0, floor_mat, wall_mat, ceil_mat)
     if abs(throat - portal) >= 1e-9:
-        _add_flare(mb, e, g, z_throat, floor_mat, wall_mat, ceil_mat)
+        _add_flare(mb, e, g, z_throat, floor_mat, wall_mat, ceil_mat, _rim(grid, e, g))
     return mb
 
 
@@ -2522,14 +2745,42 @@ def _quad(mb: MeshBuilder, pts, normal, material: int) -> None:
                 material=material)
 
 
+def _tri(mb: MeshBuilder, pts, hint, material: int) -> None:
+    """One triangle into ``mb``, facing the side ``hint`` points to, its UVs laid as
+    ``MeshBuilder.add_quad`` lays a floor, ceiling or wall's."""
+    normal = _facing(pts, hint)
+    a, b, c = (tuple(float(v) for v in p) for p in pts)
+    n = np.cross(np.subtract(b, a), np.subtract(c, a))
+    if float(np.linalg.norm(n)) < 1e-9:
+        return
+    if float(np.dot(n, normal)) < 0:
+        b, c = c, b
+    scale = mb._uv_scale.get(material, DEFAULT_UV_SCALE)
+    nx, ny, nz = (abs(v) for v in normal)
+    if nz >= nx and nz >= ny:
+        flip = -1.0 if normal[2] > 0 else 1.0
+        uvs = [(x * scale, flip * y * scale) for x, y, _ in (a, b, c)]
+    else:
+        h = math.hypot(normal[0], normal[1])
+        rx, ry = -normal[1] / h, normal[0] / h
+        uvs = [((x * rx + y * ry) * scale, -zz * scale) for x, y, zz in (a, b, c)]
+    mb._add_face([a, b, c], uvs, normal, material)
+
+
 def _add_flare(mb: MeshBuilder, e: Entrance, g: MouthGeometry, z_throat: float,
-               floor_mat: int, wall_mat: int, ceil_mat: int) -> None:
+               floor_mat: int, wall_mat: int, ceil_mat: int,
+               rim: Optional[_Rim] = None) -> None:
     """The Tunnel's flare, from its width at the throat (``z_throat`` high) to the
     Mouth's opening at the portal (``e.floor`` high): floor, side walls and ceiling,
     in segments that each rise at most ``MAX_SEG_RISE`` (docs/LESSONS.md "A ramp
     must be SUBDIVIDED") and run at most a terrain cell's worth of the flare. Its
     end at the portal is the opening exactly, the edges the Mouth's face and floor
-    meet."""
+    meet. A natural Mouth's (``rim``, step 374) walls and roof grow from the throat's
+    square into its arch, each row a little uneven (:func:`_rim_row`); its floor is the
+    same floor."""
+    if rim is not None:
+        _add_natural_flare(mb, e, g, z_throat, floor_mat, wall_mat, ceil_mat, rim)
+        return
     from generators.geometry import MAX_SEG_RISE
 
     ax = e.axis
@@ -2567,6 +2818,51 @@ def _add_flare(mb: MeshBuilder, e: Entrance, g: MouthGeometry, z_throat: float,
             normal = (nr, nc, 0.0) if ax == 0 else (nc, nr, 0.0)
             _quad(mb, [pt(t0, c0, z0), pt(t1, c1, z1), pt(t1, c1, z1 + h1), pt(t0, c0, z0 + h0)],
                   normal, wall_mat)
+
+
+def _add_natural_flare(mb: MeshBuilder, e: Entrance, g: MouthGeometry, z_throat: float,
+                       floor_mat: int, wall_mat: int, ceil_mat: int, rim: _Rim) -> None:
+    """:func:`_add_flare` for a natural Mouth (step 374): the same rows and floor, the walls
+    and roof between each two rows' outlines: the throat's square (the Tunnel's end), then
+    :func:`_rim_row`'s arch, grown in step with the row and wobbled, out to the portal's
+    (the Mouth's face's inner edge, :func:`_natural_pieces`)."""
+    from generators.geometry import MAX_SEG_RISE
+
+    ax = e.axis
+    length = abs(g.portal - g.throat)
+    n = max(1, int(math.ceil(abs(e.floor - z_throat) / MAX_SEG_RISE)),
+            int(math.ceil(length / 20.0)))
+
+    def pt(r, c, zz):
+        return (r, c, zz) if ax == 0 else (c, r, zz)
+
+    rows = [(g.throat, g.door[0], g.door[1], z_throat, g.heights[0])]
+    for i in range(1, n):
+        s = i / n
+        t = g.throat + (g.portal - g.throat) * s
+        lo, hi = g.span(t)
+        rows.append((t, lo, hi, z_throat + (e.floor - z_throat) * s, g.height(t)))
+    rows.append((g.portal, g.opening[0], g.opening[1], e.floor, g.heights[1]))
+    chains = []
+    for i, (t, lo, hi, zz, h) in enumerate(rows):
+        if i == 0:
+            chains.append(([pt(t, lo, zz), pt(t, lo, zz + h), pt(t, hi, zz + h), pt(t, hi, zz)],
+                           [0.0, 1.0, 2.0, 3.0]))
+        elif i == n:
+            chains.append((_rim_row(rim, e, t, lo, hi, zz, h, 1.0, lip=True), rim.keys))
+        else:
+            rng = random.Random(f"{rim.key}:{i}")
+            wobble = tuple(rng.uniform(*RIM_WOBBLE) for _ in rim.params)
+            chains.append((_rim_row(rim, e, t, lo, hi, zz, h, i / n, wobble), rim.keys))
+    for (r0, (c0, k0)), (r1, (c1, k1)) in zip(zip(rows, chains), zip(rows[1:], chains[1:])):
+        _quad(mb, [c0[0], c0[-1], c1[-1], c1[0]], (0.0, 0.0, 1.0), floor_mat)
+        tm = (r0[0] + r1[0]) / 2.0
+        mid_z = (r0[3] + r1[3]) / 2.0 + (r0[4] + r1[4]) / 4.0
+        for tri in _zip_keyed(c0, k0, c1, k1):
+            centre = np.mean(np.asarray(tri, dtype=np.float64), axis=0)
+            hint = np.subtract(pt(tm, g.mid, mid_z), centre)
+            normal = _facing(tri, hint)
+            _tri(mb, tri, hint, ceil_mat if normal[2] < -0.5 else wall_mat)
 
 
 # ---------------------------------------------------------------------------
