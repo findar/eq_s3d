@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hang them, thin the rocks
+- [x] 1. Hang them, thin the rocks
   - Card: [cards/01-hang.md](cards/01-hang.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py, rules/decor/catalogue.json (role data only), their tests
