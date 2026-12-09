@@ -92,8 +92,10 @@ DECORATED = {
 # else moved.
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`); with it and the
 # fill lights switched off the build is the old hash.
+# Recaptured by S-369 task 1: the entryway takes a new shape (its corridor, safe point and light
+# alone move in the spec).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "410c774c970ab882787cdba464815e3c40227ef08e15af4a0e24f3d69bd042be")
+        "e85b502312698e16a914113eb6f95bb76a92d6720a0d8cb30ffbf92e37343a43")
 
 
 def _spec(fields, seed, decor, name="dec"):
