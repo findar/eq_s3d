@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 11 | 5 | 5 | 145 | 103 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 125 | 11 | 5 | 5 | 146 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 83 | 9 | 2 | 6 | 100 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **355** | **21** | **17** | **27** | **420** | **387** |
+| **All** | **356** | **21** | **17** | **27** | **421** | **387** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-367 task 3](docs/pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/tasks.md) | Look at step 367's green dirt corner: seed 31337 small (358.1's corner and 268.3's green squares) and seed 224 small with the river (268.2's bank) fade with no square steps ([acceptance](docs/acceptance/S-367-green-dirt-corner.md)) | P-5 |
 | [S-370 task 3](docs/pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) | Look at step 370's view lights: cave seed 17 room_4's crystals lit by the room's light, plain seed 1 room_0 lit warm by its own light ([acceptance](docs/acceptance/S-370-view-lights.md)) | P-7 |
 | [S-368 task 3](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) | Look at step 368's seep arc: seed 13 corr_6, the water arcs off the lip into the column, no flat disc; seed 17 corr_15, the stream still joins ([acceptance](docs/acceptance/S-368-seep-arc.md)) | P-5 |
 | [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall, 346.4 walking in from the zone-in, 90.2 the map window's stair labels ([90](docs/acceptance/S-90-stair-maps.md), [346](docs/acceptance/S-346-entryways.md), [363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
@@ -435,6 +436,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-233](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-233) | Column skirt and pool piece counts | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
 | [P-5-234](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-234) | No surface at a column's swim top | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
 | [P-5-235](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-235) | Cave mouth looks cut, not natural | in flight ([step 374](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md)) | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
+| [P-5-236](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-236) | Road, dirt and mud seam at the river mouth | open | [step 367 archive](docs/pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
