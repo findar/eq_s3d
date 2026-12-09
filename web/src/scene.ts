@@ -2,7 +2,7 @@
 
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
-import type { EditTint, ZoneSidecar } from "./api";
+import type { EditTint, ZoneLight, ZoneSidecar } from "./api";
 import { applyPreviewWater } from "./water";
 
 const REGION_COLORS: Record<string, number> = {
@@ -85,6 +85,44 @@ export function lavaPoolLights(
   }
   out.sort((a, b) => b.size - a.size || (a.pool < b.pool ? -1 : 1));
   return out.slice(0, Math.max(0, max));
+}
+
+// View lights (step 370, S-370-Req-1, S-370-Req-2): the zone's own ZON lights nearest the
+// camera light the view as live point lights, so what reads lit or dark matches the game.
+// A fixed pool of ZONE_LIGHTS_MAX lights is made once (three compiles a shader per light
+// count; a changing count would recompile every material as the camera moves); a slot with
+// no light to carry sits at intensity 0. Preview only; the .eqg never sees it.
+/** The most ZON lights lit at once (each costs every lit fragment a term). */
+export const ZONE_LIGHTS_MAX = 8;
+/** A ZON light's strength at its middle, before its colour (the sun is 1.6). Decay 0: three's
+ *  window falls smoothly from the middle to nothing at the light's reach, as the game's do. */
+export const ZONE_LIGHT_INTENSITY = 2.0;
+/** How far the camera moves (units) before the nearest lights are picked again. */
+const ZONE_LIGHT_REPICK = 12;
+/** The zone types roofed over: the sun and fill dim there so the zone's lights carry the
+ *  room (a city, a wilderness and an outdoor dungeon keep the sky). */
+export const INDOOR_ZONE_TYPES: readonly string[] = ["dungeon"];
+/** The sky's lights outdoors and indoors: [ambient, sun, fill]. */
+export const SKY_OUTDOOR: readonly [number, number, number] = [1.4, 1.6, 0.6];
+export const SKY_INDOOR: readonly [number, number, number] = [1.1, 0.45, 0.25];
+
+/** The sky's [ambient, sun, fill] intensities for a zone type. */
+export function skyLevels(zoneType: string | undefined): readonly [number, number, number] {
+  return INDOOR_ZONE_TYPES.includes(zoneType ?? "") ? SKY_INDOOR : SKY_OUTDOOR;
+}
+
+/** The ZON lights nearest `eye` (the sidecar's uncentred frame), at most `max`: by how far
+ *  the eye stands outside each light's reach (0 inside it), then by distance, then by name,
+ *  so the lights whose reach holds or nears the camera come first. */
+export function nearestZoneLights<T extends { name: string; pos: number[]; radius: number }>(
+  lights: readonly T[], eye: readonly number[], max = ZONE_LIGHTS_MAX,
+): T[] {
+  const keyed = lights.map((l) => {
+    const d = Math.hypot(l.pos[0] - eye[0], l.pos[1] - eye[1], l.pos[2] - eye[2]);
+    return { l, out: Math.max(0, d - l.radius), d };
+  });
+  keyed.sort((a, b) => a.out - b.out || a.d - b.d || (a.l.name < b.l.name ? -1 : a.l.name > b.l.name ? 1 : 0));
+  return keyed.slice(0, Math.max(0, max)).map((k) => k.l);
 }
 
 // Look focus (step 342, S-342-Req-1): a look link's `focus=` names a room, a corridor,
@@ -366,6 +404,30 @@ export async function applyGroundBlend(model: THREE.Object3D,
   return changed;
 }
 
+/** The GLB's meshes written without a material (the decor's, a Site's and the trees'
+ *  vertex-coloured meshes, core/eqg.py `_extra_trimesh`) load with GLTFLoader's default,
+ *  a full metal (metalness 1). A metal takes no diffuse light, the ambient's included, so
+ *  every Prop read near black wherever the sun's highlight missed it (step 370: the user's
+ *  348.2 spindle). Make each such material a dielectric, as the terrain's are
+ *  (metallicFactor 0). `fromGlb` says whether a material is one of the GLB's own (the
+ *  parser's associations). Returns how many materials it changed. */
+export function dielectricDefaults(model: THREE.Object3D,
+                                   fromGlb: (m: THREE.Material) => boolean): number {
+  let changed = 0;
+  model.traverse((o: THREE.Object3D) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    for (const mat of materialsOf(mesh)) {
+      const std = mat as THREE.MeshStandardMaterial;
+      if (!std.isMeshStandardMaterial || std.metalness === 0 || fromGlb(mat)) continue;
+      std.metalness = 0;
+      std.needsUpdate = true;
+      changed += 1;
+    }
+  });
+  return changed;
+}
+
 export class ZoneScene {
   readonly scene = new THREE.Scene();
   readonly camera: THREE.PerspectiveCamera;
@@ -378,6 +440,15 @@ export class ZoneScene {
   private labelGroup = new THREE.Group();
   // The lava pools' warm point lights (lavaPoolLights); always on, not a marker.
   private lavaLightGroup = new THREE.Group();
+  // The zone's own lights nearest the camera (nearestZoneLights): a fixed pool, refilled
+  // as the camera moves; always on, not a marker.
+  private zoneLightGroup = new THREE.Group();
+  private zoneLightPool: THREE.PointLight[] = [];
+  private zoneLights: ZoneLight[] = [];
+  private zoneLightEye: THREE.Vector3 | null = null;   // where the pool was last filled
+  private ambient = new THREE.AmbientLight(0x4a5566, SKY_OUTDOOR[0]);
+  private sun = new THREE.DirectionalLight(0xfff0e0, SKY_OUTDOOR[1]);
+  private fill = new THREE.DirectionalLight(0x8090b0, SKY_OUTDOOR[2]);
   // The rooms an accepted edit touched (highlightRooms).
   private highlightGroup = new THREE.Group();
   private wireframe: THREE.LineSegments | null = null;
@@ -396,14 +467,20 @@ export class ZoneScene {
 
     this.camera = new THREE.PerspectiveCamera(75, 1, 0.5, 20000);
 
-    // Lighting so geometry reads well
-    this.scene.add(new THREE.AmbientLight(0x4a5566, 1.4));
-    const sun = new THREE.DirectionalLight(0xfff0e0, 1.6);
-    sun.position.set(300, 500, 400);
-    this.scene.add(sun);
-    const fill = new THREE.DirectionalLight(0x8090b0, 0.6);
-    fill.position.set(-300, -200, 200);
-    this.scene.add(fill);
+    // Lighting so geometry reads well: the sky (dimmed indoors, applyOverlays) and the
+    // zone's own lights nearest the camera (updateZoneLights).
+    this.scene.add(this.ambient);
+    this.sun.position.set(300, 500, 400);
+    this.scene.add(this.sun);
+    this.fill.position.set(-300, -200, 200);
+    this.scene.add(this.fill);
+    for (let i = 0; i < ZONE_LIGHTS_MAX; i++) {
+      const light = new THREE.PointLight(0xffffff, 0, 1, 0);
+      light.name = `zone_light_${i}`;
+      this.zoneLightPool.push(light);
+      this.zoneLightGroup.add(light);
+    }
+    this.scene.add(this.zoneLightGroup);
 
     this.scene.add(this.zoneGroup);
     this.scene.add(this.lightGroup);
@@ -470,6 +547,8 @@ export class ZoneScene {
         }
       }
     });
+    // The materialless meshes (decor, Sites, trees) take light as the terrain does.
+    dielectricDefaults(model, (m) => gltf.parser.associations.get(m)?.materials !== undefined);
     // Ground blend (step 268): each blend primitive fades between its two textures.
     await applyGroundBlend(model, (i) => gltf.parser.getDependency("texture", i), anisotropy);
     // Water surfaces: see-through, rippled and moving (step 51).
@@ -506,6 +585,15 @@ export class ZoneScene {
       light.position.set(l.pos[0] + offset.x, l.pos[1] + offset.y, l.pos[2] + offset.z);
       this.lavaLightGroup.add(light);
     }
+
+    // The zone's own lights light the view from the next frame (updateZoneLights); the sky
+    // dims under a roof so they carry the room.
+    this.zoneLights = sidecar.lights ?? [];
+    this.zoneLightEye = null;
+    const [ambient, sun, fill] = skyLevels(sidecar.zone_type);
+    this.ambient.intensity = ambient;
+    this.sun.intensity = sun;
+    this.fill.intensity = fill;
 
     // Lights — glowing spheres at each light position
     for (const lt of sidecar.lights) {
@@ -862,7 +950,26 @@ export class ZoneScene {
   setGatesVisible(on: boolean): void { this.gateGroup.visible = on; }
   setLabelsVisible(on: boolean): void { this.labelGroup.visible = on; }
 
+  /** Fill the point-light pool with the ZON lights nearest the camera, once it has moved
+   *  ZONE_LIGHT_REPICK since the last fill (or the overlays changed). */
+  private updateZoneLights(): void {
+    const eye = this.camera.position;
+    if (this.zoneLightEye && this.zoneLightEye.distanceTo(eye) < ZONE_LIGHT_REPICK) return;
+    this.zoneLightEye = eye.clone();
+    const o: THREE.Vector3 = this.zoneGroup.userData.offset ?? new THREE.Vector3();
+    const near = nearestZoneLights(this.zoneLights, [eye.x - o.x, eye.y - o.y, eye.z - o.z]);
+    this.zoneLightPool.forEach((light, i) => {
+      const lt = near[i];
+      if (!lt) { light.intensity = 0; return; }
+      light.color.setRGB(lt.color[0], lt.color[1], lt.color[2]);
+      light.intensity = ZONE_LIGHT_INTENSITY;
+      light.distance = Math.max(1, lt.radius);
+      light.position.set(lt.pos[0] + o.x, lt.pos[1] + o.y, lt.pos[2] + o.z);
+    });
+  }
+
   render(): void {
+    this.updateZoneLights();
     this.renderer.render(this.scene, this.camera);
   }
 }
