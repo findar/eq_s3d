@@ -96,16 +96,19 @@ def _spec_hash(spec) -> str:
 # door meets its room's wall (a collar of floor, whole Cells), so room outlines move, and the
 # POIs, features and fills that sit on them (warren drops one). Corridors, links and the rest of
 # the layout unchanged.
+# All four recaptured by S-355's fix-forward: a collar cuts no Cells (the Cells it reaches are
+# taken whole), and a facet room's corner cuts stop short of its doors' floor; room outlines and
+# what sits on them move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "a6bb0835372cc3d002be3a1ab8f0e085462192e44c477606506e14bec8551c6f"),
+                   "d5726db67587bce6bc483d5f4fe8fd23740600c5fec85ace31456e140d257b9c"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "062d214fa9a26b656ecb4c8806ceaa39ff1968d64e2f4dab0a73e09a8a331195"),
+               "e78ece7af3f23065c0771962934d7249e910e5f913656ac62a2d0e53aa050593"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "f3b2ed8b9ed84405911d8f328cca47fa65c9f3757f047f2ffa7e7172ae5aa91b"),
+               "ebfef68c9e6ba471eaaf31dec6d63f748f4be8fe53e533cf416f007a11bb0509"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -113,7 +116,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "64b9c59f3eb71a2962b02e07dd45f65cfc56ca2d7b3b18db73f8505d298c746e"),
+             "5bad0ea1a7d3073c14b46f3a206699b97f79d9e7be8a0bc65c859140270a2184"),
 }
 
 

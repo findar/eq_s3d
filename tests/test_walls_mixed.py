@@ -47,7 +47,9 @@ from generators.layout import room_links
 # chance streams (each decor line rolls on a stream of its own), so the Props move too. Again at its
 # merge over S-369 and S-377 (outlines as above; S-377's decor with the per-line streams and
 # S-355's dungeon kind weights, decision 7).
-NAMED = {"rough": "ab4bee759fb0705251788445b2d98f41658cdabcd6b1d10ac42afa9b3af5ac2a", "hewn": "6249cd5c4e32aca98cd515b6ae9c74eba72d9c9657a3374cee2f3adbd7943c23", "built": "8ff55027091b5e91e2439e3bdbd70e71f160d2ad3d5d840d52eaedb8d2a85c58"}
+# All three recaptured by S-355's fix-forward: a collar cuts no Cells, and a facet room's corner
+# cuts stop short of its doors' floor (the Outlines, and the decor on them).
+NAMED = {"rough": "eee4c6682be9f294b5fd286ad495a1e7aef24f2db599e45ce287631c3692e5e4", "hewn": "640e19c27e3033880c4912e4cd11c34bf7d1f65d558a491332b07536be1c59cd", "built": "e76133014c3f238702b66ae293cbc8508f61fa6a9a003d9fe7933fd3f50f7ef6"}
 
 
 def _plan(**fields):
