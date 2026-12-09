@@ -7,11 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 District's hull is clipped where it meets a neighbour.
 
 ## Done when
-- [ ] A test forces a trace failure and finds the layers; over districted seeds 1-40 no two hulls overlap (a test).
-- [ ] Map file time before and after in the commit (no slower than 5%); quick tier; the full suite alone at close (`scripts/heavy.py run -- ...`).
+- [x] A test forces a trace failure and finds the layers; over districted seeds 1-40 no two hulls overlap (a test).
+- [x] Map file time before and after in the commit (no slower than 5%); quick tier; the full suite alone at close (`scripts/heavy.py run -- ...`).
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ 44b6355 · quick ✔ 3653 passed; gate and full: lead batch
+✔ 44b6355 · quick ✔ 3653 passed; full ✔ 5183 passed (lead batch `8a267e0`)
