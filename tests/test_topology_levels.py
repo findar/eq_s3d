@@ -99,16 +99,20 @@ def _spec_hash(spec) -> str:
 # All four recaptured by S-355's fix-forward: a collar cuts no Cells (the Cells it reaches are
 # taken whole), and a facet room's corner cuts stop short of its doors' floor; room outlines and
 # what sits on them move.
+# classic_eq, temple and ogre recaptured by S-383 task 1: a grid room's corner notch a door's
+# floor reaches stops short of it rather than filling (classic_eq room_8, room_9, room_11; temple
+# room_1, room_4, room_6; ogre room_4, room_8: their Outlines and what sits on them). Corridors,
+# links and the rest of the layout unchanged; warren doesn't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "d5726db67587bce6bc483d5f4fe8fd23740600c5fec85ace31456e140d257b9c"),
+                   "6ab6e58d1c5fb9f6dbfe20eb9f11365410b107136866b28c095c4c46f509b8d1"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                "e78ece7af3f23065c0771962934d7249e910e5f913656ac62a2d0e53aa050593"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "ebfef68c9e6ba471eaaf31dec6d63f748f4be8fe53e533cf416f007a11bb0509"),
+               "bbc7b41b5a72bbc99767102309092d8d070eb801624cba4ee2e75900de3ddce4"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -116,7 +120,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "5bad0ea1a7d3073c14b46f3a206699b97f79d9e7be8a0bc65c859140270a2184"),
+             "970e4d9d4a231fe5c58dca10f1862c6e1e621e937e00b569e9435f2b6666fda7"),
 }
 
 
