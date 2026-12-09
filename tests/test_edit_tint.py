@@ -86,10 +86,27 @@ def test_a_graph_room_is_tinted_as_its_wall_rings(docs):
     assert got["rings"] == [[[float(x), float(y)] for x, y in ring] for ring in traced]
 
 
+def _box_rooms(doc):
+    """Each room tinted as its box (no traced rings): id -> ((x0, y0, x1, y1), floor_z)."""
+    traced = (doc.get("layout") or {}).get("rooms") or {}
+    return {r["id"]: ((r["center_x"] - r["width"] / 2, r["center_y"] - r["depth"] / 2,
+                       r["center_x"] + r["width"] / 2, r["center_y"] + r["depth"] / 2), r["floor_z"])
+            for r in doc["rooms"] if not (traced.get(r["id"]) or {}).get("outline")}
+
+
+def _to_edge(p, box):
+    """``p`` (inside ``box``) moved straight out to the box's nearest edge."""
+    x, y = p
+    x0, y0, x1, y1 = box
+    return min([(x - x0, (x0, y)), (x1 - x, (x1, y)), (y - y0, (x, y0)), (y1 - y, (x, y1))])[1]
+
+
 @pytest.mark.parametrize("label", ["classic", "city", "graph"])
 def test_an_edited_corridor_is_tinted_along_its_floor(docs, label):
     """A widened room's corridors are edited (their ends move): each one's tint runs door to
-    door at each door's height, a corridor's width across, over every straight leg's middle."""
+    door at each door's height, no wider than the corridor. Where a door is in a box room's
+    wall, the tint stops at that wall: no corridor tint lies on a box room's floor on its level,
+    the slabs a short hall drew in its doorways (S-373-Req-2)."""
     doc = docs[label]
     res = next((r for r in (apply_edits(doc, [{"op": "widen_room", "target": x["id"], "by": 0.25}], 0, 0)
                             for x in doc["rooms"]) if r.affected_corridors), None)
@@ -97,18 +114,30 @@ def test_an_edited_corridor_is_tinted_along_its_floor(docs, label):
     tint = edit_tint(res.doc, res.affected_rooms, res.affected_corridors)
     assert list(tint["corridors"]) == res.affected_corridors
     corridors = {c["id"]: c for c in res.doc["corridors"]}
+    boxes = _box_rooms(res.doc)
     for cid, got in tint["corridors"].items():
         cor, strips = corridors[cid], got["strips"]
-        assert strips and all(len(s) >= 2 for s in strips)
-        for end, z in (((cor["from_x"], cor["from_y"]), cor["from_z"]),
-                       ((cor["to_x"], cor["to_y"]), cor["to_z"])):
-            assert _on_floor(end, strips), (cid, end)
-            near = min((math.dist(end, sec[0][:2]) + math.dist(end, sec[1][:2]), sec[0][2])
+        assert all(len(s) >= 2 for s in strips)
+        if not strips:
+            # Nothing left between the two rooms: their boxes meet, the hall a door in one wall.
+            (a, _), (b, _) = boxes[cor["from_room"]], boxes[cor["to_room"]]
+            gap = max(a[0] - b[2], b[0] - a[2], a[1] - b[3], b[1] - a[3])
+            assert gap < 0.5, (cid, gap)
+            continue
+        for end, z, room in (((cor["from_x"], cor["from_y"]), cor["from_z"], cor["from_room"]),
+                             ((cor["to_x"], cor["to_y"]), cor["to_z"], cor["to_room"])):
+            door = _to_edge(end, boxes[room][0]) if room in boxes else end
+            assert _on_floor(door, strips), (cid, door)
+            near = min((math.dist(door, sec[0][:2]) + math.dist(door, sec[1][:2]), sec[0][2])
                        for s in strips for sec in s)
-            assert near[1] == pytest.approx(z), (cid, end)
+            assert near[1] == pytest.approx(z), (cid, door)
+        for quad, (za, zb) in _quads(strips):
+            cx, cy = sum(p[0] for p in quad) / 4, sum(p[1] for p in quad) / 4
+            for rid, ((x0, y0, x1, y1), floor) in boxes.items():
+                on_level = min(za, zb) - 2.0 <= floor <= max(za, zb) + 2.0 and za == zb
+                assert not (on_level and x0 + 1e-6 < cx < x1 - 1e-6 and y0 + 1e-6 < cy < y1 - 1e-6),                     (cid, rid, (cx, cy))
         for s in strips:
-            for left, right in (s[0], s[-1]):
-                assert math.dist(left[:2], right[:2]) >= cor["width"] - 1e-6
             for left, right in s:
+                assert 0 < math.dist(left[:2], right[:2]) <= cor["width"] + 1e-6
                 assert left[2] == right[2]
                 assert min(cor["from_z"], cor["to_z"]) - 1e-6 <= left[2] <= max(cor["from_z"], cor["to_z"]) + 1e-6
