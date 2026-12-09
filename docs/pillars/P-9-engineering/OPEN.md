@@ -27,6 +27,7 @@ IDs are `P-9-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-9-80"></a>P-9-80 | The quick tier is 5,070 tests in 532 s, not ~3,029 in ~210 s as `AGENTS.md` and the P-9 DESIGN say; 40 quick tests run over 17 s though `slow` means 10 s or more (step 347) | [step 347 archive](slices/S-347-design-review/archive.md#follow-ups) | open | code: [`tests/conftest.py`](../../../tests/conftest.py) |
 | <a id="p-9-81"></a>P-9-81 | Proposals 1 to 10 in the step 347 design wait on the user's choice (the acceptance README's union merge is done) (step 347) | [step 347 archive](slices/S-347-design-review/archive.md#follow-ups) | waiting | code: [`docs/pillars/P-9-engineering/slices/S-347-design-review/design.md`](../../../docs/pillars/P-9-engineering/slices/S-347-design-review/design.md) |
 | <a id="p-9-82"></a>P-9-82 | `plan_to_spec` is now the largest build stage, 11-47 s on raced seeds 2001, 2002 and 2005 (before step 346 and after); profile it (step 353) | [step 353 archive](../P-7-engaging/slices/S-353-label-speed/archive.md#follow-ups) | in flight ([step 362](slices/S-362-plan-speed/tasks.md)) | code: [`ai/planner.py`](../../../ai/planner.py) |
+| <a id="p-9-83"></a>P-9-83 | A `core/wld.py` reader for `lights.wld` (fragments 0x28, 0x1C, 0x1B); step 363's survey read it ad hoc (step 363) | [step 363 archive](../P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) | open | code: [`core/wld.py`](../../../core/wld.py) |
 
 ## Fixed (dropped from the list)
 
