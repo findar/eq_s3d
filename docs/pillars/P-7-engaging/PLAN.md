@@ -126,6 +126,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 364 | [`S-364-zone-in-marker`](slices/S-364-zone-in-marker/tasks.md) | in flight | — | The zone-in marked on the maps (P-7-149) |
 | 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | in flight | — | The entryway takes varied routes, as stock's do (364 look) |
 | 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | in flight | — | The 3D view lights a zone by its own lights (363 finding) |
+| 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
