@@ -30,7 +30,10 @@ How the request side works now. Checked against the code at master `c3d9b99` (20
   plain, marsh, tundra and kin) plan a wilderness when no zone-type word is named ([step 115](slices/S-115-landscape-words/tasks.md)). A dungeon
   word beside a wilderness or landscape word plans an outdoor dungeon, and layout words (maze, linear, hub, loop and kin,
   classic or graph layout) choose the layout ([step 123](slices/S-123-prompt-words/tasks.md)). A city word beside a landscape
-  word plans a city ([step 129](slices/S-129-city-words/tasks.md)).
+  word plans a city ([step 129](slices/S-129-city-words/tasks.md)). Topology words set the plan's `topology` on the zone
+  types whose layout reads it (`TOPOLOGY_ZONE_TYPES`: dungeon, city, outdoor dungeon): "no loops", "without loops",
+  "loopless" plan linear, "few loops", "fewer loops", "less loops" branching, and a looped word elsewhere still wins
+  ([step 82](slices/S-82-page-words/tasks.md)).
   [`ai/llm_planner.py`](../../../ai/llm_planner.py) asks a model for the same `ZonePlan` JSON (`ZONE_PLAN_JSON_SCHEMA`) and
   falls back to the rules without a key.
 - **ZonePlan** ([`ai/schema.py`](../../../ai/schema.py)): the contract. `validate` normalises aliases and legacy keys
@@ -61,8 +64,18 @@ new `condition` axis) are not in the code; read the legacy names through the tab
 ## The page beyond the request
 
 - 3D view ([`scene.ts`](../../../web/src/scene.ts)): Z-up camera, first-person walk, WASD suppressed while typing in a field; a warm
-  light over each lava pool ([step 253](slices/S-253-lava-light/tasks.md)).
+  light over each lava pool ([step 253](slices/S-253-lava-light/tasks.md)). A focused form field or button holds the
+  movement keys (`controls.ts` `holdsMovementKeys`), while the map key and the Room view keep to `typingTarget`, so M
+  still toggles the map from a focused Map button ([step 70](slices/S-70-page-followups/tasks.md)); Generate gives up
+  its focus once a build loads, so W walks at once ([step 82](slices/S-82-page-words/tasks.md)).
 - Side panel: metrics, quality banner ([`quality.ts`](../../../web/src/quality.ts)), warnings, version stepper (◂ v2 ▸).
+  The plan readout names the rule set a description chose ([step 77](slices/S-77-page-readout/tasks.md)). `api.ts`
+  types the plan's fields as the server sends them (`layout`, `rule_set`, `walls`, `features`,
+  [step 70](slices/S-70-page-followups/tasks.md)) and the sidecar's `edit` block (`ZoneEditBlock`,
+  [step 82](slices/S-82-page-words/tasks.md)), so no file widens them locally.
+- The server sends the page's scripts as JavaScript whatever the Windows registry maps `.js` to
+  (`serve_scripts_as_javascript`); sent as `text/plain` the browser ran none of it, which is why the page once hung
+  in a hidden pane ([step 77](slices/S-77-page-readout/tasks.md)).
 - Files panel ([`artifacts.ts`](../../../web/src/artifacts.ts)), Export row ([`exportrow.ts`](../../../web/src/exportrow.ts)), Feedback box ([`feedback.ts`](../../../web/src/feedback.ts)),
   room view ([`roomview.ts`](../../../web/src/roomview.ts)), Socket markers ([`sockets.ts`](../../../web/src/sockets.ts)): see P-3, P-4, P-5, P-6.
 - Build identity: `/api/version` gives the server's commit and a source fingerprint; the page

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A focused header button holds the movement keys (`controls.ts` `holdsMovementKeys`); `api.ts` types the plan's fields as the server sends them | `58dee53c` |
+| 2 | Race homes as rule data: the `[races]` table of `rules/topology/themes.toml` since step 48; verified, no new code | `7a2599eb` |
+| 3 | Acceptance: [step 70](../../../../acceptance/S-70-page-followups.md) | `09d9bf59` |
 
 ## Decisions
 

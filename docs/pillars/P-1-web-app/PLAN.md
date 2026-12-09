@@ -63,9 +63,9 @@ under another pillar that also served this one.
 | [step 48](slices/S-48-names/tasks.md) | [`S-48-names`](slices/S-48-names/tasks.md) | in flight | — | One plain-word rule, map labels apart, race homes as rule data ([P-1-23](OPEN.md#p-1-23), [P-1-24](OPEN.md#p-1-24), [P-4-6](../P-4-true-layout/OPEN.md#p-4-6)) |
 | [step 58](slices/S-58-prompt-words/tasks.md) | [`S-58-prompt-words`](slices/S-58-prompt-words/tasks.md) | in flight | — | Prompt words choose the topology ([P-1-9](OPEN.md#p-1-9)) |
 | 63 | [`S-63-page-fixes`](slices/S-63-page-fixes/tasks.md) | in flight | — | Script-set values on the panel, tooltips, WASD on focus, the rule set in the readout ([P-1-5](OPEN.md#p-1-5), [P-1-6](OPEN.md#p-1-6), [P-1-7](OPEN.md#p-1-7), [P-1-22](OPEN.md#p-1-22), [P-1-25](OPEN.md#p-1-25)) |
-| 70 | [`S-70-page-followups`](slices/S-70-page-followups/tasks.md) | in flight | — | Header focus, plan types, race homes as data (P-1-24, P-1-27, P-1-28) |
-| 77 | [`S-77-page-readout`](slices/S-77-page-readout/tasks.md) | in flight | — | The rule set in the readout; loading when hidden (P-1-25, P-1-29) |
-| 82 | [`S-82-page-words`](slices/S-82-page-words/tasks.md) | in flight | — | Page focus and types; topology words (P-1-30, P-1-31, P-1-32, P-1-33) |
+| 70 | [`S-70-page-followups`](slices/S-70-page-followups/tasks.md) | done 2026-12-09 | 5 | Header focus, plan types, race homes as data (P-1-24, P-1-27, P-1-28) |
+| 77 | [`S-77-page-readout`](slices/S-77-page-readout/tasks.md) | done 2026-12-09 | 5 | The rule set in the readout; loading when hidden (P-1-25, P-1-29) |
+| 82 | [`S-82-page-words`](slices/S-82-page-words/tasks.md) | done 2026-12-09 | 5 | Page focus and types; topology words (P-1-30, P-1-31, P-1-32, P-1-33) |
 | 89 | [`S-89-planner-followups`](slices/S-89-planner-followups/tasks.md) | in flight | — | Readout and words; planners (P-1-5, P-1-10, P-1-34, P-1-35) |
 | 98 | [`S-98-page-tidy`](slices/S-98-page-tidy/tasks.md) | in flight | — | Outdoor loop words; one list, plain names (P-1-21, P-1-36, P-1-37, P-1-38) |
 | 104 | [`S-104-hill-words`](slices/S-104-hill-words/tasks.md) | done 2026-12-02 | 2 | Hill words (P-1-39) |

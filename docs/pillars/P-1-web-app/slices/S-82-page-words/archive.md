@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `ZoneSidecar` names the `edit` block; Generate blurs once a build loads; step 46's acceptance names the `[races]` table | `3fd64c16` |
+| 2 | A prompt's topology words set the plan's `topology` on the zone types whose layout reads it; "no loops" plans linear, "fewer loops" branching | `8a29285a` |
+| 3 | Acceptance: [step 82](../../../../acceptance/S-82-page-words.md) | `b1881e30` |
 
 ## Decisions
 
