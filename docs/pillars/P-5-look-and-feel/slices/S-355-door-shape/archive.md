@@ -18,4 +18,5 @@
 ## Follow-ups
 
 - A shaped room with doors in most of its grid Cells now draws as a plain Box (40 of 490 over the step's seeds); a shape that keeps its notches would need the door to move, or a corridor-tall passage in place of the strip, which is layout's or geometry's.
+- `test_decor_bands` (gate tier) dungeon furniture median falls from 0.091 to 0.067, under its 0.09-0.15 band (seeds 0-40, 108 to 99 furniture Props): a chamber's `laid_table` at `centre` drops "no spot" more often (seeds 5 and 24 room_1), as a box-filled room's middle now sits where its three Throats and the Spine meet, and the group's 8 nearest free cells all overlap them. Fix belongs in decor placement (a `centre` group's spot where its footprint fits), not done here.
 - Not seen in 3D by the worker: both acceptance rooms are measured only (strip and lip counts, the walk gate).

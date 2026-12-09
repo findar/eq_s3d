@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Doors meet the wall
+- [x] 1. Doors meet the wall
   - Card: [cards/01-doors.md](cards/01-doors.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outline.py (`_door_throats`), generators/wall_styles.py, generators/geometry.py (only where a link cuts its room), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-355-door-shape.md, its row in docs/acceptance/README.md
