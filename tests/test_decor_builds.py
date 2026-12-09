@@ -99,9 +99,11 @@ DECORATED = {
 # Recaptured by S-355 task 1 (every door meets its room's wall), at its merge over S-359: all five
 # rooms' outlines move, and the features, POIs and prop hints that sit on them (room_1, room_2,
 # room_4); nothing else in the Zone_Spec. Again at its merge over S-363, with S-355's per-line
-# chance streams (each decor line rolls on a stream of its own), so the Props move too.
+# chance streams (each decor line rolls on a stream of its own), so the Props move too. Again at its
+# merge over S-369 and S-377: S-355's outlines under the new entryway, S-377's decor with the
+# per-line streams, and S-355's dungeon kind weights (decision 7: fewer tables, more debris).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "a59d1aebd29960015279eb45b9c11ee9c6d86aff45fd4636e10ed7cb2730b749")
+        "6266fdabaad8ffc3d4b86be4591c02636ea4e00a7029ce7e468059c665e7d9b0")
 
 
 def _spec(fields, seed, decor, name="dec"):
