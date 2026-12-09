@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 350's archive (the collar); keep every door walkable.
 
 ## Result
-✔ 88911260, d0079192, d4123451, 2daa55bf, a27ba8c8, 0bea7b0d, b872ba9d, 4d36b252, fcd7343e · quick ✔ 5186 passed; decor files ✔ 3242 passed; test_decor_bands ✔ 253 passed (every dungeon band in at four salts); gate and full: lead batch
+✔ 88911260, d0079192, d4123451, 2daa55bf, a27ba8c8, 0bea7b0d, b872ba9d, 4d36b252, fcd7343e, 2250c7b2, d77a58d8, 9916ee2a · quick ✔ 5189 passed; decor and outline files ✔ 3962 passed; test_decor_bands ✔ 253 passed (every dungeon band in at four salts); gate and full: lead batch
