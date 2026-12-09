@@ -69,25 +69,28 @@ def _spec_hash(spec) -> str:
 # city and the outdoor builds have none and are unchanged.
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
+# The three dungeons (Zone_Spec and .eqg, temple_locks with and without the install) recaptured by
+# S-369 task 1: each entryway takes a new shape and bends (its corridor, end wall, safe point and
+# light move); every room and link unchanged.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "14332d8625b1f7713afff871b6d4ce52d4329b86c2b759213c405e17ffb8eb63",
-        "7f82de3426bbcc4c0c42c58057c4543a7a98c616d39b12e6e155dcf5907210f3"),
+        "7b1d9177798dad066193809c486e3c520aee39f958df5766030796f365007ef9",
+        "018c9741ccd0510488f0c4f31dae0ca6530d3bc1c9106bbefa3b46c62ee3c251"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
-        "06691f156d518dacf8637cf7f156d3c0638a66a57ca0ccd00a166a966bd34316",
-        "6dabf3fd1be82ff548a4c7aecb2fea46dd54ba2b9ee522a661eff0f370f0fb8e"),
+        "0497518d9effe0dd877daeb45e30157e30cf112698075e582224d7bcbc446f55",
+        "ac3b13d42ff2df7c2c84da630832a6d83073db26825e09d61d6434aaa1d6d495"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "44aa8dcc1e0f907bec13a48a89161a528aa5fd99bd717019267b327ea60cf13d",
-        "58db8b4096cae4e138f53fa0e61b8f8577f861e7b61f3719e043ae37c74eb7b7"),
+        "9b3d550670aba6fa8658605d6c97df897a076e7e978444419886434f0c5ace20",
+        "1ffc88379faeed3574d4e3ef530ac61ebdb22a32195b1b849d560d372f4373da"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -220,8 +223,9 @@ _GOLDENS = {
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
+# temple_locks recaptured by S-369 task 1 (its entryway's new shape).
 WITH_INSTALL = {
-    "temple_locks": "1cb341cb4464c5bf9e7f3818de56881c1e94df82865eac8fcff359c34dd66316",
+    "temple_locks": "73fb49cef08438a1adf70bab9d44513d798785a8e729800e92249f4f627c5ba2",
     "outdoor_dungeon": "654e88db6541f4b9cc3eaee07ebba5dfedeec31efe117e95e9f2a2eb7c89ce22",
 }
 
