@@ -26,16 +26,16 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 22 | 0 | 4 | 2 | 28 | 28 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 67 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 11 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 9 | 5 | 5 | 156 | 107 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 5 | 2 | 6 | 97 | 78 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 5 | 2 | 6 | 92 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 66 |
-| **All** | **371** | **18** | **17** | **27** | **433** | **401** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
+| **All** | **351** | **17** | **17** | **27** | **412** | **423** |
 
 ## Waiting on the user
 
@@ -149,20 +149,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-8](docs/pillars/P-1-web-app/OPEN.md#p-1-8) | CLI has no theme, race, tint, winding or hall-length flags | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md); found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-10](docs/pillars/P-1-web-app/OPEN.md#p-1-10) | A race with no theme builds fortress rooms | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-1-12](docs/pillars/P-1-web-app/OPEN.md#p-1-12) | `tsc` errors; `@types/three` deferred | parked | [step 17 archive](docs/pillars/P-3-rof2-eqemu/slices/S-17-export/archive.md); [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
-| [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13) | `.js` served as `text/plain` via port 8000 on this machine | open | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-14](docs/pillars/P-1-web-app/OPEN.md#p-1-14) | One ~570 kB web bundle chunk | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-15](docs/pillars/P-1-web-app/OPEN.md#p-1-15) | [Umbrella decision 19](docs/umbrella/design.md#decisions-made-in-this-revision)'s content renames never landed | waiting | found by [project-docs task 1](docs/pillars/P-9-engineering/slices/S-project-docs/cards/01-proposal.md) |
 | [P-1-16](docs/pillars/P-1-web-app/OPEN.md#p-1-16) | Server doesn't auto-reload | parked | [old roadmap](docs/pillars/P-9-engineering/history/ROADMAP-2026-11-28.md) |
 | [P-1-20](docs/pillars/P-1-web-app/OPEN.md#p-1-20) | Decor off by default not looked at in the browser | waiting | [step 34 archive](docs/pillars/P-5-look-and-feel/slices/S-34-decor-off/archive.md#follow-ups) |
 | [P-1-22](docs/pillars/P-1-web-app/OPEN.md#p-1-22) | A value set by script shows on the panel only at the next Generate | open | [step 44 archive](docs/pillars/P-1-web-app/slices/S-44-web-polish/archive.md#follow-ups) |
-| [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23) | The plain-word rule is written twice (page and map) | open | [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups) |
-| [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25) | The panel doesn't show the rule set a description chose | open | [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups) |
-| [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28) | The page's plan types lag the server | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
-| [P-1-29](docs/pillars/P-1-web-app/OPEN.md#p-1-29) | The page hangs in a hidden Browser pane | open | [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups) |
-| [P-1-30](docs/pillars/P-1-web-app/OPEN.md#p-1-30) | Step 46's acceptance names the old race table | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
-| [P-1-31](docs/pillars/P-1-web-app/OPEN.md#p-1-31) | `scene.ts` widens the sidecar for `edit.tint` | open | [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups) |
-| [P-1-33](docs/pillars/P-1-web-app/OPEN.md#p-1-33) | Prompt topology words don't set the `topology` field | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
-| [P-1-34](docs/pillars/P-1-web-app/OPEN.md#p-1-34) | The plan readout doesn't show the topology | open | [step 82 archive](docs/pillars/P-1-web-app/slices/S-82-page-words/archive.md#follow-ups) |
 | [P-1-36](docs/pillars/P-1-web-app/OPEN.md#p-1-36) | Stale "only an edit sets it" comments | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-37](docs/pillars/P-1-web-app/OPEN.md#p-1-37) | The topology zone-type list has a third copy | open | [step 89 archive](docs/pillars/P-1-web-app/slices/S-89-planner-followups/archive.md#follow-ups) |
 | [P-1-38](docs/pillars/P-1-web-app/OPEN.md#p-1-38) | Outdoor loop words pick the rule set | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
@@ -181,10 +172,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-11](docs/pillars/P-2-traversable/OPEN.md#p-2-11) | [M1](docs/pillars/P-2-traversable/slices/S-M1-controls-traversability/tasks.md) human acceptance walk (22.5) | waiting | M1 |
 | [P-2-14](docs/pillars/P-2-traversable/OPEN.md#p-2-14) | Loops-first planning; corridors as placed blocks | parked (step 33 stopped) | [step 33 archive](docs/pillars/P-2-traversable/slices/S-33-layout-repair/archive.md) |
 | [P-2-15](docs/pillars/P-2-traversable/OPEN.md#p-2-15) | Outlines keep dead-end floor fingers narrower than the player | open | [step 35](docs/pillars/P-7-engaging/slices/S-35-outdoor-area/tasks.md) task 4 review |
-| [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17) | The rebuild's shell key leaves out the spec's water regions | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-18](docs/pillars/P-2-traversable/OPEN.md#p-2-18) | `corridor_continuity` doesn't know about swims | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-19](docs/pillars/P-2-traversable/OPEN.md#p-2-19) | Four short floor fingers (about 4 u) remain in rough rooms | open | [step 39 archive](docs/pillars/P-2-traversable/slices/S-39-walk-surface/archive.md#follow-ups) |
-| [P-2-23](docs/pillars/P-2-traversable/OPEN.md#p-2-23) | A room edit leaves a shaft's water region behind | open | [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups) |
 | [P-2-29](docs/pillars/P-2-traversable/OPEN.md#p-2-29) | Two stair finders for the two maps | open | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
 | [P-2-30](docs/pillars/P-2-traversable/OPEN.md#p-2-30) | A tall stair is labelled on one layer only | open | [step 90 archive](docs/pillars/P-2-traversable/slices/S-90-stair-maps/archive.md#follow-ups) |
 | [P-2-34](docs/pillars/P-2-traversable/OPEN.md#p-2-34) | A water column should be a waterfall pillar, not a flooded room | open | the user, 2026-12-02, a quick look at master 58eb5e3 |
@@ -275,7 +264,6 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Status | Source |
 |---|---|---|---|
-| [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4) | Extra depth band at seed 403 | open | [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md) |
 | [P-4-5](docs/pillars/P-4-true-layout/OPEN.md#p-4-5) | In-client map window unproven | waiting | [umbrella decision 21](docs/umbrella/design.md#decisions-made-in-this-revision), part c |
 | [P-4-11](docs/pillars/P-4-true-layout/OPEN.md#p-4-11) | Room label blocks moved off their rooms | open | [step 155 archive](docs/pillars/P-4-true-layout/slices/S-155-room-labels/archive.md#follow-ups) |
 | [P-4-12](docs/pillars/P-4-true-layout/OPEN.md#p-4-12) | Moved depth numbers crowd District labels and tags | open | [step 160 archive](docs/pillars/P-4-true-layout/slices/S-160-depth-numbers/archive.md#follow-ups) |
@@ -460,9 +448,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-6](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-6) | A contents seed for Structure and Clutter | open | steps [9](docs/pillars/P-7-engaging/slices/S-9-room-layouts/archive.md), [11](docs/pillars/P-5-look-and-feel/slices/S-11-room-decor/archive.md) and [12](docs/pillars/P-8-world/slices/S-12-world-sockets/archive.md) archives |
 | [P-6-7](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-7) | Editing rule recipes from the page or a prompt | open | [step 6 archive](docs/pillars/P-7-engaging/slices/S-6-graph-layout/archive.md) |
 | [P-6-8](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-8) | The authoring hand-off: nothing supports the manual finishing pass | open | gap 2026-11-27 |
-| [P-6-10](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-10) | `more loops` on a small zone makes an unchanged version | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
-| [P-6-11](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-11) | Outdoor dungeons refuse `set_topology` | open | [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups) |
-| [P-6-16](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-16) | Saved room depths disagree with the halls | open | [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups) |
 | [P-6-20](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-20) | 7 room adds still refused | open | [step 165 archive](docs/pillars/P-6-iterative-feedback/slices/S-165-add-room-reach/archive.md#follow-ups) |
 | [P-6-34](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-34) | Narrow's Z halls unchecked in 3D | open | [step 209 archive](docs/pillars/P-6-iterative-feedback/slices/S-209-far-doors/archive.md#follow-ups) |
 | [P-6-35](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-35) | Two narrows held by a U tower | open | [step 220 archive](docs/pillars/P-6-iterative-feedback/slices/S-220-last-narrows/archive.md#follow-ups) |
@@ -518,13 +503,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-35](docs/pillars/P-7-engaging/OPEN.md#p-7-35) | Look: palette and light across a Threshold | waiting | [step 20 archive](docs/pillars/P-7-engaging/slices/S-20-districts/archive.md) |
 | [P-7-36](docs/pillars/P-7-engaging/OPEN.md#p-7-36) | Look: [step 22](docs/pillars/P-7-engaging/slices/S-22-district-looks/tasks.md) District looks | waiting | [step 22 archive](docs/pillars/P-7-engaging/slices/S-22-district-looks/archive.md) |
 | [P-7-37](docs/pillars/P-7-engaging/OPEN.md#p-7-37) | Look: [step 27](docs/pillars/P-7-engaging/slices/S-27-random-placement/tasks.md)'s angled openings and tunnels | waiting | [step 27 archive](docs/pillars/P-7-engaging/slices/S-27-random-placement/archive.md) |
-| [P-7-49](docs/pillars/P-7-engaging/OPEN.md#p-7-49) | An approach with no mountain behind keeps the old entrance gap | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
-| [P-7-50](docs/pillars/P-7-engaging/OPEN.md#p-7-50) | Human Small and Medium hosts get the same 1800 u zone | open | [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups) |
-| [P-7-54](docs/pillars/P-7-engaging/OPEN.md#p-7-54) | The rooms can take an outdoor dungeon's only farmstead point | open | [step 60 archive](docs/pillars/P-7-engaging/slices/S-60-site-weights/archive.md#follow-ups) |
-| [P-7-55](docs/pillars/P-7-engaging/OPEN.md#p-7-55) | A human 12 huge zone outgrows a human 30 one | open | [step 66 archive](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/archive.md#follow-ups) |
 | [P-7-56](docs/pillars/P-7-engaging/OPEN.md#p-7-56) | 195 outdoor plans changed by step 68, not looked at | open | [step 68 archive](docs/pillars/P-9-engineering/slices/S-68-speed-flakes/archive.md#follow-ups) |
 | [P-7-58](docs/pillars/P-7-engaging/OPEN.md#p-7-58) | The biggest hosts get one zone for every Size | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
-| [P-7-60](docs/pillars/P-7-engaging/OPEN.md#p-7-60) | `APPROACH_CLEAR` unmeasured for wide Aprons | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
 | [P-7-62](docs/pillars/P-7-engaging/OPEN.md#p-7-62) | No linear build looked at in 3D | open | [step 75 archive](docs/pillars/P-7-engaging/slices/S-75-rule-gaps/archive.md#follow-ups) |
 | [P-7-66](docs/pillars/P-7-engaging/OPEN.md#p-7-66) | The approach band covers most of the hill's front | open | [step 94 archive](docs/pillars/P-7-engaging/slices/S-94-approach-tunnel/archive.md#follow-ups) |
 | [P-7-71](docs/pillars/P-7-engaging/OPEN.md#p-7-71) | Drop returns stay rare | open | [step 114 archive](docs/pillars/P-7-engaging/slices/S-114-raced-drops/archive.md#follow-ups) |
@@ -623,16 +603,37 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-80](docs/pillars/P-9-engineering/OPEN.md#p-9-80) | Quick tier slow and mis-stated | open | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Design review proposals | waiting | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-83](docs/pillars/P-9-engineering/OPEN.md#p-9-83) | lights.wld reader | open | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
-| [P-9-85](docs/pillars/P-9-engineering/OPEN.md#p-9-85) | Seat count re-plans routes | in flight ([step 379](docs/pillars/P-9-engineering/slices/S-379-route-reuse/tasks.md)) | [step 376 archive](docs/pillars/P-9-engineering/slices/S-376-seat-count/archive.md#follow-ups) |
 | [P-9-86](docs/pillars/P-9-engineering/OPEN.md#p-9-86) | Seat count plans new stairs | open | [step 379 archive](docs/pillars/P-9-engineering/slices/S-379-route-reuse/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
-393 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+415 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-85](docs/pillars/P-9-engineering/OPEN.md#p-9-85): Seat count re-plans routes | `230fad46` ([step 379](docs/pillars/P-9-engineering/slices/S-379-route-reuse/tasks.md) task 1: a stair's candidates and a well's gaps planned once; filed from the [step 376 archive](docs/pillars/P-9-engineering/slices/S-376-seat-count/archive.md#follow-ups)) | P-9 |
+| [P-7-60](docs/pillars/P-7-engaging/OPEN.md#p-7-60): `APPROACH_CLEAR` unmeasured for wide Aprons | `75018bc5` ([step 86](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) task 1: the approach clear grows with the host's footprint; filed from the [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups)) | P-7 |
+| [P-7-54](docs/pillars/P-7-engaging/OPEN.md#p-7-54): The rooms can take an outdoor dungeon's only farmstead point | `43ebec1c` ([step 72](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) task 2: a farmstead start on the approach gets one more off it; filed from the [step 60 archive](docs/pillars/P-7-engaging/slices/S-60-site-weights/archive.md#follow-ups)) | P-7 |
+| [P-7-55](docs/pillars/P-7-engaging/OPEN.md#p-7-55): A human 12 huge zone outgrows a human 30 one | `3f7675f4` ([step 72](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) task 1: a past-huge host's square floored at the in-range ceiling; filed from the [step 66 archive](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/archive.md#follow-ups)) | P-7 |
+| [P-7-50](docs/pillars/P-7-engaging/OPEN.md#p-7-50): Human Small and Medium hosts get the same 1800 u zone | `173e3124` ([step 66](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) task 2: each Size its own zone again; filed from the [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups)) | P-7 |
+| [P-7-49](docs/pillars/P-7-engaging/OPEN.md#p-7-49): An approach with no mountain behind keeps the old entrance gap | `173e3124` ([step 66](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) task 2: an unbacked approach grows the zone until the gap holds; wired by `c47d7c8a`; filed from the [step 42 archive](docs/pillars/P-7-engaging/slices/S-42-entrance-gap/archive.md#follow-ups)) | P-7 |
+| [P-6-16](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-16): Saved room depths disagree with the halls | `4f274b2a` ([step 99](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) task 1: each room's depth saved as its corridors give it, 30 of 30 zones agree; filed from the [step 93 archive](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/archive.md#follow-ups)) | P-6 |
+| [P-6-11](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-11): Outdoor dungeons refuse `set_topology` | `3a3abcc2` ([step 93](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) task 1: outdoor dungeons take `set_topology`; checked at the step 73 close; filed from the [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups)) | P-6 |
+| [P-6-10](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-10): `more loops` on a small zone makes an unchanged version | `be76f393` ([step 85](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) task 2: more loops with no room for one makes no version; filed from the [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups)) | P-6 |
+| [P-2-23](docs/pillars/P-2-traversable/OPEN.md#p-2-23): A room edit leaves a shaft's water region behind | `68b77187` ([step 73](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) task 2: a moved shaft's water region rebuilt over its new stairwell; filed from the [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups)) | P-2 |
+| [P-2-17](docs/pillars/P-2-traversable/OPEN.md#p-2-17): The rebuild's shell key leaves out the spec's water regions | `68b77187` ([step 73](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) task 2: the shell key reads the spec's regions; filed from the [step 38 archive](docs/pillars/P-2-traversable/slices/S-38-vertical-travel/archive.md#follow-ups)) | P-2 |
+| [P-4-4](docs/pillars/P-4-true-layout/OPEN.md#p-4-4): Extra depth band at seed 403 | `ab4f5cc3` ([step 78](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) task 2: `outline._weld` drops zero-area cells (landed in step 79); seeds 142 and 175 back to 3 bands on 3 Levels; filed from the [step 13 archive](docs/pillars/P-7-engaging/slices/S-13-site-sockets/archive.md)) | P-4 |
+| [P-1-23](docs/pillars/P-1-web-app/OPEN.md#p-1-23): The plain-word rule is written twice (page and map) | `a7656613` ([step 48](docs/pillars/P-1-web-app/slices/S-48-names/tasks.md) task 1: one plain-word rule, the page's words from `/api/controls`; checked by step 67; filed from the [step 45 archive](docs/pillars/P-4-true-layout/slices/S-45-map-labels/archive.md#follow-ups)) | P-1 |
+| [P-1-34](docs/pillars/P-1-web-app/OPEN.md#p-1-34): The plan readout doesn't show the topology | `7cd66d52` ([step 89](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) task 1: the readout's Topology row; checked at the step 82 close; filed from the [step 82 archive](docs/pillars/P-1-web-app/slices/S-82-page-words/archive.md#follow-ups)) | P-1 |
+| [P-1-33](docs/pillars/P-1-web-app/OPEN.md#p-1-33): Prompt topology words don't set the `topology` field | `8a29285a` ([step 82](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) task 2: a prompt's topology words set the plan's topology; filed from the [step 73 archive](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/archive.md#follow-ups)) | P-1 |
+| [P-1-31](docs/pillars/P-1-web-app/OPEN.md#p-1-31): `scene.ts` widens the sidecar for `edit.tint` | `3fd64c16` ([step 82](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) task 1: `ZoneSidecar` names the `edit` block; filed from the [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups)) | P-1 |
+| [P-1-30](docs/pillars/P-1-web-app/OPEN.md#p-1-30): Step 46's acceptance names the old race table | `3fd64c16` ([step 82](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) task 1: step 46's acceptance names the `[races]` table; filed from the [step 70 archive](docs/pillars/P-1-web-app/slices/S-70-page-followups/archive.md#follow-ups)) | P-1 |
+| [P-1-13](docs/pillars/P-1-web-app/OPEN.md#p-1-13): `.js` served as `text/plain` via port 8000 on this machine | `a40a1a7a` ([step 77](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) task 2: `serve_scripts_as_javascript`) | P-1 |
+| [P-1-29](docs/pillars/P-1-web-app/OPEN.md#p-1-29): The page hangs in a hidden Browser pane | `a40a1a7a` ([step 77](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) task 2: the page's scripts served as JavaScript, so it loads in a hidden pane; filed from the [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups)) | P-1 |
+| [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25): The panel doesn't show the rule set a description chose | `c32e525f` ([step 77](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) task 1: the rule set row, landed in step 63, pinned end to end; filed from the [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups)) | P-1 |
+| [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28): The page's plan types lag the server | `58dee53c` ([step 70](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) task 1: `api.ts` names the plan's `layout`, `rule_set`, `walls` and `features`; filed from the [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups)) | P-1 |
+| [P-9-87](docs/pillars/P-9-engineering/OPEN.md#p-9-87): Two hewn sweeps failed on master | `2250c7b2` ([step 355](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) fix-forward: a facet room keeps its corners by a door; filed from the [step 379 archive](docs/pillars/P-9-engineering/slices/S-379-route-reuse/archive.md#follow-ups)) | P-9 |
 | [P-9-84](docs/pillars/P-9-engineering/OPEN.md#p-9-84): Intruder seat re-plans every pit | `486e9f4b` ([step 376](docs/pillars/P-9-engineering/slices/S-376-seat-count/tasks.md) task 1: a seat counts a pit by its square, drawn once whole; filed from the [step 362 archive](docs/pillars/P-9-engineering/slices/S-362-plan-speed/archive.md#follow-ups)) | P-9 |
 | [P-9-82](docs/pillars/P-9-engineering/OPEN.md#p-9-82): Plan-to-spec slow on raced seeds | `37436532` ([step 362](docs/pillars/P-9-engineering/slices/S-362-plan-speed/tasks.md) task 1: the pit draw's repeats dropped, raced plans 27.8 to 14.9 s; filed from the [step 353 archive](docs/pillars/P-7-engaging/slices/S-353-label-speed/archive.md#follow-ups)) | P-9 |
 | [P-5-219](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-219): Wall props dark without light | `f60bb6dc` ([step 370](docs/pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) task 1: the dark Props were metal in the 3D view, now lit and non-metal; [step 363](docs/pillars/P-7-engaging/slices/S-363-entry-light/tasks.md) added fill lights over Props no light reaches; filed from the [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups)) | P-5 |
