@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A library floor's variety seeded by its pack picture (seed 2031's seam: 36 u to 0) and its landmarks taken out; goldens recaptured | `972fbdc4`, `c4c8259b` |
+| 2 | Acceptance: [step 337](../../../../acceptance/S-337-floor-seam.md) | `d4b4830e` |
 
 ## Decisions
 

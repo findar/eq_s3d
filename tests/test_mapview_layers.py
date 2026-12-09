@@ -616,6 +616,32 @@ def test_a_label_off_its_region_points_to_it():
             assert ln.get("stroke") == t.get("fill")
 
 
+def test_the_region_test_by_rows_matches_the_point_by_point_one():
+    """S-353-Req-1: the label search's region test, a row of spots at a time, says what the
+    even-odd test spot by spot says (a region with a hole, spots on its vertices' rows and
+    off them), and a spot off the region is its nearest edge's distance away (0 on an edge)."""
+    import numpy as np
+    from generators.mapview import _region_distance, _region_inside
+    rng = np.random.default_rng(353)
+    ang = np.sort(rng.uniform(0, 2 * np.pi, 40))
+    rad = rng.uniform(60, 140, 40)
+    star = [(float(200 + r * np.cos(a)), float(200 + r * np.sin(a))) for a, r in zip(ang, rad)]
+    hole = [(180.0, 180.0), (220.0, 180.0), (220.0, 220.0), (180.0, 220.0)]
+    loops = [star, hole]
+    X, Y = np.meshgrid(np.arange(40.0, 361.0, 2.5), np.r_[np.arange(40.0, 361.0, 3.0), 180.0, 220.0])
+    X, Y = X.ravel(), Y.ravel()
+    got = _region_inside(X, Y, loops)
+    assert got.tolist() == [_inside((x, y), loops) for x, y in zip(X, Y)]
+    d = _region_distance(X, Y, loops)
+    assert (d[got] == 0).all()
+    for i in rng.choice(np.flatnonzero(~got), 50, replace=False):
+        best = min(math.dist((X[i], Y[i]), (x1 + t * (x2 - x1), y1 + t * (y2 - y1)))
+                   for loop in loops for (x1, y1), (x2, y2) in zip(loop, loop[1:] + loop[:1])
+                   for t in [min(1.0, max(0.0, ((X[i] - x1) * (x2 - x1) + (Y[i] - y1) * (y2 - y1))
+                                           / ((x2 - x1) ** 2 + (y2 - y1) ** 2)))])
+        assert d[i] == pytest.approx(best, abs=1e-9)
+
+
 def test_a_label_takes_a_yielding_labels_spot_before_it_leaves_its_region():
     """S-309-Req-1: where only a lesser label (a room's depth number, which moves after) holds
     the region's last spot, the District label takes that spot, on its region, still clear

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A lava pool keeps every Outline throat joined to its Core (mine_delve seed 30: first try 39/40 to 40/40); P-5-168 rechecked, already closed by step 311's lava corner fix | `6fd58f8b` |
 
 ## Decisions
 

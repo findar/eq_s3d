@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A breach breaks its host's wall: ragged brick within the cut's ends, rock behind, the spill in the passage, no ledge round the hole, no band on giant tiles | `4f5064c3`, `6d4a1a0e`, `ea60f3fa`, `fb589300`, `0e3554ba`, `4443e271` |
+| 2 | Acceptance: [step 336](../../../../acceptance/S-336-breach-break.md) | `3069cd21` |
 
 ## Decisions
 

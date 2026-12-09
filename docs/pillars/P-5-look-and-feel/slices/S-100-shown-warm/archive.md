@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A build the page shows warms its room view (`/api/room_warm`): an older build shown 3 s before opens in 0.13 s, rerolls in 0.32 s | `90cd0eb6` |
+| 2 | Short Feature tops face up (step 43), pinned by a built-temple test | `18535d99` |
+| 3 | Acceptance: [step 100](../../../../acceptance/S-100-shown-warm.md) | `a6970bc2` |
 
 ## Decisions
 

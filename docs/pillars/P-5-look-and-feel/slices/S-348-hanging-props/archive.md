@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Ceiling models stock hangs turned over hang points-down (25 pointing up to 0); columns reach the ceiling (65 short to 0) | `d98b141b`, `24dffb3e` |
+| 2 | Acceptance: [step 348](../../../../acceptance/S-348-hanging-props.md) | `0f98cefd` |
 
 ## Decisions
 

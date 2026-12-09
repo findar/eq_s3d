@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | VSPBLOCK301 retagged; models draw at stock's median scale (GENMETCRATE700 0.5 to 0.25); a chamber lays fewer tables and crates | `f032ae1f`, `be8a5683`, `d1f8c8c4` |
+| 2 | Open sky read only where the zone has none over it (climax read covered, seeds 1-20: city 1 to 20, temple 3 to 20, dungeon 8 to 20) | `c8766c85` |
+| 3 | Acceptance: [step 106](../../../../acceptance/S-106-decor-data.md) | `6dd2d1fc` |
 
 ## Decisions
 

@@ -118,11 +118,12 @@ _GOLDENS = {
     # by S-345 task 1 (no lone square of ground: a vertex shows a soft layer two of its quads
     # hold, a lone square loses a corner: the TER alone, no river here so no bank), and by S-352
     # task 1 (a quad that gives way to the ground round it fades between the two layers its
-    # corners show: the TER alone; with that off, the old bytes).
+    # corners show: the TER alone; with that off, the old bytes), and by S-358 task 1 (no quad
+    # shows three layers it can't fade between; the wall's dirt band wanders: the TER alone).
     "wilderness": (
         dict(zone_type="wilderness"), 4,
         "45dadcd746dd35d1e53c85fd95807d811936a5855da54fc3adf8d2ee49d51e5b",
-        "3002c6630ac2c11129870f4be4c0961fc86f846140e61ae85b9fa9428e5e1558"),
+        "22e6bf6d6801dea46667ca77a6b55ba39461310b3df20b0f20e989c1f0389695"),
     # Envelope-confined dungeon under a hill, with a lock. Recaptured once,
     # deliberately, by graph-layout task 12: the Envelope is now the hill's
     # disc clipped to the bowl's interior (no room under the map's edge).
@@ -165,12 +166,13 @@ _GOLDENS = {
     # rock under a wall: the TER alone; here and in WITH_INSTALL), and by S-345 task 1 (the
     # host's lone squares of ground: the TER alone; here and in WITH_INSTALL), and by S-352 task 1
     # (the host's quads that give way fade between their corners' two layers: the TER alone; here
-    # and in WITH_INSTALL).
+    # and in WITH_INSTALL), and by S-358 task 1 (the host's three-layer quads and its wall's dirt
+    # band: the TER alone; here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "7d09b126ae4ec7999e13999a9e7b4f6b5c55560343b33f9eb5c89ba00136380c"),
+        "6dbd76568ea06369304886a2fa388004e3f39e60fa877ef04b2e8a83813f37ac"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -216,7 +218,7 @@ _GOLDENS = {
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
 WITH_INSTALL = {
     "temple_locks": "544b454780eb573a47f7e536b1150e8467eb3a26029df313bccfcb3ef53b09cb",
-    "outdoor_dungeon": "9edb6840484402cdd67577b7a675589bbc3a6ce3f87681419b3e3fdd2320a45c",
+    "outdoor_dungeon": "654e88db6541f4b9cc3eaee07ebba5dfedeec31efe117e95e9f2a2eb7c89ce22",
 }
 
 

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A turning stair's lanes split by a 5 u wall at stock's 12.2 u where the leg holds it, folding to 10 u wall-less lanes where no route holds wider; three layout causes fixed for the batch run | `5a0d0b08`, `b2afb2fd`, `72179c30`, `ae73ae18` |
+| 2 | 117.3's spiral link moved to seed 42 | `00d67a7e` |
+| 3 | Acceptance: [step 140](../../../../acceptance/S-140-stair-walls.md); earlier stair tests name their moved climb | `b2891753`, `84d14a45` |
 
 ## Decisions
 

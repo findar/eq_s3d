@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 281 and 314 archives; the walk gate must still pass through the hole.
 
 ## Result
-✔ 4443e271 · quick ✔ 5054 passed; gate and full: lead batch
+✔ 4443e271 · quick ✔ 5054 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)

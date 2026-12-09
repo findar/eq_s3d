@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Design, with stock lava measured (`scripts/lava_survey.py`) | `bcaaf7f3` |
+| 2 | Lava pools and channels sunk below the floor with a vent for their source; the room's grid stops at the rim | `e339ccb9`, `4d64990e`, `9c472140` |
+| 3 | Acceptance: [step 246](../../../../acceptance/S-246-lava-pools.md) | `679866ee` |
 
 ## Decisions
 

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 344's archive (the pour, `_pour`); step 335's.
 
 ## Result
-✔ 384f04ce · quick ✔ 5135 passed; gate and full: lead batch
+✔ 384f04ce · quick ✔ 5135 passed; gate ✔ 815 passed; full ✔ 7333 passed (lead batch `2db70742`)

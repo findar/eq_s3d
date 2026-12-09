@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 343's archive; LESSONS "blend by material" (a spill is the cause).
 
 ## Result
-✔ 00012d5c · quick ✔ 5134 passed; covered/geometry files in full 2720 passed, 5 skipped; records clean; gate and full: lead batch
+✔ 00012d5c · quick ✔ 5134 passed; covered/geometry files in full 2720 passed, 5 skipped; records clean; gate ✔ 815 passed; full ✔ 7333 passed (lead batch `2db70742`)

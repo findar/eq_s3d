@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Never write to `F:\everquest_rof2` or `F:\emu\server`; core/wld.py and core/eqg.py read the formats.
 
 ## Result
-✔ 50c135b1 · quick ✔ 5056 passed; gate and full: lead batch
+✔ 50c135b1 · quick ✔ 5056 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)

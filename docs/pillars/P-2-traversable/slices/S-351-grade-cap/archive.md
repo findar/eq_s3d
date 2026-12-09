@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A flooded room's sink grades its doors on `layout.slope_run` (the case's rise 12.1 to 9.6 u, cap 11.18 u); the property judges a dug ramp as a ramp | `cbdf5318`, `a0c38612` |
 
 ## Decisions
 

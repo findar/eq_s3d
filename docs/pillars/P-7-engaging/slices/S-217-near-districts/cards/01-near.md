@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 214's archive has the sweep. Step 218 changes how a goblin climb is built at the same time; touch only the heights.
 
 ## Result
-✔ 828ed6de · quick ✔ 4267 passed; test_district_races + test_intrusion 48 passed; 224 changed zones 224/224 through the gate; gate and full: lead batch
+✔ 828ed6de · quick ✔ 4267 passed; test_district_races + test_intrusion 48 passed; 224 changed zones 224/224 through the gate; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)

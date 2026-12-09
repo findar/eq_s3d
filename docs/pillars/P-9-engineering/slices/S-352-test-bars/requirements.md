@@ -1,6 +1,6 @@
 # Requirements — S-352 Test bars (roadmap step 352)
 
-> **STATUS: roadmap step 352, ready.** Drafted 2026-12-08 at master `df5af516` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 352, done 2026-12-08.** Drafted 2026-12-08 at master `df5af516` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

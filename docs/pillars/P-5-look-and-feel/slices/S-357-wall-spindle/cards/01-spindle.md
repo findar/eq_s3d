@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 348's archive (hanging turned over, columns scaled).
 
 ## Result
-✔ 5869cf4b · quick ✔ 5135 passed; decor files 302 passed (goldens unchanged, none recaptured); gate and full: lead batch
+✔ 5869cf4b · quick ✔ 5135 passed; decor files 302 passed (goldens unchanged, none recaptured); gate ✔ 815 passed; full ✔ 7333 passed (lead batch `2db70742`)

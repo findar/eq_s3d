@@ -60,8 +60,9 @@ not a bug.
 - The GLB preview carries each material's DDS and the TER's UVs; lava glows (emissive, [step 251](slices/S-251-glowing-lava/tasks.md)).
 
 A built (laid-tile) room is sized in whole tiles across, so covered bands on both opposite walls end in whole tiles
-([step 311](slices/S-311-whole-tile-rooms/tasks.md)). Library floors vary per tile (wear, stain, size and colour jitter,
-seeded by the material's name), so their repeat is hard to spot ([step 317](slices/S-317-floor-variety/tasks.md)).
+([step 311](slices/S-311-whole-tile-rooms/tasks.md)). Library floors vary per tile (wear, stain, size and colour jitter),
+so their repeat is hard to spot ([step 317](slices/S-317-floor-variety/tasks.md)); the variety is seeded by the pack picture, so two materials drawing
+one picture meet with no seam ([step 337](slices/S-337-floor-seam/tasks.md)).
 A breach passage takes its intruder's floor and walls from the host's door, its opening in the host's wall broken
 (jagged jambs, a ragged head) ([step 314](slices/S-314-breach-entry/tasks.md)); an abandoned District's covered floor
 carries into its laid corridors and stairs ([step 316](slices/S-316-covered-halls/tasks.md)); a ruin's debris is
@@ -71,6 +72,25 @@ textures from 1.4x a human's height) and built in [step 327](slices/S-327-race-s
 materials carry its race word where its scale differs from the zone race's, `builder.material_density` multiplies the
 theme's density by that race's scale (a giant x2.65), the library swaps in the big-motif pictures from 1.4x, a built
 room is whole tiles of the scaled floor, and a corridor between two races takes the smaller race's scale.
+
+A breach breaks its host's wall rather than cutting it ([step 336](slices/S-336-breach-break/tasks.md),
+`geometry.add_breach_break`, after every corridor): the wall over the hole is clipped away and the brick re-laid on a
+ragged outline within the cut's ends, up to 6 u over its head, the intruder's rock behind it, a rubble spill in the
+passage only, and no face round the hole looks up as a ledge; a floor of tiles wider than a band takes no breach band.
+
+Where ground layers meet, a shared vertex shows two textures only where the quads round it hold or show three
+layers. A quad that gives way to the ground round it and whose own layer shows at no corner fades between its
+corners' two, laid as the one it fades from (`settle_blend`, [step 352](../P-9-engineering/slices/S-352-test-bars/tasks.md)).
+A quad whose corners would show three layers has one or two corners moved to a layer a quad round them holds, where
+that lowers the three-layer quads; one still showing three fades between the two that leave the third to its own
+family (grasses; dirt, mud, path; rocks) (`_two_layers`, [step 358](slices/S-358-dry-dirt-edge/tasks.md)). One
+two-texture fade per triangle can't take every seam, so a grass / dry grass seam stays where both meet the dirt.
+
+An abandoned floor's dirt is heaviest at its sources, its doors to natural ground (a covered room's door onto a
+natural corridor, a covered hall's end in a natural room), and falls off with the distance walked through the doors
+(`covered.source_share`, `source_doors`, a stair's drop counted twice) at `SOURCE_FALL`, ragged by the floor's noise;
+the drifts fill the rest at `SOURCE_LOW`, a floor no source reaches wears only those, and a hall reads each point's
+height, so a stair tower's lower flights lie as far as their walk down ([step 356](slices/S-356-dirt-sources/tasks.md)).
 
 ## Walls ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls))
 
@@ -101,7 +121,15 @@ size shift, ceilings kept). Prompt words for caves choose the Purpose, not the z
 
 A flooded room gets a flat, non-collidable `liquid_water` surface over its whole floor at
 0.6 H, and its `AWT` region fills the room up to that line. The gate and decor skip non-solid
-faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OPEN.md#p-5-5)).
+faces. A lava room's lava is a pool or channel sunk 1.5 to 3 H under its floor, a vent cone its source, its regions
+strips of the lava alone, with a bank round it that the room's grid and Features keep clear
+([step 246](slices/S-246-lava-pools/tasks.md)); [step 328](../P-7-engaging/slices/S-328-floor-features-build/tasks.md)
+adds the other pool kinds (P-7's design, "What a room holds").
+
+A water column's pour is one sheet: a closed tube from its lip's line to the column's whole top ring, no cap, each
+ring point joined to the lip point beside it (`generators/shafts.py` `_pour`, [step 354](slices/S-354-pour-join/tasks.md)).
+A stream's pour curls from level over `COLUMN_POUR` 0.5, a seep's upright sheet bends out over `COLUMN_POUR_SEEP`
+1.0, and where the water line passes inside a seep's pour the swim's surface is the pour's section there.
 
 ## Decor ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor))
 
@@ -133,6 +161,24 @@ faces. Lava rooms still get a raised box region over 76% of the room ([P-5-5](OP
   ([step 121](slices/S-121-cut-moves/tasks.md)); a lone Prop's move also tries the off-walkway spots and the rest of the
   floor ([step 167](slices/S-167-lone-cuts/tasks.md)).
 
+Props draw at stock's median scale, with no 0.5-2 clamp ([step 106](slices/S-106-decor-data/tasks.md)); a big one
+that can't fit is refused at the fit checks, never shrunk, and BLOCK models are tagged by what they are in `tags.toml`
+([step 110](slices/S-110-decor-scale/tasks.md)). The decor surveys read sky only from the faces stock doesn't draw,
+never a built zone's top ceiling (steps 106 and 110). A chamber lays fewer tables and crates (`rooms.toml`
+`[weights.kinds.chamber]`). A ceiling model stock hangs upside down hangs turned over (roll pi), its base flush with
+the ceiling, and a floor-to-ceiling column takes the scale that reaches 1 u into the ceiling, 0.5 to 2 times stock's,
+else its spot is refused ([step 348](slices/S-348-hanging-props/tasks.md)).
+
+A build the page shows warms its room view too (`/api/room_warm`, [step 100](slices/S-100-shown-warm/tasks.md)), and
+a warm gives way to a room being drawn; a Prop that cuts floor was first moved, not dropped, in
+[step 109](slices/S-109-props-kept/tasks.md). A reroll judges its room's floor alone first and falls back to the whole
+floor only when that can't show it cuts nothing, and a wall Prop that cuts floor moves along the wall
+([step 112](slices/S-112-reroll-walls/tasks.md)).
+
+A column buries both its ends as deep as stock sinks its foot (`_column_sink`), and a column or a ceiling Prop keeps
+its plan `HANG_WALL_GAP` (1 u) off every wall face at the size it takes (`Room.wall_gap`,
+[step 357](slices/S-357-wall-spindle/tasks.md)).
+
 ## Wilderness and trees
 
 [`generators/wilderness/`](../../../generators/wilderness): a Design_Matrix of cells (plains, river, cliff, mountain rim, lava,
@@ -145,6 +191,10 @@ canopy), placed in groves on ground no steeper than 30°, clear of water, rim, S
 
 A mountain rim's rock is laid in the plane each triangle faces (UV stretch 10 to 1.01), with a dirt strip where grass
 met the wall's foot ([step 321](slices/S-321-mountain-blend/tasks.md)).
+
+The dirt band at a wall's foot wanders: past `FOOT_REACH[0]` a quad reads its wall distance from a quad up to
+`EDGE_WANDER` away, so the band's outer line leaves the grid (`generators/wilderness/build.py`,
+[step 358](slices/S-358-dry-dirt-edge/tasks.md)).
 
 ## Notes from the removed cave pipeline
 

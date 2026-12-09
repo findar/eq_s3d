@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Wilderness ground lines wander off the grid | `10c10b65` |
+| 2 | Acceptance: [step 248](../../../../acceptance/S-248-jittered-ground.md) | `17659fec` |
 
 ## Decisions
 

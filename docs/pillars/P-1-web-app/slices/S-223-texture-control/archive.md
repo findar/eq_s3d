@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A Textures field (Default, Recipe, Library) and a `textures` link key pick a build's texture mode, kept by a reroll or an edit | `d5b00e62` |
+| 2 | Acceptance: [step 223](../../../../acceptance/S-223-texture-control.md) | `dc3302af` |
 
 ## Decisions
 

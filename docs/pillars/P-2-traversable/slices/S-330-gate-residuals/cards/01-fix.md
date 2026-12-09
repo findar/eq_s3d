@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The step 328 archive; the lava corner fix `e7dfc906`.
 
 ## Result
-✔ 6fd58f8b · quick ✔ 5041 passed; gate and full: lead batch
+✔ 6fd58f8b · quick ✔ 5041 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)

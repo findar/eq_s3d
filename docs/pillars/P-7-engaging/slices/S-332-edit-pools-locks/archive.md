@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Edits add and remove basins, slime pools and fissures; a lock keeps its key out of rooms behind a secret panel | `3d1bc673` |
 
 ## Decisions
 

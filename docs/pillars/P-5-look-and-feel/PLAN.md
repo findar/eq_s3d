@@ -75,11 +75,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 76 | [`S-76-decor-readers`](slices/S-76-decor-readers/tasks.md) | done 2026-12-01 | 3 | decor_stage matches the build; walk-surface readers pass the spec (P-5-43, P-5-49) |
 | 87 | [`S-87-spec-readers-warm`](slices/S-87-spec-readers-warm/tasks.md) | done 2026-12-01 | 3 | Generator readers take the spec; warm after the draw (P-5-52, P-5-54) |
 | 92 | [`S-92-room-view-speed`](slices/S-92-room-view-speed/tasks.md) | done 2026-12-01 | 3 | Open and reroll; the map writer's spec (P-5-53, P-5-56, P-5-57) |
-| 100 | [`S-100-shown-warm`](slices/S-100-shown-warm/tasks.md) | in flight | — | Warm on show; lids (P-5-41, P-5-58) |
-| 106 | [`S-106-decor-data`](slices/S-106-decor-data/tasks.md) | in flight | — | Tags and scale; sky or ceiling (P-5-19, P-5-22, P-5-25) |
-| 109 | [`S-109-props-kept`](slices/S-109-props-kept/tasks.md) | in flight | — | Pause the warm; move, then drop (P-5-42, P-5-59) |
-| 110 | [`S-110-decor-scale`](slices/S-110-decor-scale/tasks.md) | in flight | — | Tags and catalogue; bands at stock scale (P-5-60 to P-5-63, P-5-66) |
-| 112 | [`S-112-reroll-walls`](slices/S-112-reroll-walls/tasks.md) | in flight | — | Reroll first; wall Props (P-5-64, P-5-65) |
+| 100 | [`S-100-shown-warm`](slices/S-100-shown-warm/tasks.md) | done 2026-12-08 | 5 | Warm on show; lids (P-5-41, P-5-58) |
+| 106 | [`S-106-decor-data`](slices/S-106-decor-data/tasks.md) | done 2026-12-08 | 5 | Tags and scale; sky or ceiling (P-5-19, P-5-22, P-5-25) |
+| 109 | [`S-109-props-kept`](slices/S-109-props-kept/tasks.md) | done 2026-12-08 | 5 | Pause the warm; move, then drop (P-5-42, P-5-59) |
+| 110 | [`S-110-decor-scale`](slices/S-110-decor-scale/tasks.md) | done 2026-12-08 | 5 | Tags and catalogue; bands at stock scale (P-5-60 to P-5-63, P-5-66) |
+| 112 | [`S-112-reroll-walls`](slices/S-112-reroll-walls/tasks.md) | done 2026-12-08 | 5 | Reroll first; wall Props (P-5-64, P-5-65) |
 | 119 | [`S-119-stock-bands`](slices/S-119-stock-bands/tasks.md) | done 2026-12-02 | 2 | Re-derive the bands (P-5-67, P-5-68) |
 | 121 | [`S-121-cut-moves`](slices/S-121-cut-moves/tasks.md) | done 2026-12-02 | 3 | Stacked and Group moves; local moves (P-5-69, P-5-70, P-5-71) |
 | 145 | [`S-145-odd-room-decor`](slices/S-145-odd-room-decor/tasks.md) | done 2026-12-03 | 2 | Torch sets and altar dressing in odd rooms (P-5-76) |
@@ -91,9 +91,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 219 | [`S-219-library-textures`](slices/S-219-library-textures/tasks.md) | done 2026-12-05 | 4 | Third-party textures as better placeholders |
 | 224 | [`S-224-sharp-pixels`](slices/S-224-sharp-pixels/tasks.md) | in flight | — | Library pixel art stays crisp; the manifest names its PNG |
 | 241 | [`S-241-library-default`](slices/S-241-library-default/tasks.md) | done 2026-12-05 | 2 | Every zone type draws from the library by default |
-| 246 | [`S-246-lava-pools`](slices/S-246-lava-pools/tasks.md) | in flight | — | Lava sunk in pools or channels with a source |
+| 246 | [`S-246-lava-pools`](slices/S-246-lava-pools/tasks.md) | done 2026-12-08 | 5 | Lava sunk in pools or channels with a source |
 | 247 | [`S-247-texture-transitions`](slices/S-247-texture-transitions/tasks.md) | done 2026-12-05 | 2 | How stock changes texture between areas, and how ours would |
-| 248 | [`S-248-jittered-ground`](slices/S-248-jittered-ground/tasks.md) | in flight | — | Ground changes along wandering lines, not grid steps |
+| 248 | [`S-248-jittered-ground`](slices/S-248-jittered-ground/tasks.md) | done 2026-12-08 | 4 | Ground changes along wandering lines, not grid steps |
 | 249 | [`S-249-door-line-seams`](slices/S-249-door-line-seams/tasks.md) | done 2026-12-05 | 2 | Floor and wall texture changes on the door line |
 | 251 | [`S-251-glowing-lava`](slices/S-251-glowing-lava/tasks.md) | done 2026-12-05 | 2 | Lava glows in the preview |
 | 252 | [`S-252-floor-joins`](slices/S-252-floor-joins/tasks.md) | done 2026-12-05 | 3 | Floors meet without coplanar overlaps |
@@ -132,23 +132,23 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 300 | [`S-300-fast-seam-check`](slices/S-300-fast-seam-check/tasks.md) | done 2026-12-06 | 2 | Seam check in numpy |
 | 301 | [`S-301-door-sill`](slices/S-301-door-sill/tasks.md) | done 2026-12-06 | 2 | A sill where the tile grid changes |
 | 311 | [`S-311-whole-tile-rooms`](slices/S-311-whole-tile-rooms/tasks.md) | done 2026-12-07 | 2 | Built rooms in whole tiles (P-5-157) |
-| 314 | [`S-314-breach-entry`](slices/S-314-breach-entry/tasks.md) | in flight | — | A breach dug by its intruder, floor changing at the entry (281.1) |
+| 314 | [`S-314-breach-entry`](slices/S-314-breach-entry/tasks.md) | done 2026-12-08 | 5 | A breach dug by its intruder, floor changing at the entry (281.1) |
 | 315 | [`S-315-race-texture-scale`](slices/S-315-race-texture-scale/tasks.md) | done 2026-12-07 | 2 | Textures sized for a giant's builders (281.1) |
-| 316 | [`S-316-covered-halls`](slices/S-316-covered-halls/tasks.md) | in flight | — | A covered floor carried into corridors and stairs (281.3) |
-| 317 | [`S-317-floor-variety`](slices/S-317-floor-variety/tasks.md) | in flight | — | Floor texture repeats hard to spot (281.3) |
-| 319 | [`S-319-ruin-debris-fade`](slices/S-319-ruin-debris-fade/tasks.md) | in flight | — | Ruin debris heaviest at the door (281.2) |
-| 321 | [`S-321-mountain-blend`](slices/S-321-mountain-blend/tasks.md) | in flight | — | Grass and dirt against mountain rock (268.1) |
-| 327 | [`S-327-race-scale-build`](slices/S-327-race-scale-build/tasks.md) | in flight | — | Textures scaled to the builder race (S-315 design) |
+| 316 | [`S-316-covered-halls`](slices/S-316-covered-halls/tasks.md) | done 2026-12-08 | 4 | A covered floor carried into corridors and stairs (281.3) |
+| 317 | [`S-317-floor-variety`](slices/S-317-floor-variety/tasks.md) | done 2026-12-08 | 4 | Floor texture repeats hard to spot (281.3) |
+| 319 | [`S-319-ruin-debris-fade`](slices/S-319-ruin-debris-fade/tasks.md) | done 2026-12-08 | 4 | Ruin debris heaviest at the door (281.2) |
+| 321 | [`S-321-mountain-blend`](slices/S-321-mountain-blend/tasks.md) | done 2026-12-08 | 4 | Grass and dirt against mountain rock (268.1) |
+| 327 | [`S-327-race-scale-build`](slices/S-327-race-scale-build/tasks.md) | done 2026-12-08 | 4 | Textures scaled to the builder race (S-315 design) |
 | 331 | [`S-331-giant-bands`](slices/S-331-giant-bands/tasks.md) | in flight | — | Giant breach bands and ceilings (P-5-177, P-5-178) |
 | 334 | [`S-334-rock-edge-fade`](slices/S-334-rock-edge-fade/tasks.md) | in flight | — | Dirt and grass fade into mountain rock (321 failed look) |
 | 335 | [`S-335-water-column-shape`](slices/S-335-water-column-shape/tasks.md) | in flight | — | A water column looks like falling water (323 failed look) |
-| 336 | [`S-336-breach-break`](slices/S-336-breach-break/tasks.md) | in flight | — | A breach hole looks broken (314 failed look) |
-| 337 | [`S-337-floor-seam`](slices/S-337-floor-seam/tasks.md) | in flight | — | No seam between floors of one material (317 failed look) |
+| 336 | [`S-336-breach-break`](slices/S-336-breach-break/tasks.md) | done 2026-12-08 | 4 | A breach hole looks broken (314 failed look) |
+| 337 | [`S-337-floor-seam`](slices/S-337-floor-seam/tasks.md) | done 2026-12-08 | 4 | No seam between floors of one material (317 failed look) |
 | 338 | [`S-338-covered-fades`](slices/S-338-covered-fades/tasks.md) | in flight | — | The temple's dirt back; debris fades from the door (316, 319 failed looks) |
 | 343 | [`S-343-dirt-drifts`](slices/S-343-dirt-drifts/tasks.md) | in flight | — | Dirt gathers by cause through every level; a lip and a fast fall at tile edges (338 look) |
 | 344 | [`S-344-column-top`](slices/S-344-column-top/tasks.md) | in flight | — | No square left at the water column's top (335 look) |
 | 345 | [`S-345-tree-feet-banks`](slices/S-345-tree-feet-banks/tasks.md) | in flight | — | No square under a tree; steeper riverbanks (248 look) |
-| 348 | [`S-348-hanging-props`](slices/S-348-hanging-props/tasks.md) | in flight | — | Ceiling Props hang points-down from the ceiling (110 look) |
+| 348 | [`S-348-hanging-props`](slices/S-348-hanging-props/tasks.md) | done 2026-12-08 | 4 | Ceiling Props hang points-down from the ceiling (110 look) |
 | 349 | [`S-349-prop-facing`](slices/S-349-prop-facing/tasks.md) | in flight | — | Thrones face the way in, chests face the room, chairs clear the centre (106, 109 looks) |
 | 350 | [`S-350-breach-throat`](slices/S-350-breach-throat/tasks.md) | in flight | — | A goblin breach breaks straight into a giant room's wall: no giant-tall strip (331, 217 looks) |
 | 354 | [`S-354-pour-join`](slices/S-354-pour-join/tasks.md) | in flight | — | The stream runs into the water column as one sheet (344 look) |
@@ -156,6 +156,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 356 | [`S-356-dirt-sources`](slices/S-356-dirt-sources/tasks.md) | in flight | — | Dirt heavy at its sources, a fast log fall elsewhere (343 look) |
 | 357 | [`S-357-wall-spindle`](slices/S-357-wall-spindle/tasks.md) | in flight | — | No dark spindle stuck to a cave wall (348 look) |
 | 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | in flight | — | Dirt fades into dry grass, no square edge (345 look) |
+| 359 | [`S-359-sunk-stalagmites`](slices/S-359-sunk-stalagmites/tasks.md) | in flight | — | Stalagmites sunk as stock sinks them; columns back |
+| 360 | [`S-360-breach-dirt`](slices/S-360-breach-dirt/tasks.md) | in flight | — | A breach, crack or collapse is a dirt source |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

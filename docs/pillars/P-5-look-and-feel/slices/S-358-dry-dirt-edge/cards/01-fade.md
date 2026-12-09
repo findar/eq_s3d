@@ -7,10 +7,11 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Done when
 - [ ] Seeds 31337 and 224 at size small and default: hard natural-to-natural edges by ground pair, before and after (none between natural grounds after), in the commit; the ground blend and wilderness tests in full; goldens recaptured with what moved named.
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Steps 345, 334 and 248 archives.
 
 ## Result
+✔ fee97936, 12276c1b · quick ✔ 5139 passed; the 44 files importing wilderness.build in full ✔ 1680 passed; gate ✔ 815 passed; full ✔ 7333 passed (lead batch `2db70742`)

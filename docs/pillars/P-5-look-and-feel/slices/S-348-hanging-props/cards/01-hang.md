@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 110 and 106 archives.
 
 ## Result
-✔ d98b141b, 24dffb3e · quick ✔ 5072 passed; decor files 1097 passed; gate and full: lead batch
+✔ d98b141b, 24dffb3e · quick ✔ 5072 passed; decor files 1097 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)

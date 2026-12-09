@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 292, 296 and 317 archives (room and corridor floor grids).
 
 ## Result
-✔ `972fbdc4`, `c4c8259b` · quick ✔ 5040 passed; gate and full: lead batch
+✔ `972fbdc4`, `c4c8259b` · quick ✔ 5040 passed; gate ✔ 815 passed; full ✔ 7317 passed (lead batch `90823c9a`; its 1 failure, `test_elevation_grade_cap`, was the master bug step 351 fixed, passed in lead batch `df5af516`)
