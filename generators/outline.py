@@ -231,6 +231,9 @@ DOOR_COLLAR = 6.0
 #: The narrowest way a player walks through: the gate's body (``analyzer.traverse.BODY_RADIUS``
 #: 2 u either side). A link to the Core, or growth from one Cell to the next, needs this much.
 LINK_MIN = 4.0
+#: How far (u) a facet room's corner cut stays off the Core, a Throat or a door's collar
+#: (``_facet_cells``), so the cut never meets the floor a door needs.
+FACET_CLEAR = 1.0
 #: The shared edge two Cells need for the gate to walk from one to the other: a body
 #: (``LINK_MIN``) and the gate's sampling cell (``analyzer.traverse.CLEAR_CELL``, 2 u), since
 #: it reads the floor on a 2 u grid and a gap a body only just fits can fall between its
@@ -555,9 +558,16 @@ def _cut_corner(poly, corner, dx: float, dy: float):
     return keep, off
 
 
-def _facet_cells(box: Rect, shape: str, rng: random.Random):
+def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect] = ()):
     """A room of a few long facets: the Box with its corners cut at uneven angles.
-    Returns the kept polygon and the corner pieces, which only a Throat keeps."""
+    Returns the kept polygon and the corner pieces, which only a Throat keeps.
+
+    A cut stops short of every rect in ``clear`` (the Core, Throats and door collars): it
+    is drawn as before, then shrunk toward its corner until its slant clears the nearest of
+    them by ``FACET_CLEAR``, and left out where that leaves either side under ``LINK_MIN``.
+    So a door near a corner keeps the room's facet beside it rather than filling the
+    corner whole (S-355: a door's collar took its whole Cell, and a facet room by a door
+    became a Box, hewn's axis share 0.62 to 0.73 over stock's 0.69)."""
     x0, y0, x1, y1 = box
     w, d = x1 - x0, y1 - y0
     usual, own = FACET_CUTS.get(shape, FACET_CUTS["blob"])
@@ -568,6 +578,16 @@ def _facet_cells(box: Rect, shape: str, rng: random.Random):
     for k, (cx, cy, sx, sy) in enumerate(corners):
         lo, hi = own if own is not None and k == big else usual
         dx, dy = sx * w * rng.uniform(lo, hi), sy * d * rng.uniform(lo, hi)
+        # How far along the cut's slant the nearest rect stands: 1 on it, under 1 inside.
+        t = 1.0
+        for r in clear:
+            px, py = min(max(cx, r[0]), r[2]), min(max(cy, r[1]), r[3])
+            reach = abs(px - cx) / abs(dx) + abs(py - cy) / abs(dy)
+            t = min(t, reach - FACET_CLEAR * math.hypot(1 / dx, 1 / dy))
+        if t < 1.0:
+            dx, dy = dx * max(t, 0.0), dy * max(t, 0.0)
+            if min(abs(dx), abs(dy)) < LINK_MIN:
+                continue
         middle, off = _cut_corner(middle, (cx, cy), dx, dy)
         pieces.append(off)
     return middle, pieces
@@ -1767,13 +1787,16 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     elif complex == "grid":
         polys = _grid_cells(box, cell_size)
     elif complex == "facet":
-        middle, corners = _facet_cells(box, shape, rng)
+        middle, corners = _facet_cells(box, shape, rng, [core] + throats + collars)
         polys = [middle] + corners
     else:
         raise ValueError(f"complex {complex!r}: expected one of {COMPLEXES}")
     forced_rects = [core] + throats + collars
     whole = polys       # the Cells before the forced rects cut them
-    for r in forced_rects:
+    # Only the Core and Throats cut the Cells (their floor stays flat, ``add_relief``). A
+    # collar takes the Cells it reaches whole (below), so its lines would only add vertices
+    # whose short edges cap the floor's relief (hewn's raised rooms 0.097 to 0.091).
+    for r in [core] + throats:
         cut = []
         for poly in polys:
             inside, outside = _clip(poly, r)
@@ -1805,7 +1828,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
             passable[b].add(a)
 
     chosen = np.zeros(len(cells), bool)
-    for r in forced_rects:
+    for r in [core] + throats:
         chosen |= ((cen[:, 0] >= r[0]) & (cen[:, 0] <= r[2]) & (cen[:, 1] >= r[1]) & (cen[:, 1] <= r[3]))
 
     if complex == "facet":
@@ -1814,10 +1837,14 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # A Cell the Core, a Throat or a collar reaches into is floor whole (S-355-Req-1): the
     # rest of it, left out, was a door-wide strip of floor to the door (2009 dramatic room_1's
     # N door, 67 u long, as tall as the room), a nub where a collar stood past the floor's
-    # edge (its W door, 1.8 u into the Cross's empty corner), or a notch beside a Throat; and
-    # a door in a facet room's cut corner keeps that corner, or it would stand at the end of
-    # its Throat out past the cut.
+    # edge (its W door, 1.8 u into the Cross's empty corner), or a notch beside a Throat. A
+    # facet room's corner cuts stop short of all of them (``_facet_cells``), so its corners
+    # stay cut.
     owner = _owners(whole, cen)
+    for r in collars:
+        reached = [k for k, poly in enumerate(whole)
+                   if len(_clip(poly, r)[0]) >= 3 and _area(_clip(poly, r)[0]) > SNAP]
+        chosen |= np.isin(owner, reached)
     chosen |= np.isin(owner, np.unique(owner[chosen & (owner >= 0)]))
 
     wide = (x1 - x0) >= (y1 - y0)

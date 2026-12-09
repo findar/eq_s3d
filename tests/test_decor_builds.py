@@ -105,8 +105,10 @@ DECORATED = {
 # Recaptured by S-365 task 1 (a boss's throne stands behind or beside it, not in front): room_4's
 # VELIUMTHRONE200 moves from (377.1, -14.1) out in front of the boss to (374.1, -17.3) beside it at
 # its wall, and the BHROCK6 drawn after it from (351.5, 0.8) to (357.5, 8.8); nothing else.
+# Recaptured by S-355's fix-forward: a collar cuts no Cells, and a facet room's corner cuts stop
+# short of its doors' floor (the Outlines, and the decor on them).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "35def0c2f3db0260ba4a50e51fbb51c4e9db55f2820a44c6cf6f1568673df71e")
+        "105d80579ab45a317a9f8bd3f2a6eda7cf11f4cc9933479fba4a02e832ef4824")
 
 
 def _spec(fields, seed, decor, name="dec"):

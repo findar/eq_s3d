@@ -25,8 +25,9 @@ AGENT = AgentModel()
 #: (theme, seed, room) builds (graph 12 moderate): an island, a channel under a Bridge (seed
 #: 2's room_6 until step 339: its channel lay hidden under the deck, and one seen past the
 #: deck doesn't fit there). Seed 5's room_7 until S-355, whose Outline change left it no island;
-#: seed 10 is the first with one.
-ISLAND_AT = ("lava_forge", 10, "room_7")
+#: seed 10's room_7 until S-355's fix-forward (a collar cuts no Cells), which left that one none:
+#: seed 0 is the first with one.
+ISLAND_AT = ("lava_forge", 0, "room_10")
 CHANNEL_AT = ("lava_forge", 28, "room_2")
 
 
