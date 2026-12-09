@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 7 | 4 | 5 | 140 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 77 | 4 | 2 | 6 | 89 | 72 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 78 | 4 | 2 | 6 | 90 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 1 | 2 | 1 | 19 | 64 |
-| **All** | **345** | **12** | **16** | **26** | **399** | **387** |
+| **All** | **346** | **12** | **16** | **26** | **400** | **387** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-364 task 3](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/tasks.md) | Look at step 364's zone-in marker: plain seed 1 and raced seed 2001, the Map's green ring and label at the entryway's end ([acceptance](docs/acceptance/S-364-zone-in-marker.md)) | P-7 |
 | [S-359 task 3](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | Look at step 359's sunk stalagmites: cave seeds 7 and 17 room_4 (columns), 15 room_4 (a sunk stalagmite), 9 room_1 (sunk rocks) ([acceptance](docs/acceptance/S-359-sunk-stalagmites.md)) | P-5 |
 | [S-361 task 3](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/tasks.md) | Look at step 361's entryway edits: resize the entrance room at plain seed 1 and raced 2001, add rooms; the entryway stays joined ([acceptance](docs/acceptance/S-361-entryway-edits.md)) | P-7 |
 | [S-360 task 3](docs/pillars/P-5-look-and-feel/slices/S-360-breach-dirt/tasks.md) | Look at step 360's breach dirt: raced seed 2002 room_2 and 2009 dramatic room_1, dirt fading from the goblin hole; 360.2 asks whether seed 2031's laid basin should spill dirt ([acceptance](docs/acceptance/S-360-breach-dirt.md)) | P-5 |
@@ -610,6 +611,7 @@ These need a decision or a look; nothing else unblocks them.
 |---|---|---|
 | [P-7-152](docs/pillars/P-7-engaging/OPEN.md#p-7-152): Entryway slows builds (label search) | `12f7777d` ([step 353](docs/pillars/P-7-engaging/slices/S-353-label-speed/tasks.md) task 1: label searches by row and nearest first; filed from the [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups)) | P-7 |
 | [P-7-153](docs/pillars/P-7-engaging/OPEN.md#p-7-153): Room corpus budget raised | `94f8f0c2` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: a floor-cell mask written once, the corpus back under 5.0 MB; filed from the [step 346 archive](docs/pillars/P-7-engaging/slices/S-346-entryways/archive.md#follow-ups)) | P-7 |
+| [P-7-154](docs/pillars/P-7-engaging/OPEN.md#p-7-154) | Zone line box not on the maps | open | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
 | [P-5-204](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-204): Library texture edge-joint bar widened | `fbfb8f8f` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: the floor wrap judged on the art, seed-free; filed from the [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups)) | P-5 |
 | [P-5-197](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-197): Ground blend test lost its three-layer check | `159c83cf` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: the three-layer check back, a quad that gives way fades between its corners' two layers; filed from the [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups)) | P-5 |
 | [P-7-136](docs/pillars/P-7-engaging/OPEN.md#p-7-136): Lock keys behind secret panels | `3d1bc673` ([step 332](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md) task 1: no key behind a secret panel; filed from the [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups)) | P-7 |
