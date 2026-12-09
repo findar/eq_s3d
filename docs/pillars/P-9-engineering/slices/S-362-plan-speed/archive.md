@@ -12,3 +12,5 @@
 3. **Same floats, not numpy.** The pit's draw drops its repeats (each wall radius, ledge, rate and walk line drawn once) with the same expressions in the same order, so every spec is byte-identical; numpy's `sin` is not promised to round as `math.sin` does.
 
 ## Follow-ups
+
+1. The rest of a raced plan's time is still the pit draw (drawn seed of 2001: 4.1 s, most in `_pit_shape`'s `_pit_sections` and `_pit_slope`): the intruder seat re-plans every dug climb at every seat it counts. Fewer re-plans (a seat counted without drawing pits it never compares) is the next lever; it touches `layout.py`'s seat logic, so it needs its own step and spec check.
