@@ -34,8 +34,8 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 6 | 2 | 6 | 93 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 16 | 1 | 2 | 1 | 20 | 64 |
-| **All** | **346** | **17** | **17** | **26** | **406** | **387** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
+| **All** | **347** | **17** | **17** | **26** | **407** | **387** |
 
 ## Waiting on the user
 
@@ -59,6 +59,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Pick which of step 347's design-review proposals to run ([design](docs/pillars/P-9-engineering/slices/S-347-design-review/design.md)) | P-9 |
 | [P-9-82](docs/pillars/P-9-engineering/OPEN.md#p-9-82) | Plan-to-spec slow on raced seeds | in flight ([step 362](docs/pillars/P-9-engineering/slices/S-362-plan-speed/tasks.md)) | [step 353 archive](docs/pillars/P-7-engaging/slices/S-353-label-speed/archive.md#follow-ups) |
 | [P-9-83](docs/pillars/P-9-engineering/OPEN.md#p-9-83) | lights.wld reader | open | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
+| [P-9-84](docs/pillars/P-9-engineering/OPEN.md#p-9-84) | Intruder seat re-plans every pit | open | [step 362 archive](docs/pillars/P-9-engineering/slices/S-362-plan-speed/archive.md#follow-ups) |
 | [S-333 task 3](docs/pillars/P-7-engaging/slices/S-333-cut-fit/tasks.md) | Look at step 333's cut fit: 333.1 passed 2026-12-08; 333.2 (a prison cell's pit) and 333.3 (an ice keep's guard post pit) still to look at ([acceptance](docs/acceptance/S-333-cut-fit.md)) | P-7 |
 | [S-334 task 3](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/tasks.md) | Look at step 334's rock edge fade: 334.1 passed; 334.2 **failed** 2026-12-08 (the wall-to-ground edge too steep and even), the fix **parked** by the user as [P-5-231](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-231) ([acceptance](docs/acceptance/S-334-rock-edge-fade.md)) | P-5 |
 | [S-339 task 3](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/tasks.md) | Look at step 339's cracks and basins: 339.1 passed 2026-12-08; 339.2 (a giant's straight cut), 339.3 (basins) and 339.4 (the lava channel under a bridge) still to look at ([acceptance](docs/acceptance/S-339-cracks-and-basins.md)) | P-7 |
