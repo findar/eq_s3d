@@ -1,6 +1,6 @@
 # Requirements — S-85 Room edits (roadmap step 85)
 
-> **STATUS: roadmap step 85, ready.** Drafted 2026-11-30 at master `f0ba7f7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 85, done 2026-12-09.** Drafted 2026-11-30 at master `f0ba7f7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction

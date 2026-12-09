@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 first (the focus key the tiles link to).
 
 ## Result
-✔ 7f044bad, dd1d089e · quick ✔ 5078 passed; gate and full: lead batch
+✔ 7f044bad, dd1d089e · quick ✔ 5078 passed; gate ✔ 815 passed; full ✔ 7312 passed + 11 re-run alone (lead batch `df5af516`)

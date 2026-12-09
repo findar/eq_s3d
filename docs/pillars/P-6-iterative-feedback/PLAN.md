@@ -51,11 +51,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 18 | [`zone-generator-edits`](slices/S-18-edits/tasks.md) | done 2026-11-18, acceptance skipped | 22 | Chat edits on versions; undo and redo along parent links |
 | 50 | [`S-50-edit-followups`](slices/S-50-edit-followups/tasks.md) | in flight | — | A rebuild keeps edits; the tint follows the rooms ([P-6-2](OPEN.md#p-6-2), [P-6-3](OPEN.md#p-6-3)) |
 | 61 | [`S-61-edit-ops`](slices/S-61-edit-ops/tasks.md) | in flight | — | Verticality, topology and region edits ([P-6-1](OPEN.md#p-6-1), four of six ops) |
-| 73 | [`S-73-rebuild-edits`](slices/S-73-rebuild-edits/tasks.md) | in flight | — | set_topology; edits and regions through a rebuild (P-6-2, P-6-9, P-2-17, P-2-23) |
+| 73 | [`S-73-rebuild-edits`](slices/S-73-rebuild-edits/tasks.md) | done 2026-12-09 | 5 | set_topology; edits and regions through a rebuild (P-6-2, P-6-9, P-2-17, P-2-23) |
 | 80 | [`S-80-edit-tint`](slices/S-80-edit-tint/tasks.md) | in flight | — | Tint shape; District ids (P-6-3, P-6-5) |
-| 85 | [`S-85-room-edits`](slices/S-85-room-edits/tasks.md) | in flight | — | Add and remove rooms; no-op loops (P-6-1, P-6-10, P-6-12) |
+| 85 | [`S-85-room-edits`](slices/S-85-room-edits/tasks.md) | done 2026-12-09 | 5 | Add and remove rooms; no-op loops (P-6-1, P-6-10, P-6-12) |
 | 93 | [`S-93-outdoor-edits`](slices/S-93-outdoor-edits/tasks.md) | in flight | — | Outdoor dungeon edits; depths and drop labels (P-6-11, P-6-14, P-6-15) |
-| 99 | [`S-99-hill-edits`](slices/S-99-hill-edits/tasks.md) | in flight | — | Depths; resize and loops under a hill (P-6-16, P-6-17, P-6-18) |
+| 99 | [`S-99-hill-edits`](slices/S-99-hill-edits/tasks.md) | done 2026-12-09 | 5 | Depths; resize and loops under a hill (P-6-16, P-6-17, P-6-18) |
 | 161 | [`S-161-district-sync`](slices/S-161-district-sync/tasks.md) | done 2026-12-03 | 2 | District and depth records after room edits (P-6-5, P-6-12, P-6-15) |
 | 165 | [`S-165-add-room-reach`](slices/S-165-add-room-reach/tasks.md) | done 2026-12-03 | 2 | Rooms added beside crowded or stacked anchors (P-6-13, P-6-1) |
 | 175 | [`S-175-outdoor-room-edits`](slices/S-175-outdoor-room-edits/tasks.md) | done 2026-12-03 | 2 | Room edits under a hill (P-6-14, P-6-17) |
@@ -74,7 +74,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 250 | [`S-250-resize-regions`](slices/S-250-resize-regions/tasks.md) | done 2026-12-05 | 2 | A resize carries a room's regions |
 | 255 | [`S-255-narrow-clamp`](slices/S-255-narrow-clamp/tasks.md) | done 2026-12-05 | 2 | A narrow clamps to its lava pool |
 | 293 | [`S-293-rebuild-keeps-edits`](slices/S-293-rebuild-keeps-edits/tasks.md) | done 2026-12-06 | 2 | A seed rebuild keeps an edit |
-| 342 | [`S-342-look-focus`](slices/S-342-look-focus/tasks.md) | in flight | — | Focus links, a feature gallery and pre-built look links |
+| 342 | [`S-342-look-focus`](slices/S-342-look-focus/tasks.md) | done 2026-12-09 | 6 | Focus links, a feature gallery and pre-built look links |
 | 373 | [`S-373-edit-flash`](slices/S-373-edit-flash/tasks.md) | in flight | — | An edit's tint flashes and fades (80.1 and 361.1 looks) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)

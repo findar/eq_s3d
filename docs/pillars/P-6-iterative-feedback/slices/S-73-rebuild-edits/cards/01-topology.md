@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 69 edits the room view route in `server/app.py`; touch only the edit functions.
 
 ## Result
-✔ eeb8719 · quick ✔ 3851 passed; gate and full: lead batch
+✔ eeb8719 · quick ✔ 3851 passed; full ✔ 5226 passed (lead batch `e1e05dd6`)

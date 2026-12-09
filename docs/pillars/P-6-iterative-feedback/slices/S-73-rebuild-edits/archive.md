@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `set_topology` replans with a loop control in the layout (`ZonePlan.topology`, `shape_topology`, `trim_topology`) | `eeb8719e`, `e1e05dd6` |
+| 2 | The shell key reads the regions; a moved shaft keeps its water (`layout.move_shaft_regions`) | `68b77187` |
+| 3 | Acceptance: [step 73](../../../../acceptance/S-73-rebuild-edits.md) | `187a22d2` |
 
 ## Decisions
 
