@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 350's archive (the collar); keep every door walkable.
 
 ## Result
-✔ 88911260, d0079192, d4123451, 2daa55bf · quick ✔ 5143 passed; gate and full: lead batch (known: test_decor_bands dungeon furniture median 0.067 under its 0.09 band, see archive Follow-ups)
+✔ 88911260, d0079192, d4123451, 2daa55bf, a27ba8c8 · quick ✔ 5156 passed; decor files ✔ 2504; gate and full: lead batch (test_decor_bands dungeon container median 0.111 over its 0.10, see archive Follow-ups)

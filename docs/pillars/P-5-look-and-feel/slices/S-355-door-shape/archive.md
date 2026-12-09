@@ -20,4 +20,5 @@
 ## Follow-ups
 
 - A shaped room with doors in most of its grid Cells now draws as a plain Box (40 of 490 over the step's seeds); a shape that keeps its notches would need the door to move, or a corridor-tall passage in place of the strip, which is layout's or geometry's.
+- `test_decor_bands` dungeon container median 0.111, over its 0.03-0.10 band (master 0.095; seeds 0-40): chamber crate stacks (`kinds.chamber props[1]`, chance 0.15) land in 16 seeds where master had 12, as the laid tables that now find a spot draw more from the room's one random stream before the crate stack's chance roll. Not a placement change of crates (none dropped either side); a line's chance roll shares that stream with every Prop before it (`rules.draw_count`), so any change upstream moves it. Lead to decide: decouple the chance rolls, or accept.
 - Not seen in 3D by the worker: both acceptance rooms are measured only (strip and lip counts, the walk gate).
