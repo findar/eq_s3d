@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Design rule-driven types and features
+- [x] 1. Design rule-driven types and features
   - Card: [cards/01-design.md](cards/01-design.md)
   - Type: agent · Size: M · Depends: —
   - Owns: docs/pillars/P-7-engaging/slices/S-372-rule-features/design.md, scripts/ (a survey script)
