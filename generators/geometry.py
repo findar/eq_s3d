@@ -897,18 +897,22 @@ def well_opening(gaps, limit: float = math.inf) -> float:
                for w0, w1 in runs if w1 - w0 >= BODY_RADIUS - 1e-6)
 
 
-def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
+def well_drop(lay: "StairLayout", hw: float, height: Optional[float],
+              gaps=None) -> float:
     """The deepest fall a Switchback's or tower's well would let the player take
     were it open: off one lane's floor onto the other's, wherever the two lanes'
     spaces meet over a gap a player can step through (the walk agent's 6 u tall
     and ``analyzer.traverse.BODY_RADIUS`` round). 0 where its lanes don't abut
     (a dividing wall, a spiral, a straight stair). A partly open well's railed
-    pairs (``StairLayout.rail_over``, step 225) let no one fall."""
+    pairs (``StairLayout.rail_over``, step 225) let no one fall. *gaps*: this
+    layout's ``well_gaps`` where the caller has them (step 379)."""
     from analyzer.traverse import BODY_RADIUS
     # A gap counts where it is a body's radius (``BODY_RADIUS``) long or more: a
     # sliver under a flight's sloped lid (half a tread) lets no player through.
     deepest = 0.0
-    for (fa, fb), runs in well_gaps(lay, hw, height).items():
+    if gaps is None:
+        gaps = well_gaps(lay, hw, height)
+    for (fa, fb), runs in gaps.items():
         if abs(fa - fb) > lay.rail_over + 1e-9:
             continue
         if any(w1 - w0 >= BODY_RADIUS - 1e-6 for w0, w1 in runs):
@@ -916,14 +920,16 @@ def well_drop(lay: "StairLayout", hw: float, height: Optional[float]) -> float:
     return deepest
 
 
-def _part_open(lay: "StairLayout", hw: float, height: Optional[float]
-               ) -> Optional["StairLayout"]:
+def _part_open(lay: "StairLayout", hw: float, height: Optional[float],
+               gaps=None) -> Optional["StairLayout"]:
     """A partly open well (step 225, S-225-Req-1, P-2-88): an open well whose
     deepest fall is past ``SAFE_FALL`` kept open over the floor pairs that drop
     ``SAFE_FALL`` or less and railed over the rest (``rail_over``), where the
     open stretches are most of its opening (``well_opening``) and so read open
-    as stock's wells are read; else None (the caller closes it)."""
-    gaps = well_gaps(lay, hw, height)
+    as stock's wells are read; else None (the caller closes it). *gaps*: this
+    layout's ``well_gaps`` where the caller has them (step 379)."""
+    if gaps is None:
+        gaps = well_gaps(lay, hw, height)
     safe = well_opening(gaps, SAFE_FALL)
     if safe <= 1e-9 or safe < well_opening(gaps) / 2:
         return None
@@ -1105,11 +1111,14 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                       well=well, **base)
     path, profile = _fold_walk(lay, hw)
     lay = replace(lay, path=path, profile=profile)
-    if well == "open" and well_drop(lay, hw, height) > SAFE_FALL + 1e-9:
+    # The well's gaps are drawn once, for its fall and its partly open well both
+    # (step 379: the seat's counts drew them twice a stair).
+    gaps = well_gaps(lay, hw, height) if well == "open" else None
+    if well == "open" and well_drop(lay, hw, height, gaps) > SAFE_FALL + 1e-9:
         # Step 225: an open well whose fall would hurt opens only over the floor
         # pairs within ``SAFE_FALL`` and rails the rest, where that is most of
         # its opening (stock's class is the one most of a well's edge takes).
-        part = _part_open(lay, hw, height)
+        part = _part_open(lay, hw, height, gaps)
         if part is not None:
             return part
         # Step 193: else it is closed, walled or railed at stock's share
