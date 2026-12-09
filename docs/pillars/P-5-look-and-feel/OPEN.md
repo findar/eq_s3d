@@ -193,6 +193,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-255"></a>P-5-255 | `DecorRules.expected` and `draw-decor` don't know the defining set, so their typed-room counts read low (step 381) | [step 381 archive](slices/S-381-typed-room-sets/archive.md#follow-ups) | open | code: [`generators/decor/rules.py`](../../../generators/decor/rules.py) |
 | <a id="p-5-256"></a>P-5-256 | A lava forge sometimes draws a second forge set, dropped as no model since a room holds one forge (3 of 30 rooms) (step 381) | [step 381 archive](slices/S-381-typed-room-sets/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
 | <a id="p-5-257"></a>P-5-257 | Mine delve seed 39 room_3 misses its forge: every far-end spot blocks the way between its doors; let the set try the rest of the room after its far end (step 381) | [step 381 archive](slices/S-381-typed-room-sets/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
+| <a id="p-5-258"></a>P-5-258 | Five of 40 cave bosses (cave 7 room_4) keep a small rubble chip behind them: every lower stalagmite fails to keep clear of the back wall; giving them one needs more room behind the boss, which is where the boss stands, not the decor (step 382) | [step 382 archive](slices/S-382-low-roof-decor/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
 
 ## Fixed (dropped from the list)
 

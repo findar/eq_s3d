@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 138 | 15 | 5 | 5 | 163 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 139 | 15 | 5 | 5 | 164 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 5 | 2 | 6 | 92 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **352** | **23** | **17** | **27** | **419** | **423** |
+| **All** | **353** | **23** | **17** | **27** | **420** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-382 task 3](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) | Look at step 382's low roofs: no rock or prop nearly touches a roof, and cave bosses keep a stalagmite or rock behind them ([acceptance](docs/acceptance/S-382-low-roof-decor.md)) | P-5 |
 | [S-381 task 3](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | Look at step 381's typed room sets: the forge stands with its anvil, the barracks has its bunks, the laboratory its desk ([acceptance](docs/acceptance/S-381-typed-room-sets.md)) | P-5 |
 | [S-380 task 3](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/tasks.md) | Look at step 380's typed rooms: barracks, forges, shrines and sanctums hold their theme's Props, not bare ([acceptance](docs/acceptance/S-380-typed-room-swap.md)) | P-5 |
 | [S-366 task 3](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | Look at step 366's stalactites: they hang from the roof under 75% of the room's height, no floor-to-roof columns, and Normal caves hold stock's rocks ([acceptance](docs/acceptance/S-366-hanging-stalactites.md)) | P-5 |
@@ -447,6 +448,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-255](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-255) | Expected counts miss the defining set | open | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-256](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-256) | Second forge set dropped | open | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
 | [P-5-257](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-257) | Forge set misses a blocked far end | open | [step 381 archive](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/archive.md#follow-ups) |
+| [P-5-258](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-258) | Cave boss backdrop is a rubble chip | open | [step 382 archive](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
