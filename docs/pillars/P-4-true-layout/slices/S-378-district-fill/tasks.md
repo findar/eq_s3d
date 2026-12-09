@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fill rooms by District
+- [x] 1. Fill rooms by District
   - Card: [cards/01-fill.md](cards/01-fill.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapview.py (room fills, the District tint, the key's role rows), web/src/ only if the Map's layer toggle needs it, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-378-district-fill.md, its row in docs/acceptance/README.md
