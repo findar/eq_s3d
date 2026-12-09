@@ -87,8 +87,11 @@ DECORATED = {
 # a ritual chamber, now takes a sunken floor 6.6 u down (steps W), and room_2's is 6.04 u down
 # (was 7.38).
 # Recaptured at the merge of S-337 (floor variety seeded by the picture) over S-333 and S-336.
+# Recaptured by S-355 task 1 (every door meets its room's wall): all five rooms' outlines move,
+# and the features, POIs and prop hints that sit on them (room_1, room_2, room_4); nothing else in
+# the Zone_Spec.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "876a352c87f225f5deec430daadf120e2cf3fcfd6d3ecf47b42bee16b1d14eac")
+        "e3a632fee1b7e6097ab68d105cff6d5caef99c9bfbdebc0285abd9ca52ed2853")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -366,8 +369,10 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     (seed 1's room_17 lost its dais): seed 2's room_4, a dais room where again no door reads
     wide at the half-cell slack (the fallback runs). Re-pinned by cave clumps task 3 (throats
     moved the cave's rooms; seed 2 has no dais now): seed 8's room_17, a dais room where the
-    fallback runs."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 8, "room_17")
+    fallback runs. Re-pinned by S-355 task 1 (every door meets its room's wall; seed 8's dais
+    moved to room_2, where the fallback doesn't run): seed 0's room_16, the first seed's dais room
+    where it runs."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_16")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 
