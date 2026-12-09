@@ -4,7 +4,7 @@ spot its line allows keeps it (the user, 2026-11-29: "Drop the prop for now").
 
 The pinned outdoor dungeon (5 rooms, Decor normal, seed 2) placed a Prop (the boss POI's
 throne) on a neck of room_4 that cut 136 u^2 of floor (step 349: CDTHRONE101 at room_4's
-pinned decor seed 19, 120 u^2) off from the entrance, and the gate
+pinned decor seed 19, 120 u^2; S-355: seed 16) off from the entrance, and the gate
 failed ``footprint_cut``. The build judges its Props with the gate's own test
 (``builder.drop_cutting_props``): that one is now tried at the next spots round its POI and
 kept at the first that cuts nothing; with no spot to try (``placement.MOVE_TRIES`` 0) it drops,
@@ -33,7 +33,9 @@ FIXTURE = Path(__file__).parent / "fixtures" / "decor_cut_floor_spec.json"
 ROOM = "room_4"
 #: The Prop that cuts floor where it is drawn. Step 349 turned the boss's throne to face the way in
 #: and kept it off the plinth, so SLTHRONE101 no longer cut at the room's own seed: the spec pins
-#: room_4's decor seed (19), whose CDTHRONE101 cuts the same neck.
+#: room_4's decor seed (19), whose CDTHRONE101 cuts the same neck. Re-pinned by S-355 task 1 (each
+#: decor line rolls its chance on a stream of its own, so the room's draws move): seed 16, the first
+#: of 0-39 whose CDTHRONE101 cuts it.
 THRONE = "CDTHRONE101"
 #: room_4's own decor seed, as the spec pins it: a reroll with it is the build's draw of the room.
 ROOM_SEED = json.loads(FIXTURE.read_text(encoding="utf-8"))["room_decor_seeds"][ROOM]
@@ -160,7 +162,7 @@ def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
     """A city whose cut check is told that a stacked Prop (one on its Group's anchor) cuts
     floor where it was drawn (S-121-Req-1: the cut is said, as for the wall move). ``movable``:
     the first stacked Prop whose Group has a spot to move to (the build's own
-    ``builder.moved_props`` call, so the move is the build's), else the first stacked Prop drawn.
+    ``builder.moved_props`` call, so the move is the build's), else the first whose Group has none.
     Returns (the sidecar, the spec, the build, the Group's members as drawn)."""
     from analyzer import footprints
     from ai.expand import plan_to_spec
@@ -183,8 +185,10 @@ def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
         if movable:
             i = next((i for i in raised if has_spot(out, imported, catalogue, mesh, i)), None)
             assert i is not None, "no stacked Prop in the build has a spot its Group can move to"
-        else:
-            i = raised[0]
+        else:   # S-355: the first stacked Prop drawn (raised[0]) was the case until a city's
+            # centre groups took spots their whole plan fits; its Group now has one to move to
+            i = next((i for i in raised if not has_spot(out, imported, catalogue, mesh, i)), None)
+            assert i is not None, "no stacked Prop in the build whose Group has no spot to move to"
         p = out.placed[i][1]
         d = next(d for _c, d, _ in out.rooms if any(q is p for q in d.props))
         members = [q for q in d.props if q.group == p.group]
@@ -202,8 +206,10 @@ def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
 
     monkeypatch.setattr(builder, "drop_cutting_props", drop)
     monkeypatch.setattr(footprints, "check_room_props", check)
+    # Seed 1 since S-355 task 1 (per-line chance streams): seed 3's dense city stacks no Prop now;
+    # seed 1's has one whose Group has a spot to move to and others whose Groups have none.
     spec = _with_decor(plan_to_spec(ZonePlan(name="groupcut", zone_type="city", decor="dense").validate(),
-                                    seed=3))
+                                    seed=1))
     res = ZoneBuilder(spec).build(output_dir=tmp_path / sub, write_glb=False)
     monkeypatch.setattr(footprints, "check_room_props", real_check)
     return json.loads(res.sidecar_path.read_text(encoding="utf-8")), spec, res, target
@@ -226,17 +232,21 @@ def test_a_stacked_prop_that_cuts_floor_moves_with_its_group(tmp_path, monkeypat
 
 
 def test_a_stacked_prop_whose_group_has_no_spot_drops_alone(tmp_path, monkeypatch):
-    """The first crate stack's wall is full (48 faces tried, 1 legal = its own spot): the stacked crate drops, its base stays."""
+    """A stacked Prop whose Group has no spot to move to (the first such; was the first crate
+    stack, its wall full: 48 faces tried, 1 legal = its own spot): the stacked Prop drops, its base
+    stays."""
     side, spec, res, target = _group_cut_build(tmp_path, monkeypatch, "a", movable=False)
-    (base, *_), (top, *_) = target["members"]
+    # The Group's anchor (its first member) and the stacked Prop said to cut (a laid table's Group
+    # has chairs round it too, since S-355 task 1 re-pinned the city).
+    base, bx, by = target["members"][0][:3]
+    top, tx, ty = next(m[:3] for m in target["members"]
+                       if (float(np.float32(m[1])), float(np.float32(m[2]))) == target["xy"])
     assert side["decor"].get("cut") == 1 and "moved" not in side["decor"], side["decor"]
     assert f"{CUT_WARNING}: 1" in res.warnings
     rooms = [r for r in side["rooms"] if any(d["what"] == top for d in _cut_drops(r))]
     assert len(rooms) == 1 and len(_cut_drops(rooms[0])) == 1
-    bx, by = target["members"][0][1:3]
     kept = rooms[0]["props"]
     assert any(p["key"] == base and abs(p["x"] - bx) <= 0.01 and abs(p["y"] - by) <= 0.01 for p in kept)
-    tx, ty = target["members"][1][1:3]
     assert not any(p["key"] == top and abs(p["x"] - tx) <= 0.01 and abs(p["y"] - ty) <= 0.01 for p in kept)
     report = validate(res.eqg_path, spec=spec)
     assert report.passed and all(o.ok for o in report.outlines), [o.reason for o in report.outlines if not o.ok]

@@ -345,13 +345,14 @@ def test_no_floor_hangs_off_the_core_by_a_sliver():
     cut_off = sum(_area([o.verts[i] for i in c]) for k, c in enumerate(o.cells) if k not in seen)
     assert cut_off < STRANDED_POCKET, cut_off
 
-@pytest.mark.parametrize("seed", [54, 283])
+@pytest.mark.parametrize("seed", [54, 275])
 def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     """District races task 10 (seed 1309416488, room_16, "floor walled off"): growth joined a
     Cell by a 7.4 u neck, then the wall wander moved both sides in to 5.7 u, under PASS_MIN,
     and the gate's body couldn't pass. The wander now backs off rather than close a way that
-    was open. Seeds 54 and 283 pinch the same room's box at full wander (54 was 163 until
-    step 39 task 2: its fingers left out, 163's full wander pinches nothing)."""
+    was open. Seeds 54 and 275 pinch the same room's box at full wander (54 was 163 until
+    step 39 task 2: its fingers left out, 163's full wander pinches nothing; 275 was 283 until
+    S-355: the door's Cells join whole, and 283's full wander pinches nothing)."""
     import generators.outline as O
     calls = []
     real = O._wander
@@ -507,20 +508,42 @@ def _strip_depths(o, box, door, step=1.0):
 
 @pytest.mark.parametrize("complex", COMPLEXES)
 @pytest.mark.parametrize("shape", SHAPES)
-def test_a_breach_meets_the_rooms_wall(complex, shape):
-    """S-350-Req-1 (the user at 331: "i would expect the goblin passage to go right into the
-    wall not have a narrow path connecting it as tall as a giant"): a breach's door near a
-    Box's corner, where the room's floor need not reach, meets the room's own wall. No depth
+def test_a_door_meets_the_rooms_wall(complex, shape):
+    """S-355-Req-1 (the user at 350.2: "one still has the problem with the thin giant strip
+    connecting room 1 and room 11"; a breach's first, S-350-Req-1): every door, even one near
+    a Box's corner where the room's floor need not reach, meets the room's own wall. No depth
     from the wall to half the Box has a door-wide strip of floor round it, and the floor
     stands along the wall past each of its ends, so the wall there stays on the door's plane."""
-    from generators.outline import BREACH_COLLAR
+    from generators.outline import DOOR_COLLAR
     box = (-160.0, -110.0, 160.0, 110.0)
+    doors = [("N", 110.0, 128.0), ("W", -95.0, -77.0), ("E", 20.0, 38.0)]
     for seed in range(8):
-        for door in (("N", 110.0, 128.0), ("W", -95.0, -77.0), ("E", 20.0, 38.0)):
-            o = draw_outline(box, [door], [], complex=complex, cell_size=CELL[complex], fill=0.7, shape=shape,
-                             rng=random.Random(seed), wobble=WOBBLE[complex], breaches=[door])
+        o = draw_outline(box, doors, [], complex=complex, cell_size=CELL[complex], fill=0.7, shape=shape,
+                         rng=random.Random(seed), wobble=WOBBLE[complex])
+        for door in doors:
             assert not _strip_depths(o, box, door), (seed, door)
             side, c0, c1 = door
-            for a in (c0 - BREACH_COLLAR + 0.5, c1 + BREACH_COLLAR - 0.5):
+            for a in (c0 - DOOR_COLLAR + 0.5, c1 + DOOR_COLLAR - 0.5):
                 at = {"N": (a, 109.5), "S": (a, -109.5), "E": (159.5, a), "W": (-159.5, a)}[side]
                 assert o.contains(np.array([at])).all(), (seed, door, at)
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_a_door_by_a_corner_adds_no_lip(shape):
+    """S-355-Req-1 (the user at 350.2: "a connection shouldn't modify the box shape of a
+    room"): a door 2 u in from a Box's corner (2009 dramatic room_1's S door) leaves no
+    sliver of wall between its floor and the Box's side, so the side wall doesn't step in
+    by 2 u past the next door along it (it did, before S-355)."""
+    box = (-110.0, -110.0, 110.0, 110.0)
+    doors = [("S", -108.0, -42.0), ("W", -40.0, -22.0), ("W", -10.0, 56.0), ("N", 70.0, 108.0)]
+    for seed in range(8):
+        o = draw_outline(box, doors, [], complex="grid", cell_size=74.0, fill=0.88, shape=shape,
+                         rng=random.Random(seed), wobble=0.0)
+        along = np.arange(-109.0, 109.0, 0.5)
+        for at_side, near in (("W", -109.5), ("E", 109.5)):
+            edge = o.contains(np.c_[np.full_like(along, near), along])
+            inner = o.contains(np.c_[np.full_like(along, near - np.sign(near) * 2.5), along])
+            # A sliver: floor 2.5 u in but none 0.5 u in, along 4 u or more of the wall (a
+            # corner cut at 45 degrees passes in under 2 u).
+            sliver = np.convolve((inner & ~edge).astype(int), np.ones(8, int), "valid") == 8
+            assert not sliver.any(), (seed, at_side, along[:len(sliver)][sliver][:4])

@@ -96,8 +96,14 @@ DECORATED = {
 # alone move in the spec).
 # Recaptured by S-377 task 1: decor alone moves (the room kinds' lights cut for webs, rocks and
 # furniture; the corridors furnished and lit by their floor area); the geometry is unchanged.
+# Recaptured by S-355 task 1 (every door meets its room's wall), at its merge over S-359: all five
+# rooms' outlines move, and the features, POIs and prop hints that sit on them (room_1, room_2,
+# room_4); nothing else in the Zone_Spec. Again at its merge over S-363, with S-355's per-line
+# chance streams (each decor line rolls on a stream of its own), so the Props move too. Again at its
+# merge over S-369 and S-377: S-355's outlines under the new entryway, S-377's decor with the
+# per-line streams, and S-355's dungeon kind weights (decision 7: fewer tables, more debris).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "a59d1aebd29960015279eb45b9c11ee9c6d86aff45fd4636e10ed7cb2730b749")
+        "6266fdabaad8ffc3d4b86be4591c02636ea4e00a7029ce7e468059c665e7d9b0")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -375,8 +381,10 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     (seed 1's room_17 lost its dais): seed 2's room_4, a dais room where again no door reads
     wide at the half-cell slack (the fallback runs). Re-pinned by cave clumps task 3 (throats
     moved the cave's rooms; seed 2 has no dais now): seed 8's room_17, a dais room where the
-    fallback runs."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 8, "room_17")
+    fallback runs. Re-pinned by S-355 task 1 (every door meets its room's wall; seed 8's dais
+    moved to room_2, where the fallback doesn't run): seed 0's room_16, the first seed's dais room
+    where it runs."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_16")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 

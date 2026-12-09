@@ -24,8 +24,9 @@ from generators.semantics import LAVA_MATERIAL, body_height, lava_islands, lava_
 AGENT = AgentModel()
 #: (theme, seed, room) builds (graph 12 moderate): an island, a channel under a Bridge (seed
 #: 2's room_6 until step 339: its channel lay hidden under the deck, and one seen past the
-#: deck doesn't fit there).
-ISLAND_AT = ("lava_forge", 5, "room_7")
+#: deck doesn't fit there). Seed 5's room_7 until S-355, whose Outline change left it no island;
+#: seed 10 is the first with one.
+ISLAND_AT = ("lava_forge", 10, "room_7")
 CHANNEL_AT = ("lava_forge", 28, "room_2")
 
 

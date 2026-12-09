@@ -1961,10 +1961,17 @@ def _spacing(ctx: RoomContext) -> float:
 
 
 class _Placer:
-    def __init__(self, ctx: RoomContext, rules: DecorRules, catalogue: Catalogue, rng: random.Random):
+    def __init__(self, ctx: RoomContext, rules: DecorRules, catalogue: Catalogue, rng: random.Random,
+                 salt: str = ""):
         self.ctx = ctx
         self.rules = rules
         self.rng = rng
+        #: Each line's chance and count are drawn on a stream of their own (``_roll``), salted
+        #: with the room's (``salt``) and the line's place in its recipe, so what the lines
+        #: before it placed can't shift its roll (S-355: a chamber's table finding a spot moved
+        #: the crate stack's roll after it, and the dungeon's container share with it).
+        self.salt = salt
+        self.rolls: Dict[str, int] = {}
         self.room = Room(ctx)
         self.chooser = _Chooser(catalogue, rules, ctx, rng)
         self.out = Decorated(ctx.id, sets=self.chooser.sets)
@@ -2483,8 +2490,17 @@ class _Placer:
             self.chooser, self.rules = own, rules
             own.condition, own.taken = spill.chooser.condition, spill.chooser.taken
 
+    def _roll(self, step: str, line: Line) -> random.Random:
+        """The stream ``line``'s chance and count are drawn on: the room's salt, the step, the
+        line's place in the rules, and how many times the room drew that line before (a
+        Dressing line once per POI)."""
+        key = f"{step}:{_where(line)}"
+        k = self.rolls.get(key, 0)
+        self.rolls[key] = k + 1
+        return random.Random(f"{self.salt}/roll/{key}/{k}")
+
     def line(self, line: Line, step: str, factor: float) -> None:
-        n = draw_count(line, factor, self.rng)
+        n = draw_count(line, factor, self._roll(step, line))
         if n <= 0:
             return
         if line.group:
@@ -2551,8 +2567,12 @@ class _Placer:
             d = axes @ np.array([f.face.nx, f.face.ny])
             loc = axes @ np.array([f.face.x - centre[0], f.face.y - centre[1]])
             for a in (0, 1):
-                if abs(d[a]) >= SIDE_ALIGN:     # its into-room normal points back along the axis
-                    out.setdefault((a, -1 if d[a] > 0 else 1), []).append((float(loc[1 - a]), f))
+                side = -1 if d[a] > 0 else 1
+                # its into-room normal points back along the axis, from that end's half of the
+                # room: a shaped room's inner jog facing the same way is not that end's wall
+                # (S-355: warren_kobold_rough room_0's row of three torches took one 98 u off it)
+                if abs(d[a]) >= SIDE_ALIGN and loc[a] * side > 0:
+                    out.setdefault((a, side), []).append((float(loc[1 - a]), f))
         return {k: (np.array([t for t, _ in v]), [f for _, f in v]) for k, v in out.items()}
 
     def _wall_patterns(self, k: int, half: np.ndarray):
@@ -2639,6 +2659,14 @@ class _Placer:
                 mirror = math.hypot(loc[i][ai] + loc[j][ai], loc[i][1 - ai] - loc[j][1 - ai]) <= 2 * SET_TOL
                 if not (facing or mirror):
                     return False
+        # A row along one wall is evenly spaced along it: each spot takes the face nearest it, up
+        # to a set tolerance off, so two can drift apart (S-355: warren_kobold_rough room_0's row
+        # of three torches stood 35 u and 42 u apart along a bending wall).
+        (a0, s0), _t = pattern[0]
+        if len(pattern) >= 3 and all(side == (a0, s0) for side, _ in pattern):
+            along = np.sort([q[1 - a0] for q in loc])
+            if np.ptp(np.diff(along)) > 2 * SET_TOL:
+                return False
         return True
 
     def _corner_set(self, model: Model, line: Line, step: str, k: int) -> bool:
@@ -2713,7 +2741,8 @@ class _Placer:
         anchor_m, anchor_model, _ = drawn[0]
         asz = size_of(anchor_model)
         gid = self.groups
-        spots = self.floor_spots(line.at, asz)[:GROUP_TRIES]
+        spots = (self._centre_fits(asz) if line.at == "centre"
+                 else self.floor_spots(line.at, asz)[:GROUP_TRIES])
         for spot in spots:
             save = self._save()
             a = self._put_floor(anchor_model, asz, [spot], step, line, line.at, group=gid)
@@ -2722,6 +2751,22 @@ class _Placer:
                 return
             self._restore(save)
         self.out.drops.append(Drop(step, _where(line), _what(line), "no spot"))
+
+    def _centre_fits(self, sz: Size) -> List[Tuple[float, float, float]]:
+        """A centre group's anchor spots: of the spots ``floor_spots`` draws near the middle,
+        those where its whole plan lies on free floor, not the nearest few whatever their plan
+        overlaps (S-355: a box-filled chamber's middle is where its Throats and Spine meet, so
+        its 8 nearest free cells all overlapped them and its laid table found no spot). Only
+        those near spots: taken from the whole room, a city's centre groups landed wherever
+        they fitted (raised Props 0.038 to 0.061 of a city's, over stock's 0.05)."""
+        r = self.room
+        free = r.ok & ~r.keep & ~r.occupied & ~r.feature
+        out = []
+        for x, y, yaw in self.floor_spots("centre", sz):
+            plan = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
+            if plan is not None and free[plan].all():
+                out.append((x, y, yaw))
+        return out[:GROUP_TRIES]
 
     def _members(self, a: Prop, drawn, step, line, gid) -> bool:
         prev = a
@@ -2810,7 +2855,7 @@ class _Placer:
     def dressing(self) -> None:
         for k, poi in enumerate(self.ctx.pois):
             for line in self.rules.dressing_for(poi.get("purpose", "")):
-                n = draw_count(line, 1.0, self.rng)
+                n = draw_count(line, 1.0, self._roll("dressing", line))
                 if n <= 0:
                     continue
                 if line.group:              # a Dressing Group: placed round the POI as a recipe's
@@ -2944,7 +2989,8 @@ class _Placer:
             for _ in range(times):
                 self.line(ln, "group", self.rules.factor(ln, weights, scales))
         if lit:
-            n = sum(draw_count(lit[0], self.rules.factor(lit[0], weights, scales), self.rng) for _ in range(times))
+            n = sum(draw_count(lit[0], self.rules.factor(lit[0], weights, scales), self._roll("prop", lit[0]))
+                    for _ in range(times))
             if n:
                 self.corridor_lights(lit[0], factor, n)
         elif not lines:
@@ -3012,8 +3058,12 @@ class _Spilling:
 def stream(ctx: RoomContext, decor_seed: Optional[int] = None) -> random.Random:
     """The room's own random stream: salted with ``decor``, so it draws nothing the room stage
     draws, and keyed by the room, so rooms don't share draws."""
+    return random.Random(_salt(ctx, decor_seed))
+
+
+def _salt(ctx: RoomContext, decor_seed: Optional[int] = None) -> str:
     seed = ctx.seed if decor_seed is None else decor_seed
-    return random.Random(f"decor/{int(seed)}/{ctx.source}/{ctx.id}")
+    return f"decor/{int(seed)}/{ctx.source}/{ctx.id}"
 
 
 def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: Optional[Catalogue] = None,
@@ -3034,7 +3084,7 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
         from generators.decor.catalogue import load
         catalogue = load()
     rng = stream(context, decor_seed)
-    p = _Placer(context, rules, catalogue, rng)
+    p = _Placer(context, rules, catalogue, rng, _salt(context, decor_seed))
     if control == "none":
         return p.out
     weights = rules.weights_for(context.zone_type, context.race, context.theme, context.kind,

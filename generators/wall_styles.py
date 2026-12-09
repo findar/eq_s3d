@@ -18,7 +18,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
-from .geometry import _bridge_slots, _corridor_openings, breach_rim_end, room_doors
+from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
                       draw_outline)
@@ -27,7 +27,7 @@ from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
                                _type_name)
 from .textures.recipes import resolve as resolve_recipe
-from .transitions import BREACH, draw_transitions, finish_transitions
+from .transitions import draw_transitions, finish_transitions
 from .zone_spec import ZoneSpec
 
 WALLS_DIR = Path(__file__).resolve().parent.parent / "rules" / "walls"
@@ -94,16 +94,15 @@ class WallStyle:
         return rng.choices(names, weights=[table[n] for n in names])[0]
 
     def draw(self, box: Rect, doors: List[Door], slots: List[Rect], shape: str, body_height: float,
-             rng: random.Random, room_height: float = 0.0, breaches: Sequence[Door] = ()) -> Optional[Outline]:
+             rng: random.Random, room_height: float = 0.0) -> Optional[Outline]:
         """The room's Outline, or None for a plain Box. With a ``room_height`` its floor
-        and ceiling move as the style says. ``breaches``: the doors a smaller race's passage
-        broke through, which meet the room's real wall (S-350-Req-1)."""
+        and ceiling move as the style says."""
         if shape == RECT:
             return None
         outline = draw_outline(box, doors, slots, complex=self.complex,
                                cell_size=self.cell_size_h * body_height, shape=shape,
                                fill=rng.uniform(*self.fill), rng=rng,
-                               wobble=self.wobble_h * body_height, breaches=breaches)
+                               wobble=self.wobble_h * body_height)
         if room_height > 0:
             add_relief(outline, room_height,
                        floor_rise=rng.uniform(*self.floor_relief_h) * body_height,
@@ -347,23 +346,6 @@ def apply_walls_by_finish(spec: ZoneSpec, seed: int,
                 seed, extra_doors, PLAN_RULES)
 
 
-def breach_doors(room, spec: ZoneSpec, doors: Sequence[Door]) -> List[Door]:
-    """The doors among ``room``'s (``room_doors``) that a breach broke through
-    (``geometry.breach_rim_end``: its broken rim stands at this room), once the corridors'
-    transitions are drawn."""
-    rims = []
-    for cor in spec.corridors:
-        t = cor.transition
-        if t is None or t.form != BREACH or room.id not in (cor.from_room, cor.to_room):
-            continue
-        end = breach_rim_end(cor, spec)
-        if end is not None and (cor.from_room if end == "from" else cor.to_room) == room.id:
-            # As ``MeshBuilder._add_breach_rim`` stands it: at that end, across the line's way.
-            rims += [(side, c0, c1) for _c, e, side, c0, c1, _t, _f in _corridor_openings(room, spec, [cor])
-                     if e == end and (side in "EW") == t.along_x]
-    return [d for d in doors if any(s == d[0] and a < d[2] and b > d[1] for s, a, b in rims)]
-
-
 def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
                 extra_doors: Optional[Mapping[str, Dict[str, list]]], name: str) -> None:
     """Draw each room's Outline, last, once every door is known. Only ``room.outline``
@@ -388,10 +370,8 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
         (x0, y0, _), (x1, y1, _) = room.bounds
         box = (x0, y0, x1, y1)
         extra = (extra_doors or {}).get(room.id)
-        doors = room_doors(room, spec, extra)
-        room.outline = style.draw(box, doors, _bridge_slots(room, spec),
-                                  shape, height, rng, room_height=room.height,
-                                  breaches=breach_doors(room, spec, doors))
+        room.outline = style.draw(box, room_doors(room, spec, extra), _bridge_slots(room, spec),
+                                  shape, height, rng, room_height=room.height)
         if room.outline is not None and extra:
             room.outline.extra_doors = [(side, c0, c1) for side, cuts in sorted(extra.items())
                                         for c0, c1, _top in cuts]

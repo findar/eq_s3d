@@ -41,7 +41,13 @@ from generators.layout import room_links
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 # All three recaptured by S-369 task 1: the entryway's new shape and bends.
-NAMED = {"rough": "77e3334b6ce90895167c5dd2d5ca22ff448e909b674119f6cbf966975727820a", "hewn": "5e10daec4ac20ef05ae747c5d9a12332d3dc22ee761bdf6d560ae6275949d18c", "built": "ef9d24ec2c8d7a9a393c2a5be195c98d99bc100dbab153b44383979889763c33"}
+# All three recaptured by S-355 task 1 (every door meets its room's wall: its Cells floor whole, a
+# collar each, no sliver by the Box's side): the rooms' Outlines; with outline.py and wall_styles.py
+# as on master the build is the old hash. Again at its merge over S-363, with S-355's per-line
+# chance streams (each decor line rolls on a stream of its own), so the Props move too. Again at its
+# merge over S-369 and S-377 (outlines as above; S-377's decor with the per-line streams and
+# S-355's dungeon kind weights, decision 7).
+NAMED = {"rough": "ab4bee759fb0705251788445b2d98f41658cdabcd6b1d10ac42afa9b3af5ac2a", "hewn": "6249cd5c4e32aca98cd515b6ae9c74eba72d9c9657a3374cee2f3adbd7943c23", "built": "8ff55027091b5e91e2439e3bdbd70e71f160d2ad3d5d840d52eaedb8d2a85c58"}
 
 
 def _plan(**fields):

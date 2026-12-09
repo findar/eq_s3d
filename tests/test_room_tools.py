@@ -57,7 +57,7 @@ decor_room = _script("decor_room")
 CUT = ("rt_cut", "outdoor_dungeon", 2)          # its build cuts one Prop of room_4
 CUT_ROOM = "room_4"
 CUT_SPEC = ROOT / "tests" / "fixtures" / "decor_cut_floor_spec.json"   # its pinned spec
-#: CUT_ROOM's own decor seed, pinned in the spec (step 349): a reroll with it is the build's draw.
+#: CUT_ROOM's own decor seed, pinned in the spec (step 349; S-355: 16): a reroll with it is the build's draw.
 CUT_SEED = json.loads(CUT_SPEC.read_text(encoding="utf-8"))["room_decor_seeds"][CUT_ROOM]
 DISTRICTED = ("rt_dd", "dungeon", 3)
 OWN_SEED = ("room_2", 4242)                     # the districted build's one room seed

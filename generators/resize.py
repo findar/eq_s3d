@@ -709,17 +709,27 @@ def _reseat(spec: ZoneSpec, hosts: Mapping[str, Sequence[str]]) -> str:
         if room.id not in hosts:
             continue
         room.features, room.pois = [], []
-        for stem in hosts[room.id]:
+        stems = list(dict.fromkeys(hosts[room.id]))
+        # Every pool of the room comes up before any is seated again, as the build seats them
+        # into a room with none (S-355: seated one by one, a pool's first went down beside its
+        # later ones still standing, so the last no longer fitted in a room it fitted before).
+        ats, kinds = {}, {}
+        for stem in stems:
             at = next(i for i, rg in enumerate(spec.regions)
                       if is_pool(rg) and lava_stem(rg.id) == stem)
-            kind = spec.regions[at].kind
-            spec.regions = [rg for rg in spec.regions
-                            if not (is_pool(rg) and lava_stem(rg.id) == stem)]
+            ats[stem] = at - sum(1 for rg in spec.regions[:at] if is_pool(rg) and lava_stem(rg.id) in stems)
+            kinds[stem] = spec.regions[at].kind
+        spec.regions = [rg for rg in spec.regions if not (is_pool(rg) and lava_stem(rg.id) in stems)]
+        kept, placed = len(spec.regions), {}
+        for stem in stems:
             n = len(spec.regions)
-            if not place_lava(spec, room, stem, extra.get(room.id), kind):
+            if not place_lava(spec, room, stem, extra.get(room.id), kinds[stem]):
                 return room.id
-            new = spec.regions[n:]
-            spec.regions = spec.regions[:at] + new + spec.regions[at:n]
+            placed[stem] = spec.regions[n:]
+        rest = spec.regions[:kept]
+        for stem in reversed(sorted(stems, key=lambda t: ats[t])):     # last first, so the indices hold
+            rest[ats[stem]:ats[stem]] = placed[stem]
+        spec.regions = rest
     return ""
 
 
