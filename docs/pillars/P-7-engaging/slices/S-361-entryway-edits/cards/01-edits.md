@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 346's archive; step 332's (edit pools and locks).
 
 ## Result
-✔ 3d295f40 · quick ✔ 5146 passed; edit-importing files in full 558 passed; gate and full: lead batch
+✔ 3d295f40 · quick ✔ 5146 passed; edit-importing files in full 558 passed; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

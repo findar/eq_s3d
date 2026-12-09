@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Edits know the entryway: `add_room`'s gap and the relinks read the room links without it; a resize carries the passage's zone lines | `3d295f40` |
+| 2 | Acceptance: [step 361](../../../../acceptance/S-361-entryway-edits.md) | `7b18b12d` |
 
 ## Decisions
 
@@ -12,3 +14,4 @@
 3. **There is no move edit.** The card's "move" is the resize ops: they are the only edits that move a wall, and `resize` already carried the passage (step 346).
 
 ## Follow-ups
+- From the look (361.1): the cyan tint marking the rooms an edit changed is always on and unclear ([P-7-157](../../OPEN.md#p-7-157)).

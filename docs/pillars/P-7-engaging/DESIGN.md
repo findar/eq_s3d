@@ -107,12 +107,37 @@ footbridge or a channel under a Bridge (no steam emitters yet). Hidden walls (dr
 shortcuts, one-way where a drop backs them ([P-7-5](OPEN.md#p-7-5)). Built in
 [step 329](slices/S-329-hidden-walls-build/tasks.md), off by default (`hidden_walls` none, few, many): a
 `CorridorSpec.hidden` panel is a 2 u slab of passable `hidden_` faces in the room's wall texture, placed secret room
-first, then loop shortcut, climax back way and District link; a one-way panel is drawn from one side or stands over a
-drop, `gate_oneway` and `solvable` read it, and only a secret room hides behind a panel alone.
+first, then loop shortcut, climax back way and District link; a one-way panel is the slab with a solid far face (the
+plane facing the way in passable, the one facing out `flags` 0, [step 340](slices/S-340-hidden-wall-ends/tasks.md)),
+a shortcut or climax panel hides both its doorways (`geometry.hidden_ends`), the walk gate reads a `hidden_` face
+as open and the Map draws one-way; a panel can stand over a drop, `gate_oneway` and `solvable` read it, and only a secret room hides behind a panel alone.
 
 An edit adds or takes out each pool kind (basin, slime, fissure) as the build seats a room's feature pool, one per
 room, a basin or slime pool refused in a room with water; an added lock keeps its key out of rooms reached only
 through a secret room's hidden wall ([step 332](slices/S-332-edit-pools-locks/tasks.md)).
+Edits know the entryway: `add_room`'s gap, `_join_halls` and `_relink` read the room links without it, and a resize
+of the entrance room carries the passage's zone lines ([step 361](slices/S-361-entryway-edits/tasks.md)).
+
+A room's sunken floor or pit is carved before its solids, after the recipe's leading altar dais or plinth, from its
+own stream: it tries its arrangement's spots, then the 8 clear-floor cell centres nearest the first (`_clear_spots`),
+and keeps a body's radius off a placed POI ([step 333](slices/S-333-cut-fit/tasks.md)). A crack is overlapping
+convex pieces of one stem seated as one (`_seat_crack`), a giant's forge one straight cut; a feature pool's outline
+follows its room's wall style (built a rectangle, rough a dug pit, hewn as before; lava keeps its shape); a channel
+under a Bridge shows past both sides of its deck, and a room's own pool is seated before its feature pools
+([step 339](slices/S-339-cracks-and-basins/tasks.md)).
+
+## Light and the way in
+
+The entryway's landing has a ZON light, `entry_light`, built from the spec (`builder.entry_light`): on the
+centreline 20 u on toward the first room, 1.6 H over the floor, reaching 70 u in that room's colour, as stock lights
+its zone-ins (27 of 35 Classic to PoP landings in a light's reach). A room's Props that no light reaches share
+`decor_fill_<n>` lights, which come and go with the decor ([step 363](slices/S-363-entry-light/tasks.md)). Both maps
+mark the zone-in at the spec's safe point (`eqmap.zone_in_mark`): the in-game map with a black size-3 `Zone_in`
+label, the Map with a green ring and dot on the Way in layer, a `zone in` legend row and a label placed last
+([step 364](slices/S-364-zone-in-marker/tasks.md)). The 3D view lights a zone by its own ZON lights, the 8 nearest
+the camera in a fixed pool of `PointLight`s refilled every 12 u of travel, a dungeon's sun and fill dimmed; the
+GLB's materialless decor, Site and tree meshes load as non-metal (`scene.ts` `dielectricDefaults`,
+[step 370](slices/S-370-view-lights/tasks.md)).
 
 ## Landscapes
 

@@ -116,16 +116,16 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 328 | [`S-328-floor-features-build`](slices/S-328-floor-features-build/tasks.md) | done 2026-12-08 | 6 | Pools of every kind, sunken floors, pits, the lava set (S-320 design) |
 | 329 | [`S-329-hidden-walls-build`](slices/S-329-hidden-walls-build/tasks.md) | done 2026-12-08 | 6 | Passable wall panels, one-way too (S-325 design) |
 | 332 | [`S-332-edit-pools-locks`](slices/S-332-edit-pools-locks/tasks.md) | done 2026-12-08 | 2 | Edits add every pool kind; no key behind a panel (P-7-128, P-7-136) |
-| 333 | [`S-333-cut-fit`](slices/S-333-cut-fit/tasks.md) | in flight | — | Sunken floors and pits placed more often (P-7-129, P-7-130) |
-| 339 | [`S-339-cracks-and-basins`](slices/S-339-cracks-and-basins/tasks.md) | in flight | — | Cracks shaped like cracks, basins by District finish, the bridge channel (328 look) |
-| 340 | [`S-340-hidden-wall-ends`](slices/S-340-hidden-wall-ends/tasks.md) | in flight | — | One-way walls solid once passed, back doors hidden at both ends, one-way in the map (329 look) |
+| 333 | [`S-333-cut-fit`](slices/S-333-cut-fit/tasks.md) | done 2026-12-09 | 4 | Sunken floors and pits placed more often (P-7-129, P-7-130) |
+| 339 | [`S-339-cracks-and-basins`](slices/S-339-cracks-and-basins/tasks.md) | done 2026-12-09 | 4 | Cracks shaped like cracks, basins by District finish, the bridge channel (328 look) |
+| 340 | [`S-340-hidden-wall-ends`](slices/S-340-hidden-wall-ends/tasks.md) | done 2026-12-09 | 4 | One-way walls solid once passed, back doors hidden at both ends, one-way in the map (329 look) |
 | 346 | [`S-346-entryways`](slices/S-346-entryways/tasks.md) | in flight | — | A Z or L entryway from the zone-in to the first room |
 | 353 | [`S-353-label-speed`](slices/S-353-label-speed/tasks.md) | done 2026-12-08 | 2 | Builds as fast as before entryways: the Map label search (P-7-152) |
-| 361 | [`S-361-entryway-edits`](slices/S-361-entryway-edits/tasks.md) | in flight | — | Every edit keeps the entryway joined |
-| 363 | [`S-363-entry-light`](slices/S-363-entry-light/tasks.md) | in flight | — | A light at the entryway; no black wall props (P-7-151, P-5-219) |
-| 364 | [`S-364-zone-in-marker`](slices/S-364-zone-in-marker/tasks.md) | in flight | — | The zone-in marked on the maps (P-7-149) |
+| 361 | [`S-361-entryway-edits`](slices/S-361-entryway-edits/tasks.md) | done 2026-12-09 | 4 | Every edit keeps the entryway joined |
+| 363 | [`S-363-entry-light`](slices/S-363-entry-light/tasks.md) | done 2026-12-09 | 4 | A light at the entryway; no black wall props (P-7-151, P-5-219) |
+| 364 | [`S-364-zone-in-marker`](slices/S-364-zone-in-marker/tasks.md) | done 2026-12-09 | 4 | The zone-in marked on the maps (P-7-149) |
 | 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | in flight | — | The entryway takes varied routes, as stock's do (364 look) |
-| 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | in flight | — | The 3D view lights a zone by its own lights (363 finding) |
+| 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | done 2026-12-09 | 4 | The 3D view lights a zone by its own lights (363 finding) |
 | 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
 | 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | in flight | — | Design: room types from the rewrite, features from one rule table |
 

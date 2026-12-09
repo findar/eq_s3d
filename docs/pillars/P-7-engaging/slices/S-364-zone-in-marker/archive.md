@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The zone-in marked at the safe point: a `Zone_in` label in the in-game map, a ring, dot, legend row and label on the Map (`eqmap.zone_in_mark`) | `764a9d8c`, `9a241e17` |
+| 2 | Acceptance: [step 364](../../../../acceptance/S-364-zone-in-marker.md) | `8247a1ff` |
 
 ## Decisions
 
@@ -14,3 +16,4 @@
 ## Follow-ups
 
 1. A dungeon's zone line (the `zoneline` region at the entryway's dead end) is drawn on neither map; only the safe point is. Stock draws its zone lines as labels only, so this may be enough; look at it with the user.
+- From the look (364.1): the entryway needn't always take the same turns ([P-7-155](../../OPEN.md#p-7-155)); the in-game check (364.3) is held as [P-3-30](../../../P-3-rof2-eqemu/OPEN.md#p-3-30).

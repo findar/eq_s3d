@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 328's archive.
 
 ## Result
-✔ 96a22f81 · sunken 48/246 → 175/275, pit 27/103 → 61/101, guard post 2 of 5; walk gate 144/144; quick ✔ 5040 passed; gate and full: lead batch
+✔ 96a22f81 · sunken 48/246 → 175/275, pit 27/103 → 61/101, guard post 2 of 5; walk gate 144/144; quick ✔ 5040 passed; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

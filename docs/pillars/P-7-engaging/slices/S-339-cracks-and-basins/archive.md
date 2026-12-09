@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Cracks as kinked pieces of one stem (a giant's forge one straight cut); a feature pool's outline by its room's wall style (built rectangle, dug pit); a lava channel seen past both sides of its bridge | `8f0691ee`, `fea4b266`, `29785281`, `ed53c803` |
+| 2 | Acceptance: [step 339](../../../../acceptance/S-339-cracks-and-basins.md) | `a3e3d685` |
 
 ## Decisions
 
@@ -35,3 +37,4 @@
 - Most bridged forges still get a plain pool: a channel seen past a wide (3 H) deck fits in 3 of 10
   lava_forge, 3 of 9 mine_delve and 3 of 11 giant lava_forge bridged forges (seeds 1-40).
 - A fissure's width is in u for every race, so a giant's straight cut is 1.5 to 2 u wide in a giant's room.
+- From the look (339.3, 339.4): a basin should sit symmetric in its room ([P-7-160](../../OPEN.md#p-7-160)); a bridge over liquid belongs where the liquid is the room's main surface ([P-7-161](../../OPEN.md#p-7-161)); room types and features from the rules ([P-7-162](../../OPEN.md#p-7-162)).
