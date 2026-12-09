@@ -150,6 +150,7 @@ The slice files keep their text as written.
 | [Step 356: Dirt sources](S-356-dirt-sources.md) | [step 356](../pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 360: Breach dirt](S-360-breach-dirt.md) | [step 360](../pillars/P-5-look-and-feel/slices/S-360-breach-dirt/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 361: Entryway edits](S-361-entryway-edits.md) | [step 361](../pillars/P-7-engaging/slices/S-361-entryway-edits/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 359: Sunk stalagmites](S-359-sunk-stalagmites.md) | [step 359](../pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

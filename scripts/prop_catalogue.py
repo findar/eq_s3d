@@ -40,6 +40,7 @@ Usage::
     python scripts/prop_catalogue.py wallside --eq-path F:\everquest_rof2
     python scripts/prop_catalogue.py outline --eq-path F:\everquest_rof2
     python scripts/prop_catalogue.py hang --eq-path F:\everquest_rof2
+    python scripts/prop_catalogue.py points --eq-path F:\everquest_rof2
     python scripts/prop_catalogue.py sheet --eq-path F:\everquest_rof2 --out output/prop_sheet
 
 ``tag`` (task 3) proposes every entry's Tags with a confidence and a reason (``auto_tags``);
@@ -979,7 +980,7 @@ def hangs(cat: dict, eq_path: Path, out: Path | None = OUT, jobs: int | None = N
                 rows[k] += r
     for key, entry in cat["models"].items():
         entry.pop("hang", None)
-        entry.pop("column", None)
+        old = entry.pop("column", None) or {}
         r = rows.get(key, [])
         if key in ceiling:
             hung = [f for f, h, _fl, _r in r if h]
@@ -987,6 +988,8 @@ def hangs(cat: dict, eq_path: Path, out: Path | None = OUT, jobs: int | None = N
         elif key in columns:
             stood = [rc for _f, _h, fl, rc in r if fl]
             entry["column"] = {"n": len(stood), "share": round(sum(stood) / len(stood), 2) if stood else 0.0}
+            if "points" in old:             # ``points`` measures it from the mesh (step 359)
+                entry["column"]["points"] = old["points"]
     if out is not None:
         write(cat, out)
     return cat
@@ -1000,6 +1003,103 @@ def hang_report(cat: dict) -> None:
         for k, r in sorted(rows.items(), key=lambda kv: (-kv[1]["share"], -kv[1]["n"])):
             if r["n"]:
                 print(f"  {k:<24} n={r['n']:<4} share={r['share']:.2f}")
+
+
+# --- points: how far a column's ends taper to a point (step 359) ----------------------------------
+#
+# Step 357 buried both ends of a column as deep as stock sinks its foot, so SLCSTALAG404 (a spindle
+# pointed at both ends) showed only its body; but a blunt model (KDSTALAG200, CDSTALAG101: wide at
+# both ends) then needed more than twice stock's scale to reach a cave's ceiling and stood nowhere.
+# ``points`` measures, for every model ``hang`` measures ``column`` on, how deep each end's point
+# runs: the model is cut into ``POINT_SLICES`` level slices from its bottom to its top, each
+# slice's width is its cross-section's larger plan extent, and an end's point runs from that end
+# to the first slice at least ``POINT_SHARE`` as wide as the widest slice in that end's third.
+# A blunt end's point is 0. It writes ``column.points`` = [foot, top] (model units).
+
+POINT_SLICES = 80
+POINT_SHARE = 0.5
+
+
+def points_of(ter):
+    """[foot, top]: how far (model units) each end of a model's mesh tapers to a point, or None
+    for a mesh with no height."""
+    v = np.array([(p.x, p.y, p.z) for p in ter.vertices], dtype=np.float64)
+    f = np.array([(p.v1, p.v2, p.v3) for p in ter.polygons], dtype=np.int64).reshape(-1, 3)
+    if not len(f):
+        return None
+    tri = v[f]
+    z0, z1 = float(v[:, 2].min()), float(v[:, 2].max())
+    if z1 - z0 <= 1e-6:
+        return None
+    zs = np.linspace(z0, z1, POINT_SLICES + 1)
+    width = np.zeros(len(zs))
+    for k, z in enumerate(zs):
+        pts = []
+        for a, b in ((0, 1), (1, 2), (2, 0)):
+            pa, pb = tri[:, a], tri[:, b]
+            m = (pa[:, 2] - z) * (pb[:, 2] - z) <= 0
+            pa, pb = pa[m], pb[m]
+            dz = pb[:, 2] - pa[:, 2]
+            flat = np.abs(dz) < 1e-9
+            t = np.where(flat, 0.0, (z - pa[:, 2]) / np.where(flat, 1.0, dz))
+            pts.append(pa[:, :2] + t[:, None] * (pb[:, :2] - pa[:, :2]))
+        p = np.concatenate(pts)
+        if len(p):
+            width[k] = float((p.max(0) - p.min(0)).max())
+    third = len(zs) // 3
+    out = []
+    for w in (width, width[::-1]):
+        need = POINT_SHARE * float(w[:third + 1].max())
+        i = int(np.argmax(w >= need))
+        out.append(round(float(zs[i] - z0), 2))
+    return out
+
+
+def _points_keys(keys) -> dict:
+    """{key: [foot, top]} for these keys (one source archive's), in a worker (as ``_outline_keys``)."""
+    from generators.decor.stock import NotImportable
+
+    importer = _SCREEN["importer"]
+    out = {}
+    for key in keys:
+        try:
+            got = points_of(importer.get(key).ter)
+        except NotImportable:
+            continue
+        if got is not None:
+            out[key] = got
+    importer._files.clear()
+    importer._wlds.clear()
+    importer._models.clear()
+    return out
+
+
+def points(cat: dict, eq_path: Path, out: Path | None = OUT, jobs: int | None = None) -> dict:
+    """Measure every entry with a ``column`` and write its ``column.points``; only that changes."""
+    keys = sorted(k for k, e in cat["models"].items() if "column" in e)
+    by_archive = defaultdict(list)
+    for k in keys:
+        by_archive[cat["models"][k]["source"]["archive"]].append(k)
+    got = {}
+    with ProcessPoolExecutor(jobs, initializer=_screen_init, initargs=(str(eq_path),)) as pool:
+        for part in pool.map(_points_keys, sorted(by_archive.values(), key=len, reverse=True)):
+            got.update(part)
+    for key, entry in cat["models"].items():
+        if "column" in entry:
+            entry["column"].pop("points", None)
+            if key in got:
+                entry["column"]["points"] = got[key]
+    if out is not None:
+        write(cat, out)
+    return cat
+
+
+def points_report(cat: dict) -> None:
+    rows = {k: e["column"] for k, e in cat["models"].items() if "column" in e}
+    print(f"points: {sum(1 for r in rows.values() if 'points' in r)} of {len(rows)} column-measured models")
+    for k, r in sorted(rows.items()):
+        if r["n"] and r["share"] >= 0.5:
+            print(f"  {k:<24} share={r['share']:.2f} points={r.get('points')}")
 
 
 # --- front: which side of a floor model is its front (step 349) ------------------------------------
@@ -1989,6 +2089,11 @@ def main(argv=None) -> int:
     hg.add_argument("--eq-path", type=Path, required=True)
     hg.add_argument("--catalogue", type=Path, default=OUT)
     hg.add_argument("--jobs", type=int, default=None)
+    pt = sub.add_parser("points", help="measure how far each end of every column-measured model "
+                                       "tapers to a point (writes only column.points)")
+    pt.add_argument("--eq-path", type=Path, required=True)
+    pt.add_argument("--catalogue", type=Path, default=OUT)
+    pt.add_argument("--jobs", type=int, default=None)
     fr = sub.add_parser("front", help="measure which side of each floor model is its front, from "
                                       "stock by a wall and a seat's back (writes only front)")
     fr.add_argument("--eq-path", type=Path, required=True)
@@ -2026,6 +2131,10 @@ def main(argv=None) -> int:
     elif args.cmd == "hang":
         cat = hangs(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)
         hang_report(cat)
+        print(f"wrote {args.catalogue}")
+    elif args.cmd == "points":
+        cat = points(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)
+        points_report(cat)
         print(f"wrote {args.catalogue}")
     elif args.cmd == "front":
         cat = fronts(load(args.catalogue), args.eq_path, args.catalogue, args.jobs)

@@ -483,7 +483,7 @@ def test_a_round_model_stands_on_the_floor_under_its_mesh(rules):
     covers, not in the dip. The shipped catalogue's LROCK308 and its measured outline."""
     import random
     from generators.decor.catalogue import load as load_catalogue
-    from generators.decor.placement import LIFT, _in_polygon, _Placer
+    from generators.decor.placement import LIFT, _foot_sink, _in_polygon, _Placer
     cat = load_catalogue()
     m = cat.models["LROCK308"]
     sz = size_of(m)
@@ -499,11 +499,12 @@ def test_a_round_model_stands_on_the_floor_under_its_mesh(rules):
     assert not (_in_polygon(gx, gy, hull) & (ctx.floor < 0)).any()     # the dip is outside its body
     got = _Placer(ctx, rules, cat, random.Random(1))._floor_ok(m, sz, x, y, 0.0)
     assert got is not None
-    assert got[1] - sz.below == pytest.approx(LIFT, abs=1e-6)
+    sink = _foot_sink(sz)                       # sunk as deep as stock sinks it (S-359-Req-1)
+    assert got[1] - sz.below == pytest.approx(LIFT - sink, abs=1e-6)
     # The rectangle reading (before task 23) stood it in the dip, 1.5 u into the floor under it.
     from dataclasses import replace
     old = _Placer(ctx, rules, cat, random.Random(1))._floor_ok(m, replace(sz, outline=None), x, y, 0.0)
-    assert old is not None and old[1] - sz.below == pytest.approx(-1.5 + LIFT, abs=1e-6)
+    assert old is not None and old[1] - sz.below == pytest.approx(-1.5 + LIFT - sink, abs=1e-6)
 
 
 def test_a_round_model_leaves_no_pocket_by_a_wall(rules):
@@ -778,6 +779,81 @@ def test_a_spindle_column_buries_its_points_and_keeps_off_the_wall(rules):
     for gap in (0.0, HANG_WALL_GAP - 0.2):                          # by the E wall, at x = 80
         assert placer._floor_ok(m, sz, 80.0 - fit.w / 2 - gap, 50.0, 0.0) is None
     assert placer._floor_ok(m, sz, 80.0 - fit.w / 2 - HANG_WALL_GAP - 1.0, 50.0, 0.0) is not None
+
+
+def test_a_floor_stalagmite_stands_sunk_as_stock_sinks_it(rules):
+    """S-359-Req-1 (P-5-217): stock sinks KDSTALAG202's foot 4.2-10.2 model units into the floor
+    (its ``observed.foot``), and placement stood it on its bottom. In a room it stands sunk its
+    p50 deep, and its top, not its bottom, is what's fitted under the ceiling."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import FOOT_MIN, LIFT, _column, _foot_sink, _Placer
+    cat = load_catalogue()
+    m = cat.models["KDSTALAG202"]
+    assert not _column(m)
+    sz = size_of(m)
+    deep = _foot_sink(sz)
+    assert deep == pytest.approx(m.observed["foot"][1] * sz.scale) and deep >= FOOT_MIN
+    got = _Placer(box_room(w=120.0, d=120.0, h=60.0), rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0)
+    assert got is not None
+    z = got[1]
+    assert z - sz.below == pytest.approx(LIFT - deep, abs=1e-6)
+    # A model stock stands on its bottom (a tenth or two is the floor's own unevenness) isn't sunk.
+    crate = size_of(cat.models["GENMETCRATE700"])
+    assert _foot_sink(crate) == 0.0
+
+
+def test_a_blunt_column_buries_only_its_points(rules):
+    """S-359-Req-2 (P-5-218): with both ends buried as deep as stock sinks the foot (S-357), a
+    column reached fewer caves (SLCSTALAG404 76 to 38 over cave seeds 1-40). KDSTALAG200 and
+    CDSTALAG101 are blunt at both ends (``column.points`` 0) and SLCSTALAG404's points run 4.8
+    model units: where step 357's fit is past ``COLUMN_SCALE``, each end is buried only as deep
+    as its point runs, within the same scales, and no point shows."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import COLUMN_EMBED, COLUMN_SCALE, LIFT, _column, _column_sink, _Placer
+    cat = load_catalogue()
+    for key, h, pts in (("KDSTALAG200", 120.0, 0.0), ("CDSTALAG101", 70.0, 0.0), ("SLCSTALAG404", 72.0, 4.84)):
+        m = cat.models[key]
+        assert _column(m) and m.column["points"] == [pts, pts], key
+        sz = size_of(m)
+        length = (sz.h + sz.below) / sz.scale
+        sink = _column_sink(sz)
+        assert (h + COLUMN_EMBED) / (length - 2 * sink) > COLUMN_SCALE[1] * sz.scale, key    # 357's fit fails
+        got = _Placer(box_room(w=120.0, d=120.0, h=h), rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0)
+        assert got is not None, key
+        _cells, z, _blocked, _blocks, fit = got
+        assert fit.scale <= COLUMN_SCALE[1] * sz.scale + 1e-9, key
+        assert z - fit.below == pytest.approx(LIFT - pts * fit.scale, abs=1e-6), key      # its foot's point buried
+        assert z + fit.h == pytest.approx(h + COLUMN_EMBED + pts * fit.scale, abs=1e-6), key  # and its top's
+        tall = box_room(w=120.0, d=120.0, h=(length - 2 * pts) * COLUMN_SCALE[1] * sz.scale + 10.0)
+        assert _Placer(tall, rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0) is None, key
+
+
+def test_a_column_along_a_wall_moves_out_by_the_size_it_takes(rules):
+    """S-359-Req-2 (P-5-218): an along-wall spot puts a Prop's back ``WALL_GAP`` off the wall at
+    stock's size; a column fitted larger there reached into the wall, and step 357 dropped it
+    (35 of step 348's 45 along-wall columns over cave seeds 1-40). It moves straight out by the
+    depth it gains, its back ``HANG_WALL_GAP`` off the wall, and stands."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import HANG_WALL_GAP, WALL_GAP, _Placer
+    from generators.decor.rules import Line
+    cat = load_catalogue()
+    m = cat.models["SLCSTALAG404"]
+    sz = size_of(m)
+    line = Line(("stalactite",), "", "along_wall", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
+    n = 0
+    for seed in range(6):
+        placer = _Placer(box_room(w=80.0, d=80.0, h=60.0), rules, cat, random.Random(seed))
+        p = placer._put_floor(m, sz, placer.wall_spots_floor("along_wall", sz)[:4], "prop", line, "along_wall")
+        if p is None:
+            continue
+        n += 1
+        assert p.scale > sz.scale                       # fitted larger than stock's
+        gap = placer.room.wall_gap(placer.room.plan_of(p.x, p.y, p.yaw, p.w, p.d, p.outline))
+        assert HANG_WALL_GAP <= gap <= HANG_WALL_GAP + WALL_GAP + 1.0, (seed, gap)
+    assert n >= 3
 
 
 def test_ceiling_props_hang_clear_of_the_walls(rules):
