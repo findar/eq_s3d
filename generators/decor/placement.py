@@ -1934,10 +1934,17 @@ def _spacing(ctx: RoomContext) -> float:
 
 
 class _Placer:
-    def __init__(self, ctx: RoomContext, rules: DecorRules, catalogue: Catalogue, rng: random.Random):
+    def __init__(self, ctx: RoomContext, rules: DecorRules, catalogue: Catalogue, rng: random.Random,
+                 salt: str = ""):
         self.ctx = ctx
         self.rules = rules
         self.rng = rng
+        #: Each line's chance and count are drawn on a stream of their own (``_roll``), salted
+        #: with the room's (``salt``) and the line's place in its recipe, so what the lines
+        #: before it placed can't shift its roll (S-355: a chamber's table finding a spot moved
+        #: the crate stack's roll after it, and the dungeon's container share with it).
+        self.salt = salt
+        self.rolls: Dict[str, int] = {}
         self.room = Room(ctx)
         self.chooser = _Chooser(catalogue, rules, ctx, rng)
         self.out = Decorated(ctx.id, sets=self.chooser.sets)
@@ -2453,8 +2460,17 @@ class _Placer:
             self.chooser, self.rules = own, rules
             own.condition, own.taken = spill.chooser.condition, spill.chooser.taken
 
+    def _roll(self, step: str, line: Line) -> random.Random:
+        """The stream ``line``'s chance and count are drawn on: the room's salt, the step, the
+        line's place in the rules, and how many times the room drew that line before (a
+        Dressing line once per POI)."""
+        key = f"{step}:{_where(line)}"
+        k = self.rolls.get(key, 0)
+        self.rolls[key] = k + 1
+        return random.Random(f"{self.salt}/roll/{key}/{k}")
+
     def line(self, line: Line, step: str, factor: float) -> None:
-        n = draw_count(line, factor, self.rng)
+        n = draw_count(line, factor, self._roll(step, line))
         if n <= 0:
             return
         if line.group:
@@ -2809,7 +2825,7 @@ class _Placer:
     def dressing(self) -> None:
         for k, poi in enumerate(self.ctx.pois):
             for line in self.rules.dressing_for(poi.get("purpose", "")):
-                n = draw_count(line, 1.0, self.rng)
+                n = draw_count(line, 1.0, self._roll("dressing", line))
                 if n <= 0:
                     continue
                 if line.group:              # a Dressing Group: placed round the POI as a recipe's
@@ -2966,8 +2982,12 @@ class _Spilling:
 def stream(ctx: RoomContext, decor_seed: Optional[int] = None) -> random.Random:
     """The room's own random stream: salted with ``decor``, so it draws nothing the room stage
     draws, and keyed by the room, so rooms don't share draws."""
+    return random.Random(_salt(ctx, decor_seed))
+
+
+def _salt(ctx: RoomContext, decor_seed: Optional[int] = None) -> str:
     seed = ctx.seed if decor_seed is None else decor_seed
-    return random.Random(f"decor/{int(seed)}/{ctx.source}/{ctx.id}")
+    return f"decor/{int(seed)}/{ctx.source}/{ctx.id}"
 
 
 def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: Optional[Catalogue] = None,
@@ -2988,7 +3008,7 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
         from generators.decor.catalogue import load
         catalogue = load()
     rng = stream(context, decor_seed)
-    p = _Placer(context, rules, catalogue, rng)
+    p = _Placer(context, rules, catalogue, rng, _salt(context, decor_seed))
     if control == "none":
         return p.out
     weights = rules.weights_for(context.zone_type, context.race, context.theme, context.kind,
