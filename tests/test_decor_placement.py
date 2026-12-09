@@ -1001,6 +1001,25 @@ def test_a_group_that_cant_fit_drops_whole(rules, fixture):
     assert drops and {x.reason for x in drops} == {"no spot"}
 
 
+def test_a_typed_room_holds_its_defining_set(rules, fixture):
+    """S-381-Req-1: a forge holds its forge and anvil and a barracks its bunks at every seed,
+    bare or not, in chambers whose kind trims their tables (step 355). A forge's far end was the
+    cells by the far wall, where no forge's plan fits, and the trim drew the set none at all."""
+    from generators.decor.placement import defining_set
+    for c, want in ((box_room(w=50.0, d=40.0, room_type="forge", kind="chamber", theme="lava_forge"),
+                     {"forge", "anvil"}),
+                    (box_room(w=50.0, d=40.0, room_type="barracks", kind="chamber", theme="fortress"), {"bed"})):
+        assert defining_set(rules, c).group in ("forge_set", "bunks")
+        for seed in range(12):
+            d = place(c, rules, fixture, decor_seed=seed)
+            sets = {}
+            for p in d.props:
+                if p.group is not None and p.line == "rooms.toml types.%s props[0]" % c.room_type:
+                    sets.setdefault(p.group, set()).add(p.kind)
+            assert sets and all(want <= kinds for kinds in sets.values()), (c.room_type, seed, d.drops)
+            assert check(c, d) == []
+
+
 def test_misfits_drop_with_a_reason_and_never_fail(rules, fixture):
     empty = Catalogue(models={}, kinds=dict(KINDS), sets=(NEUTRAL,))
     for c in CORPUS[:20] + HAND:
@@ -1236,11 +1255,13 @@ def test_a_breached_host_room_takes_a_third_of_its_lines_from_its_intruder(rules
     every ``SPILL_SHARE``, from the offset its own salted stream draws, comes from the goblins
     (their Sets, so goblin models); every other line keeps the host's Sets, the room passes its
     check and the context (walls, floor) is untouched."""
-    from generators.decor.placement import SPILL_SHARE, Spill, spill_offset
+    from generators.decor.placement import SPILL_SHARE, Spill, defining_set, spill_offset
     c = box_room(room_type="barracks", kind="chamber", race="giant", theme="fortress")
     text = c.to_json()
     sp = Spill(rules, "goblin", "warren")
-    lines = [ln for r in rules.recipe_for(c.room_type, c.kind, c.source, c.zone_type) for ln in r.lines]
+    # The barracks' bunks are its defining set (S-381), the host's and never spilled.
+    lines = [ln for r in rules.recipe_for(c.room_type, c.kind, c.source, c.zone_type) for ln in r.lines
+             if ln is not defining_set(rules, c)]
     ordered = ([ln for ln in lines if ln.group] + [ln for ln in lines if not ln.group and ln.category != "debris"]
                + [ln for ln in lines if not ln.group and ln.category == "debris"])
     eligible = [ln for ln in ordered if ln.category != "light"]
