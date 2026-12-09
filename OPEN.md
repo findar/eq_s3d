@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 2 | 0 | 1 | 12 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 11 | 5 | 5 | 149 | 103 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 129 | 11 | 5 | 5 | 150 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 9 | 2 | 6 | 102 | 72 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 86 | 9 | 2 | 6 | 103 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 16 | 2 | 2 | 1 | 21 | 64 |
-| **All** | **364** | **24** | **17** | **27** | **432** | **387** |
+| **All** | **366** | **24** | **17** | **27** | **434** | **387** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
 | [S-375 task 3](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md) | Look at step 375's map key: it covers no room, corridor or label, and names the Districts by colour ([acceptance](docs/acceptance/S-375-map-key.md)) | P-4 |
 | [S-374 task 3](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md) | Look at step 374's natural mouth: outdoor dungeon seed 1, huge, the cave mouth reads as a natural opening (rough arch, uneven roof, rock brow), not a cut box ([acceptance](docs/acceptance/S-374-natural-mouth.md)) | P-5 |
 | [S-373 task 3](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md) | Look at step 373's edit flash: seed 80 classic (80.1's edit) and plain seed 1: the tint flashes and fades within about 2 s, no box in a doorway, the notes name what changed ([acceptance](docs/acceptance/S-373-edit-flash.md)) | P-6 |
@@ -438,6 +439,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-237](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-237) | Open-source EQ-like tree textures | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 | [P-5-238](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-238) | Mouth's straight top edge and flat jambs | open | [step 374 archive](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/archive.md#follow-ups) |
 | [P-5-239](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-239) | Mouth faces vs stock unmeasured | open | [step 374 archive](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/archive.md#follow-ups) |
+| [P-5-240](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-240) | Stock pool alignment unmeasured | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -628,6 +630,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-164](docs/pillars/P-7-engaging/OPEN.md#p-7-164) | View light swap pops | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 | [P-7-165](docs/pillars/P-7-engaging/OPEN.md#p-7-165) | Cave entryway ignores drawn bends | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
 | [P-7-166](docs/pillars/P-7-engaging/OPEN.md#p-7-166) | Straight entryways never kink | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
+| [P-7-167](docs/pillars/P-7-engaging/OPEN.md#p-7-167) | Basin thins sanctum ring | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
 | [P-5-204](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-204): Library texture edge-joint bar widened | `fbfb8f8f` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: the floor wrap judged on the art, seed-free; filed from the [step 337 archive](docs/pillars/P-5-look-and-feel/slices/S-337-floor-seam/archive.md#follow-ups)) | P-5 |
 | [P-5-197](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-197): Ground blend test lost its three-layer check | `159c83cf` ([step 352](docs/pillars/P-9-engineering/slices/S-352-test-bars/tasks.md) task 1: the three-layer check back, a quad that gives way fades between its corners' two layers; filed from the [step 345 archive](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/archive.md#follow-ups)) | P-5 |
 | [P-7-136](docs/pillars/P-7-engaging/OPEN.md#p-7-136): Lock keys behind secret panels | `3d1bc673` ([step 332](docs/pillars/P-7-engaging/slices/S-332-edit-pools-locks/tasks.md) task 1: no key behind a secret panel; filed from the [step 329 archive](docs/pillars/P-7-engaging/slices/S-329-hidden-walls-build/archive.md#follow-ups)) | P-7 |
