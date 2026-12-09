@@ -171,6 +171,7 @@ The slice files keep their text as written.
 | [Step 381: Typed room sets](S-381-typed-room-sets.md) | [step 381](../pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 382: Low roof decor](S-382-low-roof-decor.md) | [step 382](../pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 383: Grid notches](S-383-grid-notches.md) | [step 383](../pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 385: Blob notches](S-385-blob-notches.md) | [step 385](../pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Keep the blob's shape
+- [x] 1. Keep the blob's shape
   - Card: [cards/01-blob.md](cards/01-blob.md)
   - Type: agent · Size: S · Depends: —
   - Owns: generators/outline.py (the voronoi style by a door), its tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-385-blob-notches.md, its row in docs/acceptance/README.md
