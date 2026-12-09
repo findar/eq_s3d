@@ -727,11 +727,12 @@ def test_a_built_rooms_lights_share_a_height_and_once_kinds_stand_once(decorated
 @needs_install
 def test_corridors_are_lit_on_their_walls(decorated):
     """World-sockets task 14 (Req 8): each corridor but a stair or Bridge has a context, so
-    decor lights it on its walls and places nothing else there; the sidecar lists them after
-    the rooms, and ``decor.rooms`` still counts rooms."""
+    decor lights it on its walls; the sidecar lists them after the rooms, and ``decor.rooms``
+    still counts rooms. S-377: a dungeon's corridors also take its corridor recipe, so some
+    hold Props that aren't lights; a corridor's lights still hang on its walls."""
     from generators.room_context import _corridor_left_out
 
-    lit = 0
+    lit = other = 0
     for label in sorted(DECORATED):
         spec, result = decorated[label, "normal"]
         side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
@@ -740,9 +741,10 @@ def test_corridors_are_lit_on_their_walls(decorated):
         assert [r["id"] for r in rows] == want and side["decor"].get("corridors", 0) == len(want)
         assert side["decor"]["rooms"] == len(spec.rooms)
         for r in rows:
-            assert all(p["mount"] == "wall" and p["category"] == "light" for p in r["props"]), r["id"]
-            lit += bool(r["props"])
-    assert lit
+            assert all(p["mount"] == "wall" for p in r["props"] if p["category"] == "light"), r["id"]
+            lit += any(p["category"] == "light" for p in r["props"])
+            other += any(p["category"] != "light" for p in r["props"])
+    assert lit and other
 
 
 @pytest.mark.slow

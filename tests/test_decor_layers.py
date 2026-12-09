@@ -73,11 +73,11 @@ def test_new_entries_are_added_and_named_by_their_file(tmp_path, base):
     d = _folder(tmp_path)
     _layer(d, "bones", '[groups.bone_heap]\nmembers = [ { kind = "skull", at = "anchor" }, '
                        '{ kind = "bones", at = "round", count = [1, 3] } ]\n'
-                       '[weights.kinds.deep]\nlight = 0.5\n'
+                       '[weights.kinds.hub]\nlight = 0.5\n'
                        '[weights.types.barracks]\ndebris = 2\n')
     r = load_decor(d, layers=["bones"])
     assert [m.kinds for m in r.groups["bone_heap"].members] == [("skull",), ("bones",)]
-    assert r.weights["kinds"]["deep"].weights == {"light": (0.5,)}
+    assert r.weights["kinds"]["hub"].weights == {"light": (0.5,)}
     assert r.weights_for("dungeon", room_type="barracks")["debris"] == pytest.approx(2 ** 0.5)
     got = {w: k for w, k, _ in asks(r) if w[1] == "groups.bone_heap"}
     assert set(got) == {("bones.toml", "groups.bone_heap", "members[0]"),
@@ -193,8 +193,8 @@ def test_once_kinds_join_the_bases(tmp_path, base):
     ('[dressing.lurk]\nprops = []\n', "dressing", "lurk"),
     ('[default]\nprops = []\n', "top level", "default"),
     ('[weights.themes.crypt]\nlight = 1\n', "weights.themes", "crypt"),
-    ('[weights.kinds.deep]\nlamps = 1\n', "weights.kinds.deep", "lamps"),
-    ('[weights.kinds.deep]\nlight = -1\n', "weights.kinds.deep", "light"),
+    ('[weights.kinds.hub]\nlamps = 1\n', "weights.kinds.hub", "lamps"),
+    ('[weights.kinds.hub]\nlight = -1\n', "weights.kinds.hub", "light"),
     ('[weights.controls.dense]\nmode = "add"\nhanging = { value = 2, override = true }\n',
      "weights.controls.dense", "override"),
     ('[groups.bunks]\nmode = "add"\nmembers = [ { kind = "bed", at = "anchor" } ]\n', "groups.bunks",
@@ -224,8 +224,8 @@ def test_a_bad_layer_header_or_file_is_named(tmp_path):
 def test_every_layers_failures_are_reported_at_once(tmp_path):
     d = _folder(tmp_path)
     _layer(d, "a", '[types.boneyard]\nprops = []\n')
-    _layer(d, "b", '[weights.kinds.deep]\nlamps = 1\n')
-    assert {("a.toml", "types", "boneyard"), ("b.toml", "weights.kinds.deep", "lamps")} <= set(
+    _layer(d, "b", '[weights.kinds.hub]\nlamps = 1\n')
+    assert {("a.toml", "types", "boneyard"), ("b.toml", "weights.kinds.hub", "lamps")} <= set(
         _where(_errors(d, ["a", "b"])))
 
 

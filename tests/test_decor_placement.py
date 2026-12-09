@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import math
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -266,9 +267,11 @@ def test_a_gap_narrower_than_the_gate_allows_reads_shut():
 
 
 def test_floor_props_stand_on_reached_floor_off_spine_throats_and_features(decorated, hand):
-    from generators.decor.placement import _in_polygon
+    from generators.decor.placement import _corridor_lane, _in_polygon
     n = 0
     for c, d, _ in decorated + hand:
+        # A corridor's whole floor is its Spine; its floor Props keep off its middle lane (S-377).
+        spine = _corridor_lane(c) if c.source == CORRIDOR else c.spine
         for p in d.props:
             if p.mount != "floor":
                 continue
@@ -276,7 +279,7 @@ def test_floor_props_stand_on_reached_floor_off_spine_throats_and_features(decor
             for i, j in _footprint(c, p):
                 cx, cy = c.cell_xy(i, j)
                 assert c.reached[i, j], (c.id, p)
-                assert not c.spine[i, j], (c.id, p)
+                assert not spine[i, j], (c.id, p)
                 for door in c.doors:
                     assert not _in(door.clear, cx, cy), (c.id, p)
                     if p.step != "dressing":            # Dressing may stand in a Throat
@@ -570,9 +573,11 @@ def test_wall_lights_keep_their_spacing(decorated, rules):
     from generators.decor.placement import ROOM_LIGHT_GAP, _spacing
     for c, d, control in decorated:
         lights = [p for p in d.props if p.mount == "wall" and p.light]
-        # A corridor's lights keep the corridor spacing: the room spacing over its light weight.
-        gap_min = (_spacing(c) / max(rules.weights_for(c.zone_type, c.race, c.theme, c.kind, c.room_type,
-                                                       control).get("light", 1.0), 0.25)
+        # A corridor's lights keep the corridor spacing: the room spacing over its light weight,
+        # or with a corridor recipe (S-377) at least the room spacing, its count drawn by area.
+        weight = rules.weights_for(c.zone_type, c.race, c.theme, c.kind, c.room_type, control).get("light", 1.0)
+        recipe = rules.recipe_for(source="corridor", zone_type=c.zone_type)
+        gap_min = ((_spacing(c) if recipe else _spacing(c) / max(weight, 0.25))
                    if c.source == "corridor" else _spacing(c) * ROOM_LIGHT_GAP)
         for a in range(len(lights)):
             for b in range(a + 1, len(lights)):
@@ -1199,14 +1204,43 @@ def test_the_sidecar_record_names_the_host_rooms_that_spill(rules):
 
 
 def test_a_corridor_gets_wall_lights_by_spacing(rules, fixture):
-    from generators.decor.placement import DEFAULT_LIGHT_SPACING
-    c = corridor()
+    """A zone type with no corridor recipe (a city) lights its corridors every ``LIGHT_SPACING``
+    and places nothing else there."""
+    from generators.decor.placement import LIGHT_SPACING
+    c = replace(corridor(), zone_type="city")
     d = place(c, rules, fixture)
     assert d.props and all(p.mount == "wall" and p.light for p in d.props)
     gaps = [math.hypot(a.x - b.x, a.y - b.y) for a in d.props for b in d.props if a is not b]
-    assert not gaps or min(gaps) >= DEFAULT_LIGHT_SPACING - 1e-6
-    assert len(d.props) >= int(160 / DEFAULT_LIGHT_SPACING) - 1
+    assert not gaps or min(gaps) >= LIGHT_SPACING["city"] - 1e-6
+    assert len(d.props) >= int(160 / LIGHT_SPACING["city"]) - 1
     assert check(c, d) == []
+
+
+def test_a_corridor_takes_its_recipe_by_floor_area(rules, fixture):
+    """S-377: a dungeon corridor takes its zone type's corridor recipe once for each 1000 u^2 of
+    floor: its wall lights spread along it, never nearer than the stock spacing, and Props of
+    other Categories along its sides, off the middle lane (``CORRIDOR_SIDE``)."""
+    from generators.decor.placement import CORRIDOR_AREA, CORRIDOR_SIDE, DEFAULT_LIGHT_SPACING
+    length, width = 400.0, 18.0
+    c = corridor(length, width)
+    recipe = rules.recipe_for(source=CORRIDOR, zone_type="dungeon")[0].lines
+    lit = next(ln for ln in recipe if ln.mount == "wall" and ln.category == "light")
+    lights = others = 0
+    for seed in range(8):
+        d = place(c, rules, fixture, decor_seed=seed)
+        wall_lights = [p for p in d.props if p.light]
+        assert all(p.mount == "wall" for p in wall_lights)
+        gaps = [math.hypot(a.x - b.x, a.y - b.y) for a in wall_lights for b in wall_lights if a is not b]
+        assert not gaps or min(gaps) >= DEFAULT_LIGHT_SPACING - 1e-6
+        for p in d.props:
+            if p.mount in ("floor", "raised"):
+                assert abs(p.y - width / 2) >= width / 2 - CORRIDOR_SIDE - 1e-6, p
+        assert check(c, d) == []
+        lights += len(wall_lights)
+        others += len(d.props) - len(wall_lights)
+    want = 8 * length * width / CORRIDOR_AREA * lit.chance * sum(lit.count) / 2
+    assert 0.5 * want <= lights <= 1.5 * want, (lights, want)
+    assert others > 0
 
 
 def test_wall_props_follow_a_rough_walls_own_height(rules, fixture):
