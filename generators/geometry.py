@@ -553,7 +553,7 @@ def lane_edges(lay: StairLayout) -> Tuple[float, float, float, float]:
     return a1, a2, b2, a1 + d * span
 
 
-def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
+def stair_layout(cor: CorridorSpec, rooms, bounds: bool = False) -> Optional[StairLayout]:
     """The planned stair of ``cor`` on its route, or None when ``cor`` isn't
     a planned stair (``steps`` >= 0, or no rise). ``rooms`` maps room id to
     RoomSpec, as for ``corridor_route``. A water column's (``cor.shaft``) stair
@@ -562,7 +562,8 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
     with no dividing wall (``generators.shafts`` frames its shaft on them); where no
     Switchback's stairwell is clear of the rooms and its own legs and the layout
     planned a spiral, its stairwell is just the dry shaft it builds
-    (``shafts.shaft_rect``, step 136)."""
+    (``shafts.shaft_rect``, step 136). ``bounds`` (step 376): a pit ramp's layout is
+    its square alone (``_layout_pit``), for a count that compares nothing else."""
     if not is_auto_stair(cor):
         return None
     route = corridor_route(cor, rooms)
@@ -577,7 +578,8 @@ def stair_layout(cor: CorridorSpec, rooms) -> Optional[StairLayout]:
                          cor.from_z, cor.to_z, cor.width / 2,
                          avoid=_room_rects(rooms.values()), height=cor.height,
                          spirals=not shaft, divider=not shaft, well=well,
-                         pit=bool(getattr(cor, "pit", False)) and not shaft)
+                         pit=bool(getattr(cor, "pit", False)) and not shaft,
+                         bounds=bounds)
 
 
 def tower_stairwells(spec: ZoneSpec) -> List[Tuple[float, float, float, float]]:
@@ -937,7 +939,7 @@ def _overlap_area(a, b) -> float:
 def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                   height: Optional[float] = None, spirals: bool = True,
                   divider: bool = True, well: str = "walled",
-                  pit: bool = False) -> Optional[StairLayout]:
+                  pit: bool = False, bounds: bool = False) -> Optional[StairLayout]:
     """``stair_layout`` on a route's waypoints (``carry`` None = longest).
     ``height`` is the corridor's: its H (``corridor_body_h``) sets the flight
     cap (FLIGHT_RISE_H) and the landing depth (LANDING_H); None plans with no
@@ -951,7 +953,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
     or tower's well (``well_pick``, step 178): railed or open, its lanes abut.
     ``pit`` (step 218: a digging race's climb) lays a pit ramp (``_layout_pit``)
     in place of a turning stair where its square overlaps no more than the
-    Switchback's stairwell would."""
+    Switchback's stairwell would; with ``bounds``, its square alone (step 376)."""
     zs, carry = MeshBuilder._waypoint_zs(waypoints, carry, from_z, to_z)
     ends = MeshBuilder._leg_ends(waypoints, carry, hw, zs)
     if ends is None:
@@ -1068,7 +1070,8 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
                 out, near, far, depth, best = alt
     if pit and height:
         dug = _layout_pit(plan, base, along_x, us, ue, c, hw, length,
-                          corridor_body_h(height), others, best[0], legs, height, waypoints)
+                          corridor_body_h(height), others, best[0], legs, height, waypoints,
+                          bounds=bounds)
         if dug is not None:
             return dug
     spiral = None
@@ -1113,7 +1116,7 @@ def _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid=(),
         # between the two (``closed_well_pick``).
         return _layout_stair(waypoints, axes, carry, from_z, to_z, hw, avoid,
                              height=height, spirals=spirals, divider=divider,
-                             well=closed_well_pick(waypoints), pit=pit)
+                             well=closed_well_pick(waypoints), pit=pit, bounds=bounds)
     return lay
 
 
@@ -1847,10 +1850,45 @@ class _PitDraw:
         return self.lip * (1.0 + PIT_LIP_VARY * u)
 
 
+def _pit_rings(draw: _PitDraw, t):
+    """(:meth:`_PitDraw.rough`, :meth:`_PitDraw.ledge0`) at the angles ``t`` in
+    numpy, the same expressions (step 376): a screen's, not the draw's floats."""
+    import numpy as np
+
+    def wave(h):
+        s = np.zeros_like(t)
+        for k, a, p in h:
+            s = s + a * np.sin(k * t + p)
+        return s
+    if draw.aspect == 1.0:
+        oval = 1.0
+    else:
+        c, s = np.cos(t - draw.axis), np.sin(t - draw.axis)
+        oval = draw.aspect / np.sqrt(c * c + s * s * draw.aspect * draw.aspect)
+    return draw.r0 * oval + wave(draw.wr), draw.width + wave(draw.ww)
+
+
+def _screened_extreme(approx, exact, most: bool) -> float:
+    """The exact max (``most``) or min of ``exact(i)`` over every index of ``approx``
+    (numpy's values of the same, step 376), drawn exactly only where ``approx`` lies
+    within rounding of its extreme: the plain draw's own value."""
+    import numpy as np
+    a = approx if most else -approx
+    top = float(a.max())
+    near = np.flatnonzero(a >= top - 1e-9 * max(1.0, abs(top)))
+    vals = [exact(int(i)) for i in near]
+    return max(vals) if most else min(vals)
+
+
 def _pit_angles(draw: _PitDraw, first: float) -> List[float]:
     """A lap's section angles in [0, 2π): even steps of about ``PIT_RUN`` on the
     walk line, the doorways' edges and the square's corners."""
-    rw = min(draw.walk0(2 * math.pi * i / 72) for i in range(72))
+    import numpy as np
+    ts = [2 * math.pi * i / 72 for i in range(72)]
+    # The narrowest walk line, drawn exactly only near its least (step 376).
+    rough, now = _pit_rings(draw, np.array(ts))
+    rw = _screened_extreme((2 * rough - now + draw.lip_base) / 2,
+                           lambda i: draw.walk0(ts[i]), most=False)
     n = max(12, int(math.ceil(2 * math.pi / min(PIT_STEP, PIT_RUN / max(rw, 1e-6)))))
     out = {2 * math.pi * i / n for i in range(n)}
     out |= {first, 2 * math.pi - first}
@@ -1946,15 +1984,141 @@ def _pit_slope(knots, lip_base: float) -> float:
     return worst
 
 
+#: How near a test's line (step 376) :func:`_pit_screen` leaves a pass or fail to the
+#: exact draw: a height (u), a face's slope (its share), a face's size in plan (u^2).
+#: Each is far wider than numpy's sums and sines can round off the plain draw's
+#: (~1e-10 u on a pit's heights), and far narrower than anything a pit is drawn to.
+PIT_SCREEN_Z = 1e-7
+PIT_SCREEN_SLOPE = 1e-5
+PIT_SCREEN_FACE = 1e-2
+
+
+def _pit_screen(draw: _PitDraw, half: float, first: float, turns: int, rise: float,
+                angles, height: float, slab: float) -> Optional[bool]:
+    """Whether the pit :func:`_pit_sections` draws over ``turns`` laps (from 0 to
+    ``rise``) passes :func:`_pit_fit`'s tests (its laps clear, no section climbs over
+    ``MAX_SEG_RISE``, its floor never over ``PIT_SLOPE``), on the same expressions
+    worked in numpy (step 376), or None where a value lies so near a test's line
+    (``PIT_SCREEN_*``) that only the exact draw can tell."""
+    import numpy as np
+    two_pi = 2 * math.pi
+    end = two_pi * turns - first
+    # The angles, and each test on them, are the plain draw's own floats.
+    t = np.array([a + two_pi * k for k in range(turns) for a in angles] + [two_pi * turns])
+
+    def wave(h):
+        s = np.zeros_like(t)
+        for k, a, p in h:
+            s = s + a * np.sin(k * t + p)
+        return s
+
+    rr, now = _pit_rings(draw, t)
+    rate = draw.grade * (1.0 + wave(draw.wg)) * ((2 * rr - now + draw.lip_base) / 2)
+    on = t <= end + 1e-9
+    inside = (t[:-1] >= first - 1e-9) & on[1:]
+    cum = np.concatenate(([0.0], np.cumsum(np.where(inside, (rate[:-1] + rate[1:]) / 2
+                                                     * np.diff(t), 0.0))))
+    total = cum[int(np.argmin(np.abs(t - end)))]
+    if abs(total - 1e-9) <= PIT_SCREEN_Z:
+        return None
+    if total <= 1e-9:
+        return False
+    z = np.where(on, cum * (rise / total), rise)
+    # The ledge as :meth:`_PitDraw._ledge` narrows and widens it over the climb.
+    if draw.narrow and end - first > 1e-9:
+        room = np.minimum(max(0.0, draw.wide - draw.width),
+                          np.maximum(0.0, rr - now - draw.keep))
+        e = np.clip(np.minimum(t - first, end - t) / PIT_NARROW_EASE, 0.0, 1.0)
+        u = np.clip(0.5 + wave(draw.narrow), 0.0, 1.0)
+        ease = e * e * (3.0 - 2.0 * e)
+        inner = rr - (now - np.maximum(0.0, now - draw.floor) * (u * ease)
+                      + room * ((1.0 - u) * ease))
+    else:
+        inner = rr - now
+    # :func:`_door_gap`: fmod is exact, so these are its own floats.
+    gap = np.fmod(t, two_pi)
+    gap = np.where(gap < 0, gap + two_pi, gap)
+    gap = np.minimum(gap, two_pi - gap)
+    bump = np.where(gap <= first + 1e-9, 2 * half,
+                    np.where(gap < first + PIT_DOOR_EASE,
+                             half * (1.0 + np.cos(math.pi * (gap - first) / PIT_DOOR_EASE)),
+                             0.0))
+    ro = np.minimum(half / np.maximum(np.abs(np.cos(t)), np.abs(np.sin(t))), rr + bump)
+    unsure = False
+
+    def passes(margin, band) -> bool:
+        # A margin over 0 fails; one within ``band`` of 0 is the exact draw's call.
+        nonlocal unsure
+        if margin.size and margin.max() > band:
+            return False
+        if margin.size and margin.max() >= -band:
+            unsure = True
+        return True
+
+    n_lap = len(angles)
+    if turns > 1 and not passes((height - 1e-9) - (z[n_lap:] - slab - z[:-n_lap]),
+                                PIT_SCREEN_Z):
+        return False
+    dz = np.diff(z)
+    if not passes(np.abs(dz) - (MAX_SEG_RISE + 1e-9), PIT_SCREEN_Z):
+        return False
+    # The floor's slope (:func:`_pit_slope`). Its lip, and which sections climb, are
+    # height tests too.
+    if np.any(np.abs(z - RISER_CAP) <= PIT_SCREEN_Z):
+        unsure = True
+    lip = (t > first + 1e-9) & (z > RISER_CAP)
+    lipped = lip[:-1] & lip[1:]
+    sure = dz > 1e-12 + PIT_SCREEN_Z
+    maybe = np.abs(dz - 1e-12) <= PIT_SCREEN_Z
+    ea = np.where(lipped, inner[:-1] + draw.lip_base, inner[:-1])
+    eb = np.where(lipped, inner[1:] + draw.lip_base, inner[1:])
+    ca, sa, cb, sb = np.cos(t[:-1]), np.sin(t[:-1]), np.cos(t[1:]), np.sin(t[1:])
+    za, zb = z[:-1], z[1:]
+    q = ((ea * ca, ea * sa, za), (ro[:-1] * ca, ro[:-1] * sa, za),
+         (ro[1:] * cb, ro[1:] * sb, zb), (eb * cb, eb * sb, zb))
+    for i, j, k in ((0, 1, 2), (0, 2, 3), (0, 1, 3), (1, 2, 3)):
+        p0, p1, p2 = q[i], q[j], q[k]
+        ux, uy, uz = p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]
+        vx, vy, vz = p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]
+        nx, ny, nz = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        anz = np.abs(nz)
+        face = anz > PIT_SCREEN_FACE
+        if np.any((sure | maybe) & ~face):
+            unsure = True
+        with np.errstate(divide="ignore", invalid="ignore"):
+            tan = np.hypot(nx, ny) / anz
+        margin = (tan - (PIT_SLOPE + 1e-9)) / np.maximum(1.0, tan)
+        if not passes(margin[sure & face], PIT_SCREEN_SLOPE):
+            return False
+        # A section that may climb or not (its rise near the draw's 1e-12 cut) only
+        # counts where it would fail: the exact draw's call.
+        if np.any(margin[maybe & face] >= -PIT_SCREEN_SLOPE):
+            unsure = True
+    return None if unsure else True
+
+
+def _pit_passes(draw: _PitDraw, half: float, first: float, turns: int, rise: float,
+                angles, height: float, slab: float) -> bool:
+    """:func:`_pit_screen`'s tests on the exact draw (``_pit_sections``)."""
+    knots = _pit_sections(draw, half, first, turns, 0.0, rise, angles)
+    if knots is None:
+        return False
+    if turns > 1 and not pit_clears(knots, len(angles), height, slab):
+        return False
+    if any(abs(b[1] - a[1]) > MAX_SEG_RISE + 1e-9 for a, b in zip(knots, knots[1:])):
+        return False
+    return _pit_slope(knots, draw.lip_base) <= PIT_SLOPE + 1e-9
+
+
 @lru_cache(maxsize=4096)
-def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
-               aspect: Optional[float] = None):
-    """A pit's shape for draw ``key`` (``_route_draw``'s, salted), a climb of
-    ``rise`` from 0, doorways ``lane`` wide, a race of H ``h`` in a corridor
-    ``height`` tall: (draw, half, opening angle, sections a lap, laps, sections,
-    walk-line run, ramp sections), or None (``_layout_pit``). ``aspect``, when
-    given, replaces the drawn oval's (a rounder pit where the drawn one's square
-    doesn't fit, step 239); everything else is the draw's."""
+def _pit_fit(key: float, rise: float, lane: float, h: float, height: float,
+             aspect: Optional[float] = None):
+    """Where a pit of :func:`_pit_shape`'s fits (step 376): (draw, half, opening angle,
+    section angles a lap, laps) of the first shaft and lap count whose ramp passes,
+    or None. Its bounds (``half``) without its sections: a seat counts by these,
+    and only a pit laid out whole draws its sections (``_pit_shape``). Each try is
+    screened in numpy (:func:`_pit_screen`) and drawn exactly only where the
+    screen can't tell, so the answer is the exact draw's."""
     rng = random.Random(int(key * 2 ** 53))
     void = rng.uniform(*PIT_VOID_H) * h
     width = rng.uniform(*PIT_WIDTH_H) * h
@@ -1979,11 +2143,25 @@ def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
     draw = replace(draw, wide=draw.lip_base + PIT_BREATHE * (draw.floor - draw.lip_base),
                    keep=PIT_SHAFT_KEEP_H * h)
     slab = TOWER_SLAB_H * h
+    # The oval at the square's 360 test angles, and how far out the square's side is
+    # there: the same at every try, so the angles that can reach farthest are found once
+    # (numpy's screen) and only theirs drawn exactly (:func:`_screened_extreme`).
+    import numpy as np
+    ring = [2 * math.pi * i / 360 for i in range(360)]
+    rt = np.array(ring)
+    if draw.aspect == 1.0:
+        ov = np.ones_like(rt)
+    else:
+        rc, rs = np.cos(rt - draw.axis), np.sin(rt - draw.axis)
+        ov = draw.aspect / np.sqrt(rc * rc + rs * rs * draw.aspect * draw.aspect)
+    om = ov * np.maximum(np.abs(np.cos(rt)), np.abs(np.sin(rt)))
+    top = float(om.max())
+    ring = [(draw.oval(ring[i]), max(abs(math.cos(ring[i])), abs(math.sin(ring[i]))))
+            for i in np.flatnonzero(om >= top - 1e-9 * max(1.0, top))]
     for _ in range(PIT_TRIES):
         # The oval's short radius is the round pit's; the square holds its long one.
         draw = replace(draw, r0=void + width + PIT_WOBBLE_W_H * h)
-        reach = max(draw.r0 * draw.oval(t) * max(abs(math.cos(t)), abs(math.sin(t)))
-                    for t in (2 * math.pi * i / 360 for i in range(360)))
+        reach = max(draw.r0 * o * m for o, m in ring)
         half = max(reach + PIT_WOBBLE_R_H * h + PIT_MARGIN_H * h, 1.15 * lane)
         first = _spiral_opening(lane, half)
         angles = _pit_angles(draw, first)
@@ -1993,32 +2171,45 @@ def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
         want = (rise / (draw.grade * walk) + 2 * first) / (2 * math.pi)
         top = max(1, int(rise / (height + slab)) + 2)
         for turns in sorted(range(1, top + 1), key=lambda k: (abs(k - want), k)):
-            knots = _pit_sections(draw, half, first, turns, 0.0, rise, angles)
-            if knots is None:
-                continue
-            if turns > 1 and not pit_clears(knots, n_lap, height, slab):
-                continue
-            if any(abs(b[1] - a[1]) > MAX_SEG_RISE + 1e-9 for a, b in zip(knots, knots[1:])):
-                continue
-            if _pit_slope(knots, draw.lip_base) > PIT_SLOPE + 1e-9:
-                continue
-            end = 2 * math.pi * turns - first
-            draw = replace(draw, span=(first, end))
-            ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
-            # Each section's walk line from its knot (step 362): :meth:`_PitDraw.walk`
-            # of the knot's inner edge and wall, drawn on this same span.
-            ws = [_knot_walk(draw, k) for k in ramp]
-            run = sum(math.hypot(wa * math.cos(a[0]) - wb * math.cos(b[0]),
-                                 wa * math.sin(a[0]) - wb * math.sin(b[0]))
-                      for a, b, wa, wb in zip(ramp, ramp[1:], ws, ws[1:]))
-            return draw, half, first, n_lap, turns, tuple(knots), run, len(ramp) - 1
+            ok = _pit_screen(draw, half, first, turns, rise, angles, height, slab)
+            if ok is None:
+                ok = _pit_passes(draw, half, first, turns, rise, angles, height, slab)
+            if ok:
+                return draw, half, first, tuple(angles), turns
         void *= PIT_GROW
     return None
 
 
+@lru_cache(maxsize=4096)
+def _pit_shape(key: float, rise: float, lane: float, h: float, height: float,
+               aspect: Optional[float] = None):
+    """A pit's shape for draw ``key`` (``_route_draw``'s, salted), a climb of
+    ``rise`` from 0, doorways ``lane`` wide, a race of H ``h`` in a corridor
+    ``height`` tall: (draw, half, opening angle, sections a lap, laps, sections,
+    walk-line run, ramp sections), or None (``_layout_pit``). ``aspect``, when
+    given, replaces the drawn oval's (a rounder pit where the drawn one's square
+    doesn't fit, step 239); everything else is the draw's. Where it fits is
+    :func:`_pit_fit`'s; only that shaft and lap count are drawn (step 376)."""
+    fit = _pit_fit(key, rise, lane, h, height, aspect)
+    if fit is None:
+        return None
+    draw, half, first, angles, turns = fit
+    knots = _pit_sections(draw, half, first, turns, 0.0, rise, angles)
+    end = 2 * math.pi * turns - first
+    draw = replace(draw, span=(first, end))
+    ramp = [k for k in knots if first - 1e-9 <= k[0] <= end + 1e-9]
+    # Each section's walk line from its knot (step 362): :meth:`_PitDraw.walk`
+    # of the knot's inner edge and wall, drawn on this same span.
+    ws = [_knot_walk(draw, k) for k in ramp]
+    run = sum(math.hypot(wa * math.cos(a[0]) - wb * math.cos(b[0]),
+                         wa * math.sin(a[0]) - wb * math.sin(b[0]))
+              for a, b, wa, wb in zip(ramp, ramp[1:], ws, ws[1:]))
+    return draw, half, first, len(angles), turns, tuple(knots), run, len(ramp) - 1
+
+
 def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float,
                 c: float, hw: float, length: float, h: float, others, beat: float,
-                legs, height: float, waypoints) -> Optional[StairLayout]:
+                legs, height: float, waypoints, bounds: bool = False) -> Optional[StairLayout]:
     """A pit ramp (step 218) for a climb of ``plan.rise`` beside the leg us..ue, as
     ``_layout_spiral`` places a spiral's square: when the leg holds the two doorway
     squares, the pit's square overlaps none of ``legs`` deeper than ``LEG_TOUCH``
@@ -2028,7 +2219,10 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
     ``PIT_SLOPE`` and whose sections each climb under ``MAX_SEG_RISE``, the one
     nearest the drawn grade; where none, the shaft widens (``PIT_GROW``). Its
     doorways are a corridor wide where the leg holds two, else as wide as the leg's
-    half, no narrower than a Switchback's narrowest lane (``least_lane``)."""
+    half, no narrower than a Switchback's narrowest lane (``least_lane``).
+    With ``bounds`` (step 376), the pit's square alone: where it fits is
+    :func:`_pit_fit`'s, its sections undrawn, so the layout has no ``pit_knots``,
+    ``path`` or ``profile`` (a count of where stairs stand compares nothing else)."""
     lane = min(2 * hw, length / 2)
     if lane < least_lane(hw, height) - 1e-9:
         return None
@@ -2040,10 +2234,10 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
     # Step 239: the drawn oval; where its square doesn't fit, the band's roundest
     # oval, then a round pit, before a built stair.
     for aspect in (None, PIT_ASPECT[0], 1.0):
-        shape = _pit_shape(key, rise, lane, h, height, aspect)
+        shape = (_pit_fit if bounds else _pit_shape)(key, rise, lane, h, height, aspect)
         if shape is None:
             continue
-        draw, half, first, n_lap, turns, knots, run, sections = shape
+        half = shape[1]
         pick = None
         for placement in ("start", "end", "start_in", "end_in"):
             if placement.endswith("_in") and 2 * half > length + 1e-9:
@@ -2061,10 +2255,16 @@ def _layout_pit(plan: StairPlan, base: dict, along_x: bool, us: float, ue: float
             break
     else:
         return None
-    knots = [(t, z + lo, ri, ro, rr, lip) for t, z, ri, ro, rr, lip in knots]
     cost, placement, side, a2, rect = pick
     centre = (a2, c + side * (hw + half))
     sign = 1 if z1 >= z0 else -1
+    if bounds:
+        turns = shape[4]
+        return StairLayout(lane=lane, side=side, placement=placement, stairwell=rect,
+                           half=half, turns=turns, tower=turns > 1, pit=True, pit_sign=sign,
+                           pit_centre=centre, **base)
+    draw, half, first, n_lap, turns, knots, run, sections = shape
+    knots = [(t, z + lo, ri, ro, rr, lip) for t, z, ri, ro, rr, lip in knots]
     reach = 2 * max(lane / 2, max(max(w - k[2], k[3] - w)
                                   for k, w in ((k, _knot_walk(draw, k)) for k in knots[:n_lap])))
     pplan = StairPlan(rise, sections, rise / sections, run / sections, run, True, 1, 0.0,

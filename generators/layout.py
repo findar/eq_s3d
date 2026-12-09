@@ -7653,7 +7653,9 @@ class LayoutGenerator:
         well = -1                                    # the stairwell's piece
         narrow = False
         if stair:
-            lay = stair_layout(cor, by_id)
+            # Its stairwell is all a shape reads of the stair: a pit ramp's square,
+            # its sections undrawn (step 376).
+            lay = stair_layout(cor, by_id, bounds=True)
             if lay is None or lay.cramped:
                 return _Shape(cor, route, pieces, i)
             narrow = lay.narrow
@@ -7757,7 +7759,7 @@ class LayoutGenerator:
                 shapes.append(s)
                 if (s.blocked is None and (not s.narrow or s is picked)
                         and self._in_envelope(s) and (s is picked or fits(s))
-                        and (not dug or stair_layout(s.cor, by_id).pit)):
+                        and (not dug or stair_layout(s.cor, by_id, bounds=True).pit)):
                     self._shapes[key] = s
                     return s
             if dug:
