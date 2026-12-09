@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Count seats without pits
+- [x] 1. Count seats without pits
   - Card: [cards/01-seat.md](cards/01-seat.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the intruder seat's count and the pit draw it calls), its tests
