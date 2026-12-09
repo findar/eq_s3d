@@ -79,6 +79,35 @@ def test_each_form_lies_as_designed(theme):
     assert want <= forms, forms
 
 
+def test_a_built_basin_sits_square_in_its_room():
+    """S-371-Req-1: a built room's feature pool sits on its room's middle or on one of its axes
+    (equally far from two facing walls); seed 7's shrine room_4 (off both axes until step 371)
+    lines its basin up with the dais at its far end."""
+    from generators.semantics import pool_outline
+    seen = 0
+    for seed in (BUILDS["temple"], 7):
+        spec = _spec("temple", seed)
+        rooms = {r.id: r for r in spec.rooms}
+        for p in lava_pools(spec):
+            room = rooms[p.room]
+            if p.form not in ("pool", "basin", "slime") or pool_outline(spec, room) != "square":
+                continue
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
+            dx = (min(xs) + max(xs)) / 2 - (x0 + x1) / 2
+            dy = (min(ys) + max(ys)) / 2 - (y0 + y1) / 2
+            assert min(abs(dx), abs(dy)) <= 0.5, (seed, p.stem, dx, dy)
+            seen += 1
+    assert seen >= 2
+    spec = _spec("temple", 7)
+    room = next(r for r in spec.rooms if r.id == "room_4")
+    basin = next(p for p in lava_pools(spec) if p.room == "room_4")
+    dais = next(f for f in room.features if f.kind == "dais")
+    bx = [q[0] for q in basin.rim]
+    fx = [q[0] for q in dais.plan]
+    assert (min(bx) + max(bx)) / 2 == pytest.approx((min(fx) + max(fx)) / 2, abs=0.5)
+
+
 def test_a_slime_pool_and_a_fissure_draw_their_own_sheets():
     """A slime pool's sheet is ``liquid_slime`` and a fissure's ``liquid_lava``, both passable;
     a fissure has no vent (no lava over the floor)."""
