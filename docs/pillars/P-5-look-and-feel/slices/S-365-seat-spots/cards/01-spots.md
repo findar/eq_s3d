@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 349's archive (prop facing), step 355's (the centre-group spot search); keep the decor bands inside stock's.
 
 ## Result
-✔ d53669c4 · quick ✔ 5188 passed; decor files in full 697 passed + tomb golden recaptured and passed; gate and full: lead batch. Seats by a light 43 → 0, thrones in front of the boss 59 → 0 of 120, on their dais 37/37; braziers unchanged (fortress 2 room_4: 4, not fixed by 377, follow-up)
+✔ d53669c4, f047f818 · quick ✔ 5189 passed; decor files in full 699 passed; gate and full: lead batch. Seats by a light 43 → 0, thrones in front of the boss 59 → 0 of 120, on their dais 37/37; rooms with 4+ braziers 15 → 6 (fortress 2 room_4: 4 → 2, its row drops as flanked)

@@ -20,7 +20,9 @@ table.
 throne ended up out on the floor in front of the boss, between the boss and the door. Now it stands behind the boss,
 or beside the boss along that back wall. On a raised platform it stays on the platform.
 
-**The braziers were step 377's job.** This step doesn't change how many lights a room gets.
+**No row of braziers by the boss's braziers.** A throne room got two braziers either side of the boss, and then a
+row of two or more braziers from the throne room's own list. Now, when the boss's two braziers stand, they are the
+room's braziers: the row isn't added. No other room's lights change.
 
 ## How to test
 
@@ -42,15 +44,15 @@ over the stool. Now it hangs about 7 steps further along the same wall.
 ## 365.2 The fortress throne room
 
 The same fortress. Its throne room, **room_4**, has a raised platform with a stone block on it and the boss's spot
-by the block. The throne stands on the platform, beside the block, facing the west door. The room has four braziers:
-two by the boss and two in a row by the east wall.
+by the block. The throne stands on the platform, beside the block, facing the west door. The room had four braziers:
+two by the boss and two in a row by the east wall. Now it has only the boss's two.
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=fortress&decor=normal&seed=2&generate=1)
 
 - [ ] **[MUST]** In room_4, is the throne up on the platform, not on the floor in front of it?
 - [ ] **[MUST]** Is the throne clear of the braziers, not touching one?
-- [ ] **[SHOULD]** Do four braziers feel like too many for this room? (Say so: that is a light count, not a seat
-      spot, and goes back to [step 377](S-377-light-balance.md).)
+- [ ] **[MUST]** Are there just two braziers in room_4, the pair by the boss, and no row of them by the east wall?
+- [ ] **[SHOULD]** Is room_4 still lit well enough to see the throne and the boss's spot?
 
 ## 365.3 A throne at the back wall
 
@@ -67,8 +69,8 @@ floor in front of the boss. Now it stands beside the boss, along the east wall, 
 
 - **Nothing here has been looked at in the 3D viewer or the client yet.** The spots come from the placement, read
   back without looking.
-- **Room_4's four braziers.** Step 377 left this room with two braziers and one torch. Step 355 then gave each recipe
-  line its own dice, and the throne room's row of braziers now comes up. This step doesn't change light counts.
+- **Room_4 has no torch.** Step 377 left it two braziers and one torch; it now has the two braziers. The torch's line
+  doesn't come up on this seed's dice (step 355 gave each line its own).
 - **Moving a Prop by hand.** The room tools' "move" can still put a stool under a torch. Only the placement keeps them
   apart.
 
@@ -86,9 +88,16 @@ the contexts the build reads (before = master `f2b3783b`, after = this step):
 | Thrones on their boss's platform, where it has one | 37 of 37 | 37 of 37 |
 | Thrones out in front of the boss (more than 100° from straight behind it, and not along the wall the boss stands at) | 59 of 120 | 0 of 120 |
 | Boss seats that had to be a smaller seat | 0 | 0 |
-| Braziers per room (0 / 1 / 2 / 3 / 4 / 5) | 450 / 38 / 92 / 5 / 14 / 1 | 451 / 36 / 93 / 5 / 14 / 1 |
+| Braziers per room (0 / 1 / 2 / 3 / 4 / 5) | 450 / 38 / 92 / 5 / 14 / 1 | 451 / 36 / 104 / 3 / 6 / 0 |
+| Floor lights per room, mean | 1.145 | 1.040 |
 
 Fortress seed 2: room_0's torch moved from 0.8 u to 7.1 u along the wall from its stool; room_4's throne didn't move
-(on the platform), and the room has 4 braziers before and after.
+(on the platform); room_4's braziers 4 before, 2 after (its row's line drops as `flanked`).
+
+Dungeon Normal, seeds 0-80, `tests/test_decor_bands.py`'s measures at the committed dice and three re-draws (salts a,
+b, c), master `f2b3783b` then this step: light 0.250 / 0.257 / 0.250 / 0.250 then 0.244 / 0.256 / 0.250 / 0.250 (band
+0.21-0.45); furniture 0.132 / 0.125 / 0.116 / 0.122 then 0.132 / 0.125 / 0.116 / 0.119 (0.09-0.15); raised 0.055 /
+0.061 / 0.048 / 0.040 then 0.050 / 0.059 / 0.048 / 0.040 (0.03-0.07); Props per room 4.4 / 4.6 / 4.6 / 4.6 unchanged.
+Every band in at every salt.
 
 </details>
