@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Move the light out of the rooms
+- [x] 1. Move the light out of the rooms
   - Card: [cards/01-balance.md](cards/01-balance.md)
   - Type: agent · Size: M · Depends: —
   - Owns: rules/decor/ (rooms.toml and the corridor rules), generators/placement.py (room and corridor Prop draws), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-377-light-balance.md, its row in docs/acceptance/README.md

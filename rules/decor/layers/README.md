@@ -8,7 +8,7 @@ A layer is merged onto `rooms.toml` at load time; the shared file is never edite
 ```toml
 [layer]
 name        = "bones"
-description = "Bones in the barracks, darker deep rooms"
+description = "Bones in the barracks, darker hubs"
 
 [groups.bone_heap]              # new: added
 members = [ { kind = "skull", at = "anchor" }, { kind = "bones", at = "round", count = [1, 3] } ]
@@ -17,7 +17,7 @@ members = [ { kind = "skull", at = "anchor" }, { kind = "bones", at = "round", c
 mode  = "add"                   # its lines join the existing ones ("replace": they stand instead)
 props = [ { group = "bone_heap", at = "scatter", chance = 0.5 } ]
 
-[weights.kinds.deep]            # new Weights entry
+[weights.kinds.hub]             # new Weights entry
 light = 0.5
 ```
 

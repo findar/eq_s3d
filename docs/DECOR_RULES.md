@@ -158,7 +158,7 @@ base's sections but `default` and `moves`.
 ```toml
 [layer]
 name        = "bones"                    # the file's name
-description = "Bones in the barracks, darker deep rooms"
+description = "Bones in the barracks, darker hubs"
 
 [groups.bone_heap]                       # new: added
 members = [ { kind = "skull", at = "anchor" }, { kind = "bones", at = "round", count = [1, 3] } ]
@@ -167,7 +167,7 @@ members = [ { kind = "skull", at = "anchor" }, { kind = "bones", at = "round", c
 mode  = "add"
 props = [ { group = "bone_heap", at = "scatter", chance = 0.5 } ]
 
-[weights.kinds.deep]                     # new Weights entry
+[weights.kinds.hub]                      # new Weights entry
 light = 0.5
 
 [weights.layer]                          # the layer's own look: every room of a build taking it

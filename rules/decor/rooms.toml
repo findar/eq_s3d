@@ -1,8 +1,9 @@
 # rules/decor/rooms.toml -- what furnishes a room (roadmap step 11).
 #
 # A room takes its room type's recipe, else its kind's, else the default, then the `every` lines.
-# A Site takes its Site kind's recipe (`[sites.<kind>]`, task 11) and no `every` lines. POIs take
-# their Dressing first. Each line asks for Props by Tag: a catalogue kind (or a list of kinds,
+# A Site takes its Site kind's recipe (`[sites.<kind>]`, task 11) and no `every` lines. A corridor
+# takes its zone type's (`[corridors.<zone type>]`, S-377), written per 1000 u^2 of its floor; a
+# zone type with none lights its corridors only. POIs take their Dressing first. Each line asks for Props by Tag: a catalogue kind (or a list of kinds,
 # best first) or a Group of them, and only models with `use = "yes"` fill it (tags.toml).
 #
 #   kind     a kind of generators/decor/catalogue.py KINDS, or ["throne", "chair"]: best first
@@ -214,9 +215,16 @@ debris = 0.8
 
 # --- what the room is for (its recipe says most of it) --------------------------------------------
 
+# Light 0.37 on every kind but the hub (blended with the default: about 0.6; the layers guide's
+# example adds a hub's own), S-377: the user's look at step 349, 2026-12-08, "too many braziers
+# in room4". A dungeon room's lights stood at 0.40 of its Props against stock's 0.225 (step 355's
+# survey), and stock's corridors carry the light our rooms did. At 0.37 the rooms read 0.21-0.23
+# over seeds 0-80; the lit corridors take the rest. The default recipe (a room with no kind)
+# keeps its lights: design finding 1's check reads it.
 [weights.kinds.passage]
 furniture = 0.3
 container = 0.5
+light = 0.37
 
 # A chamber's laid table (table, 1-3 chairs, a candle) and crate stack were a built dungeon's
 # furniture and crates: at the recipe's own counts the Normal sweep (test_decor_bands, seeds 0-40)
@@ -224,10 +232,25 @@ container = 0.5
 # band's top (.09-.15, .03-.11; finding 1: 14%, 8%) and any re-draw took them out (step 106:
 # furniture .167). Fewer of both (blended with the default: 0.3 and 0.8), a little more lying
 # about (1.2). The sweep's medians then: furniture .111, containers .100, debris .29, light .44.
+# S-377: with lit, furnished corridors and fewer room lights, furniture read .067 over seeds 0-80
+# (under its band); 0.49 (0.7 blended) lays more tables, their tableware the raised Props.
 [weights.kinds.chamber]
-furniture = 0.09
+furniture = 0.49
 container = 0.64
 debris = 1.44
+light = 0.37
+
+[weights.kinds.entrance]
+light = 0.37
+
+[weights.kinds.lair]
+light = 0.37
+
+[weights.kinds.hall]
+light = 0.37
+
+[weights.kinds.deep]
+light = 0.37
 
 [weights.types.prison_cell]
 light = 0.4
@@ -255,10 +278,10 @@ members = [ { kind = ["table", "desk"], at = "anchor" },
             { kind = ["chair", "stool", "bench"], at = "round", count = [1, 3] },
             { kind = ["candle", "tableware", "book"], at = "stack", count = [0, 2] } ]
 
-[groups.laid_table]             # a dungeon's table, something left on it
+[groups.laid_table]             # a dungeon's table, something left on it (S-377: crockery before a candle)
 members = [ { kind = ["table", "desk"], at = "anchor" },
             { kind = ["chair", "stool", "bench"], at = "round", count = [1, 3] },
-            { kind = ["candle", "tableware", "book"], at = "stack", count = [1, 2] } ]
+            { kind = ["tableware", "book", "candle"], at = "stack", count = [1, 3] } ]
 
 [groups.crate_stack]            # one crate on another (finding 1: about 5% of Props are raised)
 members = [ { kind = ["crate", "box"], at = "anchor" },
@@ -300,6 +323,28 @@ props = [ { kind = ["torch", "lantern", "lamp"], at = "on_wall", count = [1, 2],
           { kind = ["chain", "hook"], at = "ceiling", count = [1, 2], chance = 0.08 },
           { kind = ["bones", "bone_pile", "skull"], at = "scatter", count = [1, 2], chance = 0.4 } ]
 
+# --- corridors (S-377): per 1000 u^2 of a corridor's floor ------------------------------------------
+#
+# A corridor takes its zone type's recipe once for each 1000 u^2 of its floor: first its wall
+# lights (the on_wall light line's count, spread along it, never nearer than the stock spacing),
+# then the rest, whose floor Props stand along its sides, off its middle lane.
+#
+# Stock's dungeon corridors (step 355's survey, 15 zones), per 1000 u^2 of the survey's corridor
+# floor: 0.252 lights (82% on walls), 0.257 debris, 0.059 furniture, 0.047 containers, 0.026
+# hanging. The survey reads about 4 u^2 of corridor floor in our dungeons for
+# each u^2 of corridor (the rest: room edges and small rooms it doesn't split out, which hold
+# their rooms' Props), so these lines stand at about 3 times stock's rate per u^2 of corridor, in
+# stock's mix; webs and chains hang on the walls where stock has its hooks and shackles. Over
+# seeds 0-80 the survey then reads 0.22 lights and 0.65-0.72 Props per 1000 u^2 of corridor.
+
+[corridors.dungeon]
+props = [ { kind = ["torch", "lantern", "lamp"], at = "on_wall", chance = 0.8 },
+          { kind = ["bench", "stool", "fur_stack"], at = "along_wall", chance = 0.18 },
+          { kind = ["barrel", "crate", "sack"], at = "along_wall", chance = 0.12 },
+          { kind = "chain", at = "on_wall", chance = 0.08 },
+          { kind = "web", at = "on_wall", chance = 0.2 },
+          { kind = ["rock", "bones", "bone_pile"], at = "along_wall", count = [1, 2], chance = 0.45 } ]
+
 # --- the default and kinds, for rooms with no room type (a plain dungeon) -------------------------
 
 [default]
@@ -322,30 +367,44 @@ props = [ { kind = ["barrel", "crate", "box"], at = "along_wall", count = [1, 2]
 
 [kinds.entrance]
 props = [ { kind = ["brazier", "torch"], at = "by_door", count = [1, 2], chance = 0.3 },
-          { kind = ["bench", "stool"], at = "along_wall", count = [1, 2], chance = 0.4 } ]
+          { group = "laid_table", at = "centre", chance = 0.3 },
+          { kind = ["bench", "stool"], at = "along_wall", count = [1, 2], chance = 0.4 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 [kinds.chamber]
 props = [ { group = "laid_table", at = "centre", chance = 0.75 },
-          { group = "crate_stack", at = "along_wall", chance = 0.15 } ]
+          { group = "crate_stack", at = "along_wall", chance = 0.2 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 [kinds.passage]
-props = []
+props = [ { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 [kinds.hub]
 props = [ { kind = ["brazier", "fire"], at = "centre", chance = 0.4 },
-          { kind = ["bench", "stool"], at = "along_wall", count = [1, 2], chance = 0.3 } ]
+          { kind = ["bench", "stool"], at = "along_wall", count = [1, 2], chance = 0.3 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 [kinds.lair]
 props = [ { kind = ["fur_stack", "rug", "bed"], at = "far_end", count = [1, 2], chance = 0.5 },
-          { kind = ["bone_pile", "bones"], at = "scatter", count = [1, 2], chance = 0.5 } ]
+          { kind = ["bone_pile", "bones"], at = "scatter", count = [1, 2], chance = 0.5 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 [kinds.hall]
 props = [ { kind = ["bench", "table"], at = "rows", count = [2, 4], chance = 0.4 },
-          { kind = "banner", at = "on_wall", count = [1, 2], chance = 0.4 } ]
+          { kind = "banner", at = "on_wall", count = [1, 2], chance = 0.4 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 [kinds.deep]
 props = [ { kind = ["brazier", "candelabra"], at = "corners", count = [1, 2], chance = 0.3 },
-          { kind = "banner", at = "on_wall", count = [1, 2], chance = 0.3 } ]
+          { kind = "banner", at = "on_wall", count = [1, 2], chance = 0.3 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 # --- by room type ----------------------------------------------------------------------------
 

@@ -91,8 +91,14 @@ half-width; reached floor must stay joined to the doors (nothing cut off), each 
 reached, and each POI keeps reached floor within ``POI_REACH``. Every placement is checked
 before it's kept (``check`` runs the same test on a finished result).
 
-**Corridors** get wall lights by spacing and nothing else (design "Placement"): a context with
-``source = "corridor"`` takes a light every ``LIGHT_SPACING`` along its walls.
+**Corridors** (design "Placement") get wall lights by spacing: a context with
+``source = "corridor"`` takes a light every ``LIGHT_SPACING`` along its walls, of a model that
+hangs at its stock height under the corridor's wall tops (S-377: a torch stock hangs at 16.8 u
+never lit a 14.8 u entry tunnel). Then its zone type's corridor recipe (rules
+``corridors``, S-377), drawn once for each ``CORRIDOR_AREA`` of its floor: stock's corridors
+hold most of a dungeon's Props (step 355's survey). Its floor Props stand in a strip
+``CORRIDOR_SIDE`` deep along each side; the middle (``_corridor_lane``) is kept clear as a room's
+Spine is.
 
 **Spill** (district races Req 9, task 8): a host room a breach enters (``Spill``: the intruder
 District's rules, race and theme) draws ``SPILL_SHARE`` of its recipe lines from the intruder:
@@ -282,6 +288,12 @@ DRESS_FAR = 12.0
 #: Steps, in the order a room takes them.
 STEPS: Tuple[str, ...] = ("dressing", "group", "prop", "debris")
 CORRIDOR = "corridor"
+#: A corridor's recipe is written per this much of its floor (u^2), and drawn once for each
+#: (the remainder by chance), S-377.
+CORRIDOR_AREA = 1000.0
+#: A corridor's floor Props stand within this (u) of its floor's edge; the rest of it, its
+#: middle, is kept clear (S-377: an 18 u corridor keeps a 10 u lane, over the gate's 8 u).
+CORRIDOR_SIDE = 4.0
 
 
 # ---------------------------------------------------------------------------
@@ -872,6 +884,15 @@ def _site_clear(ctx: RoomContext, gx: np.ndarray, gy: np.ndarray) -> np.ndarray:
     return out
 
 
+def _corridor_lane(ctx: RoomContext) -> np.ndarray:
+    """A corridor's way through, kept clear of floor Props as a room's Spine is (S-377): its
+    floor further than ``CORRIDOR_SIDE`` from the floor's edge. The strip along each side is
+    where its Props stand; the gate's clear width is still checked on every Prop."""
+    has = ~np.isnan(ctx.floor)
+    edge = (distance_transform_edt(np.pad(has, 1, constant_values=False))[1:-1, 1:-1] - 0.5) * ctx.cell
+    return ctx.spine & has & (edge > CORRIDOR_SIDE)
+
+
 class Room:
     """One context's grid, masks and walls, and what's been placed on them so far."""
 
@@ -924,8 +945,9 @@ class Room:
         #: A Site's Props keep off its Site_Clear too, Dressing included (Req 11, P11).
         site_clear = _site_clear(ctx, self.gx, self.gy) if ctx.source == "site" else np.zeros(self.shape, bool)
         self.site = _SiteBounds(ctx) if ctx.source == "site" else None
-        self.keep = ctx.spine | throats | door_cells | site_clear
-        self.keep_dressing = ctx.spine | door_cells | site_clear
+        spine = _corridor_lane(ctx) if ctx.source == CORRIDOR else ctx.spine
+        self.keep = spine | throats | door_cells | site_clear
+        self.keep_dressing = spine | door_cells | site_clear
         self.feature = np.zeros(self.shape, bool)
         self.dais = np.zeros(self.shape, bool)
         self.feature_masks: List[np.ndarray] = []
@@ -1869,7 +1891,10 @@ class _Chooser:
         c = m.tags.condition
         return c == UNKNOWN or self.condition is None or c == self.condition
 
-    def choose(self, kinds: Sequence[str], mount: str) -> Optional[Model]:
+    def choose(self, kinds: Sequence[str], mount: str, fit=None) -> Optional[Model]:
+        """A model of the first kind that has one, drawn by how often stock places each. ``fit``:
+        only models it passes, where any of the kind's does (a corridor's wall light that hangs
+        under its walls' tops)."""
         for kind in kinds:
             if kind in self.taken:              # held once, and the room has one
                 continue
@@ -1880,6 +1905,8 @@ class _Chooser:
                         if self.suits(m)]
                 if mount == "wall":
                     pool = [m for m in pool if not _sunk(m)] or pool
+                if fit is not None:
+                    pool = [m for m in pool if fit(m)] or pool
                 if pool:
                     wts = [1.0 + math.log1p(m.placed_total) for m in pool]
                     return self.rng.choices(pool, weights=wts)[0]
@@ -2003,8 +2030,11 @@ class _Placer:
             # size, and fitted larger it reached into the wall (S-357-Req-1).
             if r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < HANG_WALL_GAP:
                 return None
-        elif sink > 0.0 and r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
-            return None                     # a sunk Prop stands clear of the wall, never in it
+        elif (sink > 0.0 or r.ctx.source == CORRIDOR) and                 r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
+            # A sunk Prop stands clear of the wall, never in it; so does a corridor's: a
+            # winding corridor's walls cross the grid's cells, so a plan on floor cells can
+            # still reach into them (S-377: a barrel 0.45 u into a cave tunnel's wall).
+            return None
         cells = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
         if cells is None:
             return None
@@ -2894,18 +2924,58 @@ class _Placer:
 
     # -- a corridor --------------------------------------------------------------------
 
-    def corridor(self, factor: float) -> None:
-        """Wall lights every ``LIGHT_SPACING`` along the walls, from the room's ``every`` light
-        line (the first on_wall light it asks for)."""
-        lines = [ln for ln in self.rules.every.lines if ln.mount == "wall" and ln.category == "light"]
-        if not lines or factor <= 0:
-            return
-        line = lines[0]
-        model = self.chooser.choose(line.kinds, "wall")
+    def corridor(self, lines: Sequence[Line], weights: Mapping[str, float],
+                 scales: Optional[Mapping[str, int]] = None) -> None:
+        """A corridor's Props (S-377). ``lines``: its zone type's corridor recipe, each line drawn
+        once for each ``CORRIDOR_AREA`` of reached floor (the remainder by chance, drawn once for
+        the corridor), in a room's order: Groups, then single Props, its wall lights first (as many
+        as its on_wall light line draws, spread evenly along it and never nearer than
+        ``LIGHT_SPACING``), then debris. A zone type with no corridor recipe takes a light every
+        ``LIGHT_SPACING`` from the ``every`` light line, and nothing else."""
+        area = float(self.room.ok.sum()) * self.room.cell ** 2 / CORRIDOR_AREA
+        times = int(area) + (1 if self.rng.random() < area - int(area) else 0) if lines else 0
+        factor = weights.get("light", 1.0)
+        lit = [ln for ln in lines if ln.mount == "wall" and ln.category == "light"][:1]
+        rest = [ln for ln in lines if not (lit and ln is lit[0])]
+        groups = [ln for ln in rest if ln.group]
+        debris = [ln for ln in rest if not ln.group and ln.category == "debris"]
+        single = [ln for ln in rest if not ln.group and ln.category != "debris"]
+        for ln in groups:
+            for _ in range(times):
+                self.line(ln, "group", self.rules.factor(ln, weights, scales))
+        if lit:
+            n = sum(draw_count(lit[0], self.rules.factor(lit[0], weights, scales), self.rng) for _ in range(times))
+            if n:
+                self.corridor_lights(lit[0], factor, n)
+        elif not lines:
+            every = [ln for ln in self.rules.every.lines if ln.mount == "wall" and ln.category == "light"]
+            if every and factor > 0:
+                self.corridor_lights(every[0], factor, None)
+        for step, todo in (("prop", single), ("debris", debris)):
+            for ln in todo:
+                for _ in range(times):
+                    self.line(ln, step, self.rules.factor(ln, weights, scales))
+
+    def corridor_lights(self, line: Line, factor: float, n: Optional[int]) -> None:
+        """Wall lights along a corridor from ``line``'s kinds: ``n`` of them (a corridor recipe's)
+        spread evenly along it, never nearer than ``LIGHT_SPACING`` (the Weight is in their
+        count), of a model that hangs under its walls' tops at its own height where any does (a
+        torch stock hangs at 16.8 u never lit a 14.8 u entry tunnel); None, one every
+        ``LIGHT_SPACING`` over ``factor``, of any model of the kind, as before S-377 (a city's:
+        archive follow-up)."""
+        faces = [f for f in self.room.faces if not f.door]
+        tallest = max((f.face.top - f.floor for f in faces), default=0.0)
+
+        def fit(m: Model) -> bool:
+            sz = size_of(m)
+            over = sz.over if sz.over is not None and 0.5 <= sz.over <= 40 else \
+                WALL_HEIGHT.get(m.tags.category, DEFAULT_WALL_HEIGHT)
+            return over + sz.h <= tallest - 0.25
+
+        model = self.chooser.choose(line.kinds, "wall", fit if n is not None else None)
         if model is None:
             self.out.drops.append(Drop("prop", _where(line), _what(line), "no model"))
             return
-        faces = [f for f in self.room.faces if not f.door]
         if not faces:
             self.out.drops.append(Drop("prop", _where(line), _what(line), "no wall"))
             return
@@ -2914,13 +2984,18 @@ class _Placer:
         axis = np.linalg.svd(centred, full_matrices=False)[2][0] if len(pts) > 1 else np.array([1.0, 0.0])
         along = centred @ axis
         order = np.argsort(along, kind="stable")
-        spacing = _spacing(self.ctx) / max(factor, 0.25)
+        spacing = _spacing(self.ctx) / max(factor, 0.25) if n is None else \
+            max(_spacing(self.ctx), float(np.ptp(along)) / n)
         start = float(along[order[0]]) + self.rng.uniform(0, spacing / 2)
         sz = size_of(model)
+        placed = 0
         for idx in order:
             if along[idx] < start:
                 continue
-            self._put_wall(model, sz, [faces[idx]], "prop", line, line.at, spacing)
+            if self._put_wall(model, sz, [faces[idx]], "prop", line, line.at, spacing) is not None:
+                placed += 1
+                if n is not None and placed >= n:
+                    break
 
 
 # ---------------------------------------------------------------------------
@@ -2965,7 +3040,8 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
     weights = rules.weights_for(context.zone_type, context.race, context.theme, context.kind,
                                 context.room_type, control, context.source)
     if context.source == CORRIDOR:
-        p.corridor(weights.get("light", 1.0))
+        p.corridor([ln for recipe in rules.recipe_for(source=CORRIDOR, zone_type=context.zone_type)
+                    for ln in recipe.lines], weights, context.scales)
         return p.out
     p.dressing()
     p.out.bare = rng.random() < weights[BARE] and may_be_bare

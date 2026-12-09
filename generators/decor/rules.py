@@ -12,7 +12,9 @@
 **Lookup** is step 9's: a room takes its room type's recipe, else its kind's, else its zone
 type's (``[zones.<zone type>]``: a city's rooms have neither type nor kind), else the default
 (``recipe_for``), then the ``every`` lines. A Site takes its Site kind's recipe, or
-nothing, and no ``every`` lines.
+nothing, and no ``every`` lines. A corridor takes its zone type's corridor recipe
+(``[corridors.<zone type>]``, S-377), or nothing: its lines are written per 1000 u^2 of the
+corridor's floor, and placement draws them once for each 1000 u^2 it has.
 
 **Mount** comes from where a line stands (``at``): ``on_wall`` and ``wall`` ask for wall
 models, ``ceiling`` for ceiling ones, ``stack`` (in a Group) for one that stands on another,
@@ -188,6 +190,9 @@ class DecorRules:
     zones: Mapping[str, Recipe] = field(default_factory=dict)
     #: Kinds a room holds at most once (``once``, task 22: what stock rooms hold once).
     once: FrozenSet[str] = frozenset()
+    #: A zone type's corridor recipe (``[corridors.<zone type>]``, S-377): its lines per 1000 u^2
+    #: of a corridor's floor. A zone type with none lights its corridors only.
+    corridors: Mapping[str, Recipe] = field(default_factory=dict)
     #: The decor layers merged onto the base, in merge order (``load_decor``'s ``layers``).
     layers: Tuple[str, ...] = ()
 
@@ -196,9 +201,12 @@ class DecorRules:
     def recipe_for(self, room_type: str = "", kind: str = "", source: str = "room",
                    zone_type: str = "") -> Tuple[Recipe, ...]:
         """A room's recipes, in the order they're placed: its room type's, else its kind's, else
-        its zone type's, else the default, then ``every``. A Site's: its Site kind's, or none."""
+        its zone type's, else the default, then ``every``. A Site's: its Site kind's, or none. A
+        corridor's: its zone type's corridor recipe, or none (S-377)."""
         if source == "site":
             return (self.sites[room_type],) if room_type in self.sites else ()
+        if source == "corridor":
+            return (self.corridors[zone_type],) if zone_type in self.corridors else ()
         own = self.types.get(room_type) or self.kinds.get(kind) or self.zones.get(zone_type) or self.default
         return (own, self.every)
 
@@ -277,7 +285,7 @@ class DecorRules:
     def lines(self) -> Iterator[Line]:
         """Every recipe and Dressing line."""
         for recipe in (self.default, *self.kinds.values(), *self.types.values(), *self.zones.values(),
-                       *self.sites.values(), self.every):
+                       *self.sites.values(), *self.corridors.values(), self.every):
             yield from recipe.lines
         for lines in self.dressing.values():
             yield from lines
@@ -619,7 +627,7 @@ def _once(chk: _Checker, raw: Any, kinds: Mapping[str, str]) -> FrozenSet[str]:
 def _recipe_sections() -> Tuple[Tuple[str, Sequence[str]], ...]:
     """The named recipe sections of ``rooms.toml`` and the names each may hold."""
     return (("kinds", ROOM_KINDS), ("types", sorted(ROOM_TYPES)), ("zones", VALID_ZONE_TYPES),
-            ("sites", _site_kinds()))
+            ("sites", _site_kinds()), ("corridors", VALID_ZONE_TYPES))
 
 
 Origins = Mapping[str, Sequence[Tuple[str, int]]]
@@ -630,8 +638,8 @@ def _parse_rooms(chk: _Checker, rooms: Mapping[str, Any], kinds: Mapping[str, st
     """``rooms.toml``'s raw tables (or a merged set's) into recipes, Groups, Dressing, Weights,
     moves and once. ``origins``: entry -> each line's (file, index), for entries a layer touched."""
     origins = origins or {}
-    chk.keys(rooms, "top level", ("default", "every", "kinds", "types", "zones", "sites", "groups", "dressing",
-                                  "weights", "moves", "once"),
+    chk.keys(rooms, "top level", ("default", "every", "kinds", "types", "zones", "sites", "corridors", "groups",
+                                  "dressing", "weights", "moves", "once"),
              required=("default", "every", "dressing", "weights"))
     raw_groups = chk.table(rooms.get("groups", {}), "top level", "groups", "[groups.<name>]") or {}
     groups: Dict[str, Any] = {}
@@ -677,7 +685,7 @@ def _rules(parsed: Tuple[Any, ...], set_rules: SetRules, layers: Tuple[str, ...]
     default, named, every, groups, dressing, weights, controls, moves, once = parsed
     return DecorRules(default, named["kinds"], named["types"], named["sites"], every,
                       {k: g for k, g in groups.items() if isinstance(g, Group)}, dressing, weights, controls, moves,
-                      set_rules, named["zones"], once, layers)
+                      set_rules, named["zones"], once, layers=layers, corridors=named["corridors"])
 
 
 def load_decor(path=DECOR_DIR, tags: Optional[Path] = None, layers: Sequence[str] = ()) -> DecorRules:
@@ -754,8 +762,8 @@ THEMES_FILE = "themes.toml"
 #: What a layer's entry may do to one already there (archive decision 1).
 MODES: Tuple[str, ...] = ("add", "replace")
 #: The sections a layer may hold (Req 1.1): the base's, but ``default`` and ``moves``.
-LAYER_SECTIONS: Tuple[str, ...] = ("kinds", "types", "zones", "sites", "groups", "dressing", "every", "weights",
-                                   "once")
+LAYER_SECTIONS: Tuple[str, ...] = ("kinds", "types", "zones", "sites", "corridors", "groups", "dressing", "every",
+                                   "weights", "once")
 
 
 class _Merge:
