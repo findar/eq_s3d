@@ -808,56 +808,94 @@ def test_a_model_drawn_standing_hangs_turned_over_flush_with_the_ceiling(rules):
         assert p.to_dict().get("roll", 0.0) == round(p.roll, 3), key
 
 
-def test_a_column_reaches_the_ceiling_over_it(rules):
-    """S-348-Req-1 (the same look): WARRENSTALAG200, a pinched dripstone column stock stands
-    floor to ceiling (catalogue ``column``), stood at stock's scale in a 60 u cave and stopped
-    11 u short of the ceiling. It takes the scale that puts its top into the ceiling over all of
-    its plan; where that scale is past ``COLUMN_SCALE`` of stock's, it stands nowhere."""
+def test_nothing_stands_floor_to_ceiling(rules):
+    """S-366-Req-1 (the user's look at steps 357 and 359, cave seeds 7, 9 and 17: "we had
+    stalactites go from floor to ceiling, they just don't look right"), retiring step 348's
+    columns: WARRENSTALAG200's pinched dripstone, a column stock stands floor to ceiling with a
+    blunt top, stands in no room with a ceiling, and no such room draws it; it still stands on
+    open ground. SLCSTALAG404's spindle runs to a point at its top, so it stands free as a
+    stalagmite, sunk as stock sinks it and showing at most ``HANG_SHARE`` of the room's height."""
     import random
     from generators.decor.catalogue import load as load_catalogue
-    from generators.decor.placement import COLUMN_EMBED, COLUMN_SCALE, _column, _column_sink, _Placer
+    from generators.decor.placement import HANG_SHARE, LIFT, _blunt_column, _Chooser, _foot_sink, _Placer
     cat = load_catalogue()
-    m = cat.models["WARRENSTALAG200"]
-    assert _column(m)
-    sz = size_of(m)
-    ctx = box_room(w=80.0, d=80.0, h=60.0)
-    got = _Placer(ctx, rules, cat, random.Random(1))._floor_ok(m, sz, 30.0, 50.0, 0.0)
+    blunt = cat.models["WARRENSTALAG200"]
+    assert _blunt_column(blunt)
+    sz = size_of(blunt)
+    for h in (40.0, 60.0, 120.0):
+        assert _Placer(box_room(w=80.0, d=80.0, h=h), rules, cat, random.Random(1))._floor_ok(
+            blunt, sz, 30.0, 50.0, 0.0) is None, h
+    roofed = _Chooser(cat, rules, box_room(theme="cave"), random.Random(1))
+    assert not any(_blunt_column(m) for pool in roofed.by.values() for m in pool)
+    assert any(_blunt_column(m) for pool in _Chooser(cat, rules, box_room(ceiling=False), random.Random(1)).by.values()
+               for m in pool if m.tags.use == "yes")
+    spindle = cat.models["SLCSTALAG404"]
+    assert not _blunt_column(spindle)
+    sz = size_of(spindle)
+    got = _Placer(box_room(w=80.0, d=80.0, h=60.0), rules, cat, random.Random(1))._floor_ok(spindle, sz, 40.0, 50.0, 0.0)
     assert got is not None
     _cells, z, _blocked, _blocks, fit = got
-    assert fit.scale > sz.scale
-    deep = _column_sink(sz) * fit.scale         # both ends buried as stock sinks its foot (S-357)
-    assert z + fit.h >= 60.0 and z + fit.h <= 60.0 + COLUMN_EMBED + deep + 0.1
-    assert fit.w == pytest.approx(sz.w * fit.scale / sz.scale)
-    tall = box_room(w=80.0, d=80.0, h=(sz.h + sz.below) * COLUMN_SCALE[1] + 20.0)
-    assert _Placer(tall, rules, cat, random.Random(1))._floor_ok(m, sz, 30.0, 50.0, 0.0) is None
+    assert z - fit.below == pytest.approx(LIFT - _foot_sink(fit), abs=1e-6)       # sunk as stock sinks it
+    assert z + fit.h <= HANG_SHARE * 60.0 + 1e-6                                   # nowhere near the ceiling
 
 
-def test_a_spindle_column_buries_its_points_and_keeps_off_the_wall(rules):
-    """S-357-Req-1 (the user's look at step 348, cave seed 17's grotto): SLCSTALAG404 is a
-    spindle pointed at both ends, a column on its one stock placement, which sinks its foot
-    7.5 u. Fitted to the ceiling after its spot by the wall was picked at stock's size, it stood
-    on its point 0.3 u into the back wall: a dark spindle flat on the wall, ending in the air.
-    Both its ends are now buried as deep as stock sinks its foot, and at the size it takes its
-    plan keeps ``HANG_WALL_GAP`` off the wall, or it stands nowhere there."""
+def test_a_stalagmite_shows_at_most_three_quarters_of_the_room(rules):
+    """S-366-Req-1: KDSTALAG202 at stock's scale (1.8) shows about 52 u over the floor, sunk as
+    stock sinks it: in a 60 u cave that is 0.87 of the room. It takes the smaller scale that
+    shows ``HANG_SHARE`` of it, never under stock's smallest (its ``observed.scale`` p10), and
+    stands in no room too low for that."""
     import random
     from generators.decor.catalogue import load as load_catalogue
-    from generators.decor.placement import COLUMN_EMBED, HANG_WALL_GAP, _column, _column_sink, _Placer
+    from generators.decor.placement import HANG_SHARE, _Placer
     cat = load_catalogue()
-    m = cat.models["SLCSTALAG404"]
-    assert _column(m)
+    m = cat.models["KDSTALAG202"]
     sz = size_of(m)
-    sink = _column_sink(sz)
-    assert sink == pytest.approx(7.55, abs=0.05)
-    ctx = box_room(w=80.0, d=80.0, h=60.0)
-    placer = _Placer(ctx, rules, cat, random.Random(1))
-    got = placer._floor_ok(m, sz, 40.0, 50.0, 0.0)
-    assert got is not None
-    _cells, z, _blocked, _blocks, fit = got
-    assert z - fit.below <= -sink * fit.scale + 0.1                 # its foot's point under the floor
-    assert z + fit.h >= 60.0 + COLUMN_EMBED + sink * fit.scale - 0.1  # its top's point in the ceiling
-    for gap in (0.0, HANG_WALL_GAP - 0.2):                          # by the E wall, at x = 80
-        assert placer._floor_ok(m, sz, 80.0 - fit.w / 2 - gap, 50.0, 0.0) is None
-    assert placer._floor_ok(m, sz, 80.0 - fit.w / 2 - HANG_WALL_GAP - 1.0, 50.0, 0.0) is not None
+    least = m.observed["scale"][0]
+    assert least < sz.scale
+    for h in (60.0, 120.0):
+        got = _Placer(box_room(w=120.0, d=120.0, h=h), rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0)
+        assert got is not None, h
+        _cells, z, _blocked, _blocks, fit = got
+        assert z + fit.h <= HANG_SHARE * h + 1e-6, h
+        assert least - 1e-9 <= fit.scale <= sz.scale, h
+        assert (fit.scale < sz.scale) == (h == 60.0), h
+    low = box_room(w=120.0, d=120.0, h=30.0)
+    assert _Placer(low, rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0) is None
+
+
+def test_a_hanging_prop_is_at_most_three_quarters_of_the_room(rules):
+    """S-366-Req-1: a stalactite hangs from the ceiling at most ``HANG_SHARE`` of the room's
+    height long, at a smaller scale than stock's where it must (never under stock's smallest),
+    with head room under it; any other hanging model (HFTACKLE400's 77 u rope) hangs only where
+    it fits as it is."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import HANG_SHARE, _Placer
+    from generators.decor.rules import Line
+    cat = load_catalogue()
+    line = Line(("stalactite",), "", "ceiling", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
+    m = cat.models["STALAG101"]
+    sz = size_of(m)
+    length = sz.h + sz.below
+    h = length / HANG_SHARE - 2.0                      # stock's size is too long here
+    p = _Placer(box_room(w=60.0, d=60.0, h=h), rules, cat, random.Random(1))._put_ceiling(m, sz, "prop", line, "ceiling")
+    assert p is not None
+    assert m.observed["scale"][0] - 1e-9 <= p.scale < sz.scale
+    assert p.h + p.below <= HANG_SHARE * h + 1e-6 and p.z + p.top == pytest.approx(h)
+    least = length * m.observed["scale"][0] / sz.scale
+    too_low = least / HANG_SHARE - 1.0
+    assert _Placer(box_room(w=60.0, d=60.0, h=too_low), rules, cat, random.Random(1))._put_ceiling(
+        m, sz, "prop", line, "ceiling") is None
+    rope = cat.models["HFTACKLE400@hatesfury"]
+    rsz = size_of(rope)
+    rl = rsz.h + rsz.below
+    assert rl + HEAD_HEIGHT < rl / HANG_SHARE         # head room alone would take it
+    for h, hangs in ((rl + HEAD_HEIGHT + 1.0, False), (rl / HANG_SHARE + 1.0, True)):
+        q = _Placer(box_room(w=200.0, d=200.0, h=h), rules, cat, random.Random(1))._put_ceiling(
+            rope, rsz, "prop", line, "ceiling")
+        assert (q is not None) == hangs, h
+        if q is not None:
+            assert q.scale == rsz.scale
 
 
 def test_a_floor_stalagmite_stands_sunk_as_stock_sinks_it(rules):
@@ -873,7 +911,8 @@ def test_a_floor_stalagmite_stands_sunk_as_stock_sinks_it(rules):
     sz = size_of(m)
     deep = _foot_sink(sz)
     assert deep == pytest.approx(m.observed["foot"][1] * sz.scale) and deep >= FOOT_MIN
-    got = _Placer(box_room(w=120.0, d=120.0, h=60.0), rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0)
+    # A room tall enough for it at stock's size (S-366-Req-1 shrinks it in a lower one).
+    got = _Placer(box_room(w=120.0, d=120.0, h=120.0), rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0)
     assert got is not None
     z = got[1]
     assert z - sz.below == pytest.approx(LIFT - deep, abs=1e-6)
@@ -882,57 +921,31 @@ def test_a_floor_stalagmite_stands_sunk_as_stock_sinks_it(rules):
     assert _foot_sink(crate) == 0.0
 
 
-def test_a_blunt_column_buries_only_its_points(rules):
-    """S-359-Req-2 (P-5-218): with both ends buried as deep as stock sinks the foot (S-357), a
-    column reached fewer caves (SLCSTALAG404 76 to 38 over cave seeds 1-40). KDSTALAG200 and
-    CDSTALAG101 are blunt at both ends (``column.points`` 0) and SLCSTALAG404's points run 4.8
-    model units: where step 357's fit is past ``COLUMN_SCALE``, each end is buried only as deep
-    as its point runs, within the same scales, and no point shows."""
-    import random
+def test_a_room_holds_rocks_up_to_stocks_count_for_its_floor(rules):
+    """S-366-Req-2 (the user's look at step 359, cave seed 9's room_1: "too many for the size of
+    the room unless this is dense decor"): at Sparse and Normal decor a room's rocks and rubble
+    number at most stock's count for a room of its reached floor (``STOCK_ROCKS``); Dense goes
+    above it."""
     from generators.decor.catalogue import load as load_catalogue
-    from generators.decor.placement import COLUMN_EMBED, COLUMN_SCALE, LIFT, _column, _column_sink, _Placer
+    from generators.decor.placement import ROCK_CAP, ROCK_KINDS, STOCK_ROCKS, rock_cap
+    from generators.decor.rules import load_decor
+    assert rock_cap(box_room(w=60.0, d=50.0)) == 2                 # 3000 u^2
+    assert rock_cap(box_room(w=80.0, d=80.0)) == 3                 # 6400 u^2
+    assert rock_cap(box_room(w=200.0, d=200.0)) == STOCK_ROCKS[-1][1]
     cat = load_catalogue()
-    for key, h, pts in (("KDSTALAG200", 120.0, 0.0), ("CDSTALAG101", 70.0, 0.0), ("SLCSTALAG404", 72.0, 4.84)):
-        m = cat.models[key]
-        assert _column(m) and m.column["points"] == [pts, pts], key
-        sz = size_of(m)
-        length = (sz.h + sz.below) / sz.scale
-        sink = _column_sink(sz)
-        assert (h + COLUMN_EMBED) / (length - 2 * sink) > COLUMN_SCALE[1] * sz.scale, key    # 357's fit fails
-        got = _Placer(box_room(w=120.0, d=120.0, h=h), rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0)
-        assert got is not None, key
-        _cells, z, _blocked, _blocks, fit = got
-        assert fit.scale <= COLUMN_SCALE[1] * sz.scale + 1e-9, key
-        assert z - fit.below == pytest.approx(LIFT - pts * fit.scale, abs=1e-6), key      # its foot's point buried
-        assert z + fit.h == pytest.approx(h + COLUMN_EMBED + pts * fit.scale, abs=1e-6), key  # and its top's
-        tall = box_room(w=120.0, d=120.0, h=(length - 2 * pts) * COLUMN_SCALE[1] * sz.scale + 10.0)
-        assert _Placer(tall, rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0) is None, key
-
-
-def test_a_column_along_a_wall_moves_out_by_the_size_it_takes(rules):
-    """S-359-Req-2 (P-5-218): an along-wall spot puts a Prop's back ``WALL_GAP`` off the wall at
-    stock's size; a column fitted larger there reached into the wall, and step 357 dropped it
-    (35 of step 348's 45 along-wall columns over cave seeds 1-40). It moves straight out by the
-    depth it gains, its back ``HANG_WALL_GAP`` off the wall, and stands."""
-    import random
-    from generators.decor.catalogue import load as load_catalogue
-    from generators.decor.placement import HANG_WALL_GAP, WALL_GAP, _Placer
-    from generators.decor.rules import Line
-    cat = load_catalogue()
-    m = cat.models["SLCSTALAG404"]
-    sz = size_of(m)
-    line = Line(("stalactite",), "", "along_wall", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
-    n = 0
-    for seed in range(6):
-        placer = _Placer(box_room(w=80.0, d=80.0, h=60.0), rules, cat, random.Random(seed))
-        p = placer._put_floor(m, sz, placer.wall_spots_floor("along_wall", sz)[:4], "prop", line, "along_wall")
-        if p is None:
-            continue
-        n += 1
-        assert p.scale > sz.scale                       # fitted larger than stock's
-        gap = placer.room.wall_gap(placer.room.plan_of(p.x, p.y, p.yaw, p.w, p.d, p.outline))
-        assert HANG_WALL_GAP <= gap <= HANG_WALL_GAP + WALL_GAP + 1.0, (seed, gap)
-    assert n >= 3
+    cave = load_decor(layers=["cave"])
+    capped, over = 0, 0
+    for seed in range(12):
+        c = box_room(w=80.0, d=80.0, h=60.0, room_type="cavern", theme="cave", seed=seed)
+        n = {}
+        for control in ("normal", "dense"):
+            d = place(c, cave, cat, control)
+            n[control] = sum(p.kind in ROCK_KINDS and p.mount in ("floor", "raised") for p in d.props)
+            if control == "normal":
+                capped += any(x.reason == ROCK_CAP for x in d.drops)
+        assert n["normal"] <= rock_cap(c), seed
+        over += n["dense"] > rock_cap(c)
+    assert capped and over
 
 
 def test_ceiling_props_hang_clear_of_the_walls(rules):
