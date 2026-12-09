@@ -29,13 +29,13 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 22 | 0 | 4 | 2 | 28 | 28 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 2 | 0 | 1 | 11 | 11 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 2 | 0 | 1 | 12 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 11 | 5 | 5 | 149 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 9 | 2 | 6 | 102 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **364** | **23** | **17** | **27** | **431** | **387** |
+| **All** | **365** | **23** | **17** | **27** | **432** | **387** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-375 task 3](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md) | Look at step 375's map key: it covers no room, corridor or label, and names the Districts by colour ([acceptance](docs/acceptance/S-375-map-key.md)) | P-4 |
 | [S-374 task 3](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md) | Look at step 374's natural mouth: outdoor dungeon seed 1, huge, the cave mouth reads as a natural opening (rough arch, uneven roof, rock brow), not a cut box ([acceptance](docs/acceptance/S-374-natural-mouth.md)) | P-5 |
 | [S-373 task 3](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md) | Look at step 373's edit flash: seed 80 classic (80.1's edit) and plain seed 1: the tint flashes and fades within about 2 s, no box in a doorway, the notes name what changed ([acceptance](docs/acceptance/S-373-edit-flash.md)) | P-6 |
 | [S-372 task 3](docs/pillars/P-7-engaging/slices/S-372-rule-features/tasks.md) | Read step 372's design (room types from the rewrite rules, features from one recipe table) and answer its six open questions ([design](docs/pillars/P-7-engaging/slices/S-372-rule-features/design.md)) ([acceptance](docs/acceptance/S-372-rule-features.md)) | P-7 |
@@ -281,6 +282,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-17](docs/pillars/P-4-true-layout/OPEN.md#p-4-17) | Rooms coloured by District on the Map | open | [step 78 archive](docs/pillars/P-4-true-layout/slices/S-78-district-map/archive.md#follow-ups) |
 | [P-4-18](docs/pillars/P-4-true-layout/OPEN.md#p-4-18) | Map key covers rooms | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-19](docs/pillars/P-4-true-layout/OPEN.md#p-4-19) | District names in the key only | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
+| [P-4-20](docs/pillars/P-4-true-layout/OPEN.md#p-4-20) | Map key widens busy maps | open | [step 375 archive](docs/pillars/P-4-true-layout/slices/S-375-map-key/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
