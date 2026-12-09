@@ -183,6 +183,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-245"></a>P-5-245 | An outdoor dungeon has no corridor recipe: its corridors keep only spaced torches (step 377) | [step 377 archive](slices/S-377-light-balance/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
 | <a id="p-5-246"></a>P-5-246 | A shaped room with doors in most of its grid Cells now draws as a plain Box (40 of 490); keeping its notches needs the door moved, or a corridor-tall passage in place of the strip (step 355) | [step 355 archive](slices/S-355-door-shape/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
 | <a id="p-5-247"></a>P-5-247 | City decor bands at 41 seeds swing across salts (light 0.378 to 0.478, container 0.091 to 0.150); the committed salt is in (with P-5-242) (step 355) | [step 355 archive](slices/S-355-door-shape/archive.md#follow-ups) | open | code: [`tests/test_decor_bands.py`](../../../tests/test_decor_bands.py) |
+| <a id="p-5-248"></a>P-5-248 | The room tools' move can still put a stool under a torch; only placement keeps seats and lights apart (step 365) | [step 365 archive](slices/S-365-seat-spots/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
 
 ## Fixed (dropped from the list)
 
