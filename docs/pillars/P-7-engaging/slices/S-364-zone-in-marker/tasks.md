@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Mark the zone-in
+- [x] 1. Mark the zone-in
   - Card: [cards/01-marker.md](cards/01-marker.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/mapview.py, the in-game map writer (only its marker), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-364-zone-in-marker.md, its row in docs/acceptance/README.md
