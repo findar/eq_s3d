@@ -224,12 +224,19 @@ def corridor_route(cor: CorridorSpec, rooms: Mapping[str, RoomSpec]) -> Route:
                             cor.side, cor.width)
     a = rooms.get(cor.from_room)
     b = rooms.get(cor.to_room)
+    if getattr(cor, "entryway", "") and getattr(cor, "turns", None):
+        # The entryway's corners (step 369): its legs run square between them, whatever its shape.
+        fx, fy = cor.from_x, cor.from_y
+        wps = ((fx, fy),) + tuple((fx + t[0], fy + t[1]) for t in cor.turns) + ((cor.to_x, cor.to_y),)
+        axes = tuple(abs(q[0] - p[0]) >= abs(q[1] - p[1]) for p, q in zip(wps, wps[1:]))
+        kind = cor.entryway if cor.entryway in ("z", "l", "u") else             ("straight" if len(wps) == 2 else "winding")
+        return Route(waypoints=wps, axes=axes, carry=1 if kind in ("z", "u") else -1, kind=kind)
     if getattr(cor, "entryway", "") and a is not None:
         # The entryway (step 346): out square through its wall, and its dead end leaves along
-        # that axis (a Z) or across it (an L). Two rooms' exits share one axis
+        # that axis (a Z or a straight one) or across it (an L). Two rooms' exits share one axis
         # (``exit_axis_x`` is symmetric), so an L between rooms is never planned.
         exit_from_x = entry_wall(cor, a) in "EW"
-        exit_to_x = exit_from_x if cor.entryway == "z" else not exit_from_x
+        exit_to_x = exit_from_x if cor.entryway in ("z", "straight") else not exit_from_x
     elif a is not None and b is not None:
         ahw, ahd = a.width / 2, a.depth / 2
         bhw, bhd = b.width / 2, b.depth / 2
@@ -319,9 +326,36 @@ def entry_line(route: Route, hw: float, run: float) -> Optional[List[Point]]:
 
 
 def angled(cor: CorridorSpec) -> bool:
-    """Whether ``cor`` leaves its openings at an angle (``CorridorSpec.entry``): a plain
-    corridor, built along one line opening to opening, its legs never wound."""
-    return bool(cor.entry) and cor.steps == 0 and not cor.bridge
+    """Whether ``cor`` leaves its openings at an angle (``CorridorSpec.entry``), or is an
+    entryway with a cut bend (``entryway_line``, step 369): a plain corridor, built along one
+    line opening to opening, its legs never wound."""
+    if cor.steps != 0 or cor.bridge:
+        return False
+    return bool(cor.entry) or any(t[2] > 0 or t[3] > 0 for t in getattr(cor, "turns", None) or ())
+
+
+def entryway_line(cor: CorridorSpec) -> Optional[List[Point]]:
+    """The entryway's built line (step 369), wall to dead end: its route through its corners
+    (``CorridorSpec.turns``), each bend cut ``back`` along the leg in and ``on`` along the leg
+    out, so the passage turns by the drawn angle there and the rest of the square turn
+    gently on (a turn under 45 degrees reads as straight). None with no bend cut."""
+    turns = getattr(cor, "turns", None) or ()
+    if not any(t[2] > 0 or t[3] > 0 for t in turns):
+        return None
+    fx, fy = float(cor.from_x), float(cor.from_y)
+    wps = [(fx, fy)] + [(fx + t[0], fy + t[1]) for t in turns] + [(float(cor.to_x), float(cor.to_y))]
+    line = [wps[0]]
+    for i, t in enumerate(turns, start=1):
+        c = wps[i]
+        back, on = t[2], t[3]
+        if back <= 0 and on <= 0:
+            line.append(c)
+            continue
+        di, do = _unit(wps[i - 1], c), _unit(c, wps[i + 1])
+        line.append((c[0] - di[0] * back, c[1] - di[1] * back))
+        line.append((c[0] + do[0] * on, c[1] + do[1] * on))
+    line.append(wps[-1])
+    return line
 
 
 def built_line(cor: CorridorSpec, rooms: Mapping[str, RoomSpec],
@@ -334,6 +368,8 @@ def built_line(cor: CorridorSpec, rooms: Mapping[str, RoomSpec],
         return [(float(x), float(y)) for x, y in cor.path]
     if not angled(cor):
         return []
+    if not cor.entry:
+        return entryway_line(cor) or []
     hw = cor.width / 2
     line = entry_line(corridor_route(cor, rooms), hw, max(hw, rules.end if rules is not None else ENTRY_RUN))
     return line or []

@@ -254,10 +254,19 @@ class CorridorSpec:
     hidden: Optional[HiddenWall] = None
 
     # The entryway (step 346): the passage from the entrance room's wall to the zone-in's dead
-    # end, ``"z"`` or ``"l"`` its shape. It names no ``to_room`` and is never a room-graph
-    # edge; ``routing.corridor_route`` reads its exits from it (an L's dead end leaves square
-    # to its wall). "" for every other corridor; the JSON carries it only when set.
+    # end, its shape (``"z"``, ``"l"``, ``"straight"``, ``"u"`` or ``"winding"``, step 369).
+    # It names no ``to_room`` and is never a room-graph edge; ``routing.corridor_route`` reads
+    # its exits from it (an L's dead end leaves square to its wall). "" for every other
+    # corridor; the JSON carries it only when set.
     entryway: str = ""
+
+    # The entryway's bends (step 369): one per corner of its route, wall to dead end,
+    # ``(x, y, back, on)``: the corner as an offset from its ``from`` point (so it moves with
+    # the passage), and how far its bend is cut back along the leg in and on along the leg
+    # out (u; both 0 for a square bend). ``routing.corridor_route`` takes its legs from the
+    # corners, ``routing.entryway_line`` its built line from the cuts. Empty for every other
+    # corridor and a Z or L entryway from before step 369; the JSON carries it only when set.
+    turns: List[Tuple[float, float, float, float]] = field(default_factory=list)
 
     # Back-compat: `floor_z` as an alias that sets both ends flat
     @property
@@ -387,7 +396,7 @@ def _corridor_dict(cor: CorridorSpec) -> Dict[str, Any]:
     carry none of them; ``wind`` only when a leg winds)."""
     d = asdict(cor)
     for key in ("side", "bridge", "rough", "path", "entry", "transition", "threshold", "drop",
-                "drop_return", "shaft", "pit", "ladder", "hidden", "entryway"):
+                "drop_return", "shaft", "pit", "ladder", "hidden", "entryway", "turns"):
         if not d.get(key):
             d.pop(key, None)
     if not any(d.get("wind") or ()):
@@ -630,6 +639,8 @@ class ZoneSpec:
                 c["hidden"] = HiddenWall(**c["hidden"])
             if c.get("path"):
                 c["path"] = [(float(x), float(y)) for x, y in c["path"]]
+            if c.get("turns"):
+                c["turns"] = [tuple(float(v) for v in t) for t in c["turns"]]
             spec.corridors.append(CorridorSpec(**c))
         for l in d.get("lights", []):
             spec.lights.append(LightSpec(**l))

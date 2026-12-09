@@ -41,8 +41,11 @@ skirt on the pool at its foot. **Its top** (step 344, S-344-Req-1): round all th
 feeds it pours into its round top (``_pour``: a stream curls over its lip, a seep's sheet bends
 out), and the pool round its foot is round too. **The join** (step 354, S-354-Req-1): the pour
 is one sheet with the fall, from its lip's line to the column's whole top ring, so its far edge
-is the column's far side; no cap under it. Nothing square is drawn over it: the page never
-draws a water region's box (``web/src/scene.ts`` ``overlayRegions``).
+is the column's far side; no cap under it. **The arc** (step 368, S-368-Req-1): a seep's water
+leaves its lip's crest level and arcs out and down into the column, the pour taking the place
+of the source's round; no swim surface is drawn in the water (the swim is the region), and the
+column and pour keep EQ's low face counts (S-368-Req-2). Nothing square is drawn over it: the
+page never draws a water region's box (``web/src/scene.ts`` ``overlayRegions``).
 """
 
 from __future__ import annotations
@@ -85,10 +88,13 @@ SHEET_GAP = 0.25
 # room itself doesn't seem natural as it's perfectly flat"). The swim region stays the box
 # (`shaft_region`); the water drawn inside it is a rounded fall.
 #: The column's section has this many sides (a multiple of 4: its points on the box's axes, so
-#: a half of it faces each side squarely).
-COLUMN_SIDES = 12
+#: a half of it faces each side squarely). Step 368 (S-368-Req-2; the user on step 354: "eq has
+#: lower poly counts so don't make things too smooth"): 8, not 12, and a row every 12 u, not 6.
+#: Stock's 164 falls (S-139's survey) draw 0.09 / 0.42 / 2.8 faces a unit of height (p10 / 50 /
+#: 90); seed 13's corr_6 column, drawn both ways round, was 8.8 and is now 3.3 (1.6 a side).
+COLUMN_SIDES = 8
 #: A row of the column this often down its height (u).
-COLUMN_ROW = 6.0
+COLUMN_ROW = 12.0
 #: The section is the ellipse in the box all the way up (step 344, S-344-Req-1; the user on
 #: step 335: "the top of the water column being a sharp square"); its wander and ripple ease
 #: in over this share of the box's side down from the top, so the top ring is the ellipse.
@@ -98,9 +104,12 @@ COLUMN_BLEND = 1.0
 #: stream's water curls over the lip from level to straight down, a seep's sheet bends out.
 #: Since step 354 the pour reaches the column's far side (the box's whole depth from its lip):
 #: a stream's curl throws its water that far, a seep's upright sheet needs the longer drop.
+#: Since step 368 a seep's pour leaves its lip's crest level too and arcs out and down into the
+#: column (the user's drawn curve), ``COLUMN_POUR_SEEP`` under the round's foot as before; three
+#: rows (stock's curved tops are 1 or 2 pieces; S-139 kept 3 so the edge reads round).
 COLUMN_POUR = 0.5
 COLUMN_POUR_SEEP = 1.0
-COLUMN_POUR_ROWS = 4
+COLUMN_POUR_ROWS = 3
 #: The pool round the foot is an ellipse (``POOL_REACH`` past the column's), cut by the
 #: shaft's walls; its edge is drawn in this many pieces per side of the column.
 POOL_ROUND = 4
@@ -384,12 +393,14 @@ def spring_source(lay, hw: float, height: float) -> Optional[Source]:
                   water_line(lay), back=True)
 
 
-def _source(mb, s: Source, wall_mat: int, water_mat: int, passable: int) -> None:
+def _source(mb, s: Source, wall_mat: int, water_mat: int, passable: int,
+            round_: bool = True) -> None:
     """Source ``s`` into MeshBuilder ``mb``: the lip (its edge face from ``z - r`` up to the
     water, its underside, its two ends and, with ``back``, its back; no top, so no floor) and its water (non-collidable):
     a sheet over the lip's top from the wall to the edge, the quarter circle over the edge in
     ``SOURCE_SEGMENTS`` pieces, seen from either side, and the straight fall below it on to
-    ``fall_to`` (none where the pillar takes over)."""
+    ``fall_to`` (none where the pillar takes over). Without ``round_`` only the sheet over the
+    top: the column's pour arcs off the edge instead (a seep's, step 368)."""
     from .geometry import _uv_to_xy
     ax = s.along_x
 
@@ -423,6 +434,8 @@ def _source(mb, s: Source, wall_mat: int, water_mat: int, passable: int) -> None
     # The water: over the lip's top, round its edge, then down.
     quad([(u0, w, s.z), (u1, w, s.z), (u1, c, s.z), (u0, c, s.z)], (0, 0, 1), water_mat,
          passable)
+    if not round_:
+        return
     step = math.pi / 2 / SOURCE_SEGMENTS
     arc = [(c + t * s.r * math.sin(i * step), zb + s.r * math.cos(i * step))
            for i in range(SOURCE_SEGMENTS + 1)]
@@ -544,15 +557,17 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
     seep = None if stream else seep_source(lay, height)
     fall = water_line(lay) if stream else (top if seep is None else seep.fall_to)
     # What feeds it pours into its round top (step 344): a stream over its lip at the leg's
-    # edge, from level; a seep's sheet at the pillar's far face, from upright.
+    # edge, a seep's off its lip's crest past the pillar's far face, both from level.
+    # Since step 368 a seep's pour leaves the lip's crest itself (``r`` out past the pillar's
+    # face and up from the round's foot), level, and arcs into the column in the round's place.
     pour = None
     if stream:
-        pour = (_uv_to_xy(along_x, 0.0, -side), True)
+        pour = (_uv_to_xy(along_x, 0.0, -side), False, 0.0)
     elif seep is not None:
-        pour = (_uv_to_xy(along_x, 0.0, side), False)
-    _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE, pour)
+        pour = (_uv_to_xy(along_x, 0.0, side), True, seep.r)
+    _, ztop = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE, pour)
     if seep is not None:
-        _source(mb, seep, wall_mat, water_mat, FLAG_PASSABLE)
+        _source(mb, seep, wall_mat, water_mat, FLAG_PASSABLE, round_=ztop >= fall - 1e-9)
     spring = spring_source(lay, hw, height) if stream else None
     if spring is not None:
         _source(mb, spring, wall_mat, water_mat, FLAG_PASSABLE)
@@ -722,40 +737,30 @@ def _disc(mb, pts, z, mat, passable, up=True, down=False) -> None:
             mb.polygons.append(Polygon(*tri, mat, passable))
 
 
-def _pour(mb, shape, ring, col, d, level: bool, drop: float, mat, passable, uv, cut=None):
+def _pour(mb, shape, ring, col, d, drop: float, mat, passable, uv, ext: float = 0.0):
     """The pour (step 344, S-344-Req-1; joined in step 354, S-354-Req-1): what feeds a column
     becoming its round top ``ring`` (``shape``'s top ring, at ``shape.top``), one sheet with the
-    fall. Its lip is the pillar's box edge (``col``) toward axis direction ``d``, ``drop`` over
-    the top, as wide as the box. Every point of the WHOLE ring takes the lip's point beside it
-    and the water runs from there to it, so the pour is a tube from the lip's line to the ring:
-    its far edge is the column's far side (the fall starts from the pour, no cap under it), its
-    near side hangs under the lip, and its sides close where the two meet. With ``level`` (a
-    stream) the water leaves the lip level and curls over to straight down; else (a seep's
-    sheet) it leaves straight down and bends out. Either way it meets the column upright.
-    With ``cut``, a height between the lip and the top, the pour has a row there too and
-    returns it (the swim's surface where the water line passes inside the pour), else None."""
+    fall. Its lip is a line ``ext`` past the pillar's box edge (``col``) toward axis direction
+    ``d``, ``drop`` over the top, as wide as the box. Every point of the WHOLE ring takes the
+    lip's point beside it and the water runs from there to it, so the pour is a tube from the
+    lip's line to the ring: its far edge is the column's far side (the fall starts from the
+    pour, no cap under it), its near side arcs out furthest, and its sides close where the two
+    meet. The water leaves the lip level and curls over to straight down in a quarter ellipse,
+    in ``COLUMN_POUR_ROWS`` pieces, meeting the column upright: a stream's off its channel's
+    edge, a seep's off its lip's crest (step 368, S-368-Req-1: the user's drawn arc)."""
     dx, dy = d
     lx, ly = -dy, dx
     cx, cy = shape.cx, shape.cy
-    reach = _ray_out(cx, cy, dx, dy, col)
+    reach = _ray_out(cx, cy, dx, dy, col) + ext
     lips = []
     for x, y in ring:
         lat = (x - cx) * lx + (y - cy) * ly
         lips.append((cx + dx * reach + lx * lat, cy + dy * reach + ly * lat))
-    z1 = shape.top
-    z0 = z1 + drop
-    steps = [j / COLUMN_POUR_ROWS for j in range(COLUMN_POUR_ROWS + 1)]
-    at = None
-    if cut is not None and z1 + 1e-6 < cut < z0 - 1e-6:
-        f = (z0 - cut) / drop                        # the share of the drop above the cut
-        at = 2 / math.pi * math.acos(1 - f) if level else f
-        steps = sorted(set(steps) | {at})
+    z0 = shape.top + drop
     rows = []
-    for s in steps:
-        if level:
-            a, b = math.sin(s * math.pi / 2), 1 - math.cos(s * math.pi / 2)
-        else:
-            a, b = (1 - math.cos(math.pi * s)) / 2, s
+    for j in range(COLUMN_POUR_ROWS + 1):
+        s = j / COLUMN_POUR_ROWS
+        a, b = math.sin(s * math.pi / 2), 1 - math.cos(s * math.pi / 2)
         rows.append([(px + (qx - px) * a, py + (qy - py) * a, z0 - drop * b)
                      for (px, py), (qx, qy) in zip(lips, ring)])
     # Outward normals across the closed rows (CCW from above) and down them; the lip's row is
@@ -776,7 +781,6 @@ def _pour(mb, shape, ring, col, d, level: bool, drop: float, mat, passable, uv, 
         norms[r] = [m if sum(c * c for c in m) > 1e-12 else norms[r + 1][k]
                     for k, m in enumerate(norms[r])]
     _sheet(mb, rows, mat, passable, uv, normals=norms)
-    return None if at is None else [(x, y) for x, y, _ in rows[steps.index(at)]]
 
 
 def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=None):
@@ -784,14 +788,15 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
     (``_Column``) from the shaft's floor to its top, seen from either side: the ellipse in the
     pillar's box, whose radius wanders and ripples down the fall, inside the box (the leg side
     ``SHEET_GAP`` off the leg's edge); the fall's texture streams down it. ``pour``, (axis
-    direction, level) or None: what feeds it comes in at ``top`` over the box's edge that way
-    and pours into the column's round top ``COLUMN_POUR`` of the box's side lower (a seep's
-    sheet ``COLUMN_POUR_SEEP``), one sheet with the fall from its lip to the column's far side
-    (``_pour``; steps 344 and 354). At its foot a foam skirt flares out over ``COLUMN_SKIRT_H`` onto
+    direction, seep, ext) or None: what feeds it comes in at ``top`` over the box's edge that
+    way and pours into the column's round top ``COLUMN_POUR`` of the box's side lower (a seep's
+    ``COLUMN_POUR_SEEP``), one sheet with the fall from its lip to the column's far side
+    (``_pour``; steps 344 and 354); a seep's lip is ``ext`` further out and up (its crest over
+    the source's round, step 368). At its foot a foam skirt flares out over ``COLUMN_SKIRT_H`` onto
     the pool (``COLUMN_SKIRT`` wider, kept in the pool), and the pool rings it: an ellipse
-    ``POOL_REACH`` past the column's, cut by the shaft's walls. Where the water line passes
-    inside the column, the swim's surface there is the column's section. The swim region
-    stays the box (``shaft_region``). Returns the top ring and its height."""
+    ``POOL_REACH`` past the column's, cut by the shaft's walls. No swim surface is drawn in the
+    water (step 368: it read as a flat disc through the pour); the swim region stays the box
+    (``shaft_region``). Returns the top ring and its height."""
     x0, y0, x1, y1 = col
     # The leg-side face stands SHEET_GAP into the shaft, off the leg wall's plane.
     if along_x:
@@ -804,20 +809,19 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
     else:
         x1 -= SHEET_GAP
     box = (x0, y0, x1, y1)
-    w = water_line(lay)
     zp = lo + POOL_DEPTH
     drop = 0.0
     if pour is not None:
-        share = COLUMN_POUR if pour[1] else COLUMN_POUR_SEEP
+        share = COLUMN_POUR_SEEP if pour[1] else COLUMN_POUR
         drop = min(share * min(x1 - x0, y1 - y0), max(0.0, (top - zp - COLUMN_SKIRT_H) / 2))
     ztop = top - drop
     shape = _Column(box, ztop, f"{x0:.3f},{y0:.3f},{x1:.3f},{y1:.3f},{lo:.3f},{top:.3f}")
     zs = min(ztop, zp + COLUMN_SKIRT_H)
-    # The rows: COLUMN_ROW apart from the top down, plus the water line and the skirt's top.
+    # The rows: COLUMN_ROW apart from the top down, plus the skirt's top.
     span = ztop - lo
     count = max(1, math.ceil(span / COLUMN_ROW - 1e-9))
     zs_rows = {round(ztop - span * k / count, 6) for k in range(count + 1)}
-    zs_rows |= {round(z, 6) for z in (w, zs) if lo < z < ztop}
+    zs_rows |= {round(zs, 6)} if lo < zs < ztop else set()
     heights = sorted(zs_rows, reverse=True)
     rng = shape.rng
     rows = []
@@ -829,18 +833,11 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
     _sheet(mb, rows, water_mat, passable, uv)
     top_ring = [(x, y) for x, y, _ in rows[0]]
     if pour is not None and drop > 1e-9:
-        section = _pour(mb, shape, top_ring, col, pour[0], pour[1], drop, water_mat, passable,
-                        uv, cut=w)
-        if section is not None:
-            # A seep's sheet bends out under the water line: the swim's surface is its section.
-            _disc(mb, section, w, water_mat, passable)
+        _pour(mb, shape, top_ring, col, pour[0], drop + pour[2], water_mat, passable, uv,
+              ext=pour[2])
     elif pour is not None:
         # No room to pour (a column under the skirt's height): its top is its round section.
         _disc(mb, top_ring, ztop, water_mat, passable, up=True, down=True)
-    # The swim's surface at the water line, where it passes inside the column: its section.
-    if lo < w < ztop - 1e-9:
-        at = min(range(len(heights)), key=lambda i: abs(heights[i] - w))
-        _disc(mb, [(x, y) for x, y, _ in rows[at]], w, water_mat, passable)
     # The pool: round the foot, as far as before (inside the stairwell), its edge an ellipse.
     cx0, cy0, cx1, cy1 = col
     reach = POOL_REACH * min(cx1 - cx0, cy1 - cy0)

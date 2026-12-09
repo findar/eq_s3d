@@ -958,9 +958,11 @@ async function runRebuild(
 }
 
 // Feedback (feedback.ts): the edit route on the open version. An accepted edit
-// opens the new version with the camera where it is and tints the rooms and
-// corridors it touched until the next edit, undo, redo or version change (showBuild clears
-// it); one that isn't keeps the open version. Rejects with the error's words.
+// opens the new version with the camera where it is and flashes the rooms and
+// corridors it touched, the tint fading out in about 2 s (scene.ts flashLevel, S-373-Req-1);
+// a name in its notes flashes that one again until the next edit, undo, redo or version
+// change (showBuild clears it). One that isn't keeps the open version. Rejects with the
+// error's words.
 async function runEdit(text: string): Promise<EditResult> {
   if (generating || !lastResult) throw new Error("another request is running");
   const from = lastResult;
@@ -994,7 +996,11 @@ async function runEdit(text: string): Promise<EditResult> {
   }
 }
 
-initFeedback({ edit: runEdit, open: (n) => { openVersion(n); } });
+initFeedback({
+  edit: runEdit,
+  open: (n) => { openVersion(n); },
+  flash: (id) => { zoneScene.flashEdited(id); },
+});
 initQuality();
 
 // A version of the open zone, from the listing: the answer this page had for

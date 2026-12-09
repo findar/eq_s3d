@@ -226,9 +226,10 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
     own dry stairwell, not the stairwell flooded. The water region is the pillar only
     (``column_rect``: inside the stairwell, flush with the leg's edge before the upper
     square, a small share of the stairwell's floor), from under the lower floor to the water
-    line, ``LIP`` under the upper floor; one water surface over the pillar at that line; the
-    pillar's falling faces reach the shaft's ceiling; and the rest of the stairwell's floor
-    has no water over it but the shallow pool round the pillar's foot."""
+    line, ``LIP`` under the upper floor; no flat water drawn over the pillar above its foot (step
+    368: the swim's surface read as a flat disc through the pour; the swim is the region); the
+    falling water reaches its source under the shaft's ceiling; and the rest of the stairwell's
+    floor has no water over it but the shallow pool round the pillar's foot."""
     from core.ter import FLAG_PASSABLE
     spec = spec_copy()
     cor = the_shaft(spec)
@@ -256,16 +257,16 @@ def test_shaft_build_is_a_waterfall_in_a_dry_stairwell():
                    for x, y, _ in pts)
 
     water = [tri(p) for p in ter.polygons if p.flags & FLAG_PASSABLE]
-    line = [t for t in water if all(abs(z - top) < 1e-6 for _, _, z in t)
-            and within(t, lay.stairwell)]
-    # The swim's surface is the column's section there (step 335): a fan, inside the pillar.
-    assert len(line) == shafts.COLUMN_SIDES and all(within(t, (cx0, cy0, cx1, cy1)) for t in line)
-    falls = [t for t in water if within(t, (cx0, cy0, cx1, cy1))
+    flat = [t for t in water if within(t, (cx0, cy0, cx1, cy1))
+            and max(z for _, _, z in t) - min(z for _, _, z in t) < 1e-6
+            and min(z for _, _, z in t) > lo + shafts.POOL_DEPTH + shafts.COLUMN_SKIRT_H]
+    assert not flat
+    falls = [t for t in water if within(t, shafts.shaft_rect(lay))
              and max(z for _, _, z in t) - min(z for _, _, z in t) > 1.0]
-    # A seep: the pillar falls from its source's round under the ceiling (step 139).
+    # A seep: the pillar's pour arcs off its source's lip under the ceiling (steps 139, 368).
     seep = shafts.seep_source(lay, cor.height)
     assert seep is not None and hi < seep.fall_to < hi + cor.height
-    assert falls and max(z for t in falls for _, _, z in t) == pytest.approx(seep.fall_to)
+    assert falls and max(z for t in falls for _, _, z in t) == pytest.approx(seep.z)
     assert min(z for t in falls for _, _, z in t) == pytest.approx(lo)
     # Over the stairwell's floor, outside the pillar: only the pool, POOL_DEPTH deep (the
     # source's water runs over its lip under the ceiling).
@@ -373,7 +374,9 @@ def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
     """Step 354 (S-354-Req-1; the user on step 344: "the furthest edge should connect to the
     fall"): the stream (seed 17 corr_15) or seep (seed 13 corr_6) feeding a column runs into it
     as one surface. Over the column's top ring the pour is closed but for its lip's line: no
-    open edge, no flat cap at the ring, and the pour's faces reach the ring's far side."""
+    open edge, no flat cap at the ring, and the pour's faces reach the ring's far side. Since
+    step 368 a seep's lip is its source's crest, past the pillar's box: the pour is read over
+    the shaft."""
     from core.ter import FLAG_PASSABLE
     spec = spec_copy(rooms=rooms, seed=seed)
     cor = next(c for c in spec.corridors if c.id == cid)
@@ -384,7 +387,8 @@ def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
     key = lambda q: (round(q[0], 5), round(q[1], 5), round(q[2], 5))
     water = {tuple(sorted(key(V[i]) for i in (p.v1, p.v2, p.v3))) for p in ter.polygons
              if p.flags & FLAG_PASSABLE}
-    inside = [t for t in water if all(box[0] - 1e-5 <= x <= box[2] + 1e-5 and box[1] - 1e-5 <= y <= box[3] + 1e-5
+    well = shafts.shaft_rect(lay)
+    inside = [t for t in water if all(well[0] - 1e-5 <= x <= well[2] + 1e-5 and well[1] - 1e-5 <= y <= well[3] + 1e-5
                                       for x, y, _ in t)]
     # The column's top ring is the ellipse in its box (the leg side SHEET_GAP in): the highest
     # row on it is ztop; the pour runs from its lip (the highest water there) down to it.
@@ -420,9 +424,11 @@ def test_the_pour_and_the_column_are_one_sheet(rooms, seed, cid):
 def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():
     """Step 139 (S-139-Req-1): dungeon, 12 rooms, seed 13: corr_6's seep leaves a slot under
     the shaft's ceiling on a stone lip jutting from the shaft's far wall (away from the leg)
-    to just past the pillar, runs over the lip and rounds over its edge in
-    ``SOURCE_SEGMENTS`` pieces down onto the pillar's far face, upright where it meets it.
-    The lip draws no floor (no face of it faces up); its water is non-collidable."""
+    to just past the pillar, runs over the lip and rounds over its edge down onto the pillar's
+    far face. Since step 368 (S-368-Req-1) the round is the column's pour: the water leaves the
+    lip's crest level and arcs out and down, its far side reaching the pillar's far face under
+    the old round's foot. The lip draws no floor (no face of it faces up); its water is
+    non-collidable."""
     from core.ter import FLAG_PASSABLE
     spec = spec_copy()
     cor = the_shaft(spec)
@@ -463,9 +469,12 @@ def test_a_seep_comes_out_of_a_lip_and_rounds_over_its_edge():
         return n[2] / sum(k * k for k in n) ** 0.5
 
     assert lip and all(nz(t) < 0.1 for t in lip)          # no floor on the lip
-    # The round: tilted water pieces from the crest down to the pillar's top, both ways round.
-    tilted = {round(abs(nz(t)), 3) for t in water if 0.05 < abs(nz(t)) < 0.99}
-    assert len(tilted) == shafts.SOURCE_SEGMENTS
+    # The round: the pour's tilted water leaves the crest at the lip's top and reaches the
+    # pillar's far face lower down than the old quarter circle's foot.
+    tilted = [t for t in (tri(p) for p in ter.polygons if p.flags & FLAG_PASSABLE)
+              if 0.05 < abs(nz(t)) < 0.99]
+    assert any(abs(q[1 - u] - s.crest) < 1e-6 and abs(q[2] - s.z) < 1e-6 for t in tilted for q in t)
+    assert any(abs(q[1 - u] - far_face) < 1e-6 and q[2] < s.fall_to - 1.0 for t in tilted for q in t)
     assert max(q[2] for t in water for q in t) == pytest.approx(s.z)
     assert any(abs(nz(t)) > 0.99 and all(abs(q[2] - s.z) < 1e-6 for q in t) for t in water)
 

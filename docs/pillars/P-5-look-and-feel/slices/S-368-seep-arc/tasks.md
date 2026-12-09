@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Arc the seep
+- [x] 1. Arc the seep
   - Card: [cards/01-arc.md](cards/01-arc.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/shafts.py (`_pour`, the seep's sheet, the swim surface's drawing), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-368-seep-arc.md, its row in docs/acceptance/README.md
 
-- [ ] 3. HUMAN: look
+- [x] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2
 

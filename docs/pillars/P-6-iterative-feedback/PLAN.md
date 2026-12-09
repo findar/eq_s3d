@@ -75,6 +75,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 255 | [`S-255-narrow-clamp`](slices/S-255-narrow-clamp/tasks.md) | done 2026-12-05 | 2 | A narrow clamps to its lava pool |
 | 293 | [`S-293-rebuild-keeps-edits`](slices/S-293-rebuild-keeps-edits/tasks.md) | done 2026-12-06 | 2 | A seed rebuild keeps an edit |
 | 342 | [`S-342-look-focus`](slices/S-342-look-focus/tasks.md) | in flight | — | Focus links, a feature gallery and pre-built look links |
+| 373 | [`S-373-edit-flash`](slices/S-373-edit-flash/tasks.md) | in flight | — | An edit's tint flashes and fades (80.1 and 361.1 looks) |
 
 Also served by: [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (the stage hand-offs that make partial rebuild possible; P-8), [step 15](../P-5-look-and-feel/slices/S-15-decor-rules/tasks.md)
 (the room view and its "Use in zone"; P-5), [step 19](../P-7-engaging/slices/S-19-quality/tasks.md) (an edit outside the quality bands is built
