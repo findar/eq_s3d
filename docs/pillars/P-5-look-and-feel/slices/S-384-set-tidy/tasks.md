@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Tidy the sets
+- [x] 1. Tidy the sets
   - Card: [cards/01-tidy.md](cards/01-tidy.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py, generators/decor/rules.py (expected counts), the room tools' move, wherever it lives (only its seat spacing), their tests
