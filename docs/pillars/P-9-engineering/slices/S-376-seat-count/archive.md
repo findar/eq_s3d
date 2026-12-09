@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A seat counts a pit by its square (`_pit_fit`, a numpy screen, exact near a test's line), the pit drawn once whole: raced drawn seeds 14.6 to 11.7 s, every spec identical | `486e9f4b` |
 
 ## Decisions
 

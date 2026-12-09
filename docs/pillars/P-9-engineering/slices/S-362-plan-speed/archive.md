@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A pit ramp's draw drawn once per angle, same floats: raced drawn seeds 2001-2010 `plan_to_spec` 27.8 to 14.9 s, every spec identical | `37436532` |
 
 ## Decisions
 
