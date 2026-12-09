@@ -6269,7 +6269,8 @@ class LayoutGenerator:
         farthest from the layout's middle first; on each the drawn turn, then the mirror, the
         doorway at the wall's middle and then slid half its free run along it either way; then
         the other shapes (by weight) the same; then all again ``ENTRY_SHORTER`` and at the
-        band's floor (legs in proportion, none under its least). The first whose whole
+        band's floor (legs in proportion, none under its least); then all of that again plain
+        (a Z's stubs even, every bend square, as step 346 drew them). The first whose whole
         footprint (its legs, ``routing.route_footprint``, and its cut bends' strip) clears
         every room (but its own room at its stub) and every corridor and stairwell by half a
         corridor width, and its own legs by a corridor width, is kept: its room's wall opened,
@@ -6304,8 +6305,15 @@ class LayoutGenerator:
                 [1.0] + [k for k in ENTRY_SHORTER if length * k > floor_len] + [floor_len / length]))
         tries = [(shape, scales[shape][i]) for i in range(max(map(len, scales.values())))
                  for shape in order if i < len(scales[shape])]
-        for shape, k in tries:
-            _length, _band, legs, least, ways, bends = plans[shape]
+        # Last, every try again plain: a Z's stubs even and every bend square (step 346's).
+        plain = {}
+        for shape, (length, band, legs, least, ways, bends) in plans.items():
+            if shape == "z":
+                legs = [(legs[0] + legs[2]) / 2, legs[1], (legs[0] + legs[2]) / 2]
+            plain[shape] = (length, band, legs, least, ways, [(90.0, True, 0.0)] * len(ways))
+        tries = [(plans, shape, k) for shape, k in tries] + [(plain, shape, k) for shape, k in tries]
+        for drawn, shape, k in tries:
+            _length, _band, legs, least, ways, bends = drawn[shape]
             run = [max(leg * k, lo) for leg, lo in zip(legs, least)]
             for wall in walls:
                 along = e.depth if wall in "EW" else e.width
@@ -6452,10 +6460,17 @@ class LayoutGenerator:
     @staticmethod
     def _entry_self_clear(route, hw: float) -> bool:
         """Do the entryway's legs keep a corridor width of rock between any two that don't meet
-        at a bend (a U's out and back, a winding one's)?"""
-        rects = route_footprint(route, hw)[:len(route.waypoints) - 1]
+        at a bend (a U's out and back, a winding one's)? Two legs one leg apart that run the
+        same way (a Z's stubs) part at once, and are not compared."""
+        wps = route.waypoints
+        rects = route_footprint(route, hw)[:len(wps) - 1]
+        heads = [(math.copysign(1.0, q[0] - p[0]) if axis else 0.0,
+                  0.0 if axis else math.copysign(1.0, q[1] - p[1]))
+                 for p, q, axis in zip(wps, wps[1:], route.axes)]
         for i in range(len(rects)):
             for j in range(i + 2, len(rects)):
+                if j == i + 2 and heads[i] == heads[j]:
+                    continue
                 a, b = rects[i], rects[j]
                 if (min(a[2], b[2]) - max(a[0], b[0]) > -2 * hw + _TOUCH
                         and min(a[3], b[3]) - max(a[1], b[1]) > -2 * hw + _TOUCH):
