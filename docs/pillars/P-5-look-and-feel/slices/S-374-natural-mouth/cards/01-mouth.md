@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - LESSONS: low poly; a hill stays whole over rooms (step 99); never a per-cell Python loop.
 
 ## Result
+
+✔ e9b9f2d3 · quick ✔ 5181 passed; gate and full: lead batch

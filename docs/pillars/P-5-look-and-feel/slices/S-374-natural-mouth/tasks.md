@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Shape a natural mouth
+- [x] 1. Shape a natural mouth
   - Card: [cards/01-mouth.md](cards/01-mouth.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/outdoor_dungeon.py (`mouth_geometry`, the tunnel's mouth and its cut into the hill), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-374-natural-mouth.md, its row in docs/acceptance/README.md
