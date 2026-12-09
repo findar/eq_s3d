@@ -34,8 +34,8 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 5 | 2 | 6 | 97 | 78 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 16 | 1 | 2 | 1 | 20 | 66 |
-| **All** | **369** | **17** | **17** | **27** | **430** | **401** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 66 |
+| **All** | **370** | **17** | **17** | **27** | **431** | **401** |
 
 ## Waiting on the user
 
@@ -621,6 +621,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-9-81](docs/pillars/P-9-engineering/OPEN.md#p-9-81) | Design review proposals | waiting | [step 347 archive](docs/pillars/P-9-engineering/slices/S-347-design-review/archive.md#follow-ups) |
 | [P-9-83](docs/pillars/P-9-engineering/OPEN.md#p-9-83) | lights.wld reader | open | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 | [P-9-85](docs/pillars/P-9-engineering/OPEN.md#p-9-85) | Seat count re-plans routes | in flight ([step 379](docs/pillars/P-9-engineering/slices/S-379-route-reuse/tasks.md)) | [step 376 archive](docs/pillars/P-9-engineering/slices/S-376-seat-count/archive.md#follow-ups) |
+| [P-9-86](docs/pillars/P-9-engineering/OPEN.md#p-9-86) | Seat count plans new stairs | open | [step 379 archive](docs/pillars/P-9-engineering/slices/S-379-route-reuse/archive.md#follow-ups) |
 
 ## Already fixed (dropped)
 
