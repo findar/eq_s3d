@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fade the corner
+- [x] 1. Fade the corner
   - Card: [cards/01-corner.md](cards/01-corner.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/wilderness/build.py (the ground blend: `_two_layers`, `settle_blend`), tests/test_ground_blend.py
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-367-green-dirt-corner.md, its row in docs/acceptance/README.md
