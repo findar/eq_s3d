@@ -27,7 +27,7 @@ The zone of [343.1](S-343-dirt-drifts.md#3431-the-abandoned-temples-drifts-and-s
 at **room_5**'s door to the mine passage. Stand there first, then walk on: the stair tower from
 **room_5 to room_8**, then **room_8**, the tower from **room_8 to room_9**, **room_9** and **room_11**.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Is the dirt thickest at room_5's door to the mine?
 - [ ] **[MUST]** Does it thin out fast, so a few steps into room_5 the tiles mostly show?

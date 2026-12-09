@@ -16,7 +16,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-361-entryway-edits.md, its row in docs/acceptance/README.md
 
-- [ ] 3. HUMAN: look
+- [x] 3. HUMAN: look
   - Card: [cards/03-look.md](cards/03-look.md)
   - Type: human · Depends: 2
   - Waiting on the user: [acceptance](../../../../acceptance/S-361-entryway-edits.md)

@@ -38,10 +38,13 @@ from generators.layout import room_links
 # switched off the build is the old hash.
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
+# Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
+# a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 # All three recaptured by S-355 task 1 (every door meets its room's wall: its Cells floor whole, a
 # collar each, no sliver by the Box's side): the rooms' Outlines; with outline.py and wall_styles.py
-# as on master the build is the old hash.
-NAMED = {"rough": "7368aedf82f5c25e2669127b33e5d4318af2c29dd21589774f0b86042327cd57", "hewn": "007d15a33c666e0cf046fd466d013a5672b58e7bd51c7207a02c78ae90357e01", "built": "beb24d33083a85764f68599c8fbead8e3df1f97207f44203e1d4d69b4b684858"}
+# as on master the build is the old hash. Again at its merge over S-363, with S-355's per-line
+# chance streams (each decor line rolls on a stream of its own), so the Props move too.
+NAMED = {"rough": "5389017f2f36d57423a30ff2acad37d6ed6f23d2fd0a43edc66e13ff96c336b7", "hewn": "1f6a5bd9f8f1ea8f1a8dd9779157396d630d30a0406ac39c721d553964cf8c58", "built": "690a744a7dec89465d0192176297222ad42109e9b04180795f18b544efc83d6e"}
 
 
 def _plan(**fields):

@@ -38,6 +38,9 @@ from generators.eqmap import (
     STAIR_COLOUR,
     STAIR_LABEL_SIZE,
     STAIR_TEXT,
+    ZONE_IN_COLOUR,
+    ZONE_IN_SIZE,
+    ZONE_IN_TEXT,
     MapFile,
     MapLabel,
     MapLayer,
@@ -53,6 +56,7 @@ from generators.eqmap import (
     stair_marks,
     world_to_map,
     write_map_files,
+    zone_in_mark,
 )
 from generators.mapgeom import DepthBand, OutlineSet, Polyline, extract_outline, floor_faces
 from generators.zone_spec import RoomSpec, ZoneSpec
@@ -509,8 +513,10 @@ def _check_mirror(outline: OutlineSet, spec, name: str, tmp: Path) -> None:
         colours[band.index] = BAND_COLOURS[band.offset]
         labels += [(band, p) for p in res.layer.labels]
     stairs = [(band, p) for band, p in labels if (p.r, p.g, p.b) == STAIR_COLOUR]
-    labels = [(band, p) for band, p in labels if (p.r, p.g, p.b) != STAIR_COLOUR]
+    zone_in = [(band, p) for band, p in labels if p.text == ZONE_IN_TEXT]
+    labels = [(band, p) for band, p in labels if (p.r, p.g, p.b) != STAIR_COLOUR and p.text != ZONE_IN_TEXT]
     _check_stair_labels(stairs, spec, by_band)
+    _check_zone_in_label(zone_in, spec, by_band)
     assert colours[0] == (0, 0, 0)
     others = [c for i, c in colours.items() if i != 0]
     assert (0, 0, 0) not in others and len(set(others)) == len(others)
@@ -528,6 +534,22 @@ def _check_mirror(outline: OutlineSet, spec, name: str, tmp: Path) -> None:
                     if _close(world, (r.center_x, r.center_y, r.floor_z + 2)))
         holder = next((b for b in by_band if b.contains(room.floor_z)), by_band[0])
         assert band.index == holder.index
+
+
+def _check_zone_in_label(zone_in, spec, by_band) -> None:
+    """Step 364 (S-364-Req-1): one ``Zone_in`` label where the spec has an entryway (none
+    without), black and size 3 as stock marks its zone lines, at the safe point 2 u over the
+    entryway's floor, in the band holding that floor."""
+    mark = zone_in_mark(spec)
+    if mark is None:
+        assert zone_in == []
+        return
+    ((band, p),) = zone_in
+    assert (p.r, p.g, p.b, p.size) == (*ZONE_IN_COLOUR, ZONE_IN_SIZE) == (0, 0, 0, 3)
+    sx, sy, sz = spec.safe_point
+    assert _close(map_to_world(p.x, p.y, p.z), (sx, sy, sz - 5.0 + 2.0))
+    holder = next((b for b in by_band if b.contains(mark.floor)), by_band[0])
+    assert band.index == holder.index
 
 
 def _check_stair_labels(stairs, spec, by_band) -> None:
@@ -630,6 +652,12 @@ def test_map_records_on_floor(world):
                 # A stair's label (step 90) is over its stairwell, halfway up it.
                 assert lo[0] - 0.5 <= x <= hi[0] + 0.5 and lo[1] - 0.5 <= y <= hi[1] + 0.5, p
                 assert lo[2] - 1e-6 <= z <= hi[2] + 6, p
+                continue
+            if p.text == ZONE_IN_TEXT:
+                # The zone-in (step 364): at the safe point, on the entryway's floor.
+                assert lo[0] - 0.5 <= x <= hi[0] + 0.5 and lo[1] - 0.5 <= y <= hi[1] + 0.5, p
+                assert lo[2] - 1e-6 <= z <= hi[2] + 6, p
+                assert _close((x, y), spec.safe_point[:2]), p
                 continue
             role = "entrance" if p.text == "Entrance" else "climax"
             assert any(r.role == role

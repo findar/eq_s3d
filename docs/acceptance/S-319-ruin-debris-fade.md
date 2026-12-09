@@ -26,7 +26,7 @@ Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the
 The same zone as [281.2](S-281-covered-floors.md#2812-a-ruined-temple): a mine beside a ruined temple.
 Go to **room_3**, the temple shrine, and find the door where the mine's dirt passage comes in.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2005&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2005&generate=1)
 
 - [ ] **[MUST]** Is the floor right at the door covered in dirt and rock?
 - [ ] **[MUST]** As you walk away from the door, does the dirt get thinner, with more clean tiles

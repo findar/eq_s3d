@@ -1,0 +1,8 @@
+# 2 — Acceptance section
+
+Index entry: [`tasks.md`](../tasks.md) task 2.
+
+## Done when
+- [ ] `docs/acceptance/S-374-natural-mouth.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): outdoor dungeon seed 1, huge: the cave mouth looks like a natural cave opening, not a cut box Its row in `docs/acceptance/README.md`.
+
+## Result

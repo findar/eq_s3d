@@ -38,7 +38,7 @@ The zone of [338.1](S-338-covered-fades.md#3381-the-abandoned-temples-drifts). L
 above first, then walk it: **room_8** and **room_9** (three doors each), **room_11** (one door), and
 the two stair towers, **room_5 to room_8** and **room_8 to room_9**. Walk each tower top to bottom.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Does every level of both stair towers, every landing and every flight, have some dirt?
 - [ ] **[MUST]** In room_8 and room_9, does the dirt follow the paths between the doors, and gather
@@ -53,7 +53,7 @@ The zone of [338.2](S-338-covered-fades.md#3382-the-mines-floor-spilling-into-th
 to **room_3** and stand at its east door, where the mine's passage comes in. Look along the floor
 into the room, then walk over the door.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2005&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2005&generate=1)
 
 - [ ] **[MUST]** Is there a low, clean lip of tile across the door where the tiles start?
 - [ ] **[MUST]** Is the dirt thick right past the lip and then gone quickly, a few steps into the room?

@@ -558,7 +558,44 @@ class TestBuilder:
 
         arc = PfsArchive.from_file(result.eqg_path)
         zon = ZonFile.from_bytes(arc.get("lighttest.zon"))
-        assert len(zon.lights) == 3
+        # The three rooms' lights, then the entryway's by its landing (step 363).
+        assert [lt.name for lt in zon.lights] == [lt.id for lt in spec.lights] + ["entry_light"]
+        assert len(spec.lights) == 3
+        # S-363-Req-1: the landing is in its reach, the light under the passage's ceiling.
+        import math
+        from generators.layout import entryway_of
+        entry, cor = zon.lights[-1], entryway_of(spec)
+        assert math.dist((entry.x, entry.y, entry.z), spec.safe_point) <= entry.radius
+        assert cor.to_z < entry.z < cor.to_z + cor.height
+
+    def test_fill_light_reaches_props_no_light_reaches(self):
+        """S-363-Req-2: a room's Props out of every light's reach get a fill light that
+        reaches each; Props already lit get none."""
+        import math
+        from types import SimpleNamespace as NS
+        from core.zon import ZonLight
+        from generators.builder import fill_lights, prop_middle
+
+        spec = ZoneSpec(name="fill", zone_type="dungeon")
+        spec.rooms.append(RoomSpec("room_0", 0, 0, width=300, depth=100, height=60))
+        spec.lights.append(LightSpec("light_0_x", 0, 0, 45, r=0.5, g=0.4, b=0.3, radius=60))
+
+        def prop(x, y):
+            return NS(x=x, y=y, z=0.0, h=10.0, below=0.0, roll=0.0)
+
+        # One lit by the room's light; two near each other share a fill light; one alone.
+        props = [prop(10, 0), prop(130, 30), prop(140, -30), prop(-140, 30)]
+        rooms = [(NS(id="room_0", source="room"), NS(props=props), [])]
+        lights = [ZonLight(name=lt.id, x=lt.x, y=lt.y, z=lt.z, radius=lt.radius)
+                  for lt in spec.lights]
+        fill = fill_lights(spec, rooms, lights)
+        assert [lt.name for lt in fill] == ["decor_fill_0000", "decor_fill_0001"]
+        assert all((lt.r, lt.g, lt.b) == (0.5, 0.4, 0.3) for lt in fill)
+        for p in props:
+            m = prop_middle(p)
+            assert any(math.dist(m, (lt.x, lt.y, lt.z)) <= lt.radius for lt in lights + fill)
+        assert fill_lights(spec, [(NS(id="room_0", source="room"), NS(props=props[:1]), [])],
+                           lights) == []
 
 
 class TestElevation:

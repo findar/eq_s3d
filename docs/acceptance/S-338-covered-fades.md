@@ -32,7 +32,7 @@ The zone of [316.1](S-316-covered-halls.md#3161-the-abandoned-temples-halls-and-
 temple from above first, then walk it: **room_5**, **room_7**, **room_9**, **room_11**, and the
 two stairs, **room_5 to room_8** and **room_8 to room_9**.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Can you see dirt on the temple's floor, from above and up close?
 - [ ] **[MUST]** Is the dirt in drifts, with clean tiles between, and not the same in every room?
@@ -46,7 +46,7 @@ two stairs, **room_5 to room_8** and **room_8 to room_9**.
 The zone of [319.1](S-319-ruin-debris-fade.md#3191-dirt-spilling-into-a-ruined-temple). Go to
 **room_3** and stand at the door where the mine's passage (from room_1) comes in.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2005&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2005&generate=1)
 
 - [ ] **[MUST]** At the door, does the passage's floor carry on into the room with no line?
 - [ ] **[MUST]** Walking away from the door, does the dirt fade into the tiles, with no edge anywhere?

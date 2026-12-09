@@ -27,7 +27,7 @@ find the rooms named in each test.
 The same zone as [281.3](S-281-covered-floors.md#2813-an-abandoned-temple): a mine beside an
 abandoned temple, its tiles with some dirt crept over them.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Stand in a big temple room and look across the floor. Is it hard to find the same
       tile, with the same marks, over and over?

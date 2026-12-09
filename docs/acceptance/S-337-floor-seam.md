@@ -29,7 +29,7 @@ find the rooms named in each test.
 The zone of [317.1](S-317-floor-variety.md#3171-the-abandoned-temple): a mine beside an abandoned
 temple.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Walk from room 2 into the hall to room 5. Where the hall's walls get their caps,
       look down. Is there no straight line across the floor, with the pebbles carrying on?
@@ -40,7 +40,7 @@ temple.
 
 The same zone. Room 11 is the temple's biggest room, its tiles with dirt crept over them.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Stand at room 11's door and look across the floor. Is it hard to see the same
       patch of dirt, or the same tile, come back in rows?

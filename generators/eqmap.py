@@ -525,6 +525,40 @@ def stair_layers(mark: StairMark, bands) -> list[tuple[int, float]]:
     return out
 
 
+# ---------------------------------------------------------------------------
+# Zone-in (step 364, S-364-Req-1)
+# ---------------------------------------------------------------------------
+
+#: Stock maps mark a zone line with a black, size 3 label of capitalised words joined by
+#: ``_`` (230 of the 241 ``to_<Zone>`` labels in the RoF2 install's maps). A generated
+#: zone has no neighbour to name, so its zone-in reads ``Zone_in``.
+ZONE_IN_COLOUR = (0, 0, 0)
+ZONE_IN_SIZE = 3
+ZONE_IN_TEXT = "Zone_in"
+
+
+@dataclass(frozen=True)
+class ZoneInMark:
+    """The zone-in (step 346's safe point, at the entryway's dead end) as both maps mark it:
+    its plan point and its floor's height (the safe point stands 5 u over it)."""
+    corridor: str
+    x: float
+    y: float
+    floor: float
+
+
+def zone_in_mark(spec: "ZoneSpec") -> Optional[ZoneInMark]:
+    """The zone-in both maps mark (the layered map's Way in layer, ``mapview._zone_in_marks``,
+    and the client map, ``build_map_file``): the spec's safe point, where it has an entryway
+    (step 346); None for a zone without one (a city, an outdoor dungeon, a wilderness)."""
+    from generators.layout import entryway_of
+    cor = entryway_of(spec)
+    if cor is None:
+        return None
+    x, y, z = (float(v) for v in spec.safe_point)
+    return ZoneInMark(cor.id, x, y, z - 5.0)
+
+
 def _band_of(bands, z: float) -> int:
     return next((b.index for b in bands if b.contains(z)), 0)
 
@@ -554,7 +588,11 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
     ``STAIR_COLOUR``, size ``STAIR_LABEL_SIZE``, at its ``stair_marks`` point,
     in every band its run crosses (step 102, ``stair_layers``), each lifted
     ``LABEL_LIFT`` over the middle of the run's part in that band (else one
-    label at its mid height in the Main_Band)."""
+    label at its mid height in the Main_Band).
+
+    The zone-in (step 364, ``zone_in_mark``) gets a ``Zone_in`` label at the safe point, as
+    stock maps mark their zone lines (``ZONE_IN_COLOUR``, size ``ZONE_IN_SIZE``), lifted
+    ``LABEL_LIFT`` over the entryway's floor in the band holding it."""
     bands = sorted(outline.bands, key=lambda b: b.index)
     layers = {b.index: MapLayer(b.index) for b in bands}
     colour = {b.index: BAND_COLOURS[b.offset] for b in bands}
@@ -596,6 +634,12 @@ def build_map_file(outline: "OutlineSet", spec: "ZoneSpec", name: str,
             x, y, mz = _map_point(st.x, st.y, z + LABEL_LIFT)
             layers[index].labels.append(MapLabel(x, y, mz, *STAIR_COLOUR, STAIR_LABEL_SIZE,
                                                  STAIR_TEXT[st.shape]))
+    zone_in = zone_in_mark(spec)
+    if zone_in is not None:
+        index = _band_of(bands, zone_in.floor)
+        x, y, mz = _map_point(zone_in.x, zone_in.y, zone_in.floor + LABEL_LIFT)
+        layers.get(index, layers[main]).labels.append(
+            MapLabel(x, y, mz, *ZONE_IN_COLOUR, ZONE_IN_SIZE, ZONE_IN_TEXT))
 
     if sites:
         main = next((b.index for b in bands if b.offset == 0), bands[0].index)

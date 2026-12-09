@@ -56,7 +56,7 @@ band of dirty tiles just inside its door (here, the tunnel into `room_2`, from t
 A mine beside a ruined temple. Where a rough tunnel opens into a temple room (here `room_3`), the
 tiles at that door have broken rock over them.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2005&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2005&generate=1)
 
 - [ ] **[MUST]** At the door where the rough tunnel meets the temple, is there a band of tiles with
       rock and rubble over them?
@@ -68,7 +68,7 @@ tiles at that door have broken rock over them.
 A mine beside an abandoned temple. This time the dirt crept in everywhere: every tiled temple floor
 has some dirt over it.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Walk the temple rooms. Does each tiled floor have patches of dirt over it, the whole
       floor, not just at the doors?

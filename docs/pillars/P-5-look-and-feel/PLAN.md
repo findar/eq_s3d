@@ -158,6 +158,11 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | in flight | — | Dirt fades into dry grass, no square edge (345 look) |
 | 359 | [`S-359-sunk-stalagmites`](slices/S-359-sunk-stalagmites/tasks.md) | in flight | — | Stalagmites sunk as stock sinks them; columns back |
 | 360 | [`S-360-breach-dirt`](slices/S-360-breach-dirt/tasks.md) | in flight | — | A breach, crack or collapse is a dirt source |
+| 365 | [`S-365-seat-spots`](slices/S-365-seat-spots/tasks.md) | in flight | — | No seat under a light; thrones on their dais; braziers within stock (349 look) |
+| 366 | [`S-366-hanging-stalactites`](slices/S-366-hanging-stalactites/tasks.md) | in flight | — | Stalactites hang from the roof, under 75% of the room; fewer rocks at normal decor (357, 359 looks) |
+| 367 | [`S-367-green-dirt-corner`](slices/S-367-green-dirt-corner/tasks.md) | in flight | — | Dirt fades into green grass at every corner (358 look) |
+| 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | in flight | — | The seep arcs from its lip into the column; low poly (354 look) |
+| 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | in flight | — | An outdoor dungeon's cave mouth looks natural (72 look) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

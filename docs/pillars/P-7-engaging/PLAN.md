@@ -122,6 +122,12 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 346 | [`S-346-entryways`](slices/S-346-entryways/tasks.md) | in flight | — | A Z or L entryway from the zone-in to the first room |
 | 353 | [`S-353-label-speed`](slices/S-353-label-speed/tasks.md) | done 2026-12-08 | 2 | Builds as fast as before entryways: the Map label search (P-7-152) |
 | 361 | [`S-361-entryway-edits`](slices/S-361-entryway-edits/tasks.md) | in flight | — | Every edit keeps the entryway joined |
+| 363 | [`S-363-entry-light`](slices/S-363-entry-light/tasks.md) | in flight | — | A light at the entryway; no black wall props (P-7-151, P-5-219) |
+| 364 | [`S-364-zone-in-marker`](slices/S-364-zone-in-marker/tasks.md) | in flight | — | The zone-in marked on the maps (P-7-149) |
+| 369 | [`S-369-entry-turns`](slices/S-369-entry-turns/tasks.md) | in flight | — | The entryway takes varied routes, as stock's do (364 look) |
+| 370 | [`S-370-view-lights`](slices/S-370-view-lights/tasks.md) | in flight | — | The 3D view lights a zone by its own lights (363 finding) |
+| 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
+| 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | in flight | — | Design: room types from the rewrite, features from one rule table |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
