@@ -2608,7 +2608,8 @@ class _Placer:
         anchor_m, anchor_model, _ = drawn[0]
         asz = size_of(anchor_model)
         gid = self.groups
-        spots = self.floor_spots(line.at, asz)[:GROUP_TRIES]
+        spots = (self._centre_fits(asz) if line.at == "centre"
+                 else self.floor_spots(line.at, asz)[:GROUP_TRIES])
         for spot in spots:
             save = self._save()
             a = self._put_floor(anchor_model, asz, [spot], step, line, line.at, group=gid)
@@ -2617,6 +2618,29 @@ class _Placer:
                 return
             self._restore(save)
         self.out.drops.append(Drop(step, _where(line), _what(line), "no spot"))
+
+    def _centre_fits(self, sz: Size) -> List[Tuple[float, float, float]]:
+        """A centre group's anchor spots: the free cells nearest the middle (as ``floor_spots``)
+        where its whole plan lies on free floor, not the nearest few whatever stands there
+        (S-355: a box-filled chamber's middle is where its Throats and Spine meet, so its 8
+        nearest free cells all overlapped them and its laid table found no spot)."""
+        r = self.room
+        cells = self._free()
+        if not len(cells):
+            return []
+        free = np.zeros(r.ok.shape, bool)
+        free[cells[:, 0], cells[:, 1]] = True
+        cx, cy = float(r.gx[r.ok].mean()), float(r.gy[r.ok].mean())
+        px, py = r.xs[cells[:, 0]], r.ys[cells[:, 1]]
+        out = []
+        for i, j in self._noisy(cells, np.hypot(px - cx, py - cy), 6.0):
+            yaw = self._axis_yaw()
+            plan = r.rect_cells(r.xs[i], r.ys[j], yaw, sz.w, sz.d, 0.25)
+            if plan is not None and free[plan].all():
+                out.append((r.xs[i], r.ys[j], yaw))
+                if len(out) >= GROUP_TRIES:
+                    break
+        return out
 
     def _members(self, a: Prop, drawn, step, line, gid) -> bool:
         prev = a
