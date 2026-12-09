@@ -1,0 +1,8 @@
+# 2 — Acceptance section
+
+Index entry: [`tasks.md`](../tasks.md) task 2.
+
+## Done when
+- [ ] `docs/acceptance/S-363-entry-light.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): plain seed 1 and raced seed 2001: the entryway's landing lit; cave seed 17 room_4: the wall props not black Its row in `docs/acceptance/README.md`.
+
+## Result
