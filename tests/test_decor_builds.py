@@ -87,8 +87,11 @@ DECORATED = {
 # a ritual chamber, now takes a sunken floor 6.6 u down (steps W), and room_2's is 6.04 u down
 # (was 7.38).
 # Recaptured at the merge of S-337 (floor variety seeded by the picture) over S-333 and S-336.
+# Recaptured again by S-359 task 1 (a floor Prop sunk as deep as stock sinks it): room_1's
+# BHROCK1 (z 3.32 -> 0.05) and room_4's BHROCK3 (101.05 -> 97.06) sit down in the floor; nothing
+# else moved.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "876a352c87f225f5deec430daadf120e2cf3fcfd6d3ecf47b42bee16b1d14eac")
+        "530d6f7fc3184c329b1c79da9192094c3a81904d16863fdd08a7a3b1437e7ee1")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -488,9 +491,14 @@ def _placed(result):
 def test_floor_props_stand_on_the_floor_under_them(decorated, label):
     """Task 13 finding 3 (a box below the world): every floor and raised Prop's model, as
     the ``.eqg`` places it, has its bottom no lower than the lowest floor of the built mesh
-    under its plan and its top over the highest."""
+    under its plan, less as deep as stock sinks it (S-359-Req-1: a floor stalagmite or rock
+    stands sunk its ``observed.foot``), and its top over the highest."""
     import numpy as np
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import _foot_sink, rescaled, size_of
     from generators.room_context import _sample
+
+    cat = load_catalogue()
 
     _spec_, result = decorated[label, "normal"]
     props, tri, normal = _placed(result)
@@ -521,7 +529,9 @@ def test_floor_props_stand_on_the_floor_under_them(decorated, label):
             continue
         n += 1
         under = floor[inside]
-        assert lo[2] >= under.min() - 0.01, (p["key"], lo[2], under.min())
+        sz = size_of(cat.models[p["key"]])
+        sink = _foot_sink(rescaled(sz, p["scale"])) if p["mount"] == "floor" else 0.0
+        assert lo[2] >= under.min() - sink - 0.01, (p["key"], lo[2], under.min(), sink)
         assert hi[2] > under.max(), (p["key"], hi[2], under.max())
     assert n > 3
 
