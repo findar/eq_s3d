@@ -29,13 +29,13 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 22 | 0 | 4 | 2 | 28 | 28 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 67 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 11 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 8 | 5 | 5 | 146 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 5 | 2 | 6 | 97 | 78 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 66 |
-| **All** | **361** | **16** | **17** | **27** | **421** | **401** |
+| **All** | **362** | **16** | **17** | **27** | **422** | **401** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
 | [S-375 task 3](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md) | Look at step 375's map key: it covers no room, corridor or label, and names the Districts by colour ([acceptance](docs/acceptance/S-375-map-key.md)) | P-4 |
 | [S-374 task 3](docs/pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md) | Look at step 374's natural mouth: outdoor dungeon seed 1, huge, the cave mouth reads as a natural opening (rough arch, uneven roof, rock brow), not a cut box ([acceptance](docs/acceptance/S-374-natural-mouth.md)) | P-5 |
@@ -282,6 +283,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-18](docs/pillars/P-4-true-layout/OPEN.md#p-4-18) | Map key covers rooms | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-19](docs/pillars/P-4-true-layout/OPEN.md#p-4-19) | District names in the key only | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-20](docs/pillars/P-4-true-layout/OPEN.md#p-4-20) | Map key widens busy maps | open | [step 375 archive](docs/pillars/P-4-true-layout/slices/S-375-map-key/archive.md#follow-ups) |
+| [P-4-21](docs/pillars/P-4-true-layout/OPEN.md#p-4-21) | District map hides roles by default | open | [step 378 archive](docs/pillars/P-4-true-layout/slices/S-378-district-fill/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
