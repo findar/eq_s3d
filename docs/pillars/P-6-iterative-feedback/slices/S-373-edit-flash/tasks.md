@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Flash and fade the edit tint
+- [x] 1. Flash and fade the edit tint
   - Card: [cards/01-flash.md](cards/01-flash.md)
   - Type: agent · Size: M · Depends: —
   - Owns: web/src/scene.ts (`highlightRooms`, `drawTint`, `clearHighlight`), web/src/feedback.ts (the notes line), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-373-edit-flash.md, its row in docs/acceptance/README.md

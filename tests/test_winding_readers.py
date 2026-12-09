@@ -29,7 +29,7 @@ from generators.geometry import MeshBuilder
 from generators.mapgeom import DepthBand, OutlineSet, extract_outline
 from generators.mapview import corridor_path, render_map_svg
 from generators.room_context import _in_polygon, _strip_plan, corridor_contexts
-from generators.routing import TunnelRules, corridor_route, wind_leg, winding_legs
+from generators.routing import TunnelRules, corridor_route, entryway_line, wind_leg, winding_legs
 from generators.zone_spec import ZoneSpec
 
 ROUGH = TunnelRules((20.0, 72.0), 60.0, 0.2, 20.0)
@@ -269,6 +269,8 @@ def test_map_svg_draws_the_tunnel(seed):
             assert len(path) > len(corridor_route(cor, rooms).waypoints)
         elif cor.path:
             assert path == [tuple(p) for p in cor.path]
+        elif entryway_line(cor):
+            assert path == entryway_line(cor)           # a cut entryway's line (step 369)
         else:
             assert path == list(corridor_route(cor, rooms).waypoints)
         want.append(len(path))

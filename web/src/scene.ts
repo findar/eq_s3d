@@ -23,6 +23,15 @@ export function overlayRegions<T extends { kind: string }>(regions: readonly T[]
 
 // The tint of the rooms an accepted edit touched.
 const HIGHLIGHT = 0x4dd0e1;
+// The edit flash (step 373, S-373-Req-1): the tint shows at full for FLASH_HOLD seconds, fades
+// out over FLASH_FADE, then is dropped. The user, 2026-12-08: "at most flash and then fade".
+export const FLASH_HOLD = 0.3;
+export const FLASH_FADE = 1.7;
+/** The flash's strength `t` seconds after it started: 1 held, then down to 0, then 0. */
+export function flashLevel(t: number): number {
+  if (t <= FLASH_HOLD) return 1;
+  return Math.max(0, 1 - (t - FLASH_HOLD) / FLASH_FADE);
+}
 
 // Lava light (step 253, S-253-Req-1): a warm point light over each lava pool, so the
 // pool lights its pit and the room round it. Preview only; the .eqg never sees it.
@@ -164,7 +173,7 @@ const union = (a: Box6, b: Box6): Box6 => [Math.min(a[0], b[0]), Math.min(a[1], 
 const overlapsXY = (a: Box6, b: Box6) => a[0] < b[3] && b[0] < a[3] && a[1] < b[4] && b[1] < a[4];
 
 /** A room's plan rectangle: its outline rings' bounds, else (a classic layout, a city) a
- *  disc about its centre half the way to the nearest other room (highlightRooms' rule). */
+ *  disc about its centre half the way to the nearest other room (drawOldTint's rule). */
 function roomPlan(sc: FocusSidecar, id: string): [number, number, number, number] | null {
   const room = (sc.rooms ?? []).find((r) => r.id === id);
   if (!room) return null;
@@ -449,8 +458,13 @@ export class ZoneScene {
   private ambient = new THREE.AmbientLight(0x4a5566, SKY_OUTDOOR[0]);
   private sun = new THREE.DirectionalLight(0xfff0e0, SKY_OUTDOOR[1]);
   private fill = new THREE.DirectionalLight(0x8090b0, SKY_OUTDOOR[2]);
-  // The rooms an accepted edit touched (highlightRooms).
+  // The rooms an accepted edit touched (highlightRooms), while their flash lasts.
   private highlightGroup = new THREE.Group();
+  // The flash on screen: when it started (null until its first frame draws, so a page busy
+  // opening the version doesn't eat it), and each material with its full opacity.
+  private flash: { start: number | null; mats: [THREE.Material, number][] } | null = null;
+  // The last edit's touched rooms and corridors, so a name in its notes can flash one again.
+  private edited: { rooms: string[]; corridors: string[]; sidecar: ZoneSidecar } | null = null;
   private wireframe: THREE.LineSegments | null = null;
   // The GLB's `vegetation` node (wilderness trees), or null when it has none.
   private vegetation: THREE.Object3D | null = null;
@@ -459,7 +473,8 @@ export class ZoneScene {
   private focus: { view: FocusView; neighbours: boolean } | null = null;
 
   constructor(canvas: HTMLCanvasElement) {
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    // A stencil buffer: the edit flash tints each pixel once where its floors overlap.
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true });
     this.renderer.setPixelRatio(window.devicePixelRatio);
 
     this.scene.background = new THREE.Color(0x0a0a12);
@@ -789,32 +804,62 @@ export class ZoneScene {
   }
 
   /**
-   * Tint rooms and corridors of the loaded zone (an edit's Affected_Set,
-   * zone-generator-edits Req 4.4, S-50-Req-2). The GLB is one terrain mesh with no
-   * per-room nodes, so the tint is an overlay drawn from the sidecar: an edit's
-   * `edit.tint`, each one's own floor (`drawTint`). A sidecar written before
-   * step 50 has none: there a room with an outline (a graph layout's wall rings)
-   * gets its floor filled and its rings traced, one without (a classic layout or
-   * a city, whose sidecar keeps only the centre) a disc about its centre, sized to
-   * half the way to the nearest other room, and no corridor is drawn. The traces
-   * draw through walls so a tinted room can be found from anywhere. Returns the
-   * ids drawn; an id the sidecar doesn't know is skipped.
+   * Flash the rooms and corridors of the loaded zone an accepted edit touched (its
+   * Affected_Set, zone-generator-edits Req 4.4, S-50-Req-2), then fade the tint out
+   * (`flashLevel`, S-373-Req-1): the tint is not left on. The GLB is one terrain mesh with no
+   * per-room nodes, so the tint is an overlay drawn from the sidecar: an edit's `edit.tint`,
+   * each one's own floor (`drawTint`). A sidecar written before step 50 has none: there a room
+   * with an outline (a graph layout's wall rings) gets its floor filled, one without (a
+   * classic layout or a city, whose sidecar keeps only the centre) a disc about its centre,
+   * sized to half the way to the nearest other room, and no corridor is drawn. Every part is
+   * depth-tested, so nothing shows through a wall (S-373-Req-2). The ids are kept, so
+   * `flashEdited` can flash one again. Returns the ids drawn; one the sidecar doesn't know is
+   * skipped.
    */
   highlightRooms(ids: string[], sidecar: ZoneSidecar, corridors: string[] = []): string[] {
     this.clearHighlight();
+    this.edited = { rooms: [...ids], corridors: [...corridors], sidecar };
+    return this.drawHighlight(ids, corridors, sidecar);
+  }
+
+  /** Flash one room or corridor of the last edit again (a name in its notes, S-373-Req-2).
+   *  False when no edit is on screen or the id isn't one it touched. */
+  flashEdited(id: string): boolean {
+    const e = this.edited;
+    if (!e) return false;
+    const room = e.rooms.includes(id), corridor = e.corridors.includes(id);
+    if (!room && !corridor) return false;
+    clearDisposed(this.highlightGroup);
+    this.flash = null;
+    return this.drawHighlight(room ? [id] : [], corridor ? [id] : [], e.sidecar).length > 0;
+  }
+
+  private drawHighlight(ids: string[], corridors: string[], sidecar: ZoneSidecar): string[] {
     const offset: THREE.Vector3 =
       this.zoneGroup.userData.offset ?? new THREE.Vector3();
+    // Each pixel is tinted once (the stencil), so where a hall's strips overlap each other or
+    // a room's floor no darker patch shows; a small lift and offset keep it over the floor.
     const fill = new THREE.MeshBasicMaterial({
-      color: HIGHLIGHT, transparent: true, opacity: 0.38, depthWrite: false,
-      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4,
+      color: HIGHLIGHT, transparent: true, opacity: 0.5, depthWrite: false,
+      side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4,
+      stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc,
+      stencilZPass: THREE.ReplaceStencilOp,
     });
-    const line = new THREE.LineBasicMaterial({
-      color: HIGHLIGHT, transparent: true, opacity: 0.9, depthTest: false,
-    });
+    const line = new THREE.LineBasicMaterial({ color: HIGHLIGHT, transparent: true, opacity: 0.9 });
     // An edit's sidecar since step 50 carries each touched room's and corridor's own floor
     // (`edit.tint`, generators/edit_tint.py): draw that. Older ones fall back to below.
     const tint = sidecar.edit?.tint;
-    if (tint) return this.drawTint(tint, ids, corridors, offset, fill, line);
+    const drawn = tint ? this.drawTint(tint, ids, corridors, offset, fill)
+      : this.drawOldTint(ids, sidecar, offset, fill, line);
+    if (tint) line.dispose();      // only an old sidecar's discs trace a rim
+    this.flash = { start: null, mats: [[fill, fill.opacity], [line, line.opacity]] };
+    for (const obj of this.highlightGroup.children) obj.renderOrder = 10;
+    return drawn;
+  }
+
+  /** The tint of a sidecar written before step 50 (no `edit.tint`): see highlightRooms. */
+  private drawOldTint(ids: string[], sidecar: ZoneSidecar, offset: THREE.Vector3,
+    fill: THREE.Material, line: THREE.LineBasicMaterial): string[] {
     const rooms = sidecar.rooms ?? [];
     const outlines = sidecar.layout?.rooms ?? {};
     const drawn: string[] = [];
@@ -833,12 +878,6 @@ export class ZoneScene {
         const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), fill);
         mesh.position.z = z + 0.5;
         this.highlightGroup.add(mesh);
-        for (const ring of rings) {
-          const pts = ring.map((p) => new THREE.Vector3(p.x, p.y, z + 2));
-          const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), line);
-          loop.renderOrder = 10;
-          this.highlightGroup.add(loop);
-        }
       } else {
         let nearest = Infinity;
         for (const r of rooms) {
@@ -849,14 +888,13 @@ export class ZoneScene {
         const disc = new THREE.Mesh(new THREE.CircleGeometry(radius, 48), fill);
         disc.position.set(room.center[0] + offset.x, room.center[1] + offset.y, z + 0.5);
         this.highlightGroup.add(disc);
+        // A disc's edge isn't a wall: its rim is traced, so the spot reads as a marker.
         const pts = Array.from({ length: 48 }, (_, i) => {
           const a = (i / 48) * Math.PI * 2;
           return new THREE.Vector3(disc.position.x + Math.cos(a) * radius,
             disc.position.y + Math.sin(a) * radius, z + 2);
         });
-        const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), line);
-        loop.renderOrder = 10;
-        this.highlightGroup.add(loop);
+        this.highlightGroup.add(new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), line));
       }
       drawn.push(id);
     }
@@ -865,18 +903,13 @@ export class ZoneScene {
 
   /**
    * The tint from an edit's `edit.tint`: each room's rings filled at its floor (the largest
-   * its edge, the rest holes) and traced; each corridor's strips (sections of the floor's
-   * left and right edge, with heights) filled as a ribbon that follows a ramp, and its edge
-   * traced. Returns the ids drawn, rooms then corridors.
+   * its edge, the rest holes); each corridor's strips (sections of the floor's left and right
+   * edge, with heights) filled as a ribbon that follows a ramp. Floors only: no trace, no
+   * slab standing in a doorway (S-373-Req-2). Returns the ids drawn, rooms then corridors.
    */
   private drawTint(tint: EditTint, ids: string[], corridors: string[], offset: THREE.Vector3,
-    fill: THREE.Material, line: THREE.LineBasicMaterial): string[] {
+    fill: THREE.Material): string[] {
     const drawn: string[] = [];
-    const trace = (pts: THREE.Vector3[]) => {
-      const loop = new THREE.LineLoop(new THREE.BufferGeometry().setFromPoints(pts), line);
-      loop.renderOrder = 10;
-      this.highlightGroup.add(loop);
-    };
     for (const id of ids) {
       const room = tint.rooms?.[id];
       const rings = (room?.rings ?? []).filter((ring) => ring.length >= 3)
@@ -890,34 +923,50 @@ export class ZoneScene {
       const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), fill);
       mesh.position.z = z + 0.5;
       this.highlightGroup.add(mesh);
-      for (const ring of rings) trace(ring.map((p) => new THREE.Vector3(p.x, p.y, z + 2)));
       drawn.push(id);
     }
     for (const id of corridors) {
       const strips = (tint.corridors?.[id]?.strips ?? []).filter((s) => s.length >= 2);
       if (!strips.length) continue;
+      const pos: number[] = [];
+      const at = (p: number[]) =>
+        new THREE.Vector3(p[0] + offset.x, p[1] + offset.y, p[2] + offset.z + 0.5);
       for (const strip of strips) {
-        const at = (p: number[], lift: number) =>
-          new THREE.Vector3(p[0] + offset.x, p[1] + offset.y, p[2] + offset.z + lift);
-        const pos: number[] = [];
         for (let i = 0; i + 1 < strip.length; i++) {
-          const [l0, r0] = strip[i].map((p) => at(p, 0.5));
-          const [l1, r1] = strip[i + 1].map((p) => at(p, 0.5));
+          const [l0, r0] = strip[i].map(at);
+          const [l1, r1] = strip[i + 1].map(at);
           for (const v of [l0, r0, r1, l0, r1, l1]) pos.push(v.x, v.y, v.z);
         }
-        const geo = new THREE.BufferGeometry();
-        geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
-        this.highlightGroup.add(new THREE.Mesh(geo, fill));
-        trace([...strip.map(([l]) => at(l, 2)), ...strip.map(([, r]) => at(r, 2)).reverse()]);
       }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+      this.highlightGroup.add(new THREE.Mesh(geo, fill));
       drawn.push(id);
     }
     return drawn;
   }
 
-  /** Drop the room tint (the next edit, undo, redo or any other version). */
+  /** Fade the flash (render): its materials' opacity down with `flashLevel`, then drop it. */
+  private updateFlash(): void {
+    const f = this.flash;
+    if (!f) return;
+    const now = performance.now();
+    f.start ??= now;
+    const k = flashLevel((now - f.start) / 1000);
+    if (k <= 0) {
+      clearDisposed(this.highlightGroup);
+      this.flash = null;
+      return;
+    }
+    for (const [mat, full] of f.mats) mat.opacity = full * k;
+  }
+
+  /** Drop the room tint and the last edit's ids (the next edit, undo, redo or any other
+   *  version). */
   clearHighlight(): void {
     clearDisposed(this.highlightGroup);
+    this.flash = null;
+    this.edited = null;
   }
 
   /** Whether the loaded zone has a `vegetation` node to toggle. */
@@ -970,6 +1019,7 @@ export class ZoneScene {
 
   render(): void {
     this.updateZoneLights();
+    this.updateFlash();
     this.renderer.render(this.scene, this.camera);
   }
 }
