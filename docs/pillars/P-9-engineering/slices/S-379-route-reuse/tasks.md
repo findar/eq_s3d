@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Plan each route once
+- [x] 1. Plan each route once
   - Card: [cards/01-reuse.md](cards/01-reuse.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (the seat count's reach and the routes it plans), generators/geometry.py only if a stair plan needs a cache key, their tests

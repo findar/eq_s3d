@@ -1553,6 +1553,9 @@ class LayoutGenerator:
         # Every planned shape by what ``_make_shape`` reads (step 154): the breach judge
         # and the conflict pass re-plan the same stair routes many times over.
         self._shape_memo: Dict[tuple, _Shape] = {}
+        # Every stair's candidate routes by what ``_stair_candidates`` reads (step 379):
+        # the seat's counts asked them again each time the shapes were cleared.
+        self._cand_memo: Dict[tuple, tuple] = {}
         # The Envelope the layout pass fits (outdoor dungeons), or None: a
         # stair route leaving its footprint is the last one tried.
         self._envelope: Optional[Envelope] = None
@@ -1821,6 +1824,7 @@ class LayoutGenerator:
         self._envelope = envelope
         self._shapes = {}
         self._shape_memo = {}
+        self._cand_memo = {}
         self._stair_route = {}
         self._detours = {}
         # Room index -> District id while a districted pass runs Job B, else
@@ -7582,8 +7586,26 @@ class LayoutGenerator:
         pair's offset first (the longest middle legs), each with its doors at
         the far ends of the walls, then the near end of one or both, then
         along the walls (``U_DOOR_STOPS``), so a stair the ends can't place
-        still has a way past a room's corner or a corridor beside it."""
+        still has a way past a room's corner or a corridor beside it.
+
+        Memoised on everything it reads (step 379): the two rooms' ids, boxes, floors
+        and Room_Types, their races (or none) and the pass's door and corridor settings.
+        The seat's counts clear the shapes before each count (:meth:`_seat_intruder`),
+        and each count's :meth:`_shape` tried a stair's hundred-odd U-routes again."""
         a, b = rooms[i], rooms[j]
+        key = (i, j, self._straight_doors, self._bearing_doors, self._room_race is None,
+               self.corridor_width, self.corridor_height) + tuple(
+            (r.id, r.center_x, r.center_y, r.width, r.depth, r.floor_z, r.semantic_type,
+             self._race_of(r)) for r in (a, b))
+        hit = self._cand_memo.get(key)
+        if hit is not None:
+            return list(hit)
+        out = self._plan_candidates(a, b)
+        self._cand_memo[key] = tuple(out)
+        return out
+
+    def _plan_candidates(self, a: RoomSpec, b: RoomSpec) -> List[CorridorSpec]:
+        """:meth:`_stair_candidates`, unmemoised."""
         out = []
         ex = self._exit_axis_x(a, b)
         sep = (abs(b.center_x - a.center_x) - (a.width + b.width) / 2 if ex
