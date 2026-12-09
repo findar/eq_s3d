@@ -62,7 +62,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 74 | [`S-74-grade-cap`](slices/S-74-grade-cap/tasks.md) | done 2026-12-01 | 2 | The grade cap; conflicts on the path (P-2-13, P-2-20) |
 | 79 | [`S-79-floor-fingers`](slices/S-79-floor-fingers/tasks.md) | in flight | — | Outline fingers; swims in continuity (P-2-15, P-2-18, P-2-19) |
 | 83 | [`S-83-headroom-seams`](slices/S-83-headroom-seams/tasks.md) | done 2026-12-01 | 2 | Headroom over standable faces; seams through walls (P-2-1, P-2-2) |
-| 90 | [`S-90-stair-maps`](slices/S-90-stair-maps/tasks.md) | in flight | — | Stairs legend; client map labels (P-2-24, P-2-25) |
+| 90 | [`S-90-stair-maps`](slices/S-90-stair-maps/tasks.md) | done 2026-12-09 | 4 | Stairs legend; client map labels (P-2-24, P-2-25) |
 | 91 | [`S-91-gate-residuals`](slices/S-91-gate-residuals/tasks.md) | done 2026-12-01 | 2 | The named seeds; retire the drop seam gap (P-2-6, P-2-7, P-2-16, P-2-27) |
 | 97 | [`S-97-gate-readings`](slices/S-97-gate-readings/tasks.md) | done 2026-12-01 | 2 | Diagonal necks; headroom by area (P-2-28, P-2-31) |
 | 102 | [`S-102-stair-labels`](slices/S-102-stair-labels/tasks.md) | in flight | — | One finder, every layer (P-2-29, P-2-30) |

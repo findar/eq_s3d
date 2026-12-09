@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 354's archive (`_pour`, `COLUMN_POUR_SEEP`); the swim box needn't match the drawn water (the user at 344).
 
 ## Result
-✔ 1ae242a3 · quick ✔ 5153 passed; gate and full: lead batch
+✔ 1ae242a3 · quick ✔ 5153 passed; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

@@ -1,6 +1,6 @@
 # Requirements — S-362 Plan speed (roadmap step 362)
 
-> **STATUS: roadmap step 362, ready.** Drafted 2026-12-08 at master `4a8e44b3` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 362, done 2026-12-09.** Drafted 2026-12-08 at master `4a8e44b3` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

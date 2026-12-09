@@ -153,15 +153,15 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 350 | [`S-350-breach-throat`](slices/S-350-breach-throat/tasks.md) | in flight | — | A goblin breach breaks straight into a giant room's wall: no giant-tall strip (331, 217 looks) |
 | 354 | [`S-354-pour-join`](slices/S-354-pour-join/tasks.md) | in flight | — | The stream runs into the water column as one sheet (344 look) |
 | 355 | [`S-355-door-shape`](slices/S-355-door-shape/tasks.md) | in flight | — | A link never reshapes its room: no giant strip, no lip (350 look) |
-| 356 | [`S-356-dirt-sources`](slices/S-356-dirt-sources/tasks.md) | in flight | — | Dirt heavy at its sources, a fast log fall elsewhere (343 look) |
+| 356 | [`S-356-dirt-sources`](slices/S-356-dirt-sources/tasks.md) | done 2026-12-09 | 4 | Dirt heavy at its sources, a fast log fall elsewhere (343 look) |
 | 357 | [`S-357-wall-spindle`](slices/S-357-wall-spindle/tasks.md) | in flight | — | No dark spindle stuck to a cave wall (348 look) |
-| 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | in flight | — | Dirt fades into dry grass, no square edge (345 look) |
+| 358 | [`S-358-dry-dirt-edge`](slices/S-358-dry-dirt-edge/tasks.md) | done 2026-12-09 | 4 | Dirt fades into dry grass, no square edge (345 look) |
 | 359 | [`S-359-sunk-stalagmites`](slices/S-359-sunk-stalagmites/tasks.md) | in flight | — | Stalagmites sunk as stock sinks them; columns back |
-| 360 | [`S-360-breach-dirt`](slices/S-360-breach-dirt/tasks.md) | in flight | — | A breach, crack or collapse is a dirt source |
+| 360 | [`S-360-breach-dirt`](slices/S-360-breach-dirt/tasks.md) | done 2026-12-09 | 4 | A breach, crack or collapse is a dirt source |
 | 365 | [`S-365-seat-spots`](slices/S-365-seat-spots/tasks.md) | in flight | — | No seat under a light; thrones on their dais; braziers within stock (349 look) |
 | 366 | [`S-366-hanging-stalactites`](slices/S-366-hanging-stalactites/tasks.md) | in flight | — | Stalactites hang from the roof, under 75% of the room; fewer rocks at normal decor (357, 359 looks) |
-| 367 | [`S-367-green-dirt-corner`](slices/S-367-green-dirt-corner/tasks.md) | in flight | — | Dirt fades into green grass at every corner (358 look) |
-| 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | in flight | — | The seep arcs from its lip into the column; low poly (354 look) |
+| 367 | [`S-367-green-dirt-corner`](slices/S-367-green-dirt-corner/tasks.md) | done 2026-12-09 | 4 | Dirt fades into green grass at every corner (358 look) |
+| 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | done 2026-12-09 | 4 | The seep arcs from its lip into the column; low poly (354 look) |
 | 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | in flight | — | An outdoor dungeon's cave mouth looks natural (72 look) |
 | 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | in flight | — | Room lights cut to stock's share, corridors given stock's Props (349.3) |
 

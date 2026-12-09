@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stock's zone-in lights measured; an `entry_light` by the landing (`builder.entry_light`) and `decor_fill_<n>` lights over Props no light reaches | `f3b09cbb` |
+| 2 | Acceptance: [step 363](../../../../acceptance/S-363-entry-light.md) | `32b91318` |
 
 ## Decisions
 
@@ -32,3 +34,4 @@
 2. Stock lights its dungeons densely (11.7 lights per chamber, p50, each reaching 60 to 75 u); ours is one light per
    room plus the Props'. Spread more, smaller lights through rooms and corridors if a zone looks flat-lit in the game.
 3. A `core/wld.py` reader for `lights.wld` (0x28, 0x1C, 0x1B); task 1's survey read it ad hoc.
+- The in-game check of the entry and fill lights (363.4) is held with the other game checks: [P-3-30](../../../P-3-rof2-eqemu/OPEN.md#p-3-30).

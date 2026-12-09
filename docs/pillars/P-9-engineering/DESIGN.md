@@ -120,6 +120,11 @@ or after others in one process.
   containment ([step 28](slices/S-28-test-speed/tasks.md)).
 - The slowest generates are outdoor-dungeon Draws (a 30-room `ice_keep` took 223 s, [step 19](../P-7-engaging/slices/S-19-quality/tasks.md));
   [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) is measuring where generate time goes.
+- A raced plan's time was the goblins' pit ramps: the intruder seat re-plans every dug climb at each seat it counts.
+  The pit's draw drops its repeats with the same float expressions ([step 362](slices/S-362-plan-speed/tasks.md),
+  raced drawn seeds 2001-2010 27.8 to 14.9 s), and a seat counts a pit by its square alone: `_pit_fit` screens the
+  shaft and lap count in numpy and draws exactly only within a band of a test's line (`PIT_SCREEN_*`), the pit drawn
+  once whole ([step 376](slices/S-376-seat-count/tasks.md), 14.6 to 11.7 s); every spec stays byte-identical.
 
 ## Docs
 

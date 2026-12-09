@@ -66,7 +66,9 @@ outdoor Spawn.
   compares triangle heights; a single-quad ramp reads as a cliff.
 - **Stairs** (`StairPlan`): a straight flight or a Switchback (two half-rise flights and one
   landing), risers at most 2 u; the Sidecar's connector record names the stair's shape, flights and
-  landings, and the map labels it ([step 71](slices/S-71-stair-records/tasks.md)). A long climb is a stair tower: its flights
+  landings, and the map labels it ([step 71](slices/S-71-stair-records/tasks.md)); the Map's legend has a `stair (by its shape)`
+  row, and the in-game map file labels each stair `Stair`, `Switchback`, `Spiral_stair` or `Water_column` in the band of
+  its mid height (`eqmap.stair_marks`, [step 90](slices/S-90-stair-maps/tasks.md)). A long climb is a stair tower: its flights
   stack and turn at every landing in a stairwell about one flight long ([step 118](slices/S-118-stair-towers/tasks.md)); a stacked
   stairwell keeps off its own legs and its own rooms' walls ([step 130](slices/S-130-gate-failures/tasks.md)). Spirals are drawn
   to land near stock's 7 % with the overlap's own, and a planned stair has the corridor's full headroom walked up or

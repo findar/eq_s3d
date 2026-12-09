@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 358 and 352 archives (the three-ground quads, the two-layer corner fade).
 
 ## Result
-✔ 4c36a578, 29dcf1f6 · quick ✔ 5157 passed; gate and full: lead batch
+✔ 4c36a578, 29dcf1f6 · quick ✔ 5157 passed; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

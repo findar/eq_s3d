@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The Map's legend has a `stair (by its shape)` row; the in-game map file labels each stair `Stair`, `Switchback`, `Spiral_stair` or `Water_column` in the band of its mid height (`eqmap.stair_marks`) | `69cab3b3` |
+| 2 | Acceptance: [step 90](../../../../acceptance/S-90-stair-maps.md) | `277a54dd` |
 
 ## Decisions
 
@@ -17,3 +19,4 @@
 - `mapview._stair_labels` could take its points from `eqmap.stair_marks`, so the page's stair words and the client's labels come from one rule (task 1).
 - A stair that crosses map layers is labelled on one layer only (its mid height's); the client shows it on that floor's layer, not both (task 1).
 - The stair labels are not looked at in the browser viewer or the RoF2 client yet (task 3).
+- The client's map window check (90.2) is held with the other game checks: [P-3-30](../../../P-3-rof2-eqemu/OPEN.md#p-3-30).

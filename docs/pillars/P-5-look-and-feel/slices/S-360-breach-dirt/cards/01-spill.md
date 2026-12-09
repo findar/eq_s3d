@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 356's archive (`SOURCE_FALL`, the walked distance); LESSONS "blend by material" (a breach is a cause).
 
 ## Result
-✔ c45ade4d · quick ✔ 5145 passed; covered/stair/wall-uv files in full 189 passed; records clean; gate and full: lead batch
+✔ c45ade4d · quick ✔ 5145 passed; covered/stair/wall-uv files in full 189 passed; records clean; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

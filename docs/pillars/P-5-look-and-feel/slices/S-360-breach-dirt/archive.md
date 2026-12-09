@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A breach onto giant tiles spills a fade from its hole (`covered._breach_fade`); a crack, a dug basin, debris and a door onto a ruin are dirt sources (`covered.floor_sources`); a laid basin is none | `c45ade4d` |
+| 2 | Acceptance: [step 360](../../../../acceptance/S-360-breach-dirt.md) | `5655bc12` |
 
 ## Decisions
 
@@ -15,6 +17,6 @@
 ## Follow-ups
 
 - A crack, debris or a door onto a ruin's broken floor as a source is written but no build exercises it: no abandoned covered room in seeds 2001-2040 of six plans (mine/temple, warren/temple, fortress/warren, lava forge/fortress, temple/cavern, fortress/fortress/warren) under sequential, abandoned_vs_active and intrusion has a fissure, a collapsed gallery's debris, a breach or a ruined neighbour; only laid basins (2031, 2032), which aren't sources. The dug-basin path is tested by reading 2031's basin as dug.
-- A laid basin in an abandoned temple (seed 2031 room_5) is no dirt source; if the user wants one, S-343's "not one picture everywhere" check needs a call (the small shrine goes 0.99 dirty).
+- A laid basin in an abandoned temple (seed 2031 room_5) is no dirt source; if the user wants one, S-343's "not one picture everywhere" check needs a call (the small shrine goes 0.99 dirty). Answered at 360.2, the user, 2026-12-08: "the basin is a source of water, not dirt, so it should not track dirt from it"; kept as built ([P-5-226](../../OPEN.md#p-5-226), closed).
 - A breach onto smaller tiles (human, ogre) still lays its hard band; it could fade like the giants' if the user wants one look.
 - Not looked at in 3D or in the RoF2 client.
