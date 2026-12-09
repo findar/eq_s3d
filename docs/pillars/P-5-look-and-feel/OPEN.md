@@ -194,6 +194,7 @@ IDs are `P-5-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-5-256"></a>P-5-256 | A lava forge sometimes draws a second forge set, dropped as no model since a room holds one forge (3 of 30 rooms) (step 381) | [step 381 archive](slices/S-381-typed-room-sets/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
 | <a id="p-5-257"></a>P-5-257 | Mine delve seed 39 room_3 misses its forge: every far-end spot blocks the way between its doors; let the set try the rest of the room after its far end (step 381) | [step 381 archive](slices/S-381-typed-room-sets/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
 | <a id="p-5-258"></a>P-5-258 | Five of 40 cave bosses (cave 7 room_4) keep a small rubble chip behind them: every lower stalagmite fails to keep clear of the back wall; giving them one needs more room behind the boss, which is where the boss stands, not the decor (step 382) | [step 382 archive](slices/S-382-low-roof-decor/archive.md#follow-ups) | open | code: [`generators/decor/placement.py`](../../../generators/decor/placement.py) |
+| <a id="p-5-259"></a>P-5-259 | Two voronoi rooms still fill their Box (raced 2010 room_5, graph 39 room_2, four-door blobs) (step 383) | [step 383 archive](slices/S-383-grid-notches/archive.md#follow-ups) | open | code: [`generators/outline.py`](../../../generators/outline.py) |
 
 ## Fixed (dropped from the list)
 
