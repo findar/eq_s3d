@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 122 | 10 | 5 | 5 | 142 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 82 | 8 | 2 | 6 | 98 | 72 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 81 | 9 | 2 | 6 | 98 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **350** | **19** | **17** | **27** | **413** | **387** |
+| **All** | **349** | **20** | **17** | **27** | **413** | **387** |
 
 ## Waiting on the user
 
@@ -43,12 +43,11 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall ([363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
+| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall, 346.4 walking in from the zone-in ([346](docs/acceptance/S-346-entryways.md), [363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
 | [S-359 task 3](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | Look at step 359's sunk stalagmites: 359.3 passed 2026-12-08; 359.1, 359.2 (columns) and 359.4 (too many rocks for the room at normal decor) **failed**; fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-359-sunk-stalagmites.md)) | P-5 |
 | [S-357 task 3](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | Look at step 357's wall spindle: 357.1 passed 2026-12-08; 357.2 **failed** (floor-to-ceiling stalactite columns don't look right: hang them from the roof, under 75% of the room's height); fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-357-wall-spindle.md)) | P-5 |
 | [S-354 task 3](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | Look at step 354's pour join: 354.1 passed 2026-12-08 (keep the poly count low, as EQ's); 354.2 **failed** (the seep's column ends in a flat round top; the water should arc from the lip down into the column); fix in [step 368](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) ([acceptance](docs/acceptance/S-354-pour-join.md)) | P-5 |
 | [S-343 task 4](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | Look at step 343's dirt drifts: 343.2 passed, 343.1 **failed** 2026-12-08 (even dirt everywhere, room_9 too dark; strongest at its sources, then a fast log fall); fix in [step 356](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) ([acceptance](docs/acceptance/S-343-dirt-drifts.md)) | P-5 |
-| [S-346 task 4](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | Look at step 346's entryways: Z at seed 1, L at seed 3, giant at seed 2001; walk in from the zone-in in the game ([acceptance](docs/acceptance/S-346-entryways.md)) | P-7 |
 | [S-349 task 3](docs/pillars/P-5-look-and-feel/slices/S-349-prop-facing/tasks.md) | Look at step 349's prop facing: 349.1 passed; 349.2 **held for an in-game look**; 349.3 **failed** 2026-12-08 (the stool under a light, the throne off its platform, too many braziers in room_4); fix in [step 365](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) ([acceptance](docs/acceptance/S-349-prop-facing.md)) | P-5 |
 | [S-350 task 3](docs/pillars/P-5-look-and-feel/slices/S-350-breach-throat/tasks.md) | Look at step 350's breach throat: 350.1 passed, 350.2 **failed** 2026-12-08 (room_1 to room_11 still a thin giant strip; the room_1 to room_4 link leaves a lip in the giant room; a link must not change a room's box; seed 2002's room_4 to room_1 link unideal); fix in [step 355](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) ([acceptance](docs/acceptance/S-350-breach-throat.md)) | P-5 |
 | [S-345 task 3](docs/pillars/P-5-look-and-feel/slices/S-345-tree-feet-banks/tasks.md) | Look at step 345's tree feet and banks: 345.2 passed 2026-12-08; 345.1 **failed in part** (no squares at trees' feet, but dirt meets dry grass on square edges); fix in [step 358](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) ([acceptance](docs/acceptance/S-345-tree-feet-banks.md)) | P-5 |
@@ -272,7 +271,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-27](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-27) | Slick regions build | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-28](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-28) | Unexplained DRN letters | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
-| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
+| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -611,7 +610,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-154](docs/pillars/P-7-engaging/OPEN.md#p-7-154) | Zone line box not on the maps | open | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
 | [P-7-155](docs/pillars/P-7-engaging/OPEN.md#p-7-155) | Entryway turns always the same | in flight ([step 369](docs/pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md)) | [step 364 archive](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/archive.md#follow-ups) |
 | [P-7-156](docs/pillars/P-7-engaging/OPEN.md#p-7-156) | 3D view ignores the zone's lights | in flight ([step 370](docs/pillars/P-7-engaging/slices/S-370-view-lights/tasks.md)) | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
-| [P-7-157](docs/pillars/P-7-engaging/OPEN.md#p-7-157) | Edit highlight has no legend | open | [step 361 archive](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/archive.md#follow-ups) |
+| [P-7-157](docs/pillars/P-7-engaging/OPEN.md#p-7-157) | Edit highlight always on, unclear | in flight ([step 373](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md)) | [step 361 archive](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/archive.md#follow-ups) |
 | [P-7-158](docs/pillars/P-7-engaging/OPEN.md#p-7-158) | Prison cells and torture rooms | open | [step 333 archive](docs/pillars/P-7-engaging/slices/S-333-cut-fit/archive.md#follow-ups) |
 | [P-7-159](docs/pillars/P-7-engaging/OPEN.md#p-7-159) | Ice keep pit uninteresting | open | [step 333 archive](docs/pillars/P-7-engaging/slices/S-333-cut-fit/archive.md#follow-ups) |
 | [P-7-160](docs/pillars/P-7-engaging/OPEN.md#p-7-160) | Basin not symmetric | in flight ([step 371](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md)) | [step 339 archive](docs/pillars/P-7-engaging/slices/S-339-cracks-and-basins/archive.md#follow-ups) |
