@@ -164,6 +164,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | done 2026-12-09 | 4 | The seep arcs from its lip into the column; low poly (354 look) |
 | 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | in flight | — | An outdoor dungeon's cave mouth looks natural (72 look) |
 | 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | in flight | — | Room lights cut to stock's share, corridors given stock's Props (349.3) |
+| 380 | [`S-380-typed-room-swap`](slices/S-380-typed-room-swap/tasks.md) | in flight | — | Typed rooms get theme Props where lights were cut (P-5-243) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

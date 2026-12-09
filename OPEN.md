@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 67 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 138 | 8 | 5 | 5 | 156 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 9 | 5 | 5 | 156 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 5 | 2 | 6 | 97 | 78 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 66 |
-| **All** | **372** | **17** | **17** | **27** | **433** | **401** |
+| **All** | **371** | **18** | **17** | **27** | **433** | **401** |
 
 ## Waiting on the user
 
@@ -442,7 +442,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-240](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-240) | Stock pool alignment unmeasured | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
 | [P-5-241](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-241) | City corridor torches under low walls | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-242](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-242) | City raised share at 81 seeds | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
-| [P-5-243](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-243) | Typed rooms miss the light swap | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
+| [P-5-243](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-243) | Typed rooms miss the light swap | in flight ([step 380](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/tasks.md)) | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-244](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-244) | Corridor decor docstring stale | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-245](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-245) | Outdoor corridors have no recipe | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-246](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-246) | Door-filled shapes draw as Boxes | open | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
