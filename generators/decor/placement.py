@@ -64,8 +64,10 @@ matches), and per Group member.
   (``column.points``: WARRENSTALAG200's pinched dripstone, KDSTALAG200) stands in no room with a
   ceiling, and no room draws one; one whose top runs to a point (SLCSTALAG404's spindle) stands
   free as a stalagmite does. A stalagmite (kind ``stalactite`` on the floor) stands sunk as stock
-  sinks it and shows at most ``HANG_SHARE`` of the room's height over it, at a smaller scale
-  where it must, never under stock's smallest;
+  sinks it. Every floor Prop (a stalagmite, a rock, the rest: S-382-Req-1) shows at most
+  ``HANG_SHARE`` of the room's height over it, at a smaller scale where it must, never under
+  stock's smallest; a Dressing model too tall even so gives way to a lower one of its kind
+  (``_Chooser.lower``: a boss's smaller stalagmite, S-382-Req-2);
 - **rocks and rubble** (``ROCK_KINDS``) in a room number at most ``STOCK_ROCKS`` for its floor
   area at Sparse and Normal decor (S-366-Req-2): a line drawing more places only what is left;
 - **Groups** are placed whole or dropped whole (Req 6.3): the anchor at its arrangement, its
@@ -275,11 +277,11 @@ POINT_MIN = 1.0
 #: A ceiling Prop keeps its whole plan this far (u) off every wall face (S-357-Req-1: cave seed
 #: 17's grotto stood SLCSTALAG404 0.3 u into the back wall, a dark spindle flat on it).
 HANG_WALL_GAP = 1.0
-#: A stalactite or stalagmite (catalogue kind ``stalactite``, on the floor or the ceiling) and
-#: every ceiling Prop shows at most this share of its room's height at its spot (S-366-Req-1: the
-#: user, "a height that never exceeds 75% of a room's ... like normal stalactites starting on
-#: the roof"). A stalactite-kind model too long for it takes a smaller scale, never under stock's
-#: own smallest (its ``observed.scale`` p10); any other model stands only where it fits as it is.
+#: Every floor Prop and every ceiling Prop shows at most this share of its room's height at its
+#: spot (S-366-Req-1: the user, "a height that never exceeds 75% of a room's ... like normal
+#: stalactites starting on the roof"; floor Props past stalagmites since S-382-Req-1). A floor
+#: model or a stalactite too long for it takes a smaller scale, never under stock's own smallest
+#: (its ``observed.scale`` p10); any other ceiling model hangs only where it fits as it is.
 HANG_SHARE = 0.75
 STALACTITE = "stalactite"
 #: Rocks and rubble (catalogue kinds) a room holds at most at Sparse and Normal decor, by
@@ -554,6 +556,20 @@ def _least_scale(model: Model, sz: Size) -> float:
     sc = (model.observed or {}).get("scale")
     lo = float(sc[0]) if sc and len(sc) == 3 else sz.scale
     return min(lo, sz.scale)
+
+
+def _plan_area(model: Model) -> float:
+    """A model's plan (w x d, u^2) at stock's median scale."""
+    sz = size_of(model)
+    return sz.w * sz.d
+
+
+def _least_rise(model: Model) -> float:
+    """How high (u) a floor model stands over the floor at stock's smallest scale, its foot sunk
+    as stock sinks it: the lowest it can show in a room (S-382-Req-2)."""
+    sz = size_of(model)
+    sz = rescaled(sz, _least_scale(model, sz))
+    return sz.h + sz.below - _foot_sink(sz)
 
 
 def _foot_sink(sz: Size) -> float:
@@ -1966,19 +1982,31 @@ class _Chooser:
     def smaller(self, kinds: Sequence[str], mount: str, than: Model) -> List[Model]:
         """When ``than`` finds no spot: the smallest model of each kind asked for, best kind
         first, each smaller in plan than ``than`` (a stool where a throne won't go)."""
-        def area(m: Model) -> float:
-            sz = size_of(m)
-            return sz.w * sz.d
-        limit = area(than)
+        limit = _plan_area(than)
         out = []
         for kind in kinds:
             if kind in self.taken:
                 continue
             pool = [m for s in self.sets if self.fits(s) for mt in MOUNTS_FILLING[mount]
-                    for m in self.by.get((kind, mt, s), ()) if area(m) < limit - 1e-9 and self.suits(m)]
+                    for m in self.by.get((kind, mt, s), ()) if _plan_area(m) < limit - 1e-9 and self.suits(m)]
             if pool:
-                out.append(min(pool, key=lambda m: (area(m), m.key)))
+                out.append(min(pool, key=lambda m: (_plan_area(m), m.key)))
         return out[:FALLBACKS]
+
+    def lower(self, mount: str, than: Model) -> List[Model]:
+        """When ``than`` is too tall for the room where it was tried, even at stock's smallest
+        scale: the models of its own kind that stand lower at theirs, tallest first (a boss's
+        smaller stalagmite where SLCSTALAG404 is over ``HANG_SHARE`` of a low room,
+        S-382-Req-2). A blunt column is not among them under a ceiling (``__init__``)."""
+        kind = than.tags.kind
+        if kind in self.taken:
+            return []
+        top = _least_rise(than)
+        pool = [m for s in self.sets if self.fits(s) for mt in MOUNTS_FILLING[mount]
+                for m in self.by.get((kind, mt, s), ()) if m is not than and self.suits(m)]
+        rise = {m.key: _least_rise(m) for m in pool}
+        pool = [m for m in pool if rise[m.key] < top - 1e-6]
+        return sorted(pool, key=lambda m: (-rise[m.key], m.key))
 
     def bind(self, model: Model) -> None:
         s = model.tags.set
@@ -2053,6 +2081,9 @@ class _Placer:
         self.rock_cap: Optional[int] = None
         #: Each placed Prop's ``Size.front`` (by ``id``), so a row or a Group's member faces as it does.
         self.fronts: Dict[int, float] = {}
+        #: Set when ``_floor_ok`` turns a model away as too tall for the room's height at a spot
+        #: even at stock's smallest scale; Dressing then tries a lower model (S-382-Req-2).
+        self.too_tall = False
 
     # -- state, for Groups' all-or-nothing ---------------------------------------
 
@@ -2097,8 +2128,8 @@ class _Placer:
                   dressing: bool = False, group: Optional[int] = None, refit: bool = True):
         """(cells, z, blocked mask, blocks, size) if the model can stand here, else None. ``allow``:
         Feature cells it may stand on (a dais); ``dressing``: it may stand in a Throat. ``size`` is
-        ``sz``, or a stalagmite's at the smaller scale that keeps it to ``HANG_SHARE`` of the
-        room's height here (S-366-Req-1; ``refit``: whether to try that scale)."""
+        ``sz``, or its size at the smaller scale that keeps it to ``HANG_SHARE`` of the room's
+        height here (S-366-Req-1, S-382-Req-1; ``refit``: whether to try that scale)."""
         r = self.room
         # A blunt column is drawn to meet a ceiling, and nothing stands floor to ceiling.
         if r.ceiling is not None and _blunt_column(model):
@@ -2141,20 +2172,25 @@ class _Placer:
         if r.ceiling is not None:
             ce = r.ceiling[cells]
             ce = ce[~np.isnan(ce)]
-            if len(ce) and float(ce.min()) < z + sz.h + 0.5:
-                return None
-            # A stalagmite shows at most HANG_SHARE of the room's height over it (S-366-Req-1),
-            # at a smaller scale than stock's where it must, never under stock's smallest.
-            if len(ce) and model.tags.kind == STALACTITE:
+            # Every floor Prop shows at most HANG_SHARE of the room's height over it (a
+            # stalagmite since S-366-Req-1, the rest since S-382-Req-1: TRTSTONE101 stood 15.6 u
+            # under a 16.2 u roof), at a smaller scale than stock's where it must, never under
+            # stock's smallest. Read before the roof itself, so one that would meet the roof
+            # takes the smaller scale too.
+            if len(ce):
                 room_h = float(ce.min()) - base
                 shown = z + sz.h - base
                 if shown > HANG_SHARE * room_h + 1e-6:
                     if not refit or shown <= LIFT or HANG_SHARE * room_h <= LIFT:
+                        self.too_tall = True
                         return None
                     scale = sz.scale * (HANG_SHARE * room_h - LIFT) / (shown - LIFT) * (1.0 - 1e-6)
                     if scale < _least_scale(model, sz) - 1e-9:
+                        self.too_tall = True        # a lower model may fit (S-382-Req-2)
                         return None
                     return self._floor_ok(model, rescaled(sz, scale), x, y, yaw, allow, dressing, group, False)
+            if len(ce) and float(ce.min()) < z + sz.h + 0.5:
+                return None
         foot = r.footprint(x, y, yaw, sz.w, sz.d, outline)
         if foot is None:
             return None
@@ -3012,10 +3048,10 @@ class _Placer:
                     continue
                 behind = line.at == "behind" and line.mount != "wall"
                 for t in range(self.chooser.most(model, n)):
-                    got, why = self._dress(k, poi, model, line, t, behind)
+                    got, why = self._dress_lower(k, poi, model, line, t, behind)
                     smaller = self.chooser.smaller(line.kinds, line.mount, model)                         if got is None and why == "no spot" else []
                     for other in smaller:
-                        got, why = self._dress(k, poi, other, line, t, behind)
+                        got, why = self._dress_lower(k, poi, other, line, t, behind, model)
                         if got is not None:
                             break
                     # A seat behind its POI with no spot behind or beside it, nor a smaller
@@ -3026,6 +3062,26 @@ class _Placer:
                             break
                     if got is None:
                         self.out.drops.append(Drop("dressing", _where(line), _what(line), why, k))
+
+    def _dress_lower(self, k: int, poi: dict, model: Model, line: Line, t: int, behind: bool,
+                     within: Optional[Model] = None) -> Tuple[Optional[Prop], str]:
+        """``_dress``, and where ``model`` was too tall for the room even at stock's smallest
+        scale, the lower models of its kind (``_Chooser.lower``) in turn, tallest first
+        (S-382-Req-2: cave seed 7's boss lost its stalagmite, SLCSTALAG404 over ``HANG_SHARE``
+        of room_4 at its one stock scale, where a smaller stalagmite stands). ``within``: a
+        model too big in plan that this one stands in for; a lower one is smaller in plan too."""
+        self.too_tall = False
+        got, why = self._dress(k, poi, model, line, t, behind)
+        if got is not None or why != "no spot" or not self.too_tall or line.mount == "wall":
+            return got, why
+        limit = _plan_area(within) if within is not None else math.inf
+        for other in self.chooser.lower(line.mount, model):
+            if _plan_area(other) >= limit - 1e-9:
+                continue
+            got, why = self._dress(k, poi, other, line, t, behind)
+            if got is not None:
+                break
+        return got, why
 
     def _dress(self, k: int, poi: dict, model: Model, line: Line, t: int, behind: bool = False
                ) -> Tuple[Optional[Prop], str]:
