@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Light the way in
+- [x] 1. Light the way in
   - Card: [cards/01-light.md](cards/01-light.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/builder.py (the ZON lights), styles/ or rules/ data for light colour and radius only if needed, their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-363-entry-light.md, its row in docs/acceptance/README.md
