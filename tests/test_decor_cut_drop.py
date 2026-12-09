@@ -160,7 +160,7 @@ def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
     """A city whose cut check is told that a stacked Prop (one on its Group's anchor) cuts
     floor where it was drawn (S-121-Req-1: the cut is said, as for the wall move). ``movable``:
     the first stacked Prop whose Group has a spot to move to (the build's own
-    ``builder.moved_props`` call, so the move is the build's), else the first stacked Prop drawn.
+    ``builder.moved_props`` call, so the move is the build's), else the first whose Group has none.
     Returns (the sidecar, the spec, the build, the Group's members as drawn)."""
     from analyzer import footprints
     from ai.expand import plan_to_spec
@@ -183,8 +183,10 @@ def _group_cut_build(tmp_path, monkeypatch, sub, movable=True):
         if movable:
             i = next((i for i in raised if has_spot(out, imported, catalogue, mesh, i)), None)
             assert i is not None, "no stacked Prop in the build has a spot its Group can move to"
-        else:
-            i = raised[0]
+        else:   # S-355: the first stacked Prop drawn (raised[0]) was the case until a city's
+            # centre groups took spots their whole plan fits; its Group now has one to move to
+            i = next((i for i in raised if not has_spot(out, imported, catalogue, mesh, i)), None)
+            assert i is not None, "no stacked Prop in the build whose Group has no spot to move to"
         p = out.placed[i][1]
         d = next(d for _c, d, _ in out.rooms if any(q is p for q in d.props))
         members = [q for q in d.props if q.group == p.group]
@@ -226,7 +228,9 @@ def test_a_stacked_prop_that_cuts_floor_moves_with_its_group(tmp_path, monkeypat
 
 
 def test_a_stacked_prop_whose_group_has_no_spot_drops_alone(tmp_path, monkeypatch):
-    """The first crate stack's wall is full (48 faces tried, 1 legal = its own spot): the stacked crate drops, its base stays."""
+    """A stacked Prop whose Group has no spot to move to (the first such; was the first crate
+    stack, its wall full: 48 faces tried, 1 legal = its own spot): the stacked Prop drops, its base
+    stays."""
     side, spec, res, target = _group_cut_build(tmp_path, monkeypatch, "a", movable=False)
     (base, *_), (top, *_) = target["members"]
     assert side["decor"].get("cut") == 1 and "moved" not in side["decor"], side["decor"]
