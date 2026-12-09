@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 67 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 133 | 8 | 5 | 5 | 151 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 135 | 8 | 5 | 5 | 153 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 5 | 2 | 6 | 97 | 78 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 66 |
-| **All** | **367** | **16** | **17** | **27** | **427** | **401** |
+| **All** | **369** | **16** | **17** | **27** | **429** | **401** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Look at step 355's door shape: no thin giant strip or lip at the room_1 links (350.2, 331), rooms keep their box ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
 | [S-377 task 3](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/tasks.md) | Look at step 377's light balance: rooms lit like stock's (no row of braziers), corridors carry Props and torches ([acceptance](docs/acceptance/S-377-light-balance.md)) | P-5 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
@@ -442,6 +443,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-243](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-243) | Typed rooms miss the light swap | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-244](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-244) | Corridor decor docstring stale | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-245](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-245) | Outdoor corridors have no recipe | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
+| [P-5-246](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-246) | Door-filled shapes draw as Boxes | open | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
+| [P-5-247](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-247) | City bands noisy at 41 seeds | open | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
