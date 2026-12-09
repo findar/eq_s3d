@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 376's archive (its profile scripts and `_pit_fit` cache); LESSONS "Performance".
 
 ## Result
-✔ 230fad46 · quick ✔ 5186 passed; gate and full: lead batch
+✔ 230fad46 · quick ✔ 5186 passed; gate ✔ 855 passed; full ✔ 7417 passed (lead batch `1842d90c`)

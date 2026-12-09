@@ -1,6 +1,6 @@
 # Requirements — S-379 Route reuse (roadmap step 379)
 
-> **STATUS: roadmap step 379, ready.** Drafted 2026-12-08 at master `f2b3783b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 379, done 2026-12-09.** Drafted 2026-12-08 at master `f2b3783b` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-9 Engineering](../../PLAN.md).
 
 ## Introduction

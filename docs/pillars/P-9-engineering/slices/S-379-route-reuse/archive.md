@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Repeats measured: a stair's candidates memoised and a well's gaps drawn once; the rest of the seat is new states | `230fad46` |
 
 ## Decisions
 
@@ -12,5 +13,5 @@
 
 ## Follow-ups
 
-1. The seat count is now new-state planning: on drawn 2001, `_plan_shape` (669 new plans, mostly the breach stairs' `stair_layout`: pit squares, open wells' lane meshes, spirals) is ~75% of `_seat_on_floors`. A further cut needs fewer trial states or a cheaper stair plan, not reuse.
-2. `test_features_sweep.py::test_f9_plain_zones_measure_like_their_stock_zones[hewn]` (raised 0.065 under 0.09) and `test_walls_build.py::test_w11_built_zones_measure_like_their_stock_zones[hewn]` (axis 0.73 over 0.69) fail on master `921dcd7e` without this step's change too (rerun with the change stashed, 2026-12-09).
+1. The seat count is now new-state planning: on drawn 2001, `_plan_shape` (669 new plans, mostly the breach stairs' `stair_layout`: pit squares, open wells' lane meshes, spirals) is ~75% of `_seat_on_floors`. A further cut needs fewer trial states or a cheaper stair plan, not reuse. ([P-9-86](../../OPEN.md#p-9-86))
+2. `test_features_sweep.py::test_f9_plain_zones_measure_like_their_stock_zones[hewn]` (raised 0.065 under 0.09) and `test_walls_build.py::test_w11_built_zones_measure_like_their_stock_zones[hewn]` (axis 0.73 over 0.69) fail on master `921dcd7e` without this step's change too (rerun with the change stashed, 2026-12-09). Fixed by step 355's fix-forward `2250c7b2` (a facet room keeps its corners by a door), green in the `1842d90c` batch ([P-9-87](../../OPEN.md#p-9-87)).

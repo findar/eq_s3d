@@ -117,7 +117,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 352 | [`S-352-test-bars`](slices/S-352-test-bars/tasks.md) | done 2026-12-08 | 2 | Tighten the three tests loosened in the 2026-12-08 batch |
 | 362 | [`S-362-plan-speed`](slices/S-362-plan-speed/tasks.md) | done 2026-12-09 | 2 | Raced plans become specs in seconds (P-9-82) |
 | 376 | [`S-376-seat-count`](slices/S-376-seat-count/tasks.md) | done 2026-12-09 | 2 | The intruder seat counts without drawing pits (P-9-84) |
-| 379 | [`S-379-route-reuse`](slices/S-379-route-reuse/tasks.md) | in flight | — | The seat count plans each route once (P-9-85) |
+| 379 | [`S-379-route-reuse`](slices/S-379-route-reuse/tasks.md) | done 2026-12-09 | 2 | The seat count plans each route once (P-9-85) |
 
 Also served by: [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (output confinement; P-2), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) ([`scripts/stage.py`](../../../scripts/stage.py); P-8), and
 the worktree tooling and card format, which landed as integration commits outside any slice.
