@@ -29,13 +29,13 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 22 | 0 | 4 | 2 | 28 | 28 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 67 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 2 | 0 | 1 | 12 | 11 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 128 | 8 | 5 | 5 | 146 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 5 | 2 | 6 | 97 | 78 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 66 |
-| **All** | **362** | **15** | **17** | **27** | **421** | **401** |
+| **All** | **361** | **16** | **17** | **27** | **421** | **401** |
 
 ## Waiting on the user
 
@@ -278,7 +278,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-14](docs/pillars/P-4-true-layout/OPEN.md#p-4-14) | Ladders unmarked on maps | open | [step 308 archive](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md#follow-ups) |
 | [P-4-15](docs/pillars/P-4-true-layout/OPEN.md#p-4-15) | District leader lines unchecked | open | [step 309 archive](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/archive.md#follow-ups) |
 | [P-4-16](docs/pillars/P-4-true-layout/OPEN.md#p-4-16) | Repeated slab breaks reachable-only | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
-| [P-4-17](docs/pillars/P-4-true-layout/OPEN.md#p-4-17) | Rooms coloured by District on the Map | open | [step 78 archive](docs/pillars/P-4-true-layout/slices/S-78-district-map/archive.md#follow-ups) |
+| [P-4-17](docs/pillars/P-4-true-layout/OPEN.md#p-4-17) | Rooms coloured by District on the Map | in flight ([step 378](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md)) | [step 78 archive](docs/pillars/P-4-true-layout/slices/S-78-district-map/archive.md#follow-ups) |
 | [P-4-18](docs/pillars/P-4-true-layout/OPEN.md#p-4-18) | Map key covers rooms | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-19](docs/pillars/P-4-true-layout/OPEN.md#p-4-19) | District names in the key only | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-20](docs/pillars/P-4-true-layout/OPEN.md#p-4-20) | Map key widens busy maps | open | [step 375 archive](docs/pillars/P-4-true-layout/slices/S-375-map-key/archive.md#follow-ups) |
