@@ -67,25 +67,27 @@ def _spec_hash(spec) -> str:
 # The three dungeons (Zone_Spec and .eqg) recaptured by S-346 task 2: each dungeon gains its
 # entryway (one more corridor, its end wall, the safe point and zone line moved into it); the
 # city and the outdoor builds have none and are unchanged.
+# Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
+# a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
         "14332d8625b1f7713afff871b6d4ce52d4329b86c2b759213c405e17ffb8eb63",
-        "25350584216e6034a1cf97b85909910a9c1f2b7b903ff68363a652d0aeaf746f"),
+        "7f82de3426bbcc4c0c42c58057c4543a7a98c616d39b12e6e155dcf5907210f3"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
         "06691f156d518dacf8637cf7f156d3c0638a66a57ca0ccd00a166a966bd34316",
-        "944542e0732d33d81889981f163dec0ab2e213c3a61234dab6d6a08f8eb29337"),
+        "6dabf3fd1be82ff548a4c7aecb2fea46dd54ba2b9ee522a661eff0f370f0fb8e"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "44aa8dcc1e0f907bec13a48a89161a528aa5fd99bd717019267b327ea60cf13d",
-        "4a8ed3c823b35f4099649b7d87f0227409001726e77cae375427e8a9d079da96"),
+        "58db8b4096cae4e138f53fa0e61b8f8577f861e7b61f3719e043ae37c74eb7b7"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
@@ -216,8 +218,10 @@ _GOLDENS = {
 # temple_locks (Zone_Spec, both .eqg) recaptured by S-327 task 1: the troll's texture scale 1.24: its themed floors and walls repeat 1.24 x wider and its built rooms are whole tiles of the wider floor (S-311).
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
+# Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
+# a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 WITH_INSTALL = {
-    "temple_locks": "544b454780eb573a47f7e536b1150e8467eb3a26029df313bccfcb3ef53b09cb",
+    "temple_locks": "1cb341cb4464c5bf9e7f3818de56881c1e94df82865eac8fcff359c34dd66316",
     "outdoor_dungeon": "654e88db6541f4b9cc3eaee07ebba5dfedeec31efe117e95e9f2a2eb7c89ce22",
 }
 
