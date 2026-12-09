@@ -94,8 +94,10 @@ DECORATED = {
 # fill lights switched off the build is the old hash.
 # Recaptured by S-369 task 1: the entryway takes a new shape (its corridor, safe point and light
 # alone move in the spec).
+# Recaptured by S-377 task 1: decor alone moves (the room kinds' lights cut for webs, rocks and
+# furniture; the corridors furnished and lit by their floor area); the geometry is unchanged.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "e85b502312698e16a914113eb6f95bb76a92d6720a0d8cb30ffbf92e37343a43")
+        "a59d1aebd29960015279eb45b9c11ee9c6d86aff45fd4636e10ed7cb2730b749")
 
 
 def _spec(fields, seed, decor, name="dec"):

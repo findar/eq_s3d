@@ -2030,8 +2030,11 @@ class _Placer:
             # size, and fitted larger it reached into the wall (S-357-Req-1).
             if r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < HANG_WALL_GAP:
                 return None
-        elif sink > 0.0 and r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
-            return None                     # a sunk Prop stands clear of the wall, never in it
+        elif (sink > 0.0 or r.ctx.source == CORRIDOR) and                 r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
+            # A sunk Prop stands clear of the wall, never in it; so does a corridor's: a
+            # winding corridor's walls cross the grid's cells, so a plan on floor cells can
+            # still reach into them (S-377: a barrel 0.45 u into a cave tunnel's wall).
+            return None
         cells = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
         if cells is None:
             return None
