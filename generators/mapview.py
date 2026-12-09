@@ -170,6 +170,33 @@ def _district_fill(did: int) -> str:
     return _DISTRICT_FILL[did % len(_DISTRICT_FILL)]
 
 
+# Step 378 (S-378-Req-1): on the layered map of a zone of two or more Districts each room is
+# filled with its District's colour (the key's swatch), over the plain room fill the Districts
+# layer's toggle brings back; the role colours give way to the role's label. Every label over
+# the zone then carries a halo of the map's background, so it reads on any fill.
+_DISTRICT_ROOM_OPACITY = "0.35"
+_PLAIN_LABEL = "#e8eef2"
+_HALO = 'paint-order="stroke" stroke="#0f0f16" stroke-width="3" stroke-linejoin="round" '
+
+
+def _district_room_attrs(colour: str) -> str:
+    """A District's room fill (and the key's swatch for it): its colour, half seen."""
+    return (f'fill="{colour}" fill-opacity="{_DISTRICT_ROOM_OPACITY}" stroke="{colour}" '
+            f'stroke-width="1.5"')
+
+
+def _district_rooms(spec: ZoneSpec, px, py, scale) -> List[str]:
+    """Each District's rooms filled with its colour (step 378), the lower rooms first so a
+    room stacked over another reads on top (step 78: the upper owns the spot)."""
+    rooms_by_id = {r.id: r for r in spec.rooms}
+    mine = [(rooms_by_id[rid], d.id) for d in spec.districts for rid in d.room_ids if rid in rooms_by_id]
+    out: List[str] = []
+    for r, did in sorted(mine, key=lambda m: m[0].floor_z):
+        out += _room_ring(r, px, py, scale, f'class="district-room" data-district="{did}" '
+                          f'data-room="{_esc(r.id)}" ' + _district_room_attrs(_district_fill(did)), fill=None)
+    return out
+
+
 def plain_words(name: str) -> str:
     """A schema name in plain words ("corrupted_sanctum" -> "corrupted sanctum"): the one
     rule (step 48, P-1-23). The map's District names use it, and the server's lists route
@@ -403,15 +430,17 @@ def mixed_rooms(spec: ZoneSpec) -> dict:
     return {rid: race for rid, (_d, race) in best.items()}
 
 
-def _room_ring(r, px, py, scale, attrs: str) -> List[str]:
-    """``r``'s footprint again, unfilled, with ``attrs`` (a Races or Mixed rooms mark)."""
+def _room_ring(r, px, py, scale, attrs: str, fill: Optional[str] = "none") -> List[str]:
+    """``r``'s footprint again, unfilled, with ``attrs`` (a Races or Mixed rooms mark), or
+    with ``fill=None`` filled as ``attrs`` says (a District's room fill, step 378)."""
+    paint = f'fill="{fill}" ' if fill is not None else ""
     if r.outline is not None:
         return ['<polygon points="'
                 + " ".join(f"{px(r.outline.verts[i][0]):.1f},{py(r.outline.verts[i][1]):.1f}" for i in loop)
-                + f'" fill="none" {attrs}/>' for loop in r.outline.wall_loops()]
+                + f'" {paint}{attrs}/>' for loop in r.outline.wall_loops()]
     rw, rh = r.width * scale, r.depth * scale
     return [f'<rect x="{px(r.center_x) - rw / 2:.1f}" y="{py(r.center_y) - rh / 2:.1f}" '
-            f'width="{rw:.1f}" height="{rh:.1f}" rx="4" fill="none" {attrs}/>']
+            f'width="{rw:.1f}" height="{rh:.1f}" rx="4" {paint}{attrs}/>']
 
 
 # A room's labels on the layered map (step 155, S-155-Req-1). Each is (layer, font size,
@@ -892,6 +921,11 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
     # (The layered map's are its Districts layer; the key names them, step 375.)
     if has_districts:
         put("districts", _districts_group(spec, px, py))
+    # Step 378: the layered map fills each room with its District's colour (on the Districts
+    # layer, over the plain fill), so the role colours give way to the role's label.
+    district_rooms = layered and has_districts
+    if district_rooms:
+        lay["districts"] += _district_rooms(spec, px, py, scale)
 
     rooms_by_id = {r.id: r for r in spec.rooms}
     # ---- Corridors (drawn first, under the rooms) ----
@@ -937,8 +971,9 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
         rh = r.depth * scale
         x = px(r.center_x) - rw / 2
         y = py(r.center_y) - rh / 2
-        fill = _ROLE_FILL.get(r.role, _ROLE_FILL["standard"])
-        stroke = _ROLE_STROKE.get(r.role, _ROLE_STROKE["standard"])
+        role = "standard" if district_rooms else r.role
+        fill = _ROLE_FILL.get(role, _ROLE_FILL["standard"])
+        stroke = _ROLE_STROKE.get(role, _ROLE_STROKE["standard"])
         if r.outline is not None:
             # A shaped room: its real walls, not its Box (step 8).
             for loop in r.outline.wall_loops():
@@ -966,7 +1001,8 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
         cx, cy = px(r.center_x), py(r.center_y)
         if layered:
             # One block per room, stacked so none covers another (step 155): placed below.
-            room_labels[r.id] = _room_label_lines(r, cx, cy, (x, y, x + rw, y + rh), stroke,
+            room_labels[r.id] = _room_label_lines(r, cx, cy, (x, y, x + rw, y + rh),
+                                                  _PLAIN_LABEL if district_rooms else stroke,
                                                   r.role in label_rooms)
             if r.outline is not None:
                 room_labels[r.id]["loops"] = [[(px(r.outline.verts[i][0]), py(r.outline.verts[i][1])) for i in loop]
@@ -1194,7 +1230,10 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
         # In MAP_LAYERS order, so the later ones read over the earlier.
         for key, label, on in MAP_LAYERS:
             if lay[key]:
-                parts.append(_layer_group(key, label, on, "".join(lay[key])))
+                body = "".join(lay[key])
+                if district_rooms:      # step 378: every label reads on any District's fill
+                    body = body.replace("<text ", "<text " + _HALO)
+                parts.append(_layer_group(key, label, on, body))
         parts.append(legend)
     else:
         parts.append(_legend(w, h, bool(spec.gates), outline is not None, has_doors, bool(sites),
@@ -1438,8 +1477,9 @@ def _layered_legend_rows(*, has_outline: bool = True, has_gates: bool, has_doors
                          has_one_way: bool = False,
                          has_zone_in: bool = False) -> List[Tuple[str, str, str]]:
     """The layered map's key rows, (layer, swatch markup, label) each: ``base`` rows (room
-    roles, walls) always show (walls and ledges only ``has_outline``). Each District is named
-    here, beside its colour (step 375, S-375-Req-2: the map itself no longer names them)."""
+    roles, walls) always show (walls and ledges only ``has_outline``; the room roles only
+    without Districts, step 378). Each District is named here, beside a swatch drawn as its
+    rooms are (step 375, S-375-Req-2: the map itself no longer names them; step 378)."""
     rows: List[Tuple[str, str, str]] = []           # (layer, swatch markup, label)
 
     def box(colour: str) -> str:
@@ -1448,14 +1488,21 @@ def _layered_legend_rows(*, has_outline: bool = True, has_gates: bool, has_doors
     def line(stroke: str, sw: float, dash: str = "") -> str:
         return f'<line x1="0" y1="5" x2="10" y2="5" stroke="{stroke}" stroke-width="{sw}"{dash}/>'
 
-    for colour, label in (("#2e7d32", "entrance"), ("#1565c0", "hub"), ("#8e24aa", "climax"),
-                          ("#8d6e63", "dead end")):
+    # A districted map fills its rooms by District (step 378): no role colours to key.
+    for colour, label in (() if districts else (("#2e7d32", "entrance"), ("#1565c0", "hub"),
+                                                ("#8e24aa", "climax"), ("#8d6e63", "dead end"))):
         rows.append(("base", box(colour), label))
     if has_outline:
         rows.append(("base", line(_BAND_STROKE[0], 2), "wall"))
         rows.append(("base", line(_BAND_STROKE[0], 2, ' stroke-dasharray="4 3"'), "ledge"))
+    # Each District's swatch is drawn as its rooms are (step 378): the plain room fill, its
+    # region's tint, its room fill, so the swatch and the rooms show one colour.
+    plain = f'<rect x="0" y="0" width="10" height="10" rx="2" fill="{_ROLE_FILL["standard"]}" ' \
+            f'fill-opacity="{"0.3" if has_outline else "0.82"}"/>'
     for colour, label in districts:
-        rows.append(("districts", box(colour), label))
+        rows.append(("districts", plain + f'<rect x="0" y="0" width="10" height="10" rx="2" fill="{colour}" '
+                     f'fill-opacity="0.12"/><rect class="district-swatch" x="0" y="0" width="10" height="10" '
+                     f'rx="2" {_district_room_attrs(colour)}/>', label))
     for race in races:
         rows.append(("races", line(race_colour(race), 3), race))
     names = {"threshold": "threshold", "breach": "breach (District link)", "return": "return (way back)"}
