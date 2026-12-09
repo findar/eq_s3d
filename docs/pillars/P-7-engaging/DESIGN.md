@@ -128,6 +128,21 @@ under a Bridge shows past both sides of its deck, and a room's own pool is seate
 
 ## Light and the way in
 
+A dungeon starts in an entryway, as 24 of 28 surveyed Classic to Velious zones do: a level passage out of a free wall
+of the entrance room to a dead end with an end wall, the zone-in near that end ([step 346](slices/S-346-entryways/tasks.md),
+survey in its [design](slices/S-346-entryways/design.md#what-stock-does)). It is a `CorridorSpec` with no `to_room` and
+an `entryway` shape, built last from its own salted rng, never a room or a pacing edge; it is 20 to 45 H long
+(`ENTRY_LENGTH_H`) at the race's corridor width and height, with the entrance room's materials and the zone's ceiling.
+Step 346 drew a Z or an L; the shape is now drawn at stock's spread, Z, L, straight, U or winding (`ENTRY_SHAPES`,
+`ENTRY_WEIGHTS`). The fit pads half the passage's width from rooms, corridors and stairwells on its storey and keeps
+the walk gate's `CONFLICT_CELL` rule; it tries the drawn shape, then the others, on every wall with no door (facing
+away from the rooms first), both turns, the doorway at the wall's middle then slid, and at 0.75 and 0.5 of the length
+and the band's floor before the build goes without one. The safe point sits on the centreline, max(15% of the length,
+3 H) from the dead end, 5 u over the floor (`ENTRY_LAND`, `ENTRY_LAND_MIN_H`); the first zone line, a `zoneline`
+region 2 H deep, stands against the end wall, and the sidecar's `layout.entryway` names the corridor, shape, legs,
+length, width, room and wall. Cities (their gate is the way in) and outdoor dungeons (entered from the ground) get none
+(`ENTRY_ZONE_TYPES`).
+
 The entryway's landing has a ZON light, `entry_light`, built from the spec (`builder.entry_light`): on the
 centreline 20 u on toward the first room, 1.6 H over the floor, reaching 70 u in that room's colour, as stock lights
 its zone-ins (27 of 35 Classic to PoP landings in a light's reach). A room's Props that no light reaches share
@@ -152,7 +167,13 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   [`ai/expand.py`](../../../ai/expand.py)). An outdoor dungeon's zone is its Size's side (800/1200/1700/2500 u; unset picks one) at
   the 5 stock outdoor dungeons' aspect, never under what holds its host (`draw_outdoor_zone_extent`,
   `host_zone_size`). Both count cells at the side a cell builds at (`built_cell_size`, 160 u), so
-  the band holds the built terrain.
+  the band holds the built terrain. Within stock's range (a host up to the huge Size's side) each Size above small
+  stands two matrix cells over the one below, its aspect stretching it two cells past that, so the Sizes differ at
+  every host; a host past it keeps a square zone, never under the longest side an in-range host's zone reaches at that
+  Size (small 2700, medium 3300, large 3600, huge 3900 u), so a bigger host never gets a smaller zone
+  ([step 66](slices/S-66-outdoor-fixes/tasks.md), [step 72](slices/S-72-outdoor-sizes/tasks.md)). On Rim edges that
+  leave the approach unbacked (no mountain behind the hill) the hill stays centred and `host_zone_size(edges=...)`
+  grows the zone until the half zone in front of it keeps the entrance gap ([step 66](slices/S-66-outdoor-fixes/tasks.md)).
 - **Lava by theme**: the interior lava patch is drawn only when the plan's element is lava or its
   Purpose is `lava_forge` (`wants_lava`).
 - **The area read once** ([`outdoor_dungeon.py`](../../../generators/outdoor_dungeon.py) `area_world`): the World `outdoor_dungeon_spec` builds rides
@@ -184,7 +205,8 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   then its nearer Entrance and the fallbacks, and never stands past it: on a scarp host a long plan is first laid out
   again moved across the approach (`_wide_moves`, [step 107](slices/S-107-deep-scarps/tasks.md)), and a plan with none within the bar is refused
   ([step 101](slices/S-101-tunnel-bar/tasks.md)); the retry plans first the tries whose entrance wall reaches nearer the way in (`_reach_gap`,
-  `_facing_gaps`) and keeps the first under the bar, and a layout draw whose rooms miss the Envelope is rejected before
+  `_facing_gaps`; a try whose layout raised reads gap -inf and is planned first, [step 66](slices/S-66-outdoor-fixes/tasks.md))
+  and keeps the first under the bar, and a layout draw whose rooms miss the Envelope is rejected before
   its corridors ([step 37](slices/S-37-entrance-followups/tasks.md)). A scarp host whose plan would take a Mouth is laid
   out short of its move toward the way in, up to 3 times (`_cliff_shortfall`), so its Tunnel climbs to the face's foot
   and the way in is a cliff opening; one whose Tunnel's line still misses the face tries up to 3 moves across the
@@ -200,7 +222,9 @@ Defaults come from stock ([`scripts/stock_outdoor_area.py`](../../../scripts/sto
   drawn uniformly from those left (`placement.py`), a Group starting only on ground still clear.
   11 Structure kinds; camp, hut, farmstead, watchtower, shrine, ruin recipes. A Site point on the approach band
   (`approach_band`: across, anywhere a Tunnel can leave a room on the footprint; along, to the footprint's edge plus the
-  Tunnel bar plus the Apron) moves off it ([steps 86](slices/S-86-outdoor-followups/tasks.md) and [94](slices/S-94-approach-tunnel/tasks.md)); the Tunnel keeps off
+  Tunnel bar plus the Apron) moves off it ([steps 86](slices/S-86-outdoor-followups/tasks.md) and [94](slices/S-94-approach-tunnel/tasks.md)), and a start
+  that took the biggest need there (seed 29's only farmstead point) is followed by one more off it
+  ([step 72](slices/S-72-outdoor-sizes/tasks.md)); the Tunnel keeps off
   Switchback stairwells ([step 94](slices/S-94-approach-tunnel/tasks.md)).
 - **No ground cut off**: the area's cliff band is laid whole, or a cell at a time when whole it would
   strand playable ground from the Spawn (see P-2's design, "Landscapes").

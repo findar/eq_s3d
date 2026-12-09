@@ -16,4 +16,4 @@ reopening step 42's gap, and close the gap on an unbacked approach (build one on
 - Step 42's entrance gap fix ([step 42](../../S-42-entrance-gap/tasks.md)).
 
 ## Result
-✔ `173e312`, `c47d7c8` · quick ✔ 3675 passed; gate and full: lead batch
+✔ `173e312`, `c47d7c8` · quick ✔ 3675 passed; full ✔ 5183 passed (lead batch `8a267e0`)

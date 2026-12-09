@@ -1,6 +1,6 @@
 # Requirements — S-66 Outdoor dungeon fixes (roadmap step 66)
 
-> **STATUS: roadmap step 66, ready.** Drafted 2026-11-30 at master `13d6dbc` by the lead, on the user, 2026-11-30: "Keep on going maximum speed ahead".
+> **STATUS: roadmap step 66, done 2026-12-09.** Drafted 2026-11-30 at master `13d6dbc` by the lead, on the user, 2026-11-30: "Keep on going maximum speed ahead".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging](../../PLAN.md).
 
 ## Introduction

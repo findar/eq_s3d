@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The approach clear covers every race's Apron, growing with the host's footprint | `75018bc5` |
+| 2 | Host sizes and the unbacked gap: found fixed by step 66 task 2 | `173e3124`, `c47d7c8a` |
+| 3 | `linear.toml` listed in the rule docs; the `outdoor_hill` corpus comment as it is | `9f9b535f` |
+| 4 | Acceptance: [step 86](../../../../acceptance/S-86-outdoor-followups.md) | `2a9cfb56` |
 
 ## Decisions
 

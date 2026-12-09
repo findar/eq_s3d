@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The placement retry's raised try keeps its -inf: dragon 30 moderate seeds 1-40 all gate first try | `931a79a6` |
+| 2 | Each Size its own zone again; an unbacked hill's zone grows until it keeps the gap | `173e3124`, `c47d7c8a` |
+| 3 | The `outdoor_dungeon` golden recaptured at the medium Size's new zone | `aa0a7948` |
+| 4 | Acceptance: [step 66](../../../../acceptance/S-66-outdoor-fixes.md) | `7c3b52bb` |
 
 ## Decisions
 
