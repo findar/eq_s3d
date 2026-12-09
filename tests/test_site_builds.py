@@ -87,7 +87,9 @@ STEP9 = {
     # .zon's trees alone.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 3): "1464c6ee07021eb7c10577079cd3132149281c3fca11299ef9eb2eb89d7cef0f",
+    # Again by S-374 task 1 (the natural Mouth): the TER alone; with outdoor_dungeon._rim
+    # returning None, the old bytes.
+    ("od", 3): "ea09d0e86aa6a4f3b183495f10e1e3615c1680726075a7275fb88eee291caf95",
 }
 
 
@@ -134,6 +136,7 @@ STEP9 = {
 # Every entry recaptured by S-358 task 1, as STEP9's: the TER alone.
 # Recaptured by S-337 task 1 (floor variety seeded by the picture; small dirt drifts, slight warmth, small
 # stains): the floor .dds entries alone; with S-337's texture changes undone the build is the old hash.
+# od 1001 dense recaptured by S-374 task 1 (the natural Mouth), as STEP9's od 3: the TER alone.
 STEP10 = {
     ("wild", 1955208177, "normal"): "3b9aab65079558806c2e1e266764019bd10af8775f442be032221e3f0a1aadfa",
     ("wild", 31337, "dense"): "ea0f132757070c020c24ca59a67940c7604bb6346a44f155c1d8051af4cdb63e",
@@ -151,7 +154,7 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "cdee69ebf16167868c8d7b1ab1c95c097c11b553c7982c83022f23c7b79c9311",
+    ("od", 1001, "dense"): "3a00ab645a1a81ad57cb73286796ac187de12363db656e13ebe4433fca2bc44b",
 }
 
 
