@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `add_room` and `remove_room` apply through the rebuild; `_relink` mends a District's links after a removal | `6891c7dd` |
+| 2 | More loops with no room for one makes no version (`_no_loop_fits`) | `be76f393` |
+| 3 | Acceptance: [step 85](../../../../acceptance/S-85-room-edits.md) | `7e26ac96` |
 
 ## Decisions
 

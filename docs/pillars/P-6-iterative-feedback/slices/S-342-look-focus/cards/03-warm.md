@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 3.
 - The warm must give the very build the link would make: same inputs, same seed.
 
 ## Result
-✔ dbbfd349 · quick ✔ 5078 passed; gate and full: lead batch
+✔ dbbfd349 · quick ✔ 5078 passed; gate ✔ 815 passed; full ✔ 7312 passed + 11 re-run alone (lead batch `df5af516`)

@@ -76,10 +76,10 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 54 | [`S-54-district-purpose`](slices/S-54-district-purpose/tasks.md) | in flight | — | `ruined` Districts; the sidecar's District field ([P-7-12](OPEN.md#p-7-12), [P-7-14](OPEN.md#p-7-14)) |
 | 60 | [`S-60-site-weights`](slices/S-60-site-weights/tasks.md) | in flight | — | Site kinds in stock's shares; big recipes fit outdoors ([P-7-29](OPEN.md#p-7-29), [P-7-30](OPEN.md#p-7-30)) |
 | 62 | [`S-62-district-looks`](slices/S-62-district-looks/tasks.md) | in flight | — | Light differs across a Threshold; each cave District's grotto boss ([P-7-11](OPEN.md#p-7-11), [P-7-13](OPEN.md#p-7-13)) |
-| 66 | [`S-66-outdoor-fixes`](slices/S-66-outdoor-fixes/tasks.md) | in flight | — | The placement retry crash, Small vs Medium zone size, the unbacked approach ([P-7-49](OPEN.md#p-7-49), [P-7-50](OPEN.md#p-7-50), [P-7-53](OPEN.md#p-7-53)) |
-| 72 | [`S-72-outdoor-sizes`](slices/S-72-outdoor-sizes/tasks.md) | in flight | — | Zone size order; the farmstead point (P-7-54, P-7-55) |
+| 66 | [`S-66-outdoor-fixes`](slices/S-66-outdoor-fixes/tasks.md) | done 2026-12-09 | 6 | The placement retry crash, Small vs Medium zone size, the unbacked approach ([P-7-49](OPEN.md#p-7-49), [P-7-50](OPEN.md#p-7-50), [P-7-53](OPEN.md#p-7-53)) |
+| 72 | [`S-72-outdoor-sizes`](slices/S-72-outdoor-sizes/tasks.md) | done 2026-12-09 | 5 | Zone size order; the farmstead point (P-7-54, P-7-55) |
 | 75 | [`S-75-rule-gaps`](slices/S-75-rule-gaps/tasks.md) | done 2026-12-01 | 2 | The placement crash; a linear rule set; draw-sites stand-ins (P-7-51, P-7-52, P-7-53) |
-| 86 | [`S-86-outdoor-followups`](slices/S-86-outdoor-followups/tasks.md) | in flight | — | Approach clear; host sizes; docs (P-7-49, P-7-50, P-7-59, P-7-60, P-7-61) |
+| 86 | [`S-86-outdoor-followups`](slices/S-86-outdoor-followups/tasks.md) | done 2026-12-09 | 6 | Approach clear; host sizes; docs (P-7-49, P-7-50, P-7-59, P-7-60, P-7-61) |
 | 94 | [`S-94-approach-tunnel`](slices/S-94-approach-tunnel/tasks.md) | done 2026-12-01 | 3 | Tunnel blockers; the approach band (P-7-57, P-7-63, P-7-64) |
 | 101 | [`S-101-tunnel-bar`](slices/S-101-tunnel-bar/tasks.md) | done 2026-12-01 | 3 | Cap the run; docs (P-7-59, P-7-61, P-7-65) |
 | 107 | [`S-107-deep-scarps`](slices/S-107-deep-scarps/tasks.md) | done 2026-12-02 | 2 | Shallow under a scarp (P-7-67) |
@@ -119,7 +119,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 333 | [`S-333-cut-fit`](slices/S-333-cut-fit/tasks.md) | done 2026-12-09 | 4 | Sunken floors and pits placed more often (P-7-129, P-7-130) |
 | 339 | [`S-339-cracks-and-basins`](slices/S-339-cracks-and-basins/tasks.md) | done 2026-12-09 | 4 | Cracks shaped like cracks, basins by District finish, the bridge channel (328 look) |
 | 340 | [`S-340-hidden-wall-ends`](slices/S-340-hidden-wall-ends/tasks.md) | done 2026-12-09 | 4 | One-way walls solid once passed, back doors hidden at both ends, one-way in the map (329 look) |
-| 346 | [`S-346-entryways`](slices/S-346-entryways/tasks.md) | in flight | — | A Z or L entryway from the zone-in to the first room |
+| 346 | [`S-346-entryways`](slices/S-346-entryways/tasks.md) | done 2026-12-09 | 5 | A Z or L entryway from the zone-in to the first room |
 | 353 | [`S-353-label-speed`](slices/S-353-label-speed/tasks.md) | done 2026-12-08 | 2 | Builds as fast as before entryways: the Map label search (P-7-152) |
 | 361 | [`S-361-entryway-edits`](slices/S-361-entryway-edits/tasks.md) | done 2026-12-09 | 4 | Every edit keeps the entryway joined |
 | 363 | [`S-363-entry-light`](slices/S-363-entry-light/tasks.md) | done 2026-12-09 | 4 | A light at the entryway; no black wall props (P-7-151, P-5-219) |

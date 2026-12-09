@@ -1,6 +1,6 @@
 # Requirements — S-99 Hill edits (roadmap step 99)
 
-> **STATUS: roadmap step 99, ready.** Drafted 2026-11-30 at master `a3b235c2` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 99, done 2026-12-09.** Drafted 2026-11-30 at master `a3b235c2` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-6 Iterative feedback](../../PLAN.md).
 
 ## Introduction

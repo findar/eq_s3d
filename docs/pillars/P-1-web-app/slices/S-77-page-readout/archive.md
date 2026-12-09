@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A cave warren's rule set shows in the plan readout, pinned end to end (the row landed in step 63's `c32e525f`) | `457eabfc` |
+| 2 | The server sends the page's scripts as JavaScript (`serve_scripts_as_javascript`), so the page loads in a hidden pane | `a40a1a7a` |
+| 3 | Acceptance: [step 77](../../../../acceptance/S-77-page-readout.md) | `4f327222` |
 
 ## Decisions
 

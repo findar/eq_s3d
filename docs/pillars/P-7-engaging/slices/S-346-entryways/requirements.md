@@ -1,6 +1,6 @@
 # Requirements — S-346 Entryways (roadmap step 346)
 
-> **STATUS: roadmap step 346, ready.** Drafted 2026-12-07 at master `7bb00fb3` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 346, done 2026-12-09.** Drafted 2026-12-07 at master `7bb00fb3` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

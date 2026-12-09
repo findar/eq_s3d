@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ 60c9536f · quick ✔ 3870 passed; gate and full: lead batch
+✔ 60c9536f · quick ✔ 3870 passed; full ✔ 5561 passed (lead batch `c4e06901`)

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stock entryways surveyed: 24 of 28 Classic to Velious zones land the player in a passage, Z and L 19 of 34 | `215bc76a` |
+| 2 | Every dungeon starts in a Z or L entryway to a dead end, the safe point and first zone line in it (`CorridorSpec.entryway`) | `05b59386` |
+| 3 | Acceptance: [step 346](../../../../acceptance/S-346-entryways.md) | `07f51a85` |
 
 ## Decisions
 
@@ -27,3 +30,4 @@
 7. Edits that move or resize the entrance room carry the passage along (resize does), but `add_room`'s median-run counts and the edit tools don't know the entryway; check them.
 8. A light in the entryway, as stock zone-ins usually have one near the landing.
 9. The **Map**'s District label search (`mapview._free_spot` on its own region) took 17 s on raced seed 2003 (built seed 484316499): the entryway now crowds District 1's label, and the 1 px search over its 444-point outline is slow. Raced builds swept 96 s before, 173 s after (summed); speed it up.
+10. The in-game check of walking in from the zone-in (346.4) is held with the other game checks: [P-3-30](../../../P-3-rof2-eqemu/OPEN.md#p-3-30).

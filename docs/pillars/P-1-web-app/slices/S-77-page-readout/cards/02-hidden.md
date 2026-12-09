@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 also edits `web/src/main.ts`: run them in order.
 
 ## Result
-✔ a40a1a7 · quick ✔ 3870 passed; gate and full: lead batch
+✔ a40a1a7 · quick ✔ 3870 passed; full ✔ 5561 passed (lead batch `c4e06901`)

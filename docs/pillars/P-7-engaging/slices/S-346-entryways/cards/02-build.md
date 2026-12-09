@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 first; step 340 (owns generators/layout.py now) merged first.
 
 ## Result
-✔ 05b59386 · quick ✔ 5104 passed; gate and full: lead batch
+✔ 05b59386 · quick ✔ 5104 passed; gate ✔ 815 passed; full ✔ 7312 passed + 11 re-run alone (lead batch `df5af516`)

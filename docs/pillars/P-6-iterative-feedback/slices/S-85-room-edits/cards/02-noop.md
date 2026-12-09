@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Task 1 also edits `generators/edits.py`: run them in order.
 
 ## Result
-✔ be76f393 · quick ✔ 3922 passed; gate and full: lead batch
+✔ be76f393 · quick ✔ 3922 passed; full ✔ 5666 passed (lead batch `6755bb7b`)

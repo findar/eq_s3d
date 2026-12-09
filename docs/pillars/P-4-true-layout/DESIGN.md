@@ -22,7 +22,9 @@ passes and the sidecar says `outline_unavailable` or `eqmap_unavailable`.
 4. **Merge**: collinear runs within 0.02 u join; angled lines (winding corridors) fold the same
    way. The result doesn't depend on face order (fixed in `0af5124`).
 5. **Depth bands**: floors split into at most 4 bands by stacked height; a non-stacked zone is
-   one Main band.
+   one Main band. A room outline's weld (`generators/outline.py` `_weld`) drops a cell left with no area, whose
+   fan of opposite windings once put an upward ceiling triangle at ceiling height and read as an extra band
+   ([step 78](slices/S-78-district-map/tasks.md), landed in step 79's `ab4f5cc3`).
 
 `with_solids` adds Features and placed models; `outline_summary` goes into the sidecar.
 
@@ -49,6 +51,10 @@ lines before it leaves the region ([step 303](slices/S-303-small-region-labels/t
 labels stack as one block clear of the rest, dropping minor tags in tiny rooms ([step 155](slices/S-155-room-labels/tasks.md)); a depth number takes the nearest clear
 spot inside its room, or joins its label block ([step 160](slices/S-160-depth-numbers/tasks.md)). Where Districts' rooms stack,
 the upper District owns the spot, its room's edge included ([step 164](slices/S-164-stacked-districts/tasks.md)).
+No two District regions overlap (`mapgeom.district_regions`, `_split_shared`): a cell two regions claim goes to the
+District whose own room is there, the higher room's where two stack (`DistrictPiece.floors`), else to the first to
+reach it growing a cell at a time, a tie to the lower id ([step 67](slices/S-67-map-names/tasks.md),
+[step 78](slices/S-78-district-map/tasks.md)).
 
 A District label that can't fit its region pushes the depth numbers aside and, past that, sits off it with a leader
 line ([step 309](slices/S-309-district-labels-fit/tasks.md)); 73 of 1308 still do ([P-4-13](OPEN.md#p-4-13)).

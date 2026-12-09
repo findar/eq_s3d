@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Never write to `F:\everquest_rof2` or `F:\emu\server`.
 
 ## Result
-✔ 215bc76a · quick ✔ 5080 passed; gate and full: lead batch
+✔ 215bc76a · quick ✔ 5080 passed; gate ✔ 815 passed; full ✔ 7312 passed + 11 re-run alone (lead batch `df5af516`)

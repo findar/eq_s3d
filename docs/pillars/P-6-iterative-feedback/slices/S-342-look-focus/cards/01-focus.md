@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Never use ports 8000 or 5173 (the user's); the lead's servers are 8010 and 5180.
 
 ## Result
-✔ e1ca57a1 · quick ✔ 5078 passed; gate and full: lead batch
+✔ e1ca57a1 · quick ✔ 5078 passed; gate ✔ 815 passed; full ✔ 7312 passed + 11 re-run alone (lead batch `df5af516`)

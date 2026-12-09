@@ -7,13 +7,13 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 page; labels placed so none overlaps another or the legend.
 
 ## Done when
-- [ ] Over districted seeds 1-40, no two label boxes overlap and none meets the legend (a test); the map and the page
+- [x] Over districted seeds 1-40, no two label boxes overlap and none meets the legend (a test); the map and the page
       name each District the same (a test); `cd web; npx vite build` clean.
-- [ ] Quick tier.
+- [x] Quick tier.
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 - Step 63 owns the rest of `web/src/`.
 
 ## Result
-✔ 1b4596b · quick ✔ 3653 passed; gate and full: lead batch
+✔ 1b4596b · quick ✔ 3653 passed; full ✔ 5183 passed (lead batch `8a267e0`)

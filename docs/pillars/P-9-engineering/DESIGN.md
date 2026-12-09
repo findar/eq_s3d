@@ -125,6 +125,10 @@ or after others in one process.
   raced drawn seeds 2001-2010 27.8 to 14.9 s), and a seat counts a pit by its square alone: `_pit_fit` screens the
   shaft and lap count in numpy and draws exactly only within a band of a test's line (`PIT_SCREEN_*`), the pit drawn
   once whole ([step 376](slices/S-376-seat-count/tasks.md), 14.6 to 11.7 s); every spec stays byte-identical.
+  Step 154's shape memo already plans each route once per room state, so what is left of the seat is new states: each
+  trial seat moves the intruder's rooms, so its breach routes are new plans. The two true repeats are gone: a stair's
+  candidates are memoised on what they read (`_stair_candidates`), and an open well's `well_gaps` are drawn once for
+  `well_drop` and `_part_open` ([step 379](slices/S-379-route-reuse/tasks.md)).
 
 ## Docs
 

@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Each room's depth saved as its corridors give it (`layout.corridor_depths`): 30 of 30 zones agree; three spec goldens and `tomb_froglok` re-recorded | `4f274b2a`, `1a259122`, `442a68ee` |
+| 2 | Rooms under an outdoor dungeon's hill resize (`_hill_check`, `_redress`); more loops refuses where no ring clears | `0cd8c959` |
+| 3 | Acceptance: [step 99](../../../../acceptance/S-99-hill-edits.md) | `e39f38bc` |
 
 ## Decisions
 

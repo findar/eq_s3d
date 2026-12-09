@@ -6,8 +6,8 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 [S-78-Req-3](../requirements.md#s-78-req-3). Find why seed 403 gets a fourth band and fix that cause.
 
 ## Done when
-- [ ] `test_elevated_box_builds_have_one_band` passes with seed 403 in it; other plans unchanged (count).
-- [ ] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
+- [x] `test_elevated_box_builds_have_one_band` passes with seed 403 in it; other plans unchanged (count).
+- [x] quick tier under `scripts/heavy.py` (gate and full: the lead's batch, AGENTS.md "Batched gate and full runs").
 
 ## Pitfalls
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.

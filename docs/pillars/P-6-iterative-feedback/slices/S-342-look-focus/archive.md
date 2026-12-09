@@ -4,6 +4,10 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Focus links (`focus=`) frame one room, corridor, region or point and clip the rest | `e1ca57a1` |
+| 2 | A feature gallery: one feature kind across many seeds of the real pipeline, one tile a seed | `7f044bad`, `dd1d089e` |
+| 3 | Warmed look links open at once (`scripts/warm_looks.py`, `output/warm/`) | `dbbfd349` |
+| 4 | Acceptance: [step 342](../../../../acceptance/S-342-look-focus.md) | `e5da9e20` |
 
 ## Decisions
 

@@ -47,8 +47,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | Top-down map (pre-spec, [ROADMAP](../P-9-engineering/history/ROADMAP-2026-11-28.md#done)) | — | done | (before specs) | Spec-derived schematic SVG and web modal |
 | 1b | [`zone-generator-m2-true-layout-artifacts`](slices/S-1b-true-layout-artifacts/tasks.md) | done 2026-10-31 | 35 | Outline from the mesh, EQ map files, outline layer, artifact routes, Files panel |
 | 45 | [`S-45-map-labels`](slices/S-45-map-labels/tasks.md) | in flight | — | Plain District names on the map, hulls and labels clear, layers without an outline ([P-1-21](../P-1-web-app/OPEN.md#p-1-21), [P-4-2](OPEN.md#p-4-2), [P-4-3](OPEN.md#p-4-3)) |
-| 67 | [`S-67-map-names`](slices/S-67-map-names/tasks.md) | in flight | — | Labels apart, plain words from one rule, hulls clipped, layers after a failed trace ([P-4-2](OPEN.md#p-4-2), [P-4-3](OPEN.md#p-4-3), [P-4-6](OPEN.md#p-4-6), P-1-21, P-1-23) |
-| 78 | [`S-78-district-map`](slices/S-78-district-map/tasks.md) | in flight | — | Stacked and wrapping Districts; seed 403's band (P-4-2, P-4-4, P-4-7) |
+| 67 | [`S-67-map-names`](slices/S-67-map-names/tasks.md) | done 2026-12-09 | 5 | Labels apart, plain words from one rule, hulls clipped, layers after a failed trace ([P-4-2](OPEN.md#p-4-2), [P-4-3](OPEN.md#p-4-3), [P-4-6](OPEN.md#p-4-6), P-1-21, P-1-23) |
+| 78 | [`S-78-district-map`](slices/S-78-district-map/tasks.md) | done 2026-12-09 | 5 | Stacked and wrapping Districts; seed 403's band (P-4-2, P-4-4, P-4-7) |
 | 152 | [`S-152-labels-apart`](slices/S-152-labels-apart/tasks.md) | done 2026-12-03 | 2 | No two map labels overlap (P-4-6) |
 | 155 | [`S-155-room-labels`](slices/S-155-room-labels/tasks.md) | done 2026-12-03 | 2 | A room's labels don't overlap (P-4-9) |
 | 160 | [`S-160-depth-numbers`](slices/S-160-depth-numbers/tasks.md) | done 2026-12-03 | 2 | Depth numbers keep apart (P-4-10) |
