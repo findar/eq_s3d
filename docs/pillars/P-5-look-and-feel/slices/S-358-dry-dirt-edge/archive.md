@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Dirt fades into dry grass: a quad's corners show no three layers where that can be helped (`_two_layers`); the wall's dirt band wanders (`EDGE_WANDER`) | `fee97936`, `12276c1b` |
+| 2 | Acceptance: [step 358](../../../../acceptance/S-358-dry-dirt-edge.md) | `436d0b3a`, `1ed75c96` |
 
 ## Decisions
 

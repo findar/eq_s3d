@@ -84,13 +84,22 @@ corners' two, laid as the one it fades from (`settle_blend`, [step 352](../P-9-e
 A quad whose corners would show three layers has one or two corners moved to a layer a quad round them holds, where
 that lowers the three-layer quads; one still showing three fades between the two that leave the third to its own
 family (grasses; dirt, mud, path; rocks) (`_two_layers`, [step 358](slices/S-358-dry-dirt-edge/tasks.md)). One
-two-texture fade per triangle can't take every seam, so a grass / dry grass seam stays where both meet the dirt.
+two-texture fade per triangle can't take a point where three grounds meet, so three are kept from meeting
+(`ground_fringe` on the quads, `_ground_fringe` on the corners, by `FRINGES`): where a patch's border holds dirt and
+mud or the road, the grass touching the mud or road is laid as dirt (a river bank runs water, mud, dirt, grass); where
+a patch of another family is bordered by both grasses, the grass touching it is laid as dry grass. Only the road's
+mouth, where road, dirt and mud meet, keeps a hard edge ([step 367](slices/S-367-green-dirt-corner/tasks.md)).
 
 An abandoned floor's dirt is heaviest at its sources, its doors to natural ground (a covered room's door onto a
 natural corridor, a covered hall's end in a natural room), and falls off with the distance walked through the doors
 (`covered.source_share`, `source_doors`, a stair's drop counted twice) at `SOURCE_FALL`, ragged by the floor's noise;
 the drifts fill the rest at `SOURCE_LOW`, a floor no source reaches wears only those, and a hall reads each point's
 height, so a stair tower's lower flights lie as far as their walk down ([step 356](slices/S-356-dirt-sources/tasks.md)).
+Inside an abandoned floor a crack (a `fissure`), a basin dug as a rough pit, a collapsed gallery's debris and a door
+onto a `ruined` District's built floor are sources too (`covered.floor_sources`); a basin laid in a built room is
+none, a source of water, not dirt (the user at 360.2). A breach onto tiles too big for a band (a giant's) spills a
+fade from its hole at `SOURCE_FALL` (`covered._breach_fade`); smaller tiles keep their two-row band
+([step 360](slices/S-360-breach-dirt/tasks.md)).
 
 ## Walls ([`generators/wall_styles.py`](../../../generators/wall_styles.py), [`rules/walls/`](../../../rules/walls))
 
@@ -128,8 +137,10 @@ adds the other pool kinds (P-7's design, "What a room holds").
 
 A water column's pour is one sheet: a closed tube from its lip's line to the column's whole top ring, no cap, each
 ring point joined to the lip point beside it (`generators/shafts.py` `_pour`, [step 354](slices/S-354-pour-join/tasks.md)).
-A stream's pour curls from level over `COLUMN_POUR` 0.5, a seep's upright sheet bends out over `COLUMN_POUR_SEEP`
-1.0, and where the water line passes inside a seep's pour the swim's surface is the pour's section there.
+Every pour curls from level in `COLUMN_POUR_ROWS` (3) rows: a stream's over `COLUMN_POUR` 0.5, a seep's from its
+source's crest (no round drawn there) out and down over `COLUMN_POUR_SEEP` 1.0; no swim surface is drawn in the
+water. The column is low poly, `COLUMN_SIDES` 8 and a row every `COLUMN_ROW` 12 u, near stock falls' faces per unit
+of height ([step 368](slices/S-368-seep-arc/tasks.md)).
 
 ## Decor ([`generators/decor/`](../../../generators/decor), [`rules/decor/`](../../../rules/decor))
 
