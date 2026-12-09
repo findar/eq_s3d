@@ -283,6 +283,92 @@ def test_add_room_is_refused_on_a_wilderness():
 
 
 # ---------------------------------------------------------------------------
+# The entryway (step 346) through the edits (S-361-Req-1)
+# ---------------------------------------------------------------------------
+
+def _entryway_joined(doc: dict) -> dict:
+    """The entryway of ``doc``: out of the entrance room's wall (that wall open, its door cut),
+    clear in plan of every other room and corridor on its storey; its dict."""
+    from generators import geometry as geo
+    from generators.layout import entryway_of
+    from generators.routing import route_footprint
+    spec = ZoneSpec.from_dict({k: v for k, v in doc.items() if k != "decor_layers"})
+    cor = entryway_of(spec)
+    assert cor is not None
+    rooms = {r.id: r for r in spec.rooms}
+    e = rooms[cor.from_room]
+    assert e.role == "entrance"
+    side = next(s for c, _end, s, *_ in geo._corridor_openings(e, spec) if c.id == cor.id)
+    assert side in e.open_walls
+
+    def meet(a, b):
+        return all(min(a[i + 2], b[i + 2]) - max(a[i], b[i]) > 0.01 for i in range(2))
+
+    pieces = list(route_footprint(corridor_route(cor, rooms), cor.width / 2))
+    for r in spec.rooms:
+        (x0, y0, z0), (x1, y1, z1) = r.bounds
+        if z1 < cor.from_z or z0 > cor.from_z + cor.height:
+            continue
+        assert not any(meet(p, (x0, y0, x1, y1)) for k, p in enumerate(pieces)
+                       if r is not e or k), r.id
+    for c in spec.corridors:
+        lo, hi = min(c.from_z, c.to_z), max(c.from_z, c.to_z) + c.height
+        if c is cor or hi < cor.from_z or lo > cor.from_z + cor.height:
+            continue
+        legs = route_footprint(corridor_route(c, rooms), c.width / 2)
+        assert not any(meet(p, tuple(q)) for p in pieces for q in legs), c.id
+    return next(c for c in doc["corridors"] if c.get("entryway"))
+
+
+def test_add_room_counts_no_entryway_and_keeps_it_joined(docs):
+    """S-361-Req-1 (P-7-150): the gap a new room stands off its anchor is the median of the
+    halls between rooms; the entryway (a passage to the zone-in, 20 to 45 H long) is not one,
+    so stretching it changes no draw. New rooms off the entrance leave it as it was, joined
+    and clear."""
+    import random
+
+    from generators.edits import _ring, _spec
+    doc = docs["graph"]
+    spec = _spec(doc)
+    anchor = next(r for r in spec.rooms if r.role == "entrance")
+    short, long = _spec(doc), _spec(doc)
+    for trial, k in ((short, 0.0), (long, 20.0)):
+        cor = next(c for c in trial.corridors if c.entryway)
+        cor.to_x = cor.from_x + (cor.to_x - cor.from_x) * k
+        cor.to_y = cor.from_y + (cor.to_y - cor.from_y) * k
+    assert _ring(short, anchor, random.Random(1)) == _ring(long, anchor, random.Random(1))
+    tmpl = _ring(spec, anchor, random.Random(1))[0]
+    assert not tmpl.entryway
+    res = apply_edits(doc, [{"op": "add_room", "target": anchor.id, "count": 3}], 7, 1)
+    assert res.how == "full", res.notes
+    before = _entryway_joined(doc)
+    after = _entryway_joined(res.doc)
+    ends = ("from_x", "from_y", "to_x", "to_y", "from_z", "to_z", "entryway", "from_room")
+    assert {k: before[k] for k in ends} == {k: after[k] for k in ends}
+    _sound(res.doc)
+
+
+@pytest.mark.parametrize("op", ["widen_room", "narrow_room"])
+def test_a_resized_entrance_room_takes_its_zone_line_with_the_entryway(op):
+    """S-361-Req-1: a resize moves the entryway with its wall (step 346), and now the zone line
+    filling its dead end with it, by the same move: still against the end wall, behind the safe
+    point, not left in the room or the rock (plain seed 1 asking for a zone line)."""
+    from generators.layout import entryway_of, entryway_zoneline
+    plan = ZonePlan(name="rm_zl", zone_type="dungeon", layout="graph", room_count=12,
+                    regions=["zoneline"]).validate()
+    doc = {**plan_to_spec(plan, seed=1).to_dict(), "decor_layers": []}
+    res = apply_edits(doc, [{"op": op, "target": "room_0", "by": 0.3}], 7, 1)
+    assert res.how == "full", res.rejected
+    old, new = _entryway_joined(doc), _entryway_joined(res.doc)
+    assert (old["to_x"], old["to_y"]) != (new["to_x"], new["to_y"])
+    spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
+    line = next(x for x in spec.regions if x.kind == "zoneline")
+    want = entryway_zoneline(spec, line.id, entryway_of(spec))
+    got = (line.center_x, line.center_y, line.center_z)
+    assert got == pytest.approx((want.center_x, want.center_y, want.center_z))
+
+
+# ---------------------------------------------------------------------------
 # remove_room on the spec
 # ---------------------------------------------------------------------------
 
