@@ -52,6 +52,7 @@ Every bad value is named by file, entry and field (``RuleSetError``), as step 9'
 from __future__ import annotations
 
 import copy
+import math
 import random
 import tomllib
 from dataclasses import dataclass, field
@@ -262,23 +263,61 @@ class DecorRules:
             return 1.0
         return sum((m.count[0] + m.count[1]) / 2 for m in self.groups[line.group].members)
 
+    def defining(self, room_type: str = "", source: str = "room") -> Optional[Line]:
+        """A typed room's defining set (S-381): its room type's own recipe's first line, when
+        that is a Group it always takes; None for any other room, a corridor or a Site."""
+        if source != "room" or not room_type:
+            return None
+        own = self.types.get(room_type)
+        if own is None or not own.lines:
+            return None
+        first = own.lines[0]
+        return first if first.group and first.chance >= 1.0 else None
+
+    def one_of(self, group: str) -> bool:
+        """Whether a room holds a Group at most once: its anchor's kinds are all held once a
+        room (``once``: a forge set's forge, S-384-Req-2)."""
+        g = self.groups.get(group)
+        return bool(g and g.members and set(g.members[0].kinds) <= self.once)
+
     def expected(self, zone_type: str = "dungeon", race: str = "", theme: str = "", kind: str = "",
                  room_type: str = "", scales: Optional[Mapping[str, int]] = None,
                  control: str = DEFAULT_CONTROL, source: str = "room") -> Dict[str, float]:
         """The mean Props a room takes by Category (Dressing aside), as ``draw_count`` draws them:
-        what design finding 1's bands are checked against."""
+        what design finding 1's bands are checked against. A typed room's defining set
+        (``defining``, S-384-Req-2) counts as placement draws it: at least one while its factor
+        is above 0, its factor read without the room kind's Weights, in a bare room too; a
+        one-of Group (``one_of``) counts once."""
         weights = self.weights_for(zone_type, race, theme, kind, room_type, control, source)
+        first = self.defining(room_type, source)
         out = {c: 0.0 for c in CATEGORIES}
+        always = {c: 0.0 for c in CATEGORIES}
+
+        def add(to: Dict[str, float], line: Line, mean: float) -> None:
+            if line.group:
+                for m in self.groups[line.group].members:
+                    to[m.category] += mean * (m.count[0] + m.count[1]) / 2
+            else:
+                to[line.category] += mean
+
+        def items(line: Line, f: float, at_least: float = 0.0) -> float:
+            """The mean of ``draw_count``'s count for ``f`` (each count's draw, or ``at_least``
+            when more), a one-of Group's at most one."""
+            cap = 1.0 if line.group and self.one_of(line.group) else math.inf
+            if f <= 0:
+                return 0.0
+            counts = range(line.count[0], line.count[1] + 1)
+            return sum(min(max(c * f, at_least), cap) for c in counts) / len(counts)
+
         for recipe in self.recipe_for(room_type, kind, source, zone_type):
             for line in recipe.lines:
-                mean = line.chance * (line.count[0] + line.count[1]) / 2 * self.factor(line, weights, scales)
-                if line.group:
-                    for m in self.groups[line.group].members:
-                        out[m.category] += mean * (m.count[0] + m.count[1]) / 2
-                else:
-                    out[line.category] += mean
+                if line is first:
+                    own = self.weights_for(zone_type, race, theme, "", room_type, control, source)
+                    add(always, line, items(line, self.factor(line, own, scales), 1.0))
+                    continue
+                add(out, line, line.chance * items(line, self.factor(line, weights, scales)))
         keep = 1.0 - weights[BARE]
-        return {c: v * keep for c, v in out.items()}
+        return {c: v * keep + always[c] for c, v in out.items()}
 
     # -- every line, for checks and drawings -------------------------------------
 

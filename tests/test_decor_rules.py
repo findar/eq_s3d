@@ -10,6 +10,7 @@ import json
 import random
 import re
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -298,6 +299,33 @@ def test_the_figures_sit_in_finding_1s_bands(rules):
     # The dead keep a dark, littered room (Befallen: 1% light, 68% debris).
     tomb = load_decor(layers=layers_for("tomb")).expected("dungeon", theme="tomb")
     assert tomb["light"] / sum(tomb.values()) < 0.2 and tomb["debris"] / sum(tomb.values()) > 0.5
+
+
+def test_expected_counts_a_typed_rooms_defining_set(rules):
+    """S-384-Req-2: a typed room's defining set stands in a bare room too, at least one, its
+    factor read without the room kind's Weights, and a one-of set (a forge's) once: the expected
+    count holds it as placement draws it (it read low before)."""
+    first = rules.defining("barracks")
+    assert first is not None and first.group == "bunks" and rules.defining("") is None
+    assert rules.defining("barracks", source="corridor") is None
+    beds = rules.group_size(first)
+    for kind in ("chamber", "hall"):
+        own = rules.weights_for("dungeon", room_type="barracks")
+        f = rules.factor(first, own)
+        sets = sum(max(c * f, 1.0) for c in range(first.count[0], first.count[1] + 1)) / 2
+        e = rules.expected("dungeon", kind=kind, room_type="barracks")
+        rest = rules.expected("dungeon", kind=kind, room_type="barracks", control="none")
+        assert sum(rest.values()) == 0
+        assert e["furniture"] >= sets * beds - 1e-9
+    # A forge at Structure 10 draws its set twice; the room holds one forge set.
+    forge = rules.defining("forge")
+    furniture = sum((m.count[0] + m.count[1]) / 2 for m in rules.groups[forge.group].members if m.category == "furniture")
+    lone = rules.expected("dungeon", room_type="forge", scales={"structure": 0})["furniture"]
+    many = rules.expected("dungeon", room_type="forge", scales={"structure": 10})["furniture"]
+    assert lone == pytest.approx(0.0)            # Structure 0: its factor is 0, so none
+    assert many >= furniture
+    twice = replace(rules, once=frozenset()).expected("dungeon", room_type="forge", scales={"structure": 10})
+    assert twice["furniture"] > many             # the second set, uncounted now
 
 
 def test_draw_count_has_the_expected_mean(rules):
