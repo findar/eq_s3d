@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 9 | 23 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 10 | 5 | 5 | 144 | 103 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 125 | 10 | 5 | 5 | 145 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 81 | 9 | 2 | 6 | 98 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **352** | **20** | **17** | **27** | **416** | **387** |
+| **All** | **353** | **20** | **17** | **27** | **417** | **387** |
 
 ## Waiting on the user
 
@@ -81,7 +81,6 @@ These need a decision or a look; nothing else unblocks them.
 | [S-80 task 4](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | Look at step 80's edit tint: classic, city and District edits; one answer also ticks step 50's task 4 ([acceptance](docs/acceptance/S-80-edit-tint.md)) | P-6 |
 | [S-79 task 4](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | Look at step 79's floor fingers: 79.1 and 79.3 passed 2026-12-07; 79.2 **held for an in-game look** ([acceptance](docs/acceptance/S-79-floor-fingers.md)) | P-2 |
 | [S-77 task 4](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | Look at step 77's page readout: the rule set, the page in a background tab ([acceptance](docs/acceptance/S-77-page-readout.md)) | P-1 |
-| [S-72 task 4](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | Look at step 72's outdoor sizes: the four Sizes in order, the farmstead point ([acceptance](docs/acceptance/S-72-outdoor-sizes.md)) | P-7 |
 | [S-70 task 4](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) | Look at step 70's page follow-ups: header-button keys, race homes ([acceptance](docs/acceptance/S-70-page-followups.md)) | P-1 |
 | [S-67 task 4](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | Look at step 67's map names: labels apart, District regions edge to edge ([acceptance](docs/acceptance/S-67-map-names.md)) | P-4 |
 | [S-66 task 5](docs/pillars/P-7-engaging/slices/S-66-outdoor-fixes/tasks.md) | Look at step 66's outdoor dungeon fixes: dragon seed 15, the four Sizes, an unbacked approach ([acceptance](docs/acceptance/S-66-outdoor-fixes.md)) | P-7 |
@@ -433,6 +432,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-232](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-232) | Sparse dungeon lights vs stock | open | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 | [P-5-233](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-233) | Column skirt and pool piece counts | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
 | [P-5-234](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-234) | No surface at a column's swim top | open | [step 368 archive](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/archive.md#follow-ups) |
+| [P-5-235](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-235) | Cave mouth looks cut, not natural | open | [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
