@@ -174,12 +174,14 @@ _GOLDENS = {
     # host's lone squares of ground: the TER alone; here and in WITH_INSTALL), and by S-352 task 1
     # (the host's quads that give way fade between their corners' two layers: the TER alone; here
     # and in WITH_INSTALL), and by S-358 task 1 (the host's three-layer quads and its wall's dirt
-    # band: the TER alone; here and in WITH_INSTALL).
+    # band: the TER alone; here and in WITH_INSTALL), and by S-374 task 1 (the natural Mouth: its
+    # arch, rock face, jambs and flare: the TER alone; with outdoor_dungeon._rim returning None,
+    # the old bytes; here and in WITH_INSTALL).
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "7c5869a0684539a522264cd734f7f24b19b327a98fd439744f5dcce59aa796bb"),
+        "374c284d5ecc266fd8741615de75de1e38a4427983e159e006fd55a2dc2e55cf"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -228,7 +230,7 @@ _GOLDENS = {
 # temple_locks recaptured by S-369 task 1 (its entryway's new shape).
 WITH_INSTALL = {
     "temple_locks": "73fb49cef08438a1adf70bab9d44513d798785a8e729800e92249f4f627c5ba2",
-    "outdoor_dungeon": "75d4719d33f339352467a901ceef8e9cbf9c66f4442d872e5342d853c84f5d15",
+    "outdoor_dungeon": "91e491d4395c20f7a23cc04f879de50c070040cb9df402392d80b1bc7dfbfc1b",
 }
 
 
