@@ -40,7 +40,7 @@ wall (**corr_0**). Stand in the hole and look into room_2, then walk into the ro
 The zone of [356.1](S-356-dirt-sources.md#3561-the-abandoned-temples-dirt-by-its-cave-door). **room_5** has
 a neat basin of water laid in its tiled floor. It is no source of dirt, so the room looks as it did at 356.1.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Is the dirt still thickest at room_5's door to the mine, not round the basin?
 - [ ] **[SHOULD]** Would you rather the basin made dirt too? (Say so: it would make the small shrine

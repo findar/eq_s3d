@@ -24,7 +24,7 @@ The zone of [281.3](S-281-covered-floors.md#2813-an-abandoned-temple). Walk the 
 **room_7** to room_5 and to room_9, from **room_9** to room_11, and from **room_10** to room_8. Then
 walk the two stairs: **room_5 to room_8** and **room_8 to room_9**.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Do the temple's halls have the same dirt-over-tiles floor as its rooms?
 - [ ] **[MUST]** Do the two stairs have it too, on every step?

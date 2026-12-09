@@ -24,7 +24,7 @@ fly there in 3D.
 This is the room you looked at for [step 281](S-281-covered-floors.md). Its water used to end in a wall at the door
 from `room_2`. The room now sits a little lower, so the corridor slopes down into it a bit more.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2031&generate=1)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2031&generate=1)
 
 - [ ] **[MUST]** Walking from `room_2` to `room_4`, does the corridor floor slope down into water before you reach the
       room?

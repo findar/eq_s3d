@@ -54,7 +54,7 @@ Two zones. In the temple, the shrine **room_4** is a well-built room with a basi
 the mine and temple zone, the shrine **room_6** is a rough room with a sunk pool.
 
 - [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=temple&layout=graph&verticality=moderate&room_count=12&seed=7&generate=1) (temple, room_4)
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_relationship=sequential&district_plan=mine_delve,temple&seed=2034&generate=1) (mine and temple, room_6)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&layout=graph&verticality=moderate&room_count=12&districts=1&district_plan=mine_delve,temple&seed=2034&generate=1) (mine and temple, room_6)
 
 - [ ] **[MUST]** In the temple's room_4, is the basin a neat rectangle with straight sides?
 - [ ] **[MUST]** In room_6, is the pool lumpy and uneven, like a pit dug by hand?
