@@ -87,16 +87,18 @@ def _spec_hash(spec) -> str:
 # point moves into it (classic_eq and warren: onto its wound line). The entrance room alone
 # changes (the new doorway: its open wall, an outline throat to it; ogre's plinths and their
 # guards step off it). Other rooms and links unchanged.
+# All four recaptured by S-369 task 1: the entryway takes a new shape and bends (its corridor
+# ``entry``, the sidecar's ``entryway`` and the safe point alone move).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "b724d41594e3ce4fff75a18b792662ed8b43a0781c7f3e8677c97a49b531608a"),
+                   "99005b7d37912fcb7c9ae6eccfc8b65bb8a24b5a3dbba77906d6015549c9c26e"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "290ed9911ef41bb8765795bfdc2b1a23e56f71d1a226a94500357c57b06ed69d"),
+               "f5df8610f41c35836327571011e08dfe46ab1a453eb09840a60e8452e73281e4"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "c0537061d1421415690c68856494d3f1ff3de3ec16a20145cd22580a81656581"),
+               "8a90a1bce5eb4f74f841b72ae0b460d3dba29c6387b26cc61151bbb294f27041"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -104,7 +106,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "e8e21f8b41be1fffbbe3ba057bff973603ddcc10acd8bc2ecc5c84a3b9b7fa02"),
+             "c60f927ff6b3fb12e8e050f87390801cf6af5d7b80f4a3dd83e6d18b32029eb0"),
 }
 
 

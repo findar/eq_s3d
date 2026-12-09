@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Vary the entry route
+- [x] 1. Vary the entry route
   - Card: [cards/01-turns.md](cards/01-turns.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_add_entryway`, `_entry_cor`, `ENTRY_*` constants), generators/routing.py (only if a new route shape needs it), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-369-entry-turns.md, its row in docs/acceptance/README.md

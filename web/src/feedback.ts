@@ -4,8 +4,10 @@
 //
 // Apply sends the text against the version on screen (POST /api/edit, through
 // the host: main.ts owns the busy state and opening versions). An accepted
-// edit opens the new version and tints its Affected_Set rooms; one that isn't
-// keeps the open version and says why. Undo opens the open version's parent,
+// edit opens the new version and flashes its Affected_Set rooms and halls (the
+// tint fades out in about 2 s, S-373-Req-1); its notes name them, and a name
+// flashes that one again (S-373-Req-2). One that isn't keeps the open version
+// and says why. Undo opens the open version's parent,
 // Redo the newest version whose parent is the open one (decision 2: parent
 // links from the versions listing, no server call).
 //
@@ -21,6 +23,8 @@ export interface FeedbackHost {
   edit: (text: string) => Promise<EditResult>;
   /** Open version `n` of the open zone. */
   open: (n: number) => void;
+  /** Flash one room or corridor the last edit touched again (scene.ts flashEdited). */
+  flash: (id: string) => void;
 }
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -76,6 +80,30 @@ function addLine(text: string, cls = ""): void {
   msgEl.appendChild(li);
 }
 
+/** What the flash marked: the rooms and halls the edit changed, each name a button that
+ *  flashes it again. */
+function addChanged(rooms: string[], corridors: string[]): void {
+  if (!rooms.length && !corridors.length) return;
+  const li = document.createElement("li");
+  li.className = "changed";
+  li.append("Changed (flashed; click to see again): ");
+  const ids = [...rooms, ...corridors];
+  ids.forEach((id, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "flash-name";
+    b.textContent = id;
+    b.title = `Flash ${id} again`;
+    b.addEventListener("click", () => {
+      console.log(`[input] feedback: flash ${id}`);
+      host?.flash(id);
+    });
+    li.append(b);
+    if (i + 1 < ids.length) li.append(", ");
+  });
+  msgEl.appendChild(li);
+}
+
 function clearMsg(): void {
   msgEl.innerHTML = "";
   msgEl.className = "";
@@ -91,6 +119,7 @@ function showResult(res: EditResult): void {
     addLine(`Not applied: v${res.parent} stays open.`, "head");
   }
   for (const n of res.notes) addLine(n);
+  if (res.applied) addChanged(res.affected?.rooms ?? [], res.affected?.corridors ?? []);
   for (const r of res.invalid) addLine(`Invalid: ${opWords(r.op)}: ${r.reason}`, "refusal");
   // A rejected op's reason is often its note already: say it once.
   for (const r of res.rejected) {
