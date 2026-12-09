@@ -489,11 +489,12 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
     assert all(rg in res.doc["regions"] for rg in others)
 
 
-#: Lava forge seed 4, room_4 narrowed 25%: past 18% its pool has no place left that keeps the
+#: Lava forge seed 4, room_4 narrowed 25%: past 17% its pool has no place left that keeps the
 #: ways between its doors open (step 255). Seed 1's room_4 until step 311, whose whole tile
 #: rooms left that pool room to narrow the full 25%; seed 4's room_1 until S-355, whose doors'
-#: Cells, floor whole, left its pool room to narrow the full 25% too.
-POOL_CLAMP = ("narrowed room_4 by 18% of the 25% asked, corr_8's door slid 5 u west along the "
+#: Cells, floor whole, left its pool room to narrow the full 25% too. 18% and 5 u until S-355's
+#: fix-forward (a collar cuts no Cells; room_4's Outline moves).
+POOL_CLAMP = ("narrowed room_4 by 17% of the 25% asked, corr_8's door slid 4 u west along the "
               "S wall; any more and room_4's lava pool would no longer fit")
 
 
@@ -508,7 +509,7 @@ def test_a_pool_that_no_longer_fits_clamps_the_narrow():
     old, new = _spec(doc), _spec(res.doc)
     r0 = next(r for r in old.rooms if r.id == "room_4")
     r1 = next(r for r in new.rooms if r.id == "room_4")
-    assert r1.width == pytest.approx(r0.width * 0.82) and r1.depth == pytest.approx(r0.depth * 0.82)
+    assert r1.width == pytest.approx(r0.width * 0.83) and r1.depth == pytest.approx(r0.depth * 0.83)
     (x0, y0, _), (x1, y1, _) = r1.bounds
     pools = _pools(new, "room_4")
     assert [p.stem for p in pools] == [p.stem for p in _pools(old, "room_4")]
