@@ -1068,6 +1068,79 @@ def test_a_typed_room_holds_its_defining_set(rules, fixture):
             assert check(c, d) == []
 
 
+def test_a_room_draws_its_one_of_set_once(rules, fixture):
+    """S-384-Req-2: a lava forge at Structure 10 draws its forge set twice; the room holds one
+    forge, so the second dropped as no model (3 of 30 lava forges). It draws one."""
+    c = box_room(w=50.0, d=40.0, room_type="forge", kind="chamber", theme="lava_forge")
+    c.scales = {**c.scales, "structure": 10}
+    assert rules.one_of("forge_set") and not rules.one_of("table_set")
+    for seed in range(8):
+        d = place(c, rules, fixture, decor_seed=seed)
+        assert sum(1 for p in d.props if p.kind == "forge") == 1, (seed, d.drops)
+        assert not [x for x in d.drops if x.what == "group:forge_set"], (seed, d.drops)
+
+
+def test_a_blocked_far_end_tries_the_rest_of_the_room(rules, fixture, monkeypatch):
+    """S-384-Req-3: mine delve seed 39 room_3's every far-end spot cut the way between its doors,
+    so its forge set dropped. Here every spot in the room's far half fails: the set stands nearer
+    the door."""
+    from generators.decor.placement import _Placer
+    put = _Placer._put_floor
+
+    def far_blocked(self, model, sz, spots, step, line, at, *a, **k):
+        if model.tags.kind == "forge" and spots[0][1] > 25.0:
+            return None
+        return put(self, model, sz, spots, step, line, at, *a, **k)
+
+    monkeypatch.setattr(_Placer, "_put_floor", far_blocked)
+    c = box_room(w=50.0, d=40.0, room_type="forge", kind="chamber", theme="lava_forge")
+    for seed in range(6):
+        d = place(c, rules, fixture, decor_seed=seed)
+        forge = [p for p in d.props if p.kind == "forge"]
+        assert len(forge) == 1 and forge[0].y <= 25.0, (seed, d.drops)
+        assert check(c, d) == []
+
+
+def test_a_moved_seat_keeps_off_the_lights(rules, decorated, hand):
+    """S-384-Req-1 (step 365's follow-up): the room tools' move (``move_spots``, ``group_moves``)
+    could put a stool under a torch; a moved seat keeps ``SEAT_LIGHT_GAP`` off every light that
+    stays standing, and a moved light off every seat, as placing them does."""
+    from generators.decor.placement import (LIT_MOUNTS, SEAT_KINDS, SEAT_LIGHT_GAP, _plans_meet, _SiteBounds,
+                                            group_moves, move_spots)
+
+    def plan(p):
+        return _SiteBounds.corners(p.x, p.y, p.yaw, p.w, p.d)
+
+    def by(q, others):
+        seat = q.kind in SEAT_KINDS and q.mount == "floor"
+        return any(_plans_meet(plan(q), plan(o), SEAT_LIGHT_GAP - 1e-6) for o in others
+                   if (seat and o.light and o.mount in LIT_MOUNTS) or
+                   (q.light and o.kind in SEAT_KINDS and o.mount == "floor"))
+
+    fixture_cat = fixture_catalogue(rules)
+    moved = 0
+    for c, d, _ in (decorated + hand)[::3]:
+        props = d.props
+        if not any(p.light for p in props) or not any(p.kind in SEAT_KINDS for p in props):
+            continue
+        groups = set()
+        for i, p in enumerate(props):
+            if p.kind in SEAT_KINDS and p.mount == "floor" and p.group is not None and p.group not in groups:
+                groups.add(p.group)
+                moves = group_moves(c, props, i, fixture_cat, salt="t")
+            elif p.group is None and ((p.kind in SEAT_KINDS and p.mount == "floor") or
+                                      (p.light and p.mount in ("floor", "wall"))):
+                moves = [[(i, q)] for q in move_spots(c, props, i, fixture_cat, salt="t")]
+            else:
+                continue
+            for mv in moves:
+                moved += 1
+                idx = {j for j, _ in mv}
+                others = [o for k, o in enumerate(props) if k not in idx]
+                assert not any(by(q, others) for _, q in mv), (c.id, mv)
+    assert moved > 100
+
+
 def test_misfits_drop_with_a_reason_and_never_fail(rules, fixture):
     empty = Catalogue(models={}, kinds=dict(KINDS), sets=(NEUTRAL,))
     for c in CORPUS[:20] + HAND:

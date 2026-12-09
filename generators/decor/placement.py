@@ -121,7 +121,14 @@ draw leaves with its Dressing only (``defining_set``): at least one, its count r
 room kind's Weights (step 355's chamber table trim aims at plain chambers' tables, not a
 barracks' bunks), its anchor tried only where its whole plan lies on free floor
 (``_set_spots``), smaller anchors after the drawn one, and a member with a count range standing
-with as few as its low count. Never spilled.
+with as few as its low count. Never spilled. A ``far_end`` set none of whose models stands at its
+far end tries the rest of the free floor (``REST_TRIES`` more spots, S-384-Req-3), and the
+rules' expected counts hold it as placement draws it (``DecorRules.expected``, S-384-Req-2).
+
+**One-of sets** (S-384-Req-2): a Group whose anchor's kinds a room holds once (``once``: a forge
+set's forge) is drawn at most once a room (``DecorRules.one_of``). A seat or light the room
+tools move (``move_spots``, ``group_moves``) keeps ``SEAT_LIGHT_GAP`` off the lights or seats
+that stay standing (S-384-Req-1), as placing it does.
 """
 
 from __future__ import annotations
@@ -209,6 +216,9 @@ LIFT = 0.05
 #: Spots tried per item before it drops; anchor spots tried per Group.
 TRIES = 24
 GROUP_TRIES = 8
+#: A defining set at its far end that finds none of its first ``TRIES`` spots tries this many more
+#: of the free floor, farthest from the way in first (S-384-Req-3).
+REST_TRIES = 48
 #: Smaller models tried when an item's model finds no spot, before it drops.
 FALLBACKS = 2
 #: Gap between a Prop's back and its wall (u), and between neighbours in a row or Group.
@@ -2270,10 +2280,9 @@ class _Placer:
         """Whether a seat on the floor with this plan comes within ``SEAT_LIGHT_GAP`` of a
         light's, or a light (on the floor, a wall or the ceiling) with this plan of a seat's
         (S-365-Req-1). Read against the Props placed so far, each by its plan about its origin,
-        as ``check`` reads it. A mover (``_Mover``) places nothing of its own: never."""
-        out = getattr(self, "out", None)
-        if out is None:
-            return False
+        as ``check`` reads it; a mover (``_Mover``) against the room's Props that stay standing
+        (S-384-Req-1)."""
+        out = self.out
         seat = model.tags.kind in SEAT_KINDS and mount == "floor"
         light = model.tags.category == "light" and mount in LIT_MOUNTS
         if not (seat or light):
@@ -2602,7 +2611,7 @@ class _Placer:
         if n <= 0:
             return
         if line.group:
-            for _ in range(n):
+            for _ in range(self._one_of(line, n)):
                 self.group(line, self.rules.groups[line.group], step)
             return
         model = self.chooser.choose(line.kinds, line.mount)
@@ -2634,11 +2643,17 @@ class _Placer:
             else:
                 prev = got
 
+    def _one_of(self, line: Line, n: int) -> int:
+        """How many of a Group line's ``n`` sets the room draws: one of a Group it holds once
+        (``DecorRules.one_of``, S-384-Req-2: a lava forge's second forge set dropped as no
+        model, its forge held once)."""
+        return min(n, 1) if self.rules.one_of(line.group) else n
+
     def defining(self, line: Line, factor: float) -> None:
         """The room's defining set (module doc): its line's count, at least one while its
         ``factor`` is above 0, each a whole Group or a drop."""
         n = max(draw_count(line, factor, self._roll("group", line)), 1 if factor > 0 else 0)
-        for _ in range(n):
+        for _ in range(self._one_of(line, n)):
             self.group(line, self.rules.groups[line.group], "group", defining=True)
 
     # -- lights as a set (task 22) -------------------------------------------------------
@@ -2884,29 +2899,34 @@ class _Placer:
         with as few as its low count. S-381: a forge's far end was the free cells nearest the
         far wall, where no forge's plan fits (all 18 drawn lava forge and mine forge sets
         dropped), and a barracks' bunks dropped whole when one more bed found no room in the
-        row."""
+        row. A ``far_end`` set none of whose models stands at its far end then tries the rest
+        of the free floor, farthest from the way in first, the same way (S-384-Req-3: mine delve
+        seed 39 room_3's every far-end spot cut the way between its doors)."""
         anchor_m, first, _ = drawn[0]
         gid = self.groups
-        for k, model in enumerate([first] + self.chooser.smaller(anchor_m.kinds, anchor_m.mount, first)):
-            if k:
-                drawn = self._draw(line, g, step, anchor=model)
-                if drawn is None:
-                    return
-            asz = size_of(model)
-            for spot in self._set_spots(line.at, asz):
-                save = self._save()
-                a = self._put_floor(model, asz, [spot], step, line, line.at, group=gid)
-                if a is not None and self._members(a, drawn[1:], step, line, gid, fewer=True):
-                    self.groups += 1
-                    return
-                self._restore(save)
+        models = [first] + self.chooser.smaller(anchor_m.kinds, anchor_m.mount, first)
+        for rest in ((False, True) if line.at == "far_end" else (False,)):
+            for k, model in enumerate(models):
+                if k or rest:
+                    drawn = self._draw(line, g, step, anchor=model)
+                    if drawn is None:
+                        return
+                asz = size_of(model)
+                for spot in self._set_spots(line.at, asz, rest):
+                    save = self._save()
+                    a = self._put_floor(model, asz, [spot], step, line, line.at, group=gid)
+                    if a is not None and self._members(a, drawn[1:], step, line, gid, fewer=True):
+                        self.groups += 1
+                        return
+                    self._restore(save)
         self.out.drops.append(Drop(step, _where(line), _what(line), "no spot"))
 
-    def _set_spots(self, at: str, sz: Size) -> List[Tuple[float, float, float]]:
+    def _set_spots(self, at: str, sz: Size, rest: bool = False) -> List[Tuple[float, float, float]]:
         """A defining set's anchor spots: in its arrangement's order, the first ``TRIES`` where
         the anchor's whole plan lies on free floor. ``far_end`` reads the whole free floor,
         farthest from the way in first (its own nearest ``TRIES`` cells all lie by the far
-        wall, where a plan as deep as a forge's reaches off the floor)."""
+        wall, where a plan as deep as a forge's reaches off the floor); ``rest``: the next
+        ``REST_TRIES`` after those (S-384-Req-3)."""
         r = self.room
         free = r.ok & ~r.keep & ~r.occupied & ~r.feature
         if at == "far_end":
@@ -2920,11 +2940,15 @@ class _Placer:
         else:
             spots = iter(self.floor_spots(at, sz))
         out = []
+        skip, want = (TRIES, REST_TRIES) if rest else (0, TRIES)
         for x, y, yaw in spots:
             plan = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
             if plan is not None and free[plan].all():
+                if skip:
+                    skip -= 1
+                    continue
                 out.append((x, y, yaw))
-                if len(out) >= TRIES:
+                if len(out) >= want:
                     break
         return out
 
@@ -3310,13 +3334,7 @@ def _salt(ctx: RoomContext, decor_seed: Optional[int] = None) -> str:
 def defining_set(rules: DecorRules, context: RoomContext) -> Optional[Line]:
     """The room's defining set (module doc): its room type's own recipe's first line, when that
     is a Group it always takes; None for any other room, a corridor or a Site."""
-    if context.source != "room" or not context.room_type:
-        return None
-    own = rules.types.get(context.room_type)
-    if own is None or not own.lines:
-        return None
-    first = own.lines[0]
-    return first if first.group and first.chance >= 1.0 else None
+    return rules.defining(context.room_type, context.source)
 
 
 def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: Optional[Catalogue] = None,
@@ -3415,7 +3433,7 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
             (dressing and not (p.poi is not None and 0 <= p.poi < len(pois))):
         return []
     rng = random.Random(f"decor-move/{salt}/{context.source}/{context.id}/{i}/{p.key}")
-    mover = _Mover(context, rng, p)
+    mover = _Mover(context, rng, p, [q for k, q in enumerate(props) if k != i])
     r = mover.room
     for k, q in enumerate(props):
         if k != i:
@@ -3438,6 +3456,8 @@ def move_spots(context: RoomContext, props: Sequence[Prop], i: int, catalogue: C
         if len(out) >= n:
             break
         if math.hypot(x - p.x, y - p.y) < r.cell:          # where it stood
+            continue
+        if mover._by_a_light(model, p.mount, _SiteBounds.corners(x, y, yaw, sz.w, sz.d)):
             continue
         got = mover._floor_ok(model, sz, x, y, yaw, allow, dressing)
         if got is None:
@@ -3466,11 +3486,14 @@ def _rest_of_floor(mover: "_Mover", spots: Sequence[Tuple[float, float, float]],
 
 class _Mover(_Placer):
     """The room and its spots alone, for :func:`move_spots`: no chooser, no draws of its own;
-    a spot ``_put_wall`` takes is the Prop being moved (``moving``) moved there."""
+    a spot ``_put_wall`` takes is the Prop being moved (``moving``) moved there. ``standing``:
+    the room's Props that stay where they are, which a moved seat keeps ``SEAT_LIGHT_GAP`` off
+    the lights of, and a moved light off the seats of (``_by_a_light``, S-384-Req-1)."""
 
-    def __init__(self, ctx: RoomContext, rng: random.Random, moving: Prop):
+    def __init__(self, ctx: RoomContext, rng: random.Random, moving: Prop, standing: Sequence[Prop] = ()):
         self.ctx, self.rng, self.room, self.groups = ctx, rng, Room(ctx), 0
         self.moving = moving
+        self.out = Decorated(ctx.id, props=list(standing))
 
     def _prop(self, model, sz, x, y, z, yaw, mount, blocks, step, line, at, poi=None, group=None) -> Prop:
         return replace(self.moving, x=float(x), y=float(y), z=float(z), yaw=float(yaw) % (2 * math.pi),
@@ -3549,7 +3572,7 @@ def group_moves(context: RoomContext, props: Sequence[Prop], i: int, catalogue: 
     if any(m is None for m in models.values()):
         return []
     rng = random.Random(f"decor-move/{salt}/{context.source}/{context.id}/group{gid}/{a.key}")
-    mover = _Mover(context, rng, a)
+    mover = _Mover(context, rng, a, [q for k, q in enumerate(props) if k not in members])
     r = mover.room
     for k, q in enumerate(props):
         if k not in members:
@@ -3574,6 +3597,8 @@ def group_moves(context: RoomContext, props: Sequence[Prop], i: int, catalogue: 
             qyaw = (q.yaw + turn) % (2 * math.pi)
             sz = size_of(models[k])
             if q.mount == "floor":
+                if mover._by_a_light(models[k], "floor", _SiteBounds.corners(qx, qy, qyaw, sz.w, sz.d)):
+                    break
                 got = mover._floor_ok(models[k], sz, qx, qy, qyaw, None, dressing, gid)
                 if got is None:
                     break
