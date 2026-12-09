@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 8 | 22 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 123 | 8 | 5 | 5 | 141 | 103 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 122 | 9 | 5 | 5 | 141 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 78 | 4 | 2 | 6 | 90 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 15 | 1 | 2 | 1 | 19 | 64 |
-| **All** | **345** | **13** | **17** | **26** | **401** | **387** |
+| **All** | **344** | **14** | **17** | **26** | **401** | **387** |
 
 ## Waiting on the user
 
@@ -44,12 +44,12 @@ These need a decision or a look; nothing else unblocks them.
 | ID | Item | Pillar |
 |---|---|---|
 | [S-364 task 3](docs/pillars/P-7-engaging/slices/S-364-zone-in-marker/tasks.md) | Look at step 364's zone-in marker: plain seed 1 and raced seed 2001, the Map's green ring and label at the entryway's end ([acceptance](docs/acceptance/S-364-zone-in-marker.md)) | P-7 |
-| [S-359 task 3](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | Look at step 359's sunk stalagmites: cave seeds 7 and 17 room_4 (columns), 15 room_4 (a sunk stalagmite), 9 room_1 (sunk rocks) ([acceptance](docs/acceptance/S-359-sunk-stalagmites.md)) | P-5 |
+| [S-359 task 3](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | Look at step 359's sunk stalagmites: 359.3 passed 2026-12-08; 359.1, 359.2 (columns) and 359.4 (too many rocks for the room at normal decor) **failed**; fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-359-sunk-stalagmites.md)) | P-5 |
 | [S-361 task 3](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/tasks.md) | Look at step 361's entryway edits: resize the entrance room at plain seed 1 and raced 2001, add rooms; the entryway stays joined ([acceptance](docs/acceptance/S-361-entryway-edits.md)) | P-7 |
 | [S-360 task 3](docs/pillars/P-5-look-and-feel/slices/S-360-breach-dirt/tasks.md) | Look at step 360's breach dirt: raced seed 2002 room_2 and 2009 dramatic room_1, dirt fading from the goblin hole; 360.2 asks whether seed 2031's laid basin should spill dirt ([acceptance](docs/acceptance/S-360-breach-dirt.md)) | P-5 |
 | [S-358 task 3](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) | Look at step 358's dry dirt edge: wilderness seed 31337 (size small), the dirt at the mountain's foot fading into the dry grass ([acceptance](docs/acceptance/S-358-dry-dirt-edge.md)) | P-5 |
 | [S-356 task 3](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) | Look at step 356's dirt sources: seed 2031, dirt heavy at room_5's door to the mine cave and light elsewhere (rooms 8, 9, 11, the stair towers) ([acceptance](docs/acceptance/S-356-dirt-sources.md)) | P-5 |
-| [S-357 task 3](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | Look at step 357's wall spindle: cave seed 17 room_4's wall above the pool (no spindle), and cave seed 7 room_4's free-standing column ([acceptance](docs/acceptance/S-357-wall-spindle.md)) | P-5 |
+| [S-357 task 3](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | Look at step 357's wall spindle: 357.1 passed 2026-12-08; 357.2 **failed** (floor-to-ceiling stalactite columns don't look right: hang them from the roof, under 75% of the room's height); fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-357-wall-spindle.md)) | P-5 |
 | [S-354 task 3](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | Look at step 354's pour join: the stream at seed 17 corr_15 and the seep at seed 13 corr_6 run into the column as one sheet ([acceptance](docs/acceptance/S-354-pour-join.md)) | P-5 |
 | [S-343 task 4](docs/pillars/P-5-look-and-feel/slices/S-343-dirt-drifts/tasks.md) | Look at step 343's dirt drifts: 343.2 passed, 343.1 **failed** 2026-12-08 (even dirt everywhere, room_9 too dark; strongest at its sources, then a fast log fall); fix in [step 356](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) ([acceptance](docs/acceptance/S-343-dirt-drifts.md)) | P-5 |
 | [S-346 task 4](docs/pillars/P-7-engaging/slices/S-346-entryways/tasks.md) | Look at step 346's entryways: Z at seed 1, L at seed 3, giant at seed 2001; walk in from the zone-in in the game ([acceptance](docs/acceptance/S-346-entryways.md)) | P-7 |
@@ -438,7 +438,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-226](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-226) | Laid basin as a dirt source | open | [step 360 archive](docs/pillars/P-5-look-and-feel/slices/S-360-breach-dirt/archive.md#follow-ups) |
 | [P-5-227](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-227) | Breach band on small tiles | open | [step 360 archive](docs/pillars/P-5-look-and-feel/slices/S-360-breach-dirt/archive.md#follow-ups) |
 | [P-5-228](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-228) | Outdoor Sites not sunk like stock | open | [step 359 archive](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/archive.md#follow-ups) |
-| [P-5-229](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-229) | Column spots still empty | open | [step 359 archive](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/archive.md#follow-ups) |
+| [P-5-229](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-229) | Column spots still empty | in flight ([step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md)) | [step 359 archive](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/archive.md#follow-ups) |
 | [P-5-230](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-230) | Floor rubble inside cave walls | open | [step 359 archive](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/archive.md#follow-ups) |
 | [P-5-231](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-231) | Natural wall-to-ground transition | parked | [step 334 archive](docs/pillars/P-5-look-and-feel/slices/S-334-rock-edge-fade/archive.md#follow-ups) |
 
