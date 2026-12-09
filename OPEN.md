@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-361 task 3](docs/pillars/P-7-engaging/slices/S-361-entryway-edits/tasks.md) | Look at step 361's entryway edits: resize the entrance room at plain seed 1 and raced 2001, add rooms; the entryway stays joined ([acceptance](docs/acceptance/S-361-entryway-edits.md)) | P-7 |
 | [S-360 task 3](docs/pillars/P-5-look-and-feel/slices/S-360-breach-dirt/tasks.md) | Look at step 360's breach dirt: raced seed 2002 room_2 and 2009 dramatic room_1, dirt fading from the goblin hole; 360.2 asks whether seed 2031's laid basin should spill dirt ([acceptance](docs/acceptance/S-360-breach-dirt.md)) | P-5 |
 | [S-358 task 3](docs/pillars/P-5-look-and-feel/slices/S-358-dry-dirt-edge/tasks.md) | Look at step 358's dry dirt edge: wilderness seed 31337 (size small), the dirt at the mountain's foot fading into the dry grass ([acceptance](docs/acceptance/S-358-dry-dirt-edge.md)) | P-5 |
 | [S-356 task 3](docs/pillars/P-5-look-and-feel/slices/S-356-dirt-sources/tasks.md) | Look at step 356's dirt sources: seed 2031, dirt heavy at room_5's door to the mine cave and light elsewhere (rooms 8, 9, 11, the stair towers) ([acceptance](docs/acceptance/S-356-dirt-sources.md)) | P-5 |
