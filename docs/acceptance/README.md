@@ -158,6 +158,7 @@ The slice files keep their text as written.
 | [Step 370: View lights](S-370-view-lights.md) | [step 370](../pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 369: Entry turns](S-369-entry-turns.md) | [step 369](../pillars/P-7-engaging/slices/S-369-entry-turns/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 367: Green dirt corner](S-367-green-dirt-corner.md) | [step 367](../pillars/P-5-look-and-feel/slices/S-367-green-dirt-corner/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 375: Map key](S-375-map-key.md) | [step 375](../pillars/P-4-true-layout/slices/S-375-map-key/tasks.md) | [P-4](../pillars/P-4-true-layout/PLAN.md) |
 | [Step 372: Rule features](S-372-rule-features.md) | [step 372](../pillars/P-7-engaging/slices/S-372-rule-features/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 373: Edit flash](S-373-edit-flash.md) | [step 373](../pillars/P-6-iterative-feedback/slices/S-373-edit-flash/tasks.md) | [P-6](../pillars/P-6-iterative-feedback/PLAN.md) |
 

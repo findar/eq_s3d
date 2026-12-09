@@ -1010,8 +1010,8 @@ def test_a_new_rule_set_file_shows_in_the_list(client, tmp_path, monkeypatch):
 
 def test_the_lists_name_districts_as_the_map_does(client):
     """S-48-Req-1: one plain-word rule. /api/controls sends each listed name in plain words
-    (``words``), and the map's District names are exactly those: a two-District build's
-    labels and titles read "District <n> — <words[purpose]>"."""
+    (``words``), and the map's District names are exactly those: a two-District build's key
+    rows (step 375) and titles read "District <n> — <words[purpose]>"."""
     import xml.etree.ElementTree as ET
     from ai import schema
     from ai.expand import plan_to_spec
@@ -1032,7 +1032,9 @@ def test_the_lists_name_districts_as_the_map_does(client):
     root = ET.fromstring(render_map_svg(spec, outline_missing=True))
     want = sorted(f"District {d.id + 1} — {words[d.purpose]}" for d in spec.districts)
     assert "District 1 — corrupted sanctum" in want
-    labels = sorted(t.get("aria-label") for t in root.iter(ns + "text") if t.get("class") == "district-label")
+    # Step 375: named in the map's key, beside their colours.
+    labels = sorted(g.find(ns + "text").text for g in root.iter(ns + "g")
+                    if g.get("class") == "legend-row" and g.get("data-layer") == "districts")
     titles = sorted(t.text for p in root.iter(ns + "path") if p.get("class") == "district"
                     for t in p.iter(ns + "title"))
     assert labels == want and titles == want
