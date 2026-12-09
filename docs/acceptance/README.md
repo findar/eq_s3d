@@ -153,6 +153,7 @@ The slice files keep their text as written.
 | [Step 359: Sunk stalagmites](S-359-sunk-stalagmites.md) | [step 359](../pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 364: Zone-in marker](S-364-zone-in-marker.md) | [step 364](../pillars/P-7-engaging/slices/S-364-zone-in-marker/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 363: Entry light](S-363-entry-light.md) | [step 363](../pillars/P-7-engaging/slices/S-363-entry-light/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
+| [Step 371: Basin symmetry](S-371-basin-symmetry.md) | [step 371](../pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 368: Seep arc](S-368-seep-arc.md) | [step 368](../pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 374: Natural mouth](S-374-natural-mouth.md) | [step 374](../pillars/P-5-look-and-feel/slices/S-374-natural-mouth/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 370: View lights](S-370-view-lights.md) | [step 370](../pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |

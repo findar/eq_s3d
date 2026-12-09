@@ -89,6 +89,9 @@ def _spec_hash(spec) -> str:
 # guards step off it). Other rooms and links unchanged.
 # All four recaptured by S-369 task 1: the entryway takes a new shape and bends (its corridor
 # ``entry``, the sidecar's ``entryway`` and the safe point alone move).
+# Temple recaptured by S-371 task 1: its built shrines' ``pool_3`` and ``basin_4`` move onto their
+# rooms' axes (``pool_3`` toward room_3's door, clear of where its dais stands, which grows, its
+# plinth and altar with it); nothing else moves.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
@@ -98,7 +101,7 @@ GOLDENS = {
                "f5df8610f41c35836327571011e08dfe46ab1a453eb09840a60e8452e73281e4"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "8a90a1bce5eb4f74f841b72ae0b460d3dba29c6387b26cc61151bbb294f27041"),
+               "7e00afdb9b141098316d2a36d8de178623fd9e2571fe5956699de73e407fe0a5"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
