@@ -1417,13 +1417,15 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
             f'fill="#ffb74d" font-size="11" font-family="sans-serif" text-anchor="end">'
             f'{OUTLINE_MISSING}</text>') if outline is None and layered else ""
     if layered:
+        from .eqmap import zone_in_mark
+        zone_in = zone_in_mark(spec) is not None
         legend, legend_box = _layered_legend(
             w, has_outline=outline is not None, has_gates=bool(spec.gates), has_doors=has_doors,
             has_sites=bool(sites),
             has_props=bool(lay["props"]), districts=districts, has_drops=bool(drops),
             races=sorted(set(races)), links=sorted({k for ks in kinds.values() for k in ks}), has_mixed=bool(mixed),
             has_stairs=bool(lay["stairs"]), has_hidden=bool(lay["hidden"]),
-            has_one_way=any('class="hidden-way"' in m for m in lay["hidden"]))
+            has_one_way=any('class="hidden-way"' in m for m in lay["hidden"]), has_zone_in=zone_in)
         # The rooms' depth numbers first (step 160), each inside its own room, clear of the
         # map's other labels, the legend and each other.
         by_size = [r.id for r in sorted(spec.rooms, key=lambda r: r.width * r.depth)]
@@ -1455,6 +1457,13 @@ def render_map_svg(spec: ZoneSpec, size: int = 720, padding: int = 40,
                 room_labels.update(unplaced)
                 _place_depth_numbers(by_size, room_labels, depth_obstacles + dboxes, w, h)
         _emit_room_labels(spec, room_labels, lay, legend_box, [scale_bar, note], w, h)
+        # The zone-in last (step 364), its label clear of every label placed above.
+        if zone_in:
+            taken = label_boxes([m for key in lay if key != "districts" for m in lay[key]] + [scale_bar, note])
+            taken += [district_label_box_of(dict(_ATTR_RE.findall(m.group(1))), m.group(2))
+                      for m in _TEXT_RE.finditer("".join(lay["districts"]))
+                      if 'class="district-label"' in m.group(1)]
+            lay["entrance"] += _zone_in_marks(spec, px, py, taken + [legend_box], w, h)
         # In MAP_LAYERS order, so the later ones read over the earlier.
         for key, label, on in MAP_LAYERS:
             if lay[key]:
@@ -1537,6 +1546,54 @@ def _way_in_mark(way: dict, px, py) -> str:
             f'font-family="sans-serif" font-weight="bold" text-anchor="middle">{_esc(label)}</text>'
             f'<title>{_esc(label)}, {way["mouth"]["width"]:.0f} u wide, '
             f'{way["mouth"]["height"]:.0f} u tall</title></g>')
+
+
+#: The zone-in's label on the layered map (step 364).
+ZONE_IN_LABEL = "zone in"
+_ZONE_IN_R = 5.0          # the zone-in symbol's radius (pixels)
+
+
+def _zone_in_marks(spec: ZoneSpec, px, py, taken, w: float, h: float) -> List[str]:
+    """The zone-in on the Way in layer (step 364, S-364-Req-1): a ring with a dot at the safe
+    point (``eqmap.zone_in_mark``, the point the client map marks too) and a ``zone in`` label
+    set clear of ``taken`` (every label already on the map, the legend) and of its own symbol,
+    by the room labels' search (``_grid_spot``, step 353): the clear spot nearest the symbol
+    within ``_NEAR``, else ``_FAR`` (with a leader line), else anywhere on the map; where none
+    is clear, the spot over, under, right or left of it covering least. Nothing for a zone
+    without an entryway."""
+    from .eqmap import zone_in_mark
+    m = zone_in_mark(spec)
+    if m is None:
+        return []
+    x, y, r = round(px(m.x), 1), round(py(m.y), 1), _ZONE_IN_R
+    sym = (x - r, y - r, x + r, y + r)
+    title = f"<title>zone in: the safe point ({m.x:.0f}, {m.y:.0f}, {m.floor + 5.0:.0f}), {_esc(m.corridor)}</title>"
+    out = [f'<g class="zone-in" data-corridor="{_esc(m.corridor)}">'
+           f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="none" stroke="{_WAY_IN}" stroke-width="2"/>'
+           f'<circle cx="{x:.1f}" cy="{y:.1f}" r="1.8" fill="{_WAY_IN}"/>{title}</g>']
+    attrs = {"class": "zone-in-label", "fill": _WAY_IN, "font-size": "11", "font-family": "sans-serif",
+             "font-weight": "bold"}
+    seq = [(11.0, attrs, ZONE_IN_LABEL)]
+    taken = list(taken) + [sym]
+    spot = None
+    for reach in (_NEAR, _FAR, math.inf):
+        spot = _grid_spot(seq, sym, taken, reach, w, h)
+        if spot is not None:
+            break
+    if spot is None:
+        bh, bw = _block_height(seq), _block_width(seq)
+        spot = min((_label_spot_boxes(seq, x, sym[1] - _BLOCK_GAP - bh),
+                    _label_spot_boxes(seq, x, sym[3] + _BLOCK_GAP),
+                    _label_spot_boxes(seq, sym[2] + _BLOCK_GAP + bw / 2, y - bh / 2),
+                    _label_spot_boxes(seq, sym[0] - _BLOCK_GAP - bw / 2, y - bh / 2)),
+                   key=lambda s: _cover(s, taken, w, h))
+    (lx, base, b), = spot
+    ex, ey = min(max(x, b[0]), b[2]), min(max(y, b[1]), b[3])
+    if ((ex - x) ** 2 + (ey - y) ** 2) ** 0.5 > _NEAR + r:
+        out.append(f'<line class="label-leader" x1="{x:.1f}" y1="{y:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" '
+                   f'stroke="{_WAY_IN}" stroke-opacity="0.6" stroke-width="0.8"/>')
+    out.append(_text_el(attrs, ZONE_IN_LABEL, lx, base, "middle"))
+    return out
 
 
 _DOOR_SPOT = "#e0a458"
@@ -1651,7 +1708,8 @@ def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_
                     links: List[str], has_mixed: bool,
                     has_stairs: bool = False,
                     has_hidden: bool = False,
-                    has_one_way: bool = False) -> Tuple[str, Tuple[float, float, float, float]]:
+                    has_one_way: bool = False,
+                    has_zone_in: bool = False) -> Tuple[str, Tuple[float, float, float, float]]:
     """The layered map's key, top right: one ``<g class="legend-row" data-layer=KEY>`` per row,
     placed by ``transform`` (row ``i`` at ``16 i``), so the map dialog can drop the rows of a
     hidden layer and restack the rest; ``base`` rows (room roles, walls) always show (walls
@@ -1700,6 +1758,9 @@ def _layered_legend(w: float, *, has_outline: bool = True, has_gates: bool, has_
         rows.append(("props", box(_PROP_FILL), "prop / feature"))
     if has_sites:
         rows.append(("sites", box(_SITE_STROKE), "site"))
+    if has_zone_in:     # step 364: the ring and dot ``_zone_in_marks`` draws
+        rows.append(("entrance", f'<circle cx="5" cy="5" r="4" fill="none" stroke="{_WAY_IN}" stroke-width="1.5"/>'
+                                 f'<circle cx="5" cy="5" r="1.5" fill="{_WAY_IN}"/>', ZONE_IN_LABEL))
 
     bw = max(118, 30 + 6 * max(len(label) for _, _, label in rows))
     lx, ly = w - bw, 14

@@ -148,7 +148,8 @@ def test_eq_view_is_what_the_map_file_carries(case_p):
             want_labels.append((layer.index, lab.text, (x, y)))
     assert {i for i, *_ in want_segs} == {0, 1}
     stairs = {STAIR_TEXT[m.shape] for m in stair_marks(case_p)}      # step 90
-    assert stairs and {t for _i, t, _p in want_labels} == {"Entrance", "Boss"} | stairs
+    # The zone-in at the entryway's dead end too (step 364).
+    assert stairs and {t for _i, t, _p in want_labels} == {"Entrance", "Boss", "Zone_in"} | stairs
 
     def same(got, want):
         assert len(got) == len(want)
@@ -159,6 +160,48 @@ def test_eq_view_is_what_the_map_file_carries(case_p):
     # Order within a (layer, colour) is the file's: draw order is kept.
     same(segs, want_segs)
     same(labels, want_labels)
+
+
+@pytest.mark.parametrize("traced", [True, False])
+def test_the_zone_in_is_marked_on_both_maps(case_p, traced):
+    """S-364-Req-1: the Map marks the zone-in (the safe point, at the entryway's dead end) with
+    one symbol on the Way in layer and a ``zone in`` label that covers no other label, nor
+    the legend; the in-game map has one ``Zone_in`` point there, black and size 3 as stock
+    marks its zone lines. A zone without an entryway has neither."""
+    from generators.eqmap import ZONE_IN_TEXT
+    from generators.layout import entryway_of
+    from generators.mapview import ZONE_IN_LABEL, text_box
+    assert entryway_of(case_p) is not None
+    outline = _outline(case_p)
+    svg = render_map_svg(case_p, outline=outline) if traced else render_map_svg(case_p, outline_missing=True)
+    root = ET.fromstring(svg)
+    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
+    sx, sy, sz = case_p.safe_point
+    (mark,) = [g for g in _layers(root)["entrance"].iter(_NS + "g") if g.get("class") == "zone-in"]
+    ring = next(mark.iter(_NS + "circle"))
+    assert float(ring.get("cx")) == pytest.approx(a + s * sx, abs=0.06)
+    assert float(ring.get("cy")) == pytest.approx(b - s * sy, abs=0.06)
+    (label,) = [t for t in root.iter(_NS + "text") if t.get("class") == "zone-in-label"]
+    assert label.text == ZONE_IN_LABEL
+    box = text_box(label.attrib, label.text)
+    hit = lambda p, q: p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
+    others = [_dbox(t) if t.get("class") == "district-label" else text_box(t.attrib, t.text or "")
+              for g in _layers(root).values() if g.get("data-layer") != "eq"
+              for t in g.iter(_NS + "text") if t is not label]
+    assert others and not any(hit(box, o) for o in others + [_legend_box(root)])
+    assert ZONE_IN_LABEL in [t.text for t in root.iter(_NS + "text")
+                             if t.get("x") == "16"]                          # its legend row
+    labels = [lab for layer in build_map_file(outline, case_p, "casep").layers for lab in layer.labels
+              if lab.text == ZONE_IN_TEXT]
+    assert len(labels) == 1
+    (lab,) = labels
+    assert map_to_world(lab.x, lab.y, lab.z)[:2] == pytest.approx((sx, sy), abs=1e-4)
+    assert (lab.r, lab.g, lab.b, lab.size) == (0, 0, 0, 3)
+    bare = copy.deepcopy(case_p)
+    bare.corridors = [c for c in bare.corridors if not c.entryway]
+    assert 'class="zone-in' not in render_map_svg(bare, outline=outline)
+    assert not any(lab.text == ZONE_IN_TEXT for layer in build_map_file(outline, bare, "bare").layers
+                   for lab in layer.labels)
 
 
 # Step 32 task 3 (followups Req 2): the map's returns come from the layout's record, and the
