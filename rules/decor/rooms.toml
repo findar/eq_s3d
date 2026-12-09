@@ -417,6 +417,13 @@ props = [ { kind = ["brazier", "candelabra"], at = "corners", count = [1, 2], ch
           { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 # --- by room type ----------------------------------------------------------------------------
+#
+# A typed room takes its kind's light Weight (S-377's 0.37) but its own recipe, not the kind's
+# webs and rocks. S-380 gave the types that came out under their kind's Props per room (themed
+# dungeons, seeds 1-40, rooms not bare) their own theme's Props in its place: a barracks its
+# gear and stools, a forge tools and an ore heap, a laboratory its table and jars, a shrine pews
+# and a rug (no webs), an inner sanctum a rug and urns, a warren its bones and webs. Types already
+# at their kind's level (entry hall, ossuary, storeroom, vault) or over it are as they were.
 
 [types.entry_hall]
 props = [ { kind = ["brazier", "torch"], at = "by_door", count = [1, 2], chance = 0.6 },
@@ -425,7 +432,8 @@ props = [ { kind = ["brazier", "torch"], at = "by_door", count = [1, 2], chance 
 
 [types.gatehouse]
 props = [ { kind = ["rack", "weapon"], at = "along_wall", count = [1, 2], chance = 0.6 },
-          { kind = ["brazier", "torch"], at = "by_door", count = [1, 2], chance = 0.6 } ]
+          { kind = ["brazier", "torch"], at = "by_door", count = [1, 2], chance = 0.6 },
+          { kind = ["barrel", "crate", "sack"], at = "along_wall", count = [1, 2], chance = 0.3 } ]
 
 [types.guard_post]
 props = [ { group = "table_set", at = "centre", chance = 0.5 },
@@ -433,17 +441,23 @@ props = [ { group = "table_set", at = "centre", chance = 0.5 },
 
 [types.warren]
 props = [ { kind = ["fur_stack", "rug", "bed"], at = "scatter", count = [1, 3], chance = 0.7 },
-          { kind = ["sack", "basket", "barrel"], at = "along_wall", count = [1, 2], chance = 0.4 } ]
+          { kind = ["sack", "basket", "barrel"], at = "along_wall", count = [1, 2], chance = 0.4 },
+          { kind = ["bone_pile", "bones", "food"], at = "scatter", count = [1, 2], chance = 0.7 },
+          { kind = "web", at = "on_wall", count = [1, 2], chance = 0.4 } ]
 
 [types.barracks]
 props = [ { group = "bunks", at = "rows", count = [1, 2] },
           { kind = ["chest", "box"], at = "along_wall", count = [1, 2], chance = 0.6 },
-          { group = "table_set", at = "centre", chance = 0.3 } ]
+          { group = "table_set", at = "centre", chance = 0.3 },
+          { kind = ["rack", "weapon"], at = "along_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["sack", "fur_stack"], at = "along_wall", count = [1, 2], chance = 0.5 },
+          { kind = ["stool", "bench"], at = "along_wall", count = [1, 2], chance = 0.4 } ]
 
 [types.armory]
 props = [ { kind = "rack", at = "along_wall", count = [2, 4] },
           { kind = ["weapon", "tool"], at = "scatter", count = [1, 2], chance = 0.5 },
-          { kind = ["crate", "chest"], at = "along_wall", count = [1, 2], chance = 0.5 } ]
+          { kind = ["crate", "chest"], at = "along_wall", count = [1, 2], chance = 0.5 },
+          { kind = ["weapon", "sack"], at = "along_wall", count = [1, 2], chance = 0.4 } ]
 
 [types.storeroom]
 props = [ { group = "crate_pile", at = "along_wall", count = [1, 2] },
@@ -457,7 +471,9 @@ props = [ { kind = ["rack", "weapon"], at = "along_wall", count = [1, 2], chance
 [types.shrine]
 props = [ { kind = ["candle", "candelabra"], at = "on_dais", count = [1, 2], chance = 0.6 },
           { kind = ["banner", "sign"], at = "on_wall", count = [1, 2], chance = 0.4 },
-          { kind = ["urn", "vase"], at = "corners", count = [1, 2], chance = 0.4 } ]
+          { kind = ["urn", "vase"], at = "corners", count = [1, 2], chance = 0.4 },
+          { kind = "bench", at = "rows", count = [2, 3], chance = 0.5 },
+          { kind = "rug", at = "centre", chance = 0.3 } ]
 
 [types.sacrifice_chamber]
 props = [ { kind = ["brazier", "candelabra"], at = "corners", count = [2, 4] },
@@ -475,7 +491,10 @@ props = [ { kind = ["bone_pile", "bones", "skull"], at = "scatter", count = [2, 
 [types.laboratory]
 props = [ { group = "reading_desk", at = "along_wall" },
           { kind = ["bookcase", "shelf"], at = "along_wall", count = [1, 2], chance = 0.7 },
-          { kind = ["jar", "pot", "book"], at = "scatter", count = [1, 2], chance = 0.5 } ]
+          { kind = ["jar", "pot", "book"], at = "scatter", count = [1, 2], chance = 0.5 },
+          { kind = ["table", "shelf"], at = "along_wall", chance = 0.7 },
+          { kind = ["chair", "stool"], at = "along_wall", chance = 0.4 },
+          { kind = ["jar", "pot", "vase"], at = "corners", count = [1, 2], chance = 0.6 } ]
 
 [types.summoning_hall]
 props = [ { kind = ["brazier", "candelabra"], at = "corners", count = [2, 4] },
@@ -484,18 +503,22 @@ props = [ { kind = ["brazier", "candelabra"], at = "corners", count = [2, 4] },
 [types.forge]
 props = [ { group = "forge_set", at = "far_end" },
           { kind = ["barrel", "crate"], at = "along_wall", count = [1, 2], chance = 0.6 },
-          { kind = ["tool", "weapon"], at = "scatter", count = [1, 2], chance = 0.4 } ]
+          { kind = ["tool", "weapon"], at = "scatter", count = [1, 2], chance = 0.4 },
+          { kind = ["rack", "tool"], at = "along_wall", count = [1, 2], chance = 0.7 },
+          { kind = ["mound", "rock"], at = "corners", count = [1, 2], chance = 0.6 } ]
 
 [types.collapsed_gallery]
 props = [ { kind = ["rock", "log"], at = "scatter", count = [2, 4] } ]
 
 [types.flooded_gallery]
-props = [ { kind = ["rock", "log", "slime"], at = "scatter", count = [1, 2], chance = 0.5 } ]
+props = [ { kind = ["rock", "log", "slime"], at = "scatter", count = [1, 2], chance = 0.5 },
+          { kind = ["bones", "skull"], at = "scatter", count = [1, 2], chance = 0.25 } ]
 
 [types.throne]
 props = [ { kind = "banner", at = "on_wall", count = [2, 4] },
           { kind = ["brazier", "candelabra"], at = "rows", count = [2, 4], chance = 0.7 },
-          { kind = "rug", at = "centre", chance = 0.5 } ]
+          { kind = "rug", at = "centre", chance = 0.5 },
+          { kind = ["trophy", "weapon"], at = "along_wall", count = [1, 2], chance = 0.6 } ]
 
 [types.vault]
 props = [ { kind = ["chest", "urn"], at = "along_wall", count = [1, 3] },
@@ -503,7 +526,9 @@ props = [ { kind = ["chest", "urn"], at = "along_wall", count = [1, 3] },
 
 [types.inner_sanctum]
 props = [ { kind = ["candelabra", "candle", "brazier"], at = "corners", count = [2, 4] },
-          { kind = ["banner", "sign"], at = "on_wall", count = [1, 2], chance = 0.5 } ]
+          { kind = ["banner", "sign"], at = "on_wall", count = [1, 2], chance = 0.5 },
+          { kind = "rug", at = "centre", chance = 0.5 },
+          { kind = ["urn", "vase"], at = "along_wall", count = [1, 2], chance = 0.4 } ]
 
 [types.dragon_lair]
 props = [ { kind = ["bone_pile", "bones", "skull"], at = "scatter", count = [2, 4] },
@@ -516,9 +541,10 @@ props = [ { kind = ["shackle", "chain"], at = "on_wall", count = [1, 2], chance 
 [types.sump]
 props = [ { kind = ["slime", "mushroom"], at = "scatter", count = [1, 2], chance = 0.6 } ]
 
-# passage stands as its kind's: bare but for every room's lights and mess.
+# passage stands as its kind's did (S-380: the kind's webs and rocks, S-377's swap for its light).
 [types.passage]
-props = []
+props = [ { kind = "web", at = "on_wall", count = [1, 2], chance = 0.6 },
+          { kind = ["rock", "bones", "bone_pile"], at = "scatter", chance = 0.5 } ]
 
 # --- Sites (task 11, Req 11): a Site kind's own Props, on its ground ------------------------------
 #
