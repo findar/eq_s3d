@@ -26,6 +26,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-6-43"></a>P-6-43 | S-45's waiting look link (24-room intrusion, seed 2002) cannot be warmed: its pinned seed fails the gate (503) (step 342) | [step 342 archive](slices/S-342-look-focus/archive.md#follow-ups) | open | code: [`generators/pipeline.py`](../../../generators/pipeline.py) |
 | <a id="p-6-44"></a>P-6-44 | Gallery tiles are plain cut-outs: no preview water, no ground blend's second texture; a tile's link shows the real look (step 342) | [step 342 archive](slices/S-342-look-focus/archive.md#follow-ups) | open | code: [`scripts/feature_gallery.py`](../../../scripts/feature_gallery.py) |
 | <a id="p-6-45"></a>P-6-45 | A room focus starts the camera south of the room's middle; in an L or ring room that spot can fall in a wall (not seen on the seeds checked) (step 342) | [step 342 archive](slices/S-342-look-focus/archive.md#follow-ups) | open | code: [`web/src/main.ts`](../../../web/src/main.ts) |
+| <a id="p-6-46"></a>P-6-46 | Edits and cut entryways: the edit tools' room footprints (`edits.py`, near `_median`) read a corridor's legs and `path`, not a cut entryway's line; and a resize slide that moves the entryway's far end (`resize.py`, `far_off`) would leave its dead end off its last corner. Check both (step 369) | [step 369 archive](../P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 
 ## Fixed (dropped from the list)
 
