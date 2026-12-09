@@ -73,7 +73,8 @@ def test_each_layer_is_one_group_with_its_defaults(case_p):
     assert _layers(root)["eq"].get("display") == "none"
     # The legend lists each row under its layer, base rows always.
     rows = [g.get("data-layer") for g in root.iter(_NS + "g") if g.get("class") == "legend-row"]
-    assert rows.count("base") == 6 and set(rows) - {"base"} <= set(keys)
+    # Walls and ledges; case p's rooms are filled by District, so no role rows (step 378).
+    assert rows.count("base") == 2 and set(rows) - {"base"} <= set(keys)
 
 
 def test_races_layer_tags_every_room_and_link(case_p):
@@ -359,7 +360,8 @@ def test_the_key_names_each_district_beside_its_colour(case):
 
 def _district_rows(root):
     """The key's District rows: (swatch colour, name) each, in order."""
-    return [(g.find(_NS + "rect").get("fill"), g.find(_NS + "text").text)
+    return [(next(r for r in g.iter(_NS + "rect") if r.get("class") == "district-swatch").get("fill"),
+             g.find(_NS + "text").text)
             for g in root.iter(_NS + "g") if g.get("class") == "legend-row" and g.get("data-layer") == "districts"]
 
 
@@ -647,6 +649,7 @@ def test_sweep_the_key_covers_nothing_and_names_districts_as_the_page(seed):
         fills = {int(p.get("data-district")): p.get("fill") for p in root.iter(_NS + "path") if p.get("class") == "district"}
         assert [c for c, _n in rows] == [fills[d.id] for d in spec.districts]
         assert not [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+        _assert_rooms_filled_by_district(root, spec)
 
 
 @pytest.mark.parametrize("seed", range(1, 41))
@@ -691,7 +694,8 @@ def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
     (note,) = [t for t in root.iter(_NS + "text") if t.get("class") == "outline-missing"]
     assert note.text == OUTLINE_MISSING
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row" for t in g.iter(_NS + "text")]
-    assert "wall" not in rows and "ledge" not in rows and "entrance" in rows
+    assert "wall" not in rows and "ledge" not in rows and "entrance" not in rows
+    assert [r for r in rows if r.startswith("District ")]   # filled by District (step 378)
     assert "outline-missing" not in render_map_svg(case_p)
 
 
@@ -764,3 +768,59 @@ def test_a_rooms_labels_stack_apart(case, traced):
             assert text in (rooms[rid].semantic_type, rooms[rid].semantic_type.rsplit("_", 1)[-1]), (rid, text)
         if key == "mixed":
             assert text.startswith(("mixed: ", "+")), (rid, text)
+
+
+# Step 378 (S-378-Req-1, S-378-Req-2): a districted map's rooms are filled with their
+# District's colour on the Districts layer, over the plain fill; the role colours give way to
+# the role's label, and every label over the zone carries a halo of the background.
+_BG = "#0f0f16"
+
+
+def _contrast(a: str, b: str) -> float:
+    def lum(c):
+        ch = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _assert_rooms_filled_by_district(root, spec):
+    """Each District's rooms filled (on its layer) with the colour of its key swatch, every
+    room's base fill plain, no role rows in the key, and every label on the layers but the EQ
+    view's in a background halo that it reads on at 4.5:1 or better."""
+    from generators.mapview import _ROLE_FILL
+    key = {int(i): c for i, c in enumerate(c for c, _n in _district_rows(root))}
+    lay = _layers(root)
+    want = {rid: d.id for d in spec.districts for rid in d.room_ids}
+    got = {}
+    for e in lay["districts"].iter():
+        if e.get("class") == "district-room":
+            did = int(e.get("data-district"))
+            assert e.get("fill") == key[did] and float(e.get("fill-opacity")) < 0.5
+            got[e.get("data-room")] = did
+    assert got == want
+    base = [e for e in root if e.tag in (_NS + "rect", _NS + "polygon") and e.get("fill") in _ROLE_FILL.values()]
+    assert base and {e.get("fill") for e in base} == {_ROLE_FILL["standard"]}
+    rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row" for t in g.iter(_NS + "text")]
+    assert not {"hub", "climax", "dead end"} & set(rows)
+    for k, g in lay.items():
+        if k == "eq":
+            continue
+        for t in g.iter(_NS + "text"):
+            assert t.get("paint-order") == "stroke" and t.get("stroke") == _BG
+            if (t.get("fill") or "").startswith("#") and len(t.get("fill")) == 7:
+                assert _contrast(t.get("fill"), _BG) >= 4.5, (t.get("fill"), t.text)
+    roles = [t for t in lay["gates"].iter(_NS + "text") if t.text in ("hub", "climax", "deadend", "entrance")]
+    assert {r.role for r in spec.rooms} & {"hub", "climax", "deadend"} <= {t.text for t in roles}
+    assert {t.get("fill") for t in roles} == {"#e8eef2"}
+
+
+def test_a_zone_without_districts_has_no_district_fill_or_halo():
+    """S-378-Req-2: a zone with no Districts keeps its role colours and rows, no halo."""
+    spec = plan_to_spec(ZonePlan(name="m", zone_type="dungeon", room_count=12).validate(), seed=4)
+    for svg in (render_map_svg(spec, outline=_outline(spec)), render_map_svg(spec, outline_missing=True)):
+        assert "district-room" not in svg and "paint-order" not in svg
+        rows = [t.text for g in ET.fromstring(svg).iter(_NS + "g") if g.get("class") == "legend-row"
+                for t in g.iter(_NS + "text")]
+        assert {"entrance", "hub", "climax", "dead end"} <= set(rows)
