@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 140 | 9 | 5 | 5 | 159 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 138 | 11 | 5 | 5 | 159 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 5 | 2 | 6 | 92 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **354** | **17** | **17** | **27** | **415** | **423** |
+| **All** | **352** | **19** | **17** | **27** | **415** | **423** |
 
 ## Waiting on the user
 
@@ -439,8 +439,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-248](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-248) | Room-tool move ignores seat spacing | open | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-249](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-249) | Big rock fills a low roof | open | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
 | [P-5-250](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-250) | Boss stalagmite dropped under low roofs | open | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
-| [P-5-251](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-251) | Forge and bunk sets find no spot | open | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
-| [P-5-252](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-252) | Chamber furniture trim reaches typed rooms | open | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
+| [P-5-251](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-251) | Forge and bunk sets find no spot | in flight ([step 381](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md)) | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
+| [P-5-252](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-252) | Chamber furniture trim reaches typed rooms | in flight ([step 381](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md)) | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
 | [P-5-253](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-253) | Typed rooms under by theme weights | open | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
