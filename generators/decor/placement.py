@@ -61,7 +61,9 @@ matches), and per Group member.
   pinched dripstone) take the scale that puts their top ``COLUMN_EMBED`` into the ceiling over
   their plan, within ``COLUMN_SCALE`` of stock's, and stand nowhere that can't (step 348). Both
   their ends are buried as deep as stock sinks their foot (``_column_sink``: SLCSTALAG404, a
-  spindle pointed at both ends, shows only its body), and a column or a ceiling Prop keeps its
+  spindle pointed at both ends, shows only its body; S-357-Req-1); where that doesn't fit, each
+  end is buried only as deep as its point runs (catalogue ``column.points``, 0 at a blunt end),
+  within the same scales (S-359-Req-2). A column or a ceiling Prop keeps its
   plan ``HANG_WALL_GAP`` off every wall at the size it takes (S-357-Req-1);
 - **Groups** are placed whole or dropped whole (Req 6.3): the anchor at its arrangement, its
   members round it, in a row with it, beside it or stacked on it (raised).
@@ -77,7 +79,10 @@ never hangs keeps -X.
 
 **Floor and raised** Props stand on their bottom (``measured.below`` under the origin, which
 some models draw far from: GENMETCRATE700's mesh lies wholly under its origin), ``LIFT`` over
-the lowest floor under their footprint or the top of what they stack on.
+the lowest floor under their footprint or the top of what they stack on. A floor Prop stock
+sinks into the floor (catalogue ``observed.foot``, at least ``FOOT_MIN``: a stalagmite's foot)
+stands sunk as deep in a room (``_foot_sink``, S-359-Req-1; not at a Site, nor a model you walk
+into), its visible part what's fitted under the ceiling and read in the gate's band.
 
 **The room check** (Req 13.4): decor checks its own result against the context, by the gate's
 rules (``analyzer/footprints.py``, mirrored here, not imported): a Prop blocks where it is
@@ -235,6 +240,15 @@ COLUMN_SCALE = (0.5, 2.0)
 #: cave seed 17's grotto stood SLCSTALAG404, fitted to the ceiling after its spot was picked at
 #: stock's size, 0.3 u into the back wall, a dark spindle flat on it from floor to ceiling).
 HANG_WALL_GAP = 1.0
+#: A column on a wall spot (``WALL_AT``) is moved out from the wall by its fitted depth,
+#: refitted at most this many times (S-359-Req-2).
+COLUMN_MOVES = 3
+#: A floor Prop stock sinks at least this deep (u, its ``observed.foot`` p50 at its scale) stands
+#: sunk as deep (S-359-Req-1); shallower is the floor's own unevenness under stock's origin (a
+#: crate's or a rug's tenths), and it stands on its bottom. Never deeper than ``FOOT_SHARE`` of
+#: its height, so most of it shows whatever the measure.
+FOOT_MIN = 1.0
+FOOT_SHARE = 0.5
 #: Defaults for a model the survey never saw placed: height of a wall Prop over the floor.
 WALL_HEIGHT = {"light": 5.5, "hanging": 8.0}
 DEFAULT_WALL_HEIGHT = 6.0
@@ -385,6 +399,12 @@ class Size:
     #: 349): 0 for most, half a turn for a model drawn facing -X. A spot's facing less this is
     #: its yaw.
     front: float = 0.0
+    #: How deep stock sinks its foot under the floor (catalogue ``observed.foot``, p10/p50/p90 in
+    #: model units; step 359).
+    foot: Optional[Tuple[float, float, float]] = None
+    #: How far each end of a column tapers to a point (catalogue ``column.points``, [foot, top]
+    #: in model units; step 359).
+    points: Optional[Tuple[float, float]] = None
 
     @property
     def deep(self) -> float:
@@ -428,7 +448,19 @@ def size_of(model: Model) -> Size:
                 wall=float(wall[1]) if wall and len(wall) > 1 else None, side=side, back=back,
                 outline=tuple((px * s, py * s) for px, py in model.outline)
                 if getattr(model, "outline", None) else None,
-                front=FRONT_ANGLES[(getattr(model, "front", None) or {}).get("side", "+x")])
+                front=FRONT_ANGLES[(getattr(model, "front", None) or {}).get("side", "+x")],
+                foot=_ends(obs.get("foot")), points=_points(model))
+
+
+def _ends(v) -> Optional[Tuple[float, float, float]]:
+    """A measured p10/p50/p90 as a tuple, or None."""
+    return tuple(float(x) for x in v) if v and len(v) == 3 else None
+
+
+def _points(model: Model) -> Optional[Tuple[float, float]]:
+    """A column's measured ``column.points`` ([foot, top], model units), or None."""
+    v = (model.column or {}).get("points")
+    return (float(v[0]), float(v[1])) if v and len(v) == 2 else None
 
 
 def _sunk(model: Model) -> bool:
@@ -454,14 +486,29 @@ def _column(model: Model) -> bool:
 
 
 def _column_sink(sz: Size) -> float:
-    """How deep (model units) stock sinks a column's foot under the floor: its bottom under its
-    origin less stock's height of its origin over the floor (``observed.over`` p50), at stock's
-    scale; 0 where stock stands it on its bottom (S-357-Req-1: SLCSTALAG404 is a spindle pointed
-    at both ends, and stock's one placement sinks its foot 7.5 u, so only its body shows; stood
-    on its point it ended in the air). A column buries both its ends this deep."""
+    """How deep (model units) stock sinks a column's foot under the floor: its measured ``foot``
+    p50 (step 359), else its bottom under its origin less stock's height of its origin over the
+    floor (``observed.over`` p50), at stock's scale; 0 where stock stands it on its bottom
+    (S-357-Req-1: SLCSTALAG404 is a spindle pointed at both ends, and stock's one placement sinks
+    its foot 7.5 u, so only its body shows; stood on its point it ended in the air)."""
+    if sz.foot is not None:
+        return max(0.0, sz.foot[1])
     if sz.over is None or sz.scale <= 0:
         return 0.0
     return max(0.0, (sz.below - sz.over) / sz.scale)
+
+
+def _foot_sink(sz: Size) -> float:
+    """How deep (u, at ``sz``'s scale) a floor Prop stands sunk into the floor: as deep as stock
+    sinks its foot (its measured ``foot`` p50, S-359-Req-1: CDSTALAG101 4.5-7 u, KDSTALAG200
+    9-10 u), where that is at least ``FOOT_MIN``, and never past ``FOOT_SHARE`` of its height;
+    0 where stock stands it on its bottom."""
+    if sz.foot is None:
+        return 0.0
+    deep = sz.foot[1] * sz.scale
+    if deep < FOOT_MIN:
+        return 0.0
+    return min(deep, FOOT_SHARE * (sz.h + sz.below))
 
 
 def rescaled(sz: Size, scale: float) -> Size:
@@ -1944,7 +1991,9 @@ class _Placer:
         ``sz``, or a column's at the scale that reaches the ceiling here (``_column_fit``)."""
         r = self.room
         column = _column(model) and r.ceiling is not None
-        sink = 0.0
+        # Sunk as deep as stock sinks it (S-359-Req-1), in a room: a Site's open-ground screen
+        # judged its models standing on their bottom, and an enterable's floor stays its own.
+        sink = _foot_sink(sz) if r.site is None and not (model.measured or {}).get("walk_in") else 0.0
         if column:
             fit = self._column_fit(sz, x, y, yaw)
             if fit is None:
@@ -1954,6 +2003,8 @@ class _Placer:
             # size, and fitted larger it reached into the wall (S-357-Req-1).
             if r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < HANG_WALL_GAP:
                 return None
+        elif sink > 0.0 and r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
+            return None                     # a sunk Prop stands clear of the wall, never in it
         cells = r.rect_cells(x, y, yaw, sz.w, sz.d, 0.25)
         if cells is None:
             return None
@@ -2045,15 +2096,25 @@ class _Placer:
     def _column_fit(self, sz: Size, x, y, yaw) -> Optional[Tuple[Size, float]]:
         """(size, sink): a column's size at the scale that puts its top ``COLUMN_EMBED`` into the
         ceiling over its plan from the lowest floor under it (step 348), read again at that
-        scale's plan, with both its ends buried as deep as stock sinks its foot
-        (``_column_sink``, S-357-Req-1); ``sink`` is that depth at its scale (u). None where that
-        scale is outside ``COLUMN_SCALE`` of stock's or no floor is under it. Where no ceiling is
-        over it, ``sz`` and its stock sink."""
+        scale's plan, within ``COLUMN_SCALE`` of stock's; ``sink`` is its foot's depth under the
+        floor at that scale (u). First with both its ends buried as deep as stock sinks its foot
+        (``_column_sink``, S-357-Req-1); where that doesn't fit, with each end buried only as deep
+        as its point runs (catalogue ``column.points``: 0 for a blunt end; S-359-Req-2: buried
+        6-7.5 u at both ends, blunt KDSTALAG200 and CDSTALAG101 and SLCSTALAG404, whose points run
+        4.8 u, reached fewer caves). None where neither fits or no floor is under it. Where no
+        ceiling is over it, ``sz`` and its sink."""
+        sink = _column_sink(sz)
+        got = self._column_at(sz, x, y, yaw, sink, sink)
+        if got is None and sz.points is not None and sz.points != (sink, sink):
+            got = self._column_at(sz, x, y, yaw, *sz.points)
+        return got
+
+    def _column_at(self, sz: Size, x, y, yaw, sink: float, crown: float) -> Optional[Tuple[Size, float]]:
+        """``_column_fit`` with its foot ``sink`` and its top ``crown`` deep (model units)."""
         r = self.room
         got = sz
-        sink = _column_sink(sz)
         length = (sz.h + sz.below) / sz.scale
-        shown = length - 2 * sink
+        shown = length - sink - crown
         if shown <= 0:
             return None
         for _ in range(2):
@@ -2093,9 +2154,35 @@ class _Placer:
             out.append((x, y, yaw))
         return out
 
+    def _column_off_wall(self, sz: Size, x, y, yaw) -> Tuple[float, float]:
+        """A column's wall spot (``wall_spots_floor``: its back ``WALL_GAP`` off the wall at
+        stock's size) moved straight out from the wall by as much as the size it takes there
+        grows its depth, so its back stays ``HANG_WALL_GAP`` off it (S-359-Req-2: fitted to the
+        ceiling at a spot picked at stock's size, 35 of step 348's 45 along-wall columns reached
+        into the wall, and step 357 dropped them). Read again at the moved spot, a few times, as
+        the ceiling over it can differ, from as far out as its largest size needs; unmoved where
+        it doesn't fit."""
+        n = (math.cos(yaw + sz.front), math.sin(yaw + sz.front))
+        wx, wy = x - n[0] * (sz.deep / 2 + WALL_GAP), y - n[1] * (sz.deep / 2 + WALL_GAP)
+        off = sz.deep * COLUMN_SCALE[1] / 2 + HANG_WALL_GAP + WALL_GAP
+        at = (wx + n[0] * off, wy + n[1] * off)
+        for _ in range(COLUMN_MOVES):
+            fit = self._column_fit(sz, at[0], at[1], yaw)
+            if fit is None:
+                return x, y
+            off = max(sz.deep / 2 + WALL_GAP, fit[0].deep / 2 + HANG_WALL_GAP + WALL_GAP)
+            nxt = (wx + n[0] * off, wy + n[1] * off)
+            if math.hypot(nxt[0] - at[0], nxt[1] - at[1]) < 0.05:
+                break
+            at = nxt
+        return at
+
     def _put_floor(self, model, sz, spots, step, line, at, allow=None, poi=None, group=None,
                    mount="floor") -> Optional[Prop]:
+        backed_column = _column(model) and at in WALL_AT and self.room.ceiling is not None
         for x, y, yaw in self._backed(model, sz, spots, at):
+            if backed_column:
+                x, y = self._column_off_wall(sz, x, y, yaw)
             got = self._floor_ok(model, sz, x, y, yaw, allow, step == "dressing", group)
             if got is None:
                 continue

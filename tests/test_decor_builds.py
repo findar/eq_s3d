@@ -87,11 +87,14 @@ DECORATED = {
 # a ritual chamber, now takes a sunken floor 6.6 u down (steps W), and room_2's is 6.04 u down
 # (was 7.38).
 # Recaptured at the merge of S-337 (floor variety seeded by the picture) over S-333 and S-336.
-# Recaptured by S-355 task 1 (every door meets its room's wall): all five rooms' outlines move,
-# and the features, POIs and prop hints that sit on them (room_1, room_2, room_4); nothing else in
-# the Zone_Spec.
+# Recaptured again by S-359 task 1 (a floor Prop sunk as deep as stock sinks it): room_1's
+# BHROCK1 (z 3.32 -> 0.05) and room_4's BHROCK3 (101.05 -> 97.06) sit down in the floor; nothing
+# else moved.
+# Recaptured by S-355 task 1 (every door meets its room's wall), at its merge over S-359: all five
+# rooms' outlines move, and the features, POIs and prop hints that sit on them (room_1, room_2,
+# room_4); nothing else in the Zone_Spec.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "e3a632fee1b7e6097ab68d105cff6d5caef99c9bfbdebc0285abd9ca52ed2853")
+        "bc728ba977da575b2e8f5fc3faa66adb9ee797f2f312de362e34a367ee1351fb")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -493,9 +496,14 @@ def _placed(result):
 def test_floor_props_stand_on_the_floor_under_them(decorated, label):
     """Task 13 finding 3 (a box below the world): every floor and raised Prop's model, as
     the ``.eqg`` places it, has its bottom no lower than the lowest floor of the built mesh
-    under its plan and its top over the highest."""
+    under its plan, less as deep as stock sinks it (S-359-Req-1: a floor stalagmite or rock
+    stands sunk its ``observed.foot``), and its top over the highest."""
     import numpy as np
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import _foot_sink, rescaled, size_of
     from generators.room_context import _sample
+
+    cat = load_catalogue()
 
     _spec_, result = decorated[label, "normal"]
     props, tri, normal = _placed(result)
@@ -526,7 +534,9 @@ def test_floor_props_stand_on_the_floor_under_them(decorated, label):
             continue
         n += 1
         under = floor[inside]
-        assert lo[2] >= under.min() - 0.01, (p["key"], lo[2], under.min())
+        sz = size_of(cat.models[p["key"]])
+        sink = _foot_sink(rescaled(sz, p["scale"])) if p["mount"] == "floor" else 0.0
+        assert lo[2] >= under.min() - sink - 0.01, (p["key"], lo[2], under.min(), sink)
         assert hi[2] > under.max(), (p["key"], hi[2], under.max())
     assert n > 3
 

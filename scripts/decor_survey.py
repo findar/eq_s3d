@@ -30,7 +30,9 @@ It also works out every catalogue model's **observed** fields, over every zone t
 places it (outdoor zones from the terrain under them, rooms or not): height over the
 floor, distance to the nearest wall, under a ceiling or not, scale, mount, zone type,
 and what stands near it. ``--write`` puts them in ``rules/decor/catalogue.json``
-through ``prop_catalogue.put_observed``.
+through ``prop_catalogue.put_observed``. Over a model's upright floor placements it also
+measures its **sunk foot** (step 359): how deep stock sinks its bottom under the floor
+(``foot``, model units); ``--write-sunk`` writes only that.
 
 Floors, walls and ceilings come from the zone mesh only (``Surfaces``): a WLD floor
 winds down (``floors_up=False``), a built one up. Placed objects aren't in the mesh, so
@@ -44,6 +46,7 @@ Usage::
     python scripts/decor_survey.py --eq-path F:\everquest_rof2
     python scripts/decor_survey.py --eq-path F:\everquest_rof2 --zones paw,qeynos --no-observe
     python scripts/decor_survey.py --eq-path F:\everquest_rof2 --write
+    python scripts/decor_survey.py --eq-path F:\everquest_rof2 --write-sunk
 """
 
 from __future__ import annotations
@@ -848,13 +851,23 @@ def observe_zone(eq_path: Path, zone: str, index: dict, models: dict):
         near = [base_name(objs[j].name) for j in tree.query_ball_point(p[i, :2], NEAR)
                 if j != i and abs(p[j, 2] - p[i, 2]) <= DZ]
         rows[k].append((sur["over"][i], sur["wall"][i], bool(sur["under"][i]), o.scale,
-                        sur["mount"][i], near))
+                        sur["mount"][i], near, sur["bottom"][i], o.tilt))
     return ztype, rows
+
+
+def _sunk_foot(rows: list) -> dict:
+    """``foot`` (p10/p50/p90, model units; step 359) over a model's upright placements on the
+    floor: how deep stock sinks its bottom under the floor, over the placement's scale, so it
+    scales with the Prop (negative: over the floor). Empty where stock never stands it so."""
+    foot = [-r[6] / (r[3] if r[3] > 0 else 1.0) for r in rows
+            if r[4] == "floor" and not 90.0 < r[7] < 270.0 and np.isfinite(r[6])]
+    return {"foot": _q(foot, 2)} if foot else {}
 
 
 def observed_entry(per_zone: dict, types: dict) -> dict:
     """One catalogue entry's ``observed``: per zone (count, zone type, medians, under
-    share, mount) and over every zone (p10/p50/p90, mount shares, zone types, near)."""
+    share, mount) and over every zone (p10/p50/p90, mount shares, zone types, near), with
+    its sunk foot (``_sunk_foot``)."""
     zones, allrows = {}, []
     for zone in sorted(per_zone):
         rows = per_zone[zone]
@@ -886,7 +899,24 @@ def observed_entry(per_zone: dict, types: dict) -> dict:
         # Ties by name: a set's order changes with each process's string hashes.
         "near": [k for k, _ in sorted(near.items(), key=lambda kv: (-kv[1], kv[0]))[:3]],
         "zones": zones,
-    }
+    } | _sunk_foot(allrows)
+
+
+def put_sunk(cat: dict, observed: dict, out: Path) -> int:
+    """Write only each entry's observed ``foot`` (``_sunk_foot``) into the catalogue, keeping
+    every other field; the number of entries that have one."""
+    import prop_catalogue
+    n = 0
+    for key, entry in cat["models"].items():
+        obs = entry.get("observed")
+        if obs is None:
+            continue
+        obs.pop("foot", None)
+        if "foot" in observed.get(key, {}):
+            obs["foot"] = observed[key]["foot"]
+            n += 1
+    prop_catalogue.write(cat, out)
+    return n
 
 
 def _type_counts(zones: dict) -> dict:
@@ -1013,12 +1043,20 @@ def main(argv=None) -> int:
                     help="skip the catalogue's observed fields (every placing zone)")
     ap.add_argument("--write", action="store_true",
                     help="write the observed fields into the catalogue")
+    ap.add_argument("--write-sunk", action="store_true",
+                    help="measure only the observed fields and write only their sunk foot "
+                         "(step 359) into the catalogue, every other field kept")
     ap.add_argument("--jobs", type=int, default=None)
     ap.add_argument("--layout", action="store_true",
                     help="also measure how rooms lay their lights out and which kinds they hold once")
     args = ap.parse_args(argv)
     import prop_catalogue
     cat = prop_catalogue.load(args.catalogue)
+    if args.write_sunk:
+        observed, _types = observe_all(args.eq_path, cat, args.jobs)
+        n = put_sunk(cat, observed, args.catalogue)
+        print(f"wrote sunk ends of {n} models to {args.catalogue}")
+        return 0
     rows = survey(args.eq_path, args.zones.split(","), cat, args.cache, args.layout)
     print_bands(rows)
     if args.layout:
