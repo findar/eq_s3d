@@ -192,13 +192,59 @@ def _quad_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
     grass at a wall's foot turned to dirt (step 321, :func:`wall_foot`), and the line
     where the ground meets rock under a wall wandering off the grid (step 334,
     :func:`rock_edge`), the grass at that rock's foot turned to dirt as at a wall's, so
-    grass fades into dirt and dirt into rock, never three layers at one quad."""
+    grass fades into dirt and dirt into rock, never three layers at one quad; and the
+    grass round a patch both grasses border laid as dry grass (step 367,
+    :func:`grass_fringe`)."""
     out = ground_materials(kit, land.synth.node_type, land.bowl.heights,
                            land.synth.resolution, int(seed) & 0x7FFFFFFF)
     wall = wall_quads(grid_heights(land, kit), float(land.synth.resolution))
     out = rock_edge(out, kit, wall, int(seed) & 0x7FFFFFFF)
     rock = np.isin(out, rock_layers(kit)[0])
-    return wall_foot(out, kit, wall | rock, int(seed) & 0x7FFFFFFF)
+    out = wall_foot(out, kit, wall | rock, int(seed) & 0x7FFFFFFF)
+    return grass_fringe(out, kit, wall)
+
+
+def grass_fringe(quad_mat: np.ndarray, kit: BiomeKit, wall: np.ndarray) -> np.ndarray:
+    """``quad_mat`` with the grass round a patch that both grasses border laid as dry grass
+    (step 367). A patch is the gentle quads of a layer that fades but is not a grass
+    (dirt, mud, the path, rock), joined corner to corner; its border is the gentle grass
+    and dry grass quads that touch it, corners counting. Where a border holds both, the
+    line between the grasses runs into the patch and the three meet at a point, which one
+    blend of two textures per quad can't show (:func:`_grass_fringe`, which then gives
+    every corner round the patch the dry grass these quads hold). Repeated while a fringe
+    makes another patch's border mixed. A copy when any quad moves."""
+    from scipy.ndimage import binary_dilation, find_objects, label
+
+    if not all(k in kit.ground for k in ("grass", "dry")):
+        return quad_mat
+    grass, dry = kit.ground["grass"].material, kit.ground["dry"].material
+    family = _layer_families(kit)
+    other = np.isin(quad_mat, [m for m, f in family.items() if f != "grass"]) & ~wall
+    if not other.any():
+        return quad_mat
+    box = np.ones((3, 3), dtype=bool)
+    patches, n = label(other, structure=box)
+    boxes = find_objects(patches)
+    out = quad_mat
+    for _ in range(8):
+        is_g, is_y = (out == grass) & ~wall, (out == dry) & ~wall
+        moved = False
+        for p, (si, sj) in enumerate(boxes, 1):
+            # The patch's box grown by one quad each way, where its ring lies.
+            si = slice(max(si.start - 1, 0), si.stop + 1)
+            sj = slice(max(sj.start - 1, 0), sj.stop + 1)
+            ring = binary_dilation(patches[si, sj] == p, structure=box)
+            g, y = ring & is_g[si, sj], ring & is_y[si, sj]
+            if g.any() and y.any():
+                if out is quad_mat:
+                    out = quad_mat.copy()
+                out[si, sj][g] = dry
+                is_g[si, sj] &= ~g
+                is_y[si, sj] |= g
+                moved = True
+        if not moved:
+            break
+    return out
 
 
 def _shown_materials(land: Landscape, kit: BiomeKit, seed: int) -> np.ndarray:
@@ -551,8 +597,89 @@ def _vertex_layers(quad_mat: np.ndarray, kit: BiomeKit, order: List[str],
         shared = np.where(held & (r > shared), r, shared)
     vrank = np.where(shared > 0, shared, vrank)
     vrank = _break_squares(vrank, rank, {rank_of[m] for m in soft if m in rank_of})
+    family = _layer_families(kit)
+    grasses = {r for m, r in rank_of.items() if family.get(m) == "grass"}
+    vrank = _grass_fringe(vrank, rank, grasses)
     vrank = _two_layers(vrank, rank)
+    vrank = _grass_fringe(vrank, rank, grasses)
     return vrank, rank, name_of
+
+
+def _grass_fringe(vrank: np.ndarray, rank: np.ndarray, grasses: set) -> np.ndarray:
+    """``vrank`` (a layer rank per grid vertex) with no ground of another family meeting
+    both grasses at once (step 367). Where a patch of dirt (or mud, the path, rock: the
+    vertices of a family other than the grasses, joined through the fading quads they
+    share) is bordered by grass in one place and dry grass in another, the line between
+    the grasses runs into it, and some triangle there has all three at its corners
+    (Sperner's lemma): a blend of two textures showed one of them as the wrong one, a
+    hard, square-cornered seam the dirt fading away on one side of it (the user,
+    2026-12-08: "one additional case where it connects to green grass"). The corners
+    that share a fading quad with such a patch then all show the higher grass (dry grass
+    in :data:`BLEND_ORDER`, which :func:`grass_fringe` lays on the grass quads round such
+    a patch, so a quad round each of those corners holds it), so the patch fades into dry
+    grass all round and the dry grass into the grass beyond it: two lines that never meet.
+    Repeated while a fringe makes another patch's border mixed (it only ever raises a
+    corner, so it ends). A copy when any moves."""
+    if len(grasses) < 2:
+        return vrank
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+
+    out = vrank
+    nvx, nvy = vrank.shape
+    soft = rank > 0
+    corner_ids = np.arange(nvx * nvy).reshape(nvx, nvy)
+    quad_corners = np.stack([corner_ids[:-1, :-1], corner_ids[1:, :-1],
+                             corner_ids[1:, 1:], corner_ids[:-1, 1:]], -1)[soft]   # (q, 4)
+    grass_ranks = np.array(sorted(grasses))
+    top = int(grass_ranks.max())
+    for _ in range(8):
+        flat = out.ravel()
+        is_grass = np.isin(flat, grass_ranks)
+        other = (flat > 0) & ~is_grass
+        if not other.any():
+            break
+        # The other-family vertices, joined through the fading quads they share.
+        c_other = other[quad_corners]
+        rows, cols = [], []
+        for k in range(4):
+            for m in range(k + 1, 4):
+                pair = c_other[:, k] & c_other[:, m]
+                rows.append(quad_corners[pair, k])
+                cols.append(quad_corners[pair, m])
+        r = np.concatenate(rows)
+        c = np.concatenate(cols)
+        n = nvx * nvy
+        graph = coo_matrix((np.ones(len(r), dtype=np.int8), (r, c)), shape=(n, n))
+        _, comp = connected_components(graph, directed=False)
+        # Each patch's border: the grass corners of the fading quads that touch it.
+        touch = c_other.any(-1)
+        border_v, border_c = [], []
+        for k in range(4):
+            for m in range(4):
+                sel = touch & c_other[:, k] & is_grass[quad_corners[:, m]]
+                border_v.append(quad_corners[sel, m])
+                border_c.append(comp[quad_corners[sel, k]])
+        bv = np.concatenate(border_v)
+        bc = np.concatenate(border_c)
+        if not len(bv):
+            break
+        lab = flat[bv]
+        kinds = np.zeros(int(comp.max()) + 1, dtype=np.int64)
+        for g in grass_ranks:
+            has = np.zeros(len(kinds), dtype=bool)
+            has[bc[lab == g]] = True
+            kinds += has
+        # A mixed border all takes the higher grass. (The grass most of the border shows
+        # was tried: it pulled every dry patch back from the dirt by a band of grass,
+        # undoing step 358's dirt fading into dry grass, in grid-stepped shapes.)
+        sel = (kinds > 1)[bc] & (lab != top)
+        if not sel.any():
+            break
+        if out is vrank:
+            out = vrank.copy()
+        out.ravel()[bv[sel]] = top
+    return out
 
 
 def _quad_excess(vrank: np.ndarray, rank: np.ndarray, i: int, j: int) -> int:

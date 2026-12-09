@@ -84,8 +84,9 @@ GOLDEN = {
     # S-352 task 1: a quad that gives way to the ground round it fades between the two layers
     # its corners show (those quads' blend ids; positions unchanged); with that off, the old hash;
     # S-358 task 1: no quad shows three layers it can't fade between, the wall's dirt band
-    # wanders (those quads' blend ids and corner copies; positions unchanged)
-    "wilderness": "3f3fb8292d133a0c9028fd3a",
+    # wanders (those quads' blend ids and corner copies; positions unchanged);
+    # S-367 task 1: a patch both grasses border fades into dry grass all round (likewise)
+    "wilderness": "bcb55ed5848401ce0c2c1270",
 }
 
 
