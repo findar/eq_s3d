@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 346's archive; step 353's (the label search).
 
 ## Result
-✔ 764a9d8c, 9a241e17 · quick ✔ 5153 passed; gate and full: lead batch
+✔ 764a9d8c, 9a241e17 · quick ✔ 5153 passed; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

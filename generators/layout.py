@@ -39,7 +39,8 @@ from .layout_engine import (ClassicEngine, ENGINES, RELATIONS,
                             LayoutContext, LayoutEngine)
 from .geometry import (AUTO_STAIRS, HIDDEN_BACK_DOORS, LEG_TOUCH, MIN_LANE, MeshBuilder,
                        _overlap_depth, digs, bridge_layout, stair_layout)
-from .routing import corridor_route, exit_axis_x, plan_route, plan_u_route, route_footprint
+from .routing import (corridor_route, entryway_line, exit_axis_x, plan_route, plan_u_route,
+                      route_footprint, strip_corners)
 from .zone_types import STYLE_PROFILE
 
 # Overlap below this (u) is two faces touching, not one inside the other.
@@ -132,18 +133,48 @@ HIDDEN_WAY_ROUND = 3.0
 HIDDEN_PIER = 1.0
 
 # The entryway (step 346, the S-346 design "How the layout should place one"): the zone-in at
-# the dead end of a short Z or L passage out of the entrance room, as stock's dungeons start
-# (task 1's survey: Z and L are 19 of 34 stock passages, about evenly split). Sizes in the
+# the dead end of a short passage out of the entrance room, as stock's dungeons start. Its
+# shape is drawn at stock's spread (step 369): Z, L, straight, U or winding. Sizes in the
 # entrance room's race's body heights H.
 ENTRY_ZONE_TYPES = frozenset({"dungeon"})
-ENTRY_SHAPES = ("z", "l")
+ENTRY_SHAPES = ("z", "l", "straight", "u", "winding")
+#: Stock's passages by shape, counting turns of 60 degrees or more (the S-346 design,
+#: "Shapes": Z 8, L 11, straight 9, U 1, winding 5 of 34).
+ENTRY_WEIGHTS = (8, 11, 9, 1, 5)
 #: The passage's whole length, wall to dead end (stock p25 20 H, p50 31 H).
 ENTRY_LENGTH_H = (20.0, 45.0)
+#: A straight one's (stock's seven: Upper Guk 5 H, Befallen 9, the Dragon Crypt 15, Qvic 18,
+#: Anguish 20, Frozen Shadow 25, Txevu 33).
+ENTRY_STRAIGHT_H = (9.0, 33.0)
 #: A Z's jog, as a share of its length (stock's small Zs: High Keep 0.57, the Hole 0.49,
-#: Nagafen's Lair 0.38, Blackburrow 0.26); the two stubs share the rest evenly.
+#: Nagafen's Lair 0.38, Blackburrow 0.26).
 ENTRY_JOG_SHARE = (0.25, 0.55)
+#: A Z's first stub, as a share of its two (the same Zs: 0.49, 0.58, 0.34, 0.76).
+ENTRY_STUB_SHARE = (0.3, 0.75)
 #: An L's two legs (stock 7 to 23 H: Najena, Droga, Cazic-Thule, Ikkinz).
 ENTRY_L_LEG_H = (7.0, 23.0)
+#: A U's leg across, as a share of its length (two corridor widths and 1 u at least, so its
+#: legs out and back keep a passage's width of rock between them), and its leg out, as a
+#: share of the rest (stock's one, Lower Guk: 44 u out, 12 across, 100 back).
+ENTRY_U_ACROSS = (0.1, 0.25)
+ENTRY_U_OUT = (0.35, 0.65)
+#: A winding one's four legs, each drawn this share before they are scaled to its length, and
+#: its three turns' ways (the first's way the drawn turn): never all three one way, which
+#: coils back on itself.
+ENTRY_WIND_LEG = (0.15, 0.35)
+ENTRY_WIND_TURNS = ((1, -1, 1), (1, 1, -1), (1, -1, -1))
+#: A bend's angle, drawn at stock's L and Z turns (p10/p50/p90 56/80/90 degrees) as
+#: (quantile, degrees) points; one bend of a winding one turns ``ENTRY_WIND_BEND`` instead.
+#: A bend under 90 is cut across (``routing.entryway_line``): the passage turns by the angle
+#: there and the rest (under 45, which reads as straight) gently on. A bend drawn
+#: ``ENTRY_SQUARE`` or more is built square.
+ENTRY_BEND_Q = ((0.0, 50.0), (0.1, 56.0), (0.5, 80.0), (0.9, 90.0), (1.0, 90.0))
+ENTRY_WIND_BEND = (45.0, 60.0)
+ENTRY_SQUARE = 85.0
+#: A cut's long side, as a share of the straight its leg can spare: the door's leg keeps a
+#: corridor width out of the wall, the dead end's the zone line and half a width, and a leg
+#: between two bends half of it, less half a unit, to each.
+ENTRY_CUT_SHARE = (0.5, 0.9)
 #: The player lands this share of the length in from the dead end (stock: 23 % median, p25 11 %),
 #: and never nearer it than ``ENTRY_LAND_MIN_H`` (a zone line fills ``ENTRY_ZONELINE_H``).
 ENTRY_LAND = 0.15
@@ -839,9 +870,13 @@ def entryway_of(spec: ZoneSpec) -> Optional[CorridorSpec]:
 
 def _entry_line(spec: ZoneSpec, cor: CorridorSpec) -> List[Tuple[float, float]]:
     """The entryway's centreline, wall to dead end: its route line once the walls wound it
-    (``CorridorSpec.path``), else its route's legs."""
+    (``CorridorSpec.path``), else its line through its cut bends (``routing.entryway_line``,
+    step 369), else its route's legs."""
     if len(cor.path or ()) >= 2:
         return [(float(x), float(y)) for x, y in cor.path]
+    line = entryway_line(cor)
+    if line is not None:
+        return line
     rooms = {r.id: r for r in spec.rooms}
     return [(float(x), float(y)) for x, y in corridor_route(cor, rooms).waypoints]
 
@@ -889,15 +924,21 @@ def entryway_zoneline(spec: ZoneSpec, region_id: str, cor: Optional[CorridorSpec
 
 def entryway_record(spec: ZoneSpec, cor: Optional[CorridorSpec] = None) -> Dict[str, Any]:
     """The sidecar's ``entryway`` (advisory): its corridor, shape, legs, length and width (u),
-    and the entrance room's wall it leaves by."""
+    the entrance room's wall it leaves by, and the turns its line takes wall to dead end
+    (degrees, signed counter-clockwise, step 369: a square bend one turn, a cut one two)."""
     from .routing import entry_wall
     cor = cor or entryway_of(spec)
     rooms = {r.id: r for r in spec.rooms}
     wps = corridor_route(cor, rooms).waypoints
     legs = [round(math.dist(p, q), 1) for p, q in zip(wps, wps[1:])]
+    line = entryway_line(cor) or [tuple(p) for p in wps]
+    turns = []
+    for a, b, c in zip(line, line[1:], line[2:]):
+        t = math.degrees(math.atan2(c[1] - b[1], c[0] - b[0]) - math.atan2(b[1] - a[1], b[0] - a[0]))
+        turns.append(round((t + 180.0) % 360.0 - 180.0, 1))
     return {"corridor": cor.id, "shape": cor.entryway, "legs": legs,
             "length": round(sum(legs), 1), "width": round(cor.width, 1),
-            "room": cor.from_room, "wall": entry_wall(cor, rooms[cor.from_room])}
+            "room": cor.from_room, "wall": entry_wall(cor, rooms[cor.from_room]), "turns": turns}
 
 
 def _box_gap_xy(p: Tuple[float, float], room: RoomSpec) -> float:
@@ -6217,34 +6258,32 @@ class LayoutGenerator:
 
     def _add_entryway(self, spec: ZoneSpec, rooms: List[RoomSpec], entrance: int,
                       shared: Mapping[str, str]) -> Optional[CorridorSpec]:
-        """The entryway (step 346): a Z or L passage out of a free wall of the entrance room to
-        the zone-in's dead end (``CorridorSpec.entryway``), or None where none fits.
+        """The entryway (step 346): a passage out of a free wall of the entrance room to the
+        zone-in's dead end (``CorridorSpec.entryway``), or None where none fits.
 
         Everything is drawn first, from an rng salted off the zone seed (``:entry``), so no
-        other draw moves: its shape (``ENTRY_SHAPES``, half and half), its length
-        (``ENTRY_LENGTH_H``) and legs (a Z's jog ``ENTRY_JOG_SHARE`` of it, at least a corridor
-        width and 1 u, the stubs even; an L's two legs in ``ENTRY_L_LEG_H``), at the entrance
-        room's race's corridor width and height, level at its floor, and which way it turns.
-        The walls with no door yet are tried, the one facing farthest from the layout's middle
-        first; on each the drawn turn, then the mirror, then the other shape the same way; with
-        no fit, the doorway slid half its free run along the wall either way, then all again
-        ``ENTRY_SHORTER`` and then at the band's floor (legs in proportion, an L's each in
-        ``ENTRY_L_LEG_H``). The
-        first whose whole footprint (``routing.route_footprint``) clears every room (but its
-        own room at its stub) and every corridor and stairwell by half a corridor width is
-        kept: its room's wall opened, its materials its room's."""
+        other draw moves: its shape at stock's weights (``ENTRY_SHAPES``, ``ENTRY_WEIGHTS``;
+        step 369), then for every shape its length, legs, turn ways and bends
+        (``_entry_plan``), at the entrance room's race's corridor width and height, level at
+        its floor, and which way it turns. The walls with no door yet are tried, the one facing
+        farthest from the layout's middle first; on each the drawn turn, then the mirror, the
+        doorway at the wall's middle and then slid half its free run along it either way; then
+        the other shapes (by weight) the same; then all again ``ENTRY_SHORTER`` and at the
+        band's floor (legs in proportion, none under its least); then all of that again plain
+        (a Z's stubs even, every bend square, as step 346 drew them). The first whose whole
+        footprint (its legs, ``routing.route_footprint``, and its cut bends' strip) clears
+        every room (but its own room at its stub) and every corridor and stairwell by half a
+        corridor width, and its own legs by a corridor width, is kept: its room's wall opened,
+        its materials its room's."""
+        from .transitions import path_pieces
         e = rooms[entrance]
         race = self._race_of(e)
         h = semantics.body_height(race)
         width, height = self._corridor_dims(e, e)
         hw = width / 2
         rng = random.Random(f"{self.seed}:entry")
-        first = ENTRY_SHAPES[0] if rng.random() < 0.5 else ENTRY_SHAPES[1]
-        length = rng.uniform(*ENTRY_LENGTH_H) * h
-        jog = max(length * rng.uniform(*ENTRY_JOG_SHARE), width + 1.0)
-        lo = max(ENTRY_L_LEG_H[0] * h, length - ENTRY_L_LEG_H[1] * h)
-        hi = min(ENTRY_L_LEG_H[1] * h, length - ENTRY_L_LEG_H[0] * h)
-        leg = rng.uniform(lo, hi)
+        first = rng.choices(ENTRY_SHAPES, weights=ENTRY_WEIGHTS)[0]
+        plans = {shape: self._entry_plan(rng, shape, h, width) for shape in ENTRY_SHAPES}
         turn = 1.0 if rng.random() < 0.5 else -1.0
         by_id = {r.id: r for r in spec.rooms}
         mid_x = sum(r.center_x for r in rooms) / len(rooms)
@@ -6255,12 +6294,27 @@ class LayoutGenerator:
                        key=lambda w: -(out[w][0] * away[0] + out[w][1] * away[1]))
         taken = self._entry_taken(spec, by_id)
         zlo, zhi = e.floor_z, e.floor_z + height
-        other = ENTRY_SHAPES[1] if first == ENTRY_SHAPES[0] else ENTRY_SHAPES[0]
-        floor_len = ENTRY_LENGTH_H[0] * h
+        weight = dict(zip(ENTRY_SHAPES, ENTRY_WEIGHTS))
+        order = [first] + sorted((s for s in ENTRY_SHAPES if s != first), key=lambda s: -weight[s])
         # Shorter tries keep the drawn proportions, down to the band's floor; no new draws.
-        scales = [1.0] + [k for k in ENTRY_SHORTER if length * k > floor_len] + [floor_len / length]
-        tries = [(shape, k) for k in dict.fromkeys(scales) for shape in (first, other)]
-        for shape, k in tries:
+        scales = {}
+        for shape in order:
+            length, band = plans[shape][0], plans[shape][1]
+            floor_len = band[0] * h
+            scales[shape] = list(dict.fromkeys(
+                [1.0] + [k for k in ENTRY_SHORTER if length * k > floor_len] + [floor_len / length]))
+        tries = [(shape, scales[shape][i]) for i in range(max(map(len, scales.values())))
+                 for shape in order if i < len(scales[shape])]
+        # Last, every try again plain: a Z's stubs even and every bend square (step 346's).
+        plain = {}
+        for shape, (length, band, legs, least, ways, bends) in plans.items():
+            if shape == "z":
+                legs = [(legs[0] + legs[2]) / 2, legs[1], (legs[0] + legs[2]) / 2]
+            plain[shape] = (length, band, legs, least, ways, [(90.0, True, 0.0)] * len(ways))
+        tries = [(plans, shape, k) for shape, k in tries] + [(plain, shape, k) for shape, k in tries]
+        for drawn, shape, k in tries:
+            _length, _band, legs, least, ways, bends = drawn[shape]
+            run = [max(leg * k, lo) for leg, lo in zip(legs, least)]
             for wall in walls:
                 along = e.depth if wall in "EW" else e.width
                 if along < width + 2 * HIDDEN_PIER + 2.0:
@@ -6268,11 +6322,18 @@ class LayoutGenerator:
                 # The doorway at the wall's middle, else slid half its free run either way.
                 free = max(along / 2 - hw - HIDDEN_PIER - 1.0, 0.0)
                 for sign, slide in [(s, f) for f in (0.0, 0.5, -0.5) for s in (turn, -turn)]:
-                    run = length * k
-                    l_leg = min(max(leg * k, ENTRY_L_LEG_H[0] * h), run - ENTRY_L_LEG_H[0] * h)
-                    cor = self._entry_cor(e, wall, shape, run, max(jog * k, width + 1.0), l_leg,
-                                          sign, width, height, offset=slide * free)
-                    pieces = route_footprint(corridor_route(cor, by_id), hw)
+                    cor = self._entry_cor(e, wall, shape, run, ways, bends, sign, width, height,
+                                          keep=ENTRY_ZONELINE_H * h + hw, offset=slide * free)
+                    route = corridor_route(cor, by_id)
+                    if not self._entry_self_clear(route, hw):
+                        continue
+                    pieces = route_footprint(route, hw)
+                    line = entryway_line(cor)
+                    if line is not None:
+                        # The cut bends' strip, past its first run (out of the wall on its stub).
+                        for quad, _za, _zb in (path_pieces(line, hw, zlo, zlo) or [])[1:]:
+                            xs, ys = [p[0] for p in quad], [p[1] for p in quad]
+                            pieces.append((min(xs), min(ys), max(xs), max(ys)))
                     padded = [(x0 - hw, y0 - hw, x1 + hw, y1 + hw) for x0, y0, x1, y1 in pieces]
                     if self._entry_clashes(spec, e, pieces, padded, taken, zlo, zhi):
                         continue
@@ -6287,25 +6348,134 @@ class LayoutGenerator:
         return None
 
     @staticmethod
-    def _entry_cor(e: RoomSpec, wall: str, shape: str, length: float, jog: float, leg: float,
-                   sign: float, width: float, height: float, offset: float = 0.0) -> CorridorSpec:
+    def _entry_plan(rng: random.Random, shape: str, h: float, width: float):
+        """One shape's draws for the entryway (step 369), in u at its full length: ``(length,
+        band, legs, least, ways, bends)``. Its length in its band (``ENTRY_STRAIGHT_H`` for a
+        straight one, else ``ENTRY_LENGTH_H``); its legs from the wall out (a Z's jog
+        ``ENTRY_JOG_SHARE`` of it and its first stub ``ENTRY_STUB_SHARE`` of the stubs; an
+        L's first leg in ``ENTRY_L_LEG_H``; a U's leg across ``ENTRY_U_ACROSS`` and its leg
+        out ``ENTRY_U_OUT`` of the rest; a winding one's four ``ENTRY_WIND_LEG`` each, scaled
+        to the length) and each leg's least (a corridor width out of the wall,
+        ``ENTRY_LAND_MIN_H`` into the dead end, an L's ``ENTRY_L_LEG_H``, a Z's jog a width
+        and 1 u, a U's leg across and a winding one's legs between two widths and 1 u); each
+        corner's way (1 the drawn turn's, -1 the other) and bend ``(degrees, the sharp turn
+        first, cut share)`` (``ENTRY_BEND_Q``, one of a winding one's ``ENTRY_WIND_BEND``)."""
+        band = ENTRY_STRAIGHT_H if shape == "straight" else ENTRY_LENGTH_H
+        length = rng.uniform(*band) * h
+        end_least = ENTRY_LAND_MIN_H * h
+        apart = 2 * width + 1.0
+        if shape == "straight":
+            legs, least, ways = [length], [end_least], ()
+        elif shape == "z":
+            jog = length * rng.uniform(*ENTRY_JOG_SHARE)
+            stub = (length - jog) * rng.uniform(*ENTRY_STUB_SHARE)
+            legs, least, ways = [stub, jog, length - jog - stub], [width, width + 1.0, end_least], (1, -1)
+        elif shape == "l":
+            lo = max(ENTRY_L_LEG_H[0] * h, length - ENTRY_L_LEG_H[1] * h)
+            hi = min(ENTRY_L_LEG_H[1] * h, length - ENTRY_L_LEG_H[0] * h)
+            leg = rng.uniform(lo, hi)
+            legs, least, ways = [leg, length - leg], [ENTRY_L_LEG_H[0] * h] * 2, (1,)
+        elif shape == "u":
+            across = length * rng.uniform(*ENTRY_U_ACROSS)
+            leg = (length - across) * rng.uniform(*ENTRY_U_OUT)
+            legs, least, ways = [leg, across, length - across - leg], [width, apart, end_least], (1, 1)
+        else:
+            shares = [rng.uniform(*ENTRY_WIND_LEG) for _ in range(4)]
+            legs = [length * s / sum(shares) for s in shares]
+            least = [width, apart, apart, end_least]
+            ways = ENTRY_WIND_TURNS[rng.randrange(len(ENTRY_WIND_TURNS))]
+        bends = []
+        for _ in ways:
+            u = rng.random()
+            (q0, a0), (q1, a1) = next((p, q) for p, q in zip(ENTRY_BEND_Q, ENTRY_BEND_Q[1:])
+                                      if u <= q[0])
+            bends.append([a0 + (a1 - a0) * (u - q0) / (q1 - q0), rng.random() < 0.5,
+                          rng.uniform(*ENTRY_CUT_SHARE)])
+        if shape == "winding":
+            bends[rng.randrange(len(bends))][0] = rng.uniform(*ENTRY_WIND_BEND)
+        return length, band, legs, least, ways, [tuple(b) for b in bends]
+
+    @staticmethod
+    def _entry_cor(e: RoomSpec, wall: str, shape: str, legs: Sequence[float], ways: Sequence[int],
+                   bends: Sequence[Tuple[float, bool, float]], sign: float, width: float,
+                   height: float, keep: float = 0.0, offset: float = 0.0) -> CorridorSpec:
         """The entryway's corridor out of ``e``'s ``wall``, ``offset`` along it from its middle
-        (to the ``sign`` side when positive): a Z (stubs and a ``jog`` to the ``sign`` side) or
-        an L (``leg`` out, the rest across to the ``sign`` side), ``length`` long from the wall."""
+        (to the ``sign`` side when positive): its ``legs`` from the wall (the first out square
+        through it), turning square at each corner the way ``ways`` says (1 to the ``sign``
+        side), each bend drawn under ``ENTRY_SQUARE`` cut across at its angle
+        (``CorridorSpec.turns``, ``routing.entryway_line``): its long side ``share`` of the
+        straight the leg can spare (a corridor width out of the wall on the door's leg,
+        ``keep`` into the dead end on the last, half of a leg between two bends less half a
+        unit), its short side as the angle makes it. A cut under 1 u, or a strip that would
+        fold (``routing.strip_corners``), is built square."""
         nx, ny = {"E": (1.0, 0.0), "W": (-1.0, 0.0), "N": (0.0, 1.0), "S": (0.0, -1.0)}[wall]
         tx, ty = -ny * sign, nx * sign
         inset = 2.0
         fx = e.center_x + nx * (e.width / 2 - inset) + tx * offset
         fy = e.center_y + ny * (e.depth / 2 - inset) + ty * offset
-        if shape == "z":
-            run, across = length - jog, jog
-        else:
-            run, across = leg, length - leg
-        return CorridorSpec(id="entry", from_x=fx, from_y=fy,
-                            to_x=fx + nx * (run + inset) + tx * across,
-                            to_y=fy + ny * (run + inset) + ty * across,
-                            from_z=e.floor_z, to_z=e.floor_z, width=width, height=height,
-                            from_room=e.id, to_room="", entryway=shape)
+        runs = [legs[0] + inset] + list(legs[1:])
+        d = (nx, ny)
+        wps = [(fx, fy)]
+        for k, run in enumerate(runs):
+            p = wps[-1]
+            wps.append((p[0] + d[0] * run, p[1] + d[1] * run))
+            if k < len(ways):
+                s = ways[k] * sign
+                d = (-d[1] * s, d[0] * s)
+        n = len(runs)
+        # What each leg can spare for a cut at its start and at its end.
+        spare = []
+        for k, run in enumerate(runs):
+            if k == 0:
+                spare.append((0.0, max(run - inset - width, 0.0)))
+            elif k == n - 1:
+                spare.append((max(run - keep, 0.0), 0.0))
+            else:
+                spare.append((max(run / 2 - 0.5, 0.0),) * 2)
+        turns = []
+        for i, (angle, sharp_first, share) in enumerate(bends, start=1):
+            back_room, on_room = spare[i - 1][1], spare[i][0]
+            back = on = 0.0
+            if angle < ENTRY_SQUARE:
+                g = math.tan(math.radians(90.0 - angle))      # the cut's short side over its long
+                if sharp_first:
+                    on = min(share * on_room, back_room / g)
+                    back = on * g
+                else:
+                    back = min(share * back_room, on_room / g)
+                    on = back * g
+                if max(back, on) < 1.0:
+                    back = on = 0.0
+            c = wps[i]
+            turns.append((c[0] - fx, c[1] - fy, back, on))
+        to = wps[-1]
+        cor = CorridorSpec(id="entry", from_x=fx, from_y=fy, to_x=to[0], to_y=to[1],
+                           from_z=e.floor_z, to_z=e.floor_z, width=width, height=height,
+                           from_room=e.id, to_room="", entryway=shape, turns=turns)
+        line = entryway_line(cor)
+        if line is not None and strip_corners(line, width / 2) is None:
+            cor.turns = [(x, y, 0.0, 0.0) for x, y, _b, _o in turns]
+        return cor
+
+    @staticmethod
+    def _entry_self_clear(route, hw: float) -> bool:
+        """Do the entryway's legs keep a corridor width of rock between any two that don't meet
+        at a bend (a U's out and back, a winding one's)? Two legs one leg apart that run the
+        same way (a Z's stubs) part at once, and are not compared."""
+        wps = route.waypoints
+        rects = route_footprint(route, hw)[:len(wps) - 1]
+        heads = [(math.copysign(1.0, q[0] - p[0]) if axis else 0.0,
+                  0.0 if axis else math.copysign(1.0, q[1] - p[1]))
+                 for p, q, axis in zip(wps, wps[1:], route.axes)]
+        for i in range(len(rects)):
+            for j in range(i + 2, len(rects)):
+                if j == i + 2 and heads[i] == heads[j]:
+                    continue
+                a, b = rects[i], rects[j]
+                if (min(a[2], b[2]) - max(a[0], b[0]) > -2 * hw + _TOUCH
+                        and min(a[3], b[3]) - max(a[1], b[1]) > -2 * hw + _TOUCH):
+                    return False
+        return True
 
     @staticmethod
     def _entry_taken(spec: ZoneSpec, by_id: Mapping[str, RoomSpec]) -> list:
@@ -7483,7 +7653,9 @@ class LayoutGenerator:
         well = -1                                    # the stairwell's piece
         narrow = False
         if stair:
-            lay = stair_layout(cor, by_id)
+            # Its stairwell is all a shape reads of the stair: a pit ramp's square,
+            # its sections undrawn (step 376).
+            lay = stair_layout(cor, by_id, bounds=True)
             if lay is None or lay.cramped:
                 return _Shape(cor, route, pieces, i)
             narrow = lay.narrow
@@ -7587,7 +7759,7 @@ class LayoutGenerator:
                 shapes.append(s)
                 if (s.blocked is None and (not s.narrow or s is picked)
                         and self._in_envelope(s) and (s is picked or fits(s))
-                        and (not dug or stair_layout(s.cor, by_id).pit)):
+                        and (not dug or stair_layout(s.cor, by_id, bounds=True).pit)):
                     self._shapes[key] = s
                     return s
             if dug:

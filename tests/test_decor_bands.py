@@ -57,19 +57,16 @@ import decor_survey as ds  # noqa: E402
 EQ = eq_path_from_env()
 needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
-#: Seeds 0-40. Random placement task 11 left out 11: city 11's climax, 13 of its 21 Props, is
-#: its tallest room, which the survey read as open sky; step 106 reads no sky lid in a built
-#: zone (``decor_survey.Surfaces``), so 11 is back.
-SEEDS = tuple(range(41))
-SEEDS_TEXT = "0-40"
-#: The Normal sweep's seeds by zone type. Dungeons 0-80 since S-355 (its per-line chance
-#: streams): the per-room median is noise-limited at 41 seeds, four roll salts spanning 3.5-4.0
-#: against the band's 3.60 edge; twice the seeds roughly halves that spread.
-BAND_SEEDS = {"dungeon": tuple(range(81)), "city": SEEDS}
-
-
-def _seeds_text(zone_type: str) -> str:
-    return f"0-{BAND_SEEDS[zone_type][-1]}"
+#: Seeds by zone type. Random placement task 11 left out 11: city 11's climax, 13 of its 21
+#: Props, is its tallest room, which the survey read as open sky; step 106 reads no sky lid in a
+#: built zone (``decor_survey.Surfaces``), so 11 is back. The dungeon reads 0-80 (S-377: over
+#: 0-40 one re-draw of the dice moved a median across a band's edge; step 355 found 41 seeds
+#: too few); the city keeps 0-40 (archive follow-up of S-377: at 0-80 its raised share reads
+#: under its band on master).
+SEEDS = {"dungeon": tuple(range(81)), "city": tuple(range(41))}
+SEEDS_TEXT = {"dungeon": "0-80", "city": "0-40"}
+#: Dense's first-try sweep keeps seeds 0-40: it asserts each seed, not a median.
+DENSE_SEEDS = tuple(range(41))
 
 #: Finding 1's bands by zone type: p25-p75 over the 15 stock zones of each, re-read by step
 #: 119 with step 110's survey (sky only the faces stock doesn't draw, a room's left-out corner
@@ -213,7 +210,7 @@ def _q(v) -> str:
 @pytest.mark.gate
 @pytest.mark.slow
 @needs_install
-@pytest.mark.parametrize("zone_type, seed", [(z, s) for z in sorted(BANDS) for s in BAND_SEEDS[z]])
+@pytest.mark.parametrize("zone_type, seed", [(z, s) for z in sorted(BANDS) for s in SEEDS[z]])
 def test_p12_normal_zone_inside_the_hard_edge(shared_results, zone_type, seed):
     """One seed of the sweep: its Normal zone's Props per room sit inside the stock
     min-max. Its Decor ``none`` build (the first-try comparison) is made here too, so the
@@ -228,7 +225,7 @@ def test_p12_normal_zone_inside_the_hard_edge(shared_results, zone_type, seed):
 def _sweep(shared, zone_type: str, decor: str) -> list:
     """Every seed's zone; from the far end, so a test that starts before the per-seed
     tests above have made them meets those in the middle."""
-    return _zones(shared, [_key(zone_type, s, decor) for s in BAND_SEEDS[zone_type]][::-1])[::-1]
+    return _zones(shared, [_key(zone_type, s, decor) for s in SEEDS[zone_type]][::-1])[::-1]
 
 
 @pytest.mark.gate
@@ -250,7 +247,7 @@ def test_p12_normal_rooms_measure_inside_the_stock_bands(shared_results, zone_ty
     per_room = [m["per_room_mean"] for m in zs]
     check("per room, mean", per_room, band["per_room_mean"])
     lo, hi = HARD_PER_ROOM[zone_type]
-    out = [(s, round(v, 2)) for s, v in zip(BAND_SEEDS[zone_type], per_room) if not lo <= v <= hi]
+    out = [(s, round(v, 2)) for s, v in zip(SEEDS[zone_type], per_room) if not lo <= v <= hi]
     if out:
         bad.append(f"per room, mean outside the hard edge {lo}-{hi} on seeds {out}")
     for k, lo_hi in band["category"].items():
@@ -258,7 +255,7 @@ def test_p12_normal_rooms_measure_inside_the_stock_bands(shared_results, zone_ty
     for k, lo_hi in band["mount"].items():
         check(f"mount {k}", [m["mount"][k] for m in zs], lo_hi)
     structure = [m["category"]["structure"] for m in zs]
-    print(f"\n{zone_type} Normal, seeds {_seeds_text(zone_type)} "
+    print(f"\n{zone_type} Normal, seeds {SEEDS_TEXT[zone_type]} "
           f"({sum(m['objects'] for m in zs)} Props, split rooms median "
           f"{median(m['rooms'] for m in zs)}, in rooms {_q([m['in_room'] for m in zs])}):\n"
           + "\n".join(lines) + f"\n  category structure   {_q(structure)}  (not asserted)")
@@ -272,14 +269,15 @@ def test_p12_normal_rooms_measure_inside_the_stock_bands(shared_results, zone_ty
 def test_gate_first_try_rate_holds(shared_results, zone_type):
     """Req 12.2: at Normal the gate passes first try at least as often as Decor ``none``
     on the same seeds."""
-    passed = {d: [s for s, z in zip(BAND_SEEDS[zone_type], _sweep(shared_results, zone_type, d)) if z["gate"]]
+    seeds = SEEDS[zone_type]
+    passed = {d: [s for s, z in zip(seeds, _sweep(shared_results, zone_type, d)) if z["gate"]]
               for d in ("none", "normal")}
-    print(f"\n{zone_type} first try, seeds {_seeds_text(zone_type)}: "
-          + ", ".join(f"{d} {len(p)}/{len(BAND_SEEDS[zone_type])}" for d, p in passed.items()))
+    print(f"\n{zone_type} first try, seeds {SEEDS_TEXT[zone_type]}: "
+          + ", ".join(f"{d} {len(p)}/{len(seeds)}" for d, p in passed.items()))
     assert len(passed["normal"]) >= len(passed["none"]), sorted(set(passed["none"]) - set(passed["normal"]))
 
 
-DENSE_CASES = [(z, r, s) for z, r in DENSE for s in SEEDS]
+DENSE_CASES = [(z, r, s) for z, r in DENSE for s in DENSE_SEEDS]
 
 
 @pytest.mark.gate

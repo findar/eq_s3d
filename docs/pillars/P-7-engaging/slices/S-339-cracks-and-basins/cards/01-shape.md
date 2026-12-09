@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 327 and 328 archives.
 
 ## Result
-✔ 8f0691ee, fea4b266, 29785281, ed53c803 · quick ✔ 5051 passed (2 fixed after, green in the full run of the 109 pool and geometry files, 4613 passed); gate and full: lead batch
+✔ 8f0691ee, fea4b266, 29785281, ed53c803 · quick ✔ 5051 passed (2 fixed after, green in the full run of the 109 pool and geometry files, 4613 passed); gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

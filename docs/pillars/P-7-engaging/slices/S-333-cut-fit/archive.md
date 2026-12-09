@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A room's sunken floor or pit carved before its solids, on clear floor (`_clear_spots`): sunken 48/246 to 175/275, pits 27/103 to 61/101, the guard post's pit 2 of 5 (seeds 1-40) | `96a22f81` |
+| 2 | Acceptance: [step 333](../../../../acceptance/S-333-cut-fit.md) | `382cbd0c` |
 
 ## Decisions
 
@@ -32,3 +34,4 @@
   summoning halls, inner sanctums and ritual chambers) and 46 fewer boulders in collapsed
   galleries. A ring could be laid round a centre sunken floor; a first try (a colonnade a cell off
   the rim) placed fewer pillars, since the cut already sits where the floor is clear.
+- From the look (333.2, 333.3): prisons could take cells or torture rooms ([P-7-158](../../OPEN.md#p-7-158)); the ice keep's pit fits but is plain ([P-7-159](../../OPEN.md#p-7-159)).

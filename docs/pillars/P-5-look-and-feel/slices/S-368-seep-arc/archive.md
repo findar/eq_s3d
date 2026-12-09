@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A seep's pour leaves its lip's crest level and arcs into the column, no swim disc drawn; the column in fewer faces (`COLUMN_SIDES` 8, `COLUMN_ROW` 12 u, 3 pour rows) | `1ae242a3` |
+| 2 | Acceptance: [step 368](../../../../acceptance/S-368-seep-arc.md) | `5b3f0aee` |
 
 ## Decisions
 

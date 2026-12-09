@@ -92,12 +92,16 @@ DECORATED = {
 # else moved.
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`); with it and the
 # fill lights switched off the build is the old hash.
+# Recaptured by S-369 task 1: the entryway takes a new shape (its corridor, safe point and light
+# alone move in the spec).
+# Recaptured by S-377 task 1: decor alone moves (the room kinds' lights cut for webs, rocks and
+# furniture; the corridors furnished and lit by their floor area); the geometry is unchanged.
 # Recaptured by S-355 task 1 (every door meets its room's wall), at its merge over S-359: all five
 # rooms' outlines move, and the features, POIs and prop hints that sit on them (room_1, room_2,
 # room_4); nothing else in the Zone_Spec. Again at its merge over S-363, with S-355's per-line
 # chance streams (each decor line rolls on a stream of its own), so the Props move too.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "f9394e6639d4df05d83281f5fc18417ef2215b0ab23de4ba9e6e76e355930e62")
+        "a59d1aebd29960015279eb45b9c11ee9c6d86aff45fd4636e10ed7cb2730b749")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -731,11 +735,12 @@ def test_a_built_rooms_lights_share_a_height_and_once_kinds_stand_once(decorated
 @needs_install
 def test_corridors_are_lit_on_their_walls(decorated):
     """World-sockets task 14 (Req 8): each corridor but a stair or Bridge has a context, so
-    decor lights it on its walls and places nothing else there; the sidecar lists them after
-    the rooms, and ``decor.rooms`` still counts rooms."""
+    decor lights it on its walls; the sidecar lists them after the rooms, and ``decor.rooms``
+    still counts rooms. S-377: a dungeon's corridors also take its corridor recipe, so some
+    hold Props that aren't lights; a corridor's lights still hang on its walls."""
     from generators.room_context import _corridor_left_out
 
-    lit = 0
+    lit = other = 0
     for label in sorted(DECORATED):
         spec, result = decorated[label, "normal"]
         side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
@@ -744,9 +749,10 @@ def test_corridors_are_lit_on_their_walls(decorated):
         assert [r["id"] for r in rows] == want and side["decor"].get("corridors", 0) == len(want)
         assert side["decor"]["rooms"] == len(spec.rooms)
         for r in rows:
-            assert all(p["mount"] == "wall" and p["category"] == "light" for p in r["props"]), r["id"]
-            lit += bool(r["props"])
-    assert lit
+            assert all(p["mount"] == "wall" for p in r["props"] if p["category"] == "light"), r["id"]
+            lit += any(p["category"] == "light" for p in r["props"])
+            other += any(p["category"] != "light" for p in r["props"])
+    assert lit and other
 
 
 @pytest.mark.slow

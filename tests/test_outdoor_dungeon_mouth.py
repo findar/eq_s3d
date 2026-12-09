@@ -154,10 +154,39 @@ def test_the_ceiling_flares_to_the_mouths_height(built):
     assert mouth["height"] == pytest.approx(portal) and mouth["tunnel_height"] == e.height
     assert portal - tunnel <= od.MOUTH_FLARE * abs(g.portal - g.throat) + 1e-6
     assert g.height(g.throat) == pytest.approx(tunnel) and g.height(g.portal) == portal
-    # The flare's ceiling meets the portal's lintel: a ceiling vertex at the opening's height.
+    # The flare's ceiling meets the opening's crown (step 374): a ceiling vertex at the
+    # opening's height, on the rim out past the portal by at most the roof's lip.
     lintel = e.floor + portal
-    assert any(abs((v.x, v.y)[e.axis] - g.portal) < 1e-6 and abs(v.z - lintel) < 1e-6
-               and v.nz < -0.5 for v in ter.vertices)
+    lip = od.RIM_LIP[2][1] * grid.res
+    assert any(0.0 <= ((v.x, v.y)[e.axis] - g.portal) * e.outward <= lip + 1e-6
+               and abs(v.z - lintel) < 1e-6 and v.nz < -0.5 for v in ter.vertices)
+
+
+def test_the_mouth_is_a_natural_arch(built):
+    """Step 374 (S-374-Req-1): the opening is an uneven arch, not a box. Its sides lean in
+    above the floor, its roof hangs unevenly with one point at the drawn height, its roof
+    stands out past the portal over the floor, and the rock face around it neither folds
+    back over itself nor stands flat: seen along the run, every face triangle turns the
+    strip's way, and the face's points don't all lie on the portal's plane."""
+    _spec, _host, _ter, grid, e = built
+    g = od.mouth_geometry(grid, e)
+    rim = od._rim(grid, e, g)
+    assert rim is not None
+    arch = od._rim_row(rim, e, g.portal, *g.opening, e.floor, g.heights[1], 1.0, lip=True)
+    cross = 1 - e.axis
+    sides = [p for k, p in zip(rim.params, arch[1:-1]) if k <= 1.0 or k >= 2.0]
+    assert all(g.opening[0] + 1e-6 < p[cross] < g.opening[1] - 1e-6 for p in sides)
+    roof = [p[2] - e.floor for k, p in zip(rim.params, arch[1:-1]) if 1.0 < k < 2.0]
+    assert max(roof) == pytest.approx(g.heights[1]) and min(roof) < g.heights[1] - 1.0
+    assert min(roof) >= (1.0 - od.RIM_DROP) * g.heights[1] - 1e-6
+    lips = [(p[e.axis] - g.portal) * e.outward for p in arch]
+    assert min(lips) >= 0.0 and max(lips) > 0.0
+    z, _ = od._apron(grid, e)
+    face = od._natural_pieces(grid, z, e, g, rim)[8:]
+    for tri, _n, _kind in face:
+        a, b, c = (np.asarray(p) for p in tri)
+        assert (b[cross] - a[cross]) * (c[2] - a[2]) - (c[cross] - a[cross]) * (b[2] - a[2]) > 0
+    assert max(abs(p[e.axis] - g.portal) for tri, _n, _k in face for p in tri) > 1.0
 
 
 def test_a_portal_the_hill_cant_cover_is_lowered():

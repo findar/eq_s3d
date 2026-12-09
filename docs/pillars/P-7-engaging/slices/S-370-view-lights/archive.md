@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The 3D view lit by the zone's 8 nearest ZON lights; materialless decor, Site and tree meshes load as non-metal (`dielectricDefaults`) | `f60bb6dc` |
+| 2 | Acceptance: [step 370](../../../../acceptance/S-370-view-lights.md) | `9789d5be` |
 
 ## Decisions
 
@@ -25,3 +27,4 @@
    own GLTFLoader would read as metal (not checked); give it the view's lights and `dielectricDefaults`.
 3. Only the 8 nearest lights shine and a light switches on or off at once when the pool refills; fade the swap, or
    raise the cap if the frame time allows, if a far room's light popping on reads badly.
+- From the look (370.3): open-source tree textures with EQ's look and feel ([P-5-237](../../../P-5-look-and-feel/OPEN.md#p-5-237)).

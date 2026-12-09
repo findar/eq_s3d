@@ -501,6 +501,13 @@ body.quality-degraded #hint-overlay { bottom: 64px; }
 #feedback-msg li.help { white-space: pre-line; }
 #feedback-msg.warn li.head { color: var(--warn); }
 #feedback-msg.error li { color: #ff8a8a; }
+/* The rooms and halls an edit changed (S-373-Req-2): each name flashes it again. */
+#feedback-msg li.changed { color: var(--text); }
+#feedback-msg .flash-name {
+  background: none; border: none; padding: 0; font: inherit; cursor: pointer;
+  color: #4dd0e1; text-decoration: underline dotted;
+}
+#feedback-msg .flash-name:hover, #feedback-msg .flash-name:focus-visible { text-decoration: underline; outline: none; }
 
 /* ---- Export row (exportrow.ts): picker, spawn tick, note, Export, its files ---- */
 #export-row { margin-top: 12px; font-size: 12px; }

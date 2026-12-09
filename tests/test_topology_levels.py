@@ -87,19 +87,25 @@ def _spec_hash(spec) -> str:
 # point moves into it (classic_eq and warren: onto its wound line). The entrance room alone
 # changes (the new doorway: its open wall, an outline throat to it; ogre's plinths and their
 # guards step off it). Other rooms and links unchanged.
-# All four recaptured by S-355 task 1: every door meets its room's wall (a collar of floor, whole
-# Cells), so room outlines move, and the POIs, features and fills that sit on them (warren drops
-# one). Corridors, links and the rest of the layout unchanged.
+# All four recaptured by S-369 task 1: the entryway takes a new shape and bends (its corridor
+# ``entry``, the sidecar's ``entryway`` and the safe point alone move).
+# Temple recaptured by S-371 task 1: its built shrines' ``pool_3`` and ``basin_4`` move onto their
+# rooms' axes (``pool_3`` toward room_3's door, clear of where its dais stands, which grows, its
+# plinth and altar with it); nothing else moves.
+# All four recaptured by S-355 task 1, and again at its merge over S-369, S-371 and S-377: every
+# door meets its room's wall (a collar of floor, whole Cells), so room outlines move, and the
+# POIs, features and fills that sit on them (warren drops one). Corridors, links and the rest of
+# the layout unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "7393be5a01e4111221b76bd360cc7f93af6c996cef5e9fe207f60d246e613549"),
+                   "99005b7d37912fcb7c9ae6eccfc8b65bb8a24b5a3dbba77906d6015549c9c26e"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "de1107028bbd7a51d086b71d0e9781ab49b2cb872ce519ba3924d2113ce6db81"),
+               "f5df8610f41c35836327571011e08dfe46ab1a453eb09840a60e8452e73281e4"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "b8055e1c031b45cc301df663ff7e39eda2951fbb145ec33b873d1c278802bdba"),
+               "7e00afdb9b141098316d2a36d8de178623fd9e2571fe5956699de73e407fe0a5"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -107,7 +113,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "1252620bd6a0ae218c3af90c21c31c584b1d6da5ca8cb163e771a75c9156fa93"),
+             "c60f927ff6b3fb12e8e050f87390801cf6af5d7b80f4a3dd83e6d18b32029eb0"),
 }
 
 

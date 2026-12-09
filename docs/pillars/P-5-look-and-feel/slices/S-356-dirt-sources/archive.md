@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | An abandoned floor's dirt heaviest at its doors to natural ground, falling with the distance walked (`covered.source_share`, `source_doors`, `SOURCE_FALL`), the drifts at `SOURCE_LOW` elsewhere | `00012d5c` |
+| 2 | Acceptance: [step 356](../../../../acceptance/S-356-dirt-sources.md) | `47fad354` |
 
 ## Decisions
 

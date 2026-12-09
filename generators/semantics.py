@@ -2299,17 +2299,31 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             return _sunk_depth(spec, room, poly, h, slime_h)
         return _lava_depth(spec, room, poly, drop_h, h)
 
-    def search(where, line=None, axis=None, under=None, need=None, ways=None, fixed=None, cover=None):
+    def search(where, line=None, axis=None, under=None, need=None, ways=None, fixed=None, cover=None,
+               spots=None, accept=None):
         """The first pool (its boxes, (surface, bed)) whose cells all lie in ``where``, or None.
         ``line``: only middles in these cells, long along x (``axis``) or y, at the aspects
         ``under``, reaching under the plan box ``need`` (a channel under a Bridge's deck);
         ``ways``: (``joined``, its bare answer) to hold instead of the room's own. ``fixed``:
         the half lengths to try instead of ``sizes``; ``cover``: (lo, hi) the pool's span
-        across its length must reach past (a channel showing either side of a deck)."""
+        across its length must reach past (a channel showing either side of a deck).
+        ``spots``: the plan middles to try, in order, instead of the grid's (a built basin's
+        on its room's axes, ``_axis_spots``); ``accept(cells)``: a last say on each pool found."""
         held, bare = ways if ways is not None else (joined, base)
         dist = distance_transform_edt(where)
 
         def centres(reach: float) -> list:
+            if spots is not None:
+                # Each given middle whose nearest cell stands ``reach`` clear, as the grid's do.
+                out = []
+                for sx, sy in spots:
+                    i = int(np.clip(np.searchsorted(grid.xs, sx), 0, len(grid.xs) - 1))
+                    j = int(np.clip(np.searchsorted(grid.ys, sy), 0, len(grid.ys) - 1))
+                    i = min((i - 1, i), key=lambda k: abs(grid.xs[max(k, 0)] - sx)) if i > 0 else i
+                    j = min((j - 1, j), key=lambda k: abs(grid.ys[max(k, 0)] - sy)) if j > 0 else j
+                    if dist[i, j] * CELL >= reach - CELL:
+                        out.append((sx, sy))
+                return out
             # Up to LAVA_TRIES middles at least ``reach`` from what the lava keeps off, drawn
             # over the whole room (not only its widest spot, where a pool can cut the ways).
             ok = np.flatnonzero(dist.ravel() * CELL >= reach)
@@ -2323,14 +2337,14 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
             if len(ok) > LAVA_TRIES:
                 ok = np.asarray(sorted(rng.sample(ok.tolist(), LAVA_TRIES)))
             ok = ok[np.argsort(-dist.ravel()[ok], kind="stable")]
-            return [np.unravel_index(int(k), dist.shape) for k in np.concatenate([first, ok])]
+            return [(float(grid.xs[i]), float(grid.ys[j])) for i, j in
+                    (np.unravel_index(int(k), dist.shape) for k in np.concatenate([first, ok]))]
 
         for asp in (aspects if under is None else under):
             for a, b in (sizes(asp) if fixed is None else fixed):
                 for along_x in ((True, False) if axis is None else (axis,)):
                     sa, sb = (a, b) if along_x else (b, a)
-                    for i, j in centres(min(sa, sb) * (1 - LAVA_JITTER)):
-                        cx, cy = float(grid.xs[i]), float(grid.ys[j])
+                    for cx, cy in centres(min(sa, sb) * (1 - LAVA_JITTER)):
                         poly = outline_at(cx, cy, sa, sb)
                         if cover is not None:
                             k = 1 if along_x else 0
@@ -2362,7 +2376,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                                          < narrow):
                             continue
                         depth = depth_of(poly)
-                        if depth is None:
+                        if depth is None or (accept is not None and not accept(cells)):
                             continue
                         return boxes, depth
         return None
@@ -2400,6 +2414,35 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
                        (bl.cross - bl.hw - show, bl.cross + bl.hw + show)) if fixed else None
         if found is not None:
             break
+    if found is None and outline in ("rect", "round"):
+        # A built room's basin sits square in it (step 371, S-371-Req-1): on its middle, else on
+        # one of its axes, equally far from two facing walls; none that fits, no basin.
+        # A room whose recipe stands a dais (a shrine's, at its far end) keeps the floor the dais
+        # would stand on in the bare room, its steps and a body round them (``_dais_room``): the
+        # basin off it, on the dais's axis first, so the two line up.
+        dais = _dais_room(spec, room, extra_doors, stem)
+        spots = _axis_spots(room, grid, far, None if dais is None else dais[1])
+        reach = max(1, int(math.ceil(BODY_RADIUS / CELL))) + 1
+        # A Feature the recipe stands on the room's middle (an inner sanctum's altar) keeps it:
+        # the basin on an axis beside it, lined up with it (``_centre_box``).
+        middle = _centre_box(spec, room, h)
+        free = allowed & ~binary_dilation(grid.rect(middle), iterations=reach) if middle is not None else allowed
+        if dais is not None:
+            # At the basin's full size only: a smaller basin rather lets the dais shrink.
+            full = next(iter(sizes(aspects[0])), None)
+            if full is not None:
+                found = search(free & ~binary_dilation(grid.rect(dais[0]), iterations=reach),
+                               fixed=[full], spots=spots)
+        if dais is not None and found is None:
+            # Else wherever the dais still stands somewhere, smaller or against another wall.
+            found = search(free, spots=spots,
+                           accept=lambda cells: _dais_room(spec, room, extra_doors, stem, cells) is not None)
+        if found is None and middle is not None:
+            found = search(free, spots=spots)
+        if found is None:
+            found = search(allowed, spots=spots)
+        if found is None:
+            return False
     if found is None:
         found = search(allowed)
     if found is None:
@@ -2418,6 +2461,94 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
         spec.add_material(LAVA_MATERIAL, f"{LAVA_MATERIAL}.dds", shader=SHADER_OPAQUE,
                           color=LAVA_COLOR, description="molten lava, glowing orange crust")
     return True
+
+
+#: A built basin's middles along one of its room's axes: at most this many, nearest the middle
+#: first (step 371).
+AXIS_TRIES = 40
+
+
+def _dais_room(spec: ZoneSpec, room: RoomSpec, extra_doors=None, stem: str = "", cells=None):
+    """Where ``room``'s recipe (``room_layouts.load_layouts``) would stand its dais in the room
+    as it is, without the pool ``stem`` (``room_layouts._dais``, drawn or not), or with the
+    grid ``cells`` taken (a pool there, kept a body off): (its plan box grown by its steps'
+    run, the wall it stands against), or None when it asks none or none fits (step 371)."""
+    from .room_layouts import FORM_OF_COMPLEX, _dais, _steps_run, load_layouts
+    from .room_features import DAIS
+    record = ((spec.layout or {}).get("rooms") or {}).get(room.id) or {}
+    _name, asks = load_layouts().recipe_for(room.semantic_type, record.get("kind", room.kind))
+    ask = next((a for a in asks if a.kind == DAIS), None)
+    if ask is None:
+        return None
+    grid, _doors, _h = _lava_grid(spec, room, extra_doors, stem)
+    if cells is not None:
+        import math
+
+        from scipy.ndimage import binary_dilation
+        from .room_layouts import BODY_RADIUS, CELL
+        grid.taken |= binary_dilation(cells, iterations=max(1, int(math.ceil(BODY_RADIUS / CELL))) + 1)
+    feat = _dais(grid, ask, FORM_OF_COMPLEX.get(record.get("complex"), "square"), random.Random(0))
+    if feat is None:
+        return None
+    xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
+    run = _steps_run(feat.height)
+    side = feat.steps_side
+    box = (min(xs) - (run if side == "W" else 0.0), min(ys) - (run if side == "S" else 0.0),
+           max(xs) + (run if side == "E" else 0.0), max(ys) + (run if side == "N" else 0.0))
+    return box, {"N": "S", "S": "N", "E": "W", "W": "E"}[side]
+
+
+def _centre_box(spec: ZoneSpec, room: RoomSpec, h: float):
+    """The plan box of the Feature ``room``'s recipe stands on its middle (``at = "centre"``,
+    an inner sanctum's altar plinth: ``side_h`` H square, drawn or not), or None (step 371)."""
+    from .room_layouts import load_layouts
+    record = ((spec.layout or {}).get("rooms") or {}).get(room.id) or {}
+    _name, asks = load_layouts().recipe_for(room.semantic_type, record.get("kind", room.kind))
+    ask = next((a for a in asks if a.at == "centre"), None)
+    if ask is None:
+        return None
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    cx, cy, r = (x0 + x1) / 2, (y0 + y1) / 2, ask.side_h * h / 2
+    return (cx - r, cy - r, cx + r, cy + r)
+
+
+def _axis_spots(room: RoomSpec, grid, far=None, wall: Optional[str] = None) -> List[Tuple[float, float]]:
+    """Where a built room's basin may sit square in it (step 371, S-371-Req-1), best first:
+    the room's middle, then along its axes (the middle lines between its facing walls), the
+    axis running toward ``wall`` first (the wall its dais stands against, ``_dais_room``), so
+    the basin lines up with the dais; along each, nearest the middle first, the side farther
+    from the doors (``far``) before its mirror. A shaped room's Core middle and axes follow its
+    box's when they differ."""
+    import numpy as np
+    from .room_layouts import CELL
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    middles = [((x0 + x1) / 2, (y0 + y1) / 2)]
+    if room.outline is not None:
+        c = room.outline.core
+        m = ((c[0] + c[2]) / 2, (c[1] + c[3]) / 2)
+        if max(abs(m[0] - middles[0][0]), abs(m[1] - middles[0][1])) > CELL / 2:
+            middles.append(m)
+    # Along x first (y fixed on the middle) toward a dais on the E or W wall; with no dais, along
+    # the room's long axis first.
+    along = (wall in "EW") if wall is not None else (x1 - x0 >= y1 - y0)
+    axes = (True, False) if along else (False, True)
+
+    def farness(x: float, y: float) -> float:
+        if far is None:
+            return 0.0
+        i = int(np.abs(grid.xs - x).argmin())
+        j = int(np.abs(grid.ys - y).argmin())
+        return float(far[i * len(grid.ys) + j])
+    out = list(middles)
+    for mx, my in middles:
+        for along_x in axes:
+            lo, hi = (x0, x1) if along_x else (y0, y1)
+            mid = mx if along_x else my
+            for k in range(1, AXIS_TRIES + 1):
+                pair = [(mx + d, my) if along_x else (mx, my + d) for d in (k * CELL, -k * CELL)
+                        if lo < mid + d < hi]
+                out.extend(sorted(pair, key=lambda p: -farness(*p)))
+    return out
 
 
 def _seat_crack(spec: ZoneSpec, room: RoomSpec, stem: str, grid, allowed, core_cells, joined, base,

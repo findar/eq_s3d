@@ -1,6 +1,6 @@
 # Requirements — S-367 Green dirt corner (roadmap step 367)
 
-> **STATUS: roadmap step 367, ready.** Drafted 2026-12-08 at master `51bf7381` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 367, done 2026-12-09.** Drafted 2026-12-08 at master `51bf7381` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction

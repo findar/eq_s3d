@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A one-way panel solid once passed (its far face `flags` 0); shortcut and climax panels hidden at both ends; one-way drawn on the Map | `bafba310` |
+| 2 | Acceptance: [step 340](../../../../acceptance/S-340-hidden-wall-ends.md) | `73dc493c` |
 
 ## Decisions
 
@@ -28,3 +30,4 @@
   it, and the words live in `ai/`.
 - If the client collides a face from both sides, a one-way panel blocks both ways: rebuild it (acceptance 340.4).
 - The server's `.map` keeps the solid far face, so NPCs never path through a one-way panel.
+- The in-game check of a one-way wall (340.4) is held with the other game checks: [P-3-29](../../../P-3-rof2-eqemu/OPEN.md#p-3-29), [P-3-30](../../../P-3-rof2-eqemu/OPEN.md#p-3-30).

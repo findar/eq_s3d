@@ -31,15 +31,6 @@ _NS = "{http://www.w3.org/2000/svg}"
 CASE_P = "a towering giant fortress the goblins tunnelled into, with 16 rooms"
 
 
-def _dbox(t):
-    """A drawn District label's box (``mapview.district_label_box``): its size and lines
-    (step 303: smaller, or on two lines, where a crowded region holds it so)."""
-    from generators.mapview import district_label_box
-    lines = len(list(t.iter(_NS + "tspan"))) or 1
-    return district_label_box(float(t.get("x")), float(t.get("y")), t.get("aria-label"),
-                              float(t.get("font-size")), lines)
-
-
 def _outline(spec, bands=((0, 0),)):
     """A box round the rooms, one wall polyline per band (``(index, offset)``), so the EQ
     map has lines in each band's colour; the bands split Z at the rooms' median floor."""
@@ -82,7 +73,8 @@ def test_each_layer_is_one_group_with_its_defaults(case_p):
     assert _layers(root)["eq"].get("display") == "none"
     # The legend lists each row under its layer, base rows always.
     rows = [g.get("data-layer") for g in root.iter(_NS + "g") if g.get("class") == "legend-row"]
-    assert rows.count("base") == 6 and set(rows) - {"base"} <= set(keys)
+    # Walls and ledges; case p's rooms are filled by District, so no role rows (step 378).
+    assert rows.count("base") == 2 and set(rows) - {"base"} <= set(keys)
 
 
 def test_races_layer_tags_every_room_and_link(case_p):
@@ -185,7 +177,7 @@ def test_the_zone_in_is_marked_on_both_maps(case_p, traced):
     assert label.text == ZONE_IN_LABEL
     box = text_box(label.attrib, label.text)
     hit = lambda p, q: p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
-    others = [_dbox(t) if t.get("class") == "district-label" else text_box(t.attrib, t.text or "")
+    others = [text_box(t.attrib, t.text or "")
               for g in _layers(root).values() if g.get("data-layer") != "eq"
               for t in g.iter(_NS + "text") if t is not label]
     assert others and not any(hit(box, o) for o in others + [_legend_box(root)])
@@ -347,29 +339,70 @@ _STEP31 = {"i": ("graph", 16, "intrusion", 2008), "d": ("graph", 24, "intrusion"
 
 
 @pytest.mark.parametrize("case", sorted(_STEP31))
-def test_district_labels_keep_clear_of_the_legend(case):
-    from generators.mapview import district_label_box
+def test_the_key_names_each_district_beside_its_colour(case):
+    """S-375-Req-2 (step 31's cases): the key has one row per District, its name beside a
+    swatch in its region's colour, and the map writes no District name over the zone."""
     if _STEP31[case] is None:
         spec = plan_to_spec(RulePlanner().plan(CASE_P).validate(), seed=2027)
     else:
         layout, rooms, rel, seed = _STEP31[case]
-        plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": rooms,
-                                       "verticality": "moderate", "layout": layout,
-                                       "districts": True, "district_plan": _PLAN,
-                                       "district_relationship": rel}, [])
-        spec = plan_to_spec(plan, seed=seed)
+        spec = _districts_spec(layout, rooms, rel, seed)
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
-    w = float(root.get("width"))
-    (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
-    x0, y0 = float(box.get("x")), float(box.get("y"))
-    legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
-    labels = [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
-    assert len(labels) == len(spec.districts) >= 2
-    for t in labels:
-        b = _dbox(t)
-        assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3]), \
-            (t.text, b, legend)
-        assert 0 <= b[0] and b[2] <= w
+    rows = _district_rows(root)
+    fills = {int(p.get("data-district")): p.get("fill") for p in root.iter(_NS + "path") if p.get("class") == "district"}
+    assert len(rows) == len(spec.districts) >= 2
+    for d, (colour, name) in zip(spec.districts, rows):
+        assert name == (f"District {d.id + 1} — {d.purpose.replace('_', ' ')}" if d.purpose else f"District {d.id + 1}")
+        assert colour == fills[d.id]
+    assert not [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+    assert not _under_key(root, spec)
+
+
+def _district_rows(root):
+    """The key's District rows: (swatch colour, name) each, in order."""
+    return [(next(r for r in g.iter(_NS + "rect") if r.get("class") == "district-swatch").get("fill"),
+             g.find(_NS + "text").text)
+            for g in root.iter(_NS + "g") if g.get("class") == "legend-row" and g.get("data-layer") == "districts"]
+
+
+def _under_key(root, spec):
+    """What the Map's key covers (S-375-Req-1), measured apart from how the map places it:
+    each room whose box (round its walls) meets the key's box; each corridor whose route, or
+    the straight line a map without walls draws it as, comes within half its width of it;
+    and each label (every ``<text>`` but the key's own and the EQ export view's,
+    ``mapview.text_box``) that meets it. Returns [(kind, what)]."""
+    from generators.mapview import _room_loops, corridor_path, text_box
+    from generators.routing import tunnel_for
+    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
+    k = _legend_box(root)
+    hit = lambda p, q: p[0] < q[2] and q[0] < p[2] and p[1] < q[3] and q[1] < p[3]
+    out = []
+    for r in spec.rooms:
+        pts = [(a + s * x, b - s * y) for loop in _room_loops(r) for x, y in loop]
+        if hit((min(p[0] for p in pts), min(p[1] for p in pts), max(p[0] for p in pts), max(p[1] for p in pts)), k):
+            out.append(("room", r.id))
+    by = {r.id: r for r in spec.rooms}
+
+    def near(p, q, hw):
+        n = max(2, int(math.dist(p, q)) + 2)
+        return any(math.hypot(max(k[0] - x, 0, x - k[2]), max(k[1] - y, 0, y - k[3])) < hw
+                   for x, y in ((p[0] + (q[0] - p[0]) * i / n, p[1] + (q[1] - p[1]) * i / n) for i in range(n + 1)))
+
+    for c in spec.corridors:
+        route = [(a + s * x, b - s * y) for x, y in corridor_path(c, by, tunnel_for(c, spec))]
+        chord = [(a + s * c.from_x, b - s * c.from_y), (a + s * c.to_x, b - s * c.to_y)]
+        if any(near(p, q, max(c.width * s / 2, 1.0)) for line in (route, chord) for p, q in zip(line, line[1:])):
+            out.append(("corridor", c.id))
+    for g in root:
+        if g.get("id") in ("legend", "layer-eq"):
+            continue
+        for t in g.iter(_NS + "text"):
+            text = "".join(t.itertext())
+            for ti in t.iter(_NS + "title"):
+                text = text.replace(ti.text or "", "")
+            if hit(text_box({**t.attrib, "font-size": t.get("font-size") or g.get("font-size") or "10"}, text), k):
+                out.append(("label", text))
+    return out
 
 
 # Step 45 (P-1-21, P-4-2, P-4-3). _SANCTUM names its Districts with schema names that have
@@ -398,9 +431,10 @@ def test_the_map_names_districts_in_plain_words(traced):
                     for t in p.iter(_NS + "title"))
     assert titles == sorted(f"District {d.id + 1} — {d.purpose.replace('_', ' ')}" for d in spec.districts)
     assert "District 1 — corrupted sanctum" in titles
+    # Step 375: the layered map names them in its key (beside their colours), not on the zone.
+    assert not [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
     if traced:
-        labels = sorted(t.get("aria-label") for t in root.iter(_NS + "text") if t.get("class") == "district-label")
-        assert labels == titles
+        assert sorted(name for _c, name in _district_rows(root)) == titles
 
 
 def _inside(pt, loops) -> bool:
@@ -472,9 +506,9 @@ def test_a_district_region_covers_only_its_own_rooms(case):
     another District's room. The region is traced on a grid, so its edge steps by one cell
     (``region.cell``): where two Districts' rooms come within a cell of each other, or stack
     on different Levels (both own that plan area), that cell may go either way. And the map
-    draws one region per District, with no District label in the legend's box."""
+    draws one region per District."""
     from generators.mapgeom import district_regions
-    from generators.mapview import _room_loops, district_label_box, district_pieces
+    from generators.mapview import _room_loops, district_pieces
     spec = _districts_spec(*case)
     regions = district_regions(district_pieces(spec))
     assert sorted(regions) == sorted(d.id for d in spec.districts)
@@ -493,170 +527,55 @@ def test_a_district_region_covers_only_its_own_rooms(case):
                 assert not over, (did, r.id, r.district, over[:3])
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     assert sorted(_regions(root)) == sorted(regions)
-    (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
-    x0, y0 = float(box.get("x")), float(box.get("y"))
-    legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
-    for t in root.iter(_NS + "text"):
-        if t.get("class") == "district-label":
-            b = _dbox(t)
-            assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3])
-
-
-def test_a_label_the_legend_crowds_goes_under_it():
-    """S-45-Req-2: a label over the legend, in a map too narrow to set it beside the legend
-    and over a region too short to set it under, still goes under the legend."""
-    from generators.mapview import _place_label, district_label_box
-    legend = (100.0, 6.0, 400.0, 200.0)
-    text = "District 1 — corrupted sanctum"
-    x, y, _form = _place_label(250.0, 30.0, text, 120.0, 410.0, legend)
-    b = district_label_box(x, y, text)
-    assert not (b[0] < legend[2] and legend[0] < b[2] and b[1] < legend[3] and legend[1] < b[3])
-    assert 0 <= b[0] and b[2] <= 410.0
 
 
 # District builds whose labels overlapped before step 48 (P-4-6; the step 48 scan: graph and
 # classic, 12 to 30 rooms, intrusion/factional/rivals, 2 and 3 Districts, seeds 2000-2003: 30
-# of 288 had two labels overlapping, the regions' tops lining up).
+# of 288 had two labels overlapping, the regions' tops lining up). The last is the user's 67.2
+# look, whose key lay over rooms (step 375).
 _CROWDED = [("graph", 16, "factional", 2002, _PLAN), ("graph", 24, "intrusion", 2001, _SANCTUM),
             ("graph", 30, "intrusion", 2002, _PLAN), ("classic", 12, "intrusion", 2000, _SANCTUM),
             ("classic", 24, "intrusion", 2001, _SANCTUM + [{"purpose": "tomb"}]),
             ("classic", 30, "intrusion", 2003, _SANCTUM + [{"purpose": "tomb"}])]
+# Step 375's other looks: 67.1's (seed 1), step 45's and 78's (seed 2000), step 78's (seed 19).
+_LOOKS = [("graph", 16, "factional", 1, _SANCTUM), ("classic", 24, "intrusion", 2000, _PLAN),
+          ("graph", 12, "factional", 19, [])]
 
 
-@pytest.mark.parametrize("case", _CROWDED, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
-def test_district_labels_stay_apart(case):
-    """S-48-Req-2: no two District labels on the map overlap, none covers the legend, and each
-    stays on the map."""
-    from generators.mapview import district_label_box
+@pytest.mark.parametrize("case", _CROWDED + _LOOKS, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
+@pytest.mark.parametrize("traced", [True, False])
+def test_the_key_covers_no_room_corridor_or_label(case, traced):
+    """S-375-Req-1: the Map's key covers no room, no corridor and no label, and stays on the
+    map (grown to hold it where no corner or edge is clear)."""
     spec = _districts_spec(*case)
-    root = ET.fromstring(render_map_svg(spec, outline_missing=True))
+    svg = render_map_svg(spec, outline=_outline(spec)) if traced else render_map_svg(spec, outline_missing=True)
+    root = ET.fromstring(svg)
+    assert not _under_key(root, spec)
     w, h = float(root.get("width")), float(root.get("height"))
-    (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
-    x0, y0 = float(box.get("x")), float(box.get("y"))
-    legend = (x0, y0, x0 + float(box.get("width")), y0 + float(box.get("height")))
-    boxes = [_dbox(t) for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
-    assert len(boxes) == len(spec.districts)
-    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-    for i, a in enumerate(boxes):
-        assert 0 <= a[0] and a[2] <= w and 0 <= a[1] and a[3] <= h, a
-        assert not hit(a, legend), a
-        for b in boxes[i + 1:]:
-            assert not hit(a, b), (a, b)
+    k = _legend_box(root)
+    assert 0 <= k[0] and k[2] <= w and 0 <= k[1] and k[3] <= h
+    assert root.get("viewBox") == f"0 0 {w:.0f} {h:.0f}"
+    assert not [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
 
 
-def test_a_label_moves_off_a_placed_one():
-    """S-48-Req-2: a label whose spot another label already holds moves just beside it (the
-    nearest clear spot), not over it, and still clear of the legend."""
-    from generators.mapview import _place_label, district_label_box
-    legend = (500.0, 6.0, 700.0, 120.0)
-    first = district_label_box(250.0, 40.0, "District 1 — fortress")
-    text = "District 2 — warren"
-    x, y, _form = _place_label(260.0, 42.0, text, 300.0, 720.0, legend, [first])
-    b = district_label_box(x, y, text)
-    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
-    assert not hit(b, first) and not hit(b, legend)
-    assert (x, y) == (260.0, first[3] + 12.0 + 4.0)      # just under the first: the nearest
-
-
-def _other_label_boxes(root):
-    """The boxes (``mapview.text_box``) of every map label but the District labels: each
-    ``<text>`` in a map layer other than Districts and the EQ export view."""
-    from generators.mapview import text_box
-    return [(t.get("class") or g.get("data-layer"), text_box(t.attrib, t.text or ""))
-            for g in root.iter(_NS + "g") if g.get("class") == "map-layer"
-            and g.get("data-layer") not in ("districts", "eq")
-            for t in g.iter(_NS + "text")]
-
-
-def test_a_crowded_label_moves_inside_its_own_region():
-    """S-152-Req-1: a District label whose spot another map label holds moves to the nearest
-    clear spot inside its own region, not just beside the other label."""
-    from generators.mapview import _place_label, district_label_box
-    region = [[(100.0, 100.0), (500.0, 100.0), (500.0, 400.0), (100.0, 400.0)]]
-    other = (250.0, 80.0, 350.0, 101.0)                    # a room id over the region's top edge
-    text = "District 1 — fortress"
-    x, y, form = _place_label(300.0, 94.0, text, 400.0, 720.0, None, [], [other], region, 720.0)
-    assert form == (13.0, 1)                               # room for it at full size
-    b = district_label_box(x, y, text)
-    assert not (b[0] < other[2] and other[0] < b[2] and b[1] < other[3] and other[1] < b[3])
-    cx, cy = (b[0] + b[2]) / 2, (b[1] + b[3]) / 2
-    assert 100 <= cx <= 500 and 100 <= cy <= 400
-    # The nearest such spot: straight down, just clear of the other label (on a 1 px grid
-    # on its region since step 303).
-    assert x == 300.0 and y == 94.0 + math.ceil(other[3] + 12.0 - 94.0)
-
-
-def _inside_box(b, loops):
-    """A label box on its region (``mapview._free_spot``): its centre, or the point just under
-    it, inside."""
-    return _inside(((b[0] + b[2]) / 2, (b[1] + b[3]) / 2), loops) or _inside(((b[0] + b[2]) / 2, b[3] + 4), loops)
-
-
-@pytest.mark.parametrize("gap, form", [((90.0, 151.5, 410.0, 165.5), (11.0, 1)),
-                                       ((150.0, 110.0, 240.0, 150.0), (13.0, 2))],
-                         ids=["a-short-gap-takes-a-smaller-size", "a-narrow-gap-takes-two-lines"])
-def test_a_crowded_small_region_fits_its_label_smaller_or_on_two_lines(gap, form):
-    """S-303-Req-1: a small region whose other labels leave no room for its District label at
-    full size takes it smaller, then on two lines, on the region and clear of every label,
-    before it puts it off the region. A 14 px tall strip holds the label at 11 px, not 13; a
-    90 px wide gap holds "District 1" over "fortress" and no one-line form."""
-    from generators.mapview import _place_label, district_label_box
-    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
-    # Room labels covering the region's every spot but the gap.
-    gx0, gy0, gx1, gy1 = gap
-    others = [(0.0, 0.0, 720.0, gy0), (0.0, gy1, 720.0, 720.0), (0.0, gy0, gx0, gy1), (gx1, gy0, 720.0, gy1)]
-    text = "District 1 — fortress"
-    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0)
-    assert got == form
-    b = district_label_box(x, y, text, *got)
-    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
-    assert not any(hit(b, o) for o in others), b
-    assert _inside_box(b, region)
-
-
-def test_a_label_that_cannot_fit_goes_off_its_region_at_full_size():
-    """S-303-Req-1: where no form has a clear spot on its region, the label goes, full size,
-    to the clear spot nearest it, still covering no label (step 152)."""
-    from generators.mapview import _place_label, district_label_box
-    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
-    others = [(90.0, 90.0, 410.0, 215.0)]
-    text = "District 1 — fortress"
-    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0)
-    assert got == (13.0, 1)
-    b = district_label_box(x, y, text)
-    assert not (b[0] < 410 and 90 < b[2] and b[1] < 215 and 90 < b[3])
-
-
-def test_a_label_off_its_region_points_to_it():
-    """S-309-Req-1: a District label that no form fits on its region (graph 16-room intrusion,
-    seed 2003, in step 45's scan) has a leader line in its District's colour from its box to
-    its region's edge; a label on its region has none."""
-    from generators.mapview import _district_leader, _on_region, _region_distance
+def test_the_key_keeps_its_corner_else_an_edge_else_goes_beside_the_zone():
+    """S-375-Req-1: the key takes the top right corner where it is clear (where it always
+    sat), else the first clear corner, else a clear spot along an edge; where none is clear,
+    ``_key_margin`` puts it right of everything drawn, the map grown to hold it."""
     import numpy as np
-    spec = _districts_spec("graph", 16, "intrusion", 2003)
-    root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
-    a, b, s = (float(root.get(k)) for k in ("data-frame-a", "data-frame-b", "data-frame-s"))
-    regions = {d: [[(a + s * x, b - s * y) for x, y in loop] for loop in loops]
-               for d, loops in _regions(root).items()}
-    leaders = {ln.get("data-district"): ln for ln in root.iter(_NS + "line") if ln.get("class") == "district-leader"}
-    assert leaders
-    for t, box in _label_boxes(root):
-        did = t.get("data-district")
-        loops = regions[int(did)]
-        lines = len(list(t.iter(_NS + "tspan"))) or 1
-        on = _on_region(float(t.get("x")), float(t.get("y")), t.get("aria-label"), loops,
-                        float(t.get("font-size")), lines)
-        # Off its region, a label has a leader unless its box already meets the region
-        # (``_district_leader``'s None, within 2 px): S-355's Outlines set seed 2003's District 1
-        # label just touching its region.
-        meets = not on and _district_leader(box, loops) is None
-        assert (did in leaders) == (not on and not meets), did
-        if did in leaders:
-            ln = leaders[did]
-            x1, y1, x2, y2 = (float(ln.get(k)) for k in ("x1", "y1", "x2", "y2"))
-            assert box[0] - 0.1 <= x1 <= box[2] + 0.1 and box[1] - 0.1 <= y1 <= box[3] + 0.1
-            assert _region_distance(np.array([x2]), np.array([y2]), loops)[0] < 0.2
-            assert ln.get("stroke") == t.get("fill")
+    from generators.mapview import _key_margin, _key_spot
+    none = np.zeros((0, 5))
+    assert _key_spot(120.0, 100.0, 600.0, 400.0, [], none) == (472.0, 6.0)
+    # A room in the top right: the top left.
+    assert _key_spot(120.0, 100.0, 600.0, 400.0, [(400.0, 0.0, 600.0, 150.0)], none) == (8.0, 6.0)
+    # Rooms in every corner: down the right edge, past the top right room.
+    # (The right edge before the top: x 272 between the top rooms is clear too.)
+    rooms = [(400.0, 0.0, 600.0, 150.0), (0.0, 0.0, 200.0, 150.0), (0.0, 270.0, 600.0, 400.0)]
+    assert _key_spot(120.0, 90.0, 600.0, 400.0, rooms, none) == (472.0, 158.0)
+    # A corridor across the whole map: nowhere on it is clear, so beside it.
+    corridor = np.array([[0.0, 200.0, 600.0, 200.0, 300.0]])
+    assert _key_spot(120.0, 100.0, 600.0, 400.0, [], corridor) is None
+    assert _key_margin(120.0, 100.0, 600.0, 400.0, [(40.0, 40.0, 560.0, 360.0)], corridor) == (905.0, 6.0, 1033.0, 400.0)
 
 
 def test_the_region_test_by_rows_matches_the_point_by_point_one():
@@ -685,52 +604,6 @@ def test_the_region_test_by_rows_matches_the_point_by_point_one():
         assert d[i] == pytest.approx(best, abs=1e-9)
 
 
-def test_a_label_takes_a_yielding_labels_spot_before_it_leaves_its_region():
-    """S-309-Req-1: where only a lesser label (a room's depth number, which moves after) holds
-    the region's last spot, the District label takes that spot, on its region, still clear
-    of every label that does not yield; with nothing yielding it goes off its region."""
-    from generators.mapview import _place_label, _on_region, district_label_box
-    region = [[(100.0, 100.0), (400.0, 100.0), (400.0, 200.0), (100.0, 200.0)]]
-    gap = (150.0, 140.0, 350.0, 160.0)                     # the one spot a label fits
-    gx0, gy0, gx1, gy1 = gap
-    others = [(0.0, 0.0, 720.0, gy0), (0.0, gy1, 720.0, 720.0), (0.0, gy0, gx0, gy1), (gx1, gy0, 720.0, gy1)]
-    depth = (245.0, 145.0, 255.0, 155.0)                   # a depth number in the gap
-    text = "District 1 — fortress"
-    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others + [depth], region, 720.0)
-    assert not _on_region(x, y, text, region, *got)        # nothing yields: off its region
-    x, y, got = _place_label(250.0, 94.0, text, 200.0, 720.0, None, [], others, region, 720.0, [depth])
-    b = district_label_box(x, y, text, *got)
-    hit = lambda a, c: a[0] < c[2] and c[0] < a[2] and a[1] < c[3] and c[1] < a[3]
-    assert not any(hit(b, o) for o in others), b
-    assert _on_region(x, y, text, region, *got) and hit(b, depth)
-
-
-# District builds of step 45's scan (graph and classic, 12 to 30 rooms, intrusion/factional/
-# rivals, 2 and 3 Districts, seeds 2000-2009) whose District labels covered another map
-# label before step 152 (4540 pairs in 475 of 480 builds: over the depth and role labels,
-# race tags, room types, room ids, stairs, mixed tags and drop heights); the worst two too.
-_COVERING = [("graph", 12, "factional", 2007, _PLAN), ("graph", 12, "intrusion", 2002, _PLAN),
-             ("classic", 16, "intrusion", 2000, _PLAN), ("classic", 24, "factional", 2008, _PLAN)]
-
-
-@pytest.mark.parametrize("case", _COVERING, ids=lambda c: f"{c[0]}{c[1]}-{c[2]}-{c[3]}-{len(c[4])}d")
-@pytest.mark.parametrize("traced", [True, False])
-def test_district_labels_keep_off_every_other_label(case, traced):
-    """S-152-Req-1: no District label covers another map label, nor another District's."""
-    spec = _districts_spec(*case)
-    svg = render_map_svg(spec, outline=_outline(spec)) if traced else render_map_svg(spec, outline_missing=True)
-    root = ET.fromstring(svg)
-    labels = [b for _t, b in _label_boxes(root)]
-    others = _other_label_boxes(root)
-    assert len(labels) == len(spec.districts) and others
-    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
-    for i, a in enumerate(labels):
-        for b in labels[i + 1:]:
-            assert not hit(a, b), (a, b)
-        for kind, b in others:
-            assert not hit(a, b), (kind, a, b)
-
-
 # Step 67 (S-67-Req-1, S-67-Req-2): districted seeds 1-40, each with a layout, a room count,
 # a relationship and a District plan drawn from its seed (two or three Districts, named or
 # left to the relationship).
@@ -746,10 +619,6 @@ def _sweep_spec(seed):
                            rng.choice(_SWEEP_RELS), seed, rng.choice(_SWEEP_PLANS))
 
 
-def _label_boxes(root):
-    return [(t, _dbox(t)) for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
-
-
 def _legend_box(root):
     (box,) = [r for r in root.iter(_NS + "rect") if r.get("class") == "legend-box"]
     x0, y0 = float(box.get("x")), float(box.get("y"))
@@ -757,32 +626,30 @@ def _legend_box(root):
 
 
 @pytest.mark.parametrize("seed", range(1, 41))
-def test_sweep_labels_keep_apart_and_name_districts_as_the_page(seed):
-    """S-67-Req-1, over districted seeds 1-40: on the traced map and on a failed trace's, no
-    two District labels overlap, none meets the legend, each stays on the map, and each reads
-    as the page names that District (``districtLabel``: "District <id + 1> — " and the
-    Purpose as ``/api/controls`` words it)."""
+def test_sweep_the_key_covers_nothing_and_names_districts_as_the_page(seed):
+    """S-67-Req-1, S-375-Req-1, S-375-Req-2, over districted seeds 1-40: on the traced map and
+    on a failed trace's, the key covers no room, corridor or label and stays on the map, and
+    names each District as the page does (``districtLabel``: "District <id + 1> — " and the
+    Purpose as ``/api/controls`` words it), in its region's colour; no name is on the zone.
+    (Before step 375 the District names were on the map, apart and off the key; on a failed
+    trace's map the key lay over 69 rooms and 60 corridors of seeds 1-40 and four look links.)"""
     from server.app import list_controls
     words = list_controls()["words"]
     spec = _sweep_spec(seed)
     assert len(spec.districts) >= 2
-    want = sorted(f"District {d.id + 1} — {words[d.purpose]}" for d in spec.districts)
-    hit = lambda a, b: a[0] < b[2] and b[0] < a[2] and a[1] < b[3] and b[1] < a[3]
+    want = [f"District {d.id + 1} — {words[d.purpose]}" for d in spec.districts]
     for svg in (render_map_svg(spec, outline=_outline(spec)), render_map_svg(spec, outline_missing=True)):
         root = ET.fromstring(svg)
         w, h = float(root.get("width")), float(root.get("height"))
-        legend = _legend_box(root)
-        labels = _label_boxes(root)
-        assert sorted(t.get("aria-label") for t, _b in labels) == want
-        boxes = [b for _t, b in labels]
-        others = _other_label_boxes(root)
-        for i, a in enumerate(boxes):
-            assert 0 <= a[0] and a[2] <= w and 0 <= a[1] and a[3] <= h, a
-            assert not hit(a, legend), (a, legend)
-            for b in boxes[i + 1:]:
-                assert not hit(a, b), (a, b)
-            for kind, b in others:                       # step 152: nor any other map label
-                assert not hit(a, b), (kind, a, b)
+        k = _legend_box(root)
+        assert 0 <= k[0] and k[2] <= w and 0 <= k[1] and k[3] <= h, k
+        assert not _under_key(root, spec)
+        rows = _district_rows(root)
+        assert [name for _c, name in rows] == want
+        fills = {int(p.get("data-district")): p.get("fill") for p in root.iter(_NS + "path") if p.get("class") == "district"}
+        assert [c for c, _n in rows] == [fills[d.id] for d in spec.districts]
+        assert not [t for t in root.iter(_NS + "text") if t.get("class") == "district-label"]
+        _assert_rooms_filled_by_district(root, spec)
 
 
 @pytest.mark.parametrize("seed", range(1, 41))
@@ -827,7 +694,8 @@ def test_a_failed_trace_keeps_the_layers_and_says_so(case_p):
     (note,) = [t for t in root.iter(_NS + "text") if t.get("class") == "outline-missing"]
     assert note.text == OUTLINE_MISSING
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row" for t in g.iter(_NS + "text")]
-    assert "wall" not in rows and "ledge" not in rows and "entrance" in rows
+    assert "wall" not in rows and "ledge" not in rows and "entrance" not in rows
+    assert [r for r in rows if r.startswith("District ")]   # filled by District (step 378)
     assert "outline-missing" not in render_map_svg(case_p)
 
 
@@ -900,3 +768,59 @@ def test_a_rooms_labels_stack_apart(case, traced):
             assert text in (rooms[rid].semantic_type, rooms[rid].semantic_type.rsplit("_", 1)[-1]), (rid, text)
         if key == "mixed":
             assert text.startswith(("mixed: ", "+")), (rid, text)
+
+
+# Step 378 (S-378-Req-1, S-378-Req-2): a districted map's rooms are filled with their
+# District's colour on the Districts layer, over the plain fill; the role colours give way to
+# the role's label, and every label over the zone carries a halo of the background.
+_BG = "#0f0f16"
+
+
+def _contrast(a: str, b: str) -> float:
+    def lum(c):
+        ch = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        r, g, b = (v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4 for v in ch)
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def _assert_rooms_filled_by_district(root, spec):
+    """Each District's rooms filled (on its layer) with the colour of its key swatch, every
+    room's base fill plain, no role rows in the key, and every label on the layers but the EQ
+    view's in a background halo that it reads on at 4.5:1 or better."""
+    from generators.mapview import _ROLE_FILL
+    key = {int(i): c for i, c in enumerate(c for c, _n in _district_rows(root))}
+    lay = _layers(root)
+    want = {rid: d.id for d in spec.districts for rid in d.room_ids}
+    got = {}
+    for e in lay["districts"].iter():
+        if e.get("class") == "district-room":
+            did = int(e.get("data-district"))
+            assert e.get("fill") == key[did] and float(e.get("fill-opacity")) < 0.5
+            got[e.get("data-room")] = did
+    assert got == want
+    base = [e for e in root if e.tag in (_NS + "rect", _NS + "polygon") and e.get("fill") in _ROLE_FILL.values()]
+    assert base and {e.get("fill") for e in base} == {_ROLE_FILL["standard"]}
+    rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row" for t in g.iter(_NS + "text")]
+    assert not {"hub", "climax", "dead end"} & set(rows)
+    for k, g in lay.items():
+        if k == "eq":
+            continue
+        for t in g.iter(_NS + "text"):
+            assert t.get("paint-order") == "stroke" and t.get("stroke") == _BG
+            if (t.get("fill") or "").startswith("#") and len(t.get("fill")) == 7:
+                assert _contrast(t.get("fill"), _BG) >= 4.5, (t.get("fill"), t.text)
+    roles = [t for t in lay["gates"].iter(_NS + "text") if t.text in ("hub", "climax", "deadend", "entrance")]
+    assert {r.role for r in spec.rooms} & {"hub", "climax", "deadend"} <= {t.text for t in roles}
+    assert {t.get("fill") for t in roles} == {"#e8eef2"}
+
+
+def test_a_zone_without_districts_has_no_district_fill_or_halo():
+    """S-378-Req-2: a zone with no Districts keeps its role colours and rows, no halo."""
+    spec = plan_to_spec(ZonePlan(name="m", zone_type="dungeon", room_count=12).validate(), seed=4)
+    for svg in (render_map_svg(spec, outline=_outline(spec)), render_map_svg(spec, outline_missing=True)):
+        assert "district-room" not in svg and "paint-order" not in svg
+        rows = [t.text for g in ET.fromstring(svg).iter(_NS + "g") if g.get("class") == "legend-row"
+                for t in g.iter(_NS + "text")]
+        assert {"entrance", "hub", "climax", "dead end"} <= set(rows)

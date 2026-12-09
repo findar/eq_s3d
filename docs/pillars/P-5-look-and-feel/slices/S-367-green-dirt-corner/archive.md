@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A patch both grasses border fades into dry grass all round; a river bank runs mud, dirt, grass (`ground_fringe`, `_ground_fringe`, `FRINGES`): no hard edge between natural grounds at seeds 31337, 224 and 1-20 small but the road's mouth | `4c36a578`, `29dcf1f6` |
+| 2 | Acceptance: [step 367](../../../../acceptance/S-367-green-dirt-corner.md) | `1e148434` |
 
 ## Decisions
 

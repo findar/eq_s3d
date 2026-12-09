@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 353's archive (profile scripts in its commit); LESSONS "Performance".
 
 ## Result
-✔ 37436532 · quick ✔ 5151 passed; 56 geometry test files in full 2742 passed, 5 skipped; record_rooms/worlds --check clean; gate and full: lead batch
+✔ 37436532 · quick ✔ 5151 passed; 56 geometry test files in full 2742 passed, 5 skipped; record_rooms/worlds --check clean; gate ✔ 815 passed; full ✔ 7367 passed (lead batch `95e10a91`)

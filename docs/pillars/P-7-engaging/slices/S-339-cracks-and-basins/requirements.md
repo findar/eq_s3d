@@ -1,6 +1,6 @@
 # Requirements — S-339 Cracks and basins (roadmap step 339)
 
-> **STATUS: roadmap step 339, ready.** Drafted 2026-12-07 at master `76ac5b11` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 339, done 2026-12-09.** Drafted 2026-12-07 at master `76ac5b11` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction

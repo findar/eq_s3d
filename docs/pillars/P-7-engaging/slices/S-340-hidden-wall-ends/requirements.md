@@ -1,6 +1,6 @@
 # Requirements — S-340 Hidden wall ends (roadmap step 340)
 
-> **STATUS: roadmap step 340, ready.** Drafted 2026-12-07 at master `2f2d3170` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 340, done 2026-12-09.** Drafted 2026-12-07 at master `2f2d3170` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-7 Engaging every time](../../PLAN.md).
 
 ## Introduction
