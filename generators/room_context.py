@@ -28,7 +28,9 @@ Features, its POIs, the Site_Clear's pieces, and no walls, ceiling or doors.
 A corridor's context (``source = "corridor"``, world-sockets task 14) follows its rooms':
 its floor and ceiling under its route, its wall faces from the mesh, its two doorways as
 doors with clear zones, a frame's or breach's jambs as Features, and its whole floor as the
-Spine, so decor lights it on its walls only. Stairs and Bridges have none
+Spine. Decor lights it on its walls and, since S-377, stands floor Props (rubble, its recipe's
+Groups) in the strip along each side, keeping its middle (``placement._corridor_lane``) clear as
+a room's Spine is. Stairs and Bridges have none
 (``_corridor_left_out``).
 
 Grids are stored by rows of the plan grid's X index (``grid[i][j]`` is the cell at

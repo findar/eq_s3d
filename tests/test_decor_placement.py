@@ -863,6 +863,54 @@ def test_a_stalagmite_shows_at_most_three_quarters_of_the_room(rules):
     assert _Placer(low, rules, cat, random.Random(1))._floor_ok(m, sz, 60.0, 90.0, 0.0) is None
 
 
+def test_every_floor_prop_shows_at_most_three_quarters_of_the_room(rules):
+    """S-382-Req-1 (P-5-249): TRTSTONE101, a rock at stock's scale 3.25, stood 15.6 u under a
+    16.2 u roof in a Dense cave: only stalactite-kind models kept to ``HANG_SHARE``. A rock
+    takes the smaller scale that keeps it to that share too (never under stock's p10), stands as
+    it is where it fits, and stands nowhere too low for its smallest."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import HANG_SHARE, _least_rise, _Placer
+    cat = load_catalogue()
+    m = cat.models["TRTSTONE101"]
+    sz = size_of(m)
+    least = m.observed["scale"][0]
+    for h, shrunk in ((16.2, True), (40.0, False)):
+        got = _Placer(box_room(w=80.0, d=80.0, h=h), rules, cat, random.Random(1))._floor_ok(m, sz, 40.0, 60.0, 0.0)
+        assert got is not None, h
+        _cells, z, _blocked, _blocks, fit = got
+        assert z + fit.h <= HANG_SHARE * h + 1e-6, h
+        assert least - 1e-9 <= fit.scale <= sz.scale and (fit.scale < sz.scale) == shrunk, h
+    low = box_room(w=80.0, d=80.0, h=_least_rise(m) / HANG_SHARE - 1.0)
+    assert _Placer(low, rules, cat, random.Random(1))._floor_ok(m, sz, 40.0, 60.0, 0.0) is None
+
+
+def test_a_boss_too_low_for_its_stalagmite_takes_a_lower_one(rules):
+    """S-382-Req-2 (P-5-250): SLCSTALAG404 shows about 41 u at its one stock scale, over
+    ``HANG_SHARE`` of a 40 u room, so a boss's ``behind`` stalagmite there was dropped and a
+    rubble chip stood in. A lower stalagmite of the cave's takes its place behind the boss, no
+    blunt column among them, within the room's share."""
+    import random
+    from generators.decor.catalogue import load as load_catalogue
+    from generators.decor.placement import HANG_SHARE, STALACTITE, _blunt_column, _least_rise, _Placer
+    from generators.decor.rules import Line
+    cat = load_catalogue()
+    spindle = cat.models["SLCSTALAG404"]
+    h = 40.0
+    assert _least_rise(spindle) > HANG_SHARE * h
+    boss = {"purpose": "boss", "name": "", "x": 40.0, "y": 40.0, "z": 0.0, "feature": None}
+    ctx = box_room(w=80.0, d=80.0, h=h, theme="cave", pois=[boss])
+    line = Line((STALACTITE, "rock"), "", "behind", (1, 1), 1.0, "", 0, "debris", ("cave.toml", "test", "props[0]"))
+    p = _Placer(ctx, rules, cat, random.Random(1))
+    assert p.chooser.lower("floor", spindle)
+    assert not any(_blunt_column(m) for m in p.chooser.lower("floor", spindle))
+    assert p._dress(0, boss, spindle, line, 0, True) == (None, "no spot") and p.too_tall
+    got, _why = p._dress_lower(0, boss, spindle, line, 0, True)
+    assert got is not None and got.kind == STALACTITE and got.key != spindle.key
+    assert got.y > boss["y"]                            # behind it, seen from the south door
+    assert got.z + got.h <= HANG_SHARE * h + 1e-6
+
+
 def test_a_hanging_prop_is_at_most_three_quarters_of_the_room(rules):
     """S-366-Req-1: a stalactite hangs from the ceiling at most ``HANG_SHARE`` of the room's
     height long, at a smaller scale than stock's where it must (never under stock's smallest),
