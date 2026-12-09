@@ -102,8 +102,11 @@ DECORATED = {
 # chance streams (each decor line rolls on a stream of its own), so the Props move too. Again at its
 # merge over S-369 and S-377: S-355's outlines under the new entryway, S-377's decor with the
 # per-line streams, and S-355's dungeon kind weights (decision 7: fewer tables, more debris).
+# Recaptured by S-365 task 1 (a boss's throne stands behind or beside it, not in front): room_4's
+# VELIUMTHRONE200 moves from (377.1, -14.1) out in front of the boss to (374.1, -17.3) beside it at
+# its wall, and the BHROCK6 drawn after it from (351.5, 0.8) to (357.5, 8.8); nothing else.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "6266fdabaad8ffc3d4b86be4591c02636ea4e00a7029ce7e468059c665e7d9b0")
+        "35def0c2f3db0260ba4a50e51fbb51c4e9db55f2820a44c6cf6f1568673df71e")
 
 
 def _spec(fields, seed, decor, name="dec"):

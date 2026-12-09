@@ -387,6 +387,80 @@ def test_a_throne_faces_the_way_in_and_a_chest_backs_onto_its_wall(rules):
     assert thrones >= 8 and chests >= 4
 
 
+def test_a_seat_never_stands_under_or_by_a_light(rules, fixture, decorated, hand):
+    """S-365-Req-1 (the user's look at 349.3, fortress seed 2: "stool is better but now it's under
+    a light source"): a guard's torch hung on the wall nearest the guard, over the stool beside
+    it. A seat's plan keeps ``SEAT_LIGHT_GAP`` off every light on the floor, a wall or the
+    ceiling; a candle on a table (raised) is the table's."""
+    from generators.decor.placement import LIT_MOUNTS, SEAT_KINDS, SEAT_LIGHT_GAP, _plans_meet, _SiteBounds
+    guards = [box_room(kind="entrance", seed=seed,
+                       pois=[{"purpose": "guard", "name": "", "x": 4.0 + seed % 5, "y": 10.0 + seed, "z": 0.0,
+                              "feature": None},
+                             {"purpose": "boss", "name": "", "x": 30.0, "y": 46.0, "z": 0.0, "feature": None}])
+              for seed in range(1, 25)]
+    rooms = [(c, place(c, rules, fixture, "normal"), "normal") for c in guards]
+    seats = 0
+    for c, d, _ in decorated + hand + rooms:
+        lights = [_SiteBounds.corners(p.x, p.y, p.yaw, p.w, p.d) for p in d.props
+                  if p.light and p.mount in LIT_MOUNTS]
+        for p in d.props:
+            if p.kind not in SEAT_KINDS or p.mount != "floor":
+                continue
+            seats += 1
+            plan = _SiteBounds.corners(p.x, p.y, p.yaw, p.w, p.d)
+            assert not any(_plans_meet(plan, q, SEAT_LIGHT_GAP - 1e-6) for q in lights), (c.id, p)
+    assert seats > 50
+    assert sum(1 for _c, d, _ in rooms for p in d.props if p.poi == 0 and p.light) >= 12   # the guards' torches
+
+
+def test_a_throne_stands_behind_or_beside_its_boss_not_in_front(rules):
+    """S-365-Req-2 (the user's look at 349.3: "i would expect something like a throne to be
+    generally on a point of interest"): with the boss at the back wall there is no floor behind
+    it, and the throne stood out in front of it, between it and the door. It now stands behind
+    or beside the boss (within ``BEHIND_SPREAD`` of straight behind, or by a wall), and faces
+    the way in."""
+    from dataclasses import replace
+    from generators.decor.placement import BACK_REACH, BEHIND_SPREAD, Room, _Mover, _SiteBounds
+    throne = replace(_model("THRONE_Y", "throne", "floor", NEUTRAL), front={"side": "-y", "by": "mesh"})
+    cat = Catalogue(models={throne.key: throne}, kinds=dict(KINDS), sets=(NEUTRAL,))
+    n = 0
+    for seed in range(1, 25):
+        bx = 30.0 + seed % 12 - 6
+        c = box_room(room_type="throne", kind="deep", h=40.0, seed=seed,
+                     pois=[{"purpose": "boss", "name": "", "x": bx, "y": 47.0, "z": 0.0, "feature": None}])
+        d = place(c, rules, cat, "normal")
+        door = _Mover(c, None, None)._door_xy((bx, 47.0))
+        r = Room(c)
+        for p in d.props:
+            if p.kind != "throne":
+                continue
+            n += 1
+            ax, ay = bx - door[0], 47.0 - door[1]
+            rx, ry = p.x - bx, p.y - 47.0
+            behind = rx * ax + ry * ay >= math.cos(math.radians(BEHIND_SPREAD)) * math.hypot(ax, ay) * math.hypot(rx, ry)
+            assert behind or r.wall_gap(_SiteBounds.corners(p.x, p.y, p.yaw, p.w, p.d)) <= BACK_REACH, (seed, p)
+            assert p.y > 47.0 - p.d, (seed, p)      # not out on the floor in front of the boss
+    assert n >= 12
+
+
+def test_a_bosss_flanking_lights_are_its_rooms_floor_lights(rules, fixture):
+    """S-365-Req-3 (the user's look at 349.3: "we have too many braziers in room4"): fortress seed
+    2's throne room stood its boss's two flanking braziers and a row of two more from its type's
+    recipe. With the boss's flanks up, a recipe's floor light line adds none (a ``flanked`` drop)."""
+    from generators.decor.placement import FLANKED
+    flanked = dropped = 0
+    for seed in range(1, 41):
+        c = box_room(room_type="throne", kind="deep", h=40.0, seed=seed,
+                     pois=[{"purpose": "boss", "name": "", "x": 30.0, "y": 40.0, "z": 0.0, "feature": None}])
+        d = place(c, rules, fixture, "normal")
+        if not any(p.step == "dressing" and p.light and p.mount == "floor" and p.at == "flank" for p in d.props):
+            continue
+        flanked += 1
+        assert not [p for p in d.props if p.light and p.mount == "floor" and p.step != "dressing"], (seed, d.props)
+        dropped += any(x.reason == FLANKED for x in d.drops)
+    assert flanked >= 10 and dropped >= 3
+
+
 def test_wall_props_hang_on_a_wall_clear_of_doors_at_stock_height(decorated, hand):
     n = 0
     for c, d, _ in decorated + hand:

@@ -205,6 +205,21 @@ FEATURE_GAP = 0.5
 #: back is within ``BACK_REACH`` (u) of a wall turns its back to it (``_Placer._backed``).
 BACKED_KINDS = frozenset({"chest", "crate", "box", "shelf", "bookcase", "rack", "dresser"})
 BACK_REACH = 3.0
+#: Seats (S-365-Req-1): a seat's plan keeps ``SEAT_LIGHT_GAP`` (u) off the plan of every light
+#: that stands on the floor, hangs on a wall or hangs from the ceiling, and such a light's off
+#: every seat's (fortress seed 2: room_0's guard stool stood under the guard's torch, the
+#: torch hung on the wall nearest the guard, right over the stool). A light on a table
+#: (``raised``: a candle) is the table's.
+SEAT_KINDS = frozenset({"stool", "chair", "bench", "throne", "couch"})
+SEAT_LIGHT_GAP = 1.5
+LIT_MOUNTS = ("floor", "wall", "ceiling")
+#: A seat ``behind`` a POI (a boss's throne) stands no further round from straight behind the
+#: POI than this (°) while any such spot, of it or a smaller seat, is free (S-365-Req-2: with the
+#: boss at the back wall, the throne stood between the boss and the door).
+BEHIND_SPREAD = 100.0
+#: A recipe's floor light line in a room whose boss's flanking lights stand drops, for this
+#: reason (S-365-Req-3: the flanks are the room's floor lights).
+FLANKED = "flanked"
 #: The floor spots that stand a Prop back to a wall already.
 WALL_AT = ("along_wall", "corners", "by_door", "rows")
 GAP = 1.0
@@ -1960,6 +1975,20 @@ def _spacing(ctx: RoomContext) -> float:
     return LIGHT_SPACING.get(ctx.zone_type, DEFAULT_LIGHT_SPACING)
 
 
+def _wall_behind(r: "Room", x: float, y: float):
+    """The wall face nearest (x, y) that it stands in front of: ((wx, wy, nx, ny), its distance
+    out from that face along its into-room normal), or None with no wall face."""
+    if not len(r.wall_xy):
+        return None
+    rel = np.array([x, y]) - r.wall_xy
+    out = (rel * r.wall_n).sum(axis=1)
+    d = np.where(out > 0, np.hypot(rel[:, 0], rel[:, 1]), np.inf)
+    k = int(np.argmin(d))
+    if not np.isfinite(d[k]):
+        return None
+    return (float(r.wall_xy[k, 0]), float(r.wall_xy[k, 1]), float(r.wall_n[k, 0]), float(r.wall_n[k, 1])), float(out[k])
+
+
 class _Placer:
     def __init__(self, ctx: RoomContext, rules: DecorRules, catalogue: Catalogue, rng: random.Random,
                  salt: str = ""):
@@ -2214,12 +2243,33 @@ class _Placer:
             at = nxt
         return at
 
+    def _by_a_light(self, model: Model, mount: str, plan: np.ndarray) -> bool:
+        """Whether a seat on the floor with this plan comes within ``SEAT_LIGHT_GAP`` of a
+        light's, or a light (on the floor, a wall or the ceiling) with this plan of a seat's
+        (S-365-Req-1). Read against the Props placed so far, each by its plan about its origin,
+        as ``check`` reads it. A mover (``_Mover``) places nothing of its own: never."""
+        out = getattr(self, "out", None)
+        if out is None:
+            return False
+        seat = model.tags.kind in SEAT_KINDS and mount == "floor"
+        light = model.tags.category == "light" and mount in LIT_MOUNTS
+        if not (seat or light):
+            return False
+        for p in out.props:
+            if (seat and p.light and p.mount in LIT_MOUNTS) or \
+                    (light and p.kind in SEAT_KINDS and p.mount == "floor"):
+                if _plans_meet(plan, _SiteBounds.corners(p.x, p.y, p.yaw, p.w, p.d), SEAT_LIGHT_GAP):
+                    return True
+        return False
+
     def _put_floor(self, model, sz, spots, step, line, at, allow=None, poi=None, group=None,
                    mount="floor") -> Optional[Prop]:
         backed_column = _column(model) and at in WALL_AT and self.room.ceiling is not None
         for x, y, yaw in self._backed(model, sz, spots, at):
             if backed_column:
                 x, y = self._column_off_wall(sz, x, y, yaw)
+            if self._by_a_light(model, mount, _SiteBounds.corners(x, y, yaw, sz.w, sz.d)):
+                continue
             got = self._floor_ok(model, sz, x, y, yaw, allow, step == "dressing", group)
             if got is None:
                 continue
@@ -2390,6 +2440,8 @@ class _Placer:
             if r.wall_prop_near(x, y, half, light, spacing):
                 continue
             yaw = math.atan2(w.ny, w.nx) + turn
+            if light and self._by_a_light(model, "wall", _SiteBounds.corners(x, y, yaw, sz.w, sz.d)):
+                continue
             blocks = _blocking(model) and z - sz.below < f.floor + HEAD_HEIGHT and z + sz.h > f.floor + STEP_UP
             blocked, as_read = r.blocked, r.as_read
             if blocks:
@@ -2446,6 +2498,8 @@ class _Placer:
             # Its whole plan clear of the walls: the grid's cells reach the wall (S-357-Req-1).
             if r.wall_gap(_SiteBounds.corners(x, y, yaw, sz.w, sz.d)) < HANG_WALL_GAP:
                 continue
+            if self._by_a_light(model, "ceiling", _SiteBounds.corners(x, y, yaw, sz.w, sz.d)):
+                continue
             r.ceiling_props.append((x, y))
             # Flush with the ceiling over its spot: its top, or turned over (a model drawn
             # standing: catalogue ``hang``) its bottom, which is then its top (step 348).
@@ -2477,6 +2531,16 @@ class _Placer:
         if prev is not None and line.at == "rows":
             spots = self.row_spots(prev, sz) + spots
         return self._put_floor(model, sz, spots, step, line, line.at, allow), "no spot"
+
+    def _flanked(self) -> bool:
+        """Whether a boss's flanking floor lights stand in the room (its Dressing): they are the
+        room's floor lights, and a recipe's floor light line (a throne room's row of braziers)
+        adds none (S-365-Req-3: fortress seed 2's room_4 stood a row of two braziers by its
+        boss's two)."""
+        pois = self.ctx.pois
+        return any(p.step == "dressing" and p.light and p.mount == "floor" and p.at == "flank" and
+                   p.poi is not None and 0 <= p.poi < len(pois) and pois[p.poi].get("purpose") == "boss"
+                   for p in self.out.props)
 
     def spilled(self, line: Line, step: str, factor: float, spill: "_Spilling") -> None:
         """``line`` drawn from the intruder (task 8): its chooser and rules stand in for the
@@ -2512,6 +2576,9 @@ class _Placer:
             self.out.drops.append(Drop(step, _where(line), _what(line), "no model"))
             return
         n = self.chooser.most(model, n)
+        if model.tags.category == "light" and line.mount == "floor" and self._flanked():
+            self.out.drops.append(Drop(step, _where(line), _what(line), FLANKED))
+            return
         if model.tags.category == "light" and line.at in SET_AT:
             self.light_set(model, line, step, n)
             return
@@ -2866,17 +2933,27 @@ class _Placer:
                 if model is None:
                     self.out.drops.append(Drop("dressing", _where(line), _what(line), "no model", k))
                     continue
+                behind = line.at == "behind" and line.mount != "wall"
                 for t in range(self.chooser.most(model, n)):
-                    got, why = self._dress(k, poi, model, line, t)
-                    for other in (self.chooser.smaller(line.kinds, line.mount, model)
-                                  if got is None and why == "no spot" else ()):
+                    got, why = self._dress(k, poi, model, line, t, behind)
+                    smaller = self.chooser.smaller(line.kinds, line.mount, model)                         if got is None and why == "no spot" else []
+                    for other in smaller:
+                        got, why = self._dress(k, poi, other, line, t, behind)
+                        if got is not None:
+                            break
+                    # A seat behind its POI with no spot behind or beside it, nor a smaller
+                    # seat's: anywhere round the POI, as any Dressing (S-365-Req-2).
+                    for other in ([model] + smaller if behind and got is None and why == "no spot" else ()):
                         got, why = self._dress(k, poi, other, line, t)
                         if got is not None:
                             break
                     if got is None:
                         self.out.drops.append(Drop("dressing", _where(line), _what(line), why, k))
 
-    def _dress(self, k: int, poi: dict, model: Model, line: Line, t: int) -> Tuple[Optional[Prop], str]:
+    def _dress(self, k: int, poi: dict, model: Model, line: Line, t: int, behind: bool = False
+               ) -> Tuple[Optional[Prop], str]:
+        """One item of a POI's Dressing line. ``behind``: only spots within ``BEHIND_SPREAD`` of
+        straight behind the POI, seen from its way in (``_behind``)."""
         sz = size_of(model)
         r = self.room
         px, py = float(poi["x"]), float(poi["y"])
@@ -2887,11 +2964,42 @@ class _Placer:
             return self._put_wall(model, sz, faces[:TRIES * 2], "dressing", line, line.at,
                                   _spacing(self.ctx) * ROOM_LIGHT_GAP, poi=k), "no spot"
         spots, allow = self._dress_spots(poi, sz, line.at, t, model.tags.kind)
+        if behind:
+            spots = self._behind(poi, spots, sz)
         got = self._put_floor(model, sz, spots, "dressing", line, line.at, allow, poi=k)
         if got is None:     # every ring spot on the walkway: the nearest floor off it
-            got = self._put_floor(model, sz, self._dress_off_way(poi, sz, line.at, t, allow, model.tags.kind),
+            spots = self._dress_off_way(poi, sz, line.at, t, allow, model.tags.kind)
+            got = self._put_floor(model, sz, self._behind(poi, spots, sz) if behind else spots,
                                   "dressing", line, line.at, allow, poi=k)
         return got, "no spot"
+
+    def _behind(self, poi: dict, spots, sz: Size):
+        """Of ``spots``, those behind or beside ``poi``, not out in front of it between it and
+        the door (S-365-Req-2: a boss at the back wall had its throne out on the floor in front
+        of it): no further round from straight behind it, seen from its way in, than
+        ``BEHIND_SPREAD``; and where the POI stands at a wall (nearer it than a seat's ring
+        reach, so nothing fits behind), beside it along that wall too: a spot no further out
+        from that wall than the POI plus half the seat's span and ``WALL_GAP`` (with the door off
+        to one side, a spot beside the boss reads well round from behind it)."""
+        r = self.room
+        px, py = float(poi["x"]), float(poi["y"])
+        dx, dy = self._door_xy((px, py))
+        ax, ay = px - dx, py - dy
+        n = math.hypot(ax, ay)
+        if n < 1e-6:
+            return list(spots)
+        lim = math.cos(math.radians(BEHIND_SPREAD))
+        wall = _wall_behind(r, px, py)
+        span = max(sz.w, sz.d) / 2
+        if wall is not None and wall[1] > span + PLAYER_HALF_WIDTH + r.cell:
+            wall = None                     # room behind it: behind it is the spot
+        out = []
+        for s in spots:
+            if (s[0] - px) * ax + (s[1] - py) * ay >= lim * n * math.hypot(s[0] - px, s[1] - py):
+                out.append(s)
+            elif wall is not None and                     (s[0] - wall[0][0]) * wall[0][2] + (s[1] - wall[0][1]) * wall[0][3] <= wall[1] + span + WALL_GAP:
+                out.append(s)
+        return out
 
     def _dress_spots(self, poi: dict, sz: Size, at: str, t: int, kind: str = ""):
         """The floor spots a POI's Dressing of size ``sz`` is tried at (rings round the POI, as

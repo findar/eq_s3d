@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Seats, thrones and braziers
+- [x] 1. Seats, thrones and braziers
   - Card: [cards/01-spots.md](cards/01-spots.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py, rules/decor/catalogue.json (only a prop's role data), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-365-seat-spots.md, its row in docs/acceptance/README.md
