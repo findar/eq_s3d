@@ -166,6 +166,8 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | in flight | — | Room lights cut to stock's share, corridors given stock's Props (349.3) |
 | 380 | [`S-380-typed-room-swap`](slices/S-380-typed-room-swap/tasks.md) | in flight | — | Typed rooms get theme Props where lights were cut (P-5-243) |
 | 381 | [`S-381-typed-room-sets`](slices/S-381-typed-room-sets/tasks.md) | in flight | — | A typed room's defining set always stands (P-5-251, P-5-252) |
+| 382 | [`S-382-low-roof-decor`](slices/S-382-low-roof-decor/tasks.md) | in flight | — | Floor Props fit under low roofs; the boss keeps a backdrop (P-5-249, P-5-250) |
+| 383 | [`S-383-grid-notches`](slices/S-383-grid-notches/tasks.md) | in flight | — | Grid rooms keep their notches by doors (P-5-246) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
