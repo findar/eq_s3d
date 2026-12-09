@@ -528,6 +528,26 @@ def test_a_door_meets_the_rooms_wall(complex, shape):
                 assert o.contains(np.array([at])).all(), (seed, door, at)
 
 
+@pytest.mark.parametrize("box, doors, cell", [
+    # graph seed 2's room: two doors in a 2 by 3 grid's middle row (fill 0.88)
+    ((-46.2, -49.6, 2.2, 24.4), [("E", -21.6, -3.6), ("W", -21.6, -3.6)], 24.0),
+    # 2009 dramatic room_1: six doors round a 3 by 3 grid
+    ((-301.7, -70.3, -78.3, 153.1), [("E", -68.3, -50.3), ("E", 8.4, 74.4), ("N", -98.3, -80.3),
+                                     ("S", -299.7, -233.7), ("W", -17.9, 0.1), ("W", 8.4, 74.4)], 88.0)])
+@pytest.mark.parametrize("shape", SHAPES)
+def test_a_grid_room_keeps_its_notches_by_its_doors(box, doors, cell, shape):
+    """S-383-Req-1: a grid room whose doors' floor reaches every corner Cell keeps its corner
+    notches, stopped short of the doors' floor, and still has no door-wide strip at any door.
+    Taken whole by the doors' collars and Throats, the corner triangles left these rooms a
+    plain Box (32 of step 355's 490 shaped rooms)."""
+    for seed in range(8):
+        o = draw_outline(box, doors, [], complex="grid", cell_size=cell, fill=0.86, shape=shape,
+                         rng=random.Random(seed), wobble=0.0)
+        assert o.fill(box) < 0.99, (seed, o.fill(box))
+        for door in doors:
+            assert not _strip_depths(o, box, door), (seed, door)
+
+
 @pytest.mark.parametrize("shape", SHAPES)
 def test_a_door_by_a_corner_adds_no_lip(shape):
     """S-355-Req-1 (the user at 350.2: "a connection shouldn't modify the box shape of a

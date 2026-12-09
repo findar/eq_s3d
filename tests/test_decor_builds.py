@@ -107,8 +107,10 @@ DECORATED = {
 # its wall, and the BHROCK6 drawn after it from (351.5, 0.8) to (357.5, 8.8); nothing else.
 # Recaptured by S-355's fix-forward: a collar cuts no Cells, and a facet room's corner cuts stop
 # short of its doors' floor (the Outlines, and the decor on them).
+# Recaptured by S-383 task 1: room_2, a grid room, keeps a corner notch by its door (its Outline,
+# and the decor on it); corridors unchanged.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "105d80579ab45a317a9f8bd3f2a6eda7cf11f4cc9933479fba4a02e832ef4824")
+        "74ce596b3d686ac8ad2da5c28dd25d2314b65e0eb88e3b30af54cfecf7b47e74")
 
 
 def _spec(fields, seed, decor, name="dec"):

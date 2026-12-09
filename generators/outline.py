@@ -518,9 +518,28 @@ def _voronoi_cells(box: Rect, spacing: float, relax: int, rng: random.Random):
     return [c for c in cells if len(c) >= 3]
 
 
-def _grid_cells(box: Rect, module: float):
+def _corner_reach(cx: float, cy: float, dx: float, dy: float, clear: Sequence[Rect],
+                  margin: float = FACET_CLEAR) -> float:
+    """How far along a corner cut's slant (from the corner (``cx``, ``cy``), ``dx`` along X and
+    ``dy`` along Y) the cut may reach and stay ``margin`` off every rect in ``clear``: 1 for
+    the whole cut, under 1 to stop short."""
+    t = 1.0
+    for r in clear:
+        px, py = min(max(cx, r[0]), r[2]), min(max(cy, r[1]), r[3])
+        reach = abs(px - cx) / abs(dx) + abs(py - cy) / abs(dy)
+        t = min(t, reach - margin * math.hypot(1 / dx, 1 / dy))
+    return t
+
+
+def _grid_cells(box: Rect, module: float, clear: Sequence[Rect] = ()):
     """A grid of Cells over the Box; each corner Cell is two triangles, so its
-    outer half can go and leave a corner cut at 45 degrees."""
+    outer half can go and leave a corner cut at 45 degrees.
+
+    A corner's outer triangle that a rect in ``clear`` (the Core, Throats and door collars)
+    reaches into stops short of them all by ``FACET_CLEAR``, as a facet room's corner cut does
+    (``_facet_cells``): its slant moves toward the corner, the rest of the Cell is one piece, and where either leg
+    falls under ``LINK_MIN`` the Cell is whole. Taken whole by a door's floor, the triangle
+    left a grid room by its doors a plain Box (S-383-Req-1: 32 of 490 shaped rooms)."""
     x0, y0, x1, y1 = box
     nx, ny = max(2, round((x1 - x0) / module)), max(2, round((y1 - y0) / module))
     xs = [x0 + (x1 - x0) * i / nx for i in range(nx + 1)]
@@ -532,10 +551,23 @@ def _grid_cells(box: Rect, module: float):
             corner = (i in (0, nx - 1)) and (j in (0, ny - 1))
             if not corner:
                 cells.append([a, b, c, d])
-            elif (i == 0) == (j == 0):      # SW and NE: cut along b-d
-                cells += [[a, b, d], [b, c, d]]
-            else:                           # SE and NW: cut along a-c
-                cells += [[a, b, c], [a, c, d]]
+                continue
+            quad = [a, b, c, d]
+            k = (0 if j == 0 else 3) if i == 0 else (1 if j == 0 else 2)     # the Box's corner
+            cx, cy = quad[k]
+            dx, dy = quad[k ^ 1][0] - cx, quad[3 - k][1] - cy
+            # Only a triangle a rect reaches into moves: one it misses stays as drawn.
+            t = 1.0 if _corner_reach(cx, cy, dx, dy, clear, 0.0) >= 1.0 else _corner_reach(cx, cy, dx, dy, clear)
+            if t >= 1.0:
+                if (i == 0) == (j == 0):    # SW and NE: cut along b-d
+                    cells += [[a, b, d], [b, c, d]]
+                else:                       # SE and NW: cut along a-c
+                    cells += [[a, b, c], [a, c, d]]
+            elif min(abs(dx), abs(dy)) * max(t, 0.0) < LINK_MIN:
+                cells.append(quad)
+            else:
+                keep, off = _cut_corner(quad, (cx, cy), dx * t, dy * t)
+                cells += [off, keep]
     return cells
 
 
@@ -578,12 +610,7 @@ def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect
     for k, (cx, cy, sx, sy) in enumerate(corners):
         lo, hi = own if own is not None and k == big else usual
         dx, dy = sx * w * rng.uniform(lo, hi), sy * d * rng.uniform(lo, hi)
-        # How far along the cut's slant the nearest rect stands: 1 on it, under 1 inside.
-        t = 1.0
-        for r in clear:
-            px, py = min(max(cx, r[0]), r[2]), min(max(cy, r[1]), r[3])
-            reach = abs(px - cx) / abs(dx) + abs(py - cy) / abs(dy)
-            t = min(t, reach - FACET_CLEAR * math.hypot(1 / dx, 1 / dy))
+        t = _corner_reach(cx, cy, dx, dy, clear)
         if t < 1.0:
             dx, dy = dx * max(t, 0.0), dy * max(t, 0.0)
             if min(abs(dx), abs(dy)) < LINK_MIN:
@@ -1785,7 +1812,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     if complex == "voronoi":
         polys = _voronoi_cells(box, cell_size, relax, rng)
     elif complex == "grid":
-        polys = _grid_cells(box, cell_size)
+        polys = _grid_cells(box, cell_size, [core] + throats + collars)
     elif complex == "facet":
         middle, corners = _facet_cells(box, shape, rng, [core] + throats + collars)
         polys = [middle] + corners
