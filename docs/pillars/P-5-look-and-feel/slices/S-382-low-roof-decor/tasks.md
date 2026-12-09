@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fit floor Props under low roofs
+- [x] 1. Fit floor Props under low roofs
   - Card: [cards/01-fit.md](cards/01-fit.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/decor/placement.py (the floor Props' height fit, the boss's backdrop), generators/room_context.py (its docstring only), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-382-low-roof-decor.md, its row in docs/acceptance/README.md

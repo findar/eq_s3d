@@ -45,10 +45,10 @@ are all too wide, not too tall), so a small rubble pile stays there, as before.
 
 ## 382.3 No rock nearly touches the roof
 
-Cave seed 27 at Dense decor, **room_2**. Before, a big rock (TRTSTONE101) stood 15.6 u tall where the roof is
-16.2 u up, nearly floor to roof. Now it is smaller, or it stands somewhere else.
+Cave seed 6 at Dense decor, **room_1**. Before, three big rocks (TRTSTONE101) stood almost 16 u tall where the roof
+is only about 17 u up, nearly floor to roof. Now they are a bit smaller, about 12 u, with a clear gap over them.
 
-- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=cave&decor=dense&seed=27&generate=1&focus=room_2)
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_theme=cave&decor=dense&seed=6&generate=1&focus=room_1)
 
 - [ ] **[MUST]** Is there a clear gap between the roof and the top of every rock?
 - [ ] **[SHOULD]** Do the rocks still look like a natural size for the room?
@@ -78,6 +78,7 @@ room's height at its middle.
 
 The worst before: PAROCK102 29.4 u under a 30 u roof (wizard_lair 39 Dense), TRTSTONE101 15.1 u under 15.6 u
 (warren 40 Dense), MBKSHELF301 16.1 u under 16.7 u (mine_delve 15 Dense), BBROCK5 57.6 u under 60 u (fortress 32).
+TRTSTONE101 in cave 6 Dense room_1: scale 3.25 at 0.93-0.94 of the room before, 2.46-2.61 at 0.73-0.75 after.
 The four caves whose boss now has WARRENSTALAG202 in place of the rubble chip: seeds 12, 29, 32 and 39, room_4.
 
 </details>
