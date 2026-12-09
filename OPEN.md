@@ -29,13 +29,13 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 22 | 0 | 4 | 2 | 28 | 28 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 60 | 0 | 3 | 1 | 64 | 65 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 13 | 0 | 1 | 9 | 23 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 7 | 0 | 0 | 1 | 8 | 11 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 11 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 124 | 10 | 5 | 5 | 144 | 103 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 30 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 81 | 9 | 2 | 6 | 98 | 72 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 1 | 2 | 1 | 21 | 64 |
-| **All** | **351** | **20** | **17** | **27** | **415** | **387** |
+| **All** | **352** | **20** | **17** | **27** | **416** | **387** |
 
 ## Waiting on the user
 
@@ -44,7 +44,7 @@ These need a decision or a look; nothing else unblocks them.
 | ID | Item | Pillar |
 |---|---|---|
 | [S-368 task 3](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) | Look at step 368's seep arc: seed 13 corr_6, the water arcs off the lip into the column, no flat disc; seed 17 corr_15, the stream still joins ([acceptance](docs/acceptance/S-368-seep-arc.md)) | P-5 |
-| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall, 346.4 walking in from the zone-in ([346](docs/acceptance/S-346-entryways.md), [363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
+| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In the game on the local server: 363.4 the entry and fill lights, 364.3 the zone-in, 340.4 a one-way wall, 346.4 walking in from the zone-in, 90.2 the map window's stair labels ([90](docs/acceptance/S-90-stair-maps.md), [346](docs/acceptance/S-346-entryways.md), [363](docs/acceptance/S-363-entry-light.md), [364](docs/acceptance/S-364-zone-in-marker.md), [340](docs/acceptance/S-340-hidden-wall-ends.md)) | P-3 |
 | [S-359 task 3](docs/pillars/P-5-look-and-feel/slices/S-359-sunk-stalagmites/tasks.md) | Look at step 359's sunk stalagmites: 359.3 passed 2026-12-08; 359.1, 359.2 (columns) and 359.4 (too many rocks for the room at normal decor) **failed**; fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-359-sunk-stalagmites.md)) | P-5 |
 | [S-357 task 3](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/tasks.md) | Look at step 357's wall spindle: 357.1 passed 2026-12-08; 357.2 **failed** (floor-to-ceiling stalactite columns don't look right: hang them from the roof, under 75% of the room's height); fix in [step 366](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) ([acceptance](docs/acceptance/S-357-wall-spindle.md)) | P-5 |
 | [S-354 task 3](docs/pillars/P-5-look-and-feel/slices/S-354-pour-join/tasks.md) | Look at step 354's pour join: 354.1 passed 2026-12-08 (keep the poly count low, as EQ's); 354.2 **failed** (the seep's column ends in a flat round top; the water should arc from the lip down into the column); fix in [step 368](docs/pillars/P-5-look-and-feel/slices/S-368-seep-arc/tasks.md) ([acceptance](docs/acceptance/S-354-pour-join.md)) | P-5 |
@@ -71,20 +71,16 @@ These need a decision or a look; nothing else unblocks them.
 | [S-117 task 5](docs/pillars/P-2-traversable/slices/S-117-stair-shapes/tasks.md) | Step 117's stair shapes: 117.1 and 117.3 settled by [step 140](docs/pillars/P-2-traversable/slices/S-140-stair-walls/tasks.md)'s pass (2026-12-06); 117.2 waits on [step 139](docs/pillars/P-2-traversable/slices/S-139-water-sources/tasks.md)'s seep (139.1) ([acceptance](docs/acceptance/S-117-stair-shapes.md)) | P-2 |
 | [S-105 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-105-door-fit/tasks.md) | Look in the test client at step 105's doors: a giant's and a human's fortress door ([acceptance](docs/acceptance/S-105-door-fit.md)) | P-3 |
 | [S-102 task 3](docs/pillars/P-2-traversable/slices/S-102-stair-labels/tasks.md) | Look at step 102's stair labels: 102.1 passed 2026-12-07; 102.2 (a label on each layer in the game) **held for an in-game look** ([acceptance](docs/acceptance/S-102-stair-labels.md)) | P-2 |
-| [S-99 task 4](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | Look at step 99's hill edits: a resized room under a hill, the entrance room's refusal, the depths ([acceptance](docs/acceptance/S-99-hill-edits.md)) | P-6 |
+| [S-99 task 4](docs/pillars/P-6-iterative-feedback/slices/S-99-hill-edits/tasks.md) | Look at step 99's hill edits: 99.1 and 99.3 passed 2026-12-08; 99.2 (`make room 0 taller`, then `make room 0 bigger` refused) still to look at ([acceptance](docs/acceptance/S-99-hill-edits.md)) | P-6 |
 | [S-98 task 4](docs/pillars/P-1-web-app/slices/S-98-page-tidy/tasks.md) | Look at step 98's page tidy: an outdoor loop prompt's Topology line and loops, District names ([acceptance](docs/acceptance/S-98-page-tidy.md)) | P-1 |
 | [S-93 task 4](docs/pillars/P-6-iterative-feedback/slices/S-93-outdoor-edits/tasks.md) | Look at step 93's outdoor edits: room edits on a hill ([acceptance](docs/acceptance/S-93-outdoor-edits.md)) | P-6 |
-| [S-90 task 3](docs/pillars/P-2-traversable/slices/S-90-stair-maps/tasks.md) | Look at step 90's stair maps: stair marks on the Map and the client map ([acceptance](docs/acceptance/S-90-stair-maps.md)) | P-2 |
 | [S-89 task 4](docs/pillars/P-1-web-app/slices/S-89-planner-followups/tasks.md) | Look at step 89's planner follow-ups: topology words and the plan readout ([acceptance](docs/acceptance/S-89-planner-followups.md)) | P-1 |
 | [S-86 task 5](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) | Look at step 86's outdoor follow-ups: a giant's approach, human Small and Medium ([acceptance](docs/acceptance/S-86-outdoor-followups.md)) | P-7 |
-| [S-85 task 4](docs/pillars/P-6-iterative-feedback/slices/S-85-room-edits/tasks.md) | Look at step 85's room edits: added and removed rooms ([acceptance](docs/acceptance/S-85-room-edits.md)) | P-6 |
 | [S-84 task 4](docs/pillars/P-3-rof2-eqemu/slices/S-84-zone-row-doors/tasks.md) | Look in the test client at step 84's zone row and doors: sky and fog, a fortress door ([acceptance](docs/acceptance/S-84-zone-row-doors.md)) | P-3 |
 | [S-82 task 4](docs/pillars/P-1-web-app/slices/S-82-page-words/tasks.md) | Look at step 82's page and words: W after Generate, a linear prompt's plan ([acceptance](docs/acceptance/S-82-page-words.md)) | P-1 |
 | [S-80 task 4](docs/pillars/P-6-iterative-feedback/slices/S-80-edit-tint/tasks.md) | Look at step 80's edit tint: classic, city and District edits; one answer also ticks step 50's task 4 ([acceptance](docs/acceptance/S-80-edit-tint.md)) | P-6 |
 | [S-79 task 4](docs/pillars/P-2-traversable/slices/S-79-floor-fingers/tasks.md) | Look at step 79's floor fingers: 79.1 and 79.3 passed 2026-12-07; 79.2 **held for an in-game look** ([acceptance](docs/acceptance/S-79-floor-fingers.md)) | P-2 |
-| [S-78 task 4](docs/pillars/P-4-true-layout/slices/S-78-district-map/tasks.md) | Look at step 78's District map: a stacked District, a wrapping District ([acceptance](docs/acceptance/S-78-district-map.md)) | P-4 |
 | [S-77 task 4](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) | Look at step 77's page readout: the rule set, the page in a background tab ([acceptance](docs/acceptance/S-77-page-readout.md)) | P-1 |
-| [S-73 task 4](docs/pillars/P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) | Look at step 73's rebuild edits: more loops, fewer loops, make it linear ([acceptance](docs/acceptance/S-73-rebuild-edits.md)) | P-6 |
 | [S-72 task 4](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) | Look at step 72's outdoor sizes: the four Sizes in order, the farmstead point ([acceptance](docs/acceptance/S-72-outdoor-sizes.md)) | P-7 |
 | [S-70 task 4](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) | Look at step 70's page follow-ups: header-button keys, race homes ([acceptance](docs/acceptance/S-70-page-followups.md)) | P-1 |
 | [S-67 task 4](docs/pillars/P-4-true-layout/slices/S-67-map-names/tasks.md) | Look at step 67's map names: labels apart, District regions edge to edge ([acceptance](docs/acceptance/S-67-map-names.md)) | P-4 |
@@ -272,7 +268,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-27](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-27) | Slick regions build | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-28](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-28) | Unexplained DRN letters | open | [step 341 archive](docs/pillars/P-3-rof2-eqemu/slices/S-341-climb-and-slick/archive.md#follow-ups) |
 | [P-3-29](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-29) | One-way wall's solid back in the client | waiting | [step 340 archive](docs/pillars/P-7-engaging/slices/S-340-hidden-wall-ends/archive.md#follow-ups) |
-| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
+| [P-3-30](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-30) | In-game checks: 90, 346, 363, 364, 340 | waiting | [step 363 archive](docs/pillars/P-7-engaging/slices/S-363-entry-light/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -286,6 +282,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-14](docs/pillars/P-4-true-layout/OPEN.md#p-4-14) | Ladders unmarked on maps | open | [step 308 archive](docs/pillars/P-2-traversable/slices/S-308-build-ladders/archive.md#follow-ups) |
 | [P-4-15](docs/pillars/P-4-true-layout/OPEN.md#p-4-15) | District leader lines unchecked | open | [step 309 archive](docs/pillars/P-4-true-layout/slices/S-309-district-labels-fit/archive.md#follow-ups) |
 | [P-4-16](docs/pillars/P-4-true-layout/OPEN.md#p-4-16) | Repeated slab breaks reachable-only | open | [step 311 archive](docs/pillars/P-5-look-and-feel/slices/S-311-whole-tile-rooms/archive.md#follow-ups) |
+| [P-4-17](docs/pillars/P-4-true-layout/OPEN.md#p-4-17) | Rooms coloured by District on the Map | open | [step 78 archive](docs/pillars/P-4-true-layout/slices/S-78-district-map/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
