@@ -165,6 +165,9 @@ RIM_LIP: Tuple[Tuple[float, float], ...] = ((0.0, 0.05), (0.05, 0.15), (0.18, 0.
 RIM_BROW: Tuple[Tuple[float, float], ...] = ((0.05, 0.15), (0.1, 0.25), (0.2, 0.35))
 RIM_JAMB: float = 0.25
 RIM_WOBBLE: Tuple[float, float] = (0.6, 1.4)
+#: The flare's rows nearer the throat than this share of it stay square (the arch has barely
+#: begun there), so a long, steep flare keeps few faces (low poly).
+RIM_SQUARE: float = 0.5
 
 #: The kinds of way in (step 35 Req 6): the Mouth, and the cliff opening (task 12).
 KIND_MOUTH = "mouth"
@@ -2845,7 +2848,7 @@ def _add_natural_flare(mb: MeshBuilder, e: Entrance, g: MouthGeometry, z_throat:
     rows.append((g.portal, g.opening[0], g.opening[1], e.floor, g.heights[1]))
     chains = []
     for i, (t, lo, hi, zz, h) in enumerate(rows):
-        if i == 0:
+        if i == 0 or i / n < RIM_SQUARE:
             chains.append(([pt(t, lo, zz), pt(t, lo, zz + h), pt(t, hi, zz + h), pt(t, hi, zz)],
                            [0.0, 1.0, 2.0, 3.0]))
         elif i == n:

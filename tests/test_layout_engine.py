@@ -176,7 +176,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "0efb24164a216a0a9fa92682341e49a503ce1a5ec75e018905081dabc783bc9e"),
+        "94d4f54e6bf7b2586560c421e6c72fb9220c5f9f4a9267ed00cc1064e5b68eae"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -224,7 +224,7 @@ _GOLDENS = {
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 WITH_INSTALL = {
     "temple_locks": "1cb341cb4464c5bf9e7f3818de56881c1e94df82865eac8fcff359c34dd66316",
-    "outdoor_dungeon": "88a1fcedda97460912d9599a6be802d78ec26b0f1b94bd183176a6e764167ed1",
+    "outdoor_dungeon": "01743b302e57d04051924152db79c1b47f44bfb45c155150b4f171dc779f3f67",
 }
 
 
