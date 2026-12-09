@@ -217,6 +217,9 @@ LIT_MOUNTS = ("floor", "wall", "ceiling")
 #: POI than this (°) while any such spot, of it or a smaller seat, is free (S-365-Req-2: with the
 #: boss at the back wall, the throne stood between the boss and the door).
 BEHIND_SPREAD = 100.0
+#: A recipe's floor light line in a room whose boss's flanking lights stand drops, for this
+#: reason (S-365-Req-3: the flanks are the room's floor lights).
+FLANKED = "flanked"
 #: The floor spots that stand a Prop back to a wall already.
 WALL_AT = ("along_wall", "corners", "by_door", "rows")
 GAP = 1.0
@@ -2529,6 +2532,16 @@ class _Placer:
             spots = self.row_spots(prev, sz) + spots
         return self._put_floor(model, sz, spots, step, line, line.at, allow), "no spot"
 
+    def _flanked(self) -> bool:
+        """Whether a boss's flanking floor lights stand in the room (its Dressing): they are the
+        room's floor lights, and a recipe's floor light line (a throne room's row of braziers)
+        adds none (S-365-Req-3: fortress seed 2's room_4 stood a row of two braziers by its
+        boss's two)."""
+        pois = self.ctx.pois
+        return any(p.step == "dressing" and p.light and p.mount == "floor" and p.at == "flank" and
+                   p.poi is not None and 0 <= p.poi < len(pois) and pois[p.poi].get("purpose") == "boss"
+                   for p in self.out.props)
+
     def spilled(self, line: Line, step: str, factor: float, spill: "_Spilling") -> None:
         """``line`` drawn from the intruder (task 8): its chooser and rules stand in for the
         room's while it is placed; condition and once-a-room kinds carry across both ways."""
@@ -2563,6 +2576,9 @@ class _Placer:
             self.out.drops.append(Drop(step, _where(line), _what(line), "no model"))
             return
         n = self.chooser.most(model, n)
+        if model.tags.category == "light" and line.mount == "floor" and self._flanked():
+            self.out.drops.append(Drop(step, _where(line), _what(line), FLANKED))
+            return
         if model.tags.category == "light" and line.at in SET_AT:
             self.light_set(model, line, step, n)
             return

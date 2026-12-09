@@ -443,6 +443,24 @@ def test_a_throne_stands_behind_or_beside_its_boss_not_in_front(rules):
     assert n >= 12
 
 
+def test_a_bosss_flanking_lights_are_its_rooms_floor_lights(rules, fixture):
+    """S-365-Req-3 (the user's look at 349.3: "we have too many braziers in room4"): fortress seed
+    2's throne room stood its boss's two flanking braziers and a row of two more from its type's
+    recipe. With the boss's flanks up, a recipe's floor light line adds none (a ``flanked`` drop)."""
+    from generators.decor.placement import FLANKED
+    flanked = dropped = 0
+    for seed in range(1, 41):
+        c = box_room(room_type="throne", kind="deep", h=40.0, seed=seed,
+                     pois=[{"purpose": "boss", "name": "", "x": 30.0, "y": 40.0, "z": 0.0, "feature": None}])
+        d = place(c, rules, fixture, "normal")
+        if not any(p.step == "dressing" and p.light and p.mount == "floor" and p.at == "flank" for p in d.props):
+            continue
+        flanked += 1
+        assert not [p for p in d.props if p.light and p.mount == "floor" and p.step != "dressing"], (seed, d.props)
+        dropped += any(x.reason == FLANKED for x in d.drops)
+    assert flanked >= 10 and dropped >= 3
+
+
 def test_wall_props_hang_on_a_wall_clear_of_doors_at_stock_height(decorated, hand):
     n = 0
     for c, d, _ in decorated + hand:
