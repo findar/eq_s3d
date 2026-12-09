@@ -56,15 +56,18 @@ matches), and per Group member.
   drawn standing that stock turns upside down to hang (catalogue ``hang``: POECRYST503's crystals
   on their base, PERSTAL3) hangs turned over (``roll`` half a turn), its base to the ceiling and
   its points down; one drawn hanging (SLCSTALAG400) hangs as drawn, its top to the ceiling (step
-  348);
-- **columns** (catalogue ``column``: a floor model stock stands floor to ceiling, WARRENSTALAG200's
-  pinched dripstone) take the scale that puts their top ``COLUMN_EMBED`` into the ceiling over
-  their plan, within ``COLUMN_SCALE`` of stock's, and stand nowhere that can't (step 348). Both
-  their ends are buried as deep as stock sinks their foot (``_column_sink``: SLCSTALAG404, a
-  spindle pointed at both ends, shows only its body; S-357-Req-1); where that doesn't fit, each
-  end is buried only as deep as its point runs (catalogue ``column.points``, 0 at a blunt end),
-  within the same scales (S-359-Req-2). A column or a ceiling Prop keeps its
-  plan ``HANG_WALL_GAP`` off every wall at the size it takes (S-357-Req-1);
+  348). Its plan keeps ``HANG_WALL_GAP`` off every wall (S-357-Req-1), and it is at most
+  ``HANG_SHARE`` of the room's height there long: a stalactite takes a smaller scale where it
+  must, never under stock's smallest (S-366-Req-1);
+- **nothing stands floor to ceiling** (S-366-Req-1, retiring steps 348, 357 and 359's columns): a
+  column (catalogue ``column``: a floor model stock stands floor to ceiling) with a blunt top
+  (``column.points``: WARRENSTALAG200's pinched dripstone, KDSTALAG200) stands in no room with a
+  ceiling, and no room draws one; one whose top runs to a point (SLCSTALAG404's spindle) stands
+  free as a stalagmite does. A stalagmite (kind ``stalactite`` on the floor) stands sunk as stock
+  sinks it and shows at most ``HANG_SHARE`` of the room's height over it, at a smaller scale
+  where it must, never under stock's smallest;
+- **rocks and rubble** (``ROCK_KINDS``) in a room number at most ``STOCK_ROCKS`` for its floor
+  area at Sparse and Normal decor (S-366-Req-2): a line drawing more places only what is left;
 - **Groups** are placed whole or dropped whole (Req 6.3): the anchor at its arrangement, its
   members round it, in a row with it, beside it or stacked on it (raised).
 
@@ -252,18 +255,34 @@ WALL_EMBED = 1.5
 #: (catalogue ``hang``) hangs turned over: its ``roll`` is half a turn (step 348).
 FLIP_SHARE = 0.5
 #: A floor model whose upright stock placements reach the ceiling in at least this share
-#: (catalogue ``column``) stands floor to ceiling, its top this far (u) into the ceiling over its
-#: plan, at a scale within ``COLUMN_SCALE`` of stock's (its ``observed.scale`` p50; step 348).
+#: (catalogue ``column``) is a column (step 348). Nothing stands floor to ceiling (S-366-Req-1:
+#: the user, 2026-12-08, "we had stalactites go from floor to ceiling, they just don't look
+#: right"): a column whose top is blunt (its ``column.points`` top under ``POINT_MIN``: KDSTALAG200,
+#: CDSTALAG101, WARRENSTALAG200's pinched dripstone) is drawn to meet a ceiling and stands in no
+#: room that has one; one whose top runs to a point (SLCSTALAG404, CDSTALAG102) stands free as a
+#: stalagmite does.
 COLUMN_SHARE = 0.5
-COLUMN_EMBED = 1.0
-COLUMN_SCALE = (0.5, 2.0)
-#: A column or a ceiling Prop keeps its whole plan this far (u) off every wall face (S-357-Req-1:
-#: cave seed 17's grotto stood SLCSTALAG404, fitted to the ceiling after its spot was picked at
-#: stock's size, 0.3 u into the back wall, a dark spindle flat on it from floor to ceiling).
+POINT_MIN = 1.0
+#: A ceiling Prop keeps its whole plan this far (u) off every wall face (S-357-Req-1: cave seed
+#: 17's grotto stood SLCSTALAG404 0.3 u into the back wall, a dark spindle flat on it).
 HANG_WALL_GAP = 1.0
-#: A column on a wall spot (``WALL_AT``) is moved out from the wall by its fitted depth,
-#: refitted at most this many times (S-359-Req-2).
-COLUMN_MOVES = 3
+#: A stalactite or stalagmite (catalogue kind ``stalactite``, on the floor or the ceiling) and
+#: every ceiling Prop shows at most this share of its room's height at its spot (S-366-Req-1: the
+#: user, "a height that never exceeds 75% of a room's ... like normal stalactites starting on
+#: the roof"). A stalactite-kind model too long for it takes a smaller scale, never under stock's
+#: own smallest (its ``observed.scale`` p10); any other model stands only where it fits as it is.
+HANG_SHARE = 0.75
+STALACTITE = "stalactite"
+#: Rocks and rubble (catalogue kinds) a room holds at most at Sparse and Normal decor, by
+#: its reached floor (u^2): stock's count for a room of that floor area, the p90 of the rooms of
+#: finding 1's 15 dungeons by area (decor_survey's room split; S-366-Req-2: the user, "too many
+#: for the size of the room unless this is dense decor"). Pooled, stock holds 0.14 of them per
+#: 1000 u^2 of room floor (caves 0.17); 70% of its rooms hold none. A room's Dressing counts but
+#: is placed whole; corridors and Sites take their own recipes.
+ROCK_KINDS = frozenset({"rock", "mound", "debris", "brick"})
+STOCK_ROCKS: Tuple[Tuple[float, int], ...] = ((4000.0, 2), (8000.0, 3), (16000.0, 4), (32000.0, 8),
+                                              (math.inf, 15))
+ROCK_CAP = "stock's count"
 #: A floor Prop stock sinks at least this deep (u, its ``observed.foot`` p50 at its scale) stands
 #: sunk as deep (S-359-Req-1); shallower is the floor's own unevenness under stock's origin (a
 #: crate's or a rug's tenths), and it stands on its bottom. Never deeper than ``FOOT_SHARE`` of
@@ -512,17 +531,20 @@ def _column(model: Model) -> bool:
     return int(c.get("n", 0)) > 0 and float(c.get("share", 0.0)) >= COLUMN_SHARE
 
 
-def _column_sink(sz: Size) -> float:
-    """How deep (model units) stock sinks a column's foot under the floor: its measured ``foot``
-    p50 (step 359), else its bottom under its origin less stock's height of its origin over the
-    floor (``observed.over`` p50), at stock's scale; 0 where stock stands it on its bottom
-    (S-357-Req-1: SLCSTALAG404 is a spindle pointed at both ends, and stock's one placement sinks
-    its foot 7.5 u, so only its body shows; stood on its point it ended in the air)."""
-    if sz.foot is not None:
-        return max(0.0, sz.foot[1])
-    if sz.over is None or sz.scale <= 0:
-        return 0.0
-    return max(0.0, (sz.below - sz.over) / sz.scale)
+def _blunt_column(model: Model) -> bool:
+    """A column whose top is blunt (``column.points`` top under ``POINT_MIN``, or unmeasured):
+    drawn to meet a ceiling, it stands in no room that has one (S-366-Req-1)."""
+    if not _column(model):
+        return False
+    pts = (model.column or {}).get("points")
+    return not (pts and len(pts) == 2 and float(pts[1]) >= POINT_MIN)
+
+
+def _least_scale(model: Model, sz: Size) -> float:
+    """The smallest scale stock gives a model (its ``observed.scale`` p10), at most ``sz``'s."""
+    sc = (model.observed or {}).get("scale")
+    lo = float(sc[0]) if sc and len(sc) == 3 else sz.scale
+    return min(lo, sz.scale)
 
 
 def _foot_sink(sz: Size) -> float:
@@ -1889,12 +1911,17 @@ class _Chooser:
         # A Site stands on open ground the wilderness gate judges: only models its screen
         # takes (the catalogue's ``open_ground``, measured once by prop_catalogue.py screen).
         site = ctx.source == "site"
+        # Under a ceiling, no blunt column: it stands nowhere there (S-366-Req-1), so a line
+        # draws a stalagmite that stands free.
+        roofed = ctx.ceiling is not None
         for key in sorted(catalogue.models):
             m = catalogue.models[key]
             t = m.tags
             if t.use != "yes" or m.animation == "skeletal" or t.set not in self.sets:
                 continue
             if site and m.open_ground is not True:
+                continue
+            if roofed and t.mount == "floor" and _blunt_column(m):
                 continue
             self.by.setdefault((t.kind, t.mount, t.set), []).append(m)
 
@@ -1962,6 +1989,13 @@ class _Chooser:
 # Placing
 # ---------------------------------------------------------------------------
 
+def rock_cap(ctx: RoomContext) -> int:
+    """How many rocks and rubble a room holds at most at Sparse and Normal decor: stock's count
+    for a room of its reached floor area (``STOCK_ROCKS``, S-366-Req-2)."""
+    area = float(np.count_nonzero(ctx.reached)) * ctx.cell * ctx.cell
+    return next(n for upto, n in STOCK_ROCKS if area < upto)
+
+
 def _where(line: Line) -> str:
     f, w, fld = line.where
     return " ".join(x for x in (f, w, fld) if x)
@@ -2005,6 +2039,9 @@ class _Placer:
         self.chooser = _Chooser(catalogue, rules, ctx, rng)
         self.out = Decorated(ctx.id, sets=self.chooser.sets)
         self.groups = 0
+        #: Rocks and rubble the room may hold (``STOCK_ROCKS``, S-366-Req-2); None: no cap (Dense
+        #: decor, a corridor, a Site). ``place`` sets it.
+        self.rock_cap: Optional[int] = None
         #: Each placed Prop's ``Size.front`` (by ``id``), so a row or a Group's member faces as it does.
         self.fronts: Dict[int, float] = {}
 
@@ -2048,25 +2085,19 @@ class _Placer:
     # -- floor ------------------------------------------------------------------
 
     def _floor_ok(self, model: Model, sz: Size, x, y, yaw, allow: Optional[np.ndarray] = None,
-                  dressing: bool = False, group: Optional[int] = None):
+                  dressing: bool = False, group: Optional[int] = None, refit: bool = True):
         """(cells, z, blocked mask, blocks, size) if the model can stand here, else None. ``allow``:
         Feature cells it may stand on (a dais); ``dressing``: it may stand in a Throat. ``size`` is
-        ``sz``, or a column's at the scale that reaches the ceiling here (``_column_fit``)."""
+        ``sz``, or a stalagmite's at the smaller scale that keeps it to ``HANG_SHARE`` of the
+        room's height here (S-366-Req-1; ``refit``: whether to try that scale)."""
         r = self.room
-        column = _column(model) and r.ceiling is not None
+        # A blunt column is drawn to meet a ceiling, and nothing stands floor to ceiling.
+        if r.ceiling is not None and _blunt_column(model):
+            return None
         # Sunk as deep as stock sinks it (S-359-Req-1), in a room: a Site's open-ground screen
         # judged its models standing on their bottom, and an enterable's floor stays its own.
         sink = _foot_sink(sz) if r.site is None and not (model.measured or {}).get("walk_in") else 0.0
-        if column:
-            fit = self._column_fit(sz, x, y, yaw)
-            if fit is None:
-                return None
-            sz, sink = fit
-            # Clear of the walls at the size it takes here: its spot was picked at stock's
-            # size, and fitted larger it reached into the wall (S-357-Req-1).
-            if r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < HANG_WALL_GAP:
-                return None
-        elif (sink > 0.0 or r.ctx.source == CORRIDOR) and                 r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
+        if (sink > 0.0 or r.ctx.source == CORRIDOR) and                 r.wall_gap(r.plan_of(x, y, yaw, sz.w, sz.d, self._outline(sz))) < 0.0:
             # A sunk Prop stands clear of the wall, never in it; so does a corridor's: a
             # winding corridor's walls cross the grid's cells, so a plan on floor cells can
             # still reach into them (S-377: a barrel 0.45 u into a cave tunnel's wall).
@@ -2096,15 +2127,25 @@ class _Placer:
             if outline is not None else r.rect_cells(x, y, yaw, sz.w, sz.d)
         under = r.floor[under] if under is not None else fl
         under = under[~np.isnan(under)]
-        z = float(under.min() if len(under) else fl.min()) + sz.below + LIFT - sink
+        base = float(under.min() if len(under) else fl.min())
+        z = base + sz.below + LIFT - sink
         if r.ceiling is not None:
             ce = r.ceiling[cells]
             ce = ce[~np.isnan(ce)]
-            if column:                      # its top into the ceiling over all of it
-                if len(ce) and float(ce.max()) > z + sz.h:
-                    return None
-            elif len(ce) and float(ce.min()) < z + sz.h + 0.5:
+            if len(ce) and float(ce.min()) < z + sz.h + 0.5:
                 return None
+            # A stalagmite shows at most HANG_SHARE of the room's height over it (S-366-Req-1),
+            # at a smaller scale than stock's where it must, never under stock's smallest.
+            if len(ce) and model.tags.kind == STALACTITE:
+                room_h = float(ce.min()) - base
+                shown = z + sz.h - base
+                if shown > HANG_SHARE * room_h + 1e-6:
+                    if not refit or shown <= LIFT or HANG_SHARE * room_h <= LIFT:
+                        return None
+                    scale = sz.scale * (HANG_SHARE * room_h - LIFT) / (shown - LIFT) * (1.0 - 1e-6)
+                    if scale < _least_scale(model, sz) - 1e-9:
+                        return None
+                    return self._floor_ok(model, rescaled(sz, scale), x, y, yaw, allow, dressing, group, False)
         foot = r.footprint(x, y, yaw, sz.w, sz.d, outline)
         if foot is None:
             return None
@@ -2159,46 +2200,6 @@ class _Placer:
                 return True
         return False
 
-    def _column_fit(self, sz: Size, x, y, yaw) -> Optional[Tuple[Size, float]]:
-        """(size, sink): a column's size at the scale that puts its top ``COLUMN_EMBED`` into the
-        ceiling over its plan from the lowest floor under it (step 348), read again at that
-        scale's plan, within ``COLUMN_SCALE`` of stock's; ``sink`` is its foot's depth under the
-        floor at that scale (u). First with both its ends buried as deep as stock sinks its foot
-        (``_column_sink``, S-357-Req-1); where that doesn't fit, with each end buried only as deep
-        as its point runs (catalogue ``column.points``: 0 for a blunt end; S-359-Req-2: buried
-        6-7.5 u at both ends, blunt KDSTALAG200 and CDSTALAG101 and SLCSTALAG404, whose points run
-        4.8 u, reached fewer caves). None where neither fits or no floor is under it. Where no
-        ceiling is over it, ``sz`` and its sink."""
-        sink = _column_sink(sz)
-        got = self._column_at(sz, x, y, yaw, sink, sink)
-        if got is None and sz.points is not None and sz.points != (sink, sink):
-            got = self._column_at(sz, x, y, yaw, *sz.points)
-        return got
-
-    def _column_at(self, sz: Size, x, y, yaw, sink: float, crown: float) -> Optional[Tuple[Size, float]]:
-        """``_column_fit`` with its foot ``sink`` and its top ``crown`` deep (model units)."""
-        r = self.room
-        got = sz
-        length = (sz.h + sz.below) / sz.scale
-        shown = length - sink - crown
-        if shown <= 0:
-            return None
-        for _ in range(2):
-            cells = r.rect_cells(x, y, yaw, got.w, got.d, 0.25)
-            if cells is None:
-                return None
-            ce, fl = r.ceiling[cells], r.floor[cells]
-            ce, fl = ce[~np.isnan(ce)], fl[~np.isnan(fl)]
-            if not len(fl):
-                return None
-            if not len(ce):
-                return sz, sink * sz.scale
-            scale = (float(ce.max()) + COLUMN_EMBED - float(fl.min()) - LIFT) / shown
-            if not COLUMN_SCALE[0] * sz.scale <= scale <= COLUMN_SCALE[1] * sz.scale:
-                return None
-            got = rescaled(sz, scale)
-        return got, sink * got.scale
-
     def _backed(self, model: Model, sz: Size, spots, at: str) -> List[Tuple[float, float, float]]:
         """``spots`` with a ``BACKED_KINDS`` model turned to put its back to a wall where its
         back is within ``BACK_REACH`` of one (S-349-Req-1: a treasure chest by its POI in a
@@ -2219,29 +2220,6 @@ class _Placer:
                 yaw = math.atan2(r.wall_n[k, 1], r.wall_n[k, 0]) - sz.front
             out.append((x, y, yaw))
         return out
-
-    def _column_off_wall(self, sz: Size, x, y, yaw) -> Tuple[float, float]:
-        """A column's wall spot (``wall_spots_floor``: its back ``WALL_GAP`` off the wall at
-        stock's size) moved straight out from the wall by as much as the size it takes there
-        grows its depth, so its back stays ``HANG_WALL_GAP`` off it (S-359-Req-2: fitted to the
-        ceiling at a spot picked at stock's size, 35 of step 348's 45 along-wall columns reached
-        into the wall, and step 357 dropped them). Read again at the moved spot, a few times, as
-        the ceiling over it can differ, from as far out as its largest size needs; unmoved where
-        it doesn't fit."""
-        n = (math.cos(yaw + sz.front), math.sin(yaw + sz.front))
-        wx, wy = x - n[0] * (sz.deep / 2 + WALL_GAP), y - n[1] * (sz.deep / 2 + WALL_GAP)
-        off = sz.deep * COLUMN_SCALE[1] / 2 + HANG_WALL_GAP + WALL_GAP
-        at = (wx + n[0] * off, wy + n[1] * off)
-        for _ in range(COLUMN_MOVES):
-            fit = self._column_fit(sz, at[0], at[1], yaw)
-            if fit is None:
-                return x, y
-            off = max(sz.deep / 2 + WALL_GAP, fit[0].deep / 2 + HANG_WALL_GAP + WALL_GAP)
-            nxt = (wx + n[0] * off, wy + n[1] * off)
-            if math.hypot(nxt[0] - at[0], nxt[1] - at[1]) < 0.05:
-                break
-            at = nxt
-        return at
 
     def _by_a_light(self, model: Model, mount: str, plan: np.ndarray) -> bool:
         """Whether a seat on the floor with this plan comes within ``SEAT_LIGHT_GAP`` of a
@@ -2264,10 +2242,7 @@ class _Placer:
 
     def _put_floor(self, model, sz, spots, step, line, at, allow=None, poi=None, group=None,
                    mount="floor") -> Optional[Prop]:
-        backed_column = _column(model) and at in WALL_AT and self.room.ceiling is not None
         for x, y, yaw in self._backed(model, sz, spots, at):
-            if backed_column:
-                x, y = self._column_off_wall(sz, x, y, yaw)
             if self._by_a_light(model, mount, _SiteBounds.corners(x, y, yaw, sz.w, sz.d)):
                 continue
             got = self._floor_ok(model, sz, x, y, yaw, allow, step == "dressing", group)
@@ -2476,15 +2451,20 @@ class _Placer:
         if r.ceiling is None:
             return None
         length = sz.h + sz.below
+        # A stalactite may hang smaller than stock's size, down to stock's smallest, to keep to
+        # HANG_SHARE of the room's height (S-366-Req-1); any other model hangs as it is.
+        least = length * (_least_scale(model, sz) / sz.scale if model.tags.kind == STALACTITE else 1.0)
         with np.errstate(invalid="ignore"):
-            room = r.ceiling - r.floor >= length + HEAD_HEIGHT
+            tall = r.ceiling - r.floor
+            room = (tall >= least + HEAD_HEIGHT) & (least <= HANG_SHARE * tall)
         cells = np.argwhere(r.ok & room)
         if not len(cells):
             return None
+        stock = sz
         for k in self.rng.sample(range(len(cells)), min(len(cells), TRIES * 2)):
             i, j = cells[k]
             x, y = float(r.xs[i]), float(r.ys[j])
-            if any(math.hypot(x - px, y - py) < max(sz.w, sz.d) + 4.0 for px, py in r.ceiling_props):
+            if any(math.hypot(x - px, y - py) < max(stock.w, stock.d) + 4.0 for px, py in r.ceiling_props):
                 continue
             yaw = self.rng.uniform(0, 2 * math.pi)
             # The whole plan hangs over the room's reached floor with head room under it: a
@@ -2492,9 +2472,14 @@ class _Placer:
             # otherwise runs through the wall (random placement task 1: dungeon seed 0's
             # room_4, 4.4 u through its E wall). A spot is refused after its yaw is drawn,
             # so a Prop that fits draws as it always did.
-            plan = r.rect_cells(x, y, yaw, sz.w, sz.d)
+            plan = r.rect_cells(x, y, yaw, stock.w, stock.d)
             if plan is None or not (r.ok & room)[plan].all():
                 continue
+            # At most HANG_SHARE of the room's height under its plan long, with head room
+            # under it: smaller where it must be (only a stalactite gets here too long).
+            low = float(np.nanmin(tall[plan]))
+            fit = min(1.0, HANG_SHARE * low / length, (low - HEAD_HEIGHT) / length)
+            sz = rescaled(stock, stock.scale * fit) if fit < 1.0 else stock
             # Its whole plan clear of the walls: the grid's cells reach the wall (S-357-Req-1).
             if r.wall_gap(_SiteBounds.corners(x, y, yaw, sz.w, sz.d)) < HANG_WALL_GAP:
                 continue
@@ -2531,6 +2516,10 @@ class _Placer:
         if prev is not None and line.at == "rows":
             spots = self.row_spots(prev, sz) + spots
         return self._put_floor(model, sz, spots, step, line, line.at, allow), "no spot"
+
+    def _rocks(self) -> int:
+        """Rocks and rubble (``ROCK_KINDS``) the room holds on its floor so far."""
+        return sum(1 for p in self.out.props if p.kind in ROCK_KINDS and p.mount in ("floor", "raised"))
 
     def _flanked(self) -> bool:
         """Whether a boss's flanking floor lights stand in the room (its Dressing): they are the
@@ -2576,6 +2565,11 @@ class _Placer:
             self.out.drops.append(Drop(step, _where(line), _what(line), "no model"))
             return
         n = self.chooser.most(model, n)
+        if self.rock_cap is not None and model.tags.kind in ROCK_KINDS and line.mount in ("floor", "raised"):
+            n = min(n, self.rock_cap - self._rocks())
+            if n <= 0:
+                self.out.drops.append(Drop(step, _where(line), _what(line), ROCK_CAP))
+                return
         if model.tags.category == "light" and line.mount == "floor" and self._flanked():
             self.out.drops.append(Drop(step, _where(line), _what(line), FLANKED))
             return
@@ -3195,6 +3189,8 @@ def place(context: RoomContext, rules: Optional[DecorRules] = None, catalogue: O
     p = _Placer(context, rules, catalogue, rng, _salt(context, decor_seed))
     if control == "none":
         return p.out
+    if control != "dense" and context.source == "room":
+        p.rock_cap = rock_cap(context)
     weights = rules.weights_for(context.zone_type, context.race, context.theme, context.kind,
                                 context.room_type, control, context.source)
     if context.source == CORRIDOR:
