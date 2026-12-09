@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 377's and 355's archives (the swap, the furniture trim, the bands near their edges); step 365's (the brazier cap).
 
 ## Result
+✔ 4b8103a1 · quick ✔ 5189 passed; decor files 699 passed; gate and full: lead batch
