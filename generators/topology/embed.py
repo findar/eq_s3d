@@ -126,7 +126,7 @@ def stair_floor(graph: TopologyGraph, levels: Dict[str, int],
     (``semantics.room_side`` at the medium band position), both ways. A stair rests its upper
     room half over the lower one (:data:`STAIR_REST`), and the size mix's small rooms (8 H) left
     its flight no room to land: Job B's crossing pass split the stair through a neighbour, and
-    an ogre fortress kept 0.933 of its planned edges (0.968 before the mix; 0.956 with this).
+    an ogre fortress kept 0.933 of its planned edges (0.968 before the mix; 0.960 with this).
     A race with no ``SIZE_MIX`` row keeps every size. Changes ``sizes`` in place; returns
     whether any changed."""
     from generators import semantics

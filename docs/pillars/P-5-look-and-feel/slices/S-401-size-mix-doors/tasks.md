@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Size mix and door places by race
+- [x] 1. Size mix and door places by race
   - Card: [cards/01-mix-doors.md](cards/01-mix-doors.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the size class draw (`ai/rule_planner.py`, `generators/layout.py`'s size draw), `generators/layout.py` (`_wall_point`), a per-race table beside `ROOM_HEIGHT_CENTRE` in `generators/semantics.py`, their tests; goldens and room fixtures re-recorded
