@@ -12,5 +12,5 @@
 
 ## Follow-ups
 
-- A hewn dais covers 0.08-0.15 of its room's box (`_dais` shrinks it to fit at the nearest inset, down to 0.35, before it tries a dais further from the wall), so the room survey reads 0.05-0.07 of the room raised and never counts it; stock's daises are about a quarter of the room (`generators/room_layouts.py` `_dais`, shared by every style).
-- The room corpus is 4.99 MB against `test_room_context`'s 5.0 MB (P-9-88): any change that adds floor height to recorded rooms will cross it.
+- [P-5-308](../../OPEN.md#p-5-308): A hewn dais covers 0.08-0.15 of its room's box (`_dais` shrinks it to fit at the nearest inset, down to 0.35, before it tries a dais further from the wall), so the room survey reads 0.05-0.07 of the room raised and never counts it; stock's daises are about a quarter of the room (`generators/room_layouts.py` `_dais`, shared by every style).
+- [P-9-88](../../../P-9-engineering/OPEN.md#p-9-88): The room corpus is 4.99 MB against `test_room_context`'s 5.0 MB: any change that adds floor height to recorded rooms will cross it.
