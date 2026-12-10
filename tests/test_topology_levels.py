@@ -128,13 +128,17 @@ def _spec_hash(spec) -> str:
 # bit, not its rounding to PLACES (each moves under half a thousandth), so every outlined room's
 # verts move, and a few relief values (lift, drop, a POI's z) by a thousandth and classic_eq
 # room_9's fill at its third decimal. Corridors and the rest of the layout unchanged.
+# classic_eq, warren and ogre recaptured by S-404 task 1: a hewn floor rises up to 0.8 H, not
+# 0.5, so each hewn room's lift is 1.6 times as high (classic_eq room_6; warren room_6, room_10;
+# ogre room_1, 5, 6, 7), with what stands on it (a dais or plinth's top, a POI's z) and a drop
+# where headroom holds it (warren room_6). Corridors unchanged; temple doesn't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "263ecfbb9d391186faeeadb2742e0866f46ecd850c48374b5a92e2337e4a0c83"),
+                   "259f01d63399e61d8a14dc3703548b062d25a9f1e990f2dafc35e2e226d866b6"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "6847018412ad61d1a3350359536a781042c1b0d3bd2c2fa0116b001277bf5f5b"),
+               "d4bdbffea63de996029c320437473a233b04e5dd65d01dd14718bd0a4f978f85"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "9b5676c3328226d1a2445f5eb8b38211b9b65ec969f7617bec0d4385b4064227"),
@@ -147,7 +151,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "cf083c339997073cd581e5dff665e2eca119991a2b4c69bb0f9d627426c2dfaf"),
+             "ea0458ffb6004e10d660ea8b707251b835e538aa58148f991971513e4a30e80c"),
 }
 
 

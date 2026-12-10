@@ -73,7 +73,10 @@ from generators.layout import room_links
 # All three recaptured by S-403 task 1: an Outline's vertex on its Box side is the side to the bit,
 # not its rounding to PLACES (each under half a thousandth): built rooms 1, 3, 4, 5, 7, 10, 11, 13,
 # every hewn and rough room, and a few relief values by a thousandth. Corridors unchanged.
-NAMED = {"rough": "34bb16409bbb9ada10a24437ad6762558c868d7f31972557f0d8a207a7fc9319", "hewn": "e1aea1f557721da138ad3ef584266163f16fd5cde664d3956345fc72e12989ee", "built": "147ea9e08e3c51a6d9f3c631429a7d145736c095c9f9b79507112342ef5f085b"}
+# Hewn recaptured by S-404 task 1: a hewn floor rises up to 0.8 H, not 0.5 (every room's lift
+# 1.6 times as high, and the drop of room_6, 8, 11 and 13 where headroom holds it). Rough and
+# built don't move; corridors unchanged.
+NAMED = {"rough": "34bb16409bbb9ada10a24437ad6762558c868d7f31972557f0d8a207a7fc9319", "hewn": "d574bef69e8cb4a11e5e5cd5b0254528c8fd7b2830370c466c7cda5a84291f6b", "built": "147ea9e08e3c51a6d9f3c631429a7d145736c095c9f9b79507112342ef5f085b"}
 
 
 def _plan(**fields):
