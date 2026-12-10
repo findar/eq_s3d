@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Door width by race
+- [x] 1. Door width by race
   - Card: [cards/01-doors.md](cards/01-doors.md)
   - Type: agent · Size: M · Depends: —
   - Owns: a per-race `DOOR_WIDTH_H` table beside `ROOM_HEIGHT_CENTRE` in `generators/semantics.py`, the door cut in `generators/layout.py`, the mouth in `generators/transitions.py`, their tests; goldens and room fixtures re-recorded
 
-- [ ] 2. Ceiling profile by race
+- [x] 2. Ceiling profile by race
   - Card: [cards/02-ceiling.md](cards/02-ceiling.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: a per-race ceiling table in `generators/semantics.py`, the room's ceiling relief (`add_relief`'s drop in `generators/outline.py`, `rules/walls/*.toml`'s ceiling tune read per race), their tests; goldens and room fixtures re-recorded
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-406-door-width-ceiling.md, its row in docs/acceptance/README.md
