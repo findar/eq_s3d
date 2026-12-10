@@ -68,7 +68,7 @@ from generators.layout import room_links
 # open from: room_0, 1, 2, 4, 6, 7, 8 or 13, 9, 10, 11, 12, 14 and 15). Built doesn't move.
 # All three recaptured by S-397 task 1 at the merge with S-399 (its 45-degree door cuts and fill floor too) (each race's own room height: rooms lower, so their walls and
 # ceilings, the Levels' heights and the ramps and stairs between them move).
-NAMED = {"rough": "f6f7bb3678ae96101e26212f5cfc9726c7b739df697b5c5a3f8167c900af93c2", "hewn": "b12572c6aad7e37fb9b1680adb8aa2fe4229513accf6908a120cf736f067d346", "built": "e5073fb7fce6eb1bee87ab59d30e506be061920735ea85dbba7559341be44a1a"}
+NAMED = {"rough": "d99a3729e5c77eb9be814bf0f0a6c2f7be35e589398c2e723164cb008cff447a", "hewn": "e9dedc329a44300502c2f0c5bd718fbbdce02cdb715377dd39a34d7a45ed7c8d", "built": "5775091c1aa7c26ff699a304dfe845d59de3f791510eeefafb63fa6b6741b4fd"}
 
 
 def _plan(**fields):

@@ -2941,7 +2941,7 @@ SILL_SNAP = 1.0         # a sill ends on a line of the floor's corners this near
 SILL_MIN = 4.0          # a straight run out of the door shorter than this takes no sill (u)
 ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
-WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge)
+WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge), to the nearest row
 
 
 class MeshBuilder:
@@ -4405,7 +4405,7 @@ class MeshBuilder:
         the down-facing lid, so the top draws from above; it is collidable, as the lid is,
         and every reader of floor leaves it out by its Feature (:func:`feature_top_faces`)."""
         pts = _solid_ring(plan)
-        rows = max(1, math.ceil((z1 - z0) / WALL_ROW))
+        rows = max(1, round((z1 - z0) / WALL_ROW))
         scale = self._uv_scale[side_mat]
         along = 0.0
         for k in range(len(pts)):
@@ -4645,7 +4645,7 @@ class MeshBuilder:
             return None
 
         scale = self._uv_scale[wall_mat]
-        rows = max(1, math.ceil((z1 - z0) / WALL_ROW))
+        rows = max(1, round((z1 - z0) / WALL_ROW))
 
         def pieces(a, b, la, lb, ha, hb):
             """The wall edge a..b, split where a splayed door's opening ends on it."""
