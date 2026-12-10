@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 148 | 30 | 12 | 5 | 195 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 151 | 30 | 12 | 5 | 198 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 21 | 0 | 0 | 1 | 22 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **373** | **41** | **24** | **27** | **465** | **423** |
+| **All** | **376** | **41** | **24** | **27** | **468** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-399 task 3](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | Look at step 399's contract fixes: seed 2002's rooms look as before, no lip or narrow squeeze beside any door (room_0, room_2 and room_11 cut a corner by a door at 45 degrees) ([acceptance](docs/acceptance/S-399-contract-fixes.md)) | P-5 |
 | [S-393 task 3](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) | Look at step 393's hall lengths: seed 2009 dramatic room_1's halls to room_0 and room_2 no longer read as long strips ([acceptance](docs/acceptance/S-393-hall-lengths.md)) | P-7 |
 | [S-392 task 3](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) | Look at step 392's dug mouths: seed 2002 room_11 to room_10 reads dug out of the wall; room_11's south breach has no dark line at its top ([acceptance](docs/acceptance/S-392-dug-mouths.md)) | P-5 |
 | [S-391 task 3](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | Look at step 391's door places: seed 2009 dramatic room_1's goblin holes sit clear of the corners, no strip ([acceptance](docs/acceptance/S-391-door-places.md)) | P-7 |
@@ -488,6 +489,9 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-288](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-288) | Contract: sliver beside a slot | in flight ([step 399](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md)) | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
 | [P-5-289](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-289) | Hewn rooms ignore template parts | open | [step 398 archive](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/archive.md#follow-ups) |
 | [P-5-290](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-290) | Topology shape list hard-coded | open | [step 398 archive](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/archive.md#follow-ups) |
+| [P-5-291](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-291) | Contract: slot pair off the floor | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
+| [P-5-292](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-292) | Contract: lobe on a narrow neck | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
+| [P-5-293](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-293) | Contract: wander spike sliver | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
