@@ -228,6 +228,12 @@ Door = Tuple[str, float, float]             # side (N/S/E/W), c0, c1 along that 
 #: corridor meets a stretch of the room's wall, not the end of a door-wide strip of floor
 #: (``_door_collar``).
 DOOR_COLLAR = 6.0
+#: How far (u) past each end of a door its wall's points on the Box's side stay still in the
+#: wander (``_door_runs``), so the wall leaves the door straight (S-386-Req-1): a door's width.
+#: Held to the collar's end alone, or its first point past it, the next point wandered in and
+#: the wall slanted in beside the door, a lip (step 355's sweep: 112 and 29 doors of 1066;
+#: 16 u left 3, 18 u none the wander makes).
+DOOR_RUN = 18.0
 #: The narrowest way a player walks through: the gate's body (``analyzer.traverse.BODY_RADIUS``
 #: 2 u either side). A link to the Core, or growth from one Cell to the next, needs this much.
 LINK_MIN = 4.0
@@ -758,6 +764,20 @@ def _door_collar(box: Rect, door: Door) -> Rect:
     if side == "E":
         return (x1 - d, a0, x1, a1)
     return (x0, a0, x0 + d, a1)
+
+
+def _door_runs(box: Rect, door: Door, reach: float) -> Rect:
+    """The line of the door's wall on the Box's side, ``reach`` past each end of it, ``SNAP``
+    thick: the wander keeps its points still (S-386-Req-1). Moved in, a point just past the
+    door's collar stood the wall a step in beside the door, a lip (S-350-Req-1)."""
+    x0, y0, x1, y1 = box
+    side, c0, c1 = door
+    a0, a1 = c0 - reach, c1 + reach
+    if side in ("N", "S"):
+        y = y1 if side == "N" else y0
+        return (max(a0, x0) - SNAP, y - SNAP, min(a1, x1) + SNAP, y + SNAP)
+    x = x1 if side == "E" else x0
+    return (x - SNAP, max(a0, y0) - SNAP, x + SNAP, min(a1, y1) + SNAP)
 
 
 def _rect_reach(rects: Sequence[Rect], cx: float, cy: float, hx: float, hy: float) -> float:
@@ -1877,7 +1897,9 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         if SLIVER <= y1 - t[3] < LINK_MIN:
             collars.append((t[0], t[3], t[2], y1))
 
-    pins: List[Rect] = []      # vertices the wander keeps still (``_voronoi_corners``)
+    # Vertices the wander keeps still: each door's wall on the Box's side, ``DOOR_RUN`` past its
+    # ends (``_door_runs``), and a voronoi room's corner cuts (``_voronoi_corners``).
+    pins: List[Rect] = [_door_runs(box, door, DOOR_RUN) for door in doors]
     if complex == "voronoi":
         polys = _voronoi_corners(box, _voronoi_cells(box, cell_size, relax, rng),
                                  [core] + throats + collars, pins)
