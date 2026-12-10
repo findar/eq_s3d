@@ -179,6 +179,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 396 | [`S-396-shape-contract`](slices/S-396-shape-contract/tasks.md) | in flight | — | One contract and a property test for every room Outline (stage A of P-5-274's shapes) |
 | 397 | [`S-397-race-height-finish`](slices/S-397-race-height-finish/tasks.md) | in flight | — | Each race's room height and finish from its measured profile (P-5-274 fields 1 and 5; P-5-276) |
 | 398 | [`S-398-shape-templates`](slices/S-398-shape-templates/tasks.md) | in flight | — | Room shapes as data templates; today's five drawn from them (stage B of P-5-274's shapes) |
+| 399 | [`S-399-contract-fixes`](slices/S-399-contract-fixes/tasks.md) | in flight | — | Today's shapes hold the contract's lip, narrow, fill and sliver rules (P-5-283 to P-5-285, P-5-288) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
