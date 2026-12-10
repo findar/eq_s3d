@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 23 | 10 | 5 | 175 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 6 | 2 | 6 | 93 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 80 | 6 | 2 | 6 | 94 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **351** | **32** | **22** | **27** | **432** | **423** |
+| **All** | **352** | **32** | **22** | **27** | **433** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-389 task 3](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | Look at step 389's intruder links: seed 2002 room_1 to room_4 in the goblins' style all the way; seed 2009 room_1's goblin holes (is the strip still there?) ([acceptance](docs/acceptance/S-389-intruder-links.md)) | P-7 |
 | [S-387 task 3](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | Look at step 387's hewn door cuts: hewn rooms' corners turn off a door's wall at 45 degrees, no lip beside any door ([acceptance](docs/acceptance/S-387-hewn-door-cuts.md)) | P-5 |
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Pick the texture library path from the materials research ([RESEARCH](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity)) | P-5 |
 | [S-386 task 3](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | Step 386's door lips: **failed** 2026-12-09 (too boxy on walls that meet corridors); fix in [step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) ([acceptance](docs/acceptance/S-386-door-lips.md)) | P-5 |
@@ -587,6 +588,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-166](docs/pillars/P-7-engaging/OPEN.md#p-7-166) | Straight entryways never kink | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
 | [P-7-167](docs/pillars/P-7-engaging/OPEN.md#p-7-167) | Basin thins sanctum ring | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
 | [P-7-168](docs/pillars/P-7-engaging/OPEN.md#p-7-168) | Intruder links take the intruder's style; 2009 strip | in flight ([step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
+| [P-7-169](docs/pillars/P-7-engaging/OPEN.md#p-7-169) | Corner-hugging goblin doors in giant rooms | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 
 ### P-8 World
 

@@ -46,6 +46,11 @@ decor follow its District; since [step 31](slices/S-31-district-races/tasks.md):
 
 - **Race per District**: sizes its rooms, corridors and decor; a giant District's halls run 3×;
   a link between Districts is sized in the smaller race (capped at 164 H).
+- **A link between two races of different sizes is the smaller race's, end to end**
+  ([step 389](slices/S-389-intruder-links/tasks.md)): in an intrusion zone a Threshold between them is a breach too, and
+  a breach's host is the larger race's room (the lower District id only when the sizes match), so the smaller race
+  is always the digger, whichever District the plan named the intruder. Elsewhere the link takes the smaller room's
+  style, ground, rock and roof, with a frame at the larger room's door and no seam on it.
 - **Intrusion**: a younger District breaks into its host by up to 3 breaches, best effort; its
   decor spills into the host rooms. Seating and breaches read one bound from the Districts' own halls, seats are
   counted on the rooms' final sizes, and a clash keeps an intrusion's last breach ([step 120](slices/S-120-breach-marks/tasks.md)).
