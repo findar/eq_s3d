@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hewn rooms raise floor like stock
+- [x] 1. Hewn rooms raise floor like stock
   - Card: [cards/01-raised.md](cards/01-raised.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/walls/hewn.toml` (its floor relief), `generators/outline.py` (`add_relief`) or `generators/room_features.py` (a dais's footprint), `tests/test_features_sweep.py` (cases only, never `RAISED`, `TOLERANCE` or the seeds); goldens and room fixtures re-recorded
