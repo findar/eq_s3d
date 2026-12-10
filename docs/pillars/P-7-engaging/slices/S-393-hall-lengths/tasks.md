@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Halls at stock's length
+- [x] 1. Halls at stock's length
   - Card: [cards/01-halls.md](cards/01-halls.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py and generators/topology/embed.py (room spacing and hall length), their tests

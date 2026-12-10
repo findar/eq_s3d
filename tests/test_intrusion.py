@@ -270,14 +270,16 @@ def test_a_breach_takes_another_wall():
     """Step 150 (P-7-78): raced graph flat 12 seed 2015. Every breach the warren-into-fortress
     pair could take left room_1 by the wall its Threshold's door was on, so the conflict pass
     took each back and the pair kept its Threshold alone. A pair still with no breach now
-    takes one round to another wall of its rooms: a flat U-route, both doors on its side."""
+    takes one round to another wall of its rooms: a flat U-route, both doors on its side.
+    Seed 2024 since S-393 (giant Districts' halls no longer run 3x; seed 2015 takes no breach
+    on a detour): the first seed from 2000 where one does, corr_12 (room_1 to room_5, south)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "flat", "layout": "graph",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": PLAN}, [])
-    spec = plan_to_spec(plan, seed=2015, warnings=[])
+    spec = plan_to_spec(plan, seed=2024, warnings=[])      # 2015 until S-393
     by = {r.id: r for r in spec.rooms}
     cors = {c.id: c for c in spec.corridors}
     detours = [cors[cid] for cid in breach_hosts(spec) if cors[cid].side]
@@ -289,7 +291,7 @@ def test_a_breach_takes_another_wall():
             assert c.side in by[rid].open_walls
 
 
-@pytest.mark.parametrize("seed,count,how", [(2021, 16, "rehang")])
+@pytest.mark.parametrize("seed,count,how", [(2037, 16, "rehang")])
 def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     """Step 169 (P-7-80): raced graph moderate. Seed 2037's fortress hub sat at the degree
     cap on four tree halls, so its only breach in reach was refused; it now hangs one hall of
@@ -301,7 +303,10 @@ def test_a_builder_makes_room_for_a_breach(monkeypatch, seed, count, how):
     degree cap. Seed 2021 shows the hang since step 311 (whole tile rooms): seed 2016 builds
     its breaches without one. Since step 311 no build shows the door: seed 2030 gets its
     breach with no door moved (still [2, 3] links), and none of raced graph moderate 24
-    seeds 2000-2259 nor 16 seeds 2000-2099 moves one (1 of 24's seeds 2000-2059 before)."""
+    seeds 2000-2259 nor 16 seeds 2000-2099 moves one (1 of 24's seeds 2000-2059 before).
+    Seed 2037 since S-393 (giant Districts' halls no longer run 3x): seed 2021 still hangs a
+    hall, but its other pair (Districts 1 and 2) keeps its Threshold alone; 2037 is the first
+    seed from 2000 where the hang gives each pair its breach."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     last, used = LayoutGenerator._last_breach, []
@@ -487,7 +492,7 @@ def test_an_intruder_level_no_link_holds_climbs_its_own_storey(monkeypatch):
     A Level no link holds level with another District now climbs the intruder's own
     storey: every link between Districts climbs at most a goblin storey, and the pairs
     keep their links (2 and 3; 3 and 3 since S-327, the giants' rooms whole tiles of their
-    2.65 x floor)."""
+    2.65 x floor; 2 and 3 again since S-393, giant Districts' halls no longer run 3x)."""
     from generators.layout import LEVEL_VARIATION
     from generators.topology.embed import SLAB
     links, _refused, spec = _raced_build(monkeypatch, "dramatic", 16, 2027)
@@ -496,7 +501,7 @@ def test_an_intruder_level_no_link_holds_climbs_its_own_storey(monkeypatch):
     rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in room_links(spec)
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) <= storey, (rises, storey)
-    assert sorted(links.values()) == [3, 3], links      # [2, 3] until S-327
+    assert sorted(links.values()) == [2, 3], links      # [2, 3] until S-327, [3, 3] until S-393
 
 
 def test_a_seat_stands_by_another_levels_rooms(monkeypatch):
@@ -510,13 +515,14 @@ def test_a_seat_stands_by_another_levels_rooms(monkeypatch):
     costs every pair: the cave sits by the giants' lower rooms, its breach climbs one
     Level (94 u), and every pair keeps its links. S-327 (the giants' rooms whole tiles of
     their 2.65 x floor): the cave's pair has two links, what its seat counts in reach
-    (``test_a_seat_counts_a_stair_past_the_bound``'s count reads 2 for it too)."""
+    (``test_a_seat_counts_a_stair_past_the_bound``'s count reads 2 for it too). S-393 (giant
+    Districts' halls no longer run 3x): both pairs have three."""
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 24, 2034)
     by = {r.id: r for r in spec.rooms}
     rises = [abs(by[c.from_room].floor_z - by[c.to_room].floor_z) for c in room_links(spec)
              if by[c.from_room].district != by[c.to_room].district]
     assert rises and max(rises) < 100.0, rises        # 610.1 before step 232
-    assert sorted(links.values()) == [2, 3], links      # [3, 3] until S-327
+    assert sorted(links.values()) == [3, 3], links      # [3, 3] until S-327, [2, 3] until S-393
 
 
 def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
@@ -536,7 +542,9 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     134.0 + 204.0 = 338.0 u). S-391 (doors keep a share of their wall off its corners): the
     warren sits a giant storey from the giants' room_6, and its three breaches are
     stairs past the bound; room_6-room_8 runs 510.4 u on a 332.0 u climb, within 134.0 +
-    852.0 = 986.0 u."""
+    852.0 = 986.0 u. S-393 (giant Districts' halls no longer run 3x): the warren sits by the
+    giants' room_5, and two of its breaches are stairs past the bound; room_5-room_8 runs
+    353.2 u on a 90.8 u climb, within 134.0 + 229.0 = 363.0 u."""
     from scripts.grid_score import corridor_length
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 16, 2006)
     assert sorted(links.values()) == [3, 3], links      # [2, 3] until step 311
@@ -545,8 +553,9 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     # room_10-room_7 (203.6 u within 292.2 u) until step 311
     # room_1-room_11 (273.2 u within 332.0 u) until S-327
     # room_10-room_11 (224.8 u within 338.0 u) until S-391
-    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_6", "room_8"}]
-    assert len(stair) == 1 and 134.0 < corridor_length(stair[0], by) <= 986.0, stair
+    # room_6-room_8 (510.4 u within 986.0 u) until S-393
+    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_5", "room_8"}]
+    assert len(stair) == 1 and 134.0 < corridor_length(stair[0], by) <= 363.0, stair
 
 
 def test_a_seat_counts_its_own_threshold(monkeypatch):
@@ -560,7 +569,7 @@ def test_a_seat_counts_its_own_threshold(monkeypatch):
     assert sum(links.values()) - len(links) >= 1, links      # 0 breaches before step 276
 
 
-@pytest.mark.parametrize("seed,want", [(2003, [3, 3]), (2013, [2, 3])])
+@pytest.mark.parametrize("seed,want", [(2003, [3, 3]), (2000, [2, 3])])
 def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     """Step 295 (S-295-Req-1, P-7-113): in raced graph moderate 16 seeds 2003 and 2013 the
     warren-into-cave pair's seat count read 3 in reach while the breach pass laid it 1
@@ -568,7 +577,9 @@ def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     room, and the conflict pass's judge refused them. The count now asks the judge, and a
     breach past a pair's first takes a detour where its straight way is refused: seed
     2003's pair gets its third link (room_7-room_8 on a detour), seed 2013's count reads 2,
-    and each pair's count is the links it is built with."""
+    and each pair's count is the links it is built with. S-393 (giant Districts' halls no
+    longer run 3x): seed 2013's first Draw is refused, so its count is read on a Draw that
+    isn't built; seed 2000 is the first from 2000 whose count reads 2 for a pair, as built."""
     counts = {}
     add = LayoutGenerator._add_breaches
     seat = LayoutGenerator._seat_on_floors
@@ -591,7 +602,7 @@ def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     monkeypatch.setattr(LayoutGenerator, "_seat_on_floors", on_floors)
     monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy)
     links, _refused, _spec = _raced_spec(monkeypatch, "moderate", 16, seed)
-    assert sorted(links.values()) == want, links      # [2, 3] at seed 2003 before step 295
+    assert sorted(links.values()) == want, links      # [2, 3] at seed 2003 before step 295; 2000 is 2013 until S-393
     assert counts == {k: min(v, INTRUSION_LINKS) for k, v in links.items()}, (counts, links)
 
 
@@ -605,7 +616,10 @@ def test_a_seat_counts_a_stair_past_the_bound(monkeypatch, seed, want):
     and it is built with three links, each pair's count across Levels what it is built
     with. S-327 (the giants' rooms whole tiles of their 2.65 x floor): seed 2019's pair is
     built with two, as its count reads. S-391 (doors keep a share of their wall off its
-    corners): seed 2019's other pair is built with two too, as its count reads."""
+    corners): seed 2019's other pair is built with two too, as its count reads. S-393 (giant
+    Districts' halls no longer run 3x): seed 2017's count read 2 for a pair built with three,
+    the judge refusing two of the three pairs the count stopped at and the pass laying the
+    pair past them (room_5-room_15); the count now offers the judge those pairs too."""
     counts = {}
     add = LayoutGenerator._add_breaches
     seat = LayoutGenerator._seat_on_floors
@@ -663,7 +677,10 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     giant breach's pit (corr_17) and the warren's own (corr_11) both end at room_13. Seed 2016
     again since S-327 (the giants' rooms whole tiles of their 2.65 x floor): the first seed
     from 2000 where a Level brought down holds a giant breach's pit and the warren's own at
-    one room, the case as first found (room_5, 148.9 -> 88.9 u, corr_18 and corr_0)."""
+    one room, the case as first found (room_5, 148.9 -> 88.9 u, corr_18 and corr_0). Seed
+    2004 again since S-393 (giant Districts' halls no longer run 3x): the first seed from
+    2000 with the case, room_13 brought down 207.0 -> 82.0 u, the giant breach's pit corr_17
+    and the warren's own corr_11 both ending at it."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from analyzer.traverse import AgentModel, validate
@@ -674,13 +691,14 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
                                  "district_plan": [{"purpose": "fortress", "race": "giant"},
                                                    {"purpose": "warren", "race": "kobold"}]}, [])
     zp.name = "pitgap"
-    spec = plan_to_spec(zp, seed=2016, warnings=[])
+    spec = plan_to_spec(zp, seed=2004, warnings=[])      # 2016 until S-393
     by = {r.id: r for r in spec.rooms}
     cor = {c.id: c for c in spec.corridors}
-    assert cor["corr_0"].pit and cor["corr_18"].pit
-    assert {"room_5"} == ({cor["corr_0"].from_room, cor["corr_0"].to_room}
-                          & {cor["corr_18"].from_room, cor["corr_18"].to_room})
-    assert by["room_5"].floor_z - by["room_2"].floor_z < 100.0     # 148.9 before step 226
+    # corr_0 and corr_18 at room_5 (over room_2) until S-393
+    assert cor["corr_11"].pit and cor["corr_17"].pit
+    assert {"room_13"} == ({cor["corr_11"].from_room, cor["corr_11"].to_room}
+                           & {cor["corr_17"].from_room, cor["corr_17"].to_room})
+    assert by["room_13"].floor_z - by["room_8"].floor_z < 100.0     # 210.1 before the Level came down
     eqg = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False).eqg_path
     report = validate(eqg, spec=spec, agent=AgentModel(), check_corridors=True)
     assert report.corridors_passed, [c for c in report.corridors if not c.connected]

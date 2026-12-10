@@ -40,6 +40,7 @@ KNOWN = {
     "slot_clear": "S-396 follow-up 4",
     "slot_neck": "S-396 follow-up 5",
     "slot_ring": "S-396 follow-up 5",
+    "sliver": "S-396 follow-up 6",
 }
 
 
@@ -142,6 +143,8 @@ PINS = [
     _pin("slot_neck", "voronoi", shape='blob', h=6.0, w_h=25.77, aspect=1.42, across=True, height_h=9.06, finish_t=0.32, doors=[('N', 0.182), ('E', 0.772), ('W', 0.945), ('S', 0.507)], slots=[(3.53, 3.63, 0.717, 0.182)], seed=603375),
     _pin("slot_neck", "grid", shape='cross', h=22.0, w_h=19.09, aspect=1.37, across=False, height_h=9.55, finish_t=0.51, doors=[('E', 0.763), ('E', 0.841), ('N', 0.274), ('E', 0.411)], slots=[(2.31, 2.63, 0.704, 0.123), (2.72, 1.5, 0.251, 0.017)], seed=737184),
     _pin("slot_neck", "facet", shape='long', h=21.0, w_h=24.5, aspect=2.46, across=True, height_h=5.19, finish_t=0.28, doors=[('E', 0.265), ('E', 0.439)], slots=[(1.86, 3.74, 0.42, 0.891), (3.35, 2.26, 0.09, 0.49)], seed=768695),
+    # Found by the property test in the S-393 merge's run (a dragon-sized room, a slot beside a door).
+    _pin("sliver", "voronoi", shape='blob', h=21.0, w_h=22.125, aspect=1.8724345396465933, across=True, height_h=3.0, finish_t=0.0, doors=[('N', 0.0), ('S', 0.90625), ('W', 0.640625)], slots=[(2.6875, 2.0, 0.0, 0.0)], seed=62980),
     _pin("slot_ring", "grid", shape='long', h=5.0, w_h=25.6, aspect=2.09, across=True, height_h=6.95, finish_t=0.42, doors=[('E', 0.345), ('E', 0.459), ('S', 0.128), ('E', 0.572)], slots=[(3.99, 1.81, 0.438, 0.065), (3.51, 2.58, 0.314, 0.981)], seed=247709),
 ]
 

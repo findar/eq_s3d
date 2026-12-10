@@ -65,8 +65,10 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     (step 256) the seam lies on the door line too, so it classes ``door``; no seam is ``off``.
     (Seed 3002 until step 311, whose whole-tile rooms moved its cave off the fortress. Since
     step 389 the intruding cave spills dirt onto the fortress floor it breaks into, so that
-    side of the seam is the covered blend.)"""
-    spec = _plan_spec(3001, rooms=20, relationship="intrusion", plan=CAVE_PLAN)
+    side of the seam is the covered blend. Seed 3005 since S-393, giant Districts' halls no
+    longer 3x: seed 3001's cave ramps start at the cave's doors, its one seam of the two floors
+    flat; 3005 is the first seed from 3000 where a cave ramp rises off the fortress floor.)"""
+    spec = _plan_spec(3005, rooms=20, relationship="intrusion", plan=CAVE_PLAN)      # 3001 until S-393
     seams = floor_seams(spec, build_mesh(spec))
     assert not [s for s in seams if s.kind == OFF], seams
     ramp = [s for s in seams if s.materials == ["cave_floor", "giant_fortress_floor_covered_dirt2giant_fortress_floor"]]

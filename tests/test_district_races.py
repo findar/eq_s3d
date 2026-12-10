@@ -72,10 +72,9 @@ def test_district_rooms_and_corridors_take_their_race(layout, seed):
 
 # --- Hall length per District (Req 5, task 5) ---------------------------------
 
-def test_only_giants_carry_a_hall_default():
-    assert semantics.race_hall_length("giant") == 3.0
-    assert semantics.race_hall_length("Giant") == 3.0
-    for race in ("", "default", "goblin", "ogre", "dragon", "elf"):
+def test_no_race_carries_a_hall_default():
+    """Hall lengths step 393: giants' provisional 3.0 ran their halls as long strips."""
+    for race in ("", "default", "giant", "Giant", "goblin", "ogre", "dragon", "elf"):
         assert semantics.race_hall_length(race) == 1.0
 
 
@@ -110,11 +109,13 @@ def _halls(spec):
 
 @pytest.mark.parametrize("layout,seed", [("classic", 2000), ("graph", 2000)])
 def test_giant_district_halls_lengthen_goblin_halls_hold(layout, seed, monkeypatch):
+    """The per-District hall default still lengthens a District's halls when a race
+    carries one (none ships one since step 393, so the test gives giants 3.0)."""
     import statistics
     from scripts.grid_score import corridor_length
-    _, spec = _gen(layout, seed, GIANT_GOBLIN, n=16)
-    monkeypatch.setitem(semantics.RACE_HALL_LENGTH, "giant", 1.0)
     _, flat = _gen(layout, seed, GIANT_GOBLIN, n=16)
+    monkeypatch.setitem(semantics.RACE_HALL_LENGTH, "giant", 3.0)
+    _, spec = _gen(layout, seed, GIANT_GOBLIN, n=16)
     assert spec.to_dict() != flat.to_dict()
 
     def p50(s, race):

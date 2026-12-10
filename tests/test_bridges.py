@@ -468,7 +468,9 @@ def test_a_spring_layouts_slot_keeps_off_a_door_too():
     whole tiles of their 2.65 x floor; seed 62's corr_6 door moved) to seed 18, the first
     seed from 0 where a slot meets a door without the rule and a Bridge is left with it
     (seed 13 is the first without the rule, but builds no Bridge with it): without
-    ``_slot_meets_door`` corr_13 bridges room_15 with a slot over corr_21's north door."""
+    ``_slot_meets_door`` corr_13 bridges room_15 with a slot over corr_21's north door.
+    S-393 (giant Districts' halls no longer run 3x) moved seed 18's corridors: without
+    ``_slot_meets_door`` corr_12 bridges room_15 with a slot over corr_20's north door."""
     plan = ZonePlan.from_controls({
         "zone_type": "dungeon", "room_count": 24, "verticality": "moderate", "layout": "graph",
         "districts": True, "district_relationship": "intrusion",
@@ -477,7 +479,8 @@ def test_a_spring_layouts_slot_keeps_off_a_door_too():
     plan.name = "slots"
     spec = plan_to_spec(plan, seed=18, warnings=[])
     rooms = {r.id: r for r in spec.rooms}
-    assert any(c.id == "corr_21" and (LayoutGenerator._door_on_wall(c, rooms["room_15"]) or ("",))[0] == "N"
+    # corr_21 at room_15 (north) until S-393
+    assert any(c.id == "corr_20" and (LayoutGenerator._door_on_wall(c, rooms["room_15"]) or ("",))[0] == "N"
                for c in spec.corridors), "the layout moved: re-pin"
     assert any(c.bridge for c in spec.corridors), "no Bridge left: re-pin"
     for cor in spec.corridors:
