@@ -378,6 +378,17 @@ The user's answers are in [task 3](cards/03-pick.md)'s Result. What they settle:
   | D | New shapes as data, each done when it passes A's contract | S each |
   | E | Race weights within a type's candidates, plus the race's finish, height and door width: the race says how a room is built, the type what it is | S-M |
 
+  **Vertical links.** The user, 2026-12-10: "in some cases a connection might be directly above or
+  below a shape. for example a room might connect to another via a pit or well". Ports come in
+  three kinds, wall, floor and ceiling; a template marks where each may go (a dog-bone's lobe
+  centres, a ring's court, an apse, a hall's end), the link's form picks the kind (a corridor a
+  wall port; a pit, well or shaft a floor port above and a ceiling port below), and a room type
+  may ask for one (a well room or sump at its centre) or offer none (a throne). Stage C lines up a
+  vertical pair in plan by placing and turning both templates; A's contract holds a floor or ceiling
+  port wholly on floor, clear of the walls and the narrowest part, walkable around, reachable from
+  every door, its edge a drop or guarded, and its partner in line. Today's `slots` (a Bridge's cut
+  in a ceiling, a pit or well's in a floor) are chosen on the Box before the shape, as doors are.
+
   C moves doors, so it is layout work and comes after step 393 and step 390's picks.
 - **A look pass (Q8):** once several fields are in.
 
