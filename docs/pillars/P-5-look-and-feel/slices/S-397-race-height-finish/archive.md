@@ -38,6 +38,8 @@
   as before this step; `test_outdoor_envelope`'s shrink window skips it.
 - Lower rooms hold fewer daises (`room_layouts.MIN_HEAD_H`, 2 H over the dais): graph dramatic
   21 rooms, seeds 0-19, fortress 37 then 18, temple 87 then 74, cave 7 then 5. Look whether
-  low races' rooms want a lower dais rather than none.
+  low races' rooms want a lower dais rather than none. The slow `test_features_sweep` f9
+  hewn-temple case fails on it (daises on seeds 2, 4, 7, 10: 1, 1, 4, 1 then 0, 0, 1, 1;
+  raised median 0.075 then 0); the fix is in `generators/room_layouts.py`, outside task 1's Owns.
 - A room at the band floor (a human's tiny and small rooms, 2.5 H) is as tall as its
   corridors, so the lower_room edit refuses it.
