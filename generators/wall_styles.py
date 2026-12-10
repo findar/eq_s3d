@@ -23,6 +23,7 @@ from .routing import TunnelRules, scaled_tunnel
 from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
                       draw_outline)
 from .semantics import body_height, room_race
+from .shape_templates import ShapeTemplate
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import (CheckError, RuleSetError, _Checker, _MISSING, _is_number, _one_of, _read_toml,
                                _type_name)
@@ -32,7 +33,7 @@ from .zone_spec import ZoneSpec
 
 WALLS_DIR = Path(__file__).resolve().parent.parent / "rules" / "walls"
 RECT = "rect"
-#: A shape a style may name: an Outline's, or the plain Box.
+#: A shape a style may name: an Outline's (a template in ``rules/shapes/``), or the plain Box.
 STYLE_SHAPES: Tuple[str, ...] = (RECT,) + OUTLINE_SHAPES
 DEFAULT_KIND = "default"
 #: What a style asks the texture layer for: the theme's own look, or rock.
@@ -93,10 +94,11 @@ class WallStyle:
         names = sorted(table)
         return rng.choices(names, weights=[table[n] for n in names])[0]
 
-    def draw(self, box: Rect, doors: List[Door], slots: List[Rect], shape: str, body_height: float,
-             rng: random.Random, room_height: float = 0.0) -> Optional[Outline]:
-        """The room's Outline, or None for a plain Box. With a ``room_height`` its floor
-        and ceiling move as the style says."""
+    def draw(self, box: Rect, doors: List[Door], slots: List[Rect], shape: Union[str, ShapeTemplate],
+             body_height: float, rng: random.Random, room_height: float = 0.0) -> Optional[Outline]:
+        """The room's Outline, or None for a plain Box. ``shape`` names a template, or is one
+        (a rule file's own, ``shape_templates.load_templates``). With a ``room_height`` its
+        floor and ceiling move as the style says."""
         if shape == RECT:
             return None
         outline = draw_outline(box, doors, slots, complex=self.complex,

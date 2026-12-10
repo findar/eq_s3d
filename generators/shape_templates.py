@@ -1,0 +1,320 @@
+"""Room shapes as data (roadmap step 398, S-398-Req-1): the templates in ``rules/shapes/``.
+
+A template is a union of simple parts in the Box's unit coordinates (u across, v up the page,
+the Box's centre at 0 and its sides at -1 and 1). Each part is a core, a point, a segment or a
+rectangle, with a reach along u and v: its field is 0 on the core and 1 a reach off it, measured
+round (an ellipse or a capsule), as a diamond, or square (a rectangle). The template's field is
+the least of its parts'. ``outline.draw_outline`` joins a room's Cells to its floor in the
+field's order, and a hewn room cuts its corners by the template's ``facet`` shares. Stage A's
+contract (``generators/outline_contract.py``) holds every template.
+
+A template is placed on its Box by a ``Placement``: a flip across u and v, then a quarter turn.
+Today a room draws the flip at random when the template has ``mirror`` and turns it a quarter
+when its ``turn`` is ``long_side`` and the Box is deeper than wide (``Placement.today``); stage C
+of step 394's shape path will choose both so the template's ports face its links. Parts stay
+axis-aligned under both, so a turned template is the same kind of data.
+
+The guide to the file is its own header and ``docs/TOPOLOGY_RULES.md``, "Wall styles".
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, Mapping, Optional, Sequence, Tuple, Union
+
+import numpy as np
+
+
+SHAPES_DIR = Path(__file__).resolve().parent.parent / "rules" / "shapes"
+KINDS: Tuple[str, ...] = ("ellipse", "diamond", "capsule", "rect")
+TURNS: Tuple[str, ...] = ("none", "long_side")
+#: Names a template can't take: the plain Box (``wall_styles.RECT``) and the wall style's pick.
+RESERVED: Tuple[str, ...] = ("rect", "auto")
+#: The narrowest a part may be drawn, in H: the corridor's width (``semantics.CORRIDOR_WIDTH_H``,
+#: 3 H) plus the contract's clearance (``outline_contract.CLEAR_H``, the ``narrow`` rule's 1 H).
+#: A number here, since ``semantics`` imports the Outline; a test holds the sum.
+MIN_WIDTH_H = 4.0
+#: How far a core may lie from the Box's centre, and the largest reach, in Box units.
+CORE_LIMIT = 1.0
+REACH_LIMIT = (0.05, 10.0)
+Band = Tuple[float, float]
+
+_ROUND, _DIAMOND, _SQUARE = 0, 1, 2
+_NORM = {"ellipse": _ROUND, "capsule": _ROUND, "diamond": _DIAMOND, "rect": _SQUARE}
+
+
+@dataclass(frozen=True)
+class Part:
+    kind: str
+    core: Tuple[float, float, float, float]     # u0, v0, u1, v1: a point, a segment or a rectangle
+    reach: Tuple[float, float]                  # where the field reaches 1, along u and along v
+    min_width_h: float
+
+    def field(self, u: np.ndarray, v: np.ndarray) -> np.ndarray:
+        """The part's field at (u, v), in the template's frame."""
+        u0, v0, u1, v1 = self.core
+        du = np.maximum(np.maximum(u0 - u, u - u1), 0.0) * (1.0 / self.reach[0])
+        dv = np.maximum(np.maximum(v0 - v, v - v1), 0.0) * (1.0 / self.reach[1])
+        norm = _NORM[self.kind]
+        if norm == _ROUND:
+            return hypot(du, dv)
+        if norm == _DIAMOND:
+            return du + dv
+        return np.maximum(du, dv)
+
+
+@dataclass(frozen=True)
+class Placement:
+    """How a template lies on its Box: flipped across u (``flip_u`` -1) and v, then turned
+    ``quarter`` quarter turns anticlockwise."""
+    quarter: int = 0
+    flip_u: int = 1
+    flip_v: int = 1
+
+    @classmethod
+    def today(cls, template: "ShapeTemplate", wide: bool, su: int, sv: int) -> "Placement":
+        """Today's placement: the room's random flip if the template mirrors, and a quarter
+        turn when it runs along the long side of a Box deeper than wide."""
+        turn = 1 if template.turn == "long_side" and not wide else 0
+        return cls(turn, su, sv) if template.mirror else cls(turn)
+
+    def to_template(self, u: np.ndarray, v: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+        """Box coordinates to the template's own: the flip, then the turn undone."""
+        u, v = u * self.flip_u if self.flip_u != 1 else u, v * self.flip_v if self.flip_v != 1 else v
+        for _ in range(self.quarter % 4):
+            u, v = v, -u
+        return u, v
+
+
+@dataclass(frozen=True)
+class ShapeTemplate:
+    name: str
+    description: str
+    parts: Tuple[Part, ...]
+    turn: str = "none"
+    mirror: bool = False
+    facet_cut: Band = (0.20, 0.32)
+    facet_bite: Optional[Band] = None
+
+    def field(self, u: np.ndarray, v: np.ndarray, placement: Placement = Placement()) -> np.ndarray:
+        """The template's field at the Box points (u, v): 0 on a part's core, about 1 at the
+        Box's side for today's shapes. Cells join a room's floor in this order."""
+        tu, tv = placement.to_template(np.asarray(u, np.float64), np.asarray(v, np.float64))
+        out = self.parts[0].field(tu, tv)
+        for part in self.parts[1:]:
+            out = np.minimum(out, part.field(tu, tv))
+        return out
+
+
+# ---------------------------------------------------------------------------
+# A round field, exactly as ``math.hypot``
+# ---------------------------------------------------------------------------
+
+_SPLIT = 134217729.0    # 2 ** 27 + 1: Veltkamp's split of a double into two halves
+
+
+def _two_prod(a: np.ndarray, b: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """a * b as a rounded product and its exact error (Dekker)."""
+    p = a * b
+    ah = a * _SPLIT
+    ah = ah - (ah - a)
+    al = a - ah
+    bh = b * _SPLIT
+    bh = bh - (bh - b)
+    bl = b - bh
+    return p, ((ah * bh - p) + ah * bl + al * bh) + al * bl
+
+
+def _fast_sum(a: np.ndarray, b: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    x = a + b
+    return x, b - (x - a)
+
+
+def hypot(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """``math.hypot`` over arrays, to the last bit: CPython's ``vector_norm`` (scale to the
+    larger's exponent, square and sum without loss, one corrected square root). ``np.hypot``
+    differs from it in the last place for about one point in six, and the Cells' order would
+    then change where two of them tie, so a room drawn from the template would move."""
+    x = np.abs(np.asarray(x, np.float64))
+    y = np.abs(np.asarray(y, np.float64))
+    m = np.maximum(x, y)
+    scale = np.ldexp(1.0, -np.frexp(m)[1])
+    csum, f1, f2 = np.ones_like(m), np.zeros_like(m), np.zeros_like(m)
+    for c in (x, y):
+        c = c * scale
+        hi, lo = _two_prod(c, c)
+        csum, s_lo = _fast_sum(csum, hi)
+        f1, f2 = f1 + lo, f2 + s_lo
+    with np.errstate(invalid="ignore", divide="ignore"):
+        h = np.sqrt(csum - 1.0 + (f1 + f2))
+        hi, lo = _two_prod(-h, h)
+        csum, s_lo = _fast_sum(csum, hi)
+        f1, f2 = f1 + lo, f2 + s_lo
+        h = h + (csum - 1.0 + (f1 + f2)) / (2.0 * h)
+        out = h / scale
+    return np.where(m == 0, 0.0, out)
+
+
+# ---------------------------------------------------------------------------
+# Reading and checking
+# ---------------------------------------------------------------------------
+# ``topology.ruleset``'s checker is imported where it's used: that module reaches the Outline
+# (through ``ai`` and ``zone_spec``), which reads the templates as it loads.
+
+def _pair(chk: _Checker, tbl: Mapping, key: str, where: str, lo: float, hi: float) -> Optional[Tuple[float, float]]:
+    from .topology.ruleset import _is_number, _one_of, _type_name    # here: it imports the Outline
+    v = tbl.get(key)
+    if not (isinstance(v, list) and len(v) == 2 and all(_is_number(x) and lo <= x <= hi for x in v)):
+        chk.fail(where, key, v if v is not None else "nothing", f"[u, v], each from {lo} to {hi}")
+        return None
+    return (float(v[0]), float(v[1]))
+
+
+def _share_band(chk: _Checker, tbl: Mapping, key: str, where: str) -> Optional[Band]:
+    from .topology.ruleset import _is_number, _one_of, _type_name    # here: it imports the Outline
+    v = tbl.get(key)
+    if not (isinstance(v, list) and len(v) == 2 and all(_is_number(x) for x in v) and 0 < v[0] <= v[1] < 0.6):
+        chk.fail(where, key, v if v is not None else "nothing", "[low, high], 0 < low <= high < 0.6")
+        return None
+    return (float(v[0]), float(v[1]))
+
+
+_PART_KEYS = {"ellipse": ("at", "radii"), "diamond": ("at", "radii"), "capsule": ("from", "to", "radius"),
+              "rect": ("from", "to", "reach")}
+
+
+def _part(chk: _Checker, raw, where: str) -> Optional[Part]:
+    from .topology.ruleset import _is_number, _one_of, _type_name    # here: it imports the Outline
+    tbl = chk.table(raw, where, "parts", '{ kind = "ellipse", at = [0, 0], radii = [1, 1], min_width_h = 4 }')
+    if tbl is None:
+        return None
+    kind = tbl.get("kind")
+    if kind not in KINDS:
+        chk.fail(where, "kind", kind if kind is not None else "nothing", _one_of(KINDS))
+        return None
+    chk.keys(tbl, where, ("kind", "min_width_h") + _PART_KEYS[kind], required=("kind", "min_width_h") + _PART_KEYS[kind])
+    width = tbl.get("min_width_h")
+    if not _is_number(width) or not MIN_WIDTH_H <= width <= 40:
+        chk.fail(where, "min_width_h", width if _is_number(width) else _type_name(width),
+                 f"a number from {MIN_WIDTH_H:g} (the corridor's 3 H and 1 H clear) to 40", raw=not _is_number(width))
+    lo, hi = -CORE_LIMIT, CORE_LIMIT
+    if kind in ("ellipse", "diamond"):
+        at, radii = _pair(chk, tbl, "at", where, lo, hi), _pair(chk, tbl, "radii", where, *REACH_LIMIT)
+        if at is None or radii is None:
+            return None
+        core, reach = (at[0], at[1], at[0], at[1]), radii
+    else:
+        a, b = _pair(chk, tbl, "from", where, lo, hi), _pair(chk, tbl, "to", where, lo, hi)
+        if kind == "capsule":
+            r = tbl.get("radius")
+            if not _is_number(r) or not REACH_LIMIT[0] <= r <= REACH_LIMIT[1]:
+                chk.fail(where, "radius", r if r is not None else "nothing",
+                         f"a number from {REACH_LIMIT[0]} to {REACH_LIMIT[1]}")
+                return None
+            reach = (float(r), float(r))
+        else:
+            reach = _pair(chk, tbl, "reach", where, *REACH_LIMIT)
+        if a is None or b is None or reach is None:
+            return None
+        if kind == "capsule" and a[0] != b[0] and a[1] != b[1]:
+            chk.fail(where, "to", list(b), f"a point in line with from {list(a)} along u or v (a capsule's "
+                     "segment runs along an axis, so a turned template keeps its kind)")
+            return None
+        core = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
+    return Part(kind, core, reach, float(width) if _is_number(width) else MIN_WIDTH_H)
+
+
+def _template(chk: _Checker, name: str, raw) -> Optional[ShapeTemplate]:
+    from .topology.ruleset import _is_number, _one_of, _type_name    # here: it imports the Outline
+    tbl = chk.table(raw, "top level", name, '[name] with description, parts, facet')
+    if tbl is None:
+        return None
+    if name in RESERVED:
+        chk.fail("top level", name, "a template", f"another name: {', '.join(RESERVED)} are taken", raw=True)
+    chk.keys(tbl, name, ("description", "turn", "mirror", "parts", "facet"),
+             required=("description", "parts", "facet"))
+    desc = chk.text(tbl, "description", name, required=False)
+    turn = tbl.get("turn", "none")
+    if turn not in TURNS:
+        chk.fail(name, "turn", turn, _one_of(TURNS))
+    mirror = tbl.get("mirror", False)
+    if not isinstance(mirror, bool):
+        chk.fail(name, "mirror", _type_name(mirror), "true or false", raw=True)
+    arr = chk.array(tbl.get("parts", []), name, "parts", '[{ kind = "ellipse", ... }]') or []
+    if not arr and "parts" in tbl:
+        chk.fail(name, "parts", "an empty array", "at least one part", raw=True)
+    parts = [_part(chk, p, f"{name}.parts[{i}]") for i, p in enumerate(arr)]
+    facet = chk.table(tbl.get("facet", {}), name, "facet", "{ cut = [0.2, 0.32] }") or {}
+    chk.keys(facet, f"{name}.facet", ("cut", "bite"), required=("cut",))
+    cut = _share_band(chk, facet, "cut", f"{name}.facet") if "cut" in facet else None
+    bite = _share_band(chk, facet, "bite", f"{name}.facet") if "bite" in facet else None
+    if not parts or any(p is None for p in parts) or cut is None:
+        return None
+    return ShapeTemplate(name, desc, tuple(parts), turn if turn in TURNS else "none",
+                         mirror if isinstance(mirror, bool) else False, cut, bite)
+
+
+def load_file(path: Union[str, Path]) -> Dict[str, ShapeTemplate]:
+    """One rule file's templates, in its order; raises ``RuleSetError`` with every failure."""
+    from .topology.ruleset import _Checker, _read_toml
+    path = Path(path)
+    chk = _Checker(path.name)
+    data = _read_toml(path, chk)
+    chk.raise_if_failed()
+    out: Dict[str, ShapeTemplate] = {}
+    for name, raw in data.items():
+        t = _template(chk, name, raw)
+        if t is not None:
+            out[name] = t
+    if not data:
+        chk.fail("top level", "templates", "none", "at least one [template]", raw=True)
+    chk.raise_if_failed()
+    return out
+
+
+def load_templates(folder: Union[str, Path] = SHAPES_DIR) -> Dict[str, ShapeTemplate]:
+    """Every template in ``folder``'s rule files (by file name, then each file's order); raises
+    with all of their failures, and on a name two files give."""
+    from .topology.ruleset import CheckError, RuleSetError
+    out: Dict[str, ShapeTemplate] = {}
+    errors = []
+    for p in sorted(Path(folder).glob("*.toml")):
+        try:
+            for name, t in load_file(p).items():
+                if name in out:
+                    errors.append(CheckError(p.name, "top level", name, "a template already named",
+                                             "a name no other file gives"))
+                out[name] = t
+        except RuleSetError as exc:
+            errors.extend(exc.errors)
+    if errors:
+        raise RuleSetError(errors)
+    if not out:
+        raise RuleSetError([CheckError(str(folder), "folder", "*.toml", "no templates", "at least one")])
+    return out
+
+
+_TEMPLATES: Optional[Dict[str, ShapeTemplate]] = None
+
+
+def templates() -> Dict[str, ShapeTemplate]:
+    """The rules' templates, read once."""
+    global _TEMPLATES
+    if _TEMPLATES is None:
+        _TEMPLATES = load_templates()
+    return _TEMPLATES
+
+
+def template(shape: Union[str, ShapeTemplate]) -> ShapeTemplate:
+    """The template a shape names (a template passes through)."""
+    if isinstance(shape, ShapeTemplate):
+        return shape
+    found = templates().get(shape)
+    if found is None:
+        raise ValueError(f"shape {shape!r}: expected one of {tuple(templates())}")
+    return found
+
+
+__all__: Sequence[str] = ("KINDS", "MIN_WIDTH_H", "Part", "Placement", "SHAPES_DIR", "ShapeTemplate",
+                          "hypot", "load_file", "load_templates", "template", "templates")
