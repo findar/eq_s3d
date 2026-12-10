@@ -595,6 +595,24 @@ DOOR_MIDDLE: Dict[str, float] = {
 }
 
 
+#: Each race's doorway width at its room, in H (door width and ceiling step 406,
+#: S-406-Req-1; step 394 design, "Profile values (step 395)", field 6): stock's median
+#: doorway. Its corridor stays ``CORRIDOR_WIDTH_H`` wide; its mouth (``geometry.room_mouths``)
+#: splays from the corridor out to this width on the room's wall plane, half the difference
+#: each side, and the room's door is cut that wide (``geometry.room_doors``). A race not
+#: named (no race: the human builder, whose zone is every un-raced one; the dragon) keeps
+#: today's doors: a rough passage's mouth drawn in ``geometry.MOUTH_SPLAY``, any other square.
+DOOR_WIDTH_H: Dict[str, float] = {
+    "goblin": 4.7, "gnoll": 4.1, "kobold": 4.3, "troll": 4.7, "ogre": 4.7,
+    "froglok": 4.5, "lizardman": 3.3, "sarnak": 5.0, "giant": 4.0,
+}
+
+
+def door_width_h(race: str) -> Optional[float]:
+    """The race's doorway width in H (``DOOR_WIDTH_H``); None for a race with no row."""
+    return DOOR_WIDTH_H.get((race or "").lower())
+
+
 def door_middle_chance(race: str) -> float:
     """The chance a door of *race*'s is drawn at its wall's middle (``DOOR_MIDDLE``; 1: a
     race with no profile row)."""
