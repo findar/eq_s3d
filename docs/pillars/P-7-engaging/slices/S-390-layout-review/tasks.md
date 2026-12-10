@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure and propose
+- [x] 1. Measure and propose
   - Card: [cards/01-review.md](cards/01-review.md)
   - Type: agent · Size: M · Depends: —
   - Owns: this slice's design.md; scripts under the scratch folder only
