@@ -507,6 +507,25 @@ def _strip_depths(o, box, door, step=1.0):
     return out
 
 
+def _lip_beside(o, box, door) -> bool:
+    """Does the wall step in beside the door: floor 2.5 u in but none 0.5 u in, along 4 u or
+    more of the wall within 22 u of either end (step 355's sweep's lip)?"""
+    x0, y0, x1, y1 = box
+    side, c0, c1 = door
+    lo, hi = (x0, x1) if side in "NS" else (y0, y1)
+    at = {"N": (y1, -1), "S": (y0, 1), "E": (x1, -1), "W": (x0, 1)}[side]
+    for a0, a1 in ((c0 - 22, c0 - 0.5), (c1 + 0.5, c1 + 22)):
+        along = np.arange(max(a0, lo + 0.5), min(a1, hi - 0.5), 0.5)
+
+        def pts(depth):
+            off = np.full_like(along, at[0] + at[1] * depth)
+            return np.c_[along, off] if side in "NS" else np.c_[off, along]
+        lip = (o.contains(pts(2.5)) & ~o.contains(pts(0.5))).astype(int)
+        if (np.convolve(lip, np.ones(8, int), "valid") == 8).any():
+            return True
+    return False
+
+
 @pytest.mark.parametrize("complex", COMPLEXES)
 @pytest.mark.parametrize("shape", SHAPES)
 def test_a_door_meets_the_rooms_wall(complex, shape):
@@ -527,6 +546,24 @@ def test_a_door_meets_the_rooms_wall(complex, shape):
             for a in (c0 - DOOR_COLLAR + 0.5, c1 + DOOR_COLLAR - 0.5):
                 at = {"N": (a, 109.5), "S": (a, -109.5), "E": (159.5, a), "W": (-159.5, a)}[side]
                 assert o.contains(np.array([at])).all(), (seed, door, at)
+
+
+@pytest.mark.parametrize("box, doors", [
+    # 2001 raced room_6: a 92 by 103 blob, doors on three sides
+    ((810.01, 161.11, 901.66, 263.94), [("E", 200.5, 218.5), ("N", 843.7, 861.7), ("S", 846.8, 864.8)]),
+    # 2001 raced room_8: a 91 by 61 blob, doors near the corners
+    ((951.9, 179.0, 1042.51, 239.91), [("N", 953.9, 971.9), ("S", 967.1, 985.1), ("W", 200.5, 218.5)])])
+@pytest.mark.parametrize("shape", SHAPES)
+def test_a_wandering_wall_leaves_a_door_straight(box, doors, shape):
+    """S-386-Req-1: a wall that wanders holds still along its door's plane ``DOOR_RUN`` past
+    each end of the door, so it leaves the door straight and steps in nowhere beside it. A
+    point just past the door's collar wandered in and stood a lip there (116 of step 355's
+    1066 doors after step 385; these rooms' among them)."""
+    for seed in range(8):
+        o = draw_outline(box, doors, [], complex="voronoi", cell_size=24.0, fill=0.75, shape=shape,
+                         rng=random.Random(seed), wobble=WOBBLE["voronoi"])
+        for door in doors:
+            assert not _lip_beside(o, box, door), (seed, door)
 
 
 @pytest.mark.parametrize("box, doors, cell", [
@@ -562,24 +599,13 @@ def test_a_voronoi_room_keeps_its_shape_by_its_doors(box, doors, shape):
     corners cut, stopped short of the doors' floor, with no door-wide strip at any door and no
     lip beside one. Taken whole by the doors' collars, the corner Cells left these rooms a plain
     Box (2 of step 355's 490 shaped rooms)."""
-    x0, y0, x1, y1 = box
     for seed in range(8):
         o = draw_outline(box, doors, [], complex="voronoi", cell_size=24.0, fill=0.75, shape=shape,
                          rng=random.Random(seed), wobble=8.45)
         assert o.fill(box) < 0.99, (seed, o.fill(box))
-        for side, c0, c1 in doors:
-            assert not _strip_depths(o, box, (side, c0, c1)), (seed, side)
-            lo, hi = (x0, x1) if side in "NS" else (y0, y1)
-            for a0, a1 in ((c0 - 22, c0 - 0.5), (c1 + 0.5, c1 + 22)):
-                along = np.arange(max(a0, lo + 0.5), min(a1, hi - 0.5), 0.5)
-                at = {"N": (y1, -1), "S": (y0, 1), "E": (x1, -1), "W": (x0, 1)}[side]
-
-                def pts(depth):
-                    off = np.full_like(along, at[0] + at[1] * depth)
-                    return np.c_[along, off] if side in "NS" else np.c_[off, along]
-                # A lip: floor 2.5 u in but none 0.5 u in, along 4 u or more of the wall.
-                lip = (o.contains(pts(2.5)) & ~o.contains(pts(0.5))).astype(int)
-                assert not (np.convolve(lip, np.ones(8, int), "valid") == 8).any(), (seed, side)
+        for door in doors:
+            assert not _strip_depths(o, box, door), (seed, door)
+            assert not _lip_beside(o, box, door), (seed, door)
 
 
 @pytest.mark.parametrize("shape", SHAPES)
