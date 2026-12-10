@@ -348,3 +348,36 @@ grower, after the layout steps). 10 only after a walk check.
    today's five go?
 8. **A look pass.** Niches, benches, cells, antechambers, drains and an old core against new
    digs are not in the mesh numbers. Worth a by-eye pass over these zones in the client?
+
+## Answers so far (2026-12-09)
+
+The user's answers are in [task 3](cards/03-pick.md)'s Result. What they settle:
+
+- **Height (field 1):** part way to stock, about 3 H, then a look. **Order (Q2):** as proposed.
+- **Baselines (Q3, Q5):** dwarf from Thurgadin; dark elf from Najena (Neriak for colours and
+  features only); orc set between goblin and dwarf; kobold from the warren races; giant from Kael
+  with Permafrost (ice giants) and Sol B (fire giants); troll from ogre. **City races' H (Q4):**
+  build both and compare.
+- **Mirroring (field 4) is dropped as a race field.** Symmetry follows from the shape template
+  (a throne's axis is symmetric, an ell is not), from finish (a rough wall's wander breaks it, a
+  built one keeps it: stock's symmetric share tracks its wall-on-grid share) and from axis
+  placement (field 7 for doors, the room type's layout recipe for features). Re-measured by race
+  after stages B and C below; brought back only if a gap stays.
+- **Shapes (Q7): shape first, doors from the shape, one contract for every shape.** Today a room's
+  doors are fixed on its Box before its Outline exists, every Throat runs to a Core at the Box's
+  centre, and `WallStyle.pick_shape` reads only the room's kind. That holds for five fat, centred
+  shapes; a dog-bone's centre is its neck, a ring's is rock, and a door beside a T's missing
+  corner reaches its room by a stub across empty Box (the lip, sliver and boxy-door family of
+  steps 383-391). Instead:
+
+  | Stage | What | Size |
+  |---|---|---|
+  | A | A shape contract and its property test over today's five: walkable, every door reaches the main floor, no lips or slivers, narrowest part at least corridor width plus clearance, floor at least its share of the Box | S-M |
+  | B | Today's five as data: a template (a union of parts with minimum widths in H) that the wall style's Cells grow to fill, so finish still makes the wall | M |
+  | C | The **room type picks the shape** from its template candidates (throne: an axis and an apse; barracks: a hall with alcoves; arena: an oval or ring; vault: compact; a passage room between two halls: a dog-bone); the template is turned or mirrored so its ports face its links; doors sit on ports; the type's next candidate only when no turn serves the links, and a type that can't hold its links is a signal to the graph rules | L, split |
+  | D | New shapes as data, each done when it passes A's contract | S each |
+  | E | Race weights within a type's candidates, plus the race's finish, height and door width: the race says how a room is built, the type what it is | S-M |
+
+  C moves doors, so it is layout work and comes after step 393 and step 390's picks.
+- **A look pass (Q8):** once several fields are in.
+

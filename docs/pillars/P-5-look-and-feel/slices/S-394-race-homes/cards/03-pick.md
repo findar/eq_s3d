@@ -23,3 +23,5 @@ The user, 2026-12-09 (Q7 still open: the lead's advice asked):
 - 394.Q6: "per room, mostly for symmetry purposes since a lot of dungeon rooms have this in places"
 - 394.Q7: "I want to ensure that lots of novel shapes work well. what is the best approach here? my expectation is that the graph chooses the room, the room has a given size, and the shape fits inside of that size with whatever connection attaching from there. but i'm not sure what the most optimal approach is. act adversarially and advise the most appropriate path forward"
 - 394.Q8: "yes once we get a good number of things in"
+- On Q7, after the lead's advice: "would a shape ignore the role? i would expect the shape to be associated with the role. when we do graph rewriting we generate the nodes before shape so we should know what the room type is. that type should then determine the room shape"
+- On Q6, after: "as far as mirrored, that mostly is determined by shapes we generate from our voronoi style. does it make sense as an attribute? i am ok to omit it if not"
