@@ -68,20 +68,20 @@
 
 ## Follow-ups
 
-- Stock's great halls run past the room band: Oggok's is about 50 H, ours stop at 26 H
+- [P-5-299](../../OPEN.md#p-5-299): Stock's great halls run past the room band: Oggok's is about 50 H, ours stop at 26 H
   (`ROOM_SIDE_LIMIT`), so troll, ogre and lizardman sit near a mix of 3 to 5 against stock's
   15 to 19. Widening the band pushes the layout (step 393's hall lengths).
-- Whole-tile floors round a small race's smallest rooms up (kobold at least 11.2 H), which
+- [P-5-301](../../OPEN.md#p-5-301): Whole-tile floors round a small race's smallest rooms up (kobold at least 11.2 H), which
   flattens its mix.
-- "A great hall placed first" (S-401-Req-1) is not done: the hall is drawn at the band's top
+- [P-5-302](../../OPEN.md#p-5-302): "A great hall placed first" (S-401-Req-1) is not done: the hall is drawn at the band's top
   wherever the topology puts its huge node.
-- District rooms take their own race's mix; a mixed zone's districts aren't weighed against
+- [P-5-303](../../OPEN.md#p-5-303): District rooms take their own race's mix; a mixed zone's districts aren't weighed against
   each other.
-- The mesh door measure reads about 0.3 centred at its floor (openings that are no door of
+- [P-5-304](../../OPEN.md#p-5-304): The mesh door measure reads about 0.3 centred at its floor (openings that are no door of
   ours), so the giant's 0.17 can't be read even with every door off the middle.
-- Humans have no `SIZE_MIX` or `DOOR_MIDDLE` row: they wait for a human builder race (step
+- [P-5-305](../../OPEN.md#p-5-305): Humans have no `SIZE_MIX` or `DOOR_MIDDLE` row: they wait for a human builder race (step
   397 decision 3).
-- "No floor through the frame" gate rejects (one attempt; the pipeline retries): a room's
+- [P-2-129](../../../P-2-traversable/OPEN.md#p-2-129): "No floor through the frame" gate rejects (one attempt; the pipeline retries): a room's
   outline vertices are rounded to `PLACES` and a Transition's to 3 decimals while the
   corridor's end floor is cut at the exact wall plane, so a gap of about 3e-4 u opens where
   the gate samples (ogre 9 corr_8: room floor edge -274.87399, corridor -274.87433). Seen on
@@ -89,8 +89,9 @@
   outline's rounding: rounding the corridor's cut plane to match broke the exact-plane floor
   joins (about 50 tests), so the fix belongs in `generators/outline.py` (step 402's), handed to
   the lead.
-- A rough mouth's head can leave its wall steeper than S-392-Req-1's 60 degrees, before this
+- [P-5-306](../../OPEN.md#p-5-306): A rough mouth's head can leave its wall steeper than S-392-Req-1's 60 degrees, before this
   step and after (seed 2002 room_7 corr_11 68 degrees before; 2000 room_4 corr_6 67 and 2008
   room_8 corr_10 83 after).
-- The room corpus is 4.97 MB against `test_room_context`'s 5.0 (4.76 before this step): the
+- [P-9-88](../../../P-9-engineering/OPEN.md#p-9-88): The room corpus is 4.97 MB against `test_room_context`'s 5.0 (4.76 before this step): the
   mix's great halls hold more contexts. The next step that grows a raced fixture will cross it.
+- [P-5-300](../../OPEN.md#p-5-300): after the stair-room fix (the upper room of a Level change drawn medium, `embed.stair_floor`), lizardman's built-mesh mix is 2.14 against 3.76 on master and giant's 2.44 against 3.26 (lead, at merge).

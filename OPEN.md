@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 57 | 0 | 3 | 1 | 61 | 69 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 154 | 32 | 12 | 5 | 203 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 162 | 32 | 12 | 5 | 211 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **382** | **43** | **24** | **27** | **476** | **423** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 68 |
+| **All** | **392** | **43** | **24** | **27** | **486** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-401 task 3](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | Look at step 401's size mix and door places: an ogre warren and a goblin warren at seed 1, a great hall among small rooms in the ogre's, doors mostly off their walls' middles ([acceptance](docs/acceptance/S-401-size-mix-doors.md)) | P-5 |
 | [S-402 task 4](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | Look at step 402's new shapes: a dog bone hall, a T and a clover hub in rough, hewn and built rooms; each reads as its shape, two dog bones differ, every door and floor walkable ([acceptance](docs/acceptance/S-402-new-shapes.md)) | P-5 |
 | [S-397 task 3](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | Look at step 397's race heights: seed 1 goblin warren, human fortress and gnoll warren rooms are lower and read the race's size; goblin walls rough ([acceptance](docs/acceptance/S-397-race-height-finish.md)) | P-5 |
 | [S-399 task 3](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | Look at step 399's contract fixes: seed 2002's rooms look as before, no lip or narrow squeeze beside any door (room_0, room_2 and room_11 cut a corner by a door at 45 degrees) ([acceptance](docs/acceptance/S-399-contract-fixes.md)) | P-5 |
@@ -244,6 +245,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
 | [P-2-127](docs/pillars/P-2-traversable/OPEN.md#p-2-127) | Rail clear panel unchecked in the client | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
 | [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128) | No floor through the frame | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129) | Outline rounding frame gap | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -501,6 +503,14 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-296](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-296) | Empty-side doors blur a template | open | [step 400 archive](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/archive.md#follow-ups) |
 | [P-5-297](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-297) | Part min width not enforced | open | [step 400 archive](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/archive.md#follow-ups) |
 | [P-5-298](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-298) | New shapes meet rough families | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
+| [P-5-299](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-299) | Great halls past the room band | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-300](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-300) | Lizardman and giant mix fell | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-301](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-301) | Whole tiles flatten small mixes | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-302](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-302) | Great hall not placed first | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-303](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-303) | District mixes not weighed | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-304](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-304) | Door measure floor 0.3 | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-305](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-305) | Human mix waits for builder race | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-306](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-306) | Rough mouth head too steep | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -712,6 +722,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25): The panel doesn't show the rule set a description chose | `c32e525f` ([step 77](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) task 1: the rule set row, landed in step 63, pinned end to end; filed from the [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups)) | P-1 |
 | [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28): The page's plan types lag the server | `58dee53c` ([step 70](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) task 1: `api.ts` names the plan's `layout`, `rule_set`, `walls` and `features`; filed from the [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups)) | P-1 |
 | [P-9-87](docs/pillars/P-9-engineering/OPEN.md#p-9-87): Two hewn sweeps failed on master | `2250c7b2` ([step 355](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) fix-forward: a facet room keeps its corners by a door; filed from the [step 379 archive](docs/pillars/P-9-engineering/slices/S-379-route-reuse/archive.md#follow-ups)) | P-9 |
+| [P-9-88](docs/pillars/P-9-engineering/OPEN.md#p-9-88) | Room corpus near its limit | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-9-84](docs/pillars/P-9-engineering/OPEN.md#p-9-84): Intruder seat re-plans every pit | `486e9f4b` ([step 376](docs/pillars/P-9-engineering/slices/S-376-seat-count/tasks.md) task 1: a seat counts a pit by its square, drawn once whole; filed from the [step 362 archive](docs/pillars/P-9-engineering/slices/S-362-plan-speed/archive.md#follow-ups)) | P-9 |
 | [P-9-82](docs/pillars/P-9-engineering/OPEN.md#p-9-82): Plan-to-spec slow on raced seeds | `37436532` ([step 362](docs/pillars/P-9-engineering/slices/S-362-plan-speed/tasks.md) task 1: the pit draw's repeats dropped, raced plans 27.8 to 14.9 s; filed from the [step 353 archive](docs/pillars/P-7-engaging/slices/S-353-label-speed/archive.md#follow-ups)) | P-9 |
 | [P-5-219](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-219): Wall props dark without light | `f60bb6dc` ([step 370](docs/pillars/P-7-engaging/slices/S-370-view-lights/tasks.md) task 1: the dark Props were metal in the 3D view, now lit and non-metal; [step 363](docs/pillars/P-7-engaging/slices/S-363-entry-light/tasks.md) added fill lights over Props no light reaches; filed from the [step 357 archive](docs/pillars/P-5-look-and-feel/slices/S-357-wall-spindle/archive.md#follow-ups)) | P-5 |
