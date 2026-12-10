@@ -31,7 +31,7 @@ the best it found still falls short.
 | ID | Requirement | Parent | Status now |
 |---|---|---|---|
 | <a id="p-7-req-1"></a>P-7-Req-1 | A composed, solvable layout: an entrance, a climax, locks that can always be opened | [ZG-Req-21](../../umbrella/requirements.md#requirement-21-composed-solvable-layout) | Built (the pre-spec layout, pacing and gating; on Graph layouts the climax is the rules' `deep` room) |
-| <a id="p-7-req-2"></a>P-7-Req-2 | Topology control: linear, branching or looped, chosen by a control or by words ("maze", "linear") | [ZG-Req-22](../../umbrella/requirements.md#requirement-22-topology-control) | **Never built.** No slice served it: the plan has no `topology` field, and `set_topology` exists only as an unsupported edit op. The Layout (classic or graph) and Rule set controls are the nearest levers ([P-7-1](OPEN.md#p-7-1)) |
+| <a id="p-7-req-2"></a>P-7-Req-2 | Topology control: linear, branching or looped, chosen by a control or by words ("maze", "linear") | [ZG-Req-22](../../umbrella/requirements.md#requirement-22-topology-control) | Built without a slice of its own: the plan's `topology` field (`layout.shape_topology`), set by the `set_topology` edit ([step 73](../P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md)) and by a prompt's words (`match_topology`, [step 82](../P-1-web-app/slices/S-82-page-words/tasks.md)). Corrected 2026-12-09; whether its layouts are interesting is [step 390](slices/S-390-layout-review/tasks.md)'s question |
 | <a id="p-7-req-3"></a>P-7-Req-3 | Districts: 2 or 3 distinct areas joined at deliberate crossings | [ZG-Req-23](../../umbrella/requirements.md#requirement-23-districts) | Built ([step 20](slices/S-20-districts/tasks.md)), each with its own look ([step 22](slices/S-22-district-looks/tasks.md)) and its own race, intrusion and drops ([step 31](slices/S-31-district-races/tasks.md)). Off by default ([P-7-2](OPEN.md#p-7-2)) |
 | <a id="p-7-req-4"></a>P-7-Req-4 | A quality gate redraws dull layouts | [ZG-Req-24](../../umbrella/requirements.md#requirement-24-quality-gate) | Built ([step 19](slices/S-19-quality/tasks.md)): 11 metrics, with bands set from about 24,000 of the generator's own Draws |
 | <a id="p-7-req-5"></a>P-7-Req-5 | A degraded build always says so | [ZG-Req-25](../../umbrella/requirements.md#requirement-25-quality_degraded-is-always-visible) | Built ([step 19](slices/S-19-quality/tasks.md)): in the sidecar, the responses, the warnings, a banner and the metrics list |
@@ -43,7 +43,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | Requirement | Served by |
 |---|---|
 | [P-7-Req-1](#p-7-req-1) | pre-spec layout, pacing and gating; steps [6](slices/S-6-graph-layout/tasks.md) and [7](slices/S-7-dungeon-verticality/tasks.md) (Graph layouts, Levels) |
-| [P-7-Req-2](#p-7-req-2) | none |
+| [P-7-Req-2](#p-7-req-2) | steps [73](../P-6-iterative-feedback/slices/S-73-rebuild-edits/tasks.md) and [82](../P-1-web-app/slices/S-82-page-words/tasks.md) |
 | [P-7-Req-3](#p-7-req-3) | steps [20](slices/S-20-districts/tasks.md), [22](slices/S-22-district-looks/tasks.md) and [31](slices/S-31-district-races/tasks.md); [step 32](slices/S-32-races-followups/tasks.md) (in progress) |
 | [P-7-Req-4](#p-7-req-4) | [step 19](slices/S-19-quality/tasks.md) |
 | [P-7-Req-5](#p-7-req-5) | [step 19](slices/S-19-quality/tasks.md) |
@@ -129,9 +129,10 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 371 | [`S-371-basin-symmetry`](slices/S-371-basin-symmetry/tasks.md) | in flight | — | A built basin sits on the room's axis (339 look) |
 | 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | in flight | — | Design: room types from the rewrite, features from one rule table |
 | 389 | [`S-389-intruder-links`](slices/S-389-intruder-links/tasks.md) | in flight | — | A cross-race link takes the smaller race's style; 2009 strip (P-7-168) |
+| 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | in flight | — | Measure our layouts against stock and rank what would make them interesting (design) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
 
 With P-5 this pillar holds most of the project's work since [step 5](slices/S-5-outdoor-dungeon/tasks.md) (14 slices, about 480
-commits). Its [P-7-Req-2](#p-7-req-2) (topology control) is the one requirement in the pillar no slice touched.
+commits). Its [P-7-Req-2](#p-7-req-2) (topology control) was built without a slice of its own (steps 73 and 82).

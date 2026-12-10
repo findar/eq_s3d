@@ -31,6 +31,21 @@ sits above all of this and still waits on the user's design review:
 
 [P-1](P-1-web-app/PLAN.md), [P-3](P-3-rof2-eqemu/PLAN.md), [P-4](P-4-true-layout/PLAN.md), [P-6](P-6-iterative-feedback/PLAN.md) and [P-9](P-9-engineering/PLAN.md) serve every layer.
 
+The user, 2026-12-09, reaffirming it: "we should be working from the highest level down. how we
+generate the graph, how we generate the rooms, then how we decorate". It had drifted: of steps 340
+to 389, 23 of 38 that changed the zones were surfaces or decor, each opened straight from a failed
+look. And the reason, in the user's words: "ultimately while the goal of decor is important, we
+want to have interesting rooms to decorate. and while rooms are important, we want interesting
+layouts for them to exist in. it all turtles down". So:
+
+- **A failed look files an item; it doesn't open a step by itself.** The lead opens a step from the
+  highest layer with open work, whatever arrived last.
+- **Decor and surface items are parked** (status `parked (top down)`) while the graph or rooms
+  layer has open work that changes what they sit on. Step 372 (Room_Types from the graph rewrite)
+  is that work now: room types decide what each room holds.
+- A look's failure in a finer layer is still fixed before that slice closes, when its layer's turn
+  comes.
+
 ## The pillars
 
 The "Requirements" column names each pillar's parent product requirements. All of them come

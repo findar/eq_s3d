@@ -75,6 +75,9 @@ Docs:
   the docs; it has before), then work toward the card's "Done when", committing as you go. The
   card is the single source of truth for *what* to do; this file supplies the *how*. No
   kickoff prompt is needed.
+- **Work top down: the graph, then rooms, then decor** ([working order](docs/pillars/README.md#working-order)).
+  The lead opens the next step from the highest layer with open work. A failed look files an item;
+  it doesn't jump the queue, and decor items stay parked while a coarser layer can still change them.
 - Read the slice's `requirements.md` and `design.md` before working.
 - Mark a task done only when its "Done when" passes.
 
