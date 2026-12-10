@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Measure the baselines
+- [x] 1. Measure the baselines
   - Card: [cards/01-baselines.md](cards/01-baselines.md)
   - Type: agent · Size: M · Depends: —
   - Owns: the S-394 slice's design.md (a new section); scripts under the scratch folder only
