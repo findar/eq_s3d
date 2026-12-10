@@ -25,6 +25,8 @@ from collections import deque
 from dataclasses import dataclass, field
 from typing import Dict, FrozenSet, Iterable, List, Optional, Set, Tuple
 
+from generators.shape_templates import names as _template_names
+
 # ---------------------------------------------------------------------------
 # Vocabulary
 # ---------------------------------------------------------------------------
@@ -39,7 +41,11 @@ BASE_KINDS: Tuple[str, ...] = (AREA,) + ROOM_KINDS
 SIZE_CLASSES: Tuple[str, ...] = ("tiny", "small", "medium", "large", "huge")
 RELATIONS: Tuple[str, ...] = ("above", "below", "level", "any")
 TAGS: Tuple[str, ...] = ("threshold", "bridge")
-SHAPES: Tuple[str, ...] = ("auto", "rect", "blob", "long", "cut", "ell", "cross")
+#: A room's shape: ``auto`` (the wall style picks), ``rect`` (the plain Box), or a template in
+#: ``rules/shapes/`` (S-400-Req-2), read from the rule files as this module loads, so a template
+#: added there is a shape a rule can fix a room to without a code change. Only the names are
+#: read here (``shape_templates.names``): the checker that reads the rest imports this module.
+SHAPES: Tuple[str, ...] = ("auto", "rect") + _template_names()
 
 _FLIP = {"above": "below", "below": "above", "level": "level", "any": "any"}
 

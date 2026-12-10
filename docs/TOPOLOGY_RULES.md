@@ -82,7 +82,7 @@ The base kinds are `Area` (the placeholder) and the room kinds `entrance`,
 | `id` | everywhere | unique within the rule (or the start graph) |
 | `kind` | everywhere | a kind of the set: `Area`, a room kind, or one from `kinds` |
 | `size` | `start_nodes`, `replace` | required on every room node and forbidden on an `Area`: `tiny`, `small`, `medium`, `large`, `huge` |
-| `shape` | `start_nodes`, `replace` | optional; `"auto"` (the default: the wall style picks by kind), or a fixed `"rect"`, `"blob"`, `"long"`, `"cut"`, `"ell"`, `"cross"` (see "Wall styles") |
+| `shape` | `start_nodes`, `replace` | optional; `"auto"` (the default: the wall style picks by kind), `"rect"` (the plain Box), or the name of any shape template in `rules/shapes/` (today `"blob"`, `"long"`, `"cut"`, `"ell"`, `"cross"`; see "Shape templates") |
 | `district` | `start_nodes`, `replace` | optional whole number, default 0: a district label (structure only in step 6) |
 
 Match nodes take only `id` and `kind`.
@@ -430,7 +430,7 @@ ceiling = "rock"
 | Complex | Draws |
 |---|---|
 | `voronoi` | Irregular Cells. With `wobble_h`, no wall keeps to the Box's side. |
-| `facet` | One polygon: the Box with each corner cut at an uneven angle. `shape` sets how deep. |
+| `facet` | Hewn: a few long walls, each square corner cut at an uneven angle. The shape's template sets which corners and how deep (see "Shape templates"). |
 | `grid` | Square Cells with cuttable corners: wings, crosses and cut corners, walls on the grid. |
 
 | Shape | Means |
@@ -441,6 +441,29 @@ ceiling = "rock"
 | `long` | Grows along the Box's long side: a gallery. |
 | `ell` | Two arms. |
 | `cross` | Four arms. |
+
+### Shape templates
+
+Every shape but `rect` is a template in `rules/shapes/` (`templates.toml` holds today's
+five; any other `.toml` file there adds more). A template is a few simple parts (a round
+ellipse, a diamond, a capsule along an axis, a rectangle) laid on the Box's own coordinates,
+the Box running from -1 to 1 each way. The file's own header lists every field.
+
+A template added in a file there is a shape everywhere, with no code change: a wall style's
+`[shapes]` can weigh it and a rule can fix a room to it with `shape`, since both read their
+list of shapes from these files. Check one by drawing it (`draw-walls`) and running the shape
+contract over it (`tests/test_outline_contract.py`).
+
+How each complex draws a template:
+
+| Complex | Draws |
+|---|---|
+| `voronoi`, `grid` | Cells join the floor nearest the parts first, so the floor grows into the parts' shape. |
+| `facet` | With `facet.outline = "parts"` (the default), the parts' outline itself, each square corner cut by the `facet` shares of the walls beside it: a T drawn hewn is a T. With `"box"` (today's five), the Box with its four corners cut by shares of its sides. |
+
+A door on a side the template leaves empty still opens onto the floor: its own way runs to
+the room's middle, a corridor's width and a body more across, and the rest of that side
+stays wall.
 
 To see what a style draws, without building a zone:
 
