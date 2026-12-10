@@ -111,8 +111,11 @@ DECORATED = {
 # and the decor on it); corridors unchanged.
 # Recaptured by S-387 task 1: room_0, a hewn room, cuts its corner by a door at 45 degrees (its
 # Outline, and the decor on it); corridors unchanged.
+# Recaptured by S-399 task 1: room_2, a grid room, cuts its NE corner at 45 degrees (its Outline,
+# fill 0.865 -> 0.861, and the decor on it); nothing else. The shallow-bend check in placement
+# moves nothing here.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "832005792b23b6a123f742722a42f4c481f6c81be34a82e361506f5271c69a72")
+        "dbbc90853e1d294a283ae3349f949f33a5b9a67784e5ae8dcd213fa00234810d")
 
 
 def _spec(fields, seed, decor, name="dec"):
