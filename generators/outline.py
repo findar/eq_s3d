@@ -2945,14 +2945,39 @@ def _noise_01(pts: np.ndarray, scale: float, seed: int) -> np.ndarray:
     return np.clip(_value_noise_3d(pts[:, 0] / scale, pts[:, 1] / scale, z, seed) * 2.0, 0.0, 1.0)
 
 
+#: A dome's fall (``add_relief``'s ``dome``) runs from the walls in to this share of the
+#: room's deepest point from them, its roof at full height over the room's middle beyond: the
+#: middle third step 394's "domed" reads (headroom there over that by the walls).
+DOME_REACH = 0.66
+
+
+def _wall_distance(outline: Outline, pts: np.ndarray) -> np.ndarray:
+    """Each point's distance in plan to the Outline's nearest wall edge."""
+    segs = [(outline.verts[a], outline.verts[b]) for loop in outline.wall_loops()
+            for a, b in zip(loop, loop[1:] + loop[:1])]
+    if not segs:
+        return np.zeros(len(pts))
+    a = np.array([s[0] for s in segs], dtype=np.float64)
+    ab = np.array([s[1] for s in segs], dtype=np.float64) - a
+    ap = pts[:, None, :] - a[None]
+    t = np.clip((ap * ab[None]).sum(2) / np.maximum((ab * ab).sum(1), 1e-12)[None], 0.0, 1.0)
+    d = np.hypot(*(ap - t[:, :, None] * ab[None]).transpose(2, 0, 1))
+    return d.min(axis=1)
+
+
 def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall: float,
-               min_head: float, scale: float, rng: random.Random) -> None:
+               min_head: float, scale: float, rng: random.Random, dome: float = 0.0) -> None:
     """Set the Outline's ``lift`` and ``drop``. A floor only rises and a ceiling only
     falls, so a stacked room's Slab stands. Floors stay at their height in the Core
     (the spawn stands there) and every Throat; ceilings stay in Throats, so lintels and
     Bridge shafts meet them. No edge climbs over ``MAX_GRADE``, so the walk gate passes
-    the first time rather than on a retry. Headroom stays at least ``min_head``."""
-    if floor_rise <= 0 and ceiling_fall <= 0:
+    the first time rather than on a retry. Headroom stays at least ``min_head``.
+
+    ``dome`` (u; door width and ceiling step 406, S-406-Req-2): the ceiling also falls this
+    far at the walls, less with the distance in, none past ``DOME_REACH`` of the way to the
+    room's deepest point: a roof higher over its middle. 0 (every room but a domed race's)
+    draws nothing more."""
+    if floor_rise <= 0 and ceiling_fall <= 0 and dome <= 0:
         return
     pts = np.array(outline.verts, dtype=np.float64)
 
@@ -2969,6 +2994,10 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
     lift = _noise_01(pts, scale, rng.randrange(1 << 30)).astype(np.float64) * floor_rise
     lift[in_throat | within([outline.core])] = 0.0
     drop = _noise_01(pts, scale, rng.randrange(1 << 30)).astype(np.float64) * ceiling_fall
+    if dome > 0:
+        dist = _wall_distance(outline, pts)
+        reach = max(DOME_REACH * float(dist.max()), 1e-6)
+        drop += dome * np.clip(1.0 - dist / reach, 0.0, 1.0)
     drop[in_throat] = 0.0
 
     # The steepest a floor may climb, along each edge of the mesh: relax to the bound.

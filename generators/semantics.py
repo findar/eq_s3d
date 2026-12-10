@@ -613,6 +613,35 @@ def door_width_h(race: str) -> Optional[float]:
     return DOOR_WIDTH_H.get((race or "").lower())
 
 
+#: Each race's roof (door width and ceiling step 406, S-406-Req-2; step 394 design, "Profile
+#: values (step 395)", field 9): ``flat`` keeps the wall style's own ceiling (stock's flat
+#: races: their ceiling spread under 0.4 and under a quarter of rooms domed); ``varied`` draws
+#: each room's ceiling fall from ``VARIED_FALL``, its rises and falls ``VARIED_SCALE_H`` apart
+#: (stock's spread 0.4 or more); ``domed`` lifts
+#: a share ``DOME_CHANCE`` of rooms over their middle by ``DOME_FALL`` of the room's height at
+#: the walls (``outline.add_relief``'s ``dome``; stock's a quarter of rooms or more domed). A
+#: race not named keeps the style's ceiling, as a flat race does.
+CEILING: Dict[str, str] = {
+    "goblin": "flat", "kobold": "flat", "lizardman": "flat",
+    "gnoll": "varied", "froglok": "varied", "sarnak": "varied",
+    "troll": "domed", "ogre": "domed", "giant": "domed",
+}
+#: A varied race's ceiling fall, over the room's height, and how far apart (in H) its rises
+#: and falls are: rough's spacing, so a hewn room's roof moves within it too (headroom keeps
+#: ``wall_styles.MIN_HEAD_H``).
+VARIED_FALL: Tuple[float, float] = (0.75, 1.0)
+VARIED_SCALE_H = 5.0
+#: The share of a domed race's rooms drawn domed, and how far a dome's roof falls at the walls,
+#: over the room's height.
+DOME_CHANCE = 0.5
+DOME_FALL: Tuple[float, float] = (0.4, 0.55)
+
+
+def ceiling_profile(race: str) -> str:
+    """The race's roof (``CEILING``): ``flat``, ``varied`` or ``domed``; ``flat`` with no row."""
+    return CEILING.get((race or "").lower(), "flat")
+
+
 def door_middle_chance(race: str) -> float:
     """The chance a door of *race*'s is drawn at its wall's middle (``DOOR_MIDDLE``; 1: a
     race with no profile row)."""

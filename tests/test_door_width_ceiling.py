@@ -1,7 +1,9 @@
 """Door width and ceiling by race (step 406, S-406-Req-1 and S-406-Req-2): a raced zone's
 plain doors are cut its race's width and its passages splay out to them; its rooms take its
-race's roof. Races with no row and un-raced zones keep their doors.
+race's roof. Races with no row and un-raced zones keep their doors and roofs.
 """
+
+import random
 
 import numpy as np
 import pytest
@@ -9,6 +11,7 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from generators import geometry, semantics
+from generators.outline import add_relief, draw_outline
 
 
 def _spec(race, seed):
@@ -18,8 +21,9 @@ def _spec(race, seed):
 
 
 @pytest.mark.parametrize("race", ["", "dragon"])
-def test_a_race_with_no_row_keeps_its_doors(race):
+def test_a_race_with_no_row_keeps_its_doors_and_roofs(race):
     assert semantics.door_width_h(race) is None
+    assert semantics.ceiling_profile(race) == "flat"
 
 
 def test_an_unraced_zone_cuts_no_door_wider():
@@ -60,3 +64,44 @@ def test_a_raced_door_is_its_race_width_and_its_mouth_meets_it(race, seed):
             widths.append((c1 - c0 + lo + hi) / h)
     assert widths
     assert abs(float(np.median(widths)) - semantics.door_width_h(race)) <= 0.5
+
+
+def test_a_dome_lifts_the_middle_over_the_walls():
+    box = (0.0, 0.0, 120.0, 100.0)
+    rng = random.Random(4)
+    o = draw_outline(box, [("S", 50.0, 70.0)], [], complex="voronoi", cell_size=24.0, shape="blob",
+                     fill=0.8, rng=rng, wobble=4.0)
+    flat = draw_outline(box, [("S", 50.0, 70.0)], [], complex="voronoi", cell_size=24.0, shape="blob",
+                        fill=0.8, rng=random.Random(4), wobble=4.0)
+    add_relief(o, 60.0, 0.0, 0.0, min_head=12.0, scale=30.0, rng=random.Random(1), dome=24.0)
+    add_relief(flat, 60.0, 0.0, 0.0, min_head=12.0, scale=30.0, rng=random.Random(1))
+    assert not flat.drop or max(flat.drop) == 0.0
+    pts = np.array(o.verts)
+    d = geometry_wall_distance(o, pts)
+    drop = np.array(o.drop)
+    assert drop.max() > 0
+    assert drop[d >= 0.66 * d.max()].max() == pytest.approx(0.0)
+    assert drop.max() <= 60.0 - 12.0 + 1e-6
+
+
+def geometry_wall_distance(o, pts):
+    from generators.outline import _wall_distance
+    return _wall_distance(o, pts)
+
+
+@pytest.mark.parametrize("race", sorted(semantics.CEILING))
+def test_race_roofs_follow_the_profile(race):
+    """Flat races draw no roof of their own; varied ones a fall in VARIED_FALL; domed ones a
+    dome on about DOME_CHANCE of rooms."""
+    from generators.wall_styles import _race_roof
+    roofs = [_race_roof(race, 7, f"room_{i}")[:2] for i in range(200)]
+    profile = semantics.ceiling_profile(race)
+    if profile == "flat":
+        assert set(roofs) == {(None, 0.0)}
+    elif profile == "varied":
+        assert all(semantics.VARIED_FALL[0] <= f <= semantics.VARIED_FALL[1] and d == 0 for f, d in roofs)
+    else:
+        domed = [d for f, d in roofs if d > 0]
+        assert all(f is None for f, _d in roofs)
+        assert abs(len(domed) / len(roofs) - semantics.DOME_CHANCE) < 0.1
+        assert all(semantics.DOME_FALL[0] <= d <= semantics.DOME_FALL[1] for d in domed)
