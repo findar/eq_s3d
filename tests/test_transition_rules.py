@@ -302,7 +302,7 @@ DISTRICT_PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren",
 
 
 @pytest.mark.slow
-@pytest.mark.parametrize("seed", [2001, 2005, 2006, 2008])
+@pytest.mark.parametrize("seed", [2001, 2007, 2006, 2008])
 def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed):
     """Step 290 (S-290-Req-1): district plans (intrusion, graph 16, moderate) put 8 of 224
     wall seams off their door lines, all on Bridges. A shaft's walls wore the corridor's
@@ -310,7 +310,9 @@ def test_every_wall_seam_in_a_district_zone_is_on_its_door_line(seed):
     that room's ceiling line (s2006 corr_2, 178 u off; s2005 corr_1); they wear the bridged
     room's walls now, and a tube's mouth into its shaft is a doorway. At a doorway end the
     shaft's side wall met the door room's wall behind the shaft's end piece, never seen
-    together (s2001 corr_7, s2005 corr_1, s2008 corr_8: a margin off)."""
+    together (s2001 corr_7, s2005 corr_1, s2008 corr_8: a margin off). S-401 (doors off their
+    walls' middles by race): seed 2005 keeps no Bridge; 2007, the first from 2005 with one
+    (corr_13), takes its place."""
     from generators.transitions import wall_seams
     zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 16, "verticality": "moderate",
                                  "layout": "graph", "districts": True, "district_relationship": "intrusion",
@@ -473,7 +475,7 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     assert v.ok, v.reason
 
 
-@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_1", "corr_8")),
+@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_1", "corr_7")),
                                                       (2009, "dramatic", ("corr_0", "corr_6", "corr_12"))])
 def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     """S-389-Req-1 (the user at step 355, seed 2002: "would expect room 4's style to be all the
@@ -486,7 +488,8 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     and its three links between the Districts are corr_0, corr_1 and corr_9. S-393 (giant
     Districts' halls no longer run 3x) redrew both: 2002's are corr_0, corr_1 and corr_8 (room_1
     to room_4 again, the Threshold), 2009's corr_0, corr_6 (the Threshold, room_6 to room_7)
-    and corr_12."""
+    and corr_12. S-401 (doors off their walls' middles by race) renumbered 2002's Threshold
+    room_1 to room_4 corr_7."""
     from generators.semantics import room_race
     from generators.transitions import breach_hosts
 

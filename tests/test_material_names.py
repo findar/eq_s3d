@@ -60,10 +60,16 @@ CASES = {
 # The four dungeons again by S-369 task 1: the entryway's new shape and bends.
 # The five room builds recaptured by S-397 task 1 (each race's own room height: rooms lower, so
 # their walls and ceilings, the Levels' heights and the ramps and stairs between them move).
+# The gnoll temple and kobold tomb recaptured by S-401 task 1 (doors off their walls' middles by
+# race, one place for both ends): the gnolls' corr_1 to corr_6 and the kobolds' corr_0 and corr_3
+# run straight across at their new door places, and room_6, room_7 (gnoll) and room_1, room_5
+# (kobold) sit at new heights; nothing else moves. The gnoll temple again: two fan diagonals'
+# cuts under ``WALL_BAND_MIN`` apart fold into one vertex where corr_1's and corr_4's walls are
+# cut at their sills (the 0.07 u sliver ``test_wall_uvs`` caught); nothing else moves.
 GOLDEN = {
     "city": "81328f1be18c236d5399a338",
-    "dungeon_gnoll_temple": "82088ca78e2c20f96a16d3b0",
-    "dungeon_kobold_tomb_lava": "9b839c0547e18d1a140b4d36",
+    "dungeon_gnoll_temple": "1906bd1e6204d903926c78ec",
+    "dungeon_kobold_tomb_lava": "3f97862cf6717a4ae23d429d",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "6227e5563e52867db7722b02",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;

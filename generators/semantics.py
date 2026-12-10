@@ -558,6 +558,82 @@ ROOM_HEIGHT_CENTRE: Dict[str, float] = {
 ROOM_HEIGHT_RATIO = ROOM_HEIGHT_BAND[1] / ROOM_HEIGHT_BAND[0]
 
 
+#: Each race's size mix (size mix and door places step 401, S-401-Req-1; step 394 design,
+#: "Profile values (step 395)", field 2): stock's biggest room's area over its median
+#: room's. A raced zone's huge room is its great hall, at the footprint band's top
+#: (``ROOM_SIDE_LIMIT``, 26 H; Oggok's is 50 H across) and drawn at full size
+#: (``room_footprint``); the classes under it sink toward the band's floor until a medium
+#: room is the mix under it in area (``class_side``) and draw without the upward tail
+#: (``class_spread``): a few great halls and many small rooms. They sink no further than
+#: ``SIZE_MIX_DEPTH`` (a medium room 9.2 H: stock's p10 room is 9 H). A built floor's whole
+#: tiles (S-311) round the rest. Together they hold our zones' mix near 3-5 where stock's
+#: runs 4-19. A race not named (no race: the human builder, whose zone is every un-raced
+#: one; the dragon) keeps the class band and draw as they were (``room_side``).
+SIZE_MIX: Dict[str, float] = {
+    "goblin": 8.3, "gnoll": 4.5, "kobold": 4.5, "troll": 15.5, "ogre": 15.5,
+    "froglok": 7.7, "lizardman": 19.2, "sarnak": 5.0, "giant": 4.1,
+}
+#: How far a raced zone's classes under the great hall may sink: a medium room's side is
+#: the band floor times (great hall / floor) ** (1 - SIZE_MIX_DEPTH) at most this deep.
+SIZE_MIX_DEPTH = 0.875
+#: Each race's share of doors within 0.2 of their wall's middle in stock (step 401,
+#: S-401-Req-2; field 7; random places read 0.2), and the chance a door is drawn at its
+#: wall's middle (``DOOR_MIDDLE``) that brings our builds' share nearest it, read off the
+#: mesh by step 394's measure over seeds 1-20, moderate, 12 rooms. The rest are drawn off
+#: the middle (``layout.LayoutGenerator._race_door_across``). Our builds read about 0.30
+#: centred with every door off its middle (the reading counts openings that are no
+#: corridor's door: room layouts and outlines split a chamber), so a race under that (the
+#: giant's 0.17) draws none at the middle and stays near 0.3; one at today's share (the
+#: sarnak's 0.47) keeps every door at it. A race not named keeps every door at its middle.
+DOOR_CENTRED: Dict[str, float] = {
+    "goblin": 0.30, "gnoll": 0.30, "kobold": 0.30, "troll": 0.37, "ogre": 0.37,
+    "froglok": 0.30, "lizardman": 0.38, "sarnak": 0.47, "giant": 0.17,
+}
+DOOR_MIDDLE: Dict[str, float] = {
+    "goblin": 0.2, "gnoll": 0.2, "kobold": 0.2, "troll": 0.7, "ogre": 0.7,
+    "froglok": 0.2, "lizardman": 0.7, "sarnak": 1.0, "giant": 0.0,
+}
+
+
+def door_middle_chance(race: str) -> float:
+    """The chance a door of *race*'s is drawn at its wall's middle (``DOOR_MIDDLE``; 1: a
+    race with no profile row)."""
+    return DOOR_MIDDLE.get((race or "").lower(), 1.0)
+
+
+def class_spread(race: str, spread: Tuple[float, float, float]) -> Tuple[float, float, float]:
+    """The footprint draw's spread (``room_footprint``) for a Size_Class room of *race*'s:
+    *spread* (the engine's) for a race with no ``SIZE_MIX`` row; else its downward ln sd
+    both ways and no offset, since a raced zone's great halls are its classes
+    (``class_side``), not the draw's long upward tail: its many small rooms stay small."""
+    if (race or "").lower() not in SIZE_MIX:
+        return spread
+    return (spread[0], spread[0], 0.0)
+
+
+def class_side(size: Optional[str], race: str, shift: float = 0.0) -> float:
+    """Footprint side (u) of a Size_Class ``size`` room for ``race`` after the Size control's
+    ``shift``: ``room_side`` at the class's band position for a race with no ``SIZE_MIX``
+    row. Else a curve from the band's floor F (tiny) to the great hall G (huge, at the
+    footprint band's top): ``F * (G / F) ** (position ** k)``, ``k`` putting a medium room at G over the mix's root
+    in area (no deeper than ``SIZE_MIX_DEPTH``); the shift steps as it does in the class
+    band; the side kept inside the footprint band (``ROOM_SIDE_LIMIT``)."""
+    import math
+    mix = SIZE_MIX.get((race or "").lower())
+    if mix is None:
+        return room_side(race, band_position(size, shift))
+    lo, hi = ROOM_SIDE_BAND
+    s0, s1 = ROOM_SIDE_LIMIT
+    floor = s0
+    hall = s1
+    # (hall / floor) ** (2 * (1 - 0.5 ** k)) = mix: the medium's depth under the hall.
+    depth = min(SIZE_MIX_DEPTH, math.log(mix) / (2.0 * math.log(hall / floor)))
+    k = math.log(1.0 - depth) / math.log(0.5)
+    pos = CLASS_POSITION.get(size or "medium", CLASS_POSITION["medium"])
+    side = floor * (hall / floor) ** (pos ** k) * (hi / lo) ** shift
+    return body_height(race) * min(s1, max(s0, side))
+
+
 def room_height_centre(race: str) -> float:
     """The race's room height centre in H (``ROOM_HEIGHT_CENTRE``)."""
     return ROOM_HEIGHT_CENTRE.get((race or "default").lower(), ROOM_HEIGHT_CENTRE["default"])
@@ -631,6 +707,12 @@ def room_footprint(side: float, race: str, rng,
     a = draw_aspect(rng.random())
     along_x = rng.random() < 0.5
     sd = spread[0] if z < 0 else spread[1]
+    if side >= s1 - 1e-6:
+        # A raced zone's great hall at the band's top (``class_side``, step 401): drawn at
+        # full size, its long side the band's top, half its drawn aspect in log (a hall,
+        # not a gallery).
+        long_, short = s1, max(s0, s1 / math.sqrt(a))
+        return (long_, short) if along_x else (short, long_)
     area = (side * math.exp(spread[2] + z * sd)) ** 2
     short = max(s0, math.sqrt(area / a))
     long_ = min(s1, short * a)

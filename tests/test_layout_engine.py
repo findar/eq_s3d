@@ -96,8 +96,8 @@ _GOLDENS = {
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "451343e1396fea197b0df76e0e56115fcc885f545a8daded99cd77ef00342369",
-        "49b9f7d38aa0c6d2a2551d57bd0432c151829db773c16fa94229dec352734ed2"),
+        "0afc324ab3402edd6825787d74aedd9632318c2fa039f2943ac8a2068f5ac496",
+        "7894d89a19dc92e0d9627c814a09921caf17288799b051ac395bf7a9f50cf850"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -233,8 +233,11 @@ _GOLDENS = {
 # Recaptured by S-363 task 1: the ZON gains the entryway's light (`entry_light`) and, in a decorated build,
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 # temple_locks recaptured by S-369 task 1 (its entryway's new shape).
+# temple_locks (Zone_Spec, both .eqg) recaptured by S-401 task 1: the trolls' doors leave their walls'
+# middles 3 times in 10, so corr_2 and corr_7 move and room_1, room_3 and room_5 drop to -0.9 u
+# (12.4, 12.4, 17.3 u before); nothing else moves in plan.
 WITH_INSTALL = {
-    "temple_locks": "5ec6059f8072056a3bb3e897291e8559734ed8a5a5b57d55f0328c9bf48ebc77",
+    "temple_locks": "6c67e4323512e75af4ed16023c793b5708ac912754b9dc609884d8d81325c38d",
     "outdoor_dungeon": "741818bb0029b0454838fbed1cf52b07810b3835cc97846fc2d0e49375e28c20",
 }
 

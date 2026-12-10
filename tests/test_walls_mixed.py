@@ -70,7 +70,7 @@ from generators.layout import room_links
 # ceilings, the Levels' heights and the ramps and stairs between them move).
 # Hewn recaptured by S-402 task 2: the wall styles weigh step 402's shapes, so room_14 (a lair,
 # blob) draws a clover; rough and built don't move.
-NAMED = {"rough": "d99a3729e5c77eb9be814bf0f0a6c2f7be35e589398c2e723164cb008cff447a", "hewn": "f526c13b748722d1ff8577af1d1c5ba7dad69db57faaa7717e9be64a0e25610e", "built": "5775091c1aa7c26ff699a304dfe845d59de3f791510eeefafb63fa6b6741b4fd"}
+NAMED = {"rough": "d99a3729e5c77eb9be814bf0f0a6c2f7be35e589398c2e723164cb008cff447a", "hewn": "f526c13b748722d1ff8577af1d1c5ba7dad69db57faaa7717e9be64a0e25610e", "built": "b15981719cce49bd4e7b11fa6ee1bfa600b3bfc423b1ba0985064ae8df5155be"}
 
 
 def _plan(**fields):

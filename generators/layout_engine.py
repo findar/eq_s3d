@@ -452,6 +452,11 @@ class GraphEngine:
         if envelope is not None and entrance is not None and self.entrance_side > 0:
             w, d, h = sizes[entrance]
             sizes[entrance] = (max(w, self.entrance_side), max(d, self.entrance_side), h)
+        if envelope is not None:
+            # A raced great hall under a hill is placed at the size Job B keeps
+            # (``layout.ENVELOPE_SIDE_TOP``), not the band's top (step 401, ``embed.cap_halls``).
+            from .layout import ENVELOPE_SIDE_TOP
+            embed.cap_halls(sizes, race, ENVELOPE_SIDE_TOP)
         half = {r: (w / 2, d / 2) for r, (w, d, _h) in sizes.items()}
         place = embed.PLACEMENT_FUNCS[rs.placement]
         if ctx.run_factor is not None:
@@ -497,6 +502,9 @@ class GraphEngine:
             heights = {r: sizes[r][2] for r in order}
             level_h = embed.level_height(list(heights.values()))
             storeys = embed.storeys(levels, heights, level_h)
+            # A raced zone's stair lands in a room that holds it (step 401, ``embed.stair_floor``).
+            if embed.stair_floor(graph, levels, sizes, race):
+                half = {r: (w / 2, d / 2) for r, (w, d, _h) in sizes.items()}
         kw = {"storeys": storeys} if storeys is not None else {}
         # The placement reads nothing from the rng, so the same graph, sizes
         # and options always give the same centres. An Envelope build lays
