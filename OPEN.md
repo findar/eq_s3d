@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 57 | 0 | 3 | 1 | 61 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 151 | 32 | 12 | 5 | 200 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 153 | 32 | 12 | 5 | 202 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **379** | **43** | **24** | **27** | **473** | **423** |
+| **All** | **381** | **43** | **24** | **27** | **475** | **423** |
 
 ## Waiting on the user
 
@@ -497,6 +497,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-293](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-293) | Contract: wander spike sliver | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
 | [P-5-294](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-294) | Warren rooms under their centre | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 | [P-5-295](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-295) | Human finish needs a builder race | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-296](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-296) | Empty-side doors blur a template | open | [step 400 archive](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/archive.md#follow-ups) |
+| [P-5-297](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-297) | Part min width not enforced | open | [step 400 archive](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
