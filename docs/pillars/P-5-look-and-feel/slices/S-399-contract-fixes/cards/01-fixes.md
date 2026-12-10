@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 396's [archive](../../S-396-shape-contract/archive.md) follow-ups; steps 386-388's lip and door-wander fixes (their archives); [low poly](../../../../../LESSONS.md).
 
 ## Result
+
+✔ 45c522b4 (with 48c8d2d0) · sweep lip 19→0, narrow 10→0, fill 2→0 · quick ✔ 5257 passed (1 failure, test_district_decor stage hand-off, fails the same at 152d3084); gate and full: lead batch
