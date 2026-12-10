@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Keep doors off corners
+- [x] 1. Keep doors off corners
   - Card: [cards/01-place.md](cards/01-place.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/layout.py (`_wall_point` and the door's place on its wall), its tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-391-door-places.md, its row in docs/acceptance/README.md
