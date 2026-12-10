@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 22 | 5 | 5 | 169 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 23 | 5 | 5 | 170 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 5 | 2 | 6 | 92 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 6 | 2 | 6 | 93 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **351** | **30** | **17** | **27** | **425** | **423** |
+| **All** | **351** | **32** | **17** | **27** | **427** | **423** |
 
 ## Waiting on the user
 
@@ -44,16 +44,15 @@ These need a decision or a look; nothing else unblocks them.
 | ID | Item | Pillar |
 |---|---|---|
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Pick the texture library path from the materials research ([RESEARCH](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity)) | P-5 |
-| [S-386 task 3](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | Look at step 386's door lips: rough rooms' walls run straight beside each door, no lip, and don't read too boxy ([acceptance](docs/acceptance/S-386-door-lips.md)) | P-5 |
+| [S-386 task 3](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | Step 386's door lips: **failed** 2026-12-09 (too boxy on walls that meet corridors); fix in [step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) ([acceptance](docs/acceptance/S-386-door-lips.md)) | P-5 |
 | [S-385 task 3](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md) | Look at step 385's blob notches: the round rooms keep their shape by their four doors, no strip or lip ([acceptance](docs/acceptance/S-385-blob-notches.md)) | P-5 |
 | [S-384 task 3](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md) | Look at step 384's set tidy: mine delve seed 39's forge stands; fortress seed 2 room_0's stools stay clear of the torch ([acceptance](docs/acceptance/S-384-set-tidy.md)) | P-5 |
-| [S-383 task 3](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) | Look at step 383's grid notches: grid rooms keep their notches by their doors, no strip or lip ([acceptance](docs/acceptance/S-383-grid-notches.md)) | P-5 |
 | [S-382 task 3](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) | Look at step 382's low roofs: no rock or prop nearly touches a roof, and cave bosses keep a stalagmite or rock behind them ([acceptance](docs/acceptance/S-382-low-roof-decor.md)) | P-5 |
 | [S-381 task 3](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md) | Look at step 381's typed room sets: the forge stands with its anvil, the barracks has its bunks, the laboratory its desk ([acceptance](docs/acceptance/S-381-typed-room-sets.md)) | P-5 |
 | [S-380 task 3](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/tasks.md) | Look at step 380's typed rooms: barracks, forges, shrines and sanctums hold their theme's Props, not bare ([acceptance](docs/acceptance/S-380-typed-room-swap.md)) | P-5 |
 | [S-366 task 3](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/tasks.md) | Look at step 366's stalactites: they hang from the roof under 75% of the room's height, no floor-to-roof columns, and Normal caves hold stock's rocks ([acceptance](docs/acceptance/S-366-hanging-stalactites.md)) | P-5 |
 | [S-365 task 3](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/tasks.md) | Look at step 365's seat spots: no stool under a torch, the throne behind its boss, and room_4 down to the boss's two braziers (349.3) ([acceptance](docs/acceptance/S-365-seat-spots.md)) | P-5 |
-| [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Look at step 355's door shape: no thin giant strip or lip at the room_1 links (350.2, 331), rooms keep their box ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
+| [S-355 task 3](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) | Step 355's door shape: 355.2's lip passed 2026-12-09; 355.1 **failed** (seed 2009 room_1 still shows the strip) and the room_1 to room_4 link takes the giants' style, not the goblins'; fix in [step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) ([acceptance](docs/acceptance/S-355-door-shape.md)) | P-5 |
 | [S-377 task 3](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/tasks.md) | Look at step 377's light balance: rooms lit like stock's (no row of braziers), corridors carry Props and torches ([acceptance](docs/acceptance/S-377-light-balance.md)) | P-5 |
 | [S-378 task 3](docs/pillars/P-4-true-layout/slices/S-378-district-fill/tasks.md) | Look at step 378's District fill: rooms filled by their District's colour, labels readable, the Districts toggle brings back the plain fill ([acceptance](docs/acceptance/S-378-district-fill.md)) | P-4 |
 | [S-371 task 3](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/tasks.md) | Look at step 371's basins: a built basin sits on its room's centre line, lined up with its dais or altar ([acceptance](docs/acceptance/S-371-basin-symmetry.md)) | P-7 |
@@ -459,6 +458,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-261](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-261) | Voronoi wander lips by doors | in flight ([step 386](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md)) | [step 385 archive](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/archive.md#follow-ups) |
 | [P-5-262](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-262) | Hewn corner lips by doors | in flight ([step 387](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups) |
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Texture library path | open (waiting on the user) | [RESEARCH "Dungeon materials"](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity) |
+| [P-5-264](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-264) | Door hold too boxy; lava corner seam | in flight ([step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md)) | [step 386 archive](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -584,6 +584,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-165](docs/pillars/P-7-engaging/OPEN.md#p-7-165) | Cave entryway ignores drawn bends | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
 | [P-7-166](docs/pillars/P-7-engaging/OPEN.md#p-7-166) | Straight entryways never kink | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
 | [P-7-167](docs/pillars/P-7-engaging/OPEN.md#p-7-167) | Basin thins sanctum ring | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
+| [P-7-168](docs/pillars/P-7-engaging/OPEN.md#p-7-168) | Intruder links take the intruder's style; 2009 strip | in flight ([step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
 
 ### P-8 World
 

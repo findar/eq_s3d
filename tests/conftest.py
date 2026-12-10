@@ -396,7 +396,26 @@ def _install_build_log(folder: Path) -> None:
             mod.generate_validated = generate_validated
 
 
+def pytest_xdist_auto_num_workers(config):
+    """``-n auto`` leaves a fifth of the machine free (the user, 2026-12-09:
+    "allow me to have at least 20% of the cpu so i can reliably test"), so
+    the look server and browser stay smooth during a run: 9 workers of 12."""
+    return max(1, int((os.cpu_count() or 1) * 0.8))
+
+
+def _below_normal_priority() -> None:
+    """Run the test process (and so each xdist worker) below normal
+    priority, so a look in the browser always comes first."""
+    if os.name != "nt":
+        return
+    import ctypes
+    BELOW_NORMAL_PRIORITY_CLASS = 0x4000
+    kernel32 = ctypes.windll.kernel32
+    kernel32.SetPriorityClass(kernel32.GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS)
+
+
 def pytest_configure(config):
+    _below_normal_priority()
     config.addinivalue_line(
         "markers", "spread: a sweep piece run first on every xdist worker (section 5)")
     folder = os.environ.get("EQ_S3D_BUILD_LOG")

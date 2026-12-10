@@ -172,6 +172,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 385 | [`S-385-blob-notches`](slices/S-385-blob-notches/tasks.md) | in flight | — | Voronoi rooms keep their shape by doors (P-5-259) |
 | 386 | [`S-386-door-lips`](slices/S-386-door-lips/tasks.md) | in flight | — | No lip beside a door: the wall leaves the door straight (P-5-261) |
 | 387 | [`S-387-hewn-door-cuts`](slices/S-387-hewn-door-cuts/tasks.md) | in flight | — | Hewn corners cut clear of doors at 45 degrees (P-5-262) |
+| 388 | [`S-388-door-wander`](slices/S-388-door-wander/tasks.md) | in flight | — | Rough walls wander again soon after a door; lava corner seam (P-5-264) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

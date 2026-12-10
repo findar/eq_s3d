@@ -126,7 +126,11 @@ def run(command: list[str]) -> int:
         print(f"heavy: lock taken after {int(waited)} s; running {me['command']}", flush=True)
         t0 = time.monotonic()
         try:
-            code = subprocess.call(command)
+            # Below normal priority (inherited by the run's children), so the
+            # user's look in the browser keeps its share of the CPU
+            # (the user, 2026-12-09: "at least 20% of the cpu").
+            flags = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
+            code = subprocess.call(command, creationflags=flags)
         except KeyboardInterrupt:
             code = 130
         _log(d, f"END pid {me['pid']} exit {code} after {int(time.monotonic() - t0)} s")

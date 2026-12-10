@@ -192,6 +192,12 @@ Run the suite before claiming done, in tiers (wall times measured alone, `EQ_PAT
 - **Full, alone, once at a task's close:** `python -m pytest tests/ -q` (~1320 s, ~13 GB).
 - **Gate, after geometry, layout or gate changes:** `python -m pytest tests/ -q -m gate`
   (~770 s, 702 tests; the same sweeps also run in full).
+- **Leave the user a fifth of the CPU.** The user, 2026-12-09: "when doing these acceptance tests
+  we should allow me to have at least 20% of the cpu so i can reliably test". `-n auto` takes 80%
+  of the cores (9 of 12, `pytest_xdist_auto_num_workers` in
+  [`tests/conftest.py`](tests/conftest.py)), and every test process and `heavy.py` run sits at
+  below-normal priority. Don't pass a bigger `-n`. The tier times above were measured at 12
+  workers.
 - `--hypothesis-profile thorough` only where a card asks for it.
 - **Wrap every gate, full and sweep run in the heavy-run lock:**
   `python scripts/heavy.py run -- python -m pytest tests/ -q` (or `... -m gate`, or a
