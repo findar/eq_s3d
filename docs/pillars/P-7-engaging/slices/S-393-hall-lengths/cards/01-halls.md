@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ ee39ed04, f1c06173 · quick ✔ 5239 passed; gate and full: lead batch
+✔ ee39ed04, f1c06173 · quick ✔ 5239 passed; gate and full: lead batch; batch 443b160f gate ✔ 855 passed, full ✔ 7470 passed (1 golden recaptured in 8f89960a)

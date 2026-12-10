@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 394's design "How it was measured" and its weak rows; never write to `F:\everquest_rof2`.
 
 ## Result
-✔ 5c689aaa · quick ✔ 5241 passed; gate and full: lead batch
+✔ 5c689aaa · quick ✔ 5241 passed; gate and full: lead batch; batch 443b160f gate ✔ 855 passed, full ✔ 7470 passed (1 golden recaptured in 8f89960a)

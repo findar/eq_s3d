@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 387's and 388's archives (`FACET_DOOR_RUN`, `DOOR_RUN`, the s388 `sweep.py`); [`docs/LESSONS.md`](../../../../../LESSONS.md).
 
 ## Result
-✔ 92b9bf05 · quick ✔ 5241 passed; gate and full: lead batch
+✔ 92b9bf05 · quick ✔ 5241 passed; gate and full: lead batch; batch 443b160f gate ✔ 855 passed, full ✔ 7470 passed (1 golden recaptured in 8f89960a)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The Outline vocabulary (Box, Core, Throat, Cell) in `generators/outline.py`'s docstring; steps 383-388's archives for the lip and notch cases.
 
 ## Result
-✔ 9c438fe0 · quick ✔ 5243 passed, 13 xfailed; gate and full: lead batch
+✔ 9c438fe0 · quick ✔ 5243 passed, 13 xfailed; gate and full: lead batch; batch 443b160f gate ✔ 855 passed, full ✔ 7470 passed (1 golden recaptured in 8f89960a)

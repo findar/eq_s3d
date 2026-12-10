@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [`docs/RESEARCH.md`](../../../../../RESEARCH.md); step 390's [design](../../../../P-7-engaging/slices/S-390-layout-review/design.md) and its scripts; the wall-style survey notes in [`rules/walls/rough.toml`](../../../../../../rules/walls/rough.toml).
 
 ## Result
-✔ (this commit) · quick ✔ 5238 passed; gate and full: lead batch
+✔ (this commit) · quick ✔ 5238 passed; gate and full: lead batch; batch 443b160f gate ✔ 855 passed, full ✔ 7470 passed (1 golden recaptured in 8f89960a)
