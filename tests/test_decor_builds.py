@@ -109,8 +109,10 @@ DECORATED = {
 # short of its doors' floor (the Outlines, and the decor on them).
 # Recaptured by S-383 task 1: room_2, a grid room, keeps a corner notch by its door (its Outline,
 # and the decor on it); corridors unchanged.
+# Recaptured by S-387 task 1: room_0, a hewn room, cuts its corner by a door at 45 degrees (its
+# Outline, and the decor on it); corridors unchanged.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "74ce596b3d686ac8ad2da5c28dd25d2314b65e0eb88e3b30af54cfecf7b47e74")
+        "a4fb49f72e3f4baa186a896e53d7f020e7fe09cd69c299d03050b0ba4fbd7734")
 
 
 def _spec(fields, seed, decor, name="dec"):

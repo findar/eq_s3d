@@ -57,7 +57,10 @@ from generators.layout import room_links
 # and what sits on them); corridors unchanged. Built and hewn don't move.
 # Rough again by S-386 task 1: a wandering wall holds still along a door's plane DOOR_RUN past the
 # door (room_1, 2, 5, 7, 8, 11 and 15's Outlines, and what sits on them); corridors unchanged.
-NAMED = {"rough": "eccc145c719f4fb69b7b19279c6b1bdcc6fb1e4f673b45aa0e16c5454c74098d", "hewn": "640e19c27e3033880c4912e4cd11c34bf7d1f65d558a491332b07536be1c59cd", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
+# Hewn recaptured by S-387 task 1: a hewn room's corner cut that reaches a door's run turns off the
+# door's wall at 45 degrees (room_0, 1, 3, 5, 6, 7, 10, 12, 13 and 14's Outlines, and what sits on
+# them); corridors unchanged. Rough and built don't move.
+NAMED = {"rough": "eccc145c719f4fb69b7b19279c6b1bdcc6fb1e4f673b45aa0e16c5454c74098d", "hewn": "2d7b99c1ac274932f7b07d4f7f0ff8116e8b7e5e40c5d0477a03de1eb5562fa4", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
 
 
 def _plan(**fields):

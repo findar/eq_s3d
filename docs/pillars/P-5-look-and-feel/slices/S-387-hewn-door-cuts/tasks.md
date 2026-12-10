@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Cut hewn corners clear of doors
+- [x] 1. Cut hewn corners clear of doors
   - Card: [cards/01-cut.md](cards/01-cut.md)
   - Type: agent · Size: M · Depends: —
-  - Owns: generators/outline.py (the hewn facet corner cut by a door), its tests
+  - Owns: generators/outline.py (the hewn facet corner cut by a door), generators/geometry.py (`_lay_lips` alone, the tile lip at a door), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-387-hewn-door-cuts.md, its row in docs/acceptance/README.md

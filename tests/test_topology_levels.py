@@ -110,13 +110,16 @@ def _spec_hash(spec) -> str:
 # classic_eq, warren and ogre recaptured by S-386 task 1: a wandering wall holds still along a
 # door's plane DOOR_RUN past the door (classic_eq room_0 to room_4; warren room_1, 3, 4, 9; ogre
 # room_2: their Outlines and what sits on them). Corridors unchanged; temple doesn't move.
+# warren and ogre recaptured by S-387 task 1: a hewn room's corner cut that reaches a door's run
+# turns off the door's wall at 45 degrees (warren room_6; ogre room_1, room_5: their Outlines and
+# what sits on them). Corridors unchanged; classic_eq and temple don't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
                    "59af2f872fd2f8a633226e8e114435178641b17d67eca8518233b5336de30a8d"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "a7270ebbb41950a8ce1851b6051f0ba6bfc068dac45fde913f9f1de1cbc3879a"),
+               "05666bdc2bf805ecb382585b533f2cefe765206fcdc332a13852b80b3a0e9256"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "bbc7b41b5a72bbc99767102309092d8d070eb801624cba4ee2e75900de3ddce4"),
@@ -127,7 +130,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "2b1d377583e1439e3a2815f090530c614abd58bfe30907ee3d6d1b871f7bb856"),
+             "e6040082d8017bb47379ac2c4810ca638b691ba7e08dcd43dafde6d6cd15337c"),
 }
 
 

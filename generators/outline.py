@@ -664,7 +664,8 @@ def _cut_corner(poly, corner, dx: float, dy: float):
     return keep, off
 
 
-def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect] = ()):
+def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect] = (),
+                 runs: Sequence[Rect] = ()):
     """A room of a few long facets: the Box with its corners cut at uneven angles.
     Returns the kept polygon and the corner pieces, which only a Throat keeps.
 
@@ -673,7 +674,13 @@ def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect
     them by ``FACET_CLEAR``, and left out where that leaves either side under ``LINK_MIN``.
     So a door near a corner keeps the room's facet beside it rather than filling the
     corner whole (S-355: a door's collar took its whole Cell, and a facet room by a door
-    became a Box, hewn's axis share 0.62 to 0.73 over stock's 0.69)."""
+    became a Box, hewn's axis share 0.62 to 0.73 over stock's 0.69).
+
+    A cut whose leg along a door's wall reaches into that door's run (``runs``, the
+    ``_door_runs`` lines) and is the longer of its two legs is first cut back to the shorter,
+    so it turns off the door's wall at 45 degrees, as a grid or voronoi room's corner does by a
+    door (S-387-Req-1): slanting off it at a shallower angle, the wall stood a body's width in
+    beside the door's collar, a lip (13 of step 355's 1066 doors, all hewn)."""
     x0, y0, x1, y1 = box
     w, d = x1 - x0, y1 - y0
     usual, own = FACET_CUTS.get(shape, FACET_CUTS["blob"])
@@ -684,6 +691,14 @@ def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect
     for k, (cx, cy, sx, sy) in enumerate(corners):
         lo, hi = own if own is not None and k == big else usual
         dx, dy = sx * w * rng.uniform(lo, hi), sy * d * rng.uniform(lo, hi)
+        for r in runs:
+            if _corner_reach(cx, cy, dx, dy, [r], 0.0) >= 1.0:
+                continue
+            # The run lies on one of the corner's two sides: the leg along it is the one held.
+            if r[3] - r[1] <= 2 * SNAP + 1e-9 and abs(dx) > abs(dy):     # a N or S door's
+                dx = math.copysign(abs(dy), dx)
+            elif r[2] - r[0] <= 2 * SNAP + 1e-9 and abs(dy) > abs(dx):   # an E or W door's
+                dy = math.copysign(abs(dx), dy)
         t = _corner_reach(cx, cy, dx, dy, clear)
         if t < 1.0:
             dx, dy = dx * max(t, 0.0), dy * max(t, 0.0)
@@ -1899,14 +1914,15 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
 
     # Vertices the wander keeps still: each door's wall on the Box's side, ``DOOR_RUN`` past its
     # ends (``_door_runs``), and a voronoi room's corner cuts (``_voronoi_corners``).
-    pins: List[Rect] = [_door_runs(box, door, DOOR_RUN) for door in doors]
+    runs: List[Rect] = [_door_runs(box, door, DOOR_RUN) for door in doors]
+    pins: List[Rect] = list(runs)
     if complex == "voronoi":
         polys = _voronoi_corners(box, _voronoi_cells(box, cell_size, relax, rng),
                                  [core] + throats + collars, pins)
     elif complex == "grid":
         polys = _grid_cells(box, cell_size, [core] + throats + collars)
     elif complex == "facet":
-        middle, corners = _facet_cells(box, shape, rng, [core] + throats + collars)
+        middle, corners = _facet_cells(box, shape, rng, [core] + throats + collars, runs)
         polys = [middle] + corners
     else:
         raise ValueError(f"complex {complex!r}: expected one of {COMPLEXES}")
