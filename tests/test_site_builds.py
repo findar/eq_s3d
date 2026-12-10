@@ -89,7 +89,9 @@ STEP9 = {
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
     # Again by S-374 task 1 (the natural Mouth): the TER alone; with outdoor_dungeon._rim
     # returning None, the old bytes.
-    ("od", 3): "18d7cc3f4c36a77f9f33f467cd2e5bc2690e953fbc1749a460c9965f97f2d6c5",
+    # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
+    # the Levels' heights and the ramps and stairs between them move).
+    ("od", 3): "757b15b19f41f85baea4c69fbea5ea744a98b33cd05d1b9fe55b8d0942a5e878",
 }
 
 
@@ -154,7 +156,9 @@ STEP10 = {
     # Again by S-256 task 1: corridor walls and ceilings cut at the door's wall plane, rough walls square to it.
     # Again by S-271 task 1 (the host's ground blend): the TER alone; with the blend off, the old bytes.
     # Again by S-275 task 1 (no unused vertex in the merged TER): the TER alone.
-    ("od", 1001, "dense"): "49a6ae134a61cfc8588d130ea79c7d528b104f51795c2023f4d1ba521d73b979",
+    # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
+    # the Levels' heights and the ramps and stairs between them move).
+    ("od", 1001, "dense"): "e407c51917af446cf5c844442e0524652aa008f26c11ff503d253af24c2f6ed8",
 }
 
 

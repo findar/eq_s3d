@@ -216,16 +216,18 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     breach pass, and it is a breach. The return ``_add_return`` lays is
     :func:`test_a_refused_drop_leaves_no_return_mark`'s.) Since S-393 (giant Districts' halls
     no longer run 3x) the seed's one return is ``corr_25``, its pair's Threshold, 1 hop past
-    where a link drops in (``corr_3`` until then)."""
+    where a link drops in (``corr_3`` until then). Since S-397 (each race's own room
+    height: lower Levels) seed 2936 keeps no return; seed 2958, the first from 2936 with a
+    return 1 hop past a drop (2940's is 3 hops), has one, ``corr_0``."""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
-    gen = L.LayoutGenerator("dungeon", seed=2936, engine="classic")
+    gen = L.LayoutGenerator("dungeon", seed=2958, engine="classic")
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     recorded = {f"corr_{r['edge']}" for r in gen.drop_returns}
-    assert recorded == {"corr_25"}
-    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {25: 1}
+    assert recorded == {"corr_0"}
+    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {0: 1}
     flagged = {c.id for c in spec.corridors if c.drop_return}
     assert flagged == recorded
     by = {r.id: r for r in spec.rooms}
@@ -237,13 +239,13 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
                    and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()
-    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_25"]
+    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_0"]
     from generators.zone_spec import ZoneSpec
     assert {c.id for c in ZoneSpec.from_dict(doc).corridors if c.drop_return} == recorded
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marked = [p.find(_NS + "title").text for p in _layers(root)["links"].iter(_NS + "polyline")
               if p.get("class") == "link link-return"]
-    assert sorted(marked) == ["return (corr_25)"]
+    assert sorted(marked) == ["return (corr_0)"]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "return (way back)" in rows
@@ -255,24 +257,25 @@ def test_a_threshold_return_is_marked_as_both(monkeypatch):
     before step 120 task 1 seated the intruder on the rooms' final sizes, ``corr_8`` from then
     until step 311 sized built rooms in whole tiles, ``corr_10`` until S-327 sized the giants'
     in whole tiles of their 2.65 x floor, ``corr_10`` until S-393 stopped giant Districts'
-    halls running 3x: ``corr_9`` since). The links layer draws
+    halls running 3x: ``corr_9`` until S-397 gave each race its own room height, when seed
+    2083 kept none; seed 2091, the first from 2083 with one, has ``corr_12``). The links layer draws
     it as a Threshold and, over that, as a dashed return; the key lists both."""
     from generators import layout as L
     from generators.districts import INTRUSION
     from generators.mapview import link_kinds
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
-    spec = L.LayoutGenerator("dungeon", seed=2083, engine="classic").generate(
+    spec = L.LayoutGenerator("dungeon", seed=2091, engine="classic").generate(
         "t", room_count=16, districts=True, district_plan=_PLAN,
         district_relationship=INTRUSION, elevation=True)
     (cor,) = [c for c in spec.corridors if c.threshold and c.drop_return]
-    assert cor.id == "corr_9"
+    assert cor.id == "corr_12"
     assert link_kinds(spec)[cor.id] == ("threshold", "return")
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marks = [(p.get("class"), p.find(_NS + "title").text)
              for p in _layers(root)["links"].iter(_NS + "polyline")
              if p.find(_NS + "title").text.endswith(f"({cor.id})")]
-    assert marks == [("link link-threshold", "threshold (corr_9)"),
-                     ("link link-return", "return (corr_9)")]
+    assert marks == [("link link-threshold", "threshold (corr_12)"),
+                     ("link link-return", "return (corr_12)")]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "threshold" in rows and "return (way back)" in rows

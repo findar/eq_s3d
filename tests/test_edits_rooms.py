@@ -218,10 +218,13 @@ def test_a_crowded_anchor_takes_a_bent_hall(docs, monkeypatch):
 def test_under_a_hill_a_new_room_can_ramp_to_its_place():
     """S-165-Req-1: beside an outdoor dungeon's entrance room (5 rooms, seed 1) no room fits
     level inside the hill; one 10 lower does, its hall ramping on the Z's jog no steeper than
-    the layout's grade (``max_grade``), the room and hall inside the hill's Envelope."""
+    the layout's grade (``max_grade``), the room and hall inside the hill's Envelope. Seed 1
+    until S-397 (each race's own room height: lower rooms, the zone laid anew, and seed 1's
+    room_0 has no free space beside it at any height): seed 25, the first after it whose new
+    room ramps (10 lower)."""
     from generators.edits import _MAX_GRADE, _hill, _hill_pieces, _ramp_run
     plan = ZonePlan(name="rm_hill", zone_type="outdoor_dungeon", room_count=5).validate()
-    doc = {**plan_to_spec(plan, seed=1).to_dict(), "decor_layers": []}
+    doc = {**plan_to_spec(plan, seed=25).to_dict(), "decor_layers": []}
     res = apply_edits(doc, [{"op": "add_room", "target": "room_0"}], 7, 1)
     assert res.how == "full", res.notes
     spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})

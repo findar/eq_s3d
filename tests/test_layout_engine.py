@@ -74,29 +74,32 @@ def _spec_hash(spec) -> str:
 # light move); every room and link unchanged.
 # Recaptured at the merge of S-363 and S-367: wilderness and outdoor_dungeon take S-367's terrain (one ground
 # kind round each patch), temple_locks keeps S-363's lights.
+# Every entry (Zone_Spec and .eqg, here and in WITH_INSTALL) recaptured by S-397 task 1 (each race's
+# own room height: rooms lower, so their walls and ceilings, the Levels' heights and the ramps and
+# stairs between them move).
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "7b1d9177798dad066193809c486e3c520aee39f958df5766030796f365007ef9",
-        "018c9741ccd0510488f0c4f31dae0ca6530d3bc1c9106bbefa3b46c62ee3c251"),
+        "0f0ec2c40abded1a3c8a5610a3ee4b142a7c5c7303fe9f0e3f1b65b02c1356d5",
+        "dde6cfa601783aa4e6a5c0013f39384f764d89aadc110ebf6ef1b395dfd71920"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,
              layout="classic"), 3,
-        "0497518d9effe0dd877daeb45e30157e30cf112698075e582224d7bcbc446f55",
-        "ac3b13d42ff2df7c2c84da630832a6d83073db26825e09d61d6434aaa1d6d495"),
+        "a0f05b16a32b86fe07fb9a12ec90909f1538c3d2e2f403495430dc9b6af573a5",
+        "c2fe26199932f07738a53885138606ee33ebff7ded84270a250c597a98b32a15"),
     # Themed dungeon with locks, race scale and dramatic elevation.
     "temple_locks": (
         dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
-        "9b3d550670aba6fa8658605d6c97df897a076e7e978444419886434f0c5ace20",
-        "1ffc88379faeed3574d4e3ef530ac61ebdb22a32195b1b849d560d372f4373da"),
+        "451343e1396fea197b0df76e0e56115fcc885f545a8daded99cd77ef00342369",
+        "49b9f7d38aa0c6d2a2551d57bd0432c151829db773c16fa94229dec352734ed2"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
-        "3381ed614d9c8b229eac0d28b33b63f2da3c828bd135250b0428a6003d952507",
-        "976e18f2a6da4a3c12097f26f64f89612f2db4b6fac6a766f4d66598d434edd6"),
+        "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
+        "dd9b452b4eaebfaa5ec8d71f92f214d104a235b1fc4f8558e0b804a4fac26971"),
     # Recaptured once, deliberately, by wilderness POIs task 7: the default
     # (Sites normal) build now packs Site Structures. Moved by tasks 15 and 10
     # (Site recipes and weights), by site-sockets task 6 (Sites on points)
@@ -180,8 +183,8 @@ _GOLDENS = {
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "ba123f520c9b6e1bcbf2e46575cb2439ec3a2906a5dd1307bff8d05b95777884",
-        "374c284d5ecc266fd8741615de75de1e38a4427983e159e006fd55a2dc2e55cf"),
+        "830872b3a12c41a9aa5dcb78c8e0f19858f95a94c550c91e840427782855e203",
+        "80dc98f2fc3f50f4bc7e16354289bb5a5faf2c1aef0c8058ce6adc2d24ca1b05"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -229,8 +232,8 @@ _GOLDENS = {
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 # temple_locks recaptured by S-369 task 1 (its entryway's new shape).
 WITH_INSTALL = {
-    "temple_locks": "73fb49cef08438a1adf70bab9d44513d798785a8e729800e92249f4f627c5ba2",
-    "outdoor_dungeon": "91e491d4395c20f7a23cc04f879de50c070040cb9df402392d80b1bc7dfbfc1b",
+    "temple_locks": "5ec6059f8072056a3bb3e897291e8559734ed8a5a5b57d55f0328c9bf48ebc77",
+    "outdoor_dungeon": "392306e24d49f354f1d6b8b3d1676fc193c5daf4b5d7727c5c1dabf6a80bd00c",
 }
 
 

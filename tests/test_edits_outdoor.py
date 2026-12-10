@@ -114,13 +114,23 @@ def test_every_removal_applies_soundly_or_is_refused(outdoor):
 def test_a_resize_under_the_hill_keeps_to_it(outdoor):
     # Step 99 (S-99-Req-2, P-6-17): every room, every resize op, applies inside the hill or
     # is refused with a reason; the entrance room keeps the Tunnel's wall (since step 175 it
-    # grows and shrinks in plan from it, S-175-Req-1). Here every one applies.
+    # grows and shrinks in plan from it, S-175-Req-1). Here every one applies, but a room that
+    # already stands as low as its halls (S-397: a human's small rooms at the corridors' 2.5 H)
+    # can't lower, and says so.
     doc, _plan_dict = outdoor
     hill = _hill(_spec(doc))
+    halls = {}
+    for c in doc["corridors"]:
+        for end in (c["from_room"], c["to_room"]):
+            halls[end] = max(halls.get(end, 0.0), c["height"])
     applied = 0
     for room in doc["rooms"]:
         for op in ("widen_room", "narrow_room", "taller_room", "lower_room"):
             res = apply_edits(doc, [{"op": op, "target": room["id"], "by": 0.25}], 7, 1)
+            if op == "lower_room" and room["height"] <= halls.get(room["id"], 0.0) + 1e-6:
+                assert res.how is None and "can't lower" in res.notes[0] and \
+                    "would be lower than corr_" in res.notes[0], (room["id"], res.notes)
+                continue
             assert res.how is not None, (room["id"], op, res.rejected)
             applied += 1
             spec = _spec(res.doc)

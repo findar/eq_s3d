@@ -66,7 +66,9 @@ from generators.layout import room_links
 # Rough and hewn recaptured by S-392 task 1: each rough passage's mouth splays out of its room's
 # wall (corr_0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 14 and 15, and the walls of the rooms they
 # open from: room_0, 1, 2, 4, 6, 7, 8 or 13, 9, 10, 11, 12, 14 and 15). Built doesn't move.
-NAMED = {"rough": "04aba6caae10ea7b9a209a75ca0513c2b96b0a3095db7b57c8a223d3959be642", "hewn": "2c2e6aa58b0fe0505ed1a768dcf52b2ba53eef96a7e31ab2c40b6d172ea52e69", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
+# All three recaptured by S-397 task 1 (each race's own room height: rooms lower, so their walls and
+# ceilings, the Levels' heights and the ramps and stairs between them move).
+NAMED = {"rough": "9a440349fcf5ecaceb23e2ed8dcc36b1ebe8498b72df575f432b50d0ff17bbdb", "hewn": "b12572c6aad7e37fb9b1680adb8aa2fe4229513accf6908a120cf736f067d346", "built": "2bb07e6c74606b0d082fc1e387061b772c54f95380523929e8c651bd92f47000"}
 
 
 def _plan(**fields):

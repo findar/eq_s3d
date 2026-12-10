@@ -119,16 +119,18 @@ def _spec_hash(spec) -> str:
 # 8, 9 and 11; ogre room_2, all voronoi: their Outlines and what sits on them). Corridors
 # unchanged; temple doesn't move.
 # warren and ogre recaptured again at the merge of S-387 and S-388 (both changes together).
+# All four recaptured by S-397 task 1 (each race's own room height: rooms lower, so their walls and
+# ceilings, the Levels' heights and the ramps and stairs between them move).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "8a96b5d56a062caef91327844b2988adf72f01f5845809f5ff15e57d1e5ddcb9"),
+                   "38f2c0472dc9fa5455ecf317cd8eadfa433196341a5db994dbba4bb6db085506"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "4a59917840915854ee10cb102fd9d7e23210349aef49e9a6fe2c2f6bab18d586"),
+               "e061def7bd301f3d5fa4afeedc0244dd00a65eeaf650c5b0cbf5d03e44092e81"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "bbc7b41b5a72bbc99767102309092d8d070eb801624cba4ee2e75900de3ddce4"),
+               "7412e91e96f152a6f00fde7169b75e3b26a15b6214732e3372b2abdfa571d5e5"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -136,7 +138,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "d4ae346977d13cb52cc3bfcc0037f78e2f15f6855b028d8ee377a38da4d3144e"),
+             "f745c7e9729b0b39afbb71f3ede09534c72a6e3e39c059a05556e2fceaf63630"),
 }
 
 
