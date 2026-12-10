@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Fix the non-slot breaches
+- [x] 1. Fix the non-slot breaches
   - Card: [cards/01-fixes.md](cards/01-fixes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/outline.py`, `tests/test_outline_contract.py` (unmark fixed pins only), `tests/test_outline*.py`; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-399-contract-fixes.md, its row in docs/acceptance/README.md

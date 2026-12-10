@@ -8,10 +8,11 @@ the layout's bands (each side 8 to 26 H, aspect up to 3.3), a room height (2.5 t
 link is built as a pair, a second room below draws round the same slot and the two must line
 up (``check_pair``).
 
-Today's failures are pinned below, one example per family (a rule in a complex), as strict
-xfails naming their follow-up in the slice's archive: a fix turns its pin green (and strict
-fails it until the pin goes). The property test fails on any breach outside those families
-and reports an xfail when it meets only known ones.
+Each family found (a rule in a complex) is pinned below by one example. A family still open
+is a strict xfail naming its follow-up in step 396's archive (``KNOWN``): a fix turns its pin
+green, and the pin stays as a plain case. Step 399 fixed ``lip``, ``narrow``, ``fill`` and
+``sliver``. The property test fails on any breach outside the open families and reports an
+xfail when it meets only those.
 """
 
 from __future__ import annotations
@@ -34,13 +35,9 @@ ASPECT_MAX = 3.3        # ``semantics.ASPECT_QUANTILES``' top
 #: The rules today's shapes breach -> the archive follow-up naming it. Each family (a rule in a
 #: complex) found is pinned in ``PINS``.
 KNOWN = {
-    "lip": "S-396 follow-up 1",
-    "narrow": "S-396 follow-up 2",
-    "fill": "S-396 follow-up 3",
     "slot_clear": "S-396 follow-up 4",
     "slot_neck": "S-396 follow-up 5",
     "slot_ring": "S-396 follow-up 5",
-    "sliver": "S-396 follow-up 6",
 }
 
 
@@ -124,8 +121,10 @@ def test_every_shape_holds_the_contract():
 
 
 def _pin(rule: str, complex: str, **case):
-    return pytest.param(rule, dict(case, complex=complex), id=f"{rule}-{complex}",
-                        marks=pytest.mark.xfail(strict=True, reason=KNOWN[rule]))
+    """A family's example: a strict xfail while its rule is ``KNOWN``, a plain case once fixed
+    (step 399 fixed ``lip``, ``narrow``, ``fill`` and ``sliver``)."""
+    marks = [pytest.mark.xfail(strict=True, reason=KNOWN[rule])] if rule in KNOWN else []
+    return pytest.param(rule, dict(case, complex=complex), id=f"{rule}-{complex}", marks=marks)
 
 
 # Each family's first draw in a 2000-draw sweep (``draw_case`` over seeded random cases; the
@@ -151,7 +150,8 @@ PINS = [
 
 @pytest.mark.parametrize("rule, case", PINS)
 def test_a_pinned_failure(rule, case):
-    """Today's failures, one per family: each breaches its rule now; a fix turns it green."""
+    """One draw per family: a known family's breaches its rule (a strict xfail); a fixed one's
+    holds it."""
     got = [str(b) for b in _breaches(case) if b.rule == rule]
     assert not got, got
 
