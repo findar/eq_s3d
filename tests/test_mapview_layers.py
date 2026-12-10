@@ -262,14 +262,14 @@ def test_a_threshold_return_is_marked_as_both(monkeypatch):
         "t", room_count=16, districts=True, district_plan=_PLAN,
         district_relationship=INTRUSION, elevation=True)
     (cor,) = [c for c in spec.corridors if c.threshold and c.drop_return]
-    assert cor.id == "corr_12"
+    assert cor.id == "corr_10"
     assert link_kinds(spec)[cor.id] == ("threshold", "return")
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marks = [(p.get("class"), p.find(_NS + "title").text)
              for p in _layers(root)["links"].iter(_NS + "polyline")
              if p.find(_NS + "title").text.endswith(f"({cor.id})")]
-    assert marks == [("link link-threshold", "threshold (corr_12)"),
-                     ("link link-return", "return (corr_12)")]
+    assert marks == [("link link-threshold", "threshold (corr_10)"),
+                     ("link link-return", "return (corr_10)")]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "threshold" in rows and "return (way back)" in rows

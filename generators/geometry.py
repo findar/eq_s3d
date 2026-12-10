@@ -5316,6 +5316,9 @@ class MeshBuilder:
                 # A planned stair (steps == AUTO_STAIRS) on the carry leg.
                 lay = _layout_stair(waypoints, axes, carry, from_z, to_z, hw,
                                     avoid, height=height, spirals=shaft is None,
+                                    # A water column's lanes have no dividing wall, as
+                                    # ``stair_layout`` lays them (step 391).
+                                    divider=shaft is None,
                                     well="walled" if shaft is not None
                                     else well_pick(waypoints),
                                     pit=pit and shaft is None)

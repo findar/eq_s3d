@@ -163,12 +163,13 @@ def test_a_narrow_slides_a_door_clear_of_another_hall():
     # (step 175's sweep). S-189 slid corr_1's door west, and past 5 u (13%) corr_1's stair no
     # longer fit. Since S-197 the straight corr_3 slides whole (both ends, its far door with it)
     # 6 u south instead, clear of corr_1, and the whole 20% applies. Every other hall stays put.
+    # Since S-391 every door keeps a share of its wall off the wall's corners: corr_1's stair
+    # door stands on room_2's S wall clear of the corner by corr_3's E wall door, and slides
+    # 5 u west along it; corr_3 meets nothing and no longer slides.
     doc, res, old, new = _od_narrow(5, 3, "room_2")
-    assert res.notes == ["narrowed room_2 by 20%, corr_3's door slid 6 u south along the E wall "
-                         "with its far door"]
+    assert res.notes == ["narrowed room_2 by 20%, corr_1's door slid 5 u west along the S wall"]
     for end in ("from", "to"):
-        assert new["corr_3"][f"{end}_y"] == pytest.approx(old["corr_3"][f"{end}_y"] - 6.0)
-    assert new["corr_1"]["to_x"] == old["corr_1"]["to_x"]
+        assert new["corr_3"][f"{end}_y"] == old["corr_3"][f"{end}_y"]
     assert {k: new[k] for k in ("corr_0", "corr_2")} == {k: old[k] for k in ("corr_0", "corr_2")}
 
 
@@ -181,11 +182,14 @@ def test_a_narrow_slides_a_door_back_onto_its_shortened_wall():
     doc = {**spec.to_dict(), "decor_layers": []}
     res = apply_edits(doc, [{"op": "narrow_room", "target": "room_7", "by": 0.2}], 7, 1)
     assert res.how == FULL and not res.rejected
-    assert res.notes == ["narrowed room_7 by 20%, corr_4's door slid 12 u east along the N wall"]
-    old = {c["id"]: c for c in doc["corridors"]}
-    new = {c["id"]: c for c in res.doc["corridors"]}
+    # 12 u until S-391 (doors keep a share of their wall off its corners).
+    assert res.notes == ["narrowed room_7 by 20%, corr_4's door slid 7 u east along the N wall"]
+    # As JSON: a winding hall's path is tuples in the built spec's dict, lists in an edit's
+    # (corr_5 since S-391).
+    old = {c["id"]: c for c in json.loads(json.dumps(doc["corridors"]))}
+    new = {c["id"]: c for c in json.loads(json.dumps(res.doc["corridors"]))}
     end = "from" if old["corr_4"]["from_room"] == "room_7" else "to"
-    assert new["corr_4"][f"{end}_x"] == pytest.approx(old["corr_4"][f"{end}_x"] + 12.0)
+    assert new["corr_4"][f"{end}_x"] == pytest.approx(old["corr_4"][f"{end}_x"] + 7.0)
     assert {k: v for k, v in new.items() if k != "corr_4" and "room_7" not in
             (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_4"
                                                 and "room_7" not in (v["from_room"], v["to_room"])}
@@ -204,24 +208,26 @@ def test_a_narrow_slides_a_straight_hall_whole():
     # S-197: corr_0's door on room_0's W wall came off the wall past a 14% narrow (step 191's
     # sweep): its to end slid alone left the built door on the from end's line, and past the
     # slack the hall turned into a Z. Both ends slide 3 u south together, the hall stays
-    # straight, and the whole 20% applies.
+    # straight, and the whole 20% applies. 3 u until S-391 (doors keep a share of their wall
+    # off its corners).
     doc, res, old, new = _od_narrow(5, 1, "room_0")
-    assert res.notes == ["narrowed room_0 by 20%, corr_0's door slid 3 u south along the W wall "
+    assert res.notes == ["narrowed room_0 by 20%, corr_0's door slid 2 u south along the W wall "
                          "with its far door"]
     for end in ("from", "to"):
-        assert new["corr_0"][f"{end}_y"] == pytest.approx(old["corr_0"][f"{end}_y"] - 3.0)
+        assert new["corr_0"][f"{end}_y"] == pytest.approx(old["corr_0"][f"{end}_y"] - 2.0)
     assert new["corr_0"]["from_y"] == pytest.approx(new["corr_0"]["to_y"])
 
 
 def test_a_narrow_slides_each_door_in_turn():
     # S-197: room_1 narrowed by 17%, sliding corr_1's door, and then corr_0's door came off the
     # wall (step 191's sweep: a resize slid one door). corr_0's door slides 2 u north (its far
-    # door with it, a straight hall's from end), then corr_1's 6 u west, and the whole 20% applies.
+    # door with it, a straight hall's from end), then corr_1's 4 u west (6 u until S-391), and
+    # the whole 20% applies.
     doc, res, old, new = _od_narrow(5, 1, "room_1")
     assert res.notes == ["narrowed room_1 by 20%, corr_0's door slid 2 u north along the E wall "
-                         "with its far door, corr_1's door slid 6 u west along the N wall"]
+                         "with its far door, corr_1's door slid 4 u west along the N wall"]
     assert new["corr_0"]["from_y"] == pytest.approx(old["corr_0"]["from_y"] + 2.0)
-    assert new["corr_1"]["from_x"] == pytest.approx(old["corr_1"]["from_x"] - 6.0)
+    assert new["corr_1"]["from_x"] == pytest.approx(old["corr_1"]["from_x"] - 4.0)
     assert new["corr_2"]["from_x"] == old["corr_2"]["from_x"]
 
 
@@ -229,21 +235,14 @@ def test_a_narrow_slides_each_door_in_turn():
     # S-207: a U hall's door came off the wall past the share step 197 reached; slid alone, its
     # middle leg shortened and its stair no longer fit, or the hall turned round. Both its ends
     # slide together, its legs and stair as they were.
-    (5, 5, "room_2", "corr_1", "narrowed room_2 by 20%, corr_1's door slid 18 u south along the E "
+    # S-391 (doors keep a share of their wall off its corners): 15 u (was 18) and 4 u (was 6).
+    (5, 5, "room_2", "corr_1", "narrowed room_2 by 20%, corr_1's door slid 15 u south along the E "
                                "wall with its far door"),
-    (8, 5, "room_3", "corr_4", "narrowed room_3 by 20%, corr_4's door slid 6 u north along the W "
+    (8, 5, "room_3", "corr_4", "narrowed room_3 by 20%, corr_4's door slid 4 u north along the W "
                                "wall with its far door"),
-    # corr_4 is a stair tower whose two lanes fill its middle leg; its far door has 2 u of wall to
-    # slide along, so the narrow goes that far (5% and 7% before), and the note says what stops
-    # the door sliding further (S-220: it named only the door).
-    (8, 1, "room_1", "corr_4", "narrowed room_1 by 10% of the 20% asked, corr_4's door slid 2 u "
-                               "west along the N wall with its far door; any more and corr_4's "
-                               "door would come off the wall, and no slide frees it: corr_4's "
-                               "stair would no longer fit"),
-    (8, 1, "room_3", "corr_4", "narrowed room_3 by 14% of the 20% asked, corr_4's door slid 2 u "
-                               "east along the N wall with its far door; any more and corr_4's "
-                               "door would come off the wall, and no slide frees it: corr_4's "
-                               "stair would no longer fit"),
+    # Seed 8 1's corr_4, a stair tower whose far door had 2 u of wall to slide along, stopped
+    # room_1's and room_3's narrows at 10% and 14% (S-220) until S-391: its doors now keep a
+    # share of their walls off the corners, and neither narrow slides it.
 ])
 def test_a_narrow_slides_a_u_hall_whole(rooms, seed, room, hall, note):
     doc, res, old, new = _od_narrow(rooms, seed, room)
@@ -268,15 +267,17 @@ def test_a_narrow_bends_a_straight_hall_whose_far_door_runs_out_of_wall():
     # S-209: room_0 stopped at 18%: corr_0 slid whole took its far door off room_1's W wall
     # (3 u of wall to spare), and its near end slid alone left the built door on the far end's
     # line. Its far door slides the 3 u it has, its near one 8 u, and the hall bends into a Z,
-    # each stub running east as its one leg did; the whole 20% applies.
-    doc, res, old, new = _od_narrow(5, 2, "room_0")
-    assert res.notes == ["narrowed room_0 by 20%, corr_0's door slid 8 u north along the E wall "
-                         "with its far door 3 u"]
-    near = "to" if old["corr_0"]["to_room"] == "room_0" else "from"
+    # each stub running east as its one leg did; the whole 20% applies. Seed 2's room_0 until
+    # S-391 (doors keep a share of their wall off its corners): seed 30's room_3, whose corr_2
+    # slides 7 u south, its far door the 2 u it has.
+    doc, res, old, new = _od_narrow(5, 30, "room_3")
+    assert res.notes == ["narrowed room_3 by 20%, corr_2's door slid 7 u south along the W wall "
+                         "with its far door 2 u"]
+    near = "to" if old["corr_2"]["to_room"] == "room_3" else "from"
     far = "from" if near == "to" else "to"
-    assert new["corr_0"][f"{near}_y"] == pytest.approx(old["corr_0"][f"{near}_y"] + 8.0)
-    assert new["corr_0"][f"{far}_y"] == pytest.approx(old["corr_0"][f"{far}_y"] + 3.0)
-    r0, r1 = (corridor_route(next(c for c in _spec(d).corridors if c.id == "corr_0"),
+    assert new["corr_2"][f"{near}_y"] == pytest.approx(old["corr_2"][f"{near}_y"] - 7.0)
+    assert new["corr_2"][f"{far}_y"] == pytest.approx(old["corr_2"][f"{far}_y"] - 2.0)
+    r0, r1 = (corridor_route(next(c for c in _spec(d).corridors if c.id == "corr_2"),
                              {r.id: r for r in _spec(d).rooms}) for d in (doc, res.doc))
     assert (r0.kind, r1.kind) == ("straight", "z") and r1.axes[0] == r0.axes[0]
     run = r0.waypoints[1][0] - r0.waypoints[0][0]
@@ -288,20 +289,21 @@ def test_a_narrow_bends_a_straight_hall_whose_far_door_runs_out_of_wall():
     # S-209: a U stair tower slid whole took its far door off the far room's wall (17% and 18%
     # before). Its far door slides the 2 u it has, the middle leg grows, and the stair still
     # fits.
-    (8, 3, "room_1", "narrowed room_1 by 20%, corr_2's door slid 2 u north along the E wall with "
-                     "its far door, corr_5's door slid 7 u east along the N wall with its far "
-                     "door 2 u"),
-    (8, 5, "room_4", "narrowed room_4 by 20%, corr_6's door slid 7 u east along the N wall with "
+    # (8 3 room_1 too until S-391, whose doors keep a share of their wall off its corners.)
+    (8, 5, "room_4", "narrowed room_4 by 20%, corr_6's door slid 5 u east along the N wall with "
                      "its far door 2 u, corr_5's door slid 4 u south along the W wall with its "
                      "far door"),
     # A straight hall bent into a Z, before another hall's door (10% before: the search
-    # followed only the nearest slide that handed the failure on, corr_0's door alone).
-    (5, 2, "room_1", "narrowed room_1 by 20%, corr_0's door slid 10 u south along the W wall "
-                     "with its far door 3 u, corr_1's door slid 12 u north along the W wall"),
-    # A straight hall bent into a Z, after another hall's door (16% before).
-    (8, 6, "room_3", "narrowed room_3 by 20%, corr_0's door slid 1 u south along the W wall with "
-                     "its far door, corr_4's door slid 12 u west along the N wall, corr_5's door "
-                     "slid 10 u north along the E wall with its far door 5 u"),
+    # followed only the nearest slide that handed the failure on, corr_0's door alone). 5 2
+    # room_1 until S-391 (doors keep a share of their wall off its corners).
+    (5, 9, "room_1", "narrowed room_1 by 20%, corr_0's door slid 8 u south along the E wall "
+                     "with its far door 3 u, corr_1's door slid 4 u east along the N wall"),
+    # A straight hall bent into a Z, beside another hall's door (16% before). 8 6 room_3 until
+    # S-391; and one bent alone.
+    (8, 28, "room_3", "narrowed room_3 by 20%, corr_2's door slid 7 u north along the E wall "
+                      "with its far door 2 u, corr_5's door slid 6 u north along the W wall"),
+    (8, 8, "room_5", "narrowed room_5 by 20%, corr_1's door slid 9 u east along the S wall with "
+                     "its far door 4 u"),
 ])
 def test_a_narrow_slides_a_far_door_part_of_the_way(rooms, seed, room, note):
     _doc_, res, _old, _new = _od_narrow(rooms, seed, room)
@@ -311,12 +313,14 @@ def test_a_narrow_slides_a_far_door_part_of_the_way(rooms, seed, room, note):
 def test_a_bent_ramp_keeps_its_grade_on_a_longer_jog():
     # S-220: room_4 stopped at 15%: corr_3, a straight ramp, bent into a Z climbs on its jog,
     # and its far door's 10 u of wall the way its near door went left the jog too short for
-    # the rise. Its far door goes 30 u the other way, the jog long enough for the grade.
-    doc, res, old, new = _od_narrow(5, 3, "room_4")
-    assert res.notes == ["narrowed room_4 by 20%, corr_3's door slid 22 u north along the W wall "
-                         "with its far door 30 u the other way"]
+    # the rise. Its far door goes 30 u the other way, the jog long enough for the grade. Seed 3's
+    # room_4 until S-391 (doors keep a share of their wall off its corners): seed 17's room_0,
+    # whose corr_0 (a 9.6 u rise) slides 4 u east, its far door 34 u the other way.
+    doc, res, old, new = _od_narrow(5, 17, "room_0")
+    assert res.notes == ["narrowed room_0 by 20%, corr_0's door slid 4 u east along the N wall "
+                         "with its far door 34 u the other way"]
     spec = _spec(res.doc)
-    c = next(c for c in spec.corridors if c.id == "corr_3")
+    c = next(c for c in spec.corridors if c.id == "corr_0")
     r1 = corridor_route(c, {r.id: r for r in spec.rooms})
     assert r1.kind == "z"
     assert abs(c.to_z - c.from_z) / (abs(r1.waypoints[2][1] - r1.waypoints[1][1]) - c.width)         <= 0.5 + 1e-6
@@ -327,13 +331,12 @@ def test_a_bridge_that_no_longer_fits_slides_its_hall():
     # corr_2's Bridge slot (over room_4) too near room_1's shortened wall, and only a door off
     # the wall or a hall meeting another slid a hall. corr_2 slides 4 u south now, its Bridge
     # still there; the narrow stops a hair under the ask, where corr_5 can slide no further.
+    # S-391 (doors keep a share of their wall off its corners): the whole 20% applies, corr_2
+    # sliding 3 u south with its Bridge still there.
     doc, res, old, new = _od_narrow(8, 6, "room_1")
     assert res.notes == [
-        "narrowed room_1 by 19% of the 20% asked, corr_5's door slid 5 u south along the W wall "
-        "with its far door, corr_6's door slid 9 u north along the W wall, corr_2's door slid 4 u "
-        "south along the E wall with its far door, corr_3's door slid 7 u east along the S wall "
-        "with its far door; any more and corr_2's door would come off the wall, and no slide "
-        "frees it: corr_5 would route another way"]
+        "narrowed room_1 by 20%, corr_6's door slid 5 u east along the N wall, corr_2's door slid "
+        "3 u south along the E wall with its far door"]
     spec = _spec(res.doc)
     c = next(c for c in spec.corridors if c.id == "corr_2")
     assert c.bridge == "room_4" and geo.bridge_layout(c, {r.id: r for r in spec.rooms}) is not None
@@ -493,8 +496,9 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
 #: ways between its doors open (step 255). Seed 1's room_4 until step 311, whose whole tile
 #: rooms left that pool room to narrow the full 25%; seed 4's room_1 until S-355, whose doors'
 #: Cells, floor whole, left its pool room to narrow the full 25% too. 18% and 5 u until S-355's
-#: fix-forward (a collar cuts no Cells; room_4's Outline moves).
-POOL_CLAMP = ("narrowed room_4 by 17% of the 25% asked, corr_8's door slid 4 u west along the "
+#: fix-forward (a collar cuts no Cells; room_4's Outline moves). corr_8's door slid 4 u until
+#: S-391 (doors keep a share of their wall off its corners).
+POOL_CLAMP = ("narrowed room_4 by 17% of the 25% asked, corr_8's door slid 3 u west along the "
               "S wall; any more and room_4's lava pool would no longer fit")
 
 
