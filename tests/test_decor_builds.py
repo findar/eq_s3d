@@ -114,7 +114,7 @@ DECORATED = {
 # Recaptured by S-397 task 1 (each race's own room height: every room lower, its walls, ceiling
 # and the decor on them; the Levels and stairs with them).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "ca6a5779710d07efaa2675550611fe6280ede7377e0b81a6071d38aa5182b14e")
+        "5c7ad578a6161f745c702a0403147eea933abf5a9ba1b0885d1f5ed266efaff6")
 
 
 def _spec(fields, seed, decor, name="dec"):
