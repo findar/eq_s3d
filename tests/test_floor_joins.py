@@ -16,7 +16,7 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.ter import FLAG_PASSABLE
-from generators.geometry import MeshBuilder, _corridor_openings, _ensure_materials
+from generators.geometry import MeshBuilder, _corridor_openings, _ensure_materials, room_mouths
 
 #: The card's sweep (S-252 task 1): dungeon seeds 1-10, seed 9's stair landing among them.
 SEEDS = list(range(1, 11))
@@ -27,7 +27,9 @@ EPS = 1e-4
 def _built(seed: int):
     """Build the default dungeon on ``seed``: per corridor, its collidable faces as
     (kind, corners), ``kind`` "up", "down" or "wall", and its doors as (room, axis, plane,
-    inward, c0, c1, room floor, flush, top)."""
+    inward, c0, c1, room floor, flush, top). A rough passage's splayed mouth (step 392,
+    ``room_mouths``) is its door: wider by its splay each side and higher by its head, as the
+    room's wall opening is."""
     spec = plan_to_spec(ZonePlan(name="joins", zone_type="dungeon").validate(), seed=seed)
     _ensure_materials(spec)
     mb = MeshBuilder()
@@ -51,8 +53,11 @@ def _built(seed: int):
             if room is None:
                 continue
             (x0, y0, _), (x1, y1, _) = room.bounds
+            mouth = room_mouths(room, spec).get((cor.id, end))
             for _c, e, side, c0, c1, top, floor in _corridor_openings(room, spec, [cor]):
                 if e == end:
+                    if mouth is not None:
+                        c0, c1, top = c0 - mouth[0], c1 + mouth[1], top + mouth[3]
                     axis = 0 if side in "EW" else 1
                     doors.append((rid, axis, {"E": x1, "W": x0, "N": y1, "S": y0}[side],
                                   -1.0 if side in "EN" else 1.0, c0, c1, room.floor_z,

@@ -1077,11 +1077,20 @@ def _doorways(spec: ZoneSpec):
         # ``MeshBuilder._add_breach_rim``): its pieces are the doorway, as its line's are.
         end = breach_rim_end(cor, spec) if t is not None and t.form == BREACH else None
         broken = None if end is None else (cor.from_room if end == "from" else cor.to_room)
-        for (axis, plane, _inward, c0, c1, _floor, _fits), rid in doors:
+        # A rough passage's splayed mouth (S-392-Req-1, ``room_mouths``) is its door's opening.
+        from .geometry import _corridor_openings, room_mouths
+        splays = []
+        for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+            room = rooms.get(rid)
+            if room is not None:
+                m = room_mouths(room, spec).get((cor.id, end))
+                splays.extend((m[0], m[1]) if m else (0.0, 0.0)
+                              for o in _corridor_openings(room, spec, [cor]) if o[1] == end)
+        for ((axis, plane, _inward, c0, c1, _floor, _fits), rid), (lo, hi) in zip(doors, splays):
             if rid == broken and axis == (0 if t.along_x else 1):
                 out.append((cor.id, rid, axis, plane, c0 - BREACH_RIM_BEHIND, c1 + BREACH_RIM_BEHIND, rim))
             else:
-                out.append((cor.id, rid, axis, plane, c0, c1, 0.0))
+                out.append((cor.id, rid, axis, plane, c0 - lo, c1 + hi, 0.0))
         if t is not None and t.form in (FRAME, BREACH):
             across = t.y if t.along_x else t.x
             out.append((cor.id, "", 0 if t.along_x else 1, t.x if t.along_x else t.y,
