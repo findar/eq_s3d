@@ -2,26 +2,35 @@
 
 Today's five templates order a room's Cells exactly as the per-shape code they replaced
 (``_score``, restated below), so every room draws as it did; a sixth template added in a rule
-file alone draws through ``WallStyle.draw`` and holds step 396's contract.
+file alone draws through ``WallStyle.draw`` and holds step 396's contract. Step 400: a hewn
+room is cut from the sixth's parts, so a T drawn hewn is a T and holds the contract in a
+property run (S-400-Req-1), and the topology rules take their shapes from the rule files
+(S-400-Req-2).
 """
 
 from __future__ import annotations
 
 import math
+import os
 import random
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import pytest
+from hypothesis import given, settings
 
 from generators import outline_contract as C
 from generators import shape_templates as T
 from generators.outline import COMPLEXES, SHAPES
 from generators.semantics import CORRIDOR_WIDTH_H
+from generators.topology.graph import SHAPES as RULE_SHAPES
 from generators.topology.ruleset import RuleSetError
 from generators.wall_styles import STYLE_SHAPES
-from tests.test_outline_contract import KNOWN, STYLES, draw_case
+from tests.pbt_helpers import scaled
+from tests.test_outline_contract import CASE, KNOWN, STYLES, draw_case
 
 
 def _old_score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> float:
@@ -41,8 +50,11 @@ def _old_score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> 
 
 
 def test_shapes_are_the_rules_templates():
-    assert SHAPES == ("blob", "long", "cut", "ell", "cross") == tuple(T.load_templates())
+    assert SHAPES == ("blob", "long", "cut", "ell", "cross") == tuple(T.load_templates()) == T.names()
     assert STYLE_SHAPES == ("rect",) + SHAPES
+    assert RULE_SHAPES == ("auto", "rect") + SHAPES
+    # Today's five keep step 398's hewn rooms: the Box's corners cut by their shares.
+    assert {T.template(n).facet_outline for n in SHAPES} == {"box"}
     assert T.MIN_WIDTH_H == CORRIDOR_WIDTH_H + C.CLEAR_H
 
 
@@ -112,15 +124,90 @@ def test_a_sixth_template_from_data_alone(tmp_path: Path):
             new = [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height)
                    if b.rule not in KNOWN]
             assert not new, (complex_, seed, new)
-    # With no doors to pull it, a grid room at its least fill is a T: the two emptiest corners
-    # are the stem's, beside each other, and far emptier than the bar's.
-    style = STYLES["grid"].at_finish(STYLES["grid"].finish[0])
-    for seed in range(6):
+    # With no doors to pull it, a grid room at its least fill is a T, and so is a hewn room cut
+    # from the parts (S-400-Req-1): the two emptiest corners are the stem's, beside each other,
+    # and far emptier than the bar's.
+    for complex_ in ("grid", "facet"):
+        style = STYLES[complex_].at_finish(STYLES[complex_].finish[0])
+        for seed in range(6):
+            box = (-60.0, -40.0, 60.0, 40.0) if seed % 2 else (-40.0, -60.0, 40.0, 60.0)
+            share = _corners(style.draw(box, [], [], tee, 6.0, random.Random(seed)), box)
+            low, _, _, _ = order = sorted(share, key=share.get)
+            assert low[0] == order[1][0] or low[1] == order[1][1], (complex_, share)
+            assert (share[order[2]] + share[order[3]]) - (share[order[0]] + share[order[1]]) >= 1.0, (complex_, share)
+
+
+def _tee(tmp_path: Path) -> T.ShapeTemplate:
+    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
+    return T.load_file(tmp_path / "tee.toml")["tee"]
+
+
+def test_a_hewn_tee_is_cut_from_its_parts(tmp_path: Path):
+    """S-400-Req-1: with no doors, a hewn T is the parts' outline with its square corners cut:
+    its floor is the T (the bar's half of the Box and the middle half of the rest), less the
+    cuts, and holds nothing of the stem's two empty corners."""
+    tee = _tee(tmp_path)
+    style = STYLES["facet"].at_finish(STYLES["facet"].finish[0])
+    for seed in range(8):
         box = (-60.0, -40.0, 60.0, 40.0) if seed % 2 else (-40.0, -60.0, 40.0, 60.0)
-        share = _corners(style.draw(box, [], [], tee, 6.0, random.Random(seed)), box)
-        low, _, _, _ = order = sorted(share, key=share.get)
-        assert low[0] == order[1][0] or low[1] == order[1][1], share
-        assert (share[order[2]] + share[order[3]]) - (share[order[0]] + share[order[1]]) >= 1.0, share
+        outline = style.draw(box, [], [], tee, 6.0, random.Random(seed))
+        assert 0.65 <= outline.fill(box) < 0.75, (seed, outline.fill(box))
+        share = _corners(outline, box)
+        assert sorted(share.values())[:2] == [0.0, 0.0], (seed, share)
+
+
+def test_a_hewn_tee_holds_the_contract(tmp_path: Path):
+    """S-400-Req-1: a T drawn hewn holds step 396's contract outside its known families, over
+    the contract's own cases (every Box, race height, door set and slot)."""
+    tee = _tee(tmp_path)
+    case = {k: v for k, v in CASE.items() if k not in ("shape", "complex")}
+
+    @settings(max_examples=scaled(100), deadline=None)
+    @given(**case)
+    def run(**c):
+        outline, box, doors, slots, h, height = draw_case(shape=tee, complex="facet", **c)
+        new = [str(b) for b in C.check(outline, box, doors, h, slots=slots, height=height) if b.rule not in KNOWN]
+        assert not new, (c, new)
+
+    run()
+
+
+_RULES_SCRIPT = """
+import sys
+from pathlib import Path
+from generators import shape_templates as T
+folder = Path(sys.argv[1])
+T.SHAPES_DIR = folder
+from generators.topology.graph import SHAPES
+from generators.topology.ruleset import RuleSetError, load_rule_set
+from tests.test_topology_ruleset import MINI
+assert SHAPES == ("auto", "rect", "tee", "blob", "long", "cut", "ell", "cross"), SHAPES
+room = 'kind = "lair", size = "small"}'
+rules = folder / "mini.toml"
+rules.write_text(MINI.replace(room, room[:-1] + ', shape = "tee"}'), encoding="utf-8")
+node = [n for n in load_rule_set(rules).rules["grow"].replace if n.id == "l"][0]
+assert node.shape == "tee", node
+rules.write_text(MINI.replace(room, room[:-1] + ', shape = "star"}'), encoding="utf-8")
+try:
+    load_rule_set(rules)
+except RuleSetError as exc:
+    assert "tee" in str(exc), exc
+else:
+    raise AssertionError("an unknown shape loaded")
+print("ok")
+"""
+
+
+def test_the_topology_rules_take_a_template_from_its_file(tmp_path: Path):
+    """S-400-Req-2: a template added only in a rule file is a shape a topology rule can fix a
+    room to, with no code change (a fresh process, its shapes read from a temporary folder)."""
+    shutil.copy(T.SHAPES_DIR / "templates.toml", tmp_path)
+    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
+    root = Path(__file__).resolve().parent.parent
+    env = dict(os.environ, PYTHONPATH=str(root))
+    done = subprocess.run([sys.executable, "-c", _RULES_SCRIPT, str(tmp_path)], cwd=root, env=env,
+                          capture_output=True, text=True, timeout=300)
+    assert done.returncode == 0 and done.stdout.strip().endswith("ok"), (done.stdout[-500:], done.stderr[-2000:])
 
 
 def test_a_bad_template_names_its_fields(tmp_path: Path):
@@ -138,13 +225,13 @@ parts = [
   { kind = "ellipse", at = [0, 0], radii = [1, 1], min_width_h = 3 },
   { kind = "blob", at = [0, 0] },
 ]
-facet = { bite = [0.4, 0.5] }
+facet = { bite = [0.4, 0.5], outline = "hull" }
 """, encoding="utf-8")
     with pytest.raises(RuleSetError) as exc:
         T.load_templates(tmp_path)
     text = str(exc.value)
     for want in ("top level › rect", "slant.parts[0] › to", "slant.parts[1] › min_width_h",
-                 "slant.parts[2] › kind", "slant.facet › cut"):
+                 "slant.parts[2] › kind", "slant.facet › cut", "slant.facet › outline"):
         assert want in text, text
 
 

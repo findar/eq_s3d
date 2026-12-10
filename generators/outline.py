@@ -735,6 +735,279 @@ def _facet_cells(box: Rect, shape: ShapeTemplate, rng: random.Random, clear: Seq
     return middle, pieces
 
 
+def _line_halves(poly, a, b, tol: float = 1e-9):
+    """The convex ``poly`` cut by the line through ``a`` and ``b``: the part on its left, and
+    the part on its right. A vertex within ``tol`` (u) of the line goes to both."""
+    ex, ey = b[0] - a[0], b[1] - a[1]
+    norm = math.hypot(ex, ey)
+    side = [(ex * (p[1] - a[1]) - ey * (p[0] - a[0])) / norm for p in poly]
+    left, right = [], []
+    for k, p in enumerate(poly):
+        q, sp, sq = poly[(k + 1) % len(poly)], side[k], side[(k + 1) % len(poly)]
+        if sp >= -tol:
+            left.append(p)
+        if sp <= tol:
+            right.append(p)
+        if (sp > tol and sq < -tol) or (sp < -tol and sq > tol):
+            t = sp / (sp - sq)
+            cut = (p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)
+            left.append(cut)
+            right.append(cut)
+    return left, right
+
+
+def _clip_convex(poly, region):
+    """``poly`` inside the convex, counter-clockwise ``region``, and the convex pieces of it
+    outside (``_clip`` for any convex region)."""
+    outside = []
+    for a, b in zip(region, region[1:] + region[:1]):
+        poly, right = _line_halves(poly, a, b)
+        if len(right) >= 3 and _area(right) > SNAP * SNAP:
+            outside.append(right)
+        if len(poly) < 3 or _area(poly) <= SNAP * SNAP:
+            return [], outside
+    return poly, outside
+
+
+def _rect_poly(r: Rect) -> List[Tuple[float, float]]:
+    return [(r[0], r[1]), (r[2], r[1]), (r[2], r[3]), (r[0], r[3])]
+
+
+def _visible_run(p, d, length: float, others) -> float:
+    """How far from ``p`` along the unit direction ``d`` (up to ``length``) a wall runs before
+    it enters any of the convex, counter-clockwise polygons ``others``."""
+    run = length
+    for poly in others:
+        t0, t1 = 0.0, length
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            f0 = ex * (p[1] - a[1]) - ey * (p[0] - a[0])     # left of the edge: inside
+            df = ex * d[1] - ey * d[0]
+            if abs(df) < 1e-12:
+                if f0 < 1e-9:
+                    t0, t1 = 1.0, 0.0
+                    break
+                continue
+            t = -f0 / df
+            t0, t1 = (max(t0, t), t1) if df > 0 else (t0, min(t1, t))
+        if t1 - t0 > SNAP:
+            run = min(run, t0)
+    return run
+
+
+def _facet_parts(box: Rect, shape: ShapeTemplate, placement: Placement, rng: random.Random,
+                 clear: Sequence[Rect] = (), runs: Sequence[Rect] = (), floor: Sequence[Rect] = (),
+                 ways: Sequence[Rect] = (), reach: Sequence[Rect] = ()):
+    """A hewn room drawn from its template's parts (S-400-Req-1): the parts' outline in the
+    Box, each square corner of it cut as ``_facet_cells`` cuts the Box's, as shares (the
+    template's ``facet``) of the walls either side of it. Returns the floor's convex pieces
+    and the pieces round it, which only a Throat keeps.
+
+    Each part's polygon (``ShapeTemplate.outline``) is cut to the Box. A corner of it is cut
+    where its walls run along X and Y and no other part covers it; its legs are shares of the
+    stretch of each wall no other part covers (at most half of it, so two cuts on one wall
+    never meet), held to 45 degrees by a door's run (``_door_legs``) and stopped
+    ``FACET_CLEAR`` short of every rect in ``clear`` (``_corner_reach``), as the Box's corners
+    are. Then the Box is split into convex pieces along the cut parts and along ``floor`` (the
+    Core, Throats and door collars), and a piece inside any of them is floor: so a door on a
+    side the template leaves empty opens onto its own way to the floor, and the pieces round
+    it stay out. The pieces off the floor are split along ``ways`` too (each door's clear way,
+    ``_door_clear``), so a door whose way the floor doesn't clear takes just that way's pieces
+    (``draw_outline``), not the whole side the template left empty."""
+    x0, y0, x1, y1 = box
+    cx, cy, hx, hy = (x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) / 2, (y1 - y0) / 2
+    parts = []
+    for poly in shape.outline(placement):
+        world, _out = _clip([(cx + u * hx, cy + v * hy) for u, v in poly], box)
+        if len(world) >= 3 and _area(world) > SNAP * SNAP:
+            parts.append(_steep_by_doors(_no_spikes_pts(world), box, reach))
+    usual, own = shape.facet_cut, shape.facet_bite
+    # Each part's square corners no other part covers: (part, corner, leg along X, along Y).
+    corners = []
+    for i, poly in enumerate(parts):
+        others = parts[:i] + parts[i + 1:]
+        n = len(poly)
+        for k, p in enumerate(poly):
+            prev, nxt = poly[k - 1], poly[(k + 1) % n]
+            legs = [(q[0] - p[0], q[1] - p[1]) for q in (prev, nxt)]
+            along_x = [l for l in legs if abs(l[1]) <= 1e-9 and abs(l[0]) > SNAP]
+            along_y = [l for l in legs if abs(l[0]) <= 1e-9 and abs(l[1]) > SNAP]
+            if len(along_x) != 1 or len(along_y) != 1 or any(_in_convex(o, p) for o in others):
+                continue
+            lx, ly = abs(along_x[0][0]), abs(along_y[0][1])
+            sx, sy = math.copysign(1.0, along_x[0][0]), math.copysign(1.0, along_y[0][1])
+            rx = _visible_run(p, (sx, 0.0), lx, others)
+            ry = _visible_run(p, (0.0, sy), ly, others)
+            corners.append((i, p, sx * rx, sy * ry))
+    big = rng.randrange(len(corners)) if own is not None and corners else -1
+    for k, (i, (px, py), rx, ry) in enumerate(corners):
+        lo, hi = own if k == big else usual
+        dx = math.copysign(min(abs(rx) * rng.uniform(lo, hi), abs(rx) / 2), rx)
+        dy = math.copysign(min(abs(ry) * rng.uniform(lo, hi), abs(ry) / 2), ry)
+        dx, dy = _door_legs(px, py, dx, dy, runs)
+        t = _corner_reach(px, py, dx, dy, clear)
+        if t < 1.0:
+            dx, dy = dx * max(t, 0.0), dy * max(t, 0.0)
+        if min(abs(dx), abs(dy)) < LINK_MIN:
+            continue
+        keep, _off = _cut_corner(parts[i], (px, py), dx, dy)
+        parts[i] = keep
+    pieces = _carve([(_rect_poly(box), False)], parts + [_rect_poly(r) for r in floor], True)
+    # A region's side cuts the pieces off the floor right across, past the region's end, so
+    # two of them can lie side by side as one convex piece would: join them again. Left cut,
+    # a thin one between a door's way and the Box's side stayed out while the way joined
+    # (S-400-Req-1: a wall 0.75 u in from a door's plane, a lip).
+    floor_pieces = [p for p, inside in pieces if inside]
+    off = _join_convex([p for p, inside in pieces if not inside])
+    # A notch: a piece on one of the Box's sides with floor all round it otherwise, narrower
+    # along the side than the gate walks into (``PASS_MIN``). It is no room's corner, only a
+    # gap two floors' sides left in the wall, and by a door the wall stepped in at it, a lip
+    # (S-400-Req-1: 4.9 u of the E wall beside a door's collar). It is floor.
+    notches = [k for k, poly in enumerate(off) if _notch(poly, box, floor_pieces)]
+    floor_pieces += [off[k] for k in notches]
+    off = [poly for k, poly in enumerate(off) if k not in notches]
+    # The ways split the pieces off the floor last, and nothing joins across them: a piece
+    # joined across one reached into its way, and the door took it whole (S-400-Req-1: 3 u of
+    # a stem's corner cut line to the next door's way, the side's whole corner its floor).
+    off = [p for p, _inside in _carve([(p, False) for p in off], [_rect_poly(r) for r in ways], False)]
+    return floor_pieces, off
+
+
+def _carve(pieces: List[Tuple[list, bool]], regions, is_floor: bool) -> List[Tuple[list, bool]]:
+    """``pieces`` ((convex polygon, is floor)) split along each convex ``region`` in turn: a
+    piece not yet floor splits into the part inside it (floor if ``is_floor``) and the convex
+    parts outside."""
+    for region in regions:
+        rx0, ry0 = min(p[0] for p in region), min(p[1] for p in region)
+        rx1, ry1 = max(p[0] for p in region), max(p[1] for p in region)
+        out = []
+        for poly, inside in pieces:
+            if inside or (max(p[0] for p in poly) <= rx0 or min(p[0] for p in poly) >= rx1
+                          or max(p[1] for p in poly) <= ry0 or min(p[1] for p in poly) >= ry1):
+                out.append((poly, inside))
+                continue
+            inn, outs = _clip_convex(poly, region)
+            out += [(o, False) for o in outs] + ([(inn, is_floor)] if inn else [])
+        pieces = out
+    return pieces
+
+
+def _notch(poly, box: Rect, floor) -> bool:
+    """Is ``poly`` a notch in the wall (``_facet_parts``): its sides on the Box's lie on one
+    side of it only, there under ``PASS_MIN`` long in all, and floor lies past every other?"""
+    x0, y0, x1, y1 = box
+    on_side, along = set(), 0.0
+    for a, b in zip(poly, poly[1:] + poly[:1]):
+        side = next((n for n, (axis, at) in enumerate(((0, x0), (0, x1), (1, y0), (1, y1)))
+                     if abs(a[axis] - at) <= SNAP and abs(b[axis] - at) <= SNAP), None)
+        if side is not None:
+            on_side.add(side)
+            along += math.dist(a, b)
+            continue
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        n = math.hypot(ex, ey)
+        if n <= SNAP:
+            continue
+        past = ((a[0] + b[0]) / 2 + ey / n * 0.05, (a[1] + b[1]) / 2 - ex / n * 0.05)   # outside it
+        if not any(_in_convex(f, past) for f in floor):
+            return False
+    return len(on_side) == 1 and along < PASS_MIN
+
+
+def _join_convex(polys):
+    """``polys`` (convex, counter-clockwise) with each two sharing a whole side joined where
+    the two make one convex polygon, until no two do."""
+    polys = [list(p) for p in polys]
+    key = lambda q: (round(q[0] / SNAP), round(q[1] / SNAP))     # noqa: E731
+    joined = True
+    while joined:
+        joined = False
+        for i in range(len(polys)):
+            a = polys[i]
+            sides = {(key(a[k]), key(a[(k + 1) % len(a)])): k for k in range(len(a))}
+            for j in range(i + 1, len(polys)):
+                b = polys[j]
+                for m in range(len(b)):
+                    k = sides.get((key(b[(m + 1) % len(b)]), key(b[m])))
+                    if k is None:
+                        continue
+                    # a from its side's end round to its start, then b likewise.
+                    ring = [a[(k + 1 + t) % len(a)] for t in range(len(a))]
+                    ring += [b[(m + 2 + t) % len(b)] for t in range(len(b) - 2)]
+                    ring = _no_spikes_pts(ring)
+                    ring = [q for n, q in enumerate(ring)
+                            if abs(_turn(ring[n - 1], q, ring[(n + 1) % len(ring)])) > 1e-9 * max(1.0, _area(ring))]
+                    if len(ring) >= 3 and all(_turn(ring[n - 1], q, ring[(n + 1) % len(ring)]) > 0
+                                              for n, q in enumerate(ring)):
+                        polys[i] = ring
+                        del polys[j]
+                        joined = True
+                    break
+                if joined:
+                    break
+            if joined:
+                break
+    return polys
+
+
+def _turn(a, b, c) -> float:
+    """The cross product of a-b and b-c: above 0 where the path turns left at ``b``."""
+    return (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0])
+
+
+def _steep_by_doors(poly, box: Rect, reach: Sequence[Rect]):
+    """The convex ``poly`` with each wall that leaves the Box's side at under 45 degrees to it,
+    and lies in the lip band (``LIP_BAND``) within a door's reach (``reach``, the
+    ``_door_runs`` lines ``DOOR_REACH`` past each end), cut back to 45: its point on the side
+    moves along it toward the wall's far end, as ``_door_legs`` holds a corner cut. A part's
+    slant (a round part's octagon) off a door's wall at a shallower angle stood the wall a
+    body's width in beside the door's collar, a lip (S-400-Req-1)."""
+    x0, y0, x1, y1 = box
+    poly = list(poly)
+    for k in range(len(poly)):
+        p = poly[k]
+        on = [(axis, at) for axis, at in ((0, x0), (0, x1), (1, y0), (1, y1)) if abs(p[axis] - at) <= SNAP]
+        if len(on) != 1:
+            continue
+        axis, at = on[0]
+        near = (poly[k - 1], poly[(k + 1) % len(poly)])
+        side = [q for q in near if abs(q[axis] - at) <= SNAP]
+        off = [q for q in near if abs(q[axis] - at) > SNAP]
+        if len(side) != 1 or len(off) != 1:
+            continue        # a tip on the side, or a point along it
+        (q,), (r,) = off, side
+        depth, along = abs(q[axis] - at), q[1 - axis] - p[1 - axis]
+        if abs(along) <= depth or (r[1 - axis] - p[1 - axis]) * along > 0 or depth <= LIP_BAND[0]:
+            continue        # steep enough already, the side runs on past it, or no band
+        # Where along the side the wall lies in the band, and whether a door reaches it.
+        band = sorted(p[1 - axis] + along * min(d, depth) / depth for d in LIP_BAND)
+        if not any(min(abs(w[axis] - at), abs(w[axis + 2] - at)) <= 2 * SNAP
+                   and w[1 - axis] < band[1] and band[0] < w[3 - axis] for w in reach):
+            continue
+        moved = list(p)
+        moved[1 - axis] = q[1 - axis] - math.copysign(depth, along)
+        poly[k] = tuple(moved)
+    return _tidy(poly)
+
+
+def _tidy(poly):
+    """``poly``'s points less any a move left in line with its neighbours or on top of one."""
+    out = _no_spikes_pts(poly)
+    return [q for n, q in enumerate(out) if abs(_turn(out[n - 1], q, out[(n + 1) % len(out)])) > 1e-9] \
+        if len(out) > 3 else out
+
+
+def _no_spikes_pts(poly):
+    """A polygon's points with repeats (within ``SNAP``) taken out."""
+    out = []
+    for p in poly:
+        if not out or math.dist(out[-1], p) > SNAP:
+            out.append(p)
+    if len(out) > 1 and math.dist(out[0], out[-1]) <= SNAP:
+        out.pop()
+    return out
+
+
 def _core_rect(box: Rect, door_width: float) -> Rect:
     """Round the Box's centre: a fifth of the Box each way, and wide enough to take
     any door's strip across it."""
@@ -2216,6 +2489,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     there. Nor does a door's floor hold the wall out by a sliver no body fits in beside it."""
     x0, y0, x1, y1 = box
     shape = shape_template(shape)
+    # A hewn room cut from its template's parts (S-400-Req-1) lays them on the Box before it
+    # cuts, so it draws its flip first; one cut from the Box (today's five) draws it after.
+    parts_flip = ((rng.choice((-1, 1)), rng.choice((-1, 1)))
+                  if complex == "facet" and shape.facet_outline == "parts" else None)
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
     core = _snap_core(_core_rect(box, door_width), doors)
     throats: List[Rect] = []
@@ -2262,8 +2539,22 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
                                  [core] + throats + collars, pins)
     elif complex == "grid":
         polys = _grid_cells(box, cell_size, [core] + throats + collars, runs)
+    elif complex == "facet" and parts_flip is not None:
+        clears = [_door_clear(box, d, core, door_width * DOOR_CLEAR_SHARE * (1 + 2 * DOOR_CLEAR_RES))
+                  for d in doors]
+        placement = Placement.today(shape, (x1 - x0) >= (y1 - y0), *parts_flip)
+        # A way's side under a body (``LINK_MIN``) off the Box's lies on it, as a collar's does
+        # (above): the strip between would stand a wall a step in from a door's plane, a lip.
+        ways = [(x0 if t[0] - x0 < LINK_MIN else t[0], y0 if t[1] - y0 < LINK_MIN else t[1],
+                 x1 if x1 - t[2] < LINK_MIN else t[2], y1 if y1 - t[3] < LINK_MIN else t[3])
+                for t in in_box(clears)]
+        middles, corners = _facet_parts(box, shape, placement, rng, [core] + throats + collars, runs,
+                                        [core] + throats + collars, ways,
+                                        [_door_runs(box, door, DOOR_REACH) for door in doors])
+        polys = middles + corners
     elif complex == "facet":
         middle, corners = _facet_cells(box, shape, rng, [core] + throats + collars, runs)
+        middles = [middle]
         polys = [middle] + corners
     else:
         raise ValueError(f"complex {complex!r}: expected one of {COMPLEXES}")
@@ -2309,7 +2600,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
 
     if complex == "facet":
         centres = [_Pt(c) for c in cen]
-        chosen |= np.array([_in_convex(middle, p) for p in centres])
+        chosen |= np.array([any(_in_convex(m, p) for m in middles) for p in centres])
     # A Cell the Core, a Throat or a collar reaches into is floor whole (S-355-Req-1): the
     # rest of it, left out, was a door-wide strip of floor to the door (2009 dramatic room_1's
     # N door, 67 u long, as tall as the room), a nub where a collar stood past the floor's
@@ -2324,7 +2615,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     chosen |= np.isin(owner, np.unique(owner[chosen & (owner >= 0)]))
 
     wide = (x1 - x0) >= (y1 - y0)
-    su, sv = rng.choice((-1, 1)), rng.choice((-1, 1))
+    su, sv = parts_flip or (rng.choice((-1, 1)), rng.choice((-1, 1)))
     jitter = JITTER[complex]
     hx, hy = (x1 - x0) / 2, (y1 - y0) / 2
     # Each door's way to the Core is a second centre: Cells by it score by how far they lie

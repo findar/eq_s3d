@@ -5,9 +5,11 @@
 # is a core (a point, a segment or a rectangle) and how far its field takes to reach 1
 # (`radii`, `radius` or `reach`): 0 on the core, 1 that far off it, more beyond. The
 # template's field is the least of its parts'; a room's Cells join its floor in the
-# field's order (voronoi, grid), and a hewn room (facet) cuts its corners by `facet`.
-# The loader is generators/shape_templates.py; the order here is the order of
-# outline.SHAPES. The guide is docs/TOPOLOGY_RULES.md, "Wall styles".
+# field's order (voronoi, grid), and a hewn room (facet) is the parts' outline with its
+# corners cut by `facet`. The loader is generators/shape_templates.py; the order here is
+# the order of outline.SHAPES and of the topology rules' shapes (topology.graph.SHAPES), so
+# a template added in a file here is a shape everywhere. The guide is
+# docs/TOPOLOGY_RULES.md, "Wall styles".
 #
 # Each template:
 #   description  what it is
@@ -22,16 +24,19 @@
 #                  { kind = "rect", from = [u0, v0], to = [u1, v1], reach = [ru, rv] }  square
 #                each with min_width_h, the narrowest the part may be drawn, in body heights
 #                (H): at least the corridor's 3 H plus the contract's 1 H clearance
-#   facet        a hewn room's corner cuts, as shares of the Box's sides: `cut` = [low, high]
-#                at every corner, and an optional `bite` = [low, high] at one corner drawn
-#                at random
+#   facet        a hewn room's corner cuts: `cut` = [low, high] at every corner, and an
+#                optional `bite` = [low, high] at one corner drawn at random, as shares of
+#                the sides they cut. `outline` is what they cut (step 400): "parts" (the
+#                default), the parts' outline in the Box, each square corner of it cut by
+#                shares of its two walls (a T stays a T); "box", the Box's four corners by
+#                shares of its sides (today's five, as step 398 drew them)
 
 [blob]
 description = "A round chamber: the floor grows out evenly from the middle."
 parts = [
   { kind = "ellipse", at = [0, 0], radii = [1, 1], min_width_h = 4 },
 ]
-facet = { cut = [0.20, 0.32] }
+facet = { outline = "box", cut = [0.20, 0.32] }
 
 [long]
 description = "A hall: the floor reaches five times as far along the Box's long side."
@@ -39,14 +44,14 @@ turn = "long_side"
 parts = [
   { kind = "diamond", at = [0, 0], radii = [5, 1], min_width_h = 4 },
 ]
-facet = { cut = [0.28, 0.40] }
+facet = { outline = "box", cut = [0.28, 0.40] }
 
 [cut]
 description = "A diamond: the corners go first, cut square across."
 parts = [
   { kind = "diamond", at = [0, 0], radii = [1, 1], min_width_h = 4 },
 ]
-facet = { cut = [0.18, 0.28] }
+facet = { outline = "box", cut = [0.18, 0.28] }
 
 [ell]
 description = "An ell: two arms from the middle, one to a side and one to an end."
@@ -55,7 +60,7 @@ parts = [
   { kind = "capsule", from = [0, 0], to = [1, 0], radius = 1, min_width_h = 4 },
   { kind = "capsule", from = [0, 0], to = [0, 1], radius = 1, min_width_h = 4 },
 ]
-facet = { cut = [0.12, 0.22], bite = [0.42, 0.55] }
+facet = { outline = "box", cut = [0.12, 0.22], bite = [0.42, 0.55] }
 
 [cross]
 description = "A cross: two bands through the middle, side to side and end to end."
@@ -63,4 +68,4 @@ parts = [
   { kind = "capsule", from = [-1, 0], to = [1, 0], radius = 1, min_width_h = 4 },
   { kind = "capsule", from = [0, -1], to = [0, 1], radius = 1, min_width_h = 4 },
 ]
-facet = { cut = [0.32, 0.42] }
+facet = { outline = "box", cut = [0.32, 0.42] }

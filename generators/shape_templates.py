@@ -5,7 +5,9 @@ the Box's centre at 0 and its sides at -1 and 1). Each part is a core, a point, 
 rectangle, with a reach along u and v: its field is 0 on the core and 1 a reach off it, measured
 round (an ellipse or a capsule), as a diamond, or square (a rectangle). The template's field is
 the least of its parts'. ``outline.draw_outline`` joins a room's Cells to its floor in the
-field's order, and a hewn room cuts its corners by the template's ``facet`` shares. Stage A's
+field's order. A hewn room is the parts' outline (each part as a polygon, ``Part.polygon``) with
+its square corners cut by the template's ``facet`` shares (step 400), or, where ``facet.outline``
+is ``box`` (today's five), the Box with its corners cut by them. Stage A's
 contract (``generators/outline_contract.py``) holds every template.
 
 A template is placed on its Box by a ``Placement``: a flip across u and v, then a quarter turn.
@@ -19,9 +21,11 @@ The guide to the file is its own header and ``docs/TOPOLOGY_RULES.md``, "Wall st
 
 from __future__ import annotations
 
+import math
+import tomllib
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Mapping, Optional, Sequence, Tuple, Union
+from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -29,6 +33,11 @@ import numpy as np
 SHAPES_DIR = Path(__file__).resolve().parent.parent / "rules" / "shapes"
 KINDS: Tuple[str, ...] = ("ellipse", "diamond", "capsule", "rect")
 TURNS: Tuple[str, ...] = ("none", "long_side")
+#: What a hewn (facet) room cuts its corners from: the parts' outline (a T stays a T), or the
+#: Box (today's five, whose drawn shares step 398 kept).
+FACET_OUTLINES: Tuple[str, ...] = ("parts", "box")
+#: The sides of a round part's polygon (``Part.polygon``): an octagon, low poly.
+ROUND_SIDES = 8
 #: Names a template can't take: the plain Box (``wall_styles.RECT``) and the wall style's pick.
 RESERVED: Tuple[str, ...] = ("rect", "auto")
 #: The narrowest a part may be drawn, in H: the corridor's width (``semantics.CORRIDOR_WIDTH_H``,
@@ -63,6 +72,40 @@ class Part:
             return du + dv
         return np.maximum(du, dv)
 
+    def polygon(self) -> List[Tuple[float, float]]:
+        """Where the part's field is 1 or less, as a convex polygon in the template's frame,
+        counter-clockwise: the core's corners pushed out by the reach, round as an octagon
+        (``ROUND_SIDES``, low poly), a diamond by its tips, a rectangle by its corners."""
+        u0, v0, u1, v1 = self.core
+        ru, rv = self.reach
+        norm = _NORM[self.kind]
+        if norm == _ROUND:
+            offs = [(ru * math.cos(a), rv * math.sin(a))
+                    for a in (2 * math.pi * k / ROUND_SIDES for k in range(ROUND_SIDES))]
+        elif norm == _DIAMOND:
+            offs = [(ru, 0.0), (0.0, rv), (-ru, 0.0), (0.0, -rv)]
+        else:
+            offs = [(ru, rv), (-ru, rv), (-ru, -rv), (ru, -rv)]
+        return convex_hull([(cu + ou, cv + ov) for cu in (u0, u1) for cv in (v0, v1) for ou, ov in offs])
+
+
+def convex_hull(pts: Sequence[Tuple[float, float]]) -> List[Tuple[float, float]]:
+    """The convex hull of ``pts``, counter-clockwise, with no point in line (Andrew's chain)."""
+    pts = sorted({(round(float(x), 12) + 0.0, round(float(y), 12) + 0.0) for x, y in pts})
+    if len(pts) < 3:
+        return pts
+
+    def chain(seq):
+        out: List[Tuple[float, float]] = []
+        for p in seq:
+            while len(out) >= 2 and ((out[-1][0] - out[-2][0]) * (p[1] - out[-2][1])
+                                     - (out[-1][1] - out[-2][1]) * (p[0] - out[-2][0])) <= 1e-12:
+                out.pop()
+            out.append(p)
+        return out[:-1]
+
+    return chain(pts) + chain(pts[::-1])
+
 
 @dataclass(frozen=True)
 class Placement:
@@ -86,6 +129,12 @@ class Placement:
             u, v = v, -u
         return u, v
 
+    def to_box(self, u: float, v: float) -> Tuple[float, float]:
+        """The template's coordinates to the Box's: ``to_template`` undone."""
+        for _ in range(self.quarter % 4):
+            u, v = -v, u
+        return u * self.flip_u, v * self.flip_v
+
 
 @dataclass(frozen=True)
 class ShapeTemplate:
@@ -96,6 +145,15 @@ class ShapeTemplate:
     mirror: bool = False
     facet_cut: Band = (0.20, 0.32)
     facet_bite: Optional[Band] = None
+    #: What a hewn room cuts its corners from (``FACET_OUTLINES``): ``parts``, the parts'
+    #: outline in the Box; ``box``, the Box itself (today's five, step 398's shares).
+    facet_outline: str = "parts"
+
+    def outline(self, placement: Placement = Placement()) -> List[List[Tuple[float, float]]]:
+        """Each part's polygon (``Part.polygon``) laid on the Box by ``placement``, in Box
+        units, counter-clockwise; not yet cut to the Box's sides."""
+        return [convex_hull([placement.to_box(u, v) for u, v in part.polygon()])    # a flip turns
+                for part in self.parts]                                              # the winding
 
     def field(self, u: np.ndarray, v: np.ndarray, placement: Placement = Placement()) -> np.ndarray:
         """The template's field at the Box points (u, v): 0 on a part's core, about 1 at the
@@ -246,13 +304,16 @@ def _template(chk: _Checker, name: str, raw) -> Optional[ShapeTemplate]:
         chk.fail(name, "parts", "an empty array", "at least one part", raw=True)
     parts = [_part(chk, p, f"{name}.parts[{i}]") for i, p in enumerate(arr)]
     facet = chk.table(tbl.get("facet", {}), name, "facet", "{ cut = [0.2, 0.32] }") or {}
-    chk.keys(facet, f"{name}.facet", ("cut", "bite"), required=("cut",))
+    chk.keys(facet, f"{name}.facet", ("cut", "bite", "outline"), required=("cut",))
     cut = _share_band(chk, facet, "cut", f"{name}.facet") if "cut" in facet else None
     bite = _share_band(chk, facet, "bite", f"{name}.facet") if "bite" in facet else None
-    if not parts or any(p is None for p in parts) or cut is None:
+    outline = facet.get("outline", FACET_OUTLINES[0])
+    if outline not in FACET_OUTLINES:
+        chk.fail(f"{name}.facet", "outline", outline, _one_of(FACET_OUTLINES))
+    if not parts or any(p is None for p in parts) or cut is None or outline not in FACET_OUTLINES:
         return None
     return ShapeTemplate(name, desc, tuple(parts), turn if turn in TURNS else "none",
-                         mirror if isinstance(mirror, bool) else False, cut, bite)
+                         mirror if isinstance(mirror, bool) else False, cut, bite, outline)
 
 
 def load_file(path: Union[str, Path]) -> Dict[str, ShapeTemplate]:
@@ -299,11 +360,26 @@ _TEMPLATES: Optional[Dict[str, ShapeTemplate]] = None
 
 
 def templates() -> Dict[str, ShapeTemplate]:
-    """The rules' templates, read once."""
+    """The rules' templates (``SHAPES_DIR``'s), read once."""
     global _TEMPLATES
     if _TEMPLATES is None:
-        _TEMPLATES = load_templates()
+        _TEMPLATES = load_templates(SHAPES_DIR)
     return _TEMPLATES
+
+
+def names(folder: Union[str, Path, None] = None) -> Tuple[str, ...]:
+    """The templates' names in ``folder`` (``SHAPES_DIR``), in ``load_templates``' order, read
+    without checking them: for the topology rules' shape list (``topology.graph.SHAPES``),
+    which loads before the checker it would need (S-400-Req-2). ``templates`` checks them."""
+    out: List[str] = []
+    for p in sorted(Path(SHAPES_DIR if folder is None else folder).glob("*.toml")):
+        try:
+            with open(p, "rb") as f:
+                data = tomllib.load(f)
+        except (OSError, tomllib.TOMLDecodeError):
+            continue        # ``templates`` names the fault
+        out += [n for n in data if isinstance(data[n], dict) and n not in out]
+    return tuple(out)
 
 
 def template(shape: Union[str, ShapeTemplate]) -> ShapeTemplate:
@@ -316,5 +392,6 @@ def template(shape: Union[str, ShapeTemplate]) -> ShapeTemplate:
     return found
 
 
-__all__: Sequence[str] = ("KINDS", "MIN_WIDTH_H", "Part", "Placement", "SHAPES_DIR", "ShapeTemplate",
-                          "hypot", "load_file", "load_templates", "template", "templates")
+__all__: Sequence[str] = ("FACET_OUTLINES", "KINDS", "MIN_WIDTH_H", "Part", "Placement", "SHAPES_DIR",
+                          "ShapeTemplate", "convex_hull", "hypot", "load_file", "load_templates", "names",
+                          "template", "templates")
