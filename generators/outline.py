@@ -850,6 +850,8 @@ def _on_side(box: Rect, side: str):
 #: another vertex already lies within ``DOOR_STEP_GAP`` of it.
 DOOR_STEP = 3.0
 DOOR_STEP_GAP = 1.5
+#: The most rounds ``_door_steps`` reads every door's ends in.
+DOOR_STEP_ROUNDS = 4
 
 
 def _door_knees(verts: list, cells: List[List[int]], box: Rect, doors: List[Door]):
@@ -951,67 +953,97 @@ def _door_steps(before: list, moved: list, cells: List[List[int]], box: Rect,
     for p, q in _wall_edges(cells):
         nxt.setdefault(p, q)
         prv.setdefault(q, p)
-    for side, c0, c1 in doors:
-        at = _on_side(box, side)
-        for sign, end in ((-1.0, c0), (1.0, c1)):
-            starts = [(sign * (at(before[i])[0] - end), i) for i in nxt
-                      if abs(at(before[i])[1]) < SNAP and abs(at(moved[i])[1]) < SNAP
-                      and -SNAP <= sign * (at(before[i])[0] - end) <= DOOR_COLLAR + SNAP]
-            if not starts:
-                continue
-            start = max(starts)[1]
-            ways = [w for w in (nxt.get(start), prv.get(start)) if w is not None]
-            if not ways:
-                continue
-            way = nxt if max(ways, key=lambda w: sign * at(before[w])[0]) == nxt.get(start) else prv
-            seq, cur = [start], start
-            while len(seq) < 64:
-                cur = way.get(cur)
-                if cur is None or cur == start:
-                    break
-                seq.append(cur)
-                if sign * (at(before[cur])[0] - end) > DOOR_REACH and                         sign * (at(moved[cur])[0] - end) > DOOR_REACH:
-                    break
-            lo, hi = sorted((end, end + sign * DOOR_REACH))
+    # Again round every door while one's put-back point makes a lip by another, as a door's
+    # point put back can (S-399-Req-1: two doors 69 u apart on an E wall, the second's point
+    # back on the plane stood a 2.9 u dent by the first). Points only go back, so it settles.
+    put_back = True
+    for _round in range(DOOR_STEP_ROUNDS):
+        if not put_back:
+            break
+        put_back = False
+        for side, c0, c1 in doors:
+            at = _on_side(box, side)
+            for sign, end in ((-1.0, c0), (1.0, c1)):
+                starts = [(sign * (at(before[i])[0] - end), i) for i in nxt
+                          if abs(at(before[i])[1]) < SNAP and abs(at(moved[i])[1]) < SNAP
+                          and -SNAP <= sign * (at(before[i])[0] - end) <= DOOR_COLLAR + SNAP]
+                if not starts:
+                    continue
+                start = max(starts)[1]
+                ways = [w for w in (nxt.get(start), prv.get(start)) if w is not None]
+                if not ways:
+                    continue
+                way = nxt if max(ways, key=lambda w: sign * at(before[w])[0]) == nxt.get(start) else prv
+                seq, cur = [start], start
+                while len(seq) < 64:
+                    cur = way.get(cur)
+                    if cur is None or cur == start:
+                        break
+                    seq.append(cur)
+                    if sign * (at(before[cur])[0] - end) > DOOR_REACH and                         sign * (at(moved[cur])[0] - end) > DOOR_REACH:
+                        break
+                lo, hi = sorted((end, end + sign * DOOR_REACH))
 
-            def sharp() -> bool:
-                """A floor corner in the window sharper than ``SPIKE_ANGLE``, which
-                ``_blunt_spikes`` would cut to a shallow slant (graph seed 9 room_10's E door)."""
-                for v in seq:
-                    p, n = prv.get(v), nxt.get(v)
-                    if p is None or n is None or not lo <= at(moved[v])[0] <= hi:
-                        continue
-                    e1 = np.subtract(moved[n], moved[v])
-                    e2 = np.subtract(moved[p], moved[v])
-                    turn = math.atan2(e1[0] * e2[1] - e1[1] * e2[0], float(e1 @ e2)) % (2 * math.pi)
-                    if turn < SPIKE_ANGLE:
-                        return True
-                return False
+                def sharp() -> bool:
+                    """A floor corner in the window sharper than ``SPIKE_ANGLE``, which
+                    ``_blunt_spikes`` would cut to a shallow slant (graph seed 9 room_10's E door)."""
+                    for v in seq:
+                        p, n = prv.get(v), nxt.get(v)
+                        if p is None or n is None or not lo <= at(moved[v])[0] <= hi:
+                            continue
+                        e1 = np.subtract(moved[n], moved[v])
+                        e2 = np.subtract(moved[p], moved[v])
+                        turn = math.atan2(e1[0] * e2[1] - e1[1] * e2[0], float(e1 @ e2)) % (2 * math.pi)
+                        if turn < SPIKE_ANGLE:
+                            return True
+                        # A flat-ended finger, its end ``v``-``n`` under a body, whose side walls
+                        # meet past it at an angle that sharp: ``_blunt_spikes`` cuts it too
+                        # (S-399-Req-1: a 2.5 u end on the plane between two dents, cut to a slant).
+                        nn = nxt.get(n)
+                        if nn is None or math.dist(moved[v], moved[n]) >= LINK_MIN:
+                            continue
+                        u1 = np.subtract(moved[p], moved[v])
+                        u2 = np.subtract(moved[nn], moved[n])
+                        n1, n2 = float(np.hypot(*u1)), float(np.hypot(*u2))
+                        if n1 < 1e-9 or n2 < 1e-9:
+                            continue
+                        u1, u2 = u1 / n1, u2 / n2
+                        den = u1[0] * u2[1] - u1[1] * u2[0]
+                        if abs(den) < 1e-6:
+                            continue
+                        d = np.subtract(moved[n], moved[v])
+                        if (d[0] * u2[1] - d[1] * u2[0]) / den > 0 or (d[0] * u1[1] - d[1] * u1[0]) / den > 0:
+                            continue
+                        turn = math.atan2(u2[0] * u1[1] - u2[1] * u1[0], float(u2 @ u1)) % (2 * math.pi)
+                        if turn < SPIKE_ANGLE:
+                            return True
+                    return False
 
-            def bad() -> Tuple[bool, float]:
-                # Read as the wall will stand: its long edges split (``_split_long_edges``), and
-                # both ways. A run takes in a dip shorter than ``LIP_GAP`` before it, so a wall
-                # coming in steeply and then slanting out reads longer from the far side, and a
-                # split's point just past the window shortens the dip it reads (S-399-Req-1: a
-                # voronoi wall 0.9 u along on its way in, then 2.9 u in the band; an 82 u edge
-                # 3.0 u in the band, read 3.7 u once split).
-                pts = [at(p) for p in _split_path([moved[i] for i in seq])]
-                return sharp(), max(_lip_run(pts, lo, hi), _lip_run(pts[::-1], lo, hi))
+                def bad() -> Tuple[bool, float]:
+                    # Read as the wall will stand: its long edges split (``_split_long_edges``), and
+                    # both ways. A run takes in a dip shorter than ``LIP_GAP`` before it, so a wall
+                    # coming in steeply and then slanting out reads longer from the far side, and a
+                    # split's point just past the window shortens the dip it reads (S-399-Req-1: a
+                    # voronoi wall 0.9 u along on its way in, then 2.9 u in the band; an 82 u edge
+                    # 3.0 u in the band, read 3.7 u once split).
+                    pts = [at(p) for p in _split_path([moved[i] for i in seq])]
+                    return sharp(), max(_lip_run(pts, lo, hi), _lip_run(pts[::-1], lo, hi))
 
-            free = [i for i in seq if abs(at(before[i])[1]) < SNAP and moved[i] != before[i]]
-            now = bad()
-            while free and (now[0] or now[1] >= LIP_RUN):
-                # Put back the one point that clears most (the nearest the knee on a tie).
-                best = None
-                for i in free:
-                    keep, moved[i] = moved[i], before[i]
-                    got = bad()
-                    moved[i] = keep
-                    if best is None or got < best[0]:
-                        best = (got, i)
-                now, i = best
-                moved[i] = before[i]
-                free.remove(i)
+                free = [i for i in seq if abs(at(before[i])[1]) < SNAP and moved[i] != before[i]]
+                now = bad()
+                while free and (now[0] or now[1] >= LIP_RUN):
+                    # Put back the one point that clears most (the nearest the knee on a tie).
+                    best = None
+                    for i in free:
+                        keep, moved[i] = moved[i], before[i]
+                        got = bad()
+                        moved[i] = keep
+                        if best is None or got < best[0]:
+                            best = (got, i)
+                    now, i = best
+                    moved[i] = before[i]
+                    put_back = True
+                    free.remove(i)
     return moved
 
 
