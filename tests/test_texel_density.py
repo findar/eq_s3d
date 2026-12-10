@@ -125,7 +125,8 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
     moderate). The giant District's floor and wall repeat at the theme's density x 2.65
     and draw the pack's big variants (``LARGE``); the goblin District's stay at the
     theme's; every corridor between the two is the goblin's (its digger's), at x 1 and
-    the small-motif pictures, though it wears the fortress's look."""
+    the small-motif pictures, in the goblins' warren look end to end (S-389-Req-1: it wore
+    the fortress's look before, at the Threshold corr_8)."""
     from generators import semantics
     from generators.textures.conformance import theme_for
     from generators.textures.library import LARGE, pick
@@ -161,7 +162,6 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
     breaches = [c for c in room_links(spec)
                 if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant", "goblin"}]
     assert breaches
-    fortress_look = 0
     for c in breaches:
         assert semantics.corridor_race(spec, c, rooms) == "goblin"
         for name, surface in ((c.floor_material, "floor"), (c.wall_material, "wall")):
@@ -169,8 +169,8 @@ def test_a_giant_district_scales_and_a_goblin_breach_does_not():
             assert scale(name) == pytest.approx(1.0), (c.id, name)
             bare = name[len(semantics.set_race(name)):].lstrip("_")
             assert pick(name, surface) == pick(bare, surface), (c.id, name)
-        fortress_look += "fortress" in c.floor_material
-    assert fortress_look, [c.floor_material for c in breaches]
+        assert "warren" in c.floor_material and "warren" in c.wall_material, (c.id, c.floor_material)
+    assert any(c.threshold for c in breaches)
     for c in room_links(spec):
         if {races[rooms[i].district] for i in (c.from_room, c.to_room)} == {"giant"}:
             assert scale(c.floor_material) == pytest.approx(2.65, abs=0.005), (c.id, c.floor_material)

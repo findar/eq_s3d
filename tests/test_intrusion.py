@@ -821,6 +821,11 @@ def test_breach_hosts():
     for d in spec.districts:
         d.relationship = "factional"
     assert breach_hosts(spec) == {}
+    # S-389-Req-1: between two races of different sizes the Threshold is the smaller race's
+    # breach too, and the host is the larger race's room whichever District id it has.
+    for d, race in zip(spec.districts, ("goblin", "giant")):
+        d.relationship, d.race = INTRUSION, race
+    assert breach_hosts(spec) == {"corr_0": "r2", "corr_1": "r3"}
 
 
 @pytest.mark.parametrize("layout,seed", [("classic", 23), ("graph", 25)])

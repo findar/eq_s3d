@@ -10,7 +10,9 @@ for a Transition.
 An intrusion zone's breaches (district races Req 6: every link between two Districts but the
 Threshold) draw nothing: each asks for a **breach** at its host room's door, sized by the smaller
 race, and runs rough, in the rougher of its rooms' styles if that is the rough one, else in the
-rough style itself.
+rough style itself. Where the two races differ in size the Threshold is a breach too, the smaller
+race's into the larger's (S-389), and any link between two such races, in any zone, is the
+smaller race's end to end: its look, its break, its frame (S-389-Req-1).
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ from .geometry import (BREACH_RIM_BEHIND, BREACH_RIM_IN, BREACH_RIM_OUT, OPENING
                        stair_layout)
 from .routing import (ENTRY_RUN, Hold, corridor_route, entry_line, held_entry_line, hold_route, line_run, path_zs, route_footprint, route_seed, scaled_tunnel,
                       split_path, strip_corners, wind_leg, wind_route, wind_seed)
-from .semantics import ROOM_TYPES, body_height, corridor_race
+from .semantics import ROOM_TYPES, body_height, corridor_race, room_race
 from .topology.graph import ROOM_KINDS
 from .topology.ruleset import _Checker, _is_number, _one_of, _read_toml
 from .zone_spec import CorridorSpec, Transition, ZoneSpec
@@ -269,10 +271,13 @@ def _choose(weights: Mapping[str, float], rng: random.Random) -> str:
 
 def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequence[Tuple[str, str]],
                     rules: TransitionRules, seed: int, h: float,
-                    breach_host: Optional[str] = None) -> Dict[str, object]:
+                    breach_host: Optional[str] = None, larger: Optional[str] = None) -> Dict[str, object]:
     """Choose this corridor's form and set ``cor.transition``. Returns its record, with ``asked``
     when the form it stands as isn't the one the weights chose. *breach_host* (an intrusion
-    zone's breach, :func:`breach_hosts`) asks for a breach at that room's door, drawing nothing."""
+    zone's breach, :func:`breach_hosts`) asks for a breach at that room's door, drawing nothing.
+    *larger* (any other link between two races of different sizes, :func:`smaller_end`) is the
+    larger race's room: the link is the smaller race's end to end (S-389-Req-1), so a frame
+    stands at that room's door and a seam stands nowhere (the look changes at its wall)."""
     rng = random.Random(f"{seed}:{cor.id}:transition")
     if breach_host is None:
         asked = _choose(rules.weights(from_style.name, to_style.name, ends), rng)
@@ -288,8 +293,8 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
         form = SEAM if differ else NONE
     if form == FRAME and (lintel is None or not _fits_width(cor, FRAME_JAMB_H * h, h)):
         form = SEAM if differ else NONE
-    if form == SEAM and not plain:
-        form = NONE                         # a stair or bridge has no Seam
+    if form == SEAM and (not plain or larger is not None):
+        form = NONE                         # a stair or bridge has no Seam, nor a raced link
 
     depth = {FRAME: FRAME_DEPTH_H * h, BREACH: BREACH_DEPTH_H * h}.get(form, 0.5)
     finer_is_from = from_style.finish >= to_style.finish
@@ -306,6 +311,8 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
 
     if form == BREACH:
         line = door(finer_is_from)
+    elif form == FRAME and larger is not None:
+        line = door(cor.from_room == larger)
     elif form == FRAME and (not plain or not differ):
         line = door(True) or door(False)
     elif form in (SEAM, FRAME):
@@ -322,6 +329,8 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
             form = SEAM if differ and plain else NONE
             line = line if form == SEAM else None
 
+    if form == SEAM and larger is not None:
+        form, line = NONE, None             # a raced link changes at the larger race's wall
     record: Dict[str, object] = {"corridor": cor.id, "form": form}
     if breach_host is not None:
         record["breach_into"] = breach_host
@@ -345,11 +354,30 @@ def _door_spot(cor: CorridorSpec, finishes) -> Dict[str, object]:
             "finishes": finishes}
 
 
+def smaller_end(spec: ZoneSpec, cor: CorridorSpec, rooms=None) -> Optional[str]:
+    """The room at *cor*'s smaller-race end (by H, ``semantics.body_height``) when its two
+    rooms' races differ in size, else None (S-389-Req-1): a link from a larger race's room to a
+    smaller race's is the smaller race's, sized (``corridor_race``) and styled by it end to end."""
+    if rooms is None:
+        rooms = {r.id: r for r in spec.rooms}
+    a, b = rooms.get(cor.from_room), rooms.get(cor.to_room)
+    if a is None or b is None:
+        return None
+    ha, hb = body_height(room_race(spec, a)), body_height(room_race(spec, b))
+    if ha == hb:
+        return None
+    return a.id if ha < hb else b.id
+
+
 def breach_hosts(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
     """An intrusion zone's breaches (district races Req 6): corridor id -> its host room, for
-    every corridor between two Districts but a Threshold. The host is the end in the lower
-    District id: the Threshold's parent side, as the partition numbers Districts by cut depth,
-    so the intruder is the District farther from the zone entrance. Empty for any other zone."""
+    every corridor between two Districts but a Threshold between races of one size. The host is
+    the larger race's end where the two races differ (S-389: the user, 2026-12-09, "any time you
+    have a smaller race district attached to a larger one you would be expecting it to be
+    because of an intrusion", so a Threshold between them is the smaller race's breach too), else
+    the end in the lower District id: the Threshold's parent side, as the partition numbers
+    Districts by cut depth, so the intruder is the District farther from the zone entrance.
+    Empty for any other zone."""
     if not any(d.relationship == "intrusion" for d in (spec.districts or ())):
         return {}
     if rooms is None:
@@ -357,9 +385,15 @@ def breach_hosts(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
     out: Dict[str, str] = {}
     for cor in spec.corridors:
         a, b = rooms.get(cor.from_room), rooms.get(cor.to_room)
-        if a is None or b is None or a.district == b.district or cor.threshold:
+        if a is None or b is None or a.district == b.district:
             continue
-        out[cor.id] = a.id if a.district < b.district else b.id
+        small = smaller_end(spec, cor, rooms)
+        if cor.threshold and small is None:
+            continue
+        if small is not None:
+            out[cor.id] = b.id if small == a.id else a.id
+        else:
+            out[cor.id] = a.id if a.district < b.district else b.id
     return out
 
 
@@ -391,6 +425,15 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
         style = min(ends_styles, key=lambda s: s.finish)
         if cor.id in breaches and style.name != ROUGH_STYLE:
             style = rough                        # a breach is rough-cut whatever it joins
+        small = smaller_end(spec, cor, rooms)
+        if small is not None and cor.id not in breaches:
+            # A link between two races of different sizes is the smaller race's end to end
+            # (S-389-Req-1), as its size is: its look, break and winding, and its ground, rock
+            # and roof; the change is at the larger race's wall.
+            style = styles.get(small, style)
+            dug = rooms[small]
+            cor.floor_material, cor.wall_material, cor.ceiling_material = (
+                dug.floor_material, dug.wall_material, dug.ceiling_material)
         if cor.id in breaches:
             # The intruder dug it (S-314-Req-1): its passage is the intruder's ground and rock
             # all the way, and the change is only at the host's entry, where the host's floor
@@ -405,10 +448,12 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             # Sized by its race (the smaller of its rooms', district races Req 4).
             h = body_height(corridor_race(spec, cor, rooms))
             kw = {"breach_host": breaches[cor.id]} if cor.id in breaches else {}
+            if small is not None:
+                kw["larger"] = cor.to_room if small == cor.from_room else cor.from_room
             written.append(draw_transition(cor, rooms, a, b, ends, rules, seed, h, **kw))
         t = cor.transition
         look = style
-        if t is not None and t.form in (SEAM, FRAME) and plain and a.name != b.name:
+        if t is not None and t.form in (SEAM, FRAME) and plain and a.name != b.name and small is None:
             style = a
             t.floor_material, t.wall_material, t.ceiling_material = (cor.floor_material, cor.wall_material,
                                                                      cor.ceiling_material)
@@ -818,8 +863,11 @@ def finish_transitions(spec: ZoneSpec, styles: Mapping[str, object]) -> None:
         if t.form == BREACH:
             t.material = cor.wall_material
             continue
-        finer = max((cor.from_room, cor.to_room), key=lambda i: styles[i].finish)
-        t.material = rooms[finer].wall_material
+        if smaller_end(spec, cor, rooms) is not None:
+            t.material = cor.wall_material      # a raced link's frame is its own (S-389-Req-1)
+        else:
+            finer = max((cor.from_room, cor.to_room), key=lambda i: styles[i].finish)
+            t.material = rooms[finer].wall_material
         finishes = [records.get(i, {}).get("scales", {}).get("finish") for i in (cor.from_room, cor.to_room)]
         written[cor.id]["door_spot"] = _door_spot(cor, finishes)
 
@@ -1073,6 +1121,6 @@ def wall_seams(spec: ZoneSpec, mesh: MeshBuilder, cell: float = WALL_SEAM_CELL) 
 
 
 __all__ = ["BREACH", "FORMS", "FRAME", "NONE", "ROUGH_STYLE", "SAME", "SEAM", "TRANSITIONS_FILE",
-           "TransitionRules", "WallSeam", "breach_hosts", "draw_transition", "draw_transitions",
+           "TransitionRules", "WallSeam", "breach_hosts", "smaller_end", "draw_transition", "draw_transitions",
            "finish_transitions", "leg_clearance", "load_transitions", "measure_routes", "measure_winds",
            "path_pieces", "poly_gap", "route_clear", "strip_clear", "wall_seams"]

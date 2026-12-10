@@ -449,3 +449,33 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     surf = build_walk_surface(mb.to_ter("br"), AGENT)
     v = check_transition(surf, cor, spec, AGENT)
     assert v.ok, v.reason
+
+
+@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_8",)),
+                                                      (2009, "dramatic", ("corr_5", "corr_11", "corr_12"))])
+def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
+    """S-389-Req-1 (the user at step 355, seed 2002: "would expect room 4's style to be all the
+    way"): raced graph 12 (giants' fortress, goblins' warren, intrusion). Every link between the
+    two Districts, the Threshold included, wears the goblins' warren end to end: its floor and
+    wall, no frame or seam of the fortress, and a breach (where one stands) into the giants'
+    room. 2002's corr_8 (room_1 to room_4) wore the fortress's look under a fortress frame, and
+    2009 dramatic room_1's Threshold corr_5 the fortress's rock."""
+    from generators.semantics import room_race
+    from generators.transitions import breach_hosts
+
+    zp = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12, "verticality": verticality,
+                                 "layout": "graph", "districts": True, "district_relationship": "intrusion",
+                                 "district_plan": DISTRICT_PLAN}, [])
+    spec = plan_to_spec(zp, seed=seed, warnings=[])
+    rooms = {r.id: r for r in spec.rooms}
+    hosts = breach_hosts(spec)
+    cross = [c for c in room_links(spec)
+             if {room_race(spec, rooms[i]) for i in (c.from_room, c.to_room)} == {"giant", "goblin"}]
+    assert set(links) <= {c.id for c in cross}
+    for c in cross:
+        giant = next(i for i in (c.from_room, c.to_room) if room_race(spec, rooms[i]) == "giant")
+        assert hosts.get(c.id) == giant, c.id
+        assert "warren" in c.floor_material and "warren" in c.wall_material, (c.id, c.floor_material)
+        t = c.transition
+        assert t is None or t.form == "breach", (c.id, t.form)
+        assert t is None or (t.material == c.wall_material and not t.floor_material), c.id

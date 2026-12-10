@@ -1093,8 +1093,13 @@ def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(pla
     mb = _mesh(spec)
     for name, vs in _covered_faces(mb):
         cx, cy = sum(v.x for v in vs) / 3, sum(v.y for v in vs) / 3
+        # A fade has no rect (its faces are wherever it reaches, its own tests'): since S-389 a
+        # link between two races of different sizes is the smaller one's breach into the larger, so
+        # LAVA_FORTRESS seed 2003's lava forge (the zone's race) now breaks into the giants' room_2
+        # and fades a dirt spill there.
         hits = [c for cs in covers.values() for c in cs if c.material == name
-                and c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3 and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3]
+                and (c.second or (c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3
+                                  and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3))]
         assert hits, (name, cx, cy)
 
     def verdict(mesh):
