@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 398's [archive](../../S-398-shape-templates/archive.md) decisions (why `SHAPES` loads late; the `facet` shares); [low poly](../../../../../LESSONS.md).
 
 ## Result
-✔ 190b135d · quick ✔ 5262 passed; gate and full: lead batch
+✔ 190b135d · quick ✔ 5262 passed; gate and full: lead batch; batch 6bfe19c0 gate ✔ 855 passed, full 7573 passed, 3 failed (f9 hewn plain and hewn mine_delve: P-5-307, step 404; tomb golden recaptured in ecabc05a)

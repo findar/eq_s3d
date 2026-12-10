@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 398's and step 400's archives (the template format, `facet.outline`, the follow-ups P-5-296 and P-5-297); [low poly](../../../../../LESSONS.md): a part adds no more vertices than its Cells need; never loosen a check or swap a seed.
 
 ## Result
-✔ 28b29b7e · contract default 1 xfailed (KNOWN only); thorough: no breach family beyond today's five (a voronoi bone sliver, P-5-293); quick 5329 passed, 8 xfailed; gate and full: lead batch
+✔ 28b29b7e · contract default 1 xfailed (KNOWN only); thorough: no breach family beyond today's five (a voronoi bone sliver, P-5-293); quick 5329 passed, 8 xfailed; gate and full: lead batch; batch 6bfe19c0 gate ✔ 855 passed, full 7573 passed, 3 failed (f9 hewn plain and hewn mine_delve: P-5-307, step 404; tomb golden recaptured in ecabc05a)
