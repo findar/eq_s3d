@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 139 | 24 | 11 | 5 | 179 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 21 | 0 | 0 | 1 | 22 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 7 | 2 | 6 | 100 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 8 | 2 | 6 | 100 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **361** | **34** | **23** | **27** | **445** | **423** |
+| **All** | **360** | **35** | **23** | **27** | **445** | **423** |
 
 ## Waiting on the user
 
@@ -602,7 +602,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171) | Climax near the entrance | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172) | Branching topology does nothing | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-173](docs/pillars/P-7-engaging/OPEN.md#p-7-173) | Breach seat climbs a giant storey | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
-| [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174) | Overlong straight giant halls read as strips | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
+| [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174) | Overlong straight giant halls read as strips | in flight ([step 393](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md)) | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 | [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175) | Breaches read as clean cuts | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 
 ### P-8 World
