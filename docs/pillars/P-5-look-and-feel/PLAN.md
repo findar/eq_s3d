@@ -171,6 +171,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 384 | [`S-384-set-tidy`](slices/S-384-set-tidy/tasks.md) | in flight | — | Seat spacing in room tools, expected counts, one forge, blocked far ends (P-5-248, 255-257) |
 | 385 | [`S-385-blob-notches`](slices/S-385-blob-notches/tasks.md) | in flight | — | Voronoi rooms keep their shape by doors (P-5-259) |
 | 386 | [`S-386-door-lips`](slices/S-386-door-lips/tasks.md) | in flight | — | No lip beside a door: the wall leaves the door straight (P-5-261) |
+| 387 | [`S-387-hewn-door-cuts`](slices/S-387-hewn-door-cuts/tasks.md) | in flight | — | Hewn corners cut clear of doors at 45 degrees (P-5-262) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
