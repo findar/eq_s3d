@@ -66,11 +66,9 @@ from generators.layout import room_links
 # Rough and hewn recaptured by S-392 task 1: each rough passage's mouth splays out of its room's
 # wall (corr_0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 14 and 15, and the walls of the rooms they
 # open from: room_0, 1, 2, 4, 6, 7, 8 or 13, 9, 10, 11, 12, 14 and 15). Built doesn't move.
-# Rough and built recaptured by S-399 task 1: rough room_8 and room_11 wandered under FILL_FLOOR
-# (0.648, 0.645) and now wander less (0.687, 0.680), and room_1's door steps move a point; built
-# room_4 and room_10's corner cuts by a door's run are at 45 degrees on the shorter leg (their Outlines, and what sits on them).
-# Corridors unchanged; hewn doesn't move.
-NAMED = {"rough": "7a3da708de97a3076f37c3a76367e46c34b86143f8e9e5d218be80d47d133ad8", "hewn": "2c2e6aa58b0fe0505ed1a768dcf52b2ba53eef96a7e31ab2c40b6d172ea52e69", "built": "8fdb1784977f36898753c10d3c4bcf382ca6174e560da03121d4b3efcc47ff51"}
+# All three recaptured by S-397 task 1 at the merge with S-399 (its 45-degree door cuts and fill floor too) (each race's own room height: rooms lower, so their walls and
+# ceilings, the Levels' heights and the ramps and stairs between them move).
+NAMED = {"rough": "f6f7bb3678ae96101e26212f5cfc9726c7b739df697b5c5a3f8167c900af93c2", "hewn": "b12572c6aad7e37fb9b1680adb8aa2fe4229513accf6908a120cf736f067d346", "built": "e5073fb7fce6eb1bee87ab59d30e506be061920735ea85dbba7559341be44a1a"}
 
 
 def _plan(**fields):

@@ -58,12 +58,14 @@ CASES = {
 # The four dungeons again by S-346 task 2: the entryway's corridor and end wall (the city has
 # none, so it no longer hashes like the plain dungeon).
 # The four dungeons again by S-369 task 1: the entryway's new shape and bends.
+# The five room builds recaptured by S-397 task 1 (each race's own room height: rooms lower, so
+# their walls and ceilings, the Levels' heights and the ramps and stairs between them move).
 GOLDEN = {
-    "city": "2f74a4f49f68f496debcfb77",
-    "dungeon_gnoll_temple": "60131c12fdbefe8ec05b0002",
-    "dungeon_kobold_tomb_lava": "00c3a186baf7c4a328f7b873",
-    "dungeon_plain": "8ad34ad02c78e3900be3bf11",
-    "dungeon_temple_no_race": "86e557b560a888e3637b425d",
+    "city": "81328f1be18c236d5399a338",
+    "dungeon_gnoll_temple": "82088ca78e2c20f96a16d3b0",
+    "dungeon_kobold_tomb_lava": "9b839c0547e18d1a140b4d36",
+    "dungeon_plain": "d11bac136c92576b8bd7b286",
+    "dungeon_temple_no_race": "6227e5563e52867db7722b02",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
     # S-248 task 1: ground lines jittered (polygon material ids alone); S-254 task 1: region
     # edges wander (heights near the cliff band and the ground ids; XY and triangles unchanged);

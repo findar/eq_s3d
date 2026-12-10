@@ -89,8 +89,26 @@ def test_size_classes_pick_inside_the_band(race):
     assert semantics.room_side(race, semantics.band_position("tiny")) == pytest.approx(c0)
     assert semantics.room_side(race, semantics.band_position("huge")) == pytest.approx(c1)
     assert c0 == pytest.approx(s0) and c1 < s1
-    assert semantics.room_height(race, semantics.band_position("tiny")) == pytest.approx(h0)
-    assert semantics.room_height(race, semantics.band_position("huge")) == pytest.approx(h1)
+    # Heights step about the race's own centre (step 397, S-397-Req-1): a medium room at
+    # the centre, each class the band's ratio to the quarter higher, clamped to the band.
+    h = semantics.body_height(race)
+    heights = [semantics.room_height(race, semantics.band_position(c)) for c in CLASSES]
+    assert heights[CLASSES.index("medium")] == pytest.approx(semantics.room_height_centre(race) * h)
+    assert heights == sorted(heights)
+    for c, got in zip(CLASSES, heights):
+        want = semantics.room_height_centre(race) * 4.0 ** (semantics.CLASS_POSITION[c] - 0.5) * h
+        assert got == pytest.approx(min(h1, max(h0, want)))
+
+
+def test_room_height_centres_are_the_profile():
+    """Each race's medium room stands at its profile height (step 394's design, "Profile
+    values (step 395)"; S-397-Req-1); the dragon keeps the band's middle, 5 H."""
+    want = {"": 3.0, "goblin": 3.0, "gnoll": 5.5, "kobold": 3.7, "troll": 4.6, "ogre": 4.6,
+            "froglok": 3.3, "lizardman": 3.0, "sarnak": 4.4, "giant": 6.5, "dragon": 5.0}
+    assert {r: semantics.room_height_centre(r) for r in want} == want
+    for race in want:
+        lo, hi = semantics.ROOM_HEIGHT_BAND
+        assert lo <= semantics.room_height_centre(race) <= hi
 
 
 @pytest.mark.slow

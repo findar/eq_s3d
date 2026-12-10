@@ -372,7 +372,10 @@ def unmapped_kinds(archetype: str, kinds) -> List[str]:
 #
 # A Size_Class picks a point in the class band (``ROOM_SIDE_BAND``, 8-20 H;
 # ``CLASS_POSITION``: tiny at the minimum, huge at the maximum),
-# geometrically, so each class step is the same ratio. The plan's Size
+# geometrically, so each class step is the same ratio. A room's height
+# steps by the same ratio about its race's own centre (``ROOM_HEIGHT_CENTRE``,
+# step 397: a medium human room 3 H, a gnoll's 5.5 H), inside the height
+# band. The plan's Size
 # control shifts that point (``SIZE_SHIFT``), still inside the band. Each
 # room's footprint is then drawn round that side in stock's proportions
 # (``room_footprint``; random placement task 11): small alcoves, long
@@ -541,9 +544,33 @@ def room_side(race: str, t: float) -> float:
     return _band_at(ROOM_SIDE_BAND, t, body_height(race))
 
 
+#: Each race's room height centre, in H: what a medium room stands at (race height and
+#: finish step 397, S-397-Req-1; step 394 design, "Profile values (step 395)"): stock's
+#: median room, raised to 3 H where stock is lower (the user, 2026-12-09: part way to
+#: stock, about 3 H, then a look). The dragon keeps the band's geometric middle (5 H),
+#: where every race stood before. A race not named takes the human's.
+ROOM_HEIGHT_CENTRE: Dict[str, float] = {
+    "default": 3.0, "goblin": 3.0, "gnoll": 5.5, "kobold": 3.7, "troll": 4.6, "ogre": 4.6,
+    "froglok": 3.3, "lizardman": 3.0, "sarnak": 4.4, "giant": 6.5, "dragon": 5.0,
+}
+#: How far one band position moves a room's height: the band's own ratio (10 H / 2.5 H),
+#: so each Size_Class step is the same x1.41 it always was, now about the race's centre.
+ROOM_HEIGHT_RATIO = ROOM_HEIGHT_BAND[1] / ROOM_HEIGHT_BAND[0]
+
+
+def room_height_centre(race: str) -> float:
+    """The race's room height centre in H (``ROOM_HEIGHT_CENTRE``)."""
+    return ROOM_HEIGHT_CENTRE.get((race or "default").lower(), ROOM_HEIGHT_CENTRE["default"])
+
+
 def room_height(race: str, t: float) -> float:
-    """Room height (u) at band position ``t`` for ``race``."""
-    return _band_at(ROOM_HEIGHT_BAND, t, body_height(race))
+    """Room height (u) at band position ``t`` for ``race``: the race's centre at the
+    medium position (0.5), each class step the band's ratio to the quarter, kept inside
+    ``ROOM_HEIGHT_BAND`` (a human's tiny and small rooms both stand at its 2.5 H floor)."""
+    lo, hi = ROOM_HEIGHT_BAND
+    t = min(1.0, max(0.0, t))
+    k = room_height_centre(race) * ROOM_HEIGHT_RATIO ** (t - 0.5)
+    return body_height(race) * min(hi, max(lo, k))
 
 
 def room_bands(race: str) -> Tuple[Tuple[float, float], Tuple[float, float]]:

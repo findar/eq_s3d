@@ -114,7 +114,13 @@ def test_nothing_outside_the_affected_set_moves(label):
             assert not moved, (room, op, res.notes, moved)
     # Task 2 measured two refusals, both widening across corr_3's ramp.
     # Random placement task 11 (room sizes vary): classic seed 3's room_3 has no room to widen.
-    want = {"graph12_dramatic_s7": [("room_1", "widen_room"), ("room_4", "widen_room")],
+    # S-397 (each race's own room height, a human's small rooms at the corridors' 2.5 H): a room
+    # already as low as its corridors can't lower at all ("the room would be lower than corr_N").
+    low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
+    want = {"graph16_s2": low(1, 3, 6, 8, 9, 10, 14, 15),
+            "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_4", "widen_room")]
+            + low(4, 5, 6, 8, 9, 11),
+            "tomb_s4": low(3),
             "classic8_s3": [("room_3", "widen_room")]}.get(label, [])
     assert refused == want
 
@@ -166,11 +172,15 @@ def test_a_narrow_slides_a_door_clear_of_another_hall():
     # Since S-391 every door keeps a share of its wall off the wall's corners: corr_1's stair
     # door stands on room_2's S wall clear of the corner by corr_3's E wall door, and slides
     # 5 u west along it; corr_3 meets nothing and no longer slides.
-    doc, res, old, new = _od_narrow(5, 3, "room_2")
-    assert res.notes == ["narrowed room_2 by 20%, corr_1's door slid 5 u west along the S wall"]
-    for end in ("from", "to"):
-        assert new["corr_3"][f"{end}_y"] == old["corr_3"][f"{end}_y"]
-    assert {k: new[k] for k in ("corr_0", "corr_2")} == {k: old[k] for k in ("corr_0", "corr_2")}
+    # Since S-397 (each race's own room height: the outdoor dungeon's rooms lower, its hill and
+    # halls laid anew) seed 3's room_2 narrows with no slide; its room_3's corr_1 door, on the S
+    # wall, slides 5 u east clear of its corner, and corr_0 and corr_3 stay put (corr_2 runs
+    # from room_3, so its end moves with the narrowed wall).
+    doc, res, old, new = _od_narrow(5, 3, "room_3")
+    assert res.notes == ["narrowed room_3 by 20%, corr_1's door slid 5 u east along the S wall"]
+    end = "from" if old["corr_1"]["from_room"] == "room_3" else "to"
+    assert new["corr_1"][f"{end}_x"] == pytest.approx(old["corr_1"][f"{end}_x"] + 5.0)
+    assert {k: new[k] for k in ("corr_0", "corr_3")} == {k: old[k] for k in ("corr_0", "corr_3")}
 
 
 def test_a_narrow_slides_a_door_back_onto_its_shortened_wall():
@@ -182,16 +192,17 @@ def test_a_narrow_slides_a_door_back_onto_its_shortened_wall():
     doc = {**spec.to_dict(), "decor_layers": []}
     res = apply_edits(doc, [{"op": "narrow_room", "target": "room_7", "by": 0.2}], 7, 1)
     assert res.how == FULL and not res.rejected
-    # 12 u until S-391 (doors keep a share of their wall off its corners).
-    assert res.notes == ["narrowed room_7 by 20%, corr_4's door slid 7 u east along the N wall"]
+    # 12 u until S-391 (doors keep a share of their wall off its corners). corr_4's 7 u on the
+    # N wall until S-397 (lower rooms, the zone laid anew): corr_7's door on the S wall.
+    assert res.notes == ["narrowed room_7 by 20%, corr_7's door slid 4 u east along the S wall"]
     # As JSON: a winding hall's path is tuples in the built spec's dict, lists in an edit's
     # (corr_5 since S-391).
     old = {c["id"]: c for c in json.loads(json.dumps(doc["corridors"]))}
     new = {c["id"]: c for c in json.loads(json.dumps(res.doc["corridors"]))}
-    end = "from" if old["corr_4"]["from_room"] == "room_7" else "to"
-    assert new["corr_4"][f"{end}_x"] == pytest.approx(old["corr_4"][f"{end}_x"] + 7.0)
-    assert {k: v for k, v in new.items() if k != "corr_4" and "room_7" not in
-            (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_4"
+    end = "from" if old["corr_7"]["from_room"] == "room_7" else "to"
+    assert new["corr_7"][f"{end}_x"] == pytest.approx(old["corr_7"][f"{end}_x"] + 4.0)
+    assert {k: v for k, v in new.items() if k != "corr_7" and "room_7" not in
+            (v["from_room"], v["to_room"])} == {k: v for k, v in old.items() if k != "corr_7"
                                                 and "room_7" not in (v["from_room"], v["to_room"])}
 
 
@@ -299,9 +310,9 @@ def test_a_narrow_bends_a_straight_hall_whose_far_door_runs_out_of_wall():
     (5, 9, "room_1", "narrowed room_1 by 20%, corr_0's door slid 8 u south along the E wall "
                      "with its far door 3 u, corr_1's door slid 4 u east along the N wall"),
     # A straight hall bent into a Z, beside another hall's door (16% before). 8 6 room_3 until
-    # S-391; and one bent alone.
-    (8, 28, "room_3", "narrowed room_3 by 20%, corr_2's door slid 7 u north along the E wall "
-                      "with its far door 2 u, corr_5's door slid 6 u north along the W wall"),
+    # S-391, 8 28 room_3 until S-397 (lower rooms: its corr_2 slides alone); and one bent alone.
+    (8, 30, "room_5", "narrowed room_5 by 20%, corr_1's door slid 52 u west along the N wall "
+                      "with its far door 2 u, corr_3's door slid 22 u west along the N wall"),
     (8, 8, "room_5", "narrowed room_5 by 20%, corr_1's door slid 9 u east along the S wall with "
                      "its far door 4 u"),
 ])
@@ -315,15 +326,18 @@ def test_a_bent_ramp_keeps_its_grade_on_a_longer_jog():
     # and its far door's 10 u of wall the way its near door went left the jog too short for
     # the rise. Its far door goes 30 u the other way, the jog long enough for the grade. Seed 3's
     # room_4 until S-391 (doors keep a share of their wall off its corners): seed 17's room_0,
-    # whose corr_0 (a 9.6 u rise) slides 4 u east, its far door 34 u the other way.
-    doc, res, old, new = _od_narrow(5, 17, "room_0")
-    assert res.notes == ["narrowed room_0 by 20%, corr_0's door slid 4 u east along the N wall "
-                         "with its far door 34 u the other way"]
+    # whose corr_0 (a 9.6 u rise) slides 4 u east, its far door 34 u the other way. Since S-397
+    # (lower rooms: the hill meets room_0 at 7%) seed 17's room_1, whose corr_0 (a 9.6 u rise)
+    # slides 14 u west, its far door 24 u the other way, and climbs on an east-west jog.
+    doc, res, old, new = _od_narrow(5, 17, "room_1")
+    assert res.notes == ["narrowed room_1 by 20%, corr_0's door slid 14 u west along the S wall "
+                         "with its far door 24 u the other way"]
     spec = _spec(res.doc)
     c = next(c for c in spec.corridors if c.id == "corr_0")
     r1 = corridor_route(c, {r.id: r for r in spec.rooms})
     assert r1.kind == "z"
-    assert abs(c.to_z - c.from_z) / (abs(r1.waypoints[2][1] - r1.waypoints[1][1]) - c.width)         <= 0.5 + 1e-6
+    jog = 0 if r1.axes[1] else 1        # the jog's own axis: x when its leg runs along x
+    assert abs(c.to_z - c.from_z) / (abs(r1.waypoints[2][jog] - r1.waypoints[1][jog]) - c.width)         <= 0.5 + 1e-6
 
 
 def test_a_bridge_that_no_longer_fits_slides_its_hall():
@@ -332,21 +346,25 @@ def test_a_bridge_that_no_longer_fits_slides_its_hall():
     # the wall or a hall meeting another slid a hall. corr_2 slides 4 u south now, its Bridge
     # still there; the narrow stops a hair under the ask, where corr_5 can slide no further.
     # S-391 (doors keep a share of their wall off its corners): the whole 20% applies, corr_2
-    # sliding 3 u south with its Bridge still there.
-    doc, res, old, new = _od_narrow(8, 6, "room_1")
+    # sliding 3 u south with its Bridge still there. Since S-397 (lower rooms: seed 6 lays no
+    # Bridge on corr_2) seed 22's room_1, whose corr_2 slides 2 u west over room_2 with its
+    # Bridge still there.
+    doc, res, old, new = _od_narrow(8, 22, "room_1")
     assert res.notes == [
-        "narrowed room_1 by 20%, corr_6's door slid 5 u east along the N wall, corr_2's door slid "
-        "3 u south along the E wall with its far door"]
+        "narrowed room_1 by 20%, corr_1's door slid 4 u west along the N wall, corr_2's door slid "
+        "2 u west along the S wall with its far door, corr_0's door slid 1 u south along the W "
+        "wall with its far door"]
     spec = _spec(res.doc)
     c = next(c for c in spec.corridors if c.id == "corr_2")
-    assert c.bridge == "room_4" and geo.bridge_layout(c, {r.id: r for r in spec.rooms}) is not None
+    assert c.bridge == "room_2" and geo.bridge_layout(c, {r.id: r for r in spec.rooms}) is not None
 
 
 def test_a_clamped_narrow_names_the_check_at_the_clamp():
     # S-209: room_4 narrows 4%: past it corr_2's Bridge over the room no longer fits. The note
-    # named corr_6's door, the check the full 20% fails.
-    _doc_, res, _old, _new = _od_narrow(8, 6, "room_4")
-    assert res.notes == ["narrowed room_4 by 4% of the 20% asked; any more and corr_2's bridge "
+    # named corr_6's door, the check the full 20% fails. Seed 6's room_4 until S-397 (lower
+    # rooms: it narrows the whole 20%): seed 22's room_2 narrows 3%.
+    _doc_, res, _old, _new = _od_narrow(8, 22, "room_2")
+    assert res.notes == ["narrowed room_2 by 3% of the 20% asked; any more and corr_2's bridge "
                          "would no longer fit"]
 
 
@@ -377,9 +395,11 @@ def test_a_resize_nothing_fits_is_rejected():
 
 
 def test_lower_stops_where_the_room_is_no_taller_than_its_corridors():
+    # room_1 until S-397: a human's small room now stands at the corridors' 2.5 H already and
+    # can't lower at all; room_0 (3 H) stops a sixth of the way down.
     doc = _doc("graph16_s2")
-    spec, got, why = fit(doc, "room_1", "lower_room", 0.7)
-    assert spec is not None and 0.7 < got < 0.72 and why == "the room would be lower than corr_9"
+    spec, got, why = fit(doc, "room_0", "lower_room", 0.7)
+    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_11"
 
 
 def test_rooms_under_a_hill_need_the_hills_check():
@@ -394,9 +414,9 @@ def test_rooms_under_a_hill_need_the_hills_check():
 @pytest.mark.slow
 @pytest.mark.parametrize("label, room, op", [
     ("graph16_s2", "room_3", "widen_room"),
-    ("graph16_s2", "room_6", "lower_room"),
+    ("graph16_s2", "room_7", "lower_room"),     # room_6 until S-397: now as low as its halls
     ("graph12_dramatic_s7", "room_2", "taller_room"),
-    ("tomb_s4", "room_3", "lower_room"),
+    ("tomb_s4", "room_2", "lower_room"),        # room_3 until S-397: now as low as its halls
     ("classic8_s3", "room_3", "narrow_room"),
     ("city_s5", "room_1", "widen_room"),
 ])

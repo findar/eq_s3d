@@ -28,14 +28,21 @@ clutter = { peak = 3, spread = 3 }
 coherence = { finish = 4, structure = 3, clutter = 3 }
 
 # --- who built it, and how they keep it -------------------------------------------------------
+#
+# Finish peaks at each race's profile value (race height and finish step 397, S-397-Req-2; step 394's
+# design, "Profile values (step 395)"): round(10 x (g - 0.11) / 0.81), g the share of the median stock
+# room's wall on the grid. Giant stays at Kael's 6 until P-5-279 picks between it and 8 (Kael read
+# at 12 u). The human's 9 (Befallen, Unrest) has no bell here: a zone with no race is not always
+# human-built (a no-race cave or warren is rough), so it waits for the human builder race; a no-race
+# zone's default fortress already peaks at 8 through its theme.
 
 [races.goblin]
-finish = { peak = 3, spread = 3 }
+finish = { peak = 2, spread = 3 }
 structure = { peak = 3, spread = 3 }
 clutter = { peak = 7, spread = 3 }
 
 [races.kobold]
-finish = { peak = 1, spread = 2 }
+finish = { peak = 3, spread = 2 }
 structure = { peak = 2, spread = 2 }
 clutter = { peak = 6, spread = 3 }
 
@@ -45,12 +52,12 @@ structure = { peak = 3, spread = 3 }
 clutter = { peak = 6, spread = 3 }
 
 [races.froglok]
-finish = { peak = 6, spread = 3 }
+finish = { peak = 7, spread = 3 }
 structure = { peak = 5, spread = 3 }
 clutter = { peak = 4, spread = 3 }
 
 [races.lizardman]
-finish = { peak = 6, spread = 3 }
+finish = { peak = 7, spread = 3 }
 structure = { peak = 6, spread = 3 }
 clutter = { peak = 3, spread = 3 }
 
@@ -65,12 +72,12 @@ structure = { peak = 3, spread = 3 }
 clutter = { peak = 7, spread = 3 }
 
 [races.ogre]
-finish = { peak = 2, spread = 2 }
+finish = { peak = 3, spread = 2 }
 structure = { peak = 3, spread = 3 }
 clutter = { peak = 7, spread = 3 }
 
 [races.giant]
-finish = { peak = 8, spread = 3 }
+finish = { peak = 6, spread = 3 }
 structure = { peak = 7, spread = 3 }
 clutter = { peak = 3, spread = 3 }
 

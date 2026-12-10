@@ -350,7 +350,7 @@ def _apron_in_band(race, rooms, seed):
 
 
 @pytest.mark.parametrize("race,rooms,seed", [
-    ("", 5, 3), ("", 5, 11), ("", 5, 18), ("", 30, 8), ("froglok", 30, 8), ("sarnak", 30, 8),
+    ("", 5, 3), ("", 5, 11), ("", 5, 29), ("", 30, 8), ("froglok", 30, 8), ("sarnak", 30, 8),
     ("troll", 5, 3), ("giant", 5, 16), pytest.param("giant", 30, 33, marks=pytest.mark.slow),
     ("dragon", 30, 28)])
 def test_every_races_apron_stays_inside_the_cleared_approach(race, rooms, seed):
@@ -362,7 +362,9 @@ def test_every_races_apron_stays_inside_the_cleared_approach(race, rooms, seed):
     inside the band's region and its radius is within the band's. These are each race's
     widest Aprons across the approach over seeds 1-39 at 5, 8, 12 and 30 rooms (human 30 seed
     8: 378 u; giant 30 seed 33: 1068 u), the default host's (seeds 3 and 11, 228 u) and the
-    Apron that ends nearest the band's end (seed 18: its portal 140 u past the hill's foot)."""
+    Apron that ends nearest the band's end (seed 18: its portal 140 u past the hill's foot,
+    130 u short of the band's end; since S-397, whose lower rooms leave seed 18 no plan within
+    the bar, seed 29: 250 u short, the least of seeds 1-39 at 5 rooms)."""
     (x0, y0, x1, y1, r), band = _apron_in_band(race, rooms, seed)
     assert band.distance(x0, y0) == 0.0 and band.distance(x1, y1) == 0.0, (band, x0, y0, x1, y1)
     assert r <= band.radius, (r, band.radius)
