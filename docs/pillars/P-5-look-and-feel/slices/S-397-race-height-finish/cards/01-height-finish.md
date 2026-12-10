@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 394's design, "Profile values (step 395)"; [`docs/LESSONS.md`](../../../../../LESSONS.md) on ramps and grades (a lower room changes Level heights); never loosen a check or swap a seed.
 
 ## Result
-✔ 193f79a2, 4fb4402b, 691b3c7f, and the low-dais commit · quick ✔ 5245 passed; gate and full: lead batch
+✔ 193f79a2, 4fb4402b, 691b3c7f, 51fc1669 · quick ✔ 5245 passed; gate and full: lead batch
