@@ -339,6 +339,28 @@ def test_a_wall_backed_by_its_own_look_is_no_seam():
     assert seams(corner + [((0, 1, 0), x + 0)])     # the side wall reaches into the room
 
 
+def test_walls_parted_by_a_two_sided_wall_are_no_seam():
+    """S-393 (raced graph 16 seed 2008, corr_8 at room_15): a Bridge shaft's side wall lands
+    on its door room's corner, in line with the room's side wall. One cell holds the shaft's
+    side wall and end piece (x) and the room's side and door walls (y), the end piece and the
+    door wall back to back: each pair of the two looks stands on its own side, never seen
+    together. Without the end piece, or with the shaft's wall reaching past onto the room's
+    side, it is a seam."""
+    import numpy as np
+    from generators.transitions import _cell_key, _seam_cells
+    x, y = 1 * 8, 2 * 8                             # two materials, labels per ``_raster_walls``
+
+    def seams(pairs):
+        cells = np.array([c for c, _ in pairs], dtype=np.int64)
+        return _seam_cells(_cell_key(cells), np.array([lab for _, lab in pairs], dtype=np.int64))
+
+    shaft = [((0, 0, 0), x + 4), ((0, -1, 0), x + 4), ((0, 0, 0), x + 6)]     # side wall -x, end piece -y
+    room = [((0, 0, 0), y + 4), ((0, 1, 0), y + 4), ((0, 0, 0), y + 2)]       # side wall -x, door wall +y
+    assert not seams(shaft + room)
+    assert seams([p for p in shaft if p[1] != x + 6] + room)   # no end piece: in line, seen together
+    assert seams(shaft + room + [((0, 1, 0), x + 4)])         # the shaft's wall reaches past it
+
+
 def test_walls_back_to_back_are_no_seam():
     """Warren seed 3 (graph 12) corr_0: a Z-corridor's jog runs 0.49 u off room_4's wall,
     its wall facing -y and the room's bevel facing (-0.72, 0.7): seen one from each side,

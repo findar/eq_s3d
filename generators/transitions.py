@@ -984,6 +984,33 @@ def _backed(cell: int, la: int, lb: int, labels, both) -> bool:
     return not (at < len(both) and int(both[at]) == probe)
 
 
+def _parted(cell: int, la: int, lb: int, labels, both) -> bool:
+    """``la``'s face and ``lb``'s stand on the two sides of a two-sided wall through ``cell``,
+    each on its own material's side, so they are never seen together: the cell holds a face
+    of ``la``'s material facing an axis ``d`` back to back with one of ``lb``'s facing the
+    other way, and ``la`` keeps to ``d``'s side (it is that face, or the cell one step along
+    ``d`` holds it and the cell one step back doesn't) while ``lb`` keeps to the other. A
+    Bridge shaft whose side wall lands on a door room's corner (S-393: raced graph 16 seed
+    2008, corr_8 at room_15): the shaft's side wall and end piece and the room's two walls
+    meet in one cell, the end piece and the room's wall back to back between them."""
+    import numpy as np
+    ma, mb = la // 8, lb // 8
+
+    def has(c: int, lab: int) -> bool:
+        probe = c * _KEY_LABELS + lab
+        at = int(np.searchsorted(both, probe))
+        return at < len(both) and int(both[at]) == probe
+
+    def side(lab: int, face: int, step: int) -> bool:
+        return lab % 8 == face or (has(cell + step, lab) and not has(cell - step, lab))
+    for d, step in _NORMAL_STEP.items():
+        back = (d + 4) % 8
+        if ma * 8 + d in labels and mb * 8 + back in labels \
+                and side(la, d, step) and side(lb, back, -step):
+            return True
+    return False
+
+
 def _behind(la: int, lb: int, step: int) -> bool:
     """Two face-neighbour cells, ``la``'s and ``lb``'s one ``step`` on: either cell lies behind
     the other's face (``lb`` facing on along ``step``, ``la`` facing back against it), so the
@@ -1010,6 +1037,8 @@ def _seam_cells(key, labels):
         cell = int(cell_of[at])
         if any(_differ(ls[i], ls[j]) and not _backed(cell, ls[i], ls[j], ls, both)
                and not _backed(cell, ls[j], ls[i], ls, both)
+               and not _parted(cell, ls[i], ls[j], ls, both)
+               and not _parted(cell, ls[j], ls[i], ls, both)
                for i in range(n) for j in range(i + 1, n)):
             seam.add(cell)
     single = count == 1

@@ -606,7 +606,7 @@ def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     assert counts == {k: min(v, INTRUSION_LINKS) for k, v in links.items()}, (counts, links)
 
 
-@pytest.mark.parametrize("seed,want", [(2006, [3, 3]), (2019, [2, 2])])
+@pytest.mark.parametrize("seed,want", [(2017, [3, 3]), (2019, [2, 2])])
 def test_a_seat_counts_a_stair_past_the_bound(monkeypatch, seed, want):
     """Step 299 (S-299-Req-1, P-7-118): the seat's count across Levels left out a stair
     whose route runs past the pair's bound, which the breach pass still lays where nothing
@@ -617,9 +617,9 @@ def test_a_seat_counts_a_stair_past_the_bound(monkeypatch, seed, want):
     with. S-327 (the giants' rooms whole tiles of their 2.65 x floor): seed 2019's pair is
     built with two, as its count reads. S-391 (doors keep a share of their wall off its
     corners): seed 2019's other pair is built with two too, as its count reads. S-393 (giant
-    Districts' halls no longer run 3x): seed 2017's count reads 2 for a pair built with three;
-    seed 2006 is the first from 2000 whose count credits a stair past the bound (the giants'
-    pair with the warren, three) and reads what each pair is built with."""
+    Districts' halls no longer run 3x): seed 2017's count read 2 for a pair built with three,
+    the judge refusing two of the three pairs the count stopped at and the pass laying the
+    pair past them (room_5-room_15); the count now offers the judge those pairs too."""
     counts = {}
     add = LayoutGenerator._add_breaches
     seat = LayoutGenerator._seat_on_floors
@@ -643,7 +643,7 @@ def test_a_seat_counts_a_stair_past_the_bound(monkeypatch, seed, want):
     monkeypatch.setattr(LayoutGenerator, "_seat_on_floors", on_floors)
     monkeypatch.setattr(LayoutGenerator, "_add_breaches", spy)
     links, _refused, _spec = _raced_spec(monkeypatch, "moderate", 16, seed)
-    assert sorted(links.values()) == want, links      # [1, 3] before step 299; 2019 [2, 3] until S-391; 2006 is 2017 until S-393
+    assert sorted(links.values()) == want, links      # [1, 3] before step 299; 2019 [2, 3] until S-391
     assert counts == {k: min(v, INTRUSION_LINKS) for k, v in links.items()}, (counts, links)
 
 

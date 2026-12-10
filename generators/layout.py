@@ -3009,11 +3009,31 @@ class LayoutGenerator:
                 # The count asks the conflict pass's judge (step 295, P-7-113): a pair it
                 # counts is one the breach pass would lay only where the judge keeps it
                 # (straight or on a detour), so the count is the links the pass can lay.
-                judged = self._judged_reach(
-                    rooms, edges, part, n, want, deg_cap,
-                    [(hs[b], ts[a]) for _l, a, b in sorted(
-                        (self._link_span(rooms[hs[b]], rooms[ts[a]]), a, b)
-                        for a, b in zip(*np.nonzero(ok & ~linked)))])
+                def judge(okm):
+                    return self._judged_reach(
+                        rooms, edges, part, n, want, deg_cap,
+                        [(hs[b], ts[a]) for _l, a, b in sorted(
+                            (self._link_span(rooms[hs[b]], rooms[ts[a]]), a, b)
+                            for a, b in zip(*np.nonzero(okm & ~linked)))])
+                judged = judge(ok)
+                if judged is not None and judged < got:
+                    # The loops above stop once *want* pairs stand, before the judge: where
+                    # it refuses some, the pairs past that stop are the pass's next tries
+                    # (S-393: raced graph moderate 16 seed 2017 counted 2 for a pair whose
+                    # judge refused two of its first three, and the pass laid its third
+                    # breach, room_5-room_15, past them). Offered too, as the loops judge
+                    # them; the routes they plan are put back.
+                    routes, more = dict(self._stair_route), ok.copy()
+                    for _st, a, b in pend:
+                        if not more[a, b]:
+                            more[a, b] = stands(hs[b], ts[a], built) or (
+                                heights and built and not level[a][b]
+                                and stands(hs[b], ts[a], False)
+                                and self._stair_in_cap(rooms, hs[b], ts[a], bound))
+                    self._stair_route, self._shapes = routes, {}
+                    wider = judge(more)
+                    if wider is not None:
+                        judged = max(judged, wider)
                 if judged is not None:
                     got = min(got, judged)
             if charge and spent is not None and deg_cap is not None:
