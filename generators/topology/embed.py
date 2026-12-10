@@ -100,6 +100,51 @@ def room_size(size: Optional[str], race: str, rng,
 SLAB = 14.0
 
 
+def cap_halls(sizes: Dict[str, Tuple[float, float, float]], race: str, top: float) -> bool:
+    """A raced zone's rooms under a hill drawn no longer than ``top`` H a side (step 401), the
+    cap Job B puts on them there (``layout.ENVELOPE_SIDE_TOP``, 22 H): the size mix draws its
+    great hall at the band's top (26 H), and placed at that size the layout spread wider than
+    the hall it kept, so the Tunnel ran longer and a giant 30 planned 10 layouts against
+    7. A race with no ``SIZE_MIX`` row keeps every size. Changes ``sizes`` in place; returns
+    whether any changed."""
+    from generators import semantics
+    if race not in semantics.SIZE_MIX:
+        return False
+    cap = top * semantics.body_height(race)
+    changed = False
+    for r, (w, d, h) in list(sizes.items()):
+        if w > cap or d > cap:
+            sizes[r] = (min(w, cap), min(d, cap), h)
+            changed = True
+    return changed
+
+
+def stair_floor(graph: TopologyGraph, levels: Dict[str, int],
+                sizes: Dict[str, Tuple[float, float, float]], race: str) -> bool:
+    """A raced zone's stair lands in a room that holds it (step 401): the upper room of every
+    edge across Levels is drawn at least the race's medium side before its size mix
+    (``semantics.room_side`` at the medium band position), both ways. A stair rests its upper
+    room half over the lower one (:data:`STAIR_REST`), and the size mix's small rooms (8 H) left
+    its flight no room to land: Job B's crossing pass split the stair through a neighbour, and
+    an ogre fortress kept 0.933 of its planned edges (0.968 before the mix; 0.956 with this).
+    A race with no ``SIZE_MIX`` row keeps every size. Changes ``sizes`` in place; returns
+    whether any changed."""
+    from generators import semantics
+    if race not in semantics.SIZE_MIX:
+        return False
+    floor = semantics.room_side(race, semantics.band_position("medium"))
+    changed = False
+    for e in graph.edges():
+        if levels.get(e.a, 0) == levels.get(e.b, 0):
+            continue
+        top = e.a if levels.get(e.a, 0) > levels.get(e.b, 0) else e.b
+        w, d, h = sizes[top]
+        if w < floor or d < floor:
+            sizes[top] = (max(w, floor), max(d, floor), h)
+            changed = True
+    return changed
+
+
 class Storey(NamedTuple):
     """What :func:`may_overlap_in_plan` reads about a room: its Level, its
     floor height and its own height (at race scale)."""
@@ -2062,7 +2107,7 @@ def entry_flanked(graph: TopologyGraph, centres: Dict[str, Point], half: Dict[st
 
 __all__ = [
     "SPREAD", "room_size", "may_overlap_in_plan",
-    "SLAB", "Storey", "assign_levels", "level_height", "storeys", "is_stair", "STAIR_REST",
+    "SLAB", "Storey", "stair_floor", "cap_halls", "assign_levels", "level_height", "storeys", "is_stair", "STAIR_REST",
     "bfs_order", "SIDES", "SIDE_ORDERS", "START_ROOTS", "layout_clashes", "start_positions",
     "start_once", "repair", "spring_relax", "spring",
     "PLACEMENT_FUNCS", "fit_to_envelope", "FACINGS", "face_entry", "entry_faced", "entry_flanked",

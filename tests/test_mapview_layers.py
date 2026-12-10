@@ -295,9 +295,14 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
     ``_add_return`` still lays one. Seed 2862 since S-327, the giants' rooms whole tiles of
     their 2.65 x floor: now the only seed from 2000 to 3200 where it lays one, ``corr_26``.
     Seed 3611 since S-393, giant Districts' halls no longer 3x: no seed from 2000 to 3200
-    lays one, 3611 is the first from 2000 that does, ``corr_26`` again.)"""
+    lays one, 3611 is the first from 2000 that does, ``corr_26`` again.) Since S-401 (doors
+    off their walls' middles by race) no seed from 3611 to 9011 lays one: ``_add_return`` is
+    asked about as often as before (3 to 4 times in 150 seeds) and lays none, the bound or a
+    clash refusing every pair. So the case is built: a pair is let take a return while it
+    has all its links (``_drop_links`` one past ``INTRUSION_LINKS``), and seed 2001, the
+    first from 2000 that lays one then, lays ``corr_28``; the marking under test is the same."""
     from generators import layout as L
-    from generators.districts import INTRUSION
+    from generators.districts import INTRUSION, INTRUSION_LINKS
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
     laid, refused = [], []
     add_return, connected = L.LayoutGenerator._add_return, L.LayoutGenerator._strongly_connected
@@ -316,17 +321,24 @@ def test_a_refused_drop_leaves_no_return_mark(monkeypatch):
 
     monkeypatch.setattr(L.LayoutGenerator, "_add_return", spy_return)
     monkeypatch.setattr(L.LayoutGenerator, "_strongly_connected", staticmethod(refuse_after_return))
-    gen = L.LayoutGenerator("dungeon", seed=3611, engine="classic")
+    place = L.LayoutGenerator._place_drops
+
+    def any_pair(self, *a, **k):
+        self._drop_links = INTRUSION_LINKS + 1
+        return place(self, *a, **k)
+
+    monkeypatch.setattr(L.LayoutGenerator, "_place_drops", any_pair)
+    gen = L.LayoutGenerator("dungeon", seed=2001, engine="classic")
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
-    assert [r["edge"] for r in laid] == [26] and refused
-    (cor,) = [c for c in spec.corridors if c.id == "corr_26"]
+    assert [r["edge"] for r in laid] == [28] and refused
+    (cor,) = [c for c in spec.corridors if c.id == "corr_28"]
     by = {r.id: r for r in spec.rooms}
     assert not cor.drop and by[cor.from_room].district != by[cor.to_room].district
-    assert 26 not in [r["edge"] for r in gen.drop_returns] and not cor.drop_return
-    assert "corr_26" not in [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c]
+    assert 28 not in [r["edge"] for r in gen.drop_returns] and not cor.drop_return
+    assert "corr_28" not in [c["id"] for c in spec.to_dict()["corridors"] if "drop_return" in c]
     svg = render_map_svg(spec, outline=_outline(spec))
-    assert "return (corr_26)" not in svg
+    assert "return (corr_28)" not in svg
 
 
 def test_a_zone_without_a_return_writes_no_flag():

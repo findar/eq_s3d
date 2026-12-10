@@ -63,10 +63,12 @@ CASES = {
 # The gnoll temple and kobold tomb recaptured by S-401 task 1 (doors off their walls' middles by
 # race, one place for both ends): the gnolls' corr_1 to corr_6 and the kobolds' corr_0 and corr_3
 # run straight across at their new door places, and room_6, room_7 (gnoll) and room_1, room_5
-# (kobold) sit at new heights; nothing else moves.
+# (kobold) sit at new heights; nothing else moves. The gnoll temple again: two fan diagonals'
+# cuts under ``WALL_BAND_MIN`` apart fold into one vertex where corr_1's and corr_4's walls are
+# cut at their sills (the 0.07 u sliver ``test_wall_uvs`` caught); nothing else moves.
 GOLDEN = {
     "city": "81328f1be18c236d5399a338",
-    "dungeon_gnoll_temple": "412b99c1ef07d4a0ab6c9ac2",
+    "dungeon_gnoll_temple": "1906bd1e6204d903926c78ec",
     "dungeon_kobold_tomb_lava": "3f97862cf6717a4ae23d429d",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "6227e5563e52867db7722b02",

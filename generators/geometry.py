@@ -19,7 +19,7 @@ import struct
 import random
 from dataclasses import dataclass, field, replace
 from functools import lru_cache
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Sequence, Tuple
 
 from core.ter import FLAG_PASSABLE, TerFile, Material, Vertex, Polygon, MAGIC_TERRAIN
 from .zone_spec import ZoneSpec, RoomSpec, CorridorSpec, MaterialSpec
@@ -2941,6 +2941,9 @@ SILL_SNAP = 1.0         # a sill ends on a line of the floor's corners this near
 SILL_MIN = 4.0          # a straight run out of the door shorter than this takes no sill (u)
 ROUGH_SPACING = 16.0    # a rough corridor's walls bend about this often (u)
 STEP_WIDTH = 14.0   # a dais's steps are this wide, or most of its side (u)
+#: A wall's row band thinner than this (u) at a cut is no band (``MeshBuilder._edge_cut``):
+#: its float32 UVs across it drift past 1e-6 a unit of the wall's scale (S-401).
+WALL_BAND_MIN = 0.25
 WALL_ROW = 14.0     # a shaped room's walls come in rows about this tall (the era's edge), to the nearest row
 
 
@@ -3267,12 +3270,20 @@ class MeshBuilder:
                 out.append(i)
             if (di < -DOOR_TRIM_EPS and dj > DOOR_TRIM_EPS) or (di > DOOR_TRIM_EPS and dj < -DOOR_TRIM_EPS):
                 out.append(self._edge_cut(cache, i, j, axis, line))
-        return [Polygon(out[0], out[k], out[k + 1], poly.material, poly.flags)
-                for k in range(1, len(out) - 1)]
+        return _fan_cut(out, poly)
 
     def _edge_cut(self, cache, i: int, j: int, axis: int, plane: float) -> int:
         """A vertex where the edge between vertices i and j crosses ``plane`` on ``axis``, made
-        once per edge (``cache``), so two faces sharing the edge stay welded."""
+        once per edge (``cache``), so two faces sharing the edge stay welded.
+
+        A diagonal's cut that lands on a wall's vertical line within ``WALL_BAND_MIN`` of
+        another diagonal's cut on the same plane takes that vertex (S-401): a planar wall's fan
+        diagonals cross the plane a hair apart (a 23 u wall cut 2 u in from each end: 0.12 u),
+        and a band that thin is a sliver whose float32 UVs drift off the wall's scale. Both
+        points lie on the plane's line across the wall, so the cut region is the same; the
+        sliver between them folds to nothing and its fan drops it (``_fan_cut``). A level
+        edge's cut (a wall's foot or top) never folds: folding it lifts the wall off its floor
+        (a ledge in the outline, seed 1516796975)."""
         key = (min(i, j), max(i, j), axis, plane)
         k = cache.get(key)
         if k is None:
@@ -3281,10 +3292,25 @@ class MeshBuilder:
             t = (plane - pa) / (pb - pa)
             lerp = lambda p, q: p + (q - p) * t     # noqa: E731
             x, y = (plane, lerp(a.y, b.y)) if axis == 0 else (lerp(a.x, b.x), plane)
+            z, u, nx, ny = lerp(a.z, b.z), lerp(a.u, b.u), lerp(a.nx, b.nx), lerp(a.ny, b.ny)
+            # The same wall: one column, one u (its material's mapping) and one facing.
+            col = ("column", axis, plane, round(x, 4), round(y, 4))
+            nz = lerp(a.nz, b.nz)
+            # Only a diagonal's cut folds, onto another diagonal's: a level edge (a wall's foot
+            # or top, a band's line) is the wall's real outline and keeps its own vertex.
+            slant = abs(nz) < 1e-6 and abs(a.z - b.z) > 1e-6
+            near = [m for m in cache.get(col, ())
+                    if slant and abs(self.vertices[m].z - z) < WALL_BAND_MIN
+                    and abs(self.vertices[m].u - u) < 1e-6 and abs(self.vertices[m].nx - nx) < 1e-6
+                    and abs(self.vertices[m].ny - ny) < 1e-6]
+            if near:
+                k = cache[key] = min(near, key=lambda m: abs(self.vertices[m].z - z))
+                return k
             k = cache[key] = len(self.vertices)
-            self.vertices.append(Vertex(x=x, y=y, z=lerp(a.z, b.z), nx=lerp(a.nx, b.nx),
-                                        ny=lerp(a.ny, b.ny), nz=lerp(a.nz, b.nz),
-                                        u=lerp(a.u, b.u), v=lerp(a.v, b.v)))
+            if slant:
+                cache.setdefault(col, []).append(k)
+            self.vertices.append(Vertex(x=x, y=y, z=z, nx=nx, ny=ny, nz=nz,
+                                        u=u, v=lerp(a.v, b.v)))
         return k
 
     def add_hidden_wall(self, cor: CorridorSpec, spec: ZoneSpec) -> None:
@@ -4972,8 +4998,7 @@ class MeshBuilder:
                 out.append(i)
             if (di < -DOOR_TRIM_EPS and dj > DOOR_TRIM_EPS) or (di > DOOR_TRIM_EPS and dj < -DOOR_TRIM_EPS):
                 out.append(cut(i, j, axis, plane))
-        return [Polygon(out[0], out[k], out[k + 1], poly.material, poly.flags)
-                for k in range(1, len(out) - 1)]
+        return _fan_cut(out, poly)
 
     def _shaft_water(self, cor: CorridorSpec, spec: ZoneSpec):
         """For a water column (``cor.shaft``): ``(water material or None,)``; for a ladder
@@ -7546,6 +7571,14 @@ def _xing(p, q, a, b):
         return None
     pt = (u[0] + dx * t, u[1] + dy * t, u[2] + (v[2] - u[2]) * t)
     return pt, (1.0 - t if flip else t), s
+
+
+def _fan_cut(out: Sequence[int], poly: Polygon) -> List[Polygon]:
+    """Vertices ``out`` (a clipped face of ``poly``, in order) fanned into triangles, none with
+    a corner twice (a band ``_edge_cut`` folded to nothing)."""
+    pts = [v for k, v in enumerate(out) if v != out[k - 1]] if len(out) > 1 else list(out)
+    return [Polygon(pts[0], pts[k], pts[k + 1], poly.material, poly.flags)
+            for k in range(1, len(pts) - 1) if len({pts[0], pts[k], pts[k + 1]}) == 3]
 
 
 def _side(a, b, p) -> float:

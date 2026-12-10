@@ -36,6 +36,36 @@
    `test_topology_levels` ogre, `test_material_names` gnoll temple and kobold tomb, and the ten
    raced room fixtures. New: `tests/test_size_mix_doors.py`.
 
+6. **A raced zone's stair lands in a room that holds it** (task 1, the lead's item 1):
+   `embed.stair_floor`, run by `GraphEngine.generate` after the Levels are known, lifts the
+   upper room of every edge that changes Level to at least the race's medium side
+   (`room_side` at the medium band). The mix's small rooms, packed round great halls, put the
+   upper end of a stair link in a room too small to hold its run, so Job B's crossing pass
+   split or swapped the link: ogre's mean Edge_Fidelity went 0.968 to 0.933 with the mix and
+   is 0.960 with the floor (giant 0.967). Only stair rooms grow; the rest of the mix stands.
+7. **A raced room under an envelope stops at the envelope's side cap** (task 1, the lead's
+   item 2): `embed.cap_halls` caps every side at `ENVELOPE_SIDE_TOP` (22 H) when the engine
+   lays out under an envelope, before it places. Job B capped the 26 H halls after placing, so
+   outdoor giant 30 laid 10 layouts (8 allowed); capped first it lays 7, as before the step.
+8. **A wall's diagonal cuts closer than `WALL_BAND_MIN` (0.25 u) fold into one vertex**
+   (task 1, the lead's item 4): `MeshBuilder._edge_cut` gives a diagonal's cut on a wall's
+   vertical line the vertex of another diagonal's cut there, and `_fan_cut` drops the folded
+   triangle, so no 0.07 u sliver band reaches the UVs (`test_wall_uvs[dungeon_themed]` passes,
+   its tolerance unchanged). A level edge's cut (a wall's foot or top) never folds: folding it
+   lifted the wall off its floor (seed 1516796975's ledges).
+9. **`test_a_refused_drop_leaves_no_return_mark` builds its case** (task 1, the lead's item 3):
+   no seed from 3611 to 9011 lays a refused return under the mix (`_add_return` is asked as
+   often as before; the drop pairs it is asked about all have fewer links than
+   `INTRUSION_LINKS`), so the test raises the zone's `_drop_links` by one at seed 2001, which
+   lays the return `[28]` on `corr_28`, and checks that no return mark is drawn.
+10. **Task 1 widens its Owns** (the lead, 2026-12-10): `generators/geometry.py` (named by the
+    lead) and `generators/layout_engine.py` (not named by the lead: `stair_floor` and
+    `cap_halls` run there, where the engine knows the Levels and the envelope).
+    `generators/transitions.py` was named but not needed. Re-recorded for these:
+    `test_walls_mixed` built and `test_material_names` gnoll temple (the fold, at corr_1's and
+    corr_4's sills), and the nine raced room fixtures (`stair_floor`'s larger stair rooms; the
+    corpus 4.97 MB against `test_room_context`'s 5.0). Un-raced fixtures don't move.
+
 ## Follow-ups
 
 - Stock's great halls run past the room band: Oggok's is about 50 H, ours stop at 26 H
@@ -55,17 +85,12 @@
   outline vertices are rounded to `PLACES` and a Transition's to 3 decimals while the
   corridor's end floor is cut at the exact wall plane, so a gap of about 3e-4 u opens where
   the gate samples (ogre 9 corr_8: room floor edge -274.87399, corridor -274.87433). Seen on
-  seven of 200 home-theme draws at seeds 1-20 (four before this step); `generators/outline.py`
-  and `generators/transitions.py`, outside this step.
-- A corridor wall's jittered rows can meet 0.07 u apart at a column (classic gnoll temple seed
-  7, corr_1 and corr_4: rows at 26.952 and 27.024 u), and the float32 UVs of that sliver miss
-  `test_wall_uvs`'s 1e-6 gradient check by 1.1e-6. The test stands; the fix is in
-  `generators/geometry.py`'s wall rows, outside this step.
+  seven of 200 home-theme draws at seeds 1-20 (four before this step). The cause is the
+  outline's rounding: rounding the corridor's cut plane to match broke the exact-plane floor
+  joins (about 50 tests), so the fix belongs in `generators/outline.py` (step 402's), handed to
+  the lead.
 - A rough mouth's head can leave its wall steeper than S-392-Req-1's 60 degrees, before this
   step and after (seed 2002 room_7 corr_11 68 degrees before; 2000 room_4 corr_6 67 and 2008
   room_8 corr_10 83 after).
-- Open in task 1 (not done): the ogre's size mix drops `test_big_races_keep_their_loops`'
-  mean Edge_Fidelity to 0.933 against its 0.95 (0.968 before): small rooms packed round great
-  halls make Job B's crossing and conflict passes swap grammar edges. Outdoor giant 30 lays out
-  10 layouts against `test_retry_plans_the_nearer_tries_first`'s 8. No seed from 3611 to 6845
-  lays `_add_return`'s refused return for `test_a_refused_drop_leaves_no_return_mark`.
+- The room corpus is 4.97 MB against `test_room_context`'s 5.0 (4.76 before this step): the
+  mix's great halls hold more contexts. The next step that grows a raced fixture will cross it.
