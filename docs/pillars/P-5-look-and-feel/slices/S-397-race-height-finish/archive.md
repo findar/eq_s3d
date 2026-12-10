@@ -17,6 +17,11 @@
    which is every un-raced zone; a human 9 bell pulled a no-race cave from 0.81 rough to 0.08
    and a no-race warren from 0.94 to 0.18. The human's 9 waits for a named human builder race;
    a no-race fortress already peaks at 8 through its theme. Giant takes 6 until P-5-279.
+4. **Task 1 also owns `generators/outdoor_dungeon.py` and its tests** (the lead, 2026-12-10:
+   "don't change the test"). Lower rooms stood their floors higher under the hill's cover, so
+   no move toward the flank took a Tunnel and outdoor seed 18 ran 388 u from the hill's middle.
+   `plan_dungeon` now tries such a move lowered, 4 u at a time up to `ALIGN_DROP`, while the
+   layout still fits: seed 18 plans at the 216 u move lowered 4 u, a 142 u Tunnel.
 
 ## Follow-ups
 
@@ -29,10 +34,8 @@
 - Four of 200 home-theme draws (seeds 1-20) fail the walk gate on one attempt with "no floor
   through the frame" (kobold 4 corr_10, kobold 18 corr_4, ogre 8 corr_1, froglok 18 corr_4),
   before and after this step; the pipeline retries them on a fresh seed.
-- Outdoor dungeon seed 18 (5 rooms, no race) no longer plans a Tunnel within the bar (388 u
-  against 380; 1 of 300 plans over 5, 8 and 12 rooms seeds 1-100, 0 before), so the slow
-  `test_site_points` farmstead sweep over seeds 1-39 fails at it. The fix is in
-  `generators/outdoor_dungeon.py` or the sweep, outside task 1's Owns.
+- Outdoor fortress seed 394 (4 rooms) plans no Tunnel within the bar even shrunk (382 u),
+  as before this step; `test_outdoor_envelope`'s shrink window skips it.
 - Lower rooms hold fewer daises (`room_layouts.MIN_HEAD_H`, 2 H over the dais): graph dramatic
   21 rooms, seeds 0-19, fortress 37 then 18, temple 87 then 74, cave 7 then 5. Look whether
   low races' rooms want a lower dais rather than none.

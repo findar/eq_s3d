@@ -619,6 +619,31 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                                  mouth_width=mouth_width, mouth_ratio=mouth_ratio,
                                  cliff_ratio=cliff_ratio)
 
+        def lowered_entrance(body, entrance):
+            """``body`` and its Entrance; when its wall gives no Tunnel, ``body`` lowered by
+            ``ALIGN_DROP_STEP`` at a time (up to ``ALIGN_DROP``, staying in the Envelope)
+            until it does, as :func:`_lowered_for_tunnel` lowers the layout where the fit put
+            it. The fit sets a layout's floors as high as the cover over its rooms allows,
+            so a room's floor stands its own height under that cover; a Tunnel leaving it
+            toward the flank, where the ground falls away, needs it lower the lower its
+            rooms are (S-397: race-height rooms, 12 u lower for a human's, left outdoor
+            seed 18's entrance room 12 u higher and every move toward the flank without a
+            Tunnel, so its plan ran 388 u from the hill's middle against 302 u)."""
+            try:
+                return body, entrance_for(body, entrance)
+            except EntranceError as first_error:
+                drop = ALIGN_DROP_STEP
+                while drop <= ALIGN_DROP + 1e-9:
+                    low = copy.deepcopy(body)
+                    _translate(low, 0, 0.0, -drop)
+                    if not LayoutGenerator.fits(low, envelope):
+                        break
+                    try:
+                        return low, entrance_for(low, entrance)
+                    except EntranceError:
+                        drop += ALIGN_DROP_STEP
+                raise first_error
+
         def toward(d: float, side_by: Optional[float] = None):
             """The plan laid out ``d`` toward the approach side (and ``side_by`` across it,
             else the move's ``across``), or None."""
@@ -636,7 +661,7 @@ def plan_dungeon(host, terrain, envelope: Envelope, name: str,
                     return None
                 body = align_to_grid(socket, grid, envelope, moved, entrance,
                                      further if d == far and side_by is None else None)
-                e = entrance_for(body, entrance)
+                body, e = lowered_entrance(body, entrance)
             except PLAN_ERRORS:
                 return None
             # Nearer the flank is no better for the one-cell Mouth a wide one falls back to.

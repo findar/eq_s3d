@@ -77,6 +77,8 @@ def _spec_hash(spec) -> str:
 # Every entry (Zone_Spec and .eqg, here and in WITH_INSTALL) recaptured by S-397 task 1 (each race's
 # own room height: rooms lower, so their walls and ceilings, the Levels' heights and the ramps and
 # stairs between them move).
+# outdoor_dungeon (both .eqg tables) again by S-397 task 1's fix: a move toward the flank whose wall
+# takes no Tunnel is tried lower (outdoor_dungeon.plan_dungeon); seed 3's layout and Tunnel move.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
@@ -183,8 +185,8 @@ _GOLDENS = {
     "outdoor_dungeon": (
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
-        "830872b3a12c41a9aa5dcb78c8e0f19858f95a94c550c91e840427782855e203",
-        "80dc98f2fc3f50f4bc7e16354289bb5a5faf2c1aef0c8058ce6adc2d24ca1b05"),
+        "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
+        "0e6340916fcf64d297d08cbdd5dc407d17c2e2af0b460e99e6e3e6f3ca3acc48"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -233,7 +235,7 @@ _GOLDENS = {
 # temple_locks recaptured by S-369 task 1 (its entryway's new shape).
 WITH_INSTALL = {
     "temple_locks": "5ec6059f8072056a3bb3e897291e8559734ed8a5a5b57d55f0328c9bf48ebc77",
-    "outdoor_dungeon": "392306e24d49f354f1d6b8b3d1676fc193c5daf4b5d7727c5c1dabf6a80bd00c",
+    "outdoor_dungeon": "741818bb0029b0454838fbed1cf52b07810b3835cc97846fc2d0e49375e28c20",
 }
 
 

@@ -91,7 +91,8 @@ STEP9 = {
     # returning None, the old bytes.
     # Again by S-397 task 1 (each race's own room height: rooms lower, so their walls and ceilings,
     # the Levels' heights and the ramps and stairs between them move).
-    ("od", 3): "757b15b19f41f85baea4c69fbea5ea744a98b33cd05d1b9fe55b8d0942a5e878",
+    # Again by S-397 task 1's fix (a move toward the flank tried lower for its Tunnel).
+    ("od", 3): "4fa187ff624a4f6bf37405d9faa8102febe97e017775635b6fdcd473512161a6",
 }
 
 
