@@ -54,6 +54,8 @@ def test_each_context_round_trips_through_json():
         back = RoomContext.from_json(text)
         assert back.to_json() == text
         np.testing.assert_array_equal(back.floor, c.floor)
+        if c.ceiling is not None:
+            np.testing.assert_array_equal(back.ceiling, c.ceiling)      # NaNs where they were
         assert back.reached.dtype == bool and back.reached.shape == c.floor.shape
 
 

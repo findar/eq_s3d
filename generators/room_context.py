@@ -34,10 +34,12 @@ a room's Spine is. Stairs and Bridges have none
 (``_corridor_left_out``).
 
 Grids are stored by rows of the plan grid's X index (``grid[i][j]`` is the cell at
-``origin + (i, j) * cell``). In JSON a height row is run-length coded (``[value, count]``
-pairs, ``null`` for no floor), and a mask row is a string of ``#`` (set) and ``.``. A mask
-that is exactly the cells with floor (a corridor's Spine, a room reached all over) is the
-string ``"floor"`` in place of its rows (S-352: the corpus kept each twice).
+``origin + (i, j) * cell``). In JSON a height row is a string of whole hundredths, each the
+step from the cell above (or, with no floor there, the one to its left), ``_`` for no floor
+and ``v*n`` for a run (``_heights_out``; S-405: flat floor is ``0*n``, 4.99 MB of corpus went
+to 2.80), and a mask row is a string of ``#`` (set) and ``.``. A mask that is exactly the
+cells with floor (a corridor's Spine, a room reached all over) is the string ``"floor"`` in
+place of its rows (S-352: the corpus kept each twice).
 """
 
 from __future__ import annotations
@@ -52,7 +54,7 @@ from typing import Any, Dict, Iterable, List, Mapping, Optional, Sequence, Tuple
 
 import numpy as np
 
-VERSION = 1
+VERSION = 2
 #: Floats in the JSON form are rounded to this many places.
 DIGITS = 2
 #: Wall faces are sampled at least this often along a wall (u).
@@ -259,24 +261,68 @@ def _clean(v: Any) -> Any:
     return v
 
 
-def _heights_out(a: np.ndarray) -> List[list]:
+#: A height grid's cells are whole hundredths in its JSON form (``DIGITS`` places).
+_SCALE = 10 ** DIGITS
+
+
+def _heights_out(a: np.ndarray) -> List[str]:
+    """A height grid as one string per row (S-405): each cell in hundredths, written as its
+    step from the cell above when that has floor, else from the cell to its left when that
+    has, else whole; ``_`` for no floor; ``v*n`` for ``n`` cells alike. Flat floor is a
+    row of ``0*n``."""
+    nan = np.isnan(a)
+    k = np.where(nan, 0, np.round(np.round(a, DIGITS) * _SCALE)).astype(np.int64)
+    up = np.zeros_like(nan)
+    up[1:] = ~nan[:-1]
+    left = np.zeros_like(nan)
+    left[:, 1:] = ~nan[:, :-1]
+    pred = np.zeros_like(k)
+    pred[:, 1:] = np.where(left[:, 1:], k[:, :-1], 0)
+    pred[1:] = np.where(up[1:], k[:-1], pred[1:])
+    tok = np.where(nan, "_", (k - pred).astype(str))
     rows = []
-    for row in (np.round(a, DIGITS) + 0.0).tolist():      # + 0.0: no "-0.0"
-        runs: List[list] = []
-        for v, run in groupby(None if v != v else v for v in row):
-            runs.append([v, sum(1 for _ in run)])
-        rows.append(runs)
+    for row in tok.tolist():
+        rows.append(" ".join(v if n == 1 else f"{v}*{n}"
+                             for v, n in ((v, sum(1 for _ in run)) for v, run in groupby(row))))
     return rows
 
 
-def _heights_in(rows: Sequence[Sequence], shape) -> np.ndarray:
-    out = np.full(shape, np.nan)
-    for i, runs in enumerate(rows):
-        j = 0
-        for v, n in runs:
-            if v is not None:
-                out[i, j:j + n] = v
-            j += n
+def _heights_in(rows: Sequence[str], shape) -> np.ndarray:
+    nx, ny = shape
+    vals: List[int] = []
+    gaps: List[bool] = []
+    counts: List[int] = []
+    for i, row in enumerate(rows):
+        width = 0
+        for t in row.split():
+            v, _, n = t.partition("*")
+            n = int(n) if n else 1
+            vals.append(0 if v == "_" else int(v))
+            gaps.append(v == "_")
+            counts.append(n)
+            width += n
+        if width != ny:
+            raise ValueError(f"height row {i} has {width} cells; the grid is {ny} wide")
+    if len(rows) != nx:
+        raise ValueError(f"{len(rows)} height rows; the grid has {nx}")
+    k = np.repeat(np.array(vals, np.int64), counts)
+    gap = np.repeat(np.array(gaps, bool), counts)
+    # Each cell steps from a parent (the cell above with floor, else the one to its left with
+    # floor, else none): its height is the sum of the steps up its chain, summed by doubling.
+    at = np.arange(nx * ny)
+    grid_gap = gap.reshape(shape)
+    up = np.zeros(shape, bool)
+    up[1:] = ~grid_gap[:-1]
+    left = np.zeros(shape, bool)
+    left[:, 1:] = ~grid_gap[:, :-1]
+    parent = np.where(up.ravel(), at - ny, np.where(left.ravel(), at - 1, -1))
+    parent[gap] = -1
+    while (parent >= 0).any():
+        on = parent >= 0
+        k[on] += k[parent[on]]
+        parent = np.where(on, parent[np.maximum(parent, 0)], -1)
+    out = (k / _SCALE).reshape(shape)
+    out[grid_gap] = np.nan
     return out
 
 
