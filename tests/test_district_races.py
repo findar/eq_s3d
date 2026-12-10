@@ -182,9 +182,9 @@ def test_giant_rooms_size_walls_features_decor_and_forms_by_their_race(monkeypat
         seen["shape"][room.id] = race
         return shape(room, rt, race)
 
-    def spy_form(cor, rooms, a, b, ends, rules, seed, h):
+    def spy_form(cor, rooms, a, b, ends, rules, seed, h, **kw):
         seen["forms"][cor.id] = h
-        return form(cor, rooms, a, b, ends, rules, seed, h)
+        return form(cor, rooms, a, b, ends, rules, seed, h, **kw)
 
     monkeypatch.setattr(wall_styles.WallStyle, "draw", spy_draw)
     monkeypatch.setattr(room_layouts, "place", spy_place)

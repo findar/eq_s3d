@@ -8050,7 +8050,9 @@ class LayoutGenerator:
         (``semantics.corridor_race``, the smaller of its rooms') scales
         textures otherwise than the room's, it takes that look under its own
         race (``semantics.race_material``), so a goblin breach into a giant
-        hall is goblin-scaled. Rooms the layout inserted at crossings (no theme
+        hall is goblin-scaled; and where its two rooms' races differ in size, it
+        takes the smaller race's room's look (S-389-Req-1), not the room it leaves.
+        Rooms the layout inserted at crossings (no theme
         of their own) then take their corridors' material. Shared materials
         nothing uses any more are dropped, so no unused texture is packed."""
         rooms = {r.id: r for r in spec.rooms}
@@ -8060,9 +8062,12 @@ class LayoutGenerator:
 
         for cor in spec.corridors:
             ends = [rooms.get(cor.from_room), rooms.get(cor.to_room)]
+            race = semantics.corridor_race(spec, cor, rooms)
+            # A link between two races of different sizes is the smaller race's look end to
+            # end (S-389-Req-1): its room leads, as its race sizes the link.
+            ends.sort(key=lambda r: r is None or semantics.room_race(spec, r) != race)
             src = next((r for r in ends if r is not None and themed(r)), None)
             if src is not None:
-                race = semantics.corridor_race(spec, cor, rooms)
                 cor.floor_material = semantics.race_material(spec, src.floor_material, race)
                 cor.wall_material = semantics.race_material(spec, src.wall_material, race)
         for room in spec.rooms:
