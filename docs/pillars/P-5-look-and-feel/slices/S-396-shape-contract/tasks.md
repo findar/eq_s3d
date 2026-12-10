@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Contract and property test
+- [x] 1. Contract and property test
   - Card: [cards/01-contract.md](cards/01-contract.md)
   - Type: agent · Size: M · Depends: —
   - Owns: a new `generators/outline_contract.py` and `tests/test_outline_contract.py`; this slice's archive
