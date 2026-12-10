@@ -1127,9 +1127,16 @@ def test_a_collapsed_gallery_in_a_built_district_has_rubble_round_its_debris(pla
         # link between two races of different sizes is the smaller one's breach into the larger, so
         # LAVA_FORTRESS seed 2003's lava forge (the zone's race) now breaks into the giants' room_2
         # and fades a dirt spill there.
-        hits = [c for cs in covers.values() for c in cs if c.material == name
-                and (c.second or (c.rect[0] - 1e-3 <= cx <= c.rect[2] + 1e-3
-                                  and c.rect[1] - 1e-3 <= cy <= c.rect[3] + 1e-3))]
+        # A fade's face still lies in the room whose covers hold it.
+        def inside(rect):
+            return rect[0] - 1e-3 <= cx <= rect[2] + 1e-3 and rect[1] - 1e-3 <= cy <= rect[3] + 1e-3
+
+        def box(rid):
+            (bx0, by0, _), (bx1, by1, _) = rooms[rid].bounds
+            return (bx0, by0, bx1, by1)
+
+        hits = [c for rid, cs in covers.items() for c in cs if c.material == name
+                and inside(box(rid) if c.second else c.rect)]
         assert hits, (name, cx, cy)
 
     def verdict(mesh):
