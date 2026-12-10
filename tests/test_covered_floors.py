@@ -665,7 +665,16 @@ def test_a_laid_floor_ends_against_natural_ground_with_a_lip():
                 vi, vj = mb.vertices[i], mb.vertices[j]
                 edges[frozenset({(round(vi.x, 3), round(vi.y, 3), round(vi.z, 3)),
                                  (round(vj.x, 3), round(vj.y, 3), round(vj.z, 3))})] += 1
-        lifted = [e for e, k in edges.items() if k == 1 and any(q[2] > r.floor_z + LIP_H / 2 for q in e)]
+        # Open edges at a corner the lip raised: inside its footprint (off the wall, a bevel
+        # deep past its top, within the zone's span less its 0.2 u margin), over half its
+        # height. Past the footprint a relief floor (S-387: room_3's, 0.2-0.5 u there) stands
+        # over that by itself, and the faces picked stop at the zone, so their outer edges
+        # read open; they are not the lip's.
+        def raised(q):
+            depth = abs((q[0], q[1])[axis] - wall)
+            return (1e-3 < depth < 2 * LIP_BEVEL + LIP_TOP - 1e-3 and lo + 0.2 < (q[1], q[0])[axis] < hi - 0.2
+                    and q[2] > r.floor_z + LIP_H / 2)
+        lifted = [e for e, k in edges.items() if k == 1 and any(raised(q) for q in e)]
         assert not lifted, (r.id, lifted[:3])                                         # closed
 
 

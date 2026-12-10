@@ -3564,7 +3564,14 @@ class MeshBuilder:
         corners take their face's texture grid; the faces beside a cut take its corners
         (``_close_cuts``). It is laid before the fades (``_fade_faces`` cuts and weighs the
         lifted floor as any other), and returns each lip's top, ``(axis, wall, inward, top0,
-        top1)``, for ``_bare_lips``."""
+        top1)``, for ``_bare_lips``.
+
+        On a floor the room's relief raises (``outline.add_relief``) the lip is a level course:
+        a face whose corners the relief lifts is cut like a flat one, and each corner is drawn
+        from its own height toward the lip's top (``LIP_H`` over the room's floor) by the
+        profile, so the top stands ``LIP_H`` over the door's floor and the bevels run back down
+        onto the relief (S-387: seed 2005's temple room_3, a face from the door's corner to a
+        corner raised 2 u, left uncut, stood across the lip's top 0.2 u under it)."""
         tops: list = []
         # Only on a floor whose dirt fades (a ruin's spill, an abandoned floor's drifts): there
         # the tiles' end against the dirt is what the eye looks for; a plain room keeps its
@@ -3579,6 +3586,12 @@ class MeshBuilder:
                               if c.material in self._material_index}
         (x0, y0, _), (x1, y1, _) = room.bounds
         eps = 1e-4
+        # The heights this room's own floor takes: its floor, up to the most its relief lifts.
+        rise_max = max(room.outline.lift, default=0.0) if room.outline is not None else 0.0
+
+        def on_floor(z: float) -> bool:
+            return room.floor_z - 0.5 <= z <= room.floor_z + rise_max + 0.5
+
         for side, c0, c1 in doors:
             axis = 0 if side in "EW" else 1                 # the axis the lip's depth runs along
             wall = {"W": x0, "E": x1, "S": y0, "N": y1}[side]
@@ -3600,7 +3613,7 @@ class MeshBuilder:
                    and abs(v.z - room.floor_z) < 1.0
                    for p in self.polygons[first:]
                    if not (p.material in mats and self._faces_up(p))
-                   or any(abs(self.vertices[i].z - room.floor_z) > 0.5 for i in (p.v1, p.v2, p.v3))
+                   or not all(on_floor(self.vertices[i].z) for i in (p.v1, p.v2, p.v3))
                    for v in (self.vertices[i] for i in (p.v1, p.v2, p.v3))):
                 continue
             at: Dict[Tuple[float, float, float], int] = {}
@@ -3614,7 +3627,7 @@ class MeshBuilder:
                 cs = [(v.y, v.x)[axis] for v in vs]
                 if (p.material not in mats or not self._faces_up(p) or max(ds) <= dlo + eps
                         or min(ds) >= dhi - eps or max(cs) <= alo + eps or min(cs) >= ahi - eps
-                        or any(abs(v.z - room.floor_z) > 0.5 for v in vs)):
+                        or not all(on_floor(v.z) for v in vs)):
                     out.append(p)
                     continue
                 tri = [(v.x, v.y, v.z) for v in vs]
@@ -3671,8 +3684,8 @@ class MeshBuilder:
                 d, c = inward * ((v.x, v.y)[axis] - wall), (v.y, v.x)[axis]
                 rise = min(d / LIP_BEVEL, 1.0, (deep - d) / LIP_BEVEL,
                            (c - along_lines[0]) / LIP_BEVEL, (along_lines[-1] - c) / LIP_BEVEL)
-                if rise > eps and abs(v.z - room.floor_z) <= 0.5:
-                    v.z += LIP_H * rise
+                if rise > eps and on_floor(v.z):
+                    v.z += (room.floor_z + LIP_H - v.z) * rise
                     lifted = True
             if lifted:
                 tops.append((axis, wall, inward, top0, top1))
