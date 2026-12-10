@@ -136,6 +136,23 @@ def test_a_cut_leaving_a_piece_with_no_area_keeps_the_walls_closed():
     assert o.wall_loops()
 
 
+@pytest.mark.parametrize("complex", COMPLEXES)
+def test_a_door_walls_floor_edge_is_the_box_side_to_the_bit(complex):
+    """S-403-Req-1: a vertex on a Box side is that side, not its rounding to ``PLACES``. The
+    corridor ends its floor on the side itself, so a rounded room edge left a gap of up to half
+    a thousandth at the door, which the walk gate's line through a Transition could land in
+    (ogre 9 corr_8: room edge -274.874, corridor -274.87433125278386, "no floor through the
+    frame"). This Box is ogre 9 room_6's."""
+    box = (-274.87433125278386, 144.33474597645096, -122.52703344416402, 220.50839488076087)
+    doors = [("W", 170.0, 188.0), ("E", 160.0, 178.0), ("N", -230.0, -212.0), ("S", -180.0, -162.0)]
+    o = draw_outline(box, doors, [], complex=complex, cell_size=CELL[complex], fill=0.8,
+                     shape="blob", rng=random.Random(9), wobble=WOBBLE[complex])
+    pts = np.array(o.verts)
+    for axis, side in ((0, box[0]), (1, box[1]), (0, box[2]), (1, box[3])):
+        near = np.abs(pts[:, axis] - side) < 1e-2
+        assert near.any(), ("a door wall keeps vertices on its side", side)
+        assert (pts[near, axis] == side).all(), (side, sorted(set(pts[near, axis].tolist())))
+
 def _spec(complex, shape, seed, doors_at=(0.0,), width=100.0, depth=100.0, height=40.0):
     """Room a (shaped), with a corridor east to room b for each offset in ``doors_at``."""
     a = RoomSpec("a", 0.0, 0.0, width=width, depth=depth, height=height, open_walls=["E"])

@@ -2854,7 +2854,23 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         if shaved == (final, final_cells):
             break
         final, final_cells = shaved
-    return Outline(verts=final, cells=final_cells, core=core, throats=throats)
+    return Outline(verts=_on_box(final, box), cells=final_cells, core=core, throats=throats)
+
+
+def _on_box(verts: list, box: Rect) -> list:
+    """Each vertex the rounding to ``PLACES`` left within half a place of a Box side, back on
+    that side exactly (S-403-Req-1). A door's corridor ends its floor at the Box's side, the
+    plane itself, so the room's floor edge there is the same number to the bit: rounded, the
+    two left a gap of up to half a thousandth that the walk gate's line through a Transition
+    could land in ("no floor through the frame", ogre 9 corr_8). Only a side's own vertices
+    move, and none by more than the rounding moved it."""
+    x0, y0, x1, y1 = box
+    near = 0.5 * 10.0 ** -PLACES + 1e-9
+
+    def on(v: float, lo: float, hi: float) -> float:
+        return lo if abs(v - lo) <= near else hi if abs(v - hi) <= near else v
+
+    return [(on(x, x0, x1), on(y, y0, y1)) for x, y in verts]
 
 
 # ---------------------------------------------------------------------------

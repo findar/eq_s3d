@@ -136,3 +136,25 @@ def test_a_corridor_floor_meets_the_rooms_floor_at_the_wall_plane(seed):
             stepped += any(abs(tri[0].z - tri[1].z) > 0.01 or abs(tri[0].z - tri[2].z) > 0.01
                            for tri in ups)
     assert stepped or seed not in (2, 7), seed
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("race, seed", [("kobold", 14), ("ogre", 9), ("froglok", 18)])
+def test_a_frame_by_a_door_has_floor_right_through(race, seed, tmp_path):
+    """Step 403 (S-403-Req-1): a room's floor edge at a door is the corridor's end plane to the
+    bit, so the walk gate's line through a Transition finds floor all the way. A room Outline
+    rounded to ``PLACES`` left a gap of up to half a thousandth beside the corridor's floor,
+    cut at the exact plane, and these home-theme draws (12 rooms, moderate) failed their one
+    attempt with "no floor through the frame" (ogre 9 corr_8: a sample at -274.874, the room's
+    edge -274.87399 in float32, the corridor's -274.87433)."""
+    from generators.pipeline import GenerationFailed, generate_validated
+    name = f"frame_{race}{seed}"
+    plan = ZonePlan(name=name, zone_type="dungeon", dungeon_race=race, room_count=12,
+                    verticality="moderate").validate()
+    log = tmp_path / "fail.jsonl"
+    try:
+        generate_validated(lambda s: plan_to_spec(plan, seed=s), zone_type="dungeon", zone_id=name,
+                           seed=seed, output_dir=tmp_path, write_glb=False, failure_log=log,
+                           max_attempts=1, verticality="moderate")
+    except GenerationFailed:
+        pytest.fail(log.read_text() if log.exists() else "rejected")
