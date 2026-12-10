@@ -469,6 +469,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-271](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-271) | Sliver Throats in Outlines | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272) | Hewn door mouth reads broken in; gap | in flight ([step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md)) | [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups) |
 | [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) | Goblin doorways as hand-dug arches | open | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
+| [P-5-274](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-274) | Race build profiles (shape, symmetry, ceiling, doorway by race) | open | the user, 2026-12-09 |
 
 ### P-6 Iterative feedback
 
