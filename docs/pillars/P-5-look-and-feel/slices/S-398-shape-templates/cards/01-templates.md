@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - `generators/outline.py`'s docstring (Box, Core, Throat, Cell); step 396's [archive](../../S-396-shape-contract/archive.md); [low poly](../../../../../LESSONS.md): a template doesn't add vertices the Cells wouldn't.
 
 ## Result
-✔ 9906daf2 · quick ✔ 5249 passed; rooms, worlds, 3000-draw identity and step 396's sweep unchanged; gate and full: lead batch; batch e00bbb39 gate ✔ 855 passed, full 7485 passed, 1 failed (w11 rough wall edge, fixed forward in d230cfca; re-run in the 400-401 batch)
+✔ 9906daf2 · quick ✔ 5249 passed; rooms, worlds, 3000-draw identity and step 396's sweep unchanged; gate and full: lead batch; batch e00bbb39 gate ✔ 855 passed, full 7485 passed, 1 failed (w11 rough wall edge, fixed forward in d230cfca; re-run in the 400-401 batch); batch fde1f553 gate ✔ 855 passed, full ✔ 7576 passed

@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 402's batch (`F:\Dev Projects\eq_s3d-scratch\s402b\`: seed 10's clover lair, the floor bump draws, the 2-40 sweep); [`docs/LESSONS.md`](../../../../../LESSONS.md) on ramps and climbing (a raised floor's edge is a step the agent must climb, at most about 3 u); never loosen a check or swap a seed.
 
 ## Result
-✔ a73814ff · quick ✔ 5346 passed; f9 and w11 pass; gate and full: lead batch
+✔ a73814ff · quick ✔ 5346 passed; f9 and w11 pass; gate and full: lead batch; batch fde1f553 gate ✔ 855 passed, full ✔ 7576 passed

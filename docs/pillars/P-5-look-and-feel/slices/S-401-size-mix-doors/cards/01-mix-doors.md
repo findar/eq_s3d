@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 394's design (fields 2 and 7) and step 395's values; step 391's archive (door places, corner margin); step 393's (a huge room pushes the layout: hall lengths); never loosen a check or swap a seed.
 
 ## Result
-✔ 668cc299 · quick ✔ 5275 passed (two goldens re-recorded after the 5273 run, their files re-run green); gate and full: lead batch; batch 6bfe19c0 gate ✔ 855 passed, full 7573 passed, 3 failed (f9 hewn plain and hewn mine_delve: P-5-307, step 404; tomb golden recaptured in ecabc05a)
+✔ 668cc299 · quick ✔ 5275 passed (two goldens re-recorded after the 5273 run, their files re-run green); gate and full: lead batch; batch 6bfe19c0 gate ✔ 855 passed, full 7573 passed, 3 failed (f9 hewn plain and hewn mine_delve: P-5-307, step 404; tomb golden recaptured in ecabc05a); batch fde1f553 gate ✔ 855 passed, full ✔ 7576 passed

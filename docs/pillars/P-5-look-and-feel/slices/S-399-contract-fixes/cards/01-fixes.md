@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ 45c522b4 (with 48c8d2d0) · sweep lip 19→0, narrow 10→0, fill 2→0 · quick ✔ 5257 passed (1 failure, test_district_decor stage hand-off, fails the same at 152d3084); gate and full: lead batch; batch e00bbb39 gate ✔ 855 passed, full 7485 passed, 1 failed (w11 rough wall edge, fixed forward in d230cfca; re-run in the 400-401 batch)
+✔ 45c522b4 (with 48c8d2d0) · sweep lip 19→0, narrow 10→0, fill 2→0 · quick ✔ 5257 passed (1 failure, test_district_decor stage hand-off, fails the same at 152d3084); gate and full: lead batch; batch e00bbb39 gate ✔ 855 passed, full 7485 passed, 1 failed (w11 rough wall edge, fixed forward in d230cfca; re-run in the 400-401 batch); batch fde1f553 gate ✔ 855 passed, full ✔ 7576 passed

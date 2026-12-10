@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 398's archive decision 3: today's five draw to the last bit and keep every random draw's order, so draw the bands after everything a room draws today, and only when the template has any.
 
 ## Result
-✔ 1cc62417 · quick 5266 passed, 7 xfailed; gate and full: lead batch; batch 6bfe19c0 gate ✔ 855 passed, full 7573 passed, 3 failed (f9 hewn plain and hewn mine_delve: P-5-307, step 404; tomb golden recaptured in ecabc05a)
+✔ 1cc62417 · quick 5266 passed, 7 xfailed; gate and full: lead batch; batch 6bfe19c0 gate ✔ 855 passed, full 7573 passed, 3 failed (f9 hewn plain and hewn mine_delve: P-5-307, step 404; tomb golden recaptured in ecabc05a); batch fde1f553 gate ✔ 855 passed, full ✔ 7576 passed
