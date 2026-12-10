@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 2 | 3 | 1 | 62 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 162 | 32 | 12 | 5 | 211 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 162 | 33 | 12 | 5 | 212 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 68 |
-| **All** | **390** | **45** | **24** | **27** | **486** | **423** |
+| **All** | **390** | **46** | **24** | **27** | **487** | **423** |
 
 ## Waiting on the user
 
@@ -511,6 +511,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-304](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-304) | Door measure floor 0.3 | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-305](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-305) | Human mix waits for builder race | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-306](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-306) | Rough mouth head too steep | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-307](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-307) | Hewn rooms raise too little floor | in flight ([step 404](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 

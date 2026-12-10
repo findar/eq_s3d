@@ -19,3 +19,4 @@
 ## Follow-ups
 
 1. **The new shapes meet today's rough families** ([P-5-298](../../OPEN.md#p-5-298)) (step 402 task 2): 2000 voronoi draws each, bone 6 (sliver 3, lip 3), tee 2 (lip 1, narrow 1), clover 6 (sliver 2, lip 3, narrow 1), against today's five's 1 to 6. They close with [P-5-261](../../OPEN.md#p-5-261) (voronoi lips), [P-5-292](../../OPEN.md#p-5-292) (narrow) and [P-5-293](../../OPEN.md#p-5-293) (sliver).
+2. **Hewn rooms raise too little floor** ([P-5-307](../../OPEN.md#p-5-307)), found by the lead's batch over steps 400-403: the f9 hewn tests failed when seed 10's lair drew a clover and its lucky floor bump moved; plain hewn raises floor in about 0.10 of rooms (seeds 2-40), stock 0.15 to 0.65. Step 404.
