@@ -238,3 +238,113 @@ facet = { bite = [0.4, 0.5], outline = "hull" }
 def test_an_unknown_shape_is_refused():
     with pytest.raises(ValueError, match="shape 'tee'"):
         T.template("tee")
+
+
+# ---------------------------------------------------------------------------
+# Part numbers as bands (step 402, S-402-Req-3)
+# ---------------------------------------------------------------------------
+
+BONE = """
+[bone]
+description = "A dog bone: two ends drawn apart, joined by a neck."
+turn = "long_side"
+parts = [
+  { kind = "ellipse", at = [[-0.5, -0.4], 0], radii = [[0.5, 0.7], [0.6, 0.95]], min_width_h = 4 },
+  { kind = "ellipse", at = [[0.4, 0.5], 0], radii = [[0.5, 0.7], [0.6, 0.95]], min_width_h = 4 },
+  { kind = "capsule", from = [-0.5, 0], to = [0.5, 0], radius = [0.5, 0.6], min_width_h = 4 },
+]
+facet = { cut = [0.20, 0.32] }
+"""
+
+
+def _bone(tmp_path: Path, text: str = BONE) -> T.ShapeTemplate:
+    (tmp_path / "bone.toml").write_text(text, encoding="utf-8")
+    return T.load_file(tmp_path / "bone.toml")["bone"]
+
+
+def _inside(part: T.Part, written: T.Part) -> bool:
+    """Is each of a drawn part's numbers within the band (or on the number) it was written as?"""
+    (u0, v0, u1, v1), (ru, rv) = part.core, part.reach
+    nums = {"ellipse": (u0, v0, ru, rv), "capsule": (u0, v0, u1, v1, ru)}[part.kind]
+    def ok(x, w):
+        return w[0] <= x <= w[1] if isinstance(w, tuple) else x == w
+    return all(ok(x, w) for x, w in zip(nums, written.bands))
+
+
+def test_the_smallest_box_is_the_layouts():
+    from generators.semantics import ROOM_SIDE_LIMIT
+    assert T.SIDE_MIN_H == ROOM_SIDE_LIMIT[0]
+    assert not any(T.template(n).banded for n in SHAPES)
+    assert all(list(T.template(n).corners()) == [T.template(n)] for n in SHAPES)
+
+
+def test_bands_draw_per_room_inside_their_bands(tmp_path: Path):
+    """S-402-Req-3: each band is drawn on its own, inside it, the same for the same seed, and
+    differently room to room (a dog bone's two ends come out different sizes)."""
+    bone = _bone(tmp_path)
+    assert bone.banded and bone.parts[2].core == (-0.5, 0.0, 0.5, 0.0)
+    draws = [bone.drawn(random.Random(s)) for s in range(200)]
+    assert bone.drawn(random.Random(7)) == draws[7]
+    assert len(set(draws)) == 200
+    for d in draws:
+        assert not d.banded
+        assert all(_inside(p, w) for p, w in zip(d.parts, bone.parts))
+    # The two ends are drawn apart: their sizes differ by up to most of the band.
+    gaps = [abs(d.parts[0].reach[1] - d.parts[1].reach[1]) for d in draws]
+    assert max(gaps) > 0.25 and sum(g > 0.1 for g in gaps) > 60
+    # Its corners: every band at each of its ends (3 bands an end, the neck's 1).
+    corners = list(bone.corners())
+    assert len(corners) == 2 ** 3 * 2 ** 3 * 2 and len(set(corners)) == len(corners)
+    for c in corners:
+        for p, w in zip(c.parts, bone.parts):
+            assert _inside(p, w)
+        assert c.parts[0].reach[0] in (0.5, 0.7) and c.parts[2].reach[0] in (0.5, 0.6)
+
+
+def _ends(outline, box) -> float:
+    """The floor's share of the Box's left quarter over its right quarter's."""
+    x0, y0, x1, y1 = box
+    xs, ys = np.linspace(x0, x1, 121)[1:-1], np.linspace(y0, y1, 81)[1:-1]
+    floor = outline.contains_grid(xs, ys)
+    u = (xs - (x0 + x1) / 2) / ((x1 - x0) / 2)
+    return float(floor[u < -0.5].mean()) / max(float(floor[u > 0.5].mean()), 1e-9)
+
+
+def test_a_banded_template_draws_rooms_apart(tmp_path: Path):
+    """Through ``WallStyle.draw``: the same seed draws the same room, and rooms differ in their
+    proportions, one end the larger in some and the other in others."""
+    bone = _bone(tmp_path)
+    style = STYLES["grid"].at_finish(STYLES["grid"].finish[0])
+    box = (-90.0, -40.0, 90.0, 40.0)
+    ratios = []
+    for seed in range(16):
+        a = style.draw(box, [], [], bone, 6.0, random.Random(seed))
+        b = style.draw(box, [], [], bone, 6.0, random.Random(seed))
+        assert a == b, seed
+        ratios.append(_ends(a, box))
+    assert min(ratios) < 0.9 and max(ratios) > 1.1, ratios
+    # And a template without bands draws exactly the room it draws at its own numbers.
+    plain = T.template("blob")
+    assert style.draw(box, [], [], plain, 6.0, random.Random(3)) == style.draw(box, [], [], "blob", 6.0, random.Random(3))
+
+
+def test_a_bad_band_names_its_template_and_field(tmp_path: Path):
+    flipped = BONE.replace("radii = [[0.5, 0.7], [0.6, 0.95]]", "radii = [[0.7, 0.5], [0.6, 0.95]]", 1)
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, flipped)
+    assert "bone.parts[0] › radii" in str(exc.value) and "low <= high" in str(exc.value), str(exc.value)
+    # 0.3 of a Box unit at the low end is 2.4 H across on an 8 H Box: under its 4 H.
+    thin = BONE.replace("radius = [0.5, 0.6]", "radius = [0.3, 0.6]")
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, thin)
+    assert "bone.parts[2] › min_width_h" in str(exc.value) and "2.4 H" in str(exc.value), str(exc.value)
+    # An end drawn at the Box's side is cut to it: -0.7 with a 0.5 reach is 0.8 units, 3.2 H.
+    near = BONE.replace("at = [[-0.5, -0.4], 0]", "at = [[-0.7, -0.4], 0]")
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, near)
+    assert "bone.parts[0] › min_width_h" in str(exc.value), str(exc.value)
+    # A capsule's ends drawn apart on both axes would leave its axis.
+    slant = BONE.replace("from = [-0.5, 0], to = [0.5, 0]", "from = [-0.5, [0, 0.1]], to = [0.5, [0, 0.2]]")
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, slant)
+    assert "bone.parts[2] › to" in str(exc.value), str(exc.value)

@@ -23,7 +23,16 @@
 #                    segment along u or v
 #                  { kind = "rect", from = [u0, v0], to = [u1, v1], reach = [ru, rv] }  square
 #                each with min_width_h, the narrowest the part may be drawn, in body heights
-#                (H): at least the corridor's 3 H plus the contract's 1 H clearance
+#                (H): at least the corridor's 3 H plus the contract's 1 H clearance. The loader
+#                holds it on the smallest Box (8 H a side, so a Box unit is 4 H), the part cut
+#                to the Box: a round part of radius 0.5 in the middle is 4 H across
+#                Any number in a part may be a band, [low, high] (step 402): each room draws
+#                each band on its own, so `radii = [[0.5, 0.7], [0.5, 0.7]]` draws a part's
+#                two reaches apart, and two parts' bands are two draws (a dog bone's ends come
+#                out different sizes). A capsule's two ends written alike along an axis (the
+#                same number or the same band) draw it once, so its segment stays on the axis.
+#                A band's low is at most its high, and min_width_h must hold at every end of
+#                the part's bands. A template with no bands draws exactly as before
 #   facet        a hewn room's corner cuts: `cut` = [low, high] at every corner, and an
 #                optional `bite` = [low, high] at one corner drawn at random, as shares of
 #                the sides they cut. `outline` is what they cut (step 400): "parts" (the

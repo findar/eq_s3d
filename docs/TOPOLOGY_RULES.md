@@ -449,6 +449,16 @@ five; any other `.toml` file there adds more). A template is a few simple parts 
 ellipse, a diamond, a capsule along an axis, a rectangle) laid on the Box's own coordinates,
 the Box running from -1 to 1 each way. The file's own header lists every field.
 
+Any number in a part may be a band, `[low, high]`, so no two rooms of a shape come out alike.
+Each room draws every band on its own, from its own seed: a dog bone written with
+`radii = [[0.45, 0.7], [0.6, 0.9]]` at each end gets two ends of different sizes, and the
+same room draws the same ones again. A capsule's two ends written alike along an axis draw that
+number once, so the capsule stays on its axis. The loader refuses a band whose low is above its
+high, and a part narrower than its `min_width_h` at any end of its bands (on the smallest Box,
+8 H a side, cut to the Box). A template with no bands draws exactly as before. To check a
+banded template, run the shape contract at its band corners (`ShapeTemplate.corners`: every
+band at its low end and its high).
+
 A template added in a file there is a shape everywhere, with no code change: a wall style's
 `[shapes]` can weigh it and a rule can fix a room to it with `shape`, since both read their
 list of shapes from these files. Check one by drawing it (`draw-walls`) and running the shape

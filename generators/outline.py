@@ -2489,6 +2489,11 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     there. Nor does a door's floor hold the wall out by a sliver no body fits in beside it."""
     x0, y0, x1, y1 = box
     shape = shape_template(shape)
+    if shape.banded:
+        # Each band in the template's parts, drawn on its own (S-402-Req-3), from a stream of
+        # the room's own: its random state, read without advancing it, so every draw the room
+        # makes is the one it made before bands, and a template without them draws as it did.
+        shape = shape.drawn(random.Random(f"{shape.name} bands {rng.getstate()!r}"))
     # A hewn room cut from its template's parts (S-400-Req-1) lays them on the Box before it
     # cuts, so it draws its flip first; one cut from the Box (today's five) draws it after.
     parts_flip = ((rng.choice((-1, 1)), rng.choice((-1, 1)))
