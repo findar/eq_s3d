@@ -10,7 +10,7 @@ Read [`design.md`](../design.md) and pick the race build profile's fields and wh
 
 ## Done when
 
-- [ ] The user's picks and answers are in the Result, in their own words.
+- [x] The user's picks and answers are in the Result, in their own words.
 
 ## Result
 The user, 2026-12-09 (Q7 still open: the lead's advice asked):
@@ -25,3 +25,4 @@ The user, 2026-12-09 (Q7 still open: the lead's advice asked):
 - 394.Q8: "yes once we get a good number of things in"
 - On Q7, after the lead's advice: "would a shape ignore the role? i would expect the shape to be associated with the role. when we do graph rewriting we generate the nodes before shape so we should know what the room type is. that type should then determine the room shape"
 - On Q6, after: "as far as mirrored, that mostly is determined by shapes we generate from our voronoi style. does it make sense as an attribute? i am ok to omit it if not"
+- On the lead's write-up of the answers (design "Answers so far"): "ok go with that"

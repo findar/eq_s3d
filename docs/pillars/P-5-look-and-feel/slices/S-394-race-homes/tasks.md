@@ -17,6 +17,6 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
   - Where: MAIN checkout
 
-- [ ] 3. HUMAN: pick
+- [x] 3. HUMAN: pick
   - Card: [cards/03-pick.md](cards/03-pick.md)
   - Type: human · Depends: 1
