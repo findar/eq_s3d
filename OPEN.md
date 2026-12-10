@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 20 | 5 | 5 | 167 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 136 | 21 | 5 | 5 | 167 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 79 | 5 | 2 | 6 | 92 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **351** | **28** | **17** | **27** | **423** | **423** |
+| **All** | **350** | **29** | **17** | **27** | **423** | **423** |
 
 ## Waiting on the user
 
@@ -454,7 +454,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-258](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-258) | Cave boss backdrop is a rubble chip | open | [step 382 archive](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/archive.md#follow-ups) |
 | [P-5-259](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-259) | Voronoi blobs fill to a Box | in flight ([step 385](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md)) | [step 383 archive](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/archive.md#follow-ups) |
 | [P-5-260](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-260) | Expected counts high for typed rooms | open | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
-| [P-5-261](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-261) | Voronoi wander lips by doors | open | [step 385 archive](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/archive.md#follow-ups) |
+| [P-5-261](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-261) | Voronoi wander lips by doors | in flight ([step 386](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md)) | [step 385 archive](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
