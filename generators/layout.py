@@ -19,6 +19,7 @@ ai.expand.plan_to_spec drives through this generator.
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import json
 import math
 import random
@@ -1099,6 +1100,13 @@ U_CORNER_MARGIN = 3.0
 # chamber split at 2 u). A goblin door 2 u from a 223 u giant wall's corner left a thin
 # room-tall strip of wall beside it (P-7-169); at 6 % it leaves 13 u.
 DOOR_CORNER_SHARE = 0.06
+
+
+# How far a raced zone's off-middle door stands from its wall's middle, as a share of the
+# wall's half (step 401, ``LayoutGenerator._race_door_across``): past step 394's "centred"
+# reading (the door's middle within 0.2 of it), with a margin for the mesh's reading of a
+# room's frame, so a door drawn off the middle reads off it.
+DOOR_OFF_MIDDLE = 0.25
 
 
 def corner_margin(wall: float, base: float = 0.0) -> float:
@@ -8231,7 +8239,8 @@ class LayoutGenerator:
     def _wall_point(self, room: RoomSpec, toward: RoomSpec) -> Tuple[float, float]:
         """
         Return the (x, y) point on *room*'s wall that faces *toward*, where the
-        corridor should connect. This is the midpoint of the facing wall, so
+        corridor should connect. This is the midpoint of the facing wall (or, in a raced
+        zone, a place off it the race's door places draw: ``_race_door_across``), so
         the corridor meets the wall opening cleanly instead of driving to the
         room centre. A small inset keeps the corridor flush with the wall plane.
 
@@ -8255,6 +8264,8 @@ class LayoutGenerator:
         across = self._straight_across(room, toward, exit_x)
         if across is None:
             across = self._bearing_across(room, toward, exit_x)
+        if across is None:
+            across = self._race_door_across(room, toward, exit_x)
         if exit_x:
             # East/West wall
             x = room.center_x + (hw - inset) * (1 if dx >= 0 else -1)
@@ -8352,6 +8363,62 @@ class LayoutGenerator:
         from .topology.embed import bearing_door
         return bearing_door((room.center_x, room.center_y), (room.width / 2, room.depth / 2),
                             (toward.center_x, toward.center_y), exit_x, self._cw(room, toward))
+
+    def _race_door_across(self, room: RoomSpec, toward: RoomSpec,
+                          exit_x: bool) -> Optional[float]:
+        """A raced zone's door off its wall's middle (size mix and door places step 401,
+        S-401-Req-2): with the chance ``1 - semantics.door_middle_chance`` of the race that
+        builds the pair, the door moves along the span the two facing walls share, at least
+        ``DOOR_OFF_MIDDLE`` of each wall's half off that wall's middle and ``corner_margin``
+        plus half a corridor off its ends (step 391), the same place for both ends, so the
+        corridor runs straight. None (the wall's middle, as before) for a race with no
+        profile row (an un-raced zone, a dragon), when the draw keeps the middle, when the
+        rooms aren't apart across the wall (a stair's are: its doors are planned with it),
+        or when the shared span leaves no such place. The draw is a hash of the two rooms (ids
+        and footprints, to 0.1 u), so either end reads the same place, any generator reading
+        the spec's rooms reads it too, and the layout's rng is untouched."""
+        race = self._pair_race(room, toward)
+        if (semantics.body_height(self._race_of(room))
+                != semantics.body_height(self._race_of(toward))):
+            return None
+        keep = semantics.door_middle_chance(race)
+        if keep >= 1.0 or exit_x != self._exit_axis_x(toward, room):
+            return None
+        ax = 0 if exit_x else 1
+        cr = 1 - ax
+        ca, cb = ((room.center_x, room.center_y)[cr], (toward.center_x, toward.center_y)[cr])
+        ha = (room.width / 2, room.depth / 2)
+        hb = (toward.width / 2, toward.depth / 2)
+        apart = (abs((toward.center_x, toward.center_y)[ax] - (room.center_x, room.center_y)[ax])
+                 - ha[ax] - hb[ax])
+        if apart <= 0:
+            return None
+        key = "|".join(f"{r.id}:{r.center_x:.1f},{r.center_y:.1f},{r.width:.1f},{r.depth:.1f}"
+                       for r in sorted((room, toward), key=lambda r: r.id))
+        h = hashlib.blake2b(f"door|{key}".encode(), digest_size=8).digest()
+        u1 = int.from_bytes(h[:4], "little") / 2 ** 32
+        u2 = int.from_bytes(h[4:], "little") / 2 ** 32
+        if u1 < keep:
+            return None
+        cw = self._cw(room, toward)
+        a0, a1, b0, b1 = ca - ha[cr], ca + ha[cr], cb - hb[cr], cb + hb[cr]
+        lo = max(a0 + corner_margin(a1 - a0) + cw / 2, b0 + corner_margin(b1 - b0) + cw / 2)
+        hi = min(a1 - corner_margin(a1 - a0) - cw / 2, b1 - corner_margin(b1 - b0) - cw / 2)
+        # The span with each wall's middle cut out of it.
+        parts = [(lo, hi)]
+        for c, half in ((ca, ha[cr]), (cb, hb[cr])):
+            cut0, cut1 = c - DOOR_OFF_MIDDLE * half, c + DOOR_OFF_MIDDLE * half
+            parts = [p for s, e in parts
+                     for p in ((s, min(e, cut0)), (max(s, cut1), e)) if p[1] - p[0] > 1e-6]
+        total = sum(e - s for s, e in parts)
+        if total <= 0:
+            return None
+        at = u2 * total
+        for s, e in parts:
+            if at <= e - s:
+                return s + at
+            at -= e - s
+        return parts[-1][1]
 
     def _open_facing_walls(self, room: RoomSpec, toward: RoomSpec) -> None:
         """Open the wall of *room* that faces *toward* so a corridor connects."""

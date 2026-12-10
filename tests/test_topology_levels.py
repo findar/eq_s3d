@@ -134,11 +134,13 @@ GOLDENS = {
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
-    # tiles of the wider floor, S-311, so room sizes move).
+    # tiles of the wider floor, S-311, so room sizes move). Recaptured by S-401 task 1: the
+    # ogres' size mix (three great halls 228.5 u long, room_1, room_3 and room_6, the rest
+    # 76-152 u), so every room and corridor moves.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "f745c7e9729b0b39afbb71f3ede09534c72a6e3e39c059a05556e2fceaf63630"),
+             "d0caaeaae4de8dad85160a55a210433166a4bcab8597348fd5777dfe7370d797"),
 }
 
 

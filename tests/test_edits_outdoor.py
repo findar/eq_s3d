@@ -176,9 +176,11 @@ def test_more_loops_on_an_outdoor_dungeon(outdoor):
 def test_a_digging_races_joined_stair_is_dug():
     # Step 306 (S-306-Req-1, P-2-91): the stair "more loops" cuts is flagged a pit ramp where
     # either room's race digs, as the layout flags its own climbs (step 218), and takes a hall
-    # that holds its pit; a race that doesn't dig keeps a built flight.
+    # that holds its pit; a race that doesn't dig keeps a built flight. Goblin seed 36 since
+    # S-401 (goblin rooms small under one great hall): seed 7's loop is a level hall now, and
+    # 36 is the first from 7 whose loop is such a stair.
     from generators import geometry as geo
-    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 6, 7, True),
+    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 6, 36, True),
                                                 ("", "moderate", 5, 2, False)):
         plan = _plan(room_count=rooms, verticality=verticality, dungeon_race=race)
         small = plan_to_spec(plan, seed=seed).to_dict()
@@ -199,10 +201,12 @@ def test_a_digging_races_joined_stair_is_dug():
 def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
     # Step 310 (S-310-Req-1, P-2-117): a joined stair too short for a pit (13u here) was a
     # built flight under its pit flag; it builds as step 304's dug straight ramp now. Seed 3
-    # (10 u): step 311's whole-tile rooms left seed 1's joined pair level.
+    # (10 u): step 311's whole-tile rooms left seed 1's joined pair level. Seed 5 (3.5 u) since
+    # S-401 (goblin rooms small under one great hall): seed 3's rooms take no loop under the
+    # hill, and seed 5 is the first from 3 with a short joined climb.
     from generators import geometry as geo
     plan = _plan(room_count=5, verticality="dramatic", dungeon_race="goblin")
-    small = plan_to_spec(plan, seed=3).to_dict()
+    small = plan_to_spec(plan, seed=5).to_dict()
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     assert res.how == "full" and res.plan == {}, res.notes
     spec = _spec(res.doc)

@@ -63,9 +63,10 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured at the batch after S-369 (the entryway's turn), which moved test_layout_engine's temple_locks build
 # but missed this copy of it.
 # Recaptured by S-397 task 1 with that build (each race's own room height: rooms lower).
+# Recaptured by S-401 task 1 with that build (the trolls' doors off their walls' middles).
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "49b9f7d38aa0c6d2a2551d57bd0432c151829db773c16fa94229dec352734ed2")
+         "7894d89a19dc92e0d9627c814a09921caf17288799b051ac395bf7a9f50cf850")
 
 
 def _gated_spec(name="door"):

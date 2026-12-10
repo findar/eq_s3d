@@ -166,6 +166,12 @@ def raced_2002():
     return spec, build_mesh(spec)
 
 
+@pytest.fixture(scope="module")
+def raced_2001():
+    spec = plan_to_spec(ZonePlan.from_controls(RACED, []), seed=2001, warnings=[])
+    return spec, build_mesh(spec)
+
+
 def _door(spec, room_id, cor_id):
     room = next(r for r in spec.rooms if r.id == room_id)
     (x0, y0, _), (x1, y1, _) = room.bounds
@@ -176,14 +182,18 @@ def _door(spec, room_id, cor_id):
             return room, end, axis, plane, (-1.0 if side in "EN" else 1.0), c0, c1, top, floor
 
 
-def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2002):
+def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001):
     """S-392-Req-1 (the user at 387: seed 2002 room_11's passage to room_10 "looks like an
-    incursion and not a a wall that was dug out"): the passage's walls and head leave room_11's
+    incursion and not a a wall that was dug out"): the passage's walls and head leave the room's
     wall at a slant, under 60 degrees from it, not square; the room's wall stands back over the
-    splay, from the floor up to the head; and the walk gate reads the build whole."""
-    spec, mb = raced_2002
-    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_11", "corr_2")
-    lo, hi, depth, head = room_mouths(room, spec)[("corr_2", end)]
+    splay, from the floor up to the head; and the walk gate reads the build whole. Seed 2002's
+    goblin doors moved off their walls' middles at step 401 and its graph with them: no mouth
+    there splays on its high side under a head now. Seed 2001's room_7 door to corr_6 is the first
+    from 2000 that does under a head below 60 degrees, the same mouth before step 401 and after
+    (2000's room_4 heads stand at 67, P-5 follow-up on steep heads)."""
+    spec, mb = raced_2001
+    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_7", "corr_6")
+    lo, hi, depth, head = room_mouths(room, spec)[("corr_6", end)]
     assert hi > 0 and head > 0          # its c0 side rises on the room's relief and stays square
     n_in = np.zeros(3)
     n_in[axis] = inward

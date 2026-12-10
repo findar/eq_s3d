@@ -74,7 +74,8 @@ def room_size(size: Optional[str], race: str, rng,
               height_shift: Optional[float] = None) -> Tuple[float, float, float]:
     """(width, depth, height) of a room of Size_Class ``size`` for ``race``
     (step 7 task 17): the class's point in the race's bands
-    (``semantics.band_position``, after the Size control's ``shift``), the
+    (``semantics.band_position``, after the Size control's ``shift``; a raced
+    zone's class side by its size mix, ``semantics.class_side``, step 401), the
     footprint drawn round that side in stock's proportions
     (``semantics.room_footprint`` with ``SPREAD``; random placement task 11)
     and kept inside the band.
@@ -84,7 +85,8 @@ def room_size(size: Optional[str], race: str, rng,
     """
     from generators import semantics
     t = semantics.band_position(size, shift)
-    w, d = semantics.room_footprint(semantics.room_side(race, t), race, rng, SPREAD)
+    w, d = semantics.room_footprint(semantics.class_side(size, race, shift), race, rng,
+                                    semantics.class_spread(race, SPREAD))
     th = t if height_shift is None else semantics.band_position(size, height_shift)
     return w, d, semantics.room_height(race, th)
 
