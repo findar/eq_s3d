@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 355's, 383's and 385's archives (`FACET_CLEAR`, the wander pins, `s385/` scripts).
 
 ## Result
-✔ 2a45a3d9, 145dbca9 · lips 116 → 13 (all hewn facet cuts, named in archive), strips 0, Boxes 0; quick ✔ 5226 passed; 16 files in full 667 passed; gate and full: lead batch
+✔ 2a45a3d9, 145dbca9 · lips 116 → 13 (all hewn facet cuts, named in archive), strips 0, Boxes 0; quick ✔ 5226 passed; 16 files in full 667 passed; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

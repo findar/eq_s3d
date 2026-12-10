@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [`docs/RESEARCH.md`](../../../../../RESEARCH.md) "What real EQ dungeons actually are" and "In-client EQ map files"; step 347's design review for the format; step 372's design.
 
 ## Result
-✔ 56da6557 · quick ✔ 5226 passed; gate and full: lead batch
+✔ 56da6557 · quick ✔ 5226 passed; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 355's and 383's archives (`FACET_CLEAR`, the grid corner rule, `s383/` scripts).
 
 ## Result
-✔ 0c5c63f8, 92da69bf · quick ✔ 5212 passed; gate and full: lead batch. Plain Boxes 2 → 0, strips 0 → 0, lips by a door 188 → 116 (84 lose one, 12 gain one); W11 hewn axis 0.662, F9 raised 0.098.
+✔ 0c5c63f8, 92da69bf · quick ✔ 5212 passed; gate and full: lead batch. Plain Boxes 2 → 0, strips 0 → 0, lips by a door 188 → 116 (84 lose one, 12 gain one); W11 hewn axis 0.662, F9 raised 0.098.; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

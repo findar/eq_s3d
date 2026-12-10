@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 386's archive and its sweep scripts in `F:\Dev Projects\eq_s3d-scratch\s386\`; [`docs/LESSONS.md`](../../../../../LESSONS.md).
 
 ## Result
-✔ b9b9efa3, ca5bdaf3 · quick ✔ 5228 passed; outline-importing files, W11, F9, lava, goldens and room context in full 818 passed; gate and full: lead batch. Lips 116 / 13 / 13 (before 386 / 386 / now), straight share 0.448 / 0.534 / 0.450
+✔ b9b9efa3, ca5bdaf3 · quick ✔ 5228 passed; outline-importing files, W11, F9, lava, goldens and room context in full 818 passed; gate and full: lead batch. Lips 116 / 13 / 13 (before 386 / 386 / now), straight share 0.448 / 0.534 / 0.450; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 355's, 383's, 385's and 386's archives (`FACET_CLEAR`, `DOOR_RUN`, `_lip_beside`, the `s386/` sweep scripts in the scratch folder).
 
 ## Result
-✔ 4b2f0343 · quick ✔ 5236 passed; gate and full: lead batch
+✔ 4b2f0343 · quick ✔ 5236 passed; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

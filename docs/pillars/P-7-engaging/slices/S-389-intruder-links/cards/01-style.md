@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 331's, 350's and 355's archives (the giant strip); [`docs/LESSONS.md`](../../../../../LESSONS.md).
 
 ## Result
-✔ 0f42cd56 · quick ✔ 5228 passed; transitions-importing files and test_texel_density, test_traverse_directed in full ✔ 321 passed; record_rooms and record_worlds --check same; gate and full: lead batch
+✔ 0f42cd56 · quick ✔ 5228 passed; transitions-importing files and test_texel_density, test_traverse_directed in full ✔ 321 passed; record_rooms and record_worlds --check same; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

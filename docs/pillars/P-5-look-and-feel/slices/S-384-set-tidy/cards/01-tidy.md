@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 365's and 381's archives (their measure scripts in `s365/`, `s381/`).
 
 ## Result
-✔ 062ad3ee · moves by a light 553 → 0 of 8410, second forge sets 6 → 0, defining sets missed 1 → 0 (seeds 1-40, nine themes); dungeon bands inside at four salts; decor and room-tool files in full 752 passed, record checks clean, no goldens moved · quick ✔ 5206 passed; gate and full: lead batch
+✔ 062ad3ee · moves by a light 553 → 0 of 8410, second forge sets 6 → 0, defining sets missed 1 → 0 (seeds 1-40, nine themes); dungeon bands inside at four salts; decor and room-tool files in full 752 passed, record checks clean, no goldens moved · quick ✔ 5206 passed; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - [`docs/LESSONS.md`](../../../../../LESSONS.md) "Same-axis room pairs need a Z-route"; step 389's archive and its `corner389.py` in the scratchpad.
 
 ## Result
-✔ 0676e67a, 396c0b04 · quick ✔ 5236 passed; gate and full: lead batch
+✔ 0676e67a, 396c0b04 · quick ✔ 5236 passed; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)
