@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Height and finish by race
+- [x] 1. Height and finish by race
   - Card: [cards/01-height-finish.md](cards/01-height-finish.md)
   - Type: agent · Size: M · Depends: —
   - Owns: generators/semantics.py (room height by race), rules/rooms/scales.toml ([races]), their tests; goldens and room fixtures re-recorded
