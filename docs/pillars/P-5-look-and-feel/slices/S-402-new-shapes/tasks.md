@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Part numbers as bands
+- [x] 1. Part numbers as bands
   - Card: [cards/01-bands.md](cards/01-bands.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/shape_templates.py`, `generators/outline.py` (only where a room draws its template's numbers), the `rules/shapes/templates.toml` header, `docs/TOPOLOGY_RULES.md` ("Shape templates"), `tests/test_shape_templates.py`
