@@ -487,3 +487,154 @@ Sources: the RoF2 install (archives and `Logs\dbg.txt`); EQEmu/Server
 2026-11-16); docs.eqemu.dev "doors" schema and "Door Open Types"; EQEmu/zone-utilities
 `src/azone/map.cpp` and `src/common/eqg_loader.cpp`; EQEmulator forum threads on doors in
 newer zones (via search snippets; the pages refused direct reads). Content rephrased.
+
+---
+
+## Dungeon materials and the era's texture fidelity
+
+Researched 2026-12-09, at the user's request: "Research materials used in dungeons and then come
+up with a list. Be fine to have specificity a floor won't be the same type as a wall", then
+"also consider the era of graphics and graphical fidelity of this type of game". **Status:
+research only; no path chosen yet** ([P-5-263](pillars/P-5-look-and-feel/OPEN.md#p-5-263)).
+
+### What real underground spaces were built from
+
+- **Castle dungeons** sat in the dark, damp lowest parts under the keep. Walls were stone, often
+  2.5 to 6 m thick and mortared. Vaults were stone or brick, built over timber centring. Ground
+  floors were beaten earth, stone or plaster; upper floors were timber, sometimes tiled.
+- **Catacombs** (Rome) were cut into tufa, a volcanic rock that is soft when fresh and hardens in
+  air. Burial niches (loculi) were cut in tiers along the walls and sealed with tiles, slabs or
+  mortar. Walls were sometimes coated in lime, clay or plaster, and light shafts were cut down
+  through several levels.
+- **Ossuaries** (Paris) are old limestone mine workings, with bones stacked along the walls for
+  display and storage, not as structure.
+- **Mines** hold the roof with timber: four-piece sets (two posts, a cap, a sill) and cribs (square
+  pens of crossed logs, often filled with waste rock). Firm rock stands with no timber at all, and
+  old timber shows dry rot.
+
+### What stock EQ does (measured)
+
+A survey of 28 classic-to-PoP `.s3d` zones in the RoF2 install: Befallen, Unrest, upper and lower
+Guk, Sol A and B, Kedge, Crushbone, Najena, Mistmoore, Sebilis, Kaesora, Runnyeye, Permafrost,
+Paw, Cazic-Thule, the Hole, Ak Anon, Qeynos, the Qeynos catacombs, Erudin palace, Neriak,
+Charasis, Chardok, Karnor, Droga, Kurn and Frozen Shadow. The scripts are in
+`F:\Dev Projects\eq_s3d-scratch\texsurvey\`.
+
+| Measure | Stock |
+|---|---|
+| Texture size | 2,617 of 2,802 (93%) are 256×256; most of the rest are 128 or 64 on a side, and 6 zones have a few at 512 |
+| Format in the RoF2 install | all DXT1 (the reissued client's DDS, opaque or 1-bit alpha) |
+| Animated bitmaps | 217 of 1,898 (11%): water, falls, lava, slime, blood, fountains |
+| Materials per zone | 14 (Befallen, Kedge) to 243 (Qeynos); about 50 is typical |
+| Render methods | about 89% plain opaque; the rest are masked, see-through or invisible boundary surfaces |
+| Polygons per zone | about 7,000 (Kedge) to 46,000 (Frozen Shadow); the Hole is the outlier at 116,000 |
+| Texture names | split by surface: Guk's `gukw` (wall), `gukf` (floor), `gukc` (ceiling); `wall`, `floor`, `roof`, `ceiling`, `side` and trim names (`bricktrim`) throughout |
+
+What else is known about that era, not measured here:
+
+- EverQuest shipped in 1999 for the first consumer 3D cards. The 3dfx Voodoo family's textures
+  top out at 256×256, which is why 256 is the ceiling in classic zones. The original files were
+  palettized BMPs; the RoF2 install reissues them as DXT1.
+- Lighting is baked into per-vertex colour, plus a few dynamic light sources. There are no normal
+  maps, specular maps or dynamic shadows. All the shading a surface has is painted into its
+  texture or carried by vertex colour.
+- There are no decals and no blending of two textures on one polygon. A change of material (a
+  damp foot on a wall, a trim band, a moss edge) is its own texture on its own polygons.
+
+### Conclusions for our texture library
+
+1. **Floor, wall and ceiling are separate materials, and stock does that.** Each theme should
+   name one for each surface. Today only `dungeon`, `rock` and the city set have a ceiling
+   recipe ([`styles/texture_recipes.json`](../styles/texture_recipes.json)); the rest fall back.
+2. **We are far short of stock's variety.** Stock uses about 50 materials per zone; a theme of
+   ours uses 2 or 3. Variants of a family (worn, cracked, damp, mossy) are the cheap way to close
+   that gap.
+3. **Paint to 256×256, read at a distance.** Strong value contrast, few colours, big shapes. Fine
+   detail does not survive the size: grave-slab lettering becomes suggestive marks, not text.
+   Our textures are already 256 ([`generators/textures/base.py`](../generators/textures/base.py)
+   `TextureSpec.size`).
+4. **Bake the light and grime into the texture.** With no normal maps, joints, wear and soot must
+   be painted in, as stock does.
+5. **Transitions are separate strips, not overlays.** A damp band, a trim or a moss edge is a
+   second texture on its own row of polygons (stock's `bricktrim`, `side`), which matches the
+   blend rule that built surfaces cut hard ([`docs/LESSONS.md`](LESSONS.md)).
+6. **Some materials want animation or a mask.** Lava cracks, slime and dripping water animate in
+   stock (11% of bitmaps); grates and bone piles would want a mask. Whether our EQG writer can
+   carry either is not yet checked.
+
+### The materials list
+
+Each row says what it suits and whether a family we already paint covers it (`dressed_stone`,
+`brick`, `flagstone`, `cobble`, `cave_rock`, `planks`, `plaster`, `ice`, `earth`, in
+[`generators/textures/painters/`](../generators/textures/painters/)) or it needs a new one.
+
+**Floors** (walked on, so worn and dirty):
+
+| Material | Suits | Family |
+|---|---|---|
+| Beaten earth with straw and grit | castle cellar, warren | `earth` variant |
+| Worn flagstone, dished and cracked | castle, keep | `flagstone` variant |
+| Herringbone or basketweave brick | hall, temple | new (brick paving) |
+| Mosaic or terrazzo, cracked, tiles missing | temple | new |
+| Polished marble slabs with a border band | temple, tomb | `flagstone` variant |
+| Grave slabs with worn marks | crypt | `flagstone` variant |
+| Brick channel with a slime gutter | sewer | new (brick paving) |
+| Packed spoil with cart ruts and ore stains | mine | `earth` variant |
+| Flowstone with rimstone ridges | natural cave | `cave_rock` variant |
+| Cooled basalt crust with glowing cracks | lava | new; animated in stock |
+| Obsidian | lava | new |
+| Mud with sunken boards | swamp ruin | `earth` + `planks` |
+| Packed snow and frost-heaved ice | ice | `ice` variant |
+| Grimed flags round a drain grate | prison | `flagstone` variant + masked grate |
+| Huge rough-cut slabs | giant, troll | `flagstone` variant (few, big cells) |
+
+**Walls** (built or carved, damp from the floor up):
+
+| Material | Suits | Family |
+|---|---|---|
+| Rubble masonry, thick mortar | castle | new |
+| Dressed ashlar | castle, fortress | `dressed_stone` |
+| Damp foot with salt bloom | any built wall underground | new strip texture |
+| Brick with stone corner blocks | keep | `brick` variant |
+| Cut tufa with pick marks | catacomb | new |
+| Tiered burial niches, some sealed | catacomb, crypt | new |
+| Stacked bones and skulls | ossuary | new |
+| Flaking plaster over stone, faded paint | tomb | `plaster` variant |
+| Carved relief or glyph frieze | temple | new (band texture) |
+| Timber sets over raw rock, some rotted | mine | new (`planks` + `cave_rock`) |
+| Ore-veined rock (quartz, copper green, iron red) | mine, cave | `cave_rock` variant |
+| Banded strata (sandstone, shale) | cave | `cave_rock` variant |
+| Basalt columns | cave, lava | new |
+| Flowstone drapes | limestone cave | `cave_rock` variant |
+| Moss and root-crept stone | wet zones | new strip texture |
+| Rune-cut black stone | wizard | `dressed_stone` variant |
+| Packed mud with stones | goblin, kobold warren | `earth` variant |
+| Clear ice over rock | ice | `ice` |
+| Rotting log palisade | swamp, orc | `planks` variant |
+
+**Ceilings** (seen from below in the dark, so pattern matters more than detail):
+
+| Material | Suits | Family |
+|---|---|---|
+| Barrel vault, courses running along it | castle | new (vault) |
+| Rib vault | hall | new (vault) |
+| Timber joists with planks | keep | `planks` variant |
+| Cribbed logs with lagging | mine | new |
+| Rough tufa with a light-shaft ring | catacomb | new |
+| Stalactite-pocked limestone | cave | `cave_rock` variant |
+| Soot-black rock | any lit space | `cave_rock` variant |
+| Mineral-crusted, dripping stone | wet zones | `cave_rock` variant |
+| Coffered panels | temple | new |
+| Smoke-stained basalt, warm underglow | lava | `cave_rock` variant |
+
+**First candidates** (most effect for the work): tufa with niches (a whole crypt theme from one
+wall), timber sets over rock (what reads as a mine), the damp-foot strip (makes any built wall
+read as underground), flagstone and cave-rock variants, the two vault ceilings, and basalt crust
+for lava.
+
+Sources: Goodreads, "How to build a medieval castle"; World History Encyclopedia, "Medieval
+Castle"; Designing Buildings, "Medieval wall construction"; museum.de audio guide on vaulting;
+Wikipedia, "Roman catacomb" and "Catacomb"; International Catacomb Society, "The Structures of
+the Catacombs"; CENT Magazine, "Barebones: the cities of bones"; 911Metallurgist, "Timbering
+Underground Mining Tunnels & Galleries"; US CDC/NIOSH, wood crib design method; CIM Bulletin,
+Daly-Judge tunnel rehabilitation; the RoF2 install (measured above). Content rephrased.
