@@ -27,7 +27,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 58 | 0 | 3 | 1 | 62 | 69 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 2 | 3 | 1 | 62 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 162 | 32 | 12 | 5 | 211 | 107 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 68 |
-| **All** | **392** | **43** | **24** | **27** | **486** | **423** |
+| **All** | **390** | **45** | **24** | **27** | **486** | **423** |
 
 ## Waiting on the user
 
@@ -244,8 +244,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-124](docs/pillars/P-2-traversable/OPEN.md#p-2-124) | Resize and the water line | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
 | [P-2-127](docs/pillars/P-2-traversable/OPEN.md#p-2-127) | Rail clear panel unchecked in the client | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
-| [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128) | No floor through the frame | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
-| [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129) | Outline rounding frame gap | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128) | No floor through the frame | in flight ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129) | Outline rounding frame gap | in flight ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
