@@ -14,4 +14,4 @@
 
 ## Follow-ups
 
-- `test_lava_pools::test_a_lava_rooms_floor_keeps_its_corners_where_the_walls_have_them` (slow) fails on this step's base `b9270438` and on master `082fa41d` alike: seed 1 room_4, two floor corners 0.00002 u apart at (139.536, 136.341).
+- `test_lava_pools::test_a_lava_rooms_floor_keeps_its_corners_where_the_walls_have_them` (slow) fails (already [P-5-264](../../OPEN.md#p-5-264), step 388 fixes it) on this step's base `b9270438` and on master `082fa41d` alike: seed 1 room_4, two floor corners 0.00002 u apart at (139.536, 136.341).
