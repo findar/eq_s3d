@@ -28,6 +28,7 @@ IDs are `P-6-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-6-48"></a>P-6-48 | A hall that is only a door in a shared wall (seed 80's corr_6) has no floor of its own, so clicking its name in the notes flashes nothing (step 373) | [step 373 archive](slices/S-373-edit-flash/archive.md#follow-ups) | open | code: [`web/src/scene.ts`](../../../web/src/scene.ts) |
 | <a id="p-6-49"></a>P-6-49 | A resize's door slide (`_DOOR_MARGIN` 1 u) can still slide a door to 1 u off its wall's end; it doesn't keep step 391's `corner_margin` (step 391) | [step 391 archive](../P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) | open | code: [`generators/resize.py`](../../../generators/resize.py) |
 | <a id="p-6-50"></a>P-6-50 | Resize lost its test of a U stair slid whole whose far door runs out of wall ("stair would no longer fit"): no outdoor dungeon of 5 or 8 rooms over seeds 1-30 has one since step 391; seed 8 1's two cases were dropped from `test_a_narrow_slides_a_u_hall_whole` (step 391) | [step 391 archive](../P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) | open | code: [`tests/test_resize.py`](../../../tests/test_resize.py) |
+| <a id="p-6-51"></a>P-6-51 | A room at the band floor (a human's tiny and small rooms, 2.5 H) is as tall as its corridors, so the lower_room edit refuses it (step 397) | [step 397 archive](../P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) | open | code: [`generators/edits.py`](../../../generators/edits.py) |
 
 ## Fixed (dropped from the list)
 

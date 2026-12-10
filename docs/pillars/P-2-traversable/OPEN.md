@@ -70,6 +70,7 @@ IDs are `P-2-<k>`. The columns are explained in [P-1's `OPEN.md`](../P-1-web-app
 | <a id="p-2-124"></a>P-2-124 | A resize keeps the water line where it was (`resize._carry`), so a resize that moves a door's floor isn't checked against the water rule (step 318) | [step 318 archive](slices/S-318-water-below-doors/archive.md#follow-ups) | open | code: [`generators/resize.py`](../../../generators/resize.py) |
 | <a id="p-2-125"></a>P-2-125 | Other rails are still flat walls: a bridge deck's side rails and the corridor deck could take step 322's posts and top rail (step 322) | [step 322 archive](slices/S-322-real-rails/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
 | <a id="p-2-127"></a>P-2-127 | Unchecked in the client: a well rail's clear panel (`RAIL_CLEAR`) draws nothing between the posts and stops a body at the gaps, on the local EQEmu server (acceptance 322.3) (step 322) | [step 322 archive](slices/S-322-real-rails/archive.md#follow-ups) | open | code: [`generators/geometry.py`](../../../generators/geometry.py) |
+| <a id="p-2-128"></a>P-2-128 | Four of 200 home-theme draws (seeds 1-20) fail the walk gate once with "no floor through the frame" (kobold 4 corr_10, kobold 18 corr_4, ogre 8 corr_1, froglok 18 corr_4), before and after step 397; the pipeline retries them (step 397) | [step 397 archive](../P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) | open | code: [`analyzer/traverse.py`](../../../analyzer/traverse.py) |
 
 ## Fixed (dropped from the list)
 

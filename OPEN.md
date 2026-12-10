@@ -27,15 +27,15 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 57 | 0 | 3 | 1 | 61 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
-| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 151 | 30 | 12 | 5 | 198 | 107 |
-| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 21 | 0 | 0 | 1 | 22 | 33 |
+| [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 153 | 30 | 12 | 5 | 200 | 107 |
+| [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **376** | **41** | **24** | **27** | **468** | **423** |
+| **All** | **381** | **41** | **24** | **27** | **473** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-397 task 3](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | Look at step 397's race heights: seed 1 goblin warren, human fortress and gnoll warren rooms are lower and read the race's size; goblin walls rough ([acceptance](docs/acceptance/S-397-race-height-finish.md)) | P-5 |
 | [S-399 task 3](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | Look at step 399's contract fixes: seed 2002's rooms look as before, no lip or narrow squeeze beside any door (room_0, room_2 and room_11 cut a corner by a door at 45 degrees) ([acceptance](docs/acceptance/S-399-contract-fixes.md)) | P-5 |
 | [S-393 task 3](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) | Look at step 393's hall lengths: seed 2009 dramatic room_1's halls to room_0 and room_2 no longer read as long strips ([acceptance](docs/acceptance/S-393-hall-lengths.md)) | P-7 |
 | [S-392 task 3](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) | Look at step 392's dug mouths: seed 2002 room_11 to room_10 reads dug out of the wall; room_11's south breach has no dark line at its top ([acceptance](docs/acceptance/S-392-dug-mouths.md)) | P-5 |
@@ -241,6 +242,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-124](docs/pillars/P-2-traversable/OPEN.md#p-2-124) | Resize and the water line | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
 | [P-2-127](docs/pillars/P-2-traversable/OPEN.md#p-2-127) | Rail clear panel unchecked in the client | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
+| [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128) | No floor through the frame | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -287,6 +289,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-4-19](docs/pillars/P-4-true-layout/OPEN.md#p-4-19) | District names in the key only | in flight ([step 375](docs/pillars/P-4-true-layout/slices/S-375-map-key/tasks.md)) | [step 67 archive](docs/pillars/P-4-true-layout/slices/S-67-map-names/archive.md#follow-ups) |
 | [P-4-20](docs/pillars/P-4-true-layout/OPEN.md#p-4-20) | Map key widens busy maps | open | [step 375 archive](docs/pillars/P-4-true-layout/slices/S-375-map-key/archive.md#follow-ups) |
 | [P-4-21](docs/pillars/P-4-true-layout/OPEN.md#p-4-21) | District map hides roles by default | open | [step 378 archive](docs/pillars/P-4-true-layout/slices/S-378-district-fill/archive.md#follow-ups) |
+| [P-4-22](docs/pillars/P-4-true-layout/OPEN.md#p-4-22) | Outdoor seed 394 no Tunnel | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 
 ### P-5 EverQuest look and feel
 
@@ -492,6 +495,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-291](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-291) | Contract: slot pair off the floor | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
 | [P-5-292](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-292) | Contract: lobe on a narrow neck | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
 | [P-5-293](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-293) | Contract: wander spike sliver | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
+| [P-5-294](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-294) | Warren rooms under their centre | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
+| [P-5-295](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-295) | Human finish needs a builder race | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -519,6 +524,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-6-48](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-48) | Door-only hall flashes nothing | open | [step 373 archive](docs/pillars/P-6-iterative-feedback/slices/S-373-edit-flash/archive.md#follow-ups) |
 | [P-6-49](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-49) | Resize slides doors onto corners | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-6-50](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-50) | Resize U-stair coverage lost | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
+| [P-6-51](docs/pillars/P-6-iterative-feedback/OPEN.md#p-6-51) | Lower-room edit refuses floor rooms | open | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
 
 ### P-7 Engaging every time
 
