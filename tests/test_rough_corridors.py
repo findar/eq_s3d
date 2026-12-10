@@ -167,8 +167,8 @@ def raced_2002():
 
 
 @pytest.fixture(scope="module")
-def raced_2001():
-    spec = plan_to_spec(ZonePlan.from_controls(RACED, []), seed=2001, warnings=[])
+def raced_2000():
+    spec = plan_to_spec(ZonePlan.from_controls(RACED, []), seed=2000, warnings=[])
     return spec, build_mesh(spec)
 
 
@@ -182,7 +182,7 @@ def _door(spec, room_id, cor_id):
             return room, end, axis, plane, (-1.0 if side in "EN" else 1.0), c0, c1, top, floor
 
 
-def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001):
+def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2000):
     """S-392-Req-1 (the user at 387: seed 2002 room_11's passage to room_10 "looks like an
     incursion and not a a wall that was dug out"): the passage's walls and head leave the room's
     wall at a slant, under 60 degrees from it, not square; the room's wall stands back over the
@@ -190,10 +190,13 @@ def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2001):
     goblin doors moved off their walls' middles at step 401 and its graph with them: no mouth
     there splays on its high side under a head now. Seed 2001's room_7 door to corr_6 is the first
     from 2000 that does under a head below 60 degrees, the same mouth before step 401 and after
-    (2000's room_4 heads stand at 67, P-5 follow-up on steep heads)."""
-    spec, mb = raced_2001
-    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_7", "corr_6")
-    lo, hi, depth, head = room_mouths(room, spec)[("corr_6", end)]
+    (2000's room_4 heads stand at 67, P-5 follow-up on steep heads). At step 406 goblin doors are
+    cut 4.7 H wide and room_7's Outline redrawn round them: its roof's deepest fall (5.6 u) left
+    no head over corr_6. Seed 2000's room_10 door to corr_7 is now the first from 2000 that
+    splays on its high side under a head, both below 60 degrees (40 and 56)."""
+    spec, mb = raced_2000
+    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_10", "corr_7")
+    lo, hi, depth, head = room_mouths(room, spec)[("corr_7", end)]
     assert hi > 0 and head > 0          # its c0 side rises on the room's relief and stays square
     n_in = np.zeros(3)
     n_in[axis] = inward

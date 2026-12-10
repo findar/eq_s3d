@@ -132,6 +132,9 @@ def _spec_hash(spec) -> str:
 # 0.5, so each hewn room's lift is 1.6 times as high (classic_eq room_6; warren room_6, room_10;
 # ogre room_1, 5, 6, 7), with what stands on it (a dais or plinth's top, a POI's z) and a drop
 # where headroom holds it (warren room_6). Corridors unchanged; temple doesn't move.
+# ogre recaptured by S-406 tasks 1-2: its plain doors are cut 4.7 H wide (each room's Outline drawn
+# round the wider door), and half its rooms draw a dome (the drop over their walls). Corridors,
+# layout and the un-raced three unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
@@ -151,7 +154,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "ea0458ffb6004e10d660ea8b707251b835e538aa58148f991971513e4a30e80c"),
+             "0f7a505f7219ba31ac862984797ee27481f8c16e9e41597350367351b3df61f1"),
 }
 
 

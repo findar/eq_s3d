@@ -97,7 +97,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "0afc324ab3402edd6825787d74aedd9632318c2fa039f2943ac8a2068f5ac496",
-        "7894d89a19dc92e0d9627c814a09921caf17288799b051ac395bf7a9f50cf850"),
+        "e9e1d04ed1ab8745271c9eb850fa8d29f29147fd33420c6d4345ddb0039715d7"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -236,8 +236,11 @@ _GOLDENS = {
 # temple_locks (Zone_Spec, both .eqg) recaptured by S-401 task 1: the trolls' doors leave their walls'
 # middles 3 times in 10, so corr_2 and corr_7 move and room_1, room_3 and room_5 drop to -0.9 u
 # (12.4, 12.4, 17.3 u before); nothing else moves in plan.
+# temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-406 tasks 1-2: the trolls'
+# plain doors are cut 4.7 H wide (the Outlines drawn round them, the passages splayed out to
+# them) and half their rooms draw a dome; nothing moves in plan.
 WITH_INSTALL = {
-    "temple_locks": "6c67e4323512e75af4ed16023c793b5708ac912754b9dc609884d8d81325c38d",
+    "temple_locks": "418cb975bceafbbb6a050b4906ab059ea09870d60d90de069eb2f2682bbce357",
     "outdoor_dungeon": "741818bb0029b0454838fbed1cf52b07810b3835cc97846fc2d0e49375e28c20",
 }
 
