@@ -49,6 +49,8 @@ with square, built walls.
 - [ ] **[MUST]** Are most walls square, built stone?
 - [ ] **[MUST]** Can you walk every room and every hall, up and down every ramp and stair?
 - [ ] **[SHOULD]** Do stairs between floors still look like real flights, not stubs?
+- [ ] **[SHOULD]** Where a room has a raised dais, is it a low one you can stand on without
+  your head near the ceiling?
 
 ## 397.3 A gnoll warren next to the goblin one (seed 1)
 
@@ -65,8 +67,6 @@ taller rooms.
 - Humans have no wall lean of their own yet: a dungeon with no race is not always built by
   humans (a cave with no race is rough rock), so the human's square walls wait for the human
   builder race. A fortress is square through its theme already.
-- Fewer rooms get a raised dais: a dais keeps 2 bodies of headroom over it, and lower rooms
-  have less (fortress rooms 37 then 18 daises over 20 seeds, temple 87 then 74).
 - Giant walls lean to 6 until [P-5-279](../pillars/P-5-look-and-feel/OPEN.md#p-5-279) picks.
 
 <details>
@@ -91,6 +91,11 @@ taller rooms.
   0.90/0.10/0.00; froglok 0.16/0.39/0.45 then 0.14/0.30/0.56; lizardman 0.13/0.27/0.60 then
   0.12/0.24/0.64; giant 0.07/0.11/0.81 then 0.08/0.24/0.68; human, gnoll, troll and sarnak
   unchanged (0.45/0.17/0.38, 0.90/0.09/0.01, 0.90/0.09/0.01, 0.09/0.23/0.68).
+- Daises, graph dramatic 21 rooms, seeds 0-19 (before the step, after lower rooms, after the
+  low dais): fortress 37, 18, 38; temple 87, 74, 90; tomb 81, 64, 83; warren 10, 8, 13;
+  mine_delve 6, 0, 8; cave 6, 5, 8. A dais keeps 1.5 H over it and rises 0.85 H, or less in a
+  low room, down to 0.5 H (`MIN_HEAD_H`, `DAIS_LOW_H` in
+  [`generators/room_layouts.py`](../../generators/room_layouts.py)).
 - Goblin and gnoll drew the same zone for all 20 seeds before; now for none.
 - The gate over the same 200 draws, before and after: quality 200 of 200; walk 196 of 200,
   the same four failing the same way ("no floor through the frame": kobold 4 and 18, ogre 8,

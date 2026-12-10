@@ -22,6 +22,10 @@
    no move toward the flank took a Tunnel and outdoor seed 18 ran 388 u from the hill's middle.
    `plan_dungeon` now tries such a move lowered, 4 u at a time up to `ALIGN_DROP`, while the
    layout still fits: seed 18 plans at the 216 u move lowered 4 u, a 142 u Tunnel.
+5. **Task 1 also owns `generators/room_layouts.py` and its tests** (the lead, 2026-12-10). A
+   low room keeps its dais, lower: headroom over a dais is 1.5 H (the walk agent's 1 H player
+   and half a body clear, was 2 H), and the rise gives way to it from 0.85 H down to 0.5 H
+   (3 u for a human, over the room survey's 2.5 u step; stock's rises start at 2.5 u, p10 4 u).
 
 ## Follow-ups
 
@@ -36,10 +40,5 @@
   before and after this step; the pipeline retries them on a fresh seed.
 - Outdoor fortress seed 394 (4 rooms) plans no Tunnel within the bar even shrunk (382 u),
   as before this step; `test_outdoor_envelope`'s shrink window skips it.
-- Lower rooms hold fewer daises (`room_layouts.MIN_HEAD_H`, 2 H over the dais): graph dramatic
-  21 rooms, seeds 0-19, fortress 37 then 18, temple 87 then 74, cave 7 then 5. Look whether
-  low races' rooms want a lower dais rather than none. The slow `test_features_sweep` f9
-  hewn-temple case fails on it (daises on seeds 2, 4, 7, 10: 1, 1, 4, 1 then 0, 0, 1, 1;
-  raised median 0.075 then 0); the fix is in `generators/room_layouts.py`, outside task 1's Owns.
 - A room at the band floor (a human's tiny and small rooms, 2.5 H) is as tall as its
   corridors, so the lower_room edit refuses it.

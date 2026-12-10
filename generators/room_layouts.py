@@ -36,8 +36,11 @@ LOOSE_POCKET = 32.0     # the same on the gate's own reading (``_loose``): half 
                         # (``analyzer.traverse.WALLED_OFF``), as this grid's cells are coarser
 ARRANGEMENTS: Tuple[str, ...] = ("centre", "far_end", "ring", "rows", "corners", "along_wall",
                                  "scatter", "on_dais")
-MIN_HEAD_H = 2.0        # a dais leaves this much headroom, in H
+MIN_HEAD_H = 1.5        # a dais leaves this much headroom, in H: a body (the walk agent's player
+                        # height, 1 H) and half a body clear over its head (S-397)
 DAIS_RISE_H = 0.85      # a dais's rise, in H: stock's is 4-5 u, about two steps
+DAIS_LOW_H = 0.5        # a low room's dais rises less, down to this (H): 3 u for a human, over the
+                        # room survey's 2.5 u step; stock's rises run from 2.5 u (p10 4 u, S-320)
 
 
 @dataclass(frozen=True)
@@ -472,9 +475,13 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random) -> Optional[F
             a = grid.x1 - off if far == "E" else grid.x0 + off + deep
             box = (a - deep, cy - run / 2, a, cy + run / 2)
         plan = dais_plan(form, box, toward, rng)
-        height = _local_lift(grid.room, plan) + rise
-        if grid.room.height - _local_drop(grid.room, plan) - height < MIN_HEAD_H * grid.h:
+        # A low room keeps its dais, lower: the rise gives way to the headroom (S-397), so a
+        # room of 2.5 H still raises a quarter of its floor as stock does.
+        lift = _local_lift(grid.room, plan)
+        room_rise = grid.room.height - _local_drop(grid.room, plan) - lift - MIN_HEAD_H * grid.h
+        if room_rise < min(rise, DAIS_LOW_H * grid.h):
             continue
+        height = lift + min(rise, room_rise)
         # Its steps need floor too: the footprint grows toward the room by their run.
         run_out = _steps_run(height)
         grown = (box[0] - (run_out if toward == "W" else 0), box[1] - (run_out if toward == "S" else 0),

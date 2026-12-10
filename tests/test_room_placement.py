@@ -13,7 +13,7 @@ from tests.pbt_helpers import scaled
 
 from generators.outline import draw_outline
 from generators.room_features import CUT, DAIS, PILLAR, PLINTH, ROUGH, SQUARE
-from generators.room_layouts import ARRANGEMENTS, Ask, RoomGrid, place
+from generators.room_layouts import ARRANGEMENTS, DAIS_LOW_H, MIN_HEAD_H, Ask, RoomGrid, place
 from generators.zone_spec import RoomSpec
 
 H = 6.0
@@ -142,9 +142,15 @@ def test_only_the_entrance_keeps_its_middle_clear():
     assert not g0.spine[at] and g1.spine[at]
 
 
-def test_a_low_ceiling_drops_a_dais():
+def test_a_low_ceiling_lowers_a_dais_then_drops_it():
+    """A low room keeps its dais, lower, with a body and half a body over it (S-397); a ceiling
+    too low for even a low dais drops it."""
     placed = place(_room(120.0, 120.0, height=15.0), [("S", -9.0, 9.0)], [], [Ask(DAIS, "far_end", height_h=2.0)], H,
                    SQUARE, random.Random(1))
+    (dais,) = placed.features
+    assert dais.height == pytest.approx(15.0 - MIN_HEAD_H * H)
+    placed = place(_room(120.0, 120.0, height=(MIN_HEAD_H + DAIS_LOW_H) * H - 0.5), [("S", -9.0, 9.0)], [],
+                   [Ask(DAIS, "far_end", height_h=2.0)], H, SQUARE, random.Random(1))
     assert not placed.features and placed.dropped
 
 
