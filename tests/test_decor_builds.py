@@ -112,7 +112,7 @@ DECORATED = {
 # Recaptured by S-387 task 1: room_0, a hewn room, cuts its corner by a door at 45 degrees (its
 # Outline, and the decor on it); corridors unchanged.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "a4fb49f72e3f4baa186a896e53d7f020e7fe09cd69c299d03050b0ba4fbd7734")
+        "87f550310081d5cf6435d448702d4de0e49291b897284ec92f1748375935c213")
 
 
 def _spec(fields, seed, decor, name="dec"):

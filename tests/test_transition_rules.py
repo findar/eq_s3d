@@ -451,7 +451,7 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     assert v.ok, v.reason
 
 
-@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_8",)),
+@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_1", "corr_9")),
                                                       (2009, "dramatic", ("corr_5", "corr_11", "corr_12"))])
 def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     """S-389-Req-1 (the user at step 355, seed 2002: "would expect room 4's style to be all the
@@ -459,7 +459,9 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     two Districts, the Threshold included, wears the goblins' warren end to end: its floor and
     wall, no frame or seam of the fortress, and a breach (where one stands) into the giants'
     room. 2002's corr_8 (room_1 to room_4) wore the fortress's look under a fortress frame, and
-    2009 dramatic room_1's Threshold corr_5 the fortress's rock."""
+    2009 dramatic room_1's Threshold corr_5 the fortress's rock. S-391 (doors keep a share of
+    their wall off its corners) redrew 2002's graph: room_1 and room_4 are no longer linked,
+    and its three links between the Districts are corr_0, corr_1 and corr_9."""
     from generators.semantics import room_race
     from generators.transitions import breach_hosts
 

@@ -177,6 +177,7 @@ The slice files keep their text as written.
 | [Step 387: Hewn door cuts](S-387-hewn-door-cuts.md) | [step 387](../pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 389: Intruder links](S-389-intruder-links.md) | [step 389](../pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 388: Door wander](S-388-door-wander.md) | [step 388](../pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 391: Door places](S-391-door-places.md) | [step 391](../pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

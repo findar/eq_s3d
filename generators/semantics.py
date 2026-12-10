@@ -2049,6 +2049,17 @@ def _lava_grid(spec: ZoneSpec, room: RoomSpec, extra_doors=None, stem: str = "")
     return grid, doors, h
 
 
+def _throat_cells(grid, floor, t):
+    """The floor cells of Throat ``t`` on ``grid``, read at least a cell across, as the outline
+    gate reads a Throat at least ``THROAT_READ`` across (``analyzer.traverse``): a Throat a
+    sliver thin (0.25 u between a door's Throat and the Core, cave graph dramatic 21 seed 0's
+    room_7, S-391) holds no cell centre, so a pool over it read as keeping it joined."""
+    from .room_layouts import CELL
+    px = max(0.0, CELL - (t[2] - t[0])) / 2
+    py = max(0.0, CELL - (t[3] - t[1])) / 2
+    return floor & grid.rect((t[0] - px, t[1] - py, t[2] + px, t[3] + py))
+
+
 def _wide_ways(grid, floor, strips, h: float, throats=()):
     """``joined(cells, core)``: which doors (and whether the Core) a corridor's clear width
     joins with ``cells`` lava: the floor ``LAVA_WAY_H`` from the lava and a body from the
@@ -2218,7 +2229,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
     # Every pool keeps each of the Outline's throats (one per door, Tunnel or slot) joined as
     # it was: the outline gate walks from the Core to every one (``analyzer.traverse``). Water
     # only until step 330: a lava pool cut an L's inner throat off its Core (mine_delve 30).
-    throats = [floor & grid.rect(t) for t in room.outline.throats] \
+    throats = [_throat_cells(grid, floor, t) for t in room.outline.throats] \
         if room.outline is not None else []
     joined = _wide_ways(grid, floor, strips, h, throats)
     base = joined(np.zeros(floor.shape, bool), core_cells)
@@ -2397,7 +2408,7 @@ def place_lava(spec: ZoneSpec, room: RoomSpec, stem: str, extra_doors=None, kind
         if room.role == "entrance":
             where &= ~grid.spine
         # Under a slot it may reach a door's Throat: each stays joined, as a water pool's does.
-        held = _wide_ways(grid, floor, strips, h, [floor & grid.rect(t) for t in room.outline.throats])             if room.outline is not None else joined
+        held = _wide_ways(grid, floor, strips, h, [_throat_cells(grid, floor, t) for t in room.outline.throats])             if room.outline is not None else joined
         # Wide enough to show past the deck on both sides, in the slot's open margins (step
         # 339: a channel no wider than the deck lay hidden under it, lava_forge seed 2), and
         # as long as the room lets it be, shorter down to ``CHANNEL_UNDER_ASPECT``.

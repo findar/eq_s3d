@@ -922,7 +922,7 @@ def _stair_rects_drawn(pa: Point, ha: Point, pb: Point, hb: Point, width: float
     U-route on each side (across the pair's offset first) with its doors at
     the walls' far ends."""
     from generators.geometry import MIN_LANE
-    from generators.layout import U_CORNER_MARGIN
+    from generators.layout import U_CORNER_MARGIN, corner_margin
     from generators.routing import exit_axis_x, plan_u_route, route_footprint
     hw = width / 2
     out = []
@@ -935,7 +935,8 @@ def _stair_rects_drawn(pa: Point, ha: Point, pb: Point, hb: Point, width: float
         sx = side in ("E", "W")
         sign = 1.0 if side in ("N", "E") else -1.0
         w, t = (0, 1) if sx else (1, 0)
-        reach_a, reach_b = ha[t] - hw - U_CORNER_MARGIN, hb[t] - hw - U_CORNER_MARGIN
+        reach_a = ha[t] - hw - corner_margin(2 * ha[t], U_CORNER_MARGIN)
+        reach_b = hb[t] - hw - corner_margin(2 * hb[t], U_CORNER_MARGIN)
         if reach_a < 0 or reach_b < 0:
             continue
         sgn = 1.0 if pb[t] >= pa[t] else -1.0

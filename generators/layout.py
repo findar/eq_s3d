@@ -1093,6 +1093,18 @@ U_DOOR_MARGIN = 2.0
 # the corner never stands in the door's Throat (s7 cave 14 moderate, room_2:
 # wall across throat). Other layouts keep U_DOOR_MARGIN and their bytes.
 U_CORNER_MARGIN = 3.0
+# The least wall a door leaves between its opening and its room's corner, as a share of the
+# wall's length (step 391): three in four of stock's doors on walls 60 u or longer leave at
+# least this (p25 0.062 of the wall; 16 Classic-PoP dungeons and Kael, 404 doors, raster
+# chamber split at 2 u). A goblin door 2 u from a 223 u giant wall's corner left a thin
+# room-tall strip of wall beside it (P-7-169); at 6 % it leaves 13 u.
+DOOR_CORNER_SHARE = 0.06
+
+
+def corner_margin(wall: float, base: float = 0.0) -> float:
+    """The least wall (u) a door on a wall ``wall`` long leaves to the wall's end: ``base`` (a
+    route's own margin), or :data:`DOOR_CORNER_SHARE` of the wall where that is more."""
+    return max(base, DOOR_CORNER_SHARE * wall)
 # A bearing placement's entry angles (random placement task 10,
 # ``LayoutGenerator._set_entries``): a run-out leaves its opening at most
 # ENTRY_MAX degrees off the wall's normal, and square under ENTRY_MIN.
@@ -7555,7 +7567,9 @@ class LayoutGenerator:
         ha, hb = (a.depth / 2, b.depth / 2) if exit_x else (a.width / 2, b.width / 2)
         # A jittered layout keeps its stair doors U_CORNER_MARGIN off the wall's end.
         margin = U_CORNER_MARGIN if self._straight_doors else U_DOOR_MARGIN
-        reach_a, reach_b = ha - hw - margin, hb - hw - margin
+        # ... and a door keeps a share of its wall to the corner (step 391).
+        reach_a = ha - hw - corner_margin(2 * ha, margin)
+        reach_b = hb - hw - corner_margin(2 * hb, margin)
         if reach_a < 0 or reach_b < 0:
             return None
         sgn = 1.0 if tb >= ta else -1.0
@@ -8272,6 +8286,12 @@ class LayoutGenerator:
                     door_span(b0, b1, cw)[1])
             if hi < lo:
                 return None
+        # The door keeps a share of each wall to its corners (step 391): the span it may
+        # stand on, its centre half a corridor further in.
+        lo = max(lo, a0 + corner_margin(a1 - a0) + cw / 2, b0 + corner_margin(b1 - b0) + cw / 2)
+        hi = min(hi, a1 - corner_margin(a1 - a0) - cw / 2, b1 - corner_margin(b1 - b0) - cw / 2)
+        if hi < lo:
+            return None
         return (lo + hi) / 2
 
     @staticmethod
