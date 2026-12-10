@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Templates for today's shapes
+- [x] 1. Templates for today's shapes
   - Card: [cards/01-templates.md](cards/01-templates.md)
   - Type: agent · Size: M · Depends: —
   - Owns: a new `rules/shapes/` file and its loader (a new `generators/shape_templates.py`), `generators/outline.py` (`_score`, `FACET_CUTS`, `SHAPES`), `generators/wall_styles.py` (the shape vocabulary check), their tests; goldens and room fixtures if they move
