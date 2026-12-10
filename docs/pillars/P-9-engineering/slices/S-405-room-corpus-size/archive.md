@@ -13,4 +13,4 @@
 
 ## Follow-ups
 
-- The rest of the corpus is now most of it (2.08 MB): the walls (0.74 MB raw) and the Spine and reached masks (0.65 and 0.26 MB as `#`/`.` strings) would shrink the same way (run-length mask rows) if the budget tightens again.
+- [P-9-89](../../OPEN.md#p-9-89): The rest of the corpus is now most of it (2.08 MB): the walls (0.74 MB raw) and the Spine and reached masks (0.65 and 0.26 MB as `#`/`.` strings) would shrink the same way (run-length mask rows) if the budget tightens again.
