@@ -112,6 +112,10 @@ builds. The specs agree with the mesh reading: median side 10.4-14.1 H, height 4
 | giant (22) | Kael Drakkel | 8 (8) | **weak**: at a giant's width most of the city reads as passage |
 | dwarf (4) | Kaladim A and B | 23, 18 | sized for players (6 u) too, so in a dwarf's H its rooms read tall |
 | dark elf (5) | Neriak A to C | 35, 29, 34 | a city under a cavern roof: the roof counts as ceiling |
+| dwarf (4) | Thurgadin A and B | 43, 13 | step 395, the user's dwarf baseline; Coldain are 4 u (`racedata.txt` race 183); also read at 6 u |
+| dark elf (5) | Najena | 42 | step 395, the user's dark elf baseline; also read at 6 u |
+| giant, ice (21) | Permafrost | 1 (1) at 21 u; 32 at 6 u, 5 at 12 u | step 395; giants are `GIA` (race 18, 21 u). At a giant's width 86 % of the floor is passage, so it is read at 12 u and 6 u too (Kael likewise) |
+| giant, fire (21) | Sol B | 1 (1) at 21 u; 18 at 6 u, 7 at 12 u | step 395; as Permafrost, 92 % passage at 21 u; its east half is a kobold-sized maze |
 | human, undead hold it (6) | Befallen, Unrest | 24, 13 (5) | Unrest is a house in a yard |
 | vampire (6) | Mistmoore | 27 (9) | a castle in open grounds |
 
@@ -136,11 +140,26 @@ not added: no race builds their rooms (water; one dragon's lair).
 | giant (kael) | 8 | 12.4 (10.2-19.8) | 1.6 | compact 0.38 long 0.38 cross 0.12 compound 0.12 | 0.76 | 0.25 | 0.59 | 0.19 | 4.1 |
 | dwarf (kaladima, kaladimb) | 41 | 13.7 (9.8-27.3) | 1.5 | compact 0.41 long 0.20 ell 0.10 T/U 0.17 cross 0.02 compound 0.10 | 0.78 | 0.51 | 0.69 | 0.20 | 6.6 |
 | dark elf (neriaka, neriakb, neriakc) | 98 | 13.7 (9.3-24.4) | 1.6 | compact 0.40 long 0.22 ell 0.10 T/U 0.15 cross 0.04 compound 0.08 | 0.78 | 0.43 | 0.85 | 0.04 | 8.4 |
+| dwarf (thurgadina, thurgadinb) | 56 | 16.7 (10.8-36.8) | 1.5 | compact 0.39 long 0.21 ell 0.12 T/U 0.20 cross 0.07 | 0.77 | 0.43 | 0.76 | 0.06 | 21.1 |
+| dwarf at 6 u (thurgadina, thurgadinb) | 37 | 13.9 (8.7-24.6) | 1.5 | compact 0.46 long 0.16 ell 0.03 T/U 0.16 cross 0.05 compound 0.14 | 0.80 | 0.38 | 0.76 | 0.15 | 12.7 |
+| dwarf at 6 u (kaladima, kaladimb) | 20 | 14.3 (9.6-21.4) | 1.7 | compact 0.50 ell 0.10 T/U 0.15 compound 0.25 | 0.79 | 0.50 | 0.68 | 0.24 | 3.1 |
+| dark elf (najena) | 42 | 12.1 (8.8-17.1) | 1.6 | compact 0.38 long 0.17 ell 0.12 T/U 0.21 cross 0.02 compound 0.10 | 0.76 | 0.40 | 0.47 | 0.13 | 6.8 |
+| dark elf at 6 u (najena) | 25 | 11.6 (8.7-17.9) | 1.6 | compact 0.56 long 0.16 ell 0.08 T/U 0.08 compound 0.12 | 0.81 | 0.48 | 0.38 | 0.35 | 4.7 |
+| giant at 12 u (kael) | 57 | 13.1 (9.8-22.4) | 1.7 | compact 0.28 long 0.19 ell 0.16 T/U 0.11 cross 0.04 compound 0.23 | 0.77 | 0.21 | 0.73 | 0.11 | 14.7 |
+| giant, ice, at 12 u (permafrost) | 5 | 9.2 (8.2-21.5) | 1.3 | compact 0.80 compound 0.20 | 0.87 | 0.60 | 0.44 | 0.44 | 6.2 |
+| giant, fire, at 12 u (soldungb) | 7 | 11.4 (9.8-14.0) | 1.6 | compact 0.71 long 0.14 T/U 0.14 | 0.87 | 0.29 | 0.48 | 0.27 | 2.3 |
+| giant at 6 u (kael) | 110 | 18.3 (10.0-35.2) | 1.7 | compact 0.45 long 0.27 ell 0.15 T/U 0.09 cross 0.05 | 0.80 | 0.37 | 0.73 | 0.13 | 31.6 |
+| giant, ice, at 6 u (permafrost) | 32 | 13.1 (9.5-21.7) | 1.6 | compact 0.34 long 0.09 ell 0.03 T/U 0.19 cross 0.06 compound 0.28 | 0.74 | 0.28 | 0.43 | 0.40 | 15.4 |
+| giant, fire, at 6 u (soldungb) | 18 | 14.4 (11.7-25.0) | 1.7 | compact 0.44 long 0.22 ell 0.11 T/U 0.22 | 0.73 | 0.06 | 0.55 | 0.23 | 5.4 |
 | human, undead (befallen, unrest) | 37 | 15.1 (10.7-34.8) | 1.6 | compact 0.57 long 0.19 ell 0.05 T/U 0.11 compound 0.08 | 0.84 | 0.51 | 0.85 | 0.04 | 6.9 |
 | vampire (mistmoore) | 27 | 17.1 (10.0-25.3) | 2.0 | compact 0.33 long 0.41 ell 0.07 T/U 0.07 compound 0.11 | 0.81 | 0.48 | 0.66 | 0.03 | 3.6 |
 
 Side is the median (p10-p90); the rest are medians or shares over the race's rooms, great hall
 the median over its zones.
+
+Rows read **at N u** (step 395) take H = N u, not the race's own height, so their side,
+height, door width and span are in N u: Kael and Permafrost read at 6 u say what a player-sized
+reader sees; the dwarf and dark elf rows at 6 u are their zones by the player's H (S-395-Req-1).
 
 ### Ours by race: shape and walls
 
@@ -178,6 +197,17 @@ Voronoi room's ragged edge, not an `ell` drawn by [`outline.py`](../../../../../
 | giant (kael) | 8 | 6.5 (5.8-13.4) | 0.25 | 0.47 | 0.39 | 0.06 |
 | dwarf (kaladima, kaladimb) | 41 | 6.7 (3.0-12.0) | 0.20 | 0.57 | 0.47 | 0.85 |
 | dark elf (neriaka, neriakb, neriakc) | 98 | 7.1 (2.4-16.1) | 0.22 | 0.76 | 0.66 | 0.88 |
+| dwarf (thurgadina, thurgadinb) | 56 | 4.8 (2.5-7.5) | 0.23 | 0.42 | 0.61 | 0.38 |
+| dwarf at 6 u (thurgadina, thurgadinb) | 37 | 3.3 (1.8-5.0) | 0.14 | 0.48 | 0.56 | 0.25 |
+| dwarf at 6 u (kaladima, kaladimb) | 20 | 5.9 (3.1-8.1) | 0.25 | 0.78 | 0.40 | 0.62 |
+| dark elf (najena) | 42 | 3.0 (2.8-5.9) | 0.12 | 0.11 | 0.44 | 0.01 |
+| dark elf at 6 u (najena) | 25 | 2.8 (2.3-4.6) | 0.04 | 0.24 | 0.44 | 0.10 |
+| giant at 12 u (kael) | 57 | 8.9 (5.0-21.8) | 0.27 | 0.60 | 0.56 | 0.31 |
+| giant, ice, at 12 u (permafrost) | 5 | 4.7 (2.3-5.0) | 0.40 | 0.25 | 0.32 | 0.00 |
+| giant, fire, at 12 u (soldungb) | 7 | 6.8 (4.8-9.5) | 0.29 | 0.89 | 0.33 | 0.54 |
+| giant at 6 u (kael) | 110 | 16.7 (10.0-38.3) | 0.21 | 0.43 | 0.58 | 0.28 |
+| giant, ice, at 6 u (permafrost) | 31 | 4.7 (2.3-10.6) | 0.16 | 0.26 | 0.64 | 0.00 |
+| giant, fire, at 6 u (soldungb) | 18 | 5.1 (3.5-16.4) | 0.17 | 0.70 | 0.66 | 1.33 |
 | human, undead (befallen, unrest) | 29 | 2.3 (2.3-3.6) | 0.07 | 0.07 | 0.38 | 0.03 |
 | vampire (mistmoore) | 9 | 3.0 (2.1-4.4) | 0.33 | 0.61 | 0.35 | 0.85 |
 
@@ -213,6 +243,17 @@ Voronoi room's ragged edge, not an `ell` drawn by [`outline.py`](../../../../../
 | giant (kael) | 2 (mean 2.2) | 4.0 | 0.17 | 0.00 | 13.50 | 8.2 (p90 11.3) | 0.25 |
 | dwarf (kaladima, kaladimb) | 3 (mean 4.1) | 3.2 | 0.39 | 0.57 | 1.56 | 10.7 (p90 17.1) | 0.41 |
 | dark elf (neriaka, neriakb, neriakc) | 3 (mean 4.0) | 3.5 | 0.34 | 0.54 | 2.82 | 9.7 (p90 15.0) | 0.34 |
+| dwarf (thurgadina, thurgadinb) | 2 (mean 3.3) | 4.1 | 0.38 | 0.58 | 1.30 | 11.8 (p90 24.7) | 0.38 |
+| dwarf at 6 u (thurgadina, thurgadinb) | 3 (mean 3.9) | 4.3 | 0.37 | 0.48 | 4.16 | 9.5 (p90 17.6) | 0.41 |
+| dwarf at 6 u (kaladima, kaladimb) | 3 (mean 3.0) | 3.3 | 0.39 | 0.22 | 4.35 | 9.6 (p90 12.8) | 0.60 |
+| dark elf (najena) | 4 (mean 3.7) | 3.2 | 0.35 | 0.54 | 2.90 | 9.5 (p90 12.1) | 0.17 |
+| dark elf at 6 u (najena) | 3 (mean 3.1) | 3.0 | 0.27 | 0.36 | 4.04 | 9.2 (p90 11.5) | 0.16 |
+| giant at 12 u (kael) | 5 (mean 5.9) | 4.7 | 0.30 | 0.86 | 5.21 | 9.7 (p90 13.1) | 0.09 |
+| giant, ice, at 12 u (permafrost) | 2 (mean 2.6) | 6.3 | 0.38 | 0.00 | 4.80 | 7.9 (p90 13.4) | 0.20 |
+| giant, fire, at 12 u (soldungb) | 2 (mean 2.4) | 4.0 | 0.35 | 0.14 | 5.57 | 8.3 (p90 11.6) | 0.43 |
+| giant at 6 u (kael) | 3 (mean 3.9) | 5.4 | 0.29 | 0.95 | 4.92 | 13.3 (p90 20.7) | 0.05 |
+| giant, ice, at 6 u (permafrost) | 4 (mean 5.0) | 5.5 | 0.35 | 0.62 | 3.81 | 9.4 (p90 15.3) | 0.19 |
+| giant, fire, at 6 u (soldungb) | 4 (mean 4.0) | 4.6 | 0.31 | 0.45 | 4.33 | 10.7 (p90 18.8) | 0.39 |
 | human, undead (befallen, unrest) | 4 (mean 5.0) | 2.7 | 0.39 | 0.41 | 3.84 | 12.7 (p90 19.5) | 0.32 |
 | vampire (mistmoore) | 3 (mean 3.7) | 3.8 | 0.29 | 0.45 | 3.26 | 11.3 (p90 18.5) | 0.26 |
 
@@ -380,4 +421,102 @@ The user's answers are in [task 3](cards/03-pick.md)'s Result. What they settle:
 
   C moves doors, so it is layout work and comes after step 393 and step 390's picks.
 - **A look pass (Q8):** once several fields are in.
+
+## Profile values (step 395)
+
+Measured at master `34a9f93e` ([step 395](../S-395-race-baselines/requirements.md) task 1,
+[S-395-Req-1](../S-395-race-baselines/requirements.md#s-395-req-1)) with step 394's scripts,
+copied to `F:\Dev Projects\eq_s3d-scratch\s395\`: `race_homes.py` (now reads `zone@N`, a zone at
+H = N u), `profile.py` (this table), `rows395.py` (the rows added to the Measures tables above),
+plots in `plots\`. Thurgadin, Najena, Permafrost and Sol B are in the Measures tables; every run
+went through [`scripts/heavy.py`](../../../../../scripts/heavy.py). Mirroring (field 4) is dropped
+("Answers so far").
+
+### How a measure becomes a value
+
+| # | Field | Value |
+|---|---|---|
+| 1 | `height` | the stock rooms' median height in H, then the build's: raised to 3 H where stock is lower (394.Q1, "part way, about 3 H") |
+| 2 | `size_mix` | the biggest room's area over the median room's, median over the zones |
+| 3 | `shapes` | each class's share of rooms × 10, to the nearest 0.5; under 0.5 left out (T is step 394's T/U) |
+| 5 | `finish` | the bell's peak, round(10 × (g − 0.11) / 0.81), g the median room's wall on the grid (in brackets): 0.11 is random walls, 0.92 the squarest stock zone |
+| 6 | `door_width` | the median doorway, in H |
+| 7 | `door_centred` | the share of doors within 0.2 of their wall's middle (random: 0.2) |
+| 8 | `adjoin` | rooms into rooms: the share of links where two rooms touch with no passage |
+| 9 | `ceiling` | domed when a quarter of rooms or more are domed, varied when the ceiling spread is 0.4 or more, else flat |
+| 10 | `floor_relief` | the median room's p90 − p10 floor height, in H |
+
+### Values
+
+Marks: **(b)** borrowed from another race, **(m)** the midpoint of two races, **(j)** a judgement
+over the measure, **(w)** weak ground. Every other value is the named zones' measure.
+
+| Race (H u) | Source | 1 height, stock → build (H) | 2 size_mix | 3 shapes | 5 finish | 6 door_width (H) | 7 door_centred | 8 adjoin | 9 ceiling | 10 floor_relief (H) |
+|---|---|---|---|---|---|---|---|---|---|---|
+| human builder (6) | Befallen, Unrest | 2.3 → 3.0 | 6.9 | compact 5.5, long 2, ell 0.5, T 1, compound 1 | 9 (0.85) | 2.7 | 0.39 | 0.41 | flat | 0.03 |
+| goblin (6) | Runnyeye, Droga | 2.7 → 3.0 | 8.3 | compact 4, long 2, ell 1.5, T 1.5, cross 0.5, compound 0.5 | 2 (0.30) | 4.7 | 0.30 | 0.48 | flat | 0.00 |
+| gnoll (6) | Splitpaw, Blackburrow | 5.5 → 5.5 | 4.5 | compact 4, long 1.5, ell 0.5, T 2.5, compound 1.5 | 3 (0.39) | 4.1 | 0.30 | 0.64 | varied | 0.93 |
+| kobold (5) | (b) the warrens: Runnyeye, Droga, Splitpaw, Blackburrow | 3.7 → 3.7 | 4.5 | compact 4, long 2, ell 1, T 2, compound 1 | 3 (0.32) | 4.3 | 0.30 | 0.64 | flat | 0.00 |
+| orc (6) | (m) goblin (Runnyeye, Droga) and dwarf (Thurgadin at 6 u) | 3.0 → 3.0 | 10.5 | compact 4.5, long 2, ell 1, T 1.5, cross 0.5, compound 1 | 5 (0.53) | 4.5 | 0.33 | 0.48 | flat | 0.12 |
+| troll (8) | (b) ogre's Oggok | 4.6 → 4.6 | 15.5 | compact 2.5, long 2, ell 1, T 2, cross 1, compound 1.5 | 3 (0.36) | 4.7 | 0.37 | 0.33 | domed | 0.24 |
+| ogre (9) | Oggok | 4.6 → 4.6 | 15.5 | compact 2.5, long 2, ell 1, T 2, cross 1, compound 1.5 | 3 (0.36) | 4.7 | 0.37 | 0.33 | domed | 0.24 |
+| froglok (5) | Upper and Lower Guk | 3.3 → 3.3 | 7.7 | compact 3.5, long 2, ell 0.5, T 2, cross 0.5, compound 1.5 | 7 (0.66) | 4.5 | 0.30 | 0.39 | varied | 0.36 |
+| lizardman (6) | Cazic-Thule | 2.6 → 3.0 | 19.2 | compact 6, long 1.5, ell 2, compound 0.5 | 7 (0.71) | 3.3 | 0.38 | 0.25 | flat | 0.00 |
+| sarnak (9) | Chardok | 4.4 → 4.4 | 5.0 | compact 5, long 0.5, ell 0.5, T 1, compound 3 | 5 (0.52) | 5.0 | 0.47 | 0.22 | varied | 0.42 |
+| giant (22) | (w) Kael Drakkel, 8 rooms | 6.5 → 6.5 | 4.1 | compact 4, long 4, cross 1, compound 1 | 6 (0.59); 8 read at 12 u | 4.0 | 0.17 | 0.00 | domed | 0.06 |
+| dwarf, own H (4) | Thurgadin A and B | 4.8 → 4.8 | 21.1 | compact 4, long 2, ell 1, T 2, cross 0.5 | 8 (0.76) | 4.1 | 0.38 | 0.58 | varied | 0.38 |
+| dwarf, player H (6) | Thurgadin A and B | 3.3 → 3.3 | 12.7 | compact 4.5, long 1.5, ell 0.5, T 1.5, cross 0.5, compound 1.5 | 8 (0.76) | 4.3 | 0.37 | 0.48 | varied | 0.25 |
+| dark elf, own H (5) | Najena | 3.0 → 3.0 | 6.8 | compact 4, long 1.5, ell 1, T 2, compound 1 | (j) 8; measured 4 (0.47) | 3.2 | 0.35 | 0.54 | flat | 0.01 |
+| dark elf, player H (6) | Najena | 2.8 → 3.0 | 4.7 | compact 5.5, long 1.5, ell 1, T 1, compound 1 | (j) 8; measured 3 (0.38) | 3.0 | 0.27 | 0.36 | flat | 0.10 |
+
+The ceiling's inputs (domed share, spread) are in the Measures tables and in `profile.md` beside
+the scripts. Notes by row:
+
+- **Kobold (b).** The four warren zones, as the user said (394.Q5, "kobold can use warrens as
+  well"). Blackburrow's tall caverns lift the height to 3.7 H, above goblin's 2.7. Sol B's east
+  half is a kobold-sized maze too, a possible kobold source; not used.
+- **Orc (m).** Each value the midpoint of goblin and Thurgadin read at the orc's 6 u (394.Q3,
+  "between goblins and dwarves"); the shapes are the shares' midpoint. Crushbone, the one orc
+  zone, agrees on height (2.8 H), size mix (11.5) and centred doors (0.34), and differs on finish
+  (4: 0.41 on the grid), rooms into rooms (0.69) and floor relief (1.2 H: a keep on a hill).
+- **Troll (b).** Oggok's values in H, so a troll room is the ogre's at 8/9 the size (394.Q5,
+  "troll can use the same baseline as ogre").
+- **Giant (w).** Kael's 8 rooms at a giant's width. Read at 12 u Kael has 57 rooms, 73 % of their
+  wall on the grid (finish 8), 23 % compound and 0.86 rooms into rooms: its halls open on its
+  streets. Finish 6 is likely low; the other fields keep the 22 u reading.
+- **Dwarf, both H.** In units the two readings agree: rooms 19 u tall read at 4 u, 20 u at 6 u.
+  By H they differ as expected (4.8 H against 3.3 H; great hall 21 against 13). Against Kaladim,
+  Thurgadin is lower (19 u against 27 u), a little squarer (0.76 against 0.69), with one far
+  bigger hall (21 times the median against 6.6) and flatter floors (0.38 H against 0.85).
+- **Dark elf, both H.** Najena is low and flat: 3.0 H (15 u), ceiling spread 0.11, floors level.
+  Neriak's 7.1 H was its cavern roof, as the user expected (394.Q3). Najena's finish reads 4 on
+  the grid, but its rooms are octagons: 87 % of the median room's wall is on the grid or its
+  diagonals, and 31 % of its rooms have a quarter or more of their wall on the diagonals
+  (Thurgadin 7 %, Neriak 12 %, the warrens 19 %). Dressed stone with chamfered corners: 8 (j).
+  This overturns step 394's "no race cuts its corners at 45 degrees" for dark elves. At 6 u fewer,
+  bigger rooms clear 7 H, and their wall reads rougher (0.38 on the grid).
+
+### Where Permafrost's and Sol B's giants differ from Kael's
+
+At a giant's width (21 u: their giants are `GIA`, race 18 in `racedata.txt`) neither zone is a
+giant home: 86 % of Permafrost's floor and 92 % of Sol B's reads as passage, one room each. Both
+are player-sized caves the giants share (ice goblins in Permafrost; kobolds and goblins in Sol B)
+with a few big caverns, so all three zones were also read at 12 u and 6 u:
+
+| At the same H | Kael | Permafrost (ice) | Sol B (fire) |
+|---|---|---|---|
+| wall on the grid (finish) | 0.73 (8) | 0.43-0.44 (4) | 0.48-0.55 (5) |
+| height at 12 u | 8.9 (107 u, 4.9 giant H) | 4.7 (56 u, 2.7 giant H) | 6.8 (82 u, 3.9 giant H) |
+| great hall / median at 6 u | 32 | 15 | 5 |
+| rooms into rooms at 12 u; at 6 u | 0.86; 0.95 | 0; 0.62 | 0.14; 0.45 |
+| shapes | long and compound | compound 20-28 % (lobed caves) | long and T |
+| floor relief at 6 u (H) | 0.28 | 0.00 (ice floors) | 1.33 (sloping lava caves) |
+| ceiling spread at 12 u | 0.60 | 0.25 (40 % domed, of 5 rooms) | 0.89 |
+| doors centred | 0.29-0.30 | 0.35-0.38 | 0.31-0.35 |
+
+Kael is the giants' own build: square, tall, a city of halls on streets. Permafrost and Sol B are
+caves the giants live in: rough walls (finish 4-5), lower roofs (about 3-4 giant H), few rooms
+opening into rooms, Sol B's floors sloping. Only the off-centre doors are shared. The giant row
+stays Kael's (394.Q5); a cave giant would take a cave race's finish, a lower roof and Sol B's
+relief.
 
