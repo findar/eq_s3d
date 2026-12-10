@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 23 | 10 | 5 | 175 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 23 | 11 | 5 | 176 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 82 | 7 | 2 | 6 | 97 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **354** | **33** | **22** | **27** | **436** | **423** |
+| **All** | **354** | **33** | **23** | **27** | **437** | **423** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-388 task 3](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | Look at step 388's door wander: rough walls by corridors read rough again, not boxy, with no lip (seed 2002 room_9 and room_7) ([acceptance](docs/acceptance/S-388-door-wander.md)) | P-5 |
 | [S-390 task 3](docs/pillars/P-7-engaging/slices/S-390-layout-review/tasks.md) | Read step 390's layout review: pick which proposals to run and answer its eight questions ([design](docs/pillars/P-7-engaging/slices/S-390-layout-review/design.md)) | P-7 |
 | [S-389 task 3](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | Look at step 389's intruder links: seed 2002 room_1 to room_4 in the goblins' style all the way; seed 2009 room_1's goblin holes (is the strip still there?) ([acceptance](docs/acceptance/S-389-intruder-links.md)) | P-7 |
 | [S-387 task 3](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | Look at step 387's hewn door cuts: hewn rooms' corners turn off a door's wall at 45 degrees, no lip beside any door ([acceptance](docs/acceptance/S-387-hewn-door-cuts.md)) | P-5 |
@@ -463,6 +464,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-267](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-267) | Missing stalactite, cave seed 7 room_3 | parked (top down) | [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups) |
 | [P-5-268](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-268) | Slime props look weird | parked (top down) | [step 382 archive](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/archive.md#follow-ups) |
 | [P-5-269](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-269) | Liquids carve their path | parked (top down) | [step 384 archive](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/archive.md#follow-ups) |
+| [P-5-270](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-270) | Small rough rooms straighter by doors | parked (top down) | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
