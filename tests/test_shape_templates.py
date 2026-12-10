@@ -33,6 +33,10 @@ from tests.pbt_helpers import scaled
 from tests.test_outline_contract import CASE, KNOWN, STYLES, draw_case
 
 
+#: Today's five (step 398), which draw as the code before them did.
+TODAY = ("blob", "long", "cut", "ell", "cross")
+
+
 def _old_score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> float:
     """``outline._score`` before step 398, the per-shape code the templates replace."""
     au, av = abs(u), abs(v)
@@ -50,11 +54,13 @@ def _old_score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> 
 
 
 def test_shapes_are_the_rules_templates():
-    assert SHAPES == ("blob", "long", "cut", "ell", "cross") == tuple(T.load_templates()) == T.names()
+    assert SHAPES == TODAY + ("bone", "tee", "clover") == tuple(T.load_templates()) == T.names()
     assert STYLE_SHAPES == ("rect",) + SHAPES
     assert RULE_SHAPES == ("auto", "rect") + SHAPES
-    # Today's five keep step 398's hewn rooms: the Box's corners cut by their shares.
-    assert {T.template(n).facet_outline for n in SHAPES} == {"box"}
+    # Today's five keep step 398's hewn rooms: the Box's corners cut by their shares; step
+    # 402's are cut from their parts.
+    assert {T.template(n).facet_outline for n in TODAY} == {"box"}
+    assert {T.template(n).facet_outline for n in SHAPES[len(TODAY):]} == {"parts"}
     assert T.MIN_WIDTH_H == CORRIDOR_WIDTH_H + C.CLEAR_H
 
 
@@ -65,7 +71,7 @@ def test_todays_templates_order_cells_as_the_code_did():
     pts = [(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(4000)]
     pts += [(0.0, 0.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 1.0), (0.5, -0.5), (-0.0, 0.25)]
     u, v = np.array(pts).T
-    for name in SHAPES:
+    for name in TODAY:
         tpl = T.template(name)
         for wide in (True, False):
             for su in (-1, 1):
@@ -84,7 +90,7 @@ def test_round_field_is_math_hypot():
 
 
 TEE = """
-[tee]
+[sixth]
 description = "A T: a bar along one long side and a stem from its middle to the other."
 turn = "long_side"
 mirror = true
@@ -110,9 +116,9 @@ def test_a_sixth_template_from_data_alone(tmp_path: Path):
     """Stage D needs no code: a T in a rule file of its own loads beside today's five, draws
     through ``WallStyle.draw`` in every complex holding the contract, and reads as a T."""
     shutil.copy(T.SHAPES_DIR / "templates.toml", tmp_path)
-    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
-    tee = T.load_templates(tmp_path)["tee"]
-    assert list(T.load_templates(tmp_path)) == ["tee"] + list(SHAPES)
+    (tmp_path / "sixth.toml").write_text(TEE, encoding="utf-8")
+    tee = T.load_templates(tmp_path)["sixth"]
+    assert list(T.load_templates(tmp_path)) == ["sixth"] + list(SHAPES)
     for complex_ in COMPLEXES:
         for seed in range(6):
             r = random.Random(seed)
@@ -138,8 +144,8 @@ def test_a_sixth_template_from_data_alone(tmp_path: Path):
 
 
 def _tee(tmp_path: Path) -> T.ShapeTemplate:
-    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
-    return T.load_file(tmp_path / "tee.toml")["tee"]
+    (tmp_path / "sixth.toml").write_text(TEE, encoding="utf-8")
+    return T.load_file(tmp_path / "sixth.toml")["sixth"]
 
 
 def test_a_hewn_tee_is_cut_from_its_parts(tmp_path: Path):
@@ -181,17 +187,17 @@ T.SHAPES_DIR = folder
 from generators.topology.graph import SHAPES
 from generators.topology.ruleset import RuleSetError, load_rule_set
 from tests.test_topology_ruleset import MINI
-assert SHAPES == ("auto", "rect", "tee", "blob", "long", "cut", "ell", "cross"), SHAPES
+assert SHAPES == ("auto", "rect", "sixth", "blob", "long", "cut", "ell", "cross", "bone", "tee", "clover"), SHAPES
 room = 'kind = "lair", size = "small"}'
 rules = folder / "mini.toml"
-rules.write_text(MINI.replace(room, room[:-1] + ', shape = "tee"}'), encoding="utf-8")
+rules.write_text(MINI.replace(room, room[:-1] + ', shape = "sixth"}'), encoding="utf-8")
 node = [n for n in load_rule_set(rules).rules["grow"].replace if n.id == "l"][0]
-assert node.shape == "tee", node
+assert node.shape == "sixth", node
 rules.write_text(MINI.replace(room, room[:-1] + ', shape = "star"}'), encoding="utf-8")
 try:
     load_rule_set(rules)
 except RuleSetError as exc:
-    assert "tee" in str(exc), exc
+    assert "sixth" in str(exc), exc
 else:
     raise AssertionError("an unknown shape loaded")
 print("ok")
@@ -202,7 +208,7 @@ def test_the_topology_rules_take_a_template_from_its_file(tmp_path: Path):
     """S-400-Req-2: a template added only in a rule file is a shape a topology rule can fix a
     room to, with no code change (a fresh process, its shapes read from a temporary folder)."""
     shutil.copy(T.SHAPES_DIR / "templates.toml", tmp_path)
-    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
+    (tmp_path / "sixth.toml").write_text(TEE, encoding="utf-8")
     root = Path(__file__).resolve().parent.parent
     env = dict(os.environ, PYTHONPATH=str(root))
     done = subprocess.run([sys.executable, "-c", _RULES_SCRIPT, str(tmp_path)], cwd=root, env=env,
@@ -236,8 +242,8 @@ facet = { bite = [0.4, 0.5], outline = "hull" }
 
 
 def test_an_unknown_shape_is_refused():
-    with pytest.raises(ValueError, match="shape 'tee'"):
-        T.template("tee")
+    with pytest.raises(ValueError, match="shape 'star'"):
+        T.template("star")
 
 
 # ---------------------------------------------------------------------------
@@ -274,8 +280,8 @@ def _inside(part: T.Part, written: T.Part) -> bool:
 def test_the_smallest_box_is_the_layouts():
     from generators.semantics import ROOM_SIDE_LIMIT
     assert T.SIDE_MIN_H == ROOM_SIDE_LIMIT[0]
-    assert not any(T.template(n).banded for n in SHAPES)
-    assert all(list(T.template(n).corners()) == [T.template(n)] for n in SHAPES)
+    assert not any(T.template(n).banded for n in TODAY)
+    assert all(list(T.template(n).corners()) == [T.template(n)] for n in TODAY)
 
 
 def test_bands_draw_per_room_inside_their_bands(tmp_path: Path):
