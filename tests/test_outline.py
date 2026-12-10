@@ -686,3 +686,13 @@ def test_a_door_by_a_corner_adds_no_lip(shape):
             # corner cut at 45 degrees passes in under 2 u).
             sliver = np.convolve((inner & ~edge).astype(int), np.ones(8, int), "valid") == 8
             assert not sliver.any(), (seed, at_side, along[:len(sliver)][sliver][:4])
+
+
+def test_a_doors_floor_is_the_contracts_narrow():
+    """S-399-Req-1: the floor a door opens onto (``DOOR_CLEAR_SHARE`` of its width, a corridor's)
+    is the contract's ``narrow``, the corridor's 3 H and 1 H more, read on its H / 6 grid."""
+    from generators import outline as O
+    from generators.outline_contract import CLEAR_H, NARROW_RES_H
+    from generators.semantics import CORRIDOR_WIDTH_H
+    assert O.DOOR_CLEAR_SHARE * CORRIDOR_WIDTH_H == pytest.approx(CORRIDOR_WIDTH_H + CLEAR_H)
+    assert O.DOOR_CLEAR_RES * (CORRIDOR_WIDTH_H + CLEAR_H) == pytest.approx(NARROW_RES_H)
