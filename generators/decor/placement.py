@@ -264,6 +264,11 @@ WALK_GRADE = math.tan(math.radians(40.0))
 #: How near (u) a wall sample turned from a wall Prop's own face must be to its plan's corner
 #: to stop it there: about the samples' spacing.
 WALL_TURN_NEAR = 3.0
+#: How deep (u, along a wall Prop's own normal) its plan may reach behind a wall bent less than
+#: 60° from its face before ``into_a_wall`` stops it: the build sets the Prop on the wall mesh
+#: and drops it when that moves it more than ``builder.WALL_MOVE`` (1 u), so this is that less
+#: ``WALL_FLUSH`` (S-399: a 5.84 u torch 1.5 u from a 37° bend, 1.05 u into the wall beyond it).
+BEND_DEPTH = 1.0 - WALL_FLUSH
 #: How far apart ``into_a_wall`` reads a wall Prop's edges (u): under WALL_TURN_NEAR, so no
 #: stretch of an edge passes a turned wall's face unread.
 EDGE_STEP = 1.0
@@ -1794,7 +1799,9 @@ class Room:
         their length, not only at the corners: a wide Prop at a wall's end can reach past a
         bend in an outline wall, its corner far from any face while its edge runs through the
         wall beyond the bend (random placement task 3: a 20.5 u banner on outdoor seed 2's
-        room_4, 8.6 u of it behind the wall)."""
+        room_4, 8.6 u of it behind the wall). Past a shallow bend (under 60°) it stops one
+        reaching more than ``BEND_DEPTH`` behind the bent wall, which the build would drop
+        (S-399)."""
         if not len(self.wall_xy):
             return False
         n = np.array([w.nx, w.ny])
@@ -1804,14 +1811,18 @@ class Room:
         corners = np.array([o + n * a + t * s for a in (0.0, across) for s in along])
         reach = half + across + WALL_TURN_NEAR
         xy, wn = self._walls_near(w.x, w.y, reach, n)
-        near = (np.hypot(*(xy - o).T) <= reach) & (wn @ n < 0.5)
+        near = np.hypot(*(xy - o).T) <= reach
         if not near.any():
             return False
         q, m = xy[near], wn[near]
-        # each corner against each turned face near it (within the samples' step of it)
+        # each corner against each face near it (within the samples' step of it): a turned face
+        # stops it at any depth, a face bent less (a shallow bend, S-399) where the build's move
+        # onto the wall would drop it, read along the Prop's own normal as the build casts.
         rel = corners[:, None, :] - q[None, :, :]
         close = np.hypot(rel[..., 0], rel[..., 1]) <= WALL_TURN_NEAR
-        behind = np.einsum("cqk,qk->cq", rel, m) < -WALL_FLUSH
+        depth = -np.einsum("cqk,qk->cq", rel, m)
+        bend = m @ n
+        behind = np.where(bend < 0.5, depth > WALL_FLUSH, depth > BEND_DEPTH * bend)
         return bool((close & behind).any())
 
     def wall_gap(self, plan: np.ndarray) -> float:

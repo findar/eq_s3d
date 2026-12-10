@@ -12,6 +12,7 @@
 3. **A corner cut by a door is 45 degrees on its shorter leg** for grid and facet alike (`_door_legs`); `FACET_DOOR_RUN = DOOR_REACH - LIP_RUN` (18.5 u).
 4. **`_door_steps` reads the wall as built** (split long edges, both directions, as the contract's `_lip_run`), in up to 4 rounds.
 5. **The wander keeps `max(fill - WANDER_TAKE, FILL_FLOOR)` of the Box** for rough and built walls (not hewn).
+6. **Task 1's Owns widened to `generators/decor/placement.py` and its tests** (the lead, 2026-12-10), for the shallow-bend fix: `into_a_wall` also stops a wall Prop reaching more than `BEND_DEPTH` (`WALL_MOVE - WALL_FLUSH`, 0.95 u, along its own normal) behind a wall bent under 60° from its face, which the build's `_on_wall` would drop (district_decor seed 3 room_1: a 5.84 u torch over a 37° bend, built and staged Props differed).
 
 ## Follow-ups
 
