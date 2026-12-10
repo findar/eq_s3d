@@ -182,6 +182,7 @@ The slice files keep their text as written.
 | [Step 393: Hall lengths](S-393-hall-lengths.md) | [step 393](../pillars/P-7-engaging/slices/S-393-hall-lengths/tasks.md) | [P-7](../pillars/P-7-engaging/PLAN.md) |
 | [Step 399: Contract fixes](S-399-contract-fixes.md) | [step 399](../pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 397: Race height and finish](S-397-race-height-finish.md) | [step 397](../pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 402: New shapes](S-402-new-shapes.md) | [step 402](../pillars/P-5-look-and-feel/slices/S-402-new-shapes/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
