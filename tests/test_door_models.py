@@ -62,9 +62,10 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # a fill light where no light reaches a room's Props; with those switched off the build is the old hash.
 # Recaptured at the batch after S-369 (the entryway's turn), which moved test_layout_engine's temple_locks build
 # but missed this copy of it.
+# Recaptured by S-397 task 1 with that build (each race's own room height: rooms lower).
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "1ffc88379faeed3574d4e3ef530ac61ebdb22a32195b1b849d560d372f4373da")
+         "49b9f7d38aa0c6d2a2551d57bd0432c151829db773c16fa94229dec352734ed2")
 
 
 def _gated_spec(name="door"):

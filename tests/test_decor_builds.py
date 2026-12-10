@@ -111,8 +111,10 @@ DECORATED = {
 # and the decor on it); corridors unchanged.
 # Recaptured by S-387 task 1: room_0, a hewn room, cuts its corner by a door at 45 degrees (its
 # Outline, and the decor on it); corridors unchanged.
+# Recaptured by S-397 task 1 (each race's own room height: every room lower, its walls, ceiling
+# and the decor on them; the Levels and stairs with them).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "87f550310081d5cf6435d448702d4de0e49291b897284ec92f1748375935c213")
+        "b8e8ee3d19193a537560e4ad1eda34a7fbb4bebc39546bdacc0ed07bd9b8013d")
 
 
 def _spec(fields, seed, decor, name="dec"):
@@ -393,8 +395,10 @@ def test_a_dais_over_the_middle_still_has_its_doors_checked_wide(tmp_path):
     fallback runs. Re-pinned by S-355 task 1 (every door meets its room's wall; seed 8's dais
     moved to room_2, where the fallback doesn't run): seed 0's room_16, the first seed's dais room
     where it runs. Re-pinned by S-385 task 1 (a voronoi room's corner cut by its doors' floor; seed
-    0's room_16 has no dais now): seed 0's room_13, the first seed's dais room where it runs."""
-    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 0, "room_13")
+    0's room_16 has no dais now): seed 0's room_13, the first seed's dais room where it runs.
+    Re-pinned by S-397 task 1 (each race's own room height: lower rooms leave less headroom for a
+    dais, and seed 0 has none now): seed 16's room_3, the first seed's dais room where it runs."""
+    room, report, failures = _cave_graph(tmp_path, "dramatic", 21, 16, "room_3")
     assert any(f.kind == "dais" for f in room.features), "the layout moved: re-pin"
     assert report.passed and not failures, failures
 

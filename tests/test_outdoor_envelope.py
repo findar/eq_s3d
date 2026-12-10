@@ -94,10 +94,12 @@ def test_default_room_count_fits_every_sampled_seed():
 # Which seeds need the shrink moves with every change to the host: 17 (random placement task
 # 11), then 57 (step 35 task 13), then 37 alone of 0-59 once the zone grew to keep the
 # entrance gap (step 42 task 2), then 199 alone of 0-299 once built rooms were sized in whole
-# tiles (S-311), so the window moved from 0-59 to 150-209. So the seeds are found, not
+# tiles (S-311), so the window moved from 0-59 to 150-209, then 240, 394 and 557 of 0-599
+# once each race took its own room height (S-397: lower rooms, 199 plans unshrunk), so it moved
+# to 210-269. So the seeds are found, not
 # pinned: every seed of the window that plans no fortress of 4 rooms unshrunk, and at least
 # one must (else the shrink is dead code in the default zone).
-SHRINK_SEEDS = range(150, 210)
+SHRINK_SEEDS = range(210, 270)
 
 
 def _unshrunk_rooms(seed, monkeypatch):
