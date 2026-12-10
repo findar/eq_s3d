@@ -566,6 +566,25 @@ def test_a_wandering_wall_leaves_a_door_straight(box, doors, shape):
             assert not _lip_beside(o, box, door), (seed, door)
 
 
+@pytest.mark.parametrize("box, doors", [
+    # 2002 raced room_11: a 52 by 76 hewn blob, its E door's corner cut slanting in at 26 degrees
+    ((-284.26, 145.26, -232.21, 220.87), [("E", 174.1, 192.1), ("N", -267.2, -249.2)]),
+    # 2006 raced room_11: an 80 by 48 hewn cut, doors on three sides
+    ((-367.32, -239.07, -287.19, -191.07), [("E", -224.1, -206.1), ("N", -336.2, -318.2),
+                                            ("S", -365.3, -347.3)])])
+@pytest.mark.parametrize("shape", SHAPES)
+def test_a_hewn_corner_turns_off_a_door_at_45_degrees(box, doors, shape):
+    """S-387-Req-1: a hewn (facet) room's corner cut that reaches a door's run along its wall
+    turns off that wall at 45 degrees or more, so no lip stands beside the door. Slanting off
+    it at the cut's own shallow angle, the wall stood a body's width in beside the collar (13
+    of step 355's 1066 doors after step 386, all hewn; these rooms' among them)."""
+    for seed in range(8):
+        o = draw_outline(box, doors, [], complex="facet", cell_size=0.0, fill=0.7, shape=shape,
+                         rng=random.Random(seed), wobble=0.0)
+        for door in doors:
+            assert not _lip_beside(o, box, door), (seed, door)
+
+
 @pytest.mark.parametrize("box, doors, cell", [
     # graph seed 2's room: two doors in a 2 by 3 grid's middle row (fill 0.88)
     ((-46.2, -49.6, 2.2, 24.4), [("E", -21.6, -3.6), ("W", -21.6, -3.6)], 24.0),
