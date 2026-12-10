@@ -110,13 +110,18 @@ def _spec_hash(spec) -> str:
 # classic_eq, warren and ogre recaptured by S-386 task 1: a wandering wall holds still along a
 # door's plane DOOR_RUN past the door (classic_eq room_0 to room_4; warren room_1, 3, 4, 9; ogre
 # room_2: their Outlines and what sits on them). Corridors unchanged; temple doesn't move.
+# classic_eq, warren and ogre recaptured by S-388 task 1: a wandering wall holds still only to
+# its door's collar, turns in at a step a few units on, and is put back on the plane only where
+# it would leave a lip (classic_eq room_0 to room_5 and room_7; warren room_0 to room_5, room_7,
+# 8, 9 and 11; ogre room_2, all voronoi: their Outlines and what sits on them). Corridors
+# unchanged; temple doesn't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "59af2f872fd2f8a633226e8e114435178641b17d67eca8518233b5336de30a8d"),
+                   "8a96b5d56a062caef91327844b2988adf72f01f5845809f5ff15e57d1e5ddcb9"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "a7270ebbb41950a8ce1851b6051f0ba6bfc068dac45fde913f9f1de1cbc3879a"),
+               "03af89347e35a177ef03d3973a1d0f7027a508a443870619f6f765511a8ac71d"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "bbc7b41b5a72bbc99767102309092d8d070eb801624cba4ee2e75900de3ddce4"),
@@ -127,7 +132,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "2b1d377583e1439e3a2815f090530c614abd58bfe30907ee3d6d1b871f7bb856"),
+             "6c2971f87807174db6c62d9583163475451a6f0fdafbde6c7b987ecf9e47a86d"),
 }
 
 
