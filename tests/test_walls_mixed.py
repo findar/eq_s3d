@@ -63,7 +63,10 @@ from generators.layout import room_links
 # Rough again by S-388 task 1: the wall holds still only to the door's collar and turns in at a
 # step a few units on (every room's Outline, and what sits on them); corridors unchanged. Built
 # and hewn don't move. At the merge of S-387 and S-388, rough is S-388's and hewn S-387's.
-NAMED = {"rough": "a14caab5ad7f1d6e9d03529de2dc0f62cf410f874962e51e2098f7da9d72ee05", "hewn": "2d7b99c1ac274932f7b07d4f7f0ff8116e8b7e5e40c5d0477a03de1eb5562fa4", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
+# Rough and hewn recaptured by S-392 task 1: each rough passage's mouth splays out of its room's
+# wall (corr_0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 12, 14 and 15, and the walls of the rooms they
+# open from: room_0, 1, 2, 4, 6, 7, 8 or 13, 9, 10, 11, 12, 14 and 15). Built doesn't move.
+NAMED = {"rough": "04aba6caae10ea7b9a209a75ca0513c2b96b0a3095db7b57c8a223d3959be642", "hewn": "2c2e6aa58b0fe0505ed1a768dcf52b2ba53eef96a7e31ab2c40b6d172ea52e69", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
 
 
 def _plan(**fields):

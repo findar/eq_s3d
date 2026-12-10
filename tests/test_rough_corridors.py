@@ -11,7 +11,8 @@ from tests.pbt_helpers import scaled
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from analyzer.traverse import AgentModel, build_walk_surface, corridor_continuity
-from generators.geometry import MeshBuilder, _ensure_materials, build_mesh
+from generators.geometry import (BREACH_SET_BACK, MeshBuilder, _corridor_openings, _ensure_materials,
+                                 breach_rim_end, build_mesh, room_mouths)
 from generators.semantics import body_height
 from generators.wall_styles import load_styles
 from generators.zone_spec import CorridorSpec, RoomSpec, ZoneSpec
@@ -56,7 +57,8 @@ def test_w8_clear_width_ends_and_floor(length, rise, rough):
     # Clear width: a share off each side at most, so 2 H of a 3 H corridor stays.
     assert south.max() <= -9.0 + rough * 18 + 1e-6 and north.min() >= 9.0 - rough * 18 - 1e-6
     assert north.min() - south.max() >= 18 * (1 - 2 * rough) - 1e-6
-    # Square at both ends, where it meets the rooms.
+    # Square at both ends, where it meets the rooms: its ends lie on the wall planes, not in the
+    # rooms' doors, so no mouth splays (S-392-Req-1; ``test_a_straight_rough_mouth_splays``).
     for end in (30.0, 30.0 + length):
         at = walls.reshape(-1, 3)
         here = at[np.abs(at[:, 0] - end) < 1e-6]
@@ -69,6 +71,35 @@ def test_w8_clear_width_ends_and_floor(length, rise, rough):
         return np.abs(np.cross(tris[:, 1] - tris[:, 0], tris[:, 2] - tris[:, 0])).sum() / 2
     assert area(floor) == pytest.approx(area(plain), rel=1e-6)
     assert floor[:, :, 1].min() == -9.0 and floor[:, :, 1].max() == 9.0
+
+
+@settings(max_examples=scaled(15), deadline=None)
+@given(length=st.floats(30.0, 300.0), rise=st.floats(0.0, 20.0), rough=st.floats(0.01, 0.15))
+def test_a_straight_rough_mouth_splays(length, rise, rough):
+    """S-392-Req-1: a rough leg whose ends stand in its rooms' doors (``_wall_point``'s 2 u
+    inset) is dug out of each wall: on the wall plane its walls stand out by the mouth's splay,
+    past the mouth's depth they are within the passage's own width again, and its floor covers
+    the plain corridor's and more."""
+    def inset(spec):
+        cor = spec.corridors[0]
+        cor.from_x, cor.to_x = cor.from_x - 2.0, cor.to_x + 2.0
+        return spec
+
+    spec = inset(_spec(rough, length, rise))
+    mb = _mesh(spec)
+    walls = _faces(mb, lambda v: abs(v.nz) < 0.5).reshape(-1, 3)
+    mouths = [room_mouths(spec.rooms[0], spec)[("c", "from")], room_mouths(spec.rooms[1], spec)[("c", "to")]]
+    for end, (lo, hi, _depth, _head) in ((30.0, mouths[0]), (30.0 + length, mouths[1])):
+        here = walls[np.abs(walls[:, 0] - end) < 1e-6]
+        assert len(here) and set(np.round(here[:, 1], 6)) == {round(-9.0 - lo, 6), round(9.0 + hi, 6)}
+    past = walls[(walls[:, 0] >= 30.0 + mouths[0][2] - 1e-6) & (walls[:, 0] <= 30.0 + length - mouths[1][2] + 1e-6)]
+    assert np.abs(past[:, 1]).max() <= 9.0 + 1e-6
+
+    def plan_area(tris):
+        u, w = tris[:, 1, :2] - tris[:, 0, :2], tris[:, 2, :2] - tris[:, 0, :2]
+        return np.abs(u[:, 0] * w[:, 1] - u[:, 1] * w[:, 0]).sum() / 2
+    plain = _faces(_mesh(inset(_spec(0.0, length, rise))), lambda v: v.nz > 0.5)
+    assert plan_area(_faces(mb, lambda v: v.nz > 0.5)) > plan_area(plain) + 1.0
 
 
 def test_faces_wind_the_way_their_normals_say():
@@ -122,3 +153,84 @@ def test_continuity_passes_on_built_zones(theme, race, seed):
     h = body_height(race)
     style = load_styles()["rough"]
     assert 3 * h * (1 - 2 * style.corridor_break) >= 2 * h, "2 H clear of a 3 H corridor"
+
+
+RACED = {"zone_type": "dungeon", "room_count": 12, "verticality": "moderate", "layout": "graph",
+         "districts": True, "district_relationship": "intrusion",
+         "district_plan": [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]}
+
+
+@pytest.fixture(scope="module")
+def raced_2002():
+    spec = plan_to_spec(ZonePlan.from_controls(RACED, []), seed=2002, warnings=[])
+    return spec, build_mesh(spec)
+
+
+def _door(spec, room_id, cor_id):
+    room = next(r for r in spec.rooms if r.id == room_id)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    for cor, end, side, c0, c1, top, floor in _corridor_openings(room, spec):
+        if cor.id == cor_id:
+            axis = 0 if side in "EW" else 1
+            plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+            return room, end, axis, plane, (-1.0 if side in "EN" else 1.0), c0, c1, top, floor
+
+
+def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2002):
+    """S-392-Req-1 (the user at 387: seed 2002 room_11's passage to room_10 "looks like an
+    incursion and not a a wall that was dug out"): the passage's walls and head leave room_11's
+    wall at a slant, under 60 degrees from it, not square; the room's wall stands back over the
+    splay, from the floor up to the head; and the walk gate reads the build whole."""
+    spec, mb = raced_2002
+    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_11", "corr_2")
+    lo, hi, depth, head = room_mouths(room, spec)[("corr_2", end)]
+    assert hi > 0 and head > 0          # its c0 side rises on the room's relief and stays square
+    n_in = np.zeros(3)
+    n_in[axis] = inward
+    turns = {"hi": [], "head": [], "room": []}
+    for p in mb.polygons:
+        tri = np.array([(mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z) for i in (p.v1, p.v2, p.v3)])
+        d = -inward * (tri[:, axis] - plane)
+        on = np.abs(d) < 1e-3
+        n = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+        n /= np.linalg.norm(n)
+        along = tri[on, 1 - axis]
+        if on.all() and n @ n_in > 0.99 and along.min() > c0 - lo + 1e-3 and along.max() < c1 + hi - 1e-3:
+            turns["room"].append(tri[:, 2].min())        # the room's wall over the opening
+        if on.sum() != 2 or d.max() < 1e-3:
+            continue
+        ang = np.degrees(np.arccos(np.clip(n @ n_in, -1, 1)))
+        if abs(n[2]) < 0.3 and c1 - 1e-3 <= along.mean() <= c1 + hi + 1e-3:
+            turns["hi"].append(ang)
+        elif n[2] < -0.3 and c0 <= along.mean() <= c1 and tri[on, 2].min() > floor + 1.0:
+            turns["head"].append(ang)
+    assert turns["hi"] and max(turns["hi"]) < 60
+    assert turns["head"] and max(turns["head"]) < 60
+    assert turns["room"] and min(turns["room"]) == pytest.approx(top + head)
+    surf = build_walk_surface(mb.to_ter("dug"), AGENT)
+    assert all(c.connected for c in corridor_continuity(surf, spec, AGENT))
+
+
+def test_a_breachs_passage_ceiling_ends_at_its_rim(raced_2002):
+    """S-392-Req-2: a breach's rock stands ``BREACH_SET_BACK`` behind the wall plane; the
+    passage's ceiling ends on it, so no strip of it stands in front of the rock under the broken
+    wall's head (the thin dark line at the top of seed 2002's breach into room_11, at step 387)."""
+    spec, mb = raced_2002
+    breaches = [c for c in spec.corridors if c.transition is not None and c.transition.form == "breach"]
+    assert breaches
+    for cor in breaches:
+        end = breach_rim_end(cor, spec)
+        rid = cor.from_room if end == "from" else cor.to_room
+        _room, _end, axis, plane, inward, c0, c1, top, _floor = _door(spec, rid, cor.id)
+        ceiling = mb.material_id(spec.materials[cor.ceiling_material])
+        for p in mb.polygons:
+            if p.material != ceiling:
+                continue
+            tri = np.array([(mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z) for i in (p.v1, p.v2, p.v3)])
+            n = np.cross(tri[1] - tri[0], tri[2] - tri[0])
+            if n[2] > -0.5 * np.linalg.norm(n) or np.abs(tri[:, 2] - top).min() > 3:
+                continue
+            d = -inward * (tri[:, axis] - plane)
+            across = tri[:, 1 - axis]
+            if (across >= c0 - 1e-3).all() and (across <= c1 + 1e-3).all() and (d > 1e-3).any():
+                assert d.min() > BREACH_SET_BACK - 1e-4, (cor.id, tri)

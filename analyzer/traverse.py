@@ -78,7 +78,7 @@ from scipy.ndimage import binary_dilation, binary_erosion, label
 
 from generators.geometry import (MeshBuilder, _bridge_slots, _door_openings, _solid_ring,
                                  bridge_layout, drop_end, feature_top_faces, is_auto_stair,
-                                 stair_layout)
+                                 mouth_strips, stair_layout)
 from generators.outline import contains_many
 from generators.routing import Rect, corridor_route, route_footprint
 from generators.semantics import body_height, corridor_race
@@ -3070,7 +3070,8 @@ def check_outline(surf: WalkSurface, room: RoomSpec, spec: ZoneSpec,
     rims = [p.rim for p in lava_pools(spec) if p.room == room.id] if has_pools(spec) else []
     # A floor cut's rim is held as a pool's is (step 328): its sides close it below the Box.
     rims += [tuple(tuple(q) for q in f.plan) for f in room.features if f.kind in CUT_KINDS]
-    seam = _open_seam(surf, room, faces, doors, slots, rims)
+    # A rough passage's splayed mouth (S-392-Req-1) is open on the wall plane as a door is.
+    seam = _open_seam(surf, room, faces, doors + mouth_strips(room, spec), slots, rims)
     if seam is not None:
         return fail(f"open seam at {seam}")
     return OutlineResult(room.id, True)

@@ -11,7 +11,7 @@ import pytest
 from ai.expand import plan_to_spec
 from ai.schema import ZonePlan
 from core.ter import FLAG_PASSABLE
-from generators.geometry import MAX_SEG_RISE, MeshBuilder, _ensure_materials
+from generators.geometry import MAX_SEG_RISE, MeshBuilder, _corridor_openings, _ensure_materials, room_mouths
 from generators.layout import ENTRY_MAX
 from generators.routing import strip_corners
 
@@ -67,17 +67,26 @@ def test_path_strip_pieces_and_ends(case):
         # placement task 10) cut along the wall it leaves, as ``strip_corners`` lays them.
         # At a flush door the strip is cut at the room's wall plane (step 252): each corner
         # slides along the end's run-out to the plane.
+        # A splayed mouth (step 392) slides each corner out along the wall by its splay.
         corners = strip_corners(cor.path, hw)
         rooms = {r.id: r for r in spec.rooms}
+        mouths = [m for m in (_mouth(spec, cor, end, rooms.get(rid))
+                              for end, rid in (("from", cor.from_room), ("to", cor.to_room))) if m]
         for pair, z, rid, run in ((corners[0], cor.from_z, cor.from_room, (cor.path[0], cor.path[1])),
                                   (corners[-1], cor.to_z, cor.to_room, (cor.path[-1], cor.path[-2]))):
             for x, y in pair:
-                want = _at_wall_plane((x, y), z, rooms.get(rid), run)
+                want = list(_at_wall_plane((x, y), z, rooms.get(rid), run))
+                for axis, plane, c0, c1, lo, hi, _depth in mouths:
+                    if abs(want[axis] - plane) <= 1e-6 and c0 - 1e-6 <= want[1 - axis] <= c1 + 1e-6:
+                        want[1 - axis] += -lo if want[1 - axis] <= (c0 + c1) / 2 else hi
                 assert any(math.dist(p, want) < 1e-6 for tri in tris for p in tri), (cor.id, want)
         lo, hi = min(cor.from_z, cor.to_z), max(cor.from_z, cor.to_z)
         for tri in tris:
             for x, y, z in tri:
                 assert lo - 1e-6 <= z <= hi + 1e-6
+                if any(abs((x, y)[axis] - plane) <= depth + 1e-6 and c0 - lo - 1e-6 <= (x, y)[1 - axis] <= c1 + hi + 1e-6
+                       for axis, plane, c0, c1, lo, hi, depth in mouths):
+                    continue        # in a splayed mouth, its run back to the strip's width
                 near = min(_seg_dist((x, y), p, q) for p, q in zip(cor.path, cor.path[1:]))
                 # A mitre at a 60 degree turn; an angled end's cap, up to ENTRY_MAX off
                 # square, and the mitres of its entry line's turns (random placement task 10).
@@ -113,6 +122,21 @@ def test_cave_seed_3_angled_line_keeps_the_grade():
                                  dungeon_theme="cave").validate(), seed=3, warnings=[])
     cor = next(c for c in spec.corridors if c.id == "corr_2")
     assert max(map(_grade, _floor_tris(spec, cor))) <= 0.5 + 1e-3
+
+
+def _mouth(spec, cor, end, room):
+    """``cor``'s splayed mouth at ``end`` in ``room`` (step 392, ``room_mouths``): (axis,
+    plane, c0, c1, lo, hi, depth), or None for a square one."""
+    if room is None:
+        return None
+    m = room_mouths(room, spec).get((cor.id, end))
+    if m is None:
+        return None
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    for _c, e, side, c0, c1, _top, _floor in _corridor_openings(room, spec, [cor]):
+        if e == end:
+            return (0 if side in "EW" else 1, {"E": x1, "W": x0, "N": y1, "S": y0}[side], c0, c1, m[0], m[1], m[2])
+    return None
 
 
 def _at_wall_plane(pt, z, room, run):
