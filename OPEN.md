@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 145 | 25 | 12 | 5 | 187 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 144 | 26 | 12 | 5 | 187 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 21 | 0 | 0 | 1 | 22 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 84 | 8 | 2 | 6 | 100 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **366** | **36** | **24** | **27** | **453** | **423** |
+| **All** | **365** | **37** | **24** | **27** | **453** | **423** |
 
 ## Waiting on the user
 
@@ -472,7 +472,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) | Goblin doorways as hand-dug arches | open | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
 | [P-5-274](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-274) | Race build profiles (shape, symmetry, ceiling, doorway by race) | in flight ([step 396](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/tasks.md)) | the user, 2026-12-09 |
 | [P-5-275](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-275) | Dug mouths held square by relief | parked (top down) | [step 392 archive](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/archive.md#follow-ups) |
-| [P-5-276](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-276) | Goblin and gnoll build alike | open | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
+| [P-5-276](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-276) | Goblin and gnoll build alike | in flight ([step 397](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/tasks.md)) | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
 | [P-5-277](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-277) | Goblin warrens too square | open | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
 | [P-5-278](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-278) | Stock races we lack | open | [step 394 archive](docs/pillars/P-5-look-and-feel/slices/S-394-race-homes/archive.md#follow-ups) |
 | [P-5-279](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-279) | Giant finish 6 or 8 | open | [step 395 archive](docs/pillars/P-5-look-and-feel/slices/S-395-race-baselines/archive.md#follow-ups) |

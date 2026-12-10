@@ -177,6 +177,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 394 | [`S-394-race-homes`](slices/S-394-race-homes/tasks.md) | in flight | — | Survey how stock race homes shape their rooms; propose a race build profile (P-5-274, design) |
 | 395 | [`S-395-race-baselines`](slices/S-395-race-baselines/tasks.md) | in flight | — | Race profile values from named baselines (Thurgadin, Najena, Permafrost, Sol B); P-5-274 |
 | 396 | [`S-396-shape-contract`](slices/S-396-shape-contract/tasks.md) | in flight | — | One contract and a property test for every room Outline (stage A of P-5-274's shapes) |
+| 397 | [`S-397-race-height-finish`](slices/S-397-race-height-finish/tasks.md) | in flight | — | Each race's room height and finish from its measured profile (P-5-274 fields 1 and 5; P-5-276) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
