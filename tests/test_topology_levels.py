@@ -124,16 +124,20 @@ def _spec_hash(spec) -> str:
 # classic_eq and temple recaptured by S-402 task 2: the wall styles weigh step 402's shapes,
 # so classic_eq room_7 (a rough lair, blob) and temple room_4 (a built hub, cross) draw a
 # clover (their Outlines and what sits on them); warren and ogre don't move.
+# All four recaptured by S-403 task 1: an Outline's vertex on its Box side is the side to the
+# bit, not its rounding to PLACES (each moves under half a thousandth), so every outlined room's
+# verts move, and a few relief values (lift, drop, a POI's z) by a thousandth and classic_eq
+# room_9's fill at its third decimal. Corridors and the rest of the layout unchanged.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "2ed1b7793ad8eaf6ba2b448efc86cb30edeca085ff2009c0b1e1251747b11cde"),
+                   "263ecfbb9d391186faeeadb2742e0866f46ecd850c48374b5a92e2337e4a0c83"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "131244e543f47a19111ef8076d8da5d5eb0e49d893f11c785a52c6d34805cc32"),
+               "6847018412ad61d1a3350359536a781042c1b0d3bd2c2fa0116b001277bf5f5b"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "48fe5581bc62590611470fe7a587bdf7811ff654cd5388af175be744cf2d4a26"),
+               "9b5676c3328226d1a2445f5eb8b38211b9b65ec969f7617bec0d4385b4064227"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -143,7 +147,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "d0caaeaae4de8dad85160a55a210433166a4bcab8597348fd5777dfe7370d797"),
+             "cf083c339997073cd581e5dff665e2eca119991a2b4c69bb0f9d627426c2dfaf"),
 }
 
 

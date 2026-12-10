@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. One plane at every door
+- [x] 1. One plane at every door
   - Card: [cards/01-plane.md](cards/01-plane.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/outline.py` (its rounding), `generators/transitions.py`, `generators/geometry.py` (the corridor's end floor cut), `tests/test_outline*.py`, a regression in `tests/test_floor_joins.py` or the nearest door-seam test file; goldens and room fixtures re-recorded

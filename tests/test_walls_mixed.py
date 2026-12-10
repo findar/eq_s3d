@@ -70,7 +70,10 @@ from generators.layout import room_links
 # ceilings, the Levels' heights and the ramps and stairs between them move).
 # Hewn recaptured by S-402 task 2: the wall styles weigh step 402's shapes, so room_14 (a lair,
 # blob) draws a clover; rough and built don't move.
-NAMED = {"rough": "d99a3729e5c77eb9be814bf0f0a6c2f7be35e589398c2e723164cb008cff447a", "hewn": "f526c13b748722d1ff8577af1d1c5ba7dad69db57faaa7717e9be64a0e25610e", "built": "b15981719cce49bd4e7b11fa6ee1bfa600b3bfc423b1ba0985064ae8df5155be"}
+# All three recaptured by S-403 task 1: an Outline's vertex on its Box side is the side to the bit,
+# not its rounding to PLACES (each under half a thousandth): built rooms 1, 3, 4, 5, 7, 10, 11, 13,
+# every hewn and rough room, and a few relief values by a thousandth. Corridors unchanged.
+NAMED = {"rough": "34bb16409bbb9ada10a24437ad6762558c868d7f31972557f0d8a207a7fc9319", "hewn": "e1aea1f557721da138ad3ef584266163f16fd5cde664d3956345fc72e12989ee", "built": "147ea9e08e3c51a6d9f3c631429a7d145736c095c9f9b79507112342ef5f085b"}
 
 
 def _plan(**fields):
