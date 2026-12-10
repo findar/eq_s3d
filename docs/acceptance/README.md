@@ -173,6 +173,7 @@ The slice files keep their text as written.
 | [Step 383: Grid notches](S-383-grid-notches.md) | [step 383](../pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 384: Set tidy](S-384-set-tidy.md) | [step 384](../pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 385: Blob notches](S-385-blob-notches.md) | [step 385](../pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 386: Door lips](S-386-door-lips.md) | [step 386](../pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
