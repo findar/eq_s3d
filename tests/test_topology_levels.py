@@ -121,16 +121,19 @@ def _spec_hash(spec) -> str:
 # warren and ogre recaptured again at the merge of S-387 and S-388 (both changes together).
 # All four recaptured by S-397 task 1 at the merge with S-399 (its 45-degree door cuts and fill floor too) (each race's own room height: rooms lower, so their walls and
 # ceilings, the Levels' heights and the ramps and stairs between them move).
+# classic_eq and temple recaptured by S-402 task 2: the wall styles weigh step 402's shapes,
+# so classic_eq room_7 (a rough lair, blob) and temple room_4 (a built hub, cross) draw a
+# clover (their Outlines and what sits on them); warren and ogre don't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "b993d1c6fb535a7061899133fe14b16c9d897fa9171d64065e16c52643d3d674"),
+                   "2ed1b7793ad8eaf6ba2b448efc86cb30edeca085ff2009c0b1e1251747b11cde"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
                "131244e543f47a19111ef8076d8da5d5eb0e49d893f11c785a52c6d34805cc32"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "f6383377d0da8c211910fe9a3eef6b0de0a0e42a8e5514206565887041bae976"),
+               "48fe5581bc62590611470fe7a587bdf7811ff654cd5388af175be744cf2d4a26"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole

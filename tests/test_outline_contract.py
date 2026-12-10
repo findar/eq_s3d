@@ -166,3 +166,38 @@ def test_a_pair_that_does_not_line_up_breaches():
     assert [b.rule for b in C.check_pair(outline, slots[0], outline, moved)] == ["slot_pair"]
     off = (box[0] - 2.0, box[1] - 2.0, box[0] + 1.0, box[1] + 1.0)      # past the Box's corner
     assert "off its floor" in str(C.check_pair(outline, off, outline, off))
+
+
+# Step 402's shapes (S-402-Req-1, S-402-Req-3): each drawn with its bands per room, or at a
+# corner of its bands (``ShapeTemplate.corners``: every band at its low end or its high), in
+# every finish.
+NEW_SHAPES = ("bone", "tee", "clover")
+
+
+def _new_shapes():
+    from generators.shape_templates import template
+    return [template(n) for n in NEW_SHAPES]
+
+
+def _band_draws():
+    return [t for tpl in _new_shapes() for t in [tpl] + list(tpl.corners())]
+
+
+def test_the_new_shapes_hold_the_contract_at_their_band_corners():
+    """S-402-Req-1: the dog bone, the T and the clover hold the contract outside ``KNOWN``,
+    drawn per room and at every corner of their bands, over the contract's own cases."""
+    known: List[str] = []
+    case = {k: v for k, v in CASE.items() if k != "shape"}
+
+    @settings(max_examples=scaled(150), deadline=None)
+    @given(shape=st.sampled_from(_band_draws()), **case)
+    def run(shape, **c):
+        outline, box, doors, slots, h, height = draw_case(shape=shape, **c)
+        got = C.check(outline, box, doors, h, slots=slots, height=height)
+        new = [str(b) for b in got if b.rule not in KNOWN]
+        assert not new, (shape, c, new)
+        known.extend(f"{c['complex']} {b} ({KNOWN[b.rule]})" for b in got)
+
+    run()
+    if known:
+        pytest.xfail(f"known breaches only: {known[:4]}")

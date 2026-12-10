@@ -68,7 +68,9 @@ from generators.layout import room_links
 # open from: room_0, 1, 2, 4, 6, 7, 8 or 13, 9, 10, 11, 12, 14 and 15). Built doesn't move.
 # All three recaptured by S-397 task 1 at the merge with S-399 (its 45-degree door cuts and fill floor too) (each race's own room height: rooms lower, so their walls and
 # ceilings, the Levels' heights and the ramps and stairs between them move).
-NAMED = {"rough": "d99a3729e5c77eb9be814bf0f0a6c2f7be35e589398c2e723164cb008cff447a", "hewn": "e9dedc329a44300502c2f0c5bd718fbbdce02cdb715377dd39a34d7a45ed7c8d", "built": "5775091c1aa7c26ff699a304dfe845d59de3f791510eeefafb63fa6b6741b4fd"}
+# Hewn recaptured by S-402 task 2: the wall styles weigh step 402's shapes, so room_14 (a lair,
+# blob) draws a clover; rough and built don't move.
+NAMED = {"rough": "d99a3729e5c77eb9be814bf0f0a6c2f7be35e589398c2e723164cb008cff447a", "hewn": "f526c13b748722d1ff8577af1d1c5ba7dad69db57faaa7717e9be64a0e25610e", "built": "5775091c1aa7c26ff699a304dfe845d59de3f791510eeefafb63fa6b6741b4fd"}
 
 
 def _plan(**fields):

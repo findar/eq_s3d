@@ -18,9 +18,9 @@ corridor_break = 0.05
 
 [shapes]
 default = { blob = 2, cut = 1 }
-hall = { long = 3, blob = 1 }
-hub = { cross = 2, blob = 1 }
-lair = { blob = 2, ell = 1 }
+hall = { long = 6, blob = 2, bone = 1 }
+hub = { cross = 4, blob = 2, tee = 1, clover = 1 }
+lair = { blob = 4, ell = 2, tee = 1, clover = 1 }
 deep = { blob = 1 }
 
 [look]

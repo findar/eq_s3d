@@ -33,6 +33,10 @@ from tests.pbt_helpers import scaled
 from tests.test_outline_contract import CASE, KNOWN, STYLES, draw_case
 
 
+#: Today's five (step 398), which draw as the code before them did.
+TODAY = ("blob", "long", "cut", "ell", "cross")
+
+
 def _old_score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> float:
     """``outline._score`` before step 398, the per-shape code the templates replace."""
     au, av = abs(u), abs(v)
@@ -50,11 +54,13 @@ def _old_score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> 
 
 
 def test_shapes_are_the_rules_templates():
-    assert SHAPES == ("blob", "long", "cut", "ell", "cross") == tuple(T.load_templates()) == T.names()
+    assert SHAPES == TODAY + ("bone", "tee", "clover") == tuple(T.load_templates()) == T.names()
     assert STYLE_SHAPES == ("rect",) + SHAPES
     assert RULE_SHAPES == ("auto", "rect") + SHAPES
-    # Today's five keep step 398's hewn rooms: the Box's corners cut by their shares.
-    assert {T.template(n).facet_outline for n in SHAPES} == {"box"}
+    # Today's five keep step 398's hewn rooms: the Box's corners cut by their shares; step
+    # 402's are cut from their parts.
+    assert {T.template(n).facet_outline for n in TODAY} == {"box"}
+    assert {T.template(n).facet_outline for n in SHAPES[len(TODAY):]} == {"parts"}
     assert T.MIN_WIDTH_H == CORRIDOR_WIDTH_H + C.CLEAR_H
 
 
@@ -65,7 +71,7 @@ def test_todays_templates_order_cells_as_the_code_did():
     pts = [(rng.uniform(-1, 1), rng.uniform(-1, 1)) for _ in range(4000)]
     pts += [(0.0, 0.0), (1.0, 0.0), (0.0, -1.0), (-1.0, 1.0), (0.5, -0.5), (-0.0, 0.25)]
     u, v = np.array(pts).T
-    for name in SHAPES:
+    for name in TODAY:
         tpl = T.template(name)
         for wide in (True, False):
             for su in (-1, 1):
@@ -84,7 +90,7 @@ def test_round_field_is_math_hypot():
 
 
 TEE = """
-[tee]
+[sixth]
 description = "A T: a bar along one long side and a stem from its middle to the other."
 turn = "long_side"
 mirror = true
@@ -110,9 +116,9 @@ def test_a_sixth_template_from_data_alone(tmp_path: Path):
     """Stage D needs no code: a T in a rule file of its own loads beside today's five, draws
     through ``WallStyle.draw`` in every complex holding the contract, and reads as a T."""
     shutil.copy(T.SHAPES_DIR / "templates.toml", tmp_path)
-    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
-    tee = T.load_templates(tmp_path)["tee"]
-    assert list(T.load_templates(tmp_path)) == ["tee"] + list(SHAPES)
+    (tmp_path / "sixth.toml").write_text(TEE, encoding="utf-8")
+    tee = T.load_templates(tmp_path)["sixth"]
+    assert list(T.load_templates(tmp_path)) == ["sixth"] + list(SHAPES)
     for complex_ in COMPLEXES:
         for seed in range(6):
             r = random.Random(seed)
@@ -138,8 +144,8 @@ def test_a_sixth_template_from_data_alone(tmp_path: Path):
 
 
 def _tee(tmp_path: Path) -> T.ShapeTemplate:
-    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
-    return T.load_file(tmp_path / "tee.toml")["tee"]
+    (tmp_path / "sixth.toml").write_text(TEE, encoding="utf-8")
+    return T.load_file(tmp_path / "sixth.toml")["sixth"]
 
 
 def test_a_hewn_tee_is_cut_from_its_parts(tmp_path: Path):
@@ -181,17 +187,17 @@ T.SHAPES_DIR = folder
 from generators.topology.graph import SHAPES
 from generators.topology.ruleset import RuleSetError, load_rule_set
 from tests.test_topology_ruleset import MINI
-assert SHAPES == ("auto", "rect", "tee", "blob", "long", "cut", "ell", "cross"), SHAPES
+assert SHAPES == ("auto", "rect", "sixth", "blob", "long", "cut", "ell", "cross", "bone", "tee", "clover"), SHAPES
 room = 'kind = "lair", size = "small"}'
 rules = folder / "mini.toml"
-rules.write_text(MINI.replace(room, room[:-1] + ', shape = "tee"}'), encoding="utf-8")
+rules.write_text(MINI.replace(room, room[:-1] + ', shape = "sixth"}'), encoding="utf-8")
 node = [n for n in load_rule_set(rules).rules["grow"].replace if n.id == "l"][0]
-assert node.shape == "tee", node
+assert node.shape == "sixth", node
 rules.write_text(MINI.replace(room, room[:-1] + ', shape = "star"}'), encoding="utf-8")
 try:
     load_rule_set(rules)
 except RuleSetError as exc:
-    assert "tee" in str(exc), exc
+    assert "sixth" in str(exc), exc
 else:
     raise AssertionError("an unknown shape loaded")
 print("ok")
@@ -202,7 +208,7 @@ def test_the_topology_rules_take_a_template_from_its_file(tmp_path: Path):
     """S-400-Req-2: a template added only in a rule file is a shape a topology rule can fix a
     room to, with no code change (a fresh process, its shapes read from a temporary folder)."""
     shutil.copy(T.SHAPES_DIR / "templates.toml", tmp_path)
-    (tmp_path / "tee.toml").write_text(TEE, encoding="utf-8")
+    (tmp_path / "sixth.toml").write_text(TEE, encoding="utf-8")
     root = Path(__file__).resolve().parent.parent
     env = dict(os.environ, PYTHONPATH=str(root))
     done = subprocess.run([sys.executable, "-c", _RULES_SCRIPT, str(tmp_path)], cwd=root, env=env,
@@ -236,5 +242,115 @@ facet = { bite = [0.4, 0.5], outline = "hull" }
 
 
 def test_an_unknown_shape_is_refused():
-    with pytest.raises(ValueError, match="shape 'tee'"):
-        T.template("tee")
+    with pytest.raises(ValueError, match="shape 'star'"):
+        T.template("star")
+
+
+# ---------------------------------------------------------------------------
+# Part numbers as bands (step 402, S-402-Req-3)
+# ---------------------------------------------------------------------------
+
+BONE = """
+[bone]
+description = "A dog bone: two ends drawn apart, joined by a neck."
+turn = "long_side"
+parts = [
+  { kind = "ellipse", at = [[-0.5, -0.4], 0], radii = [[0.5, 0.7], [0.6, 0.95]], min_width_h = 4 },
+  { kind = "ellipse", at = [[0.4, 0.5], 0], radii = [[0.5, 0.7], [0.6, 0.95]], min_width_h = 4 },
+  { kind = "capsule", from = [-0.5, 0], to = [0.5, 0], radius = [0.5, 0.6], min_width_h = 4 },
+]
+facet = { cut = [0.20, 0.32] }
+"""
+
+
+def _bone(tmp_path: Path, text: str = BONE) -> T.ShapeTemplate:
+    (tmp_path / "bone.toml").write_text(text, encoding="utf-8")
+    return T.load_file(tmp_path / "bone.toml")["bone"]
+
+
+def _inside(part: T.Part, written: T.Part) -> bool:
+    """Is each of a drawn part's numbers within the band (or on the number) it was written as?"""
+    (u0, v0, u1, v1), (ru, rv) = part.core, part.reach
+    nums = {"ellipse": (u0, v0, ru, rv), "capsule": (u0, v0, u1, v1, ru)}[part.kind]
+    def ok(x, w):
+        return w[0] <= x <= w[1] if isinstance(w, tuple) else x == w
+    return all(ok(x, w) for x, w in zip(nums, written.bands))
+
+
+def test_the_smallest_box_is_the_layouts():
+    from generators.semantics import ROOM_SIDE_LIMIT
+    assert T.SIDE_MIN_H == ROOM_SIDE_LIMIT[0]
+    assert not any(T.template(n).banded for n in TODAY)
+    assert all(list(T.template(n).corners()) == [T.template(n)] for n in TODAY)
+
+
+def test_bands_draw_per_room_inside_their_bands(tmp_path: Path):
+    """S-402-Req-3: each band is drawn on its own, inside it, the same for the same seed, and
+    differently room to room (a dog bone's two ends come out different sizes)."""
+    bone = _bone(tmp_path)
+    assert bone.banded and bone.parts[2].core == (-0.5, 0.0, 0.5, 0.0)
+    draws = [bone.drawn(random.Random(s)) for s in range(200)]
+    assert bone.drawn(random.Random(7)) == draws[7]
+    assert len(set(draws)) == 200
+    for d in draws:
+        assert not d.banded
+        assert all(_inside(p, w) for p, w in zip(d.parts, bone.parts))
+    # The two ends are drawn apart: their sizes differ by up to most of the band.
+    gaps = [abs(d.parts[0].reach[1] - d.parts[1].reach[1]) for d in draws]
+    assert max(gaps) > 0.25 and sum(g > 0.1 for g in gaps) > 60
+    # Its corners: every band at each of its ends (3 bands an end, the neck's 1).
+    corners = list(bone.corners())
+    assert len(corners) == 2 ** 3 * 2 ** 3 * 2 and len(set(corners)) == len(corners)
+    for c in corners:
+        for p, w in zip(c.parts, bone.parts):
+            assert _inside(p, w)
+        assert c.parts[0].reach[0] in (0.5, 0.7) and c.parts[2].reach[0] in (0.5, 0.6)
+
+
+def _ends(outline, box) -> float:
+    """The floor's share of the Box's left quarter over its right quarter's."""
+    x0, y0, x1, y1 = box
+    xs, ys = np.linspace(x0, x1, 121)[1:-1], np.linspace(y0, y1, 81)[1:-1]
+    floor = outline.contains_grid(xs, ys)
+    u = (xs - (x0 + x1) / 2) / ((x1 - x0) / 2)
+    return float(floor[u < -0.5].mean()) / max(float(floor[u > 0.5].mean()), 1e-9)
+
+
+def test_a_banded_template_draws_rooms_apart(tmp_path: Path):
+    """Through ``WallStyle.draw``: the same seed draws the same room, and rooms differ in their
+    proportions, one end the larger in some and the other in others."""
+    bone = _bone(tmp_path)
+    style = STYLES["grid"].at_finish(STYLES["grid"].finish[0])
+    box = (-90.0, -40.0, 90.0, 40.0)
+    ratios = []
+    for seed in range(16):
+        a = style.draw(box, [], [], bone, 6.0, random.Random(seed))
+        b = style.draw(box, [], [], bone, 6.0, random.Random(seed))
+        assert a == b, seed
+        ratios.append(_ends(a, box))
+    assert min(ratios) < 0.9 and max(ratios) > 1.1, ratios
+    # And a template without bands draws exactly the room it draws at its own numbers.
+    plain = T.template("blob")
+    assert style.draw(box, [], [], plain, 6.0, random.Random(3)) == style.draw(box, [], [], "blob", 6.0, random.Random(3))
+
+
+def test_a_bad_band_names_its_template_and_field(tmp_path: Path):
+    flipped = BONE.replace("radii = [[0.5, 0.7], [0.6, 0.95]]", "radii = [[0.7, 0.5], [0.6, 0.95]]", 1)
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, flipped)
+    assert "bone.parts[0] › radii" in str(exc.value) and "low <= high" in str(exc.value), str(exc.value)
+    # 0.3 of a Box unit at the low end is 2.4 H across on an 8 H Box: under its 4 H.
+    thin = BONE.replace("radius = [0.5, 0.6]", "radius = [0.3, 0.6]")
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, thin)
+    assert "bone.parts[2] › min_width_h" in str(exc.value) and "2.4 H" in str(exc.value), str(exc.value)
+    # An end drawn at the Box's side is cut to it: -0.7 with a 0.5 reach is 0.8 units, 3.2 H.
+    near = BONE.replace("at = [[-0.5, -0.4], 0]", "at = [[-0.7, -0.4], 0]")
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, near)
+    assert "bone.parts[0] › min_width_h" in str(exc.value), str(exc.value)
+    # A capsule's ends drawn apart on both axes would leave its axis.
+    slant = BONE.replace("from = [-0.5, 0], to = [0.5, 0]", "from = [-0.5, [0, 0.1]], to = [0.5, [0, 0.2]]")
+    with pytest.raises(RuleSetError) as exc:
+        _bone(tmp_path, slant)
+    assert "bone.parts[2] › to" in str(exc.value), str(exc.value)

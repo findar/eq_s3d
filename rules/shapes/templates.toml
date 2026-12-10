@@ -23,7 +23,16 @@
 #                    segment along u or v
 #                  { kind = "rect", from = [u0, v0], to = [u1, v1], reach = [ru, rv] }  square
 #                each with min_width_h, the narrowest the part may be drawn, in body heights
-#                (H): at least the corridor's 3 H plus the contract's 1 H clearance
+#                (H): at least the corridor's 3 H plus the contract's 1 H clearance. The loader
+#                holds it on the smallest Box (8 H a side, so a Box unit is 4 H), the part cut
+#                to the Box: a round part of radius 0.5 in the middle is 4 H across
+#                Any number in a part may be a band, [low, high] (step 402): each room draws
+#                each band on its own, so `radii = [[0.5, 0.7], [0.5, 0.7]]` draws a part's
+#                two reaches apart, and two parts' bands are two draws (a dog bone's ends come
+#                out different sizes). A capsule's two ends written alike along an axis (the
+#                same number or the same band) draw it once, so its segment stays on the axis.
+#                A band's low is at most its high, and min_width_h must hold at every end of
+#                the part's bands. A template with no bands draws exactly as before
 #   facet        a hewn room's corner cuts: `cut` = [low, high] at every corner, and an
 #                optional `bite` = [low, high] at one corner drawn at random, as shares of
 #                the sides they cut. `outline` is what they cut (step 400): "parts" (the
@@ -69,3 +78,39 @@ parts = [
   { kind = "capsule", from = [0, -1], to = [0, 1], radius = 1, min_width_h = 4 },
 ]
 facet = { outline = "box", cut = [0.32, 0.42] }
+
+# Step 402's shapes: their numbers are bands, drawn per room, so no two come out alike. Each
+# part reaches the Box's side at every end of its bands, or stops well short of it: a wall a
+# sliver in from a side stands a step in from a door's plane there (a lip). A neck or stem is
+# more than 4 H across even on the smallest Box (radius 0.55, 4.4 H): at exactly 4 H the
+# contract's 4 H disc cannot pass it (the `narrow` rule).
+
+[bone]
+description = "A dog bone: two chambers at the ends of the long side, joined by a wide neck. Each end is drawn on its own, so one can be the larger."
+turn = "long_side"
+parts = [
+  { kind = "diamond", at = [[-0.7, -0.62], 0], radii = [[0.7, 0.8], [1.25, 1.6]], min_width_h = 4 },
+  { kind = "diamond", at = [[0.62, 0.7], 0], radii = [[0.7, 0.8], [1.25, 1.6]], min_width_h = 4 },
+  { kind = "capsule", from = [-0.5, 0], to = [0.5, 0], radius = [0.55, 0.62], min_width_h = 4 },
+]
+facet = { cut = [0.20, 0.32] }
+
+[tee]
+description = "A T: a bar along one long side and a stem from its middle to the other; the bar's depth and the stem's width vary."
+turn = "long_side"
+mirror = true
+parts = [
+  { kind = "capsule", from = [-1, [0.45, 0.5]], to = [1, [0.45, 0.5]], radius = [0.55, 0.62], min_width_h = 4 },
+  { kind = "capsule", from = [0, [-1, -0.8]], to = [0, 0.5], radius = [0.55, 0.65], min_width_h = 4 },
+]
+facet = { cut = [0.20, 0.32] }
+
+[clover]
+description = "A clover: three round lobes about a middle, each drawn its own size."
+mirror = true
+parts = [
+  { kind = "ellipse", at = [0, [0.4, 0.5]], radii = [[0.66, 0.8], [0.66, 0.8]], min_width_h = 4 },
+  { kind = "ellipse", at = [[-0.5, -0.4], [-0.4, -0.35]], radii = [[0.66, 0.8], [0.66, 0.8]], min_width_h = 4 },
+  { kind = "ellipse", at = [[0.4, 0.5], [-0.4, -0.35]], radii = [[0.66, 0.8], [0.66, 0.8]], min_width_h = 4 },
+]
+facet = { cut = [0.20, 0.32] }

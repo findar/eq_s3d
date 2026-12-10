@@ -82,7 +82,7 @@ The base kinds are `Area` (the placeholder) and the room kinds `entrance`,
 | `id` | everywhere | unique within the rule (or the start graph) |
 | `kind` | everywhere | a kind of the set: `Area`, a room kind, or one from `kinds` |
 | `size` | `start_nodes`, `replace` | required on every room node and forbidden on an `Area`: `tiny`, `small`, `medium`, `large`, `huge` |
-| `shape` | `start_nodes`, `replace` | optional; `"auto"` (the default: the wall style picks by kind), `"rect"` (the plain Box), or the name of any shape template in `rules/shapes/` (today `"blob"`, `"long"`, `"cut"`, `"ell"`, `"cross"`; see "Shape templates") |
+| `shape` | `start_nodes`, `replace` | optional; `"auto"` (the default: the wall style picks by kind), `"rect"` (the plain Box), or the name of any shape template in `rules/shapes/` (today `"blob"`, `"long"`, `"cut"`, `"ell"`, `"cross"`, `"bone"`, `"tee"`, `"clover"`; see "Shape templates") |
 | `district` | `start_nodes`, `replace` | optional whole number, default 0: a district label (structure only in step 6) |
 
 Match nodes take only `id` and `kind`.
@@ -441,13 +441,26 @@ ceiling = "rock"
 | `long` | Grows along the Box's long side: a gallery. |
 | `ell` | Two arms. |
 | `cross` | Four arms. |
+| `bone` | A dog bone: two chambers at the ends of the long side and a wide neck between; each end drawn its own size. |
+| `tee` | A T: a bar along one long side and a stem to the other. |
+| `clover` | Three round lobes about a middle. |
 
 ### Shape templates
 
-Every shape but `rect` is a template in `rules/shapes/` (`templates.toml` holds today's
-five; any other `.toml` file there adds more). A template is a few simple parts (a round
+Every shape but `rect` is a template in `rules/shapes/` (`templates.toml` holds all
+eight; any other `.toml` file there adds more). A template is a few simple parts (a round
 ellipse, a diamond, a capsule along an axis, a rectangle) laid on the Box's own coordinates,
 the Box running from -1 to 1 each way. The file's own header lists every field.
+
+Any number in a part may be a band, `[low, high]`, so no two rooms of a shape come out alike.
+Each room draws every band on its own, from its own seed: a dog bone written with
+`radii = [[0.45, 0.7], [0.6, 0.9]]` at each end gets two ends of different sizes, and the
+same room draws the same ones again. A capsule's two ends written alike along an axis draw that
+number once, so the capsule stays on its axis. The loader refuses a band whose low is above its
+high, and a part narrower than its `min_width_h` at any end of its bands (on the smallest Box,
+8 H a side, cut to the Box). A template with no bands draws exactly as before. To check a
+banded template, run the shape contract at its band corners (`ShapeTemplate.corners`: every
+band at its low end and its high).
 
 A template added in a file there is a shape everywhere, with no code change: a wall style's
 `[shapes]` can weigh it and a rule can fix a room to it with `shape`, since both read their

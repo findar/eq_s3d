@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Part numbers as bands
+- [x] 1. Part numbers as bands
   - Card: [cards/01-bands.md](cards/01-bands.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/shape_templates.py`, `generators/outline.py` (only where a room draws its template's numbers), the `rules/shapes/templates.toml` header, `docs/TOPOLOGY_RULES.md` ("Shape templates"), `tests/test_shape_templates.py`
 
-- [ ] 2. Dog bone, T and clover as data, weighted by room kind
+- [x] 2. Dog bone, T and clover as data, weighted by room kind
   - Card: [cards/02-shapes.md](cards/02-shapes.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `rules/shapes/templates.toml`, `rules/walls/rough.toml`, `rules/walls/hewn.toml`, `rules/walls/built.toml`, `tests/test_outline_contract.py` (cases only, never `KNOWN`); goldens and room fixtures re-recorded
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 2
   - Owns: docs/acceptance/S-402-new-shapes.md, its row in docs/acceptance/README.md

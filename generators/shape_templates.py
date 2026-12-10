@@ -16,16 +16,25 @@ when its ``turn`` is ``long_side`` and the Box is deeper than wide (``Placement.
 of step 394's shape path will choose both so the template's ports face its links. Parts stay
 axis-aligned under both, so a turned template is the same kind of data.
 
-The guide to the file is its own header and ``docs/TOPOLOGY_RULES.md``, "Wall styles".
+Any number in a part may be a band, ``[low, high]`` (step 402, S-402-Req-3): a room draws each
+band on its own (``ShapeTemplate.drawn``), so a dog bone's two ends can come out different
+sizes. ``outline.draw_outline`` draws them from a stream of the room's own (its random state,
+read without advancing it), so a template with no bands draws exactly as before and a banded
+one keeps every other draw the room makes. ``ShapeTemplate.corners`` yields each band at its
+ends, for the contract's tests.
+
+The guide to the file is its own header and ``docs/TOPOLOGY_RULES.md``, "Shape templates".
 """
 
 from __future__ import annotations
 
+import itertools
 import math
+import random
 import tomllib
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
-from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
+from typing import Callable, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple, Union
 
 import numpy as np
 
@@ -47,7 +56,13 @@ MIN_WIDTH_H = 4.0
 #: How far a core may lie from the Box's centre, and the largest reach, in Box units.
 CORE_LIMIT = 1.0
 REACH_LIMIT = (0.05, 10.0)
+#: The shortest side a room's Box is drawn with, in H (``semantics.ROOM_SIDE_LIMIT``' low end; a
+#: number here for the same reason as ``MIN_WIDTH_H``, and a test holds it): the loader reads a
+#: part's ``min_width_h`` on a Box this small, where a Box unit is half of it.
+SIDE_MIN_H = 8.0
 Band = Tuple[float, float]
+#: A part's number as written: a number, or a band drawn per room.
+Num = Union[float, Band]
 
 _ROUND, _DIAMOND, _SQUARE = 0, 1, 2
 _NORM = {"ellipse": _ROUND, "capsule": _ROUND, "diamond": _DIAMOND, "rect": _SQUARE}
@@ -59,6 +74,44 @@ class Part:
     core: Tuple[float, float, float, float]     # u0, v0, u1, v1: a point, a segment or a rectangle
     reach: Tuple[float, float]                  # where the field reaches 1, along u and along v
     min_width_h: float
+    #: The part's numbers as written (``_PART_KEYS`` order, flattened), when any is a band;
+    #: ``core`` and ``reach`` are then each band's middle, until a room draws it (``drawn``).
+    bands: Tuple[Num, ...] = ()
+
+    @property
+    def banded(self) -> bool:
+        return any(isinstance(x, tuple) for x in self.bands)
+
+    def drawn(self, pick: Callable[[Band], float]) -> "Part":
+        """The part with each band drawn by ``pick``, on its own, in the order written; a
+        capsule's two ends written alike along an axis draw it once, so its segment stays on
+        that axis."""
+        if not self.banded:
+            return self
+        nums = [pick(x) if isinstance(x, tuple) else float(x) for x in self.bands]
+        if self.kind == "capsule":
+            for k in (0, 1):
+                if self.bands[k] == self.bands[k + 2]:
+                    nums[k + 2] = nums[k]
+        return _built(self.kind, nums, self.min_width_h)
+
+    def ends(self) -> Iterator["Part"]:
+        """The part at every corner of its bands: each band at its low end and at its high
+        (a capsule's shared band counted once)."""
+        n = sum(isinstance(x, tuple) for x in self.bands)
+        for pick in itertools.product((0, 1), repeat=n):
+            it = iter(pick)
+            # ``drawn`` asks once per band as written; a shared one's second ask is overridden.
+            got = self.drawn(lambda band: band[next(it)])
+            yield got
+
+    def width_h(self) -> float:
+        """The part's narrowest width across the Box (cut to it), in H, on the smallest Box
+        (``SIDE_MIN_H``)."""
+        u0, v0, u1, v1 = self.core
+        across = [min(hi + r, CORE_LIMIT) - max(lo - r, -CORE_LIMIT)
+                  for lo, hi, r in ((u0, u1, self.reach[0]), (v0, v1, self.reach[1]))]
+        return min(across) * SIDE_MIN_H / 2
 
     def field(self, u: np.ndarray, v: np.ndarray) -> np.ndarray:
         """The part's field at (u, v), in the template's frame."""
@@ -149,6 +202,24 @@ class ShapeTemplate:
     #: outline in the Box; ``box``, the Box itself (today's five, step 398's shares).
     facet_outline: str = "parts"
 
+    @property
+    def banded(self) -> bool:
+        """Has any part a band (S-402-Req-3)?"""
+        return any(p.banded for p in self.parts)
+
+    def drawn(self, rng: random.Random) -> "ShapeTemplate":
+        """The template as one room draws it: every band, part by part in the order written,
+        drawn on its own from ``rng``. A template with none is itself."""
+        if not self.banded:
+            return self
+        return replace(self, parts=tuple(p.drawn(lambda band: rng.uniform(*band)) for p in self.parts))
+
+    def corners(self) -> Iterator["ShapeTemplate"]:
+        """The template at every corner of its bands (each band at its low end and its high,
+        in every combination): the draws the contract's tests walk. Itself alone with none."""
+        for parts in itertools.product(*[list(dict.fromkeys(p.ends())) for p in self.parts]):
+            yield replace(self, parts=tuple(parts))
+
     def outline(self, placement: Placement = Placement()) -> List[List[Tuple[float, float]]]:
         """Each part's polygon (``Part.polygon``) laid on the Box by ``placement``, in Box
         units, counter-clockwise; not yet cut to the Box's sides."""
@@ -220,13 +291,30 @@ def hypot(x: np.ndarray, y: np.ndarray) -> np.ndarray:
 # ``topology.ruleset``'s checker is imported where it's used: that module reaches the Outline
 # (through ``ai`` and ``zone_spec``), which reads the templates as it loads.
 
-def _pair(chk: _Checker, tbl: Mapping, key: str, where: str, lo: float, hi: float) -> Optional[Tuple[float, float]]:
-    from .topology.ruleset import _is_number, _one_of, _type_name    # here: it imports the Outline
+def _num(chk: _Checker, v, where: str, key: str, lo: float, hi: float) -> Optional[Num]:
+    """One of a part's numbers: a number from ``lo`` to ``hi``, or a band ``[low, high]`` of
+    them, low <= high (S-402-Req-3)."""
+    from .topology.ruleset import _is_number    # here: it imports the Outline
+    if _is_number(v) and lo <= v <= hi:
+        return float(v)
+    if isinstance(v, list) and len(v) == 2 and all(_is_number(x) and lo <= x <= hi for x in v):
+        if v[0] > v[1]:
+            chk.fail(where, key, v, "a band [low, high] with low <= high")
+            return None
+        return (float(v[0]), float(v[1]))
+    chk.fail(where, key, v if v is not None else "nothing",
+             f"a number from {lo} to {hi}, or a band [low, high] of them")
+    return None
+
+
+def _pair(chk: _Checker, tbl: Mapping, key: str, where: str, lo: float, hi: float) -> Optional[Tuple[Num, Num]]:
     v = tbl.get(key)
-    if not (isinstance(v, list) and len(v) == 2 and all(_is_number(x) and lo <= x <= hi for x in v)):
-        chk.fail(where, key, v if v is not None else "nothing", f"[u, v], each from {lo} to {hi}")
+    if not (isinstance(v, list) and len(v) == 2):
+        chk.fail(where, key, v if v is not None else "nothing",
+                 f"[u, v], each from {lo} to {hi} or a band [low, high] of them")
         return None
-    return (float(v[0]), float(v[1]))
+    a, b = _num(chk, v[0], where, key, lo, hi), _num(chk, v[1], where, key, lo, hi)
+    return None if a is None or b is None else (a, b)
 
 
 def _share_band(chk: _Checker, tbl: Mapping, key: str, where: str) -> Optional[Band]:
@@ -242,6 +330,25 @@ _PART_KEYS = {"ellipse": ("at", "radii"), "diamond": ("at", "radii"), "capsule":
               "rect": ("from", "to", "reach")}
 
 
+def _mid(x: Num) -> float:
+    return (x[0] + x[1]) / 2 if isinstance(x, tuple) else x
+
+
+def _built(kind: str, nums: Sequence[Num], width: float, bands: Tuple[Num, ...] = ()) -> Part:
+    """A part from its numbers in ``_PART_KEYS`` order, flattened (a band at its middle)."""
+    n = [_mid(x) for x in nums]
+    if kind in ("ellipse", "diamond"):
+        core, reach = (n[0], n[1], n[0], n[1]), (n[2], n[3])
+    else:
+        core = (min(n[0], n[2]), min(n[1], n[3]), max(n[0], n[2]), max(n[1], n[3]))
+        reach = (n[4], n[4]) if kind == "capsule" else (n[4], n[5])
+    return Part(kind, core, reach, width, bands)
+
+
+def _written(pair) -> list:
+    return [list(x) if isinstance(x, tuple) else x for x in pair]
+
+
 def _part(chk: _Checker, raw, where: str) -> Optional[Part]:
     from .topology.ruleset import _is_number, _one_of, _type_name    # here: it imports the Outline
     tbl = chk.table(raw, where, "parts", '{ kind = "ellipse", at = [0, 0], radii = [1, 1], min_width_h = 4 }')
@@ -253,7 +360,8 @@ def _part(chk: _Checker, raw, where: str) -> Optional[Part]:
         return None
     chk.keys(tbl, where, ("kind", "min_width_h") + _PART_KEYS[kind], required=("kind", "min_width_h") + _PART_KEYS[kind])
     width = tbl.get("min_width_h")
-    if not _is_number(width) or not MIN_WIDTH_H <= width <= 40:
+    width_ok = _is_number(width) and MIN_WIDTH_H <= width <= 40
+    if not width_ok:
         chk.fail(where, "min_width_h", width if _is_number(width) else _type_name(width),
                  f"a number from {MIN_WIDTH_H:g} (the corridor's 3 H and 1 H clear) to 40", raw=not _is_number(width))
     lo, hi = -CORE_LIMIT, CORE_LIMIT
@@ -261,26 +369,34 @@ def _part(chk: _Checker, raw, where: str) -> Optional[Part]:
         at, radii = _pair(chk, tbl, "at", where, lo, hi), _pair(chk, tbl, "radii", where, *REACH_LIMIT)
         if at is None or radii is None:
             return None
-        core, reach = (at[0], at[1], at[0], at[1]), radii
+        nums: Tuple[Num, ...] = at + radii
     else:
         a, b = _pair(chk, tbl, "from", where, lo, hi), _pair(chk, tbl, "to", where, lo, hi)
         if kind == "capsule":
-            r = tbl.get("radius")
-            if not _is_number(r) or not REACH_LIMIT[0] <= r <= REACH_LIMIT[1]:
-                chk.fail(where, "radius", r if r is not None else "nothing",
-                         f"a number from {REACH_LIMIT[0]} to {REACH_LIMIT[1]}")
-                return None
-            reach = (float(r), float(r))
+            r = _num(chk, tbl.get("radius"), where, "radius", *REACH_LIMIT)
+            reach = None if r is None else (r,)
         else:
             reach = _pair(chk, tbl, "reach", where, *REACH_LIMIT)
         if a is None or b is None or reach is None:
             return None
         if kind == "capsule" and a[0] != b[0] and a[1] != b[1]:
-            chk.fail(where, "to", list(b), f"a point in line with from {list(a)} along u or v (a capsule's "
-                     "segment runs along an axis, so a turned template keeps its kind)")
+            chk.fail(where, "to", _written(b), f"a point in line with from {_written(a)} along u or v (a "
+                     "capsule's segment runs along an axis, so a turned template keeps its kind; a band "
+                     "both ends give alike is drawn once)")
             return None
-        core = (min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1]))
-    return Part(kind, core, reach, float(width) if _is_number(width) else MIN_WIDTH_H)
+        nums = a + b + reach
+    if not width_ok:
+        return None
+    bands = nums if any(isinstance(x, tuple) for x in nums) else ()
+    part = _built(kind, nums, float(width), bands)
+    # The narrowest it is drawn, at every end of its bands, on the smallest Box (S-402-Req-3).
+    narrow = min(p.width_h() for p in part.ends())
+    if narrow < width - 1e-9:
+        at = "at the low end of its bands" if bands else "as written"
+        chk.fail(where, "min_width_h", width, f"a part at least that wide: {at} it is {narrow:.3g} H "
+                 f"across, cut to the smallest Box ({SIDE_MIN_H:g} H a side)", raw=True)
+        return None
+    return part
 
 
 def _template(chk: _Checker, name: str, raw) -> Optional[ShapeTemplate]:
@@ -392,6 +508,6 @@ def template(shape: Union[str, ShapeTemplate]) -> ShapeTemplate:
     return found
 
 
-__all__: Sequence[str] = ("FACET_OUTLINES", "KINDS", "MIN_WIDTH_H", "Part", "Placement", "SHAPES_DIR",
+__all__: Sequence[str] = ("FACET_OUTLINES", "KINDS", "MIN_WIDTH_H", "Part", "Placement", "SHAPES_DIR", "SIDE_MIN_H",
                           "ShapeTemplate", "convex_hull", "hypot", "load_file", "load_templates", "names",
                           "template", "templates")
