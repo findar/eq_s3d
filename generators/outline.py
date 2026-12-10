@@ -229,11 +229,12 @@ Door = Tuple[str, float, float]             # side (N/S/E/W), c0, c1 along that 
 #: (``_door_collar``).
 DOOR_COLLAR = 6.0
 #: How far (u) past each end of a door its wall's points on the Box's side stay still in the
-#: wander (``_door_runs``), so the wall leaves the door straight (S-386-Req-1): a door's width.
-#: Held to the collar's end alone, or its first point past it, the next point wandered in and
-#: the wall slanted in beside the door, a lip (step 355's sweep: 112 and 29 doors of 1066;
-#: 16 u left 3, 18 u none the wander makes).
-DOOR_RUN = 18.0
+#: wander (``_door_runs``): the collar's end, the knee the wall leaves the door's plane at
+#: (S-388-Req-1). Step 386 held 18 u (a door's width), which cleared the lips (S-386-Req-1)
+#: but left walls by corridors boxy (the user, 386: "they look too boxy on walls that connect
+#: to corridors"); past the knee ``_door_steps`` clears a lip instead, and ``_door_knees``
+#: gives the wall a point to turn in at a few units on.
+DOOR_RUN = DOOR_COLLAR
 #: The narrowest way a player walks through: the gate's body (``analyzer.traverse.BODY_RADIUS``
 #: 2 u either side). A link to the Core, or growth from one Cell to the next, needs this much.
 LINK_MIN = 4.0
@@ -704,6 +705,23 @@ def _core_rect(box: Rect, door_width: float) -> Rect:
     return (cx - hx, cy - hy, cx + hx, cy + hy)
 
 
+def _snap_core(core: Rect, doors: List[Door]) -> Rect:
+    """The Core with a side under ``SLIVER`` off a door's jamb (a side of its Throat's stem)
+    moved onto it. Both cut the Cells, so the two lines left a hairline Cell between them whose
+    fan's near-parallel edges a lava pool's rim crossed a hair apart (S-388-Req-2: lava seed 1
+    room_4, a Core side 0.046 u past its S door's jamb, two floor corners 0.00002 u apart)."""
+    cx0, cy0, cx1, cy1 = core
+    for side, c0, c1 in doors:
+        for c in (c0, c1):
+            if side in ("N", "S"):
+                cx0 = c if 0 < abs(cx0 - c) < SLIVER else cx0
+                cx1 = c if 0 < abs(cx1 - c) < SLIVER else cx1
+            else:
+                cy0 = c if 0 < abs(cy0 - c) < SLIVER else cy0
+                cy1 = c if 0 < abs(cy1 - c) < SLIVER else cy1
+    return (cx0, cy0, cx1, cy1)
+
+
 def _overlap(a: Rect, b: Rect, axis: int) -> float:
     return min(a[axis + 2], b[axis + 2]) - max(a[axis], b[axis])
 
@@ -778,6 +796,170 @@ def _door_runs(box: Rect, door: Door, reach: float) -> Rect:
         return (max(a0, x0) - SNAP, y - SNAP, min(a1, x1) + SNAP, y + SNAP)
     x = x1 if side == "E" else x0
     return (x - SNAP, max(a0, y0) - SNAP, x + SNAP, min(a1, y1) + SNAP)
+
+
+def _on_side(box: Rect, side: str):
+    """For the Box's ``side``: a point's (along the side, depth in from it)."""
+    x0, y0, x1, y1 = box
+    return {"N": lambda p: (p[0], y1 - p[1]), "S": lambda p: (p[0], p[1] - y0),
+            "E": lambda p: (p[1], x1 - p[0]), "W": lambda p: (p[1], p[0] - x0)}[side]
+
+
+#: A wall vertex the wander moves goes in this far (u) past each collar's knee
+#: (``_door_knees``), so the wall can turn in a few units past the door (S-388-Req-1), unless
+#: another vertex already lies within ``DOOR_STEP_GAP`` of it.
+DOOR_STEP = 3.0
+DOOR_STEP_GAP = 1.5
+
+
+def _door_knees(verts: list, cells: List[List[int]], box: Rect, doors: List[Door]):
+    """``verts`` and ``cells`` with wall vertices on the Box's side by each end of every
+    door, where a wall edge runs on through the spot: the knee at the collar's end
+    (``DOOR_COLLAR`` past the door's end), which lies in the collar so the wander keeps it
+    still and draws nothing for it, and a step ``DOOR_STEP`` past it, which the wander moves
+    like any wall point (S-388-Req-1). The wall leaves the door's plane at the knee
+    (``_door_steps``) and can turn in at the step, a few units on, not a Cell's width on."""
+    verts = list(verts)
+    cells = [list(c) for c in cells]
+    for side, c0, c1 in doors:
+        at = _on_side(box, side)
+        lo, hi = (box[0], box[2]) if side in "NS" else (box[1], box[3])
+        spots = [(c0 - DOOR_COLLAR, SNAP), (c1 + DOOR_COLLAR, SNAP)]
+        if DOOR_STEP > 0:
+            spots += [(c0 - DOOR_COLLAR - DOOR_STEP, DOOR_STEP_GAP),
+                      (c1 + DOOR_COLLAR + DOOR_STEP, DOOR_STEP_GAP)]
+        for a, gap in spots:
+            if not lo + LINK_MIN < a < hi - LINK_MIN:
+                continue
+            spot = {"N": (a, box[3]), "S": (a, box[1]), "E": (box[2], a), "W": (box[0], a)}[side]
+            spot = (round(spot[0], PLACES), round(spot[1], PLACES))
+            if any(math.dist(spot, v) < gap for v in verts):
+                continue
+            edge = next(((p, q) for p, q in _wall_edges(cells)
+                         if abs(at(verts[p])[1]) < SNAP and abs(at(verts[q])[1]) < SNAP
+                         and min(at(verts[p])[0], at(verts[q])[0]) + gap < a
+                         < max(at(verts[p])[0], at(verts[q])[0]) - gap), None)
+            if edge is None:
+                continue
+            for c in cells:
+                j = next((j for j in range(len(c)) if (c[j], c[(j + 1) % len(c)]) == edge), None)
+                if j is not None:
+                    verts.append(spot)
+                    c.insert(j + 1, len(verts) - 1)
+                    break
+    return verts, cells
+
+
+#: A lip (step 355's sweep): the wall between ``LIP_BAND`` u in from a door's plane along
+#: ``LIP_RUN`` u or more of it (out of the band for under ``LIP_GAP`` u counts on), within
+#: ``DOOR_REACH`` u past the door's end: a shallow slant or a shallow dent beside the door,
+#: read as a step in its wall. The sweep reads floor 2.5 u in but none 0.5 u in, along 4 u.
+LIP_BAND = (0.4, 2.6)
+LIP_RUN = 3.5
+LIP_GAP = 1.0
+DOOR_REACH = 22.0
+
+
+def _lip_run(pts: List[Tuple[float, float]], lo: float, hi: float) -> float:
+    """The longest run (along the plane) of the wall ``pts`` ((along, depth) in wall order)
+    between ``lo`` and ``hi`` along that lies in ``LIP_BAND``, across a dip out of it shorter
+    than ``LIP_GAP`` (2010 raced room_3's N door: a dent 2.61 u deep read as a lip)."""
+    best = run = gap = 0.0
+    for (a0, d0), (a1, d1) in zip(pts, pts[1:]):
+        if a1 == a0:        # straight in or out: no length along the plane
+            continue
+        # The part of the segment inside the band and the window, as a share of it.
+        ts = [0.0, 1.0]
+        if d1 != d0:
+            ts += [(b - d0) / (d1 - d0) for b in LIP_BAND]
+        ts += [(w - a0) / (a1 - a0) for w in (lo, hi)]
+        ts = sorted(t for t in ts if 0.0 <= t <= 1.0)
+        for t0, t1 in zip(ts, ts[1:]):
+            m = (t0 + t1) / 2
+            a, d = a0 + (a1 - a0) * m, d0 + (d1 - d0) * m
+            length = abs(a1 - a0) * (t1 - t0)
+            if lo <= a <= hi and LIP_BAND[0] <= d <= LIP_BAND[1]:
+                run, gap = run + gap + length, 0.0
+                best = max(best, run)
+            else:
+                gap += length
+                if gap >= LIP_GAP:
+                    run = gap = 0.0
+    return best
+
+
+def _door_steps(before: list, moved: list, cells: List[List[int]], box: Rect,
+                doors: List[Door]) -> list:
+    """``moved`` (the wander's) with no lip beside a door (S-388-Req-1): along the wall from
+    each door's collar knee (``_door_knees``) out to ``DOOR_REACH`` past the door, while the
+    wall lies in ``LIP_BAND`` of the door's plane along ``LIP_RUN`` or more (or a floor corner
+    there is sharper than ``SPIKE_ANGLE``), the wander's point whose return clears the most
+    goes back onto the plane where it came from. The wall stays
+    straight to the knee and leaves it as the wander moved it, only where it doesn't slant or
+    dent shallowly by the door. A point the Cells drew off the plane stays as drawn."""
+    if moved is before or not doors:
+        return moved
+    moved = list(moved)
+    nxt: Dict[int, int] = {}
+    prv: Dict[int, int] = {}
+    for p, q in _wall_edges(cells):
+        nxt.setdefault(p, q)
+        prv.setdefault(q, p)
+    for side, c0, c1 in doors:
+        at = _on_side(box, side)
+        for sign, end in ((-1.0, c0), (1.0, c1)):
+            starts = [(sign * (at(before[i])[0] - end), i) for i in nxt
+                      if abs(at(before[i])[1]) < SNAP and abs(at(moved[i])[1]) < SNAP
+                      and -SNAP <= sign * (at(before[i])[0] - end) <= DOOR_COLLAR + SNAP]
+            if not starts:
+                continue
+            start = max(starts)[1]
+            ways = [w for w in (nxt.get(start), prv.get(start)) if w is not None]
+            if not ways:
+                continue
+            way = nxt if max(ways, key=lambda w: sign * at(before[w])[0]) == nxt.get(start) else prv
+            seq, cur = [start], start
+            while len(seq) < 64:
+                cur = way.get(cur)
+                if cur is None or cur == start:
+                    break
+                seq.append(cur)
+                if sign * (at(before[cur])[0] - end) > DOOR_REACH and                         sign * (at(moved[cur])[0] - end) > DOOR_REACH:
+                    break
+            lo, hi = sorted((end, end + sign * DOOR_REACH))
+
+            def sharp() -> bool:
+                """A floor corner in the window sharper than ``SPIKE_ANGLE``, which
+                ``_blunt_spikes`` would cut to a shallow slant (graph seed 9 room_10's E door)."""
+                for v in seq:
+                    p, n = prv.get(v), nxt.get(v)
+                    if p is None or n is None or not lo <= at(moved[v])[0] <= hi:
+                        continue
+                    e1 = np.subtract(moved[n], moved[v])
+                    e2 = np.subtract(moved[p], moved[v])
+                    turn = math.atan2(e1[0] * e2[1] - e1[1] * e2[0], float(e1 @ e2)) % (2 * math.pi)
+                    if turn < SPIKE_ANGLE:
+                        return True
+                return False
+
+            def bad() -> Tuple[bool, float]:
+                return sharp(), _lip_run([at(moved[i]) for i in seq], lo, hi)
+
+            free = [i for i in seq if abs(at(before[i])[1]) < SNAP and moved[i] != before[i]]
+            now = bad()
+            while free and (now[0] or now[1] >= LIP_RUN):
+                # Put back the one point that clears most (the nearest the knee on a tie).
+                best = None
+                for i in free:
+                    keep, moved[i] = moved[i], before[i]
+                    got = bad()
+                    moved[i] = keep
+                    if best is None or got < best[0]:
+                        best = (got, i)
+                now, i = best
+                moved[i] = before[i]
+                free.remove(i)
+    return moved
 
 
 def _rect_reach(rects: Sequence[Rect], cx: float, cy: float, hx: float, hy: float) -> float:
@@ -1863,7 +2045,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     there. Nor does a door's floor hold the wall out by a sliver no body fits in beside it."""
     x0, y0, x1, y1 = box
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
-    core = _core_rect(box, door_width)
+    core = _snap_core(_core_rect(box, door_width), doors)
     throats: List[Rect] = []
     door_ways: List[Rect] = []    # each door's own Throats, its way to the Core
     for door in doors:
@@ -1897,8 +2079,9 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         if SLIVER <= y1 - t[3] < LINK_MIN:
             collars.append((t[0], t[3], t[2], y1))
 
-    # Vertices the wander keeps still: each door's wall on the Box's side, ``DOOR_RUN`` past its
-    # ends (``_door_runs``), and a voronoi room's corner cuts (``_voronoi_corners``).
+    # Vertices the wander keeps still: each door's wall on the Box's side to its collar's knee,
+    # ``DOOR_RUN`` past its ends (``_door_runs``), and a voronoi room's corner cuts
+    # (``_voronoi_corners``).
     pins: List[Rect] = [_door_runs(box, door, DOOR_RUN) for door in doors]
     if complex == "voronoi":
         polys = _voronoi_corners(box, _voronoi_cells(box, cell_size, relax, rng),
@@ -2090,8 +2273,11 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # Nor may it take more than ``WANDER_TAKE`` of the Box off the floor asked for (step 95:
     # a small full room's walls all wander in from the Box's sides, 15% of its floor).
     least = (fill - WANDER_TAKE) * box_area if complex != "facet" else 0.0
+    if wobble > 0:
+        verts, keep = _door_knees(verts, keep, box, doors)
     for scale in (1.0, 0.5, 0.25, 0.0):
         moved = _wander(verts, keep, forced_rects + pins, wobble * scale, rng, order)
+        moved = _door_steps(verts, moved, keep, box, doors)
         final, final_cells = _split_long_edges(moved, keep)
         if not all(_fans_sound(final, c) for c in final_cells):
             continue

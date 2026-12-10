@@ -555,15 +555,55 @@ def test_a_door_meets_the_rooms_wall(complex, shape):
     ((951.9, 179.0, 1042.51, 239.91), [("N", 953.9, 971.9), ("S", 967.1, 985.1), ("W", 200.5, 218.5)])])
 @pytest.mark.parametrize("shape", SHAPES)
 def test_a_wandering_wall_leaves_a_door_straight(box, doors, shape):
-    """S-386-Req-1: a wall that wanders holds still along its door's plane ``DOOR_RUN`` past
-    each end of the door, so it leaves the door straight and steps in nowhere beside it. A
-    point just past the door's collar wandered in and stood a lip there (116 of step 355's
-    1066 doors after step 385; these rooms' among them)."""
+    """S-386-Req-1, S-388-Req-1: a wall that wanders leaves a door straight and steps in
+    nowhere beside it, a lip (116 of step 355's 1066 doors after step 385; these rooms' among
+    them), and wanders again soon after: held 18 u past each end of the door (step 386), walls
+    by corridors read boxy (the user, 386: "they look too boxy on walls that connect to
+    corridors")."""
+    runs = []
     for seed in range(8):
         o = draw_outline(box, doors, [], complex="voronoi", cell_size=24.0, fill=0.75, shape=shape,
                          rng=random.Random(seed), wobble=WOBBLE["voronoi"])
         for door in doors:
             assert not _lip_beside(o, box, door), (seed, door)
+            runs += _straight_runs(o, box, door)
+    # The mean straight run past a door's end, by room and shape: 18.7 to 26.1 u at step 386
+    # (12.5 to 14.5 before it, with the lips), 14.1 to 17.5 u after step 388.
+    assert np.mean(runs) < 18.0, np.mean(runs)
+
+
+def _straight_runs(o, box, door) -> list:
+    """How far (u) the wall stays on the door's plane past each end of the door (floor 0.5 u
+    in), where the Box's side runs on 30 u or more."""
+    x0, y0, x1, y1 = box
+    side, c0, c1 = door
+    lo, hi = (x0, x1) if side in "NS" else (y0, y1)
+    at = {"N": (y1, -1), "S": (y0, 1), "E": (x1, -1), "W": (x0, 1)}[side]
+    out = []
+    for sign, start, stop in ((-1, c0, lo), (1, c1, hi)):
+        along = np.arange(start + sign * 0.25, stop - sign * 0.25, sign * 0.25)
+        if len(along) * 0.25 <= 30:
+            continue
+        off = np.full_like(along, at[0] + at[1] * 0.5)
+        on = o.contains(np.c_[along, off] if side in "NS" else np.c_[off, along])
+        out.append((int(np.argmin(on)) if not on.all() else len(on)) * 0.25)
+    return out
+
+
+@pytest.mark.parametrize("complex", ["voronoi", "grid"])
+def test_a_core_side_a_hair_off_a_doors_jamb_lies_on_it(complex):
+    """S-388-Req-2: the Core's side under ``SLIVER`` off a door's jamb moves onto it, so the
+    two lines cut no hairline Cell between them. Lava seed 1 room_4's Core stood 0.046 u past
+    its S door's jamb; a pool's rim crossed that Cell's near-parallel edges a hair apart and
+    left two floor corners 0.00002 u apart (``test_lava_pools``' corner weld)."""
+    from generators.outline import _width
+    box = (100.24252485487688, 77.33848088890419, 156.44252485487686, 161.6384808889042)
+    jamb = 139.53646890771725
+    for seed in range(4):
+        o = draw_outline(box, [("S", jamb - 18.0, jamb)], [], complex=complex, cell_size=24.0,
+                         fill=0.75, shape="blob", rng=random.Random(seed), wobble=WOBBLE[complex])
+        assert o.core[2] == jamb
+        assert min(_width([o.verts[i] for i in c]) for c in o.cells) > 0.1, seed
 
 
 @pytest.mark.parametrize("box, doors, cell", [
