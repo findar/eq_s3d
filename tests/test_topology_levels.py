@@ -113,13 +113,19 @@ def _spec_hash(spec) -> str:
 # warren and ogre recaptured by S-387 task 1: a hewn room's corner cut that reaches a door's run
 # turns off the door's wall at 45 degrees (warren room_6; ogre room_1, room_5: their Outlines and
 # what sits on them). Corridors unchanged; classic_eq and temple don't move.
+# classic_eq, warren and ogre recaptured by S-388 task 1: a wandering wall holds still only to
+# its door's collar, turns in at a step a few units on, and is put back on the plane only where
+# it would leave a lip (classic_eq room_0 to room_5 and room_7; warren room_0 to room_5, room_7,
+# 8, 9 and 11; ogre room_2, all voronoi: their Outlines and what sits on them). Corridors
+# unchanged; temple doesn't move.
+# warren and ogre recaptured again at the merge of S-387 and S-388 (both changes together).
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "59af2f872fd2f8a633226e8e114435178641b17d67eca8518233b5336de30a8d"),
+                   "8a96b5d56a062caef91327844b2988adf72f01f5845809f5ff15e57d1e5ddcb9"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "05666bdc2bf805ecb382585b533f2cefe765206fcdc332a13852b80b3a0e9256"),
+               "4a59917840915854ee10cb102fd9d7e23210349aef49e9a6fe2c2f6bab18d586"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "bbc7b41b5a72bbc99767102309092d8d070eb801624cba4ee2e75900de3ddce4"),
@@ -130,7 +136,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "e6040082d8017bb47379ac2c4810ca638b691ba7e08dcd43dafde6d6cd15337c"),
+             "d4ae346977d13cb52cc3bfcc0037f78e2f15f6855b028d8ee377a38da4d3144e"),
 }
 
 

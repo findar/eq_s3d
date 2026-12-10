@@ -60,7 +60,10 @@ from generators.layout import room_links
 # Hewn recaptured by S-387 task 1: a hewn room's corner cut that reaches a door's run turns off the
 # door's wall at 45 degrees (room_0, 1, 3, 5, 6, 7, 10, 12, 13 and 14's Outlines, and what sits on
 # them); corridors unchanged. Rough and built don't move.
-NAMED = {"rough": "eccc145c719f4fb69b7b19279c6b1bdcc6fb1e4f673b45aa0e16c5454c74098d", "hewn": "2d7b99c1ac274932f7b07d4f7f0ff8116e8b7e5e40c5d0477a03de1eb5562fa4", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
+# Rough again by S-388 task 1: the wall holds still only to the door's collar and turns in at a
+# step a few units on (every room's Outline, and what sits on them); corridors unchanged. Built
+# and hewn don't move. At the merge of S-387 and S-388, rough is S-388's and hewn S-387's.
+NAMED = {"rough": "a14caab5ad7f1d6e9d03529de2dc0f62cf410f874962e51e2098f7da9d72ee05", "hewn": "2d7b99c1ac274932f7b07d4f7f0ff8116e8b7e5e40c5d0477a03de1eb5562fa4", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
 
 
 def _plan(**fields):
