@@ -863,7 +863,7 @@ def _facet_parts(box: Rect, shape: ShapeTemplate, placement: Placement, rng: ran
     # along the side than the gate walks into (``PASS_MIN``). It is no room's corner, only a
     # gap two floors' sides left in the wall, and by a door the wall stepped in at it, a lip
     # (S-400-Req-1: 4.9 u of the E wall beside a door's collar). It is floor.
-    notches = [k for k, poly in enumerate(off) if _notch(poly, box, floor_pieces)]
+    notches = _notches(off, box, floor_pieces, reach)
     floor_pieces += [off[k] for k in notches]
     off = [poly for k, poly in enumerate(off) if k not in notches]
     # The ways split the pieces off the floor last, and nothing joins across them: a piece
@@ -892,26 +892,68 @@ def _carve(pieces: List[Tuple[list, bool]], regions, is_floor: bool) -> List[Tup
     return pieces
 
 
-def _notch(poly, box: Rect, floor) -> bool:
-    """Is ``poly`` a notch in the wall (``_facet_parts``): its sides on the Box's lie on one
-    side of it only, there under ``PASS_MIN`` long in all, and floor lies past every other?"""
+def _notches(off, box: Rect, floor, reach: Sequence[Rect] = ()) -> List[int]:
+    """The pieces of ``off`` that are notches in the wall (``_facet_parts``), taken in groups
+    of pieces that touch: a group whose sides on the Box's lie on one side of it only, with
+    floor past every other side (or another piece of the group), that is under ``PASS_MIN``
+    long there in all, or, within a door's reach (``reach``, as ``_steep_by_doors`` reads it),
+    no deeper than the lip band (``LIP_BAND``): a dent that shallow beside a door is a lip
+    whatever its length (S-402-Req-1: a small clover's dip between two lobes, 3 u deep and
+    7.6 u along, 13 u from a door, in three pieces where its foot isn't convex)."""
     x0, y0, x1, y1 = box
-    on_side, along = set(), 0.0
-    for a, b in zip(poly, poly[1:] + poly[:1]):
-        side = next((n for n, (axis, at) in enumerate(((0, x0), (0, x1), (1, y0), (1, y1)))
-                     if abs(a[axis] - at) <= SNAP and abs(b[axis] - at) <= SNAP), None)
-        if side is not None:
-            on_side.add(side)
-            along += math.dist(a, b)
+    sides = ((0, x0), (0, x1), (1, y0), (1, y1))
+    probes = []         # each piece's sides: (side of the Box it lies on, length) or a probe
+    for poly in off:
+        out = []
+        for a, b in zip(poly, poly[1:] + poly[:1]):
+            side = next((n for n, (axis, at) in enumerate(sides)
+                         if abs(a[axis] - at) <= SNAP and abs(b[axis] - at) <= SNAP), None)
+            if side is not None:
+                out.append((side, math.dist(a, b)))
+                continue
+            ex, ey = b[0] - a[0], b[1] - a[1]
+            n = math.hypot(ex, ey)
+            if n > SNAP:
+                out.append((None, ((a[0] + b[0]) / 2 + ey / n * 0.05, (a[1] + b[1]) / 2 - ex / n * 0.05)))
+        probes.append(out)
+    # Pieces touch where a probe off one lands in another; floor past a probe is fine.
+    links: List[set] = [set() for _ in off]
+    open_ = [False] * len(off)      # a probe lands in neither floor nor another piece
+    for i, out in enumerate(probes):
+        for side, q in out:
+            if side is not None or any(_in_convex(f, q) for f in floor):
+                continue
+            hit = [j for j, poly in enumerate(off) if j != i and _in_convex(poly, q)]
+            if hit:
+                links[i].update(hit)
+                for j in hit:
+                    links[j].add(i)
+            else:
+                open_[i] = True
+    found, seen = [], set()
+    for start in range(len(off)):
+        if start in seen:
             continue
-        ex, ey = b[0] - a[0], b[1] - a[1]
-        n = math.hypot(ex, ey)
-        if n <= SNAP:
+        group, stack = {start}, [start]
+        while stack:
+            for j in links[stack.pop()]:
+                if j not in group:
+                    group.add(j)
+                    stack.append(j)
+        seen |= group
+        on_side = {side for i in group for side, _q in probes[i] if side is not None}
+        if any(open_[i] for i in group) or len(on_side) != 1:
             continue
-        past = ((a[0] + b[0]) / 2 + ey / n * 0.05, (a[1] + b[1]) / 2 - ex / n * 0.05)   # outside it
-        if not any(_in_convex(f, past) for f in floor):
-            return False
-    return len(on_side) == 1 and along < PASS_MIN
+        along = sum(q for i in group for side, q in probes[i] if side is not None)
+        axis, at = sides[next(iter(on_side))]
+        pts = [q for i in group for q in off[i]]
+        lo, hi = min(q[1 - axis] for q in pts), max(q[1 - axis] for q in pts)
+        if along < PASS_MIN or (
+                max(abs(q[axis] - at) for q in pts) <= LIP_BAND[1]
+                and any(min(abs(w[axis] - at), abs(w[axis + 2] - at)) <= 2 * SNAP
+                        and w[1 - axis] < hi and lo < w[3 - axis] for w in reach)):
+            found += sorted(group)
+    return found
 
 
 def _join_convex(polys):
@@ -976,6 +1018,16 @@ def _steep_by_doors(poly, box: Rect, reach: Sequence[Rect]):
         if len(side) != 1 or len(off) != 1:
             continue        # a tip on the side, or a point along it
         (q,), (r,) = off, side
+        # A point the Box's side cut just inside it (under the band) is the wall's first
+        # step, not its slant: read the wall from the point past it, which the move below
+        # drops (S-402-Req-1: a clover lobe's octagon 0.3 u in, then 40 degrees off the side).
+        n = len(poly)
+        way = -1 if q is poly[k - 1] else 1
+        skip = None
+        if abs(q[axis] - at) <= LIP_BAND[0] and n > 4:
+            past = poly[(k + 2 * way) % n]
+            if abs(past[axis] - at) > LIP_BAND[0]:
+                skip, q = (k + way) % n, past
         depth, along = abs(q[axis] - at), q[1 - axis] - p[1 - axis]
         if abs(along) <= depth or (r[1 - axis] - p[1 - axis]) * along > 0 or depth <= LIP_BAND[0]:
             continue        # steep enough already, the side runs on past it, or no band
@@ -987,6 +1039,8 @@ def _steep_by_doors(poly, box: Rect, reach: Sequence[Rect]):
         moved = list(p)
         moved[1 - axis] = q[1 - axis] - math.copysign(depth, along)
         poly[k] = tuple(moved)
+        if skip is not None:
+            poly[skip] = poly[k]        # in line now: ``_tidy`` drops it
     return _tidy(poly)
 
 
@@ -2728,6 +2782,13 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         chosen[sorted(reached)] = True
         chosen |= np.isin(owner, sorted(whole_of))
         _fill_slits(verts, cells, chosen, edge_cells)
+    if parts_flip is not None:
+        # A hewn room cut from its parts takes each piece the slit or door passes filled
+        # whole (S-402-Req-1): a Throat's line cuts a piece off the floor across, past the
+        # Throat's end, and the strip it left between the line and the Box's side stood a wall
+        # a step in from a door's plane, a lip (a dog bone's E door: 2.2 u in along 4.3 u).
+        # Fingers dropped above stay out.
+        chosen |= np.isin(owner, np.unique(owner[chosen & ~before & (owner >= 0)])) & ~banned
 
     # A pocket of Cells ringed by chosen ones is a hole; columns are step 9's.
     def holes_filled(chosen: np.ndarray) -> np.ndarray:
