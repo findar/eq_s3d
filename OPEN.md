@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 138 | 24 | 11 | 5 | 178 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 139 | 24 | 11 | 5 | 179 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 21 | 0 | 0 | 1 | 22 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 83 | 7 | 2 | 6 | 98 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 85 | 7 | 2 | 6 | 100 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **358** | **34** | **23** | **27** | **442** | **423** |
+| **All** | **361** | **34** | **23** | **27** | **445** | **423** |
 
 ## Waiting on the user
 
@@ -44,9 +44,9 @@ These need a decision or a look; nothing else unblocks them.
 | ID | Item | Pillar |
 |---|---|---|
 | [S-391 task 3](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md) | Look at step 391's door places: seed 2009 dramatic room_1's goblin holes sit clear of the corners, no strip ([acceptance](docs/acceptance/S-391-door-places.md)) | P-7 |
-| [S-388 task 3](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | Look at step 388's door wander: rough walls by corridors read rough again, not boxy, with no lip (seed 2002 room_9 and room_7) ([acceptance](docs/acceptance/S-388-door-wander.md)) | P-5 |
+| [S-388 task 3](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) | Step 388's door wander: **failed** 2026-12-09 (goblin doorways read boxy: dig an archway), [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) ([acceptance](docs/acceptance/S-388-door-wander.md)) | P-5 |
 | [S-390 task 3](docs/pillars/P-7-engaging/slices/S-390-layout-review/tasks.md) | Read step 390's layout review: pick which proposals to run and answer its eight questions ([design](docs/pillars/P-7-engaging/slices/S-390-layout-review/design.md)) | P-7 |
-| [S-389 task 3](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | Look at step 389's intruder links: seed 2002 room_1 to room_4 in the goblins' style all the way; seed 2009 room_1's goblin holes (is the strip still there?) ([acceptance](docs/acceptance/S-389-intruder-links.md)) | P-7 |
+| [S-389 task 3](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md) | Step 389's intruder links: 389.1 passed 2026-12-09; 389.2 **failed** (the strips by room_1, [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174); breaches read as clean cuts, [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175)) ([acceptance](docs/acceptance/S-389-intruder-links.md)) | P-7 |
 | [S-387 task 3](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/tasks.md) | Step 387's hewn door cuts: 387.2 passed 2026-12-09; 387.1 **failed** (the passage to room_10 reads broken in, sharp breaks, a gap at the top), [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272), fix in [step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md) ([acceptance](docs/acceptance/S-387-hewn-door-cuts.md)) | P-5 |
 | [P-5-263](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-263) | Pick the texture library path from the materials research ([RESEARCH](docs/RESEARCH.md#dungeon-materials-and-the-eras-texture-fidelity)) | P-5 |
 | [S-386 task 3](docs/pillars/P-5-look-and-feel/slices/S-386-door-lips/tasks.md) | Step 386's door lips: **failed** 2026-12-09 (too boxy on walls that meet corridors); fix in [step 388](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/tasks.md) ([acceptance](docs/acceptance/S-386-door-lips.md)) | P-5 |
@@ -468,6 +468,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-270](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-270) | Small rough rooms straighter by doors | parked (top down) | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
 | [P-5-271](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-271) | Sliver Throats in Outlines | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
 | [P-5-272](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-272) | Hewn door mouth reads broken in; gap | in flight ([step 392](docs/pillars/P-5-look-and-feel/slices/S-392-dug-mouths/tasks.md)) | [step 387 archive](docs/pillars/P-5-look-and-feel/slices/S-387-hewn-door-cuts/archive.md#follow-ups) |
+| [P-5-273](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-273) | Goblin doorways as hand-dug arches | open | [step 388 archive](docs/pillars/P-5-look-and-feel/slices/S-388-door-wander/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
@@ -601,6 +602,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171) | Climax near the entrance | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172) | Branching topology does nothing | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-173](docs/pillars/P-7-engaging/OPEN.md#p-7-173) | Breach seat climbs a giant storey | open | [step 391 archive](docs/pillars/P-7-engaging/slices/S-391-door-places/archive.md#follow-ups) |
+| [P-7-174](docs/pillars/P-7-engaging/OPEN.md#p-7-174) | Overlong straight giant halls read as strips | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
+| [P-7-175](docs/pillars/P-7-engaging/OPEN.md#p-7-175) | Breaches read as clean cuts | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 
 ### P-8 World
 
