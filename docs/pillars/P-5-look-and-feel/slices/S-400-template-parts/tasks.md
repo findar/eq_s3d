@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Hewn rooms from template parts; shape list from the rules
+- [x] 1. Hewn rooms from template parts; shape list from the rules
   - Card: [cards/01-parts.md](cards/01-parts.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/outline.py` (the facet room), `generators/shape_templates.py`, `generators/topology/graph.py` (`SHAPES`), `docs/TOPOLOGY_RULES.md`, their tests; goldens and room fixtures only if they move
