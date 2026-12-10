@@ -32,10 +32,10 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 8 | 3 | 0 | 1 | 12 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 137 | 23 | 10 | 5 | 175 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 19 | 0 | 0 | 1 | 20 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 83 | 6 | 2 | 6 | 97 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 82 | 7 | 2 | 6 | 97 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 17 | 0 | 2 | 1 | 20 | 68 |
-| **All** | **355** | **32** | **22** | **27** | **436** | **423** |
+| **All** | **354** | **33** | **22** | **27** | **436** | **423** |
 
 ## Waiting on the user
 
@@ -589,7 +589,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-166](docs/pillars/P-7-engaging/OPEN.md#p-7-166) | Straight entryways never kink | open | [step 369 archive](docs/pillars/P-7-engaging/slices/S-369-entry-turns/archive.md#follow-ups) |
 | [P-7-167](docs/pillars/P-7-engaging/OPEN.md#p-7-167) | Basin thins sanctum ring | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
 | [P-7-168](docs/pillars/P-7-engaging/OPEN.md#p-7-168) | Intruder links take the intruder's style; 2009 strip | in flight ([step 389](docs/pillars/P-7-engaging/slices/S-389-intruder-links/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
-| [P-7-169](docs/pillars/P-7-engaging/OPEN.md#p-7-169) | Corner-hugging goblin doors in giant rooms | open | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
+| [P-7-169](docs/pillars/P-7-engaging/OPEN.md#p-7-169) | Corner-hugging goblin doors in giant rooms | in flight ([step 391](docs/pillars/P-7-engaging/slices/S-391-door-places/tasks.md)) | [step 389 archive](docs/pillars/P-7-engaging/slices/S-389-intruder-links/archive.md#follow-ups) |
 | [P-7-170](docs/pillars/P-7-engaging/OPEN.md#p-7-170) | Districts flatten the graph | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-171](docs/pillars/P-7-engaging/OPEN.md#p-7-171) | Climax near the entrance | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |
 | [P-7-172](docs/pillars/P-7-engaging/OPEN.md#p-7-172) | Branching topology does nothing | open | [step 390 archive](docs/pillars/P-7-engaging/slices/S-390-layout-review/archive.md#follow-ups) |

@@ -130,6 +130,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 372 | [`S-372-rule-features`](slices/S-372-rule-features/tasks.md) | in flight | — | Design: room types from the rewrite, features from one rule table |
 | 389 | [`S-389-intruder-links`](slices/S-389-intruder-links/tasks.md) | in flight | — | A cross-race link takes the smaller race's style; 2009 strip (P-7-168) |
 | 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | in flight | — | Measure our layouts against stock and rank what would make them interesting (design) |
+| 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | in flight | — | Doors sit clear of their room's corners (P-7-169) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).
