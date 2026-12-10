@@ -210,15 +210,17 @@ def _cell(c, x, y):
     return i, j
 
 
-def _footprint(ctx, p):
+def _footprint(ctx, p, origin=True):
     """The grid cells a floor Prop stands on: those whose middles lie in its plan (w along its
-    own X, d along Y, turned by its yaw), and the cell under its origin."""
+    own X, d along Y, turned by its yaw), and the cell under its origin (``origin`` False: only
+    when none do, as placement reads the floor its bottom stands on, ``poly_cells``)."""
     c, s = math.cos(p.yaw), math.sin(p.yaw)
     gx, gy = np.meshgrid(ctx.origin[0] + np.arange(ctx.floor.shape[0]) * ctx.cell,
                          ctx.origin[1] + np.arange(ctx.floor.shape[1]) * ctx.cell, indexing="ij")
     lx, ly = c * (gx - p.x) + s * (gy - p.y), -s * (gx - p.x) + c * (gy - p.y)
     inside = (np.abs(lx) <= p.w / 2) & (np.abs(ly) <= p.d / 2)
-    inside[_cell(ctx, p.x, p.y)] = True
+    if origin or not inside.any():
+        inside[_cell(ctx, p.x, p.y)] = True
     return [tuple(int(v) for v in ij) for ij in np.argwhere(inside)]
 
 
@@ -490,7 +492,10 @@ def test_floor_and_raised_props_stand_on_their_bottom(decorated, hand):
         for p in d.props:
             if p.mount == "floor":
                 n += 1
-                low = min(c.floor[i, j] for i, j in _footprint(c, p))
+                # The floor under its plan, as placement reads it: the origin's cell only when no
+                # middle lies in the plan (S-385: the warren_kobold_rough recording's room_5, a
+                # 2 u mushroom whose origin's cell middle lies 0.009 u past it, 0.88 u lower).
+                low = min(c.floor[i, j] for i, j in _footprint(c, p, origin=False))
                 assert p.z - p.below == pytest.approx(low + LIFT, abs=1e-6), (c.id, p)
             elif p.mount == "raised":
                 stacked += 1

@@ -103,13 +103,17 @@ def _spec_hash(spec) -> str:
 # floor reaches stops short of it rather than filling (classic_eq room_8, room_9, room_11; temple
 # room_1, room_4, room_6; ogre room_4, room_8: their Outlines and what sits on them). Corridors,
 # links and the rest of the layout unchanged; warren doesn't move.
+# classic_eq, warren and ogre recaptured by S-385 task 1: a voronoi room's corner Cell a door's
+# floor reaches keeps its corner cut, stopped short of that floor (classic_eq room_1, room_4,
+# room_5, room_7; warren room_0, 1, 2, 5, 7, 8, 9, 11; ogre room_2: their Outlines and what sits
+# on them). Corridors, links and the rest of the layout unchanged; temple doesn't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "6ab6e58d1c5fb9f6dbfe20eb9f11365410b107136866b28c095c4c46f509b8d1"),
+                   "7cdced9cd0bb7053852d390027899ebad070179b2dc6113a28d4994d27bf6526"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "e78ece7af3f23065c0771962934d7249e910e5f913656ac62a2d0e53aa050593"),
+               "161b8dbb0bc1bb46b777fbea44b2afe96b7fb9b5b2631fb957506122781446ce"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "bbc7b41b5a72bbc99767102309092d8d070eb801624cba4ee2e75900de3ddce4"),
@@ -120,7 +124,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "970e4d9d4a231fe5c58dca10f1862c6e1e621e937e00b569e9435f2b6666fda7"),
+             "17bdb89da2d4755ac4c350bda8608159a0c1385bbd2d0f329be30e6829e73219"),
 }
 
 

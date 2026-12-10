@@ -52,7 +52,10 @@ from generators.layout import room_links
 # Built recaptured by S-383 task 1: a grid room's corner notch a door's floor reaches stops short
 # of it rather than filling (room_3, room_4, room_10 and room_13's Outlines, and what sits on them);
 # corridors unchanged. Rough and hewn don't move.
-NAMED = {"rough": "eee4c6682be9f294b5fd286ad495a1e7aef24f2db599e45ce287631c3692e5e4", "hewn": "640e19c27e3033880c4912e4cd11c34bf7d1f65d558a491332b07536be1c59cd", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
+# Rough recaptured by S-385 task 1: a voronoi room's corner Cell a door's floor reaches keeps its
+# corner cut, stopped short of that floor (room_0, 1, 3, 4, 6, 9, 10, 12, 13, 14 and 15's Outlines,
+# and what sits on them); corridors unchanged. Built and hewn don't move.
+NAMED = {"rough": "e17c993378c43a663c59b11b9261b1206c76eaeb50cfbc412f069d74675c23f6", "hewn": "640e19c27e3033880c4912e4cd11c34bf7d1f65d558a491332b07536be1c59cd", "built": "b266110cf7d04febbbf805c4caf1588c0b2d94137ba4a4a5c9b2e922ad44634c"}
 
 
 def _plan(**fields):

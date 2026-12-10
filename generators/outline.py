@@ -518,6 +518,74 @@ def _voronoi_cells(box: Rect, spacing: float, relax: int, rng: random.Random):
     return [c for c in cells if len(c) >= 3]
 
 
+def _voronoi_corners(box: Rect, polys, clear: Sequence[Rect], pins: Optional[List[Rect]] = None):
+    """``polys`` (voronoi Cells) with each Box corner's Cell that a rect in ``clear`` (the Core,
+    Throats and door collars) reaches into cut in two: the corner's triangle, at 45 degrees on
+    the shorter of the Cell's own legs along the Box's sides, its slant moved toward the corner
+    until it stands ``FACET_CLEAR`` off them all, as a grid or facet room's corner does
+    (``_grid_cells``, ``_facet_cells``); the Cell stays whole where a leg falls under ``LINK_MIN``. A Cell none
+    of them reaches is as drawn. Taken whole by a door's floor, the corner Cells left a
+    voronoi room with doors on all sides a plain Box (S-385-Req-1: 2 of 490 shaped rooms).
+
+    Each cut's three corners go in ``pins`` (``SNAP`` squares), which the wander keeps still: a
+    leg's end on the Box's side moved in stood the wall a step in past the door's collar, a lip
+    (S-350-Req-1)."""
+    x0, y0, x1, y1 = box
+    out = []
+    for poly in polys:
+        corner = next(((cx, cy) for cx, cy in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))
+                       if any(math.dist(p, (cx, cy)) < SNAP for p in poly)), None)
+        if corner is None or not any(_area(_clip(poly, r)[0]) > SNAP for r in clear
+                                     if len(_clip(poly, r)[0]) >= 3):
+            out.append(poly)
+            continue
+        cx, cy = corner
+        # The Cell's legs: how far it runs along each of the Box's sides from its corner. The
+        # cut is at 45 degrees, on the shorter, as a grid room's is: a shallow slant beside a
+        # door's collar stood a body's width in along the wall, a lip (S-350-Req-1).
+        leg = min(max((abs(p[0] - cx) for p in poly if abs(p[1] - cy) < SNAP), default=0.0),
+                  max((abs(p[1] - cy) for p in poly if abs(p[0] - cx) < SNAP), default=0.0))
+        dx, dy = (leg if cx == x0 else -leg), (leg if cy == y0 else -leg)
+        t = min(_corner_reach(cx, cy, dx, dy, clear), 1.0)
+        if leg * max(t, 0.0) < LINK_MIN:
+            out.append(poly)
+            continue
+        keep, off = _halves(poly, (cx + dx * t, cy), (cx, cy + dy * t), corner)
+        if len(keep) < 3 or len(off) < 3:
+            out.append(poly)
+            continue
+        out += [off, keep]
+        if pins is not None:
+            pins += [(px - SNAP, py - SNAP, px + SNAP, py + SNAP)
+                     for px, py in (corner, (cx + dx * t, cy), (cx, cy + dy * t))]
+    return out
+
+
+def _halves(poly, a, b, corner):
+    """The convex ``poly`` cut along the line ``a``-``b``: the side away from ``corner``, and
+    the side with it. A vertex on the line (within ``SNAP``) goes to both."""
+    side = lambda p: (b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])  # noqa: E731
+    sign = 1.0 if side(corner) > 0 else -1.0
+    tol = SNAP * math.dist(a, b)
+    keep, off = [], []
+    for k, p in enumerate(poly):
+        q = poly[(k + 1) % len(poly)]
+        sp, sq = side(p) * sign, side(q) * sign
+        if sp > tol:
+            off.append(p)
+        elif sp < -tol:
+            keep.append(p)
+        else:
+            keep.append(p)
+            off.append(p)
+        if (sp > tol and sq < -tol) or (sp < -tol and sq > tol):
+            u = sp / (sp - sq)
+            cut = (p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u)
+            keep.append(cut)
+            off.append(cut)
+    return keep, off
+
+
 def _corner_reach(cx: float, cy: float, dx: float, dy: float, clear: Sequence[Rect],
                   margin: float = FACET_CLEAR) -> float:
     """How far along a corner cut's slant (from the corner (``cx``, ``cy``), ``dx`` along X and
@@ -1809,8 +1877,10 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         if SLIVER <= y1 - t[3] < LINK_MIN:
             collars.append((t[0], t[3], t[2], y1))
 
+    pins: List[Rect] = []      # vertices the wander keeps still (``_voronoi_corners``)
     if complex == "voronoi":
-        polys = _voronoi_cells(box, cell_size, relax, rng)
+        polys = _voronoi_corners(box, _voronoi_cells(box, cell_size, relax, rng),
+                                 [core] + throats + collars, pins)
     elif complex == "grid":
         polys = _grid_cells(box, cell_size, [core] + throats + collars)
     elif complex == "facet":
@@ -1999,7 +2069,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     # a small full room's walls all wander in from the Box's sides, 15% of its floor).
     least = (fill - WANDER_TAKE) * box_area if complex != "facet" else 0.0
     for scale in (1.0, 0.5, 0.25, 0.0):
-        moved = _wander(verts, keep, forced_rects, wobble * scale, rng, order)
+        moved = _wander(verts, keep, forced_rects + pins, wobble * scale, rng, order)
         final, final_cells = _split_long_edges(moved, keep)
         if not all(_fans_sound(final, c) for c in final_cells):
             continue

@@ -345,14 +345,15 @@ def test_no_floor_hangs_off_the_core_by_a_sliver():
     cut_off = sum(_area([o.verts[i] for i in c]) for k, c in enumerate(o.cells) if k not in seen)
     assert cut_off < STRANDED_POCKET, cut_off
 
-@pytest.mark.parametrize("seed", [54, 275])
+@pytest.mark.parametrize("seed", [54, 277])
 def test_a_wander_never_closes_a_way_growth_left_open(seed, monkeypatch):
     """District races task 10 (seed 1309416488, room_16, "floor walled off"): growth joined a
     Cell by a 7.4 u neck, then the wall wander moved both sides in to 5.7 u, under PASS_MIN,
     and the gate's body couldn't pass. The wander now backs off rather than close a way that
     was open. Seeds 54 and 275 pinch the same room's box at full wander (54 was 163 until
     step 39 task 2: its fingers left out, 163's full wander pinches nothing; 275 was 283 until
-    S-355: the door's Cells join whole, and 283's full wander pinches nothing)."""
+    S-355: the door's Cells join whole, and 283's full wander pinches nothing; 277 was 275 until
+    S-385: a corner's cut adds a Cell, which moves the draws after it)."""
     import generators.outline as O
     calls = []
     real = O._wander
@@ -546,6 +547,39 @@ def test_a_grid_room_keeps_its_notches_by_its_doors(box, doors, cell, shape):
         assert o.fill(box) < 0.99, (seed, o.fill(box))
         for door in doors:
             assert not _strip_depths(o, box, door), (seed, door)
+
+
+@pytest.mark.parametrize("box, doors", [
+    # raced 2010 room_5: a 48 by 83 blob, a door at the middle of each side
+    ((-243.97, 284.71, -195.83, 367.46), [("E", 317.09, 335.09), ("N", -228.9, -210.9),
+                                          ("S", -228.9, -210.9), ("W", 317.09, 335.09)]),
+    # graph 39 room_2: a 55 by 52 blob, the same
+    ((-45.73, 203.45, 9.56, 255.89), [("E", 220.67, 238.67), ("N", -27.09, -9.09),
+                                      ("S", -27.09, -9.09), ("W", 220.67, 238.67)])])
+@pytest.mark.parametrize("shape", SHAPES)
+def test_a_voronoi_room_keeps_its_shape_by_its_doors(box, doors, shape):
+    """S-385-Req-1: a voronoi room whose doors' floor reaches every corner Cell keeps its
+    corners cut, stopped short of the doors' floor, with no door-wide strip at any door and no
+    lip beside one. Taken whole by the doors' collars, the corner Cells left these rooms a plain
+    Box (2 of step 355's 490 shaped rooms)."""
+    x0, y0, x1, y1 = box
+    for seed in range(8):
+        o = draw_outline(box, doors, [], complex="voronoi", cell_size=24.0, fill=0.75, shape=shape,
+                         rng=random.Random(seed), wobble=8.45)
+        assert o.fill(box) < 0.99, (seed, o.fill(box))
+        for side, c0, c1 in doors:
+            assert not _strip_depths(o, box, (side, c0, c1)), (seed, side)
+            lo, hi = (x0, x1) if side in "NS" else (y0, y1)
+            for a0, a1 in ((c0 - 22, c0 - 0.5), (c1 + 0.5, c1 + 22)):
+                along = np.arange(max(a0, lo + 0.5), min(a1, hi - 0.5), 0.5)
+                at = {"N": (y1, -1), "S": (y0, 1), "E": (x1, -1), "W": (x0, 1)}[side]
+
+                def pts(depth):
+                    off = np.full_like(along, at[0] + at[1] * depth)
+                    return np.c_[along, off] if side in "NS" else np.c_[off, along]
+                # A lip: floor 2.5 u in but none 0.5 u in, along 4 u or more of the wall.
+                lip = (o.contains(pts(2.5)) & ~o.contains(pts(0.5))).astype(int)
+                assert not (np.convolve(lip, np.ones(8, int), "valid") == 8).any(), (seed, side)
 
 
 @pytest.mark.parametrize("shape", SHAPES)
