@@ -17,13 +17,14 @@ import itertools
 import math
 import random
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, Union
 
 import numpy as np
 from scipy.ndimage import binary_dilation, find_objects, label
 from scipy.spatial import Voronoi, cKDTree
 
 from .field.noise import _value_noise_3d
+from .shape_templates import Placement, ShapeTemplate, template as shape_template, templates
 
 Rect = Tuple[float, float, float, float]    # x0, y0, x1, y1
 
@@ -213,16 +214,20 @@ SLIVER = 0.05       # a Throat's side this near the Box's lies on it
 WOBBLE_SHARE = 0.08 # a wall wanders at most this share of the Box's short side
 FILL_FLOOR = 0.65   # a room's floor never goes under this share of its Box
 WANDER_TAKE = 0.12  # the wander leaves the floor at least the fill asked less this share of the Box
-SHAPES = ("blob", "long", "cut", "ell", "cross")
 COMPLEXES = ("voronoi", "grid", "facet")
 JITTER = {"voronoi": 0.25, "grid": 0.0, "facet": 0.0}   # how far growth strays from its shape
-#: A facet room's corner cuts, as shares of the Box's sides: (low, high) for the
-#: cut at each corner, then one corner's own (an ell's big bite).
-FACET_CUTS = {"blob": ((0.20, 0.32), None), "cut": ((0.18, 0.28), None),
-              "long": ((0.28, 0.40), None), "cross": ((0.32, 0.42), None),
-              "ell": ((0.12, 0.22), (0.42, 0.55))}
 
 Door = Tuple[str, float, float]             # side (N/S/E/W), c0, c1 along that wall
+
+
+def __getattr__(name: str):
+    """``SHAPES``, the room shapes: the templates in ``rules/shapes/`` (``shape_templates``), in
+    their order. Read when first asked for, not as this module loads: the rule checker imports
+    the Outline."""
+    if name == "SHAPES":
+        return tuple(templates())
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 #: A door (S-355-Req-1; a breach's first, S-350-Req-1): the room's own wall stands on the
 #: door's plane this far (u) past each end of it, as the room's floor does, this deep, so the
 #: corridor meets a stretch of the room's wall, not the end of a door-wide strip of floor
@@ -668,7 +673,7 @@ def _cut_corner(poly, corner, dx: float, dy: float):
     return keep, off
 
 
-def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect] = (),
+def _facet_cells(box: Rect, shape: ShapeTemplate, rng: random.Random, clear: Sequence[Rect] = (),
                  runs: Sequence[Rect] = ()):
     """A room of a few long facets: the Box with its corners cut at uneven angles.
     Returns the kept polygon and the corner pieces, which only a Throat keeps.
@@ -687,7 +692,9 @@ def _facet_cells(box: Rect, shape: str, rng: random.Random, clear: Sequence[Rect
     beside the door's collar, a lip (13 of step 355's 1066 doors, all hewn)."""
     x0, y0, x1, y1 = box
     w, d = x1 - x0, y1 - y0
-    usual, own = FACET_CUTS.get(shape, FACET_CUTS["blob"])
+    # The template's corner cuts, as shares of the Box's sides: (low, high) at each corner,
+    # then one corner's own (an ell's big bite).
+    usual, own = shape.facet_cut, shape.facet_bite
     corners = [(x0, y0, 1, 1), (x1, y0, -1, 1), (x1, y1, -1, -1), (x0, y1, 1, -1)]
     big = rng.randrange(4)
     middle = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
@@ -982,7 +989,7 @@ def _door_steps(before: list, moved: list, cells: List[List[int]], box: Rect,
 
 def _rect_reach(rects: Sequence[Rect], cx: float, cy: float, hx: float, hy: float) -> float:
     """How far (``cx``, ``cy``) lies from the nearest of ``rects``, on the scale of a Box
-    ``hx`` by ``hy`` from its centre to its sides (``_score``'s)."""
+    ``hx`` by ``hy`` from its centre to its sides (the shape template's field's)."""
     return min(math.hypot(max(r[0] - cx, 0.0, cx - r[2]) / hx, max(r[1] - cy, 0.0, cy - r[3]) / hy)
                for r in rects)
 
@@ -2030,24 +2037,8 @@ def _halfplane(poly, p, normal):
     return out
 
 
-def _score(shape: str, u: float, v: float, wide: bool, su: int, sv: int) -> float:
-    """How late a Cell at (u, v) joins: 0 at the Box's centre, about 1 at a side."""
-    au, av = abs(u), abs(v)
-    if shape == "cut":
-        return au + av
-    if shape == "cross":
-        return min(au, av)
-    if shape == "long":
-        return av + 0.2 * au if wide else au + 0.2 * av
-    if shape == "ell":
-        arm_u = av if su * u >= 0 else math.hypot(u, v)
-        arm_v = au if sv * v >= 0 else math.hypot(u, v)
-        return min(arm_u, arm_v)
-    return math.hypot(u, v)
-
-
 def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: str,
-                 cell_size: float, fill: float, shape: str, rng: random.Random,
+                 cell_size: float, fill: float, shape: Union[str, ShapeTemplate], rng: random.Random,
                  relax: int = 0, wobble: float = 0.0) -> Outline:
     """A room's Outline inside ``box``: Core and Throats first, then neighbouring
     Cells in the order ``shape`` asks for until the floor reaches ``fill`` of the
@@ -2062,6 +2053,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
     join as early near it as round the Box's centre, so the room's body reaches the wall
     there. Nor does a door's floor hold the wall out by a sliver no body fits in beside it."""
     x0, y0, x1, y1 = box
+    shape = shape_template(shape)
     door_width = max([c1 - c0 for _s, c0, c1 in doors], default=0.0)
     core = _snap_core(_core_rect(box, door_width), doors)
     throats: List[Rect] = []
@@ -2188,8 +2180,11 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         by_whole = [_rect_reach(door_ways, *np.mean(np.asarray(p), axis=0), hx, hy) for p in whole]
         reach = [by_whole[o] if o >= 0 else _rect_reach(door_ways, cx, cy, hx, hy)
                  for o, (cx, cy) in zip(owner, cen)]
-    scores = [(min(_score(shape, (cx - (x0 + x1) / 2) / hx, (cy - (y0 + y1) / 2) / hy, wide, su, sv), far)
-               + jitter * rng.random()) for (cx, cy), far in zip(cen, reach)]
+    # The template's field orders the Cells: 0 on its parts' cores, about 1 at the Box's side.
+    field_ = shape.field((cen[:, 0] - (x0 + x1) / 2) / hx, (cen[:, 1] - (y0 + y1) / 2) / hy,
+                         Placement.today(shape, wide, su, sv))
+    noise = np.array([rng.random() for _ in range(len(cells))])
+    scores = (np.minimum(field_, np.asarray(reach, dtype=np.float64)) + jitter * noise).tolist()
     target = 0.0 if complex == "facet" else max(fill, FILL_FLOOR) * box_area
     seeds = chosen.copy()
 
