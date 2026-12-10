@@ -2451,7 +2451,7 @@ class LayoutGenerator:
 
     # District hall lengths (district races Req 5; archive decision 4). A District
     # carrying a race of its own with a hall length default
-    # (``semantics.race_hall_length``: giants 3.0) has halls that much longer than
+    # (``semantics.race_hall_length``; none since step 393) has halls that much longer than
     # the plan's Hall length gives the zone; a Threshold takes the mean of its two
     # ends. Every length is set as a share of the one the layout drew (measured
     # by :meth:`_hall_span`), so a District's halls at 1 are left as they stand

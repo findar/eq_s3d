@@ -401,10 +401,12 @@ DEFAULT_RACE_HEIGHT = RACE_HEIGHT["default"]
 
 #: A race's hall length default (district races step 31, archive decisions 2-3): what
 #: a District carrying that race of its own multiplies the plan's Hall length by
-#: (``layout.LayoutGenerator``; Requirement 5). Only giants show a signal in stock
-#: (Kael, 3.8x ours, clamped to ``HALL_MAX``); 3.0 is provisional, on one zone. Every
-#: other race, and a zone's own race, is 1.
-RACE_HALL_LENGTH: Dict[str, float] = {"giant": 3.0}
+#: (``layout.LayoutGenerator``; Requirement 5). No race carries one (hall lengths step
+#: 393, archive decision 2): giants had 3.0, provisional, from one zone (Kael, an outdoor
+#: city, measured with a chamber split scaled to the giant's H). It ran a giant District's
+#: halls at 20 H door to door (p50) where a giant zone's run 7-8 H and stock dungeons'
+#: halls 15 H, and the user read them as long strips (P-7-174).
+RACE_HALL_LENGTH: Dict[str, float] = {}
 
 
 def race_hall_length(race: str) -> float:
