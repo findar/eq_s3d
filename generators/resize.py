@@ -619,8 +619,13 @@ def _affected(old: ZoneSpec, new: ZoneSpec, rid: str) -> Dict[str, List[str]]:
              or geo._door_openings(r, old) != geo._door_openings(rooms_new[r.id], new)
              or geo._bridge_slots(r, old) != geo._bridge_slots(rooms_new[r.id], new)]
     before, after = _layouts(old), _layouts(new)
+    # A rough passage's mouth splays into its room's wall (S-392-Req-1): where a room's new
+    # walls change it, the passage is rebuilt with them.
+    mouths_old, mouths_new = ({k: v for r in s.rooms for k, v in geo.room_mouths(r, s).items()}
+                              for s in (old, new))
     corridors = [c.id for c in old.corridors
-                 if rid in (c.from_room, c.to_room) or before[c.id] != after[c.id]]
+                 if rid in (c.from_room, c.to_room) or before[c.id] != after[c.id]
+                 or any(mouths_old.get((c.id, e)) != mouths_new.get((c.id, e)) for e in ("from", "to"))]
     return {"rooms": rooms, "corridors": corridors}
 
 
