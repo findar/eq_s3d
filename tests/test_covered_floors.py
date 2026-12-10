@@ -659,23 +659,44 @@ def test_a_laid_floor_ends_against_natural_ground_with_a_lip():
             vs = [np.array([mb.vertices[i].x, mb.vertices[i].y, mb.vertices[i].z]) for i in (p.v1, p.v2, p.v3)]
             n = np.cross(vs[1] - vs[0], vs[2] - vs[0])
             assert n[2] / np.linalg.norm(n) >= math.cos(math.radians(40)), r.id      # walkable
+        # Closed: every edge of the room's floor over half the lip's height has a face each
+        # side. Counted over the room's whole floor, so an edge reads open only where it is
+        # (counted over the faces by the lip alone, their outer edges read open, and a relief
+        # floor stands over half the lip's height by itself: S-387, room_3's 0.2-0.5 u). The
+        # floor's edge along the room's wall is open by design (the wall meets it): those edges
+        # are left out, each shown to lie on the room's outline.
+        floor = [p for p in mb.polygons if mb._faces_up(p) and names[p.material].endswith(r.floor_material)
+                 and all(x0 - 1e-3 <= mb.vertices[i].x <= x1 + 1e-3 and y0 - 1e-3 <= mb.vertices[i].y <= y1 + 1e-3
+                         and r.floor_z - 1.0 <= mb.vertices[i].z <= r.floor_z + r.height / 2
+                         for i in (p.v1, p.v2, p.v3))]
         edges = Counter()
-        for p in faces:
+        for p in floor:
             for i, j in ((p.v1, p.v2), (p.v2, p.v3), (p.v3, p.v1)):
                 vi, vj = mb.vertices[i], mb.vertices[j]
                 edges[frozenset({(round(vi.x, 3), round(vi.y, 3), round(vi.z, 3)),
                                  (round(vj.x, 3), round(vj.y, 3), round(vj.z, 3))})] += 1
-        # Open edges at a corner the lip raised: inside its footprint (off the wall, a bevel
-        # deep past its top, within the zone's span less its 0.2 u margin), over half its
-        # height. Past the footprint a relief floor (S-387: room_3's, 0.2-0.5 u there) stands
-        # over that by itself, and the faces picked stop at the zone, so their outer edges
-        # read open; they are not the lip's.
-        def raised(q):
-            depth = abs((q[0], q[1])[axis] - wall)
-            return (1e-3 < depth < 2 * LIP_BEVEL + LIP_TOP - 1e-3 and lo + 0.2 < (q[1], q[0])[axis] < hi - 0.2
-                    and q[2] > r.floor_z + LIP_H / 2)
-        lifted = [e for e, k in edges.items() if k == 1 and any(raised(q) for q in e)]
+        o = r.outline
+        # Each wall of the room's outline, with its floor's rise at each end.
+        walls = ([(o.verts[k], o.verts[m], o.lift_at(k), o.lift_at(m))
+                  for loop in o.wall_loops() for k, m in zip(loop, loop[1:] + loop[:1])]
+                 if o is not None else [((x0, y0), (x1, y0), 0.0, 0.0), ((x1, y0), (x1, y1), 0.0, 0.0),
+                                        ((x1, y1), (x0, y1), 0.0, 0.0), ((x0, y1), (x0, y0), 0.0, 0.0)])
+
+        def on_wall(q):
+            """The floor's rise where *q* lies on one of the walls, else None."""
+            for (ax, ay), (bx, by), la, lb in walls:
+                dx, dy = bx - ax, by - ay
+                t = max(0.0, min(1.0, ((q[0] - ax) * dx + (q[1] - ay) * dy) / (dx * dx + dy * dy)))
+                if math.hypot(ax + t * dx - q[0], ay + t * dy - q[1]) < 2e-3:
+                    return la + t * (lb - la)
+            return None
+        opened = [tuple(e) for e, k in edges.items() if k == 1 and any(q[2] > r.floor_z + LIP_H / 2 for q in e)]
+        lifted = [e for e in opened if any(on_wall(q) is None for q in e)]
         assert not lifted, (r.id, lifted[:3])                                         # closed
+        # What is left out is the floor's own edge at the wall: at the relief's height there,
+        # nothing the lip raised.
+        at_wall = [q for e in opened for q in e if abs(q[2] - r.floor_z - on_wall(q)) > 0.01]
+        assert not at_wall, (r.id, at_wall[:3])
 
 
 def _picture_jumps(mb, faces):
