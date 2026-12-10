@@ -64,9 +64,10 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # but missed this copy of it.
 # Recaptured by S-397 task 1 with that build (each race's own room height: rooms lower).
 # Recaptured by S-401 task 1 with that build (the trolls' doors off their walls' middles).
+# Recaptured by S-406 tasks 1-2 with that build (the trolls' doors cut 4.7 H wide; domed rooms).
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "7894d89a19dc92e0d9627c814a09921caf17288799b051ac395bf7a9f50cf850")
+         "e9e1d04ed1ab8745271c9eb850fa8d29f29147fd33420c6d4345ddb0039715d7")
 
 
 def _gated_spec(name="door"):

@@ -4595,6 +4595,12 @@ class MeshBuilder:
         splays = {side: sorted({c for c0, c1, _t in doors.get(side, []) for c in (c0, c1)}
                                - {c for c0, c1, _t in plain.get(side, []) for c in (c0, c1)})
                   for side in doors}
+        # A raced door is cut wider than its corridor (``door_flares``, S-406-Req-1): where its
+        # mouth stands short of the cut on a side, the wall's edge on the plane splits at the
+        # opening's end there too, and stands across the rest of the cut.
+        for cor, end, side, c0, c1, _top, _floor in _corridor_openings(room, spec):
+            if (cor.id, end) in self._room_flares(room, spec):
+                splays[side] = sorted(set(splays.get(side, ())) | {c0, c1})
         planes = (("S", 1, y0), ("N", 1, y1), ("W", 0, x0), ("E", 0, x1))
 
         def plane_cuts(a, b) -> List[float]:
@@ -4794,8 +4800,12 @@ class MeshBuilder:
         for key, mouth in self._mouths.items():
             if key not in self._mouths_done:
                 self._close_mouth(*key, *mouth)
+        # A raced door's splay (S-406-Req-1) reaches past the trim's reach off the corridor's
+        # edges: its jambs' pieces inside the room are trimmed across the whole cut.
+        flared = {key: mouth[:2] for key, mouth in self._mouths.items()
+                  if key in self._mouths_done and self._flared_door(cor, spec, key)}
         self._mouths = {}
-        self._trim_door_ends(doors, start)
+        self._trim_door_ends(doors, start, flared)
         self._lay_corridor_grid(cor, spec, start)
         self._lay_door_sills(cor, spec, start)
         self._add_corridor_flood(cor, spec, start)
@@ -4906,6 +4916,25 @@ class MeshBuilder:
             self._mouth_cache[key] = room_mouths(room, spec)
         return self._mouth_cache[key]
 
+    def _flared_door(self, cor: CorridorSpec, spec: ZoneSpec, key) -> bool:
+        """Whether ``cor``'s door on the plane ``key`` (``(axis, plane)``) is a raced one cut
+        wider than the corridor (``door_flares``)."""
+        for end, rid in (("from", cor.from_room), ("to", cor.to_room)):
+            room = next((r for r in spec.rooms if r.id == rid), None)
+            if room is None or (cor.id, end) not in self._room_flares(room, spec):
+                continue
+            (x0, y0, _), (x1, y1, _) = room.bounds
+            if key in ((0, x0), (0, x1), (1, y0), (1, y1)):
+                return True
+        return False
+
+    def _room_flares(self, room: RoomSpec, spec: ZoneSpec):
+        """``door_flares`` of ``room``, once per build."""
+        key = (id(spec), room.id, "flares")
+        if key not in self._mouth_cache:
+            self._mouth_cache[key] = door_flares(room, spec)
+        return self._mouth_cache[key]
+
     def _corridor_mouths(self, cor: CorridorSpec, spec: ZoneSpec):
         """``cor``'s splayed mouths (``room_mouths``, S-392-Req-1): ``(axis, plane)`` of each
         door -> ``(lo, hi, depth, head, inward, c0, c1, floor, top, the room's wall material)``."""
@@ -4936,7 +4965,7 @@ class MeshBuilder:
         """``door_at`` over the doors of the corridor being built."""
         return door_at(getattr(self, "_doors", ()), p, q)
 
-    def _trim_door_ends(self, doors, start: int) -> None:
+    def _trim_door_ends(self, doors, start: int, flared=None) -> None:
         """End the corridor's floor, walls and ceiling at each room's wall plane (step 252,
         S-252-Req-1; step 256, S-256-Req-1).
 
@@ -4949,7 +4978,9 @@ class MeshBuilder:
         a wall or ceiling face always, there meeting the room wall's jamb or lintel; an
         up-facing face only when those corners lie on the room's floor, which reaches the
         plane and holds the rest. A drop's ledge (not on the room's floor) keeps its floor.
-        No route decision or draw moves. ``doors`` is ``_door_planes``'s list."""
+        No route decision or draw moves. ``doors`` is ``_door_planes``'s list; ``flared``
+        ``(axis, plane)`` -> ``(lo, hi)``, a raced door's splay (``door_flares``), whose jambs
+        are trimmed across its whole cut."""
         if not doors:
             return
         cut_at: Dict[Tuple[int, int, int, float], int] = {}
@@ -4961,8 +4992,9 @@ class MeshBuilder:
         for poly in self.polygons[start:]:
             pieces = [poly]
             for axis, plane, inward, c0, c1, floor, fits in doors:
+                lo, hi = (flared or {}).get((axis, plane), (0.0, 0.0))
                 pieces = [q for p in pieces for q in self._trim_at_door(p, axis, plane, inward,
-                                                                       c0, c1, floor, cut, fits)]
+                                                                       c0 - lo, c1 + hi, floor, cut, fits)]
             kept.extend(pieces)
         self.polygons[start:] = kept
 
@@ -5540,12 +5572,26 @@ class MeshBuilder:
     def _add_leg(self, x0, y0, z0, x1, y1, z1, along_x, hw, height, steps, rough,
                  floor_mat, wall_mat, ceiling_mat):
         """One leg, or one part of a leg split at a Seam: broken if it has a break."""
-        if rough > 0:
+        if rough > 0 or (steps == 0 and self._leg_mouthed(x0, y0, x1, y1, along_x)):
+            # A raced passage's square leg splays at its mouth too (S-406-Req-1), built as a
+            # rough leg that comes in nowhere.
             self._add_rough_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, rough,
                                 floor_mat, wall_mat, ceiling_mat, flat_runout=steps >= 0)
         else:
             self._add_straight_leg(x0, y0, z0, x1, y1, z1, along_x, hw, height, steps,
                                    floor_mat, wall_mat, ceiling_mat)
+
+    def _leg_mouthed(self, x0, y0, x1, y1, along_x) -> bool:
+        """Whether a door at either end of the leg (x0, y0)..(x1, y1) has a mouth to splay
+        (``_corridor_mouths``)."""
+        mouths = getattr(self, "_mouths", None)
+        if not mouths:
+            return False
+        axis = 0 if along_x else 1
+        a, b = (x0, y0)[axis], (x1, y1)[axis]
+        cross = y0 if along_x else x0
+        return any(p is not None and (axis, p) in mouths
+                   for p in (self._door_runout(axis, cross, a, b), self._door_runout(axis, cross, b, a)))
 
     @classmethod
     def _seam_leg(cls, waypoints, seam, hw, zs):
@@ -7887,10 +7933,16 @@ def feature_top_faces(tri, up, spec: ZoneSpec):
 def room_doors(room: RoomSpec, spec: ZoneSpec,
                extra_doors: Optional[Dict[str, List[Tuple[float, float, float]]]] = None):
     """Each door on ``room``'s walls as (side, c0, c1), merged where they overlap,
-    the form ``outline.draw_outline`` takes."""
+    the form ``outline.draw_outline`` takes. A raced door is cut its race's width
+    (``door_flares``, S-406-Req-1), so the room's Outline is drawn round the doorway."""
     (x0, y0, _), (x1, y1, _) = room.bounds
     extents = {"S": (x0, x1), "N": (x0, x1), "W": (y0, y1), "E": (y0, y1)}
-    doors = _door_openings(room, spec)
+    openings = _corridor_openings(room, spec)
+    flares = door_flares(room, spec, openings)
+    doors: Dict[str, List[Tuple[float, float, float]]] = {}
+    for cor, end, side, c0, c1, top, _floor in openings:
+        lo, hi = flares.get((cor.id, end), (0.0, 0.0))
+        doors.setdefault(side, []).append((c0 - lo, c1 + hi, top))
     for side, cuts in (extra_doors or {}).items():
         doors.setdefault(side, []).extend(cuts)
     return [(side, c0, c1) for side in sorted(doors)
@@ -8307,37 +8359,64 @@ MOUTH_CLEAR = 1.0
 MOUTH_LEAST = 0.5       # a splay narrower than this (u) is left square
 
 
+def _plain_door(cor: CorridorSpec, end: str) -> bool:
+    """Whether ``cor``'s door at its ``end`` is a plain passage's: not a frame's or breach's, a
+    stair's, a Bridge's, a drop's, a shaft's, a pit's, a ladder's, a hidden door's or an
+    entryway's."""
+    t = cor.transition
+    if t is not None and t.form in ("frame", "breach"):
+        return False
+    return not (cor.steps != 0 or cor.bridge or getattr(cor, "shaft", False) or getattr(cor, "pit", False)
+                or getattr(cor, "ladder", "") or getattr(cor, "drop", 0) or cor.hidden is not None
+                or getattr(cor, "entryway", ""))
+
+
 def mouth_rough(cor: CorridorSpec, end: str) -> float:
     """How broken ``cor``'s look is at its ``end``'s door, for a mouth (``room_mouths``): its
     ``rough``, past a Seam the Seam's; 0 for a corridor whose door is anything but a plain
-    passage's (a frame's or breach's, a stair's, a Bridge's, a drop's, a shaft's, a pit's, a
-    ladder's, a hidden door's, an entryway's)."""
+    passage's (``_plain_door``)."""
+    if not _plain_door(cor, end):
+        return 0.0
     t = cor.transition
-    if t is not None and t.form in ("frame", "breach"):
-        return 0.0
-    if (cor.steps != 0 or cor.bridge or getattr(cor, "shaft", False) or getattr(cor, "pit", False)
-            or getattr(cor, "ladder", "") or getattr(cor, "drop", 0) or cor.hidden is not None
-            or getattr(cor, "entryway", "")):
-        return 0.0
     if end == "to" and t is not None and t.floor_material:
         return t.rough
     return cor.rough
 
 
-def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[float, ...]]:
-    """Each rough passage's mouth on ``room``'s walls (S-392-Req-1, ``MOUTH_SPLAY``): (corridor
-    id, end) -> ``(lo, hi, depth, head)``, how far its walls stand out along the wall past the
-    door's low and high ends, how deep they come back, and how far its head stands over the
-    door's top. Drawn per door from its own seed, so the room's walls and the passage agree. A
-    door shared with another, raised off the room's floor, or on a wall with no room to splay
-    has none."""
-    (x0, y0, _), (x1, y1, z1) = room.bounds
-    openings = _corridor_openings(room, spec)
-    outline = room.outline
-    ceiling = z1 - (max(outline.drop, default=0.0) if outline is not None else 0.0)
-    out: Dict[Tuple[str, str], Tuple[float, ...]] = {}
+#: A raced door's splay (``door_flare``) is drawn this share either way of its race's, each
+#: jamb its own draw, so a race's doorways vary a little about its width.
+FLARE_JITTER = 0.15
+
+
+def door_flare(room: RoomSpec, spec: ZoneSpec, cor: CorridorSpec) -> Optional[float]:
+    """How far (u) each jamb of ``cor``'s door on ``room``'s wall stands out past the corridor's
+    own edge, for the doorway to be its race's width (S-406-Req-1, ``semantics.DOOR_WIDTH_H``):
+    half the race's width less the corridor's. None for a room whose race has no row."""
+    from .semantics import body_height, door_width_h, room_race
+    race = room_race(spec, room)
+    w = door_width_h(race)
+    if w is None:
+        return None
+    return max(0.0, (w * body_height(race) - cor.width) / 2)
+
+
+def _mouth_draws(room: RoomSpec, spec: ZoneSpec, openings=None):
+    """Each passage's mouth on ``room``'s walls as drawn before the room's Outline is read:
+    (corridor, end, side, c0, c1, top, floor, lo, hi, depth, head, flared). A rough passage's
+    door in a room whose race has no doorway width splays by ``MOUTH_SPLAY`` (S-392-Req-1),
+    capped by the door's collar later (``room_mouths``); any plain passage's door in a room
+    whose race has one splays to that width (``door_flare``, S-406-Req-1, ``flared``), capped
+    here by the wall's ends and its other doors only, since the room's door is cut that wide
+    (``room_doors``) and its Outline drawn round it."""
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    if openings is None:
+        openings = _corridor_openings(room, spec)
+    out = []
     for cor, end, side, c0, c1, top, floor in openings:
-        if mouth_rough(cor, end) <= 0 or abs(floor - room.floor_z) > 0.01:
+        flare = door_flare(room, spec, cor) if _plain_door(cor, end) else None
+        if flare is None and mouth_rough(cor, end) <= 0:
+            continue
+        if abs(floor - room.floor_z) > 0.01:
             continue
         # Only a passage whose end stands in the door (``_wall_point``'s inset) ends square there
         # to splay; one ending on the wall plane (a hand-built spec's) stays as it is.
@@ -8351,8 +8430,15 @@ def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[f
             continue
         lo_wall, hi_wall = (x0, x1) if side in "NS" else (y0, y1)
         rng = random.Random(f"mouth:{cor.id}:{end}:{c0:.2f}")
-        lo, hi = rng.uniform(*MOUTH_SPLAY), rng.uniform(*MOUTH_SPLAY)
-        depth, head = rng.uniform(*MOUTH_DEPTH), rng.uniform(*MOUTH_HEAD)
+        if flare is None:
+            lo, hi = rng.uniform(*MOUTH_SPLAY), rng.uniform(*MOUTH_SPLAY)
+            depth, head = rng.uniform(*MOUTH_DEPTH), rng.uniform(*MOUTH_HEAD)
+        else:
+            lo = flare * rng.uniform(1 - FLARE_JITTER, 1 + FLARE_JITTER)
+            hi = flare * rng.uniform(1 - FLARE_JITTER, 1 + FLARE_JITTER)
+            # Deeper for a wider splay, so its jambs keep today's slant (about 32 to 58 degrees).
+            depth = rng.uniform(*MOUTH_DEPTH) * max(1.0, (lo + hi) / sum(MOUTH_SPLAY))
+            head = rng.uniform(*MOUTH_HEAD)
         # A transition (a seam, a frame) standing in the splay's run would meet a square
         # section there; that door keeps its square mouth.
         t = cor.transition
@@ -8360,10 +8446,45 @@ def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[f
             continue
         below = max([b for a, b in others if b <= c0] + [lo_wall - 2 * MOUTH_CLEAR])
         above = min([a for a, b in others if a >= c1] + [hi_wall + 2 * MOUTH_CLEAR])
-        lo = min(lo, (c0 - below) / 2 - MOUTH_CLEAR / 2, c0 - lo_wall - MOUTH_CLEAR,
-                 _outline_collar() - MOUTH_CLEAR)
-        hi = min(hi, (above - c1) / 2 - MOUTH_CLEAR / 2, hi_wall - c1 - MOUTH_CLEAR,
-                 _outline_collar() - MOUTH_CLEAR)
+        # A raced door's cut keeps step 391's share of its wall to the corner.
+        margin = MOUTH_CLEAR if flare is None else max(MOUTH_CLEAR, _corner_margin(hi_wall - lo_wall))
+        lo = min(lo, (c0 - below) / 2 - MOUTH_CLEAR / 2, c0 - lo_wall - margin)
+        hi = min(hi, (above - c1) / 2 - MOUTH_CLEAR / 2, hi_wall - c1 - margin)
+        if flare is not None:
+            # The cut's ends on the Outline's vertex grid (``outline.PLACES``), so the room's
+            # wall and floor edges meet the splay's at one point.
+            lo, hi = c0 - _on_grid(c0 - lo), _on_grid(c1 + hi) - c1
+            lo, hi = (v if v >= MOUTH_LEAST else 0.0 for v in (lo, hi))
+        out.append((cor, end, side, c0, c1, top, floor, lo, hi, depth, head, flare is not None))
+    return out
+
+
+def door_flares(room: RoomSpec, spec: ZoneSpec, openings=None) -> Dict[Tuple[str, str], Tuple[float, float]]:
+    """Each raced door's splay on ``room``'s walls (``_mouth_draws``' flared ones): (corridor id,
+    end) -> (lo, hi), how far past the corridor's edges the room's door is cut. Empty in a
+    room whose race has no doorway width (``semantics.DOOR_WIDTH_H``)."""
+    return {(cor.id, end): (lo, hi)
+            for cor, end, _s, _c0, _c1, _t, _f, lo, hi, _d, _h, flared in _mouth_draws(room, spec, openings)
+            if flared and (lo > 0 or hi > 0)}
+
+
+def room_mouths(room: RoomSpec, spec: ZoneSpec) -> Dict[Tuple[str, str], Tuple[float, ...]]:
+    """Each passage's mouth on ``room``'s walls (S-392-Req-1, ``MOUTH_SPLAY``; S-406-Req-1,
+    ``door_flare``): (corridor id, end) -> ``(lo, hi, depth, head)``, how far its walls stand
+    out along the wall past the door's low and high ends, how deep they come back, and how far
+    its head stands over the door's top. Drawn per door from its own seed (``_mouth_draws``),
+    so the room's walls and the passage agree. A door shared with another, raised off the
+    room's floor, or on a wall with no room to splay has none."""
+    (x0, y0, _), (x1, y1, z1) = room.bounds
+    outline = room.outline
+    ceiling = z1 - (max(outline.drop, default=0.0) if outline is not None else 0.0)
+    out: Dict[Tuple[str, str], Tuple[float, ...]] = {}
+    for cor, end, side, c0, c1, top, _floor, lo, hi, depth, head, flared in _mouth_draws(room, spec):
+        plane = {"E": x1, "W": x0, "N": y1, "S": y0}[side]
+        inward = -1.0 if side in "EN" else 1.0
+        if not flared:
+            lo = min(lo, _outline_collar() - MOUTH_CLEAR)
+            hi = min(hi, _outline_collar() - MOUTH_CLEAR)
         head = min(head, ceiling - top - MOUTH_CLEAR)
         lo, hi, head = (v if v >= MOUTH_LEAST else 0.0 for v in (lo, hi, head))
         if outline is not None:
@@ -8395,6 +8516,16 @@ def mouth_strips(room: RoomSpec, spec: ZoneSpec) -> List[Tuple[str, float, float
     return [(side, c0 - mouths[(cor.id, end)][0], c1 + mouths[(cor.id, end)][1])
             for cor, end, side, c0, c1, _top, _floor in _corridor_openings(room, spec)
             if (cor.id, end) in mouths]
+
+
+def _on_grid(v: float) -> float:
+    from .outline import PLACES
+    return round(v, PLACES)
+
+
+def _corner_margin(wall: float) -> float:
+    from .layout import corner_margin
+    return corner_margin(wall)
 
 
 def _outline_collar() -> float:

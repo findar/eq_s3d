@@ -66,10 +66,13 @@ CASES = {
 # (kobold) sit at new heights; nothing else moves. The gnoll temple again: two fan diagonals'
 # cuts under ``WALL_BAND_MIN`` apart fold into one vertex where corr_1's and corr_4's walls are
 # cut at their sills (the 0.07 u sliver ``test_wall_uvs`` caught); nothing else moves.
+# The gnoll temple and kobold tomb recaptured by S-406 tasks 1-2: their plain doors are cut the
+# race's width (gnoll 4.1 H, kobold 4.3 H) and their passages splay out to them; the gnolls' roofs
+# fall by their varied profile. Rooms, corridors and layout otherwise unchanged.
 GOLDEN = {
     "city": "81328f1be18c236d5399a338",
-    "dungeon_gnoll_temple": "1906bd1e6204d903926c78ec",
-    "dungeon_kobold_tomb_lava": "3f97862cf6717a4ae23d429d",
+    "dungeon_gnoll_temple": "8aa30e2c5d8f659e7989bfb7",
+    "dungeon_kobold_tomb_lava": "d52a4971febcd30098cc6011",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "6227e5563e52867db7722b02",
     # step 35 task 2: no lava patch; task 6: the plan's area, seed 7 unset 4650 x 4500 u;
