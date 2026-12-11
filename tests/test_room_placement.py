@@ -125,6 +125,26 @@ def test_a_dais_takes_the_side_furthest_from_the_doors_that_fits():
     assert dais.steps_side in ("N", "S"), "not the walls the doors are in"
 
 
+@pytest.mark.parametrize("complex, seed", [("facet", 1), ("facet", 3), ("voronoi", 1)])
+def test_a_shaped_rooms_dais_keeps_its_share_against_its_own_wall(complex, seed):
+    """A shaped room's wall stands inside its Box: the dais is laid against the wall, not the
+    Box, so it keeps the quarter of the floor it asks (S-407; it shrank to 0.10-0.21 before)."""
+    doors = [("S", -9.0, 9.0)]
+    room = _room(120.0, 120.0, complex, doors, seed)
+    placed = place(room, doors, [], [Ask(DAIS, "far_end")], H, SQUARE, random.Random(1))
+    (dais,) = placed.features
+    grid = RoomGrid(room, doors, [], H)
+    p = np.array(dais.plan)
+    area = 0.5 * abs(np.dot(p[:, 0], np.roll(p[:, 1], 1)) - np.dot(p[:, 1], np.roll(p[:, 0], 1)))
+    assert area >= 0.245 * grid.floor.sum() * 4.0, "a quarter of the room's floor"
+    assert dais.steps_side == "S", "against the wall furthest from the door"
+    # Its back meets the wall somewhere along it (a curved wall, at its corners), a body's
+    # margin off: the floor's edge behind it, column by column, comes that close at least once.
+    cols = [i for i, x in enumerate(grid.xs) if p[:, 0].min() <= x <= p[:, 0].max()]
+    edge = min(grid.ys[np.flatnonzero(grid.floor[i])].max() for i in cols)
+    assert edge - p[:, 1].max() <= H + 2 * 2.0 + 1e-6, "against the floor's own edge, a body's margin off"
+
+
 def test_a_centre_piece_finds_the_middle_when_the_way_through_leaves_it():
     doors = [("E", -30.0, -12.0), ("W", -30.0, -12.0)]
     placed = place(_room(130.0, 120.0), doors, [], [Ask(PLINTH, "centre", height_h=1.0)], H, SQUARE, random.Random(1))
