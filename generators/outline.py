@@ -2640,7 +2640,11 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
             cut += ([inside] if len(inside) >= 3 else []) + outside
         polys = cut
 
-    ends = []
+    # The Core's and Throats' corners stay where they are too, and a door's ends win over them
+    # (``_weld`` takes the last): a cluster that kept a Cell's point 0.01 u off a Throat's
+    # corner dropped the sliver between as a piece with no area, a slit of wall into the
+    # Throat (S-411: kobold seed 44's room_8, "wall across throat").
+    ends = [(x, y) for r in [core] + throats for x in (r[0], r[2]) for y in (r[1], r[3])]
     for side, c0, c1 in doors:
         if side in ("N", "S"):
             y = y1 if side == "N" else y0
