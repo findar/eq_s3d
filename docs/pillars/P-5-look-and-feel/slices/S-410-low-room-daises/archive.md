@@ -12,4 +12,4 @@
 
 ## Follow-ups
 
-- **Low rough rooms still lose a dais more often than tall ones** (seeds 1-20: 17/26 low against 26/29 taller): in 7 of the 9 still dropped, the floor's rise plus the ceiling's fall over every wall spot itself is more than 0.5 H (3 u, `DAIS_LOW_H`), so no spot keeps 1.5 H over even the lowest dais; in the other 2 no spot with head room also keeps the way through clear. Closing it means less relief where a low rough room's dais would stand (`outline.add_relief`), not a looser check.
+- **Low rough rooms still lose a dais more often than tall ones** (seeds 1-20: 17/26 low against 26/29 taller): in 7 of the 9 still dropped, the floor's rise plus the ceiling's fall over every wall spot itself is more than 0.5 H (3 u, `DAIS_LOW_H`), so no spot keeps 1.5 H over even the lowest dais; in the other 2 no spot with head room also keeps the way through clear. Closing it means less relief where a low rough room's dais would stand (`outline.add_relief`), not a looser check ([P-5-317](../../OPEN.md#p-5-317)).
