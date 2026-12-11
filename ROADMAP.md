@@ -470,7 +470,7 @@ rooms, then decor). Candidates, from the pillars' plans and [`OPEN.md`](OPEN.md)
 | 405 | [room corpus size](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/tasks.md) | P-9 | done 2026-12-10 |
 | 406 | [door width and ceiling](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | P-5 | in flight |
 | 407 | [dais size](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | P-5 | in flight |
-| 408 | [great hall first](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/tasks.md) | P-5 | in flight |
+| 408 | [great hall first](docs/pillars/P-5-look-and-feel/slices/S-408-great-hall-first/tasks.md) | P-5 | stopped: measured, no change (P-5-318) |
 | 409 | [varied roofs](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md) | P-5 | in flight |
 | 410 | [low room daises](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/tasks.md) | P-5 | in flight |
 

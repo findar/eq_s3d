@@ -39,7 +39,7 @@
 
 ## Follow-ups
 
-- P-5-300 (the lizardman and giant mixes) waits on whole-tile rounding
+- [P-5-300](../../OPEN.md#p-5-300) (the lizardman and giant mixes) waits on whole-tile rounding
   ([P-5-301](../../OPEN.md#p-5-301)) and the giant's hall band ([P-5-299](../../OPEN.md#p-5-299)):
   a 6 u race's stair room is 2 tiles (too small for its stair) or 3 (today's), and a giant's hall
   rounds down to 23.7 H while its medium room rounds up (decision 4).
@@ -49,5 +49,5 @@
   giant 4, froglok 7, goblin and gnoll 8, kobold and troll 9, ogre 12. On master the halls sit 0.40-0.61 of
   the half diagonal from the centre (lizardman 0.61). Placed first, a hall with three or more links still sits 0.29-0.41 out.
   A one-link hall can't be surrounded: the springs keep every link on the wall it started on, so
-  the rest of the zone lies past its one neighbour.
-- Gnoll and kobold home zones keep under 0.95 of their planned links on master (0.931, 0.934).
+  the rest of the zone lies past its one neighbour ([P-5-318](../../OPEN.md#p-5-318)).
+- Gnoll and kobold home zones keep under 0.95 of their planned links on master (0.931, 0.934) ([P-5-319](../../OPEN.md#p-5-319)).
