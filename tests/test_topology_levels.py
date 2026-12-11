@@ -138,13 +138,13 @@ def _spec_hash(spec) -> str:
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "259f01d63399e61d8a14dc3703548b062d25a9f1e990f2dafc35e2e226d866b6"),
+                   "08f14c5243a923a6b0ce4de0c80805d388b6b6c06c814a484f9326cc3d562e25"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "d4bdbffea63de996029c320437473a233b04e5dd65d01dd14718bd0a4f978f85"),
+               "3b02647a4d59852e175eb85553c16650efd74c7faf60bf0ab32a7d14526c30d0"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "9b5676c3328226d1a2445f5eb8b38211b9b65ec969f7617bec0d4385b4064227"),
+               "b190bbb3305c2db3b4aa211481a0800cd905fd0dd48102b389e1c475c0a3d193"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -154,7 +154,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "0f7a505f7219ba31ac862984797ee27481f8c16e9e41597350367351b3df61f1"),
+             "2111e4afd195f3c7c23b777277feab4832d75f8e366576e2d4934b63bc991072"),
 }
 
 

@@ -690,7 +690,26 @@ def test_a_laid_floor_ends_against_natural_ground_with_a_lip():
                 if math.hypot(ax + t * dx - q[0], ay + t * dy - q[1]) < 2e-3:
                     return la + t * (lb - la)
             return None
-        opened = [tuple(e) for e, k in edges.items() if k == 1 and any(q[2] > r.floor_z + LIP_H / 2 for q in e)]
+        from generators.room_layouts import _steps_run
+
+        def on_feature_top(q):
+            """Does *q* lie on a raised Feature's own walking surface (a dais's laid top or one
+            of its steps' treads), whose edges meet the dais's and the steps' sides, not the
+            floor?"""
+            for f in r.features:
+                if f.height <= 0:
+                    continue
+                xs, ys = [p[0] for p in f.plan], [p[1] for p in f.plan]
+                run = _steps_run(f.height) if f.kind == "dais" else 0.0
+                s = f.steps_side or ""
+                lo_x, hi_x = min(xs) - (run if s == "W" else 0.0), max(xs) + (run if s == "E" else 0.0)
+                lo_y, hi_y = min(ys) - (run if s == "S" else 0.0), max(ys) + (run if s == "N" else 0.0)
+                if (lo_x - 1e-3 <= q[0] <= hi_x + 1e-3 and lo_y - 1e-3 <= q[1] <= hi_y + 1e-3
+                        and q[2] <= r.floor_z + f.height + 0.05):
+                    return True
+            return False
+        opened = [tuple(e) for e, k in edges.items() if k == 1 and any(q[2] > r.floor_z + LIP_H / 2 for q in e)
+                  and not all(on_feature_top(q) for q in e)]
         lifted = [e for e in opened if any(on_wall(q) is None for q in e)]
         assert not lifted, (r.id, lifted[:3])                                         # closed
         # What is left out is the floor's own edge at the wall: at the relief's height there,
