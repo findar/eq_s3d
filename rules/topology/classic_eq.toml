@@ -293,14 +293,55 @@ reattach = { l = ["l"] }
 
 # Offered only when the build's race is big (ogres, giants: race scale 1.4
 # or more). `when` keys: theme, race, race_scale, zone_type, room_count; a
-# value, a list (any of), or a comparison string.
+# value, a list (any of), or a comparison string. The hall is a hub (step 411):
+# a third way leads off it to a placeholder later stages grow, so the great
+# hall has rooms round it rather than only a way through.
 [rules.great_hall]
-description = "Big races get a great hall on the way"
+description = "Big races get a great hall on the way, with a way off it"
 when     = { race_scale = ">=1.4" }
 match    = [ {id = "x", kind = "Area"} ]
-replace  = [ {id = "g", kind = "hall", size = "huge"}, {id = "x", kind = "Area"} ]
-edges    = [ {a = "g", b = "x"} ]
+replace  = [ {id = "g", kind = "hall", size = "huge"}, {id = "x", kind = "Area"},
+             {id = "y", kind = "Area"} ]
+edges    = [ {a = "g", b = "x"}, {a = "g", b = "y"} ]
 reattach = { x = ["g", "x"] }
+
+# A raced zone's great hall is a hub (step 411): the size mix draws the deep end at the
+# footprint band's top, so it is the zone's great hall, and a deep end at the far end of the
+# way can't be surrounded (stock's biggest room has 3 or more ways in 19 of 24 zones). It
+# gains two more ways: a side room off it and a placeholder that later stages grow into rooms
+# round it, so the placement sets it among them. The deep end stops being a dead end and the
+# side room starts one, so the dead-end count holds. Offered only to the races with a size
+# mix. Two rules, a small side room and a large one, weighted alike, so the size mix holds.
+[rules.deep_hub]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a small room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l"}, {a = "d", b = "y"} ]
+reattach = { d = ["d"] }
+
+# The same with a large side room (a chamber, so the finishing rules can still grow from it).
+[rules.deep_hub_large]
+description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a large room"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l"}, {a = "d", b = "y"} ]
+reattach = { d = ["d"] }
+
+# The same for a huge cave in line on the way (a raced zone's huge rooms are all drawn at
+# the band's top, so any of them can be its great hall): it becomes a hub with a way off it,
+# which later stages grow. The match names the size, so only the huge caves match, and the
+# cave is a hub after it, so it gains one way, not two.
+[rules.cave_hub]
+description = "A raced zone's huge cave becomes a hub: a way leads off it"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "c", b = "y"} ]
+reattach = { c = ["c"] }
 
 # Finishing: a placeholder becomes a room and keeps every edge. Two sizes, so
 # the last stage's weights set the medium / large mix.
@@ -338,7 +379,7 @@ share = 0.1
 # Most rooms: forks, short loops and dead ends off the way.
 [[recipe]]
 stage = "Side rooms"
-apply = { branch = 1, side_wing = 1, crossroads = 3, great_hall = 1, loop = 3.5, cavern = 0.3, stair_hall = 5, gallery = 3, bridge_hall = 2, undercroft = 1, cave_wing = 1, masonry_wing = 1 }
+apply = { branch = 1, side_wing = 1, crossroads = 3, great_hall = 1, loop = 3.5, cavern = 0.3, stair_hall = 5, gallery = 3, bridge_hall = 2, undercroft = 1, cave_wing = 1, masonry_wing = 1, deep_hub = 30, deep_hub_large = 30, cave_hub = 20 }
 share = 0.45
 
 # A few more loops, some of them as second routes along the way.
@@ -351,5 +392,5 @@ share = 0.1
 # the count is reached.
 [[recipe]]
 stage = "Finish"
-apply = { finish = 1.6, finish_large = 1.4, branch = 0.5, loop = 0.5, shortcut = 0.3, split = 0.3, annex = 0.3, deepen = 0.3 }
+apply = { finish = 1.6, finish_large = 1.4, branch = 0.5, loop = 0.5, shortcut = 0.3, split = 0.3, annex = 0.3, deepen = 0.3, deep_hub = 2, deep_hub_large = 2, cave_hub = 2 }
 share = "rest"

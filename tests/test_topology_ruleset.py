@@ -256,10 +256,14 @@ SET_CASES = {
     "bad district": (
         [('{id = "l", kind = "lair", size = "small"}', '{id = "l", kind = "lair", size = "small", district = -1}')],
         "rules.grow", "replace[1].district", "0 or more"),
-    "size on a match node": (
+    "size on a match Area": (
         [('match = [ {id = "x", kind = "Area"} ]\nreplace = [ {id = "x", kind = "Area"}, {id = "l"',
           'match = [ {id = "x", kind = "Area", size = "small"} ]\nreplace = [ {id = "x", kind = "Area"}, {id = "l"')],
-        "rules.grow", "match[0].size", "id, kind"),
+        "rules.grow", "match[0].size", "an Area takes no size"),
+    "unknown size on a match room": (
+        [('match = [ {id = "x", kind = "Area"} ]\nreplace = [ {id = "x", kind = "Area"}, {id = "l"',
+          'match = [ {id = "x", kind = "chamber", size = "big"} ]\nreplace = [ {id = "x", kind = "Area"}, {id = "l"')],
+        "rules.grow", "match[0].size", "tiny, small, medium, large, huge"),
     "too many match nodes": (
         [('match = [ {id = "x", kind = "Area"} ]\nreplace = [ {id = "x", kind = "Area"}, {id = "l"',
           'match = [ {id = "x", kind = "Area"}, {id = "y", kind = "Area"}, {id = "z", kind = "Area"}, '
