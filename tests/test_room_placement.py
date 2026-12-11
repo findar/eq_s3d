@@ -174,6 +174,32 @@ def test_a_low_ceiling_lowers_a_dais_then_drops_it():
     assert not placed.features and placed.dropped
 
 
+def test_a_low_rooms_wall_dais_reads_the_head_room_over_itself():
+    """A low room whose floor rises and ceiling falls at its walls keeps its dais against a wall:
+    the head room is read over the dais and a player's reach round it, not the wall's own fall
+    beside it, and a body and half a body stand clear over every point of its top (S-410)."""
+    doors = [("S", -9.0, 9.0)]
+    room = _room(120.0, 120.0, "grid", doors, seed=3, height=15.0)
+    o = room.outline
+    edges = {}
+    for c in o.cells:
+        for a, b in zip(c, c[1:] + c[:1]):
+            edges[(min(a, b), max(a, b))] = edges.get((min(a, b), max(a, b)), 0) + 1
+    wall = {i for e, n in edges.items() if n == 1 for i in e}
+    o.drop = [3.0 if i in wall else 0.0 for i in range(len(o.verts))]
+    o.lift = [1.0 if i in wall else 0.0 for i in range(len(o.verts))]
+    placed = place(room, doors, [], [Ask(DAIS, "far_end")], H, SQUARE, random.Random(1))
+    (dais,) = placed.features
+    ceiling = copy.copy(o)
+    ceiling.lift = o.drop                       # rise_at reads the fans of whatever ``lift`` holds
+    p = np.array(dais.plan)
+    xs = np.linspace(p[:, 0].min(), p[:, 0].max(), 25)
+    ys = np.linspace(p[:, 1].min(), p[:, 1].max(), 25)
+    on = [(x, y) for x in xs for y in ys if o.contains(np.array([[x, y]]))[0]]
+    assert min(15.0 - ceiling.rise_at(x, y) - dais.height for x, y in on) >= MIN_HEAD_H * H - 1e-6
+    assert dais.height >= max(o.rise_at(x, y) for x, y in on) + DAIS_LOW_H * H - 1e-6
+
+
 def test_on_dais_stands_on_it():
     placed = place(_room(120.0, 120.0), [("S", -9.0, 9.0)], [],
                    [Ask(DAIS, "far_end"), Ask(PLINTH, "on_dais", height_h=1.0)], H, SQUARE, random.Random(1))

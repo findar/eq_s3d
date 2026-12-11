@@ -187,6 +187,7 @@ The slice files keep their text as written.
 | [Step 404: Hewn raised floor](S-404-hewn-raised-floor.md) | [step 404](../pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 406: Door width and ceiling](S-406-door-width-ceiling.md) | [step 406](../pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 407: Dais size](S-407-dais-size.md) | [step 407](../pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 410: Low room daises](S-410-low-room-daises.md) | [step 410](../pillars/P-5-look-and-feel/slices/S-410-low-room-daises/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

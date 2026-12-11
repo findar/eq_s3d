@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Head room read over the dais
+- [x] 1. Head room read over the dais
   - Card: [cards/01-head-room.md](cards/01-head-room.md)
   - Type: agent · Size: S · Depends: —
   - Owns: `generators/room_layouts.py` (`_local_drop`, `_local_lift`, `_dais`), `tests/test_room_layouts*.py` or the nearest dais test file; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-410-low-room-daises.md, its row in docs/acceptance/README.md
