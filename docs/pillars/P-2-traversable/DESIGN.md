@@ -126,6 +126,13 @@ water column's stair lays no wall. A flooded room's sink grades each door on the
 (`layout.slope_run`, [step 351](slices/S-351-grade-cap/tasks.md)), and a lava pool or fissure keeps every Outline
 throat joined to its room's Core, as a water pool does ([step 330](slices/S-330-gate-residuals/tasks.md)).
 
+A room's floor edge, its door's opening and its corridor's end floor meet on one plane at every door, the Box side
+itself: the Outline rounds its vertices to `PLACES` and then puts every one within half a place of a Box side back on
+that side exactly (`outline._on_box`), as the corridor's end cut (`MeshBuilder._door_planes`) and the openings already
+used `room.bounds`. The Transition's line stays rounded to 3 decimals, inside the corridor, never on the plane. No draw
+fails the gate with "no floor through the frame" (home-theme seeds 1-20: 3 of 200 to 0,
+[step 403](slices/S-403-frame-gap/tasks.md)).
+
 ## Landscapes
 
 Checked at `a5a85b0` ([step 35](../P-7-engaging/slices/S-35-outdoor-area/tasks.md)'s close).

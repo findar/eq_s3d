@@ -27,7 +27,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
-| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 2 | 3 | 1 | 62 | 69 |
+| [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 34 | 12 | 5 | 216 | 107 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 1 | 2 | 1 | 22 | 68 |
-| **All** | **393** | **48** | **24** | **27** | **492** | **423** |
+| **All** | **393** | **46** | **24** | **27** | **490** | **425** |
 
 ## Waiting on the user
 
@@ -246,8 +246,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-2-124](docs/pillars/P-2-traversable/OPEN.md#p-2-124) | Resize and the water line | open | [step 318 archive](docs/pillars/P-2-traversable/slices/S-318-water-below-doors/archive.md#follow-ups) |
 | [P-2-125](docs/pillars/P-2-traversable/OPEN.md#p-2-125) | Bridge rails flat | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
 | [P-2-127](docs/pillars/P-2-traversable/OPEN.md#p-2-127) | Rail clear panel unchecked in the client | open | [step 322 archive](docs/pillars/P-2-traversable/slices/S-322-real-rails/archive.md#follow-ups) |
-| [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128) | No floor through the frame | in flight ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md)) | [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups) |
-| [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129) | Outline rounding frame gap | in flight ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 
 ### P-3 Usable in RoF2 and EQEmu
 
@@ -702,11 +700,13 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-415 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+417 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129): Outline rounding frame gap | `3ad7a73b` ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) task 1: the Outline snaps its vertices onto the Box side, the one plane the corridor cut and openings use; filed from the [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups)) | P-2 |
+| [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128): No floor through the frame | `3ad7a73b` ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) task 1: a room's floor edge at a door is the Box side to the bit, walk rejects 3 of 200 to 0; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-2 |
 | [P-9-85](docs/pillars/P-9-engineering/OPEN.md#p-9-85): Seat count re-plans routes | `230fad46` ([step 379](docs/pillars/P-9-engineering/slices/S-379-route-reuse/tasks.md) task 1: a stair's candidates and a well's gaps planned once; filed from the [step 376 archive](docs/pillars/P-9-engineering/slices/S-376-seat-count/archive.md#follow-ups)) | P-9 |
 | [P-7-60](docs/pillars/P-7-engaging/OPEN.md#p-7-60): `APPROACH_CLEAR` unmeasured for wide Aprons | `75018bc5` ([step 86](docs/pillars/P-7-engaging/slices/S-86-outdoor-followups/tasks.md) task 1: the approach clear grows with the host's footprint; filed from the [step 72 archive](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/archive.md#follow-ups)) | P-7 |
 | [P-7-54](docs/pillars/P-7-engaging/OPEN.md#p-7-54): The rooms can take an outdoor dungeon's only farmstead point | `43ebec1c` ([step 72](docs/pillars/P-7-engaging/slices/S-72-outdoor-sizes/tasks.md) task 2: a farmstead start on the approach gets one more off it; filed from the [step 60 archive](docs/pillars/P-7-engaging/slices/S-60-site-weights/archive.md#follow-ups)) | P-7 |

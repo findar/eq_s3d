@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A room's floor edge at a door is the Box side to the bit (`outline._on_box`): home-theme walk rejects 3 of 200 to 0; room fixtures, topology goldens, the walls_mixed bytes and the tomb golden re-recorded | `3ad7a73b`, `1896f9c9`, `e4689db6`, `ecabc05a`, `d3b2af48` |
 
 ## Decisions
 

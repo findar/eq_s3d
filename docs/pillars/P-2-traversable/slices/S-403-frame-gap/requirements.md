@@ -1,6 +1,6 @@
 # Requirements — S-403 Frame gap (roadmap step 403)
 
-> **STATUS: roadmap step 403, ready.** Drafted 2026-12-08 at master `bdf80ab7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
+> **STATUS: roadmap step 403, done 2026-12-10.** Drafted 2026-12-08 at master `bdf80ab7` by the lead, on the user, 2026-12-01: "Keep working, never stop unless I say so".
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-2 Traversable](../../PLAN.md).
 
 ## Introduction
