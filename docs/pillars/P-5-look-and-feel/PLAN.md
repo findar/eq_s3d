@@ -194,6 +194,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 413 | [`S-413-hub-corridors`](slices/S-413-hub-corridors/tasks.md) | in flight | — | Corridor clashes round a hub hall rerouted, not dropped (P-5-325) |
 | 414 | [`S-414-pair-moves`](slices/S-414-pair-moves/tasks.md) | in flight | — | Clashing corridor pairs moved together, raced and unraced (P-5-326, P-5-327) |
 | 415 | [`S-415-hub-links`](slices/S-415-hub-links/tasks.md) | in flight | — | Every raced great hall a hub with 3+ links, the biggest room (P-5-324) |
+| 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | in flight | — | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
