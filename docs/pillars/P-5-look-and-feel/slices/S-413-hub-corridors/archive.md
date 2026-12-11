@@ -28,5 +28,5 @@
 
 ## Follow-ups
 
-1. The conflict drops left (205 over 1-160) are mostly a stair in the way (the stair has no clear route and the link none either), a link that would have to cross another corridor to reach its room, or a tree edge swapped for a stand-in; moving both corridors of a pair together, or a room, is not tried ([P-5-325](../../OPEN.md#p-5-325)).
-2. Unraced zones keep the old rule (drop or swap): the same move would help them, at the cost of their goldens.
+1. The conflict drops left (205 over 1-160) are mostly a stair in the way (the stair has no clear route and the link none either), a link that would have to cross another corridor to reach its room, or a tree edge swapped for a stand-in; moving both corridors of a pair together, or a room, is not tried ([P-5-326](../../OPEN.md#p-5-326)).
+2. Unraced zones keep the old rule (drop or swap): the same move would help them, at the cost of their goldens ([P-5-327](../../OPEN.md#p-5-327)).
