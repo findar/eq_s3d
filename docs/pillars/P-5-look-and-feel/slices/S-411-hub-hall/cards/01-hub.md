@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 408's archive (placing the hall first does nothing alone; the size draw and tile rounding); step 401's archive; `docs/TOPOLOGY_RULES.md` traps; never loosen a check or swap a seed.
 
 ## Result
+✔ 1023886a · quick ✔ 5378 passed; gate and full: lead batch
