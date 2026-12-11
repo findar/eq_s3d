@@ -92,6 +92,21 @@ def pool_forms(room, spec) -> List[str]:
     return ["flood" if floods and p.kind == "water" else p.form for p in _room_lava(room, spec)]
 
 
+def basin_axes(room, spec) -> List[Tuple[float, float]]:
+    """The middles of ``room``'s pools that sit square in it (a built room's basin, step 371):
+    a dais keeps off their axes, or lines up on one (S-407)."""
+    from .geometry import _room_lava
+    from .semantics import pool_outline
+    pools = [p for p in _room_lava(room, spec) if p.form in ("pool", "basin", "slime")]
+    if not pools or pool_outline(spec, room) != "square":
+        return []
+    out = []
+    for p in pools:
+        xs, ys = [q[0] for q in p.rim], [q[1] for q in p.rim]
+        out.append(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2))
+    return out
+
+
 class RoomGrid:
     """The room's floor on a plan grid, with what must stay clear. ``lava`` is the room's
     pools' rims (``lava_rims``): no floor, so the Spine's paths go round them."""
@@ -509,11 +524,31 @@ def _dais_spots(grid: RoomGrid, clear: np.ndarray, inner: np.ndarray, far: str, 
     return out
 
 
-def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random) -> Optional[Feature]:
+def _on_axes(box, far: str, axes: Sequence[Tuple[float, float]]):
+    """``box`` against the ``far`` wall kept off each basin's axes (``axes``, their middles):
+    slid along its wall to stand centred on the axis running to that wall where it crosses it,
+    and None where it reaches across the axis running along it (S-407)."""
+    along_x = far in "NS"
+    for ax, ay in axes:
+        lo, hi = (box[0], box[2]) if along_x else (box[1], box[3])
+        to_wall = ax if along_x else ay           # the axis running to the dais's wall
+        if lo < to_wall < hi:
+            shift = to_wall - (lo + hi) / 2
+            box = (box[0] + shift, box[1], box[2] + shift, box[3]) if along_x else                   (box[0], box[1] + shift, box[2], box[3] + shift)
+        a, b = (box[1], box[3]) if along_x else (box[0], box[2])
+        if a < (ay if along_x else ax) < b:       # across the axis along its wall
+            return None
+    return box
+
+
+def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random,
+          axes: Sequence[Tuple[float, float]] = ()) -> Optional[Feature]:
     """A raised floor against a wall, its steps toward the room, on the side furthest from the
     doors that it fits: ``ask.share`` of the room's floor, laid against the room's own floor
     edge on that side (a shaped room's wall stands inside its Box). It shrinks only when no
-    wall of the room holds it full size (S-407)."""
+    wall of the room holds it full size (S-407). It yields to a basin set square in the room
+    (``axes``, its middle): it keeps off the basin's axes, or stands centred on the one running
+    to its wall, lined up with it (step 371); off the basin's own box, which is taken."""
     cx, cy = (grid.x0 + grid.x1) / 2, (grid.y0 + grid.y1) / 2
     rise = (ask.height_h or DAIS_RISE_H) * grid.h
     door_x = [grid.xs[c[0]] for c in grid.door_cells] or [cx]
@@ -544,6 +579,9 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random) -> Optional[F
     def stand(far: str, box) -> Tuple[Optional[Feature], float]:
         """The dais ``box`` against ``far``, if it stands there: (it, the run its steps need)."""
         toward = {"N": "S", "S": "N", "E": "W", "W": "E"}[far]
+        box = _on_axes(box, far, axes)
+        if box is None:
+            return None, 0.0
         # A low room keeps its dais, lower: the rise gives way to the headroom (S-397), so a
         # room of 2.5 H still raises a quarter of its floor as stock does.
         corners = _box_plan(box)
@@ -759,18 +797,22 @@ def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None,
 
 def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_height: float,
           form: str, rng: random.Random, lava: Sequence = (), below=None, theme: str = "",
-          cut_ok: bool = True) -> Placed:
+          cut_ok: bool = True, axes: Sequence[Tuple[float, float]] = ()) -> Placed:
     """Stand a recipe's Features in a finished room. Touches nothing else about it.
     ``below(box)``: the lowest a cut's bed may go there (``semantics._below_limit``);
     ``theme``: the room's, which a line's ``themes`` name; ``cut_ok``: whether the room may
-    take a floor cut (a room with a floor feature pool takes no other, step 328)."""
+    take a floor cut (a room with a floor feature pool takes no other, step 328); ``axes``:
+    the middles of the basins that sit square in it (``basin_axes``), whose axes a dais keeps
+    off unless it lines up on one (S-407)."""
     grid = RoomGrid(room, doors, slots, body_height, lava)
     out = Placed()
     dais_at: Optional[Tuple[float, float, float, int]] = None
     # Floor cuts are carved before the solids, so the solids keep off them (step 333: placed
     # last, a room's pillar ring and plinths left a cut no clear box), but after the lines
     # that lead the recipe with its POI (a ritual chamber's altar dais, a summoning hall's
-    # altar plinth): the room's purpose stands first. Cuts draw from their own stream, a copy
+    # altar plinth): the room's purpose stands first. A dais is filler beside a cut, though:
+    # the cut is carved before it, and the dais yields its floor (S-407, the lead's ruling).
+    # Cuts draw from their own stream, a copy
     # of the room's taken without drawing from it, so a room that takes no cut draws every
     # solid as before; a cut is listed last, so no POI's Feature index moves.
     cut_rng = random.Random(str(rng.getstate()))
@@ -798,7 +840,7 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
     while lead < len(asks) and asks[lead].poi and asks[lead].at != "on_dais":
         lead += 1
     for k, ask in enumerate(asks):
-        if k == lead:
+        if k == lead or ask.kind == DAIS:
             carve()
         if ask.themes and theme not in ask.themes:
             continue
@@ -808,7 +850,7 @@ def place(room, doors: Sequence, slots: Sequence, asks: Sequence[Ask], body_heig
         if count <= 0:
             continue
         if ask.kind == DAIS:
-            feat = _dais(grid, ask, form, rng)
+            feat = _dais(grid, ask, form, rng, axes)
             if feat is None:
                 out.dropped.append(f"{ask.kind} at {ask.at}")
                 continue
@@ -1100,7 +1142,8 @@ def apply_features(spec, complex_name: str, seed: int, density: str = DEFAULT_DE
         cut_ok = not any(f not in ("lava", "flood") for f in pool_forms(room, spec))
         placed = place(room, doors, slots, _scaled(asks, density, record.get("scales")), height, form, rng,
                        lava, below=lambda box, room=room: _below_limit(spec, room, box),
-                       theme=room.room_theme or spec.dungeon_theme or "", cut_ok=cut_ok)
+                       theme=room.room_theme or spec.dungeon_theme or "", cut_ok=cut_ok,
+                       axes=basin_axes(room, spec))
         room.features, room.pois = placed.features, placed.pois
         want = []
         if room.role == "climax" and not any(p.purpose == "boss" for p in room.pois):

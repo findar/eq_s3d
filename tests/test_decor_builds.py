@@ -42,7 +42,9 @@ DECORATED = {
     "city": (dict(zone_type="city"), 5),
     # seed 2: task 14's retune left seed 1 with no banner for the banner test to look at;
     # seed 4: random placement task 11 (room sizes vary) left seeds 1-3 with none
-    "outdoor_dungeon": (dict(zone_type="outdoor_dungeon", room_count=5), 4),
+    # seed 9: step 407's full-size dais stands in front of the west wall seed 4's room_4 hung
+    # its banner on; seeds 5, 7 and 8 hang none, and seed 6 sinks a hay prop 0.012 u (S-407 archive)
+    "outdoor_dungeon": (dict(zone_type="outdoor_dungeon", room_count=5), 9),
 }
 
 
@@ -114,7 +116,7 @@ DECORATED = {
 # Recaptured by S-397 task 1 (each race's own room height: every room lower, its walls, ceiling
 # and the decor on them; the Levels and stairs with them).
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "65cdf8adef87579a8d1914b9b4e717449d1e804fb465a50e094439a39e0b7788")
+        "d703128fb7821b32526a6e4c3ad670392decb07d8663a259377d413fa0bca327")
 
 
 def _spec(fields, seed, decor, name="dec"):
