@@ -32,5 +32,5 @@
 ## Follow-ups
 
 1. The built-mesh size mix moved away from stock for giant (2.44 to 2.07, stock 4.1) and froglok (2.98 to 2.39, stock 7.7), seeds 1-20; with [P-5-300](../../OPEN.md#p-5-300).
-2. In about one zone in ten the great hall still has one or two links (the rule found no room to grow), or another huge room is drawn bigger than the hub.
-3. Corridors round a great hall in the middle conflict: the conflict pass (`_resolve_conflicts`) dropped 9 links on master and 23 after in froglok seeds 21-60, at one or two hops from the hall, none crossing a hall spoke. An embed item (`generators/topology/embed.py`, `generators/layout.py`).
+2. In about one zone in ten the great hall still has one or two links (the rule found no room to grow), or another huge room is drawn bigger than the hub ([P-5-324](../../OPEN.md#p-5-324)).
+3. Corridors round a great hall in the middle conflict: the conflict pass (`_resolve_conflicts`) dropped 9 links on master and 23 after in froglok seeds 21-60, at one or two hops from the hall, none crossing a hall spoke. An embed item (`generators/topology/embed.py`, `generators/layout.py`) ([P-5-325](../../OPEN.md#p-5-325)).
