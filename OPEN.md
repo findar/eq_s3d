@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 26 | 12 | 5 | 208 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 170 | 26 | 12 | 5 | 213 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **393** | **37** | **24** | **27** | **481** | **434** |
+| **All** | **398** | **37** | **24** | **27** | **486** | **434** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-407 task 3](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | Look at step 407's daises: hewn seed 4 room_5 and built seed 3 room_4, a dais about a quarter of its room against a wall away from the doors, walkable up its steps ([acceptance](docs/acceptance/S-407-dais-size.md)) | P-5 |
 | [S-406 task 4](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/tasks.md) | Look at step 406's door width and roofs: seed 1 warrens; the ogre's rooms domed, the goblin's doorways flared wider than their halls, the gnoll's roofs uneven ([acceptance](docs/acceptance/S-406-door-width-ceiling.md)) | P-5 |
 | [S-404 task 3](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md) | Look at step 404's hewn raised floor: seed 9 hewn, some rooms have a raised part of the floor you can walk up onto; room_6's dais sits on it with no gap ([acceptance](docs/acceptance/S-404-hewn-raised-floor.md)) | P-5 |
 | [S-401 task 3](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/tasks.md) | Look at step 401's size mix and door places: an ogre warren and a goblin warren at seed 1, a great hall among small rooms in the ogre's, doors mostly off their walls' middles ([acceptance](docs/acceptance/S-401-size-mix-doors.md)) | P-5 |
@@ -508,6 +509,11 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-309](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-309) | Race passage width (user's call) | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-310](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-310) | Framed and stair doors keep 3 H | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-311](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-311) | Varied roofs short of stock | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
+| [P-5-312](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-312) | Rough daises stay small | open | [step 407 archive](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/archive.md#follow-ups) |
+| [P-5-313](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-313) | Low rooms lose wall daises | open | [step 407 archive](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/archive.md#follow-ups) |
+| [P-5-314](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-314) | Survey under-reads daises | open | [step 407 archive](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/archive.md#follow-ups) |
+| [P-5-315](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-315) | Built raised near its ceiling | open | [step 407 archive](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/archive.md#follow-ups) |
+| [P-5-316](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-316) | Hay prop sunk 0.012 u | open | [step 407 archive](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 

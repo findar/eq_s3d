@@ -14,8 +14,8 @@
 
 ## Follow-ups
 
-- **Rough daises stay small** (median 0.16 of the floor, 7 of 35 at 0.2 or more): a rough room's wandering walls hold no full-size box a wall's margin (1 H) in; a dais laid flush to its wall, or a footprint that follows the wall, would keep more.
-- **Low rooms lose their dais against a wall**: `_local_drop` and `_local_lift` read 16 u round the box, so a dais by a wall reads the wall's own ceiling fall; in 15-18 u rooms most wall spots fail step 397's headroom.
-- **The room survey reads less than a dais covers** (hewn: median 0.10 raised in dais rooms against a 0.19 footprint; a few daises read 0).
-- **Built daises near stock's raised ceiling**: f9 plain built raised 0.13 -> 0.19, over the band's 0.17 top, inside its 0.06 tolerance (the lead, 2026-12-10: fine as is).
-- **The outdoor dungeon at seed 6 sinks a hay prop** (`GKHAY402`): its bottom 0.012 u under the lowest ground under it, past `test_floor_props_stand_on_the_floor_under_them`'s 0.01 u; not a dais (the prop stands on outdoor ground, z -6.26), found while re-pinning.
+- [P-5-312](../../OPEN.md#p-5-312): **Rough daises stay small** (median 0.16 of the floor, 7 of 35 at 0.2 or more): a rough room's wandering walls hold no full-size box a wall's margin (1 H) in; a dais laid flush to its wall, or a footprint that follows the wall, would keep more.
+- [P-5-313](../../OPEN.md#p-5-313): **Low rooms lose their dais against a wall**: `_local_drop` and `_local_lift` read 16 u round the box, so a dais by a wall reads the wall's own ceiling fall; in 15-18 u rooms most wall spots fail step 397's headroom.
+- [P-5-314](../../OPEN.md#p-5-314): **The room survey reads less than a dais covers** (hewn: median 0.10 raised in dais rooms against a 0.19 footprint; a few daises read 0).
+- [P-5-315](../../OPEN.md#p-5-315): **Built daises near stock's raised ceiling**: f9 plain built raised 0.13 -> 0.19, over the band's 0.17 top, inside its 0.06 tolerance (the lead, 2026-12-10: fine as is).
+- [P-5-316](../../OPEN.md#p-5-316): **The outdoor dungeon at seed 6 sinks a hay prop** (`GKHAY402`): its bottom 0.012 u under the lowest ground under it, past `test_floor_props_stand_on_the_floor_under_them`'s 0.01 u; not a dais (the prop stands on outdoor ground, z -6.26), found while re-pinning.
