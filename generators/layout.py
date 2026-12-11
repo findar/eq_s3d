@@ -5668,7 +5668,7 @@ class LayoutGenerator:
             if ids in self._detours or ids[::-1] in self._detours:
                 return False
             ways = self._shift_ways(rooms, i, j) + self._detour_ways(rooms, i, j)
-            if not ways or abs(a_.floor_z - b_.floor_z) > self._edge_cap(rooms, i, j) + 1e-6:
+            if not ways:
                 return False
             limit = max((route_len(*e) for k, e in enumerate(edges) if k != idx), default=0.0)
             cap = self._hall_cap(a_, b_)
@@ -5678,6 +5678,10 @@ class LayoutGenerator:
                 self._detours[ids] = way
                 forget(i, j)
                 if self._detour_cor(a_, b_) is None or route_len(i, j) > limit:
+                    continue
+                # The grade on the route as moved: a jog shorter than a corridor width has no
+                # ramp, so its rooms must sit level (``_elevation_run``).
+                if abs(a_.floor_z - b_.floor_z) > self._edge_cap(rooms, i, j) + 1e-6:
                     continue
                 if self._stack is not None:
                     sh = self._shape(rooms, i, j)
