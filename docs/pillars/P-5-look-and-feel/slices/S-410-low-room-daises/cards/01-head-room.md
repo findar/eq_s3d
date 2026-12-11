@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 397's and 407's archives (`DAIS_LOW_H`, the dais yields to cuts and basins); never loosen a check or swap a seed.
 
 ## Result
-✔ 440fd44b · quick ✔ 5366 passed; gate and full: lead batch
+✔ 440fd44b · quick ✔ 5366 passed; gate and full: lead batch; batch 60d39736 gate ✔ 855 passed, full ✔ 7602 passed
