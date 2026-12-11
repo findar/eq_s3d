@@ -146,7 +146,12 @@ class RoomGrid:
         near = np.zeros(self.gx.shape, bool)
         o = self.room.outline
         if o is None:
-            return near
+            # A room with no outline is its Box: its four walls (step 415: froglok seed 30's
+            # room_11, a pillar and a boulder left 3.9 and 4.2 u strips to a corner, which this
+            # reading joined to the room with no wall to measure from, and the gate found it
+            # walled off).
+            return ((self.gx - self.x0 < BODY_RADIUS) | (self.x1 - self.gx < BODY_RADIUS)
+                    | (self.gy - self.y0 < BODY_RADIUS) | (self.y1 - self.gy < BODY_RADIUS))
         from .outline import _wall_edges
         v = np.asarray(o.verts, float)
         # Each edge reaches only the cells in its own box grown by a body's radius (and a cell

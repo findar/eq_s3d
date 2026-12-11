@@ -262,3 +262,18 @@ def test_placements_pass_the_gate_on_built_meshes(complex, seed):
         v = check_outline(surf, a, spec, agent)
         assert v.ok, v.reason
 
+
+
+def test_a_box_rooms_corner_closed_by_two_solids_is_a_pocket():
+    """Step 415 (froglok seed 30, room_11, a 56.2 u Box with no outline): a pillar 3.9 u off
+    the west wall and a boulder 4.2 u off the north wall closed the north-west corner. The
+    gate's reading took the Box's walls for none, joined the corner to the room by those
+    strips, and placed the boulder; the gate found the corner walled off. Here centred on 0."""
+    room = RoomSpec("r", 0.0, 0.0, width=56.2, depth=56.2, height=40.0)
+    doors = [("N", 9.4, 24.4)]
+    grid = RoomGrid(room, doors, [], 5.0)
+    pillar = grid.footprint([(-24.2, 5.6), (-16.7, 5.6), (-16.7, 13.1), (-24.2, 13.1)])
+    boulder = grid.footprint([(-18.1, 13.9), (-8.1, 13.9), (-8.1, 23.9), (-18.1, 23.9)])
+    assert grid.doors_stay_joined(pillar)
+    grid.taken |= pillar
+    assert not grid.doors_stay_joined(boulder)
