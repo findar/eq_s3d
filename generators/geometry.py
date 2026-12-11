@@ -2628,8 +2628,11 @@ BOX_ROOF_PANEL_H = 2.5
 #: A panel this near a Feature (a dais, a pillar), in H, keeps the room's top.
 ROOF_FEATURE_H = 2.0
 #: The chance a panel falls, and how far, over as far as its head room lets it.
-ROOF_PANEL_FALL = 0.6
+ROOF_PANEL_FALL = 0.8
 ROOF_PANEL_DEPTH = (0.75, 1.0)
+#: A panel's fall is a whole number of these (u), down: no step is a sliver (its texture runs
+#: true), and near-equal panels share a height.
+ROOF_PANEL_STEP = 1.0
 #: The most of a room's floor its fallen panels cover: under half, so the room's median head
 #: room stays its height (its race's height band, S-406-Req-2). Panels past it, taken in a
 #: shuffled order so the falls spread over the room, keep the top.
@@ -2672,7 +2675,8 @@ def _roof_draw(room: RoomSpec, spec: ZoneSpec):
 def _panel_fall(rng: random.Random, room_left: float) -> float:
     """One panel's fall: two draws always, so one panel's keep can't shift another's."""
     u, size = rng.random(), rng.uniform(*ROOF_PANEL_DEPTH)
-    return round(max(0.0, room_left) * size, 3) if u < ROOF_PANEL_FALL else 0.0
+    fall = math.floor(max(0.0, room_left) * size / ROOF_PANEL_STEP) * ROOF_PANEL_STEP
+    return float(fall) if u < ROOF_PANEL_FALL else 0.0
 
 
 def _near(keep, x0, y0, x1, y1) -> bool:
