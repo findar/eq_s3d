@@ -167,7 +167,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 380 | [`S-380-typed-room-swap`](slices/S-380-typed-room-swap/tasks.md) | done 2026-12-10 | 4 | Typed rooms get theme Props where lights were cut (P-5-243) |
 | 381 | [`S-381-typed-room-sets`](slices/S-381-typed-room-sets/tasks.md) | in flight | — | A typed room's defining set always stands (P-5-251, P-5-252) |
 | 382 | [`S-382-low-roof-decor`](slices/S-382-low-roof-decor/tasks.md) | done 2026-12-10 | 4 | Floor Props fit under low roofs; the boss keeps a backdrop (P-5-249, P-5-250) |
-| 383 | [`S-383-grid-notches`](slices/S-383-grid-notches/tasks.md) | in flight | — | Grid rooms keep their notches by doors (P-5-246) |
+| 383 | [`S-383-grid-notches`](slices/S-383-grid-notches/tasks.md) | done 2026-12-10 | 4 | Grid rooms keep their notches by doors (P-5-246) |
 | 384 | [`S-384-set-tidy`](slices/S-384-set-tidy/tasks.md) | in flight | — | Seat spacing in room tools, expected counts, one forge, blocked far ends (P-5-248, 255-257) |
 | 385 | [`S-385-blob-notches`](slices/S-385-blob-notches/tasks.md) | in flight | — | Voronoi rooms keep their shape by doors (P-5-259) |
 | 386 | [`S-386-door-lips`](slices/S-386-door-lips/tasks.md) | in flight | — | No lip beside a door: the wall leaves the door straight (P-5-261) |

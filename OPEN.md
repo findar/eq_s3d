@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 30 | 12 | 5 | 212 | 111 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 29 | 12 | 5 | 211 | 112 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **393** | **41** | **24** | **27** | **485** | **430** |
+| **All** | **393** | **40** | **24** | **27** | **484** | **431** |
 
 ## Waiting on the user
 
@@ -448,7 +448,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-241](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-241) | City corridor torches under low walls | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-242](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-242) | City raised share at 81 seeds | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-245](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-245) | Outdoor corridors have no recipe | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
-| [P-5-246](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-246) | Door-filled shapes draw as Boxes | in flight ([step 383](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
 | [P-5-247](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-247) | City bands noisy at 41 seeds | open | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
 | [P-5-248](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-248) | Room-tool move ignores seat spacing | in flight ([step 384](docs/pillars/P-5-look-and-feel/slices/S-384-set-tidy/tasks.md)) | [step 365 archive](docs/pillars/P-5-look-and-feel/slices/S-365-seat-spots/archive.md#follow-ups) |
 | [P-5-251](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-251) | Forge and bunk sets find no spot | in flight ([step 381](docs/pillars/P-5-look-and-feel/slices/S-381-typed-room-sets/tasks.md)) | [step 380 archive](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/archive.md#follow-ups) |
@@ -696,11 +695,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-422 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+423 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-246](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-246): Door-filled shapes draw as Boxes | `fef6c4b5` ([step 383](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) task 1: a grid room keeps its corner notches by its doors, plain Boxes 32 to 2; filed from the [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups)) | P-5 |
 | [P-5-244](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-244): Corridor decor docstring stale | `5e495476` ([step 382](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) task 1: room_context's corridor docstring names its floor Props; filed from the [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups)) | P-5 |
 | [P-5-250](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-250): Boss stalagmite dropped under low roofs | `cf8dcb04` ([step 382](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) task 1: a boss takes a lower stalagmite where its own won't fit, 31 to 35 of 40 cave bosses; filed from the [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups)) | P-5 |
 | [P-5-249](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-249): Big rock fills a low roof | `cf8dcb04` ([step 382](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) task 1: every floor Prop keeps under 0.75 of the room's height, 216 over to 0; filed from the [step 366 archive](docs/pillars/P-5-look-and-feel/slices/S-366-hanging-stalactites/archive.md#follow-ups)) | P-5 |

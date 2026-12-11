@@ -109,6 +109,12 @@ but stay flat at each Throat. Corridors and textures follow their room's style. 
 from the room's Finish Scale (see P-7's design, "What a room holds"), which in a districted zone follows its District.
 Classic-layout rooms stay rectangles.
 
+A shaped room keeps its notches by its doors. A grid room's corner Cell whose outer triangle the Core, a Throat or a
+door's collar reaches into has its slant moved toward the Box's corner until it stands `FACET_CLEAR` (1 u) off them
+all (`_corner_reach`, shared with the facet room's corner cuts), the Cell whole where a leg falls under `LINK_MIN`
+([step 383](slices/S-383-grid-notches/tasks.md)); over step 355's sweep the shaped rooms drawn as a plain Box went 32
+to 2 (both voronoi), with no strip at a door and no new lip.
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline door to door (`CorridorSpec.path`)

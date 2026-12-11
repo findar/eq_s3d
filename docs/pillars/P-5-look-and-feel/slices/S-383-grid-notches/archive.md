@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A grid room's corner notch stops `FACET_CLEAR` short of a door's floor (`_corner_reach`): plain Boxes 32 to 2 (both voronoi), strips 0, lips by a door 188 on the same doors; six room recordings and goldens re-recorded | `fef6c4b5`, `0cbfef43`, `f2b4fd45` |
+| 2 | Acceptance section | `da324ad5` |
+| 3 | The user's look passed, 2026-12-09: "383: looks good" | — |
 
 ## Decisions
 

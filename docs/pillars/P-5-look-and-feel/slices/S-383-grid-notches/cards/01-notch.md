@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 355's archive and its fix-forward (`FACET_CLEAR`, collars cut no Cells); the user's 350.2: a link must not change a room's box.
 
 ## Result
-✔ fef6c4b5, 0cbfef43 · quick ✔ 5200 passed; gate and full: lead batch. Plain Boxes 32 → 2 (both voronoi), strips 0 → 0, lips by a door 188 → 188 (same doors); W11 hewn axis 0.662, F9 raised 0.098.
+✔ fef6c4b5, 0cbfef43 · quick ✔ 5200 passed; gate and full: lead batch. Plain Boxes 32 → 2 (both voronoi), strips 0 → 0, lips by a door 188 → 188 (same doors); W11 hewn axis 0.662, F9 raised 0.098; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)
