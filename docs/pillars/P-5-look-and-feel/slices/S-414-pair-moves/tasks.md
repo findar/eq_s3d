@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Move both corridors of a clash, raced and unraced
+- [x] 1. Move both corridors of a clash, raced and unraced
   - Card: [cards/01-pairs.md](cards/01-pairs.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/layout.py` (`_resolve_conflicts`, `_shift_ways`, `_detour_ways` and the stair router they call), `tests/test_corridor_clearance.py` or the nearest conflict test file; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-414-pair-moves.md, its row in docs/acceptance/README.md

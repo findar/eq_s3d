@@ -353,3 +353,23 @@ def test_raced_clash_moves_a_door_instead_of_dropping_the_link():
     built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
     assert {frozenset(("room_7", "room_3")), frozenset(("room_3", "room_8"))} <= built
     assert clearance_violations(spec) == []
+
+
+
+@pytest.mark.parametrize("race, seed, pair", [
+    ("goblin", 59, (("room_1", "room_0"), ("room_1", "room_6"))),
+    ("kobold", 59, (("room_1", "room_0"), ("room_0", "room_3")))])
+def test_raced_clash_moves_both_corridors_or_a_stair_round_them(race, seed, pair):
+    """S-414 (P-5-326): in a raced home zone (12 rooms, moderate) a clash no single move
+    cleared dropped a link. Goblin 59: room_1-room_0 met the stair room_1-room_6, and
+    now the stair takes another route while room_1-room_0's doors move (both moved
+    together). Kobold 59: room_1-room_0 and room_0-room_3 met stairs with no clear
+    route, and now a stair goes round the corridors in its way, moving them. Every
+    planned link is built, clear of every room and corridor."""
+    plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race=race, room_count=12,
+                    verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    assert {frozenset(e) for e in pair} <= built
+    assert spec.layout["edge_fidelity"] == 1.0
+    assert clearance_violations(spec) == []
