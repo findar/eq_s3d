@@ -161,6 +161,7 @@ class Rule:
     when: Tuple[Condition, ...]
     source: str                                         # the file the rule came from
     once: bool = False                                  # applied at most once per graph (step 411)
+    first: bool = False                                 # tried before the stage's draw (step 415)
 
     @property
     def rooms_added(self) -> int:
@@ -585,7 +586,7 @@ class _Checker:
         tbl = self.table(raw, where, "rule", '[rules.name] with description, match, replace, reattach')
         if tbl is None:
             return None
-        allowed = ("description", "when", "once", "match", "match_edges", "match_hops",
+        allowed = ("description", "when", "once", "first", "match", "match_edges", "match_hops",
                    "replace", "edges", "reattach")
         self.keys(tbl, where, allowed, required=("description", "match", "replace", "reattach"))
         desc = self.text(tbl, "description", where, required=False)
@@ -594,6 +595,10 @@ class _Checker:
         if not isinstance(once, bool):
             self.fail(where, "once", once, "true or false")
             once = False
+        first = tbl.get("first", False)
+        if not isinstance(first, bool):
+            self.fail(where, "first", first, "true or false")
+            first = False
         match = self.nodes(tbl.get("match", []), where, "match", kinds, "match",
                            lo=1, hi=MAX_MATCH_NODES) if "match" in tbl else []
         match_ids = [n.id for n in match]
@@ -607,7 +612,7 @@ class _Checker:
         self.levels_agree(edges, where, "edges")
         reattach = self.reattach(tbl["reattach"], where, match_ids, repl_ids) if "reattach" in tbl else []
         return Rule(name, desc, tuple(match), tuple(match_edges), tuple(hops), tuple(repl),
-                    tuple(edges), tuple(reattach), tuple(when), self.file, once)
+                    tuple(edges), tuple(reattach), tuple(when), self.file, once, first)
 
     def levels_agree(self, edges: Sequence[Edge], where: str, fld: str) -> None:
         """Step 7: the edges' vertical relations must agree round every loop."""

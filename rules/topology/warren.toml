@@ -257,6 +257,7 @@ reattach = { c = ["c"] }
 description = "A raced zone's den is its great hall: a third way leads off it"
 when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
 once     = true
+first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"}, {id = "y", kind = "Area"} ]
 edges    = [ {a = "d", b = "y"} ]

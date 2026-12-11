@@ -315,6 +315,7 @@ reattach = { x = ["g", "x"] }
 [rules.deep_hub]
 description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a small room"
 when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"},
              {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
@@ -325,6 +326,7 @@ reattach = { d = ["d"] }
 [rules.deep_hub_large]
 description = "A raced zone's deep end is its great hall: two more ways lead off it, one to a large room"
 when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+first    = true
 match    = [ {id = "d", kind = "deep"} ]
 replace  = [ {id = "d", kind = "deep", size = "huge"},
              {id = "l", kind = "chamber", size = "large"}, {id = "y", kind = "Area"} ]

@@ -114,6 +114,7 @@ the corridor; rooms never stack.
 | `reattach` | yes | for **every** match id, a non-empty list of replacement ids that take its outside edges |
 | `when` | no | conditions on the build (see below); the rule is offered only when all of them hold |
 | `once` | no | `true`: the rule applies at most once per graph, then the driver stops offering it (step 411) |
+| `first` | no | `true`: each step of a stage draws among its `first` rules not yet applied before the rest; the others are drawn only when none of them can apply (step 415) |
 
 **Kept and new nodes.** A replacement node that reuses a match id is the
 same graph node. It keeps its id and its edges among the outside nodes (via
@@ -267,6 +268,12 @@ A third way more would put a door on all four walls. `cave_hub` matches only a h
 again. In `warren`, whose den already has two ways in, `deep_hub` adds one way to a
 placeholder and is written `once = true`, so the den gets a third way and not a fourth (a den
 with a door on every wall lost more of its links to the corridor router).
+
+Step 415 writes both `deep_hub` rules (and warren's) `first = true`: drawn by weight alone, the
+rule now and then lost the draw until the stage's budget was spent, and the hall kept one or two
+ways. And the hall is the biggest room: the engine gives the huge room with the most links the
+biggest drawn footprint and keeps every other room to `HALL_LEAD` (0.64, 0.8 a side) of its floor
+(`embed.crown_hall`).
 
 A rule a `when` turns off is left out before the driver draws, so a build without a race grows
 exactly the graph it grew before.

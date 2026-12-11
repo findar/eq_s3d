@@ -119,6 +119,50 @@ def cap_halls(sizes: Dict[str, Tuple[float, float, float]], race: str, top: floa
     return changed
 
 
+#: A raced zone's other rooms keep at most this share of its great hall's floor (step 415,
+#: :func:`crown_hall`; 0.8 a side), so the hall is still the biggest room once the built
+#: rooms are rounded to whole tiles (``layout.TILE_TOWARD``: a huge room rounds up, a stair's
+#: rooms to the nearest, and a big race's tile is up to a sixth of a hall's side). At 0.8 of
+#: the floor a capped cave rounded up past a hall rounded down (troll seed 68), and the hub
+#: was strictly the biggest room in 1259 of 1440 zones (seeds 1-160, nine races); at 0.64 in 1429.
+HALL_LEAD = 0.64
+
+
+def crown_hall(graph: TopologyGraph, sizes: Dict[str, Tuple[float, float, float]],
+               race: str) -> Optional[str]:
+    """A raced zone's great hall is its biggest room (step 415): the huge room with the most
+    links in the grown graph (the hub the hall rules grew; ties to the deep end, then the
+    bigger drawn floor, then the id) takes the biggest drawn footprint (its width and depth
+    swapped with that room's, so the zone's sizes stay the ones drawn), and every other
+    room's floor is kept to :data:`HALL_LEAD` of the hall's (its short side cut, not under
+    the race's footprint floor). A race with no ``SIZE_MIX`` row, or a graph with no huge
+    room, keeps every size. Changes ``sizes`` in place; returns the hall."""
+    from generators import semantics
+    if race not in semantics.SIZE_MIX:
+        return None
+    huge = [r for r in sizes if graph.node(r).size == "huge"]
+    if not huge:
+        return None
+    area = {r: w * d for r, (w, d, _h) in sizes.items()}
+    hall = max(huge, key=lambda r: (graph.degree(r), graph.node(r).kind == "deep", area[r],
+                                    [-ord(c) for c in r]))
+    top = max(sizes, key=lambda r: (area[r], r == hall))
+    if top != hall:
+        (wh, dh, hh), (wt, dt, ht) = sizes[hall], sizes[top]
+        sizes[hall], sizes[top] = (wt, dt, hh), (wh, dh, ht)
+    hw, hd, _ = sizes[hall]
+    cap = HALL_LEAD * hw * hd
+    floor = semantics.room_bands(race)[0][0]
+    for r, (w, d, h) in list(sizes.items()):
+        if r == hall or w * d <= cap:
+            continue
+        if w <= d:
+            sizes[r] = (max(floor, cap / d), d, h)
+        else:
+            sizes[r] = (w, max(floor, cap / w), h)
+    return hall
+
+
 def stair_floor(graph: TopologyGraph, levels: Dict[str, int],
                 sizes: Dict[str, Tuple[float, float, float]], race: str) -> bool:
     """A raced zone's stair lands in a room that holds it (step 401): the upper room of every

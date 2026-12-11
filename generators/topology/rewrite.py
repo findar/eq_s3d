@@ -77,6 +77,11 @@ Decisions the design leaves open (task 4):
   that rule's legal ones. Done lazily and exactly: rules in name order, a
   weighted draw, the rule's sorted placements shuffled by the rng and tried
   in turn; a rule with no legal placement drops out and the draw repeats.
+- **First.** A rule written ``first = true`` (step 415) is drawn before the rest of its
+  stage: each step first draws among the stage's ``first`` rules that have not applied yet
+  (by weight, as below), and only when none of them has a legal placement among all the
+  stage's rules. Once applied, a ``first`` rule is drawn with the rest (and a ``once``
+  rule not at all).
 - **Step cap.** ``cap_factor x n`` applications per stage; needing another
   step past it raises :class:`TopologyError` naming the set, stage and cap.
 - **Small n.** When the start graph has more nodes than n, it shrinks: the
@@ -398,7 +403,7 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
     stage_stats: List[Dict[str, Any]] = []
     needs_area = _needs_area_from(rule_set, ctx)
     carry = 0
-    done: set = set()                                   # ``once`` rules already applied
+    done: set = set()                                   # ``once`` / ``first`` rules already applied
 
     for si, stage in enumerate(rule_set.recipe):
         rules = [(name, rule_set.rules[name], float(w)) for name, w in sorted(stage.apply.items())
@@ -421,8 +426,15 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
                                     f"with {spent} of a budget of {budget} spent", cap)
             # A rule written ``once`` stops being offered after it applied (step 411).
             offered = [x for x in rules if not (x[1].once and x[0] in done)] if done else rules
-            pick, r = _pick(graph, offered, rng, n, ctx, needs_area[si], counter)
-            rejected += r
+            pick = None
+            # The stage's ``first`` rules not yet applied are drawn before the rest (step 415).
+            ahead = [x for x in offered if x[1].first and x[0] not in done]
+            if ahead:
+                pick, r = _pick(graph, ahead, rng, n, ctx, needs_area[si], counter)
+                rejected += r
+            if pick is None:
+                pick, r = _pick(graph, offered, rng, n, ctx, needs_area[si], counter)
+                rejected += r
             if pick is None:
                 if stage.is_rest:
                     raise TopologyError(
@@ -433,7 +445,7 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
                 break
             graph, name, touched, counter = pick
             applied.append(Application(stage.name, name, touched))
-            if rule_set.rules[name].once:
+            if rule_set.rules[name].once or rule_set.rules[name].first:
                 done.add(name)
             steps += 1
         spent = len(graph) - at_start
