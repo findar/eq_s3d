@@ -1429,8 +1429,9 @@ def _owners(polys, pts: np.ndarray) -> np.ndarray:
     return out
 
 
-def _weld(polys) -> Tuple[list, list]:
-    """Polygons to shared vertices: ids per polygon, no T-junctions."""
+def _weld(polys, keep: Sequence[Tuple[float, float]] = ()) -> Tuple[list, list]:
+    """Polygons to shared vertices: ids per polygon, no T-junctions. A cluster of points
+    holding one of ``keep`` (each door's ends on its wall) takes that point's place."""
     # Points this close are one point. Rounding alone isn't enough: the same corner
     # worked out from two Cells can round to either side of a thousandth, and the two
     # copies leave a sliver whose edges read as walls.
@@ -1447,6 +1448,16 @@ def _weld(polys) -> Tuple[list, list]:
         ra, rb = find(a), find(b)
         if ra != rb:
             parent[max(ra, rb)] = min(ra, rb)
+    # A door's end stays where the door is (S-411): its jamb is drawn from the door's own
+    # ends, and a cluster that kept a template part's corner 0.002 u off it rounded to the
+    # other side of a hundredth from the jamb, an open seam to the gate (warren seed 6's
+    # huge tee hub).
+    if keep and len(raw):
+        tree = cKDTree(raw)
+        for q in keep:
+            near = tree.query_ball_point(q, SNAP)
+            if near:
+                raw[find(min(near, key=lambda i: math.dist(raw[i], q)))] = q
     ids: Dict[Tuple[float, float], int] = {}
     by_id: List[Tuple[float, float]] = []
     cells = []
@@ -2629,7 +2640,15 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
             cut += ([inside] if len(inside) >= 3 else []) + outside
         polys = cut
 
-    verts, cells = _weld(polys)
+    ends = []
+    for side, c0, c1 in doors:
+        if side in ("N", "S"):
+            y = y1 if side == "N" else y0
+            ends += [(c, y) for c in (c0, c1) if x0 <= c <= x1]
+        else:
+            x = x1 if side == "E" else x0
+            ends += [(x, c) for c in (c0, c1) if y0 <= c <= y1]
+    verts, cells = _weld(polys, ends)
     pts = np.array(verts)
     cen = np.array([pts[c].mean(axis=0) for c in cells])
     areas = np.array([_area([verts[i] for i in c]) for c in cells])

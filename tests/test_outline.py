@@ -713,3 +713,17 @@ def test_a_doors_floor_is_the_contracts_narrow():
     from generators.semantics import CORRIDOR_WIDTH_H
     assert O.DOOR_CLEAR_SHARE * CORRIDOR_WIDTH_H == pytest.approx(CORRIDOR_WIDTH_H + CLEAR_H)
     assert O.DOOR_CLEAR_RES * (CORRIDOR_WIDTH_H + CLEAR_H) == pytest.approx(NARROW_RES_H)
+
+
+def test_a_door_end_keeps_its_place_in_the_weld():
+    """S-411: a hewn tee's stem corner 0.002 u off a door's end welded to the corner, so the
+    floor's vertex and the door's jamb rounded to either side of a hundredth: an open seam
+    (warren seed 6's huge hub). A cluster holding a door's end takes the door's end."""
+    from generators.outline import _weld
+    end = (-128.89372, 382.40197)
+    polys = [[(-146.89560, 382.40197), (-128.89560, 382.40197), (-128.89560, 400.0)],
+             [(-128.89560, 400.0), end, (-119.346, 382.40197)]]
+    verts, _ = _weld(polys)
+    assert (-128.894, 382.402) not in verts          # the template's corner won
+    verts, _ = _weld(polys, [end])
+    assert (-128.894, 382.402) in verts and (-128.896, 382.402) not in verts
