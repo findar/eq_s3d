@@ -111,9 +111,10 @@ def test_a_ladder_keeps_the_door_its_outline_was_drawn_round():
     """S-411: froglok seed 65's corr_8. The room's Outline is drawn at plan time round a raced
     door's flare; the ladders are chosen at build, and a ladder up the ramp's leg then made the
     door not a plain passage's, so the wall stood unflared across it. Choosing the ladders
-    changes no room's flares."""
+    changes no room's flares. Seed 229 since S-415 (the great hall's ways grow first): no
+    seed from 65 to 228 puts a ladder up a ramp's leg, and 229 is the first from 65 that does."""
     from generators import ladders
-    spec = _spec("froglok", 65)
+    spec = _spec("froglok", 229)
     before = {room.id: geometry.door_flares(room, spec) for room in spec.rooms}
     picked = ladders.choose(spec)
     assert any(c.ladder and c.steps == 0 for c in spec.corridors if c.id in picked)
