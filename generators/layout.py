@@ -8394,19 +8394,45 @@ class LayoutGenerator:
         hw = self._cw(a, b) / 2
         margin = U_CORNER_MARGIN if self._straight_doors else U_DOOR_MARGIN
 
-        def stops(r: RoomSpec, now: float) -> List[float]:
+        def span(r: RoomSpec) -> Tuple[float, float]:
             c, half = (r.center_y, r.depth / 2) if ex else (r.center_x, r.width / 2)
-            reach = half - hw - corner_margin(2 * half, margin)
+            return c, half - hw - corner_margin(2 * half, margin)
+
+        def stops(r: RoomSpec, now: float) -> List[float]:
+            c, reach = span(r)
             out = [now]
             if reach >= 0:
                 out += [c + reach * t for t in U_DOOR_STOPS
                         if abs(c + reach * t - now) > hw]
             return out
 
+        def holds(r: RoomSpec, v: float) -> bool:
+            c, reach = span(r)
+            return reach >= 0 and abs(v - c) <= reach + 1e-6
+
         k = 1 if ex else 0
         pa, pb = self._wall_point(a, b)[k], self._wall_point(b, a)[k]
-        ways = [(abs(x - pa) + abs(y - pb), x, y) for x in stops(a, pa) for y in stops(b, pb)]
-        return [("", x, y) for _d, x, y in sorted(ways)[1:]]
+        # Doors offset by no more than plan_route's straight slack are built as one
+        # straight leg on the from-door's line, so the to-door would open off its throat
+        # (the gate's "door without a throat"): such a pair is put in line, the other door
+        # moved to the one that moved most, else the other way; dropped if neither wall
+        # holds it.
+        slack = max(2.0, hw * 0.5)
+        ways = set()
+        for x in stops(a, pa):
+            for y in stops(b, pb):
+                if 1e-6 < abs(x - y) <= slack:
+                    if abs(x - pa) >= abs(y - pb) and holds(b, x):
+                        y = x
+                    elif holds(a, y):
+                        x = y
+                    elif holds(b, x):
+                        y = x
+                    else:
+                        continue
+                if (x, y) != (pa, pb):
+                    ways.add((abs(x - pa) + abs(y - pb), x, y))
+        return [("", x, y) for _d, x, y in sorted(ways)]
 
     def _flat_route(self, a: RoomSpec, b: RoomSpec, hw: float):
         """The route a corridor within a Level from *a* to *b* is planned on: its
