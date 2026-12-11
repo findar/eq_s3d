@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 34 | 12 | 5 | 216 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 33 | 12 | 5 | 215 | 108 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **393** | **45** | **24** | **27** | **489** | **426** |
+| **All** | **393** | **44** | **24** | **27** | **488** | **427** |
 
 ## Waiting on the user
 
@@ -447,7 +447,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-240](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-240) | Stock pool alignment unmeasured | open | [step 371 archive](docs/pillars/P-7-engaging/slices/S-371-basin-symmetry/archive.md#follow-ups) |
 | [P-5-241](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-241) | City corridor torches under low walls | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-242](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-242) | City raised share at 81 seeds | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
-| [P-5-243](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-243) | Typed rooms miss the light swap | in flight ([step 380](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/tasks.md)) | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-244](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-244) | Corridor decor docstring stale | in flight ([step 382](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md)) | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-245](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-245) | Outdoor corridors have no recipe | open | [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups) |
 | [P-5-246](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-246) | Door-filled shapes draw as Boxes | in flight ([step 383](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md)) | [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups) |
@@ -700,11 +699,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-418 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+419 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-243](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-243): Typed rooms miss the light swap | `4b8103a1` ([step 380](docs/pillars/P-5-look-and-feel/slices/S-380-typed-room-swap/tasks.md) task 1: typed rooms take their theme's Props for the light cut; filed from the [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups)) | P-5 |
 | [P-9-88](docs/pillars/P-9-engineering/OPEN.md#p-9-88): Room corpus near its limit | `84662b07` ([step 405](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/tasks.md) task 1: compact height grids, the corpus 4.99 to 2.80 MB; filed from the [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups)) | P-9 |
 | [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129): Outline rounding frame gap | `3ad7a73b` ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) task 1: the Outline snaps its vertices onto the Box side, the one plane the corridor cut and openings use; filed from the [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups)) | P-2 |
 | [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128): No floor through the frame | `3ad7a73b` ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) task 1: a room's floor edge at a door is the Box side to the bit, walk rejects 3 of 200 to 0; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-2 |

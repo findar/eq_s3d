@@ -199,6 +199,10 @@ our corridor contexts hold about a quarter of the floor stock's survey counts as
 Floor Props stand within `CORRIDOR_SIDE` (4 u) of a corridor's edge, its middle clear and their plans out of its wall
 faces; lights spread evenly no nearer than `LIGHT_SPACING` (38 u), of a model that hangs under the walls' tops. A zone
 type with no corridor recipe keeps a light every `LIGHT_SPACING` along its walls. The band test sweeps dungeon seeds 0-80.
+A themed dungeon's typed rooms take the light cut through their kind and their own theme's Props in its place, in
+their type's recipe ([step 380](slices/S-380-typed-room-swap/tasks.md)): a barracks gear, sacks and stools, a forge a
+tool rack and an ore heap, a laboratory a table, a chair and jars, a shrine pews and a rug (no webs), an inner sanctum
+a rug and urns, a throne room trophies; types already at their kind's level are unchanged.
 
 ## Wilderness and trees
 

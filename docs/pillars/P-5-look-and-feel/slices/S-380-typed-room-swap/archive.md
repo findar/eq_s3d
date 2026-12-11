@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Typed rooms under their kind's Props per room take their theme's Props for the light cut (barracks 5.05 to 7.08, forge 6.08 to 6.92, laboratory 5.84 to 7.32, shrine 5.70 to 6.51, inner sanctum 7.82 to 9.18); no golden moved | `4b8103a1`, `91f91021` |
+| 2 | Acceptance section | `1c00cc0e` |
+| 3 | The user's look passed, 2026-12-09: "giant dragon claw fits, it's full yes" | — |
 
 ## Decisions
 
