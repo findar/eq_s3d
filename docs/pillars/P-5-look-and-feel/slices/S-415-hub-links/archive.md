@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The hall's ways drawn first (`first = true`), the most-linked huge room drawn the biggest (`embed.crown_hall`, `HALL_LEAD` 0.64), a Box room's walls read as walls; goldens and room fixtures re-recorded | `eeeb03a6`, `c84e064c`, `35ac577c` |
+| 2 | Acceptance file, tests 415.1 and 415.2 | `a4641a3b` |
 
 ## Decisions
 
