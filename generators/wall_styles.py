@@ -18,9 +18,9 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
 
-from .geometry import _bridge_slots, roof_clearance, room_doors
+from .geometry import _bridge_slots, room_doors
 from .routing import TunnelRules, scaled_tunnel
-from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, VARIED_BAY, Door, Outline, Rect, add_relief,
+from .outline import (COMPLEXES, SHAPES as OUTLINE_SHAPES, Door, Outline, Rect, add_relief,
                       draw_outline)
 from .semantics import DOME_CHANCE, DOME_FALL, VARIED_FALL, VARIED_SCALE_H, body_height, ceiling_profile, room_race
 from .shape_templates import ShapeTemplate
@@ -97,15 +97,13 @@ class WallStyle:
     def draw(self, box: Rect, doors: List[Door], slots: List[Rect], shape: Union[str, ShapeTemplate],
              body_height: float, rng: random.Random, room_height: float = 0.0,
              fall: Optional[float] = None, dome: float = 0.0,
-             relief_scale_h: Optional[float] = None, bay: float = 0.0) -> Optional[Outline]:
+             relief_scale_h: Optional[float] = None) -> Optional[Outline]:
         """The room's Outline, or None for a plain Box. ``shape`` names a template, or is one
         (a rule file's own, ``shape_templates.load_templates``). With a ``room_height`` its
         floor and ceiling move as the style says, or by the race's roof (S-406-Req-2,
         ``semantics.CEILING``): ``fall`` (over the room's height) in place of the style's
         ceiling spread, ``dome`` (over the room's height) a roof higher over its middle, and
-        ``relief_scale_h`` (in H) in place of the style's spacing of rises and falls. ``bay``
-        (u, S-409-Req-1): the most a low room's roof may rise over its top in bays
-        (``outline.add_relief``)."""
+        ``relief_scale_h`` (in H) in place of the style's spacing of rises and falls."""
         if shape == RECT:
             return None
         outline = draw_outline(box, doors, slots, complex=self.complex,
@@ -120,7 +118,7 @@ class WallStyle:
                        ceiling_fall=(spread if fall is None else fall) * room_height,
                        min_head=max(MIN_HEAD_H * body_height, MIN_HEAD),
                        scale=(self.relief_scale_h if relief_scale_h is None else relief_scale_h) * body_height,
-                       rng=rng, dome=dome * room_height, bay=bay)
+                       rng=rng, dome=dome * room_height)
         return outline
 
 
@@ -397,12 +395,13 @@ def _draw_rooms(spec: ZoneSpec, styles: Mapping[str, WallStyle], seed: int,
         box = (x0, y0, x1, y1)
         extra = (extra_doors or {}).get(room.id)
         fall, dome, relief_scale = _race_roof(room_race(spec, room), seed, room.id)
-        # A varied roof's low room rises in bays where nothing stands over it (S-409-Req-1).
-        bay = (min(VARIED_BAY * room.height, roof_clearance(room, spec))
-               if fall is not None and shape != RECT and VARIED_BAY > 0 else 0.0)
+        if fall is not None:
+            # A varied roof falls in flat panels, drawn at the build once the room's
+            # Features are known (``geometry.outline_roof``, S-409-Req-1): no sloped fall here.
+            fall = 0.0
         room.outline = style.draw(box, room_doors(room, spec, extra), _bridge_slots(room, spec),
                                   shape, height, rng, room_height=room.height, fall=fall, dome=dome,
-                                  relief_scale_h=relief_scale, bay=bay)
+                                  relief_scale_h=relief_scale)
         if room.outline is not None and extra:
             room.outline.extra_doors = [(side, c0, c1) for side, cuts in sorted(extra.items())
                                         for c0, c1, _top in cuts]

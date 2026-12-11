@@ -2612,72 +2612,48 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 # Varied roofs (step 409, S-409-Req-1)
 # ---------------------------------------------------------------------------
 #
-# A varied race's roof (``semantics.CEILING``) rises and falls in every room. An Outline room
-# takes it in its relief (``outline.add_relief``); a Box room is panelled: a ring round the
-# walls keeps the room's top, so its walls, doors and mouths stand as before, and inside it a
-# few flat panels each fall, stay, or rise in a bay (a coffer), joined by upright steps. A low
-# room, which its head room holds from falling, rises the rest in bays, where nothing stands
-# over it (``roof_clearance``).
+# A varied race's roof (``semantics.CEILING``) falls in flat panels: some of a room's panels
+# drop to the head-room floor (``wall_styles.MIN_HEAD_H`` over the floor), joined to the rest
+# by upright steps. A ring by the walls keeps the room's top, so its walls, doors, lintels and
+# mouths stand as before. A Box room is panelled on a grid (``box_roof``); an Outline room on
+# its own Cells (``outline_roof``), its Cells on a wall or in a Throat in the ring. Drawn at the
+# build, once the room's Features are known: a panel near one keeps the top (a pillar meets it,
+# a dais keeps its head room), and a room a Bridge slots stays flat.
 
 #: The ring round a Box room's panelled roof that keeps the room's top, in H.
 BOX_ROOF_BORDER_H = 1.5
-#: A roof panel's side, in H: half the varied roof's spacing of rises and falls
+#: A Box room's roof panel's side, in H: half the varied roof's spacing of rises and falls
 #: (``semantics.VARIED_SCALE_H``).
 BOX_ROOF_PANEL_H = 2.5
-#: A panel this near a Feature (a dais, a pillar), in H, keeps the room's top: a pillar meets
-#: it and a dais keeps its head room.
-BOX_ROOF_FEATURE_H = 2.0
-#: The chance a panel falls, and that it rises in a bay where the room may (else it stays).
-BOX_ROOF_FALL = 0.45
-BOX_ROOF_BAY = 0.3
-#: How near in plan (u) something over a room keeps it from rising (``roof_clearance``).
-ROOF_CLEAR_MARGIN = 2.0
+#: A panel this near a Feature (a dais, a pillar), in H, keeps the room's top.
+ROOF_FEATURE_H = 2.0
+#: The chance a panel falls, and how far, over as far as its head room lets it.
+ROOF_PANEL_FALL = 0.6
+ROOF_PANEL_DEPTH = (0.75, 1.0)
+#: The most of a room's floor its fallen panels cover: under half, so the room's median head
+#: room stays its height (its race's height band, S-406-Req-2). Panels past it, taken in a
+#: shuffled order so the falls spread over the room, keep the top.
+ROOF_FALL_SHARE = 0.4
 
 
-def roof_clearance(room: RoomSpec, spec: ZoneSpec) -> float:
-    """How far ``room``'s roof may rise over its top (S-409-Req-1) and keep the Slab
-    (``topology.embed.SLAB``) under every room and corridor that stands over it in plan:
-    inf when nothing does. 0 in an outdoor dungeon, whose rock cover is the limit."""
-    from .outdoor_dungeon import is_outdoor_dungeon
-    from .topology.embed import SLAB
-    from .transitions import _corridor_boxes
-    if is_outdoor_dungeon(spec):
-        return 0.0
-    (x0, y0, _), (x1, y1, top) = room.bounds
-    m = ROOF_CLEAR_MARGIN
-    rooms = {r.id: r for r in spec.rooms}
-    boxes = [(r.bounds[0][0], r.bounds[0][1], r.bounds[1][0], r.bounds[1][1], r.bounds[0][2], r.bounds[1][2])
-             for r in spec.rooms if r is not room]
-    for cor in spec.corridors:
-        boxes += [box for _leg, box in _corridor_boxes(cor, rooms)]
-    best = math.inf
-    for bx0, by0, bx1, by1, bz0, bz1 in boxes:
-        if bz1 <= top + 1e-6 or bx0 >= x1 + m or bx1 <= x0 - m or by0 >= y1 + m or by1 <= y0 - m:
-            continue
-        best = min(best, bz0 - top - SLAB)
-    return max(0.0, best)
+def _cap_falls(falls: List[float], areas: List[float], total: float, rng: random.Random) -> List[float]:
+    """``falls`` with those past ``ROOF_FALL_SHARE`` of ``total`` (in a shuffled order) set
+    back to 0."""
+    order = list(range(len(falls)))
+    rng.shuffle(order)
+    out, covered = [0.0] * len(falls), 0.0
+    for k in order:
+        if falls[k] and covered + areas[k] <= ROOF_FALL_SHARE * total:
+            covered += areas[k]
+            out[k] = falls[k]
+    return out
 
 
-def _bay_over(room: RoomSpec, plan) -> float:
-    """How far an Outline room's roof rises in a bay (a negative ``drop``, S-409-Req-1) over
-    ``plan`` at most: a pillar to the ceiling runs up to meet it. 0 with no bay over it."""
-    o = room.outline
-    if o is None or not o.drop or min(o.drop) >= 0:
-        return 0.0
-    x0, y0 = min(p[0] for p in plan), min(p[1] for p in plan)
-    x1, y1 = max(p[0] for p in plan), max(p[1] for p in plan)
-    reach = 16.0        # room_layouts' reach round a footprint for the roof over it
-    over = [-d for (x, y), d in zip(o.verts, o.drop)
-            if x0 - reach <= x <= x1 + reach and y0 - reach <= y <= y1 + reach]
-    return max(0.0, max(over, default=0.0))
-
-
-def box_roof(room: RoomSpec, spec: ZoneSpec) -> Optional[Tuple[List[float], List[float], List[List[float]]]]:
-    """A Box room's panelled roof (S-409-Req-1): ``(xs, ys, offsets)``, the grid's lines and
-    each cell's height over the room's top (``offsets[i][j]`` for the cell from ``xs[i]`` and
-    ``ys[j]``; the outer ring 0), or None for a flat roof: a race whose roof isn't varied, a
-    room a Bridge slots, or one too small to panel. Drawn from the room's own stream."""
-    from .outline import VARIED_BAY, VARIED_SPAN
+def _roof_draw(room: RoomSpec, spec: ZoneSpec):
+    """What a varied roof's panels draw from: ``(want, head, keep, rng, body)``, the fall the
+    race asks (u), the head room each keeps (u), the plans near a Feature, the room's own
+    stream and the race's body height;
+    or None for a flat roof (a race whose roof isn't varied, a room a Bridge slots)."""
     from .semantics import body_height, ceiling_profile, room_race
     from .wall_styles import MIN_HEAD, MIN_HEAD_H, _race_roof
     race = room_race(spec, room)
@@ -2685,10 +2661,33 @@ def box_roof(room: RoomSpec, spec: ZoneSpec) -> Optional[Tuple[List[float], List
         return None
     seed = spec.rooms_seed if spec.rooms_seed is not None else (spec.seed or 0)
     fall, _dome, _scale = _race_roof(race, seed, room.id)
-    h, body = room.height, body_height(race)
-    want = (fall or 0.0) * h
-    cap = max(0.0, h - max(MIN_HEAD_H * body, MIN_HEAD))
-    deep = min(want, cap)
+    body = body_height(race)
+    clear = ROOF_FEATURE_H * body
+    keep = [(min(p[0] for p in f.plan) - clear, min(p[1] for p in f.plan) - clear,
+             max(p[0] for p in f.plan) + clear, max(p[1] for p in f.plan) + clear) for f in room.features]
+    return ((fall or 0.0) * room.height, max(MIN_HEAD_H * body, MIN_HEAD), keep,
+            random.Random(f"{seed}:{room.id}:panels"), body)
+
+
+def _panel_fall(rng: random.Random, room_left: float) -> float:
+    """One panel's fall: two draws always, so one panel's keep can't shift another's."""
+    u, size = rng.random(), rng.uniform(*ROOF_PANEL_DEPTH)
+    return round(max(0.0, room_left) * size, 3) if u < ROOF_PANEL_FALL else 0.0
+
+
+def _near(keep, x0, y0, x1, y1) -> bool:
+    return any(k[0] < x1 and k[2] > x0 and k[1] < y1 and k[3] > y0 for k in keep)
+
+
+def box_roof(room: RoomSpec, spec: ZoneSpec) -> Optional[Tuple[List[float], List[float], List[List[float]]]]:
+    """A Box room's panelled roof (S-409-Req-1): ``(xs, ys, offsets)``, the grid's lines and
+    each cell's height over the room's top (``offsets[i][j]`` for the cell from ``xs[i]`` and
+    ``ys[j]``; the outer ring 0, the rest 0 or a fall), or None for a flat roof."""
+    draw = _roof_draw(room, spec)
+    if draw is None:
+        return None
+    want, head, keep, rng, body = draw
+    deep = min(want, room.height - head)
     (x0, y0, _), (x1, y1, _) = room.bounds
     border = BOX_ROOF_BORDER_H * body
 
@@ -2699,31 +2698,59 @@ def box_roof(room: RoomSpec, spec: ZoneSpec) -> Optional[Tuple[List[float], List
         return [a] + [a + border + (b - a - 2 * border) * k / n for k in range(n + 1)] + [b]
 
     xs, ys = lines(x0, x1), lines(y0, y1)
-    if not xs or not ys:
+    if not xs or not ys or deep <= 0:
         return None
-    rise = min(VARIED_BAY * h, min(want, VARIED_SPAN * h) - cap)
-    if rise > 0:
-        rise = min(rise, roof_clearance(room, spec))
-    rise = max(0.0, rise)
-    if deep <= 0 and rise <= 0:
-        return None
-    clear = BOX_ROOF_FEATURE_H * body
-    keep = [(min(p[0] for p in f.plan) - clear, min(p[1] for p in f.plan) - clear,
-             max(p[0] for p in f.plan) + clear, max(p[1] for p in f.plan) + clear) for f in room.features]
-    rng = random.Random(f"{seed}:{room.id}:panels")
     offsets = [[0.0] * (len(ys) - 1) for _ in range(len(xs) - 1)]
-    for i in range(1, len(xs) - 2):
-        for j in range(1, len(ys) - 2):
-            u, size = rng.random(), rng.uniform(0.6, 1.0)
-            if any(k[0] < xs[i + 1] and k[2] > xs[i] and k[1] < ys[j + 1] and k[3] > ys[j] for k in keep):
-                continue
-            if u < BOX_ROOF_FALL:
-                offsets[i][j] = -round(deep * size, 3)
-            elif u >= 1.0 - BOX_ROOF_BAY:
-                offsets[i][j] = round(rise * size, 3)
+    inner = [(i, j) for i in range(1, len(xs) - 2) for j in range(1, len(ys) - 2)]
+    falls = [_panel_fall(rng, deep) for _ in inner]
+    falls = [0.0 if _near(keep, xs[i], ys[j], xs[i + 1], ys[j + 1]) else f for (i, j), f in zip(inner, falls)]
+    falls = _cap_falls(falls, [(xs[i + 1] - xs[i]) * (ys[j + 1] - ys[j]) for i, j in inner],
+                       (x1 - x0) * (y1 - y0), rng)
+    for (i, j), fall in zip(inner, falls):
+        offsets[i][j] = -fall
     if not any(v for col in offsets for v in col):
         return None
     return xs, ys, offsets
+
+
+def outline_roof(room: RoomSpec, spec: ZoneSpec) -> Optional[List[float]]:
+    """An Outline room's panelled roof (S-409-Req-1): each Cell's fall under the room's top
+    (u, 0 for the ring: a Cell with an edge on a wall or on the Box's planes, or a corner in a
+    Throat within ``BOX_ROOF_BORDER_H`` of the Box's planes, where its lintel and mouth stand),
+    or None for a flat roof. A fall keeps the head room over the Cell's highest floor."""
+    from .outline import SNAP, _area, _wall_edges
+    o = room.outline
+    draw = _roof_draw(room, spec) if o is not None else None
+    if draw is None:
+        return None
+    want, head, keep, rng, body = draw
+    (bx0, by0, _), (bx1, by1, _) = room.bounds
+    border = BOX_ROOF_BORDER_H * body
+    walls = {(min(a, b), max(a, b)) for a, b in _wall_edges(o.cells)}
+
+    def on_plane(p, q) -> bool:
+        return any(abs(p[k] - v) <= 0.01 and abs(q[k] - v) <= 0.01
+                   for k, v in ((0, bx0), (0, bx1), (1, by0), (1, by1)))
+
+    def in_throat(p) -> bool:
+        by_wall = min(p[0] - bx0, bx1 - p[0], p[1] - by0, by1 - p[1]) <= border
+        return by_wall and any(t[0] - SNAP <= p[0] <= t[2] + SNAP and t[1] - SNAP <= p[1] <= t[3] + SNAP
+                               for t in o.throats)
+
+    falls = []
+    for cell in o.cells:
+        pts = [o.verts[i] for i in cell]
+        lift = max((o.lift_at(i) for i in cell), default=0.0)
+        fall = _panel_fall(rng, min(want, room.height - lift - head))
+        ring = (any((min(a, b), max(a, b)) in walls for a, b in zip(cell, cell[1:] + cell[:1]))
+                or any(on_plane(p, q) for p, q in zip(pts, pts[1:] + pts[:1]))
+                or any(in_throat(p) for p in pts)
+                or _near(keep, min(p[0] for p in pts), min(p[1] for p in pts),
+                         max(p[0] for p in pts), max(p[1] for p in pts)))
+        falls.append(0.0 if ring else fall)
+    areas = [_area([o.verts[i] for i in cell]) for cell in o.cells]
+    falls = _cap_falls(falls, areas, sum(areas), rng)
+    return falls if any(falls) else None
 
 
 # ---------------------------------------------------------------------------
@@ -4189,6 +4216,47 @@ class MeshBuilder:
                     self.add_quad((b, y, south), (b, y, north), (a, y, north), (a, y, south),
                                   normal=(0, -1, 0), material=ceiling_mat)
 
+    def _add_panel_steps(self, outline, panels: List[float], top: float, ceiling_mat: int) -> None:
+        """The upright steps of an Outline room's panelled roof (``outline_roof``): on each edge
+        two Cells of different falls share, a face from the lower ceiling up to the higher,
+        facing into the lower Cell. Its sides split at every ceiling height met at that corner,
+        so each upright edge is shared by the steps round it (a closed roof to the gate)."""
+        heights: Dict[int, set] = {}
+        sides: Dict[Tuple[int, int], int] = {}
+        for k, cell in enumerate(outline.cells):
+            for a, b in zip(cell, cell[1:] + cell[:1]):
+                heights.setdefault(a, set()).add(top - (outline.drop_at(a) + panels[k]))
+                sides[(a, b)] = k
+        uv = self._uv_scale.get(ceiling_mat, DEFAULT_UV_SCALE)
+        for (a, b), k in sides.items():
+            other = sides.get((b, a))
+            # Each shared edge once, from the Cell that falls farther (the lower ceiling): it
+            # runs a -> b with that Cell on its left, the side the face is seen from.
+            if other is None or panels[k] <= panels[other]:
+                continue
+
+            def ladder(v: int) -> List[float]:
+                lo = top - (outline.drop_at(v) + panels[k])
+                hi = top - (outline.drop_at(v) + panels[other])
+                return [lo] + sorted(z for z in heights[v] if lo < z < hi) + [hi]
+
+            (ax, ay), (bx, by) = outline.verts[a], outline.verts[b]
+            ring = ([(ax, ay, z) for z in ladder(a)] + [(bx, by, z) for z in reversed(ladder(b))])
+            run = math.hypot(bx - ax, by - ay)
+            if run < 1e-9:
+                continue
+            normal = (-(by - ay) / run, (bx - ax) / run, 0.0)
+            along = [0.0 if (x, y) == (ax, ay) else run for x, y, _z in ring]
+            if len(ring) == 4:      # no corner splits it: a plain quad, two triangles
+                self._add_face(ring, [(-s * uv, -p[2] * uv) for s, p in zip(along, ring)], normal, ceiling_mat)
+                continue
+            # Split sides: fanned from its middle, as a fan from a corner would lay flat slivers.
+            centre = tuple(sum(p[n] for p in ring) / len(ring) for n in range(3))
+            corners = [centre] + ring + [ring[0]]
+            along = [run / 2] + along + [0.0]
+            self._add_face(corners, [(-s * uv, -p[2] * uv) for s, p in zip(along, corners)],
+                           normal, ceiling_mat)
+
     def _add_flood(self, room: RoomSpec, spec: ZoneSpec) -> None:
         """A flooded room's water: one flat surface at its water line over the whole floor
         (each Outline Cell, or the box's floor), so it meets every wall and the floor's
@@ -4575,7 +4643,7 @@ class MeshBuilder:
             if feat.kind == PIT:
                 self._add_cut_ramp(feat, room, spec, wall_mat, floor_mat)
                 continue
-            top = feat.height if feat.height > 0 else room.height + _bay_over(room, feat.plan)
+            top = feat.height if feat.height > 0 else room.height
             self._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                             floor_mat if feat.kind == "dais" else wall_mat,
                             walkable=feat.kind == "dais", shown_top=_shows_top(feat, room))
@@ -4776,10 +4844,17 @@ class MeshBuilder:
         if pools is None:
             pools = _room_cuts(room, spec)
         lava_tris: List[List[Tuple[float, float, float]]] = []
-        for cell in outline.cells:
+        # A varied roof's panels (``outline_roof``, S-409-Req-1): each Cell's ceiling falls
+        # flat by its own share, on vertices of its own height.
+        panels = outline_roof(room, spec)
+        panel_at: Dict[Tuple[float, float, float], int] = {}
+        for c_index, cell in enumerate(outline.cells):
             pts = [outline.verts[i] for i in cell]
             lifts = [outline.lift_at(i) for i in cell]
             drops = [outline.drop_at(i) for i in cell]
+            panel = panels[c_index] if panels else 0.0
+            if panel:
+                drops = [d + panel for d in drops]
             cx, cy = sum(p[0] for p in pts) / len(pts), sum(p[1] for p in pts) / len(pts)
             mid_lift, mid_drop = sum(lifts) / len(cell), sum(drops) / len(cell)
             open_above = under_slot(cx, cy)
@@ -4802,12 +4877,24 @@ class MeshBuilder:
                         f = [vertex(floor_at, x, y, z0 + rise, 1, (x * floor_uv, -y * floor_uv))
                              for x, y, rise in ((cx, cy, mid_lift), (ax, ay, lift_a), (bx, by, lift_b))]
                         self.polygons.append(Polygon(f[0], f[1], f[2], floor_mat, 0))
-                    if not open_above:
+                    if not open_above and panel:
+                        c = []
+                        for x, y, fall in ((bx, by, drop_b), (ax, ay, drop_a), (cx, cy, mid_drop)):
+                            k = panel_at.get((x, y, panel))
+                            if k is None:
+                                k = panel_at[(x, y, panel)] = len(self.vertices)
+                                self.vertices.append(Vertex(x=x, y=y, z=z1 - fall, nx=0, ny=0, nz=-1,
+                                                            u=x * ceiling_uv, v=y * ceiling_uv))
+                            c.append(k)
+                        self.polygons.append(Polygon(c[0], c[1], c[2], ceiling_mat, 0))
+                    elif not open_above:
                         c = [vertex(ceiling_at, x, y, z1 - fall, -1, (x * ceiling_uv, y * ceiling_uv))
                              for x, y, fall in ((bx, by, drop_b), (ax, ay, drop_a), (cx, cy, mid_drop))]
                         self.polygons.append(Polygon(c[0], c[1], c[2], ceiling_mat, 0))
         if pools:
             self._add_lava(room, spec, pools, lava_tris, floor_mat)
+        if panels:
+            self._add_panel_steps(outline, panels, z1, ceiling_mat)
 
 
         def door_top(a, b) -> Optional[float]:
