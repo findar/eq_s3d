@@ -340,3 +340,16 @@ def test_tight_bands_stay_within_grade_cap(layout):
     assert stair_or_ramp_violations(spec, gen) == []
     if layout == "classic":
         assert _level_count(spec) == 1 and all(c.steps >= 0 for c in spec.corridors)
+
+
+def test_raced_clash_moves_a_door_instead_of_dropping_the_link():
+    """S-413 (P-5-325): in a froglok home zone (seed 33, 12 rooms, moderate), room_7's and
+    room_8's corridors left room_3 round one corner and the conflict pass dropped
+    room_7-room_3. Now one of them moves its doors along the facing walls (or takes a
+    detour) and both links are built, clear of every room."""
+    plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race="froglok", room_count=12,
+                    verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=33)
+    built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    assert {frozenset(("room_7", "room_3")), frozenset(("room_3", "room_8"))} <= built
+    assert clearance_violations(spec) == []
