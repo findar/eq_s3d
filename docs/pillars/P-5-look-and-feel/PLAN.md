@@ -191,6 +191,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 410 | [`S-410-low-room-daises`](slices/S-410-low-room-daises/tasks.md) | in flight | — | A low room's wall dais judged by its own head room (P-5-313) |
 | 411 | [`S-411-hub-hall`](slices/S-411-hub-hall/tasks.md) | in flight | — | The topology grows a raced zone's great hall as a hub (P-5-318, P-5-302) |
 | 412 | [`S-412-tile-rounding`](slices/S-412-tile-rounding/tasks.md) | in flight | — | Whole-tile rounding serves each race's size mix (P-5-301, P-5-300) |
+| 413 | [`S-413-hub-corridors`](slices/S-413-hub-corridors/tasks.md) | in flight | — | Corridor clashes round a hub hall rerouted, not dropped (P-5-325) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 

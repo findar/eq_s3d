@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 173 | 32 | 12 | 5 | 222 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 172 | 33 | 12 | 5 | 222 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **401** | **43** | **24** | **27** | **495** | **434** |
+| **All** | **400** | **44** | **24** | **27** | **495** | **434** |
 
 ## Waiting on the user
 
@@ -525,7 +525,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-322](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-322) | Deep roof panels hang low | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-323](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-323) | Roof panels add triangles | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-324](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-324) | One hall in ten short of links | open | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
-| [P-5-325](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-325) | Corridor clashes round a hub hall | open | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
+| [P-5-325](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-325) | Corridor clashes round a hub hall | in flight ([step 413](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
