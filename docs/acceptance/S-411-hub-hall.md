@@ -53,8 +53,8 @@ halfway out to the edge. Now it has three doors and sits close to the middle of 
 
 ## Known, not this step
 
-- A great hall never gets a door on all four walls: a hall with four doors lost one of them to
-  the corridor builder too often.
+- Rooms next to a great hall in the middle sometimes lose a planned link, where two of their
+  passages would cross. The zone is still walkable; the link is just not built.
 - In about one zone in ten the hall still has one or two doors (the rule had no room left to
   grow), or another huge room is drawn bigger than the hub.
 
@@ -69,7 +69,8 @@ halfway out to the edge. Now it has three doors and sits close to the middle of 
 - The look zones as the probe builds them (moderate, 12 rooms, each race's home theme):
   lizardman seed 6, room_4, 3 links, 0.10 of the half diagonal from the centre (before: the
   deep end room_9, 1 link, 0.74); ogre seed 8, room_4, 3 links, 0.09 (before: room_4, 2 links,
-  0.49).
+  0.49). Both re-picked after the merge of master 60d39736 and the walk fixes (`e7c20163`):
+  the same rooms, both walk and quality checks pass.
 - The numbers over seeds 1-20, per race, are in the slice's
   [archive](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md).
 
