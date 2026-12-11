@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 171 | 32 | 12 | 5 | 220 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 174 | 33 | 12 | 5 | 224 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **399** | **43** | **24** | **27** | **493** | **434** |
+| **All** | **402** | **44** | **24** | **27** | **497** | **434** |
 
 ## Waiting on the user
 
@@ -43,6 +43,8 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-413 task 3](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) | Look at step 413's hub corridors: froglok seed 33 (great hall room_7 keeps a third link), froglok seed 40 (room_8 to room_9, doors moved) and goblin seed 12 (hall link room_2 to room_4 kept) ([acceptance](docs/acceptance/S-413-hub-corridors.md)) | P-5 |
+| [S-411 task 3](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md) | Look at step 411's hub halls: lizardman seed 6 room_4 and ogre seed 8 room_4, the great hall near the middle with several ways out to the rooms round it ([acceptance](docs/acceptance/S-411-hub-hall.md)) | P-5 |
 | [S-409 task 3](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md) | Look at step 409's roofs: gnoll, froglok and sarnak zones at the acceptance seeds, roofs stepping in flat panels in every room, no head in the roof, and whether a deep panel in a tall sarnak room reads as a pillar stopping short (409.2) ([acceptance](docs/acceptance/S-409-varied-roofs.md)) | P-5 |
 | [S-410 task 3](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/tasks.md) | Look at step 410's low room daises: seed 3 room_9 and seed 10 room_6, a dais against a low room's wall you can walk up without your head in the roof ([acceptance](docs/acceptance/S-410-low-room-daises.md)) | P-5 |
 | [S-407 task 3](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md) | Look at step 407's daises: hewn seed 4 room_5 and built seed 3 room_4, a dais about a quarter of its room against a wall away from the doors, walkable up its steps ([acceptance](docs/acceptance/S-407-dais-size.md)) | P-5 |
@@ -523,6 +525,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-321](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-321) | Varied roofs lost their domes | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-322](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-322) | Deep roof panels hang low | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-323](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-323) | Roof panels add triangles | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
+| [P-5-324](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-324) | One hall in ten short of links | open | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
+| [P-5-325](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-325) | Corridor clashes round a hub hall | in flight ([step 413](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
+| [P-5-326](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-326) | Conflict drops left after step 413 | open | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
+| [P-5-327](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-327) | Unraced zones still drop clashing links | open | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 

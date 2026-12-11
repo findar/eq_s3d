@@ -8618,13 +8618,16 @@ MOUTH_LEAST = 0.5       # a splay narrower than this (u) is left square
 
 def _plain_door(cor: CorridorSpec, end: str) -> bool:
     """Whether ``cor``'s door at its ``end`` is a plain passage's: not a frame's or breach's, a
-    stair's, a Bridge's, a drop's, a shaft's, a pit's, a ladder's, a hidden door's or an
-    entryway's."""
+    stair's (a ladder's in its well too), a Bridge's, a drop's, a shaft's, a pit's, a hidden
+    door's or an entryway's. A ladder up a ramp's leg (``ladders.leg_site``) keeps a plain passage's door:
+    the room's Outline is drawn before the ladders are chosen, round the door as a plain
+    passage's (``room_doors``), so its wall must be cut the same (S-411: froglok seeds 65 and
+    72, a raced door's flare in the Outline and not in the wall, which stood across it)."""
     t = cor.transition
     if t is not None and t.form in ("frame", "breach"):
         return False
     return not (cor.steps != 0 or cor.bridge or getattr(cor, "shaft", False) or getattr(cor, "pit", False)
-                or getattr(cor, "ladder", "") or getattr(cor, "drop", 0) or cor.hidden is not None
+                or getattr(cor, "drop", 0) or cor.hidden is not None
                 or getattr(cor, "entryway", ""))
 
 

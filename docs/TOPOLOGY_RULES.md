@@ -85,7 +85,9 @@ The base kinds are `Area` (the placeholder) and the room kinds `entrance`,
 | `shape` | `start_nodes`, `replace` | optional; `"auto"` (the default: the wall style picks by kind), `"rect"` (the plain Box), or the name of any shape template in `rules/shapes/` (today `"blob"`, `"long"`, `"cut"`, `"ell"`, `"cross"`, `"bone"`, `"tee"`, `"clover"`; see "Shape templates") |
 | `district` | `start_nodes`, `replace` | optional whole number, default 0: a district label (structure only in step 6) |
 
-Match nodes take only `id` and `kind`.
+Match nodes take `id` and `kind`. A room kind in a match may also take `size`: the node
+then matches only rooms of that class (`{id = "c", kind = "chamber", size = "huge"}`, step
+411). An `Area` in a match takes no size.
 
 ### Edges
 
@@ -111,6 +113,7 @@ the corridor; rooms never stack.
 | `edges` | no | edges among the replacement nodes |
 | `reattach` | yes | for **every** match id, a non-empty list of replacement ids that take its outside edges |
 | `when` | no | conditions on the build (see below); the rule is offered only when all of them hold |
+| `once` | no | `true`: the rule applies at most once per graph, then the driver stops offering it (step 411) |
 
 **Kept and new nodes.** A replacement node that reuses a match id is the
 same graph node. It keeps its id and its edges among the outside nodes (via
@@ -215,7 +218,7 @@ of x's edges to a new hub (`reattach = { x = ["h"] }`), which hangs two
 placeholders off the way. `passage` uses a relation:
 `{a = "p", b = "x", rel = "below"}`, so the floor drops after the passage.
 `great_hall` uses a condition: `when = { race_scale = ">=1.4" }`, so only
-the big races (ogres, giants) get it.
+the big races (ogres, giants) get it, with a way off it to a placeholder.
 
 `shortcut` matches two finished rooms by distance and adds only an edge.
 They must be exactly 3 hops apart, so the new loop is a ring of four (at 2
@@ -236,6 +239,37 @@ The recipe has four stages: a short main path (share 0.1), side rooms
 rules (`finish`, `finish_large`) with growth rules, including three (`split`,
 `annex`, `deepen`) that grow from finished rooms. The traps below explain
 why.
+
+## Worked example: the great hall as a hub (step 411)
+
+A raced zone's size mix draws its huge rooms at the footprint band's top, so its great hall is
+the deep end or a huge cave. Grown as the base sets wrote them, that hall had one or two ways
+in: the deep end at the end of the way, the cave in line on it. The placement keeps each link
+on the wall it started on, so a hall with one way in sits at the edge of the zone. Stock's
+biggest room has three or more ways in 19 of 24 zones.
+
+`classic_eq` gives the deep end two more ways, for the races with a size mix only:
+
+```toml
+[rules.deep_hub]
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"},
+             {id = "l", kind = "lair", size = "small"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "l"}, {a = "d", b = "y"} ]
+reattach = { d = ["d"] }
+```
+
+The deep end stops being a dead end and the side room starts one, so the dead-end share holds.
+`deep_hub_large` is the same with a large side room, weighted alike, so the size mix holds too.
+A third way more would put a door on all four walls. `cave_hub` matches only a huge cave
+(`size = "huge"` on the match node) and makes it a `hub` with a way off it, so it can't match
+again. In `warren`, whose den already has two ways in, `deep_hub` adds one way to a
+placeholder and is written `once = true`, so the den gets a third way and not a fourth (a den
+with a door on every wall lost more of its links to the corridor router).
+
+A rule a `when` turns off is left out before the driver draws, so a build without a race grows
+exactly the graph it grew before.
 
 ## Worked example: the `temple` layer
 
@@ -374,7 +408,12 @@ run a dry-run.
   are fine; "this side, not that side" can't be expressed.
 - **Matching is by exact kind.** There is no "any room" wildcard: to join
   any two rooms you need one rule per kind pair. `shortcut` matches only
-  `chamber`s.
+  `chamber`s. A `size` on a match node narrows it further, never widens it.
+- **A rule that grows from a room can fire again on it.** Nothing stops a
+  rule from matching the room it just grew, until the room has 4
+  connections. To grow it once, change its kind in the replacement (as
+  `cave_hub` makes the cave a `hub`), or write `once = true` (as warren's
+  `deep_hub`).
 - **The match is induced.** Matched nodes must not have any edge between
   them beyond the `match_edges` you list. Two chambers that are already
   joined don't match a two-chamber pattern with no `match_edges`.

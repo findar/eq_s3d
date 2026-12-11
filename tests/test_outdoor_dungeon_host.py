@@ -215,8 +215,10 @@ def test_no_tunnel_crosses_a_stairwell():
 def test_draws_missed_early_lay_out_as_before(monkeypatch):
     """Step 37 task 1: an Envelope draw whose rooms miss the Envelope is rejected before
     its corridors (``LayoutGenerator._rooms_fit_envelope``), and the engine keeps the
-    graphs it grew by the rng state. Giant 12 seed 2 rejects two draws that way; laid out
-    with every draw run through and every graph grown again, the plan is the same."""
+    graphs it grew by the rng state. Giant 12 seed 20 rejects two draws that way; laid out
+    with every draw run through and every graph grown again, the plan is the same. Seed 20
+    since S-411 (the great hall grows as a hub): seed 2 rejects no draw early now, and 20 is
+    the first from 2 that does."""
     from generators.layout import LayoutGenerator
     from generators.layout_engine import GraphEngine
     plan = ZonePlan(name="odearly", zone_type="outdoor_dungeon", room_count=12,
@@ -226,7 +228,7 @@ def test_draws_missed_early_lay_out_as_before(monkeypatch):
     early = LayoutGenerator._rooms_fit_envelope
     monkeypatch.setattr(LayoutGenerator, "_rooms_fit_envelope",
                         lambda self, *a: early(self, *a) or missed.append(1) or False)
-    quick = plan_to_spec(plan, seed=2).to_dict()
+    quick = plan_to_spec(plan, seed=20).to_dict()
     assert missed
     grow = GraphEngine.generate
 
@@ -236,7 +238,7 @@ def test_draws_missed_early_lay_out_as_before(monkeypatch):
 
     monkeypatch.setattr(LayoutGenerator, "_rooms_fit_envelope", lambda self, *a: True)
     monkeypatch.setattr(GraphEngine, "generate", regrow)
-    assert plan_to_spec(plan, seed=2).to_dict() == quick
+    assert plan_to_spec(plan, seed=20).to_dict() == quick
 
 
 @pytest.mark.parametrize("race,seed", [("giant", 1), ("giant", 5), ("dragon", 6)])

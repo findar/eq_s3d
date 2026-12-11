@@ -155,11 +155,12 @@ GOLDENS = {
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
     # tiles of the wider floor, S-311, so room sizes move). Recaptured by S-401 task 1: the
     # ogres' size mix (three great halls 228.5 u long, room_1, room_3 and room_6, the rest
-    # 76-152 u), so every room and corridor moves.
+    # 76-152 u), so every room and corridor moves. Recaptured by S-411 task 1: the great hall
+    # grows as a hub (``deep_hub_large`` and ``cave_hub`` fire), so the graph and every room move.
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "b8f69ca877f8019b8b1470844ac7de31776dc7cb2d1105ea04abd0973d0ccef5"),
+             "0ce409a1d694d45c2f917c2c1d96b65668a5c0d74579ae124ef172189da8799c"),
 }
 
 

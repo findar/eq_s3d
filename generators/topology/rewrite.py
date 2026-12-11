@@ -170,7 +170,9 @@ def find_matches(graph: TopologyGraph, rule: Rule,
         return []
     match = rule.match
     ids = graph.node_ids()
-    candidates = [[g for g in ids if graph.node(g).kind == m.kind] for m in match]
+    # A match node with a size matches only rooms of that Size_Class (step 411).
+    candidates = [[g for g in ids if graph.node(g).kind == m.kind
+                   and (m.size is None or graph.node(g).size == m.size)] for m in match]
     pattern = {frozenset((e.a, e.b)): e for e in rule.match_edges}
     hops = {frozenset((h.a, h.b)): h for h in rule.match_hops}
     dist_cache: Dict[str, Dict[str, int]] = {}
@@ -396,6 +398,7 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
     stage_stats: List[Dict[str, Any]] = []
     needs_area = _needs_area_from(rule_set, ctx)
     carry = 0
+    done: set = set()                                   # ``once`` rules already applied
 
     for si, stage in enumerate(rule_set.recipe):
         rules = [(name, rule_set.rules[name], float(w)) for name, w in sorted(stage.apply.items())
@@ -416,7 +419,9 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
                 raise TopologyError(rule_set.name, stage.name,
                                     f"reached the step cap of {cap} ({cap_factor} x {n} rooms) "
                                     f"with {spent} of a budget of {budget} spent", cap)
-            pick, r = _pick(graph, rules, rng, n, ctx, needs_area[si], counter)
+            # A rule written ``once`` stops being offered after it applied (step 411).
+            offered = [x for x in rules if not (x[1].once and x[0] in done)] if done else rules
+            pick, r = _pick(graph, offered, rng, n, ctx, needs_area[si], counter)
             rejected += r
             if pick is None:
                 if stage.is_rest:
@@ -428,6 +433,8 @@ def grow(rule_set: RuleSet, room_count: int, rng: Union[random.Random, int, None
                 break
             graph, name, touched, counter = pick
             applied.append(Application(stage.name, name, touched))
+            if rule_set.rules[name].once:
+                done.add(name)
             steps += 1
         spent = len(graph) - at_start
         carry = 0 if stage.is_rest else max(0, budget - spent)

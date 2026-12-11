@@ -608,7 +608,8 @@ def contexts(spec, mesh) -> List[RoomContext]:
     """Every room of a built dungeon, city or outdoor dungeon, then every corridor
     (``corridor_contexts``), from its spec and its built TER (``mesh``). Reads them; changes
     neither."""
-    from generators.geometry import _bridge_slots, _door_openings, _merge_openings, door_sills
+    from generators.geometry import (_bridge_slots, _door_openings, _merge_openings, door_sills,
+                                     room_doors)
     from generators.outline import _core_rect, _door_throats
     from generators.room_layouts import CELL, RoomGrid, lava_rims
     from generators.semantics import body_height, room_race
@@ -632,7 +633,12 @@ def contexts(spec, mesh) -> List[RoomContext]:
                   for c0, c1, top in _merge_openings(openings[side], *extents[side])]
         doors = [(side, c0, c1) for side, c0, c1, _top in merged]
         slots = _bridge_slots(room, spec)
-        grid = RoomGrid(room, doors, slots, h, lava_rims(room, spec))     # no floor over lava
+        # The grid's doors are the ones the room's Features were placed round (``room_doors``:
+        # a raced door cut its race's width, S-406), so its Spine is theirs: read from the mesh's
+        # narrower cuts, a door's path moved and its Spine ran into a pit placed clear of it
+        # (S-411: mine_delve_ogre_rough room_2).
+        grid = RoomGrid(room, room_doors(room, spec, extra.get(room.id)), slots, h,
+                        lava_rims(room, spec))     # no floor over lava
         core = room.outline.core if room.outline is not None else \
             _core_rect(box, max([c1 - c0 for _s, c0, c1 in doors], default=0.0))
 

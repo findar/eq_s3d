@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 406's archive (roof profiles, `MIN_HEAD_H`); low poly; never loosen a check or swap a seed.
 
 ## Result
-✔ 94926a27, d60cc787, 2082d167 · quick ✔ 5371 passed; gate and full: lead batch. Spread gnoll .42→.54, sarnak .28→.42, froglok .35→.35 (short of 0.4: archive Follow-up 1); others 140/140 identical; walk and quality 20/20.
+✔ 94926a27, d60cc787, 2082d167 · quick ✔ 5371 passed; gate and full: lead batch. Spread gnoll .42→.54, sarnak .28→.42, froglok .35→.35 (short of 0.4: archive Follow-up 1); others 140/140 identical; walk and quality 20/20.; batch 60d39736 gate ✔ 855 passed, full ✔ 7602 passed

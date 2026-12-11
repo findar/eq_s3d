@@ -18,9 +18,10 @@ always lists the allowed values.
 
 Format decisions the design leaves open (task 3):
 
-- Match nodes take ``id`` and ``kind`` only (matching is by kind); room nodes
-  in ``start_nodes`` and ``replace`` take ``size`` (required), ``shape`` and
-  ``district``. Match edges are ``match_edges``.
+- Match nodes take ``id`` and ``kind`` (matching is by kind), and a room kind may
+  also take ``size`` (step 411: the node then matches only rooms of that Size_Class,
+  so a rule can grow from a huge room); room nodes in ``start_nodes`` and ``replace``
+  take ``size`` (required), ``shape`` and ``district``. Match edges are ``match_edges``.
 - ``match_hops`` keys are ``"<a>_<b>"`` naming two match nodes; the value is
   ``[lo, hi]`` with ``2 <= lo <= hi`` (the nodes are not adjacent).
 - A start graph has exactly one ``entrance`` node (the shape measures and the
@@ -159,6 +160,7 @@ class Rule:
     reattach: Tuple[Tuple[str, Tuple[str, ...]], ...]   # (match id, targets), match order
     when: Tuple[Condition, ...]
     source: str                                         # the file the rule came from
+    once: bool = False                                  # applied at most once per graph (step 411)
 
     @property
     def rooms_added(self) -> int:
@@ -417,7 +419,7 @@ class _Checker:
         if tbl is None:
             return None
         p = fld + "."
-        allowed = ("id", "kind") if role == "match" else ("id", "kind", "size", "shape", "district", "wing")
+        allowed = ("id", "kind", "size") if role == "match" else ("id", "kind", "size", "shape", "district", "wing")
         self.keys(tbl, where, allowed, prefix=p)
         nid = self.text(tbl, "id", where, prefix=p)
         kind = tbl.get("kind", _MISSING)
@@ -425,6 +427,16 @@ class _Checker:
             self.fail(where, p + "kind", kind, _one_of(kinds))
             kind = kind if isinstance(kind, str) else AREA
         if role == "match":
+            # An optional size narrows the match to rooms of that class (step 411).
+            msize = tbl.get("size", _MISSING)
+            if msize is _MISSING:
+                return Node(nid, kind)
+            if kind == AREA:
+                self.fail(where, p + "size", msize, "nothing (an Area takes no size; rooms do)")
+            elif msize not in SIZE_CLASSES:
+                self.fail(where, p + "size", msize, _one_of(SIZE_CLASSES))
+            else:
+                return Node(nid, kind, msize)
             return Node(nid, kind)
         size = tbl.get("size", _MISSING)
         if kind == AREA:
@@ -573,11 +585,15 @@ class _Checker:
         tbl = self.table(raw, where, "rule", '[rules.name] with description, match, replace, reattach')
         if tbl is None:
             return None
-        allowed = ("description", "when", "match", "match_edges", "match_hops",
+        allowed = ("description", "when", "once", "match", "match_edges", "match_hops",
                    "replace", "edges", "reattach")
         self.keys(tbl, where, allowed, required=("description", "match", "replace", "reattach"))
         desc = self.text(tbl, "description", where, required=False)
         when = self.when(tbl["when"], where) if "when" in tbl else []
+        once = tbl.get("once", False)
+        if not isinstance(once, bool):
+            self.fail(where, "once", once, "true or false")
+            once = False
         match = self.nodes(tbl.get("match", []), where, "match", kinds, "match",
                            lo=1, hi=MAX_MATCH_NODES) if "match" in tbl else []
         match_ids = [n.id for n in match]
@@ -591,7 +607,7 @@ class _Checker:
         self.levels_agree(edges, where, "edges")
         reattach = self.reattach(tbl["reattach"], where, match_ids, repl_ids) if "reattach" in tbl else []
         return Rule(name, desc, tuple(match), tuple(match_edges), tuple(hops), tuple(repl),
-                    tuple(edges), tuple(reattach), tuple(when), self.file)
+                    tuple(edges), tuple(reattach), tuple(when), self.file, once)
 
     def levels_agree(self, edges: Sequence[Edge], where: str, fld: str) -> None:
         """Step 7: the edges' vertical relations must agree round every loop."""
