@@ -440,14 +440,82 @@ def _local_drop(room, plan) -> float:
     return float(np.array(o.drop)[near].max()) if near.any() else 0.0
 
 
+#: A dais shrinks to these shares of what it asks, only when no wall of its room holds it larger.
+DAIS_SCALES = (1.0, 0.8, 0.65, 0.5, 0.35)
+#: A dais stands against its wall when more than this share of the cells just behind its back
+#: edge are the wall's own margin (not open floor): it can go no further out. A shaped room's
+#: wall is uneven, so a curved one meets a dais at its corners only (S-407).
+DAIS_BACKED = 0.0
+#: A dais runs this share of its wall's floor (times the root of its scale), the first that fits:
+#: stock's mostly run along their wall; a longer, shallower one keeps off a room's middle ways;
+#: 0 is a square one, for a wall shorter than the room is long (a shaped room's end).
+DAIS_RUNS = (0.6, 0.8, 0.45, 0.0)
+#: How many of a side's best spots against its wall are tried in full (the doors' check).
+DAIS_TRIES = 6
+
+
+def _dais_spots(grid: RoomGrid, clear: np.ndarray, inner: np.ndarray, far: str, run: float,
+                deep: float) -> List[Tuple[float, Tuple[float, float, float, float]]]:
+    """Boxes ``run`` along the ``far`` wall by ``deep`` off it, on ``clear`` cells only, their
+    back edge against the room's own floor edge on that side (the wall's margin behind more than
+    ``DAIS_BACKED`` of it: it goes no further out), not the Box's: best first, the nearest the
+    Box's wall and the middle of the wall (S-407), as (that score, the box). A box's edges stand
+    on cell centres; it covers the cells whose centres it holds, as ``RoomGrid.rect`` reads it."""
+    along_x = far in "NS"
+    lx, ly = (run, deep) if along_x else (deep, run)
+    kx, ky = int(lx // CELL) + 1, int(ly // CELL) + 1
+    nx, ny = clear.shape
+    if kx > nx or ky > ny:
+        return []
+    sat = np.pad(np.cumsum(np.cumsum(~clear, 0), 1), ((1, 0), (1, 0)))
+    blocked = sat[kx:, ky:] - sat[:-kx, ky:] - sat[kx:, :-ky] + sat[:-kx, :-ky]
+    fits = np.argwhere(blocked == 0)            # the box's low corner cell (i0, j0)
+    if len(fits) == 0:
+        return []
+    i0, j0 = fits[:, 0], fits[:, 1]
+    i1, j1 = i0 + kx - 1, j0 + ky - 1
+    # Behind the floor's edge: no open floor (the wall's margin, the wall, outside the room).
+    wall = np.pad(~inner, 1, constant_values=True).astype(np.int32)
+    # The row (or column) of cells just behind each box's back edge, summed along it.
+    if along_x:
+        cs = np.pad(np.cumsum(wall, 0), ((1, 0), (0, 0)))
+        row = j1 + 2 if far == "N" else j0
+        back = (cs[i1 + 2, row] - cs[i0 + 1, row]) / kx
+        gap = grid.y1 - grid.ys[j1] if far == "N" else grid.ys[j0] - grid.y0
+        mid = np.abs(grid.xs[i0] + run / 2 - (grid.x0 + grid.x1) / 2)
+    else:
+        cs = np.pad(np.cumsum(wall, 1), ((0, 0), (1, 0)))
+        col = i1 + 2 if far == "E" else i0
+        back = (cs[col, j1 + 2] - cs[col, j0 + 1]) / ky
+        gap = grid.x1 - grid.xs[i1] if far == "E" else grid.xs[i0] - grid.x0
+        mid = np.abs(grid.ys[j0] + run / 2 - (grid.y0 + grid.y1) / 2)
+    ok = np.flatnonzero(back > DAIS_BACKED)
+    if len(ok) == 0:
+        return []
+    score = gap + mid / 2
+    best = ok[np.argsort(score[ok], kind="stable")[:DAIS_TRIES]]
+    out = []
+    for k in best:
+        x0, y0 = float(grid.xs[i0[k]]), float(grid.ys[j0[k]])
+        if far == "N":
+            top = float(grid.ys[j1[k]])
+            box = (x0, top - ly, x0 + lx, top)
+        elif far == "E":
+            right = float(grid.xs[i1[k]])
+            box = (right - lx, y0, right, y0 + ly)
+        else:
+            box = (x0, y0, x0 + lx, y0 + ly)
+        out.append((float(score[k]), box))
+    return out
+
+
 def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random) -> Optional[Feature]:
     """A raised floor against a wall, its steps toward the room, on the side furthest from the
-    doors that it fits. Shrinks to fit."""
-    fx, fy = _door_side(grid)
-    w, d = grid.x1 - grid.x0, grid.y1 - grid.y0
+    doors that it fits: ``ask.share`` of the room's floor, laid against the room's own floor
+    edge on that side (a shaped room's wall stands inside its Box). It shrinks only when no
+    wall of the room holds it full size (S-407)."""
     cx, cy = (grid.x0 + grid.x1) / 2, (grid.y0 + grid.y1) / 2
     rise = (ask.height_h or DAIS_RISE_H) * grid.h
-    margin = WALL_MARGIN_H * grid.h
     door_x = [grid.xs[c[0]] for c in grid.door_cells] or [cx]
     door_y = [grid.ys[c[1]] for c in grid.door_cells] or [cy]
 
@@ -459,38 +527,76 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random) -> Optional[F
         x = grid.x1 if side == "E" else grid.x0
         return float(min(abs(x - v) for v in door_x))
 
-    tries = [(far, inset, scale) for far in sorted("NSEW", key=lambda f: (-clearance(f), f))
-             for inset in (1, 2, 3) for scale in (1.0, 0.8, 0.65, 0.5, 0.35)]
-    for far, inset, scale in sorted(tries, key=lambda t: t[1]):
-        along_x = far in "NS"
+    margin = max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
+    inner = ~binary_dilation(np.pad(~grid.floor, 1, constant_values=True), iterations=margin)[1:-1, 1:-1]
+    clear = inner & ~grid.spine & ~grid.taken
+    if not clear.any():
+        return None
+    floor_area = float(grid.floor.sum()) * CELL * CELL
+    span_x = np.flatnonzero(inner.any(axis=1))
+    span_y = np.flatnonzero(inner.any(axis=0))
+    ext_x = float(grid.xs[span_x[-1]] - grid.xs[span_x[0]]) + CELL
+    ext_y = float(grid.ys[span_y[-1]] - grid.ys[span_y[0]]) + CELL
+    # The rise a flat floor's dais would take: its steps' run, to find floor for them too.
+    flat_rise = min(rise, grid.room.height - MIN_HEAD_H * grid.h)
+    sides = sorted("NSEW", key=lambda f: (-clearance(f), f))
+
+    def stand(far: str, box) -> Tuple[Optional[Feature], float]:
+        """The dais ``box`` against ``far``, if it stands there: (it, the run its steps need)."""
         toward = {"N": "S", "S": "N", "E": "W", "W": "E"}[far]
-        area = ask.share * w * d * scale
-        run = (w if along_x else d) * 0.6 * math.sqrt(scale)
-        deep = area / run
-        off = margin * inset        # further in if a shaped room's wall is in the way
-        if along_x:
-            a = grid.y1 - off if far == "N" else grid.y0 + off + deep
-            box = (cx - run / 2, a - deep, cx + run / 2, a)
-        else:
-            a = grid.x1 - off if far == "E" else grid.x0 + off + deep
-            box = (a - deep, cy - run / 2, a, cy + run / 2)
-        plan = dais_plan(form, box, toward, rng)
         # A low room keeps its dais, lower: the rise gives way to the headroom (S-397), so a
         # room of 2.5 H still raises a quarter of its floor as stock does.
-        lift = _local_lift(grid.room, plan)
-        room_rise = grid.room.height - _local_drop(grid.room, plan) - lift - MIN_HEAD_H * grid.h
+        corners = _box_plan(box)
+        lift = _local_lift(grid.room, corners)
+        room_rise = grid.room.height - _local_drop(grid.room, corners) - lift - MIN_HEAD_H * grid.h
         if room_rise < min(rise, DAIS_LOW_H * grid.h):
-            continue
+            return None, 0.0
         height = lift + min(rise, room_rise)
         # Its steps need floor too: the footprint grows toward the room by their run.
         run_out = _steps_run(height)
         grown = (box[0] - (run_out if toward == "W" else 0), box[1] - (run_out if toward == "S" else 0),
                  box[2] + (run_out if toward == "E" else 0), box[3] + (run_out if toward == "N" else 0))
         cells = grid.rect(grown)
-        if grid.clear_for(cells) and grid.doors_stay_joined(cells, raised=True):
-            grid.taken |= cells
-            grid.raised |= cells
-            return Feature(DAIS, plan, height=round(height, 3), steps_side=toward)
+        if not (grid.clear_for(cells) and grid.doors_stay_joined(cells, raised=True)):
+            return None, run_out
+        grid.taken |= cells
+        grid.raised |= cells
+        return Feature(DAIS, dais_plan(form, box, toward, rng), height=round(height, 3), steps_side=toward), run_out
+
+    def back(far: str, spot, deep: float):
+        """The dais's own box in a ``spot`` that holds it and its steps: its back ``deep``."""
+        if far == "N":
+            return (spot[0], spot[3] - deep, spot[2], spot[3])
+        if far == "S":
+            return (spot[0], spot[1], spot[2], spot[1] + deep)
+        if far == "E":
+            return (spot[2] - deep, spot[1], spot[2], spot[3])
+        return (spot[0], spot[1], spot[0] + deep, spot[3])
+
+    # At each scale, each side in turn (furthest from the doors first): every run's spots
+    # together, the nearest its wall first, so a curved wall takes the dais that fits closest.
+    flat_steps = _steps_run(max(flat_rise, 0.0))
+    for scale in DAIS_SCALES:
+        area = ask.share * floor_area * scale
+        runs = [(ext_x if far in "NS" else ext_y) * long * math.sqrt(scale) if long else math.sqrt(area)
+                for far in "NE" for long in DAIS_RUNS]
+        for far in sides:
+            shapes = runs[:len(DAIS_RUNS)] if far in "NS" else runs[len(DAIS_RUNS):]
+            steps = [flat_steps] * len(shapes)
+            # A flat floor's steps first; then, where the floor rises under a spot (a taller
+            # dais, a longer flight), spots with floor for the longer flight.
+            for _again in range(2):
+                cands = sorted((score, k, spot) for k, run in enumerate(shapes)
+                               for score, spot in _dais_spots(grid, clear, inner, far, run, area / run + steps[k]))
+                longer = list(steps)
+                for _score, k, spot in cands:
+                    feat, run_out = stand(far, back(far, spot, area / shapes[k]))
+                    if feat is not None:
+                        return feat
+                    longer[k] = max(longer[k], run_out)
+                if all(n <= o + 1e-6 for n, o in zip(longer, steps)):
+                    break
+                steps = longer
     return None
 
 
