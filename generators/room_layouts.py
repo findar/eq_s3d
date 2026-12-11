@@ -444,15 +444,45 @@ def _local_lift(room, plan) -> float:
     return float(np.array(o.lift)[near].max()) if near.any() else 0.0
 
 
-def _local_drop(room, plan) -> float:
+def _over(room, values, box, reach: float = BODY_RADIUS) -> float:
+    """The most a per-vertex relief (``values``: the Outline's ``lift`` or ``drop``) reaches
+    over ``box`` grown by ``reach``, as the mesh's fans draw it: each Cell a fan from its centre
+    at the mean of its corners, so it is linear over each fan triangle and its most over the box
+    lies on a corner of that triangle clipped to the box (S-410: a dais by a wall reads the
+    ceiling over itself and a player's reach, not the wall's own fall beside it)."""
     o = room.outline
-    if o is None or not o.drop:
+    if o is None or not values:
         return 0.0
-    pts = np.array(plan)
-    lo, hi = pts.min(axis=0) - 16.0, pts.max(axis=0) + 16.0
-    v = np.array(o.verts)
-    near = (v[:, 0] >= lo[0]) & (v[:, 0] <= hi[0]) & (v[:, 1] >= lo[1]) & (v[:, 1] <= hi[1])
-    return float(np.array(o.drop)[near].max()) if near.any() else 0.0
+    x0, y0, x1, y1 = box[0] - reach, box[1] - reach, box[2] + reach, box[3] + reach
+    v = np.asarray(o.verts, dtype=np.float64)
+    vals = np.asarray(values, dtype=np.float64)
+    best = 0.0
+    planes = ((0, 1.0, x0), (0, -1.0, -x1), (1, 1.0, y0), (1, -1.0, -y1))  # s * p[axis] >= c
+    for cell in o.cells:
+        pts = v[cell]
+        if pts[:, 0].max() < x0 or pts[:, 0].min() > x1 or pts[:, 1].max() < y0 or pts[:, 1].min() > y1:
+            continue
+        c = pts.mean(axis=0)
+        mid = float(vals[cell].mean())
+        for k in range(len(cell)):
+            k2 = (k + 1) % len(cell)
+            poly = [(c[0], c[1], mid), (pts[k, 0], pts[k, 1], float(vals[cell[k]])),
+                    (pts[k2, 0], pts[k2, 1], float(vals[cell[k2]]))]
+            for axis, s, lim in planes:
+                out = []
+                for a, b in zip(poly, poly[1:] + poly[:1]):
+                    da, db = s * a[axis] - lim, s * b[axis] - lim
+                    if da >= 0:
+                        out.append(a)
+                    if (da >= 0) != (db >= 0):
+                        t = da / (da - db)
+                        out.append(tuple(a[i] + (b[i] - a[i]) * t for i in range(3)))
+                poly = out
+                if not poly:
+                    break
+            if poly:
+                best = max(best, max(p[2] for p in poly))
+    return best
 
 
 #: A dais shrinks to these shares of what it asks, only when no wall of its room holds it larger.
@@ -584,9 +614,10 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random,
             return None, 0.0
         # A low room keeps its dais, lower: the rise gives way to the headroom (S-397), so a
         # room of 2.5 H still raises a quarter of its floor as stock does.
-        corners = _box_plan(box)
-        lift = _local_lift(grid.room, corners)
-        room_rise = grid.room.height - _local_drop(grid.room, corners) - lift - MIN_HEAD_H * grid.h
+        # Both read over the dais and a player's reach round it, not the wall beside it (S-410).
+        o = grid.room.outline
+        lift = _over(grid.room, o.lift if o is not None else (), box)
+        room_rise = grid.room.height - _over(grid.room, o.drop if o is not None else (), box) - lift             - MIN_HEAD_H * grid.h
         if room_rise < min(rise, DAIS_LOW_H * grid.h):
             return None, 0.0
         height = lift + min(rise, room_rise)

@@ -135,13 +135,18 @@ def _spec_hash(spec) -> str:
 # ogre recaptured by S-406 tasks 1-2: its plain doors are cut 4.7 H wide (each room's Outline drawn
 # round the wider door), and half its rooms draw a dome (the drop over their walls). Corridors,
 # layout and the un-raced three unchanged.
+# classic_eq, warren and ogre recaptured by S-410 task 1: a dais reads the floor's rise and the
+# ceiling's fall over itself and a player's reach, as the mesh draws them, not the outline's
+# vertices 16 u round it. classic_eq room_7 (15 u) now stands a 3.18 u dais (none before) and
+# room_6's top 6.90 -> 6.51; warren room_4 6.04 -> 5.43, room_7 (18 u) 4.42 against its north wall ->
+# 3.32 against its south; ogre room_6 10.05 -> 9.96. Corridors and layout unchanged; temple doesn't move.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "08f14c5243a923a6b0ce4de0c80805d388b6b6c06c814a484f9326cc3d562e25"),
+                   "618b5baada470316ecfaa9e7f5ee15a1eecb2b04fc9552c20e08c1a01838cf11"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "3b02647a4d59852e175eb85553c16650efd74c7faf60bf0ab32a7d14526c30d0"),
+               "96db794f647b035c0e67a1ba70b6bb1383573796a19804d735a0331c7c22a6e4"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
                "940ab339acbe540f719676e2f26f2f713dddee9e57969fbb5f914cfae90d0287"),
@@ -154,7 +159,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "2111e4afd195f3c7c23b777277feab4832d75f8e366576e2d4934b63bc991072"),
+             "b8f69ca877f8019b8b1470844ac7de31776dc7cb2d1105ea04abd0973d0ccef5"),
 }
 
 
