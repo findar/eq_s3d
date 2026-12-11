@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 2 | 3 | 1 | 62 | 69 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 166 | 33 | 12 | 5 | 216 | 107 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 34 | 12 | 5 | 216 | 107 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 1 | 2 | 1 | 22 | 68 |
-| **All** | **394** | **47** | **24** | **27** | **492** | **423** |
+| **All** | **393** | **48** | **24** | **27** | **492** | **423** |
 
 ## Waiting on the user
 
@@ -514,7 +514,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-305](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-305) | Human mix waits for builder race | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-306](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-306) | Rough mouth head too steep | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-307](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-307) | Hewn rooms raise too little floor | in flight ([step 404](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/tasks.md)) | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
-| [P-5-308](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-308) | Daises smaller than stock's | open | [step 404 archive](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/archive.md#follow-ups) |
+| [P-5-308](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-308) | Daises smaller than stock's | in flight ([step 407](docs/pillars/P-5-look-and-feel/slices/S-407-dais-size/tasks.md)) | [step 404 archive](docs/pillars/P-5-look-and-feel/slices/S-404-hewn-raised-floor/archive.md#follow-ups) |
 | [P-5-309](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-309) | Race passage width (user's call) | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-310](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-310) | Framed and stair doors keep 3 H | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |
 | [P-5-311](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-311) | Varied roofs short of stock | open | [step 406 archive](docs/pillars/P-5-look-and-feel/slices/S-406-door-width-ceiling/archive.md#follow-ups) |

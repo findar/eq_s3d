@@ -185,6 +185,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 402 | [`S-402-new-shapes`](slices/S-402-new-shapes/tasks.md) | in flight | — | Dog bone, T and clover as data, weighted by room kind (P-5-274 stage D) |
 | 404 | [`S-404-hewn-raised-floor`](slices/S-404-hewn-raised-floor/tasks.md) | in flight | — | Hewn rooms raise floor in stock's share of rooms (P-5-307) |
 | 406 | [`S-406-door-width-ceiling`](slices/S-406-door-width-ceiling/tasks.md) | in flight | — | Each race's doorway width and roof profile (P-5-274 fields 6 and 9) |
+| 407 | [`S-407-dais-size`](slices/S-407-dais-size/tasks.md) | in flight | — | Daises keep a quarter of their room against the room's own wall (P-5-308) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
