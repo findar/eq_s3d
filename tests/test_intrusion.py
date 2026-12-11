@@ -113,12 +113,14 @@ def test_a_seat_moves_the_intruder_whole(monkeypatch):
 def test_a_breach_may_climb_between_levels():
     """Step 32 task 1 (step 31 decision 20: prompt seed 2023's goblin pairs sat on
     other Levels, so it joined the goblins by its Threshold alone): on a stacked build
-    a breach between two Levels is a planned stair, as any edge across Levels."""
+    a breach between two Levels is a planned stair, as any edge across Levels. Seed 2024 since
+    S-411 (a raced zone's great hall grows as a hub): seed 2023's goblin breaches all join rooms
+    on one Level now, and 2024 is the first from 2023 with one across Levels."""
     from ai.expand import plan_to_spec
     from ai.planner import make_plan
     plan = make_plan("a towering giant fortress the goblins tunnelled into, with 16 rooms",
                      name="gf2023")
-    spec = plan_to_spec(plan, seed=2023, warnings=[])
+    spec = plan_to_spec(plan, seed=2024, warnings=[])
     by = {r.id: r for r in spec.rooms}
     race = {d.id: d.race for d in spec.districts}
     cors = {c.id: c for c in spec.corridors}

@@ -178,9 +178,11 @@ def test_a_digging_races_joined_stair_is_dug():
     # either room's race digs, as the layout flags its own climbs (step 218), and takes a hall
     # that holds its pit; a race that doesn't dig keeps a built flight. Goblin seed 36 since
     # S-401 (goblin rooms small under one great hall): seed 7's loop is a level hall now, and
-    # 36 is the first from 7 whose loop is such a stair.
+    # 36 is the first from 7 whose loop is such a stair. Goblin seed 43 since S-411 (the great
+    # hall grows as a hub): seed 36's replan fits a loop, so "more loops" plans the rooms again
+    # instead of cutting a hall, and 43 is the first from 36 that cuts such a stair.
     from generators import geometry as geo
-    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 6, 36, True),
+    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 6, 43, True),
                                                 ("", "moderate", 5, 2, False)):
         plan = _plan(room_count=rooms, verticality=verticality, dungeon_race=race)
         small = plan_to_spec(plan, seed=seed).to_dict()

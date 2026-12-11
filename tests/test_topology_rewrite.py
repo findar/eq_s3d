@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import random
+from dataclasses import replace
 
 import pytest
 from hypothesis import HealthCheck, given, settings
@@ -265,6 +266,47 @@ def test_when_conditions(grow_set):
     assert find_matches(g, rule, BuildContext(race_scale=1.0)) == []
     assert find_matches(g, rule, BuildContext(race_scale=2.0)) == [("a",)]
     assert find_matches(g, rule, {"race_scale": 1.5}) == [("a",)]
+
+
+def test_a_match_node_with_a_size_matches_only_that_class(tmp_path):
+    # Step 411: a raced zone's huge rooms grow ways off them; a medium chamber doesn't match.
+    s = _rule_set(tmp_path, '''
+[rules.side]
+description = "A way off a huge chamber"
+match = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace = [ {id = "c", kind = "chamber", size = "huge"}, {id = "y", kind = "Area"} ]
+edges = [ {a = "c", b = "y"} ]
+reattach = { c = ["c"] }
+''')
+    g = TopologyGraph([Node("e", "entrance", "medium"), Node("a", "chamber", "medium"),
+                       Node("b", "chamber", "huge")], [Edge("e", "a"), Edge("a", "b")])
+    assert find_matches(g, s.rules["side"]) == [("b",)]
+
+
+def test_a_rule_written_once_applies_at_most_once(tmp_path):
+    # Step 411: the den's third way, not a fourth. `side` is weighted far above `more` and
+    # `finish`, so without `once` it fires again and again.
+    def grown(once):
+        s = _rule_set(tmp_path, f'''
+[rules.side]
+description = "A way off the entrance"
+once = {"true" if once else "false"}
+match = [ {{id = "e", kind = "entrance"}} ]
+replace = [ {{id = "e", kind = "entrance", size = "medium"}}, {{id = "y", kind = "Area"}} ]
+edges = [ {{a = "e", b = "y"}} ]
+reattach = {{ e = ["e"] }}
+
+[rules.more]
+description = "A room off a chamber"
+match = [ {{id = "x", kind = "chamber"}} ]
+replace = [ {{id = "x", kind = "chamber", size = "small"}}, {{id = "z", kind = "chamber", size = "small"}} ]
+edges = [ {{a = "x", b = "z"}} ]
+reattach = {{ x = ["x"] }}
+''', name=f"once{int(once)}")
+        rs = replace(s, recipe=[replace(s.recipe[0], apply={"side": 100, "more": 1, "finish": 1})])
+        return [grow(rs, 4, seed).applied for seed in range(10)]
+    assert all(sum(a.rule == "side" for a in app) == 1 for app in grown(True))
+    assert any(sum(a.rule == "side" for a in app) > 1 for app in grown(False))
 
 
 # --- applying ----------------------------------------------------------------

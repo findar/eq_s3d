@@ -247,6 +247,33 @@ replace  = [ {id = "c", kind = "chamber", size = "small"},
 edges    = [ {a = "c", b = "l"} ]
 reattach = { c = ["c"] }
 
+# A raced zone's great hall is a hub (step 411): the size mix draws the den (the deep end) at
+# the footprint band's top, so it is the zone's great hall, and with its two ways in it lies at
+# the warren's edge. A third way leads off it to a placeholder that later stages grow into
+# burrows round it, so the placement sets it among them. Once (`once = true`): a third way, not
+# a fourth, since a den with a door on every wall lost a link to the corridor router one time
+# in thirteen. Offered only to the races with a size mix.
+[rules.deep_hub]
+description = "A raced zone's den is its great hall: a third way leads off it"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+once     = true
+match    = [ {id = "d", kind = "deep"} ]
+replace  = [ {id = "d", kind = "deep", size = "huge"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "d", b = "y"} ]
+reattach = { d = ["d"] }
+
+# The same for a huge cave in line on the way (a raced zone's huge rooms are all drawn at
+# the band's top, so any of them can be its great hall): it becomes a hub with a way off it,
+# which later stages grow. The match names the size, so only the huge caves match, and the
+# cave is a hub after it, so it gains one way, not two.
+[rules.cave_hub]
+description = "A raced zone's huge cave becomes a hub: a way leads off it"
+when     = { race = ["goblin", "gnoll", "kobold", "troll", "ogre", "froglok", "lizardman", "sarnak", "giant"] }
+match    = [ {id = "c", kind = "chamber", size = "huge"} ]
+replace  = [ {id = "c", kind = "hub", size = "huge"}, {id = "y", kind = "Area"} ]
+edges    = [ {a = "c", b = "y"} ]
+reattach = { c = ["c"] }
+
 # Finishing: a placeholder becomes a room and keeps every edge. Three sizes,
 # so the last stage's weights set the small / medium / large mix.
 [rules.finish]
@@ -279,19 +306,19 @@ reattach = { x = ["x"] }
 # any tunnel length.
 [[recipe]]
 stage = "Tunnels"
-apply = { lengthen = 0.5, tunnel = 1, cavern = 1, hub = 2, descent = 3, stair_hall = 3 }
+apply = { lengthen = 0.5, tunnel = 1, cavern = 1, hub = 2, descent = 3, stair_hall = 3, deep_hub = 30 }
 share = 0.15
 
 # Most rooms: rings of burrows, forks and dens. Raise `burrow` for more
 # loops, `den` for more dead ends, `ring` or `lengthen` for a deeper warren.
 [[recipe]]
 stage = "Burrows"
-apply = { burrow = 5.5, ring = 0.2, hub = 1, den = 1.8, squeeze = 0.2, cavern = 0.4, stair_hall = 4, gallery = 2, sunken_burrow = 6 }
+apply = { burrow = 5.5, ring = 0.2, hub = 1, den = 1.8, squeeze = 0.2, cavern = 0.4, stair_hall = 4, gallery = 2, sunken_burrow = 6, deep_hub = 30, cave_hub = 20 }
 share = 0.45
 
 # Finish every placeholder, mostly as small and medium chambers; keep growing
 # from finished rooms until the count is reached.
 [[recipe]]
 stage = "Finish"
-apply = { finish = 1.2, finish_medium = 1.4, finish_large = 1.0, burrow = 0.3, nook = 0.6, split = 0.3, shortcut = 0.8, annex = 0.3 }
+apply = { finish = 1.2, finish_medium = 1.4, finish_large = 1.0, burrow = 0.3, nook = 0.6, split = 0.3, shortcut = 0.8, annex = 0.3, cave_hub = 2 }
 share = "rest"

@@ -76,7 +76,10 @@ from generators.layout import room_links
 # Hewn recaptured by S-404 task 1: a hewn floor rises up to 0.8 H, not 0.5 (every room's lift
 # 1.6 times as high, and the drop of room_6, 8, 11 and 13 where headroom holds it). Rough and
 # built don't move; corridors unchanged.
-NAMED = {"rough": "34bb16409bbb9ada10a24437ad6762558c868d7f31972557f0d8a207a7fc9319", "hewn": "d574bef69e8cb4a11e5e5cd5b0254528c8fd7b2830370c466c7cda5a84291f6b", "built": "147ea9e08e3c51a6d9f3c631429a7d145736c095c9f9b79507112342ef5f085b"}
+# All three recaptured by S-411 task 1: a weld cluster within 0.01 u of a Core's or Throat's
+# corner takes the corner (``outline._weld``'s keep), so those floor and wall vertices move by
+# under a hundredth; the rooms' Cells and corridors are otherwise unchanged.
+NAMED = {"rough": "7c7e10e9ce4a76972c4950179d068531ca88aa02f76c2d169a684cec706f6580", "hewn": "18129166b6f71794bef9e06227c55c302691151b63dc072ff612c84898864f48", "built": "97db6e14f85e2afd980b1370df0386ca29eec7e0bac40b4feaf63113dd492ccb"}
 
 
 def _plan(**fields):
