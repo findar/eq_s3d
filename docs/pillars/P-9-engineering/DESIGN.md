@@ -47,6 +47,11 @@ takes a seam on a quad whose corners show three); a library floor's wrap is judg
 where the art's own joint lies on the edge (`_art_joint`); and the room corpus keeps its 5.0 MB budget, a Spine or
 reached mask that is exactly the floor's cells written once as `"floor"` (`room_context`).
 
+A room's floor and ceiling height grids are written compactly ([step 405](slices/S-405-room-corpus-size/tasks.md),
+`room_context` `VERSION` 2): a row is one string, each cell its step in hundredths from the cell above when that has
+floor, else from its left, else whole; `_` is no floor and `v*n` a run. Reading a grid back gives the same array, NaNs
+included, and the corpus stays text that diffs by room: 4.99 to 2.80 MB under the unchanged 5.0 MB budget.
+
 ## Reproducibility
 
 Seeds are 31-bit; stable sub-seeds use `zlib.crc32` of their parts, never Python's salted

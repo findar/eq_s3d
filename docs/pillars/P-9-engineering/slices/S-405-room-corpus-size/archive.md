@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Height grids written as steps in hundredths, a row a string (`VERSION` 2): the room corpus 4.99 to 2.80 MB, every grid read back the same | `84662b07`, `ab3f842f` |
 
 ## Decisions
 

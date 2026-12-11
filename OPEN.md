@@ -34,8 +34,8 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
-| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 1 | 2 | 1 | 22 | 68 |
-| **All** | **393** | **46** | **24** | **27** | **490** | **425** |
+| [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
+| **All** | **393** | **45** | **24** | **27** | **489** | **426** |
 
 ## Waiting on the user
 
@@ -700,11 +700,12 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-417 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+418 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-9-88](docs/pillars/P-9-engineering/OPEN.md#p-9-88): Room corpus near its limit | `84662b07` ([step 405](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/tasks.md) task 1: compact height grids, the corpus 4.99 to 2.80 MB; filed from the [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups)) | P-9 |
 | [P-2-129](docs/pillars/P-2-traversable/OPEN.md#p-2-129): Outline rounding frame gap | `3ad7a73b` ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) task 1: the Outline snaps its vertices onto the Box side, the one plane the corridor cut and openings use; filed from the [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups)) | P-2 |
 | [P-2-128](docs/pillars/P-2-traversable/OPEN.md#p-2-128): No floor through the frame | `3ad7a73b` ([step 403](docs/pillars/P-2-traversable/slices/S-403-frame-gap/tasks.md) task 1: a room's floor edge at a door is the Box side to the bit, walk rejects 3 of 200 to 0; filed from the [step 397 archive](docs/pillars/P-5-look-and-feel/slices/S-397-race-height-finish/archive.md#follow-ups)) | P-2 |
 | [P-9-85](docs/pillars/P-9-engineering/OPEN.md#p-9-85): Seat count re-plans routes | `230fad46` ([step 379](docs/pillars/P-9-engineering/slices/S-379-route-reuse/tasks.md) task 1: a stair's candidates and a well's gaps planned once; filed from the [step 376 archive](docs/pillars/P-9-engineering/slices/S-376-seat-count/archive.md#follow-ups)) | P-9 |
@@ -729,7 +730,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-25](docs/pillars/P-1-web-app/OPEN.md#p-1-25): The panel doesn't show the rule set a description chose | `c32e525f` ([step 77](docs/pillars/P-1-web-app/slices/S-77-page-readout/tasks.md) task 1: the rule set row, landed in step 63, pinned end to end; filed from the [step 58 archive](docs/pillars/P-1-web-app/slices/S-58-prompt-words/archive.md#follow-ups)) | P-1 |
 | [P-1-28](docs/pillars/P-1-web-app/OPEN.md#p-1-28): The page's plan types lag the server | `58dee53c` ([step 70](docs/pillars/P-1-web-app/slices/S-70-page-followups/tasks.md) task 1: `api.ts` names the plan's `layout`, `rule_set`, `walls` and `features`; filed from the [step 63 archive](docs/pillars/P-1-web-app/slices/S-63-page-fixes/archive.md#follow-ups)) | P-1 |
 | [P-9-87](docs/pillars/P-9-engineering/OPEN.md#p-9-87): Two hewn sweeps failed on master | `2250c7b2` ([step 355](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/tasks.md) fix-forward: a facet room keeps its corners by a door; filed from the [step 379 archive](docs/pillars/P-9-engineering/slices/S-379-route-reuse/archive.md#follow-ups)) | P-9 |
-| [P-9-88](docs/pillars/P-9-engineering/OPEN.md#p-9-88) | Room corpus near its limit | in flight ([step 405](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-9-89](docs/pillars/P-9-engineering/OPEN.md#p-9-89) | Room masks not compacted | open | [step 405 archive](docs/pillars/P-9-engineering/slices/S-405-room-corpus-size/archive.md#follow-ups) |
 | [P-9-84](docs/pillars/P-9-engineering/OPEN.md#p-9-84): Intruder seat re-plans every pit | `486e9f4b` ([step 376](docs/pillars/P-9-engineering/slices/S-376-seat-count/tasks.md) task 1: a seat counts a pit by its square, drawn once whole; filed from the [step 362 archive](docs/pillars/P-9-engineering/slices/S-362-plan-speed/archive.md#follow-ups)) | P-9 |
 | [P-9-82](docs/pillars/P-9-engineering/OPEN.md#p-9-82): Plan-to-spec slow on raced seeds | `37436532` ([step 362](docs/pillars/P-9-engineering/slices/S-362-plan-speed/tasks.md) task 1: the pit draw's repeats dropped, raced plans 27.8 to 14.9 s; filed from the [step 353 archive](docs/pillars/P-7-engaging/slices/S-353-label-speed/archive.md#follow-ups)) | P-9 |
