@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 179 | 33 | 12 | 5 | 229 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 176 | 36 | 12 | 5 | 229 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **407** | **44** | **24** | **27** | **502** | **434** |
+| **All** | **404** | **47** | **24** | **27** | **502** | **434** |
 
 ## Waiting on the user
 
@@ -526,10 +526,10 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-321](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-321) | Varied roofs lost their domes | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-322](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-322) | Deep roof panels hang low | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
 | [P-5-323](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-323) | Roof panels add triangles | open | [step 409 archive](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/archive.md#follow-ups) |
-| [P-5-324](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-324) | One hall in ten short of links | open | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
+| [P-5-324](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-324) | One hall in ten short of links | in flight ([step 415](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
 | [P-5-325](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-325) | Corridor clashes round a hub hall | in flight ([step 413](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md)) | [step 411 archive](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md#follow-ups) |
-| [P-5-326](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-326) | Conflict drops left after step 413 | open | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
-| [P-5-327](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-327) | Unraced zones still drop clashing links | open | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
+| [P-5-326](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-326) | Conflict drops left after step 413 | in flight ([step 414](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md)) | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
+| [P-5-327](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-327) | Unraced zones still drop clashing links | in flight ([step 414](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md)) | [step 413 archive](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/archive.md#follow-ups) |
 | [P-5-328](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-328) | Human dungeons never tiled | open | [step 412 archive](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/archive.md#follow-ups) |
 | [P-5-329](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-329) | Big-race floor tiles too large | open | [step 412 archive](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/archive.md#follow-ups) |
 | [P-5-330](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-330) | Whole-tile share measure gap | open | [step 412 archive](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/archive.md#follow-ups) |
