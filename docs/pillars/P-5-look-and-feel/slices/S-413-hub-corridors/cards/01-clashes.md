@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ 6455d053, 8fb5b844, d7d5f934, 7f7159d4 · conflict drops 498 to 205 (1-160), every race's fidelity up, walk and quality 200/200, walk 540/540; quick ✔ 5379 passed, layout test files (slow) ✔ 2185 passed; gate and full: lead batch
+✔ 6455d053, 8fb5b844, d7d5f934, 7f7159d4 · conflict drops 498 to 205 (1-160), every race's fidelity up, walk and quality 200/200, walk 540/540; quick ✔ 5379 passed, layout test files (slow) ✔ 2185 passed; gate and full: lead batch; batch c1a5e3ee gate ✔ 855 passed, full ✔ 7609 passed
