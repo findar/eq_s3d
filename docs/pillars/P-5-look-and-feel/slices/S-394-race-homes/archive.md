@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Stock race homes measured against ours by race (rooms widened to their walls, each race by its own H), a race build profile proposed with its open questions (design) | `1ee6de33` |
+| 3 | The user's picks, 2026-12-09: height part way (about 3 H), the proposed order, the baselines, shape first with one contract ("ok go with that"); opened as steps 395 to 402 and 406 | — |
 
 ## Decisions
 

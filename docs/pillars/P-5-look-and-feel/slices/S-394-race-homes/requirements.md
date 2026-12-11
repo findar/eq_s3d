@@ -1,6 +1,6 @@
 # Requirements — S-394 Race homes survey (roadmap step 394)
 
-> **STATUS: roadmap step 394, ready.** Drafted 2026-12-09 at master `f079e010` by the lead, on the user, 2026-12-09 ("yes", to surveying stock race homes as the first step of [P-5-274](../../OPEN.md#p-5-274)).
+> **STATUS: roadmap step 394, done 2026-12-10.** Drafted 2026-12-09 at master `f079e010` by the lead, on the user, 2026-12-09 ("yes", to surveying stock race homes as the first step of [P-5-274](../../OPEN.md#p-5-274)).
 > Task index: [`tasks.md`](tasks.md) (card format). Decisions: [`archive.md`](archive.md). Pillars: [P-5 EverQuest look and feel](../../PLAN.md).
 
 ## Introduction
