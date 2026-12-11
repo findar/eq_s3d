@@ -15,6 +15,6 @@
 
 ## Follow-ups
 
-1. Unraced zones: the pair moves and step 413's move would cut their conflict drops 332 to 89 over seeds 1-160, at the cost of 22 pinned tests and `fortress_classic` to re-pin one by one, after deciding whether a cave's facing rooms may lose their straight corridor to a U-route ([P-5-327](../../OPEN.md#p-5-327)).
-2. The raced conflict drops left (103 over seeds 1-160) are mostly a stair with no clear route of stock's lanes, or a link that would cross another corridor to reach its room ([P-5-326](../../OPEN.md#p-5-326)).
-3. A narrow Switchback built as a water column can join its floors by no swim (froglok 58, `corr_9` room_1-room_4, lane 9.7 u at a 15 u corridor: "shaft: no swim joins its floors"; it walks with no shaft). Master builds narrow shafts that walk (warren 13, 52); the column rect (12 u) is wider than such a lane.
+1. Unraced zones: the pair moves and step 413's move would cut their conflict drops 332 to 89 over seeds 1-160, at the cost of 22 pinned tests and `fortress_classic` to re-pin one by one, after deciding whether a cave's facing rooms may lose their straight corridor to a U-route ([P-5-333](../../OPEN.md#p-5-333)).
+2. The raced conflict drops left (103 over seeds 1-160) are mostly a stair with no clear route of stock's lanes, or a link that would cross another corridor to reach its room ([P-5-334](../../OPEN.md#p-5-334)).
+3. A narrow Switchback built as a water column can join its floors by no swim (froglok 58, `corr_9` room_1-room_4, lane 9.7 u at a 15 u corridor: "shaft: no swim joins its floors"; it walks with no shaft). Master builds narrow shafts that walk (warren 13, 52); the column rect (12 u) is wider than such a lane ([P-5-335](../../OPEN.md#p-5-335)).
