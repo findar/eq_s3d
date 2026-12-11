@@ -727,3 +727,26 @@ def test_a_door_end_keeps_its_place_in_the_weld():
     assert (-128.894, 382.402) not in verts          # the template's corner won
     verts, _ = _weld(polys, [end])
     assert (-128.894, 382.402) in verts and (-128.896, 382.402) not in verts
+
+
+def test_a_throat_corner_keeps_its_place_in_the_weld():
+    """S-411: kobold seed 44's room_8. A voronoi Cell's corner 0.0097 u off the W Throat's
+    corner took the weld cluster's place, so the sliver between the Throat's line and the Cell
+    dropped as a piece with no area and left a slit of wall into the S Throat ("wall across
+    throat"). ``draw_outline`` keeps the Core's and Throats' corners: the cluster takes the
+    corner, and the pieces meet on it."""
+    from generators.outline import Outline, _weld
+    corner = (3.76104, 301.1)
+    polys = [[(3.7513, 301.1), (3.76104, 301.1273), (3.76104, 303.834), (-3.941, 303.834), (-3.941, 301.1)],
+             [(-3.941, 294.0908), (1.2469, 294.0908), (3.7513, 301.1), (-3.941, 301.1)],
+             [corner, (3.76104, 301.1273), (3.7513, 301.1)],
+             [(3.76104, 294.0908), (4.761, 294.0908), (4.761, 303.834), (3.76104, 303.834),
+              (3.76104, 301.1273)],
+             [(1.2469, 294.0908), (3.76104, 294.0908), corner, (3.7513, 301.1)]]
+    verts, cells = _weld(polys, [corner])
+    assert (3.761, 301.1) in verts and (3.751, 301.1) not in verts
+    loops = Outline(verts=verts, cells=cells, core=(0, 0, 0, 0)).wall_loops()
+    assert len(loops) == 1
+    # No wall edge runs up from the Box's side into the floor (the slit's two sides).
+    wall = [(verts[a], verts[b]) for loop in loops for a, b in zip(loop, loop[1:] + loop[:1])]
+    assert not any(min(p[1], q[1]) < 300 < max(p[1], q[1]) and 1.3 < p[0] < 4.7 for p, q in wall)

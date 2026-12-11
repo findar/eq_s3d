@@ -105,3 +105,16 @@ def test_race_roofs_follow_the_profile(race):
         assert all(f is None for f, _d in roofs)
         assert abs(len(domed) / len(roofs) - semantics.DOME_CHANCE) < 0.1
         assert all(semantics.DOME_FALL[0] <= d <= semantics.DOME_FALL[1] for d in domed)
+
+
+def test_a_ladder_keeps_the_door_its_outline_was_drawn_round():
+    """S-411: froglok seed 65's corr_8. The room's Outline is drawn at plan time round a raced
+    door's flare; the ladders are chosen at build, and a ladder up the ramp's leg then made the
+    door not a plain passage's, so the wall stood unflared across it. Choosing the ladders
+    changes no room's flares."""
+    from generators import ladders
+    spec = _spec("froglok", 65)
+    before = {room.id: geometry.door_flares(room, spec) for room in spec.rooms}
+    picked = ladders.choose(spec)
+    assert any(c.ladder and c.steps == 0 for c in spec.corridors if c.id in picked)
+    assert {room.id: geometry.door_flares(room, spec) for room in spec.rooms} == before
