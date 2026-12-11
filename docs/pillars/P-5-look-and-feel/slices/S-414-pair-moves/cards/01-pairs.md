@@ -14,3 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 413's archive and its gate fix (`68a81715`: a moved pair within the straight slack is lined up); never loosen a check or swap a seed except as AGENTS.md allows with proof.
 
 ## Result
+✔ fdd79eba (raced only; unraced left, archive decision 3) · quick ✔ 5383 passed; gate and full: lead batch
