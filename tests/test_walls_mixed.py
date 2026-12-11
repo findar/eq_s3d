@@ -79,7 +79,11 @@ from generators.layout import room_links
 # All three recaptured by S-411 task 1: a weld cluster within 0.01 u of a Core's or Throat's
 # corner takes the corner (``outline._weld``'s keep), so those floor and wall vertices move by
 # under a hundredth; the rooms' Cells and corridors are otherwise unchanged.
-NAMED = {"rough": "7c7e10e9ce4a76972c4950179d068531ca88aa02f76c2d169a684cec706f6580", "hewn": "18129166b6f71794bef9e06227c55c302691151b63dc072ff612c84898864f48", "built": "97db6e14f85e2afd980b1370df0386ca29eec7e0bac40b4feaf63113dd492ccb"}
+# All three recaptured by S-412 task 1: built rooms round toward their size class's band, not to
+# the nearest whole tile, and a lizardman temple may end on a half tile: room_0 and room_12
+# 56.2 -> 84.3 u square, room_7 112.4 -> 98.35 u wide, room_10 84.3 x 56.2 -> 98.35 x 84.3,
+# room_15 84.3 -> 112.4 u wide. Centres and the graph unchanged.
+NAMED = {"rough": "5bcea1e0c34350e165937d1b6b9860fd5dcacb0c8aebc1884ef05d0c91e41ca2", "hewn": "39fae75c532e1ed9eec469a76ea48a650f6f1f8769480585107a576a8d13d48b", "built": "16fcd533f6f7167a2c1a0be9ba7e2d8889d5e64fb6c5959fb88d00c890009138"}
 
 
 def _plan(**fields):

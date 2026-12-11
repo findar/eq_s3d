@@ -230,7 +230,7 @@ def test_whole_tiles_rounds_toward_the_size_class():
 def test_a_room_rounds_toward_its_race_size_mix(monkeypatch):
     """S-412 (P-5-301, P-5-300): a kobold's small room is not rounded up past its class (a
     half tile, as stock's small races lay them), its medium room rounds down, its great
-    hall keeps its drawn 26 H rather than rounding down, and a stair's upper room rounds to
+    hall keeps its drawn 26 H rather than rounding down, and both rooms of a stair round to
     the nearest whole count as before (its stair still lands)."""
     from types import SimpleNamespace
 
@@ -243,19 +243,21 @@ def test_a_room_rounds_toward_its_race_size_mix(monkeypatch):
     gen = LayoutGenerator("dungeon", seed=1)
     gen.race, gen._room_race = "kobold", None
     h = semantics.body_height("kobold")
-    drawn = {"small": 9.3 * h, "medium": 12.26 * h, "huge": 26.0 * h, "stair": 12.65 * h}
+    drawn = {"small": 9.3 * h, "medium": 12.26 * h, "huge": 26.0 * h, "stair": 12.65 * h,
+             "low": 15.0 * h}
     rooms = [RoomSpec(id=k, center_x=0.0, center_y=0.0, width=v, depth=v, height=20.0)
              for k, v in drawn.items()]
-    sizes = {"small": "small", "medium": "medium", "huge": "huge", "stair": "small"}
+    sizes = {"small": "small", "medium": "medium", "huge": "huge", "stair": "small", "low": "medium"}
     result = SimpleNamespace(record={"rooms": {k: {"size": v} for k, v in sizes.items()}},
-                             levels=[0, 0, 0, 1], edges=[(0, 3, "below")])
-    gen._size_built_rooms(ZoneSpec(name="t", zone_type="dungeon"), rooms, ["floor"] * 4, 0, None, result)
+                             levels=[0, 0, 0, 1, 0], edges=[(4, 3, "below")])
+    gen._size_built_rooms(ZoneSpec(name="t", zone_type="dungeon"), rooms, ["floor"] * 5, 0, None, result)
     got = {r.id: r.width for r in rooms}
     assert got["small"] == pytest.approx(1.5 * t)
     assert got["small"] <= class_band("small", "kobold")[1]
     assert got["medium"] == pytest.approx(2 * t)
     assert got["huge"] == pytest.approx(26.0 * h)
     assert got["stair"] == pytest.approx(2 * t)
+    assert got["low"] == pytest.approx(3 * t)     # a medium room would round down to 2
 
 
 @pytest.mark.parametrize("seed", [2001, 2006])
