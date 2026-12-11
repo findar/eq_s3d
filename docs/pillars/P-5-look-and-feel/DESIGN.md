@@ -113,7 +113,10 @@ A shaped room keeps its notches by its doors. A grid room's corner Cell whose ou
 door's collar reaches into has its slant moved toward the Box's corner until it stands `FACET_CLEAR` (1 u) off them
 all (`_corner_reach`, shared with the facet room's corner cuts), the Cell whole where a leg falls under `LINK_MIN`
 ([step 383](slices/S-383-grid-notches/tasks.md)); over step 355's sweep the shaped rooms drawn as a plain Box went 32
-to 2 (both voronoi), with no strip at a door and no new lip.
+to 2 (both voronoi), with no strip at a door and no new lip. A voronoi room's corner Cell that a door's floor reaches
+is cut at 45 degrees on the shorter of its legs along the Box's sides, held off that floor the same way, the cut's
+three corners pinned against the wall's wander (`_voronoi_corners`, [step 385](slices/S-385-blob-notches/tasks.md)):
+no shaped room draws as a plain Box, and lips by a door went 188 to 116.
 
 ## Winding and clumps
 

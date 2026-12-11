@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A voronoi room's corner Cell a door's floor reaches is cut at 45 degrees, held `FACET_CLEAR` off it, its corners pinned against the wander: plain Boxes 2 to 0, strips 0, lips by a door 188 to 116; goldens and five room recordings re-recorded | `0c5c63f8`, `92da69bf`, `baf68a76` |
+| 2 | Acceptance section | `baf68a76`, `a0b24d53` |
+| 3 | The user's look passed, 2026-12-09: "yes it keep it's rough shape" | — |
 
 ## Decisions
 
