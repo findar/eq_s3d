@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Thurgadin, Najena, Permafrost and Sol B measured with step 394's scripts; step 394's design gains "Profile values": every race's fields 1-3 and 5-10 from a named baseline, dwarf and dark elf by both H, and where Permafrost's and Sol B's giants differ from Kael's | `5c689aaa`, `fc2b6182` |
 
 ## Decisions
 
