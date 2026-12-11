@@ -2965,8 +2965,39 @@ def _wall_distance(outline: Outline, pts: np.ndarray) -> np.ndarray:
     return d.min(axis=1)
 
 
+#: The most a varied roof's bays stand over the room's top (``add_relief``'s ``bay``), over the
+#: room's height (varied roofs step 409, S-409-Req-1): a low room's roof, which ``min_head``
+#: holds from falling as far as its race's roof asks, rises the rest of the way in bays.
+VARIED_BAY = 0.0      # bays off (0.3 drew them): a bay over the room's top reads as an open
+#                       seam to the walk gate, which reads only the faces inside a room's Box
+#                       (``traverse._room_mesh_faces``; step 409 archive, Follow-ups)
+#: How far, over the room's height, a varied roof moves top to bottom at least: stock's varied
+#: ceiling spread (froglok 0.51). A room whose head room holds its fall short of this rises the
+#: rest in bays; a taller room falls that far and draws none.
+VARIED_SPAN = 0.5
+
+
+def _bays(pts: np.ndarray, drop: np.ndarray, in_throat: np.ndarray, rise: float, scale: float,
+          ea: np.ndarray, eb: np.ndarray, limit: np.ndarray, rng: random.Random) -> np.ndarray:
+    """How far each vertex's roof stands over the room's top (``add_relief``'s ``bay``): noise
+    up to ``rise``, none in a Throat or where the ceiling falls, relaxed so the roof (its rise
+    less its ``drop``) climbs no edge faster than ``limit``."""
+    up = _noise_01(pts, scale, rng.randrange(1 << 30)).astype(np.float64) * rise
+    up[in_throat | (drop > 0)] = 0.0
+    for _ in range(len(pts)):
+        before = up.copy()
+        # The roof's height over the top is up - drop; the higher end of an edge comes down.
+        np.minimum.at(up, ea, up[eb] - drop[eb] + limit + drop[ea])
+        np.minimum.at(up, eb, up[ea] - drop[ea] + limit + drop[eb])
+        np.maximum(up, 0.0, out=up)
+        if np.array_equal(before, up):
+            break
+    return up
+
+
 def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall: float,
-               min_head: float, scale: float, rng: random.Random, dome: float = 0.0) -> None:
+               min_head: float, scale: float, rng: random.Random, dome: float = 0.0,
+               bay: float = 0.0) -> None:
     """Set the Outline's ``lift`` and ``drop``. A floor only rises and a ceiling only
     falls, so a stacked room's Slab stands. Floors stay at their height in the Core
     (the spawn stands there) and every Throat; ceilings stay in Throats, so lintels and
@@ -2976,7 +3007,16 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
     ``dome`` (u; door width and ceiling step 406, S-406-Req-2): the ceiling also falls this
     far at the walls, less with the distance in, none past ``DOME_REACH`` of the way to the
     room's deepest point: a roof higher over its middle. 0 (every room but a domed race's)
-    draws nothing more."""
+    draws nothing more.
+
+    ``bay`` (u; varied roofs step 409, S-409-Req-1): the most the roof may stand over the
+    room's top, which the caller has checked clear (``geometry.roof_clearance``). Where
+    ``min_head`` holds the ceiling from falling ``ceiling_fall``, or ``VARIED_SPAN`` of the
+    height if less (a low room), the roof rises by the shortfall, up to ``bay``, in bays drawn
+    from noise of their own: a negative
+    ``drop``. Throats stay at the room's top, bays rise only where the ceiling doesn't fall,
+    and no edge climbs past ``CEILING_GRADE``. 0 (every room but a varied race's) draws
+    nothing more, so the Outline is as before."""
     if floor_rise <= 0 and ceiling_fall <= 0 and dome <= 0:
         return
     pts = np.array(outline.verts, dtype=np.float64)
@@ -3018,6 +3058,9 @@ def add_relief(outline: Outline, height: float, floor_rise: float, ceiling_fall:
         lift = _cap_fans(outline.cells, pts, lift, ea, eb, cap)
 
     drop = np.minimum(drop, np.maximum(0.0, height - lift - min_head))
+    rise = min(bay, min(ceiling_fall, VARIED_SPAN * height) - max(0.0, height - min_head))
+    if rise > 0:
+        drop = drop - _bays(pts, drop, in_throat, rise, scale, ea, eb, ceiling_cap, rng)
     outline.lift = [round(float(v), PLACES) for v in lift]
     outline.drop = [round(float(v), PLACES) for v in drop]
 

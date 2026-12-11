@@ -2609,6 +2609,124 @@ def _ceiling_cells(x0, y0, x1, y1, holes):
 
 
 # ---------------------------------------------------------------------------
+# Varied roofs (step 409, S-409-Req-1)
+# ---------------------------------------------------------------------------
+#
+# A varied race's roof (``semantics.CEILING``) rises and falls in every room. An Outline room
+# takes it in its relief (``outline.add_relief``); a Box room is panelled: a ring round the
+# walls keeps the room's top, so its walls, doors and mouths stand as before, and inside it a
+# few flat panels each fall, stay, or rise in a bay (a coffer), joined by upright steps. A low
+# room, which its head room holds from falling, rises the rest in bays, where nothing stands
+# over it (``roof_clearance``).
+
+#: The ring round a Box room's panelled roof that keeps the room's top, in H.
+BOX_ROOF_BORDER_H = 1.5
+#: A roof panel's side, in H: half the varied roof's spacing of rises and falls
+#: (``semantics.VARIED_SCALE_H``).
+BOX_ROOF_PANEL_H = 2.5
+#: A panel this near a Feature (a dais, a pillar), in H, keeps the room's top: a pillar meets
+#: it and a dais keeps its head room.
+BOX_ROOF_FEATURE_H = 2.0
+#: The chance a panel falls, and that it rises in a bay where the room may (else it stays).
+BOX_ROOF_FALL = 0.45
+BOX_ROOF_BAY = 0.3
+#: How near in plan (u) something over a room keeps it from rising (``roof_clearance``).
+ROOF_CLEAR_MARGIN = 2.0
+
+
+def roof_clearance(room: RoomSpec, spec: ZoneSpec) -> float:
+    """How far ``room``'s roof may rise over its top (S-409-Req-1) and keep the Slab
+    (``topology.embed.SLAB``) under every room and corridor that stands over it in plan:
+    inf when nothing does. 0 in an outdoor dungeon, whose rock cover is the limit."""
+    from .outdoor_dungeon import is_outdoor_dungeon
+    from .topology.embed import SLAB
+    from .transitions import _corridor_boxes
+    if is_outdoor_dungeon(spec):
+        return 0.0
+    (x0, y0, _), (x1, y1, top) = room.bounds
+    m = ROOF_CLEAR_MARGIN
+    rooms = {r.id: r for r in spec.rooms}
+    boxes = [(r.bounds[0][0], r.bounds[0][1], r.bounds[1][0], r.bounds[1][1], r.bounds[0][2], r.bounds[1][2])
+             for r in spec.rooms if r is not room]
+    for cor in spec.corridors:
+        boxes += [box for _leg, box in _corridor_boxes(cor, rooms)]
+    best = math.inf
+    for bx0, by0, bx1, by1, bz0, bz1 in boxes:
+        if bz1 <= top + 1e-6 or bx0 >= x1 + m or bx1 <= x0 - m or by0 >= y1 + m or by1 <= y0 - m:
+            continue
+        best = min(best, bz0 - top - SLAB)
+    return max(0.0, best)
+
+
+def _bay_over(room: RoomSpec, plan) -> float:
+    """How far an Outline room's roof rises in a bay (a negative ``drop``, S-409-Req-1) over
+    ``plan`` at most: a pillar to the ceiling runs up to meet it. 0 with no bay over it."""
+    o = room.outline
+    if o is None or not o.drop or min(o.drop) >= 0:
+        return 0.0
+    x0, y0 = min(p[0] for p in plan), min(p[1] for p in plan)
+    x1, y1 = max(p[0] for p in plan), max(p[1] for p in plan)
+    reach = 16.0        # room_layouts' reach round a footprint for the roof over it
+    over = [-d for (x, y), d in zip(o.verts, o.drop)
+            if x0 - reach <= x <= x1 + reach and y0 - reach <= y <= y1 + reach]
+    return max(0.0, max(over, default=0.0))
+
+
+def box_roof(room: RoomSpec, spec: ZoneSpec) -> Optional[Tuple[List[float], List[float], List[List[float]]]]:
+    """A Box room's panelled roof (S-409-Req-1): ``(xs, ys, offsets)``, the grid's lines and
+    each cell's height over the room's top (``offsets[i][j]`` for the cell from ``xs[i]`` and
+    ``ys[j]``; the outer ring 0), or None for a flat roof: a race whose roof isn't varied, a
+    room a Bridge slots, or one too small to panel. Drawn from the room's own stream."""
+    from .outline import VARIED_BAY, VARIED_SPAN
+    from .semantics import body_height, ceiling_profile, room_race
+    from .wall_styles import MIN_HEAD, MIN_HEAD_H, _race_roof
+    race = room_race(spec, room)
+    if ceiling_profile(race) != "varied" or room.height <= 0 or _bridge_slots(room, spec):
+        return None
+    seed = spec.rooms_seed if spec.rooms_seed is not None else (spec.seed or 0)
+    fall, _dome, _scale = _race_roof(race, seed, room.id)
+    h, body = room.height, body_height(race)
+    want = (fall or 0.0) * h
+    cap = max(0.0, h - max(MIN_HEAD_H * body, MIN_HEAD))
+    deep = min(want, cap)
+    (x0, y0, _), (x1, y1, _) = room.bounds
+    border = BOX_ROOF_BORDER_H * body
+
+    def lines(a: float, b: float) -> List[float]:
+        n = int(round((b - a - 2 * border) / (BOX_ROOF_PANEL_H * body)))
+        if n < 1:
+            return []
+        return [a] + [a + border + (b - a - 2 * border) * k / n for k in range(n + 1)] + [b]
+
+    xs, ys = lines(x0, x1), lines(y0, y1)
+    if not xs or not ys:
+        return None
+    rise = min(VARIED_BAY * h, min(want, VARIED_SPAN * h) - cap)
+    if rise > 0:
+        rise = min(rise, roof_clearance(room, spec))
+    rise = max(0.0, rise)
+    if deep <= 0 and rise <= 0:
+        return None
+    clear = BOX_ROOF_FEATURE_H * body
+    keep = [(min(p[0] for p in f.plan) - clear, min(p[1] for p in f.plan) - clear,
+             max(p[0] for p in f.plan) + clear, max(p[1] for p in f.plan) + clear) for f in room.features]
+    rng = random.Random(f"{seed}:{room.id}:panels")
+    offsets = [[0.0] * (len(ys) - 1) for _ in range(len(xs) - 1)]
+    for i in range(1, len(xs) - 2):
+        for j in range(1, len(ys) - 2):
+            u, size = rng.random(), rng.uniform(0.6, 1.0)
+            if any(k[0] < xs[i + 1] and k[2] > xs[i] and k[1] < ys[j + 1] and k[3] > ys[j] for k in keep):
+                continue
+            if u < BOX_ROOF_FALL:
+                offsets[i][j] = -round(deep * size, 3)
+            elif u >= 1.0 - BOX_ROOF_BAY:
+                offsets[i][j] = round(rise * size, 3)
+    if not any(v for col in offsets for v in col):
+        return None
+    return xs, ys, offsets
+
+
+# ---------------------------------------------------------------------------
 # Mesh builder
 # ---------------------------------------------------------------------------
 
@@ -3986,14 +4104,19 @@ class MeshBuilder:
                 normal=(0, 0, 1), material=floor_mat,
             )
         # Ceiling — normal points down (-Z), CCW from below. A room a Bridge
-        # crosses has the bridge's slot cut out of it (``bridge_layout``).
-        slots = _bridge_slots(room, spec)
-        for cx0, cy0, cx1, cy1 in (_ceiling_cells(x0, y0, x1, y1, slots) if slots
-                                   else [(x0, y0, x1, y1)]):
-            self.add_quad(
-                (cx0, cy1, z1), (cx1, cy1, z1), (cx1, cy0, z1), (cx0, cy0, z1),
-                normal=(0, 0, -1), material=ceiling_mat,
-            )
+        # crosses has the bridge's slot cut out of it (``bridge_layout``). A varied
+        # race's room is panelled instead (``box_roof``, S-409-Req-1).
+        panels = box_roof(room, spec)
+        if panels is not None:
+            self._add_box_roof(*panels, z1, ceiling_mat)
+        else:
+            slots = _bridge_slots(room, spec)
+            for cx0, cy0, cx1, cy1 in (_ceiling_cells(x0, y0, x1, y1, slots) if slots
+                                       else [(x0, y0, x1, y1)]):
+                self.add_quad(
+                    (cx0, cy1, z1), (cx1, cy1, z1), (cx1, cy0, z1), (cx0, cy0, z1),
+                    normal=(0, 0, -1), material=ceiling_mat,
+                )
 
         # Walls (inward-facing). A side in open_walls is cut only where a
         # corridor meets it: wall pieces either side of each doorway and a
@@ -4030,6 +4153,41 @@ class MeshBuilder:
             for c0, c1, sill in sills:
                 if min(c1, hi) > max(c0, lo):
                     self._add_room_wall(room, side, max(c0, lo), min(c1, hi), z0, sill, wall_mat)
+
+    def _add_box_roof(self, xs: List[float], ys: List[float], offsets: List[List[float]],
+                      top: float, ceiling_mat: int) -> None:
+        """A Box room's panelled roof (``box_roof``): each grid cell flat at its height, an
+        upright step facing down into the lower cell wherever two cells differ, so every
+        edge meets its neighbour's whole."""
+        nx, ny = len(xs) - 1, len(ys) - 1
+        for i in range(nx):
+            for j in range(ny):
+                z = top + offsets[i][j]
+                ax, bx, ay, by = xs[i], xs[i + 1], ys[j], ys[j + 1]
+                self.add_quad((ax, by, z), (bx, by, z), (bx, ay, z), (ax, ay, z),
+                              normal=(0, 0, -1), material=ceiling_mat)
+        for i in range(1, nx):          # steps on x = xs[i]
+            x = xs[i]
+            for j in range(ny):
+                west, east = top + offsets[i - 1][j], top + offsets[i][j]
+                a, b = ys[j], ys[j + 1]
+                if east < west:         # faces +X, into the lower cell east of it
+                    self.add_quad((x, b, east), (x, b, west), (x, a, west), (x, a, east),
+                                  normal=(1, 0, 0), material=ceiling_mat)
+                elif west < east:       # faces -X
+                    self.add_quad((x, a, west), (x, a, east), (x, b, east), (x, b, west),
+                                  normal=(-1, 0, 0), material=ceiling_mat)
+        for j in range(1, ny):          # steps on y = ys[j]
+            y = ys[j]
+            for i in range(nx):
+                south, north = top + offsets[i][j - 1], top + offsets[i][j]
+                a, b = xs[i], xs[i + 1]
+                if north < south:       # faces +Y, into the lower cell north of it
+                    self.add_quad((a, y, north), (a, y, south), (b, y, south), (b, y, north),
+                                  normal=(0, 1, 0), material=ceiling_mat)
+                elif south < north:     # faces -Y
+                    self.add_quad((b, y, south), (b, y, north), (a, y, north), (a, y, south),
+                                  normal=(0, -1, 0), material=ceiling_mat)
 
     def _add_flood(self, room: RoomSpec, spec: ZoneSpec) -> None:
         """A flooded room's water: one flat surface at its water line over the whole floor
@@ -4417,7 +4575,7 @@ class MeshBuilder:
             if feat.kind == PIT:
                 self._add_cut_ramp(feat, room, spec, wall_mat, floor_mat)
                 continue
-            top = feat.height if feat.height > 0 else room.height
+            top = feat.height if feat.height > 0 else room.height + _bay_over(room, feat.plan)
             self._add_solid(feat.plan, room.floor_z, room.floor_z + top, wall_mat,
                             floor_mat if feat.kind == "dais" else wall_mat,
                             walkable=feat.kind == "dais", shown_top=_shows_top(feat, room))
