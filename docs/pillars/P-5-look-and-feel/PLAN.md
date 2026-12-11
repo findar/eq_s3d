@@ -180,7 +180,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 397 | [`S-397-race-height-finish`](slices/S-397-race-height-finish/tasks.md) | in flight | — | Each race's room height and finish from its measured profile (P-5-274 fields 1 and 5; P-5-276) |
 | 398 | [`S-398-shape-templates`](slices/S-398-shape-templates/tasks.md) | done 2026-12-10 | 2 | Room shapes as data templates; today's five drawn from them (stage B of P-5-274's shapes) |
 | 399 | [`S-399-contract-fixes`](slices/S-399-contract-fixes/tasks.md) | in flight | — | Today's shapes hold the contract's lip, narrow, fill and sliver rules (P-5-283 to P-5-285, P-5-288) |
-| 400 | [`S-400-template-parts`](slices/S-400-template-parts/tasks.md) | in flight | — | Hewn rooms take a template's parts; the topology shape list comes from the rules (P-5-289, P-5-290) |
+| 400 | [`S-400-template-parts`](slices/S-400-template-parts/tasks.md) | done 2026-12-10 | 2 | Hewn rooms take a template's parts; the topology shape list comes from the rules (P-5-289, P-5-290) |
 | 401 | [`S-401-size-mix-doors`](slices/S-401-size-mix-doors/tasks.md) | in flight | — | Each race's size mix and door places from its profile (P-5-274 fields 2 and 7) |
 | 402 | [`S-402-new-shapes`](slices/S-402-new-shapes/tasks.md) | in flight | — | Dog bone, T and clover as data, weighted by room kind (P-5-274 stage D) |
 | 404 | [`S-404-hewn-raised-floor`](slices/S-404-hewn-raised-floor/tasks.md) | in flight | — | Hewn rooms raise floor in stock's share of rooms (P-5-307) |

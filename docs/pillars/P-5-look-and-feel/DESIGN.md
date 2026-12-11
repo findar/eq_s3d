@@ -137,6 +137,16 @@ quarter turns) lays it on the Box, today from the room's random flip and the Box
 templates' names, read on first use, and an unknown name raises. Today's five (blob, long, cut, ell, cross) draw
 exactly as their old per-shape formulas did.
 
+A hewn room is cut from its template's parts unless the template's `facet.outline` says `box`
+([step 400](slices/S-400-template-parts/tasks.md), `outline._facet_parts`): each part's polygon (round parts as
+octagons) is cut to the Box, and a square corner no other part covers is cut by the `facet` shares of the wall no
+other part covers, with the Box path's door rules. The Box is split into convex pieces along the parts, the Core,
+Throats and collars and each door's clear way (`_door_clear`), so a door on a side the template leaves empty takes
+only its own way; a part's wall leaving the Box's side under 45 degrees near a door is held to 45 (`_steep_by_doors`),
+pieces off the floor split side by side join again (`_join_convex`), and a notch under `PASS_MIN` along a side is
+floor. Today's five say `box` and keep their shares. The topology rules' shapes are `auto`, `rect` and the template
+names (`topology.graph.SHAPES`), read from the rule files, so a template added only as data is a shape everywhere.
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline door to door (`CorridorSpec.path`)

@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | A hewn room cut from its template's parts (`facet.outline`, default `parts`; today's five say `box` and draw as before), the T hewn holding the contract; the topology rules' shapes read from `rules/shapes/`, proven with a temporary rules folder | `190b135d`, `d818af84` |
 
 ## Decisions
 

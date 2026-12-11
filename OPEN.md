@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 28 | 12 | 5 | 210 | 113 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 165 | 26 | 12 | 5 | 208 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **393** | **39** | **24** | **27** | **483** | **432** |
+| **All** | **393** | **37** | **24** | **27** | **481** | **434** |
 
 ## Waiting on the user
 
@@ -487,8 +487,6 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-286](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-286) | Contract: walls crowd slots | open | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
 | [P-5-287](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-287) | Contract: slots split the floor | open | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
 | [P-5-288](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-288) | Contract: sliver beside a slot | in flight ([step 399](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/tasks.md)) | [step 396 archive](docs/pillars/P-5-look-and-feel/slices/S-396-shape-contract/archive.md#follow-ups) |
-| [P-5-289](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-289) | Hewn rooms ignore template parts | in flight ([step 400](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/tasks.md)) | [step 398 archive](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/archive.md#follow-ups) |
-| [P-5-290](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-290) | Topology shape list hard-coded | in flight ([step 400](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/tasks.md)) | [step 398 archive](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/archive.md#follow-ups) |
 | [P-5-291](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-291) | Contract: slot pair off the floor | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
 | [P-5-292](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-292) | Contract: lobe on a narrow neck | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
 | [P-5-293](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-293) | Contract: wander spike sliver | open | [step 399 archive](docs/pillars/P-5-look-and-feel/slices/S-399-contract-fixes/archive.md#follow-ups) |
@@ -694,11 +692,13 @@ These need a decision or a look; nothing else unblocks them.
 
 ## Already fixed (dropped)
 
-424 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
+426 items recorded as open somewhere turned out to be fixed or superseded. Each pillar's
 `OPEN.md` lists its own under "Fixed". These are the ones fixed by a single commit:
 
 | Item | Fixed by | Pillar |
 |---|---|---|
+| [P-5-290](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-290): Topology shape list hard-coded | `190b135d` ([step 400](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/tasks.md) task 1: the topology rules' shapes read from the rule files' names; the guide says so; filed from the [step 398 archive](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/archive.md#follow-ups)) | P-5 |
+| [P-5-289](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-289): Hewn rooms ignore template parts | `190b135d` ([step 400](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/tasks.md) task 1: a hewn room cut from its template's parts unless it says `box`, a T hewn reads as a T; filed from the [step 398 archive](docs/pillars/P-5-look-and-feel/slices/S-398-shape-templates/archive.md#follow-ups)) | P-5 |
 | [P-5-259](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-259): Voronoi blobs fill to a Box | `0c5c63f8` ([step 385](docs/pillars/P-5-look-and-feel/slices/S-385-blob-notches/tasks.md) task 1: a voronoi room's corner by a door cut at 45 degrees, plain Boxes 2 to 0; filed from the [step 383 archive](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/archive.md#follow-ups)) | P-5 |
 | [P-5-246](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-246): Door-filled shapes draw as Boxes | `fef6c4b5` ([step 383](docs/pillars/P-5-look-and-feel/slices/S-383-grid-notches/tasks.md) task 1: a grid room keeps its corner notches by its doors, plain Boxes 32 to 2; filed from the [step 355 archive](docs/pillars/P-5-look-and-feel/slices/S-355-door-shape/archive.md#follow-ups)) | P-5 |
 | [P-5-244](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-244): Corridor decor docstring stale | `5e495476` ([step 382](docs/pillars/P-5-look-and-feel/slices/S-382-low-roof-decor/tasks.md) task 1: room_context's corridor docstring names its floor Props; filed from the [step 377 archive](docs/pillars/P-5-look-and-feel/slices/S-377-light-balance/archive.md#follow-ups)) | P-5 |
