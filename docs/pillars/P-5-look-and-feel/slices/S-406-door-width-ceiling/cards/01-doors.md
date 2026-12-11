@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 394's design (field 6) and step 395's values; steps 391's and 392's archives (door places, mouths); the room corpus budget (step 405); never loosen a check or swap a seed.
 
 ## Result
-✔ 273a00b8, c99ab176 · quick ✔ 5362 passed; gate and full: lead batch
+✔ 273a00b8, c99ab176 · quick ✔ 5362 passed; gate and full: lead batch; batch 6bd5145c gate ✔ 855 passed, full ✔ 7592 passed

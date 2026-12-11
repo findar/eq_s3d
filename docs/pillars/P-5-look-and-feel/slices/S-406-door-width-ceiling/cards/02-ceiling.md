@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - Step 394's design (field 9); steps 366's and 382's archives (stalactites, low roofs); never loosen a check or swap a seed.
 
 ## Result
-✔ 203ad04d, c99ab176 · quick ✔ 5362 passed; gate and full: lead batch
+✔ 203ad04d, c99ab176 · quick ✔ 5362 passed; gate and full: lead batch; batch 6bd5145c gate ✔ 855 passed, full ✔ 7592 passed

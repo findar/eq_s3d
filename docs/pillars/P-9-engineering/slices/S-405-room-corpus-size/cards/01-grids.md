@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - S-352's note in `tests/test_room_context.py` (the mask written once); [`docs/LESSONS.md`](../../../../../LESSONS.md) on `git diff` and PowerShell encodings; never raise the budget.
 
 ## Result
-✔ 84662b07 · corpus 4.99 → 2.80 MB; quick ✔ 5346 passed; gate and full: lead batch
+✔ 84662b07 · corpus 4.99 → 2.80 MB; quick ✔ 5346 passed; gate and full: lead batch; batch 6bd5145c gate ✔ 855 passed, full ✔ 7592 passed
