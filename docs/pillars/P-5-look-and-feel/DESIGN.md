@@ -204,6 +204,11 @@ their type's recipe ([step 380](slices/S-380-typed-room-swap/tasks.md)): a barra
 tool rack and an ore heap, a laboratory a table, a chair and jars, a shrine pews and a rug (no webs), an inner sanctum
 a rug and urns, a throne room trophies; types already at their kind's level are unchanged.
 
+Every floor Prop keeps to `HANG_SHARE` (0.75) of the room's height where it stands ([step 382](slices/S-382-low-roof-decor/tasks.md)):
+one that would reach past it shrinks, never under stock's `observed.scale` p10, else it stands elsewhere or not at
+all. A Dressing model too tall even at p10 gives way to a lower one of its kind (`_Chooser.lower`, tallest first),
+so a boss under a low roof takes a lower stalagmite at its back before a smaller-in-plan fallback.
+
 ## Wilderness and trees
 
 [`generators/wilderness/`](../../../generators/wilderness): a Design_Matrix of cells (plains, river, cliff, mountain rim, lava,

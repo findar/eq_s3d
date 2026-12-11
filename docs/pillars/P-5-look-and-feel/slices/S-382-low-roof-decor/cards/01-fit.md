@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 366's archive (the cap, the p10 floor, its measure scripts in `s366/`); the user's rules: low poly, stalactites hang under 75%.
 
 ## Result
-✔ cf8dcb04 · quick ✔ 5192 passed; gate and full: lead batch
+✔ cf8dcb04 · quick ✔ 5192 passed; gate and full: lead batch; batch 6f36c1cf gate ✔ 855 passed, full ✔ 7465 passed (1 fixed forward in 2a09a427)

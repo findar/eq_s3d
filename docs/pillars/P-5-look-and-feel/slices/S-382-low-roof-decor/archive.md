@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Every floor Prop keeps under 0.75 of the room's height (216 over to 0, 12 themes, seeds 1-40, Normal and Dense); a model too tall gives way to a lower one of its kind, cave bosses with a stalagmite 31 to 35 of 40; room_context's corridor docstring fixed | `cf8dcb04`, `5e495476`, `b9aa35f1` |
+| 2 | Acceptance section | `9420e319` |
+| 3 | The user's look passed, 2026-12-09: "looks great"; the slime Props filed as P-5-268 | — |
 
 ## Decisions
 
