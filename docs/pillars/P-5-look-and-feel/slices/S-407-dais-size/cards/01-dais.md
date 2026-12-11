@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 397's and 404's archives (low rooms keep a lower dais; hewn raised floor); the room corpus budget (step 405); never loosen a check or swap a seed.
 
 ## Result
-✔ e3e42bfe, 565f4863, e3a476df · quick ✔ 5365 passed; gate and full: lead batch
+✔ e3e42bfe, 565f4863, e3a476df · quick ✔ 5365 passed; gate and full: lead batch; batch 5cfe2e0a gate ✔ 855 passed, full ✔ 7595 passed
