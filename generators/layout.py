@@ -5565,9 +5565,9 @@ class LayoutGenerator:
         19 u higher). The through-room split (`_resolve_crossings`) removes most
         conflicts; a pair that crosses in open space survives it.
 
-        Before the graph changes, a stair moves to another route, one link moves
-        (its doors along its walls, or a detour: S-413), else both links move
-        together, or a stair goes round the links in its way (S-414). A conflict
+        Before the graph changes, a stair moves to another route; raced, one link
+        moves (its doors along its walls, or a detour: S-413), else both links
+        move together, or a stair goes round the links in its way (S-414). A conflict
         left drops a REMOVABLE loop (non-tree) edge when either corridor is one,
         so the graph stays connected. When both are tree edges, one is swapped
         for the shortest edge that rejoins the two halves without crossing a
@@ -5777,8 +5777,8 @@ class LayoutGenerator:
             return sum(math.dist(p, q) for p, q in zip(line, line[1:]))
 
         def detour(idx: int) -> bool:
-            """S-413 (raced; every zone since S-414): edge ``edges[idx]``, a link within a
-            Level, moved to its doors along its walls or a detour
+            """Raced (S-413): edge ``edges[idx]``, a link within a Level, moved to its
+            doors along its walls or a detour
             (:meth:`_detour_ways`: a U-route out of the walls across its exit axis) that
             crosses no room, keeps its rooms within the run's grade, runs no longer than
             the zone's longest link as it stands (and its hall cap) and clashes with no
@@ -6041,12 +6041,13 @@ class LayoutGenerator:
                 # every room and corridor; the graph is unchanged.
                 safety -= 1
                 continue
-            if self.corridor_clearance and (detour(a) or detour(b) or move_pair(a, b)
-                                            or stair_through(a, b)):
-                # A link moved to a detour clear of every room and corridor (S-413), else
-                # both links of the pair moved together, a stair to another route, or a
-                # stair round the links in its way (S-414, unraced zones too); the graph
-                # is unchanged.
+            if self.corridor_clearance and self.race and (
+                    detour(a) or detour(b) or move_pair(a, b) or stair_through(a, b)):
+                # Raced: a link moved to a detour clear of every room and corridor (S-413),
+                # else both links of the pair moved together, a stair to another route, or
+                # a stair round the links in its way (S-414); the graph is unchanged.
+                # Unraced zones keep the old rule (drop or swap): the same moves would
+                # change 22 tests pinned on their clashes (S-414 archive, P-5-327).
                 safety -= 1
                 continue
             k = (self._hall_over_link(edges, a, b, is_removable)
