@@ -1,0 +1,76 @@
+# Step 411: Great hall as a hub
+
+[Step 411](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md) is part of
+[P-5, EverQuest look and feel](../pillars/P-5-look-and-feel/PLAN.md), for
+[S-411-Req-1](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/requirements.md#s-411-req-1)
+([P-5-318](../pillars/P-5-look-and-feel/OPEN.md#p-5-318)). Waiting on your look
+([task 3](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/cards/03-look.md)).
+
+## What changed
+
+A zone built for a race (a lizardman temple, an ogre den) has one great hall: its biggest room.
+Most of the time the great hall was the zone's deep end, at the far end of the way, with one
+door. So the great hall sat out at the edge of the map, and everything else lay to one side of
+it.
+
+Now the great hall gets more ways out. A deep end in a temple or a fortress gets two more doors:
+one to a side room, one to more rooms that grow off it. A den in a warren gets a third door. A
+big cave on the way gets a door off to the side. So the great hall has rooms round it, and it
+sits nearer the middle of the zone.
+
+Zones with no race are not changed at all.
+
+## How to test
+
+Follow [How to run a test](README.md#how-to-run-a-test). Use the Map to find the rooms named in
+each test.
+
+## 411.1 A lizardman temple's great hall (seed 6)
+
+Go to **room_4**, the great hall (the temple's deep end). Before this step it had one door and
+sat at the far edge of the zone. Now it has three doors, and it sits near the middle of the map.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=lizardman&layout=graph&verticality=moderate&room_count=12&seed=6&generate=1&focus=room_4)
+
+- [ ] **[MUST]** On the Map, is room_4 the biggest room?
+- [ ] **[MUST]** Does room_4 have three doors, each to a different room?
+- [ ] **[MUST]** On the Map, does room_4 sit near the middle, with rooms on more than one side of it?
+- [ ] **[MUST]** Can you walk from the entrance to room_4, and out through each of its doors?
+- [ ] **[SHOULD]** Does it feel like a place the rest of the temple is built round, not a dead end?
+
+## 411.2 An ogre den's great hall (seed 8)
+
+Go to **room_4**, the great hall (the den). Before this step it had two doors and sat about
+halfway out to the edge. Now it has three doors and sits close to the middle of the map.
+
+- [Link to test](http://localhost:5180/?mode=controls&zone_type=dungeon&dungeon_race=ogre&layout=graph&verticality=moderate&room_count=12&seed=8&generate=1&focus=room_4)
+
+- [ ] **[MUST]** On the Map, is room_4 the biggest room?
+- [ ] **[MUST]** Does room_4 have three doors, each to a different room?
+- [ ] **[MUST]** On the Map, does room_4 sit near the middle, with rooms on more than one side of it?
+- [ ] **[MUST]** Can you walk from the entrance to room_4, and out through each of its doors?
+- [ ] **[SHOULD]** Do the burrows round it look like they belong to it?
+
+## Known, not this step
+
+- A great hall never gets a door on all four walls: a hall with four doors lost one of them to
+  the corridor builder too often.
+- In about one zone in ten the hall still has one or two doors (the rule had no room left to
+  grow), or another huge room is drawn bigger than the hub.
+
+<details>
+<summary>Reference</summary>
+
+- The rules: `deep_hub`, `deep_hub_large`, `cave_hub` and the widened `great_hall` in
+  [`rules/topology/classic_eq.toml`](../../rules/topology/classic_eq.toml); `deep_hub` and
+  `cave_hub` in [`rules/topology/warren.toml`](../../rules/topology/warren.toml). Each is
+  offered only to the races with a size mix (`when = { race = [...] }`). The engine learned a
+  `size` on a match node and `once = true` ([`docs/TOPOLOGY_RULES.md`](../TOPOLOGY_RULES.md)).
+- The look zones as the probe builds them (moderate, 12 rooms, each race's home theme):
+  lizardman seed 6, room_4, 3 links, 0.10 of the half diagonal from the centre (before: the
+  deep end room_9, 1 link, 0.74); ogre seed 8, room_4, 3 links, 0.09 (before: room_4, 2 links,
+  0.49).
+- The numbers over seeds 1-20, per race, are in the slice's
+  [archive](../pillars/P-5-look-and-feel/slices/S-411-hub-hall/archive.md).
+
+</details>
