@@ -39,16 +39,16 @@
 
 1. **Human dungeons are never tiled.** `covered.whole_tiles` runs only in a themed room-graph zone, and a human
    home has no `dungeon_theme`/raced floor, so 0 of 262 human built axes (seeds 1-20) meet a whole tile. Decide
-   whether a human dungeon should round too (lead ruling 5, 2026-12-10).
+   whether a human dungeon should round too (lead ruling 5, 2026-12-10) ([P-5-328](../../OPEN.md#p-5-328)).
 2. **Stock big-race floor tiles are much smaller than ours.** kael lays a 1.46 H tile where our giant floor lays
    3.38 H (chardok 3.1 H against our sarnak 4.23 H, cazicthule 3.9 H against our lizardman 4.68 H). A texel-density
-   item (`texture_scale`), not a rounding one.
+   item (`texture_scale`), not a rounding one ([P-5-329](../../OPEN.md#p-5-329)).
 3. **The whole-tile share's method gap.** Stock's laid zones pool about 0.69 by this step's `stock412.py` (both
    opposite walls on a whole tile, rooms at least 7 H) against S-311's 82%; the two measures differ (S-311 read
-   one axis per room). Settle one measure before the next share bar.
+   one axis per room). Settle one measure before the next share bar ([P-5-330](../../OPEN.md#p-5-330)).
 4. **A rough room is rounded too.** The finish (rough means a rock floor) is drawn in `room_scales` after layout,
    from the rooms' semantic types, depths and corridors, so the size draw can't skip a room whose floor won't be
-   laid (lead ruling 2 asked; reported, not fixed).
+   laid (lead ruling 2 asked; reported, not fixed) ([P-5-331](../../OPEN.md#p-5-331)).
 5. **Giant's size mix is under step 408's bar** (great hall over median room 2.51 against 2.61 on the built
    mesh, seeds 1-20). Rounding can't reach it: the giant floor tile is 3.38 H (follow-up 2's tile size); a
-   smaller tile lets the hall and the median room round apart (lead ruling, 2026-12-11: not a blocker).
+   smaller tile lets the hall and the median room round apart (lead ruling, 2026-12-11: not a blocker) ([P-5-332](../../OPEN.md#p-5-332)).
