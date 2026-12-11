@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 173 | 30 | 12 | 5 | 220 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 171 | 32 | 12 | 5 | 220 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **401** | **41** | **24** | **27** | **493** | **434** |
+| **All** | **399** | **43** | **24** | **27** | **493** | **434** |
 
 ## Waiting on the user
 
@@ -499,8 +499,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-297](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-297) | Part min width not enforced | open | [step 400 archive](docs/pillars/P-5-look-and-feel/slices/S-400-template-parts/archive.md#follow-ups) |
 | [P-5-298](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-298) | New shapes meet rough families | open | [step 402 archive](docs/pillars/P-5-look-and-feel/slices/S-402-new-shapes/archive.md#follow-ups) |
 | [P-5-299](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-299) | Great halls past the room band | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
-| [P-5-300](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-300) | Lizardman and giant mix fell | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
-| [P-5-301](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-301) | Whole tiles flatten small mixes | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-300](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-300) | Lizardman and giant mix fell | in flight ([step 412](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
+| [P-5-301](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-301) | Whole tiles flatten small mixes | in flight ([step 412](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-302](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-302) | Great hall not placed first | in flight ([step 411](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md)) | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-303](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-303) | District mixes not weighed | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
 | [P-5-304](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-304) | Door measure floor 0.3 | open | [step 401 archive](docs/pillars/P-5-look-and-feel/slices/S-401-size-mix-doors/archive.md#follow-ups) |
