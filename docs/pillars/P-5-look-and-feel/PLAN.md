@@ -186,6 +186,9 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 404 | [`S-404-hewn-raised-floor`](slices/S-404-hewn-raised-floor/tasks.md) | in flight | — | Hewn rooms raise floor in stock's share of rooms (P-5-307) |
 | 406 | [`S-406-door-width-ceiling`](slices/S-406-door-width-ceiling/tasks.md) | in flight | — | Each race's doorway width and roof profile (P-5-274 fields 6 and 9) |
 | 407 | [`S-407-dais-size`](slices/S-407-dais-size/tasks.md) | in flight | — | Daises keep a quarter of their room against the room's own wall (P-5-308) |
+| 408 | [`S-408-great-hall-first`](slices/S-408-great-hall-first/tasks.md) | in flight | — | The great hall placed first; lizardman and giant mixes back (P-5-302, P-5-300) |
+| 409 | [`S-409-varied-roofs`](slices/S-409-varied-roofs/tasks.md) | in flight | — | Varied ceilings in Box rooms and low rooms (P-5-311) |
+| 410 | [`S-410-low-room-daises`](slices/S-410-low-room-daises/tasks.md) | in flight | — | A low room's wall dais judged by its own head room (P-5-313) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
