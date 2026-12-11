@@ -190,6 +190,16 @@ A column buries both its ends as deep as stock sinks its foot (`_column_sink`), 
 its plan `HANG_WALL_GAP` (1 u) off every wall face at the size it takes (`Room.wall_gap`,
 [step 357](slices/S-357-wall-spindle/tasks.md)).
 
+The light sits where stock puts it ([step 377](slices/S-377-light-balance/tasks.md)): the room kinds (chamber,
+entrance, lair, hall, deep, passage) take a light Weight of 0.37 in `rooms.toml` and webs, a rock or bones and more
+furniture in its place; hubs, the boss's flanking braziers (0.6) and `bare` are unchanged. A dungeon's corridors have
+a recipe of their own (`[corridors.dungeon]`, `recipe_for(source="corridor")`), drawn once for each 1000 u² of reached
+floor at about 4 times stock's survey rates (15 dungeon-style zones: 0.252 lights and 0.683 Props per 1000 u²), since
+our corridor contexts hold about a quarter of the floor stock's survey counts as corridor; a cave's layer replaces it.
+Floor Props stand within `CORRIDOR_SIDE` (4 u) of a corridor's edge, its middle clear and their plans out of its wall
+faces; lights spread evenly no nearer than `LIGHT_SPACING` (38 u), of a model that hangs under the walls' tops. A zone
+type with no corridor recipe keeps a light every `LIGHT_SPACING` along its walls. The band test sweeps dungeon seeds 0-80.
+
 ## Wilderness and trees
 
 [`generators/wilderness/`](../../../generators/wilderness): a Design_Matrix of cells (plains, river, cliff, mountain rim, lava,

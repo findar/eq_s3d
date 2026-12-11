@@ -163,7 +163,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 367 | [`S-367-green-dirt-corner`](slices/S-367-green-dirt-corner/tasks.md) | done 2026-12-09 | 4 | Dirt fades into green grass at every corner (358 look) |
 | 368 | [`S-368-seep-arc`](slices/S-368-seep-arc/tasks.md) | done 2026-12-09 | 4 | The seep arcs from its lip into the column; low poly (354 look) |
 | 374 | [`S-374-natural-mouth`](slices/S-374-natural-mouth/tasks.md) | in flight | — | An outdoor dungeon's cave mouth looks natural (72 look) |
-| 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | in flight | — | Room lights cut to stock's share, corridors given stock's Props (349.3) |
+| 377 | [`S-377-light-balance`](slices/S-377-light-balance/tasks.md) | done 2026-12-10 | 4 | Room lights cut to stock's share, corridors given stock's Props (349.3) |
 | 380 | [`S-380-typed-room-swap`](slices/S-380-typed-room-swap/tasks.md) | in flight | — | Typed rooms get theme Props where lights were cut (P-5-243) |
 | 381 | [`S-381-typed-room-sets`](slices/S-381-typed-room-sets/tasks.md) | in flight | — | A typed room's defining set always stands (P-5-251, P-5-252) |
 | 382 | [`S-382-low-roof-decor`](slices/S-382-low-roof-decor/tasks.md) | in flight | — | Floor Props fit under low roofs; the boss keeps a backdrop (P-5-249, P-5-250) |

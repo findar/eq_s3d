@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 355's archive and its lead notes: line weights change the mix, not the count; the boss flanks stay at 0.6; `bare` is stock's; the design check counts rooms only. The user's real-world shapes and low poly rules hold.
 
 ## Result
-✔ 3521b373 · quick ✔ 5180 passed; gate and full: lead batch
+✔ 3521b373 · quick ✔ 5180 passed; gate and full: lead batch; batch 1842d90c gate ✔ 855 passed, full ✔ 7417 passed

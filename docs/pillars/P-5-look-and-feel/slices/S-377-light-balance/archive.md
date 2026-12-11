@@ -4,6 +4,9 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Room kinds' light Weight 0.37, their recipes furnished with webs, rocks, bones and furniture; a dungeon corridor recipe at stock's per-area rates, Props by the walls, lights evenly spaced; dungeon bands swept at seeds 0-80 | `59850e07`, `3521b373`, `01000b96` |
+| 2 | Acceptance file | `05077301`, `f4d3f76e` |
+| 3 | The user's look passed, 2026-12-09: "it's lit fine, the corridor is lit too" | — |
 
 ## Decisions
 
