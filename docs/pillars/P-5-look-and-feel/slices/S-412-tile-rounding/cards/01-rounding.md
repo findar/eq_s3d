@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 408's archive (the stair-room variants and why tile rounding blocks them); S-311's whole-tile decision; never loosen a check or swap a seed.
 
 ## Result
-✔ b69c0759 · quick ✔ 5381 passed; gate and full: lead batch (giant 2.51 under 2.61: follow-up 5; lizardman, giant one link fewer over 1-160: follow-up 6)
+✔ b69c0759 · quick ✔ 5381 passed; gate and full: lead batch (giant 2.51 under 2.61: follow-up 5; lizardman, giant one link fewer over 1-160: follow-up 6); batch ff29ba11 gate ✔ 855 passed, full ✔ 7611 passed
