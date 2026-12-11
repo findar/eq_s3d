@@ -69,9 +69,11 @@ CASES = {
 # The gnoll temple and kobold tomb recaptured by S-406 tasks 1-2: their plain doors are cut the
 # race's width (gnoll 4.1 H, kobold 4.3 H) and their passages splay out to them; the gnolls' roofs
 # fall by their varied profile. Rooms, corridors and layout otherwise unchanged.
+# The gnoll temple recaptured by S-409 task 1: its rooms' roofs fall in flat panels with upright
+# steps (Box and Outline rooms), not step 406's slope; floors, walls, doors and corridors unchanged.
 GOLDEN = {
     "city": "81328f1be18c236d5399a338",
-    "dungeon_gnoll_temple": "8aa30e2c5d8f659e7989bfb7",
+    "dungeon_gnoll_temple": "ec092f437c125d1a682b59bf",
     "dungeon_kobold_tomb_lava": "d52a4971febcd30098cc6011",
     "dungeon_plain": "d11bac136c92576b8bd7b286",
     "dungeon_temple_no_race": "6227e5563e52867db7722b02",

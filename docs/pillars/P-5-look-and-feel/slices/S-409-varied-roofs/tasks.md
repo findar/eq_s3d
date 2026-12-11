@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Varied ceilings in Box rooms and low rooms
+- [x] 1. Varied ceilings in Box rooms and low rooms
   - Card: [cards/01-roofs.md](cards/01-roofs.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/outline.py`, `generators/geometry.py` (the Box room ceiling only), `tests/test_ceiling*.py` or the nearest roof test file; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-409-varied-roofs.md, its row in docs/acceptance/README.md
