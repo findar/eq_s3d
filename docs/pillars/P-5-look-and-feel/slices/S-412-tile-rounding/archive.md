@@ -31,6 +31,9 @@
    seeds 1-20): kobold 2.47 -> 3.31, lizardman 2.35 -> 3.32, giant 2.26 -> 2.51, goblin 3.13 -> 4.01,
    gnoll 2.80 -> 3.36, troll 2.67 -> 2.82, ogre 3.81 -> 3.98, froglok 2.39 -> 3.70, sarnak 2.91 -> 3.20.
    Raced built axes whole 2086/2348 -> 1709/2346 (0.89 -> 0.73; stock 0.82 by S-311, 0.69 by `stock412.py`).
+7. **One link fewer for lizardman and giant counts as level** (lead ruling, 2026-12-11): one link of 1807
+   or 1952 (about 0.0005) is far inside the ~0.0035 noise band of a 160-seed pool (step 411 decision), and the
+   seed window moves the dip (over 1-80 only ogre is one down), so it is churn, not a loss.
 
 ## Follow-ups
 
@@ -49,6 +52,3 @@
 5. **Giant's size mix is under step 408's bar** (great hall over median room 2.51 against 2.61 on the built
    mesh, seeds 1-20). Rounding can't reach it: the giant floor tile is 3.38 H (follow-up 2's tile size); a
    smaller tile lets the hall and the median room round apart (lead ruling, 2026-12-11: not a blocker).
-6. **Lizardman and giant each keep one link fewer** pooled over seeds 1-160 (1789 of 1807, 1914 of 1952):
-   churn over six seeds each (three lost, two regained, one moved pass), no pattern found (the crossed rooms
-   round to the nearest as before). For the lead's ruling against the one-in-3000 bar.
