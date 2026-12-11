@@ -119,6 +119,15 @@ is cut at 45 degrees on the shorter of its legs along the Box's sides, held off 
 three corners pinned against the wall's wander (`_voronoi_corners`, [step 385](slices/S-385-blob-notches/tasks.md)):
 no shaped room draws as a plain Box, and lips by a door went 188 to 116.
 
+Every room Outline is held to one **shape contract** ([`generators/outline_contract.py`](../../../generators/outline_contract.py),
+[step 396](slices/S-396-shape-contract/tasks.md)): the walk gate's verdict (`gate`), every door reaching the main floor
+(`doors`), no lip beside a door (`lip`), no sliver a body can't enter (`sliver`), the narrowest floor at least the
+corridor's width plus 1 H (`narrow`, 3 H + `CLEAR_H`), the floor at least `FILL_FLOOR` of the Box (`fill`), and for a
+pit, well or shaft's slot: on the floor, 1 H clear of walls, the floor round it joined, not in the narrowest part, and
+a pair lined up in plan. Each rule calls a check the generator or gate already makes. A Hypothesis test
+(`tests/test_outline_contract.py`) draws shape, complex, Box size, race height and doors through `WallStyle.draw`;
+known breaches are strict xfails by rule and complex, so a fix turns its pin green. A new shape is done when it passes.
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline door to door (`CorridorSpec.path`)

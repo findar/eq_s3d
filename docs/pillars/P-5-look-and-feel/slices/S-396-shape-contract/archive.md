@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | `outline_contract.check`: one contract for a room's Outline (gate, doors, lip, sliver, narrow, fill, and five slot rules) over the gate's and outline's own checks; a property test over today's five shapes in all three complexes, today's breaches pinned as strict xfails | `9c438fe0`, `a16a00c1` |
 
 ## Decisions
 
