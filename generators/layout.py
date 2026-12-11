@@ -1188,6 +1188,25 @@ CLASSIC_SPREAD: Tuple[float, float, float] = (0.08, 0.7, -0.17)
 #: covers a room's corners with a capsule), so the footprint limit's 26 H top is
 #: lowered under a hill.
 ENVELOPE_SIDE_TOP = 22.0
+#: Which way a built room of each Size_Class rounds to whole tiles (S-412,
+#: ``_size_built_rooms``): toward its race's size mix, the rooms under the great hall down
+#: (a tiny, small or medium room first tries the count below), the hall up, a large room to
+#: the nearest. Stock's mixes (4-19) all sit over ours.
+TILE_TOWARD: Dict[str, int] = {"tiny": -1, "small": -1, "medium": -1, "large": 0, "huge": 1}
+
+
+def class_band(size: str, race: str, shift: float = 0.0) -> Tuple[float, float]:
+    """The sides (u) a Size_Class *size* room of *race*'s keeps to when it is rounded to
+    tiles (S-412, ``LayoutGenerator._size_built_rooms``): from the geometric middle between
+    its class side (``semantics.class_side`` after the Size control's *shift*) and the class
+    below's, to the middle between it and the class above's; open at the ends."""
+    order = sorted(semantics.CLASS_POSITION, key=semantics.CLASS_POSITION.get)
+    sides = [semantics.class_side(c, race, shift) for c in order]
+    k = order.index(size)
+    lo = math.sqrt(sides[k - 1] * sides[k]) if k > 0 else 0.0
+    hi = math.sqrt(sides[k] * sides[k + 1]) if k + 1 < len(sides) else math.inf
+    return lo, hi
+
 
 #: The outdoor-dungeon entrance room's greatest long/short side ratio.
 ENTRANCE_ASPECT = 1.5
@@ -2007,7 +2026,7 @@ class LayoutGenerator:
         # floors below all work on the sizes the mesh builds.
         if themed:
             self._size_built_rooms(spec, rooms, self._floors_to_be(spec, rooms, part),
-                                   entrance, envelope)
+                                   entrance, envelope, result)
 
         # A stacked build (an engine gave rooms on more than one Level) runs
         # Job B in 3D from here: rooms on different Levels may overlap in plan,
@@ -2082,7 +2101,7 @@ class LayoutGenerator:
             # Sized before the rooms were placed on the floors realized there (S-311); a
             # floor that came out otherwise is sized here, before any corridor is routed.
             self._size_built_rooms(spec, spec.rooms, [r.floor_material for r in spec.rooms],
-                                   entrance, envelope)
+                                   entrance, envelope, result)
 
         # Resolve corridors that would cut through a third room by splitting the
         # edge A–B into A–C–B (C becomes a waypoint room; design option (a) for
@@ -4846,22 +4865,36 @@ class LayoutGenerator:
         return [r.floor_material for r in trial.rooms]
 
     def _size_built_rooms(self, spec: ZoneSpec, rooms: Sequence[RoomSpec], floors: Sequence[str],
-                          entrance: int, envelope) -> None:
+                          entrance: int, envelope, result=None) -> None:
         """Size each room with a built floor (*floors*: each room's floor material) to whole
         tiles of that floor across and deep (S-311, ``covered.whole_tiles``), about its
         centre: the nearest whole tile count inside its race's bands (and an outdoor
         dungeon's entrance caps), so a tile grid set out from one wall
         (``covered.floor_grids``) meets the opposite wall in a whole tile too, and a band at
-        either is whole tiles. A natural floor keeps its size."""
-        from .covered import laid_tile, whole_tiles
+        either is whole tiles. A natural floor keeps its size.
+
+        A room the engine drew a Size_Class for (*result*'s record) rounds toward its race's
+        size mix (S-412): only to a count inside its class's band (:func:`class_band`; a
+        tiny or small room's open down to the race's floor), down first for a tiny, small
+        or medium room, up only for a huge one (the great hall), the nearest for a large
+        one (``TILE_TOWARD``); a race no taller than ``covered.HALF_TILE_H`` may end on a
+        half tile, as stock's do; a room no count fits keeps its drawn size.
+        Both rooms of a stair round to the nearest whole count as before, so its stair still
+        lands (``embed.stair_floor`` drew the upper at least medium; a lower room rounded down
+        to the small side left its stair no route clear of a third room, and froglok lost
+        a link to the crossing split in 19 of seeds 1-160)."""
+        from .covered import HALF_TILE_H, laid_tile, whole_tiles
         from .textures.library import kind
 
+        sizes = ((getattr(result, "record", None) or {}).get("rooms") or {}) if result is not None else {}
+        stair_rooms = self._stair_rooms(result)
         for i, (room, floor) in enumerate(zip(rooms, floors)):
             if not floor or kind(floor, "floor") != "built":
                 continue
+            race = self._race_of(room)
             lo, hi = 0.0, math.inf
             if self.corridor_clearance:
-                lo, hi = semantics.room_bands(self._race_of(room))[0]
+                lo, hi = semantics.room_bands(race)[0]
             if envelope is not None and self.corridor_clearance:
                 hi = min(hi, ENVELOPE_SIDE_TOP * semantics.body_height(self.race))
                 if i == entrance:
@@ -4869,8 +4902,36 @@ class LayoutGenerator:
                     hi = min(hi, max(side, self.entrance_side))
                     lo = max(lo, self.entrance_side)
             tile = laid_tile(spec, floor)
-            room.width = whole_tiles(room.width, tile, lo, hi)
-            room.depth = whole_tiles(room.depth, tile, lo, hi)
+            size = (sizes.get(room.id) or {}).get("size")
+            if not self.corridor_clearance or size not in semantics.CLASS_POSITION or i in stair_rooms:
+                room.width = whole_tiles(room.width, tile, lo, hi)
+                room.depth = whole_tiles(room.depth, tile, lo, hi)
+                continue
+            b0, b1 = class_band(size, race, self.size_shift)
+            toward = TILE_TOWARD[size]
+            if semantics.CLASS_POSITION[size] < semantics.CLASS_POSITION["medium"]:
+                b0 = 0.0        # a small room may round down to the race's floor: toward the mix
+            elif size == "medium":
+                # a medium room down as far as a small room's side: the median room, toward the mix
+                b0 = semantics.class_side("small", race, self.size_shift)
+            half = semantics.body_height(race) <= HALF_TILE_H
+            for axis in ("width", "depth"):
+                s = getattr(room, axis)
+                band = (s, math.inf) if toward > 0 else (min(b0, s), max(b1, s))
+                setattr(room, axis, whole_tiles(s, tile, lo, hi, toward, band, half))
+
+    @staticmethod
+    def _stair_rooms(result) -> Set[int]:
+        """Both rooms (indices) of every engine edge across Levels (S-412)."""
+        levels = getattr(result, "levels", None) if result is not None else None
+        if not levels:
+            return set()
+        out = set()
+        for e in result.edges:
+            a, b = e[0], e[1]
+            if levels[a] != levels[b]:
+                out.update((a, b))
+        return out
 
     def _bias_rooms_by_role(self, rooms: List[RoomSpec]) -> None:
         """
@@ -5210,6 +5271,12 @@ class LayoutGenerator:
                 continue
             key = (min(i, j), max(i, j))
             c = crossed_room(i, j)
+            if (c is not None and self.corridor_clearance and self.race
+                    and self._way_round(rooms, edges, i, j, crossed_room)):
+                # Raced: the link's doors moved along its walls, or a detour, clear of
+                # every room (S-412, as S-413's conflict pass): the graph is unchanged.
+                changed = True
+                c = None
             if c is not None and stacked:
                 # Stacked: a split's halves may each be blocked by the other's
                 # room (a stair round a corner of its own Level), so an edge
@@ -5251,6 +5318,60 @@ class LayoutGenerator:
         if changed:
             edges[:] = resolved
         return changed
+
+    def _way_round(self, rooms: List[RoomSpec], edges: List[Tuple[int, int]], i: int, j: int,
+                   crossed_room) -> bool:
+        """Raced (S-412): link i-j, whose corridor crosses a third room, moved to the first
+        of its ways round it (:meth:`_shift_ways`, its doors along the facing walls, least
+        moved first; then :meth:`_detour_ways`, a U-route) that crosses no room
+        (*crossed_room*, the crossing pass's test), keeps its rooms within the run's grade
+        and runs no longer than the zone's longest link (and its hall cap), the order
+        S-413 gave the conflict pass. Kept in ``_detours``; False, the link as it was,
+        when none is, and the pass splits it through the room as before. Tile rounding
+        (S-412) resized rooms after placement, and froglok's links lost to a split rose
+        from 29 to 44 over seeds 1-160."""
+        if self._is_stair(i, j):
+            return False
+        a, b = rooms[i], rooms[j]
+        ids = (a.id, b.id)
+        if ids in self._detours or ids[::-1] in self._detours:
+            return False
+        ways = self._shift_ways(rooms, i, j) + self._detour_ways(rooms, i, j)
+        if not ways:
+            return False
+
+        def forget() -> None:
+            for e in ((i, j), (j, i)):
+                self._shapes.pop(e, None)
+
+        def run(u: int, v: int) -> float:
+            line = (self._shape(rooms, u, v).route if self._stack is not None
+                    else self._flat_route(rooms[u], rooms[v], self._cw(rooms[u], rooms[v]) / 2)
+                    ).waypoints
+            return sum(math.dist(p, q) for p, q in zip(line, line[1:]))
+
+        limit = max((run(u, v) for u, v in edges if {u, v} != {i, j}), default=0.0)
+        cap = self._hall_cap(a, b)
+        if cap is not None:
+            limit = min(limit, cap)
+        for way in ways:
+            self._detours[ids] = way
+            forget()
+            if self._detour_cor(a, b) is None or run(i, j) > limit:
+                continue
+            # The grade on the route as moved (a jog shorter than a corridor width has no
+            # ramp, ``_elevation_run``).
+            if abs(a.floor_z - b.floor_z) > self._edge_cap(rooms, i, j) + 1e-6:
+                continue
+            if self._stack is not None:
+                sh = self._shape(rooms, i, j)
+                if sh.blocked is None and self._in_envelope(sh):
+                    return True
+            elif crossed_room(i, j) is None:
+                return True
+        del self._detours[ids]
+        forget()
+        return False
 
     def _split_room(self, rooms: List[RoomSpec], i: int, j: int, c: int,
                     split: set) -> int:

@@ -115,8 +115,11 @@ DECORATED = {
 # Outline, and the decor on it); corridors unchanged.
 # Recaptured by S-397 task 1 (each race's own room height: every room lower, its walls, ceiling
 # and the decor on them; the Levels and stairs with them).
+# Recaptured by S-412 task 1 (built rooms round toward their size class): room_0 56.2 x 84.3 ->
+# 84.3 square, room_3 112.4 -> 84.3 square, room_4 (the great hall) 140.5 -> 156.0 square, and the
+# decor on them; centres and the graph unchanged.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "d703128fb7821b32526a6e4c3ad670392decb07d8663a259377d413fa0bca327")
+        "50cd99a4a22698ffff4b53741500c5b6d6e349c69791bc74a44505011de89dcc")
 
 
 def _spec(fields, seed, decor, name="dec"):

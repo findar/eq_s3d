@@ -3064,11 +3064,19 @@ def breach_drop(cor: CorridorSpec, spec: ZoneSpec, sloped: bool = True) -> float
     headroom the walk gate asks of a Transition (``HEAD_H`` body heights of the race it was
     cut for, at least ``LEAST_HEAD``) and ``BREACH_HEAD_MARGIN``; on its line (*sloped*) less
     the rise a ramp's floor can make over the breach's depth too (half its depth at the
-    steepest grade). Its rim at the host's door stands on the door's flat floor."""
+    steepest grade). Its rim at the host's door (not *sloped*) stands on the door's floor,
+    which is flat but for a corridor that climbs: its ramp may start at the door, so the
+    floor under the rim's rock rises as much as the steepest grade makes over the rim's
+    reach into the passage (S-412: kobold seed 1's corr_13 left 9.96 u of 10)."""
     from .semantics import body_height, corridor_race
-    from .transitions import HEAD_H, LEAST_HEAD
+    from .transitions import HEAD_H, LEAST_HEAD, ROUTE_MAX_GRADE
     h = body_height(corridor_race(spec, cor))
-    rise = 0.5 * cor.transition.depth if sloped else 0.0
+    if sloped:
+        rise = 0.5 * cor.transition.depth
+    elif abs(cor.to_z - cor.from_z) > 0.01:
+        rise = ROUTE_MAX_GRADE * (BREACH_SET_BACK + BREACH_RIM_OUT)
+    else:
+        rise = 0.0
     return max(cor.height - max(HEAD_H * h, LEAST_HEAD) - BREACH_HEAD_MARGIN - rise, 0.0)
 
 

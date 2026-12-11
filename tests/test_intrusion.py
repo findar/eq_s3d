@@ -453,8 +453,11 @@ def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
     on the floors reaching no third, and no breach judged on it (nor on any raced graph
     moderate 16 seed 2000-2059, moderate 24 or dramatic 16 seed 2000-2029) takes a link
     past the cap; seed 2023's two stair breaches (774 u and 693 u on 267 u climbs) run the
-    longest of those seeds, both pairs at their three links on the first Draw."""
-    links, refused = _raced_links(monkeypatch, "moderate", 16, 2023)
+    longest of those seeds, both pairs at their three links on the first Draw. Seed 2048 since
+    S-412 (tile rounding toward the size mix): seed 2023's warren pair now builds two links;
+    of moderate 16 seeds 2000-2059 (none refused for ``link_over_cap``) seed 2048's stair
+    breaches run the longest (628 u and 600 u), both pairs at their three on the first Draw."""
+    links, refused = _raced_links(monkeypatch, "moderate", 16, 2048)      # 2023 until S-412
     assert "link_over_cap" not in refused, refused
     assert len(links) == 2 and min(links.values()) == INTRUSION_LINKS, links
 
@@ -549,7 +552,10 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     stairs past the bound; room_6-room_8 runs 510.4 u on a 332.0 u climb, within 134.0 +
     852.0 = 986.0 u. S-393 (giant Districts' halls no longer run 3x): the warren sits by the
     giants' room_5, and two of its breaches are stairs past the bound; room_5-room_8 runs
-    353.2 u on a 90.8 u climb, within 134.0 + 229.0 = 363.0 u."""
+    353.2 u on a 90.8 u climb, within 134.0 + 229.0 = 363.0 u. S-412 (tile rounding toward the
+    size mix): the warren sits by the giants' room_0 and room_1, and two of its breaches are
+    stairs past the bound; room_0-room_11 runs 247.6 u on a 63.0 u climb, within 134.0 +
+    161.0 = 295.0 u."""
     from scripts.grid_score import corridor_length
     links, _refused, spec = _raced_build(monkeypatch, "moderate", 16, 2006)
     assert sorted(links.values()) == [3, 3], links      # [2, 3] until step 311
@@ -559,8 +565,9 @@ def test_a_longer_stair_breach_keeps_near_its_climb(monkeypatch):
     # room_1-room_11 (273.2 u within 332.0 u) until S-327
     # room_10-room_11 (224.8 u within 338.0 u) until S-391
     # room_6-room_8 (510.4 u within 986.0 u) until S-393
-    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_5", "room_8"}]
-    assert len(stair) == 1 and 134.0 < corridor_length(stair[0], by) <= 363.0, stair
+    # room_5-room_8 (353.2 u within 363.0 u) until S-412
+    stair = [c for c in spec.corridors if {c.from_room, c.to_room} == {"room_0", "room_11"}]
+    assert len(stair) == 1 and 134.0 < corridor_length(stair[0], by) <= 295.0, stair
 
 
 def test_a_seat_counts_its_own_threshold(monkeypatch):
@@ -688,7 +695,9 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     2004 again since S-393 (giant Districts' halls no longer run 3x): the first seed from
     2000 with the case, room_13 brought down 207.0 -> 82.0 u, the giant breach's pit corr_17
     and the warren's own corr_11 both ending at it. S-401 (doors off their walls' middles by
-    race) renumbered them corr_16 and corr_10, the same pits at room_13."""
+    race) renumbered them corr_16 and corr_10, the same pits at room_13. S-412 (tile rounding
+    toward the size mix) numbered them corr_17 and corr_11 again, the same pits at room_13
+    (66.0 u, room_8 at -3.1 u)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     from analyzer.traverse import AgentModel, validate
@@ -702,10 +711,11 @@ def test_a_level_brought_down_keeps_its_pits_off_each_other(tmp_path):
     spec = plan_to_spec(zp, seed=2004, warnings=[])      # 2016 until S-393
     by = {r.id: r for r in spec.rooms}
     cor = {c.id: c for c in spec.corridors}
-    # corr_0 and corr_18 at room_5 (over room_2) until S-393, corr_11 and corr_17 until S-401
-    assert cor["corr_10"].pit and cor["corr_16"].pit
-    assert {"room_13"} == ({cor["corr_10"].from_room, cor["corr_10"].to_room}
-                           & {cor["corr_16"].from_room, cor["corr_16"].to_room})
+    # corr_0 and corr_18 at room_5 (over room_2) until S-393, corr_11 and corr_17 until S-401,
+    # corr_10 and corr_16 until S-412
+    assert cor["corr_11"].pit and cor["corr_17"].pit
+    assert {"room_13"} == ({cor["corr_11"].from_room, cor["corr_11"].to_room}
+                           & {cor["corr_17"].from_room, cor["corr_17"].to_room})
     assert by["room_13"].floor_z - by["room_8"].floor_z < 100.0     # 210.1 before the Level came down
     eqg = ZoneBuilder(spec).build(output_dir=tmp_path, write_glb=False).eqg_path
     report = validate(eqg, spec=spec, agent=AgentModel(), check_corridors=True)

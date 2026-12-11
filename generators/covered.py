@@ -620,16 +620,56 @@ def laid_tile(spec: ZoneSpec, material: str) -> float:
     return material_density(spec, material)
 
 
-def whole_tiles(side: float, tile: float, lo: float = 0.0, hi: float = math.inf) -> float:
-    """*side* (u) as the nearest whole number of *tile*s within ``lo..hi`` (S-311): a laid
-    floor is set out in whole tiles from wall to wall, as stock's (guk, najena, akanon: both
-    opposite walls meet a whole tile 82% of the times one does). The other neighbour where
-    the nearest is outside the band; *side* itself where neither fits."""
+#: The tallest race (H, u) whose laid rooms may end on a half tile (S-412): stock's paw
+#: (gnoll) and droga (goblin) put the far wall on a half tile in 34 of 36 and 59 of 74 of
+#: their room pairs with one wall on a whole tile, najena (dark elf) 19 of 26 (about a
+#: quarter by chance); the big races' halls (kael, chardok) sit at chance.
+HALF_TILE_H = 6.0
+
+
+def whole_tiles(side: float, tile: float, lo: float = 0.0, hi: float = math.inf,
+                toward: int = 0, band: Optional[Tuple[float, float]] = None,
+                half: bool = False) -> float:
+    """*side* (u) as a whole number of *tile*s within ``lo..hi`` (S-311): a laid floor is
+    set out in whole tiles from wall to wall, as stock's (guk, najena, akanon: both
+    opposite walls meet a whole tile 82% of the times one does).
+
+    With no *band*, the nearest whole count; the other neighbour where the nearest is
+    outside ``lo..hi``; *side* itself where neither fits. With a *band* (u, the room's size
+    class's, S-412), only a count inside it (and ``lo..hi``) is taken: the neighbour below
+    first where *toward* is negative, above where positive, else the nearest; then, with
+    *half*, a half count (a whole tile at one wall, a half at the other) the same way;
+    else *side* itself, so a room keeps its class where no tile count fits it."""
     n = side / tile
-    for k in sorted({math.floor(n), math.ceil(n)}, key=lambda k: (abs(k - n), k)):
-        if k >= 1 and lo - 1e-6 <= k * tile <= hi + 1e-6:
-            return k * tile
-    return side
+    if abs(n - round(n)) < 1e-9:
+        n = float(round(n))
+    if band is None:
+        for k in sorted({math.floor(n), math.ceil(n)}, key=lambda k: (abs(k - n), k)):
+            if k >= 1 and lo - 1e-6 <= k * tile <= hi + 1e-6:
+                return k * tile
+        return side
+    b0, b1 = max(lo, band[0]), min(hi, band[1])
+
+    def pick(down: float) -> Optional[float]:
+        pair = (down,) if abs(n - down) < 1e-9 else (down, down + 1)
+        if toward < 0:
+            order = pair
+        elif toward > 0:
+            order = pair[::-1]
+        else:
+            order = sorted(pair, key=lambda k: (abs(k - n), k))
+        for k in order:
+            if k >= 1 - 1e-9 and b0 - 1e-6 <= k * tile <= b1 + 1e-6:
+                return k * tile
+        return None
+
+    out = pick(float(math.floor(n)))
+    if out is None and half:
+        h = n - 0.5
+        if abs(h - round(h)) < 1e-9:
+            h = float(round(h))
+        out = pick(math.floor(h) + 0.5)
+    return side if out is None else out
 
 
 def _line_near(wall: float, sign: int, tile: float, want: float, tiles=BAND_TILES,
