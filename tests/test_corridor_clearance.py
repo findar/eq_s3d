@@ -353,3 +353,19 @@ def test_raced_clash_moves_a_door_instead_of_dropping_the_link():
     built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
     assert {frozenset(("room_7", "room_3")), frozenset(("room_3", "room_8"))} <= built
     assert clearance_violations(spec) == []
+
+
+def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
+    """S-414 (P-5-326, P-5-327): in an unraced warren (seed 3, 12 rooms, moderate), the
+    stair room_7-room_3 clashed with room_6-room_3, and every other route of the stair met
+    room_4-room_7's stair; the conflict pass dropped room_7-room_3. Now the stair takes
+    another route and the stair in its way moves too (unraced zones take the moves raced
+    ones do), and every link is built, clear of every room and corridor."""
+    plan = ZonePlan(name="m", zone_type="dungeon", dungeon_theme="warren", room_count=12,
+                    verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=3)
+    built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    assert {frozenset(("room_7", "room_3")), frozenset(("room_6", "room_3")),
+            frozenset(("room_4", "room_7"))} <= built
+    assert spec.layout["edge_fidelity"] == 1.0
+    assert clearance_violations(spec) == []

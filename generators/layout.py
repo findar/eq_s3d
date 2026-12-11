@@ -5565,10 +5565,13 @@ class LayoutGenerator:
         19 u higher). The through-room split (`_resolve_crossings`) removes most
         conflicts; a pair that crosses in open space survives it.
 
-        A conflict drops a REMOVABLE loop (non-tree) edge when either corridor
-        is one, so the graph stays connected. When both are tree edges, one is
-        swapped for the shortest edge that rejoins the two halves without
-        crossing a room or clashing with another corridor.
+        Before the graph changes, a stair moves to another route, one link moves
+        (its doors along its walls, or a detour: S-413), else both links move
+        together, or a stair goes round the links in its way (S-414). A conflict
+        left drops a REMOVABLE loop (non-tree) edge when either corridor is one,
+        so the graph stays connected. When both are tree edges, one is swapped
+        for the shortest edge that rejoins the two halves without crossing a
+        room or clashing with another corridor.
 
         Runs after `_resolve_crossings` on the final geometry. A change can
         clear several conflicts at once, so it re-detects after each one.
@@ -5774,7 +5777,8 @@ class LayoutGenerator:
             return sum(math.dist(p, q) for p, q in zip(line, line[1:]))
 
         def detour(idx: int) -> bool:
-            """Raced (S-413): edge ``edges[idx]``, a link within a Level, moved to a detour
+            """S-413 (raced; every zone since S-414): edge ``edges[idx]``, a link within a
+            Level, moved to its doors along its walls or a detour
             (:meth:`_detour_ways`: a U-route out of the walls across its exit axis) that
             crosses no room, keeps its rooms within the run's grade, runs no longer than
             the zone's longest link as it stands (and its hall cap) and clashes with no
@@ -5816,6 +5820,201 @@ class LayoutGenerator:
             forget(i, j)
             return False
 
+        def placements(idx: int, partner: int) -> list:
+            """S-414: where edge ``edges[idx]`` may go when its partner in a clash moves
+            too, as ``(how, at)`` pairs: ``("stair", n)`` a stair's route ``n`` of
+            :meth:`_stair_candidates` (other routes of stock's lanes clear of every room,
+            within its caps and the Envelope; not a narrow one: froglok seed 58's, built as
+            a water column, joined its floors by no swim),
+            ``("way", way)`` a link's doors along its walls or a detour
+            (:meth:`_shift_ways`, :meth:`_detour_ways`, held to what :func:`detour` holds
+            a move to), each clashing with no corridor but ``edges[partner]``. Each keeps
+            the shape it was judged on. Empty for a link already moved."""
+            i, j = edges[idx]
+            a_, b_ = rooms[i], rooms[j]
+            out = []
+            others = [e for k, e in enumerate(edges) if k not in (idx, partner)]
+            if self._is_stair(i, j):
+                fits = self._route_fits(rooms, i, j)
+                held = self._stair_cap(rooms, i, j)
+                now = self._shape(rooms, i, j)
+                wide = []
+                for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
+                    sh = self._make_shape(rooms, i, j, cor)
+                    if (sh.cor == now.cor or sh.blocked is not None
+                            or not self._in_envelope(sh) or not fits(sh)
+                            or (held is not None and _route_len(sh) > held + 1e-6)):
+                        continue
+                    if sh.narrow:
+                        continue
+                    self._shapes[(i, j)] = sh
+                    if not any(self._clash_3d(rooms, (i, j), e) for e in others):
+                        wide.append((("stair", n), sh))
+                self._shapes[(i, j)] = now
+                return wide
+            ids = (a_.id, b_.id)
+            if ids in self._detours or ids[::-1] in self._detours:
+                return out
+            ways = self._shift_ways(rooms, i, j) + self._detour_ways(rooms, i, j)
+            if not ways:
+                return out
+            limit = max((route_len(*e) for k, e in enumerate(edges) if k != idx), default=0.0)
+            cap = self._hall_cap(a_, b_)
+            if cap is not None:
+                limit = min(limit, cap)
+            for way in ways:
+                self._detours[ids] = way
+                forget(i, j)
+                if self._detour_cor(a_, b_) is None or route_len(i, j) > limit:
+                    continue
+                if abs(a_.floor_z - b_.floor_z) > self._edge_cap(rooms, i, j) + 1e-6:
+                    continue                 # the grade on the route as moved
+                if self._stack is not None:
+                    sh = self._shape(rooms, i, j)
+                    if sh.blocked is not None or not self._in_envelope(sh):
+                        continue
+                elif self._crossed_room(rooms, i, j) is not None:
+                    continue
+                else:
+                    sh = shape((i, j))
+                if not any(clash((i, j), e) for e in others):
+                    out.append((("way", way), sh))
+            del self._detours[ids]
+            forget(i, j)
+            return out
+
+        def move_pair(a: int, b: int) -> bool:
+            """S-414: the clashing edges ``edges[a]`` and ``edges[b]`` moved together, one
+            or both to a placement of :func:`placements` (a stair to another route, a link
+            to other doors or a detour), the least moved first, so neither clashes with
+            the other or with any corridor, where the pass would else drop or swap one.
+            False, both as they were, when no pair of placements does."""
+            ends = (edges[a], edges[b])
+            opts = [placements(a, b), placements(b, a)]
+            if not opts[0] and not opts[1]:
+                return False
+            kept = []
+            for (i, j) in ends:
+                ids = (rooms[i].id, rooms[j].id)
+                kept.append((self._stair_route.get((i, j)), self._shapes.get((i, j)),
+                             cache.get((i, j)), ids, self._detours.get(ids)))
+
+            def put(side: int, where) -> None:
+                (i, j), (route, sh0, c0, ids, way0) = ends[side], kept[side]
+                forget(i, j)
+                if where is None:                # as it was
+                    if self._is_stair(i, j):
+                        if route is None:
+                            self._stair_route.pop((i, j), None)
+                        else:
+                            self._stair_route[(i, j)] = route
+                    elif way0 is None:
+                        self._detours.pop(ids, None)
+                    else:
+                        self._detours[ids] = way0
+                    if sh0 is not None:
+                        self._shapes[(i, j)] = sh0
+                    if c0 is not None:
+                        cache[(i, j)] = c0
+                    return
+                (how, at), sh = where
+                if how == "stair":
+                    self._stair_route[(i, j)] = at
+                else:
+                    self._detours[ids] = at
+                if self._stack is not None:
+                    self._shapes[(i, j)] = sh
+                else:
+                    cache[(i, j)] = sh
+
+            def narrow(side: int, where) -> bool:
+                if where is None:
+                    sh0 = kept[side][1]
+                    return bool(sh0 is not None and getattr(sh0, "narrow", False))
+                return bool(getattr(where[1], "narrow", False))
+
+            # Stock's lanes first, as :meth:`_reroute_stair` takes a route: the pairs
+            # with fewer narrow stairs, then the least moved.
+            combos = sorted(((narrow(0, wa) + narrow(1, wb), na + nb, na, nb)
+                             for na, wa in enumerate([None] + opts[0])
+                             for nb, wb in enumerate([None] + opts[1]) if na or nb))
+            alls = ([None] + opts[0], [None] + opts[1])
+            for _n, _d, na, nb in combos:
+                put(0, alls[0][na])
+                put(1, alls[1][nb])
+                if not clash(*ends):
+                    return True
+            put(1, None)
+            put(0, None)
+            return False
+
+        def stair_through(a: int, b: int) -> bool:
+            """S-414: a stair of the clashing pair ``edges[a]``, ``edges[b]`` moved to
+            another of its routes (of stock's lanes, clear of every room, within its caps
+            and the Envelope) where at most two corridors not yet moved are
+            still in its way, each then moved clear of everything: a link within a
+            Level by :func:`detour`, a stair to another route (:meth:`_reroute_stair`).
+            The stair's way round them, where neither a lone move nor the pair's could. False, all as
+            they were, when no route does."""
+            for s in (a, b):
+                i, j = edges[s]
+                if not self._is_stair(i, j):
+                    continue
+                route0, now = self._stair_route.get((i, j)), self._shape(rooms, i, j)
+                fits = self._route_fits(rooms, i, j)
+                held = self._stair_cap(rooms, i, j)
+                tries = []
+                for n, cor in enumerate(self._stair_candidates(rooms, i, j)):
+                    sh = self._make_shape(rooms, i, j, cor)
+                    if (sh.cor == now.cor or sh.blocked is not None
+                            or not self._in_envelope(sh) or not fits(sh)
+                            or (held is not None and _route_len(sh) > held + 1e-6)):
+                        continue
+                    if sh.narrow:
+                        continue
+                    self._shapes[(i, j)] = sh
+                    hit = [k for k, e in enumerate(edges) if k != s and clash((i, j), e)]
+                    if len(hit) <= 2 and not any(
+                            (rooms[edges[k][0]].id, rooms[edges[k][1]].id) in self._detours
+                            or (rooms[edges[k][1]].id, rooms[edges[k][0]].id) in self._detours
+                            for k in hit):
+                        tries.append((n, sh, hit))
+                for n, sh, hit in tries:
+                    self._shapes[(i, j)] = sh
+                    self._stair_route[(i, j)] = n
+                    moved = []
+                    for k in hit:
+                        u, v = edges[k]
+                        was = (self._stair_route.get((u, v)), self._shapes.get((u, v)))
+                        if not clash((i, j), edges[k]):
+                            continue         # an earlier move cleared it
+                        if (self._reroute_stair(rooms, edges, (k,)) if self._is_stair(u, v)
+                                else detour(k)):
+                            moved.append((k, was))
+                        else:
+                            break
+                    else:
+                        return True
+                    for k, (route, old) in moved:
+                        u, v = edges[k]
+                        forget(u, v)
+                        if self._is_stair(u, v):
+                            if route is None:
+                                self._stair_route.pop((u, v), None)
+                            else:
+                                self._stair_route[(u, v)] = route
+                            if old is not None:
+                                self._shapes[(u, v)] = old
+                        else:
+                            del self._detours[(rooms[u].id, rooms[v].id)]
+                forget(i, j)
+                if route0 is None:
+                    self._stair_route.pop((i, j), None)
+                else:
+                    self._stair_route[(i, j)] = route0
+                self._shapes[(i, j)] = now
+            return False
+
         # No Z clearance exemption: two corridors whose floors overlap in XY
         # are stacked floors (or intersecting ones) at ANY height difference,
         # and a box build must have one depth band (task 14). Flat floors all
@@ -5842,9 +6041,12 @@ class LayoutGenerator:
                 # every room and corridor; the graph is unchanged.
                 safety -= 1
                 continue
-            if self.corridor_clearance and self.race and (detour(a) or detour(b)):
-                # Raced: a link moved to a detour clear of every room and corridor; the
-                # graph is unchanged (S-413).
+            if self.corridor_clearance and (detour(a) or detour(b) or move_pair(a, b)
+                                            or stair_through(a, b)):
+                # A link moved to a detour clear of every room and corridor (S-413), else
+                # both links of the pair moved together, a stair to another route, or a
+                # stair round the links in its way (S-414, unraced zones too); the graph
+                # is unchanged.
                 safety -= 1
                 continue
             k = (self._hall_over_link(edges, a, b, is_removable)
