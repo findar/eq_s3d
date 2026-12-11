@@ -178,7 +178,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 395 | [`S-395-race-baselines`](slices/S-395-race-baselines/tasks.md) | done 2026-12-10 | 2 | Race profile values from named baselines (Thurgadin, Najena, Permafrost, Sol B); P-5-274 |
 | 396 | [`S-396-shape-contract`](slices/S-396-shape-contract/tasks.md) | done 2026-12-10 | 2 | One contract and a property test for every room Outline (stage A of P-5-274's shapes) |
 | 397 | [`S-397-race-height-finish`](slices/S-397-race-height-finish/tasks.md) | in flight | — | Each race's room height and finish from its measured profile (P-5-274 fields 1 and 5; P-5-276) |
-| 398 | [`S-398-shape-templates`](slices/S-398-shape-templates/tasks.md) | in flight | — | Room shapes as data templates; today's five drawn from them (stage B of P-5-274's shapes) |
+| 398 | [`S-398-shape-templates`](slices/S-398-shape-templates/tasks.md) | done 2026-12-10 | 2 | Room shapes as data templates; today's five drawn from them (stage B of P-5-274's shapes) |
 | 399 | [`S-399-contract-fixes`](slices/S-399-contract-fixes/tasks.md) | in flight | — | Today's shapes hold the contract's lip, narrow, fill and sliver rules (P-5-283 to P-5-285, P-5-288) |
 | 400 | [`S-400-template-parts`](slices/S-400-template-parts/tasks.md) | in flight | — | Hewn rooms take a template's parts; the topology shape list comes from the rules (P-5-289, P-5-290) |
 | 401 | [`S-401-size-mix-doors`](slices/S-401-size-mix-doors/tasks.md) | in flight | — | Each race's size mix and door places from its profile (P-5-274 fields 2 and 7) |

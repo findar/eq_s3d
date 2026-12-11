@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Room shapes as templates in `rules/shapes/` (parts with minimum widths in H, a turn, a mirror, facet shares) and their loader; the Cell order is the template's field; today's five draw exactly as before (rooms, worlds, 3000-draw identity and step 396's sweep unchanged); a sixth template added from data alone in a test | `9906daf2`, `a6e178c1` |
 
 ## Decisions
 
@@ -14,6 +15,6 @@
 
 ## Follow-ups
 
-1. **A hewn room ignores a new template's parts**: `facet` cuts the Box's corners by drawn shares, so a T drawn hewn is a Box with cut corners. Stage D's first non-convex template wants the facet polygon cut from the parts' outline (today's five keep their shares).
-2. **The topology rules' shape list is still code** (`generators/topology/graph.py` `SHAPES`, read by `ruleset.py`), so a rule can't fix a room to a sixth template, and `docs/TOPOLOGY_RULES.md` ("Wall styles", the `shape` field) names the five and doesn't describe `rules/shapes/`. Both are outside task 1's Owns.
-3. **A sliver the default profile finds, already on master** (`sliver`, voronoi): `test_every_shape_holds_the_contract` at the default Hypothesis profile (not quick) drew blob, voronoi, h 21, w_h 22.125, aspect 1.8724345396465933, across, height_h 3, finish_t 0, doors N 0 / S 0.90625 / W 0.640625, slot (2.6875, 2, 0, 0), seed 62980: "finger of 4.8 u^2 at (-56.0, -139.8)". Master's code draws the same breaches (step 398 changes no room), so it is step 396's contract meeting a family it hadn't seen; it needs a pin or a fix in `_shave_fingers`, not a looser rule.
+1. **A hewn room ignores a new template's parts** ([P-5-289](../../OPEN.md#p-5-289)): `facet` cuts the Box's corners by drawn shares, so a T drawn hewn is a Box with cut corners. Stage D's first non-convex template wants the facet polygon cut from the parts' outline (today's five keep their shares).
+2. **The topology rules' shape list is still code** ([P-5-290](../../OPEN.md#p-5-290)) (`generators/topology/graph.py` `SHAPES`, read by `ruleset.py`), so a rule can't fix a room to a sixth template, and `docs/TOPOLOGY_RULES.md` ("Wall styles", the `shape` field) names the five and doesn't describe `rules/shapes/`. Both are outside task 1's Owns.
+3. **A sliver the default profile finds, already on master** (`sliver`, voronoi): `test_every_shape_holds_the_contract` at the default Hypothesis profile (not quick) drew blob, voronoi, h 21, w_h 22.125, aspect 1.8724345396465933, across, height_h 3, finish_t 0, doors N 0 / S 0.90625 / W 0.640625, slot (2.6875, 2, 0, 0), seed 62980: "finger of 4.8 u^2 at (-56.0, -139.8)". Master's code draws the same breaches (step 398 changes no room), so it is step 396's contract meeting a family it hadn't seen; it needs a pin or a fix in `_shave_fingers`, not a looser rule. The same finger as [P-5-288](../../OPEN.md#p-5-288).

@@ -128,6 +128,15 @@ a pair lined up in plan. Each rule calls a check the generator or gate already m
 (`tests/test_outline_contract.py`) draws shape, complex, Box size, race height and doors through `WallStyle.draw`;
 known breaches are strict xfails by rule and complex, so a fix turns its pin green. A new shape is done when it passes.
 
+A room's shape is data, a **template** in [`rules/shapes/templates.toml`](../../../rules/shapes/templates.toml), read by
+[`generators/shape_templates.py`](../../../generators/shape_templates.py) ([step 398](slices/S-398-shape-templates/tasks.md)):
+a union of axis-aligned parts (`ellipse`, `diamond`, `capsule`, `rect`) in the Box's unit coordinates, each with a
+`min_width_h` of at least 4 H, plus `turn`, `mirror` and the hewn room's `facet` shares. The template's distance field
+(the least of its parts') orders the Cells a voronoi or grid room joins to its floor; a `Placement` (a flip, then
+quarter turns) lays it on the Box, today from the room's random flip and the Box's long side. `outline.SHAPES` is the
+templates' names, read on first use, and an unknown name raises. Today's five (blob, long, cut, ell, cross) draw
+exactly as their old per-shape formulas did.
+
 ## Winding and clumps
 
 - A corridor with `rough > 0` winds along one centreline door to door (`CorridorSpec.path`)
