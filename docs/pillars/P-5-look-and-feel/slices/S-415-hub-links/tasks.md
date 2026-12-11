@@ -11,7 +11,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/topology/` (the hub rules), `generators/topology/ruleset.py`, `generators/topology/rewrite.py`, the room-size draw for the great hall only, `tests/test_topology*.py`; goldens and room fixtures re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-415-hub-links.md, its row in docs/acceptance/README.md

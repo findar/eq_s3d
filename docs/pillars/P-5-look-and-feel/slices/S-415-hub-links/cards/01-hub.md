@@ -14,3 +14,5 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Step 411's archive (hub rules, `once`, size matches); docs/TOPOLOGY_RULES.md; never loosen a check or swap a seed except as AGENTS.md allows with proof.
 
 ## Result
+
+✘ eeeb03a6 c84e064c 35ac577c · quick 5384 passed, 1 failed (`test_edits_outdoor::test_a_digging_races_joined_stair_is_dug`: its case is gone and no seed in 46-400 has it; archive follow-up 2, waiting on a lead ruling); gate and full: lead batch
