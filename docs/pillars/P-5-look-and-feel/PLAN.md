@@ -189,6 +189,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 408 | [`S-408-great-hall-first`](slices/S-408-great-hall-first/tasks.md) | stopped: measured, no change (P-5-318) | — | The great hall placed first; lizardman and giant mixes back (P-5-302, P-5-300) |
 | 409 | [`S-409-varied-roofs`](slices/S-409-varied-roofs/tasks.md) | in flight | — | Varied ceilings in Box rooms and low rooms (P-5-311) |
 | 410 | [`S-410-low-room-daises`](slices/S-410-low-room-daises/tasks.md) | in flight | — | A low room's wall dais judged by its own head room (P-5-313) |
+| 411 | [`S-411-hub-hall`](slices/S-411-hub-hall/tasks.md) | in flight | — | The topology grows a raced zone's great hall as a hub (P-5-318, P-5-302) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
