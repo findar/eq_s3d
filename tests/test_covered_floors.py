@@ -10,14 +10,14 @@ import pytest
 
 from analyzer.floor_seams import OFF, floor_seams
 from generators.builder import assign_texel_densities, surface_of
-from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, ROW_TILES, WORLD, band_rect, band_rows, band_step,
-                                breach_covers, floor_covers, floor_grids, laid_tile, ruin_reach, tile_of,
-                                whole_tiles)
+from generators.covered import (BAND_DEPTH, BAND_RANGE, BAND_TILES, HALF_TILE_H, ROW_TILES, WORLD, band_rect,
+                                band_rows, band_step, breach_covers, floor_covers, floor_grids, laid_tile,
+                                ruin_reach, tile_of, whole_tiles)
 from generators.geometry import MeshBuilder, _split_convex, build_mesh
 from generators.textures.library import kind
 from generators.transitions import breach_hosts
 from generators.zone_spec import RoomSpec
-from generators.layout import room_links
+from generators.layout import LayoutGenerator, class_band, room_links
 
 PLAN = [{"purpose": "fortress", "race": "giant"}, {"purpose": "warren", "race": "goblin"}]
 #: S-336 (the user at 331: "there should be no half giant tile"): a breach into the giants'
@@ -213,22 +213,88 @@ def test_whole_tiles_rounds_to_the_nearest_inside_the_band():
     assert whole_tiles(10.0, 28.1) == pytest.approx(28.1)
 
 
+def test_whole_tiles_rounds_toward_the_size_class():
+    """S-412: with a class band, only a count inside it is taken: the one below first
+    (*toward* < 0), above first (> 0) or the nearest; then a half count with *half*; else the
+    side itself. A side already whole stays."""
+    t = 28.1
+    assert whole_tiles(63.0, t, 40.0, 130.0, -1, (40.0, 73.0)) == pytest.approx(2 * t)
+    assert whole_tiles(63.0, t, 40.0, 130.0, 1, (63.0, math.inf)) == pytest.approx(3 * t)
+    assert whole_tiles(46.5, t, 40.0, 130.0, -1, (0.0, 53.5)) == 46.5
+    assert whole_tiles(46.5, t, 40.0, 130.0, -1, (0.0, 53.5), half=True) == pytest.approx(1.5 * t)
+    assert whole_tiles(130.0, t, 40.0, 130.0, 1, (130.0, math.inf), half=True) == 130.0
+    assert whole_tiles(3 * t, t, 40.0, 130.0, -1, (40.0, 90.0)) == pytest.approx(3 * t)
+    assert whole_tiles(1.5 * t, t, 40.0, 130.0, -1, (0.0, 50.0), half=True) == pytest.approx(1.5 * t)
+
+
+def test_a_room_rounds_toward_its_race_size_mix(monkeypatch):
+    """S-412 (P-5-301, P-5-300): a kobold's small room is not rounded up past its class (a
+    half tile, as stock's small races lay them), its medium room rounds down, its great
+    hall keeps its drawn 26 H rather than rounding down, and a stair's upper room rounds to
+    the nearest whole count as before (its stair still lands)."""
+    from types import SimpleNamespace
+
+    import generators.covered as covered
+    from generators import semantics
+    from generators.zone_spec import ZoneSpec
+
+    t = 28.1
+    monkeypatch.setattr(covered, "laid_tile", lambda spec, floor: t)
+    gen = LayoutGenerator("dungeon", seed=1)
+    gen.race, gen._room_race = "kobold", None
+    h = semantics.body_height("kobold")
+    drawn = {"small": 9.3 * h, "medium": 12.26 * h, "huge": 26.0 * h, "stair": 12.65 * h}
+    rooms = [RoomSpec(id=k, center_x=0.0, center_y=0.0, width=v, depth=v, height=20.0)
+             for k, v in drawn.items()]
+    sizes = {"small": "small", "medium": "medium", "huge": "huge", "stair": "small"}
+    result = SimpleNamespace(record={"rooms": {k: {"size": v} for k, v in sizes.items()}},
+                             levels=[0, 0, 0, 1], edges=[(0, 3, "below")])
+    gen._size_built_rooms(ZoneSpec(name="t", zone_type="dungeon"), rooms, ["floor"] * 4, 0, None, result)
+    got = {r.id: r.width for r in rooms}
+    assert got["small"] == pytest.approx(1.5 * t)
+    assert got["small"] <= class_band("small", "kobold")[1]
+    assert got["medium"] == pytest.approx(2 * t)
+    assert got["huge"] == pytest.approx(26.0 * h)
+    assert got["stair"] == pytest.approx(2 * t)
+
+
 @pytest.mark.parametrize("seed", [2001, 2006])
 def test_a_built_room_is_whole_tiles_across(seed):
     """S-311 (stock: guk, najena, akanon lay a whole tile at both opposite walls 82% of the
-    times one wall has one): every built room's width and depth are whole tiles of its floor,
-    so the grid set out from one wall (``floor_grids``) meets the opposite wall on a line."""
+    times one wall has one): a built room's width and depth are whole tiles of its floor, so
+    the grid set out from one wall (``floor_grids``) meets the opposite wall on a line. S-412:
+    but where its size class holds no whole count: then a half tile for a race no taller than
+    ``HALF_TILE_H`` (stock's small races), else the drawn side, and a great hall is never
+    rounded down. Most sides stay whole."""
+    from generators import semantics
+
     spec = _spec(PLAN, seed)
-    built = 0
+    built = whole = 0
     for room in spec.rooms:
         if kind(room.floor_material) != "built":
             continue
-        built += 1
         tile = tile_of(spec, room.floor_material)
         assert tile == laid_tile(spec, room.floor_material)
+        size = spec.layout["rooms"][room.id]["size"]
+        race = semantics.room_race(spec, room)
+        lo, hi = semantics.room_bands(race)[0]
+        b0, b1 = class_band(size, race)
         for side in (room.width, room.depth):
-            assert abs(side / tile - round(side / tile)) < 1e-6, (room.id, side, tile)
-    assert built
+            built += 1
+            n = side / tile
+            if abs(n - round(n)) < 1e-6:
+                whole += 1
+                continue
+            if abs(n - 0.5 - round(n - 0.5)) < 1e-6:
+                assert semantics.body_height(race) <= HALF_TILE_H, (room.id, side, tile)
+                continue
+            # kept: no whole count in reach the way it rounds
+            above = math.ceil(n) * tile
+            assert above > min(hi, max(b1, side)) + 1e-6, (room.id, size, side, tile)
+            if size != "huge":
+                below = math.floor(n) * tile
+                assert below < max(lo, min(b0, side) if size not in ("tiny", "small") else lo) - 1e-6,                     (room.id, size, side, tile)
+    assert built and whole >= 0.7 * built, (whole, built)
 
 
 def test_a_built_floor_is_laid_from_its_wall_corner():
