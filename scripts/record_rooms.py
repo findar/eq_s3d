@@ -47,13 +47,15 @@ RECORDINGS: List[Dict] = [
      "plan": {"zone_type": "dungeon", "dungeon_theme": "temple", "walls": "hewn"}},
     {"name": "tomb_froglok", "seed": 105,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "tomb", "dungeon_race": "froglok"}},
-    {"name": "wizard_lair_gnoll", "seed": 106,
+    # Seeds 107 and 110 since S-411 (a raced zone's great hall grows as a hub): 106 drew no
+    # laboratory and 109 no sump any more; each is the first seed from its old one that does.
+    {"name": "wizard_lair_gnoll", "seed": 107,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "wizard_lair", "dungeon_race": "gnoll"}},
     {"name": "corrupted_sanctum_sarnak", "seed": 107,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum", "dungeon_race": "sarnak"}},
     {"name": "mine_delve_ogre_rough", "seed": 108,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "mine_delve", "dungeon_race": "ogre", "walls": "rough"}},
-    {"name": "sunken_ruin_lizardman", "seed": 109,
+    {"name": "sunken_ruin_lizardman", "seed": 110,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "sunken_ruin", "dungeon_race": "lizardman"}},
     {"name": "lava_forge_giant_built", "seed": 110,
      "plan": {"zone_type": "dungeon", "dungeon_theme": "lava_forge", "dungeon_race": "giant", "walls": "built"}},
