@@ -36,14 +36,14 @@ DEFAULTS = {
     "relief": {"motif": "glyph", "depth": 1.0, "grain": 0.35},
     "vault": {"layout": "barrel", "grain": 0.35},
     "trim": {"profile": "moulding"},
-    "timber": {"form": "deck", "width": 32, "wear": 0.4},
-    "metal": {"form": "plate", "panel": 64, "patina": 0.35, "patina_kind": "rust"},
+    "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
+    "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust"},
     "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
 }
 
 Y, X = np.mgrid[0:SIZE, 0:SIZE].astype(np.float32)
 BONE = np.array([212, 198, 168], dtype=np.float32)
-PATINA = {"rust": (138, 70, 34), "verdigris": (70, 140, 112), "tarnish": (40, 38, 36)}
+PATINA = {"rust": (128, 62, 28), "verdigris": (84, 150, 122), "tarnish": (34, 28, 22)}
 
 
 def _p(family, params):
@@ -137,20 +137,47 @@ def bones(params, base_color, seed):
     holes = np.zeros((SIZE, SIZE), bool)
     layout = p["layout"]
     if layout == "stack":
-        # Courses of long-bone ends, with a band of skulls every few courses.
-        rows, every = 16, int(p["skull_every"])
-        for r in range(rows):
-            cy = r * SIZE / rows + SIZE / rows / 2
+        # A Paris-catacomb face: long-bone ends packed tight in courses, end
+        # on, two staggered rows per course so no gap shows; a band of skulls
+        # packed shoulder to shoulder every few courses.
+        ids = np.full((SIZE, SIZE), -1, np.int64)
+        nid = 0
+        course, every = 16, int(p["skull_every"])
+        for r in range(SIZE // course):
+            cy = r * course + course / 2
             if every and r % every == every - 1:
-                for k in range(9):
-                    holes |= _skull(h, cy, k * SIZE / 9 + rng.uniform(-2, 2) + (r % 2) * 14, 0.62)
-            else:
-                cx = rng.uniform(0, 8)
-                while cx < SIZE - 4:
-                    r_ = rng.uniform(3.8, 5.6)
-                    np.maximum(h, _dome(_ellipse(cy + rng.uniform(-1.5, 1.5), cx, r_, r_ * 1.15)), out=h)
-                    cx += r_ * 2.1
-        ground = np.full((SIZE, SIZE), 0.1, np.float32)
+                x = rng.uniform(0, 6)
+                while x < SIZE - 6:
+                    hh = np.zeros_like(h)
+                    holes |= _skull(hh, cy + 1, x, 0.68) & (hh > h)
+                    take = hh > h
+                    ids[take] = nid
+                    h = np.maximum(h, hh)
+                    nid += 1
+                    x += 14.5
+                continue
+            for sub, (dy, step) in enumerate(((-3.0, 1.0), (3.5, 1.0))):
+                x = rng.uniform(0, 8) + sub * 4.5
+                while x < SIZE - 4 + sub * 4.5:
+                    rad = rng.uniform(4.6, 6.4)
+                    yy = cy + dy + rng.uniform(-1, 1)
+                    knob = _dome(_ellipse(yy, x, rad * 0.95, rad))
+                    if rng.random() < 0.4:      # a femur head: two condyles
+                        knob = np.maximum(knob, _dome(_ellipse(yy + 1, x + rad * 0.8, rad * 0.75, rad * 0.7)) * 0.95)
+                    knob = knob * rng.uniform(0.8, 1.0) + (knob > 0) * (0.1 if sub else 0)
+                    take = knob > h
+                    ids[take] = nid
+                    h = np.maximum(h, knob)
+                    nid += 1
+                    x += rad * 1.75
+        # Each bone its own shade of old ivory; grime settles low in a course.
+        tint = rng.uniform(-0.12, 0.08, nid + 1).astype(np.float32)
+        per = np.where(ids >= 0, tint[np.maximum(ids, 0)], 0)
+        ground = np.full((SIZE, SIZE), 0.04, np.float32)
+        tone = _bone_tone(h, holes, rng, ground) + per - ((Y % course) / course) * 0.12
+        tone = tone - np.clip(0.35 - h, 0, 0.35) * 0.9          # deep shadow between bones
+        colour = BONE * 0.75 + np.array(base_color, np.float32) * 0.25
+        return _finish(tone, rng, colour, grit=0.08)
     elif layout == "garland":
         # Swags of skulls and small bones hung on pale plaster (two per tile).
         for band in range(2):
@@ -417,12 +444,50 @@ def trim(params, base_color, seed):
 # Timber
 # ---------------------------------------------------------------------------
 
-def _grain(rng, y_scale=1.0, rings=14):
-    """Wood grain running along x: warped ring lines."""
+def _knots(rng, n, r_lo, r_hi, rows=None):
+    """Knots as ``(ky, kx, R)``; with *rows* (centre, half width) one per board."""
+    out = []
+    for i in range(n):
+        if rows:
+            cy, half = rows[i % len(rows)]
+            out.append((cy + rng.uniform(-half * 0.4, half * 0.4), rng.uniform(0, SIZE),
+                        rng.uniform(r_lo, min(r_hi, half * 0.55))))
+        else:
+            out.append((rng.uniform(0, SIZE), rng.uniform(0, SIZE), rng.uniform(r_lo, r_hi)))
+    return out
+
+
+def _grain(rng, rings=14, knots=(), aspect=1.6, phase=None):
+    """Wood grain running along x, as ring lines that bend round each knot.
+
+    A knot is a branch the trunk grew around, so the grain flows past it like
+    water round a post: the lines are the streamlines of flow round a circle
+    (stream function ``y (1 - R^2 / r^2)``), squeezed together beside the knot
+    and straight again a few radii away. The knot itself is a dark, tight set
+    of rings with a darker rim. Returns ``(tone, inside_knot)``."""
+    v = Y.copy()
+    inside = np.zeros((SIZE, SIZE), bool)
+    knot_tone = np.zeros((SIZE, SIZE), np.float32)
+    for ky, kx, R in knots:
+        dx = _wrap(X - kx) / aspect
+        dy = _wrap(Y - ky)
+        d2 = np.maximum(dx * dx + dy * dy, 1e-3)
+        fade = np.exp(-d2 / (5 * R) ** 2)
+        v = v - dy * np.minimum(R * R / d2, 1.0) * fade
+        d = np.sqrt(d2)
+        k = d < R
+        inside |= k
+        rings_k = 0.5 + 0.5 * np.cos(d / R * np.pi * 3)
+        knot_tone = np.where(k, -0.25 - rings_k * 0.12 - np.clip((d - R * 0.8) / (R * 0.2), 0, 1) * 0.15, knot_tone)
+        # Resin and weather darken the wood just round a knot.
+        knot_tone = knot_tone - np.where(~k, np.exp(-((d - R) / (R * 0.8)) ** 2) * 0.08, 0)
+    if phase is not None:
+        v = v + phase
     warp = fbm(rng, base_period=2, octaves=3) * 14 + fbm(rng, 8, 3) * 3
-    lines = np.sin(2 * np.pi * (Y * y_scale / SIZE * rings + warp / SIZE * rings))
+    lines = np.sin(2 * np.pi * (v + warp) / SIZE * rings)
     streak = fbm(rng, base_period=4, octaves=3)
-    return 0.5 + 0.11 * lines + (streak - 0.5) * 0.14
+    tone = 0.5 + 0.11 * lines + (streak - 0.5) * 0.14 + knot_tone
+    return tone, inside
 
 
 @register("timber")
@@ -431,21 +496,47 @@ def timber(params, base_color, seed):
     rng = np.random.default_rng(seed)
     form, wear = p["form"], float(p["wear"])
     if form == "deck":
-        w = int(p["width"])
-        plank = (Y // w).astype(int)
-        offs = rng.uniform(0, SIZE, plank.max() + 1)
-        tone = _grain(rng, rings=26) + per_cell(plank, rng, 0.08)
-        joint_x = (X + offs[plank]) % 128
-        gap = ((Y % w) < 2) | (joint_x < 1.5)
-        nail = ((_wrap(joint_x - 6) ** 2 + ((Y % w) - w * 0.3) ** 2) < 3) | \
-               ((_wrap(joint_x - 6) ** 2 + ((Y % w) - w * 0.7) ** 2) < 3)
-        worn = np.sin(np.pi * (Y % w) / w) * wear * 0.12
-        tone = tone + worn
-        tone = np.where(nail, 0.12, tone)
-        tone = np.where(gap, 0.06, tone)
+        # Boards in a stepped butt-joint pattern, as a deck is laid: each
+        # row's end joint sits 1/n of a board further along than the row
+        # before, every joint on a joist, so the joints climb in a repeating
+        # stair of n rows ("three-row" or "four-row" butt pattern).
+        n = int(p["stagger"])
+        rows = 2 * n if 2 * n * 24 <= SIZE else n
+        w = SIZE / rows
+        plank = np.minimum((Y / w).astype(int), rows - 1)
+        off = (plank % n) * SIZE / n
+        along = (X - off) % SIZE                        # 0 at this row's joint
+        joist = SIZE / n if SIZE / n <= 64 else SIZE / (2 * n)
+        centres = [((i + 0.5) * w, w / 2) for i in range(rows)]
+        knots = _knots(rng, rows, 2.5, 6.0, centres) if p["knots"] else ()
+        shift = rng.uniform(0, SIZE, rows).astype(np.float32)
+        tone, _ = _grain(rng, rings=26, knots=knots, phase=shift[plank])
+        tone = tone + per_cell(plank, rng, 0.07)
+        across = Y - plank * w
+        # Ends weather darker than the middle; the walked-on middle wears pale.
+        end = np.minimum(along, SIZE - along)
+        tone = tone - np.clip(1 - end / 18, 0, 1) * 0.1
+        tone = tone + np.sin(np.pi * across / w) * wear * 0.1
+        jpos = (X - off) % joist
+        jx = np.minimum(jpos, joist - jpos)                 # distance to the joist line
+        # One pair of nails where a board crosses a joist; at a joint each
+        # board end gets its own pair, either side of the joint.
+        at_joint = along < joist / 2
+        side = np.where(at_joint | (along > SIZE - joist / 2), 5.0, 0.0)
+        nail_pos = [0.28 * w, 0.72 * w]
+        nail = np.zeros((SIZE, SIZE), bool)
+        stain = np.zeros((SIZE, SIZE), np.float32)
+        for ny in nail_pos:
+            nail |= ((jx - side) ** 2 + (across - ny) ** 2) < 2.6
+            stain += np.exp(-(((jx - side) / 3) ** 2 + ((across - ny - 3) / 5) ** 2)) * 0.12
+        tone = tone - stain
+        tone = np.where(nail, 0.1, tone)
+        tone = np.where((across < 1.6) | (across > w - 0.6), 0.05, tone)   # gaps between rows
+        tone = np.where(along < 1.4, 0.05, tone)                            # butt joint
     elif form == "beam":
-        tone = _grain(rng, rings=22)
-        adze = np.cos(2 * np.pi * X / 48) * 0.035
+        knots = _knots(rng, int(p["knots"]) and 3, 5.0, 10.0)
+        tone, _ = _grain(rng, rings=22, knots=knots)
+        tone = tone + np.cos(2 * np.pi * X / 48) * 0.035
         checks = np.abs(np.sin(2 * np.pi * (Y + fbm(rng, 2, 3) * 30) / SIZE * 3)) < 0.02
         tone = np.where(checks & (fbm(rng, 4, 2) > 0.5), tone - 0.3, tone)
         for cx in (64, 192):
@@ -453,8 +544,8 @@ def timber(params, base_color, seed):
             tone = np.where(bolt, 0.18 + _dome(_ellipse(126, cx - 2, 5, 5)) * 0.25, tone)
         tone = tone + np.sin(np.pi * Y / SIZE) * 0.06 - 0.03
     elif form == "pole":
-        tone = _grain(rng, rings=30)
-        tone = tone + np.where((X % 128) < 3, -0.2, 0)                # bark-split joint
+        knots = _knots(rng, int(p["knots"]) and 2, 4.0, 7.0)
+        tone, _ = _grain(rng, rings=30, knots=knots, aspect=2.2)
         tone = tone + (np.cos(2 * np.pi * (Y - 96) / SIZE) * 0.18)   # round: lit along one side
     else:
         raise KeyError(f"timber form {form!r}")
@@ -465,39 +556,106 @@ def timber(params, base_color, seed):
 # Metal
 # ---------------------------------------------------------------------------
 
+def _run_down(src, length=56, keep=0.955, rng=None):
+    """Streaks that run down from each source, fading, wobbling a little."""
+    out = src.astype(np.float32).copy()
+    cur = out.copy()
+    for _ in range(length):
+        cur = np.roll(cur, 1, 0) * keep
+        out = np.maximum(out, cur)
+    if rng is not None:
+        out = out * (0.55 + 0.45 * fbm(rng, base_period=16, octaves=2))
+    return out
+
+
+def _rivet_rows(cy, cx_list, r=3.6):
+    h = np.zeros((SIZE, SIZE), np.float32)
+    for cx in cx_list:
+        h = np.maximum(h, _dome(_ellipse(cy, cx, r, r)))
+    return h
+
+
 @register("metal")
 def metal(params, base_color, seed):
+    """Plating in Ak'Anon's manner: big dull panels, deep seams with a lit
+    lip, fat rivets along every seam, dirt pooled low in each panel, and the
+    weather (rust, verdigris or tarnish) starting at the rivets and seams and
+    running down. The metal is the base colour; only the weathering differs."""
     p = _p("metal", params)
     rng = np.random.default_rng(seed)
     form = p["form"]
-    if form == "plate":
-        n = int(p["panel"])
-        u, v = X % n, Y % n
-        edge = np.minimum.reduce([u, n - u, v, n - v])
-        h = np.clip(edge / 4, 0, 1) * 0.5
-        rivet = np.zeros_like(h)
-        for k in range(8, n, 16):
-            for (ry, rx) in ((6, k), (n - 6, k), (k, 6), (k, n - 6)):
-                rivet = np.maximum(rivet, _dome(((v - ry) / 3.2) ** 2 + ((u - rx) / 3.2) ** 2))
-        h = h + rivet * 0.6 + (fbm(rng, 8, 3) - 0.5) * 0.08
-        tone = 0.5 + _emboss(h * 12, 0.09) + (fbm(rng, 4, 3) - 0.5) * 0.12
-        tone = np.where(edge < 1.2, 0.08, tone)
-        tone = tone + np.where(rivet > 0.6, 0.15, 0)
-    elif form == "sheet":
-        f1, f2, _ = cells(90, rng, relax=1)
-        dimple = np.clip(f1 / 14, 0, 1)
-        tone = 0.5 + _emboss(dimple * 10, 0.08) + (dimple - 0.5) * 0.12
-        tone = tone + (fbm(rng, 2, 3) - 0.5) * 0.2
+    kind = p["patina_kind"]
+    h = np.zeros((SIZE, SIZE), np.float32)
+    seam = np.zeros((SIZE, SIZE), bool)
+    src = np.zeros((SIZE, SIZE), np.float32)
+    if form in ("plate", "band"):
+        ph = int(p["panel"])
+        pw = 128 if form == "plate" else SIZE
+        row = (Y // ph).astype(int)
+        shifted = X + (row % 2) * (pw / 2 if form == "plate" else 0)
+        u = shifted % pw
+        v = Y % ph
+        ids = row * 4 + ((shifted // pw) % 4).astype(int)
+        edge = np.minimum.reduce([u, pw - u, v, ph - v]) if form == "plate" else np.minimum(v, ph - v)
+        h = np.clip(edge / 5, 0, 1) * 0.5 + per_cell(ids.astype(int), rng, 0.05)
+        seam = edge < 1.5
+        rv = np.zeros_like(h)
+        for r_ in range(SIZE // ph):
+            y0 = r_ * ph
+            for yy in (y0 + 6, y0 + ph - 6):
+                rv = np.maximum(rv, _rivet_rows(yy, np.arange(8, SIZE, 16)))
+            if form == "plate":
+                start = (r_ % 2) * 64
+                for xx in (start + 6, start + 122, start + 134, start + 250):
+                    for yy in range(y0 + 16, y0 + ph - 8, 16):
+                        rv = np.maximum(rv, _dome(_ellipse(yy, xx % SIZE, 3.6, 3.6)))
+        if form == "band":
+            # A raised strap over each seam, riveted through.
+            strap = np.clip(1 - np.abs(_wrap((Y % ph) - 0)) / 10, 0, 1) > 0
+            h = np.where(strap, 0.75, h)
+            for r_ in range(SIZE // ph):
+                rv = np.maximum(rv, _rivet_rows(r_ * ph, np.arange(8, SIZE, 16), 3.4))
+        h = h + rv * 0.7
+        tone = 0.5 + _emboss(h * 14, 0.1) + rv * 0.12
+        tone = tone + (fbm(rng, 2, 4) - 0.5) * 0.22                  # big dull mottling
+        tone = tone - (v / ph) * 0.14                                 # dirt pools low
+        tone = np.where(seam, 0.04, tone)
+        src = np.clip(rv * 1.4, 0, 1) + seam * 0.8
+    elif form == "grate":
+        # A floor grating: square holes between bevelled bars.
+        cell, bar = 32, 9
+        u, v = X % cell, Y % cell
+        hole = (u > bar) & (v > bar)
+        bars = ~hole
+        hu = np.clip(np.minimum(u, bar - u) / 3, 0, 1) * (u <= bar)
+        hv = np.clip(np.minimum(v, bar - v) / 3, 0, 1) * (v <= bar)
+        h = np.maximum(hu, hv) * bars
+        tone = 0.5 + _emboss(h * 10, 0.12) + (fbm(rng, 4, 3) - 0.5) * 0.18
+        tone = np.where(hole, 0.03, tone)
+        src = (bars & ((u < 3) | (v < 3))).astype(np.float32) * 0.6
+        seam = hole
     else:
         raise KeyError(f"metal form {form!r}")
-    rgb = shade(np.clip(tone + speckle(rng) * 0.03, 0, 1), base_color, 0.75)
+    tone = tone + speckle(rng) * 0.05
+    rgb = shade(np.clip(tone, 0, 1), base_color, 0.7)
     amount = float(p["patina"])
     if amount > 0:
-        streak = fbm(rng, 4, 4)
-        drip = np.clip((fbm(rng, 16, 3) * 0.6 + streak * 0.6 - (1 - amount)), 0, 1) ** 0.8
-        drip = drip * (0.6 + 0.4 * np.sin(2 * np.pi * X / 9 + fbm(rng, 2, 2) * 6) ** 2)
-        colour = np.array(PATINA[p["patina_kind"]], np.float32)
-        rgb = rgb * (1 - drip[..., None]) + colour * (0.6 + 0.4 * streak[..., None]) * drip[..., None]
+        colour = np.array(PATINA[kind], np.float32)
+        blotch = fbm(rng, 8, 4)
+        if kind == "tarnish":
+            # Tarnish darkens what is not rubbed: seams, recesses, round rivets.
+            w_ = np.clip((0.55 - h) * 1.6, 0, 1) * amount + (blotch - 0.5) * 0.2 * amount
+        else:
+            streak = _run_down(src * (0.5 + blotch), keep=0.95 if kind == "rust" else 0.93, rng=rng)
+            pits = np.clip((fbm(rng, 16, 3) - (1.05 - amount * 0.5)) * 6, 0, 1)
+            pool = np.clip((Y % max(int(p["panel"]), 1)) / max(int(p["panel"]), 1) - 0.6, 0, 1) * 1.5
+            w_ = np.clip(streak * 0.9 + pits + pool * blotch * 0.6, 0, 1) * min(1.0, amount * 1.6)
+            if kind == "verdigris":
+                w_ = w_ * 0.85
+        w_ = np.clip(w_, 0, 0.9)[..., None]
+        shade_c = colour * (0.65 + 0.5 * blotch[..., None]) * (0.6 + 0.6 * np.clip(tone, 0, 1)[..., None])
+        rgb = rgb * (1 - w_) + shade_c * w_
+    rgb = np.where(seam[..., None] & (form == "grate"), np.minimum(rgb, 10), rgb)
     return to_uint8(rgb)
 
 
