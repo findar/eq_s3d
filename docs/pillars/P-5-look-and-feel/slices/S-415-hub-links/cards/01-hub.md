@@ -15,4 +15,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 
 ## Result
 
-✔ eeeb03a6 c84e064c 35ac577c ba0488d3 10d269c0 16f5d3f0 e2288ddc 226e765c · quick ✔ 5388 passed; walk and quality 1-20 200/200, walk 21-80 540/540; gate and full: lead batch
+✔ eeeb03a6 c84e064c 35ac577c ba0488d3 10d269c0 16f5d3f0 e2288ddc 226e765c · quick ✔ 5388 passed; walk and quality 1-20 200/200, walk 21-80 540/540; gate and full: lead batch; batch f66b00fd gate ✔ 855 passed, full ✔ 7637 passed

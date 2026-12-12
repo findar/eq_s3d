@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 406's and 409's archives; never loosen a walk or quality check, or swap a seed.
 
 ## Result
-✔ 04aed7f7 · quick ✔ 5377 passed; gate and full: lead batch
+✔ 04aed7f7 · quick ✔ 5377 passed; gate and full: lead batch; batch f66b00fd gate ✔ 855 passed, full ✔ 7637 passed

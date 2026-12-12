@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - Steps 413's and 414's archives (the line-up fix `68a81715`, the full-width stair lanes); never loosen a check or swap a seed except as AGENTS.md allows with proof.
 
 ## Result
-✔ 82f38f1d, b461c0b5 · quick ✔ 5388 passed; gate and full: lead batch
+✔ 82f38f1d, b461c0b5 · quick ✔ 5388 passed; gate and full: lead batch; batch f66b00fd gate ✔ 855 passed, full ✔ 7637 passed
