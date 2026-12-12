@@ -105,7 +105,7 @@ def painted_alpha(name: str, rgb) -> Optional[np.ndarray]:
     recipe = painted(name)
     if recipe is None or recipe.family != "liquid":
         return None
-    return liquid_alpha(recipe.params["kind"], rgb)
+    return liquid_alpha(recipe.params["kind"], rgb, recipe.params.get("form", "pool"))
 
 
 def painted_frames(name: str, base_color) -> Optional[list]:

@@ -52,7 +52,10 @@ def test_every_look_is_a_painted_liquid_in_both_forms():
     ({"zone_type": "dungeon", "dungeon_theme": "temple"}, "holy_water", "slime"),
     ({"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum"}, "void", "blood"),
     ({"zone_type": "dungeon", "dungeon_theme": "warren"}, "swamp_water", "bog_mud"),
-    ({"zone_type": "dungeon", "dungeon_theme": "lava_forge"}, "dark_water", "tar"),
+    ({"zone_type": "dungeon", "dungeon_theme": "lava_forge"}, "mithril", "tar"),
+    ({"zone_type": "dungeon", "dungeon_theme": "ice_keep"}, "icy_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "war_city"}, "fountain_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "cave"}, "dark_water", "venom"),
     ({"zone_type": "dungeon", "dungeon_theme": "fortress"}, "dark_water", "slime"),
 ])
 def test_each_zone_draws_its_own_liquids(kw, water, slime):
@@ -126,15 +129,20 @@ CLEAR = [k for k in LIQUID_LOOKS if liquid(k).clarity > 0]
 def test_the_clear_waters_are_see_through_and_the_rest_solid():
     from generators.textures.painters.liquids import ALPHA_STEPS, liquid_alpha, paint_liquid
 
-    assert {"lake_water", "holy_water", "ectoplasm"} <= set(CLEAR)
+    assert {"lake_water", "holy_water", "ectoplasm", "icy_water", "fountain_water"} <= set(CLEAR)
+    # A pool is more solid than its thin falling sheet; a waterfall is about half clear.
+    for key in CLEAR:
+        assert 0 < liquid(key).clarity < liquid(key).fall_clarity <= 0.55, key
+    assert liquid("lake_water").fall_clarity == 0.5
     for key in LIQUID_LOOKS:
         for form in ("pool", "fall"):
             rgb = paint_liquid(key, form, 3)
-            alpha = liquid_alpha(key, rgb)
+            alpha = liquid_alpha(key, rgb, form)
             if key not in CLEAR:
                 assert alpha is None, key
                 continue
-            lo = round(255 * (1 - liquid(key).clarity))
+            clarity = liquid(key).fall_clarity if form == "fall" else liquid(key).clarity
+            lo = round(255 * (1 - clarity))
             assert alpha.shape == rgb.shape[:2], key
             assert alpha.min() >= lo and alpha.max() == 255, key
             assert (alpha < 255).mean() > 0.3, key           # mostly see-through
