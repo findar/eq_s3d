@@ -12,4 +12,4 @@ The user's look at step 414 (2026-12-11, goblin 59 room_1 to room_5, kobold 59 r
 | ID | Requirement | Parent |
 |---|---|---|
 | <a id="s-428-req-1"></a>S-428-Req-1 | A doorway with no door blends into its wall: no frame pieces, the opening a plain cut flush with the wall | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
-| <a id="s-428-req-2"></a>S-428-Req-2 | A doorway meant for a door (a Gate's door, or a frame kept for a Door_Spot) is framed in a distinct doorway material per theme (dressed stone, timber or the like, from the texture pack; set in the rules), never the wall's own | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
+| <a id="s-428-req-2"></a>S-428-Req-2 | A doorway the rules want a door in (a frame kept by a `door = true` rule, such as a vault's; never by a Gate, which leaves geometry alone) is framed in a distinct doorway material per theme (dressed stone, timber or the like, from the texture pack; set in the rules), never the wall's own | [P-5-Req-1](../../PLAN.md#p-5-req-1) |
