@@ -823,14 +823,24 @@ class TestCorridorRouting:
         # A straight flat tube is floor+ceiling+2 walls = 4 quads = 8 tris.
         assert len(mb.polygons) == 8
 
-    def _opening_point(self, room, toward):
-        # Mirror of LayoutGenerator._wall_point (where the wall hole is cut).
+    def _opening_point(self, room, toward, cor):
+        # Where the wall hole is cut: the corridor's own end in the room
+        # (``geometry._corridor_openings``), on the wall that faces ``toward``
+        # (LayoutGenerator._wall_point's wall, 2 u in). Its wall's middle until S-416: a
+        # clash now moves a link's doors along its walls (seed 1516796975: room_5-room_6's
+        # door at room_5 moved 21 u east, keeping room_2-room_5, a swap before).
         dx = toward.center_x - room.center_x
         dy = toward.center_y - room.center_y
         hw, hd = room.width / 2, room.depth / 2
+        ox, oy = ((cor.from_x, cor.from_y) if cor.from_room == room.id
+                  else (cor.to_x, cor.to_y))
         if abs(dx) >= abs(dy):
-            return room.center_x + (hw - 2) * (1 if dx > 0 else -1), room.center_y
-        return room.center_x, room.center_y + (hd - 2) * (1 if dy > 0 else -1)
+            assert ox == pytest.approx(room.center_x + (hw - 2) * (1 if dx > 0 else -1))
+            assert abs(oy - room.center_y) <= hd
+        else:
+            assert oy == pytest.approx(room.center_y + (hd - 2) * (1 if dy > 0 else -1))
+            assert abs(ox - room.center_x) <= hw
+        return ox, oy
 
     def test_corridor_floor_covers_both_openings(self):
         # Regression (seed 1516796975): a corridor's first leg must exit each
@@ -855,7 +865,7 @@ class TestCorridorRouting:
                 fy = [v.y for v in mb.vertices if v.nz > 0.5]
                 assert fx and fy, f"{seed}/{cor.id}: corridor has no floor"
                 for room, toward in ((a, b), (b, a)):
-                    ox, oy = self._opening_point(room, toward)
+                    ox, oy = self._opening_point(room, toward, cor)
                     covered = (min(fx) - 1 <= ox <= max(fx) + 1 and
                                min(fy) - 1 <= oy <= max(fy) + 1)
                     assert covered, (
@@ -995,8 +1005,8 @@ class TestCorridorRouting:
 
                 wa = self._wall_axis(a, b)
                 wb = self._wall_axis(b, a)
-                oax, oay = self._opening_point(a, b)
-                obx, oby = self._opening_point(b, a)
+                oax, oay = self._opening_point(a, b, cor)
+                obx, oby = self._opening_point(b, a, cor)
                 za = self._floor_z_at_opening(mb, oax, oay, wa)
                 zb = self._floor_z_at_opening(mb, obx, oby, wb)
                 assert za is not None and zb is not None, \

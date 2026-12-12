@@ -116,17 +116,21 @@ def test_nothing_outside_the_affected_set_moves(label):
     # Random placement task 11 (room sizes vary): classic seed 3's room_3 has no room to widen.
     # S-397 (each race's own room height, a human's small rooms at the corridors' 2.5 H): a room
     # already as low as its corridors can't lower at all ("the room would be lower than corr_N").
+    # S-416 (a clash moves a link's doors before it drops one): classic seed 3 keeps its planned
+    # room_5-room_6 (swapped for room_2-room_6 before, whose corr_6 stood by room_3), so room_3
+    # widens 24% now.
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
     want = {"graph16_s2": low(1, 3, 6, 8, 9, 10, 14, 15),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_4", "widen_room")]
             + low(4, 5, 6, 8, 9, 11),
             "tomb_s4": low(3),
-            "classic8_s3": [("room_3", "widen_room")]}.get(label, [])
+            "classic8_s3": []}.get(label, [])
     assert refused == want
 
 
 def test_re_dressing_an_unchanged_spec_changes_nothing():
-    # Without the saved Transition look a frame's materials move (graph16 seed 2, corr_13).
+    # Without the saved Transition look a frame's materials move (graph16 seed 2, corr_14;
+    # corr_13 until S-416).
     doc = _doc("graph16_s2")
     spec = _spec(doc)
     redress(spec)
@@ -142,14 +146,15 @@ def test_a_clamped_resize_notes_the_size_asked_and_applied():
     assert res.how == FULL and not res.rejected
     # S-124 (stacked floors fold off their Level band's edge): 9% (grade 0.71) before. S-260: 18%
     # (grade 0.60) before; a straight ramp's run is measured between the wall planes now.
+    # S-416: a clash keeps room_3-room_2 (corr_11), so room_4-room_10 is corr_14, not corr_13.
     assert res.notes == ["widened room_4 by 9% of the 25% asked; "
-                         "any more and corr_13's ramp would be too steep (grade 0.77)"]
+                         "any more and corr_14's ramp would be too steep (grade 0.77)"]
     assert res.changed == ["width", "depth"]
     room = next(r for r in res.doc["rooms"] if r["id"] == "room_4")
     old = next(r for r in doc["rooms"] if r["id"] == "room_4")
     assert 1.0 < room["width"] / old["width"] < 1.25
     assert room["floor_z"] == old["floor_z"] and room["height"] == old["height"]
-    # S-256 task 2: room_10 left the Affected_Set. corr_13's ramp now starts at the wall
+    # S-256 task 2: room_10 left the Affected_Set. corr_14's ramp now starts at the wall
     # plane, so its door's top no longer moves with the hall's run, and room_10's walls stay.
     assert res.affected_rooms[0] == "room_4" and "room_10" not in res.affected_rooms
 
@@ -396,10 +401,11 @@ def test_a_resize_nothing_fits_is_rejected():
 
 def test_lower_stops_where_the_room_is_no_taller_than_its_corridors():
     # room_1 until S-397: a human's small room now stands at the corridors' 2.5 H already and
-    # can't lower at all; room_0 (3 H) stops a sixth of the way down.
+    # can't lower at all; room_0 (3 H) stops a sixth of the way down. room_0-room_1 is corr_12
+    # since S-416 (a clash keeps room_3-room_2, corr_11), corr_11 before.
     doc = _doc("graph16_s2")
     spec, got, why = fit(doc, "room_0", "lower_room", 0.7)
-    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_11"
+    assert spec is not None and 0.83 < got < 0.84 and why == "the room would be lower than corr_12"
 
 
 def test_rooms_under_a_hill_need_the_hills_check():

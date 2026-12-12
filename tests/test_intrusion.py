@@ -138,7 +138,10 @@ def test_a_race_less_breach_may_climb_between_levels():
     (seed 2002: a 99.2 u stair breach is now a 2.4 u ramp), and 5 since step 311 sized built
     rooms in whole tiles (seeds 2004 and 2008 seat their warren with both breaches on one
     Level). Every one of the ten keeps its three links. A single pinned seed moved with every
-    floor change, so the claim is held over ten."""
+    floor change, so the claim is held over ten. 3 since S-416 (an unraced zone's clash moves
+    a link's doors before it drops one): seeds 2000 and 2008 lay their second breach on one
+    Level, room_1-room_6 (12.5 u and 2.5 u apart) where an 83 u and a 63 u stair stood, each
+    seed still at its three links."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
@@ -154,7 +157,7 @@ def test_a_race_less_breach_may_climb_between_levels():
         by = {r.id: r for r in spec.rooms}
         assert sum(by[c.from_room].district != by[c.to_room].district
                    for c in room_links(spec)) == INTRUSION_LINKS, seed
-    assert climbed >= 5, climbed
+    assert climbed >= 3, climbed          # 5 until S-416
 
 
 def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
@@ -164,7 +167,10 @@ def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
     breach fell and the warren was joined by its Threshold alone. A clash now drops the
     other loop edge when that one would leave its pair without a breach. Seed 2005 until
     step 133 seated race-less intruders (its warren no longer clashes); 2000 is the first
-    seed from 2000 with a clash that keeps a breach."""
+    seed from 2000 with a clash that keeps a breach. Seed 2014 since S-416 (an unraced zone's
+    clash moves a link's doors before it drops one): seed 2000's clash is moved, no loop is
+    dropped and the pair keeps its three links; 2014 is the first from 2000 where a clash
+    still drops a loop and keeps the pair's breach."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     kept = []
@@ -180,7 +186,7 @@ def test_a_clash_keeps_an_intrusions_last_breach(monkeypatch):
                                    "verticality": "dramatic", "layout": "classic",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": [{"purpose": "fortress"}, {"purpose": "warren"}]}, [])
-    spec = plan_to_spec(plan, seed=2000, warnings=[])
+    spec = plan_to_spec(plan, seed=2014, warnings=[])       # 2000 until S-416
     assert any(kept)
     by = {r.id: r for r in spec.rooms}
     links = Counter(frozenset((by[c.from_room].district, by[c.to_room].district))
@@ -277,14 +283,17 @@ def test_a_breach_takes_another_wall():
     took each back and the pair kept its Threshold alone. A pair still with no breach now
     takes one round to another wall of its rooms: a flat U-route, both doors on its side.
     Seed 2024 since S-393 (giant Districts' halls no longer run 3x; seed 2015 takes no breach
-    on a detour): the first seed from 2000 where one does, corr_12 (room_1 to room_5, south)."""
+    on a detour): the first seed from 2000 where one does, corr_12 (room_1 to room_5, south).
+    Seed 2083 since S-416 (a clash moves a link's doors before it drops one): every pair of
+    seeds 2000-2082 gets its breaches without a detour (2024's pair its three links); 2083 is
+    the first from 2000 where one takes one, corr_0 (room_1 to room_10, south)."""
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
                                    "verticality": "flat", "layout": "graph",
                                    "districts": True, "district_relationship": "intrusion",
                                    "district_plan": PLAN}, [])
-    spec = plan_to_spec(plan, seed=2024, warnings=[])      # 2015 until S-393
+    spec = plan_to_spec(plan, seed=2083, warnings=[])      # 2015 until S-393, 2024 until S-416
     by = {r.id: r for r in spec.rooms}
     cors = {c.id: c for c in spec.corridors}
     detours = [cors[cid] for cid in breach_hosts(spec) if cors[cid].side]
@@ -456,8 +465,12 @@ def test_the_breach_judge_sees_the_hall_cap(monkeypatch):
     longest of those seeds, both pairs at their three links on the first Draw. Seed 2048 since
     S-412 (tile rounding toward the size mix): seed 2023's warren pair now builds two links;
     of moderate 16 seeds 2000-2059 (none refused for ``link_over_cap``) seed 2048's stair
-    breaches run the longest (628 u and 600 u), both pairs at their three on the first Draw."""
-    links, refused = _raced_links(monkeypatch, "moderate", 16, 2048)      # 2023 until S-412
+    breaches run the longest (628 u and 600 u), both pairs at their three on the first Draw.
+    Seed 2056 since S-416 (a clash moves a link's doors before it drops one): seed 2048's
+    pair of Districts 0 and 2 builds two links; of moderate 16 seeds 2000-2059 (none refused for
+    ``link_over_cap``) seed 2056's stair breaches run the longest (755 u and 537 u), both pairs
+    at their three on the first Draw."""
+    links, refused = _raced_links(monkeypatch, "moderate", 16, 2056)  # 2023 until S-412, 2048 until S-416
     assert "link_over_cap" not in refused, refused
     assert len(links) == 2 and min(links.values()) == INTRUSION_LINKS, links
 
@@ -581,7 +594,7 @@ def test_a_seat_counts_its_own_threshold(monkeypatch):
     assert sum(links.values()) - len(links) >= 1, links      # 0 breaches before step 276
 
 
-@pytest.mark.parametrize("seed,want", [(2003, [3, 3]), (2000, [2, 2])])
+@pytest.mark.parametrize("seed,want", [(2003, [3, 3]), (2000, [2, 3])])
 def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     """Step 295 (S-295-Req-1, P-7-113): in raced graph moderate 16 seeds 2003 and 2013 the
     warren-into-cave pair's seat count read 3 in reach while the breach pass laid it 1
@@ -593,7 +606,9 @@ def test_a_seat_count_reads_what_the_pass_lays(monkeypatch, seed, want):
     longer run 3x): seed 2013's first Draw is refused, so its count is read on a Draw that
     isn't built; seed 2000 is the first from 2000 whose count reads 2 for a pair, as built.
     S-401 (doors off their walls' middles by race): seed 2000's other pair is built with two
-    too, as its count reads."""
+    too, as its count reads. S-416 (a clash moves a link's doors before it drops one): seed
+    2000's pair of Districts 1 and 2 gets its third link, room_5-room_10, and its count reads
+    3; the pair of Districts 0 and 1 still reads 2, as built."""
     counts = {}
     add = LayoutGenerator._add_breaches
     seat = LayoutGenerator._seat_on_floors

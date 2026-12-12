@@ -21,7 +21,10 @@ from generators.routing import angled, corridor_route, strip_corners, tunnel_for
 from generators.wall_styles import tunnel_rules, tunnel_rules_for
 from generators.zone_spec import ZoneSpec
 
-SEEDS = range(5)
+#: Seed 8 since S-416: a clash's link kept renumbered seed 1's corr_11 (room_6-room_11) to
+#: corr_12, whose legs (each wound from its id, ``routing.wind_seed``) stay inside the stock clip,
+#: so 0-4 wind no leg past it; seed 8 is the first from 5 with one.
+SEEDS = (0, 1, 2, 3, 4, 8)
 TOL = 0.05
 
 
@@ -257,7 +260,9 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: crossing corr_3's U-route stub at room_1. Seed 8 dropped by stair towers task 1: its one
 #: Transition is now corr_3's, room_2 to room_5, a stair tower (no path to hold a line), and
 #: seed 6's corr_1 is a Z frame again (4 waypoints), the case seed 8 was added for.
-FRAMED_SEEDS = (3, 6, 19)
+#: Seed 9 since S-416: seed 6 keeps a link a clash dropped (room_1-room_5), and its Transitions
+#: move with it: no framed Z corridor has a path there now; 9 is the first from 7 with one.
+FRAMED_SEEDS = (3, 6, 9, 19)
 
 
 @functools.lru_cache(maxsize=None)

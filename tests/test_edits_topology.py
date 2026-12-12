@@ -238,15 +238,18 @@ def test_a_bad_topology_edit_is_refused_and_changes_nothing(server, ops, field, 
 # No room for a loop (S-85-Req-2, P-6-10)
 # ---------------------------------------------------------------------------
 
-#: A 5-room graph dungeon whose rooms take no new loop (P-6-10: seeds 1-6 all take none).
+#: A 5-room graph dungeon whose rooms take no new loop (P-6-10: seeds 1-6 all take none). Seed 2
+#: since S-416: a clash now moves a link's doors before it drops one, so a loop fits seed 1's
+#: rooms (and 3, 4 and 5's); 2 is the first from 1 whose rooms take none.
 SMALL = {"zone_type": "dungeon", "room_count": 5, "decor": "none"}
+SMALL_SEED = 2                     # 1 until S-416
 
 
 def test_more_loops_with_no_room_for_one_is_refused_on_the_spec():
     from ai.expand import plan_to_spec
     from ai.schema import ZonePlan
     plan = ZonePlan(name="small", zone_type="dungeon", room_count=5).validate()
-    doc = plan_to_spec(plan, seed=1).to_dict()
+    doc = plan_to_spec(plan, seed=SMALL_SEED).to_dict()
     res = apply_edits(doc, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     assert res.how is None and res.plan == {}
     assert res.rejected[0]["reason"] == ("set_topology: no more loops fit these rooms "
@@ -262,7 +265,7 @@ def test_more_loops_on_a_small_zone_makes_no_version(tmp_path, monkeypatch):
     monkeypatch.setattr(app_mod, "FAILURE_LOG", tmp_path / "failures.jsonl")
     monkeypatch.setattr(app_mod, "get_edit_interpreter", RuleEditInterpreter)
     client = TestClient(app_mod.app)
-    r = client.post("/api/generate", json={"controls": SMALL, "seed": 1})
+    r = client.post("/api/generate", json={"controls": SMALL, "seed": SMALL_SEED})
     assert r.status_code == 200, r.text
     zone = r.json()["id"]
     before = _hashes(root)
