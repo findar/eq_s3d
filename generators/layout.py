@@ -2247,18 +2247,21 @@ class LayoutGenerator:
         # Floors moved after the semantic pass; flooded rooms' water follows them.
         semantics.settle_floods(spec)
 
-        # Optional lock-and-key gating (keyed dungeons). Runs after corridors
-        # exist so gates can reference corridor ids. Solvability is guaranteed.
-        if locks > 0:
-            self._apply_gating(spec, rooms, edges, entrance, n_locks=locks,
-                               thresholds=threshold_ids)
         # Some planned stairs are water columns (step 38 task 5): drawn last, from their own
         # salted rng, so a draw that takes none leaves the build as it was.
         if rooms:
             self._choose_shafts(spec, rooms[entrance].id)
             # Hidden walls last (step 329), from their own salted rng, on the corridors as
-            # built, gated and shafted: a build with the control at none is the one it was.
+            # built and shafted: a build with the control at none is the one it was.
             self._place_hidden_walls(spec, rooms, entrance)
+        # Optional lock-and-key gating (keyed dungeons), after everything it could steer is
+        # built (step 425): locks are advisory, so the shafts and hidden walls above never see
+        # them and a plan builds the same mesh with any number of locks. Gating takes the
+        # geometry as it stands instead (``_apply_gating``). Solvability is guaranteed.
+        if locks > 0:
+            self._apply_gating(spec, rooms, edges, entrance, n_locks=locks,
+                               thresholds=threshold_ids)
+        if rooms:
             # The entryway last (step 346), from its own salted rng, on everything as built:
             # gating, shafts, drops and hidden walls never see it. A dungeon's only.
             if self.zone_type in ENTRY_ZONE_TYPES and envelope is None:
@@ -4645,6 +4648,16 @@ class LayoutGenerator:
         Threshold a loop edge: it is locked first only while the tree runs
         through it.)
 
+        Gating runs after the water columns and hidden walls are chosen and
+        reads them, never the other way round (step 425: a lock must not change
+        the mesh). A lock never stands on a water column (``shaft``) or a hidden
+        wall's corridor, and a lock's two rooms and its key's room are each
+        walked to from the entrance and back without swimming a shaft (the rule
+        ``_choose_shafts`` kept for them before step 425). A key is never in a
+        room a hidden wall opens into, nor behind a secret room's panel, and a
+        one-way panel is walked its one way (``panel_arc``), as the hidden walls
+        kept for the gates before (``hidden_candidates``, ``hidden_solvable``).
+
         A corridor with a ``drop`` (step 31) is one-way, from its upper room
         to its lower (``drop_arc``). The tree then follows the one-way edges,
         and each key is the first room (``gate_key_rooms``) that keeps the
@@ -4659,7 +4672,10 @@ class LayoutGenerator:
         by_id = {c.id: c for c in spec.corridors}
         drops = [corridor_drop(by_id[f"corr_{k}"]) if f"corr_{k}" in by_id else 0.0
                  for k in range(len(edges))]
-        oneway = gate_oneway(edges, drops, [r.floor_z for r in rooms])
+        panels = [panel_arc(by_id[f"corr_{k}"], i, j) if f"corr_{k}" in by_id else None
+                  for k, (i, j) in enumerate(edges)]
+        oneway = gate_oneway(edges, drops, [r.floor_z for r in rooms], panels)
+        no_lock, no_key = self._gate_bars(spec, rooms, edges, entrance)
 
         parent, order, children = gate_tree(edges, entrance, oneway)
         depths = [r.graph_depth for r in rooms]
@@ -4692,6 +4708,8 @@ class LayoutGenerator:
         for child, par in tree_edges:
             if len(chosen) >= n_locks:
                 break
+            if corr_by_pair.get(frozenset((child, par))) in no_lock:
+                continue                  # a shaft's, a hidden wall's (step 425)
             far = gate_subtree(children, child)
             if not gate_lockable(far, n):
                 continue
@@ -4708,10 +4726,12 @@ class LayoutGenerator:
             if corr_id is None:
                 continue
 
-            key_room = gate_key_room(depths, entrance, far, locked_far)
+            key_room = gate_key_room(depths, entrance, far, locked_far | no_key)
             if oneway:
                 gid, k = f"gate_{tier}", edge_of[corr_id]
                 for cand in gate_key_rooms(key_room, depths, entrance, far, locked_far):
+                    if cand in no_key:
+                        continue
                     trial_keys = {**keys, cand: keys.get(cand, set()) | {gid}}
                     trial_locks = {**locks, k: locks.get(k, set()) | {gid}}
                     if gate_solvable(edges, entrance, trial_locks, trial_keys, oneway):
@@ -4719,10 +4739,60 @@ class LayoutGenerator:
                         break
                 else:
                     continue
+            elif key_room in no_key:
+                continue
 
             cor = next(c for c in spec.corridors if c.id == corr_id)
             spec.gates.append(gate_spec(f"gate_{tier}", cor, rooms[key_room], tier))
             locked_far |= far
+
+    @staticmethod
+    def _gate_bars(spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+                   entrance: int) -> Tuple[Set[str], Set[int]]:
+        """What the built geometry bars gating from (step 425): ``(corridor ids no lock may
+        stand on, room indices no key may lie in)``. No lock on a water column or a hidden
+        wall's corridor, nor on one whose rooms the player can't walk to from the entrance
+        and back without swimming a shaft (the drops walked one way); no key in such a room,
+        in a room a hidden wall opens into, or behind a secret room's panel."""
+        from collections import deque
+        index = {r.id: i for i, r in enumerate(rooms)}
+        by_id = {c.id: c for c in spec.corridors}
+        cors = [by_id.get(f"corr_{k}") for k in range(len(edges))]
+
+        def reach(skip, two_way: bool = False) -> Tuple[Set[int], Set[int]]:
+            fwd: Dict[int, List[int]] = {}
+            back: Dict[int, List[int]] = {}
+            for c in spec.corridors:
+                if skip(c) or c.from_room not in index or c.to_room not in index:
+                    continue
+                a, b = index[c.from_room], index[c.to_room]
+                arc = None if two_way else drop_arc(corridor_drop(c), a, b,
+                                                    rooms[a].floor_z, rooms[b].floor_z)
+                for u, v in ([arc] if arc is not None else [(a, b), (b, a)]):
+                    fwd.setdefault(u, []).append(v)
+                    back.setdefault(v, []).append(u)
+            out = []
+            for adj in (fwd, back):
+                seen, todo = {entrance}, deque([entrance])
+                while todo:
+                    for v in adj.get(todo.popleft(), ()):
+                        if v not in seen:
+                            seen.add(v)
+                            todo.append(v)
+                out.append(seen)
+            return out[0], out[1]
+
+        fwd, back = reach(lambda c: bool(c.shaft))
+        dry = fwd & back                       # walked to and back with no swim
+        hidden_rooms = {index[x] for c in spec.corridors if c.hidden is not None
+                        for x in (c.from_room, c.to_room) if x in index}
+        secret = lambda c: c.hidden is not None and c.hidden.place == "secret"
+        behind = reach(lambda c: False, True)[0] - reach(secret, True)[0]
+        no_key = (set(range(len(rooms))) - dry) | hidden_rooms | behind
+        no_lock = {c.id for c, (i, j) in zip(cors, edges)
+                   if c is not None and (c.shaft or c.hidden is not None
+                                         or i not in dry or j not in dry)}
+        return no_lock, no_key
 
     # ------------------------------------------------------------------
     # Pacing — graph-derived roles & depth
@@ -8366,9 +8436,10 @@ class LayoutGenerator:
         planned stair draws once from an rng salted off the zone seed (``:shafts``, so nothing
         else draws differently) and is a shaft with chance ``shafts.SHAFT_SHARE`` (stock's
         37 flooded shafts over its 606 stairs) where it can be one: a Switchback with its
-        stairwell (``shafts.shaft_fits``), no drop, no Bridge, no lock on it, and a shaft is
-        never the only way to a climax or to a room a lock needs (its key's room, the locked
-        corridor's two rooms), there and back, the drops walked one way. A shaft keeps its
+        stairwell (``shafts.shaft_fits``), no drop, no Bridge, and a shaft is never the only
+        way to a climax, there and back, the drops walked one way. Locks are not read: gating
+        runs after this and keeps its locks and keys off the shafts (step 425,
+        ``_apply_gating``), so a lock never changes which stairs are shafts. A shaft keeps its
         stair's route and stairwell (every clash check reads them) and gets ``shaft`` and a
         water region over its stairwell (``shafts.shaft_region``). Returns their ids."""
         from collections import deque
@@ -8377,13 +8448,7 @@ class LayoutGenerator:
         from . import shafts
         from .semantics import FLOOD_COLOR, FLOOD_MATERIAL
         by_id = {r.id: r for r in spec.rooms}
-        locked = {g.corridor_id for g in spec.gates}
         needs = {r.id for r in spec.rooms if r.role == "climax"}
-        cors = {c.id: c for c in spec.corridors}
-        for g in spec.gates:
-            needs.add(g.key_room_id)
-            if g.corridor_id in cors:
-                needs.update((cors[g.corridor_id].from_room, cors[g.corridor_id].to_room))
         needs.discard(entrance)
 
         def ways(skip: set) -> bool:
@@ -8417,7 +8482,7 @@ class LayoutGenerator:
                 continue
             if rng.random() >= shafts.SHAFT_SHARE:
                 continue
-            if corridor_drop(cor) > 0 or cor.bridge or cor.id in locked:
+            if corridor_drop(cor) > 0 or cor.bridge:
                 continue
             # A water column comes before a spiral (step 126): its stair is the Switchback
             # ``stair_layout`` lays for a shaft, where the layout planned a spiral only
