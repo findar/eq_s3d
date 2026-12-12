@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Swap the export's x and y
+- [x] 1. Swap the export's x and y
   - Card: [cards/01-axes.md](cards/01-axes.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/sqlexport.py`, `generators/eqmap.py` only if the in-game map files are also in the wrong frame, `docs/LESSONS.md` (the "server's x/y" entry), their tests
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-420-server-axes.md, its row in docs/acceptance/README.md
