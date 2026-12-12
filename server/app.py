@@ -2462,6 +2462,79 @@ def version():
 
 
 # ---------------------------------------------------------------------------
+# The rule editor (step 417, S-417-Req-1): the rule files under rules/, their typed
+# schemas, a check by each file's own loader, and a save that writes only a listed
+# rule file under rules/ (generators/rule_schema.py; the page is web/rules.html).
+# ---------------------------------------------------------------------------
+
+class RuleEditRequest(BaseModel):
+    """An edited rule file: its whole ``text``, or a form's ``data`` written into the file's
+    text in place (a value that didn't change keeps its bytes)."""
+    model_config = ConfigDict(extra="forbid")
+
+    path: StrictStr
+    text: Optional[StrictStr] = None
+    data: Optional[dict] = None
+
+
+def _rule_text(req: RuleEditRequest):
+    """(the listed file's path, the text to check) or an HTTP error: 400 for a path that
+    isn't a rule file, 422 for an edit that can't be written."""
+    from generators import rule_schema
+    if (req.text is None) == (req.data is None):
+        raise HTTPException(422, "send the file's text or a form's data, one of the two")
+    try:
+        rule, path = rule_schema.resolve(req.path)
+    except rule_schema.RulePathError as exc:
+        raise HTTPException(400, str(exc))
+    if req.text is not None:
+        return rule.path, req.text
+    try:
+        return rule.path, rule_schema.apply_data(path.read_bytes().decode("utf-8"), req.data)
+    except (rule_schema.EditError, ValueError) as exc:
+        raise HTTPException(422, f"can't write that into {rule.path}: {exc}")
+
+
+@app.get("/api/rules")
+def list_rules():
+    """Each rule family, its files and (where it has one) the schema its form is built from."""
+    from generators import rule_schema
+    return {"families": rule_schema.families(), "schemas": rule_schema.schemas()}
+
+
+@app.get("/api/rules/file/{rel:path}")
+def read_rule(rel: str):
+    """One rule file: its text, its parsed data and its loader's check."""
+    from generators import rule_schema
+    try:
+        return rule_schema.read(rel)
+    except rule_schema.RulePathError as exc:
+        raise HTTPException(400, str(exc))
+
+
+@app.post("/api/rules/check")
+def check_rule(req: RuleEditRequest):
+    """The file's own loader on the edited file: ``errors`` are its lines (none: it loads);
+    ``text`` is the file as a save would write it."""
+    from generators import rule_schema
+    rel, text = _rule_text(req)
+    errors = rule_schema.check_text(rel, text)
+    return {"path": rel, "ok": not errors, "errors": errors, "text": text}
+
+
+@app.post("/api/rules/save")
+def save_rule(req: RuleEditRequest):
+    """Write the edited file if its loader takes it (a 422 with the loader's lines if not)."""
+    from generators import rule_schema
+    rel, text = _rule_text(req)
+    errors = rule_schema.save(rel, text)
+    if errors:
+        return JSONResponse(status_code=422, content={"path": rel, "ok": False, "errors": errors,
+                                                      "text": text})
+    return {"path": rel, "ok": True, "errors": [], "text": text}
+
+
+# ---------------------------------------------------------------------------
 # Serve the built front-end (if present). During development the Vite dev
 # server runs separately on :5173; in production `vite build` fills web/dist.
 # ---------------------------------------------------------------------------
