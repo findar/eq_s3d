@@ -163,9 +163,19 @@ def covered_recipes(name: str) -> Optional[Tuple[str, str]]:
 #: lava crust") is mostly crust. Not in ``texture_recipes.json``: these aren't room
 #: surfaces, so no theme grades them.
 PAINTED: Dict[str, Recipe] = {
-    "liquid_lava": Recipe("lava", {"gamma": 0.7, "crust": 0.1, "dim": 0.6}, "set"),
-    "wild_lava": Recipe("lava", {"gamma": 1.0, "crust": 0.55, "dim": 0.7}, "set"),
+    "liquid_lava": Recipe("lava", {"gamma": 0.7, "crust": 0.1, "dim": 0.6,
+                                   "mix": 0.7, "churn": 2}, "set"),
+    "wild_lava": Recipe("lava", {"gamma": 1.0, "crust": 0.55, "dim": 0.7,
+                                 "mix": 0.7, "churn": 2}, "set"),
 }
+
+#: A painted liquid's frame-flip loop (S-419): ``FRAMES`` pictures shown ``FRAME_MS`` ms
+#: each, as stock lava, water and slime flip theirs. In the ``.eqg`` the frames ride
+#: beside the first as ``<stem>_fNN.dds`` with a ``<stem>.txt`` list (count, ms, files),
+#: the community EQGZI tool's form for the RoF2 client; in the preview, as
+#: ``extras.frames`` on the material.
+FRAMES = 8
+FRAME_MS = 200
 
 
 def painted(name: str) -> Optional[Recipe]:

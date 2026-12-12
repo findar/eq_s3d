@@ -29,8 +29,8 @@ from generators.textures.dds import rgba_to_dds
 from generators.textures.factory import generate_with_mode, get_provider
 from generators.textures.painters import PAINTERS, paint, seed_for
 from generators.textures.placeholder import placeholder_dds
-from generators.textures.procedural import painted_rgb
-from generators.textures.recipes import PAINTED, painted
+from generators.textures.procedural import painted_frames, painted_rgb
+from generators.textures.recipes import FRAME_MS, FRAMES, PAINTED, painted
 from tests.test_painters import _lum, edge_energy
 
 #: Each painted material with the colour its build gives it (``semantics.LAVA_COLOR``,
@@ -134,8 +134,24 @@ def test_procedural_mode_paints_lava_and_placeholder_mode_keeps_its_label(no_api
         assert get_provider(surface_class=surface_class, name=name).name == "placeholder"
 
 
+@pytest.mark.parametrize("name", sorted(LAVA))
+def test_the_loop_churns_and_closes(images, name):
+    """Stock lava flips frames, so painted lava is a loop of ``FRAMES`` pictures: the
+    first is the still, each keeps the pack's 64 px repeat, each differs from the next
+    a little (a churn, not a cut), and the last leads back to the first as gently."""
+    frames = painted_frames(name, LAVA[name][0])
+    assert len(frames) == FRAMES >= 4
+    assert np.array_equal(frames[0], images[name])
+    lums = [_lum(f) for f in frames]
+    steps = [np.abs(lums[k] - lums[(k + 1) % FRAMES]).mean() for k in range(FRAMES)]
+    assert all(0.005 < d < 0.2 for d in steps), steps
+    assert len({f.tobytes() for f in frames}) == FRAMES
+    for f in frames:
+        assert (np.roll(f, 64, axis=0) == f).all() and (np.roll(f, 64, axis=1) == f).all()
+
+
 def test_the_bytes_are_the_same_in_a_fresh_process(images):
-    code = ("import hashlib; from generators.textures.procedural import painted_rgb; "
+    code = ("import hashlib; from generators.textures.procedural import painted_frames, painted_rgb; "
             "print(hashlib.sha256(painted_rgb('liquid_lava', (226, 92, 24)).tobytes()).hexdigest())")
     runs = {subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, check=True,
                            cwd=Path(__file__).resolve().parent.parent,
@@ -156,5 +172,25 @@ def test_a_lava_forge_packs_painted_lava_and_names_its_family(tmp_path, no_api_k
     lava = [e for e in side["textures"] if e["material"] == "liquid_lava"]
     assert len(lava) == 1 and lava[0]["texture_mode"] == "procedural"
     assert lava[0]["texture_family"] == "lava"
-    packed = dds_to_rgb(PfsArchive.from_file(result.eqg_path).get(lava[0]["texture"]))
-    assert np.array_equal(packed, painted_rgb("liquid_lava", spec.materials["liquid_lava"].color))
+    arc = PfsArchive.from_file(result.eqg_path)
+    packed = dds_to_rgb(arc.get(lava[0]["texture"]))
+    colour = spec.materials["liquid_lava"].color
+    assert np.array_equal(packed, painted_rgb("liquid_lava", colour))
+    # The loop (S-419): the other frames beside it and the list the client reads.
+    assert lava[0]["frames"] == FRAMES and lava[0]["frame_ms"] == FRAME_MS
+    stem = lava[0]["texture"][:-4]
+    files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, FRAMES)]
+    assert arc.get(f"{stem}.txt").decode("ascii").split() == [str(FRAMES), str(FRAME_MS), *files]
+    for rgb, fname in zip(painted_frames("liquid_lava", colour), files):
+        assert np.array_equal(dds_to_rgb(arc.get(fname)), rgb), fname
+    assert not [e for e in side["textures"] if "frames" in e and e["material"] != "liquid_lava"]
+
+
+def test_placeholder_mode_packs_no_loop(tmp_path, no_api_keys, monkeypatch):
+    """A labelled lava placeholder stands still: no frames, no list."""
+    monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "placeholder")
+    plan = ZonePlan(name="lavap", zone_type="dungeon", dungeon_theme="lava_forge",
+                    room_count=10, layout="graph").validate()
+    result = ZoneBuilder(plan_to_spec(plan, seed=1)).build(output_dir=tmp_path, write_glb=False)
+    names = PfsArchive.from_file(result.eqg_path).list_files()
+    assert not [n for n in names if n.endswith(".txt") or "_f0" in n], names

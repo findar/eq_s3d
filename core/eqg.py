@@ -115,6 +115,54 @@ def _blend_second_textures(glb: bytes, names) -> bytes:
     return _glb_pack(magic, version, json_type, doc, rest)
 
 
+def _frame_textures(glb: bytes, frames) -> bytes:
+    """*glb* with each material named in *frames* ({name: (pictures, ms)}, S-419) carrying
+    its frame-flip loop as ``extras.frames``: ``{"textures": [texture index per frame],
+    "ms": each frame's time}``, the first its own base-colour texture, the rest PNGs
+    added to the binary chunk on the same sampler. The preview flips them; the ``.eqg``
+    carries the same loop its own way. Unchanged when no textured material matches."""
+    import io
+    import struct
+
+    import numpy as np
+    from PIL import Image
+
+    if not frames:
+        return glb
+    magic, version, json_type, doc, rest = _glb_json(glb)
+    hits = [m for m in doc.get("materials", []) if m.get("name") in frames
+            and m.get("pbrMetallicRoughness", {}).get("baseColorTexture") is not None]
+    if not hits or len(doc.get("buffers", [])) != 1:
+        return glb
+    bin_len, bin_type = struct.unpack_from("<II", rest, 0)
+    data = bytearray(rest[8:8 + bin_len])
+    tail = rest[8 + bin_len:]
+    views = doc.setdefault("bufferViews", [])
+    images = doc.setdefault("images", [])
+    textures = doc["textures"]
+    for mat in hits:
+        pictures, ms = frames[mat["name"]]
+        first = mat["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        indices = [first]
+        for rgb in pictures[1:]:
+            png = io.BytesIO()
+            Image.fromarray(np.asarray(rgb, dtype=np.uint8)).save(png, format="PNG")
+            data += b"\0" * (-len(data) % 4)
+            views.append({"buffer": 0, "byteOffset": len(data), "byteLength": png.tell()})
+            data += png.getvalue()
+            images.append({"bufferView": len(views) - 1, "mimeType": "image/png"})
+            entry = {"source": len(images) - 1}
+            if "sampler" in textures[first]:
+                entry["sampler"] = textures[first]["sampler"]
+            textures.append(entry)
+            indices.append(len(textures) - 1)
+        mat.setdefault("extras", {})["frames"] = {"textures": indices, "ms": int(ms)}
+    data += b"\0" * (-len(data) % 4)
+    doc["buffers"][0]["byteLength"] = len(data)
+    rest = struct.pack("<II", len(data), bin_type) + bytes(data) + tail
+    return _glb_pack(magic, version, json_type, doc, rest)
+
+
 def _glb_json(glb: bytes):
     """(magic, version, json chunk type, the glTF JSON, the bytes after the JSON chunk)."""
     import json
@@ -340,7 +388,7 @@ class EqgZone:
                   root: Optional["OutputRoot"] = None,
                   extra_meshes: Optional[list] = None,
                   textures: Optional[Dict[int, bytes]] = None,
-                  nearest=None) -> Optional[Path]:
+                  nearest=None, frames=None) -> Optional[Path]:
         """
         Export the zone terrain as a GLB file for browser preview.
 
@@ -359,7 +407,9 @@ class EqgZone:
         textures (the second in ``extras.blend.texture``) and its weight per
         vertex (``BLEND_ATTRIBUTE``), its textures read from the packed DDS by
         file name; it takes the nearest sampler when the plain material with
-        its first texture does. None of this touches the ``.eqg``.
+        its first texture does. *frames* optionally maps a material name to its
+        frame-flip loop (pictures, ms; S-419): its material carries the loop in
+        ``extras.frames`` (``_frame_textures``). None of this touches the ``.eqg``.
 
         *extra_meshes* optionally adds named meshes beside the terrain, each a
         ``(name, vertices (V,3), faces (F,3), vertex_colors (V,4) uint8,
@@ -448,6 +498,7 @@ class EqgZone:
                 glb = _nearest_samplers(glb, set(nearest) | _nearest_blends(ter, nearest))
             glb = _blend_second_textures(
                 glb, [m.name for m in ter.materials if blend_textures(m) is not None])
+            glb = _frame_textures(glb, frames)
             out_path.write_bytes(_emissive_lava(glb))
         elif extra_meshes:
             scene = trimesh.Scene()

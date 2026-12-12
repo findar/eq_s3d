@@ -96,6 +96,20 @@ def painted_rgb(name: str, base_color) -> Optional[np.ndarray]:
     return paint(recipe.family, recipe.params, base_color, seed_for(name))
 
 
+def painted_frames(name: str, base_color) -> Optional[list]:
+    """Material *name*'s painted loop (``recipes.FRAMES`` pictures, the first its
+    ``painted_rgb``), or ``None`` when it has no painter recipe."""
+    from .painters import paint, seed_for
+    from .painters import natural  # noqa: F401  (the lava family)
+    from .recipes import FRAMES, painted
+
+    recipe = painted(name)
+    if recipe is None:
+        return None
+    return [paint(recipe.family, {**recipe.params, "frame": k, "frames": FRAMES},
+                  base_color, seed_for(name)) for k in range(FRAMES)]
+
+
 def recipe_rgb(name: str, base_color, seed_name: str = "",
                tex_set: Optional[str] = None) -> Optional[np.ndarray]:
     """Material *name*'s recipe painted in *base_color* (seeded by *seed_name*,

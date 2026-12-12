@@ -161,15 +161,33 @@ def lava(params, base_color, seed):
     pack's 64 px pixel scale and grain beside its water and slime, as stock
     EverQuest's lava is a swirl of hot veins, not cracked plates. ``gamma`` under 1
     brightens the melt; ``crust`` is the share of the tile under cooled skin (blobs
-    at the pack's scale), dimmed by ``dim``. Repeats every 64 px, like the water."""
+    at the pack's scale), dimmed by ``dim``; ``mix``, ``churn``, ``frame`` and ``frames``
+    animate it (a second, dimmer web, ``mix`` as bright, churning against the first). Repeats every 64 px, like the
+    water."""
     from ..library import load_png, tile
 
-    water = load_png("floor_ground_water").astype(np.float32)
-    water = np.rot90(water, 1)[:, ::-1]
-    period = water.shape[0]
-    lum = water @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
-    lo, hi = np.quantile(lum, 0.02), np.quantile(lum, 0.98)
-    tone = np.clip((lum - lo) / max(hi - lo, 1e-6), 0, 1) ** params["gamma"]
+    pack = load_png("floor_ground_water").astype(np.float32)
+    period = pack.shape[0]
+    weights = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+
+    def web(img):
+        lum = img @ weights
+        lo, hi = np.quantile(lum, 0.02), np.quantile(lum, 0.98)
+        return np.clip((lum - lo) / max(hi - lo, 1e-6), 0, 1)
+
+    # Two webs from the water picture (a quarter turn and mirror, a three-quarter turn)
+    # churn against each other through the loop: frame ``frame`` of ``frames`` moves
+    # each round a small circle of ``churn`` px, the other way round, so the last frame
+    # leads back to the first. Frame 0 of the still is frame 0 of the loop.
+    angle = 2 * np.pi * params.get("frame", 0) / max(int(params.get("frames", 1)), 1)
+    r = params.get("churn", 0)
+    a = np.roll(web(np.rot90(pack, 1)[:, ::-1]),
+                (int(round(r * np.sin(angle))), int(round(r * np.cos(angle)))), axis=(0, 1))
+    b = np.roll(web(np.rot90(pack, 3)),
+                (int(round(r * np.cos(angle))), -int(round(r * np.sin(angle)))), axis=(0, 1))
+    mix = params.get("mix", 0)
+    tone = np.maximum(a, mix * b)
+    tone = np.clip((tone - tone.min()) / max(float(np.ptp(tone)), 1e-6), 0, 1) ** params["gamma"]
     rng = np.random.default_rng(seed)
     cool = fbm(rng, base_period=4, octaves=3, size=period)
     level = float(np.quantile(cool, params["crust"]))
