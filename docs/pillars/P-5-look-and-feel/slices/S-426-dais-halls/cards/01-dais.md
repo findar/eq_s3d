@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - The great hall (step 415) stays the biggest room: a dais room may match it, never beat it.
 
 ## Result
-✔ 7f52333c · quick ✔ 5586 passed; gate and full: lead batch
+✔ 7f52333c · quick ✔ 5586 passed; gate and full: lead batch; batch 9c113b03 gate ✔ 855 passed, full ✔ 7816 passed
