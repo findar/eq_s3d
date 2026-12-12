@@ -59,6 +59,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 305 | [`S-305-zone-row-sky`](slices/S-305-zone-row-sky/tasks.md) | done 2026-12-06 | 2 | Zone row type, sky, fog and clip |
 | 307 | [`S-307-mine-door`](slices/S-307-mine-door/tasks.md) | done 2026-12-06 | 2 | A mine's own wide door |
 | 341 | [`S-341-climb-and-slick`](slices/S-341-climb-and-slick/tasks.md) | done 2026-12-08 | 2 | How stock marks climbable and slick surfaces (308 look) |
+| 420 | [`S-420-server-axes`](slices/S-420-server-axes/tasks.md) | in flight | — | The export writes server coordinates with x and y swapped from the mesh, as stock zones are |
 
 Also served by: [M0](../P-9-engineering/slices/S-M0-hygiene/tasks.md) (round-trip properties; P-9), [M1](../P-2-traversable/slices/S-M1-controls-traversability/tasks.md) wave 6 (Build_Name naming, the
 format gate, output confinement; P-2), [step 2](../P-5-look-and-feel/slices/S-2-wilderness-trees/tasks.md) (`.mod` trees and ZON objects in the archive; P-5),
