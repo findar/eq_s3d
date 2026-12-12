@@ -11,7 +11,7 @@
 import * as THREE from "three";
 
 /** TER material names drawn as water (matches core/eqg.py PREVIEW_WATER). */
-export const WATER_MATERIALS: ReadonlySet<string> = new Set(["liquid_water"]);
+export const WATER_MATERIALS: ReadonlySet<string> = new Set(["liquid_water", "liquid_waterfall"]);
 
 const SIZE = 256;            // texture side, px; one tile spans one UV (~100-128 u)
 const OPACITY = 180 / 255;   // when the GLB gives none
@@ -140,6 +140,13 @@ export function applyPreviewWater(model: THREE.Object3D): number {
     if (!mesh.isMesh || Array.isArray(mesh.material)) return;
     const old = mesh.material as THREE.MeshStandardMaterial;
     if (!old || !WATER_MATERIALS.has(old.name)) return;
+    // A painted liquid (step 421) keeps its own frame-flip loop (`applyFrameFlips`): only
+    // drawn after the floor under it, as the GLB already makes it see-through.
+    if (old.userData?.frameAt) {
+      mesh.renderOrder = 1;
+      count++;
+      return;
+    }
     const mat = waterMaterial(old.name, old.transparent ? old.opacity : OPACITY);
     old.map?.dispose();
     old.dispose();

@@ -177,7 +177,43 @@ PAINTED: Dict[str, Recipe] = {
 FRAMES = 8
 FRAME_MS = 200
 
+#: The painted liquids a zone's water or slime can be drawn as (step 421,
+#: ``painters.liquids``; ``liquid_looks`` picks one per zone). Each is painted under
+#: ``liquid_<key>`` (its pool) and ``liquid_<key>_fall`` (the same liquid running down a
+#: wall or a water column), as a texture name: the material keeps its own name.
+LIQUID_LOOKS = (
+    "lake_water", "sea_water", "swamp_water", "bog_mud", "tar", "hot_spring", "moonwell",
+    "sewer_water", "holy_water", "dye_vat", "dye_vat_indigo", "dye_vat_saffron", "slime",
+    "blood", "dark_water", "acid", "ectoplasm", "mana", "void",
+)
+
+for _key in LIQUID_LOOKS:
+    PAINTED[f"liquid_{_key}"] = Recipe("liquid", {"kind": _key}, "set")
+    PAINTED[f"liquid_{_key}_fall"] = Recipe("liquid", {"kind": _key, "form": "fall"}, "set")
+del _key
+
 
 def painted(name: str) -> Optional[Recipe]:
     """The painter recipe for non-room Material_Name *name* (``PAINTED``), else ``None``."""
     return PAINTED.get(name)
+
+
+def frame_count(name: str) -> int:
+    """How many pictures painted *name*'s loop flips through (``FRAMES`` unless its
+    liquid says otherwise)."""
+    recipe = painted(name)
+    if recipe is not None and recipe.family == "liquid":
+        from .painters.liquids import spec
+        return spec(recipe.params["kind"]).frames
+    return FRAMES
+
+
+def frame_ms(name: str) -> int:
+    """Each frame's time in painted *name*'s loop: a liquid's own pace (thick ones slow,
+    a fall faster than its pool), else ``FRAME_MS``."""
+    recipe = painted(name)
+    if recipe is not None and recipe.family == "liquid":
+        from .painters.liquids import spec
+        liq = spec(recipe.params["kind"])
+        return liq.fall_ms if recipe.params.get("form") == "fall" else liq.pool_ms
+    return FRAME_MS

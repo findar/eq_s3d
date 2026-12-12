@@ -46,7 +46,7 @@ def _checked_parent(path: Path, root: Optional["OutputRoot"]) -> Path:
 #: ``WATER_SURFACE_MATERIAL``, both ``liquid_water``). The viewer gives them a
 #: moving procedural texture (``web/src/water.ts``); these flags make any glTF
 #: viewer show them as water too.
-PREVIEW_WATER = frozenset({"liquid_water"})
+PREVIEW_WATER = frozenset({"liquid_water", "liquid_waterfall"})   # its fall: step 421
 #: Materials the client never draws, left out of the GLB preview: a railed well's
 #: clear panel (step 322, ``generators.geometry.RAIL_CLEAR``), collided with in the
 #: client, its rail drawn on it; a zone's invisible shell (S-326,

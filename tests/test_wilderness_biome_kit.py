@@ -12,7 +12,7 @@ import json
 import pytest
 
 from core.ter import SHADER_BLEND
-from generators.builder import ZoneBuilder
+from generators.builder import ZoneBuilder, paint_name
 from generators.textures import factory
 from generators.textures.base import TextureProvider
 from generators.textures.library import HIDDEN_MATERIAL
@@ -96,7 +96,8 @@ def test_kit_textures_go_through_the_provider_seam(tmp_path):
     # Terrain materials exactly, plus the trees' bark/leaf textures (trees
     # spec task 5: tree textures go through the same provider seam).
     terrain = {n for n in requested if not n.startswith("veg_")}
-    assert terrain == set(spec.materials)
+    # (water drawn as its zone's painted liquid is asked for by that liquid, step 421)
+    assert terrain == {paint_name(n, m.texture) for n, m in spec.materials.items()}
     assert all(n.endswith(("_bark", "_leaf")) for n in set(requested) - terrain)
     assert requested["wild_plains"].kind == "grass"
     assert requested["wild_rock"].kind == "rock"

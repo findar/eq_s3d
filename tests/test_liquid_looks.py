@@ -1,0 +1,120 @@
+"""Painted liquids in zones (step 421): a zone's water and slime are drawn as the liquid its
+type and theme call for (``generators.liquid_looks``), each an animated loop at its own pace
+(``recipes.frame_ms``), and a water column's falling water as that liquid's falling form."""
+
+import dataclasses
+from collections import Counter
+from functools import lru_cache
+
+import pytest
+
+from ai.expand import plan_to_spec
+from ai.schema import ZonePlan
+from core.pfs import PfsArchive
+from core.ter import TerFile
+from generators.builder import ZoneBuilder, paint_name, painted_flips, pixel_art
+from generators.liquid_looks import (FALL_MATERIAL, SLIME_BY_THEME, WATER_BY_THEME,
+                                     apply_liquid_looks, slime_look, water_look)
+from generators.semantics import FLOOD_MATERIAL, SLIME_MATERIAL
+from generators.textures.painters.liquids import spec as liquid
+from generators.textures.recipes import (FRAME_MS, LIQUID_LOOKS, frame_count, frame_ms,
+                                         painted)
+from generators.zone_spec import ZoneSpec
+
+
+def _zone(**kw) -> ZoneSpec:
+    spec = ZoneSpec(name="looks", **kw)
+    spec.add_material(FLOOD_MATERIAL, f"{FLOOD_MATERIAL}.dds")
+    spec.add_material(SLIME_MATERIAL, f"{SLIME_MATERIAL}.dds")
+    return spec
+
+
+def test_every_look_is_a_painted_liquid_in_both_forms():
+    for key in LIQUID_LOOKS:
+        liq = liquid(key)
+        for form, ms in (("", liq.pool_ms), ("_fall", liq.fall_ms)):
+            recipe = painted(f"liquid_{key}{form}")
+            assert recipe is not None and recipe.family == "liquid", key
+            assert frame_ms(f"liquid_{key}{form}") == ms
+            assert frame_count(f"liquid_{key}{form}") == liq.frames
+    # What every zone picks is among them.
+    picks = {*WATER_BY_THEME.values(), *SLIME_BY_THEME.values(), "sewer_water", "lake_water",
+             "dark_water", "slime"}
+    assert picks <= set(LIQUID_LOOKS)
+    # The dropped ones stay out; lava keeps its own painter.
+    assert not {"harbor_water", "quicksilver", "molten_gold"} & set(LIQUID_LOOKS)
+    assert painted("liquid_lava").family == "lava" and frame_ms("liquid_lava") == FRAME_MS
+
+
+@pytest.mark.parametrize("kw, water, slime", [
+    ({"zone_type": "city"}, "sewer_water", "slime"),
+    ({"zone_type": "wilderness"}, "lake_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "temple"}, "holy_water", "slime"),
+    ({"zone_type": "dungeon", "dungeon_theme": "corrupted_sanctum"}, "void", "blood"),
+    ({"zone_type": "dungeon", "dungeon_theme": "warren"}, "swamp_water", "bog_mud"),
+    ({"zone_type": "dungeon", "dungeon_theme": "lava_forge"}, "dark_water", "tar"),
+    ({"zone_type": "dungeon", "dungeon_theme": "fortress"}, "dark_water", "slime"),
+])
+def test_each_zone_draws_its_own_liquids(kw, water, slime):
+    spec = _zone(**kw)
+    assert (water_look(spec), slime_look(spec)) == (water, slime)
+    apply_liquid_looks(spec)
+    assert spec.materials[FLOOD_MATERIAL].texture == f"liquid_{water}.dds"
+    assert spec.materials[SLIME_MATERIAL].texture == f"liquid_{slime}.dds"
+    # The material keeps its name; it is painted as its texture's liquid, pixel art.
+    assert paint_name(FLOOD_MATERIAL, spec.materials[FLOOD_MATERIAL].texture) == f"liquid_{water}"
+    assert pixel_art(FLOOD_MATERIAL, "procedural", spec.materials[FLOOD_MATERIAL].texture)
+    # Twice is once.
+    before = {n: dataclasses.asdict(m) for n, m in spec.materials.items()}
+    apply_liquid_looks(spec)
+    assert {n: dataclasses.asdict(m) for n, m in spec.materials.items()} == before
+
+
+def test_a_hand_set_texture_is_kept():
+    spec = _zone(zone_type="city")
+    spec.materials[FLOOD_MATERIAL].texture = "my_water.dds"
+    apply_liquid_looks(spec)
+    assert spec.materials[FLOOD_MATERIAL].texture == "my_water.dds"
+    assert paint_name(FLOOD_MATERIAL, "my_water.dds") == FLOOD_MATERIAL
+
+
+def test_each_loop_flips_at_its_liquids_pace():
+    spec = _zone(zone_type="dungeon", dungeon_theme="corrupted_sanctum")
+    apply_liquid_looks(spec)
+    flips = painted_flips(spec.materials, {n: "procedural" for n in spec.materials})
+    assert flips[FLOOD_MATERIAL]["ms"] == liquid("void").pool_ms
+    assert flips[SLIME_MATERIAL]["ms"] == liquid("blood").pool_ms
+    txt = flips[SLIME_MATERIAL]["files"]["liquid_blood.txt"].decode("ascii").split()
+    assert txt[:3] == [str(liquid("blood").frames), str(liquid("blood").pool_ms),
+                       "liquid_blood.dds"]
+
+
+@lru_cache(maxsize=None)
+def _built(tmp):
+    plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 12,
+                                   "verticality": "moderate", "dungeon_race": "",
+                                   "locks": 0}, [])
+    plan.name = "looks"
+    spec = plan_to_spec(plan, seed=13, warnings=[])     # one water column (test_shafts)
+    assert any(c.shaft for c in spec.corridors)
+    return spec, ZoneBuilder(spec).build(output_dir=tmp)
+
+
+def test_a_water_column_falls_as_its_liquid(tmp_path_factory):
+    spec, result = _built(tmp_path_factory.mktemp("looks"))
+    look = water_look(spec)
+    arc = PfsArchive.from_file(result.eqg_path)
+    ter = TerFile.from_bytes(arc.get("ter_looks.ter"))
+    used = Counter(p.material for p in ter.polygons)
+    mats = {m.name: m for m in ter.materials}
+    assert FALL_MATERIAL in mats and used[mats[FALL_MATERIAL].index] > 0
+    assert used[mats[FLOOD_MATERIAL].index] > 0
+    for name, stem, ms in ((FLOOD_MATERIAL, f"liquid_{look}", liquid(look).pool_ms),
+                           (FALL_MATERIAL, f"liquid_{look}_fall", liquid(look).fall_ms)):
+        assert spec.materials[name].texture == f"{stem}.dds"
+        txt = arc.get(f"{stem}.txt").decode("ascii").split()
+        assert txt[:3] == [str(liquid(look).frames), str(ms), f"{stem}.dds"]
+        for k in range(1, liquid(look).frames):
+            assert arc.get(f"{stem}_f{k:02d}.dds") is not None
+    # The fall runs faster than the pool it falls into.
+    assert liquid(look).fall_ms < liquid(look).pool_ms

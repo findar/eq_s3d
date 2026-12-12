@@ -7,6 +7,8 @@ unused shared floor or wall texture is packed. Unthemed dungeons and cities
 keep the shared materials throughout.
 """
 
+import re
+
 import pytest
 
 from ai.expand import plan_to_spec
@@ -14,7 +16,7 @@ from ai.planner import make_plan
 from ai.schema import ZonePlan
 from core.pfs import PfsArchive
 from core.ter import TerFile
-from generators.builder import ZoneBuilder
+from generators.builder import ZoneBuilder, _diffuse_of
 
 THEMED = [("a gnoll temple dungeon with 8 rooms", 7),
           ("a kobold tomb full of lava with 6 rooms", 11),
@@ -42,8 +44,13 @@ def test_no_unused_shared_floor_or_wall_is_packed(tmp_path, prompt, seed):
     arc = PfsArchive.from_file(r.eqg_path)
     ter = TerFile.from_bytes(arc.get("ter_halls.ter"))
     used = {m.name for m in ter.materials}
+    # Each material's own texture (a painted liquid's is the liquid it is drawn as, step
+    # 420), and a painted loop's other frames beside it (S-419).
+    shown = {_diffuse_of(m)[:-4] for m in ter.materials}
     packed = {n[:-4] for n in arc.list_files() if n.endswith(".dds")}
-    assert packed == used
+    flips = {n for n in packed if re.fullmatch(r"(.+)_f\d\d", n)
+             and re.fullmatch(r"(.+)_f\d\d", n).group(1) in shown}
+    assert packed - flips == shown
     assert not any(n.endswith(("_dungeon_floor", "_dungeon_wall")) for n in used)
 
 

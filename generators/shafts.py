@@ -565,7 +565,10 @@ def build_shaft(mb, lay, hw: float, height: float, floor_mat: int, wall_mat: int
         pour = (_uv_to_xy(along_x, 0.0, -side), False, 0.0)
     elif seep is not None:
         pour = (_uv_to_xy(along_x, 0.0, side), True, seep.r)
-    _, ztop = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE, pour)
+    # Step 420: the pillar and its pour are the liquid's falling form, where it has one.
+    fall_mat = getattr(mb, "_fall_of", {}).get(water_mat, water_mat)
+    _, ztop = _waterfall(mb, lay, col, lo, fall, side, along_x, water_mat, FLAG_PASSABLE, pour,
+                         fall_mat=fall_mat)
     if seep is not None:
         _source(mb, seep, wall_mat, water_mat, FLAG_PASSABLE, round_=ztop >= fall - 1e-9)
     spring = spring_source(lay, hw, height) if stream else None
@@ -783,7 +786,8 @@ def _pour(mb, shape, ring, col, d, drop: float, mat, passable, uv, ext: float = 
     _sheet(mb, rows, mat, passable, uv, normals=norms)
 
 
-def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=None):
+def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=None,
+               fall_mat=None):
     """The pillar's water (step 335, S-335-Req-1): falling water, not a box. A rounded column
     (``_Column``) from the shaft's floor to its top, seen from either side: the ellipse in the
     pillar's box, whose radius wanders and ripples down the fall, inside the box (the leg side
@@ -829,11 +833,12 @@ def _waterfall(mb, lay, col, lo, top, side, along_x, water_mat, passable, pour=N
         jitter = None if z in (heights[0], heights[-1]) else [
             rng.uniform(-1, 1) for _ in range(COLUMN_SIDES)]
         rows.append([(x, y, z) for x, y in shape.ring(z, jitter)])
-    uv = mb._uv_scale.get(water_mat, 0.01)
-    _sheet(mb, rows, water_mat, passable, uv)
+    fall_mat = water_mat if fall_mat is None else fall_mat
+    uv = mb._uv_scale.get(fall_mat, 0.01)
+    _sheet(mb, rows, fall_mat, passable, uv)
     top_ring = [(x, y) for x, y, _ in rows[0]]
     if pour is not None and drop > 1e-9:
-        _pour(mb, shape, top_ring, col, pour[0], drop + pour[2], water_mat, passable, uv,
+        _pour(mb, shape, top_ring, col, pour[0], drop + pour[2], fall_mat, passable, uv,
               ext=pour[2])
     elif pour is not None:
         # No room to pour (a column under the skirt's height): its top is its round section.

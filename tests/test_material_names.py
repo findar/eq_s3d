@@ -24,6 +24,7 @@ from core.pfs import PfsArchive
 from analyzer.rof2check import KNOWN_SHADERS
 from core.ter import PROP_DIFFUSE, PROP_DIFFUSE1, SHADER_BLEND, TerFile
 from generators.builder import ZoneBuilder
+from generators.textures.recipes import painted
 from generators.textures.library import HIDDEN_MATERIAL
 
 def _classic(plan):
@@ -155,7 +156,9 @@ def test_x1_names_are_well_formed_and_name_their_texture(built, label):
             assert mat.name == f"{low}2{high}" and {low, high} <= plain, mat.name
             assert second in packed
         else:
-            assert diffuse == f"{mat.name}.dds"
+            # A zone's water or slime is drawn as its painted liquid (step 421).
+            assert diffuse == f"{mat.name}.dds" or (
+                mat.name.startswith("liquid_") and painted(diffuse[:-len(".dds")])), mat.name
         assert diffuse in packed
 
 
