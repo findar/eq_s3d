@@ -6,7 +6,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Grow the hall where the rule found no room
+- [x] 1. Grow the hall where the rule found no room
   - Card: [cards/01-hub.md](cards/01-hub.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `rules/topology/` (the hub rules), `generators/topology/ruleset.py`, `generators/topology/rewrite.py`, the room-size draw for the great hall only, `tests/test_topology*.py`; goldens and room fixtures re-recorded
