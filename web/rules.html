@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>eq_s3d — Rule editor</title>
+  <link rel="stylesheet" href="/src/rules.css" />
+</head>
+<body>
+  <!-- The rule editor (step 417, S-417-Req-1): the rule files under rules/, each with a
+       schema shown as a form whose choices are the loaders' own lists; every change is
+       checked by the file's own loader (POST /api/rules/check) before it may be saved. -->
+  <header>
+    <span class="brand">⚔ eq_s3d · Rule editor</span>
+    <a href="/" target="_blank" rel="noopener">Open the viewer</a>
+  </header>
+  <main>
+    <nav id="files" aria-label="Rule files"></nav>
+    <section id="editor">
+      <div id="file-bar" hidden>
+        <h1 id="file-name"></h1>
+        <div class="segmented" role="tablist">
+          <button type="button" id="view-form" role="tab">Form</button>
+          <button type="button" id="view-text" role="tab">Text</button>
+        </div>
+        <button type="button" id="revert">Revert</button>
+        <button type="button" id="save" class="primary">Save</button>
+      </div>
+      <div id="status" role="status" aria-live="polite"></div>
+      <div id="form"></div>
+      <textarea id="text" spellcheck="false" hidden aria-label="The file as text"></textarea>
+      <p id="empty">Pick a rule file on the left.</p>
+    </section>
+    <aside id="build" aria-label="Build a zone">
+      <h2>Build with the saved rules</h2>
+      <p class="muted">A build reads the rule files as saved. Save first, then build in the viewer.</p>
+      <label>Race <select id="build-race"></select></label>
+      <label>Rooms <input id="build-rooms" type="number" min="3" max="60" value="12" /></label>
+      <label>Seed <input id="build-seed" type="number" min="0" value="1" /></label>
+      <a id="build-link" href="/" target="_blank" rel="noopener" class="button">Build in the viewer</a>
+    </aside>
+  </main>
+  <script type="module" src="/src/rules.ts"></script>
+</body>
+</html>
