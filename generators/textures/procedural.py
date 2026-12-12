@@ -73,7 +73,7 @@ class RecipeProvider(TextureProvider):
 
         lava = painted_rgb(spec.name, spec.base_color)
         if lava is not None:
-            return rgba_to_dds(lava)
+            return rgba_to_dds(lava, painted_alpha(spec.name, lava))
         if covered_recipes(spec.name) is not None:
             return rgba_to_dds(covered_recipe_rgb(spec.name, spec.base_color, spec.seed))
         rgb = recipe_rgb(spec.name, spec.base_color)
@@ -94,6 +94,18 @@ def painted_rgb(name: str, base_color) -> Optional[np.ndarray]:
     if recipe is None:
         return None
     return paint(recipe.family, recipe.params, base_color, seed_for(name))
+
+
+def painted_alpha(name: str, rgb) -> Optional[np.ndarray]:
+    """The alpha of painted picture *rgb* of material *name*: a see-through liquid's
+    (``liquids.liquid_alpha``, step 421), else ``None`` (opaque)."""
+    from .painters.liquids import liquid_alpha
+    from .recipes import painted
+
+    recipe = painted(name)
+    if recipe is None or recipe.family != "liquid":
+        return None
+    return liquid_alpha(recipe.params["kind"], rgb)
 
 
 def painted_frames(name: str, base_color) -> Optional[list]:

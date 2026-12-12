@@ -118,3 +118,41 @@ def test_a_water_column_falls_as_its_liquid(tmp_path_factory):
             assert arc.get(f"{stem}_f{k:02d}.dds") is not None
     # The fall runs faster than the pool it falls into.
     assert liquid(look).fall_ms < liquid(look).pool_ms
+
+
+CLEAR = [k for k in LIQUID_LOOKS if liquid(k).clarity > 0]
+
+
+def test_the_clear_waters_are_see_through_and_the_rest_solid():
+    from generators.textures.painters.liquids import ALPHA_STEPS, liquid_alpha, paint_liquid
+
+    assert {"lake_water", "holy_water", "ectoplasm"} <= set(CLEAR)
+    for key in LIQUID_LOOKS:
+        for form in ("pool", "fall"):
+            rgb = paint_liquid(key, form, 3)
+            alpha = liquid_alpha(key, rgb)
+            if key not in CLEAR:
+                assert alpha is None, key
+                continue
+            lo = round(255 * (1 - liquid(key).clarity))
+            assert alpha.shape == rgb.shape[:2], key
+            assert alpha.min() >= lo and alpha.max() == 255, key
+            assert (alpha < 255).mean() > 0.3, key           # mostly see-through
+            assert len(set(alpha.ravel().tolist())) <= ALPHA_STEPS, key   # flat steps
+
+
+def test_a_clear_liquid_carries_its_alpha_into_the_eqg_and_the_preview():
+    from core.eqg import dds_alpha
+
+    spec = _zone(zone_type="dungeon", dungeon_theme="temple")     # holy water, blood
+    apply_liquid_looks(spec)
+    flips = painted_flips(spec.materials, {n: "procedural" for n in spec.materials})
+    holy, blood = flips[FLOOD_MATERIAL], flips[SLIME_MATERIAL]
+    for name, dds in holy["files"].items():
+        if name.endswith(".dds"):
+            assert dds_alpha(dds) is not None and dds_alpha(dds).min() < 255, name
+    assert all(f.shape[2] == 4 for f in holy["frames"])           # the preview's frames
+    for name, dds in blood["files"].items():
+        if name.endswith(".dds"):
+            assert dds_alpha(dds) is None, name
+    assert all(f.shape[2] == 3 for f in blood["frames"])

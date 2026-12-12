@@ -11,3 +11,7 @@
 
 - **Look in the client**: the frame flips are the EQGZI form, still not seen working in RoF2 (S-419).
 - Places for hot springs, fountains, moonwells and dye vats.
+
+## Transparency (2026-12-12)
+
+The user, 2026-12-12: "everquest sometimes allows transparency in their textures, can we see if we could possibly incorporate that into some of ours". What the community docs show (EQGZI shader list, eqoxide's material mapping): `.eqg` materials choose by shader. `Alpha_*` shaders blend by the diffuse DDS's alpha channel, `Chroma_*` cut out texels by it (the EQGZI note on a canopy: "white becomes alpha"), `AddAlpha_*` add. Stock diffuses that use them are 32-bit or DXT5, which keep alpha. The zone water was already on `Alpha_MaxCB1.fx` with alpha fixed at 255, so writing a real alpha is the whole change. Not yet seen in the client: how it sorts against other see-through faces, and whether the frame-flip list keeps each frame's alpha. Moderate confidence; the user checks in game.
