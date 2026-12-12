@@ -338,8 +338,10 @@ def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
     frames after the first as ``<stem>_fNN.dds`` and ``<stem>.txt``, the list the client
     reads beside an animated texture (count, ms, then every frame's file, the first the
     material's own), as the community EQGZI tool writes it."""
+    import numpy as np
+
     from .textures.dds import rgba_to_dds
-    from .textures.procedural import painted_frames
+    from .textures.procedural import painted_alpha, painted_frames
     from .textures.recipes import frame_ms
 
     out: Dict[str, dict] = {}
@@ -354,7 +356,11 @@ def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
         stem = mat.texture.lower()
         stem = stem[:-4] if stem.endswith(".dds") else stem
         files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, len(frames))]
-        entries = {f: rgba_to_dds(rgb) for f, rgb in zip(files[1:], frames[1:])}
+        alphas = [painted_alpha(drawn, rgb) for rgb in frames]
+        entries = {f: rgba_to_dds(rgb, a)
+                   for f, rgb, a in zip(files[1:], frames[1:], alphas[1:])}
+        if alphas[0] is not None:   # a see-through liquid's preview frames carry it too
+            frames = [np.dstack([rgb, a]) for rgb, a in zip(frames, alphas)]
         entries[f"{stem}.txt"] = ("\r\n".join([str(len(frames)), str(ms), *files])
                                   + "\r\n").encode("ascii")
         out[name] = {"frames": frames, "ms": ms, "files": entries}

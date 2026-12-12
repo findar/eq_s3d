@@ -219,15 +219,22 @@ def test_library_textures_take_the_nearest_sampler(built):
 def test_water_is_see_through_and_glossy(built):
     """Step 51: the water surface's material is blended, glossy and two-sided in the
     GLB (its image stays the packed DDS, checked above); every other material is opaque."""
-    _, _, ter, doc, _ = built
+    from core.eqg import dds_alpha
+
+    _, arc, ter, doc, _ = built
     by_name = {m["name"]: m for m in doc["materials"]}
     water = [n for n in by_name if n in PREVIEW_WATER]
     if not any(m.name in PREVIEW_WATER for m in ter.materials):
         assert not water
+    ters = {m.name: m for m in ter.materials}
     for name, mat in by_name.items():
         if name in PREVIEW_WATER:
             assert mat["alphaMode"] == "BLEND" and mat["doubleSided"]
-            assert mat["pbrMetallicRoughness"]["baseColorFactor"][3] < 1.0
+            # A see-through painted liquid (step 421) carries its own alpha, the
+            # client's; any other water is faded by the factor.
+            own = dds_alpha(arc.get(_diffuse_of(ters[name]))) is not None
+            assert mat["pbrMetallicRoughness"]["baseColorFactor"][3] == 1.0 if own \
+                else mat["pbrMetallicRoughness"]["baseColorFactor"][3] < 1.0
             assert mat["pbrMetallicRoughness"]["roughnessFactor"] <= 0.5
         else:
             assert mat.get("alphaMode", "OPAQUE") == "OPAQUE", name

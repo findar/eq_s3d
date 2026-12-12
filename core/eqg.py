@@ -285,6 +285,23 @@ def dds_to_rgb(data: bytes):
     return np.ascontiguousarray(bgra[..., 2::-1])
 
 
+def dds_alpha(data: bytes):
+    """The alpha of an A8R8G8B8 DDS as an (H, W) uint8 array, or ``None`` when it is
+    solid (every texel 255) or not that format. A see-through painted liquid's
+    (step 421) is the only kind the builders write."""
+    import struct
+
+    import numpy as np
+
+    try:
+        dds_to_rgb(data)
+    except ValueError:
+        return None
+    height, width = struct.unpack_from("<II", data, 12)
+    alpha = np.frombuffer(data[128:128 + width * height * 4], dtype=np.uint8)[3::4]
+    return None if alpha.min() == 255 else alpha.reshape(height, width).copy()
+
+
 # ---------------------------------------------------------------------------
 # EQG builder
 # ---------------------------------------------------------------------------
@@ -563,6 +580,9 @@ class EqgZone:
             elif mi in textures:
                 try:
                     image = Image.fromarray(dds_to_rgb(textures[mi]))
+                    alpha = dds_alpha(textures[mi]) if name in PREVIEW_WATER else None
+                    if alpha is not None:
+                        image.putalpha(Image.fromarray(alpha))
                 except Exception:  # noqa: BLE001 — fall back to base colour
                     image = None
             if second is not None:
@@ -578,7 +598,10 @@ class EqgZone:
                     # from both sides. The .eqg is untouched.
                     material = trimesh.visual.material.PBRMaterial(
                         name=name, baseColorTexture=image,
-                        baseColorFactor=[255, 255, 255, PREVIEW_WATER_ALPHA],
+                        # A see-through painted liquid (step 421) carries its
+                        # own alpha, the one the client blends by.
+                        baseColorFactor=[255, 255, 255, 255 if image.mode == "RGBA"
+                                         else PREVIEW_WATER_ALPHA],
                         alphaMode="BLEND", doubleSided=True,
                         metallicFactor=0.0, roughnessFactor=PREVIEW_WATER_ROUGHNESS)
                 else:

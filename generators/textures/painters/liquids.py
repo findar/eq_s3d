@@ -63,6 +63,7 @@ class Liquid:
     painter: str = ""        # a liquid drawn by its own painter (lava)
     emboss: float = 0.0      # lit from the top left: lumps for mud, gloss for tar
     steps: int = 0           # tone posterized to this many steps (a smooth web kept pixel art)
+    clarity: float = 0.0     # see-through share in the troughs (0 opaque; step 421 alpha)
 
 
 def _fx(*pairs):
@@ -83,6 +84,7 @@ _add(Liquid(
     ("pack", 0), pool_ms=180, fall_ms=90, fall_tiles=2, fall_style="sheet",
     churn=3, mix=0.6,
     effects=_fx(("glints", {"n": 6, "color": (235, 248, 255)})),
+    clarity=0.5,
     props={"thickness": "thin, runs freely", "flow": "gentle churn; fast fall",
            "light": "sun glints wink on the ripples", "surface": "clear ripple web",
            "fall": "fast white-streaked sheet", "special": "the pack's own water, kept closest to stock"}))
@@ -93,6 +95,7 @@ _add(Liquid(
     ("pack", 2), pool_ms=200, fall_ms=90, fall_tiles=2, fall_style="sheet",
     churn=2, mix=0.8,
     effects=_fx(("swell", {"amp": 0.22}), ("foam", {"n": 22, "color": (214, 230, 238)})),
+    clarity=0.35,
     props={"thickness": "thin", "flow": "rolling swell bands pass across it",
            "light": "deep, little glare", "surface": "darker blue, foam flecks ride the swell",
            "fall": "fast sheet with foam", "special": "salt foam; the swell is a slow wave of light and dark"}))
@@ -115,6 +118,7 @@ _add(Liquid(
     churn=1, mix=0.6,
     effects=_fx(("floes", {"n": 18, "gap": 1.5, "keep": 0.22, "color": (226, 244, 250), "orbit": 1}),
                 ("glints", {"n": 8, "color": (255, 255, 255)})),
+    clarity=0.45,
     props={"thickness": "cold and sluggish", "flow": "slow churn",
            "light": "frost sparkle", "surface": "pale cyan with ice floes bobbing",
            "fall": "sheet carrying slush chips", "special": "near freezing: floes, a frosty pale ramp"}))
@@ -148,6 +152,7 @@ _add(Liquid(
     churn=2, mix=0.5, gamma=0.9,
     effects=_fx(("steam", {"alpha": 0.42, "color": (244, 250, 248)}),
                 ("bubbles", {"n": 5, "r": (1.0, 1.8), "life": 0.3, "rim": (236, 250, 246)})),
+    clarity=0.4,
     props={"thickness": "thin", "flow": "lively churn from the vent",
            "light": "milky, soft", "surface": "milky teal, strings of small bubbles",
            "fall": "sheet with steam rising against it", "special": "steam wisps drift up off it in every frame"}))
@@ -159,6 +164,7 @@ _add(Liquid(
     churn=2, mix=0.5, gamma=1.4,
     effects=_fx(("stars", {"n": 10, "color": (240, 244, 255), "orbit": 3}),
                 ("breathe", {"amp": 0.10})),
+    clarity=0.35,
     props={"thickness": "thin, still", "flow": "slow churn",
            "light": "faint silver glow that breathes", "surface": "dark silver with star specks that twinkle and drift",
            "fall": "glowing sheet, stars falling with it", "special": "reflects a night sky that isn't there"}))
@@ -181,6 +187,7 @@ _add(Liquid(
     ("pack", 1), pool_ms=180, fall_ms=110, fall_tiles=2, fall_style="sheet",
     churn=4, mix=0.7,
     effects=_fx(("glints", {"n": 14, "color": (255, 255, 255)}),),
+    clarity=0.5,
     props={"thickness": "thin", "flow": "busy, stirred by the jets",
            "light": "lots of sparkle", "surface": "bright clear blue",
            "fall": "fastest sheet", "special": "fastest churn of the waters, the most glints"}))
@@ -192,6 +199,7 @@ _add(Liquid(
     churn=2, mix=0.5, gamma=0.8,
     effects=_fx(("motes", {"n": 10, "color": (255, 246, 200)}),
                 ("breathe", {"amp": 0.08})),
+    clarity=0.5,
     props={"thickness": "thin, calm", "flow": "slow churn",
            "light": "soft gold glow", "surface": "pale gold-white",
            "fall": "glowing sheet", "special": "light motes rise off it, against the flow"}))
@@ -275,6 +283,7 @@ _add(Liquid(
     ("ridge", 2), pool_ms=210, fall_ms=200, fall_tiles=1, fall_style="glow",
     churn=3, mix=0.6, gamma=0.9,
     effects=_fx(("breathe", {"amp": 0.16}), ("wisps", {"alpha": 0.4, "color": (220, 255, 250)})),
+    clarity=0.55,
     props={"thickness": "thick, drifting", "flow": "slow, a fall that seems to float down",
            "light": "ghostly glow that breathes in and out", "surface": "pale cyan swirls",
            "fall": "slow glowing sheet", "special": "wisps rise and curl off it"}))
@@ -286,6 +295,7 @@ _add(Liquid(
     churn=2, mix=0.6, gamma=1.2,
     effects=_fx(("flashes", {"n": 5, "color": (255, 240, 255), "ring": (200, 150, 255)}),
                 ("breathe", {"amp": 0.06})),
+    clarity=0.3,
     props={"thickness": "thin", "flow": "quick churn",
            "light": "spots shine bright then fade fast", "surface": "violet glow",
            "fall": "sheet with sparks falling faster than it", "special": "each flash throws a rune-like ring"}))
@@ -952,6 +962,27 @@ def paint_liquid(key: str, form: str = "pool", frame: int = 0, size: int = SIZE)
     out = np.clip(rgb, 0, 255).astype(np.uint8)
     reps = -(-size // P)
     return np.tile(out, (reps, reps, 1))[:size, :size]
+
+
+ALPHA_STEPS = 4
+
+
+def liquid_alpha(key: str, rgb: np.ndarray) -> "np.ndarray | None":
+    """The alpha of a frame *rgb* of liquid *key* (step 421), or ``None`` for an opaque
+    liquid (``clarity`` 0). Clear in the dark troughs, solid on the bright crests, foam,
+    floes and glints: alpha runs from ``255 * (1 - clarity)`` at the ramp's darkest tone
+    to 255 at its brightest, in ``ALPHA_STEPS`` flat steps so it stays pixel art. The
+    client's ``Alpha_MaxCB1.fx`` blends by it; the preview does too."""
+    liq = spec(key)
+    if liq.clarity <= 0:
+        return None
+    w = np.array([0.299, 0.587, 0.114], np.float32)
+    lum = np.asarray(rgb, np.float32)[..., :3] @ w
+    ramp = np.asarray(liq.ramp, np.float32) @ w
+    t = np.clip((lum - ramp.min()) / max(1.0, ramp.max() - ramp.min()), 0, 1)
+    t = np.floor(t ** 1.4 * ALPHA_STEPS).clip(0, ALPHA_STEPS - 1) / (ALPHA_STEPS - 1)
+    lo = 255 * (1 - liq.clarity)
+    return np.round(lo + (255 - lo) * t).astype(np.uint8)
 
 
 def loop(key: str, form: str = "pool") -> Tuple[List[np.ndarray], int]:
