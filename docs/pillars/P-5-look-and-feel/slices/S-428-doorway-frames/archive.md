@@ -5,7 +5,7 @@
 | Tasks | What landed | Commits |
 |---|---|---|
 | 1 | A frame stands only at a Gate's door or a vault's Door_Spot, in its theme's doorway pack picture (`rules/doors/themes.toml` [doorways]); every other frame is a plain opening | `be4b8dd2` |
-| 2 | [Acceptance file](../../../../acceptance/S-428-doorway-frames.md) | (task 2 commit) |
+| 2 | [Acceptance file](../../../../acceptance/S-428-doorway-frames.md) | `3d0e4eb3` |
 
 ## Decisions
 
