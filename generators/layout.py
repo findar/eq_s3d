@@ -624,6 +624,54 @@ def gate_key_room(depths: List[int], entrance: int, far: set,
     return min(candidates, key=lambda i: depths[i])
 
 
+def gate_bars(spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
+              entrance: int) -> Tuple[Set[str], Set[int]]:
+    """What the built geometry bars gating from (step 425): ``(corridor ids no lock may
+    stand on, room indices no key may lie in)``. No lock on a water column or a hidden
+    wall's corridor, nor on one whose rooms the player can't walk to from the entrance
+    and back without swimming a shaft (the drops walked one way); no key in such a room,
+    in a room a hidden wall opens into, or behind a secret room's panel."""
+    from collections import deque
+    index = {r.id: i for i, r in enumerate(rooms)}
+    by_id = {c.id: c for c in spec.corridors}
+    cors = [by_id.get(f"corr_{k}") for k in range(len(edges))]
+
+    def reach(skip, two_way: bool = False) -> Tuple[Set[int], Set[int]]:
+        fwd: Dict[int, List[int]] = {}
+        back: Dict[int, List[int]] = {}
+        for c in spec.corridors:
+            if skip(c) or c.from_room not in index or c.to_room not in index:
+                continue
+            a, b = index[c.from_room], index[c.to_room]
+            arc = None if two_way else drop_arc(corridor_drop(c), a, b,
+                                                rooms[a].floor_z, rooms[b].floor_z)
+            for u, v in ([arc] if arc is not None else [(a, b), (b, a)]):
+                fwd.setdefault(u, []).append(v)
+                back.setdefault(v, []).append(u)
+        out = []
+        for adj in (fwd, back):
+            seen, todo = {entrance}, deque([entrance])
+            while todo:
+                for v in adj.get(todo.popleft(), ()):
+                    if v not in seen:
+                        seen.add(v)
+                        todo.append(v)
+            out.append(seen)
+        return out[0], out[1]
+
+    fwd, back = reach(lambda c: bool(c.shaft))
+    dry = fwd & back                       # walked to and back with no swim
+    hidden_rooms = {index[x] for c in spec.corridors if c.hidden is not None
+                    for x in (c.from_room, c.to_room) if x in index}
+    secret = lambda c: c.hidden is not None and c.hidden.place == "secret"
+    behind = reach(lambda c: False, True)[0] - reach(secret, True)[0]
+    no_key = (set(range(len(rooms))) - dry) | hidden_rooms | behind
+    no_lock = {c.id for c, (i, j) in zip(cors, edges)
+               if c is not None and (c.shaft or c.hidden is not None
+                                     or i not in dry or j not in dry)}
+    return no_lock, no_key
+
+
 def gate_key_rooms(first: int, depths: List[int], entrance: int, far: set,
                    locked_far: set) -> List[int]:
     """The key rooms a lock may take on a graph with one-way edges, in the order to try them:
@@ -4653,7 +4701,7 @@ class LayoutGenerator:
         the mesh). A lock never stands on a water column (``shaft``) or a hidden
         wall's corridor, and a lock's two rooms and its key's room are each
         walked to from the entrance and back without swimming a shaft (the rule
-        ``_choose_shafts`` kept for them before step 425). A key is never in a
+        ``_choose_shafts`` kept for them before step 425; ``gate_bars``). A key is never in a
         room a hidden wall opens into, nor behind a secret room's panel, and a
         one-way panel is walked its one way (``panel_arc``), as the hidden walls
         kept for the gates before (``hidden_candidates``, ``hidden_solvable``).
@@ -4675,7 +4723,7 @@ class LayoutGenerator:
         panels = [panel_arc(by_id[f"corr_{k}"], i, j) if f"corr_{k}" in by_id else None
                   for k, (i, j) in enumerate(edges)]
         oneway = gate_oneway(edges, drops, [r.floor_z for r in rooms], panels)
-        no_lock, no_key = self._gate_bars(spec, rooms, edges, entrance)
+        no_lock, no_key = gate_bars(spec, rooms, edges, entrance)
 
         parent, order, children = gate_tree(edges, entrance, oneway)
         depths = [r.graph_depth for r in rooms]
@@ -4745,54 +4793,6 @@ class LayoutGenerator:
             cor = next(c for c in spec.corridors if c.id == corr_id)
             spec.gates.append(gate_spec(f"gate_{tier}", cor, rooms[key_room], tier))
             locked_far |= far
-
-    @staticmethod
-    def _gate_bars(spec: ZoneSpec, rooms: List[RoomSpec], edges: List[Tuple[int, int]],
-                   entrance: int) -> Tuple[Set[str], Set[int]]:
-        """What the built geometry bars gating from (step 425): ``(corridor ids no lock may
-        stand on, room indices no key may lie in)``. No lock on a water column or a hidden
-        wall's corridor, nor on one whose rooms the player can't walk to from the entrance
-        and back without swimming a shaft (the drops walked one way); no key in such a room,
-        in a room a hidden wall opens into, or behind a secret room's panel."""
-        from collections import deque
-        index = {r.id: i for i, r in enumerate(rooms)}
-        by_id = {c.id: c for c in spec.corridors}
-        cors = [by_id.get(f"corr_{k}") for k in range(len(edges))]
-
-        def reach(skip, two_way: bool = False) -> Tuple[Set[int], Set[int]]:
-            fwd: Dict[int, List[int]] = {}
-            back: Dict[int, List[int]] = {}
-            for c in spec.corridors:
-                if skip(c) or c.from_room not in index or c.to_room not in index:
-                    continue
-                a, b = index[c.from_room], index[c.to_room]
-                arc = None if two_way else drop_arc(corridor_drop(c), a, b,
-                                                    rooms[a].floor_z, rooms[b].floor_z)
-                for u, v in ([arc] if arc is not None else [(a, b), (b, a)]):
-                    fwd.setdefault(u, []).append(v)
-                    back.setdefault(v, []).append(u)
-            out = []
-            for adj in (fwd, back):
-                seen, todo = {entrance}, deque([entrance])
-                while todo:
-                    for v in adj.get(todo.popleft(), ()):
-                        if v not in seen:
-                            seen.add(v)
-                            todo.append(v)
-                out.append(seen)
-            return out[0], out[1]
-
-        fwd, back = reach(lambda c: bool(c.shaft))
-        dry = fwd & back                       # walked to and back with no swim
-        hidden_rooms = {index[x] for c in spec.corridors if c.hidden is not None
-                        for x in (c.from_room, c.to_room) if x in index}
-        secret = lambda c: c.hidden is not None and c.hidden.place == "secret"
-        behind = reach(lambda c: False, True)[0] - reach(secret, True)[0]
-        no_key = (set(range(len(rooms))) - dry) | hidden_rooms | behind
-        no_lock = {c.id for c, (i, j) in zip(cors, edges)
-                   if c is not None and (c.shaft or c.hidden is not None
-                                         or i not in dry or j not in dry)}
-        return no_lock, no_key
 
     # ------------------------------------------------------------------
     # Pacing — graph-derived roles & depth
