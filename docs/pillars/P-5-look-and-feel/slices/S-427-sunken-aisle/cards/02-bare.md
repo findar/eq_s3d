@@ -13,4 +13,4 @@ Index entry: [`tasks.md`](../tasks.md) task 2.
 - [LESSONS](../../../../../LESSONS.md); bar raiser: no loosened checks or bands, no seed swaps, root causes.
 
 ## Result
-✔ 7abc2df2, 2d51c3f0 · quick ✔ 5591 passed; gate and full: lead batch; bare dais rooms 1629/4270 (38.1%) to 195/4510 (4.3%); walk 200/200 and 720/720; fidelity in band
+✔ 7abc2df2, 2d51c3f0 · quick ✔ 5591 passed; gate and full: lead batch; bare dais rooms 1629/4270 (38.1%) to 195/4510 (4.3%); walk 200/200 and 720/720; fidelity in band; batch d5f6d439 gate ✔ 855 passed (6 re-run alone after an overlap's MemoryError), full ✔ 7821 passed with the floor-seam re-pin `e44811d1` fixed forward

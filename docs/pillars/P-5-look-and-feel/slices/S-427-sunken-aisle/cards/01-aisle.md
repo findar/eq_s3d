@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - A raised side is walked over as the gate reads raised floor (step 415's dais fix): keep its top half a unit over the outline's lift.
 
 ## Result
-✔ 7abc2df2, 2d51c3f0 · quick ✔ 5591 passed; gate and full: lead batch; 177 aisles over seeds 1-160 (throne 135, barracks 36, ritual chamber 6); walk and quality 200/200, walk 720/720; fidelity in band; record_rooms --check clean
+✔ 7abc2df2, 2d51c3f0 · quick ✔ 5591 passed; gate and full: lead batch; 177 aisles over seeds 1-160 (throne 135, barracks 36, ritual chamber 6); walk and quality 200/200, walk 720/720; fidelity in band; record_rooms --check clean; batch d5f6d439 gate ✔ 855 passed (6 re-run alone after an overlap's MemoryError), full ✔ 7821 passed with the floor-seam re-pin `e44811d1` fixed forward
