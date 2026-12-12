@@ -28,14 +28,14 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 |---|---|---|---|---|---|---|
 | [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 15 | 0 | 4 | 2 | 21 | 37 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
-| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 15 | 1 | 1 | 9 | 26 | 12 |
+| [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 1 | 1 | 9 | 27 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
 | [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 183 | 39 | 12 | 5 | 239 | 121 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
-| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
+| [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 9 | 2 | 6 | 105 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **414** | **51** | **24** | **27** | **516** | **440** |
+| **All** | **415** | **52** | **24** | **27** | **518** | **440** |
 
 ## Waiting on the user
 
@@ -287,6 +287,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-3-31](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-31) | GLB extra meshes load as metal | open | [step 370 archive](docs/pillars/P-7-engaging/slices/S-370-view-lights/archive.md#follow-ups) |
 | [P-3-32](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-32) | Ladder test zone's goto spots | open | [step 420 archive](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/archive.md#follow-ups) |
 | [P-3-33](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-33) | Door model missing in the zone | in flight ([step 423](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md)) | [the user's 420.2 look](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/cards/03-look.md#result) |
+| [P-3-34](docs/pillars/P-3-rof2-eqemu/OPEN.md#p-3-34) | Retire the stock door picker | open | [step 423 archive](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/archive.md#follow-ups) |
 
 ### P-4 True-layout artifacts
 
@@ -691,6 +692,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-7-177](docs/pillars/P-7-engaging/OPEN.md#p-7-177) | Long giant-goblin links | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-178](docs/pillars/P-7-engaging/OPEN.md#p-7-178) | Seat count misses later breaches | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
 | [P-7-179](docs/pillars/P-7-engaging/OPEN.md#p-7-179) | Cave graph halls long | open | [step 393 archive](docs/pillars/P-7-engaging/slices/S-393-hall-lengths/archive.md#follow-ups) |
+| [P-7-180](docs/pillars/P-7-engaging/OPEN.md#p-7-180) | A lock changes the geometry | in flight ([step 425](docs/pillars/P-7-engaging/slices/S-425-lock-geometry/tasks.md)) | [step 423 archive](docs/pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/archive.md#follow-ups) |
 
 ### P-8 World
 

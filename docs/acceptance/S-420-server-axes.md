@@ -22,7 +22,7 @@ client and a GM account). Then, for each test:
    panel's **Export** row leave the target at **arena** and press **Export to arena**.
 2. Follow the export's `INSTALL.txt` ([GUIDE step 4](../GUIDE.md#4-load-a-generated-zone)):
    copy the files in and apply `arena.sql` to the `peq` database.
-3. Restart the server, or type `#reload zone arena` in game.
+3. Restart the server, or type `#reload zone arena` and `#reload doors` in game.
 4. In game, type `#zone arena`.
 
 ## 420.1 You arrive in the entryway

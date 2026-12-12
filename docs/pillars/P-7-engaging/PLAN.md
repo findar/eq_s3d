@@ -132,6 +132,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 390 | [`S-390-layout-review`](slices/S-390-layout-review/tasks.md) | in flight | — | Measure our layouts against stock and rank what would make them interesting (design) |
 | 391 | [`S-391-door-places`](slices/S-391-door-places/tasks.md) | in flight | — | Doors sit clear of their room's corners (P-7-169) |
 | 393 | [`S-393-hall-lengths`](slices/S-393-hall-lengths/tasks.md) | in flight | — | Halls at stock's length by race; no long giant strips (P-7-174) |
+| 425 | [`S-425-lock-geometry`](slices/S-425-lock-geometry/tasks.md) | in flight | — | A lock never changes the TER (P-7-180, seed 1835) |
 
 Also served by: [step 8](../P-5-look-and-feel/slices/S-8-room-walls/tasks.md) (room kinds shown through wall shapes; P-5), [step 12](../P-8-world/slices/S-12-world-sockets/tasks.md) (Sites attach to
 Sockets; P-8), [step 33](../P-2-traversable/slices/S-33-layout-repair/tasks.md) (contact scoring for breaches; P-2).

@@ -14,5 +14,6 @@
 
 ## Follow-ups
 
-- The export's `INSTALL.txt` (`generators/export.py` `install_text`) and the step 420 acceptance file tell the user `#reload zone`, which reloads zone headers, not doors; it should say `#reload doors` (or restart the zone). The 420.2 look's server log shows the arena zone booted with "No doors loaded" and never reloaded them: likely why no door showed, more than the model.
-- The stock door picker (`generators/doors.py` `pick`, `doors_for`, `rules/doors/catalogue.json`) is no longer used by the build or the SQL; retire it or keep it for analysis.
+- The export's `INSTALL.txt` (`generators/export.py` `install_text`) and the step 420 acceptance file tell the user `#reload zone`, which reloads zone headers, not doors; it should say `#reload doors` (or restart the zone). The 420.2 look's server log shows the arena zone booted with "No doors loaded" and never reloaded them: likely why no door showed, more than the model. Fixed by the lead on master (`INSTALL.txt`, GUIDE, the 420 acceptance file now say `#reload doors`).
+- The stock door picker (`generators/doors.py` `pick`, `doors_for`, `rules/doors/catalogue.json`) is no longer used by the build or the SQL; retire it or keep it for analysis. ([P-3-34](../../OPEN.md#p-3-34))
+- `test_locks_do_not_touch_geometry` fails at seed 1835 (dungeon, 11 rooms, 1 lock) on master before this step: a lock changes the TER ([P-7-180](../../../P-7-engaging/OPEN.md#p-7-180)).

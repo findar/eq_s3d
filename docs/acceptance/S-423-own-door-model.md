@@ -49,9 +49,6 @@ Checks:
 
 ## Known, not this step
 
-- The export's `INSTALL.txt` still says `#reload zone arena`, which doesn't load doors; use
-  `#reload doors`. It is a follow-up in
-  [archive.md](../pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/archive.md#follow-ups).
 - Which way a door swings when it opens is not checked yet (step 17's open question).
 
 <details>

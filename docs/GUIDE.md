@@ -77,7 +77,8 @@ The client's zone list is fixed, so a build goes in under an existing short name
 3. Follow the `INSTALL.txt` in `export/arena/`. It names every stock file to move aside in the
    client and in the server's `maps` folder, and how to apply `arena.sql`. Keep the stock
    files and a dump of the `zone` and `doors` rows. Putting them back is the undo.
-4. Restart the server, or type `#reload zone arena` in game. `arena` is a static zone, so a
+4. Restart the server, or type `#reload zone arena` and `#reload doors` in game (doors load
+   only when a zone starts or on `#reload doors`). `arena` is a static zone, so a
    running one keeps the old map until it restarts.
 5. In game, `#zone arena`. The client log `Logs\dbg.txt` should say `Loaded arena.EQG.`
 
@@ -90,7 +91,8 @@ To swap in a newer export, repeat steps 2 to 4. The stock files only need moving
 | `#zone <short>` | Go to a zone's safe point. The only way in or out of a Takeover: it has no zone lines, and the stock zone's `zone_points` rows don't fit the new ground |
 | `#loc` | Your position, printed y first. The server's x is the build's y and its y the build's x (step 420); z is the build's own |
 | `#goto <x> <y> <z>` | Jump to a point, in the server's x and y (the build's y, then its x). Aim about 5 above the ground |
-| `#reload zone <short>` | Re-read the zone row after SQL changes |
+| `#reload zone <short>` | Re-read the zone row after SQL changes (not its doors) |
+| `#reload doors` | Re-read the `doors` rows; a running zone loads doors only at start or on this |
 | `#gmspeed on` (or `#set gm_speed on`) | Run fast |
 | `#flymode 1` | Fly, to look over the terrain |
 | `#help <text>` | Find a command; names vary between EQEmu versions |
