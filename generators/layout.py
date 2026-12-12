@@ -1130,6 +1130,11 @@ ENTRY_PIER = 2.0
 # Where a U-route's doors may stand along their walls once the two ends have
 # been tried (LayoutGenerator._u_cor). A finer grid found no more loops.
 U_DOOR_STOPS = (-1.0, -0.5, 0.0, 0.5, 1.0)
+
+#: S-422: how many of a clashing pair's places meeting other corridors
+#: ``_resolve_conflicts``'s ``move_pair(..., through=True)`` tries to clear those for, the
+#: least moved first, before the pair is dropped or swapped. Each try may move two links.
+PAIR_THROUGH_TRIES = 12
 # A stacked build's rounds of re-judging corridors after a relax moved floors.
 SETTLE_PASSES = 4
 
@@ -5840,7 +5845,7 @@ class LayoutGenerator:
             forget(i, j)
             return False
 
-        def placements(idx: int, partner: int, u: bool = False) -> list:
+        def placements(idx: int, partner: int, u: bool = False, loose: bool = False) -> list:
             """S-414: where edge ``edges[idx]`` may go when its partner in a clash moves
             too, as ``(how, at)`` pairs: ``("stair", n)`` a stair's route ``n`` of
             :meth:`_stair_candidates` (other routes of stock's lanes clear of every room,
@@ -5848,7 +5853,9 @@ class LayoutGenerator:
             a water column, joined its floors by no swim),
             ``("way", way)`` a link's doors along its walls or, with *u*, a detour
             (:func:`ways_of`, held to what :func:`detour` holds a move to), each clashing with no corridor but ``edges[partner]``. Each keeps
-            the shape it was judged on. Empty for a link already moved."""
+            the shape it was judged on. Empty for a link already moved. With *loose*
+            (S-422, :func:`move_pair`'s *through*), clashes with the other corridors are
+            left for the caller to clear."""
             i, j = edges[idx]
             a_, b_ = rooms[i], rooms[j]
             out = []
@@ -5867,7 +5874,7 @@ class LayoutGenerator:
                     if sh.narrow:
                         continue
                     self._shapes[(i, j)] = sh
-                    if not any(self._clash_3d(rooms, (i, j), e) for e in others):
+                    if loose or not any(self._clash_3d(rooms, (i, j), e) for e in others):
                         wide.append((("stair", n), sh))
                 self._shapes[(i, j)] = now
                 return wide
@@ -5896,20 +5903,26 @@ class LayoutGenerator:
                     continue
                 else:
                     sh = shape((i, j))
-                if not any(clash((i, j), e) for e in others):
+                if loose or not any(clash((i, j), e) for e in others):
                     out.append((("way", way), sh))
             del self._detours[ids]
             forget(i, j)
             return out
 
-        def move_pair(a: int, b: int, u: bool = False) -> bool:
+        def move_pair(a: int, b: int, u: bool = False, through: bool = False) -> bool:
             """S-414: the clashing edges ``edges[a]`` and ``edges[b]`` moved together, one
             or both to a placement of :func:`placements` (a stair to another route, a link
             to other doors or, with *u*, a detour), the least moved first, so neither clashes with
             the other or with any corridor, where the pass would else drop or swap one.
-            False, both as they were, when no pair of placements does."""
+            False, both as they were, when no pair of placements does.
+
+            With *through* (S-422), the pair's places may meet at most two other corridors
+            not yet moved, each then moved clear of everything (:func:`clear_hits`), as
+            :func:`stair_through` takes a stair round the links in its way: a stair and a
+            link out of one room, each with places clear of the other but none clear of a
+            third corridor too, were the largest share of the clashes left."""
             ends = (edges[a], edges[b])
-            opts = [placements(a, b, u), placements(b, a, u)]
+            opts = [placements(a, b, u, through), placements(b, a, u, through)]
             if not opts[0] and not opts[1]:
                 return False
             kept = []
@@ -5958,13 +5971,63 @@ class LayoutGenerator:
                              for na, wa in enumerate([None] + opts[0])
                              for nb, wb in enumerate([None] + opts[1]) if na or nb))
             alls = ([None] + opts[0], [None] + opts[1])
+            tries = PAIR_THROUGH_TRIES
             for _n, _d, na, nb in combos:
                 put(0, alls[0][na])
                 put(1, alls[1][nb])
-                if not clash(*ends):
+                if clash(*ends):
+                    continue
+                if not through:
                     return True
+                hit = [k for k, e in enumerate(edges) if k not in (a, b)
+                       and (clash(ends[0], e) or clash(ends[1], e))]
+                if len(hit) > 2 or any(moved_already(k) for k in hit):
+                    continue
+                if clear_hits(ends, hit, u):
+                    return True
+                tries -= 1
+                if tries <= 0:
+                    break
             put(1, None)
             put(0, None)
+            return False
+
+        def moved_already(k: int) -> bool:
+            """Is link ``edges[k]`` moved already (in ``_detours``)?"""
+            u, v = edges[k]
+            return ((rooms[u].id, rooms[v].id) in self._detours
+                    or (rooms[v].id, rooms[u].id) in self._detours)
+
+        def clear_hits(ends, hit, u_ok: bool) -> bool:
+            """Each corridor ``edges[k]`` of *hit* that still clashes with one of *ends*
+            moved clear of everything: a link within a Level by :func:`detour` (with
+            *u_ok*, a detour too), a stair to another route (:meth:`_reroute_stair`).
+            False, every one put back as it was, when one can't be."""
+            moved = []
+            for k in hit:
+                u, v = edges[k]
+                was = (self._stair_route.get((u, v)), self._shapes.get((u, v)))
+                if not any(clash(e, edges[k]) for e in ends):
+                    continue                 # an earlier move cleared it
+                if (self._reroute_stair(rooms, edges, (k,)) if self._is_stair(u, v)
+                        else detour(k) or (u_ok and detour(k, True))):
+                    moved.append((k, was))
+                else:
+                    break
+            else:
+                return True
+            for k, (route, old) in moved:
+                u, v = edges[k]
+                forget(u, v)
+                if self._is_stair(u, v):
+                    if route is None:
+                        self._stair_route.pop((u, v), None)
+                    else:
+                        self._stair_route[(u, v)] = route
+                    if old is not None:
+                        self._shapes[(u, v)] = old
+                else:
+                    del self._detours[(rooms[u].id, rooms[v].id)]
             return False
 
         def stair_through(a: int, b: int, u: bool = False) -> bool:
@@ -6063,8 +6126,9 @@ class LayoutGenerator:
                 continue
             if self.corridor_clearance and (
                     detour(a) or detour(b) or move_pair(a, b) or stair_through(a, b)
+                    or move_pair(a, b, through=True)
                     or detour(a, True) or detour(b, True) or move_pair(a, b, True)
-                    or stair_through(a, b, True)):
+                    or stair_through(a, b, True) or move_pair(a, b, True, through=True)):
                 # Every zone (S-416): a link's doors moved along its walls (S-413), else
                 # both links of the pair moved together, a stair to another route, or a
                 # stair round the links in its way (S-414); only when none of those clears
