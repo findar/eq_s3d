@@ -99,7 +99,7 @@ _GOLDENS = {
              dungeon_race="troll", verticality="dramatic",
              layout="classic"), 11,
         "0afc324ab3402edd6825787d74aedd9632318c2fa039f2943ac8a2068f5ac496",
-        "e9e1d04ed1ab8745271c9eb850fa8d29f29147fd33420c6d4345ddb0039715d7"),
+        "d63d89079977a4d01000b5cbcf7d7846ac8c35e461f607a284e6fea56a26993b"),
     "city": (
         dict(zone_type="city", room_count=7), 5,
         "3f49bcaa4d4e3e8bbda56cbeaca8f19125070d817d02a4dad92531c4a6e5e724",
@@ -188,7 +188,7 @@ _GOLDENS = {
         dict(zone_type="outdoor_dungeon", room_count=5, locks=1,
              layout="classic"), 3,
         "bdd3ce551e516b7780feaedc882377b63d3746c9d8ca2e31f841f4150a6ed1a3",
-        "0e6340916fcf64d297d08cbdd5dc407d17c2e2af0b460e99e6e3e6f3ca3acc48"),
+        "c6bc43722355f523cc0f11394a2c86e599c4dbdde34704d7c86c01a9266f2112"),
 }
 
 # The .eqg goldens above are the bytes with no install. With one (EQ_PATH), a
@@ -241,9 +241,12 @@ _GOLDENS = {
 # temple_locks (both .eqg; the Zone_Spec unchanged) recaptured by S-406 tasks 1-2: the trolls'
 # plain doors are cut 4.7 H wide (the Outlines drawn round them, the passages splayed out to
 # them) and half their rooms draw a dome; nothing moves in plan.
+# temple_locks and outdoor_dungeon (both tables) recaptured by S-423 task 1: a build with Gates
+# packs our own door (obj_eqsdoor_*.mod and eqs_door_*.dds) in place of the stock one, with or
+# without an install, and lists none in the ZON; so both tables now hold the same bytes.
 WITH_INSTALL = {
-    "temple_locks": "418cb975bceafbbb6a050b4906ab059ea09870d60d90de069eb2f2682bbce357",
-    "outdoor_dungeon": "741818bb0029b0454838fbed1cf52b07810b3835cc97846fc2d0e49375e28c20",
+    "temple_locks": "d63d89079977a4d01000b5cbcf7d7846ac8c35e461f607a284e6fea56a26993b",
+    "outdoor_dungeon": "c6bc43722355f523cc0f11394a2c86e599c4dbdde34704d7c86c01a9266f2112",
 }
 
 
