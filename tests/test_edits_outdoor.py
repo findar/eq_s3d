@@ -182,9 +182,12 @@ def test_a_digging_races_joined_stair_is_dug():
     # hall grows as a hub): seed 36's replan fits a loop, so "more loops" plans the rooms again
     # instead of cutting a hall, and 43 is the first from 36 that cuts such a stair. Seed 46
     # since S-413 (a clash moves a link's doors before it drops one): seed 43's replan keeps
-    # its loop, and 46 is the first from 43 that cuts such a stair.
+    # its loop, and 46 is the first from 43 that cuts such a stair. Eight rooms, seed 1, since
+    # S-415 (the great hall's ways drawn first): every six-room warren's den has a third way,
+    # and a looped replan always fits a loop (six rooms, seeds 46-400, and five, 46-297, all
+    # plan the rooms again); eight rooms, seed 1, is the first plan found that cuts such a stair.
     from generators import geometry as geo
-    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 6, 46, True),
+    for race, verticality, rooms, seed, dug in (("goblin", "dramatic", 8, 1, True),
                                                 ("", "moderate", 5, 2, False)):
         plan = _plan(room_count=rooms, verticality=verticality, dungeon_race=race)
         small = plan_to_spec(plan, seed=seed).to_dict()
