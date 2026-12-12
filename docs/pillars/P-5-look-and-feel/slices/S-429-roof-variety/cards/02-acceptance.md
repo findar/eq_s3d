@@ -1,0 +1,8 @@
+# 2 — Acceptance section
+
+Index entry: [`tasks.md`](../tasks.md) task 2.
+
+## Done when
+- [ ] `docs/acceptance/S-429-roof-variety.md` in the [shared format](../../../../../acceptance/README.md#how-to-write-an-acceptance-file): froglok and sarnak, a few seeds each (size small is not needed: dungeons): do the roofs vary like a hand-made froglok or sarnak dungeon, smooth and without blocks Its row in `docs/acceptance/README.md`.
+
+## Result
