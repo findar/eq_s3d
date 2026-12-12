@@ -285,3 +285,17 @@ def test_the_grid_clear_test_judges_every_wall_and_cell_pair():
             t = np.clip(((sx - a[0]) * ab[0] + (sy - a[1]) * ab[1]) / max(float(ab @ ab), 1e-9), 0.0, 1.0)
             want &= ~(np.hypot(sx - (a[0] + t * ab[0]), sy - (a[1] + t * ab[1])) < T.BODY_RADIUS)
         assert np.array_equal(got, want), n
+
+def test_a_point_on_a_shared_floor_diagonal_is_in_a_triangle():
+    """Step 415 (lizardman seed 67, room_10): the floor round a plinth is two triangles that
+    share the diagonal from the plinth's corner to the room's, their vertices float32, and the
+    treasure POI lay exactly on it. At a fixed 1e-9 slack neither triangle claimed it (-3.6e-7
+    and -4.7e-9 short), so the gate found the POI unreachable; at float32's precision one does."""
+    a = np.array([[52.198287987703225, 709.925537109375, 0.0], [52.19831848144531, 794.2254943609247, 0.0],
+                  [16.048318862915064, 758.0755004882812, 0.0]])
+    b = np.array([[16.04831356163181, 758.0755248900507, 0.0], [52.19831795269753, 794.2255249023438, 0.0],
+                  [-32.101680755615234, 794.2255249023438, 0.0]])
+    px, py = np.array([48.898317940404446] * 2), np.array([790.9255248900506] * 2)
+    assert T._in_tri_xy_batch(px, py, np.stack([a, b])).any()
+    # And a point a hundredth of a unit past the room's wall (both triangles' top edge) is in neither.
+    assert not T._in_tri_xy_batch(np.array([40.0] * 2), np.array([794.2355] * 2), np.stack([a, b])).any()

@@ -550,6 +550,20 @@ def _solid(surf: "WalkSurface") -> np.ndarray:
 # the true minimum XY distance between the two triangles, and each triangle's
 # interpolated floor height at the point where they come closest.
 
+#: A point on a triangle's edge is in it to the precision its vertices are stored at: the
+#: mesh's float32 (step 415: lizardman seed 67's treasure POI lay exactly on the diagonal two
+#: floor triangles share, and at a fixed 1e-9 neither claimed it, so the gate couldn't reach it).
+_F32_EPS = float(np.finfo(np.float32).eps)
+
+
+def _bary_tol(det, mag, per):
+    """The barycentric slack for a point on an edge: a float32 rounding of the coordinates
+    (``mag``, the largest magnitude) moves a barycentric by about ``mag * eps * per / |det|``
+    (``per`` the triangle's XY perimeter, ``det`` twice its signed area); four times that, and
+    never under 1e-9."""
+    return np.maximum(1e-9, 4.0 * _F32_EPS * mag * per / np.abs(det))
+
+
 def _point_in_tri_xy(px: float, py: float, tri: np.ndarray) -> bool:
     """Is (px, py) inside triangle ``tri`` (XY projection, inclusive edges)?"""
     ax, ay = tri[0, 0], tri[0, 1]
@@ -682,7 +696,11 @@ def _in_tri_xy_batch(px, py, T):
     l1 = ((by - cy) * (px - cx) + (cx - bx) * (py - cy)) / det
     l2 = ((cy - ay) * (px - cx) + (ax - cx) * (py - cy)) / det
     l3 = 1.0 - l1 - l2
-    tol = 1e-9
+    mag = np.abs(px)
+    for v in (py, ax, ay, bx, by, cx, cy):
+        mag = np.maximum(mag, np.abs(v))
+    per = np.hypot(ax - bx, ay - by) + np.hypot(bx - cx, by - cy) + np.hypot(cx - ax, cy - ay)
+    tol = _bary_tol(det, mag, per)
     return ok & (l1 >= -tol) & (l2 >= -tol) & (l3 >= -tol)
 
 
