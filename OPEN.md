@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 0 | 1 | 9 | 26 | 13 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 189 | 44 | 12 | 5 | 250 | 121 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 190 | 44 | 12 | 5 | 251 | 121 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 89 | 8 | 2 | 6 | 105 | 84 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **422** | **55** | **24** | **27** | **528** | **442** |
+| **All** | **423** | **55** | **24** | **27** | **529** | **442** |
 
 ## Waiting on the user
 
@@ -565,6 +565,7 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-357](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-357) | Colonnade along a sunken aisle | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 | [P-5-358](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-358) | Few aisles in warren thrones | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 | [P-5-359](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-359) | Aisle side pieces uneven | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
+| [P-5-360](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-360) | Cave ramps off fortress floors rarely full slope | open | [step 427 archive](docs/pillars/P-5-look-and-feel/slices/S-427-sunken-aisle/archive.md#follow-ups) |
 
 ### P-6 Iterative feedback
 
