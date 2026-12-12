@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 14 | 0 | 1 | 9 | 24 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 178 | 37 | 12 | 5 | 232 | 115 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 180 | 37 | 12 | 5 | 234 | 115 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **406** | **48** | **24** | **27** | **505** | **434** |
+| **All** | **408** | **48** | **24** | **27** | **507** | **434** |
 
 ## Waiting on the user
 
@@ -43,9 +43,8 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
-| [S-414 task 3](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md) | Look at step 414's moved pairs: goblin seed 59 (corr_1 doors moved, stair corr_4 on its west-wall route) and kobold seed 59 (stair corr_2 rerouted, corr_4 and corr_7 moved out of its way) ([acceptance](docs/acceptance/S-414-pair-moves.md)) | P-5 |
 | [S-412 task 3](docs/pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | Look at step 412's tile rounding: kobold seed 8 (small rooms small again, floors whole tiles wall to wall) and giant seed 9 (hall and small rooms kept) ([acceptance](docs/acceptance/S-412-tile-rounding.md)) | P-5 |
-| [S-413 task 3](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) | Look at step 413's hub corridors: froglok seed 33 (great hall room_7 keeps a third link), froglok seed 40 (room_8 to room_9, doors moved) and goblin seed 12 (hall link room_2 to room_4 kept) ([acceptance](docs/acceptance/S-413-hub-corridors.md)) | P-5 |
+| [S-413 task 3](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) | Step 413's hub corridors: 413.1 passed and 413.3 passed 2026-12-11; 413.2 **failed** (thin walls in every room of froglok seed 40, and in seed 33's room_7), [P-5-337](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-337) ([acceptance](docs/acceptance/S-413-hub-corridors.md)) | P-5 |
 | [S-411 task 3](docs/pillars/P-5-look-and-feel/slices/S-411-hub-hall/tasks.md) | Look at step 411's hub halls: lizardman seed 6 room_4 and ogre seed 8 room_4, the great hall near the middle with several ways out to the rooms round it ([acceptance](docs/acceptance/S-411-hub-hall.md)) | P-5 |
 | [S-409 task 3](docs/pillars/P-5-look-and-feel/slices/S-409-varied-roofs/tasks.md) | Look at step 409's roofs: gnoll, froglok and sarnak zones at the acceptance seeds, roofs stepping in flat panels in every room, no head in the roof, and whether a deep panel in a tall sarnak room reads as a pillar stopping short (409.2) ([acceptance](docs/acceptance/S-409-varied-roofs.md)) | P-5 |
 | [S-410 task 3](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/tasks.md) | Look at step 410's low room daises: seed 3 room_9 and seed 10 room_6, a dais against a low room's wall you can walk up without your head in the roof ([acceptance](docs/acceptance/S-410-low-room-daises.md)) | P-5 |
@@ -539,6 +538,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-333](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-333) | Unraced clashes: 22 pins to redo | in flight ([step 416](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md)) | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-334](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-334) | Raced conflict drops left (103) | open | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-335](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-335) | Narrow water column no swim join | open | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
+| [P-5-336](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-336) | Doorway frame matches the wall | open | [the user's 414 look](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/cards/03-look.md#result) |
+| [P-5-337](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-337) | Thin walls in froglok rooms | open | [the user's 413 look](docs/pillars/P-5-look-and-feel/slices/S-413-hub-corridors/cards/03-look.md#result) |
 
 ### P-6 Iterative feedback
 
