@@ -71,8 +71,9 @@ def test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break():
     3010 since S-426, dais rooms drawn bigger and taller: 3005's ramp off the fortress floor is
     gone, its one such seam 59 cells with 21 sloped, and 3010 is the first seed from 3000 whose
     ramp rises off it, 78 of 78 cells sloped. Seed 3101 since S-427, every drawn dais room
-    holding its dais: 3010 has no seam of the two floors, and 3101 is the first seed from 3000
-    whose one such seam is on the slope break in every cell, 59 of 59.)"""
+    holding its dais: 3010's ramps off the fortress floor (59 of 59 and 86 of 86 sloped) now take
+    in `cave_wall` too, so none is a seam of the two floors alone (P-5-360), and 3101 is the first
+    seed from 3000 with one, 59 of 59.)"""
     spec = _plan_spec(3101, rooms=20, relationship="intrusion", plan=CAVE_PLAN)      # 3010 until S-427
     seams = floor_seams(spec, build_mesh(spec))
     assert not [s for s in seams if s.kind == OFF], seams

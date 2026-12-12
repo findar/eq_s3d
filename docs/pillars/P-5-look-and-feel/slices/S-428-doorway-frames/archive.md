@@ -17,7 +17,7 @@
 
 ## Follow-ups
 
-1. A Gate's frame stands just inside its corridor (the inset a door line keeps), not in the wall plane where the door hangs; whether the door's swing clears the jambs is not checked in the client.
-2. About 30% of Gates get no frame (their corridor is too short, low or narrow for jambs and a lintel, or a stair or bridge); a slimmer door frame could reach more of them.
-3. A doorway material tiles at a human's scale for every race (no race word in `doorway_<stem>_wall`), and in Texture_Mode `procedural` it takes the wall fallback painter, not a recipe of its own.
-4. `tests/test_floor_seams.py::test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break` (slow) fails on master `42df10eb` too: seed 3010's ramp seam now lists `cave_wall` among its materials, so the test's exact-materials filter finds nothing. Not this step's.
+1. A Gate's frame stands just inside its corridor (the inset a door line keeps), not in the wall plane where the door hangs; whether the door's swing clears the jambs is not checked in the client. ([P-5-361](../../OPEN.md#p-5-361))
+2. About 30% of Gates get no frame (their corridor is too short, low or narrow for jambs and a lintel, or a stair or bridge); a slimmer door frame could reach more of them. ([P-5-362](../../OPEN.md#p-5-362))
+3. A doorway material tiles at a human's scale for every race (no race word in `doorway_<stem>_wall`), and in Texture_Mode `procedural` it takes the wall fallback painter, not a recipe of its own. ([P-5-363](../../OPEN.md#p-5-363))
+4. `tests/test_floor_seams.py::test_a_cave_districts_ramp_meets_the_laid_floor_on_a_slope_break` (slow) fails on master `42df10eb` too: seed 3010's ramp seam now lists `cave_wall` among its materials, so the test's exact-materials filter finds nothing. Not this step's. Re-pinned to 3101 by the lead (`e44811d1`); the wall material in the seam is [P-5-360](../../OPEN.md#p-5-360).
