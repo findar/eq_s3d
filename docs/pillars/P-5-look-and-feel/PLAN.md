@@ -196,6 +196,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 415 | [`S-415-hub-links`](slices/S-415-hub-links/tasks.md) | in flight | — | Every raced great hall a hub with 3+ links, the biggest room (P-5-324) |
 | 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | in flight | — | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 | 418 | [`S-418-no-block-roofs`](slices/S-418-no-block-roofs/tasks.md) | in flight | — | Step 409's block roofs removed: they read as thin walls (P-5-337, P-5-341) |
+| 422 | [`S-422-conflict-drops`](slices/S-422-conflict-drops/tasks.md) | in flight | — | The largest remaining cause of links dropped to conflicts fixed (P-5-334, 342 to 344) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
