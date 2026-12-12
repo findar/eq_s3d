@@ -205,16 +205,28 @@ def check_text(rel: str, text: str) -> List[str]:
     return []
 
 
+def parsed(text: str) -> Optional[Dict[str, Any]]:
+    """``text`` as TOML data, or None when it isn't TOML."""
+    try:
+        return tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return None
+
+
 def read(rel: str) -> Dict[str, Any]:
     """A rule file as the page opens it: its text, its data (when it parses) and its check."""
     rule, path = resolve(rel)
     text = path.read_bytes().decode("utf-8")
-    try:
-        data = tomllib.loads(text)
-    except tomllib.TOMLDecodeError:
-        data = None
     return {"path": rule.path, "family": rule.family, "form": rule.form, "text": text,
-            "data": data, "errors": check_text(rule.path, text)}
+            "data": parsed(text), "errors": check_text(rule.path, text)}
+
+
+def same_endings(disk: str, text: str) -> str:
+    """``text`` with the line endings of the file on ``disk``: a browser's text box gives
+    every line a bare LF, and a file checked out with CRLF keeps CRLF."""
+    if "\r\n" in disk and "\r\n" not in text:
+        return text.replace("\n", "\r\n")
+    return text
 
 
 def save(rel: str, text: str) -> List[str]:
@@ -323,9 +335,10 @@ def _key(k: str) -> str:
     return k if _BARE.fullmatch(k) else json.dumps(k, ensure_ascii=False)
 
 
-def render(v: Any, col: int = 0) -> str:
+def render(v: Any, col: int = 0, nl: str = "\n") -> str:
     """``v`` as a TOML inline value; ``col`` is where it starts on its line, so an array of
-    inline tables lines its tables up under the first, as the rule files write them."""
+    inline tables lines its tables up under the first, as the rule files write them; ``nl``
+    is the file's line ending."""
     if isinstance(v, bool):
         return "true" if v else "false"
     if isinstance(v, int):
@@ -341,7 +354,7 @@ def render(v: Any, col: int = 0) -> str:
         if not v:
             return "[]"
         if all(isinstance(x, dict) for x in v):
-            return "[ " + (",\n" + " " * (col + 2)).join(render(x) for x in v) + " ]"
+            return "[ " + ("," + nl + " " * (col + 2)).join(render(x) for x in v) + " ]"
         return "[" + ", ".join(render(x) for x in v) + "]"
     if isinstance(v, dict):
         if not v:
@@ -519,7 +532,7 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
         return pos - (text.rfind("\n", 0, pos) + 1)
 
     def add_lines(path, items):
-        return "".join(f"{_key(k)} = {render(v, len(_key(k)) + 3)}{nl}" for k, v in items)
+        return "".join(f"{_key(k)} = {render(v, len(_key(k)) + 3, nl)}{nl}" for k, v in items)
 
     def add_table(path, value):
         group = [h for h in headers if h[:len(path) - 1] == path[:-1] and len(h) == len(path)]
@@ -551,7 +564,7 @@ def apply_data(text: str, data: Dict[str, Any]) -> str:
                 if t is None or k not in t.entries:
                     raise EditError(f"can't place {'.'.join(sub)}")
                 e = t.entries[k]
-                edits.append((e.value, e.value_end, render(n[k], col(e.value))))
+                edits.append((e.value, e.value_end, render(n[k], col(e.value), nl)))
             elif k in n:
                 parent_is_header = path in tables and path != ()
                 if isinstance(n[k], dict) and not parent_is_header:

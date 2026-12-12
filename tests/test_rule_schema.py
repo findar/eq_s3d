@@ -206,3 +206,20 @@ def test_listing_route(client):
     assert set(body["schemas"]) == {"room_recipes", "room_scales"}
     one = client.get(f"/api/rules/file/{LAYOUTS}").json()
     assert one["errors"] == [] and one["form"] == "room_recipes" and one["text"] == _text(LAYOUTS)
+
+
+@pytest.mark.parametrize("rel", [LAYOUTS, SCALES])
+def test_a_text_save_from_the_browser_keeps_the_files_line_endings(client, writes, rel):
+    """A text box gives bare LF; the file keeps its own endings, so no change is the same bytes."""
+    raw = (rule_schema.RULES_ROOT / rel).read_bytes()
+    text = raw.decode("utf-8").replace("\r\n", "\n")
+    r = client.post("/api/rules/save", json={"path": rel, "text": text})
+    assert r.status_code == 200 and list(writes.values()) == [raw]
+
+
+def test_an_added_line_takes_the_files_line_ending():
+    text = _text(LAYOUTS).replace("\r\n", "\n").replace("\n", "\r\n")
+    data = tomllib.loads(text)
+    data["types"]["barracks"]["features"].append({"kind": "dais", "at": "far_end"})
+    out = rule_schema.apply_data(text, data)
+    assert "\n" not in out.replace("\r\n", "")

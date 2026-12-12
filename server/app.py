@@ -2487,10 +2487,11 @@ def _rule_text(req: RuleEditRequest):
         rule, path = rule_schema.resolve(req.path)
     except rule_schema.RulePathError as exc:
         raise HTTPException(400, str(exc))
+    disk = path.read_bytes().decode("utf-8")
     if req.text is not None:
-        return rule.path, req.text
+        return rule.path, rule_schema.same_endings(disk, req.text)
     try:
-        return rule.path, rule_schema.apply_data(path.read_bytes().decode("utf-8"), req.data)
+        return rule.path, rule_schema.apply_data(disk, req.data)
     except (rule_schema.EditError, ValueError) as exc:
         raise HTTPException(422, f"can't write that into {rule.path}: {exc}")
 
@@ -2515,11 +2516,13 @@ def read_rule(rel: str):
 @app.post("/api/rules/check")
 def check_rule(req: RuleEditRequest):
     """The file's own loader on the edited file: ``errors`` are its lines (none: it loads);
-    ``text`` is the file as a save would write it."""
+    ``text`` is the file as a save would write it, ``data`` that text parsed (None if it isn't
+    TOML), so the page's form can follow an edit made as text."""
     from generators import rule_schema
     rel, text = _rule_text(req)
     errors = rule_schema.check_text(rel, text)
-    return {"path": rel, "ok": not errors, "errors": errors, "text": text}
+    return {"path": rel, "ok": not errors, "errors": errors, "text": text,
+            "data": rule_schema.parsed(text)}
 
 
 @app.post("/api/rules/save")
