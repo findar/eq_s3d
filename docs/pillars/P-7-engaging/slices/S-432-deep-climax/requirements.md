@@ -11,6 +11,6 @@ The user, 2026-12-12, on [step 390](../S-390-layout-review/design.md)'s layout r
 
 | ID | Requirement | Parent |
 |---|---|---|
-| <a id="s-432-req-1"></a>S-432-Req-1 | The climax (the layout's `deep` node) is the room farthest from the entrance, or one link short of it, in every layout and theme; quality reports climax depth over the deepest | [P-7-Req-1](../../PLAN.md#p-7-req-1) |
+| <a id="s-432-req-1"></a>S-432-Req-1 | The climax (the layout's `deep` node) is almost always the room farthest from the entrance (one link short only rarely), and in a zone with Districts the farthest room of its District (the user, 2026-12-12: "climax should almost always be the deepest but it should be the deepest in a district"), in every layout and theme; quality reports climax depth over the deepest | [P-7-Req-1](../../PLAN.md#p-7-req-1) |
 | <a id="s-432-req-2"></a>S-432-Req-2 | The main path to the climax changes Level about twice in a zone with Levels, as stock's does, through the vertical rules (`descent`, `stair_hall`, `undercroft`) on the main path stage; classic draws a Level per depth band | [P-7-Req-1](../../PLAN.md#p-7-req-1) |
 | <a id="s-432-req-3"></a>S-432-Req-3 | `branching` asks for more branches and dead ends than "as drawn" (toward Sebilis's 0.39 dead ends), measurably different over the same Draws | [P-7-Req-1](../../PLAN.md#p-7-req-1) |
