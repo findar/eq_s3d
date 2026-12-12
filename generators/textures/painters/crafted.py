@@ -14,8 +14,9 @@ civilization, trim, raw materials and gems"):
   form; the species (oak, pine, ebony...) is the material's base colour;
 * ``metal``  — ``plate`` and ``sheet``, with rust, verdigris or tarnish; the
   metal (iron, bronze, copper, gold) is the base colour;
-* ``gem``    — ``cluster`` (crystal wall), ``inlay`` (gems set in stone),
-  ``polished`` (jade, obsidian, marble); the stone is the base colour.
+* ``gem``    — ``cluster`` (crystal wall) and ``inlay`` (gems set in stone);
+* ``polished`` — dressed stone: veined marble, sandstone, serpentine,
+  malachite.
 
 Carved shapes are drawn as a height field and lit from the top left
 (``_emboss``), which is how classic textures paint relief in: there are no
@@ -38,8 +39,7 @@ DEFAULTS = {
     "trim": {"profile": "moulding"},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust"},
-    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8,
-                 "bands": 6, "flecks": 0.3, "glint": 0, "glint_color": [214, 180, 90]},
+    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8},
     "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
 }
 
@@ -710,6 +710,13 @@ def _ridge(rng, period=3, width=0.025, octaves=5):
     return np.clip(1 - r / width, 0, 1)
 
 
+def _soften(f, passes=1):
+    """A wrapping 3x3 blur, so veins read as painted strokes, not wire."""
+    for _ in range(passes):
+        f = sum(np.roll(np.roll(f, dy, 0), dx, 1) for dy in (-1, 0, 1) for dx in (-1, 0, 1)) / 9
+    return f
+
+
 def _mix(base, accent, w):
     w = np.clip(w, 0, 1)[..., None]
     return base * (1 - w) + accent * w
@@ -729,68 +736,30 @@ def polished(params, base_color, seed):
     cloud = fbm(rng, 4, 5)
     body = shade(0.5 + (cloud - 0.5) * 0.35 * p["mottle"], base, 0.5)
     if look == "veined":                    # marble
-        v1 = _ridge(rng, 3, 0.022)
-        v2 = _ridge(rng, 6, 0.012) * 0.6
+        v1 = _soften(_ridge(rng, 3, 0.035), 2)
+        v2 = _soften(_ridge(rng, 6, 0.02), 1) * 0.45
         rgb = _mix(body, acc, np.maximum(v1, v2) * p["veins"])
         rgb = _mix(rgb, acc, (fbm(rng, 3, 4) - 0.6).clip(0) * 1.2 * p["veins"])
-    elif look == "cloud":                   # alabaster, jade
-        rgb = _mix(body, acc, (fbm(rng, 2, 5) - 0.45).clip(0) * 1.4 + _ridge(rng, 3, 0.01) * 0.25)
-    elif look == "banded":                  # onyx, agate
-        warp = fbm(rng, 2, 4) * 40
-        bands = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / SIZE * p["bands"])
-        fine = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / SIZE * p["bands"] * 5)
-        rgb = _mix(body, acc, bands ** 3 * 0.9 + fine * 0.12)
     elif look == "concentric":              # malachite
         f1, f2, _ = cells(16, rng, relax=1)
         warp = fbm(rng, 4, 4) * 16
         rings = 0.5 + 0.5 * np.sin((f1 + warp) * 2 * np.pi / 6)
         rgb = _mix(body, acc, rings ** 2.5 * 0.9)
         rgb = _mix(rgb, base * 0.5, np.clip(1 - (f2 - f1 + fbm(rng, 8, 3) * 3) / 2.5, 0, 1))
-    elif look == "speckled":                # granite
-        f1, f2, owner = cells(1400, rng, relax=0)
-        pick = rng.random(owner.max() + 1)[owner]
-        rgb = np.where((pick < 0.18)[..., None], base * 0.3,
-                       np.where((pick < 0.45)[..., None], acc, body))
-        rgb = rgb * (0.85 + 0.15 * cloud[..., None])
-    elif look == "flecked":                 # porphyry, lapis
-        f1, f2, owner = cells(700, rng, relax=0)
-        pick = rng.random(owner.max() + 1)[owner]
-        fleck = (pick < p["flecks"]) & (f1 < 2.4 + 1.2 * fbm(rng, 32, 2))
-        rgb = _mix(body, acc, fleck * 0.9 + (fbm(rng, 3, 4) - 0.65).clip(0) * 1.5 * (p["flecks"] < 0.2))
-    elif look == "pitted":                  # travertine
-        warp = fbm(rng, 2, 3) * 18
-        bands = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / SIZE * 9)
-        rgb = _mix(body, acc, bands * 0.35)
-        # Voids are small holes strung along the bedding.
-        f1, _, owner = cells(90, rng, relax=0)
-        keep = rng.random(owner.max() + 1)[owner] < 0.45
-        pit = keep & (f1 < 3.2) & (np.abs(np.sin(2 * np.pi * (Y + warp) / SIZE * 9)) < 0.55)
-        rgb = np.where(pit[..., None], rgb * 0.45, rgb)
-    elif look == "layered":                 # slate
-        lam = np.sin(2 * np.pi * (Y + fbm(rng, 2, 3) * 10) / 9) * (fbm(rng, 8, 2) - 0.3)
-        rgb = shade(0.5 + lam * 0.05 + (cloud - 0.5) * 0.3, base, 0.5)
-        rgb = _mix(rgb, acc, (fbm(rng, 4, 4) - 0.6).clip(0) * 1.2)
     elif look == "bedded":                  # sandstone
         warp = fbm(rng, 2, 3) * 30 + np.where((Y // 64) % 2 == 0, X * 0.12, -X * 0.12)
         beds = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / 16)
         rgb = _mix(body, acc, beds * 0.45)
         rgb = rgb * (0.9 + 0.1 * speckle(rng)[..., None])
     elif look == "netted":                  # serpentine, verde antique
-        net = np.maximum.reduce([_ridge(rng, 4, 0.03), _ridge(rng, 6, 0.02) * 0.8,
-                                 _ridge(rng, 10, 0.015) * 0.6])
+        net = _soften(np.maximum.reduce([_ridge(rng, 4, 0.04), _ridge(rng, 6, 0.028) * 0.7,
+                                         _ridge(rng, 10, 0.02) * 0.4]), 2)
         rgb = _mix(body, acc, net * 0.75 + (fbm(rng, 4, 4) - 0.6).clip(0) * 1.5)
-    elif look == "fossil":                  # shelly limestone
-        rgb = body * (0.95 + 0.05 * speckle(rng)[..., None])
-        f1, _, owner = cells(70, rng, relax=0)
-        shell = (rng.random(owner.max() + 1)[owner] < 0.5) & (np.abs(f1 - 3.5) < 0.9)
-        rgb = _mix(rgb, acc, shell * 0.8)
     else:
         raise KeyError(f"polished look {look!r}")
-    if p["glint"]:                          # pyrite in lapis, mica in granite
-        spark = rng.random((SIZE, SIZE)) > 1 - 0.002 * p["glint"]
-        spark = spark | np.roll(spark, 1, 1)
-        rgb = np.where(spark[..., None], np.array(p["glint_color"], np.float32), rgb)
-    rgb = rgb * (1 + speckle(rng)[..., None] * 0.025)
+    # The same painted grit as every other classic texture, so a polished
+    # floor sits beside rough stone without looking airbrushed.
+    rgb = rgb * (1 + speckle(rng)[..., None] * 0.05)
     return to_uint8(rgb)
 
 
@@ -831,11 +800,6 @@ def gem(params, base_color, seed):
                                                        (196, 160, 72), 0.6), rgb)
                 rgb = np.where(stone[..., None], shade(np.clip(facet, 0, 1), base, 0.85), rgb)
                 stones |= stone
-    elif form == "polished":
-        ridge = np.abs(fbm(rng, 3, 5) - 0.5)
-        vein = np.clip(1 - ridge / 0.025, 0, 1)
-        tone = 0.5 + (fbm(rng, 4, 5) - 0.5) * 0.3 - vein * 0.25
-        rgb = shade(np.clip(tone, 0, 1), base, 0.6)
     else:
         raise KeyError(f"gem form {form!r}")
     if glint > 0:
