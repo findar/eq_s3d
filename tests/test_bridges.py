@@ -425,16 +425,19 @@ def test_a_slot_keeps_off_a_door_on_the_bridged_rooms_wall():
     placement task 11 (room sizes vary): at seed 1013 corr_21's slot in room_17 reaches the west
     wall, where corr_17 has its door. Re-pinned by cave clumps task 3 (throats moved the cave's
     rooms; seed 1013 bridges nothing near a door now): at seed 1040 corr_19's slot in room_17
-    comes within 2.5 u of the north wall, where corr_15 has its door."""
+    comes within 2.5 u of the north wall, where corr_15 has its door. Re-pinned by S-426 (dais rooms
+    drawn big before their sizes; seed 1040 bridges nothing near a door now): no slot of seeds
+    1000-1199 comes nearer a door's wall than 4.5 u (1040's came 2.9 u); seed 1031 is the first
+    that does, corr_18's slot in room_24 4.5 u off the south wall, where corr_17 has its door."""
     plan = ZonePlan.from_controls({"zone_type": "dungeon", "room_count": 27, "verticality": "moderate",
                                    "layout": "graph", "dungeon_theme": "cave", "winding": 2}, [])
     plan.name = "slots"
-    spec = plan_to_spec(plan, seed=1040, warnings=[])
+    spec = plan_to_spec(plan, seed=1031, warnings=[])
     rooms = {r.id: r for r in spec.rooms}
-    room_17 = rooms["room_17"]
-    assert any((LayoutGenerator._door_on_wall(c, room_17) or ("",))[0] == "N" for c in spec.corridors
-               if c.id == "corr_15"), "the layout moved: re-pin"
-    assert any(c.id == "corr_19" and c.bridge == "room_17" for c in spec.corridors), "the layout moved: re-pin"
+    room_24 = rooms["room_24"]
+    assert any((LayoutGenerator._door_on_wall(c, room_24) or ("",))[0] == "S" for c in spec.corridors
+               if c.id == "corr_17"), "the layout moved: re-pin"
+    assert any(c.id == "corr_18" and c.bridge == "room_24" for c in spec.corridors), "the layout moved: re-pin"
     checked = 0
     for cor in spec.corridors:
         bl = bridge_layout(cor, rooms) if cor.bridge else None
@@ -478,18 +481,22 @@ def test_a_spring_layouts_slot_keeps_off_a_door_too():
     master at e333a689 either); seed 60 is the first from 0 where one does and a Bridge is
     left with it: without ``_slot_meets_door`` corr_16 bridges room_12 with a slot over
     corr_24's north door. S-422 (a clashing pair moves through the corridors in its way)
-    keeps one more link before them, so the same two are corr_17 and corr_25."""
+    keeps one more link before them, so the same two are corr_17 and corr_25. Re-pinned at S-426
+    (dais rooms drawn big before their sizes) to seed 4: seed 60 was laid anew and room_12 has no
+    corr_25; seed 4 is the first from 0 where a slot meets a door without the rule and a Bridge
+    is left with it: without ``_slot_meets_door`` corr_7 bridges room_1 with a slot over corr_8's
+    west door."""
     plan = ZonePlan.from_controls({
         "zone_type": "dungeon", "room_count": 24, "verticality": "moderate", "layout": "graph",
         "districts": True, "district_relationship": "intrusion",
         "district_plan": [{"purpose": "fortress", "race": "giant"},
                           {"purpose": "warren", "race": "goblin"}]}, [])
     plan.name = "slots"
-    spec = plan_to_spec(plan, seed=60, warnings=[])
+    spec = plan_to_spec(plan, seed=4, warnings=[])
     rooms = {r.id: r for r in spec.rooms}
     # corr_21 at room_15 (north) until S-393; seed 18's corr_20 there until S-416; corr_24
-    # until S-422
-    assert any(c.id == "corr_25" and (LayoutGenerator._door_on_wall(c, rooms["room_12"]) or ("",))[0] == "N"
+    # until S-422; seed 60's corr_25 at room_12 (north) until S-426
+    assert any(c.id == "corr_8" and (LayoutGenerator._door_on_wall(c, rooms["room_1"]) or ("",))[0] == "W"
                for c in spec.corridors), "the layout moved: re-pin"
     assert any(c.bridge for c in spec.corridors), "no Bridge left: re-pin"
     for cor in spec.corridors:

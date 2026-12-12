@@ -478,7 +478,7 @@ def test_a_breach_breaks_its_host_wall(monkeypatch):
     assert v.ok, v.reason
 
 
-@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_1", "corr_9")),
+@pytest.mark.parametrize("seed, verticality, links", [(2002, "moderate", ("corr_0", "corr_1", "corr_10")),
                                                       (2009, "dramatic", ("corr_1", "corr_7", "corr_0"))])
 def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     """S-389-Req-1 (the user at step 355, seed 2002: "would expect room 4's style to be all the
@@ -494,7 +494,9 @@ def test_a_raced_link_is_the_smaller_races_end_to_end(seed, verticality, links):
     and corr_12. S-401 (doors off their walls' middles by race) renumbered 2002's Threshold
     room_1 to room_4 corr_7. S-416 (a clash moves a link's doors before it drops one)
     renumbered both, the same three links each: 2002's room_1 to room_4 is corr_9, and 2009's
-    room_1 to room_7, room_1 to room_4 and room_1 to room_8 are corr_1, corr_7 and corr_0."""
+    room_1 to room_7, room_1 to room_4 and room_1 to room_8 are corr_1, corr_7 and corr_0. S-426
+    (dais rooms drawn big before their sizes) renumbered 2002's room_1 to room_4 corr_10, the same
+    three links."""
     from generators.semantics import room_race
     from generators.transitions import breach_hosts
 

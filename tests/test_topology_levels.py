@@ -151,16 +151,26 @@ def _spec_hash(spec) -> str:
 # its Features and POIs are placed (``RoomGrid._by_wall``), so a floor POI stands a body's radius
 # off them: room_2's and room_3's treasure 2 u in from their corners, (-186.3, 123.8) ->
 # (-184.3, 121.8) and (131.3, 59.4) -> (129.3, 61.4). Nothing else moves.
+# All four recaptured by S-426 task 1: each room is drawn a dais room before its size, and a dais
+# room at the large class's footprint and the huge class's height; only a dais room takes a dais.
+# classic_eq: room_10 152.92 x 156 x 18 -> 156 x 156 x 36 (a dais room; no dais), room_6's dais
+# 6.51 -> 6.90 u, room_7 loses its 3.18 u dais (not a dais room). warren: room_1 25.46 -> 36 u
+# tall, room_8 48 x 57.5 x 15 -> 53.4 x 63.9 x 36 (dais rooms), room_4's dais 5.43 -> 5.33 u,
+# room_7 loses its 3.32 u dais, and the rooms are laid anew round them (room_8 and room_9 swap
+# places, room_3 and room_10 stand 117 u further south). temple: the shrines room_2 84.3 x 56.2 -> 112.4 x 84.3 and room_3
+# 56.2 x 56.2 -> 84.3 x 98.35, both 17.25 -> 41.4 u tall, room_4 29.27 -> 41.4 u, the
+# ossuaries room_5 and room_8 22.91 -> 32.4 u, room_5 now with a 5.1 u dais; centres shift up
+# to 15 u. ogre: storeroom room_5 loses its 7.65 u dais (not a dais room); nothing else moves.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
-                   "618b5baada470316ecfaa9e7f5ee15a1eecb2b04fc9552c20e08c1a01838cf11"),
+                   "556f8565bd4d71d9b2fea5fcb474e20612ebfe0a048c2aeb28c8ec264442c265"),
     "warren": (dict(zone_type="dungeon", room_count=12, layout="graph",
                     rule_set="warren", verticality="flat"), 2,
-               "96db794f647b035c0e67a1ba70b6bb1383573796a19804d735a0331c7c22a6e4"),
+               "c87bc13ed80fcd1a0814e9251a372620f54431f295a316bcc34350de164a8726"),
     "temple": (dict(zone_type="dungeon", room_count=10, layout="graph",
                     dungeon_theme="temple", verticality="flat"), 3,
-               "a2f50b4e61f38d54d181979eba5492c534a25a66f5631c9a19be05f5f1d2abaf"),
+               "042b6f55a686a05d1eec8561950ce39c2a174d0ac2e0bcd87a54f7284d5c4e02"),
     # The ogre's fortress named (step 46 task 2): with no theme an ogre now builds its
     # own warren; the hash is master's fortress hash, unchanged. Recaptured by S-327 task 1:
     # the ogre's texture scale 1.36 (fortress floors and walls 1.36 x wider, built rooms whole
@@ -176,7 +186,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "a89046487727117568cfa4f69a73661a3ee9070cc787211828e40eee1c700a6e"),
+             "04601347645a6867aaa5572b762bbaf1e40351b157e284986cbd01f154c2a452"),
 }
 
 

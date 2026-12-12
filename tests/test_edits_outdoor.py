@@ -29,9 +29,11 @@ from generators.edits import (_hill, _hit, _spec, _walkable_both_ways, apply_edi
 from generators.layout import LayoutGenerator, spec_cycle_rank
 from generators.outdoor_dungeon import tunnel_doors
 
-#: An 8-room outdoor dungeon (no loops as drawn; "more loops" fits one).
+#: An 8-room outdoor dungeon (no loops as drawn; "more loops" fits one). Seed 2 until S-426 (dais
+#: rooms drawn big before their sizes), when its room_6 filled the hill and couldn't widen; 4 is
+#: the first from 2 whose every room takes every resize.
 CONTROLS = {"zone_type": "outdoor_dungeon", "room_count": 8, "decor": "none"}
-SEED = 2
+SEED = 4
 
 
 def _plan(**fields) -> ZonePlan:
@@ -215,10 +217,12 @@ def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
     # (no hall is cut) until 56, the first with a short joined climb. Seed 431 since S-416 (the
     # door moves before a U-route, facing rooms kept straight): from 56 to 430 the replan keeps
     # a loop but at 90, 125 and 394, whose cut halls make no short joined climb; 431 is the
-    # first from 56 with one (19.9 u).
+    # first from 56 with one (19.9 u). Seed 453 since S-426 (dais rooms drawn big before their
+    # sizes): from 431 to 452 the replan keeps a loop, but at 433, whose join is refused; 453 is the
+    # first from 431 with a short joined climb (15.7 u).
     from generators import geometry as geo
     plan = _plan(room_count=5, verticality="dramatic", dungeon_race="goblin")
-    small = plan_to_spec(plan, seed=431).to_dict()          # 56 until S-416
+    small = plan_to_spec(plan, seed=453).to_dict()          # 56 until S-416, 431 until S-426
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     assert res.how == "full" and res.plan == {}, res.notes
     spec = _spec(res.doc)

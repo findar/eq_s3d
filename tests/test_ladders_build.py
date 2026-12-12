@@ -25,9 +25,11 @@ from generators.zone_spec import ZoneSpec
 
 AGENT = T.AgentModel()
 #: Dungeon, 12 rooms, dramatic: the seeds whose one climb in the ladder band a ladder can take
-#: (every climb drawn a ladder, ``LADDER_SHARE`` 1): seed 17's corr_11 (15.3 u, a ledge) and
-#: seed 20's corr_10 (21.1 u, a human's hatch).
-LEDGE_SEED, HATCH_SEED = 17, 20
+#: (every climb drawn a ladder, ``LADDER_SHARE`` 1): seed 33's corr_9 (15.5 u, a ledge) and
+#: seed 20's corr_10 (21.1 u, a human's hatch). Seed 17 (corr_11) until S-426 (dais rooms drawn
+#: big before their sizes), when it lost its climb; 33 is the first from 1 whose one ladder is
+#: a ledge.
+LEDGE_SEED, HATCH_SEED = 33, 20
 CFG = {"zone_type": "dungeon", "room_count": 12, "verticality": "dramatic"}
 
 
@@ -92,7 +94,7 @@ def test_a_short_climb_is_chosen_and_recorded(seed, end):
 
 
 def test_a_ladder_is_never_the_only_way():
-    """Seed 17 with its corridors cut to a spanning tree holding corr_11: every corridor is the
+    """Seed 33 with its corridors cut to a spanning tree holding corr_9: every corridor is the
     only way to some room, so no ladder is chosen; the same climb is chosen with its loop."""
     spec = _spec(LEDGE_SEED)
     keep, parent = [], {r.id: r.id for r in spec.rooms}
@@ -101,19 +103,19 @@ def test_a_ladder_is_never_the_only_way():
         while parent[a] != a:
             a = parent[a]
         return a
-    cors = sorted(room_links(spec), key=lambda c: c.id != "corr_11")
+    cors = sorted(room_links(spec), key=lambda c: c.id != "corr_9")
     for c in cors:
         a, b = root(c.from_room), root(c.to_room)
         if a != b:
             parent[a] = b
             keep.append(c)
-    assert any(c.id == "corr_11" for c in keep) and len(keep) < len(spec.corridors)
+    assert any(c.id == "corr_9" for c in keep) and len(keep) < len(spec.corridors)
     tree = dataclasses.replace(spec, corridors=keep, ladders=None)
     old = ladders.LADDER_SHARE
     ladders.LADDER_SHARE = 1.0
     try:
         assert ladders.choose(tree) == []
-        assert ladders.choose(_spec(LEDGE_SEED)) == ["corr_11"]
+        assert ladders.choose(_spec(LEDGE_SEED)) == ["corr_9"]
     finally:
         ladders.LADDER_SHARE = old
     assert all(not c.ladder for c in tree.corridors)

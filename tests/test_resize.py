@@ -252,8 +252,10 @@ def test_a_narrow_slides_each_door_in_turn():
     # middle leg shortened and its stair no longer fit, or the hall turned round. Both its ends
     # slide together, its legs and stair as they were.
     # S-391 (doors keep a share of their wall off its corners): 15 u (was 18) and 4 u (was 6).
-    (5, 5, "room_2", "corr_1", "narrowed room_2 by 20%, corr_1's door slid 15 u south along the E "
-                               "wall with its far door"),
+    # S-426 (dais rooms drawn big before their sizes): 5-room seed 5's corr_1 is no U hall (seed 5's
+    # room_2 until then); seed 32 is the first 5-room seed from 1 whose narrow slides a U hall whole.
+    (5, 32, "room_1", "corr_1", "narrowed room_1 by 20%, corr_1's door slid 15 u east along the S "
+                                "wall with its far door"),
     (8, 5, "room_3", "corr_4", "narrowed room_3 by 20%, corr_4's door slid 4 u north along the W "
                                "wall with its far door"),
     # Seed 8 1's corr_4, a stair tower whose far door had 2 u of wall to slide along, stopped
@@ -523,8 +525,10 @@ def test_a_resize_carries_its_rooms_regions(label, room, op, anchor):
 #: rooms left that pool room to narrow the full 25%; seed 4's room_1 until S-355, whose doors'
 #: Cells, floor whole, left its pool room to narrow the full 25% too. 18% and 5 u until S-355's
 #: fix-forward (a collar cuts no Cells; room_4's Outline moves). corr_8's door slid 4 u until
-#: S-391 (doors keep a share of their wall off its corners).
-POOL_CLAMP = ("narrowed room_4 by 17% of the 25% asked, corr_8's door slid 3 u west along the "
+#: S-391 (doors keep a share of their wall off its corners). 17% and 3 u until S-426 (dais rooms
+#: drawn big before their sizes): room_4 is as it was (56.2 x 84.3 u), but its neighbours moved
+#: corr_8's door, so the pool lets it narrow further before it stops it.
+POOL_CLAMP = ("narrowed room_4 by 24% of the 25% asked, corr_8's door slid 5 u west along the "
               "S wall; any more and room_4's lava pool would no longer fit")
 
 
@@ -539,7 +543,7 @@ def test_a_pool_that_no_longer_fits_clamps_the_narrow():
     old, new = _spec(doc), _spec(res.doc)
     r0 = next(r for r in old.rooms if r.id == "room_4")
     r1 = next(r for r in new.rooms if r.id == "room_4")
-    assert r1.width == pytest.approx(r0.width * 0.83) and r1.depth == pytest.approx(r0.depth * 0.83)
+    assert r1.width == pytest.approx(r0.width * 0.76) and r1.depth == pytest.approx(r0.depth * 0.76)
     (x0, y0, _), (x1, y1, _) = r1.bounds
     pools = _pools(new, "room_4")
     assert [p.stem for p in pools] == [p.stem for p in _pools(old, "room_4")]

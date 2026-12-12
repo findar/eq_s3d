@@ -189,27 +189,28 @@ def _clear_in_plan(doc: dict, rid: str) -> None:
 
 
 def test_a_crowded_anchor_takes_a_bent_hall(docs, monkeypatch):
-    """S-165-Req-1 (P-6-13): room_11 of the graph dungeon (room_4 until S-391 kept
-    doors off their walls' corners) has no clear straight run off any
-    wall, so step 85's search refused it. The new room now stands shifted along the wall and
+    """S-165-Req-1 (P-6-13): room_6 of the graph dungeon (room_4 until S-391 kept
+    doors off their walls' corners; room_11 until S-426 drew dais rooms big, after which a
+    straight hall fits beside it, and room_6 is the one room that's crowded and bends) has no
+    clear straight run off any wall, so step 85's search refused it. The new room now stands shifted along the wall and
     its hall bends round what lies across as a Z (the layout's route for parallel walls), level
     at both doors and clear in plan. Nothing that was there moves (P-6-Req-2)."""
     import generators.edits as edits_mod
     doc = docs["graph"]
-    op = {"op": "add_room", "target": "room_11"}
+    op = {"op": "add_room", "target": "room_6"}
     with monkeypatch.context() as m:
         m.setattr(edits_mod, "_reach_room", lambda *a, **k: None)
         res = apply_edits(doc, [op], 7, 1)
-        assert res.how is None and "no free space beside room_11" in res.rejected[0]["reason"]
+        assert res.how is None and "no free space beside room_6" in res.rejected[0]["reason"]
     res = apply_edits(doc, [op], 7, 1)
     assert res.how == "full", res.notes
     spec = ZoneSpec.from_dict({k: v for k, v in res.doc.items() if k != "decor_layers"})
     rooms = {r.id: r for r in spec.rooms}
     cor = spec.corridors[-1]
-    assert cor.from_room == "room_11" and corridor_route(cor, rooms).kind == "z"
-    assert cor.from_z == cor.to_z == rooms["room_11"].floor_z == rooms[cor.to_room].floor_z
+    assert cor.from_room == "room_6" and corridor_route(cor, rooms).kind == "z"
+    assert cor.from_z == cor.to_z == rooms["room_6"].floor_z == rooms[cor.to_room].floor_z
     _clear_in_plan(res.doc, cor.to_room)
-    _as_before(doc, res.doc, "room_11")
+    _as_before(doc, res.doc, "room_6")
     _sound(res.doc)
     _depths_and_returns_true(res.doc)
     assert replay_edits(doc, res.applied).doc == res.doc
