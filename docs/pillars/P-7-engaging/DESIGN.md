@@ -33,7 +33,10 @@ bands; the `cave` Purpose shifts footprints from [`styles/cave.json`](../../../s
 Roles from the graph: `entrance` (nearest the way in), `hub`, `deadend`, `climax`, with
 `graph_depth`. Locks are advisory `GateSpec`s placed so every key is reachable before its lock
 (the solvability invariant; threshold Gates first in a districted zone). Neither becomes
-geometry; an Export turns a Gate into an EQEmu door.
+geometry; an Export turns a Gate into an EQEmu door. Gating runs after the water columns and hidden walls are
+chosen (which never see the gates), and `layout.gate_bars` keeps a lock off a column, a hidden wall's corridor and the
+corridor of a room reached only by a swim, and a key out of such rooms, so a lock never changes the TER
+([step 425](slices/S-425-lock-geometry/tasks.md)).
 
 ## Districts ([`generators/districts.py`](../../../generators/districts.py))
 

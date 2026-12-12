@@ -4,6 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Water columns and hidden walls chosen without the gates, gating after them; `gate_bars` keeps a lock off a column, a hidden wall's corridor and a swim-only room's corridor, and a key out of swim-only and panel-hidden rooms; a barred corridor passes its lock slot on; seed 1835 pinned as an `@example` | `53d3dde6`, `5a49b0e4` |
 
 ## Decisions
 
