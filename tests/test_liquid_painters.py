@@ -10,8 +10,12 @@ from generators.textures.painters import liquids as L
 KEYS = list(L.LIQUIDS) + list(L.COLOURWAYS)
 
 
-def whole_texture(key):
-    return any(name in L.WHOLE for name, _ in L.spec(key).effects)
+def whole_texture(key, form):
+    """Drawn over the whole texture, not each 64 px tile: lava's crust spots, and on a
+    pool any scattered bubbles, so neither shows a grid."""
+    if L.spec(key).painter == "lava":
+        return True
+    return form == "pool" and any(name in L.WHOLE for name, _ in L.spec(key).effects)
 
 
 @pytest.mark.parametrize("key", KEYS)
@@ -24,11 +28,11 @@ def test_loop_is_seamless_tile_and_animated(key, form):
         # Repeats every 64 px both ways: the tile wraps with no seam. A liquid with an
         # effect drawn over the whole texture (venom's scattered bubbles, so they show
         # no grid on its pool) repeats only at the texture's own edge.
-        if whole_texture(key) and form == "pool":
-            assert not np.array_equal(img[:64, :64], img[64:128, 192:256]), \
-                "the scattered bubbles should not repeat on the 64 px grid"
-        else:
+        if not whole_texture(key, form):
             assert np.array_equal(img[:64, :64], img[64:128, 192:256])
+    if whole_texture(key, form):
+        assert any(not np.array_equal(img[:64, :64], img[64:128, 192:256]) for img in frames), \
+            "what is scattered should not repeat on the 64 px grid"
     steps = [np.abs(frames[i + 1].astype(int) - frames[i]).mean() for i in range(len(frames) - 1)]
     assert max(steps) > 0.5, "the loop should move"
     wrap = np.abs(frames[0].astype(int) - frames[-1]).mean()

@@ -107,7 +107,7 @@ _add(Liquid(
     ("pack_green", 1), pool_ms=260, fall_ms=200, fall_tiles=1, fall_style="rope",
     churn=1, mix=0.5, gamma=1.3,
     effects=_fx(("scum", {"share": 0.28, "color": (88, 104, 34), "orbit": 2}),
-                ("bubbles", {"n": 2, "r": (1.5, 2.5), "life": 0.4, "rim": (150, 150, 96)})),
+                ("scatter_bubbles", {"n": 1.25, "r": (1.0, 2.2), "life": (0.3, 0.55), "rim": (150, 150, 96)})),
     props={"thickness": "murky, a little thick", "flow": "almost still",
            "light": "dull, no glare", "surface": "duckweed scum drifts; a marsh-gas bubble now and then",
            "fall": "slow brown trickle in strands", "special": "opaque: you can't see the bottom"}))
@@ -129,10 +129,10 @@ _add(Liquid(
     [(30, 20, 12), (54, 38, 22), (80, 58, 34), (108, 80, 50), (138, 108, 72)],
     ("smooth", 4), pool_ms=320, fall_ms=350, fall_tiles=1, fall_style="slab",
     churn=1, mix=0.4, gamma=1.2, emboss=0.6,
-    effects=_fx(("bubbles", {"n": 4, "r": (2.0, 3.5), "life": 0.5, "rim": (128, 98, 66), "pop": True}),
+    effects=_fx(("scatter_bubbles", {"n": 1.75, "r": (1.2, 2.6), "life": (0.4, 0.7), "rim": (128, 98, 66)}),
                 ("grit", {"amount": 0.12})),
     props={"thickness": "thick, sucking", "flow": "barely moves",
-           "light": "matte, no shine at all", "surface": "slow fat bubbles swell and pop, leaving a ring",
+           "light": "matte, no shine at all", "surface": "small slow bubbles rise at random places and times",
            "fall": "slow sliding slab", "special": "the only matte liquid: grit, no highlights"}))
 
 _add(Liquid(
@@ -141,9 +141,9 @@ _add(Liquid(
     ("smooth", 3), pool_ms=420, fall_ms=450, fall_tiles=1, fall_style="slab",
     churn=1, mix=0.3, gamma=2.6, emboss=0.85,
     effects=_fx(("gloss", {"n": 0, "color": (236, 190, 110), "above": 0.96}),
-                ("blisters", {"n": 3, "r": (2.5, 4.5), "life": 0.75, "color": (200, 150, 70)})),
+                ("scatter_bubbles", {"n": 1.25, "r": (1.2, 2.6), "life": (0.5, 0.8), "rim": (96, 84, 66)})),
     props={"thickness": "thickest of all", "flow": "slowest loop of all",
-           "light": "glossy amber highlights", "surface": "black with blisters that swell for most of the loop, then pop",
+           "light": "glossy amber highlights", "surface": "black, small dull bubbles that linger at random places and times",
            "fall": "slow ropes that sag", "special": "gloss without colour: the shine is the detail"}))
 
 _add(Liquid(
@@ -152,7 +152,7 @@ _add(Liquid(
     ("pack", 6), pool_ms=170, fall_ms=110, fall_tiles=2, fall_style="sheet",
     churn=2, mix=0.5, gamma=0.9,
     effects=_fx(("steam", {"alpha": 0.42, "color": (244, 250, 248)}),
-                ("bubbles", {"n": 5, "r": (1.0, 1.8), "life": 0.3, "rim": (236, 250, 246)})),
+                ("scatter_bubbles", {"n": 3, "r": (0.9, 1.6), "life": (0.2, 0.4), "rim": (236, 250, 246)})),
     clarity=0.25, fall_clarity=0.45,
     props={"thickness": "thin", "flow": "lively churn from the vent",
            "light": "milky, soft", "surface": "milky teal, strings of small bubbles",
@@ -177,7 +177,7 @@ _add(Liquid(
     ("pack_green", 7), pool_ms=200, fall_ms=130, fall_tiles=2, fall_style="sheet",
     churn=1, drift=(1, 0), mix=0.5,
     effects=_fx(("sludge", {"n": 6, "color": (78, 58, 30)}),
-                ("bubbles", {"n": 2, "r": (1.0, 2.0), "life": 0.3, "rim": (130, 132, 96)})),
+                ("scatter_bubbles", {"n": 1.25, "r": (1.0, 2.0), "life": (0.25, 0.45), "rim": (130, 132, 96)})),
     props={"thickness": "thin but dirty", "flow": "flows one way along the channel",
            "light": "dull", "surface": "grey-green with brown sludge streaks carried along",
            "fall": "spout sheet, sludge in it", "special": "the only pool that flows in one direction"}))
@@ -215,29 +215,17 @@ _add(Liquid(
            "light": "flat, saturated", "surface": "crimson swirled with indigo (also saffron)",
            "fall": "coloured strands", "special": "three colourways: crimson, indigo, saffron"}))
 
-_add(Liquid(
-    "ale", "Brewery vats", "city", False,
-    [(46, 20, 4), (86, 42, 8), (132, 72, 14), (176, 108, 28), (214, 156, 64)],
-    ("pack", 7), pool_ms=600, fall_ms=220, fall_tiles=1, fall_style="sheet",
-    churn=1, mix=0.4, gamma=1.2,
-    effects=_fx(("beer_head", {"share": 0.88, "color": (246, 236, 212), "shadow": (170, 130, 80),
-                               "orbit": 1, "pops": 0.06}),
-                ("fizz", {"n": 6, "color": (255, 226, 150)})),
-    props={"thickness": "thin", "flow": "all but still: the head shifts a pixel and settles",
-           "light": "warm amber in the gaps", "surface": "a thick creamy head of small bubbles over most of the vat",
-           "fall": "amber sheet carrying streaks of head", "special": "now and then a bubble in the head pops and fills in"}))
-
 # ---- Dungeons ---------------------------------------------------------------
 _add(Liquid(
     "lava", "Lava", "dungeon", True,
     [(20, 12, 10), (40, 24, 18), (64, 36, 26), (92, 40, 24), (120, 46, 22)],   # crust
     ("pack", 1), pool_ms=220, fall_ms=150, fall_tiles=2, fall_style="lava",
     painter="lava", frames=16,
-    props={"thickness": "very thick", "flow": "a slow conveyor: crust plates ride one way, a tile a loop",
-           "light": "bright in the cracks and open melt; the crust glows only as a surge passes",
-           "surface": "the accepted heavy fire, half covered by drifting plates of ropy black crust",
-           "fall": "the same plates stretched into tears, running down twice as fast",
-           "special": "a surge sweeps across in a steady beat: cracks widen and flare, then close and cool"}))
+    props={"thickness": "very thick", "flow": "the accepted heavy fire; crust forms and sinks in place",
+           "light": "bright melt; each crust spot ringed by a hot rim",
+           "surface": "spots of crust harden and darken, grow, then sink back and are replaced",
+           "fall": "the same spots stretched down and riding the fall",
+           "special": "a reverse bloom at random places and times, on the loop's steady beat"}))
 
 _add(Liquid(
     "slime", "Green slime", "dungeon", True,
@@ -245,7 +233,7 @@ _add(Liquid(
     ("pack_green", 2), pool_ms=240, fall_ms=220, fall_tiles=1, fall_style="rope",
     churn=2, mix=0.6, gamma=1.1,
     effects=_fx(("gloss", {"n": 8, "color": (230, 255, 170)}),
-                ("bubbles", {"n": 3, "r": (2.0, 3.0), "life": 0.5, "rim": (190, 240, 110)})),
+                ("scatter_bubbles", {"n": 1.75, "r": (1.2, 2.6), "life": (0.4, 0.7), "rim": (190, 240, 110)})),
     props={"thickness": "thick, gloopy", "flow": "slow churn",
            "light": "faint toxic glow, wet highlights", "surface": "glossy blobs that catch the light",
            "fall": "slow ropes with beads", "special": "bubbles hold their shape a long time before popping"}))
@@ -533,52 +521,6 @@ def _ring(rgb, cy, cx, r, color, alpha, width=0.8):
     return _over(rgb, color, np.clip(1 - np.abs(d - r) / width, 0, 1) * alpha)
 
 
-def fx_bubbles(rgb, tone, liq, p, frame, frames, rng, form):
-    if form == "fall":
-        return rgb
-    n = p["n"]
-    pts = rng.random((n, 2)) * P
-    rad = rng.uniform(*p["r"], n)
-    alive, s = _life(rng, n, frame, frames, p["life"])
-    for i in range(n):
-        if not alive[i]:
-            continue
-        r = rad[i] * (0.4 + 0.6 * min(s[i] / 0.7, 1))
-        d = _tdist(_YY, _XX, pts[i, 0], pts[i, 1])
-        if s[i] < 0.75 or not p.get("pop"):
-            body = np.clip(r - d + 0.5, 0, 1)
-            rgb = _over(rgb, np.asarray(p["rim"]) * 0.45, body * 0.6)
-            rgb = _ring(rgb, pts[i, 0], pts[i, 1], r, p["rim"], 0.9)
-            hy, hx = pts[i, 0] - r * 0.4, pts[i, 1] - r * 0.4
-            rgb[int(hy) % P, int(hx) % P] = np.minimum(np.asarray(p["rim"]) * 1.4, 255)
-        else:  # popped: a wider broken ring
-            rgb = _ring(rgb, pts[i, 0], pts[i, 1], r * 1.6, p["rim"], 0.55, 0.7)
-    return rgb
-
-
-def fx_blisters(rgb, tone, liq, p, frame, frames, rng, form):
-    if form == "fall":
-        return rgb
-    n = p["n"]
-    pts = rng.random((n, 2)) * P
-    rad = rng.uniform(*p["r"], n)
-    alive, s = _life(rng, n, frame, frames, p["life"])
-    for i in range(n):
-        if not alive[i]:
-            continue
-        d = _tdist(_YY, _XX, pts[i, 0], pts[i, 1])
-        if s[i] < 0.83:
-            r = rad[i] * (0.3 + 0.7 * s[i] / 0.83)
-            dome = np.clip(1 - d / max(r, 0.5), 0, 1)
-            rgb = _over(rgb, (2, 2, 2), np.clip(r - d + 0.5, 0, 1))
-            # A glossy highlight crescent that grows with the dome.
-            hl = _tdist(_YY, _XX, pts[i, 0] - r * 0.45, pts[i, 1] - r * 0.35)
-            rgb = _over(rgb, p["color"], np.clip(1 - hl / max(r * 0.45, 0.6), 0, 1) * dome * 1.5)
-        else:
-            rgb = _ring(rgb, pts[i, 0], pts[i, 1], rad[i] * 1.2, np.asarray(p["color"]) * 0.6, 0.6)
-    return rgb
-
-
 def fx_grit(rgb, tone, liq, p, frame, frames, rng, form):
     g = rng.random((P, P)).astype(np.float32) * 2 - 1
     return rgb * (1 + g[..., None] * p["amount"])
@@ -688,69 +630,6 @@ def fx_foam_head(rgb, tone, liq, p, frame, frames, rng, form):
     rgb = _over(rgb, p["color"], blob * (0.85 - pores * 0.35))
     rgb = _over(rgb, (150, 104, 40), edge * 0.6)
     return rgb
-
-
-@lru_cache(maxsize=None)
-def _foam_bubbles(seed: int):
-    """A beer head's bubbles over a 64 px tile, packed round bubbles of mixed sizes:
-    (rim, body, owner). *body* is 1 inside a bubble, *rim* 1 on its one-pixel edge,
-    *owner* which bubble a pixel belongs to (-1 between bubbles)."""
-    rng = np.random.default_rng(seed)
-    body = np.zeros((P, P), np.float32)
-    rim = np.zeros((P, P), np.float32)
-    owner = np.full((P, P), -1, np.int32)
-    # Biggest first, so small bubbles fill the gaps between them.
-    radii = np.sort(rng.uniform(1.2, 3.6, 260))[::-1]
-    n = 0
-    for r in radii:
-        for _ in range(12):
-            cy, cx = rng.random(2) * P
-            d = _tdist(_YY, _XX, cy, cx)
-            inside = d < r
-            if (owner[inside] >= 0).mean() > 0.15:
-                continue
-            ring = inside & (d > r - 1.0)
-            owner[inside & (owner < 0)] = n
-            body[inside] = 1
-            rim[ring] = 1
-            n += 1
-            break
-    for a in (body, rim, owner):
-        a.flags.writeable = False
-    return rim, body, owner
-
-
-def fx_beer_head(rgb, tone, liq, p, frame, frames, rng, form):
-    """A thick creamy head of small round bubbles over most of the vat, the beer showing
-    through a few small gaps. It barely moves: the head shifts a pixel round a small
-    circle per loop, and now and then one bubble pops (goes dark) and fills in again."""
-    rim, body, owner = _foam_bubbles(_seed(liq.key) + 11)
-    cover = fbm(rng, base_period=6, octaves=1, size=P)
-    level = float(np.quantile(cover, 1 - p["share"]))
-    nb = int(owner.max()) + 2
-    pops_at = rng.random(nb)
-    popping = rng.random(nb) < p.get("pops", 0.08)
-    dy, dx = _orbit(frame, frames, p.get("orbit", 1))
-    rim, body, owner, cover = (_roll(a, dy, dx) for a in (rim, body, owner, cover))
-    head = (cover > level).astype(np.float32)
-    if form == "fall":
-        head = _carry(head, liq, frame, frames, form)
-        rim = _carry(rim, liq, frame, frames, form)
-        body = _carry(body, liq, frame, frames, form)
-        owner = _carry(owner, liq, frame, frames, form)
-    t = (frame / frames - pops_at[owner + 1]) % 1.0
-    hole = popping[owner + 1] & (owner >= 0) & (t < 0.3) & (rim == 0)
-    cream = np.asarray(p["color"], np.float32)
-    tan = np.asarray(p["shadow"], np.float32)
-    # Between bubbles a slightly darker cream; each bubble's rim a warm tan.
-    foam = np.where(body[..., None] > 0, cream, cream * 0.92)
-    foam = np.where(rim[..., None] > 0, tan + (cream - tan) * 0.45, foam)
-    foam = np.where(hole[..., None], tan * 0.85, foam)
-    # A tan line where the head meets the beer.
-    edge = (head > 0) & ((_roll(head, 1, 0) == 0) | (_roll(head, 0, 1) == 0)
-                         | (_roll(head, -1, 0) == 0) | (_roll(head, 0, -1) == 0))
-    foam = np.where(edge[..., None], tan * 0.9, foam)
-    return rgb * (1 - head[..., None]) + foam * head[..., None]
 
 
 def fx_fizz(rgb, tone, liq, p, frame, frames, rng, form):
@@ -959,66 +838,79 @@ def _heavy_fire(frame: int, frames: int) -> np.ndarray:
     return rgb[:P, :P].astype(np.float32)
 
 
-#: Crust plates across a 64 px tile, and the share of them that are crust (the rest open melt).
-_PLATES = 7
-_CRUST_SHARE = 0.72
+#: How many crust spots float on each 64 px tile's worth of lava, and their largest radius
+#: (px). The largest is about the size of the round-3 crust plates (the user, 2026-12-12:
+#: "keep it maximum about the same size as what you have").
+_CRUST_SPOTS = 2.5
+_CRUST_R = (8.0, 14.0)
+#: The crust's colours, from fresh dark red to cold black, and the hot rim round a spot.
+_CRUST_FRESH = (96, 26, 10)
+_CRUST_COLD = (16, 9, 7)
+_CRUST_RIM = (255, 150, 40)
 
 
-@lru_cache(maxsize=None)
-def _plate_field(sy: float = 1.0):
-    """(edge, owner, warp): each pixel's distance to its plate's crack (px), its plate, and
-    a soft noise that bends the ropy folds. *sy* < 1 stretches the plates down (a fall)."""
-    rng = np.random.default_rng(_seed("lava") + 3)
-    pts = rng.random((_PLATES, 2)) * P
-    d = np.stack([_tdist(_YY, _XX, y, x, sy) for y, x in pts])
-    order = np.sort(d, axis=0)
-    edge = ((order[1] - order[0]) / 2).astype(np.float32)
-    owner = np.argmin(d, axis=0)
-    warp = fbm(rng, base_period=2, octaves=2, size=P).astype(np.float32)
-    for a in (edge, owner, warp):
-        a.flags.writeable = False
-    return edge, owner, warp
+def _lava_fire(liq: Liquid, frame: int, frames: int, form: str) -> np.ndarray:
+    """The accepted heavy fire's 64 px tile: as is on a pool; on a fall run down
+    ``fall_tiles`` tiles a loop."""
+    fire = _heavy_fire(frame, frames)
+    if form == "fall":
+        fire = _roll(fire, frame / frames * P * liq.fall_tiles, 0)
+    return fire
 
 
-def _lava_frame(liq: Liquid, frame: int, frames: int, stretch: int, tiles: int) -> np.ndarray:
-    """One frame of the lava (pool: *stretch* 1, *tiles* 1; fall: plates stretched down
-    and running faster). The accepted heavy fire flows one way, *tiles* tiles a loop, under
-    plates of black ropy crust that ride with it. A surge sweeps the same way a little
-    faster than the plates, so each plate swells once a loop and the beat passes from
-    plate to plate: its cracks widen and flare, its rim glows, then it closes and cools."""
-    rng = np.random.default_rng(_seed(liq.key))
-    edge, owner, warp = _plate_field(1.0 / stretch)
-    is_crust = rng.random(_PLATES) < _CRUST_SHARE
-    rope_phase = rng.random(_PLATES)
-    fire = _heavy_fire(0, 8)
-    run = frame / frames * P * tiles
-    edge, owner, warp, fire = (_roll(a, run, 0) for a in (edge, owner, warp, fire))
-    # The surge is fixed to the screen and outruns the plates; whole beats per loop.
-    pulse = 0.5 + 0.5 * np.sin(2 * np.pi * (3 * tiles * frame / frames
-                                            - 2 * _YY / P))
-    crust = is_crust[owner]
-    # Ropy folds across the flow, riding with the plate (pahoehoe's wrinkled skin).
-    yy = (_YY - run) % P
-    rope = 0.5 + 0.5 * np.sin(2 * np.pi * (yy / (5.0 * stretch) + 1.6 * warp + rope_phase[owner]))
-    shade = np.round((0.12 + 0.3 * rope + 0.25 * warp) * 4) / 4
-    crust_rgb = _ramp(shade, liq.ramp)
-    width = 1.2 + 2.6 * pulse                       # the cracks open as the surge passes
-    open_ = (edge < width) | ~crust
-    rim = crust & (edge >= width) & (edge < width + 1.5)
-    glow = np.round(pulse * 2) / 2                  # the crust's own dull glow, in steps
-    crust_rgb = _over(crust_rgb, (110, 26, 8), glow * 0.35 * crust)
-    crust_rgb = _over(crust_rgb, (170, 46, 12), rim * (0.4 + 0.5 * pulse))
-    hot = fire * (0.82 + 0.3 * pulse)[..., None]
-    return np.where(open_[..., None], hot, crust_rgb)
+def _lava_crust(rgb: np.ndarray, liq: Liquid, frame: int, frames: int, form: str) -> np.ndarray:
+    """Crust over the whole tiled texture, a "reverse bloom" (the user, 2026-12-12): at random
+    places and times a spot of the melt hardens and darkens, growing from a speck to its
+    full size, then sinks back down and shrinks away as fresh melt takes its place. A hot rim
+    rings each spot. Each spot keeps the loop's beat but its own place, size and start, so
+    the pattern repeats without lining up. On a fall the spots are stretched down and ride
+    the fall's run."""
+    size = rgb.shape[0]
+    rng = np.random.default_rng(_seed(liq.key) + 41)
+    n = max(1, int(round(_CRUST_SPOTS * (size / P) ** 2)))
+    pts = rng.random((n, 2)) * size
+    rmax = rng.uniform(*_CRUST_R, n)
+    life = rng.uniform(0.55, 0.85, n)
+    born = rng.random(n)
+    lobes = rng.uniform(0, 2 * np.pi, (n, 2))
+    yy, xx = np.mgrid[0:size, 0:size].astype(np.float32)
+    grain = np.tile(fbm(rng, base_period=8, octaves=2, size=P), (-(-size // P),) * 2)[:size, :size]
+    fresh = np.asarray(_CRUST_FRESH, np.float32)
+    cold = np.asarray(_CRUST_COLD, np.float32)
+    sy, run = (0.5, P * liq.fall_tiles) if form == "fall" else (1.0, 0)
+    out = rgb.copy()
+    melt = rgb * 0.3 + np.asarray(_CRUST_RIM, np.float32) * 0.7
+    for i in range(n):
+        age = (frame / frames - born[i]) % 1.0
+        if age >= life[i]:
+            continue
+        s = age / life[i]
+        g = np.sin(np.pi * s) ** 0.8            # grows, then sinks away
+        r = rmax[i] * g
+        if r < 0.8:
+            continue
+        cy = pts[i, 0] + age * run
+        dy = ((yy - cy + size / 2) % size - size / 2) * sy
+        dx = (xx - pts[i, 1] + size / 2) % size - size / 2
+        d = np.sqrt(dy ** 2 + dx ** 2)
+        th = np.arctan2(dy, dx)
+        reach = r * (1 + 0.16 * np.sin(3 * th + lobes[i, 0]) + 0.1 * np.sin(5 * th + lobes[i, 1]))
+        inside = d < reach
+        # Darker the longer it has hardened; flat steps over a little grain.
+        k = np.round(np.clip(g * 1.1 - 0.25 * grain, 0, 1) * 3) / 3
+        crust = fresh + (cold - fresh) * k[..., None]
+        # The hot rim: thin while it grows, wider as it sinks and the melt takes it back.
+        width = 1.0 + (1.0 if s > 0.5 else 0.0)
+        ring = inside & (d > reach - width)
+        out = np.where(ring[..., None], melt, np.where(inside[..., None], crust, out))
+    return out
 
 
-def _lava_pool(liq: Liquid, frame: int, frames: int) -> np.ndarray:
-    return _lava_frame(liq, frame, frames, 1, 1)
-
-
-def _lava_fall(liq: Liquid, frame: int, frames: int) -> np.ndarray:
-    """The same plates stretched into tears and running down ``fall_tiles`` tiles a loop."""
-    return _lava_frame(liq, frame, frames, 2, liq.fall_tiles)
+def _lava_texture(liq: Liquid, form: str, frame: int, frames: int, size: int) -> np.ndarray:
+    fire = _lava_fire(liq, frame, frames, form)
+    reps = -(-size // P)
+    rgb = np.tile(fire, (reps, reps, 1))[:size, :size]
+    return _lava_crust(rgb, liq, frame, frames, form)
 
 
 def fx_scatter_bubbles(rgb, liq, p, frame, frames, rng, form):
@@ -1062,10 +954,7 @@ def paint_liquid(key: str, form: str = "pool", frame: int = 0, size: int = SIZE)
     frames = liq.frames
     frame %= frames
     if liq.painter == "lava":
-        rgb = _lava_pool(liq, frame, frames) if form == "pool" else _lava_fall(liq, frame, frames)
-        out = np.clip(rgb, 0, 255).astype(np.uint8)
-        reps = -(-size // P)
-        return np.tile(out, (reps, reps, 1))[:size, :size]
+        return np.clip(_lava_texture(liq, form, frame, frames, size), 0, 255).astype(np.uint8)
     tone = _pool_tone(liq, frame, frames) if form == "pool" else _fall_tone(liq, frame, frames)
     if liq.steps:
         tone = np.round(tone * liq.steps) / liq.steps
