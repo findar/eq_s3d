@@ -30,12 +30,12 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 16 | 1 | 1 | 9 | 27 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
-| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 185 | 39 | 12 | 5 | 241 | 121 |
+| [P-5 EverQuest look and feel](docs/pillars/P-5-look-and-feel/OPEN.md) | 183 | 41 | 12 | 5 | 241 | 121 |
 | [P-6 Iterative feedback](docs/pillars/P-6-iterative-feedback/OPEN.md) | 22 | 0 | 0 | 1 | 23 | 33 |
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 9 | 2 | 6 | 105 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **417** | **52** | **24** | **27** | **520** | **440** |
+| **All** | **415** | **54** | **24** | **27** | **520** | **440** |
 
 ## Waiting on the user
 
@@ -544,8 +544,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-5-334](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-334) | Raced conflict drops left (103) | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-335](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-335) | Narrow water column no swim join | open | [step 414 archive](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/archive.md#follow-ups) |
 | [P-5-336](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-336) | Doorway frame matches the wall | open | [the user's 414 look](docs/pillars/P-5-look-and-feel/slices/S-414-pair-moves/cards/03-look.md#result) |
-| [P-5-338](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-338) | Dais rooms taller | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
-| [P-5-339](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-339) | Wall-to-wall stage dais | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
+| [P-5-338](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-338) | Dais rooms taller | in flight ([step 426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
+| [P-5-339](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-339) | Wall-to-wall stage dais | in flight ([step 426](docs/pillars/P-5-look-and-feel/slices/S-426-dais-halls/tasks.md)) | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-340](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-340) | Sunken central thoroughfare | open | [the user's 410 look](docs/pillars/P-5-look-and-feel/slices/S-410-low-room-daises/cards/03-look.md#result) |
 | [P-5-342](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-342) | Raced drops 103 to 115 | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
 | [P-5-343](docs/pillars/P-5-look-and-feel/OPEN.md#p-5-343) | Unraced drops 135 left | in flight ([step 422](docs/pillars/P-5-look-and-feel/slices/S-422-conflict-drops/tasks.md)) | [step 416 archive](docs/pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/archive.md#follow-ups) |
