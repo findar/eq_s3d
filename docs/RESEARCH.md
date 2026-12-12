@@ -638,3 +638,101 @@ Wikipedia, "Roman catacomb" and "Catacomb"; International Catacomb Society, "The
 the Catacombs"; CENT Magazine, "Barebones: the cities of bones"; 911Metallurgist, "Timbering
 Underground Mining Tunnels & Galleries"; US CDC/NIOSH, wood crib design method; CIM Bulletin,
 Daly-Judge tunnel rehabilitation; the RoF2 install (measured above). Content rephrased.
+
+## Dungeon materials by civilization, trim, raw materials and gems
+
+Researched 2026-12-12, at the user's request: "i want to ensure we consider things like
+ossuaries, crypts, and temples inspired both by civilizations that exist both in everquest and in
+real life", then "consider as well when you make it, things like nooks, edging for walls or
+walkways. also we need to consider raw materials like wood planks for docks and decks, wood for
+handrails or support beams, metal, etc. also consider what various gem stone textures might be as
+well", and "there's a variety of wood types mostly differentiated by the color, so as long as we
+keep a generic enough base texture we can probably recolor the wood itself". Extends
+[the list above](#the-materials-list). Families in *italics* are new; the rest are painted today.
+
+Source marks: **[EQ]** what the zones are known for, not yet measured against the files (the
+survey scripts above cover 28 of them); **[real]** from the sources at the end; **[general]**
+general knowledge, not sourced here.
+
+### EverQuest civilizations [EQ]
+
+| Civilization (zones) | Floor | Wall | Ceiling | Family | Overlap |
+|---|---|---|---|---|---|
+| Iksar (Sebilis, Kaesora, Karnor's, Charasis) | green-grey flags, moss in the joints | serpent and scale reliefs on green stone, root-crept | corbel-stepped stone | `flagstone`; *relief*; *vault* | moss strip above |
+| Sarnak (Chardok) | dark basalt flags | black stone with angular carved bands | flat slabs over beams | `flagstone`, `dressed_stone`; *timber* | new |
+| Cazic-Thule's faithful | blood-stained grey steps | grey-green stone with fear masks | corbel vault | *relief*; *vault* | new; pairs with Maya |
+| Froglok and troll (Guk, Innothule) | wet green flags, slime gutter | mossy green block, algae at the water line | rough damp stone | `flagstone`, `dressed_stone`; damp strip | above (damp foot, gutter) |
+| Erudite (the Hole, Paineel, Erudin) | pale marble with a border band | white and blue marble, fluted pilasters | coffered panels | `flagstone`; *relief*; *vault* | above (marble, coffers) |
+| Teir'Dal (Neriak, Mistmoore) | dark polished stone | black stone with rune cuts | rib vault | `dressed_stone`; *vault* | above (rune stone, rib vault) |
+| Dwarf (Kaladim, the mines) | smoothed rock with cart ruts | carved rock faces, timber sets, gold trim | timber beams over rock | `cave_rock`; *timber*; *trim* | above (mine timber); gold trim new |
+| Gnome (Ak'Anon) | riveted plates and grates | bolted plate, pipes | metal girders | *metal* | new |
+| High and wood elf (Felwithe, Kelethin) | white flags with green inlay | pale stone with leaf carving | arched white vault | `flagstone`; *relief*; *vault* | new |
+| Ogre and troll (Grobb, Oggok) | mud with sunken boards, hides | crude piled stone, log palisade | thatch and poles | `earth`; *timber* | above (mud boards, palisade) |
+| Necromancers (Befallen, Qeynos catacombs) | grave slabs | plain block, burial niches | low barrel vault | `flagstone`; *relief* (niches); *vault* | above (grave slabs, niches) |
+| Haunted house (Unrest, Frozen Shadow) | broken floorboards, rugs | peeling wallpaper, wood panels | plank and joist | *timber*; `plaster` | partly above; wallpaper new |
+| Goblin and gnoll caves (Runnyeye, Paw) | packed dirt, walkways | raw rock with lashed scaffolds | rough rock | `earth`; `cave_rock`; *timber* | above (warren mud) |
+| Orc in elf ruins (Crushbone) | cracked old paving | elven stone patched with timber | open or plank | `flagstone`; *timber* | new |
+| Dragon and fire (Sol A and B) | basalt with glowing cracks | red rock, basalt columns | smoke-stained basalt | `lava`; `cave_rock` | above; lava done (S-419) |
+| Ice (Permafrost, Velious giants) | frost-heaved ice | ice over rock, giant blocks | icicle-hung rock | `ice` | above |
+| Sea (Kedge Keep) | sand and coral | coral-crusted stone | coral ribs | *coral*; `cobble` | new |
+
+### Real-world civilizations
+
+| Civilization | Floor | Wall | Ceiling | Family | Overlap |
+|---|---|---|---|---|---|
+| Egypt, rock-cut tomb [real] | sand-dusted limestone | painted plaster in bands of figures and glyphs; red granite burial chamber | yellow stars on blue | `plaster`; `dressed_stone`; *star ceiling* | new |
+| Maya temple [real] | lime plaster [general] | limestone over rubble, red stucco, glyph panels, serpent masks | corbel vault of stepped stones | `plaster`; *relief*; *vault* | new |
+| Aztec temple [general] | red volcanic flags | red and black volcanic stone, skull-rack wall | flat beamed | `flagstone`; *bones* | new |
+| Khmer temple, Angkor [real] | sandstone over laterite | bas-relief galleries, dancing figures on pillars, carved lintels | corbelled sandstone | `flagstone`; *relief*; *vault* | new |
+| Greek and Roman tomb [general] | mosaic or marble slabs | columbarium of small urn niches, marble veneer | coffered or barrel vault | *mosaic*; *relief* (niches); *vault* | above (mosaic, coffers); columbarium new |
+| Roman catacomb [real, above] | tufa | cut tufa with tiered niches | tufa with a light shaft | *relief* (niches) | above |
+| Gothic crypt [general] | tomb slabs with brass lettering | ashlar with tracery arcades | rib vault | `flagstone`; *relief*; *vault* | above (rib vault, slabs) |
+| Norse burial [general] | earth and stone | vertical stave timber with interlace carving | turf over timber | *timber*; *relief* | new |
+| Paris catacombs [real, above] | limestone grit | stacked long bones with skull bands | rough limestone | *bones* (stacked) | above |
+| Sedlec ossuary [real] | stone flags | bone garlands and skull chains, bone pyramids | vault with a bone chandelier (a model) | *bones* (garland) | new layout |
+| Capuchin crypt, Rome [real] | soil, grave beds | skulls, pelvises and thigh bones laid in patterns | bone motifs over plaster | *bones* (pattern); `earth` | new layout |
+
+### Nooks, niches and edging
+
+Stock splits a change of material onto its own row of polygons
+([conclusion 5](#conclusions-for-our-texture-library)), so each of these is its own texture:
+
+| Material | Suits | Family |
+|---|---|---|
+| Arched burial niches in tiers, some sealed | catacomb, crypt, columbarium | *relief* (niches) |
+| Shrine nook with a carved surround | temple, iksar | *relief* |
+| Moulded cornice or skirting band | castle, Erudite, temple | *trim* (moulding) |
+| Dentil band under a cornice | Greek, Erudite | *trim* (dentil) |
+| Rope or cable band | dwarf, sea | *trim* (rope) |
+| Metal edge band with rivets (walkway lip, stair nosing) | gnome, dwarf, forge | *trim* (strap) |
+| Kerb stones along a walkway | city, sewer | `flagstone` strip |
+
+### Raw materials
+
+Wood species and metals differ mostly by colour, so each form is one neutral texture recoloured
+by its material's base colour (the user, above): oak, pine, cedar, ebony, mahogany and
+weathered driftwood are colours of one `timber` picture, as iron, bronze, copper and gold are
+colours of one `metal` picture.
+
+| Form | Suits | Family |
+|---|---|---|
+| Deck and dock planks with gaps, nails and wear | docks, ships, walkways | *timber* (deck) |
+| Squared support beam with adze marks and bolts | mines, halls, scaffolds | *timber* (beam) |
+| Round pole or handrail | rails, palisades, ladders | *timber* (pole) |
+| Riveted plate | gnome, doors, forges | *metal* (plate) |
+| Hammered sheet | bronze doors, gold leaf, copper roofs | *metal* (sheet) |
+| Rust, verdigris or tarnish over either | old or wet metal | *metal* patina |
+
+### Gems and crystal
+
+| Material | Suits | Family |
+|---|---|---|
+| Crystal cluster wall: bright prism facets | crystal caverns, Velious | *gem* (cluster) |
+| Gems set in stone | treasure rooms, Erudite, dwarf | *gem* (inlay) |
+| Polished stone: jade, obsidian, marble | iksar (jade), lava (obsidian) | *gem* (polished) |
+
+Ruby, sapphire, emerald, amethyst, topaz, diamond and quartz are colours of the same pictures.
+
+Sources: World History Encyclopedia, "Maya Architecture"; Wikipedia, "Khmer architecture",
+"Ancient Egyptian architecture" and "Capuchin Crypt"; National Geographic, "Sedlec Ossuary".
+Content rephrased.
