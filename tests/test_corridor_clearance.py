@@ -391,3 +391,22 @@ def test_unraced_clash_moves_a_stair_round_the_links_in_its_way():
             frozenset(("room_4", "room_7"))} <= built
     assert spec.layout["edge_fidelity"] == 1.0
     assert clearance_violations(spec) == []
+
+
+@pytest.mark.parametrize("race, theme, seed, link", [
+    ("kobold", "", 51, ("room_0", "room_1")),
+    ("", "fortress", 4, ("room_1", "room_4"))])
+def test_clashing_pair_moves_through_the_corridors_in_its_way(race, theme, seed, link):
+    """S-422 (P-5-334, P-5-343): a stair and a link out of one room clashed, and every
+    place for the pair clear of each other met a third corridor, so the conflict pass
+    dropped the link (kobold home zone 51: room_0-room_1 beside the stair out of room_1;
+    unraced fortress 4: room_1-room_4 under the stair from room_1 up to room_2, which
+    stands over it). Now the pair moves together and the corridors still in its way move
+    clear too, and every planned link is built, clear of every room and corridor."""
+    plan = ZonePlan(name="m", zone_type="dungeon", dungeon_race=race, dungeon_theme=theme,
+                    room_count=12, verticality="moderate").validate()
+    spec = plan_to_spec(plan, seed=seed)
+    built = {frozenset((c.from_room, c.to_room)) for c in spec.corridors}
+    assert frozenset(link) in built
+    assert spec.layout["edge_fidelity"] == 1.0
+    assert clearance_violations(spec) == []
