@@ -6,17 +6,17 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Rule schemas and routes
+- [x] 1. Rule schemas and routes
   - Card: [cards/01-schema.md](cards/01-schema.md)
   - Type: agent · Size: M · Depends: —
   - Owns: new `generators/rule_schema.py`, `server/app.py` (rule routes only), `tests/test_rule_schema.py`
 
-- [ ] 2. Rule editor page
+- [x] 2. Rule editor page
   - Card: [cards/02-page.md](cards/02-page.md)
   - Type: agent · Size: M · Depends: 1
   - Owns: `web/` (a new rule editor page and its entry), no change to the main page's controls
 
-- [ ] 3. Acceptance section
+- [x] 3. Acceptance section
   - Card: [cards/03-acceptance.md](cards/03-acceptance.md)
   - Type: agent · Size: S · Depends: 1, 2
   - Owns: docs/acceptance/S-417-rule-editor.md, its row in docs/acceptance/README.md
