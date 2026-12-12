@@ -197,6 +197,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 416 | [`S-416-unraced-clashes`](slices/S-416-unraced-clashes/tasks.md) | done 2026-12-11 | 4 | Unraced zones take the clash moves; facing rooms keep straight corridors (P-5-333) |
 | 418 | [`S-418-no-block-roofs`](slices/S-418-no-block-roofs/tasks.md) | done 2026-12-11 | 4 | Step 409's block roofs removed: they read as thin walls (P-5-337, P-5-341) |
 | 422 | [`S-422-conflict-drops`](slices/S-422-conflict-drops/tasks.md) | in flight | — | The largest remaining cause of links dropped to conflicts fixed (P-5-334, 342 to 344) |
+| 424 | [`S-424-liquid-test-zone`](slices/S-424-liquid-test-zone/tasks.md) | queued | — | Every liquid a rule entry; one test zone showing every liquid |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
