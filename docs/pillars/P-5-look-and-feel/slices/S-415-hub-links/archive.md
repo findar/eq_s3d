@@ -4,7 +4,7 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
-| 1 | The hall's ways drawn first (`first = true`), the most-linked huge room drawn the biggest (`embed.crown_hall`, `HALL_LEAD` 0.64), a Box room's walls read as walls; goldens and room fixtures re-recorded | `eeeb03a6`, `c84e064c`, `35ac577c` |
+| 1 | The hall's ways drawn first (`first = true`), the most-linked huge room drawn the biggest and squared (`embed.crown_hall`, `HALL_LEAD` 0.64), three placer readings brought to the gate's (a Box's walls, a dais walked over, a cut's way in); the dug-stair test re-planned; goldens and room fixtures re-recorded | `eeeb03a6`, `c84e064c`, `35ac577c`, `ba0488d3`, `10d269c0`, `16f5d3f0` |
 | 2 | Acceptance file, tests 415.1 and 415.2 | `a4641a3b` |
 
 ## Decisions
