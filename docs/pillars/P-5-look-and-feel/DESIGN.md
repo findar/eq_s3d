@@ -156,6 +156,18 @@ names (`topology.graph.SHAPES`), read from the rule files, so a template added o
 - Cave Graph rooms leave the lattice at any bearing; about a third of their level edges become
   **throats**: rooms 8 u wall to wall, doors in line.
 
+## The great hall, clashes and roofs
+
+A raced zone's great hall is its hub. The topology draws a stage's `first = true` rules (both classic_eq `deep_hub`
+rules and warren's) before the rest, and `embed.crown_hall` gives the huge room with the most links the biggest drawn
+footprint, squared to its longer side, every other room held to `HALL_LEAD` 0.64 of its floor; the hall can't grow
+past its race's band top ([step 415](slices/S-415-hub-links/tasks.md)). Corridor clashes are moved, not dropped, in
+every zone: `_resolve_conflicts` tries one link's doors along its walls, both links together and a stair round the
+links in its way, and only then U-routes; a straight link shifts its doors only in line, a cave takes no U-route and
+its door slides only within its throat ([step 416](slices/S-416-unraced-clashes/tasks.md)). A varied race's roof
+is step 406's fall in an Outline room and flat in a Box room: step 409's stepped panels read as thin walls and
+block artifacts and were removed; no new roof variety may be blocks ([step 418](slices/S-418-no-block-roofs/tasks.md)).
+
 ## The `cave` Purpose
 
 One of the 12 archetypes ([`generators/semantics.py`](../../../generators/semantics.py)). Room types `cave_mouth` (entrance),

@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Clash moves in every zone, door moves before U-routes; a straight link shifts its doors only in line; caves take no U-route and a cave door slides only within its throat; a room a passage's mouth changes is in a resize's Affected_Set | `82f38f1d`, `b461c0b5` |
+| 2 | Acceptance: [step 416](../../../../acceptance/S-416-unraced-clashes.md) | `ab82eea3` |
 
 ## Decisions
 

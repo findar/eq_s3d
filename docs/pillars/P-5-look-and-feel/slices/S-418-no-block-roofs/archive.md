@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Step 409's panel roofs removed: a varied race's Outline room falls as step 406 drew it, its Box room is flat; other builds byte-identical | `04aed7f7` |
+| 2 | Acceptance: [step 418](../../../../acceptance/S-418-no-block-roofs.md) | `ba1781d1` |
 
 ## Decisions
 
