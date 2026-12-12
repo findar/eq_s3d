@@ -8,8 +8,10 @@ Req 7): every surface the texture library has a pick for is drawn from it by
 default (``library``, S-219, made the default for dungeons and cities by
 S-241: Kenney's CC0 pack, see ``library.py`` for its source). A surface with
 no pick keeps what it drew before: a dungeon or city surface with a recipe
-(the sky: ``city_ceiling``) its recipe painter (``procedural``), anything
-else (``wild_lava``) a labelled Placeholder, as in step 3.
+(the sky: ``city_ceiling``) its recipe painter (``procedural``), lava (a pool's
+``liquid_lava``, the wilderness's ``wild_lava``) its own painted lava
+(``procedural``, S-419: the pack has none), anything else a labelled
+Placeholder, as in step 3.
 ``EQ_S3D_TEXTURE_PROVIDER`` = ``placeholder`` | ``procedural`` | ``ai`` |
 ``library`` overrides that (``procedural`` gives room surfaces their recipe
 painters, a covered floor its floor's recipe with its ground's over it, and
@@ -36,7 +38,8 @@ from core.env import env_value
 from .base import TextureProvider, TextureSpec
 from .procedural import ProceduralProvider, RecipeProvider
 from .placeholder import PlaceholderProvider
-from .recipes import covered_recipes as _covered_recipes, resolve as _resolve_recipe
+from .recipes import (covered_recipes as _covered_recipes, painted as _painted,
+                      resolve as _resolve_recipe)
 from .ai import AIProvider
 from .library import LibraryProvider, pick as _library_pick
 
@@ -64,7 +67,10 @@ def texture_mode(mode: Optional[str]) -> Iterator[None]:
 
 
 def _has_recipe(name: str, surface_class: str) -> bool:
-    """A room surface with a recipe; a covered floor has one when its floor does (S-285)."""
+    """A room surface with a recipe; a covered floor has one when its floor does (S-285);
+    lava has its painted one whatever its class (S-419)."""
+    if _painted(name) is not None:
+        return True
     return surface_class in ("floor", "wall", "ceiling") and (
         _resolve_recipe(name) is not None or _covered_recipes(name) is not None)
 

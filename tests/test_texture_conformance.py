@@ -32,7 +32,7 @@ from generators.textures.painters import paint, seed_for
 from generators.textures.library import pick as library_pick
 from generators.textures.placeholder import placeholder_dds
 from generators.textures.procedural import ProceduralProvider, RecipeProvider
-from generators.textures.recipes import load_recipes, resolve
+from generators.textures.recipes import load_recipes, painted, resolve
 from tests.pbt_helpers import scaled
 
 FAMILIES = sorted(load_recipes().families)
@@ -170,6 +170,10 @@ def test_wilderness_surfaces_and_trees_are_as_in_step_3(tmp_path, no_api_keys, m
             colour = spec.materials[e["material"]].color
             if library_pick(e["material"], e["surface_class"]):
                 assert e["texture_mode"] == "library" and "texture_family" not in e
+                continue
+            # S-419: lava, which the pack lacks, is painted.
+            if painted(e["material"]):
+                assert e["texture_mode"] == "procedural" and e["texture_family"] == "lava"
                 continue
             assert e["texture_mode"] == "placeholder" and "texture_family" not in e
             assert arc.get(e["texture"]) == placeholder_dds(e["material"], colour, e["surface_class"])

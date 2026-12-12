@@ -338,6 +338,8 @@ function clearDisposed(group: THREE.Object3D): void {
       for (const mat of materialsOf(mesh)) {
         for (const v of Object.values(mat)) {
           if (v instanceof THREE.Texture) v.dispose();
+          // A frame-flip loop's frames (S-419, `applyFrameFlips`).
+          else if (Array.isArray(v)) v.forEach((t) => { if (t instanceof THREE.Texture) t.dispose(); });
         }
         mat.dispose();
       }
@@ -409,6 +411,61 @@ export async function applyGroundBlend(model: THREE.Object3D,
     mesh.geometry.setAttribute("blendWeight", mesh.geometry.getAttribute(BLEND_ATTRIBUTE));
     blendGroundMaterial(mat, second);
     changed += 1;
+  }
+  return changed;
+}
+
+/** Frame-flip liquids (S-419): a material whose `extras.frames` lists its loop (texture
+ *  indices, the first its own map, and each frame's ms; core/eqg.py `_frame_textures`)
+ *  shows each frame in turn, as stock EverQuest flips its lava. Each frame takes the
+ *  first's wrapping and filtering; a glowing material's emissive map flips with it.
+ *  Returns how many materials it animated. */
+export async function applyFrameFlips(model: THREE.Object3D,
+                                      textureAt: (index: number) => Promise<THREE.Texture>,
+                                      anisotropy = 1): Promise<number> {
+  const seen = new Set<THREE.Material>();
+  let changed = 0;
+  const meshes: THREE.Mesh[] = [];
+  model.traverse((o: THREE.Object3D) => {
+    const mesh = o as THREE.Mesh;
+    if (mesh.isMesh) meshes.push(mesh);
+  });
+  for (const mesh of meshes) {
+    const mat = materialsOf(mesh)[0] as THREE.MeshStandardMaterial | undefined;
+    const loop = mat?.userData?.frames as { textures?: unknown; ms?: unknown } | undefined;
+    if (!mat || !mat.map || !loop || !Array.isArray(loop.textures) || typeof loop.ms !== "number"
+        || loop.textures.length < 2 || loop.ms <= 0) continue;
+    if (!seen.has(mat)) {
+      seen.add(mat);
+      const first = mat.map;
+      const glows = mat.emissiveMap === first;
+      const frames: THREE.Texture[] = [first];
+      for (const index of loop.textures.slice(1)) {
+        const tex = await textureAt(index as number);
+        tex.colorSpace = first.colorSpace;
+        tex.wrapS = first.wrapS;
+        tex.wrapT = first.wrapT;
+        tex.magFilter = first.magFilter;
+        tex.minFilter = first.minFilter;
+        tex.anisotropy = anisotropy;
+        tex.needsUpdate = true;
+        frames.push(tex);
+      }
+      // The frames ride on the material, so disposing the zone disposes them.
+      (mat as unknown as { frameMaps: THREE.Texture[] }).frameMaps = frames;
+      const ms = loop.ms;
+      const start = performance.now();
+      mat.userData.frameAt = () => frames[Math.floor((performance.now() - start) / ms) % frames.length];
+      mat.userData.frameGlows = glows;
+      changed += 1;
+    }
+    mesh.onBeforeRender = () => {
+      const tex = (mat.userData.frameAt as () => THREE.Texture)();
+      if (mat.map !== tex) {
+        mat.map = tex;
+        if (mat.userData.frameGlows) mat.emissiveMap = tex;
+      }
+    };
   }
   return changed;
 }
@@ -566,6 +623,8 @@ export class ZoneScene {
     dielectricDefaults(model, (m) => gltf.parser.associations.get(m)?.materials !== undefined);
     // Ground blend (step 268): each blend primitive fades between its two textures.
     await applyGroundBlend(model, (i) => gltf.parser.getDependency("texture", i), anisotropy);
+    // Frame-flip lava (S-419): each loop shows its frames in turn.
+    await applyFrameFlips(model, (i) => gltf.parser.getDependency("texture", i), anisotropy);
     // Water surfaces: see-through, rippled and moving (step 51).
     applyPreviewWater(model);
 

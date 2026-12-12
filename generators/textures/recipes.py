@@ -14,6 +14,11 @@ resolve to ``None``: they keep step 3's texture path.
 A covered floor (``<floor material>_covered_<ground>``, S-281) has no entry of
 its own: ``covered_recipes`` names the two recipes it is painted from, its
 floor's and its ground's (``COVER_RECIPES``, S-285).
+
+Lava (S-419, P-5-85) is the one surface outside the room graph that is painted:
+the texture pack has no lava picture, so ``painted(name)`` gives a lava pool's
+sheet (``liquid_lava``) and a wilderness's lava ground (``wild_lava``) the
+``lava`` family, where they would otherwise draw a labelled placeholder.
 """
 
 from __future__ import annotations
@@ -150,3 +155,29 @@ def covered_recipes(name: str) -> Optional[Tuple[str, str]]:
     if parts is None or resolve(parts[0]) is None:
         return None
     return parts[0], COVER_RECIPES[parts[1]]
+
+
+#: Surfaces outside the room graph that a painter draws (S-419, P-5-85): the pack has no
+#: lava, so lava is painted rather than drawn as a labelled placeholder. A pool's open
+#: sheet shows more melt; the wilderness's lava ground (``styles/biomes.json``: "molten
+#: lava crust") is mostly crust. Not in ``texture_recipes.json``: these aren't room
+#: surfaces, so no theme grades them.
+PAINTED: Dict[str, Recipe] = {
+    "liquid_lava": Recipe("lava", {"gamma": 0.7, "crust": 0.1, "dim": 0.6,
+                                   "mix": 0.7, "churn": 2}, "set"),
+    "wild_lava": Recipe("lava", {"gamma": 1.0, "crust": 0.55, "dim": 0.7,
+                                 "mix": 0.7, "churn": 2}, "set"),
+}
+
+#: A painted liquid's frame-flip loop (S-419): ``FRAMES`` pictures shown ``FRAME_MS`` ms
+#: each, as stock lava, water and slime flip theirs. In the ``.eqg`` the frames ride
+#: beside the first as ``<stem>_fNN.dds`` with a ``<stem>.txt`` list (count, ms, files),
+#: the community EQGZI tool's form for the RoF2 client; in the preview, as
+#: ``extras.frames`` on the material.
+FRAMES = 8
+FRAME_MS = 200
+
+
+def painted(name: str) -> Optional[Recipe]:
+    """The painter recipe for non-room Material_Name *name* (``PAINTED``), else ``None``."""
+    return PAINTED.get(name)

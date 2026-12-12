@@ -331,6 +331,43 @@ def _diffuse_of(mat) -> Optional[str]:
     return next((p.value_s for p in mat.properties if p.name == PROP_DIFFUSE), None)
 
 
+def painted_flips(materials, modes: Dict[str, str]) -> Dict[str, dict]:
+    """The frame-flip loop of each painted material (lava, S-419) that was drawn
+    ``procedural``: {material: {"frames": its pictures (the first the packed texture),
+    "ms": each frame's time, "files": the ``.eqg`` entries to add}}. The entries are the
+    frames after the first as ``<stem>_fNN.dds`` and ``<stem>.txt``, the list the client
+    reads beside an animated texture (count, ms, then every frame's file, the first the
+    material's own), as the community EQGZI tool writes it."""
+    from .textures.dds import rgba_to_dds
+    from .textures.procedural import painted_frames
+    from .textures.recipes import FRAME_MS
+
+    out: Dict[str, dict] = {}
+    for name, mat in materials.items():
+        if modes.get(name) != "procedural":
+            continue
+        frames = painted_frames(name, mat.color)
+        if frames is None:
+            continue
+        stem = mat.texture.lower()
+        stem = stem[:-4] if stem.endswith(".dds") else stem
+        files = [f"{stem}.dds"] + [f"{stem}_f{k:02d}.dds" for k in range(1, len(frames))]
+        entries = {f: rgba_to_dds(rgb) for f, rgb in zip(files[1:], frames[1:])}
+        entries[f"{stem}.txt"] = ("\r\n".join([str(len(frames)), str(FRAME_MS), *files])
+                                  + "\r\n").encode("ascii")
+        out[name] = {"frames": frames, "ms": FRAME_MS, "files": entries}
+    return out
+
+
+def pixel_art(name: str, mode: str) -> bool:
+    """Whether material *name*'s texture, drawn in Texture_Mode *mode*, is pixel art
+    that the preview magnifies nearest (S-224): a ``library`` picture, or lava painted
+    in the pack's style (S-419, ``recipes.painted``)."""
+    from .textures.recipes import painted
+
+    return mode == "library" or (mode == "procedural" and painted(name) is not None)
+
+
 def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
                      dds_by_name: Optional[Dict[str, bytes]] = None,
                      sites=None, decor=None, ladders=None) -> List[dict]:
@@ -382,11 +419,13 @@ def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
     if dds_by_name:
         from core.eqg import dds_to_rgb
         from .textures.conformance import look_stats
-        from .textures.recipes import covered_recipes, resolve
+        from .textures.recipes import covered_recipes, painted as painted_recipe, resolve
         for name, e in entries.items():
-            # A covered floor's family is its floor's, the recipe its bare pixels are (S-285).
+            # A covered floor's family is its floor's, the recipe its bare pixels are (S-285);
+            # lava's is its painted one (S-419).
             painted = covered_recipes(name)
-            recipe = resolve(painted[0] if painted else (hidden_base(name) or name))
+            recipe = (painted_recipe(name)
+                      or resolve(painted[0] if painted else (hidden_base(name) or name)))
             if e["texture_mode"] == "procedural" and recipe and name in dds_by_name:
                 e["texture_family"] = recipe.family
                 stats = look_stats(dds_to_rgb(dds_by_name[name]))
@@ -1563,6 +1602,12 @@ class ZoneBuilder:
             eqg.add_texture(mat_spec.texture, dds)
             dds_by_name[mat_name] = dds
 
+        # Painted lava flips frames (S-419): its loop's other frames and list.
+        flips = painted_flips(self.spec.materials, modes)
+        for flip in flips.values():
+            for fname, data in flip["files"].items():
+                eqg.add_texture(fname, data)
+
         # Tree models and their bark/leaf textures (Req 8.1).
         if veg is not None:
             for fname, model in veg.models.items():
@@ -1661,6 +1706,10 @@ class ZoneBuilder:
         side_meta = {**wild_meta,
                      "textures": texture_manifest(ter, modes, veg, dds_by_name, sites, decor,
                                                   lads)}
+        for entry in side_meta["textures"]:
+            flip = flips.get(entry.get("material"))
+            if flip is not None:
+                entry["frames"], entry["frame_ms"] = len(flip["frames"]), flip["ms"]
         if decor is not None:
             side_meta["decor"] = decor.summary()
             corridor_rows = decor.corridor_records(self.spec.corridors)
@@ -1712,7 +1761,9 @@ class ZoneBuilder:
                                              for m in ter.materials
                                              if m.name in dds_by_name},
                                    nearest=sorted(n for n, m in modes.items()
-                                                  if m == "library"))
+                                                  if pixel_art(n, m)),
+                                   frames={n: (f["frames"], f["ms"])
+                                           for n, f in flips.items()})
             if result is None:
                 glb_path = None  # trimesh not available
             warnings.extend(eqg.glb_warnings)

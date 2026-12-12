@@ -2,12 +2,13 @@
 generators/textures/painters/natural.py
 ---------------------------------------
 The remaining dungeon and city families (interesting textures spec
-Requirement 4): ``planks``, ``plaster``, ``ice`` and ``sky``; and ``earth``,
-the packed dirt a covered floor's ground is painted as (S-289).
+Requirement 4): ``planks``, ``plaster``, ``ice`` and ``sky``; ``earth``,
+the packed dirt a covered floor's ground is painted as (S-289); and ``lava``,
+the molten surface the texture pack has no picture for (S-419, P-5-85).
 
 Same contract as the stone families: ``paint(params, base_color, seed)`` gives
 a seamless, pure 256x256 RGB image shaded around the base colour. Importing
-this module registers the five families.
+this module registers the six families.
 """
 
 from __future__ import annotations
@@ -149,3 +150,60 @@ def earth(params, base_color, seed):
     tone = tone + stone * per_cell(owner, rng, 0.3) + stone * 0.08 - rim * 0.2
     tone = tone + speckle(rng) * 0.1
     return to_uint8(shade(np.clip(tone, 0, 1), base_color, 0.8))
+
+
+@register("lava")
+def lava(params, base_color, seed):
+    """Molten lava in the texture pack's liquid style (S-419): the pack's own water
+    picture (``floor_ground_water``, Kenney CC0), turned a quarter and mirrored so it
+    is not the water's pattern, its light web read as glowing veins over a molten
+    body by a dark-red to yellow-white ramp around *base_color*. So lava keeps the
+    pack's 64 px pixel scale and grain beside its water and slime, as stock
+    EverQuest's lava is a swirl of hot veins, not cracked plates. ``gamma`` under 1
+    brightens the melt; ``crust`` is the share of the tile under cooled skin (blobs
+    at the pack's scale), dimmed by ``dim``; ``mix``, ``churn``, ``frame`` and ``frames``
+    animate it (a second, dimmer web, ``mix`` as bright, churning against the first). Repeats every 64 px, like the
+    water."""
+    from ..library import load_png, tile
+
+    pack = load_png("floor_ground_water").astype(np.float32)
+    period = pack.shape[0]
+    weights = np.array([0.299, 0.587, 0.114], dtype=np.float32)
+
+    def web(img):
+        lum = img @ weights
+        lo, hi = np.quantile(lum, 0.02), np.quantile(lum, 0.98)
+        return np.clip((lum - lo) / max(hi - lo, 1e-6), 0, 1)
+
+    # Two webs from the water picture (a quarter turn and mirror, a three-quarter turn)
+    # churn against each other through the loop: frame ``frame`` of ``frames`` moves
+    # each round a small circle of ``churn`` px, the other way round, so the last frame
+    # leads back to the first. Frame 0 of the still is frame 0 of the loop.
+    angle = 2 * np.pi * params.get("frame", 0) / max(int(params.get("frames", 1)), 1)
+    r = params.get("churn", 0)
+    a = np.roll(web(np.rot90(pack, 1)[:, ::-1]),
+                (int(round(r * np.sin(angle))), int(round(r * np.cos(angle)))), axis=(0, 1))
+    b = np.roll(web(np.rot90(pack, 3)),
+                (int(round(r * np.cos(angle))), -int(round(r * np.sin(angle)))), axis=(0, 1))
+    mix = params.get("mix", 0)
+    tone = np.maximum(a, mix * b)
+    tone = np.clip((tone - tone.min()) / max(float(np.ptp(tone)), 1e-6), 0, 1) ** params["gamma"]
+    rng = np.random.default_rng(seed)
+    cool = fbm(rng, base_period=4, octaves=3, size=period)
+    level = float(np.quantile(cool, params["crust"]))
+    # Cooled skin, with a one-step edge so it reads as a crust, not a cut-out.
+    skin = np.round(np.clip((level - cool) / 0.06 + 0.5, 0, 1) * 2) / 2
+    tone = tone * (1 - skin * params["dim"])
+    base = np.array(base_color, dtype=np.float32)
+    stops = np.array([
+        base * np.array([0.2, 0.1, 0.08]),                      # cooled skin
+        base * np.array([0.65, 0.25, 0.15]),                    # deep red
+        base,                                                   # the melt
+        np.clip(base * 1.1 + np.array([40.0, 50.0, 10.0]), 0, 255),   # bright orange
+        np.array([255.0, 232.0, 130.0]),                        # yellow-white vein core
+    ], dtype=np.float32)
+    t = tone * (len(stops) - 1)
+    k = np.minimum(t.astype(int), len(stops) - 2)
+    f = (t - k)[..., None]
+    rgb = stops[k] * (1 - f) + stops[k + 1] * f
+    return tile(to_uint8(rgb), SIZE)

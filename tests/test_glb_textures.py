@@ -20,7 +20,9 @@ from core.eqg import (BLEND_ATTRIBUTE, NEAREST_SAMPLER, PREVIEW_HIDDEN, PREVIEW_
                       EqgZone, blend_textures, dds_to_rgb, is_preview_lava)
 from core.pfs import PfsArchive
 from core.ter import TerFile
-from generators.builder import ZoneBuilder
+from generators.builder import ZoneBuilder, pixel_art
+from generators.textures.procedural import painted_frames
+from generators.textures.recipes import FRAME_MS, FRAMES
 
 SPECS = {
     "dungeon": lambda: plan_to_spec(make_plan("a gnoll temple dungeon with 8 rooms", name="glbt"), seed=7),
@@ -188,10 +190,12 @@ def test_x7_triangles_and_uvs_equal_the_ter(built):
 
 def test_library_textures_take_the_nearest_sampler(built):
     """S-224: a ``library`` texture is magnified nearest (mipmaps kept) so its
-    pixel art stays sharp; every other texture keeps the glTF default sampler."""
+    pixel art stays sharp, and so is lava painted in the pack's style (S-419); every
+    other texture keeps the glTF default sampler."""
     result, arc, ter, doc, blob = built
     side = json.loads(result.sidecar_path.read_text(encoding="utf-8"))
-    library = {e["material"] for e in side["textures"] if e["texture_mode"] == "library"}
+    library = {e["material"] for e in side["textures"]
+               if pixel_art(e["material"], e["texture_mode"])}
     # Step 268: a blend samples as the material whose texture is its first
     library |= {m.name for m in ter.materials
                 if blend_textures(m) and blend_textures(m)[0] in {f"{n}.dds" for n in library}}
@@ -247,12 +251,26 @@ def test_lava_glows_and_the_eqg_is_unchanged(tmp_path):
     with_glb = ZoneBuilder(spec).build(output_dir=tmp_path / "glb")
     without = ZoneBuilder(spec).build(output_dir=tmp_path / "plain", write_glb=False)
     assert with_glb.eqg_path.read_bytes()[:-4] == without.eqg_path.read_bytes()[:-4]
-    doc, _ = read_glb(with_glb.glb_path.read_bytes())
+    doc, blob = read_glb(with_glb.glb_path.read_bytes())
     lava = [m for m in doc["materials"] if is_preview_lava(m["name"])]
     assert [m["name"] for m in lava] == ["liquid_lava"]
     for mat in doc["materials"]:
         if mat in lava:
             assert mat["emissiveTexture"] == mat["pbrMetallicRoughness"]["baseColorTexture"]
+            texture = doc["textures"][mat["emissiveTexture"]["index"]]
+            assert doc["samplers"][texture["sampler"]] == NEAREST_SAMPLER    # S-419
+            # S-419: its frame-flip loop, the first frame its own texture, every frame
+            # on the same sampler and the picture the .eqg packs.
+            loop = mat["extras"]["frames"]
+            assert loop["ms"] == FRAME_MS and len(loop["textures"]) == FRAMES
+            assert loop["textures"][0] == mat["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+            frames = painted_frames("liquid_lava", spec.materials["liquid_lava"].color)
+            for index, rgb in zip(loop["textures"], frames):
+                assert doc["textures"][index]["sampler"] == texture["sampler"]
+                image = doc["images"][doc["textures"][index]["source"]]
+                view = doc["bufferViews"][image["bufferView"]]
+                png = blob[view.get("byteOffset", 0):view.get("byteOffset", 0) + view["byteLength"]]
+                assert np.array_equal(np.array(Image.open(io.BytesIO(png)).convert("RGB")), rgb)
             assert mat["emissiveFactor"] == PREVIEW_LAVA_EMISSIVE
         else:
             assert "emissiveTexture" not in mat and "emissiveFactor" not in mat, mat["name"]

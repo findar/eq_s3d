@@ -87,20 +87,22 @@ def test_tiling_repeats_the_png_pixel_for_pixel():
 def test_default_mode_draws_from_the_library_and_keeps_the_rest(no_api_keys):
     assert get_provider(surface_class="ground", name="wild_plains").name == "library"
     assert get_provider(surface_class="liquid", name="liquid_water").name == "library"
-    assert get_provider(surface_class="ground", name="wild_lava").name == "placeholder"
+    # S-419: the pack has no lava, so lava is painted (``procedural``), not a placeholder.
+    assert get_provider(surface_class="ground", name="wild_lava").name == "procedural"
     # S-241: rooms too; the sky (no pick) keeps its recipe.
     assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "library"
     assert get_provider(surface_class="ceiling", name="city_ceiling").name == "procedural"
-    lava = TextureSpec(name="wild_lava", base_color=(196, 72, 28), surface_class="ground")
-    data, mode = generate_with_mode(lava)
-    assert mode == "placeholder" and data == placeholder_dds("wild_lava", (196, 72, 28), "ground")
+    # A surface with neither a pick nor a recipe still draws its labelled placeholder.
+    bare = TextureSpec(name="wild_moss", base_color=(70, 110, 50), surface_class="ground")
+    data, mode = generate_with_mode(bare)
+    assert mode == "placeholder" and data == placeholder_dds("wild_moss", (70, 110, 50), "ground")
 
 
 def test_library_override_draws_rooms_and_falls_back(no_api_keys, monkeypatch):
     monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "library")
     assert get_provider(surface_class="wall", name="gnoll_temple_wall").name == "library"
     assert get_provider(surface_class="ceiling", name="city_ceiling").name == "procedural"
-    assert get_provider(surface_class="ground", name="wild_lava").name == "placeholder"
+    assert get_provider(surface_class="ground", name="wild_lava").name == "procedural"
     monkeypatch.setenv("EQ_S3D_TEXTURE_PROVIDER", "placeholder")
     assert get_provider(surface_class="ground", name="wild_plains").name == "placeholder"
 
