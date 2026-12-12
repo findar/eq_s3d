@@ -210,6 +210,12 @@ The user, 2026-11-29: "we should normalize the way we write acceptance". Every a
 from [step 36](S-36-area-followups.md) on follows this shape. Older files are closed history and
 keep their text.
 
+**Only look and feel, or what we're unsure of.** The user, 2026-12-11: "i only want acceptance
+testing to be done for look and feel and things you are uncertain about". A file holds only
+tests a person must see: how something reads, or a question no test can answer (the RoF2
+client, a design choice). Anything the rules or a test prove is a test, not a look
+([`AGENTS.md`](../../AGENTS.md), "Validation never blocks other work").
+
 **Write for a 5th-grade reader** who knows EverQuest and this generator. Use short sentences and
 plain words: "the way in", "a cave mouth in a cliff", "the floor below". Say what to look at
 and what good looks like. Leave numbers, code names and measurements for the reference table

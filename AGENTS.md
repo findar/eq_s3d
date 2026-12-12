@@ -101,6 +101,13 @@ other work is in progress when i interact to allow asyncronous progress".
   what's waiting: the `OPEN.md` "Waiting on the user" table, and `python scripts/task_status.py`,
   which lists ready human tasks as "waiting on the user", apart from the agent tasks that can
   run now.
+- **Ask the user to look only at look and feel, or at what you're unsure of.** The user,
+  2026-12-11: "i only want acceptance testing to be done for look and feel and things you are
+  uncertain about". A fact the rules or a test already prove (a count, a link, a label, a
+  flag, a walk) gets no look: it gets a test, named in the card. A slice gets a `Type: human`
+  look only for how something reads (shape, texture, light, does it look hand-made), or for a
+  question no test can answer (the RoF2 client's behaviour, a design choice). Each look test
+  names what it is for in those terms.
 - **Structural tests passing is not done: eyeball it in 3D.** Note when something was NOT
   verified in the live 3D viewer, so the user knows to look.
 - After a **major change** (geometry backend, layout, pacing or gating, textures, viewer), walk
