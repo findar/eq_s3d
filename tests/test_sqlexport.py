@@ -19,7 +19,7 @@ import pytest
 from generators.sqlexport import (
     DEFAULT_DOOR_WIDTH, DOORS_COLUMNS, GROUND_SPAWN_TYPES, KEYITEM_PLACEHOLDER_BASE, LOCKPICK_UNPICKABLE,
     QUARTER_TURN, SPAWN_LIFT, UNDERWORLD_MARGIN, ZONE_COLUMNS, ZONE_ROW_COLUMNS, ZONE_ROW_PATH, SqlExportError,
-    export_sql, zone_row_values,
+    export_sql, to_server, zone_row_values,
 )
 from ai.schema import VALID_DUNGEON_THEMES
 from generators import doors as doors_mod
@@ -130,6 +130,13 @@ def _others(con):
     return out
 
 
+def _build(d):
+    """A door row read back into the build's frame (step 420: the SQL writes the server's,
+    x and y swapped and the heading mirrored; :func:`to_server` is its own inverse)."""
+    x, y, h = to_server(d["pos_x"], d["pos_y"], d["heading"])
+    return dict(d, pos_x=x, pos_y=y, heading=h)
+
+
 def _statements(sql: str):
     return [ln for ln in sql.splitlines() if ln and not ln.startswith("--")]
 
@@ -151,11 +158,11 @@ def test_apply_once_and_twice_without_spawn_cleanup(times):
     zone = _dump(con, "zone", "short_name=? AND version=0", (SHORT,))
     assert len(zone) == 1
     z = zone[0]
-    assert (z["safe_x"], z["safe_y"], z["safe_z"]) == (12.5, -40.25, 3.0)
+    assert (z["safe_x"], z["safe_y"], z["safe_z"]) == (-40.25, 12.5, 3.0)   # swapped
     assert z["underworld"] == MIN_Z - UNDERWORLD_MARGIN
     # Nothing else in the row changed: zone id, names, heading stay stock; the zone
     # type's sky, fog and flags are stock's dungeon values (step 47).
-    expected = dict(before_zone[0], safe_x=12.5, safe_y=-40.25, safe_z=3.0,
+    expected = dict(before_zone[0], safe_x=-40.25, safe_y=12.5, safe_z=3.0,
                     underworld=MIN_Z - UNDERWORLD_MARGIN, **zone_row_values("dungeon"))
     assert z == expected
     assert _dump(con, "zone", "short_name=? AND version=1", (SHORT,)) == [before_zone[1]]
@@ -207,7 +214,9 @@ def _slab(d, door_width=None):
     """A door row's hinge and far end in plan. The hinge is at the row's position; turned by
     -heading (EQ: clockwise, 512 a turn, task 4's convention, unverified in the client) the
     model's latch (local -y after its catalogue ``turn``, its width x scale) lands on the far
-    end. ``door_width``: an explicit model's width (turn 0) instead of the catalogue's."""
+    end. ``door_width``: an explicit model's width (turn 0) instead of the catalogue's. In the
+    build's frame (:func:`_build`)."""
+    d = _build(d)
     m = CATALOGUE.get(d["name"][4:]) if door_width is None else None
     width = door_width if m is None else m["width"]
     turn = 0 if m is None else m["turn"]
@@ -219,7 +228,9 @@ def _slab(d, door_width=None):
 
 def _band(d, normal):
     """The interval a door row's slab covers along ``normal`` (a unit plan vector): the
-    model's thickness (its +x after ``turn``) at its scale, turned into the world."""
+    model's thickness (its +x after ``turn``) at its scale, turned into the world (the
+    build's frame)."""
+    d = _build(d)
     m = CATALOGUE[d["name"][4:]]
     s = d["size"] / 100.0
     a = -(d["heading"] - m["turn"]) * 2 * math.pi / 512.0
@@ -241,7 +252,8 @@ def test_an_explicit_model_spans_the_doorway_from_one_jamb():
     # (y 100, along Y, width 70) on the ramp's low end.
     for d, (mx, my, width, heading) in zip(doors, [(100, 0, 50, 0.0),
                                                   (400, 100, 70, QUARTER_TURN)]):
-        assert d["heading"] == heading
+        assert _build(d)["heading"] == heading
+        assert d["heading"] == (512 - heading) % 512            # mirrored for the server
         assert d["size"] == round(100 * width / 10.0)
         assert (d["opentype"], d["incline"]) == (0, 0)
         near, far = _slab(d, 10.0)
@@ -321,8 +333,10 @@ def test_picked_doors_fill_their_doorways():
     assert _fills(doors[2:], False, 100, 365, 435, 0.0, 50.0) == ""
     # HPCDRIN400 (turn 128) on corr_0's wall, KATDOOR303A (turn 0) on corr_1's turned 128; the
     # second leaf of each a half-turn more.
-    assert [d["heading"] for d in doors] == [0 + 128, (0 + 128 + 256) % 512,
-                                             128 + 0, (128 + 0 + 256) % 512]
+    assert [_build(d)["heading"] for d in doors] == [0 + 128, (0 + 128 + 256) % 512,
+                                                     128 + 0, (128 + 0 + 256) % 512]
+    # Step 420: the server's headings are those mirrored, 128 <-> 384.
+    assert [d["heading"] for d in doors] == [384, 128, 384, 128]
 
 
 def test_a_doorway_no_stock_door_fits_is_left_open():
@@ -406,7 +420,7 @@ def test_an_outdoor_spawn_is_lifted_off_the_ground(zone_type, lift):
     spec.zone_type = zone_type
     sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
     sets = dict(p.split("=") for p in re.search(r"UPDATE zone SET (.*) WHERE", sql).group(1).split(", "))
-    assert (float(sets["safe_x"]), float(sets["safe_y"])) == (12.5, -40.25)
+    assert (float(sets["safe_x"]), float(sets["safe_y"])) == (-40.25, 12.5)
     assert float(sets["safe_z"]) == pytest.approx(3.0 + lift)
 
 
@@ -449,7 +463,7 @@ def test_the_zone_row_takes_stocks_values_for_the_zone_type(zone_type):
     indoor = zone_type == "dungeon"
     assert (z["time_type"] == 0) == indoor and (z["castoutdoor"] == 0) == indoor
     lift = SPAWN_LIFT if zone_type in GROUND_SPAWN_TYPES else 0.0
-    assert (z["safe_x"], z["safe_y"]) == (12.5, -40.25)
+    assert (z["safe_x"], z["safe_y"]) == (-40.25, 12.5)
     assert z["safe_z"] == pytest.approx(3.0 + lift) and z["safe_heading"] == 64
     assert z["underworld"] == pytest.approx(MIN_Z - UNDERWORLD_MARGIN)
 
@@ -554,7 +568,7 @@ def test_doors_fill_their_corridors_doorways_on_40_dungeons():
             cor = corridors[g.corridor_id]
             near, _far = _slab(leaves[0])
             m = CATALOGUE[leaves[0]["name"][4:]]
-            along_x = (leaves[0]["heading"] - m["turn"]) % 512 == 0.0
+            along_x = (_build(leaves[0])["heading"] - m["turn"]) % 512 == 0.0
             fails = {w: _fills(leaves, *w[1:], cor.height) for w in doorways
                      if w[0] in (cor.from_room, cor.to_room) and w[1] == along_x}
             assert "" in fails.values(), (seed, g.id, leaves, fails)
@@ -622,7 +636,7 @@ def test_door_rows_stand_centred_in_the_openings_the_mesh_cuts():
                         ends += 1
         corridors = {g.id: g.corridor_id for g in spec.gates}
         keys = {}
-        for row in _door_rows(spec, SHORT, None, DEFAULT_DOOR_WIDTH):
+        for row in map(_build, _door_rows(spec, SHORT, None, DEFAULT_DOOR_WIDTH)):
             keys.setdefault(row["keyitem"], row)           # a Gate's first leaf: the +jamb
         assert len(keys) == len({g.tier for g in spec.gates}) == len(spec.gates), (theme, seed)
         for g in spec.gates:
@@ -635,3 +649,79 @@ def test_door_rows_stand_centred_in_the_openings_the_mesh_cuts():
                 (theme, seed, g.id, (row["pos_x"], row["pos_y"]), at)
             rows += 1
     assert ends > 500 and rows > 30
+
+
+# ---------------------------------------------------------------------------
+# Step 420 (S-420-Req-1): the server's frame is the build's with x and y swapped.
+
+def _eqemu_heading(x1, y1, x2, y2):
+    """EQEmu ``zone/position.cpp`` ``CalculateHeadingAngleBetweenPositions``, ported: the
+    heading (0-512) from (x1, y1) facing (x2, y2), in the server's frame."""
+    xd, yd = abs(x1 - x2), max(abs(y1 - y2), 0.0000009999999974752427)
+    angle = math.degrees(math.atan2(xd, yd))
+    if y1 >= y2:
+        if x2 >= x1:
+            return (180.0 - angle) * 511.5 / 360.0
+        return (angle + 180.0) * 511.5 / 360.0
+    if x2 > x1:
+        return angle * 511.5 / 360.0
+    return (360.0 - angle) * 511.5 / 360.0
+
+
+def test_door_headings_face_the_same_way_in_the_servers_frame():
+    """Each door row's heading, read by EQEmu's own heading formula in the server's frame,
+    faces the way the build turned the door: the model's local +x (its facing, after its
+    ``turn``) turned clockwise by the build heading, then swapped into the server's frame. The
+    swap is a mirror, so the server's heading is the build's reversed (128 <-> 384)."""
+    for door_model in (None, "OBJ_BBDOOR1"):
+        con = _db()
+        _apply(con, export_sql(_spec(), SHORT, bounds_min_z=MIN_Z, door_model=door_model))
+        doors = _dump(con, "doors", "zone=? AND version=0", (SHORT,))
+        assert doors
+        for d in doors:
+            b = _build(d)
+            a = -b["heading"] * 2 * math.pi / 512.0               # clockwise in the build
+            fx, fy = b["pos_x"] + math.cos(a), b["pos_y"] + math.sin(a)
+            sx, sy = to_server(fx, fy)                            # the same point, server frame
+            h = _eqemu_heading(d["pos_x"], d["pos_y"], sx, sy)
+            assert min(abs(h - d["heading"]), 512 - abs(h - d["heading"])) < 0.6, (d, h)
+
+
+def test_to_server_swaps_and_mirrors_and_is_its_own_inverse():
+    assert to_server(12.5, -40.25) == (-40.25, 12.5)
+    assert to_server(3.0, 4.0, 0.0) == (4.0, 3.0, 0.0)
+    assert to_server(3.0, 4.0, 128.0) == (4.0, 3.0, 384.0)
+    assert to_server(3.0, 4.0, 300.0) == (4.0, 3.0, 212.0)
+    for x, y, h in ((1.0, 2.0, 0.0), (-7.5, 3.25, 128.0), (0.0, -9.0, 511.0)):
+        assert to_server(*to_server(x, y, h)) == (x, y, h)
+
+
+def test_a_lava_forge_safe_point_lands_swapped_in_its_entryway():
+    """The user's in-game test (2026-12-11): ``#zone arena`` over a lava_forge build landed
+    outside the map, the safe point written in the build's x/y. Now the server's (x, y) is
+    the build's (y, x), and swapped back it stands on the entryway's centreline."""
+    from ai.expand import plan_to_spec
+    from ai.schema import ZonePlan
+    from generators.layout import _entry_line, entryway_of
+
+    spec = plan_to_spec(ZonePlan(name="lava420", zone_type="dungeon", room_count=12,
+                                 dungeon_theme="lava_forge").validate(), seed=5)
+    sql = export_sql(spec, SHORT, bounds_min_z=MIN_Z)
+    sets = dict(p.split("=") for p in re.search(r"UPDATE zone SET (.*) WHERE", sql).group(1).split(", "))
+    sx, sy = float(sets["safe_x"]), float(sets["safe_y"])
+    bx, by, _ = spec.safe_point
+    assert (sx, sy) == pytest.approx((by, bx), abs=1e-3)
+    cor = entryway_of(spec)
+    line = _entry_line(spec, cor)
+
+    def off_line(x, y):
+        return min(_seg_dist((x, y), p, q) for p, q in zip(line, line[1:]))
+    assert off_line(*to_server(sx, sy)) <= 1e-3
+    assert off_line(sx, sy) > cor.width / 2        # unswapped, it misses the entryway
+
+
+def _seg_dist(pt, p, q):
+    (x, y), (ax, ay), (bx, by) = pt, p, q
+    dx, dy = bx - ax, by - ay
+    t = 0.0 if dx == dy == 0 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy)))
+    return math.hypot(x - ax - t * dx, y - ay - t * dy)

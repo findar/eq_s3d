@@ -196,6 +196,7 @@ The slice files keep their text as written.
 | [Step 416: Unraced clashes moved, not dropped](S-416-unraced-clashes.md) | [step 416](../pillars/P-5-look-and-feel/slices/S-416-unraced-clashes/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 415: Every hub hall a hub](S-415-hub-links.md) | [step 415](../pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 418: No block roofs](S-418-no-block-roofs.md) | [step 418](../pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 420: Server axes](S-420-server-axes.md) | [step 420](../pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and

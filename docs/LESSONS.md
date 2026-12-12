@@ -30,9 +30,18 @@ design they guide, [P-5 DESIGN "Notes from the removed cave pipeline"](pillars/P
   Found on a local EQEmu server on 2026-11-28 ([`docs/GUIDE.md`](GUIDE.md)); the format gate
   and our own reader passed the bad files. 30 of 35 stock zones also place their terrain as
   object 0, which we don't, and the client doesn't need it.
-- **The server's x/y are the build's x/y**, and a Spawn ON the ground drops the player through
-  it. `#loc` read (-1390, 210, 59.03) where the mesh's ground is 55.3. A player stands about
-  3.75 above the ground; outdoor safe points get the indoor `+5` lift in the SQL.
+- **The server's x is the mesh's y, and its y the mesh's x.** Stock EQG zones' server maps
+  (`maps/base/<z>.map`, by azone) span their `ter_*.ter` terrain's Y range on X: freeportarena
+  map x -526..637, y -261..556 against the terrain's x -261..556, y -526..637; brellsarena and
+  arena2 the same (step 420). So every safe point, door and `#goto` is (mesh y, mesh x), and a
+  door's heading (EQEmu: 0 faces server +y, 128 server +x) is mirrored, `(512 - h) % 512`
+  (`sqlexport.to_server`). The client's in-game map files are a third frame, `(-y, -x)` of the
+  mesh (`eqmap.world_to_map`, matching stock bazaar and guildhall). The older note "the
+  server's x/y are the build's" read `#loc`, which prints y first; the user's lava zone then
+  landed outside the map (2026-12-11).
+- **A Spawn ON the ground drops the player through it.** `#loc` read (-1390, 210, 59.03) where
+  the mesh's ground is 55.3. A player stands about 3.75 above the ground; outdoor safe points
+  get the indoor `+5` lift in the SQL.
 - **Two `.eqg` writes are never byte-identical.** `core/pfs.py` puts the write time in the
   archive footer, so reproducibility tests compare `bytes[:-4]`; every archive entry is
   identical run to run.

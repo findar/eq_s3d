@@ -79,7 +79,7 @@ def test_zone_written_only_under_its_folder(zone):
     names = sorted(p.name for p in res.dir.iterdir())
     assert names == ["INSTALL.txt", "arena.eqg", "arena.sql", "arena.zone.json"]
     sql = (res.dir / "arena.sql").read_text(encoding="utf-8")
-    assert "safe_x=100.000, safe_y=62.000, safe_z=5.000" in sql and "short_name='arena'" in sql
+    assert "safe_x=62.000, safe_y=100.000, safe_z=5.000" in sql      # server frame: swapped and "short_name='arena'" in sql
 
 
 def test_zone_ladders_read_back(zone):
