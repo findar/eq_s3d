@@ -34,10 +34,12 @@ from . import SIZE, ashlar, cells, fbm, per_cell, register, shade, speckle, to_u
 DEFAULTS = {
     "bones": {"layout": "stack", "skull_every": 4},
     "relief": {"motif": "glyph", "depth": 1.0, "grain": 0.35},
-    "vault": {"layout": "barrel", "grain": 0.35},
+    "vault": {"layout": "barrel", "bond": "running", "grain": 0.35},
     "trim": {"profile": "moulding"},
     "timber": {"form": "deck", "stagger": 4, "knots": 1, "wear": 0.4},
     "metal": {"form": "plate", "panel": 64, "patina": 0.5, "patina_kind": "rust"},
+    "polished": {"look": "veined", "accent": [120, 118, 116], "mottle": 1.0, "veins": 0.8,
+                 "bands": 6, "flecks": 0.3, "glint": 0, "glint_color": [214, 180, 90]},
     "gem": {"form": "cluster", "facets": 70, "glint": 0.5, "setting": [92, 88, 84]},
 }
 
@@ -340,24 +342,63 @@ def relief(params, base_color, seed):
 # Vault
 # ---------------------------------------------------------------------------
 
+def _running_bond(bw, bh):
+    """Equal blocks, each course offset exactly half a block: (id, edge)."""
+    row = (Y // bh).astype(int)
+    xs = X + (row % 2) * bw / 2
+    col = (xs // bw).astype(int) % (SIZE // bw)
+    u, v = xs % bw, Y % bh
+    edge = np.minimum.reduce([u, bw - u, v, bh - v])
+    return row * (SIZE // bw) + col, edge
+
+
+def _herringbone(cells_across=6):
+    """Bricks twice as long as wide laid at 45 degrees in a herringbone, so the
+    joints zigzag up the vault: (id, edge). The cell size is chosen so the
+    pattern repeats exactly on the tile."""
+    c = SIZE / (np.sqrt(2) * cells_across)
+    a = (X - Y) / (np.sqrt(2) * c)
+    b = (X + Y) / (np.sqrt(2) * c)
+    i, j = np.floor(a).astype(int), np.floor(b).astype(int)
+    fa, fb = a - i, b - j
+    k = (i - j) % 4
+    horiz = k < 2                                    # long side along a
+    bi = np.where(horiz, np.where(k == 0, i, i - 1), i)
+    bj = np.where(horiz, j, np.where(k == 3, j, j - 1))
+    along = np.where(horiz, np.where(k == 0, fa, 1 + fa), np.where(k == 3, fb, 1 + fb))
+    across = np.where(horiz, fb, fa)
+    edge = c * np.minimum(np.minimum(along, 2 - along), np.minimum(across, 1 - across))
+    period = 2 * cells_across
+    u1, u2 = (bi + bj) % period, (bi - bj) % period
+    ids = (u1 * period + u2) * 2 + horiz
+    return ids, edge
+
+
 @register("vault")
 def vault(params, base_color, seed):
     p = _p("vault", params)
     rng = np.random.default_rng(seed)
     layout = p["layout"]
-    if layout in ("barrel", "corbel"):
-        bh = 32 if layout == "barrel" else 32
-        block_id, dx, dy, edge, width, hh = ashlar(72, bh, 0.25, rng, bond=True)
+    if layout == "barrel":
+        bond = p["bond"]
+        if bond == "herringbone":
+            ids, edge = _herringbone()
+        elif bond == "running":
+            ids, edge = _running_bond(64, 32)
+        else:
+            ids, _, _, edge, _, _ = ashlar(72, 32, 0.25, rng, bond=True)
+        bevel = np.clip(edge / 4, 0, 1)
+        tone = 0.5 + per_cell(ids, rng, 0.1) + _emboss(bevel * 6, 0.08)
+        tone = tone - (1 - bevel) * 0.12
+        tone = np.where(edge < 1.8, 0.14, tone)
+    elif layout == "corbel":
+        block_id, dx, dy, edge, width, hh = ashlar(72, 32, 0.25, rng, bond=True)
         tone = 0.5 + per_cell(block_id, rng, 0.1)
         tone = np.where(edge < 2.5, 0.16, tone)
-        if layout == "barrel":
-            # The curve: lit along the crown, falling off toward the springing.
-            tone = tone + np.cos(2 * np.pi * Y / SIZE) * 0.12
-        else:
-            # Each course steps out over the one below: a lit top, a shadowed lip.
-            course = dy / hh
-            tone = tone + (0.5 - course) * 0.22
-            tone = np.where(course > 0.86, tone - 0.25, tone)
+        # Each course steps out over the one below: a lit top, a shadowed lip.
+        course = dy / hh
+        tone = tone + (0.5 - course) * 0.22
+        tone = np.where(course > 0.86, tone - 0.25, tone)
     elif layout == "rib":
         u, v = (X % 128) - 64, (Y % 128) - 64
         diag = np.minimum(np.abs(u - v), np.abs(u + v)) / np.sqrt(2)
@@ -656,6 +697,100 @@ def metal(params, base_color, seed):
         shade_c = colour * (0.65 + 0.5 * blotch[..., None]) * (0.6 + 0.6 * np.clip(tone, 0, 1)[..., None])
         rgb = rgb * (1 - w_) + shade_c * w_
     rgb = np.where(seam[..., None] & (form == "grate"), np.minimum(rgb, 10), rgb)
+    return to_uint8(rgb)
+
+
+# ---------------------------------------------------------------------------
+# Polished stone
+# ---------------------------------------------------------------------------
+
+def _ridge(rng, period=3, width=0.025, octaves=5):
+    """Thin wandering lines (marble veins): where fbm crosses its middle."""
+    r = np.abs(fbm(rng, period, octaves) - 0.5)
+    return np.clip(1 - r / width, 0, 1)
+
+
+def _mix(base, accent, w):
+    w = np.clip(w, 0, 1)[..., None]
+    return base * (1 - w) + accent * w
+
+
+@register("polished")
+def polished(params, base_color, seed):
+    """Dressed and polished stone for temples, tombs and palaces. ``look``
+    picks the stone's pattern; the stone's colours are the base colour and
+    ``accent`` (veins, bands, grains or flecks). Pale stones stay pale: the
+    family keeps its own brightness when graded (see conformance.EXEMPT)."""
+    p = _p("polished", params)
+    rng = np.random.default_rng(seed)
+    look = p["look"]
+    base = np.array(base_color, np.float32)
+    acc = np.array(p["accent"], np.float32)
+    cloud = fbm(rng, 4, 5)
+    body = shade(0.5 + (cloud - 0.5) * 0.35 * p["mottle"], base, 0.5)
+    if look == "veined":                    # marble
+        v1 = _ridge(rng, 3, 0.022)
+        v2 = _ridge(rng, 6, 0.012) * 0.6
+        rgb = _mix(body, acc, np.maximum(v1, v2) * p["veins"])
+        rgb = _mix(rgb, acc, (fbm(rng, 3, 4) - 0.6).clip(0) * 1.2 * p["veins"])
+    elif look == "cloud":                   # alabaster, jade
+        rgb = _mix(body, acc, (fbm(rng, 2, 5) - 0.45).clip(0) * 1.4 + _ridge(rng, 3, 0.01) * 0.25)
+    elif look == "banded":                  # onyx, agate
+        warp = fbm(rng, 2, 4) * 40
+        bands = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / SIZE * p["bands"])
+        fine = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / SIZE * p["bands"] * 5)
+        rgb = _mix(body, acc, bands ** 3 * 0.9 + fine * 0.12)
+    elif look == "concentric":              # malachite
+        f1, f2, _ = cells(16, rng, relax=1)
+        warp = fbm(rng, 4, 4) * 16
+        rings = 0.5 + 0.5 * np.sin((f1 + warp) * 2 * np.pi / 6)
+        rgb = _mix(body, acc, rings ** 2.5 * 0.9)
+        rgb = _mix(rgb, base * 0.5, np.clip(1 - (f2 - f1 + fbm(rng, 8, 3) * 3) / 2.5, 0, 1))
+    elif look == "speckled":                # granite
+        f1, f2, owner = cells(1400, rng, relax=0)
+        pick = rng.random(owner.max() + 1)[owner]
+        rgb = np.where((pick < 0.18)[..., None], base * 0.3,
+                       np.where((pick < 0.45)[..., None], acc, body))
+        rgb = rgb * (0.85 + 0.15 * cloud[..., None])
+    elif look == "flecked":                 # porphyry, lapis
+        f1, f2, owner = cells(700, rng, relax=0)
+        pick = rng.random(owner.max() + 1)[owner]
+        fleck = (pick < p["flecks"]) & (f1 < 2.4 + 1.2 * fbm(rng, 32, 2))
+        rgb = _mix(body, acc, fleck * 0.9 + (fbm(rng, 3, 4) - 0.65).clip(0) * 1.5 * (p["flecks"] < 0.2))
+    elif look == "pitted":                  # travertine
+        warp = fbm(rng, 2, 3) * 18
+        bands = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / SIZE * 9)
+        rgb = _mix(body, acc, bands * 0.35)
+        # Voids are small holes strung along the bedding.
+        f1, _, owner = cells(90, rng, relax=0)
+        keep = rng.random(owner.max() + 1)[owner] < 0.45
+        pit = keep & (f1 < 3.2) & (np.abs(np.sin(2 * np.pi * (Y + warp) / SIZE * 9)) < 0.55)
+        rgb = np.where(pit[..., None], rgb * 0.45, rgb)
+    elif look == "layered":                 # slate
+        lam = np.sin(2 * np.pi * (Y + fbm(rng, 2, 3) * 10) / 9) * (fbm(rng, 8, 2) - 0.3)
+        rgb = shade(0.5 + lam * 0.05 + (cloud - 0.5) * 0.3, base, 0.5)
+        rgb = _mix(rgb, acc, (fbm(rng, 4, 4) - 0.6).clip(0) * 1.2)
+    elif look == "bedded":                  # sandstone
+        warp = fbm(rng, 2, 3) * 30 + np.where((Y // 64) % 2 == 0, X * 0.12, -X * 0.12)
+        beds = 0.5 + 0.5 * np.sin(2 * np.pi * (Y + warp) / 16)
+        rgb = _mix(body, acc, beds * 0.45)
+        rgb = rgb * (0.9 + 0.1 * speckle(rng)[..., None])
+    elif look == "netted":                  # serpentine, verde antique
+        net = np.maximum.reduce([_ridge(rng, 4, 0.03), _ridge(rng, 6, 0.02) * 0.8,
+                                 _ridge(rng, 10, 0.015) * 0.6])
+        rgb = _mix(body, acc, net * 0.75 + (fbm(rng, 4, 4) - 0.6).clip(0) * 1.5)
+    elif look == "fossil":                  # shelly limestone
+        rgb = body * (0.95 + 0.05 * speckle(rng)[..., None])
+        f1, _, owner = cells(70, rng, relax=0)
+        shell = (rng.random(owner.max() + 1)[owner] < 0.5) & (np.abs(f1 - 3.5) < 0.9)
+        rgb = _mix(rgb, acc, shell * 0.8)
+    else:
+        raise KeyError(f"polished look {look!r}")
+    if p["glint"]:                          # pyrite in lapis, mica in granite
+        spark = rng.random((SIZE, SIZE)) > 1 - 0.002 * p["glint"]
+        spark = spark | np.roll(spark, 1, 1)
+        rgb = np.where(spark[..., None], np.array(p["glint_color"], np.float32), rgb)
+    rgb = rgb * (1 + speckle(rng)[..., None] * 0.025)
     return to_uint8(rgb)
 
 
