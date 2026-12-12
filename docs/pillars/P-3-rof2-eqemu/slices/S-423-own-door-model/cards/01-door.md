@@ -14,4 +14,4 @@ Index entry: [`tasks.md`](../tasks.md) task 1.
 - No client art in the repo or the export; read only under `F:\emu` and `F:\everquest_rof2`.
 
 ## Result
-✔ quick ✔ 5564 passed; gate and full: lead batch (door 52 triangles; lava_forge seed 5 rows name OBJ_EQSDOOR_084, packed)
+✔ quick ✔ 5564 passed; gate and full: lead batch (door 52 triangles; lava_forge seed 5 rows name OBJ_EQSDOOR_084, packed); batch 0698ed93 gate ✔ 855 passed, full ✔ 7794 passed
