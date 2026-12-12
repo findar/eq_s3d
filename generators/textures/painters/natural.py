@@ -154,48 +154,38 @@ def earth(params, base_color, seed):
 
 @register("lava")
 def lava(params, base_color, seed):
-    """Molten lava (S-419): cooled crust broken into plates, with the melt showing
-    through. The melt is a tileable noise field: the hottest ``1 - crust`` of the surface
-    flows open in winding pools and runs, its own swirls brighter and dimmer, and the crust
-    beside it glows at the rim. Over the crust, the plates' edges (tileable cells) crack
-    open thinly, hotter where the noise runs hot, and fade out where it runs cool.
-    Colour runs on one ramp from the base colour burnt near black, through a deep red and
-    the base colour driven bright, to a yellow-white core. ``plates`` is the plate count,
-    ``crust`` the share of the surface crusted over, ``crack`` the cracks' half-width in
-    pixels and ``heat`` how strongly the noise moves the glow."""
+    """Molten lava in the texture pack's liquid style (S-419): the pack's own water
+    picture (``floor_ground_water``, Kenney CC0), turned a quarter and mirrored so it
+    is not the water's pattern, its light web read as glowing veins over a molten
+    body by a dark-red to yellow-white ramp around *base_color*. So lava keeps the
+    pack's 64 px pixel scale and grain beside its water and slime, as stock
+    EverQuest's lava is a swirl of hot veins, not cracked plates. ``gamma`` under 1
+    brightens the melt; ``crust`` is the share of the tile under cooled skin (blobs
+    at the pack's scale), dimmed by ``dim``. Repeats every 64 px, like the water."""
+    from ..library import load_png, tile
+
+    water = load_png("floor_ground_water").astype(np.float32)
+    water = np.rot90(water, 1)[:, ::-1]
+    period = water.shape[0]
+    lum = water @ np.array([0.299, 0.587, 0.114], dtype=np.float32)
+    lo, hi = np.quantile(lum, 0.02), np.quantile(lum, 0.98)
+    tone = np.clip((lum - lo) / max(hi - lo, 1e-6), 0, 1) ** params["gamma"]
     rng = np.random.default_rng(seed)
-    melt = fbm(rng, base_period=3, octaves=5)
-    swirl = fbm(rng, base_period=6, octaves=4)
-    heat = fbm(rng, base_period=4, octaves=3)
-    # Open melt: the hottest share of the surface, with a soft glowing rim on the crust.
-    level = float(np.quantile(melt, params["crust"]))
-    open_melt = np.clip((melt - level) / 0.05 + 0.5, 0, 1)
-    rim = np.clip(1 - (level - melt) / 0.08, 0, 1) * (1 - open_melt)
-    # Cracks between plates: thin, wider and brighter where it runs hot, gone where cool.
-    f1, f2, owner = cells(int(params["plates"]), rng, relax=1)
-    hot = np.clip((heat - 0.5) * 2 * params["heat"] + 0.5, 0, 1)
-    width = params["crack"] * (0.4 + 1.2 * hot)
-    crack = np.clip(1 - (f2 - f1) / np.maximum(width, 0.3), 0, 1) * np.clip(hot * 1.6 - 0.25, 0, 1)
-    glow = np.maximum.reduce([
-        open_melt * (0.45 + 0.5 * swirl ** 1.5),
-        crack * 0.85 * (1 - open_melt),
-        rim * 0.45,
-    ])
-    # Crust: each plate its own shade of burnt rock, mottled, with grit.
-    grit = 0.5 + (fbm(rng, base_period=32, octaves=3) - 0.5) * 0.7 + per_cell(owner, rng, 0.1)
-    grit = np.clip(grit + speckle(rng) * 0.25, 0, 1)
-    glow = np.clip(glow, 0, 1)
+    cool = fbm(rng, base_period=4, octaves=3, size=period)
+    level = float(np.quantile(cool, params["crust"]))
+    # Cooled skin, with a one-step edge so it reads as a crust, not a cut-out.
+    skin = np.round(np.clip((level - cool) / 0.06 + 0.5, 0, 1) * 2) / 2
+    tone = tone * (1 - skin * params["dim"])
     base = np.array(base_color, dtype=np.float32)
     stops = np.array([
-        base * 0.2,                                             # crust
-        base * np.array([0.85, 0.32, 0.2]),                     # deep red
-        np.clip(base * 1.12 + np.array([30.0, 10.0, 0.0]), 0, 255),   # the base, bright
-        np.array([255.0, 205.0, 80.0]),                         # yellow-white core
+        base * np.array([0.2, 0.1, 0.08]),                      # cooled skin
+        base * np.array([0.65, 0.25, 0.15]),                    # deep red
+        base,                                                   # the melt
+        np.clip(base * 1.1 + np.array([40.0, 50.0, 10.0]), 0, 255),   # bright orange
+        np.array([255.0, 232.0, 130.0]),                        # yellow-white vein core
     ], dtype=np.float32)
-    t = glow * (len(stops) - 1)
+    t = tone * (len(stops) - 1)
     k = np.minimum(t.astype(int), len(stops) - 2)
     f = (t - k)[..., None]
     rgb = stops[k] * (1 - f) + stops[k + 1] * f
-    # Grit shows on the crust and fades out as the glow rises.
-    rgb = rgb * (1 + (grit[..., None] - 0.5) * 1.3 * (1 - glow[..., None]))
-    return to_uint8(rgb)
+    return tile(to_uint8(rgb), SIZE)

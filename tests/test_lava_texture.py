@@ -4,7 +4,8 @@ sheet (``liquid_lava``) and a wilderness's lava ground (``wild_lava``) are paint
 
 The painter is held to the stone painters' contract (``tests/test_painters.py``): it
 wraps, it carries fine detail and it is the same in any process; and it reads as lava:
-most of it dark crust, with a bright, red-to-yellow melt.
+glowing red-to-yellow veins over a molten body, in the pack's water style (its 64 px
+repeat, drawn sharp), as stock EverQuest's lava is a swirl of hot veins.
 """
 
 import hashlib
@@ -55,27 +56,51 @@ def test_shape_wrap_and_detail(images, name):
     assert img.shape == (256, 256, 3) and img.dtype == np.uint8
     lum = _lum(img)
     for arr in (lum, lum.T):
-        inner = np.abs(np.diff(arr, axis=0)).mean()
+        # The pack's water seam is no sharper than its busiest row of pixels, and so
+        # is lava's, drawn from it.
+        rows = np.abs(np.diff(arr, axis=0)).mean(axis=1)
         wrap = np.abs(arr[-1] - arr[0]).mean()
-        assert wrap <= 1.5 * inner, (name, wrap, inner)
+        assert wrap <= rows.max(), (name, wrap, rows.max())
     assert edge_energy(img) >= 0.02
 
 
 @pytest.mark.parametrize("name", sorted(LAVA))
 def test_it_reads_as_lava(images, name):
-    """Crust and melt both show: a dark share and a bright, warm share (red over green
-    over blue), and the pool's open sheet shows more melt than the crusted ground."""
-    lum = _lum(images[name])
-    assert (lum < 0.1).mean() > 0.2, name
-    bright = images[name][lum > 0.35].astype(float)
-    assert len(bright) > 0.1 * lum.size, name
+    """Hot veins show on every lava: a bright, warm share (red over green over blue)
+    with a yellow-white core, and the whole tile warm."""
+    img = images[name]
+    lum = _lum(img)
+    bright = img[lum > 0.35].astype(float)
+    assert len(bright) > 0.05 * lum.size, name
     r, g, b = bright.mean(0)
     assert r > g > b, (name, r, g, b)
+    assert (img.reshape(-1, 3).astype(int).sum(1) > 560).any(), name    # vein core
+    r, g, b = img.reshape(-1, 3).mean(0)
+    assert r > 2 * g and g > b, (name, r, g, b)
 
 
 def test_the_pool_shows_more_melt_than_the_ground(images):
+    """The pool's open sheet is mostly melt; the wilderness ground is mostly cooled skin."""
     melt = {n: (_lum(img) > 0.35).mean() for n, img in images.items()}
-    assert melt["liquid_lava"] > melt["wild_lava"], melt
+    skin = {n: (_lum(img) < 0.1).mean() for n, img in images.items()}
+    assert melt["liquid_lava"] > 0.3 > melt["wild_lava"], melt
+    assert skin["wild_lava"] > 0.3 > skin["liquid_lava"], skin
+
+
+@pytest.mark.parametrize("name", sorted(LAVA))
+def test_it_keeps_the_packs_liquid_scale(images, name):
+    """Lava sits beside the pack's water and slime (``floor_ground_water``): its
+    picture repeats at the water's 64 px, and the preview draws it sharp, as it does
+    the pack's pictures."""
+    from generators.builder import pixel_art
+    from generators.textures.library import load_png
+
+    period = load_png("floor_ground_water").shape[0]
+    img = images[name]
+    assert (np.roll(img, period, axis=0) == img).all()
+    assert (np.roll(img, period, axis=1) == img).all()
+    assert pixel_art(name, "procedural") and not pixel_art(name, "placeholder")
+    assert not pixel_art("gnoll_temple_wall", "procedural")
 
 
 def test_colour_follows_the_base():

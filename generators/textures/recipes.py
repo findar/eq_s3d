@@ -163,8 +163,8 @@ def covered_recipes(name: str) -> Optional[Tuple[str, str]]:
 #: lava crust") is mostly crust. Not in ``texture_recipes.json``: these aren't room
 #: surfaces, so no theme grades them.
 PAINTED: Dict[str, Recipe] = {
-    "liquid_lava": Recipe("lava", {"plates": 24, "crust": 0.45, "crack": 3.0, "heat": 0.5}, "set"),
-    "wild_lava": Recipe("lava", {"plates": 32, "crust": 0.75, "crack": 2.0, "heat": 0.35}, "set"),
+    "liquid_lava": Recipe("lava", {"gamma": 0.7, "crust": 0.1, "dim": 0.6}, "set"),
+    "wild_lava": Recipe("lava", {"gamma": 1.0, "crust": 0.55, "dim": 0.7}, "set"),
 }
 
 

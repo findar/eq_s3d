@@ -331,6 +331,15 @@ def _diffuse_of(mat) -> Optional[str]:
     return next((p.value_s for p in mat.properties if p.name == PROP_DIFFUSE), None)
 
 
+def pixel_art(name: str, mode: str) -> bool:
+    """Whether material *name*'s texture, drawn in Texture_Mode *mode*, is pixel art
+    that the preview magnifies nearest (S-224): a ``library`` picture, or lava painted
+    in the pack's style (S-419, ``recipes.painted``)."""
+    from .textures.recipes import painted
+
+    return mode == "library" or (mode == "procedural" and painted(name) is not None)
+
+
 def texture_manifest(ter: TerFile, modes: Dict[str, str], veg=None,
                      dds_by_name: Optional[Dict[str, bytes]] = None,
                      sites=None, decor=None, ladders=None) -> List[dict]:
@@ -1714,7 +1723,7 @@ class ZoneBuilder:
                                              for m in ter.materials
                                              if m.name in dds_by_name},
                                    nearest=sorted(n for n, m in modes.items()
-                                                  if m == "library"))
+                                                  if pixel_art(n, m)))
             if result is None:
                 glb_path = None  # trimesh not available
             warnings.extend(eqg.glb_warnings)
