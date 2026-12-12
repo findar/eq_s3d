@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | Our own door model (`door_model.py`, 52 triangles, the theme's wood), one per doorway shape (`OBJ_EQSDOOR_<n>`), packed in the `.eqg` and named by every door row; no stock door imported; SQL header says `#reload doors` | `5d43958d` |
+| 2 | Acceptance file, test 423.1 | `35ca32d6` |
 
 ## Decisions
 

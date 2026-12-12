@@ -58,6 +58,14 @@ to the EQEmu columns as of 2026-11-16:
   `rules/doors/themes.toml`, and a theme with none tries its `kin` first
   ([step 173](slices/S-173-theme-doors/tasks.md)); a theme marked `open` (mine_delve, whose stock mines hold no wide door)
   leaves such a doorway open rather than borrow ([step 307](slices/S-307-mine-door/tasks.md)).
+  Since [step 423](slices/S-423-own-door-model/tasks.md) every door is our own model instead: a board leaf with
+  battens (`generators/door_model.py`, 52 triangles, the theme's wood, no client art), one model per doorway shape
+  (`OBJ_EQSDOOR_<n>`, n its height over width in hundredths), packed in the zone's `.eqg` and not listed in the ZON
+  (as stock); a row's name is its `.mod` file's upper-cased stem. A doorway over 1.5 times as wide as tall takes two
+  leaves. A running zone loads doors only at boot or on `#reload doors`. The stock picker above is unused
+  ([P-3-34](OPEN.md#p-3-34)).
+- Every point is in the server's frame: its x is the mesh's y and its y the mesh's x, and a door's heading is
+  mirrored, `(512 - h) % 512` (`sqlexport.to_server`, [step 420](slices/S-420-server-axes/tasks.md)).
 - With `clear_spawns`: deletes of that zone's `spawn2`, `grid` and ground-spawn rows, so stock
   NPCs don't stand in the new geometry.
 - Never inserts a `zone` row. The script is text to review; the tool never runs it.

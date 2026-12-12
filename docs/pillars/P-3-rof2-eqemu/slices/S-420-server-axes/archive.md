@@ -4,6 +4,8 @@
 
 | Tasks | What landed | Commits |
 |---|---|---|
+| 1 | The export writes server x as the mesh's y and server y as its x (`sqlexport.to_server`), proven on five stock zones' maps against their terrain; a door's heading mirrored `(512 - h) % 512`; LESSONS corrected | `58d6ee15` |
+| 2 | Acceptance file, tests 420.1 and 420.2 | `a4123e3d` |
 
 ## Decisions
 
