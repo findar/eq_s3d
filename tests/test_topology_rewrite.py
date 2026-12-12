@@ -309,6 +309,48 @@ reattach = {{ x = ["x"] }}
     assert any(sum(a.rule == "side" for a in app) > 1 for app in grown(False))
 
 
+def test_a_rule_written_first_is_drawn_before_the_rest(tmp_path):
+    # Step 415: the great hall's ways come first. `side` is weighted far under `more`, so
+    # without `first` some graphs never grow it; with it, every graph's first step is `side`.
+    def grown(first):
+        s = _rule_set(tmp_path, f'''
+[rules.side]
+description = "A way off the entrance"
+once = true
+first = {"true" if first else "false"}
+match = [ {{id = "e", kind = "entrance"}} ]
+replace = [ {{id = "e", kind = "entrance", size = "medium"}}, {{id = "y", kind = "Area"}} ]
+edges = [ {{a = "e", b = "y"}} ]
+reattach = {{ e = ["e"] }}
+
+[rules.more]
+description = "A room off a chamber"
+match = [ {{id = "x", kind = "chamber"}} ]
+replace = [ {{id = "x", kind = "chamber", size = "small"}}, {{id = "z", kind = "chamber", size = "small"}} ]
+edges = [ {{a = "x", b = "z"}} ]
+reattach = {{ x = ["x"] }}
+''', name=f"first{int(first)}")
+        rs = replace(s, start_nodes=(Node("e", "entrance", "medium"), Node("c", "chamber", "small")),
+                     start_edges=(Edge("e", "c"),),
+                     recipe=[replace(s.recipe[0], apply={"side": 0.01, "more": 100, "finish": 100})])
+        return [grow(rs, 6, seed).applied for seed in range(10)]
+    assert all(app[0].rule == "side" for app in grown(True))
+    assert any(all(a.rule != "side" for a in app) for app in grown(False))
+
+
+def test_first_must_be_true_or_false(tmp_path):
+    with pytest.raises(ValueError, match="first"):
+        _rule_set(tmp_path, '''
+[rules.side]
+description = "A way off the entrance"
+first = "yes"
+match = [ {id = "e", kind = "entrance"} ]
+replace = [ {id = "e", kind = "entrance", size = "medium"}, {id = "y", kind = "Area"} ]
+edges = [ {a = "e", b = "y"} ]
+reattach = { e = ["e"] }
+''', name="firstbad")
+
+
 # --- applying ----------------------------------------------------------------
 
 def test_reattach_one_target_and_fresh_ids(grow_set):

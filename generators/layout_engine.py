@@ -448,6 +448,8 @@ class GraphEngine:
         sizes = {r: embed.room_size(graph.node(r).size, race, ctx.rng, ctx.size_shift,
                                      ctx.height_shift)
                  for r in order}
+        # A raced zone's great hall (its most-linked huge room) is its biggest (step 415).
+        embed.crown_hall(graph, sizes, race)
         entrance = next((n.id for n in graph.rooms() if n.kind == "entrance"), None)
         if envelope is not None and entrance is not None and self.entrance_side > 0:
             w, d, h = sizes[entrance]

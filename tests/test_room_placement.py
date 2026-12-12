@@ -12,8 +12,8 @@ from hypothesis import example, given, settings, strategies as st
 from tests.pbt_helpers import scaled
 
 from generators.outline import draw_outline
-from generators.room_features import CUT, DAIS, PILLAR, PLINTH, ROUGH, SQUARE
-from generators.room_layouts import ARRANGEMENTS, DAIS_LOW_H, MIN_HEAD_H, Ask, RoomGrid, place
+from generators.room_features import CUT, DAIS, PILLAR, PLINTH, ROUGH, SQUARE, SUNKEN
+from generators.room_layouts import ARRANGEMENTS, CELL, DAIS_LOW_H, MIN_HEAD_H, WALL_MARGIN_H, Ask, RoomGrid, place
 from generators.zone_spec import RoomSpec
 
 H = 6.0
@@ -262,3 +262,38 @@ def test_placements_pass_the_gate_on_built_meshes(complex, seed):
         v = check_outline(surf, a, spec, agent)
         assert v.ok, v.reason
 
+
+
+def test_a_box_rooms_corner_closed_by_two_solids_is_a_pocket():
+    """Step 415 (froglok seed 30, room_11, a 56.2 u Box with no outline): a pillar 3.9 u off
+    the west wall and a boulder 4.2 u off the north wall closed the north-west corner. The
+    gate's reading took the Box's walls for none, joined the corner to the room by those
+    strips, and placed the boulder; the gate found the corner walled off. Here centred on 0."""
+    room = RoomSpec("r", 0.0, 0.0, width=56.2, depth=56.2, height=40.0)
+    doors = [("N", 9.4, 24.4)]
+    grid = RoomGrid(room, doors, [], 5.0)
+    pillar = grid.footprint([(-24.2, 5.6), (-16.7, 5.6), (-16.7, 13.1), (-24.2, 13.1)])
+    boulder = grid.footprint([(-18.1, 13.9), (-8.1, 13.9), (-8.1, 23.9), (-18.1, 23.9)])
+    assert grid.doors_stay_joined(pillar)
+    grid.taken |= pillar
+    assert not grid.doors_stay_joined(boulder)
+
+def test_a_cuts_way_in_stays_clear_of_what_stands_after_it():
+    """Step 415 (lizardman seed 68, room_8): a sunken floor is carved before the dais, which
+    then stood across the floor at the foot of its steps, 5 u high, and the gate couldn't walk
+    into it. A wall margin of floor in front of a cut's steps is kept clear (to a cell)."""
+    for seed in range(20):
+        placed = place(_room(84.3, 84.3, height=23.0), [("S", -9.0, 9.0)], [],
+                       [Ask(SUNKEN, "far_end"), Ask(DAIS, "far_end"), Ask(PLINTH, "corners")], H, SQUARE,
+                       random.Random(seed))
+        for cut in (f for f in placed.features if f.kind == SUNKEN):
+            (x0, y0), (x1, y1) = np.min(cut.plan, axis=0), np.max(cut.plan, axis=0)
+            r = WALL_MARGIN_H * H
+            ax0, ay0, ax1, ay1 = {"N": (x0, y1, x1, y1 + r), "S": (x0, y0 - r, x1, y0),
+                                  "E": (x1, y0, x1 + r, y1), "W": (x0 - r, y0, x0, y1)}[cut.steps_side[0]]
+            for f in placed.features:
+                if f is cut:
+                    continue
+                (fx0, fy0), (fx1, fy1) = np.min(f.plan, axis=0), np.max(f.plan, axis=0)
+                into = min(min(ax1, fx1) - max(ax0, fx0), min(ay1, fy1) - max(ay0, fy0))
+                assert into <= CELL, (seed, f.kind)

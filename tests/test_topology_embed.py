@@ -701,3 +701,25 @@ def test_jitter_salt_is_the_build_seed():
     assert sizes_a == sizes_b
     assert a != b
     assert centres(11) == (sizes_a, a)
+
+
+def test_a_raced_zones_most_linked_huge_room_is_its_biggest():
+    # Step 415: a huge cave in line (two links) was drawn bigger than the deep end the hub
+    # rules grew (three). The hub takes the biggest footprint, squared to its longer side,
+    # and every other room keeps to HALL_LEAD of its floor; a race with no size mix keeps
+    # every size.
+    from generators.topology.graph import Edge, Node, TopologyGraph
+    g = TopologyGraph([Node("e", "entrance", "medium"), Node("c", "chamber", "huge"),
+                       Node("d", "deep", "huge"), Node("l", "lair", "small"),
+                       Node("m", "chamber", "large")],
+                      [Edge("e", "c"), Edge("c", "d"), Edge("d", "l"), Edge("d", "m")])
+    drawn = {"e": (50.0, 50.0, 30.0), "c": (156.0, 155.0, 40.0), "d": (156.0, 120.0, 41.0),
+             "l": (48.0, 48.0, 30.0), "m": (84.0, 140.0, 35.0)}
+    sizes = dict(drawn)
+    assert embed.crown_hall(g, sizes, "lizardman") == "d"
+    assert sizes["d"] == (156.0, 156.0, 41.0) and sizes["c"][2] == 40.0
+    hall = sizes["d"][0] * sizes["d"][1]
+    assert all(w * d <= embed.HALL_LEAD * hall + 1e-6 for r, (w, d, _h) in sizes.items() if r != "d")
+    assert sizes["e"] == drawn["e"] and sizes["l"] == drawn["l"] and sizes["m"] == drawn["m"]
+    plain = dict(drawn)
+    assert embed.crown_hall(g, plain, "") is None and plain == drawn

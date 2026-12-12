@@ -750,3 +750,17 @@ def test_a_throat_corner_keeps_its_place_in_the_weld():
     # No wall edge runs up from the Box's side into the floor (the slit's two sides).
     wall = [(verts[a], verts[b]) for loop in loops for a, b in zip(loop, loop[1:] + loop[:1])]
     assert not any(min(p[1], q[1]) < 300 < max(p[1], q[1]) and 1.3 < p[0] < 4.7 for p, q in wall)
+
+def test_a_throat_side_a_hair_off_a_doors_end_lies_on_it():
+    """Step 415 (gnoll seed 73's room_0): the W door's Throat ended 0.01005 u from the S door's
+    end, a hair past ``SNAP``, so the two stayed two vertices and the sliver Cell between left
+    an open seam in the wall. A Throat's side that near a door's end moves onto it."""
+    from generators.outline import THROAT_SNAP, _snap_to_doors
+    doors = [("E", -2.4504076283099057, 15.549592371690094), ("N", -31.922071418528134, -13.922071418528134),
+             ("S", -19.865, 4.709), ("W", -25.079, -0.8730000000000002)]
+    west = (-35.5040480897044, -25.079, 4.698951910295604, -0.8730000000000002)
+    south = (-19.865, -35.60040762830991, 4.709, 18.836592371690095)
+    got = _snap_to_doors([west, south], doors)
+    assert got[0][2] == 4.709 and got[1] == south
+    far = (-35.5, -25.079, 4.709 - 2 * THROAT_SNAP, -0.8730000000000002)     # clearly its own: kept
+    assert _snap_to_doors([far], doors) == [far]

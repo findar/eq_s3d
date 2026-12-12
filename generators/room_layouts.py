@@ -130,6 +130,7 @@ class RoomGrid:
             self.floor = self.floor & ~_in_rim(rim, gx, gy)
         self.taken = np.zeros(gx.shape, bool)
         self.raised = np.zeros(gx.shape, bool)      # what's taken by a dais you can walk over
+        self.keep = np.zeros(gx.shape, bool)        # floor kept clear: a cut's way in (step 415)
         for s in slots:
             self.taken |= self.rect(s)
         self.door_cells = [self._door_cell(d) for d in doors]
@@ -146,7 +147,12 @@ class RoomGrid:
         near = np.zeros(self.gx.shape, bool)
         o = self.room.outline
         if o is None:
-            return near
+            # A room with no outline is its Box: its four walls (step 415: froglok seed 30's
+            # room_11, a pillar and a boulder left 3.9 and 4.2 u strips to a corner, which this
+            # reading joined to the room with no wall to measure from, and the gate found it
+            # walled off).
+            return ((self.gx - self.x0 < BODY_RADIUS) | (self.x1 - self.gx < BODY_RADIUS)
+                    | (self.gy - self.y0 < BODY_RADIUS) | (self.y1 - self.gy < BODY_RADIUS))
         from .outline import _wall_edges
         v = np.asarray(o.verts, float)
         # Each edge reaches only the cells in its own box grown by a body's radius (and a cell
@@ -301,7 +307,7 @@ class RoomGrid:
             return False
         margin = max(1, int(round(WALL_MARGIN_H * self.h / CELL)))
         inner = ~binary_dilation(np.pad(~self.floor, 1, constant_values=True), iterations=margin)[1:-1, 1:-1]
-        return bool((cells <= inner).all() and not (cells & (self.spine | self.taken)).any())
+        return bool((cells <= inner).all() and not (cells & (self.spine | self.taken | self.keep)).any())
 
     def _free(self, solid: np.ndarray) -> np.ndarray:
         """The floor a body can stand on with ``solid`` taken: a body's radius from walls and
@@ -408,7 +414,7 @@ def _spots(grid: RoomGrid, ask: Ask, count: int, rng: random.Random) -> List[Tup
         n = max(1, int(w * 0.8 // step))
         return [(cx + (k - (n - 1) / 2) * step, y) for k in range(n)]
     # scatter: any floor; more tries than asked, since many won't fit
-    cand = np.argwhere(grid.floor & ~grid.spine & ~grid.taken)
+    cand = np.argwhere(grid.floor & ~grid.spine & ~grid.taken & ~grid.keep)
     if len(cand) == 0:
         return []
     picks = [cand[rng.randrange(len(cand))] for _ in range(count * 6)]
@@ -594,7 +600,7 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random,
 
     margin = max(1, int(round(WALL_MARGIN_H * grid.h / CELL)))
     inner = ~binary_dilation(np.pad(~grid.floor, 1, constant_values=True), iterations=margin)[1:-1, 1:-1]
-    clear = inner & ~grid.spine & ~grid.taken
+    clear = inner & ~grid.spine & ~grid.taken & ~grid.keep
     if not clear.any():
         return None
     floor_area = float(grid.floor.sum()) * CELL * CELL
@@ -626,10 +632,16 @@ def _dais(grid: RoomGrid, ask: Ask, form: str, rng: random.Random,
         grown = (box[0] - (run_out if toward == "W" else 0), box[1] - (run_out if toward == "S" else 0),
                  box[2] + (run_out if toward == "E" else 0), box[3] + (run_out if toward == "N" else 0))
         cells = grid.rect(grown)
-        if not (grid.clear_for(cells) and grid.doors_stay_joined(cells, raised=True)):
+        # The gate walks over a dais only where its top stands half a unit over the outline's
+        # highest lift (``analyzer.traverse._clear_at``'s raised floor); a lower one is a
+        # solid to it, so floor behind it is walled off (step 415: kobold seed 14's room_10, a
+        # 3.05 u dais in a room lifted 3.51 u, closed a strip by the east wall).
+        walk = height > max(o.lift if o is not None and o.lift else (0.0,)) + 0.5
+        if not (grid.clear_for(cells) and grid.doors_stay_joined(cells, raised=walk)):
             return None, run_out
         grid.taken |= cells
-        grid.raised |= cells
+        if walk:
+            grid.raised |= cells
         return Feature(DAIS, dais_plan(form, box, toward, rng), height=round(height, 3), steps_side=toward), run_out
 
     def back(far: str, spot, deep: float):
@@ -820,8 +832,19 @@ def _cut(grid: RoomGrid, ask: Ask, form: str, rng: random.Random, below=None,
                     continue
                 if not grid.clear_for(cells) or not grid.doors_stay_joined(cells):
                     continue
+                # Floor to walk in from at its steps or ramp, a wall margin deep, not under
+                # another Feature (step 415: lizardman seed 68's room_8 put a sunken floor's
+                # steps against a dais's side, 5 u high, and the gate couldn't walk into it).
+                reach = WALL_MARGIN_H * h
+                apron = {"N": (box[0], box[3], box[2], box[3] + reach),
+                         "S": (box[0], box[1] - reach, box[2], box[1]),
+                         "E": (box[2], box[1], box[2] + reach, box[3]),
+                         "W": (box[0] - reach, box[1], box[0], box[3])}[side[0]]
+                if (grid.rect(apron) & grid.taken).any():
+                    continue
                 plan = dais_plan(form, box, side[0], rng)
                 grid.taken |= cells
+                grid.keep |= grid.rect(apron)       # and the solids placed after it keep off it
                 return Feature(ask.kind, plan, height=-round(cut_depth, 3), steps_side=side)
     return None
 
