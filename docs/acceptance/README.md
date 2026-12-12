@@ -193,6 +193,7 @@ The slice files keep their text as written.
 | [Step 412: Tile rounding and the size mix](S-412-tile-rounding.md) | [step 412](../pillars/P-5-look-and-feel/slices/S-412-tile-rounding/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 413: Corridors round a hub hall](S-413-hub-corridors.md) | [step 413](../pillars/P-5-look-and-feel/slices/S-413-hub-corridors/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 414: Clashing pairs moved together](S-414-pair-moves.md) | [step 414](../pillars/P-5-look-and-feel/slices/S-414-pair-moves/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
+| [Step 418: No block roofs](S-418-no-block-roofs.md) | [step 418](../pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
 [step 28](../pillars/P-9-engineering/slices/S-28-test-speed/tasks.md) (tests only), [step 33](../pillars/P-2-traversable/slices/S-33-layout-repair/tasks.md) (stopped after its measure) and
