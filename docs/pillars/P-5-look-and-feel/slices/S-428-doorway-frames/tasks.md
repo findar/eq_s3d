@@ -26,7 +26,7 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
   - Owns: ROADMAP.md, OPEN.md, docs/pillars/ (the pillars this slice touches), this slice
   - Where: MAIN checkout
 
-- [ ] 5. Frames never read the Gates
+- [x] 5. Frames never read the Gates
   - Card: [cards/05-gates.md](cards/05-gates.md)
   - Type: agent · Size: M · Depends: 1, 2
   - Owns: `generators/transitions.py` (`gate_door_ends` and the `gate_end` frame), the tests task 1 moved to 3 locks or pinned on a Gate's frame (`test_winding_control`, `test_topology_levels`, `test_transition_rules`, `test_walls_mixed`, `test_decor_builds`), room fixtures, docs/acceptance/S-428-doorway-frames.md

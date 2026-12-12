@@ -6,6 +6,7 @@
 |---|---|---|
 | 1 | A frame stands only at a Gate's door or a vault's Door_Spot, in its theme's doorway pack picture (`rules/doors/themes.toml` [doorways]); every other frame is a plain opening | `be4b8dd2` |
 | 2 | [Acceptance file](../../../../acceptance/S-428-doorway-frames.md) | `3d0e4eb3` |
+| 5 | No frame by a Gate: only the rules' `door = true` (the vault) frames, so locks 0 and 3 build byte-identical TERs; the frame tests read vault themes, the acceptance's locked door is plain and a vault's is framed | `b68d73c8` |
 
 ## Decisions
 
