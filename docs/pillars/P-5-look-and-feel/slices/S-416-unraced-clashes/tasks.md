@@ -6,12 +6,12 @@ Index only; cards in `cards/`. Rules: [`AGENTS.md`](../../../../../AGENTS.md), "
 
 ## Tasks
 
-- [ ] 1. Turn the moves on for unraced zones
+- [x] 1. Turn the moves on for unraced zones
   - Card: [cards/01-unraced.md](cards/01-unraced.md)
   - Type: agent · Size: M · Depends: —
   - Owns: `generators/layout.py` (`_resolve_conflicts` and its move helpers), the tests and fixtures that pin unraced clashes (the 22 named in commit `fdd79eba`, `tests/fixtures/rooms/fortress_classic.json`); goldens re-recorded
 
-- [ ] 2. Acceptance section
+- [x] 2. Acceptance section
   - Card: [cards/02-acceptance.md](cards/02-acceptance.md)
   - Type: agent · Size: S · Depends: 1
   - Owns: docs/acceptance/S-416-unraced-clashes.md, its row in docs/acceptance/README.md

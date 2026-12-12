@@ -209,10 +209,13 @@ def test_a_digging_races_short_joined_climb_is_a_dug_ramp():
     # S-401 (goblin rooms small under one great hall): seed 3's rooms take no loop under the
     # hill, and seed 5 is the first from 3 with a short joined climb. Seed 56 since S-413 (a
     # clash moves a link's doors before it drops one): from seed 5 on, the replan keeps a loop
-    # (no hall is cut) until 56, the first with a short joined climb.
+    # (no hall is cut) until 56, the first with a short joined climb. Seed 431 since S-416 (the
+    # door moves before a U-route, facing rooms kept straight): from 56 to 430 the replan keeps
+    # a loop but at 90, 125 and 394, whose cut halls make no short joined climb; 431 is the
+    # first from 56 with one (19.9 u).
     from generators import geometry as geo
     plan = _plan(room_count=5, verticality="dramatic", dungeon_race="goblin")
-    small = plan_to_spec(plan, seed=56).to_dict()
+    small = plan_to_spec(plan, seed=431).to_dict()          # 56 until S-416
     res = apply_edits(small, [{"op": "set_topology", "shape": "looped"}], 1, 1, plan.to_dict())
     assert res.how == "full" and res.plan == {}, res.notes
     spec = _spec(res.doc)

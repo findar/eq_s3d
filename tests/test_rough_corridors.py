@@ -166,6 +166,13 @@ def raced_2002():
     return spec, build_mesh(spec)
 
 
+@pytest.fixture(scope="module")
+def raced_2014():
+    """The rough mouth's seed since S-416 (no build in this file has its case)."""
+    spec = plan_to_spec(ZonePlan.from_controls(RACED, []), seed=2014, warnings=[])
+    return spec, build_mesh(spec)
+
+
 def _door(spec, room_id, cor_id):
     room = next(r for r in spec.rooms if r.id == room_id)
     (x0, y0, _), (x1, y1, _) = room.bounds
@@ -176,7 +183,7 @@ def _door(spec, room_id, cor_id):
             return room, end, axis, plane, (-1.0 if side in "EN" else 1.0), c0, c1, top, floor
 
 
-def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2002):
+def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2014):
     """S-392-Req-1 (the user at 387: seed 2002 room_11's passage to room_10 "looks like an
     incursion and not a a wall that was dug out"): the passage's walls and head leave the room's
     wall at a slant, under 60 degrees from it, not square; the room's wall stands back over the
@@ -189,10 +196,13 @@ def test_a_rough_mouth_is_dug_out_of_its_wall(raced_2002):
     no head over corr_6. Seed 2000's room_10 door to corr_7 is now the first from 2000 that
     splays on its high side under a head, both below 60 degrees (40 and 56). At step 412 tile
     rounding resized seed 2000's rooms and no door of it splays so; seed 2002's room_7 door to
-    corr_10 is the first from 2000 that does, both below 60 degrees (49 and 54)."""
-    spec, mb = raced_2002
-    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_7", "corr_10")
-    lo, hi, depth, head = room_mouths(room, spec)[("corr_10", end)]
+    corr_10 is the first from 2000 that does, both below 60 degrees (49 and 54). At S-416 (a
+    clash moves a link's doors before it drops one) seed 2002's links were renumbered and
+    room_7-room_4 (corr_13) took a frame, whose door has no mouth; seed 2014's room_7 door to
+    corr_2 is the first from 2000 that splays so, both below 60 degrees (38 and 58)."""
+    spec, mb = raced_2014
+    room, end, axis, plane, inward, c0, c1, top, floor = _door(spec, "room_7", "corr_2")
+    lo, hi, depth, head = room_mouths(room, spec)[("corr_2", end)]
     assert hi > 0 and head > 0          # its c0 side rises on the room's relief and stays square
     n_in = np.zeros(3)
     n_in[axis] = inward

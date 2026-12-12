@@ -380,8 +380,10 @@ def _bridge_doors_on_one_wall(seed):
     return found
 
 
-#: The layouts the door-clash sweep scans.
-DOOR_SEEDS = range(1, 21)
+#: The layouts the door-clash sweep scans. Seed 84 joined in S-416: unraced clashes now move
+#: a link instead of dropping it, so seed 5's room_0-room_3 (the sweep's only case in 1-20 on
+#: master e333a689) lost its Bridge to a kept link's shaft; from 21, seed 84 is the first case.
+DOOR_SEEDS = (*range(1, 21), 84)
 
 
 @pytest.mark.slow
@@ -393,7 +395,7 @@ def test_straightening_keeps_off_a_door_already_on_the_wall(seed):
     seam. ``_straight_cor`` judged the new route only against corridors leaving neither
     room. It now judges every corridor and keeps two doors on one wall a width and a pier
     (``U_DOOR_MARGIN``) apart. Pinned to a seed twice and moved twice (cave clumps task 3,
-    vertical travel task 2), so it finds its own case now: over seeds 1-20 at least one
+    vertical travel task 2), so it finds its own case now: over seeds 1-20 and 84 at least one
     layout has a Bridge and another corridor leaving one room by the same wall, and in
     every layout scanned no two doors on one wall clash (``_doors_clash``: they overlap, or
     stand closer than the pier). One layout per test, so the 20 spread over the workers
@@ -407,7 +409,7 @@ def test_the_door_sweep_finds_a_bridge_beside_a_door():
     """At least one layout of the door-clash sweep has a Bridge and another corridor
     leaving one room by the same wall (scanned in seed order, up to the first found)."""
     assert any(_bridge_doors_on_one_wall(seed) for seed in DOOR_SEEDS), \
-        "no Bridge beside another door on one wall in seeds 1-20"
+        "no Bridge beside another door on one wall in the sweep"
 
 
 def test_a_slot_keeps_off_a_door_on_the_bridged_rooms_wall():
@@ -470,17 +472,22 @@ def test_a_spring_layouts_slot_keeps_off_a_door_too():
     (seed 13 is the first without the rule, but builds no Bridge with it): without
     ``_slot_meets_door`` corr_13 bridges room_15 with a slot over corr_21's north door.
     S-393 (giant Districts' halls no longer run 3x) moved seed 18's corridors: without
-    ``_slot_meets_door`` corr_12 bridges room_15 with a slot over corr_20's north door."""
+    ``_slot_meets_door`` corr_12 bridges room_15 with a slot over corr_20's north door.
+    Re-pinned at S-416 (a clash moves a link's doors before it drops one) to seed 60: seed 18's
+    links were renumbered, and without the rule no slot of it meets a door (none did on
+    master at e333a689 either); seed 60 is the first from 0 where one does and a Bridge is
+    left with it: without ``_slot_meets_door`` corr_16 bridges room_12 with a slot over
+    corr_24's north door."""
     plan = ZonePlan.from_controls({
         "zone_type": "dungeon", "room_count": 24, "verticality": "moderate", "layout": "graph",
         "districts": True, "district_relationship": "intrusion",
         "district_plan": [{"purpose": "fortress", "race": "giant"},
                           {"purpose": "warren", "race": "goblin"}]}, [])
     plan.name = "slots"
-    spec = plan_to_spec(plan, seed=18, warnings=[])
+    spec = plan_to_spec(plan, seed=60, warnings=[])
     rooms = {r.id: r for r in spec.rooms}
-    # corr_21 at room_15 (north) until S-393
-    assert any(c.id == "corr_20" and (LayoutGenerator._door_on_wall(c, rooms["room_15"]) or ("",))[0] == "N"
+    # corr_21 at room_15 (north) until S-393; seed 18's corr_20 there until S-416
+    assert any(c.id == "corr_24" and (LayoutGenerator._door_on_wall(c, rooms["room_12"]) or ("",))[0] == "N"
                for c in spec.corridors), "the layout moved: re-pin"
     assert any(c.bridge for c in spec.corridors), "no Bridge left: re-pin"
     for cor in spec.corridors:

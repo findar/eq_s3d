@@ -79,12 +79,14 @@ def _spec_hash(spec) -> str:
 # stairs between them move).
 # outdoor_dungeon (both .eqg tables) again by S-397 task 1's fix: a move toward the flank whose wall
 # takes no Tunnel is tried lower (outdoor_dungeon.plan_dungeon); seed 3's layout and Tunnel move.
+# dungeon (Zone_Spec and .eqg) recaptured by S-416 task 1: its clash moves room_3-room_5's doors
+# along their walls and keeps the planned room_0-room_5, where the pass swapped it for room_0-room_3.
 _GOLDENS = {
     # Plain dungeon with elevation (moderate verticality).
     "dungeon": (
         dict(zone_type="dungeon", room_count=8, layout="classic"), 7,
-        "0f0ec2c40abded1a3c8a5610a3ee4b142a7c5c7303fe9f0e3f1b65b02c1356d5",
-        "dde6cfa601783aa4e6a5c0013f39384f764d89aadc110ebf6ef1b395dfd71920"),
+        "4962d33223c9be1b8128917899b1753abb66b43f2377b5fdccb2f5af9844b325",
+        "52d1bb59efb7428d711d9027dd84b936b900aea548339fafe1997f21b8d636bd"),
     # Flat dungeon (no elevation pass).
     "dungeon_flat": (
         dict(zone_type="dungeon", room_count=6, elevation=False,

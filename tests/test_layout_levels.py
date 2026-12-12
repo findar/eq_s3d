@@ -250,9 +250,13 @@ def test_v6_one_level_stacking_on_is_step6(tmp_path):
     rs = load_rule_set(p)
     for seed in range(3):
         _, on = _build(rs, 12, seed, stacking=True)
-        _, off = _build(rs, 12, seed, stacking=False)
+        gen, off = _build(rs, 12, seed, stacking=False)
         on_d, off_d = on.to_dict(), off.to_dict()
         for d in (on_d, off_d):
             d.pop("name"), d.pop("layout")     # the record names its Levels
         assert on_d == off_d
-        assert all("side" not in c for c in off_d["corridors"])
+        # No stacked U-route on a flat build; a side only on a link the conflict pass moved
+        # to a detour (S-416: seed 1's room_2-room_1, dropped before, a U-route east).
+        assert all("side" not in c or {(c["from_room"], c["to_room"]),
+                                       (c["to_room"], c["from_room"])} & set(gen._detours)
+                   for c in off_d["corridors"])

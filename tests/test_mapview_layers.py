@@ -220,7 +220,8 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     height: lower Levels) seed 2936 keeps no return; seed 2958, the first from 2936 with a
     return 1 hop past a drop (2940's is 3 hops), has one, ``corr_0``. Since S-401 (doors off
     their walls' middles by race) seed 2958 keeps no return; seed 2980, the first from 2958
-    with one, has ``corr_22``."""
+    with one, has ``corr_22``. S-416 (a clash moves a link's doors before it drops one) keeps
+    a link it dropped and renumbers the same return, room_5 to room_11, ``corr_24``."""
     from generators import layout as L
     from generators.districts import INTRUSION
     monkeypatch.setattr(L, "DROP_SHARE", 1.0)
@@ -228,8 +229,8 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
     spec = gen.generate("t", room_count=24, districts=True, district_plan=_PLAN,
                         district_relationship=INTRUSION, elevation=True)
     recorded = {f"corr_{r['edge']}" for r in gen.drop_returns}
-    assert recorded == {"corr_22"}
-    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {22: 1}
+    assert recorded == {"corr_24"}                   # corr_22 until S-416
+    assert {r["edge"]: r["hops"] for r in gen.drop_returns} == {24: 1}
     flagged = {c.id for c in spec.corridors if c.drop_return}
     assert flagged == recorded
     by = {r.id: r for r in spec.rooms}
@@ -241,13 +242,13 @@ def test_a_return_is_marked_from_the_layout_record(monkeypatch):
                    and {by[c.from_room].district, by[c.to_room].district} == pair)
     # Written only when set, and read back.
     doc = spec.to_dict()
-    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_22"]
+    assert [c["id"] for c in doc["corridors"] if "drop_return" in c] == ["corr_24"]
     from generators.zone_spec import ZoneSpec
     assert {c.id for c in ZoneSpec.from_dict(doc).corridors if c.drop_return} == recorded
     root = ET.fromstring(render_map_svg(spec, outline=_outline(spec)))
     marked = [p.find(_NS + "title").text for p in _layers(root)["links"].iter(_NS + "polyline")
               if p.get("class") == "link link-return"]
-    assert sorted(marked) == ["return (corr_22)"]
+    assert sorted(marked) == ["return (corr_24)"]
     rows = [t.text for g in root.iter(_NS + "g") if g.get("class") == "legend-row"
             for t in g.iter(_NS + "text")]
     assert "return (way back)" in rows
