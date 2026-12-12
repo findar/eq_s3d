@@ -26,7 +26,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 
 | Pillar | Open | In flight | Parked | Waiting | Total | Already fixed |
 |---|---|---|---|---|---|---|
-| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 13 | 0 | 4 | 2 | 19 | 37 |
+| [P-1 Web app and controls](docs/pillars/P-1-web-app/OPEN.md) | 15 | 0 | 4 | 2 | 21 | 37 |
 | [P-2 Traversable](docs/pillars/P-2-traversable/OPEN.md) | 56 | 0 | 3 | 1 | 60 | 71 |
 | [P-3 Usable in RoF2 and EQEmu](docs/pillars/P-3-rof2-eqemu/OPEN.md) | 15 | 0 | 1 | 9 | 25 | 12 |
 | [P-4 True-layout artifacts](docs/pillars/P-4-true-layout/OPEN.md) | 9 | 3 | 0 | 1 | 13 | 12 |
@@ -35,7 +35,7 @@ recorded; "step N archive" is that step's `archive.md` "Follow-ups".
 | [P-7 Engaging every time](docs/pillars/P-7-engaging/OPEN.md) | 88 | 8 | 2 | 6 | 104 | 83 |
 | [P-8 World](docs/pillars/P-8-world/OPEN.md) | 8 | 0 | 0 | 1 | 9 | 2 |
 | [P-9 Engineering](docs/pillars/P-9-engineering/OPEN.md) | 18 | 0 | 2 | 1 | 21 | 69 |
-| **All** | **416** | **52** | **24** | **27** | **519** | **434** |
+| **All** | **418** | **52** | **24** | **27** | **521** | **434** |
 
 ## Waiting on the user
 
@@ -43,6 +43,7 @@ These need a decision or a look; nothing else unblocks them.
 
 | ID | Item | Pillar |
 |---|---|---|
+| [S-417 task 4](docs/pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | Look at step 417's rule editor (`web/rules.html`): the room recipes open as a form, a bad number shows the loader's message, a changed storeroom dais saves and shows in a build ([acceptance](docs/acceptance/S-417-rule-editor.md)) | P-1 |
 | [S-420 task 3](docs/pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | Step 420's server axes: 420.1 passed 2026-12-11 (`#zone arena` lands in the entryway); 420.2, a locked door standing in its doorway in the RoF2 test client, still waits ([acceptance](docs/acceptance/S-420-server-axes.md)) | P-3 |
 | [S-418 task 3](docs/pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | Look at step 418's roofs: froglok seed 33 room_7, froglok seed 40 and sarnak seed 1 room_2, no blocks or thin walls hanging from the roof (re-asks 413.2) ([acceptance](docs/acceptance/S-418-no-block-roofs.md)) | P-5 |
 | [S-415 task 3](docs/pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | Look at step 415's great halls: lizardman seed 7 room_6 and kobold seed 36 room_4, the biggest room with three or more ways out ([acceptance](docs/acceptance/S-415-hub-links.md)) | P-5 |
@@ -186,6 +187,8 @@ These need a decision or a look; nothing else unblocks them.
 | [P-1-51](docs/pillars/P-1-web-app/OPEN.md#p-1-51) | Lava lights unchecked; no flicker | open | [step 253 archive](docs/pillars/P-1-web-app/slices/S-253-lava-light/archive.md#follow-ups) |
 | [P-1-52](docs/pillars/P-1-web-app/OPEN.md#p-1-52) | Camp lean for a named race | open | [step 312 archive](docs/pillars/P-1-web-app/slices/S-312-village-words/archive.md#follow-ups) |
 | [P-1-53](docs/pillars/P-1-web-app/OPEN.md#p-1-53) | Vista edges in words | open | [step 326 archive](docs/pillars/P-8-world/slices/S-326-zone-walls-build/archive.md#follow-ups) |
+| [P-1-54](docs/pillars/P-1-web-app/OPEN.md#p-1-54) | Rule editor forms for every family | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
+| [P-1-55](docs/pillars/P-1-web-app/OPEN.md#p-1-55) | Door and light rules unchecked | open | [step 417 archive](docs/pillars/P-1-web-app/slices/S-417-rule-editor/archive.md#follow-ups) |
 
 ### P-2 Traversable
 

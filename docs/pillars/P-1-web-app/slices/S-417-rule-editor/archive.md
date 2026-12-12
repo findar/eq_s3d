@@ -25,6 +25,6 @@
 
 1. Forms for the other families (transitions, wall styles, shape templates, topology rule sets,
    decor, sites): they open as text, checked by their loader. Topology files hold arrays of tables
-   (`[[...]]`), which the in-place writer refuses, so their form needs that first.
+   (`[[...]]`), which the in-place writer refuses, so their form needs that first ([P-1-54](../../OPEN.md#p-1-54)).
 2. `rules/doors/themes.toml` and `rules/lights/districts.toml` have no checking loader, so the editor
-   doesn't list them; a checker for each would let it.
+   doesn't list them; a checker for each would let it ([P-1-55](../../OPEN.md#p-1-55)).
