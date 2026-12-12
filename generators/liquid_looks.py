@@ -29,6 +29,9 @@ WATER_BY_THEME = {
     "corrupted_sanctum": "void",
     "sunken_ruin": "sea_water",
     "warren": "swamp_water",
+    "ice_keep": "icy_water",
+    "war_city": "fountain_water",     # a war city's plazas and courtyards
+    "lava_forge": "mithril",          # the forge's channels run with molten metal
 }
 
 #: A dungeon archetype's slime; anything else is green slime.
@@ -37,6 +40,7 @@ SLIME_BY_THEME = {
     "warren": "bog_mud",
     "mine_delve": "acid",
     "lava_forge": "tar",
+    "cave": "venom",                  # spider and snake caves
 }
 
 

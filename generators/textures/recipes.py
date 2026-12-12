@@ -185,6 +185,7 @@ LIQUID_LOOKS = (
     "lake_water", "sea_water", "swamp_water", "bog_mud", "tar", "hot_spring", "moonwell",
     "sewer_water", "holy_water", "dye_vat", "dye_vat_indigo", "dye_vat_saffron", "slime",
     "blood", "dark_water", "acid", "ectoplasm", "mana", "void",
+    "icy_water", "fountain_water", "venom", "mithril",
 )
 
 for _key in LIQUID_LOOKS:
