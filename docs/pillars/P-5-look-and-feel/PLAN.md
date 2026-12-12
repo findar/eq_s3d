@@ -202,6 +202,7 @@ Which slices served each requirement. (Kept by hand; generating it from the slic
 | 427 | [`S-427-sunken-aisle`](slices/S-427-sunken-aisle/tasks.md) | in flight | — | A sunken middle walkway between raised sides; dais rooms get their dais (P-5-340, P-5-352) |
 | 428 | [`S-428-doorway-frames`](slices/S-428-doorway-frames/tasks.md) | in flight | — | No frame without a door; a door's frame in a doorway material (P-5-336) |
 | 429 | [`S-429-roof-variety`](slices/S-429-roof-variety/tasks.md) | in flight | — | Froglok and sarnak roofs fall like stock, smooth, no blocks (P-5-348) |
+| 430 | [`S-430-junctions`](slices/S-430-junctions/tasks.md) | in flight | — | A crossing link builds as a junction, not a drop (P-5-349) |
 
 Also served by: [step 9](../P-7-engaging/slices/S-9-room-layouts/tasks.md) (Features in each wall style's form; P-7), [step 22](../P-7-engaging/slices/S-22-district-looks/tasks.md) (District looks; P-7).
 
