@@ -119,10 +119,12 @@ def test_nothing_outside_the_affected_set_moves(label):
     # S-416 (a clash moves a link's doors before it drops one): classic seed 3 keeps its planned
     # room_5-room_6 (swapped for room_2-room_6 before, whose corr_6 stood by room_3), so room_3
     # widens 24% now.
+    # S-426 (dais rooms drawn big and tall before their sizes): graph16_s2's room_14 and
+    # graph12_dramatic_s7's room_9 are dais rooms now, tall enough to lower.
     low = lambda *ids: [(f"room_{k}", "lower_room") for k in ids]
-    want = {"graph16_s2": low(1, 3, 6, 8, 9, 10, 14, 15),
+    want = {"graph16_s2": low(1, 3, 6, 8, 9, 10, 15),
             "graph12_dramatic_s7": [("room_1", "widen_room"), ("room_4", "widen_room")]
-            + low(4, 5, 6, 8, 9, 11),
+            + low(4, 5, 6, 8, 11),
             "tomb_s4": low(3),
             "classic8_s3": []}.get(label, [])
     assert refused == want

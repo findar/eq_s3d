@@ -118,8 +118,11 @@ DECORATED = {
 # Recaptured by S-412 task 1 (built rooms round toward their size class): room_0 56.2 x 84.3 ->
 # 84.3 square, room_3 112.4 -> 84.3 square, room_4 (the great hall) 140.5 -> 156.0 square, and the
 # decor on them; centres and the graph unchanged.
+# Recaptured by S-426 task 1 (a dais room draws its dais first and takes the top of its race's
+# bands): room_2 84.3 x 56.2 x 23.4 -> 112.4 x 84.3 x 46.8 with a 5.1 u stage wall to wall on its
+# north side, steps south; the rooms beside it shift about 2 u, and the decor on them.
 TOMB =(dict(zone_type="dungeon", dungeon_theme="tomb"), 4,
-        "50cd99a4a22698ffff4b53741500c5b6d6e349c69791bc74a44505011de89dcc")
+        "dc7d236ad8bea6b66f0927c883630c3567b736b9fc2fcf96275da96c35e7937d")
 
 
 def _spec(fields, seed, decor, name="dec"):
