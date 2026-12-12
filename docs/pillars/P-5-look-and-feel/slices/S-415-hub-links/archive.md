@@ -46,6 +46,6 @@
 
 ## Follow-ups
 
-1. The 25 halls still short of three links (seeds 1-160) each lose one to `_resolve_conflicts` (troll 22, 85, 87, 118, 119), with [P-5-325](../../OPEN.md#p-5-325) and step 414.
-2. The built mesh's great hall over median room falls under master for seven races (table in decision 3, kept as a follow-up by the lead's ruling; froglok 3.70 to 2.79, kobold 3.31 to 2.99, troll 2.82 to 2.61); stock's are 4.1-19.2. The hall can't grow past the race's band top, and a pillared deep end (froglok's inner sanctum) measures smaller on the mesh than the drawn cave it replaced; with [P-5-300](../../OPEN.md#p-5-300).
-3. In 5 of 1440 zones the hub is still not strictly the biggest room after tile rounding.
+1. The 25 halls still short of three links (seeds 1-160) each lose one to `_resolve_conflicts` (troll 22, 85, 87, 118, 119), with [P-5-325](../../OPEN.md#p-5-325) and step 414 ([P-5-344](../../OPEN.md#p-5-344)).
+2. The built mesh's great hall over median room falls under master for seven races (table in decision 3, kept as a follow-up by the lead's ruling; froglok 3.70 to 2.79, kobold 3.31 to 2.99, troll 2.82 to 2.61); stock's are 4.1-19.2. The hall can't grow past the race's band top, and a pillared deep end (froglok's inner sanctum) measures smaller on the mesh than the drawn cave it replaced; with [P-5-300](../../OPEN.md#p-5-300) ([P-5-345](../../OPEN.md#p-5-345)).
+3. In 5 of 1440 zones the hub is still not strictly the biggest room after tile rounding ([P-5-346](../../OPEN.md#p-5-346)).
