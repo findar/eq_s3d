@@ -369,6 +369,8 @@ def test_ramp_subdivision(s, zone_type, n, verticality):
 @build_settings(15)
 # Step 425: the lock vetoed a water column (corr_8) before gating took the shafts as built.
 @example(s=1835, zone_type="dungeon", n=11, locks=1)
+# S-428 task 5: a Gate framed its corridor at its door (task 1), so a lock changed the TER.
+@example(s=0, zone_type="dungeon", n=4, locks=1)
 @given(
     s=seeds,
     zone_type=box_zone_types,

@@ -11,10 +11,10 @@
 # [types.<room type>] and [kinds.<room kind>] multiply in, once for each end room: a type's table
 # if it has one, else its kind's. A form they don't name stays as it is.
 #
-# A frame stands only where a door is meant (step 428): a Gate's corridor is framed at its door
-# whatever these weights draw, and a frame they draw stays only where an end room's table (its
-# type's, else its kind's) says `door = true`, as its Door_Spot. Anywhere else the frame they
-# draw is a plain opening flush with the wall (a seam where the look changes).
+# A frame stands only where a door is meant (step 428): a frame these weights draw stays only
+# where an end room's table (its type's, else its kind's) says `door = true`, as its Door_Spot.
+# Anywhere else the frame they draw is a plain opening flush with the wall (a seam where the look
+# changes). A Gate never frames its corridor: locks never touch geometry (step 428 task 5).
 
 [pairs.built_rough]
 forms = { seam = 4, frame = 2, breach = 1, none = 1 }

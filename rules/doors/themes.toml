@@ -52,8 +52,8 @@ models = ["DKTEMPLEDRB400", "DNDOOR202", "HPCDRIN400", "SOLTEMPDOOR101"]
 
 # Doorway frames (step 428, S-428-Req-2): the pack pictures (assets/textures/kenney-retro-fantasy,
 # Kenney's CC0 pack; nothing from the client) a frame's jambs and lintel stand in, for each
-# theme, best first. A frame stands only where a door is meant (a Gate's door, a Door_Spot the
-# rules keep: rules/rooms/transitions.toml `door`), and takes the first picture neither room's
+# theme, best first. A frame stands only where the rules keep a Door_Spot
+# (rules/rooms/transitions.toml `door`; never by a Gate, step 428 task 5), and takes the first picture neither room's
 # wall draws, then `default`'s, so a doorway never matches its wall. Timber where the builders
 # shore and frame in wood (a cave, a mine, a warren, a fort, a city); dressed stone trim where
 # they build in stone, in the other stone's colour so it stands out: warm sandstone trim in

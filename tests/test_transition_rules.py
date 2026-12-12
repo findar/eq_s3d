@@ -20,9 +20,9 @@ from generators.layout import room_links
 AGENT = AgentModel()
 
 
-def _plan(walls="", rooms=16, theme="", verticality="flat", race="", locks=0):
+def _plan(walls="", rooms=16, theme="", verticality="flat", race=""):
     return ZonePlan(name="tr", zone_type="dungeon", room_count=rooms, layout="graph", walls=walls, features="none",
-                    dungeon_theme=theme, dungeon_race=race, verticality=verticality, locks=locks).validate()
+                    dungeon_theme=theme, dungeon_race=race, verticality=verticality).validate()
 
 
 def _load(tmp_path, text):
@@ -133,10 +133,17 @@ def _mixed(seed, **kw):
     return plan_to_spec(_plan(**kw), seed=seed)
 
 
+#: A zone whose frames these tests read: a frame stands only where the rules keep a Door_Spot
+#: (S-428), the vault, a tomb's climax; a zone with no theme has no vault, so no frame (none over
+#: seeds 0-39). Seeds unchanged: tomb 2, 6 and 7 frame a vault's door (2 between two looks), and
+#: 1 and 8 hold a breach.
+FRAMED = {"theme": "tomb"}
+
+
 def test_every_frame_has_a_door_spot_on_the_sidecar_and_the_map():
     seen = 0
     for seed in range(8):
-        spec = _mixed(seed, locks=3)       # a frame stands at a Gate's door (S-428)
+        spec = _mixed(seed, **FRAMED)
         written = {w["corridor"]: w for w in spec.layout["transitions"]}
         frames = [c for c in spec.corridors if c.transition is not None and c.transition.form == "frame"]
         for cor in frames:
@@ -150,7 +157,7 @@ def test_every_frame_has_a_door_spot_on_the_sidecar_and_the_map():
 
 
 def test_a_zone_of_mixed_styles_takes_every_form():
-    forms = Counter(w["form"] for seed in range(10) for w in _mixed(seed, locks=3).layout["transitions"])
+    forms = Counter(w["form"] for seed in range(10) for w in _mixed(seed, **FRAMED).layout["transitions"])
     assert {"none", "seam", "frame", "breach"} <= set(forms)
     assert forms["seam"] >= forms["breach"]
 
@@ -180,7 +187,7 @@ def test_a_seams_textures_change_at_the_finer_rooms_door():
     room's, so its floor and walls change at a door; a frame's line is a doorway and keeps both."""
     seen = Counter()
     for seed in range(10):
-        spec = _mixed(seed, locks=3)       # a frame stands at a Gate's door (S-428)
+        spec = _mixed(seed, **FRAMED)
         for cor in spec.corridors:
             t = cor.transition
             if t is None or not t.floor_material:
@@ -536,16 +543,6 @@ def test_a_frame_with_no_door_is_the_walls_own_opening():
     assert rec["form"] == "seam" and rec["asked"] == "frame"
 
 
-@pytest.mark.parametrize("end", ["from", "to"])
-def test_a_gates_corridor_is_framed_at_its_door(end):
-    """S-428-Req-2: whatever the weights draw, a Gate's corridor is framed at the end its door
-    hangs in."""
-    styles = load_styles()
-    cor, rooms = _corridor()
-    rec = draw_transition(cor, rooms, styles["built"], styles["built"], [], _Only("none"), 1, 6.0, gate_end=end)
-    assert rec["form"] == "frame" and (rec["x"] < 100.0) == (end == "from")
-
-
 def test_the_rules_keep_a_vaults_door():
     rules = load_transitions()
     assert rules.wants_door([("vault", "lair"), ("", "")])
@@ -565,13 +562,15 @@ def test_every_theme_has_doorway_pictures():
     assert set(VALID_DUNGEON_THEMES) <= set(table) and "default" in table
 
 
-@pytest.mark.parametrize("theme, race", [("", "goblin"), ("", "giant"), ("temple", ""), ("cave", ""),
-                                         ("ice_keep", ""), ("fortress", "")])
+# The three vault themes, one per doorway picture (sand trim, grey trim, timber), raced: an
+# unraced one frames no vault's door over seeds 1-5, and the six themes this test first read
+# (S-428 task 1, by the Gates' frames) have no vault, so no frame (task 5).
+@pytest.mark.parametrize("theme, race", [("tomb", "lizardman"), ("lava_forge", "giant"), ("mine_delve", "goblin")])
 def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
-    """S-428-Req-2: every frame stands where a door is meant (a Gate's door or a Door_Spot the
-    rules keep) and is drawn in a pack picture neither room's wall draws, a built one."""
+    """S-428-Req-2: every frame stands where the rules keep a Door_Spot (never by a Gate: the
+    zones have 3 locks, S-428 task 5) and is drawn in a pack picture neither room's wall draws,
+    a built one."""
     from generators.textures.library import kind, pick
-    from generators.transitions import gate_door_ends
     seen = 0
     for seed in range(1, 6):
         plan = ZonePlan(name="tr", zone_type="dungeon", room_count=12, dungeon_theme=theme, dungeon_race=race,
@@ -580,7 +579,6 @@ def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
         rules = load_transitions()
         rooms = {r.id: r for r in spec.rooms}
         records = spec.layout["rooms"]
-        gates = gate_door_ends(spec)
         for cor in spec.corridors:
             t = cor.transition
             if t is None or t.form != "frame":
@@ -588,7 +586,7 @@ def test_a_kept_frame_never_wears_a_walls_picture(theme, race):
             seen += 1
             ends = [(rooms[i].semantic_type, records.get(i, {}).get("kind", rooms[i].kind))
                     for i in (cor.from_room, cor.to_room)]
-            assert cor.id in gates or rules.wants_door(ends), cor.id
+            assert rules.wants_door(ends), cor.id
             walls = {pick(rooms[i].wall_material, "wall") for i in (cor.from_room, cor.to_room)}
             assert pick(t.material, "wall") not in walls, (seed, cor.id, t.material)
             assert kind(t.material, "wall") == "built" and t.material in spec.materials

@@ -29,12 +29,10 @@ TOL = 0.05
 
 
 @functools.lru_cache(maxsize=None)
-def _cave(seed, winding=None, run=None, locks=0):
+def _cave(seed, winding=None, run=None):
     controls = {"zone_type": "dungeon", "dungeon_theme": "cave", "layout": "graph", "room_count": 12}
     if winding is not None:
         controls["winding"] = winding
-    if locks:
-        controls["locks"] = locks
     plan = ZonePlan.from_controls(controls, [])
     plan.name = "windc"
     saved = layout.PROFILE_RUN_FACTOR["cave"], layout.WINDING_RUN
@@ -271,17 +269,17 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: Seed 26 for 19 since S-427 (a drawn dais room is typed to a kind with a dais): seed 19's
 #: straight Seam (corr_11) is gone with the cave rooms' types, and 26 is the first from 20 with
 #: a straight Seam holding a path (corr_12).
-#: Seed 9 built with 3 locks since S-428 (a frame stands only where a door is meant): its framed Z
-#: corridor was a frame the weights drew with no door, now a plain opening, and no cave seed
-#: 10-119 without locks has a framed Z corridor holding a path. With 3 locks seed 9's corr_10 is
-#: one, framed at its Gate's door.
-FRAMED_SEEDS = (3, 9, 26, 114)
-FRAMED_LOCKS = {9: 3}
+#: No frame since S-428 (task 1: a frame stands only where the rules keep a Door_Spot, the vault's;
+#: task 5: never by a Gate, as locks never touch geometry): a cave has no vault (its archetype
+#: draws none), so no cave frames a doorway (none over seeds 0-159), and no vault theme's
+#: (tomb, mine delve, lava forge) build of this plan has a framed Z corridor holding a path over
+#: seeds 0-199. Seed 9, kept for its Z frame, holds no line now and is dropped.
+FRAMED_SEEDS = (3, 26, 114)
 
 
 @functools.lru_cache(maxsize=None)
 def _framed(seed):
-    spec = _cave(seed, locks=FRAMED_LOCKS.get(seed, 0))
+    spec = _cave(seed)
     return spec, backend_for(spec.zone_type).build(spec, f"ter_framed{seed}", 2)
 
 
@@ -323,7 +321,7 @@ def _floor_under(ter, p):
 
 
 def test_framed_corridors_take_a_path_on_the_test_seeds():
-    """The cases below have teeth: every form, straight and Z routes, a split Seam."""
+    """The cases below have teeth: every form a cave can hold, straight and Z routes, a split Seam."""
     seen = set()
     for seed in FRAMED_SEEDS:
         spec, _ = _framed(seed)
@@ -332,7 +330,7 @@ def test_framed_corridors_take_a_path_on_the_test_seeds():
             if cor.transition is not None and cor.path:
                 seen.add((cor.transition.form, bool(cor.transition.floor_material),
                           len(corridor_route(cor, rooms).waypoints) > 2))
-    assert {("seam", True, False), ("seam", True, True), ("frame", False, True), ("breach", False, False)} <= seen
+    assert {("seam", True, False), ("seam", True, True), ("breach", False, False)} <= seen
 
 
 @pytest.mark.parametrize("seed", FRAMED_SEEDS)

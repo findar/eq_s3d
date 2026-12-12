@@ -172,6 +172,9 @@ def _spec_hash(spec) -> str:
 # vault's Door_Spot), in a doorway material. classic_eq: corr_2's frame is a seam. temple: corr_0's
 # frame is a plain opening. ogre: corr_0's and corr_8's frames are seams, and corr_6 (the Gate's)
 # is framed in doorway_wall_wood_trimsheet_wall. warren and every room unchanged.
+# ogre recaptured by S-428 task 5: a Gate frames nothing (locks never touch geometry), so corr_6
+# (the Gate's) is a plain opening again, and room_5's and room_7's outlines, throats and decor
+# spots by it move; its rooms and corridors are now identical to the same build with no locks.
 GOLDENS = {
     "classic_eq": (dict(zone_type="dungeon", room_count=12, layout="graph",
                         verticality="flat"), 2,
@@ -197,7 +200,7 @@ GOLDENS = {
     "ogre": (dict(zone_type="dungeon", room_count=9, layout="graph",
                   dungeon_race="ogre", dungeon_theme="fortress", locks=1,
                   verticality="flat"), 21,
-             "ed8685b8ba4237dddbe41f7b5477600e6f983cbde79ade57504a24aeaf3dd26c"),
+             "32163dc08760b8525000c771910da2144f6dd4180e0f32aa69a8e7b91e3afc1b"),
 }
 
 
