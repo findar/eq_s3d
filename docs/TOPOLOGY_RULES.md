@@ -556,9 +556,16 @@ features = [ { kind = "dais", at = "far_end", poi = "boss" },
 | `radius` | a ring, as a share of the room's short side |
 | `share` | a dais's floor, as a share of the room's |
 | `chance` | how likely this line is at all |
+| `stage` | a dais: how likely it's a stage, wall to wall across the end of the room furthest from its doors, its steps across its whole front, as a playhouse's; where no end holds one (its floor not one piece, a door's way in it), a dais as before |
 | `poi` | a point of interest it carries: `boss`, `treasure`, `altar`, `guard`, `ambush`, `view` |
 | `by` | the Scale that moves this line (`structure` unless named, or `clutter`): a room's value of 5 is the line as written, 0 nothing, 10 twice as much |
 | `from` | the line is there only from this value of its Scale up |
+
+A dais says a room matters, so it is decided before the room's size: the layout draws each
+room a dais room at its likeliest dais line's odds (over every recipe it may take once typed),
+at the top of its race's bands (at least a large room's footprint, the band's top height; the
+great hall stays the biggest). A dais line then holds in a dais room at its `chance` over
+those odds, so it keeps its chance as written, and never in another room.
 
 Lines in a top-level `[clutter]` table go on every room's recipe. That's how a fresh dig gets loose
 boulders and a temple doesn't, with no change to either's own recipe.

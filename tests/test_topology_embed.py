@@ -153,7 +153,8 @@ def test_engine_sizes_rooms_by_class(s, n, theme):
     class's side in the race's band (step 7 task 17; in stock's proportions
     since random placement task 11), inside the band and no longer than the
     aspect table allows, its height the class's height (the theme's room
-    types come later, in semantics)."""
+    types come later, in semantics); a dais room's height is the huge
+    class's (S-426)."""
     from generators import semantics
     gen = LayoutGenerator("dungeon", seed=s)
     gen._apply_room_scale(n)
@@ -162,7 +163,8 @@ def test_engine_sizes_rooms_by_class(s, n, theme):
     (s0, s1), _h = semantics.room_bands("")
     assert len(res.rooms) == n
     for r in res.rooms:
-        t = semantics.band_position(res.record["rooms"][r.id]["size"])
+        rec = res.record["rooms"][r.id]
+        t = semantics.band_position("huge" if rec.get("dais_room") else rec["size"])
         for v in (r.width, r.depth):
             assert s0 - 1e-6 <= v <= s1 + 1e-6
         long_, short = max(r.width, r.depth), min(r.width, r.depth)

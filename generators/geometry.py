@@ -4543,7 +4543,7 @@ class MeshBuilder:
         n = dais_steps(feat.height)
         if n == 0 or not feat.steps_side:
             return
-        for k, plan in enumerate(step_plans(feat, n)):
+        for k, plan in enumerate(step_plans(feat, n, across=spans_walls(feat, room))):
             self._add_solid(plan, room.floor_z, room.floor_z + feat.height * (k + 1) / (n + 1),
                             wall_mat, floor_mat, walkable=True)
 
@@ -7871,13 +7871,44 @@ def dais_steps(height: float) -> int:
     return 0 if height <= RISER_CAP else int(math.ceil(height / RISER_CAP)) - 1
 
 
-def step_plans(feat, n: int) -> List[List[Tuple[float, float]]]:
-    """The footprints of a dais's ``n`` steps, lowest first, outside its ``steps_side``."""
+#: How far past a dais's ends its room's floor is read, to tell a stage that meets the walls
+#: (``spans_walls``): a dais stands a wall margin (a cell at least) in from them.
+STAGE_PROBE = 0.25
+
+
+def spans_walls(feat, room: RoomSpec) -> bool:
+    """Does the dais ``feat`` run wall to wall across its room, a stage (S-426-Req-2)? Read
+    just past both ends of its steps side's run, at its middle: no floor there on either."""
+    if feat.kind != "dais" or feat.steps_side not in ("N", "S", "E", "W"):
+        return False
+    xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
+    x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+    e = STAGE_PROBE
+    pts = ([(x0 - e, (y0 + y1) / 2), (x1 + e, (y0 + y1) / 2)] if feat.steps_side in ("N", "S")
+           else [((x0 + x1) / 2, y0 - e), ((x0 + x1) / 2, y1 + e)])
+    if room.outline is not None:
+        import numpy as np
+        return not bool(room.outline.contains(np.array(pts)).any())
+    (bx0, by0, _), (bx1, by1, _) = room.bounds
+    return not any(bx0 <= x <= bx1 and by0 <= y <= by1 for x, y in pts)
+
+
+def step_plans(feat, n: int, across: bool = False) -> List[List[Tuple[float, float]]]:
+    """The footprints of a dais's ``n`` steps, lowest first, outside its ``steps_side``: in its
+    middle, ``STEP_WIDTH`` wide or most of its side; ``across``, a stage's, its whole front."""
     xs, ys = [p[0] for p in feat.plan], [p[1] for p in feat.plan]
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
     along_x = feat.steps_side in ("N", "S")
     mid = ((x0 + x1) if along_x else (y0 + y1)) / 2
-    width = min(STEP_WIDTH, (x1 - x0 if along_x else y1 - y0) * 0.8)
+    side = x1 - x0 if along_x else y1 - y0
+    width = min(STEP_WIDTH, side * 0.8)
+    if across:
+        # A stage's front, where its plan meets the line on its steps side, wall to wall.
+        front = {"N": y1, "S": y0, "E": x1, "W": x0}[feat.steps_side]
+        on = [(p[0] if along_x else p[1]) for p in feat.plan
+              if abs((p[1] if along_x else p[0]) - front) < 1e-6]
+        if len(on) >= 2:
+            mid, width = (min(on) + max(on)) / 2, max(on) - min(on)
     out = []
     for k in range(n):
         near, far = (n - 1 - k) * TREAD_DEPTH, (n - k) * TREAD_DEPTH

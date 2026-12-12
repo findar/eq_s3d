@@ -262,7 +262,11 @@ def test_map_line_runs_the_scaled_legs(seed, monkeypatch):
 #: seed 6's corr_1 is a Z frame again (4 waypoints), the case seed 8 was added for.
 #: Seed 9 since S-416: seed 6 keeps a link a clash dropped (room_1-room_5), and its Transitions
 #: move with it: no framed Z corridor has a path there now; 9 is the first from 7 with one.
-FRAMED_SEEDS = (3, 6, 9, 19)
+#: Seed 114 for 6 since S-426 (dais rooms drawn big before their sizes): seed 6's corr_0 Seam
+#: stands 2 u past the shore of room_9's water (a flooded gallery's water runs up its corridor,
+#: S-318), so the floor before its line is water, and no cave seed 0-113 has a straight Breach
+#: holding a path; 114 is the first.
+FRAMED_SEEDS = (3, 9, 19, 114)
 
 
 @functools.lru_cache(maxsize=None)

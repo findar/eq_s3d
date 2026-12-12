@@ -1126,12 +1126,19 @@ def _link(r: Rect, core: Rect, width: float) -> List[Rect]:
 THROAT_SNAP = 2 * SNAP
 
 
-def _snap_to_doors(throats: List[Rect], doors: Sequence[Door]) -> List[Rect]:
+def _snap_to_doors(throats: List[Rect], doors: Sequence[Door],
+                   core: Optional[Rect] = None) -> List[Rect]:
     """Each Throat's side ``SNAP`` to ``THROAT_SNAP`` from a door's end on its axis moved onto
     it (a N or S door's ends are x's, an E or W door's y's): a door's end stays where the door
-    is. Nearer than ``SNAP``, ``_weld`` makes the two one vertex already."""
+    is. Nearer than ``SNAP``, ``_weld`` makes the two one vertex already. A side as near the
+    Core's (``core``) lies on it too: a slot's side 0.01008 u past the Core's left two lines
+    and a hairline Cell between them, folded back on itself, an open seam at the ceiling
+    (S-426: temple seed 62's room_4)."""
     xs = [c for side, c0, c1 in doors if side in ("N", "S") for c in (c0, c1)]
     ys = [c for side, c0, c1 in doors if side in ("E", "W") for c in (c0, c1)]
+    if core is not None:
+        xs += [core[0], core[2]]
+        ys += [core[1], core[3]]
 
     def snap(v: float, ends: List[float]) -> float:
         near = [e for e in ends if SNAP <= abs(e - v) < THROAT_SNAP]    # nearer, ``_weld`` joins them
@@ -2600,7 +2607,7 @@ def draw_outline(box: Rect, doors: List[Door], slots: List[Rect], *, complex: st
         return [(x0 if t[0] - x0 < SLIVER else t[0], y0 if t[1] - y0 < SLIVER else t[1],
                  x1 if x1 - t[2] < SLIVER else t[2], y1 if y1 - t[3] < SLIVER else t[3]) for t in rects]
 
-    throats = _snap_to_doors(in_box(throats), doors)
+    throats = _snap_to_doors(in_box(throats), doors, core)
     collars = in_box([_door_collar(box, door) for door in doors])
     # A strip under a body (``LINK_MIN``) between a Throat's or collar's side and the Box's is
     # floor no one walks, which growth leaves out, so the wall beside the door's floor steps in

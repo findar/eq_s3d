@@ -110,6 +110,17 @@ class LayoutContext:
     # random placement task 11). None (a heightfield zone): the gaussian
     # between ``room_min`` and ``room_max``.
     footprint_spread: Optional[Tuple[float, float, float]] = None
+    # The semantic layer will theme the rooms (``LayoutGenerator``): which recipes a room may
+    # take once typed, so the graph engine draws its dais rooms before their sizes (S-426,
+    # ``room_layouts.dais_odds``). None: no dais room is drawn (a heightfield zone, a caller
+    # that sets nothing), and a room's dais lines roll their own chance as before.
+    themed: Optional[bool] = None
+    # Districts were asked for: a room's Purpose (its theme) is drawn after the layout.
+    districted: bool = False
+    # The plan's Features control's scale on a dais line's chance (``room_layouts.DENSITIES``):
+    # a room is drawn a dais room at its odds times this, at most always; 0 (no Features) draws
+    # none.
+    dais_scale: float = 1.0
     # The classic scatter ellipse's spread is multiplied by this (a plan's Hall length,
     # ``layout.hall_spread_scale``; hall length step 30). 1: as before.
     hall_spread: float = 1.0
@@ -445,8 +456,13 @@ class GraphEngine:
         # into each other, re-separation moved them onto shared walls and Job
         # B split or dropped the loops).
         race = ctx.build.race or ""
-        sizes = {r: embed.room_size(graph.node(r).size, race, ctx.rng, ctx.size_shift,
-                                     ctx.height_shift)
+        # A room with a dais is an important room, so the dais is drawn first (S-426-Req-1):
+        # each room on one stream of its own (the rest of the build's draws are as before),
+        # at the odds that any recipe it may take puts one up, and a dais room is drawn at
+        # the top of its race's bands (``embed.dais_size``).
+        dais = self._dais_rooms(graph, order, ctx)
+        sizes = {r: (embed.dais_size if dais.get(r, (False,))[0] else embed.room_size)(
+                     graph.node(r).size, race, ctx.rng, ctx.size_shift, ctx.height_shift)
                  for r in order}
         # A raced zone's great hall (its most-linked huge room) is its biggest (step 415).
         embed.crown_hall(graph, sizes, race)
@@ -598,6 +614,11 @@ class GraphEngine:
         # for one room: pacing then takes the deepest by hops).
         climax = next((idx[n.id] for n in graph.rooms() if n.kind == "deep"), None)
         record = self._record(rs, grown, order, idx, edges, graph, rooms)
+        for r, (flag, odds) in dais.items():
+            rec = record["rooms"][rooms[idx[r]].id]
+            rec["dais_room"], rec["dais_odds"] = flag, round(odds, 6)
+            if flag:
+                rec["drawn"] = embed.dais_class(graph.node(r).size)
         room_levels = None
         if levels is not None:
             room_levels = [levels[r] for r in order]
@@ -606,6 +627,28 @@ class GraphEngine:
         return EngineResult(rooms=rooms, edges=edges, entry=entry, climax=climax,
                             record=record, levels=room_levels, level_height=level_h,
                             jittered=jittered, bearing=bearing, throats=throats)
+
+    @staticmethod
+    def _dais_rooms(graph, order: List[str], ctx: LayoutContext) -> Dict[str, Tuple[bool, float]]:
+        """Each room's dais draw before its size (S-426-Req-1): (drawn a dais room, the odds
+        it was drawn at, ``room_layouts.dais_odds`` times ``ctx.dais_scale``), in BFS order, a room with no odds drawing
+        nothing. Its stream is seeded from the room stream's state, which it doesn't draw from:
+        the sizes stay the room stream's alone, as the build seed only salts the offsets
+        (``test_jitter_salt_is_the_build_seed``). Empty where the context names no recipes
+        (``ctx.themed`` None): those rooms' dais lines roll their own chance."""
+        if ctx.themed is None:
+            return {}
+        from .room_layouts import dais_odds, load_layouts
+        layouts = load_layouts()
+        fork = random.Random()
+        fork.setstate(ctx.rng.getstate())
+        draw = random.Random(f"{fork.random()!r}:dais")
+        out: Dict[str, Tuple[bool, float]] = {}
+        for r in order:
+            odds = min(1.0, ctx.dais_scale * dais_odds(graph.node(r).kind or "", ctx.build.theme or "",
+                                                       ctx.themed, ctx.districted, layouts))
+            out[r] = (odds > 0 and (odds >= 1.0 or draw.random() < odds), odds)
+        return out
 
     def _descending(self, rs, room_count: int, ctx: LayoutContext, grown):
         """``grown``, or a graph grown again (``descend``): the first whose

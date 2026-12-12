@@ -198,6 +198,8 @@ def plan_to_spec(plan: ZonePlan, seed: Optional[int] = None,
     gen.topology = plan.topology
     # Hidden walls (step 329): none, the default, places none.
     gen.hidden_walls = plan.hidden_walls
+    # Features (S-426): the dais rooms are drawn before their sizes at the control's odds.
+    gen.feature_density = plan.features or "normal"
 
     spec = gen.generate(
         plan.name,

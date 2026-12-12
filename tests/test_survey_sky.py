@@ -92,9 +92,12 @@ def test_a_stock_citys_cloud_lid_stays_sky():
 def test_a_prop_by_a_rooms_left_out_corner_is_in_that_room():
     """Dungeon seed 11's climax: the split leaves its corners out of the room (beside the
     Features whose floor step 103 cuts out), and WALLTORCHARMSTUB200 on its south wall over
-    one read as a corridor's (P-5-66). A corner touching one room only is that room's."""
+    one read as a corridor's (P-5-66). A corner touching one room only is that room's. At S-426
+    (a dais room takes its dais line without a roll, so the room's feature stream moved) its
+    pillars stand elsewhere and the south wall's floor is one wide piece, no corner; the torch
+    hangs on its north wall now, over its north-east corner (the floor at (302-306, 54))."""
     spec, ter = _built("dungeon", 11)
-    torch = ds.Placed(292.8, -54.0, 115.4, 0.0, 1.0, "WALLTORCHARMSTUB200")
+    torch = ds.Placed(304.0, 54.0, 115.4, 0.0, 1.0, "WALLTORCHARMSTUB200")      # (292.8, -54.0) until S-426
     corridor = ds.Placed(175.3, 56.0, 5.5, 0.0, 1.0, "TORCHPOINT")       # between two rooms
     m = ds.measure_zone(ter, AgentModel(), [torch, corridor], [None, None], floors_up=True, spec=spec)
     where = m["_where"]

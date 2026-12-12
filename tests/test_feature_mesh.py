@@ -133,6 +133,21 @@ def test_room_checks_pass_with_features_standing_in_it(shaped, relief, seed):
         assert v.ok, v.reason
 
 
+def test_a_stage_wall_to_wall_builds_its_steps_across_its_front_and_walks():
+    """A stage across the west end of the room, wall to wall (S-426-Req-2): its steps run its
+    whole front, and the gate walks onto it."""
+    stage = Feature(DAIS, [(-60.0, -50.0), (-40.0, -50.0), (-40.0, 50.0), (-60.0, 50.0)], height=5.1,
+                    steps_side="E")
+    spec = _spec([stage])
+    mb = MeshBuilder()
+    mb._add_features(spec.rooms[0], spec)
+    tops = [t for t in _tris(mb) if all(abs(v[2] - 5.1 * k / 3) < 1e-6 for v in t for k in (1,))]
+    ys = [v[1] for t in tops for v in t]
+    assert ys and min(ys) == pytest.approx(-50.0) and max(ys) == pytest.approx(50.0), "the lowest step, wall to wall"
+    for v in _checks(spec):
+        assert v.ok, v.reason
+
+
 def test_a_low_dais_needs_no_steps_and_walks():
     low = Feature(DAIS, A_DAIS.plan, height=2.0, steps_side="")
     assert dais_steps(2.0) == 0
