@@ -5,12 +5,12 @@ Door models in builds with Gates (export spec task 5; Requirements 3.3, 5; step 
 
 - Each Gate's doorway takes the stock door of the zone's theme that fits it best
   (``doors.pick``), ``BBDOOR1`` the fallback.
-- A build with Gates packs those Door models (``obj_<name>.mod`` and their textures), lists
-  them in the ZON's models and places no object of them; the TER is the build's own either way.
+- Since step 423 a build packs our own door instead (``generators.door_model``): its models
+  and wood in the archive, not in the ZON, the same with or without an install, and the TER is
+  the build's own either way. ``doors.doors_for`` (the stock import) is no longer called by the
+  build; its tests below keep the catalogue's own behaviour.
 - A build with no Gates gets no Door model (its bytes are the goldens' in
   ``tests/test_layout_engine.py``).
-- With no install a build with Gates skips the Door model with a warning, and its bytes are
-  those of the build before task 5.
 
 Builds that hold the client's art live in ``tmp_path`` only.
 """
@@ -37,7 +37,7 @@ from generators.zone_spec import GateSpec, ZoneSpec
 EQ = eq_path_from_env()
 needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ install to read)")
 
-#: A build with Locks 2, and its bytes with no Door model (``temple_locks`` before task 5).
+#: A build with Locks 2, and its bytes (``temple_locks``; with no Door model before step 423).
 # Every .eqg golden below recaptured once, deliberately, on 2026-11-28: the .zon is
 # written as version 1 (core/zon.py), which the RoF2 client needs to show objects.
 # Recaptured by S-241 task 1 (room surfaces drawn from the texture library: the .dds alone).
@@ -65,9 +65,11 @@ needs_install = pytest.mark.skipif(EQ is None, reason="EQ_PATH is not set (no EQ
 # Recaptured by S-397 task 1 with that build (each race's own room height: rooms lower).
 # Recaptured by S-401 task 1 with that build (the trolls' doors off their walls' middles).
 # Recaptured by S-406 tasks 1-2 with that build (the trolls' doors cut 4.7 H wide; domed rooms).
+# Recaptured by S-423 task 1: the build packs our own door (obj_eqsdoor_084.mod and
+# eqs_door_temple.dds) with or without an install; every other entry identical.
 GATED = (dict(zone_type="dungeon", room_count=9, locks=2, dungeon_theme="temple",
               dungeon_race="troll", verticality="dramatic", layout="classic"), 11,
-         "e9e1d04ed1ab8745271c9eb850fa8d29f29147fd33420c6d4345ddb0039715d7")
+         "d63d89079977a4d01000b5cbcf7d7846ac8c35e461f607a284e6fea56a26993b")
 
 
 def _gated_spec(name="door"):
@@ -246,13 +248,14 @@ def test_gates_without_an_install_warn(tmp_path, monkeypatch):
 
 
 @pytest.mark.slow
-def test_no_install_build_is_the_build_before(tmp_path, monkeypatch):
-    """No install: the build with Gates is the one before task 5, with the warning."""
+def test_no_install_build_packs_our_door(tmp_path, monkeypatch):
+    """No install: the build with Gates packs our own door all the same (step 423), with no
+    ``doors_none`` warning."""
     monkeypatch.setenv("EQ_PATH", str(tmp_path / "no_install_here"))
     result = ZoneBuilder(_gated_spec("g_temple_locks")).build(output_dir=tmp_path / "out",
                                                               write_glb=False)
     assert _hash(result.eqg_path) == GATED[2]
-    assert doors.NO_INSTALL in result.warnings
+    assert not any(w.startswith("doors_none") for w in result.warnings)
 
 
 @needs_install
@@ -271,28 +274,28 @@ def test_the_door_model_imports_as_the_decision_says():
 
 
 @pytest.mark.slow
-@needs_install
-def test_a_build_with_gates_packs_the_door_unplaced(tmp_path, monkeypatch):
-    """Locks 2: the Door model and its texture are packed, listed last in the ZON's models
-    and placed by no object; the TER is the no-install build's; the build passes the
-    format check and the gate."""
+def test_a_build_with_gates_packs_our_door_unlisted(tmp_path, monkeypatch):
+    """Locks 2 (step 423): our door model of each Gate's doorway shape and its wood are packed,
+    under the names the doors rows write, and the ZON doesn't list them (stock lists no door
+    model it doesn't place); no stock door is packed; the build passes the format check and the
+    gate, and with no install it is the same build."""
+    from generators import door_model as own
+    from generators.sqlexport import export_sql
+
     spec = _gated_spec()
     assert len(spec.gates) == 2
     result = ZoneBuilder(spec).build(output_dir=tmp_path / "with", write_glb=False)
     assert not any(w.startswith("doors_none") for w in result.warnings)
     arc = PfsArchive.from_file(result.eqg_path)
     names = {n.lower() for n in arc.list_files()}
-    keys = sorted({p.key for p in doors.picks_for(spec).values()})
-    files = [doors.model_file(k) for k in keys]
-    assert keys and doors.DOOR_KEY not in keys        # the temple's own door (step 55)
-    for k in keys:
-        door = doors.door_model(EQ, key=k)
-        assert door.model_file in names
-        assert set(door.textures) <= names
+    rows = {line.split(" VALUES (")[1].split(", ")[3].strip("'")
+            for line in export_sql(spec, "arena", bounds_min_z=0.0).splitlines()
+            if line.startswith("INSERT INTO doors")}
+    assert rows and {r.lower() + ".mod" for r in rows} <= names
+    assert own.texture_name("temple") in names
+    assert not names & {doors.model_file(k) for k in doors.load_catalogue()}   # no stock door
     zon = _zon(arc)
-    assert zon.models[-len(files):] == sorted(files)
-    door_ids = set(range(len(zon.models) - len(files), len(zon.models)))
-    assert all(o.model_id not in door_ids for o in zon.objects)
+    assert not any(own.PREFIX.lower() in m.lower() for m in zon.models)
 
     assert check_eqg(result.eqg_path, spec, sidecar_path=result.sidecar_path).passed
     rep = validate(result.eqg_path, spec=spec, check_corridors=True)
@@ -301,8 +304,5 @@ def test_a_build_with_gates_packs_the_door_unplaced(tmp_path, monkeypatch):
     monkeypatch.setenv("EQ_PATH", str(tmp_path / "no_install_here"))
     plain = ZoneBuilder(_gated_spec()).build(output_dir=tmp_path / "without", write_glb=False)
     plain_arc = PfsArchive.from_file(plain.eqg_path)
-    ter = "ter_door.ter"
-    assert arc.get(ter) == plain_arc.get(ter)
-    plain_zon = _zon(plain_arc)
-    assert zon.models[:-len(files)] == plain_zon.models
-    assert zon.objects == plain_zon.objects
+    assert sorted(plain_arc.list_files()) == sorted(arc.list_files())
+    assert all(plain_arc.get(n) == arc.get(n) for n in arc.list_files())

@@ -1572,16 +1572,16 @@ class ZoneBuilder:
             self.spec, world, None if sites is None else sites.placement)
         # Props in rooms (room-decor task 9): on top of the built TER too.
         decor = decor_for(self.spec, ter, warnings, ter_bytes=ter_bytes)
-        # The Door model a build with Gates packs, unplaced (export task 5); None without
-        # Gates (the build is unchanged) or without an install (then with a warning).
-        from generators.doors import doors_for
-        door = doors_for(self.spec, warnings, importer_for=_importer)
+        # Our own door models a build with Gates packs (step 423): one per doorway shape,
+        # named as the doors rows name them; none without Gates (the build is unchanged).
+        from generators.door_model import doors_for
+        door = doors_for(self.spec, self._base_seed(name))
         # The ladders' models, placed as ZON objects (step 308).
         lads = LadderBuild(self.spec, self._base_seed(name))
 
         # 2. Placement → ZON. The terrain is registered as the ZON's first model
         #    (RoF2 convention: ZON model[0] == "TER_<zone>.TER").
-        zon = self._build_zon(ter_filename, veg, sites, decor, door, lads)
+        zon = self._build_zon(ter_filename, veg, sites, decor, lads)
 
         # 3. Assemble archive. Store the terrain under its ter_ filename.
         eqg = EqgZone(name)
@@ -1664,15 +1664,12 @@ class ZoneBuilder:
         from .textures.library import HIDDEN_MATERIAL, HIDDEN_TEXTURE, hidden_texture
         if any(m.name == HIDDEN_MATERIAL for m in ter.materials):
             eqg.add_texture(HIDDEN_TEXTURE, hidden_texture())
-        # The Door models and their textures, copied from the install (export task 5;
-        # one per model the doors rows name, step 55).
-        if door is not None:
-            door_textures: Dict[str, bytes] = {}
-            for model in door.models:
-                eqg.add_model(model.model_file, model.model.to_bytes())
-                door_textures.update(model.textures)
-            for fname in sorted(door_textures):
-                eqg.add_texture(fname, door_textures[fname])
+        # The door models and their wood (step 423): packed, never in the ZON, as stock
+        # packs a door's model (``generators.door_model``, "How a row names it").
+        for fname in sorted(door.models):
+            eqg.add_model(fname, door.models[fname].to_bytes())
+        for fname in sorted(door.textures):
+            eqg.add_texture(fname, door.textures[fname])
 
         # 5. Pack .eqg (confinement-checked through the OutputRoot).
         eqg_path = out_dir / f"{name}.eqg"
@@ -1965,7 +1962,7 @@ class ZoneBuilder:
         return ter, box.name, warnings
 
     def _build_zon(self, ter_filename: str, veg=None, sites=None, decor=None,
-                   door=None, ladders=None) -> ZonFile:
+                   ladders=None) -> ZonFile:
         zon = ZonFile()
 
         # The terrain mesh is the ZON's first model (RoF2 convention):
@@ -2029,11 +2026,6 @@ class ZoneBuilder:
                     name=p.name, model_id=lad_id[p.model_name], x=p.x, y=p.y, z=p.z,
                     yaw=p.yaw, pitch=p.pitch, roll=p.roll, scale=p.scale,
                 ))
-
-        # The Door models (export task 5, step 55): listed last, never placed. A door is a
-        # runtime record (an EQEmu ``doors`` row naming it), not a ZON object.
-        if door is not None:
-            zon.models.extend(model.model_file for model in door.models)
 
         for light in self.spec.lights:
             zon.lights.append(ZonLight(
