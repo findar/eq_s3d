@@ -3,10 +3,11 @@
 Weights in ``rules/rooms/transitions.toml`` choose a form for each corridor, by its pair of styles
 and each end room's type or kind: **none**, a **seam** where the look changes at a line, a **frame**
 with a Door_Spot for the SQL export, or a **breach** broken into the finer room. A frame is a
-doorway built for a door (S-428): it stands only at a Gate's door or where the rules keep a
-Door_Spot (``door = true``), in its theme's doorway material (``rules/doors/themes.toml``
-[doorways], :func:`doorway_material`), never a wall's; a frame drawn anywhere else is a plain
-opening flush with the wall.
+doorway built for a door (S-428): it stands only where the rules keep a Door_Spot
+(``door = true``), in its theme's doorway material (``rules/doors/themes.toml`` [doorways],
+:func:`doorway_material`), never a wall's; a frame drawn anywhere else is a plain opening flush
+with the wall. A Gate never frames its corridor: gates are advisory and never touch geometry, so
+its door hangs in a plain doorway (S-428 task 5).
 A corridor draws from its own stream, so one corridor's choice can't move another's. A form that
 can't stand gives way to a plainer one and says so in ``layout.transitions``: a build never fails
 for a Transition.
@@ -294,7 +295,7 @@ def _choose(weights: Mapping[str, float], rng: random.Random) -> str:
 def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequence[Tuple[str, str]],
                     rules: TransitionRules, seed: int, h: float,
                     breach_host: Optional[str] = None, larger: Optional[str] = None,
-                    door: bool = False, gate_end: Optional[str] = None) -> Dict[str, object]:
+                    door: bool = False) -> Dict[str, object]:
     """Choose this corridor's form and set ``cor.transition``. Returns its record, with ``asked``
     when the form it stands as isn't the one the weights chose. *breach_host* (an intrusion
     zone's breach, :func:`breach_hosts`) asks for a breach at that room's door, drawing nothing.
@@ -303,21 +304,19 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
     stands at that room's door and a seam stands nowhere (the look changes at its wall).
 
     A frame is a doorway built for a door (S-428): it stands only where *door* (the rules keep
-    a Door_Spot for an end room, ``TransitionRules.wants_door``) or *gate_end* (``"from"`` or
-    ``"to"``: a Gate's door hangs at that end's opening, so the frame stands at that door). A
-    frame the weights draw anywhere else is a plain opening, a seam where the look changes."""
+    a Door_Spot for an end room, ``TransitionRules.wants_door``). A frame the weights draw
+    anywhere else is a plain opening, a seam where the look changes. Nothing here reads the
+    Gates: a lock never changes the geometry."""
     rng = random.Random(f"{seed}:{cor.id}:transition")
     if breach_host is None:
         asked = _choose(rules.weights(from_style.name, to_style.name, ends), rng)
-        if gate_end is not None:
-            asked = FRAME                   # a Gate's door is framed (S-428-Req-2)
     else:
         asked = BREACH
     form, line = asked, None
     legs = _legs(cor, rooms)
     plain = cor.steps == 0 and not cor.bridge
     differ = from_style.name != to_style.name
-    if form == FRAME and not door and gate_end is None:
+    if form == FRAME and not door:
         form = SEAM if differ else NONE     # no door here: the doorway is its wall's (S-428-Req-1)
     # A form that can't stand here gives way to the next one that can.
     lintel = _lintel(cor, h)
@@ -343,8 +342,6 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
 
     if form == BREACH:
         line = door_at(finer_is_from)
-    elif form == FRAME and gate_end is not None:
-        line = door_at(gate_end == "from")  # at the Gate's door
     elif form == FRAME and larger is not None:
         line = door_at(cor.from_room == larger)
     elif form == FRAME and (not plain or not differ):
@@ -431,22 +428,6 @@ def breach_hosts(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
     return out
 
 
-def gate_door_ends(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
-    """Corridor id -> the end (``"from"`` or ``"to"``) whose opening each Gate's door hangs in,
-    as the SQL export finds it (``sqlexport._sealing_opening``: the opening nearer the lock,
-    then the shallower room, then ``from``)."""
-    from .sqlexport import _sealing_opening     # (sqlexport imports geometry, as this does)
-    if rooms is None:
-        rooms = {r.id: r for r in spec.rooms}
-    cors = {c.id: c for c in spec.corridors}
-    out: Dict[str, str] = {}
-    for g in spec.gates:
-        cor = cors.get(g.corridor_id)
-        if cor is not None and cor.from_room in rooms and cor.to_room in rooms:
-            out[cor.id] = _sealing_opening(cor, rooms, g.lock_x, g.lock_y, spec).end
-    return out
-
-
 def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) -> List[Tuple[object, object]]:
     """Each corridor's form, look and break: returns (holder, style) for everything that has to
     take a style's look. Flat and ramp corridors take a style's break; stairs and bridges stay as
@@ -464,7 +445,6 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
     holds = {}
     winding = float(getattr(spec, "winding", 1.0))
     breaches = breach_hosts(spec, rooms)
-    gate_ends = gate_door_ends(spec, rooms)
     rough = None
     if breaches:
         from .wall_styles import load_styles     # (wall_styles imports this module)
@@ -501,8 +481,6 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             kw = {"breach_host": breaches[cor.id]} if cor.id in breaches else {}
             if small is not None:
                 kw["larger"] = cor.to_room if small == cor.from_room else cor.from_room
-            if cor.id in gate_ends:
-                kw["gate_end"] = gate_ends[cor.id]
             kw["door"] = rules.wants_door(ends)
             written.append(draw_transition(cor, rooms, a, b, ends, rules, seed, h, **kw))
         t = cor.transition
@@ -1268,6 +1246,6 @@ def wall_seams(spec: ZoneSpec, mesh: MeshBuilder, cell: float = WALL_SEAM_CELL) 
 
 
 __all__ = ["BREACH", "FORMS", "FRAME", "NONE", "ROUGH_STYLE", "SAME", "SEAM", "TRANSITIONS_FILE",
-           "TransitionRules", "WallSeam", "breach_hosts", "doorway_material", "gate_door_ends", "load_doorways", "smaller_end", "draw_transition", "draw_transitions",
+           "TransitionRules", "WallSeam", "breach_hosts", "doorway_material", "load_doorways", "smaller_end", "draw_transition", "draw_transitions",
            "finish_transitions", "leg_clearance", "load_transitions", "measure_routes", "measure_winds",
            "path_pieces", "poly_gap", "route_clear", "strip_clear", "wall_seams"]
