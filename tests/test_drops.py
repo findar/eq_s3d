@@ -299,7 +299,7 @@ def test_a_door_line_stands_at_the_flush_end(form):
         cor = CorridorSpec("c", 50.0, 0.0, 150.0, 0.0, width=18.0, height=30.0,
                            from_room="a", to_room="b", drop=drop)
         styles = load_styles()
-        kw = {"breach_host": "b"} if asks_b else {}
+        kw = {"breach_host": "b"} if asks_b else {"door": True}     # a frame kept for a door (S-428)
         rec = draw_transition(cor, {"a": a, "b": b}, styles["built"], styles["built"], [],
                               Only(), 1, 6.0, **kw)
         assert rec["form"] == form

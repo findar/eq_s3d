@@ -3,12 +3,18 @@
 # forms is a weight per form; a form's chance is its weight over the sum.
 #   none    a plain opening: the corridor is the rougher room's all the way
 #   seam    the corridor's look and walls change at one clean line
-#   frame   jambs and a lintel of the finer style, with a Door_Spot in the sidecar
+#   frame   a doorway built for a door: jambs and a lintel in the theme's doorway material
+#           (rules/doors/themes.toml [doorways]), with a Door_Spot in the sidecar
 #   breach  the rougher corridor runs up to the finer room, and the opening is broken
 #
 # Every two styles need a pair, either way round. [pairs.same] is two rooms of one style.
 # [types.<room type>] and [kinds.<room kind>] multiply in, once for each end room: a type's table
 # if it has one, else its kind's. A form they don't name stays as it is.
+#
+# A frame stands only where a door is meant (step 428): a Gate's corridor is framed at its door
+# whatever these weights draw, and a frame they draw stays only where an end room's table (its
+# type's, else its kind's) says `door = true`, as its Door_Spot. Anywhere else the frame they
+# draw is a plain opening flush with the wall (a seam where the look changes).
 
 [pairs.built_rough]
 forms = { seam = 4, frame = 2, breach = 1, none = 1 }
@@ -24,3 +30,4 @@ forms = { none = 9, frame = 1 }
 
 [types.vault]
 forms = { frame = 4, breach = 0.2 }
+door = true

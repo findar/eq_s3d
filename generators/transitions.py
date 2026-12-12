@@ -2,7 +2,11 @@
 
 Weights in ``rules/rooms/transitions.toml`` choose a form for each corridor, by its pair of styles
 and each end room's type or kind: **none**, a **seam** where the look changes at a line, a **frame**
-of the finer style with a Door_Spot for the SQL export, or a **breach** broken into the finer room.
+with a Door_Spot for the SQL export, or a **breach** broken into the finer room. A frame is a
+doorway built for a door (S-428): it stands only at a Gate's door or where the rules keep a
+Door_Spot (``door = true``), in its theme's doorway material (``rules/doors/themes.toml``
+[doorways], :func:`doorway_material`), never a wall's; a frame drawn anywhere else is a plain
+opening flush with the wall.
 A corridor draws from its own stream, so one corridor's choice can't move another's. A form that
 can't stand gives way to a plainer one and says so in ``layout.transitions``: a build never fails
 for a Transition.
@@ -20,6 +24,7 @@ from __future__ import annotations
 import math
 import random
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Dict, List, Mapping, Optional, Sequence, Tuple
 
@@ -65,6 +70,7 @@ class TransitionRules:
     pairs: Mapping[str, Mapping[str, float]]
     types: Mapping[str, Mapping[str, float]]
     kinds: Mapping[str, Mapping[str, float]]
+    doors: frozenset = frozenset()      # "types.<name>" / "kinds.<name>" whose table says door = true
 
     def pair(self, a: str, b: str) -> Mapping[str, float]:
         if a == b:
@@ -81,12 +87,26 @@ class TransitionRules:
                 out[form] *= k
         return out
 
+    def wants_door(self, ends: Sequence[Tuple[str, str]]) -> bool:
+        """Whether an end room keeps a frame for a Door_Spot (S-428-Req-2): its type's table,
+        if it has one, else its kind's, says ``door = true``."""
+        for semantic_type, kind in ends:
+            key = f"types.{semantic_type}" if semantic_type in self.types else f"kinds.{kind}"
+            if key in self.doors:
+                return True
+        return False
 
-def _forms(chk: _Checker, raw, where: str) -> Dict[str, float]:
+
+def _forms(chk: _Checker, raw, where: str, doors: Optional[set] = None) -> Dict[str, float]:
     tbl = chk.table(raw, "top level", where, "a table with forms = { ... }")
     if tbl is None:
         return {}
-    chk.keys(tbl, where, ("forms",), required=("forms",))
+    chk.keys(tbl, where, ("forms", "door") if doors is not None else ("forms",), required=("forms",))
+    if doors is not None and "door" in tbl:
+        if not isinstance(tbl["door"], bool):
+            chk.fail(where, "door", tbl["door"], "true or false")
+        elif tbl["door"]:
+            doors.add(where)
     forms = tbl.get("forms", {})
     out: Dict[str, float] = {}
     if not isinstance(forms, dict):
@@ -102,13 +122,14 @@ def _forms(chk: _Checker, raw, where: str) -> Dict[str, float]:
     return out
 
 
-def _section(chk: _Checker, data, section: str, known: Sequence[str]) -> Dict[str, Dict[str, float]]:
+def _section(chk: _Checker, data, section: str, known: Sequence[str],
+             doors: Optional[set] = None) -> Dict[str, Dict[str, float]]:
     tbl = chk.table(data.get(section, {}), "top level", section, f"[{section}.<name>]") or {}
     out = {}
     for name, body in tbl.items():
         if name not in known:
             chk.fail(section, name, "an unknown name", _one_of(known), raw=True)
-        out[name] = _forms(chk, body, f"{section}.{name}")
+        out[name] = _forms(chk, body, f"{section}.{name}", doors)
     return out
 
 
@@ -129,10 +150,11 @@ def load_transitions(path=TRANSITIONS_FILE, walls_dir=WALLS_DIR) -> TransitionRu
         for b in styles[i + 1:]:
             if f"{a}_{b}" not in pairs and f"{b}_{a}" not in pairs:
                 chk.fail("pairs", f"{a}_{b}", "nothing", "a pair for every two wall styles", raw=True)
-    types = _section(chk, data, "types", sorted(ROOM_TYPES))
-    kinds = _section(chk, data, "kinds", ROOM_KINDS)
+    doors: set = set()
+    types = _section(chk, data, "types", sorted(ROOM_TYPES), doors)
+    kinds = _section(chk, data, "kinds", ROOM_KINDS, doors)
     chk.raise_if_failed()
-    return TransitionRules(pairs, types, kinds)
+    return TransitionRules(pairs, types, kinds, frozenset(doors))
 
 
 @dataclass(frozen=True)
@@ -271,22 +293,32 @@ def _choose(weights: Mapping[str, float], rng: random.Random) -> str:
 
 def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequence[Tuple[str, str]],
                     rules: TransitionRules, seed: int, h: float,
-                    breach_host: Optional[str] = None, larger: Optional[str] = None) -> Dict[str, object]:
+                    breach_host: Optional[str] = None, larger: Optional[str] = None,
+                    door: bool = False, gate_end: Optional[str] = None) -> Dict[str, object]:
     """Choose this corridor's form and set ``cor.transition``. Returns its record, with ``asked``
     when the form it stands as isn't the one the weights chose. *breach_host* (an intrusion
     zone's breach, :func:`breach_hosts`) asks for a breach at that room's door, drawing nothing.
     *larger* (any other link between two races of different sizes, :func:`smaller_end`) is the
     larger race's room: the link is the smaller race's end to end (S-389-Req-1), so a frame
-    stands at that room's door and a seam stands nowhere (the look changes at its wall)."""
+    stands at that room's door and a seam stands nowhere (the look changes at its wall).
+
+    A frame is a doorway built for a door (S-428): it stands only where *door* (the rules keep
+    a Door_Spot for an end room, ``TransitionRules.wants_door``) or *gate_end* (``"from"`` or
+    ``"to"``: a Gate's door hangs at that end's opening, so the frame stands at that door). A
+    frame the weights draw anywhere else is a plain opening, a seam where the look changes."""
     rng = random.Random(f"{seed}:{cor.id}:transition")
     if breach_host is None:
         asked = _choose(rules.weights(from_style.name, to_style.name, ends), rng)
+        if gate_end is not None:
+            asked = FRAME                   # a Gate's door is framed (S-428-Req-2)
     else:
         asked = BREACH
     form, line = asked, None
     legs = _legs(cor, rooms)
     plain = cor.steps == 0 and not cor.bridge
     differ = from_style.name != to_style.name
+    if form == FRAME and not door and gate_end is None:
+        form = SEAM if differ else NONE     # no door here: the doorway is its wall's (S-428-Req-1)
     # A form that can't stand here gives way to the next one that can.
     lintel = _lintel(cor, h)
     if form == BREACH and not _fits_width(cor, BREACH_JAMB_H * h, h):
@@ -304,19 +336,21 @@ def draw_transition(cor: CorridorSpec, rooms, from_style, to_style, ends: Sequen
     # so a line at a door stands at the corridor's flush end.
     low = drop_end(cor, rooms)
 
-    def door(at_from: bool) -> Optional[_Line]:
+    def door_at(at_from: bool) -> Optional[_Line]:
         if low == ("from" if at_from else "to"):
             at_from = not at_from
         return _door_line(legs, at_from, depth)
 
     if form == BREACH:
-        line = door(finer_is_from)
+        line = door_at(finer_is_from)
+    elif form == FRAME and gate_end is not None:
+        line = door_at(gate_end == "from")  # at the Gate's door
     elif form == FRAME and larger is not None:
-        line = door(cor.from_room == larger)
+        line = door_at(cor.from_room == larger)
     elif form == FRAME and (not plain or not differ):
-        line = door(True) or door(False)
+        line = door_at(True) or door_at(False)
     elif form in (SEAM, FRAME):
-        line = _middle_line(legs, depth, rng) or door(finer_is_from)
+        line = _middle_line(legs, depth, rng) or door_at(finer_is_from)
     if form != NONE and line is None:
         form = NONE
     if form in (FRAME, BREACH) and _touches_a_room(cor, line, depth, rooms):
@@ -397,6 +431,22 @@ def breach_hosts(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
     return out
 
 
+def gate_door_ends(spec: ZoneSpec, rooms=None) -> Dict[str, str]:
+    """Corridor id -> the end (``"from"`` or ``"to"``) whose opening each Gate's door hangs in,
+    as the SQL export finds it (``sqlexport._sealing_opening``: the opening nearer the lock,
+    then the shallower room, then ``from``)."""
+    from .sqlexport import _sealing_opening     # (sqlexport imports geometry, as this does)
+    if rooms is None:
+        rooms = {r.id: r for r in spec.rooms}
+    cors = {c.id: c for c in spec.corridors}
+    out: Dict[str, str] = {}
+    for g in spec.gates:
+        cor = cors.get(g.corridor_id)
+        if cor is not None and cor.from_room in rooms and cor.to_room in rooms:
+            out[cor.id] = _sealing_opening(cor, rooms, g.lock_x, g.lock_y, spec).end
+    return out
+
+
 def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) -> List[Tuple[object, object]]:
     """Each corridor's form, look and break: returns (holder, style) for everything that has to
     take a style's look. Flat and ramp corridors take a style's break; stairs and bridges stay as
@@ -414,6 +464,7 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
     holds = {}
     winding = float(getattr(spec, "winding", 1.0))
     breaches = breach_hosts(spec, rooms)
+    gate_ends = gate_door_ends(spec, rooms)
     rough = None
     if breaches:
         from .wall_styles import load_styles     # (wall_styles imports this module)
@@ -450,6 +501,9 @@ def draw_transitions(spec: ZoneSpec, styles: Mapping[str, object], seed: int) ->
             kw = {"breach_host": breaches[cor.id]} if cor.id in breaches else {}
             if small is not None:
                 kw["larger"] = cor.to_room if small == cor.from_room else cor.from_room
+            if cor.id in gate_ends:
+                kw["gate_end"] = gate_ends[cor.id]
+            kw["door"] = rules.wants_door(ends)
             written.append(draw_transition(cor, rooms, a, b, ends, rules, seed, h, **kw))
         t = cor.transition
         look = style
@@ -863,13 +917,68 @@ def finish_transitions(spec: ZoneSpec, styles: Mapping[str, object]) -> None:
         if t.form == BREACH:
             t.material = cor.wall_material
             continue
-        if smaller_end(spec, cor, rooms) is not None:
-            t.material = cor.wall_material      # a raced link's frame is its own (S-389-Req-1)
-        else:
-            finer = max((cor.from_room, cor.to_room), key=lambda i: styles[i].finish)
-            t.material = rooms[finer].wall_material
+        # A frame is a doorway built for a door, in its theme's doorway material, never a wall's
+        # (S-428-Req-2).
+        walls = [rooms[i].wall_material for i in (cor.from_room, cor.to_room) if i in rooms]
+        t.material = doorway_material(spec, walls + [cor.wall_material, t.wall_material])
         finishes = [records.get(i, {}).get("scales", {}).get("finish") for i in (cor.from_room, cor.to_room)]
         written[cor.id]["door_spot"] = _door_spot(cor, finishes)
+
+
+DOORWAYS_FILE = REPO_ROOT / "rules" / "doors" / "themes.toml"
+DOORWAY_DEFAULT = "default"
+
+
+def load_doorways(path=DOORWAYS_FILE) -> Dict[str, Tuple[str, ...]]:
+    """``rules/doors/themes.toml`` [doorways]: each dungeon theme's doorway pack textures, best
+    first, and ``default`` for a zone with none (S-428-Req-2). Every one must be a pack picture
+    of something built. Raises ``RuleSetError`` naming every failure."""
+    return dict(_doorways_file(str(path)))
+
+
+@lru_cache(maxsize=None)
+def _doorways_file(path: str) -> Tuple[Tuple[str, Tuple[str, ...]], ...]:
+    from .textures.library import _png_path, stem_kind
+    chk = _Checker(Path(path).name)
+    data = _read_toml(Path(path), chk)
+    chk.raise_if_failed()
+    tbl = chk.table(data.get("doorways"), "top level", "doorways", "[doorways]") or {}
+    out: Dict[str, Tuple[str, ...]] = {}
+    for theme, stems in tbl.items():
+        if not isinstance(stems, list) or not stems or not all(isinstance(x, str) for x in stems):
+            chk.fail("doorways", theme, stems, "a list of pack texture names")
+            continue
+        for stem in stems:
+            if not _png_path(stem).is_file():
+                chk.fail("doorways", theme, stem, "a pack texture", raw=True)
+            elif stem_kind(stem) != "built":
+                chk.fail("doorways", theme, stem, "a built pack texture", raw=True)
+        out[theme] = tuple(stems)
+    if DOORWAY_DEFAULT not in out:
+        chk.fail("doorways", DOORWAY_DEFAULT, "nothing", "a default list", raw=True)
+    chk.raise_if_failed()
+    return tuple(out.items())
+
+
+def doorway_material(spec: ZoneSpec, walls: Sequence[str]) -> str:
+    """The material a frame stands in (S-428-Req-2): the first of the zone's theme's doorway
+    pack textures (:func:`load_doorways`) no wall in *walls* draws, then the default list's,
+    as ``doorway_<stem>_wall`` (``textures.library.DOORWAY_PREFIX``), added to
+    ``spec.materials`` tinted its own picture's mean colour, so the picture keeps its colour."""
+    from .textures.library import DOORWAY_PREFIX, load_png, pick
+    table = load_doorways()
+    taken = {pick(w, "wall") for w in walls if w}
+    stems = table.get(spec.dungeon_theme or "", ()) + table[DOORWAY_DEFAULT]
+    stem = next((s for s in stems if s not in taken), stems[0])
+    name = f"{DOORWAY_PREFIX}{stem}_wall"
+    if name not in spec.materials:
+        src = next((spec.materials[w] for w in walls if w in spec.materials), None)
+        rgb = load_png(stem).reshape(-1, 3).mean(axis=0)
+        spec.add_material(name, f"{name}.dds",
+                          **({"shader": src.shader} if src is not None else {}),
+                          color=tuple(int(round(c)) for c in rgb),
+                          description=f"doorway frame ({stem})")
+    return name
 
 
 # Wall seams (step 280, S-280-Req-1), in u.
@@ -1159,6 +1268,6 @@ def wall_seams(spec: ZoneSpec, mesh: MeshBuilder, cell: float = WALL_SEAM_CELL) 
 
 
 __all__ = ["BREACH", "FORMS", "FRAME", "NONE", "ROUGH_STYLE", "SAME", "SEAM", "TRANSITIONS_FILE",
-           "TransitionRules", "WallSeam", "breach_hosts", "smaller_end", "draw_transition", "draw_transitions",
+           "TransitionRules", "WallSeam", "breach_hosts", "doorway_material", "gate_door_ends", "load_doorways", "smaller_end", "draw_transition", "draw_transitions",
            "finish_transitions", "leg_clearance", "load_transitions", "measure_routes", "measure_winds",
            "path_pieces", "poly_gap", "route_clear", "strip_clear", "wall_seams"]
