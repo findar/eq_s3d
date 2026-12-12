@@ -2072,7 +2072,10 @@ class LayoutGenerator:
                 spec, rooms, self.rng,
                 archetype=dungeon_theme, race=dungeon_race,
                 tint=elemental_tint, overrides=room_type_overrides,
-                districts=district_specs)
+                districts=district_specs,
+                # A room drawn a dais room takes a type that puts one up (S-427-Req-2).
+                dais_rooms={rid for rid, rec in ((result.record or {}).get("rooms") or {}).items()
+                            if rec.get("dais_room")})
         # Every room-graph room ends inside its race's bands (Req 10): the
         # role and room-type biases can push one past either end.
         if self.corridor_clearance:
