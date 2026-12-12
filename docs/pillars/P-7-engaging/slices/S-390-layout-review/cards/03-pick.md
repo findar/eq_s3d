@@ -10,6 +10,8 @@ Read [`design.md`](../design.md) and pick which proposals to run, and in what or
 
 ## Done when
 
-- [ ] The user's picks and answers are in the Result, in their own words.
+- [x] The user's picks and answers are in the Result, in their own words.
 
 ## Result
+
+✔ The user, 2026-12-12: "The step 390 review looks good, I am ok with moving forward with all of the proposals." The open questions take the proposals' own answers (archive Decision 2).
