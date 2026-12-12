@@ -197,6 +197,7 @@ The slice files keep their text as written.
 | [Step 415: Every hub hall a hub](S-415-hub-links.md) | [step 415](../pillars/P-5-look-and-feel/slices/S-415-hub-links/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 418: No block roofs](S-418-no-block-roofs.md) | [step 418](../pillars/P-5-look-and-feel/slices/S-418-no-block-roofs/tasks.md) | [P-5](../pillars/P-5-look-and-feel/PLAN.md) |
 | [Step 420: Server axes](S-420-server-axes.md) | [step 420](../pillars/P-3-rof2-eqemu/slices/S-420-server-axes/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
+| [Step 423: Own door model](S-423-own-door-model.md) | [step 423](../pillars/P-3-rof2-eqemu/slices/S-423-own-door-model/tasks.md) | [P-3](../pillars/P-3-rof2-eqemu/PLAN.md) |
 | [Step 417: Rule editor](S-417-rule-editor.md) | [step 417](../pillars/P-1-web-app/slices/S-417-rule-editor/tasks.md) | [P-1](../pillars/P-1-web-app/PLAN.md) |
 
 Slices with no acceptance section: [step 24](../pillars/P-5-look-and-feel/slices/S-24-flooded-rooms/tasks.md) (look skipped),
